@@ -1,0 +1,2942 @@
+{
+  "id": "x3-pool-f8d8-29",
+  "game": "X3",
+  "title": "Straight and steering projectiles from family three ID $51",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $1318 projectile pool has no direct placement family. Family three actor $51, present once in the stage $0A placement tuples, allocates projectile $29 on two paths. Its +3A byte selects straight leftward motion with an immediate first step, or steering toward the player starting on a later callback. A separate ID $29 allocation uses a different pool. The steering projectile tracks for sixty target samples. After the last sample, its next running callback reinstates ordinary bounds checks. Construction, contact, clipping and parent-exit paths use different release timing.",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-actor-snow-rider.md",
+    "docs/parity/x3-gravity-well/README.md",
+    "tools/parity/native_placements.py"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80DC59": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DC5B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80DC5B": "First slot at $1318.",
+        "80DC5F": "Select byte A and byte indices before the active test."
+      }
+    },
+    {
+      "at": "80DC61",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80DC63": "Skip inactive slots.",
+        "80DC65": "Call the path that snapshots coordinates.",
+        "80DC6B": "A nonzero flag routes to the restricted continuation."
+      }
+    },
+    {
+      "at": "80DC6F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80DC70": "Use $40-byte records.",
+        "80DC73": "End before $1518 after eight slots."
+      }
+    },
+    {
+      "at": "80DC7A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile pass.",
+      "notes": {
+        "80DC7A": "Ordinary projectile pass."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80DC7B": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DC7D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80DC81": "Select 8-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DC83",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80DC85": "Skip zero activity.",
+        "80DC87": "Nonnegative activity takes the fallback.",
+        "80DC89": "Negative records dispatch without snapshotting."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted continuation.",
+      "notes": {
+        "80DC90": "Only an existing submission flag requests the camera service.",
+        "80DC99": "Zero flag rejoins ordinary continuation."
+      }
+    },
+    {
+      "at": "80DC9D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted continuation.",
+      "notes": {
+        "80DC9E": "Advance one projectile slot."
+      }
+    },
+    {
+      "at": "80DCA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted continuation.",
+      "notes": {
+        "80DCA8": "Restricted continuation."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and ID dispatch.",
+      "notes": {
+        "80DCA9": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "80DCAB",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Snapshot and ID dispatch.",
+      "notes": {
+        "80DCAD": "Save X.",
+        "80DCB1": "Save Y.",
+        "80DCB3": "Restricted dispatch enters here with byte indices."
+      }
+    },
+    {
+      "at": "80DCB5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and ID dispatch.",
+      "notes": {
+        "80DCB7": "Clear bit seven of +0E.",
+        "80DCB9": "Double the ID.",
+        "80DCBD": "ID $29 reads $80:F92A."
+      }
+    },
+    {
+      "at": "80FA06",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge.",
+      "notes": {
+        "80FA06": "Long call to bank $08 with M8 X8.",
+        "80FA0A": "Return to the pool caller."
+      }
+    },
+    {
+      "at": "08B5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile variant.",
+      "notes": {
+        "08B5F2": "Read +3A as a byte displacement.",
+        "08B5F4": "Two program-bank words indexed by zero and two."
+      }
+    },
+    {
+      "at": "08B5FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Straight variant.",
+      "notes": {
+        "08B5FD": "Use +01 unscaled to select one of six entries."
+      }
+    },
+    {
+      "at": "08B60C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared routine six.",
+      "notes": {
+        "08B60E": "A negative +33 delegates immediately.",
+        "08B610": "Otherwise decrement the byte timer. Zero on entry wraps to $FF.",
+        "08B612": "While nonzero resume through +0B, without changing +01.",
+        "08B614": "Expiry or the sign bit invokes the shared reaction selector."
+      }
+    },
+    {
+      "at": "08B618",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared routine eight.",
+      "notes": {
+        "08B61A": "Restore running mode.",
+        "08B61C": "Continue immediately through the parameter table."
+      }
+    },
+    {
+      "at": "08B61E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared routine ten.",
+      "notes": {
+        "08B61E": "Tail-call a separate reaction service."
+      }
+    },
+    {
+      "at": "08B622",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resume by parameter.",
+      "notes": {
+        "08B624": "Use +0B directly. This does not reload +3A."
+      }
+    },
+    {
+      "at": "08B62B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the straight projectile.",
+      "notes": {
+        "08B62D": "Set routine two.",
+        "08B631": "Initialize +26 and +27 to two."
+      }
+    },
+    {
+      "at": "08B637",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the straight projectile.",
+      "notes": {
+        "08B637": "Dereference the 16-bit parent slot address in +36.",
+        "08B640": "Integer X becomes parent X minus sixteen, independent of the inherited facing bits.",
+        "08B649": "Integer Y becomes parent Y plus six.",
+        "08B64E": "Use box offset $F098.",
+        "08B653": "Velocity is fixed at minus eight pixels per step.",
+        "08B655": "No vertical movement."
+      }
+    },
+    {
+      "at": "08B659",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the straight projectile.",
+      "notes": {
+        "08B65B": "Set submission selector four.",
+        "08B65F": "Replace the allocator's +28 default with two.",
+        "08B663": "Select control script four and fall into the moving state."
+      }
+    },
+    {
+      "at": "08B667",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move straight immediately.",
+      "notes": {
+        "08B667": "On initialization the first integration already puts integer X at parent X minus 24.",
+        "08B66B": "Call the player-contact service. There is no result branch and no ordinary weapon scan here.",
+        "08B66F": "Refresh camera status after contact.",
+        "08B675": "A nonzero status leaves the current routine in place.",
+        "08B679": "Outside bounds choose routine four for a later dispatch.",
+        "08B67B": "Tick even when cleanup was just selected."
+      }
+    },
+    {
+      "at": "08B67F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Straight cleanup.",
+      "notes": {
+        "08B681": "Clear the slot through the common reset."
+      }
+    },
+    {
+      "at": "08B686",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Steering parent-exit gate.",
+      "notes": {
+        "08B68B": "Unless $1F54 is four, dispatch normally.",
+        "08B68D": "Four bypasses even initialization and goes straight to the effect and release."
+      }
+    },
+    {
+      "at": "08B690",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Steering routine dispatch.",
+      "notes": {
+        "08B692": "Same even routine offsets but different initialization, running and cleanup entries."
+      }
+    },
+    {
+      "at": "08B6A1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize steering without integrating position.",
+      "notes": {
+        "08B6A3": "Set routine two.",
+        "08B6A7": "Set submission selector four.",
+        "08B6AB": "Replace the allocator default with two.",
+        "08B6AF": "Start at direction four. Two shifts give index $10."
+      }
+    },
+    {
+      "at": "08B6B6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize steering without integrating position.",
+      "notes": {
+        "08B6B6": "Word read with X8. Row four at $06:E19E gives $0169 for both components.",
+        "08B6BE": "Positive vertical velocity moves upward."
+      }
+    },
+    {
+      "at": "08B6C2",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize steering without integrating position.",
+      "notes": {
+        "08B6C2": "Use the parent's slot address.",
+        "08B6CB": "Integer X is parent X plus 32.",
+        "08B6D4": "Integer Y is parent Y minus 40.",
+        "08B6D9": "Use the larger box at $06:F09C."
+      }
+    },
+    {
+      "at": "08B6DD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize steering without integrating position.",
+      "notes": {
+        "08B6DF": "The first target sample occurs on the thirtieth running visit.",
+        "08B6E3": "Start with sixty samples, not sixty updates.",
+        "08B6E7": "Set +26 to four.",
+        "08B6EB": "Set +27 to two.",
+        "08B6ED": "Allow the weapon scan.",
+        "08B6F5": "Script selector equals six plus half the direction, initially eight.",
+        "08B6F9": "Bypass the camera test and submit directly.",
+        "08B6FD": "Tick the script and return without motion or contact."
+      }
+    },
+    {
+      "at": "08B701",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Move, attempt a small effect and sample the target.",
+      "notes": {
+        "08B701": "Integrate the previous velocity first. A new heading affects a later step.",
+        "08B70A": "Only a low three-bit zero in $09CC admits the effect attempt.",
+        "08B70E": "Round the heading down to an even offset in a 16-pair signed byte table.",
+        "08B711": "Zero the scratch high bytes before sign extension.",
+        "08B717": "Read signed X offset from $06:F0A9 plus the even offset.",
+        "08B721": "Extend negative X.",
+        "08B724": "Read signed Y.",
+        "08B72E": "Extend negative Y.",
+        "08B731": "Try a small effect at the moved position. No result check follows.",
+        "08B737": "Zero remaining samples enters ordinary clipping without decrementing the interval.",
+        "08B739": "Pre-decrement the steering delay.",
+        "08B73B": "Between samples, go straight to the two contact checks.",
+        "08B73D": "Consume one sample even when aligned.",
+        "08B741": "Default next interval is four.",
+        "08B743": "Compute a heading from this slot toward the player.",
+        "08B749": "Different headings select the turn path.",
+        "08B74D": "An exact match lengthens the next interval to sixteen without restarting the script.",
+        "08B74F": "Even the final sample takes the unclipped branch."
+      }
+    },
+    {
+      "at": "08B751",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Turn by one of 32 sectors.",
+      "notes": {
+        "08B751": "Desired sector to absolute scratch zero.",
+        "08B756": "Current sector to scratch two.",
+        "08B759": "Return one wrapped step toward the target. An opposite target increments.",
+        "08B75D": "Store the new heading.",
+        "08B761": "Multiply by four to index signed word pairs."
+      }
+    },
+    {
+      "at": "08B764",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Turn by one of 32 sectors.",
+      "notes": {
+        "08B767": "Set horizontal speed.",
+        "08B76C": "Set positive-up vertical speed."
+      }
+    },
+    {
+      "at": "08B770",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Turn by one of 32 sectors.",
+      "notes": {
+        "08B776": "Reload script six plus floor(new heading / 2), even if the pair index did not change.",
+        "08B77A": "Return to the unclipped contact path."
+      }
+    },
+    {
+      "at": "08B77C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Coast after all samples.",
+      "notes": {
+        "08B780": "Nonzero player-contact result goes to the effect and release.",
+        "08B786": "A nonzero weapon result does likewise.",
+        "08B788": "Use ordinary bounds now.",
+        "08B78E": "Offscreen goes directly to release without requesting the extra effect.",
+        "08B790": "Still eligible, tick normally."
+      }
+    },
+    {
+      "at": "08B794",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Steering contact and submission.",
+      "notes": {
+        "08B798": "Nonzero player-contact return terminates.",
+        "08B79E": "Nonzero weapon return terminates.",
+        "08B7A0": "Submit without the bounds test. Under uninterrupted running, the final sample is on visit 30 + 59*4 through 30 + 59*16.",
+        "08B7A4": "Advance control records."
+      }
+    },
+    {
+      "at": "08B7A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate retirement.",
+      "notes": {
+        "08B7A8": "Parent exit and the nonzero contact paths request an effect first.",
+        "08B7AC": "Routine four and the clipped coast exit enter here directly. Clear the slot in this call."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent dispatch.",
+      "notes": {
+        "80DD24": "Family three ID $51 selects $80:FAD1."
+      }
+    },
+    {
+      "at": "80FC9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent bridge.",
+      "notes": {
+        "80FC9C": "Long call into bank $3C."
+      }
+    },
+    {
+      "at": "3CCA25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent modes.",
+      "notes": {
+        "3CCA27": "Offset two selects the active state."
+      }
+    },
+    {
+      "at": "3CCB21",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Active parent.",
+      "notes": {
+        "3CCB40": "Below four in $1F58 skip movement and attack dispatch.",
+        "3CCB44": "Parent +02 selects movement or attack.",
+        "3CCB4B": "Negative result enters mode four.",
+        "3CCB54": "A secondary exit also leads to four.",
+        "3CCB58": "Zero remaining +27 likewise."
+      }
+    },
+    {
+      "at": "3CCB60",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Other nonzero parent result.",
+      "notes": {
+        "3CCB72": "Return to the publishing path."
+      }
+    },
+    {
+      "at": "3CCB74",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the parent state.",
+      "notes": {
+        "3CCB76": "Set exit routine four.",
+        "3CCB84": "Publish current mode to $1F54. The steering projectile tests this exact byte.",
+        "3CCB89": "Publish phase.",
+        "3CCB8E": "Publish subphase.",
+        "3CCB9A": "Below four suppress the control tick."
+      }
+    },
+    {
+      "at": "3CCBA0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parent return without tick.",
+      "notes": {
+        "3CCBA0": "Parent return without tick."
+      }
+    },
+    {
+      "at": "3CCBA5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent movement dispatch.",
+      "notes": {
+        "3CCBA7": "Select movement setup or integration."
+      }
+    },
+    {
+      "at": "3CCBAE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Parent movement setup.",
+      "notes": {
+        "3CCBB0": "Advance to integration.",
+        "3CCBB8": "Choose velocity high byte by the local direction."
+      }
+    },
+    {
+      "at": "3CCBC5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Other movement direction.",
+      "notes": {
+        "3CCBC7": "Clear velocity high byte."
+      }
+    },
+    {
+      "at": "3CCBD0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Parent movement test.",
+      "notes": {
+        "3CCBDB": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "3CCBDD",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Parent movement test.",
+      "notes": {
+        "3CCBE2": "With +3B nonzero enter the firing phase once X is below $0A80."
+      }
+    },
+    {
+      "at": "3CCBE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the firing phase.",
+      "notes": {
+        "3CCBE6": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "3CCBE8",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the firing phase.",
+      "notes": {
+        "3CCBED": "With +3B zero wait for X at least $0B20."
+      }
+    },
+    {
+      "at": "3CCBF1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the firing phase.",
+      "notes": {
+        "3CCBF9": "Set phase two.",
+        "3CCBFB": "Reset subphase.",
+        "3CCBFD": "Clear the emission latch.",
+        "3CCC05": "This SEP also receives M16 from boundary branches."
+      }
+    },
+    {
+      "at": "3CCC08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent attack dispatch.",
+      "notes": {
+        "3CCC0A": "Six words indexed directly by +03."
+      }
+    },
+    {
+      "at": "3CCC19",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First steering launch opportunity.",
+      "notes": {
+        "3CCC1B": "Already attempted, advance to the marker test.",
+        "3CCC21": "Require +0F bit six.",
+        "3CCC29": "Request the steering variant.",
+        "3CCC2C": "Latch on either success or failure.",
+        "3CCC30": "Wait for bit seven."
+      }
+    },
+    {
+      "at": "3CCC34",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "First steering launch opportunity.",
+      "notes": {
+        "3CCC39": "Select 8-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "3CCC3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First steering launch opportunity.",
+      "notes": {
+        "3CCC3B": "A player to the left selects the straight sequence.",
+        "3CCC3F": "Otherwise set four cycles.",
+        "3CCC43": "Select the repeated steering attack."
+      }
+    },
+    {
+      "at": "3CCC48",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Straight sequence setup.",
+      "notes": {
+        "3CCC4E": "Initialize a 120-visit countdown."
+      }
+    },
+    {
+      "at": "3CCC59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start straight launch window.",
+      "notes": {
+        "3CCC5F": "Negative marker selects subphase four."
+      }
+    },
+    {
+      "at": "3CCC6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Straight launch gate.",
+      "notes": {
+        "3CCC6C": "Decrement first. On zero skip launch.",
+        "3CCC70": "After an attempt wait for the marker reset.",
+        "3CCC76": "Require bit six.",
+        "3CCC78": "Latch before allocation.",
+        "3CCC80": "Tail-jump to the straight producer."
+      }
+    },
+    {
+      "at": "3CCC83",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the straight launch.",
+      "notes": {
+        "3CCC87": "A negative marker permits another attempt on a later visit."
+      }
+    },
+    {
+      "at": "3CCC8A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "End straight window.",
+      "notes": {
+        "3CCC8E": "Advance to subphase six."
+      }
+    },
+    {
+      "at": "3CCC97",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for next marker.",
+      "notes": {
+        "3CCC9D": "A negative marker leads to subphase eight."
+      }
+    },
+    {
+      "at": "3CCCA8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Final steering opportunity.",
+      "notes": {
+        "3CCCB0": "Require bit six while unlatched.",
+        "3CCCB8": "Use the same steering producer.",
+        "3CCCBB": "Latch regardless of success.",
+        "3CCCC1": "Negative marker returns to movement."
+      }
+    },
+    {
+      "at": "3CCCC8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated steering sequence.",
+      "notes": {
+        "3CCCD0": "Require bit six.",
+        "3CCCD8": "Attempt one steering projectile.",
+        "3CCCDB": "Latch regardless of success.",
+        "3CCCE3": "Negative marker consumes a cycle and rearms.",
+        "3CCCE7": "Resume movement after four completed cycles."
+      }
+    },
+    {
+      "at": "3CCDA7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary effect before the straight shot.",
+      "notes": {
+        "3CCDA7": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "3CCDA9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Auxiliary effect before the straight shot.",
+      "notes": {
+        "3CCDAC": "Supply offsets minus sixteen and plus six.",
+        "3CCDB5": "Zero both velocity words."
+      }
+    },
+    {
+      "at": "3CCDBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary effect before the straight shot.",
+      "notes": {
+        "3CCDBD": "Request a small effect independently of projectile availability."
+      }
+    },
+    {
+      "at": "3CCDE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Straight producer.",
+      "notes": {
+        "3CCDE4": "Request the auxiliary effect first."
+      }
+    },
+    {
+      "at": "3CCDE9",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Straight producer.",
+      "notes": {
+        "3CCDE9": "Request a projectile slot.",
+        "3CCDED": "Failure bypasses initialization and parameter writes.",
+        "3CCDEF": "Common initializer.",
+        "3CCDF4": "Copy the full parent parameter.",
+        "3CCDF9": "Only the parent is masked to six bits.",
+        "3CCDFB": "Choose variant zero.",
+        "3CCDFE": "Shared return with byte indices."
+      }
+    },
+    {
+      "at": "3CCE00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Straight producer.",
+      "notes": {
+        "3CCE00": "Straight producer."
+      }
+    },
+    {
+      "at": "3CCE01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Steering producer.",
+      "notes": {
+        "3CCE01": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "3CCE03",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Steering producer.",
+      "notes": {
+        "3CCE03": "Request a projectile slot.",
+        "3CCE07": "No slot exits via the shared SEP.",
+        "3CCE09": "Use identical activity, ID and parent writes.",
+        "3CCE0E": "Choose variant two. No parameter store on this path."
+      }
+    },
+    {
+      "at": "3CCE13",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Shared child initialization.",
+      "notes": {
+        "3CCE15": "Mark the new slot active.",
+        "3CCE1A": "Write projectile ID $29.",
+        "3CCE1F": "Copy parent +38 into child +11.",
+        "3CCE24": "Copy +18.",
+        "3CCE29": "Copy +16."
+      }
+    },
+    {
+      "at": "3CCE2E",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Shared child initialization.",
+      "notes": {
+        "3CCE2F": "Store the 16-bit direct page of the parent in child +36."
+      }
+    },
+    {
+      "at": "3CCE34",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared child initialization.",
+      "notes": {
+        "3CCE34": "Shared child initialization."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "02D8DE": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D8E0",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "02D8E0": "First candidate $1318.",
+        "02D8E6": "Zero leading word means free.",
+        "02D8EA": "Step by $40.",
+        "02D8EE": "Exclusive end $1518."
+      }
+    },
+    {
+      "at": "02D8F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Projectile allocator.",
+      "notes": {
+        "02D8F5": "Return M8 X16 and Z clear on failure."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Free projectile slot.",
+      "notes": {
+        "02D8F8": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D8FA",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Free projectile slot.",
+      "notes": {
+        "02D8FC": "Initialize +28 to three.",
+        "02D8FF": "Force Z set with wide X still pointing to the slot."
+      }
+    },
+    {
+      "at": "3CCD96",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the other ID $29.",
+      "notes": {
+        "3CCD96": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "3CCD98",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Disambiguate the other ID $29.",
+      "notes": {
+        "3CCD98": "This allocator searches $1818 instead of $1318.",
+        "3CCD9E": "Populate the smaller record only on success."
+      }
+    },
+    {
+      "at": "3CCDA6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Disambiguate the other ID $29.",
+      "notes": {
+        "3CCDA6": "Disambiguate the other ID $29."
+      }
+    },
+    {
+      "at": "3CCDC2",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Separate small record.",
+      "notes": {
+        "3CCDC9": "Same numeric ID in the smaller pool."
+      }
+    },
+    {
+      "at": "3CCDDD",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Separate small record.",
+      "notes": {
+        "3CCDDE": "Local parent reference is at +1E here."
+      }
+    },
+    {
+      "at": "3CCDE3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Separate small record.",
+      "notes": {
+        "3CCDE3": "Separate small record."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Small-slot allocator.",
+      "notes": {
+        "02D859": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02D85B",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Small-slot allocator.",
+      "notes": {
+        "02D85B": "Search from $1818.",
+        "02D861": "Free leading word.",
+        "02D865": "Stride $20.",
+        "02D869": "Exclusive end $1D18."
+      }
+    },
+    {
+      "at": "02D870",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Small-slot allocator.",
+      "notes": {
+        "02D870": "Return one if full."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Small-slot success.",
+      "notes": {
+        "02D8C1": "Set Z with M8 X16."
+      }
+    },
+    {
+      "at": "02D8C3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Small-slot success.",
+      "notes": {
+        "02D8C3": "Small-slot success."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move in fixed point.",
+      "notes": {
+        "02D78F": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D791",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Move in fixed point.",
+      "notes": {
+        "02D793": "Add horizontal velocity to fraction and low integer byte."
+      }
+    },
+    {
+      "at": "02D799",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Move in fixed point.",
+      "notes": {
+        "02D79D": "Extend sign while retaining carry.",
+        "02D7A2": "Finish X."
+      }
+    },
+    {
+      "at": "02D7A6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Move in fixed point.",
+      "notes": {
+        "02D7A9": "Subtract positive-up Y velocity."
+      }
+    },
+    {
+      "at": "02D7AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move in fixed point.",
+      "notes": {
+        "02D7BB": "Propagate borrow with sign extension.",
+        "02D7C0": "Restore entry status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return.",
+      "notes": {
+        "02D7C1": "Movement return."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the targeting vector.",
+      "notes": {
+        "04D309": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "04D30B",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare the targeting vector.",
+      "notes": {
+        "04D30D": "Integer actor X and Y go to absolute scratch zero and two.",
+        "04D318": "Player X and Y go to four and six."
+      }
+    },
+    {
+      "at": "04D326",
+      "count": 62,
+      "m": 16,
+      "x": 8,
+      "role": "Quantize a heading to 32 sectors.",
+      "notes": {
+        "04D32C": "Set D to zero for scratch access.",
+        "04D332": "Delta X is player minus actor.",
+        "04D340": "A negative X adds $20 to the table index.",
+        "04D347": "Delta Y is actor minus player so up is positive.",
+        "04D355": "Negative Y adds $10.",
+        "04D35D": "If magnitude Y is at least X keep the axes.",
+        "04D369": "Otherwise swap and add eight.",
+        "04D372": "Store eight times the smaller magnitude using word arithmetic.",
+        "04D377": "Use twice the major magnitude as a step.",
+        "04D37F": "Stop when the running odd multiple of the major magnitude reaches the scaled minor.",
+        "04D388": "At most four additional indices.",
+        "04D38C": "Restore the caller's direct page."
+      }
+    },
+    {
+      "at": "04D38F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Quantize a heading to 32 sectors.",
+      "notes": {
+        "04D38F": "Read one byte at $06:B42C plus the octant and step. Identical coordinates yield direction zero.",
+        "04D392": "Restore status. The caller compares the returned A explicitly."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Targeting return.",
+      "notes": {
+        "04D393": "Targeting return."
+      }
+    },
+    {
+      "at": "02E11F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Turn from the current sector.",
+      "notes": {
+        "02E126": "Compute desired minus current.",
+        "02E12B": "A low nibble of zero increments, including a difference of sixteen. The caller filtered equal headings.",
+        "02E12F": "Differences one through fifteen modulo 32 increment.",
+        "02E134": "Differences seventeen through thirty-one decrement."
+      }
+    },
+    {
+      "at": "02E137",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap the new direction.",
+      "notes": {
+        "02E13A": "Increment current.",
+        "02E13B": "Keep five bits.",
+        "02E13D": "Restore original flags."
+      }
+    },
+    {
+      "at": "02E13E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Turn return.",
+      "notes": {
+        "02E13E": "Turn return."
+      }
+    },
+    {
+      "at": "02E1B6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic effect allocation.",
+      "notes": {
+        "02E1B6": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "02E1B8",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Periodic effect allocation.",
+      "notes": {
+        "02E1BC": "If full skip all writes.",
+        "02E1C3": "Small ID $10.",
+        "02E1C8": "Set routine and submission selector two."
+      }
+    },
+    {
+      "at": "02E1DD",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Periodic effect allocation.",
+      "notes": {
+        "02E1E2": "Moved X plus signed offset.",
+        "02E1EB": "Moved Y plus signed offset.",
+        "02E1F0": "Use child D for the control call."
+      }
+    },
+    {
+      "at": "02E1F3",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Periodic effect allocation.",
+      "notes": {
+        "02E1F9": "Restore parent D.",
+        "02E1FA": "Return byte registers."
+      }
+    },
+    {
+      "at": "02E1FC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic effect allocation.",
+      "notes": {
+        "02E1FC": "Periodic effect allocation."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal effect request.",
+      "notes": {
+        "04D6E3": "Signal an event."
+      }
+    },
+    {
+      "at": "04D6E9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Terminal effect request.",
+      "notes": {
+        "04D6EB": "Stage X and Y.",
+        "04D6F6": "Stage selectors $08 and $05."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Terminal effect attempt.",
+      "notes": {
+        "04D6AF": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04D6B1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Terminal effect attempt.",
+      "notes": {
+        "04D6B1": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04D6B3",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Terminal effect attempt.",
+      "notes": {
+        "04D6B7": "No free slot skips writes. Restore status on both paths.",
+        "04D6BE": "Small ID two.",
+        "04D6CA": "Set parameter five."
+      }
+    },
+    {
+      "at": "04D6D2",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Terminal effect attempt.",
+      "notes": {
+        "04D6DB": "Copy Y."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal effect return.",
+      "notes": {
+        "04D6DF": "Terminal effect return."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check contact eligibility.",
+      "notes": {
+        "04CB31": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04CB33",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Check contact eligibility.",
+      "notes": {
+        "04CB35": "Nonzero +27 continues.",
+        "04CB37": "Otherwise return zero."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Player contact.",
+      "notes": {
+        "04CB3C": "Require +0E before this visit's submission.",
+        "04CB41": "Global veto.",
+        "04CB46": "Either alternate flag selects the other record.",
+        "04CB4D": "Player slot.",
+        "04CB54": "Carry clear means no overlap.",
+        "04CB56": "Delegate the result on overlap."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate record.",
+      "notes": {
+        "04CB63": "Check $0CC8 when active and uninhibited.",
+        "04CB6C": "Handle alternate contact."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "No player contact.",
+      "notes": {
+        "04CB6F": "Select 8-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "04CB71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No player contact.",
+      "notes": {
+        "04CB71": "Return zero with byte indices."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon contact scan.",
+      "notes": {
+        "04CB74": "Select 8-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04CB76",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon contact scan.",
+      "notes": {
+        "04CB7A": "Strip bit seven from +27.",
+        "04CB80": "Skip if inhibited.",
+        "04CB84": "Require prior +0E.",
+        "04CB86": "First weapon slot.",
+        "04CB93": "Skip inhibited weapons.",
+        "04CB9E": "Extra gate for ID $12."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon filtering.",
+      "notes": {
+        "04CBA4": "IDs $0C and $15 end the search here.",
+        "04CBAE": "No overlap advances.",
+        "04CBB0": "Delegate damage on overlap."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the weapon scan.",
+      "notes": {
+        "04CBB3": "Select 16-bit accumulator and 16-bit indices."
+      }
+    },
+    {
+      "at": "04CBB5",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the weapon scan.",
+      "notes": {
+        "04CBB6": "Step $40.",
+        "04CBBD": "Stop before $1318.",
+        "04CBBF": "Other early exits also arrive with byte A."
+      }
+    },
+    {
+      "at": "04CBC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the weapon scan.",
+      "notes": {
+        "04CBC1": "No match returns zero."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clip around the camera.",
+      "notes": {
+        "02D636": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D638",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Clip around the camera.",
+      "notes": {
+        "02D645": "Reject unsigned X minus camera X plus 32 at or above 320.",
+        "02D654": "Accept analogous Y below 288."
+      }
+    },
+    {
+      "at": "02D658",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clip around the camera.",
+      "notes": {
+        "02D658": "Clear eligibility outside either bound."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Shared submission.",
+      "notes": {
+        "02D65B": "Ordinary clipping arrives with word A. Steering can enter directly with byte A."
+      }
+    },
+    {
+      "at": "02D65D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared submission.",
+      "notes": {
+        "02D65F": "Write $81.",
+        "02D669": "Select by +12."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the slot.",
+      "notes": {
+        "02D933": "Select 16-bit accumulator and 8-bit indices."
+      }
+    },
+    {
+      "at": "02D935",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Reset the slot.",
+      "notes": {
+        "02D935": "Clear +00 and +01.",
+        "02D937": "Clear +02 and +03.",
+        "02D939": "Clear +0E and +0F.",
+        "02D93B": "Clear +2C and +2D only. No global count update here."
+      }
+    },
+    {
+      "at": "02D93F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the slot.",
+      "notes": {
+        "02D93F": "Reset the slot."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared exceptional reaction.",
+      "notes": {
+        "02DB41": "Low three bits minus one, doubled, select a word.",
+        "02DB48": "Bits three and four select a subcase.",
+        "02DB50": "No local range check. Five words precede the first target.",
+        "02DB53": "Carry set requests camera processing."
+      }
+    },
+    {
+      "at": "02DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip submission when carry was clear.",
+      "notes": {
+        "02DB56": "Skip submission when carry was clear."
+      }
+    },
+    {
+      "at": "02DB58",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status before submission.",
+      "notes": {
+        "02DB58": "Restore status before submission."
+      }
+    },
+    {
+      "at": "02DB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared reaction range check.",
+      "notes": {
+        "02DB61": "Carry clear keeps the current routine.",
+        "02DB65": "Otherwise choose cleanup.",
+        "02DB69": "Clear bit six of +33."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate shared reaction entry.",
+      "notes": {
+        "02DDF8": "Clear a long-addressed flag.",
+        "02DDFC": "Continue in the shared service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Negative values admit restricted updates.",
+      "refs": [
+        "80DC61",
+        "80DC87",
+        "3CCE15"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine byte with variant-dependent targets.",
+      "refs": [
+        "08B5FB",
+        "08B690",
+        "08B62D",
+        "08B679"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position, 16.8. Initialization writes only the integer word at +05.",
+      "refs": [
+        "08B640",
+        "08B6CB",
+        "02D795"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position, 16.8, integer word at +08.",
+      "refs": [
+        "08B649",
+        "08B6D4",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $29.",
+      "refs": [
+        "3CCE1A",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter used as a fallback code-table offset, distinct from +3A.",
+      "refs": [
+        "3CCDF4",
+        "08B622"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility and submission. Prior status checked before refresh.",
+      "refs": [
+        "04CB3A",
+        "04CB82",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited parent +38.",
+      "refs": [
+        "3CCE1F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector four.",
+      "refs": [
+        "08B65B",
+        "08B6A7",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited +16 control selector.",
+      "refs": [
+        "3CCE29"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited +18 auxiliary byte.",
+      "refs": [
+        "3CCE24"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 8.8 units.",
+      "refs": [
+        "08B653",
+        "08B6B9",
+        "08B767",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed positive-up speed in 8.8 units.",
+      "refs": [
+        "08B655",
+        "08B6BE",
+        "08B76C",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB $06 collision-box offset. Centered half-extents are 3 by 3 or 8 by 8.",
+      "refs": [
+        "08B64E",
+        "08B6D9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X then Y in the normal pass.",
+      "refs": [
+        "80DCAD",
+        "80DCB1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact parameter two or four.",
+      "refs": [
+        "08B631",
+        "08B6E7"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial two. The weapon scanner masks off the high bit and rejects zero.",
+      "refs": [
+        "08B633",
+        "08B6EB",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default three, both initializers replace it with two.",
+      "refs": [
+        "02D8FC",
+        "08B65F",
+        "08B6AB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibitor and routine-six countdown.",
+      "refs": [
+        "08B610",
+        "08B6ED",
+        "04CB80"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sign bypasses countdown. Low bits select reaction handlers.",
+      "refs": [
+        "08B60C",
+        "02DB3F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Parent slot address in low WRAM. Used for position on construction.",
+      "refs": [
+        "3CCE2F",
+        "08B637",
+        "08B6C2"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Steering interval, first 30 then 4 or 16.",
+      "refs": [
+        "08B6DF",
+        "08B739",
+        "08B741",
+        "08B74D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining steering samples. At zero retain velocity and resume clipping.",
+      "refs": [
+        "08B6E3",
+        "08B735",
+        "08B73D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Raw variant offset zero or two.",
+      "refs": [
+        "08B5F2",
+        "3CCDFB",
+        "3CCE0E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Heading 0 through 31. Four bytes per velocity pair and one script per two headings.",
+      "refs": [
+        "08B6AF",
+        "08B747",
+        "08B75D",
+        "08B770"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement or attack phase.",
+      "refs": [
+        "3CCB42",
+        "3CCBF9"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack subphase.",
+      "refs": [
+        "3CCC08",
+        "3CCC43"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter copied before masking.",
+      "refs": [
+        "3CCDF2",
+        "3CCDF9"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "120-visit window or four repeated cycles.",
+      "refs": [
+        "3CCC4E",
+        "3CCC3F",
+        "3CCCE3"
+      ]
+    },
+    {
+      "base": "Parent actor at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Attempt latch, independent of success.",
+      "refs": [
+        "3CCC2C",
+        "3CCC78",
+        "3CCCDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Published parent mode, four terminates steering.",
+      "refs": [
+        "3CCB84",
+        "08B686"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low three bits gate the periodic effect.",
+      "refs": [
+        "08B705"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Signed X and Y offsets for periodic effects. Later reused for desired and current heading bytes at zero and two.",
+      "refs": [
+        "08B71A",
+        "08B727",
+        "08B751",
+        "08B756"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA06",
+      "use": "80DCBD",
+      "meaning": "Projectile ID $29."
+    },
+    {
+      "at": "80FAD1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC9C",
+      "use": "80DD24",
+      "meaning": "Parent family three ID $51."
+    },
+    {
+      "at": "08B5F7",
+      "width": 2,
+      "bank": "08",
+      "target": "08B5FB",
+      "use": "08B5F4",
+      "meaning": "Offset $00. Straight."
+    },
+    {
+      "at": "08B5F9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B686",
+      "use": "08B5F4",
+      "meaning": "Offset $02. Steering."
+    },
+    {
+      "at": "08B600",
+      "width": 2,
+      "bank": "08",
+      "target": "08B62B",
+      "use": "08B5FD",
+      "meaning": "Offset $00. Launch straight."
+    },
+    {
+      "at": "08B602",
+      "width": 2,
+      "bank": "08",
+      "target": "08B667",
+      "use": "08B5FD",
+      "meaning": "Offset $02. Run straight."
+    },
+    {
+      "at": "08B604",
+      "width": 2,
+      "bank": "08",
+      "target": "08B67F",
+      "use": "08B5FD",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "08B606",
+      "width": 2,
+      "bank": "08",
+      "target": "08B60C",
+      "use": "08B5FD",
+      "meaning": "Offset $06. Reaction timer."
+    },
+    {
+      "at": "08B608",
+      "width": 2,
+      "bank": "08",
+      "target": "08B618",
+      "use": "08B5FD",
+      "meaning": "Offset $08. Resume."
+    },
+    {
+      "at": "08B60A",
+      "width": 2,
+      "bank": "08",
+      "target": "08B61E",
+      "use": "08B5FD",
+      "meaning": "Offset $0A. Alternate reaction."
+    },
+    {
+      "at": "08B695",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6A1",
+      "use": "08B692",
+      "meaning": "Offset $00. Launch steering."
+    },
+    {
+      "at": "08B697",
+      "width": 2,
+      "bank": "08",
+      "target": "08B701",
+      "use": "08B692",
+      "meaning": "Offset $02. Run steering."
+    },
+    {
+      "at": "08B699",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7AC",
+      "use": "08B692",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "08B69B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B60C",
+      "use": "08B692",
+      "meaning": "Offset $06. Reaction timer."
+    },
+    {
+      "at": "08B69D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B618",
+      "use": "08B692",
+      "meaning": "Offset $08. Resume."
+    },
+    {
+      "at": "08B69F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B61E",
+      "use": "08B692",
+      "meaning": "Offset $0A. Alternate reaction."
+    },
+    {
+      "at": "08B627",
+      "width": 2,
+      "bank": "08",
+      "target": "08B667",
+      "use": "08B624",
+      "meaning": "Offset $00. Resume straight."
+    },
+    {
+      "at": "08B629",
+      "width": 2,
+      "bank": "08",
+      "target": "08B701",
+      "use": "08B624",
+      "meaning": "Offset $02. Resume steering."
+    },
+    {
+      "at": "3CCA2A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCA36",
+      "use": "3CCA27",
+      "meaning": "Offset $00. Parent initialization."
+    },
+    {
+      "at": "3CCA2C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB21",
+      "use": "3CCA27",
+      "meaning": "Offset $02. Parent active."
+    },
+    {
+      "at": "3CCA2E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCCEC",
+      "use": "3CCA27",
+      "meaning": "Offset $04. Parent exit."
+    },
+    {
+      "at": "3CCA30",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB00",
+      "use": "3CCA27",
+      "meaning": "Offset $06. Reaction."
+    },
+    {
+      "at": "3CCA32",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB0E",
+      "use": "3CCA27",
+      "meaning": "Offset $08. Resume."
+    },
+    {
+      "at": "3CCA34",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCB14",
+      "use": "3CCA27",
+      "meaning": "Offset $0A. Other reaction."
+    },
+    {
+      "at": "3CCBA1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCBA5",
+      "use": "3CCB44",
+      "meaning": "Offset $00. Move."
+    },
+    {
+      "at": "3CCBA3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCC08",
+      "use": "3CCB44",
+      "meaning": "Offset $02. Attack."
+    },
+    {
+      "at": "3CCBAA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCBAE",
+      "use": "3CCBA7",
+      "meaning": "Offset $00. Set up."
+    },
+    {
+      "at": "3CCBAC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCBD0",
+      "use": "3CCBA7",
+      "meaning": "Offset $02. Test limits."
+    },
+    {
+      "at": "3CCC0D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCC19",
+      "use": "3CCC0A",
+      "meaning": "Offset $00. Opening launch."
+    },
+    {
+      "at": "3CCC0F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCC59",
+      "use": "3CCC0A",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "3CCC11",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCC6A",
+      "use": "3CCC0A",
+      "meaning": "Offset $04. Straight window."
+    },
+    {
+      "at": "3CCC13",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCC97",
+      "use": "3CCC0A",
+      "meaning": "Offset $06. Wait."
+    },
+    {
+      "at": "3CCC15",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCCA8",
+      "use": "3CCC0A",
+      "meaning": "Offset $08. Last launch."
+    },
+    {
+      "at": "3CCC17",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCCC8",
+      "use": "3CCC0A",
+      "meaning": "Offset $0A. Repeated launches."
+    },
+    {
+      "at": "02DB6C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB76",
+      "use": "02DB50",
+      "meaning": "Offset $00. Shared reaction case 1."
+    },
+    {
+      "at": "02DB6E",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC83",
+      "use": "02DB50",
+      "meaning": "Offset $02. Shared reaction case 2."
+    },
+    {
+      "at": "02DB70",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD0A",
+      "use": "02DB50",
+      "meaning": "Offset $04. Shared reaction case 3."
+    },
+    {
+      "at": "02DB72",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD20",
+      "use": "02DB50",
+      "meaning": "Offset $06. Shared reaction case 4."
+    },
+    {
+      "at": "02DB74",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD4F",
+      "use": "02DB50",
+      "meaning": "Offset $08. Shared reaction case 5."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Ordinary projectile pass. JSR to $80DCA9."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Restricted pass. JSR to $80DCB3."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Camera check."
+    },
+    {
+      "at": "80FA07",
+      "width": 3,
+      "bank": "08",
+      "target": "08B5F2",
+      "use": "80FA06",
+      "meaning": "Projectile bridge long operand."
+    },
+    {
+      "at": "08B615",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "08B614",
+      "meaning": "Shared routine six. JML to $02DB3F."
+    },
+    {
+      "at": "08B61F",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "08B61E",
+      "meaning": "Shared routine ten. JML to $02DDF6."
+    },
+    {
+      "at": "08B664",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B663",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "08B668",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08B667",
+      "meaning": "Apply velocity."
+    },
+    {
+      "at": "08B66C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08B66B",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "08B670",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B66F",
+      "meaning": "Camera check."
+    },
+    {
+      "at": "08B67C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B67B",
+      "meaning": "Control tick."
+    },
+    {
+      "at": "08B682",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08B681",
+      "meaning": "Reset slot."
+    },
+    {
+      "at": "08B68E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7A8",
+      "use": "08B68D",
+      "meaning": "Steering parent-exit gate. JMP to $08B7A8."
+    },
+    {
+      "at": "08B6F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B6F5",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "08B6FA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D65B",
+      "use": "08B6F9",
+      "meaning": "Submit directly."
+    },
+    {
+      "at": "08B6FE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B6FD",
+      "meaning": "Control tick."
+    },
+    {
+      "at": "08B702",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08B701",
+      "meaning": "Apply velocity."
+    },
+    {
+      "at": "08B732",
+      "width": 3,
+      "bank": "02",
+      "target": "02E1B6",
+      "use": "08B731",
+      "meaning": "Move, attempt a small effect and sample the target. JSL to $02E1B6."
+    },
+    {
+      "at": "08B744",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "08B743",
+      "meaning": "Target the player."
+    },
+    {
+      "at": "08B75A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E11F",
+      "use": "08B759",
+      "meaning": "Step heading."
+    },
+    {
+      "at": "08B777",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B776",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "08B77D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08B77C",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "08B783",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "08B782",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "08B789",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B788",
+      "meaning": "Camera check."
+    },
+    {
+      "at": "08B791",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B790",
+      "meaning": "Control tick."
+    },
+    {
+      "at": "08B795",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08B794",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "08B79B",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "08B79A",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "08B7A1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D65B",
+      "use": "08B7A0",
+      "meaning": "Submit directly."
+    },
+    {
+      "at": "08B7A5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B7A4",
+      "meaning": "Control tick."
+    },
+    {
+      "at": "08B7A9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "08B7A8",
+      "meaning": "Immediate retirement. JSL to $04D6E0."
+    },
+    {
+      "at": "08B7AD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08B7AC",
+      "meaning": "Reset slot."
+    },
+    {
+      "at": "80FC9D",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CCA25",
+      "use": "80FC9C",
+      "meaning": "Parent bridge long operand."
+    },
+    {
+      "at": "3CCB22",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "3CCB21",
+      "meaning": "Active parent. JSL to $04D8D5."
+    },
+    {
+      "at": "3CCB26",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "3CCB25",
+      "meaning": "Active parent. JSL to $02DF64."
+    },
+    {
+      "at": "3CCB38",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "3CCB37",
+      "meaning": "Active parent. JSL to $04BFAE."
+    },
+    {
+      "at": "3CCB48",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "3CCB47",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "3CCB5B",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "3CCB5A",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "3CCB63",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "3CCB62",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3CCB7F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "3CCB7E",
+      "meaning": "Publish the parent state. JSL to $04D1CA."
+    },
+    {
+      "at": "3CCB92",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3CCB91",
+      "meaning": "Camera check."
+    },
+    {
+      "at": "3CCB9D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3CCB9C",
+      "meaning": "Control tick."
+    },
+    {
+      "at": "3CCBC1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCBC0",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCBCC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCBCB",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCBD1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "3CCBD0",
+      "meaning": "Parent movement test. JSL to $02D7F3."
+    },
+    {
+      "at": "3CCBD5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCD75",
+      "use": "3CCBD4",
+      "meaning": "Parent movement test. JSR to $3CCD75."
+    },
+    {
+      "at": "3CCC02",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCC01",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCC26",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "3CCC25",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3CCC2A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE01",
+      "use": "3CCC29",
+      "meaning": "First steering launch opportunity. JSR to $3CCE01."
+    },
+    {
+      "at": "3CCC55",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCC54",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCC66",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCC65",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCC7D",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "3CCC7C",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3CCC81",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCDE4",
+      "use": "3CCC80",
+      "meaning": "Straight launch gate. JMP to $3CCDE4."
+    },
+    {
+      "at": "3CCC93",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCC92",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCCA4",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3CCCA3",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "3CCCB5",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "3CCCB4",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3CCCB9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE01",
+      "use": "3CCCB8",
+      "meaning": "Final steering opportunity. JSR to $3CCE01."
+    },
+    {
+      "at": "3CCCD5",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "3CCCD4",
+      "meaning": "Event request."
+    },
+    {
+      "at": "3CCCD9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE01",
+      "use": "3CCCD8",
+      "meaning": "Repeated steering sequence. JSR to $3CCE01."
+    },
+    {
+      "at": "3CCDBE",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF8A",
+      "use": "3CCDBD",
+      "meaning": "Auxiliary effect before the straight shot. JSL to $02DF8A."
+    },
+    {
+      "at": "3CCDE5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCDA7",
+      "use": "3CCDE4",
+      "meaning": "Straight producer. JSR to $3CCDA7."
+    },
+    {
+      "at": "3CCDEA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CCDE9",
+      "meaning": "Request projectile slot."
+    },
+    {
+      "at": "3CCDF0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE13",
+      "use": "3CCDEF",
+      "meaning": "Initialize projectile."
+    },
+    {
+      "at": "3CCE04",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CCE03",
+      "meaning": "Request projectile slot."
+    },
+    {
+      "at": "3CCE0A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE13",
+      "use": "3CCE09",
+      "meaning": "Initialize projectile."
+    },
+    {
+      "at": "3CCD99",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "3CCD98",
+      "meaning": "Disambiguate the other ID $29. JSL to $02D859."
+    },
+    {
+      "at": "3CCD9F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCDC2",
+      "use": "3CCD9E",
+      "meaning": "Disambiguate the other ID $29. JSR to $3CCDC2."
+    },
+    {
+      "at": "02E1B9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02E1B8",
+      "meaning": "Periodic effect allocation. JSL to $02D859."
+    },
+    {
+      "at": "02E1F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02E1F5",
+      "meaning": "Control selection."
+    },
+    {
+      "at": "04D6E4",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "04D6E3",
+      "meaning": "Event request."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Terminal effect attempt. JSL to $02D859."
+    },
+    {
+      "at": "04CB38",
+      "width": 2,
+      "bank": "04",
+      "target": "04CBBF",
+      "use": "04CB37",
+      "meaning": "Check contact eligibility. JMP to $04CBBF."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Player contact. JSL to $04CC5C."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Player contact. JMP to $04CD6A."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Alternate record. JSL to $04CC5C."
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Alternate record. JMP to $04CE8F."
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Weapon filtering. JSL to $04CC5C."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Weapon filtering. JMP to $04CEDC."
+    },
+    {
+      "at": "02DB5A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02DB59",
+      "meaning": "Camera check."
+    },
+    {
+      "at": "02DB5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02DB5D",
+      "meaning": "Shared reaction range check. JSL to $02D58A."
+    }
+  ],
+  "gaps": [
+    "The only supplied family three $51 tuple is stage $0A index 45 with parameter zero at ($0A80,$02A0). This anchors the parent, not a direct projectile placement. No actor name, first firing time or actual stage execution is inferred.",
+    "Data tables assume DB $06, consistent with the shared targeting and collision services. Short program pointers stay in their caller's bank. The straight producer copies the full +0B before masking its own field. The steering producer leaves child +0B untouched. Only offsets zero and two are supported by the visible fallback table. The values entering exceptional states and the behavior of reused fractions or stale flags are unresolved.",
+    "Timer ranges count uninterrupted controller visits. Contact logic, parent termination or the restricted pass can shorten or suspend the sequence. The full set of external writers to $1F54, the damage-specific handlers beyond the shared selectors and other parents have not been exhaustively checked. Managed integration and runtime equivalence were not tested."
+  ]
+}

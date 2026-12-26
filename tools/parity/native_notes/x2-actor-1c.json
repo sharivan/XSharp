@@ -1,0 +1,1002 @@
+{
+  "id": "x2-actor-1c",
+  "game": "X2",
+  "title": "Greenhouse platform group, rider motion and BG2 scroll",
+  "summary": "On X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, a walk of all 13 stage streams found exactly one type 3 ID $1C placement. Stage $02 row 46 at $29:DC2A has subtype zero and integer position (2400, 896). XSharp.Enemies.X2/Module.cs registers GreenhousePlatform.Create for this tuple of game, ID and subtype. The parent replaces its marker, attempts children 5 down to 1 once and controls BG2. Each child rises independently at one pixel per dispatched update and repeats after 1280 updates. Contact uses a second overlap test before carrying a rider by the integer displacement saved across the regular actor dispatch. The initial displacement can depend on prior slot contents. The normal data bank is $06 from startup at $00:8038..803B. The $80 program-bank addresses below mirror the same ROM bytes in bank $00.",
+  "sources": [
+    "docs/levels/x2-event-review.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GreenhousePlatform.cs",
+    "XSharp.Tests/X2GreenhousePlatformTests.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Save the old position and dispatch a regular 64-byte enemy slot.",
+      "notes": {
+        "80D211": "The regular scan at $00:D1C1 sets D to the slot base and chooses M8 and X8 at $00:D1C7. Widen A here.",
+        "80D215": "Save integer X before calling any initialization.",
+        "80D219": "Save integer Y before calling any initialization.",
+        "80D21B": "The restricted pass can enter here without the two snapshots.",
+        "80D21F": "Clear bit 7 of the presentation byte.",
+        "80D221": "Use the ID byte, doubled in M8, as a table displacement.",
+        "80D225": "Table $80:FB8E plus $38 selects the word at $80:FBC6. The bank-zero mirror gives the identical bridge."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FCEA",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $1C bridge.",
+      "notes": {
+        "80FCEA": "Long-call the shared handler for parent and children.",
+        "80FCEE": "Return to the scan. On the parent retirement branch X can be 16 bits, which does not affect RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "02B816",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish parent from child and initialize the parent once.",
+      "notes": {
+        "02B816": "Subtype zero denotes the only stage placement.",
+        "02B818": "Nonzero selectors go to the independent child path.",
+        "02B81C": "Skip initialization if +$01 is already nonzero.",
+        "02B81E": "Increment the phase before allocating. The next update cannot retry a partial group.",
+        "02B825": "Replace integer marker X with 2432 without changing the fraction.",
+        "02B82A": "Use integer Y 896.",
+        "02B82F": "Set horizontal camera offset 128.",
+        "02B834": "Set vertical camera offset 1392.",
+        "02B839": "Set upward 8.8 velocity to one pixel per update.",
+        "02B83D": "Attempt all five children before the first retention test. The helper restores X8."
+      },
+      "count": 18
+    },
+    {
+      "at": "02B840",
+      "m": 8,
+      "x": 8,
+      "role": "Retire the parent before doing any further work.",
+      "notes": {
+        "02B840": "Call the same coordinate predicate used by each child.",
+        "02B843": "Z set keeps the actor.",
+        "02B845": "Release the parent through the entry that first clears its nonzero placement link. Children are not traversed."
+      },
+      "count": 3
+    },
+    {
+      "at": "02B849",
+      "m": 8,
+      "x": 8,
+      "role": "Update visibility, test the periodic request and submit the moving parent.",
+      "notes": {
+        "02B849": "Apply the crossing rule before checking the mask.",
+        "02B851": "Skip the request unless the low five bits of the global counter are zero.",
+        "02B858": "Skip it when the BG2 main-screen bit is clear.",
+        "02B85C": "The shared request helper saves and restores status and index registers.",
+        "02B860": "Subtract the upward velocity from the 24-bit Y position. The helper restores caller widths.",
+        "02B864": "Tail-call the anchor producer even when the periodic request was skipped."
+      },
+      "count": 11
+    },
+    {
+      "at": "02B868",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a child from the subtype instead of the placement marker.",
+      "notes": {
+        "02B86A": "A child in a later slot can reach this path in the same ascending scan. A nonzero initialization byte skips setup.",
+        "02B86C": "Set the initialized flag.",
+        "02B873": "Set integer X to 2432.",
+        "02B877": "Mask the selector to a byte before doubling. X8 keeps the low byte of the result.",
+        "02B87C": "Load the Y word from $06:C5FE + 2 * selector. The valid first address is $06:C600 for selector 1.",
+        "02B87F": "Replace only integer Y. The earlier snapshot at +$24 is not reset.",
+        "02B884": "Set the same upward velocity as the parent.",
+        "02B889": "Point +$20 at the centered four-byte rectangle in bank $06."
+      },
+      "count": 17
+    },
+    {
+      "at": "02B88D",
+      "m": 8,
+      "x": 8,
+      "role": "Retire each child independently.",
+      "notes": {
+        "02B88D": "Test the player on every phase, including the non-solid interval.",
+        "02B890": "Z set admits the current phase.",
+        "02B892": "Bypass the camera-link clear. The release tail clears +$00..03 and +$0E..0F."
+      },
+      "count": 3
+    },
+    {
+      "at": "02B896",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a child by the phase byte.",
+      "notes": {
+        "02B896": "The phase is a byte displacement, either 0 or 2 on the ordinary path.",
+        "02B898": "Jump through two words in program bank $02. The allocator does not explicitly initialize +$02."
+      },
+      "count": 2
+    },
+    {
+      "at": "02B89F",
+      "m": 8,
+      "x": 8,
+      "role": "Move a solid platform, run contact and then test its new height.",
+      "notes": {
+        "02B89F": "The first dispatched update already moves upward.",
+        "02B8A3": "This call still runs on the update that reaches Y = 207.",
+        "02B8AA": "Compare the unsigned integer height against 208.",
+        "02B8AF": "A value of 208 or greater remains solid. SEP preserved the comparison carry.",
+        "02B8B3": "Select the non-solid phase for the next call.",
+        "02B8B7": "Start the 30-update interval without decrementing it now."
+      },
+      "count": 12
+    },
+    {
+      "at": "02B8BA",
+      "m": 8,
+      "x": 8,
+      "role": "Continue rising with contact disabled and wrap on the final decrement.",
+      "notes": {
+        "02B8BA": "Move even on the last non-solid update.",
+        "02B8BE": "Count one dispatched child update.",
+        "02B8C0": "Nonzero returns without a wrap.",
+        "02B8C2": "Restore phase zero for the following update.",
+        "02B8C8": "After 30 upward steps from 207, add 1280 to 177.",
+        "02B8CB": "Store integer Y = 1457. The fractional byte stays intact."
+      },
+      "count": 10
+    },
+    {
+      "at": "02B8D0",
+      "m": 8,
+      "x": 8,
+      "role": "Determine retention from the player position, independent of actor coordinates.",
+      "notes": {
+        "02B8D2": "Read unsigned integer player X.",
+        "02B8D8": "X below 2176 releases.",
+        "02B8DD": "X at least 2672 requires the Y check, including equality.",
+        "02B8DF": "Explicitly set Z and M8 to return keep. No accumulator value is required."
+      },
+      "count": 8
+    },
+    {
+      "at": "02B8E2",
+      "m": 16,
+      "x": 8,
+      "role": "Signal retirement.",
+      "notes": {
+        "02B8E4": "Load one to clear Z while returning with M8."
+      },
+      "count": 3
+    },
+    {
+      "at": "02B8E7",
+      "m": 16,
+      "x": 8,
+      "role": "Check the eastern Y cutoff.",
+      "notes": {
+        "02B8EA": "Compare integer player Y with 848.",
+        "02B8ED": "Below 848 releases without a visibility change.",
+        "02B8EF": "Equality and larger values retain the actor."
+      },
+      "count": 4
+    },
+    {
+      "at": "02B8F1",
+      "m": 8,
+      "x": 8,
+      "role": "Run the platform-specific push, side test and carry in that order.",
+      "notes": {
+        "02B8F3": "Reset the local contact byte to bit 7 only. This suppresses the alternate underside branch at $08:CD02 and clears any previous rider bit.",
+        "02B8F5": "The push helper saves status. It can set bit 0 for a top contact.",
+        "02B8F9": "Always perform a separate overlap check after the push. This helper also restores M8 and X8.",
+        "02B8FF": "Shift the local rider flag into carry.",
+        "02B900": "Skip displacement when bit 0 was clear. The side-test result is not used for this branch.",
+        "02B902": "Apply both coordinate differences after the side probe."
+      },
+      "count": 9
+    },
+    {
+      "at": "02B907",
+      "m": 8,
+      "x": 8,
+      "role": "Create up to five children with no ownership list or rollback.",
+      "notes": {
+        "02B909": "Use a 16-bit descending counter beginning at five.",
+        "02B90C": "The helper scans $0D18 through $1098 in steps of $40 for a zero first word. It preserves Y and returns M8 and X16, with Z set on success.",
+        "02B910": "Exhaustion ends the loop immediately, retaining earlier allocations.",
+        "02B912": "Activate the slot by incrementing its first byte.",
+        "02B917": "Set the child ID to $1C.",
+        "02B91B": "Store the low byte of Y as the child selector. There is no position or parent-pointer store.",
+        "02B91F": "A successful allocation continues through selector 1.",
+        "02B921": "Restore byte indices on either exit."
+      },
+      "count": 13
+    },
+    {
+      "at": "02B924",
+      "m": 8,
+      "x": 8,
+      "role": "Detect crossings from X at most 2672 to X above 2672.",
+      "notes": {
+        "02B926": "Mask bit 1 of the main-screen shadow.",
+        "02B92B": "CPX subtracts current player X from the threshold.",
+        "02B92E": "Current X at or below the threshold goes to the reverse check.",
+        "02B933": "Prior X already above the threshold leaves the mask unchanged.",
+        "02B935": "Clear only the BG2 bit when crossing east.",
+        "02B938": "Finish without testing the opposite edge."
+      },
+      "count": 9
+    },
+    {
+      "at": "02B93A",
+      "m": 8,
+      "x": 16,
+      "role": "Detect crossings from X above 2672 to X at most 2672.",
+      "notes": {
+        "02B93A": "Compare the threshold against saved player X.",
+        "02B93D": "Previous X at or below the threshold means no crossing.",
+        "02B93F": "Set only the BG2 bit.",
+        "02B942": "Return to byte indices for both directions."
+      },
+      "count": 4
+    },
+    {
+      "at": "02B944",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the crossing check.",
+      "notes": {
+        "02B944": "Continue with the periodic counter test."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 16,
+      "role": "Find an enemy slot without clearing its position or later fields.",
+      "notes": {
+        "00DAE5": "Use words for the occupancy check and 16-bit slot offsets.",
+        "00DAE7": "Start at the first of fifteen slots.",
+        "00DAED": "Only the first word must be zero.",
+        "00DAF1": "Advance by 64 bytes on a miss.",
+        "00DAF8": "Stop before $10D8.",
+        "00DAFC": "Return one in M8 for failure, leaving X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "00DAFF": "Set M8 and Z explicitly without changing X or Y. The caller needs both word indices."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CC7F",
+      "m": 8,
+      "x": 8,
+      "role": "Check eligibility for the first push probe.",
+      "notes": {
+        "08CC7F": "Save caller status before selecting M8 and X16.",
+        "08CC87": "A set vehicle bit 6 bypasses this probe.",
+        "08CC8C": "A nonzero player-related byte at $0A3C also bypasses it.",
+        "08CC93": "Ignore HP bit 7 and require a nonzero remainder.",
+        "08CC98": "Compare the current descriptor with the player at $09D8. The shared test returns M8 and X16, using carry for inclusive overlap.",
+        "08CC9C": "Only carry set reaches push resolution.",
+        "08CC9E": "Restore saved widths on this early exit."
+      },
+      "count": 14
+    },
+    {
+      "at": "08CC9F",
+      "m": 8,
+      "x": 8,
+      "role": "Return from a skipped or missed push.",
+      "notes": {
+        "08CC9F": "The local caller still invokes the second test."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CCA0",
+      "m": 8,
+      "x": 16,
+      "role": "Separate shallow vertical contact from the horizontal push.",
+      "notes": {
+        "08CCA6": "Subtract saved player X from current X.",
+        "08CCA9": "Store that difference in scratch.",
+        "08CCAC": "Read the inclusive vertical overlap. The rectangle service at $08:D949..D94C includes one extra unit.",
+        "08CCB2": "An overlap below eight enters the vertical branch. An inclusive overlap of eight or more takes the side push."
+      },
+      "count": 8
+    },
+    {
+      "at": "08CCDC",
+      "m": 16,
+      "x": 16,
+      "role": "Record the rider and calculate the shallow top push.",
+      "notes": {
+        "08CCDF": "Read the signed vertical separation result.",
+        "08CCE2": "The nonnegative result takes the underside path and leaves the rider bit clear.",
+        "08CCE7": "Set bit 0 at actor +$2C using a word TSB. The adjacent byte is unchanged.",
+        "08CCE9": "Select top-contact bit 2 for the player.",
+        "08CCF2": "Clamp the inclusive overlap to three.",
+        "08CCF7": "Subtract the inclusive unit, then negate to move up by zero through two pixels.",
+        "08CCFC": "Join the vertical push write before the second test."
+      },
+      "count": 14
+    },
+    {
+      "at": "08CCFE",
+      "m": 16,
+      "x": 16,
+      "role": "Test the local platform policy on underside contact.",
+      "notes": {
+        "08CD02": "Bit 7 was set at $02:B8F3. It bypasses the intervening player-state branch for this actor."
+      },
+      "count": 3
+    },
+    {
+      "at": "08CD14",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the underside push or commit the top adjustment.",
+      "notes": {
+        "08CD1C": "Use at most three pixels for an underside push. This path keeps the inclusive unit.",
+        "08CD22": "Add the signed displacement to player integer Y.",
+        "08CD25": "Store the pushed position before the wall-side probe.",
+        "08CD29": "Merge the contact bits into the player word at $0A04.",
+        "08CD2C": "Restore caller status. Horizontal contact also reaches this return."
+      },
+      "count": 11
+    },
+    {
+      "at": "08CD2D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the unconditional side test.",
+      "notes": {
+        "08CD2D": "The platform calls again with M8 and X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D651",
+      "m": 8,
+      "x": 8,
+      "role": "Probe the updated rectangles independently and set the wall-side bits.",
+      "notes": {
+        "08D651": "Save status before using word indices.",
+        "08D657": "The same rectangle service returns carry clear if either descriptor is missing or the rectangles no longer overlap.",
+        "08D65B": "On a miss leave player contact bits untouched.",
+        "08D65F": "Set bit 7 of $0A04 to record contact.",
+        "08D664": "Initially set bit 6.",
+        "08D66A": "A nonnegative horizontal result retains bit 6.",
+        "08D66E": "A negative result clears bit 6. Equal centered X gives the negative overlap from $08:D8F5..D90F.",
+        "08D671": "Restore the caller widths."
+      },
+      "count": 14
+    },
+    {
+      "at": "08D672",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the local rider test.",
+      "notes": {
+        "08D672": "This helper did not write actor +$2C."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CD2E",
+      "m": 8,
+      "x": 8,
+      "role": "Carry by the actual integer movement since the regular actor snapshot.",
+      "notes": {
+        "08CD34": "Subtract saved actor X from current actor X, both 16-bit words.",
+        "08CD3A": "Add this X delta to the player.",
+        "08CD40": "Subtract saved actor Y from current actor Y.",
+        "08CD46": "Apply that Y delta after the previous push. In established solid motion the delta is -1.",
+        "08CD4B": "Restore the saved status. The player fractional bytes have not been written."
+      },
+      "count": 16
+    },
+    {
+      "at": "08CD4C",
+      "m": 8,
+      "x": 8,
+      "role": "Return from rider displacement.",
+      "notes": {
+        "08CD4C": "Resume the actor height comparison."
+      },
+      "count": 1
+    },
+    {
+      "at": "00CE73",
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally refresh the coordinates used as the previous player position.",
+      "notes": {
+        "00CE75": "Select word accumulator and byte indices independently of the caller.",
+        "00CE7C": "Nonzero $1F2B skips both coordinate snapshots.",
+        "00CE81": "Save the integer X used later at $02:B930 and $02:B93A.",
+        "00CE87": "Also snapshot Y, although the crossing routine uses only X."
+      },
+      "count": 11
+    },
+    {
+      "at": "00E26D",
+      "m": 8,
+      "x": 8,
+      "role": "Publish a single pending actor pointer when the rise gate permits it.",
+      "notes": {
+        "00E26E": "Normalize both widths to eight.",
+        "00E273": "When $1F3A is nonzero, skip the snapshots and pointer write without clearing a prior pointer.",
+        "00E27A": "Save the current BG2 horizontal coordinate.",
+        "00E280": "Save its paired vertical coordinate.",
+        "00E283": "Take the actor direct-page address, not a copy of its current coordinates.",
+        "00E284": "Replace the word at $1F42. This is a single pointer, not a queue.",
+        "00E289": "Restore saved status on both paths."
+      },
+      "count": 13
+    },
+    {
+      "at": "00E28A",
+      "m": 8,
+      "x": 8,
+      "role": "Return through the actor bridge.",
+      "notes": {
+        "00E28A": "The parent used JML so this RTL unwinds the original bridge call."
+      },
+      "count": 1
+    },
+    {
+      "at": "00CF21",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending anchor between the camera and background calls.",
+      "notes": {
+        "00CF24": "Nonzero $1F2B skips the entire sequence, including consumption.",
+        "00CF26": "Update the camera first.",
+        "00CF29": "Resolve the pending pointer against that camera.",
+        "00CF2C": "Continue to ordinary background processing."
+      },
+      "count": 5
+    },
+    {
+      "at": "00D228",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the pending actor address in low WRAM.",
+      "notes": {
+        "00D228": "Use word registers and clear carry for the first addition.",
+        "00D22A": "Load the actor base from the single pending word.",
+        "00D22D": "Skip zero. There is no ID or activity check before using a nonzero pointer.",
+        "00D22F": "Read the horizontal offset from actor +$12.",
+        "00D239": "Set BG2 X to foreground X plus 128 minus the current parent X, modulo 65536.",
+        "00D23C": "Use the paired actor offset at +$14.",
+        "00D247": "Set BG2 Y to foreground Y plus 1392 minus the current parent Y, modulo 65536.",
+        "00D24A": "Consume the pointer exactly once.",
+        "00D24D": "Return in M8 and X8."
+      },
+      "count": 17
+    },
+    {
+      "at": "00DA02",
+      "m": 8,
+      "x": 8,
+      "role": "Vertical-only integrator on the platform path.",
+      "notes": {
+        "00DA03": "Keep the index width and use a word accumulator.",
+        "00DA08": "Subtract $0100 from fraction and low integer Y together.",
+        "00DA0A": "Store the low result, preserving the fractional byte for this speed.",
+        "00DA10": "Negative velocities use a separate sign-extension branch. These actors initialize the high speed byte to $01.",
+        "00DA14": "Propagate the low-word borrow into the high integer byte.",
+        "00DA16": "Commit the upper byte, including a wrap at zero.",
+        "00DA18": "Restore caller status."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DA19",
+      "m": 8,
+      "x": 8,
+      "role": "Return after positive upward motion.",
+      "notes": {
+        "00DA19": "The selected actor entered with M8 and X8."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte set by the constructor after a successful allocation. Native slot bases run from $0D18 through $1098 in $40-byte steps.",
+      "refs": [
+        "00DAE7",
+        "00DAED",
+        "00DAF1",
+        "00DAF8",
+        "02B912"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time setup flag. A nonzero value skips child creation for the parent or coordinate initialization for a child.",
+      "refs": [
+        "02B81A",
+        "02B81E",
+        "02B868",
+        "02B86C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Child state is a direct byte offset into a two-word jump table. Zero enables contact and two runs the 30-update gap. No bounds test is performed.",
+      "refs": [
+        "02B896",
+        "02B898",
+        "02B8B3",
+        "02B8C2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, with fraction at +$04. Both initialization paths write 2432 even though the camera marker uses 2400.",
+      "refs": [
+        "02B825",
+        "02B873",
+        "08CD31"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$07..09",
+      "size": 3,
+      "meaning": "Y position with eight fractional bits. Initialization and wrapping write only the integer word at +$08. The parent has no local wrap threshold, so its Y word can underflow and its anchor calculation remains modular.",
+      "refs": [
+        "02B82A",
+        "02B87F",
+        "02B8CB",
+        "00DA08",
+        "00DA16",
+        "00D244"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $1C in both generations. Its byte is doubled before the main type 3 table lookup.",
+      "refs": [
+        "80D221",
+        "80D223",
+        "02B917"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the marker parent. The descending constructor writes 5, 4, 3, 2 and 1, stopping on failure. Only the first part of the sequence is then present.",
+      "refs": [
+        "02B816",
+        "02B875",
+        "02B909",
+        "02B91B",
+        "02B91E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$12..15",
+      "size": 4,
+      "meaning": "Parent-only unsigned word offsets 128 and 1392. $00:D228 reads these using the saved actor address.",
+      "refs": [
+        "02B82F",
+        "02B834",
+        "00D22F",
+        "00D23C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. Both roles initialize $0100 and the vertical integrator subtracts it on every retained update, including the non-solid phase.",
+      "refs": [
+        "02B839",
+        "02B884",
+        "02B8BA",
+        "00DA08"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near address of the child collision descriptor. The two overlap probes use this slot and the player descriptor in the normal data bank.",
+      "refs": [
+        "02B889",
+        "08CC98",
+        "08D657"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$22..25",
+      "size": 4,
+      "meaning": "Two saved integer coordinate words written before the regular actor dispatch. A rider receives current minus saved position in each axis. For selector 3 the first post-rise Y is 895, so a saved Y of 900 would give -5 rather than the ordinary -1. This is a conditional arithmetic example.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "08CD34",
+        "08CD40"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit 7 suppresses the alternate underside response. Bit zero is reset before the push and set on a shallow upper overlap. The second probe does not overwrite this rider decision.",
+      "refs": [
+        "02B8F3",
+        "08CCE7",
+        "08CD02",
+        "02B8FD",
+        "02B900"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1C direct page, 64 bytes",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Unsigned non-solid timer. After steady wrap there are 1250 contact-enabled moves from 1457 down through 207, then 30 more moves without contact. One full period is 1280 dispatched updates.",
+      "refs": [
+        "02B8B7",
+        "02B8BE",
+        "02B8C0",
+        "02B8C8"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C5FC..C5FF",
+      "size": 4,
+      "meaning": "Centered rectangle bytes with signed offsets (0, 0) and unsigned half-extents (64, 16). The last pair shares the apparent base of the height lookup. Selector zero is never used there.",
+      "refs": [
+        "02B886",
+        "02B889",
+        "02B8F5",
+        "02B8F9"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C600..C609",
+      "size": 10,
+      "meaning": "Five height words at $C5FE + 2 * selector. Selectors 1 through 5 start at 384, 640, 896, 1152 and 1408. Their first arrivals at 207 occur on local updates 177, 433, 689, 945 and 1201. A lower-slot child can start one scan later.",
+      "refs": [
+        "02B87A",
+        "02B87C",
+        "02B87F",
+        "02B8AA",
+        "02B91B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X. Values below 2176 retire. The eastern test uses X >= 2672, but hiding BG2 requires X > 2672.",
+      "refs": [
+        "02B8D2",
+        "02B8D8",
+        "02B8DD",
+        "02B92B",
+        "02B92E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y. The eastern exit requires Y below 848. Player adjustment writes this same word during contact.",
+      "refs": [
+        "02B8E7",
+        "02B8EA",
+        "08CD25",
+        "08CD46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FA",
+      "size": 2,
+      "meaning": "Saved integer player X, refreshed at the start of the pass only when $1F2B is zero. Crossing comparisons use it even at equality.",
+      "refs": [
+        "00CE81",
+        "02B930",
+        "02B93A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen shadow. Bit 1 enables BG2. TRB clears it on an eastward crossing, TSB sets it when returning to the western side. Retirement bypasses both writes.",
+      "refs": [
+        "02B853",
+        "02B935",
+        "02B93F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "The second overlap probe sets bit 7. Bit 6 reflects the signed horizontal result. These flags are set independently of the child rider bit.",
+      "refs": [
+        "08D65F",
+        "08D664",
+        "08D66E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Nonzero skips the ordinary player snapshot and the camera, anchor and background call sequence. This is distinct from the anchor submission gate.",
+      "refs": [
+        "00CE79",
+        "00CE7C",
+        "00CF21",
+        "00CF24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3A",
+      "size": 1,
+      "meaning": "Nonzero blocks anchor submission after movement. It does not gate the visibility crossing routine.",
+      "refs": [
+        "00E270",
+        "00E273",
+        "02B849",
+        "02B864"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 2,
+      "meaning": "Pending direct-page address for the later camera pass. A successful submission replaces it. Zero means absent. A consumed nonzero entry is cleared.",
+      "refs": [
+        "00E283",
+        "00E284",
+        "00D22A",
+        "00D22D",
+        "00D24A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D and $1EA0",
+      "size": 2,
+      "meaning": "Each word stores one integer BG2 camera coordinate. On the first retained parent update, X offset is 128 - 2432 = -2304 and Y offset is 1392 - 895 = 497 before later background processing.",
+      "refs": [
+        "00E277",
+        "00E27D",
+        "00D239",
+        "00D247"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EBA..1EBD",
+      "size": 4,
+      "meaning": "Previous BG2 X and Y words captured only on a successful parent submission.",
+      "refs": [
+        "00E27A",
+        "00E280"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBC6",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCEA",
+      "use": "80D225",
+      "meaning": "Type 3 ID $1C. The $80 program bank mirrors the word at $00:FBC6 and the bridge at $00:FCEA."
+    },
+    {
+      "at": "80FCEB",
+      "width": 3,
+      "bank": "02",
+      "target": "02B816",
+      "use": "80FCEA",
+      "meaning": "Long-call operand at the stage actor bridge. The return instruction follows the three address bytes."
+    },
+    {
+      "at": "02B83E",
+      "width": 2,
+      "bank": "02",
+      "target": "02B907",
+      "use": "02B83D",
+      "meaning": "Parent-only child allocation loop."
+    },
+    {
+      "at": "02B841",
+      "width": 2,
+      "bank": "02",
+      "target": "02B8D0",
+      "use": "02B840",
+      "meaning": "Parent retention predicate."
+    },
+    {
+      "at": "02B846",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02B845",
+      "meaning": "Parent release including the placement link."
+    },
+    {
+      "at": "02B84A",
+      "width": 2,
+      "bank": "02",
+      "target": "02B924",
+      "use": "02B849",
+      "meaning": "Compare current and saved X before submitting the anchor."
+    },
+    {
+      "at": "02B861",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "02B860",
+      "meaning": "Move the parent vertically."
+    },
+    {
+      "at": "02B865",
+      "width": 3,
+      "bank": "00",
+      "target": "00E26D",
+      "use": "02B864",
+      "meaning": "Tail-call the pending camera anchor producer."
+    },
+    {
+      "at": "02B88E",
+      "width": 2,
+      "bank": "02",
+      "target": "02B8D0",
+      "use": "02B88D",
+      "meaning": "Child retention predicate."
+    },
+    {
+      "at": "02B893",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02B892",
+      "meaning": "Child release bypassing the placement link."
+    },
+    {
+      "at": "02B89B",
+      "width": 2,
+      "bank": "02",
+      "target": "02B89F",
+      "use": "02B898",
+      "meaning": "Offset zero in the bank-$02 child table enables contact."
+    },
+    {
+      "at": "02B89D",
+      "width": 2,
+      "bank": "02",
+      "target": "02B8BA",
+      "use": "02B898",
+      "meaning": "Offset two in the child table handles the returning platform."
+    },
+    {
+      "at": "02B8A0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "02B89F",
+      "meaning": "Move the solid child before contact."
+    },
+    {
+      "at": "02B8A4",
+      "width": 2,
+      "bank": "02",
+      "target": "02B8F1",
+      "use": "02B8A3",
+      "meaning": "Run the platform contact sequence."
+    },
+    {
+      "at": "02B8BB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "02B8BA",
+      "meaning": "Move the non-solid child before the wrap check."
+    },
+    {
+      "at": "02B8F6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "02B8F5",
+      "meaning": "First overlap and push."
+    },
+    {
+      "at": "02B8FA",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "02B8F9",
+      "meaning": "Independent side test after the first push."
+    },
+    {
+      "at": "02B903",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "02B902",
+      "meaning": "Conditional rider displacement using the actor position snapshots."
+    },
+    {
+      "at": "02B90D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "02B90C",
+      "meaning": "Find a free enemy record while preserving the word counter in Y."
+    },
+    {
+      "at": "00CF2A",
+      "width": 2,
+      "bank": "00",
+      "target": "00D228",
+      "use": "00CF29",
+      "meaning": "Consume the published actor pointer after the camera update."
+    },
+    {
+      "at": "02B887",
+      "width": 2,
+      "bank": "06",
+      "target": "06C5FC",
+      "use": "02B886",
+      "meaning": "Immediate collision-record address loaded into A and stored at child +$20. The shared descriptor reads use DBR $06."
+    }
+  ],
+  "gaps": [
+    "The allocator writes the new child active byte, ID and selector, without assigning coordinates. The regular dispatcher copies prior slot X and Y into +$22 and +$24 before child initialization. On a first-call rider overlap, the native displacement therefore need not be (0, -1). GreenhousePlatform.ResolveContact always subtracts one extra Y pixel for a rider. No captured slot history proves that this case occurs on a normal route.",
+    "The native push can return early on vehicle occupancy, a nonzero $0A3C or zero masked HP. The subsequent side test still runs and can report overlap if both descriptors are present. The host returns before both tests for some player states. Actual descriptor availability in those states was not established.",
+    "Nonzero $1F2B skips both the previous-coordinate refresh and the normal anchor consumer. Host OnPreThink saves player X when a player is available. Equivalence during restricted passes, pending pointer lifetime, camera transitions and visible BG2 timing require a live comparison. This is static evidence only."
+  ]
+}

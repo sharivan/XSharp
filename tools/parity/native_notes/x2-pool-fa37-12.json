@@ -1,0 +1,1442 @@
+{
+  "id": "x2-pool-fa37-12",
+  "game": "X2",
+  "title": "Sea Canthller bubble launch, velocity capture and expanded contact",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Projectile ID $12 has no stage placement table of its own. Stage $03 event 14 supplies body $29. Its subtype-six part, body ID $2A, responds to command four and passes the encounter body address into the bubble. The ordinary scan processes projectiles before bodies. A part creates the shot with integer coordinates, then the shot copies body velocity on its own setup visit. Flight moves before snapping velocity and sampling terrain. A burst changes the rectangle one visit after the triggering decision, then checks contact on 19 more visits. An independent arithmetic replay seeded from each of the 14 bubble tracks in the supplied CSV matched all 386 subsequent position and velocity tuples. This is a fixture check only.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/enemies/native/review/X2-SeaCanthller.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthller.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerPart.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerProjectileMotion.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/SeaCanthllerProjectileTests.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-projectiles.csv",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan all eight projectile slots.",
+      "notes": {
+        "80D15C": "First slot is $1318.",
+        "80D160": "Normalize byte widths.",
+        "80D164": "Skip a free slot.",
+        "80D166": "Snapshot and dispatch an active slot.",
+        "80D16C": "Divert to the alternate stride check if $1F26 changes.",
+        "80D171": "Increment by $40.",
+        "80D177": "The limit $1518 is exclusive."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate projectile pass.",
+      "notes": {
+        "80D188": "Positive activation bytes take the status path.",
+        "80D18A": "Negative active bytes skip the previous-position snapshot and still dispatch."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit or skip positive slots during alternate processing.",
+      "notes": {
+        "80D191": "A clear status high bit skips resubmission.",
+        "80D193": "Position check without projectile motion or timer spending.",
+        "80D19A": "If the mode clears, resume the ordinary scan.",
+        "80D1A5": "Repeat at the next projectile slot."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch in the projectile pool.",
+      "notes": {
+        "80D1AE": "Save integer X at +$22.",
+        "80D1B2": "Save integer Y at +$24.",
+        "80D1B8": "Clear status bit seven.",
+        "80D1BA": "Double the ID byte.",
+        "80D1BE": "ID $12 selects word $FA5B in the program bank."
+      }
+    },
+    {
+      "at": "80FAF2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family table $FA37, ID $12 bridge.",
+      "notes": {
+        "80FAF2": "Long call into bank $01.",
+        "80FAF6": "Return to the scanner via its original near call."
+      }
+    },
+    {
+      "at": "01D070",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the Sea Canthller bubble.",
+      "notes": {
+        "01D072": "+$01 selects setup, flight or shutdown."
+      }
+    },
+    {
+      "at": "01D07B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and sample the linked body velocity.",
+      "notes": {
+        "01D087": "Save the initial attribute byte for later merges.",
+        "01D08B": "Queue offset four.",
+        "01D08F": "Weapon response row three.",
+        "01D093": "Seed health three.",
+        "01D097": "Contact amount four.",
+        "01D09F": "Start sequence twelve.",
+        "01D0A8": "Install the small rectangle.",
+        "01D0AA": "Fetch a word pointer to the encounter body.",
+        "01D0AF": "Copy its horizontal velocity.",
+        "01D0B4": "Copy its vertical velocity.",
+        "01D0BA": "Horizontal adjustment eight.",
+        "01D0BE": "Vertical adjustment four.",
+        "01D0C2": "Select flight. Return without a motion or draw call."
+      }
+    },
+    {
+      "at": "01D0C5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cull before motion and choose drag by the sign of horizontal velocity.",
+      "notes": {
+        "01D0C9": "Carry selects a direct removal request with no burst.",
+        "01D0CD": "A negative velocity takes the add-eight path.",
+        "01D0CF": "Nonnegative velocity takes the subtract-eight path before integration."
+      }
+    },
+    {
+      "at": "01D0D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate from a negative horizontal velocity.",
+      "notes": {
+        "01D0D5": "Add the horizontal adjustment and subtract the vertical adjustment."
+      }
+    },
+    {
+      "at": "01D0D9",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Snap velocity after motion, then check terrain, contact and weapons in order.",
+      "notes": {
+        "01D0DB": "Only a zero high byte snaps. This includes positive fractions below one pixel.",
+        "01D0DD": "Clear the remaining horizontal fraction.",
+        "01D0DF": "Stop the horizontal adjustment.",
+        "01D0E5": "Nonnegative vertical speeds skip the lower limit.",
+        "01D0EA": "Negative values at least $FF00 also skip it, including equality.",
+        "01D0EF": "Clamp to minus one pixel per visit after displacement.",
+        "01D0F3": "Clear the vertical adjustment only on the strict overshoot.",
+        "01D0F7": "Clear both signed probe offsets.",
+        "01D0FB": "Sample the post-move origin.",
+        "01D101": "Compare the full material byte against $33. Equality selects the burst.",
+        "01D105": "Restore initial attribute bits.",
+        "01D107": "Resolve contact before weapon handling.",
+        "01D10B": "Any nonzero contact return selects the burst.",
+        "01D111": "Zero weapon result continues animation.",
+        "01D113": "Negative weapon result selects the burst.",
+        "01D117": "A positive weapon result clears attribute mask $0E.",
+        "01D119": "Only the surviving path advances the sequence.",
+        "01D11D": "Submit the updated position last."
+      }
+    },
+    {
+      "at": "01D121",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a burst.",
+      "notes": {
+        "01D121": "Select shutdown offset zero for terrain, contact or a negative weapon result."
+      }
+    },
+    {
+      "at": "01D125",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request removal or commit the pending burst.",
+      "notes": {
+        "01D125": "Out-of-range status selects shutdown offset four.",
+        "01D127": "Save offset zero or four.",
+        "01D12B": "Lifecycle four starts on the next controller visit."
+      }
+    },
+    {
+      "at": "01D12E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shutdown phase.",
+      "notes": {
+        "01D130": "+$02 chooses burst setup, countdown or immediate slot reset."
+      }
+    },
+    {
+      "at": "01D139",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Expand the contact rectangle and request an independent effect.",
+      "notes": {
+        "01D13E": "Install a 12 by 12 half-extent rectangle.",
+        "01D144": "Keep the contact amount at four.",
+        "01D148": "Seed twenty visits.",
+        "01D14C": "Select the countdown before effect allocation.",
+        "01D14E": "Tail-call the effect helper. No contact call occurs on this setup visit."
+      }
+    },
+    {
+      "at": "01D152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the burst lifetime.",
+      "notes": {
+        "01D154": "A zero result releases without testing contact.",
+        "01D156": "Counts nineteen through one invoke the shared contact routine with no motion, animation or new queue submission."
+      }
+    },
+    {
+      "at": "01D15A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reset this projectile slot.",
+      "notes": {
+        "01D15A": "Both the expired countdown and the out-of-range branch use the same reset."
+      }
+    },
+    {
+      "at": "07D7C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the Sea Canthller part allocation loop.",
+      "notes": {
+        "07D7C3": "Start at part seven.",
+        "07D7C7": "Request a body slot with word indexes.",
+        "07D7CB": "On success initialize the next part.",
+        "07D7CF": "Return early on failure without undoing earlier allocations."
+      }
+    },
+    {
+      "at": "07D7D0",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Install the body pointer in each part.",
+      "notes": {
+        "07D7D5": "Set body-pool ID $2A.",
+        "07D7DA": "Store the part index as subtype.",
+        "07D7E2": "Clear both action fields.",
+        "07D7F0": "Parent direct page becomes the word at part +$33.",
+        "07D7F7": "Continue through index zero.",
+        "07D804": "Select the main body update only after completing the loop."
+      }
+    },
+    {
+      "at": "80D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body-pool parent and part.",
+      "notes": {
+        "80D221": "Double the body ID.",
+        "80D225": "The part is body ID $2A, distinct from projectile $12."
+      }
+    },
+    {
+      "at": "80FD2C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Part ID $2A bridge.",
+      "notes": {
+        "80FD2C": "Call the shared linked-part controller."
+      }
+    },
+    {
+      "at": "0390C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the linked part lifecycle.",
+      "notes": {
+        "0390C7": "Zero selects part setup and two selects the active part."
+      }
+    },
+    {
+      "at": "0390D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the global setup gate.",
+      "notes": {
+        "0390D3": "Only zero permits initialization."
+      }
+    },
+    {
+      "at": "0390D6",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Use subtype six to select behavior offset four.",
+      "notes": {
+        "0390E6": "Three shifts scale the part number by eight.",
+        "0390EE": "Read the rectangle word from normal data bank $06.",
+        "039100": "Store initial HP. For subtype six this is twelve.",
+        "039107": "Subtype six reads $06:CC90, whose byte is four.",
+        "03910A": "Select the action by byte offset.",
+        "039117": "Four skips the separate offset-eight setup."
+      }
+    },
+    {
+      "at": "03912B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish part setup.",
+      "notes": {
+        "03912D": "Enter the active lifecycle.",
+        "03912F": "Clear the action latch."
+      }
+    },
+    {
+      "at": "039132",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Guard attacks with the parent exit signal.",
+      "notes": {
+        "039135": "A zero signal permits active processing.",
+        "03913B": "Subtype six bypasses the special searchlight restoration."
+      }
+    },
+    {
+      "at": "039155",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Leave attack processing on an encounter exit.",
+      "notes": {
+        "03915D": "Select the part exit and return before firing or advancing the pose."
+      }
+    },
+    {
+      "at": "039160",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Run the linked action before advancing the sequence.",
+      "notes": {
+        "039160": "Copy current integer position from the body.",
+        "039169": "Offset four dispatches through $91AB.",
+        "039179": "Resolve weapon contact after the action.",
+        "03918C": "Advance the pose only after consuming the incoming flags.",
+        "039192": "Load the body slot again."
+      }
+    },
+    {
+      "at": "039487",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the body.",
+      "notes": {
+        "039489": "Read the body address saved in part +$33.",
+        "03948E": "Copy integer X.",
+        "039493": "Copy integer Y."
+      }
+    },
+    {
+      "at": "0393F8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Require a living part before starting a new attack.",
+      "notes": {
+        "0393FC": "An armed attack tests the animation flags directly.",
+        "039400": "A nonzero HP byte permits testing the body command."
+      }
+    },
+    {
+      "at": "039403",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recognize body command four.",
+      "notes": {
+        "039405": "Load the body slot.",
+        "039407": "Read its +$3B command.",
+        "03940E": "On equality start the bubble sequence."
+      }
+    },
+    {
+      "at": "039411",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the part.",
+      "notes": {
+        "039413": "Start sequence eleven.",
+        "039419": "Latch step two. No projectile request yet."
+      }
+    },
+    {
+      "at": "03941C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish on a negative animation flag.",
+      "notes": {
+        "03941E": "Bit seven takes priority over every low bit.",
+        "039424": "Clear the parent command.",
+        "03942B": "Return to sequence fourteen.",
+        "03942F": "Disarm."
+      }
+    },
+    {
+      "at": "039432",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test remaining pose flags.",
+      "notes": {
+        "039434": "Any nonzero low seven bits can attempt a shot each visit. No edge latch appears here."
+      }
+    },
+    {
+      "at": "039437",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile slot.",
+      "notes": {
+        "039439": "The shared allocator scans eight slots.",
+        "03943D": "On exhaustion return without resetting the attack latch or body command."
+      }
+    },
+    {
+      "at": "039442",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile ID $12 with a link to the body.",
+      "notes": {
+        "039447": "Set ID $12.",
+        "03944A": "Clear subtype.",
+        "039452": "Clear the phase word.",
+        "039458": "Add sixty pixels to the part X.",
+        "03945B": "Only the integer X word is written.",
+        "039460": "Copy integer Y without an offset.",
+        "039463": "Fetch the linked body address, not the part address.",
+        "039465": "Transfer it to shot +$37 for later velocity capture."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the projectile allocation range.",
+      "notes": {
+        "00DB21": "Require both activity and lifecycle to be zero.",
+        "00DB24": "A match leaves Z set via $00:DAFF.",
+        "00DB28": "Advance by $40.",
+        "00DB2F": "Stop at $1518 exclusive.",
+        "00DB33": "Return one with word indexes when exhausted."
+      }
+    },
+    {
+      "at": "80CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile scan before the other object pools.",
+      "notes": {
+        "80CECD": "Zero $1F26 selects the normal pass.",
+        "80CECF": "Otherwise call the alternate projectile pass."
+      }
+    },
+    {
+      "at": "80CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary projectile processing.",
+      "notes": {
+        "80CED4": "Process shots before scenery and bodies.",
+        "80CEDA": "Select the ordinary scenery pass if the flag is zero."
+      }
+    },
+    {
+      "at": "80CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process scenery and choose the later body scan.",
+      "notes": {
+        "80CEE7": "Zero $1F27 selects ordinary bodies.",
+        "80CEE9": "Otherwise select the alternate pass."
+      }
+    },
+    {
+      "at": "80CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary body scan.",
+      "notes": {
+        "80CEEE": "A bubble created by a part here has missed this iteration of the earlier projectile pass."
+      }
+    },
+    {
+      "at": "80D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active bodies in increasing slot order.",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1CD": "Invoke the body controller.",
+        "80D1D8": "Advance by $40 bytes.",
+        "80D1DE": "Stop before $10D8."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the pre-movement removal window.",
+      "notes": {
+        "00D81F": "Permit X minus camera X from -64 through 319 under the unsigned offset comparison.",
+        "00D822": "If X fails keep carry set and skip Y.",
+        "00D82E": "Permit Y minus camera Y from -64 through 287.",
+        "00D831": "Return to byte A preserving carry."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract vertical and horizontal adjustments.",
+      "notes": {
+        "00D928": "Store vertical velocity minus the unsigned adjustment at +$1E.",
+        "00D936": "Subtract +$1F from horizontal velocity.",
+        "00D938": "Continue with word A."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract vertical adjustment but add horizontal adjustment.",
+      "notes": {
+        "00D949": "Apply the same vertical rule.",
+        "00D953": "Add +$1F for negative horizontal velocity."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate both 24-bit positions.",
+      "notes": {
+        "00D9B6": "Add signed X velocity to the low two position bytes.",
+        "00D9C3": "Carry its sign into the high byte.",
+        "00D9CC": "Subtract upward velocity before the flight clamp.",
+        "00D9DF": "Propagate signed borrow.",
+        "00D9E1": "Restore entry widths before RTL."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call wrapper for terrain sampling.",
+      "notes": {
+        "08CB5C": "Sample the current direct page."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the current-object sample.",
+      "notes": {
+        "08CB66": "X becomes the original direct page.",
+        "08CB6A": "Set D to zero for scratch."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Sample the foreground material.",
+      "notes": {
+        "08CB78": "Read the signed X adjustment, zeroed by this projectile.",
+        "08CB8B": "Read the signed Y adjustment.",
+        "08CBB2": "Map the coordinate to a foreground index.",
+        "08CBB5": "Fetch the map word.",
+        "08CBC4": "Read the material through the long pointer.",
+        "08CBC6": "Retain all eight bits before restoring flags."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the material query.",
+      "notes": {
+        "08CBCB": "Restore the original direct page."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate contact on the stored slot state.",
+      "notes": {
+        "08D756": "Zero raw HP bypasses contact.",
+        "08D75A": "Zero status bypasses contact. The previous submission can leave low bit one set.",
+        "08D75F": "A global inhibition flag skips contact.",
+        "08D764": "Either player gate can divert to the alternate target.",
+        "08D76E": "Compare with the player using the current rectangle.",
+        "08D772": "Missing overlap returns zero.",
+        "08D774": "Successful overlap enters player handling."
+      }
+    },
+    {
+      "at": "08D777",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Check the alternate contact target.",
+      "notes": {
+        "08D77A": "An empty $0CC8 skips the test.",
+        "08D784": "Use $0CC8 as the second candidate.",
+        "08D78D": "Choose its response by the candidate ID."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return a contact miss.",
+      "notes": {
+        "08D797": "Return zero with byte indexes."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test incoming weapon slots.",
+      "notes": {
+        "08D79E": "Mask the HP high bit here, after contact.",
+        "08D7A6": "Suppress weapon processing on nonzero +$30.",
+        "08D7AA": "Require nonzero status.",
+        "08D7AC": "Start at the first player weapon slot.",
+        "08D7BB": "Test rectangles.",
+        "08D7C1": "On overlap continue through the response lookup."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the weapon scan.",
+      "notes": {
+        "08D7C7": "Increment by $40.",
+        "08D7CE": "Stop below the separate projectile pool."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the independent burst effect.",
+      "notes": {
+        "08E0F3": "Issue a notification.",
+        "08E0FB": "Copy projectile X.",
+        "08E100": "Copy projectile Y.",
+        "08E106": "The low byte supplies sheet eight and the high byte supplies subtype five.",
+        "08E109": "Transfer to the common effect allocator."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt a type one ID two effect.",
+      "notes": {
+        "08E0C3": "Allocate a scene slot.",
+        "08E0C7": "Skip all effect writes on failure. The projectile countdown is already armed.",
+        "08E0CE": "Assign scene ID two.",
+        "08E0D4": "Write sheet eight.",
+        "08E0DA": "Write subtype five.",
+        "08E0E5": "Copy integer X.",
+        "08E0EB": "Copy integer Y.",
+        "08E0EE": "Restore original status. The failure edge enters with byte A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile slot.",
+      "notes": {
+        "00DB69": "Clear the header word.",
+        "00DB6D": "Clear the status word.",
+        "00DB6F": "Clear +$2C and +$2D, leaving the fractional position bytes untouched."
+      }
+    },
+    {
+      "at": "80FD27",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Encounter body ID $29 bridge.",
+      "notes": {
+        "80FD27": "Invoke the Sea Canthller controller."
+      }
+    },
+    {
+      "at": "07D762",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the encounter lifecycle.",
+      "notes": {
+        "07D764": "Offset zero enters setup."
+      }
+    },
+    {
+      "at": "07D76D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the setup step.",
+      "notes": {
+        "07D76F": "A later startup block performs the part allocations."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a weapon response using the projectile row.",
+      "notes": {
+        "08DA9D": "Preserve the attacking slot index.",
+        "08DAB2": "Read the receiver response class.",
+        "08DAB9": "Class three selects word $0124 at $06:F3AA.",
+        "08DABD": "Add the attacking weapon ID.",
+        "08DAD4": "Read the response from $06:F4C8 plus weapon ID.",
+        "08DAD7": "A nonnegative entry takes the numerical damage branch.",
+        "08DADF": "Negative entries select a special handler."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract numerical weapon damage.",
+      "notes": {
+        "08DAE9": "A zero table result marks a zero return.",
+        "08DB02": "Subtract the damage value from the masked HP.",
+        "08DB05": "A negative result selects the lethal branch.",
+        "08DB07": "Zero is lethal too.",
+        "08DB09": "Save reduced HP on the surviving path."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare a negative return on lethal damage.",
+      "notes": {
+        "08DB28": "Clear HP.",
+        "08DB2C": "Store $FF for the return.",
+        "08DB36": "Set the raw HP high bit on the common path. A lethal numerical hit can therefore leave $80, nonzero for the later raw contact test.",
+        "08DB40": "Zero incoming horizontal velocity falls back to relative position."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the fallback side.",
+      "notes": {
+        "08DB50": "Compare incoming and receiving integer X."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Return the saved weapon outcome to flight.",
+      "notes": {
+        "08DB54": "Preserve the byte encoding of the result.",
+        "08DB70": "Restore byte A and indexes.",
+        "08DB77": "The final pull sets N and Z for the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F3AA",
+      "size": 2,
+      "meaning": "Response class three reads a relative offset of $0124. Numerically the first three response entries are 3, 5 and 10. All are at least the initial HP of three, subject to the earlier weapon eligibility and overlap checks.",
+      "refs": [
+        "01D08F",
+        "08DAB9",
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. A new shot increments zero to one and therefore takes the positive branch of an alternate scan.",
+      "refs": [
+        "039442",
+        "80D162",
+        "80D188"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Zero sets up, two flies, four dispatches shutdown. The setup visit does not submit a draw.",
+      "refs": [
+        "01D070",
+        "01D0C2",
+        "01D12B"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "During shutdown zero selects expansion, two runs the timer and four releases without expansion.",
+      "refs": [
+        "01D127",
+        "01D12E",
+        "01D14C"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position consists of fraction and little-endian integer. Spawning writes only integer X, equal to part X plus sixty. Integration consumes all three bytes.",
+      "refs": [
+        "03945B",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fraction followed by integer Y. Spawning copies only part Y. Integration subtracts upward velocity from this coordinate.",
+      "refs": [
+        "039460",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile-pool ID $12 selects $FA37 + $24. The coincident number in a stage event family does not select this routine.",
+      "refs": [
+        "039447",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The scanner clears only bit seven. Contact and weapon checks require a nonzero remaining byte. No new position submission occurs during expansion.",
+      "refs": [
+        "80D1B8",
+        "08D758",
+        "08D7A8",
+        "01D156"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Integrate first, then snap the entire range 0 through 255 to zero. A negative fraction remains active. Track four starts at 123 and moves 115 subpixels before storing zero.",
+      "refs": [
+        "01D0AF",
+        "01D0CB",
+        "00D936",
+        "00D953",
+        "01D0DD"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. Apply minus four before integration. Only a result strictly below -256 clamps and disables further acceleration.",
+      "refs": [
+        "01D0B4",
+        "00D928",
+        "01D0E7",
+        "01D0EF",
+        "01D0F3"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two bytes. Vertical decrement four at +$1E and horizontal magnitude eight at +$1F. Each can stop independently.",
+      "refs": [
+        "01D0BA",
+        "01D0BE",
+        "01D0DF",
+        "01D0F3"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle word in ordinary DBR $06. $E008 gives zero center offsets and half extents 5 by 6. $E012 gives centered half extents 12 by 12.",
+      "refs": [
+        "01D0A8",
+        "01D13E",
+        "08D76E"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount four both during flight and in the expanded state.",
+      "refs": [
+        "01D097",
+        "01D144"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP three. The contact service tests the entire byte. The weapon service first masks bit seven and may set it again.",
+      "refs": [
+        "01D093",
+        "08D754",
+        "08D79E",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Incoming weapon response row three, indexed by twice this selector.",
+      "refs": [
+        "01D08F",
+        "08DAB2",
+        "08DAB9"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe coordinate corrections. Both are zero for the foreground test, so no rectangle radius is added.",
+      "refs": [
+        "01D0F7",
+        "01D0F9",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Link to the encounter body. The part passes its own +$33 word. Setup samples body velocities once without a local ID or activation check.",
+      "refs": [
+        "039463",
+        "039465",
+        "01D0AA",
+        "01D0AC",
+        "01D0B1"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Expansion countdown loaded with twenty. The decremented values 19 through 1 attempt contact. Zero releases with no contact call.",
+      "refs": [
+        "01D148",
+        "01D152",
+        "01D154"
+      ]
+    },
+    {
+      "base": "Projectile $12 at $1318 + $40*n",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Cached initial attributes merged into +$11 before contact. Positive weapon return removes mask $0E from the current byte.",
+      "refs": [
+        "01D087",
+        "01D103",
+        "01D105",
+        "01D117"
+      ]
+    },
+    {
+      "base": "Encounter part $2A",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Direct page of the encounter body. Used to follow coordinates, inspect command four and forward a stable slot address to the projectile.",
+      "refs": [
+        "07D7F0",
+        "039489",
+        "039405",
+        "039463"
+      ]
+    },
+    {
+      "base": "Encounter part $2A",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags sampled before advancing. High bit ends the attack first. Otherwise a nonzero low-seven-bit value attempts one shot per dispatched update.",
+      "refs": [
+        "03941C",
+        "03941E",
+        "039432",
+        "039434",
+        "03918C"
+      ]
+    },
+    {
+      "base": "Encounter body $29",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Command four arms a living subtype-six part. Sequence completion clears the command. Projectile pool exhaustion leaves it untouched.",
+      "refs": [
+        "039407",
+        "03940A",
+        "039424",
+        "03943D"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CC8A",
+      "size": 8,
+      "meaning": "The record at zero-based index six selects behavior four at byte six. Eight verified action offsets in ascending subtype order are 0, 8, 2, 0, 0, 0, 4, 0.",
+      "refs": [
+        "0390E6",
+        "039107",
+        "039169"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA5B",
+      "target": "80FAF2",
+      "use": "80D1BE",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Program-bank word at $FA37 plus twice ID $12. Dispatch at $80D1BE uses the $80 mirror."
+    },
+    {
+      "at": "01D075",
+      "target": "01D07B",
+      "use": "01D072",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize and sample the linked body velocity."
+    },
+    {
+      "at": "01D077",
+      "target": "01D0C5",
+      "use": "01D072",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $02. Cull before motion and choose drag by the sign of horizontal velocity."
+    },
+    {
+      "at": "01D079",
+      "target": "01D12E",
+      "use": "01D072",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $04. Dispatch the shutdown phase."
+    },
+    {
+      "at": "01D133",
+      "target": "01D139",
+      "use": "01D130",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $00. Expand the contact rectangle and request an independent effect."
+    },
+    {
+      "at": "01D135",
+      "target": "01D152",
+      "use": "01D130",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $02. Spend the burst lifetime."
+    },
+    {
+      "at": "01D137",
+      "target": "01D15A",
+      "use": "01D130",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Byte offset $04. Reset this projectile slot."
+    },
+    {
+      "at": "01D0A6",
+      "target": "06E008",
+      "use": "01D0A5",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Small contact descriptor in normal DBR $06."
+    },
+    {
+      "at": "01D13C",
+      "target": "06E012",
+      "use": "01D13B",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Expanded contact descriptor in normal DBR $06."
+    },
+    {
+      "at": "80FBE2",
+      "target": "80FD2C",
+      "use": "80D225",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Body ID $2A selects this local wrapper."
+    },
+    {
+      "at": "0390CA",
+      "target": "0390D0",
+      "use": "0390C7",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Part setup."
+    },
+    {
+      "at": "0390CC",
+      "target": "039132",
+      "use": "0390C7",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Active part."
+    },
+    {
+      "at": "0391AB",
+      "target": "0393F8",
+      "use": "039169",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Behavior four from the subtype-six row."
+    },
+    {
+      "at": "0391AD",
+      "target": "0393F8",
+      "use": "039169",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Behavior six aliases the same action. No subtype among the eight startup rows selects six."
+    },
+    {
+      "at": "039108",
+      "target": "06CC60",
+      "use": "039107",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Indexed behavior column of eight-byte rows under DBR $06."
+    },
+    {
+      "at": "80FBE0",
+      "target": "80FD27",
+      "use": "80D225",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Body ID $29, stage $03 event 14."
+    },
+    {
+      "at": "07D767",
+      "target": "07D76D",
+      "use": "07D764",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Startup step selection."
+    },
+    {
+      "at": "08DABA",
+      "target": "06F3A4",
+      "use": "08DAB9",
+      "bank": "06",
+      "width": 2,
+      "meaning": "Base for the receiver class directory, ordinary DBR $06."
+    },
+    {
+      "at": "80D167",
+      "target": "80D1AA",
+      "use": "80D166",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Snapshot and dispatch in the projectile pool."
+    },
+    {
+      "at": "80D18B",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Shared helper."
+    },
+    {
+      "at": "80FAF3",
+      "target": "01D070",
+      "use": "80FAF2",
+      "bank": "01",
+      "width": 3,
+      "meaning": "Dispatch the Sea Canthller bubble."
+    },
+    {
+      "at": "01D0C6",
+      "target": "00D813",
+      "use": "01D0C5",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Check the pre-movement removal window."
+    },
+    {
+      "at": "01D0D0",
+      "target": "00D919",
+      "use": "01D0CF",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Subtract vertical and horizontal adjustments."
+    },
+    {
+      "at": "01D0D6",
+      "target": "00D93A",
+      "use": "01D0D5",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Subtract vertical adjustment but add horizontal adjustment."
+    },
+    {
+      "at": "01D0FC",
+      "target": "08CB5C",
+      "use": "01D0FB",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Long-call wrapper for terrain sampling."
+    },
+    {
+      "at": "01D108",
+      "target": "08D752",
+      "use": "01D107",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Gate contact on the stored slot state."
+    },
+    {
+      "at": "01D10E",
+      "target": "08D79A",
+      "use": "01D10D",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Test incoming weapon slots."
+    },
+    {
+      "at": "01D14F",
+      "target": "08E0F0",
+      "use": "01D14E",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Prepare the independent burst effect."
+    },
+    {
+      "at": "01D157",
+      "target": "08D752",
+      "use": "01D156",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Gate contact on the stored slot state."
+    },
+    {
+      "at": "01D15B",
+      "target": "00DB67",
+      "use": "01D15A",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Release the projectile slot."
+    },
+    {
+      "at": "80FD2D",
+      "target": "0390C5",
+      "use": "80FD2C",
+      "bank": "03",
+      "width": 3,
+      "meaning": "Select the linked part lifecycle."
+    },
+    {
+      "at": "039161",
+      "target": "039487",
+      "use": "039160",
+      "bank": "03",
+      "width": 2,
+      "meaning": "Follow the body."
+    },
+    {
+      "at": "03917A",
+      "target": "08D79A",
+      "use": "039179",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Test incoming weapon slots."
+    },
+    {
+      "at": "039189",
+      "target": "08D752",
+      "use": "039188",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Gate contact on the stored slot state."
+    },
+    {
+      "at": "03943A",
+      "target": "00DB1C",
+      "use": "039439",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Scan the projectile allocation range."
+    },
+    {
+      "at": "80CED0",
+      "target": "80D17C",
+      "use": "80CECF",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Alternate projectile pass."
+    },
+    {
+      "at": "80CED5",
+      "target": "80D15A",
+      "use": "80CED4",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Scan all eight projectile slots."
+    },
+    {
+      "at": "80CEEF",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Dispatch active bodies in increasing slot order."
+    },
+    {
+      "at": "80D1CE",
+      "target": "80D211",
+      "use": "80D1CD",
+      "bank": "80",
+      "width": 2,
+      "meaning": "Dispatch the body-pool parent and part."
+    },
+    {
+      "at": "08CB5D",
+      "target": "08CB60",
+      "use": "08CB5C",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Prepare the current-object sample."
+    },
+    {
+      "at": "08D7C2",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Resolve a weapon response using the projectile row."
+    },
+    {
+      "at": "80FD28",
+      "target": "07D762",
+      "use": "80FD27",
+      "bank": "07",
+      "width": 3,
+      "meaning": "Select the encounter lifecycle."
+    }
+  ],
+  "gaps": [
+    "The arithmetic replay reads ID 18 rows only, keeps the initial 24-bit coordinates and signed 8.8 speeds, negates CSV vertical speed for the upward-positive register, then applies each update without resetting to recorded values. The replay counted four horizontal snaps with live adjustment and four vertical overshoots. No active adjustment reached exactly -256. Starting at -252 should integrate -256 and retain adjustment four, then integrate -260 and store -256. No game, managed suite, pose decoder or combat replay was run.",
+    "LaunchBubble and X2ActorDispatcher capture Route.Velocity by value at creation. The native projectile reads it via +$37 on setup. The ordering agrees if velocity stays unchanged between those operations. Compare a direction change there and verify the first visible update before diagnosing a divergence.",
+    "SeaCanthllerProjectile.OnThink advances the bubble animation before its local contact check. The native contact and weapon branches can skip that advance. Compare a successful hit with a one-tick pose timer, and compare active and previously invisible shots entering the burst. The managed burst latches Visible, while native contact checks the raw status and HP bytes plus global gates. Runtime effect, special weapon reactions and actual queue pressure remain unverified."
+  ]
+}

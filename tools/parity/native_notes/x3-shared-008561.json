@@ -1,0 +1,1312 @@
+{
+  "id": "x3-shared-008561",
+  "game": "X3",
+  "title": "Transition callers and the two-byte command queue",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The stage and checkpoint helper at $00:8561 appends command $F6 with the low Y byte. Its nine assigned bank-zero JSR sites supply Y=$02 at five sites and Y=$04 at four. Eight additional verified JSR sites bring the totals to nine and eight respectively. The routine changes no stage, camera, timer or display field. Callers manage those independently. It forces byte A and indexes, leaves Y low unchanged, preserves C and V and returns X=w+2 modulo 256, A=(w+2)&$1E for input write displacement w. N clears and Z indicates a zero next displacement. At w=$1E it writes $09C0/$09C1, returns X=$20 and A=0. No supplied caller branches on this result. XSharp already models the equivalent ($F6,$02) pair in the capsule controller. A stage implementation should preserve the caller-specific parameter, the separate ($F1,$00) append at $9CFA and the local timing gates.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x3-capsule-audio.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs",
+    "XSharp.Tests/X3CapsuleHologramTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008561",
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue a fixed command with the caller parameter.",
+      "notes": {
+        "008561": "Force byte A, X and Y. No status push precedes the mode change.",
+        "008563": "Overwrite A with $F6. Low Y remains the caller argument.",
+        "008565": "Tail branch directly to the common writer. Its RTS returns to the original JSR."
+      },
+      "count": 3
+    },
+    {
+      "at": "00857D",
+      "m": 8,
+      "x": 8,
+      "role": "Write two bytes, then publish the next even cursor.",
+      "notes": {
+        "00857D": "Read write offset w from absolute low WRAM. The read cursor is not consulted.",
+        "008580": "Store the command at $09A2+w before modifying the cursor.",
+        "008583": "Copy the low parameter byte into A.",
+        "008584": "Write it immediately after the command.",
+        "008588": "The second INX leaves X=(w+2) modulo 256.",
+        "008589": "Copy the unmasked X to A.",
+        "00858A": "Mask A to the next even offset within 32 bytes. This sets N and Z without changing C.",
+        "00858C": "Publish the masked cursor. X still holds the unmasked increment.",
+        "00858F": "Return byte A equal to the published offset. No success flag is produced."
+      },
+      "count": 10
+    },
+    {
+      "at": "008567",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the adjacent fixed-command entry.",
+      "notes": {
+        "008567": "Force byte widths.",
+        "008569": "Select $F0 and retain the low Y parameter.",
+        "00856B": "Branch to the writer using the original short-call return address."
+      },
+      "count": 3
+    },
+    {
+      "at": "008579",
+      "m": 8,
+      "x": 8,
+      "role": "Supply a zero parameter while keeping the caller command.",
+      "notes": {
+        "008579": "Use byte widths without saving status.",
+        "00857B": "Clear Y, then fall through to $857D. The A command comes from the caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "00856D",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the long-call interface with the short fixed-command entry.",
+      "notes": {
+        "00856D": "Push both indexes at the incoming width. The shown $00:CAD5 caller uses byte indexes.",
+        "00856F": "Preserve the entry mode and carry.",
+        "008570": "Narrow for the writer.",
+        "008572": "The caller supplies both command and parameter.",
+        "008575": "Restore status before pulling either index."
+      },
+      "count": 6
+    },
+    {
+      "at": "008576",
+      "m": 8,
+      "x": 8,
+      "role": "Return through the long-call wrapper.",
+      "notes": {
+        "008576": "Restore Y using the original index width.",
+        "008577": "Restore X and set N and Z from it.",
+        "008578": "RTL balances the wrapper caller. The low A byte still contains the next cursor."
+      },
+      "count": 3
+    },
+    {
+      "at": "00CAD1",
+      "m": 8,
+      "x": 8,
+      "role": "Show one caller of the parameterized long interface.",
+      "notes": {
+        "00CAD1": "Set Y to $FF.",
+        "00CAD3": "Select $FE.",
+        "00CAD5": "Call the status-preserving wrapper with the complete bank byte.",
+        "00CAD9": "Read a local byte immediately after returning."
+      },
+      "count": 4
+    },
+    {
+      "at": "0083FD",
+      "m": 8,
+      "x": 16,
+      "role": "Establish the command storage size and both cursor resets.",
+      "notes": {
+        "0083FD": "Load the largest byte index of a 32-byte region.",
+        "008400": "Clear one byte of the record area.",
+        "008404": "Repeat while the decremented word index is nonnegative.",
+        "008406": "Clear the producer index.",
+        "008409": "Clear the consumer index."
+      },
+      "count": 6
+    },
+    {
+      "at": "008641",
+      "m": 8,
+      "x": 8,
+      "role": "Separate display dimming from the queue operation.",
+      "notes": {
+        "008641": "The helper overwrites both indexes regardless of the queue result.",
+        "008645": "Use a unit decrement.",
+        "008649": "Read display state through the current direct page.",
+        "00864D": "A zero low nibble bypasses the decrement.",
+        "00864F": "Use direct-page scratch for the decrement.",
+        "008656": "If subtraction produces a negative byte, replace it with zero.",
+        "00865A": "Write back the display state.",
+        "00865D": "Call the delay service with the value from X.",
+        "008660": "Recheck the low nibble."
+      },
+      "count": 17
+    },
+    {
+      "at": "008662",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the display-state transition.",
+      "notes": {
+        "008664": "Write $80 to D+$B4.",
+        "008666": "Continue through the separate task service."
+      },
+      "count": 3
+    },
+    {
+      "at": "009CDE",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a life-cycle countdown or a nonzero transition signal.",
+      "notes": {
+        "009CE0": "Expiry skips the intermediate update calls and goes straight to the enqueue sequence.",
+        "009CEE": "With time remaining, inspect the explicit transition signal.",
+        "009CF1": "A zero signal defers both writes.",
+        "009CF3": "Select parameter four.",
+        "009CF5": "Enqueue ($F6,$04) on either admitted path.",
+        "009CF8": "Discard the returned cursor by loading $F1.",
+        "009CFA": "Append ($F1,$00) as a separate operation without waiting on the reader.",
+        "009CFF": "Run the independent delay service with A=4.",
+        "009D02": "Reload the signal, so the branch reflects a fresh read.",
+        "009D05": "Test the signal sign independently of queue flags."
+      },
+      "count": 16
+    },
+    {
+      "at": "009D79",
+      "m": 8,
+      "x": 8,
+      "role": "Identify stage substeps that start and finish a local delay.",
+      "notes": {
+        "009D79": "Use a direct-page substep byte as the table offset.",
+        "009D7B": "The indexed jump loads a program-bank word without scaling X."
+      },
+      "count": 2
+    },
+    {
+      "at": "009DA2",
+      "m": 8,
+      "x": 8,
+      "role": "Start a separate 60-visit timer after enqueueing.",
+      "notes": {
+        "009DA2": "Clear the transition byte.",
+        "009DA7": "Set the next substep to two.",
+        "009DAB": "Enqueue ($F6,$02) with the adjacent immediate Y.",
+        "009DAE": "Overwrite the returned cursor with 60.",
+        "009DB0": "Seed a byte timer in the caller. No queue operation sets this delay."
+      },
+      "count": 8
+    },
+    {
+      "at": "009DB3",
+      "m": 8,
+      "x": 8,
+      "role": "Observe the next stage substep after the request.",
+      "notes": {
+        "009DB5": "Return to the previous RTS until the byte reaches zero.",
+        "009DB9": "Set the next substep to four.",
+        "009DBD": "Refresh the timer.",
+        "009DBF": "Only after expiry run the separate display transition.",
+        "009DC2": "Clear $09D1, a byte distinct from both ring cursors."
+      },
+      "count": 9
+    },
+    {
+      "at": "009ECA",
+      "m": 8,
+      "x": 8,
+      "role": "Use the sign of a route flag for the completion exit.",
+      "notes": {
+        "009ED5": "Set both update flags before the route test.",
+        "009EDE": "Reload the route byte after services.",
+        "009EE1": "Reject the enqueue when bit 7 is clear.",
+        "009EE5": "Enqueue ($F6,$02) on a negative route byte.",
+        "009EE8": "Dim the display with no test of the returned offset.",
+        "009EEB": "Reset the adjacent control byte.",
+        "009EF4": "Clear outer route state after cleanup.",
+        "009EF6": "Clear the phase as well."
+      },
+      "count": 18
+    },
+    {
+      "at": "00A0A5",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the saved-stage substep table.",
+      "notes": {
+        "00A0A7": "Select a word by even direct-page byte offset. Substeps zero and eight both issue a parameter-two request."
+      },
+      "count": 2
+    },
+    {
+      "at": "00A0B4",
+      "m": 8,
+      "x": 8,
+      "role": "Save the route pair and request a delayed switch.",
+      "notes": {
+        "00A0B6": "Set substep two.",
+        "00A0BB": "Save $1FAE at $00E0.",
+        "00A0C1": "Save $1FB5 at $00E1.",
+        "00A0C6": "Enqueue ($F6,$02) after both saves.",
+        "00A0C9": "Discard the returned cursor.",
+        "00A0CB": "Load 60 without consuming the first tick."
+      },
+      "count": 11
+    },
+    {
+      "at": "00A0CE",
+      "m": 8,
+      "x": 8,
+      "role": "Defer the next step independently of the queue reader.",
+      "notes": {
+        "00A0D0": "Keep returning while the local timer remains nonzero.",
+        "00A0D4": "Select substep four.",
+        "00A0D8": "Reload the byte timer at expiry.",
+        "00A0DA": "Clear the control byte, leaving the cursors intact."
+      },
+      "count": 11
+    },
+    {
+      "at": "00A144",
+      "m": 8,
+      "x": 8,
+      "role": "Check for permission to restore the saved stage.",
+      "notes": {
+        "00A14F": "After the update call, set the same flags as the other exit.",
+        "00A15B": "Only a negative $1F36 branches to the next command.",
+        "00A15D": "Otherwise return without publishing a record."
+      },
+      "count": 10
+    },
+    {
+      "at": "00A15E",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the second request before restoring the saved pair.",
+      "notes": {
+        "00A160": "Enqueue ($F6,$02) before the restore.",
+        "00A163": "Enter the independent display transition.",
+        "00A16C": "Restore $1FAE.",
+        "00A172": "Restore $1FB5.",
+        "00A175": "Transfer to the reload path."
+      },
+      "count": 9
+    },
+    {
+      "at": "00AD73",
+      "m": 8,
+      "x": 8,
+      "role": "Publish after setting a longer local delay.",
+      "notes": {
+        "00AD76": "A nonzero $0060 skips the command and all setup.",
+        "00AD7A": "Advance the substep by a total of two.",
+        "00AD80": "Clear bit 2 in $00C1.",
+        "00AD85": "Seed 180 in the local timer.",
+        "00AD89": "Enqueue ($F6,$02) after seeding the timer.",
+        "00AD8C": "Return directly. The gated return can also arrive without a command."
+      },
+      "count": 12
+    },
+    {
+      "at": "00AD8D",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the independent 180-visit count.",
+      "notes": {
+        "00AD8F": "Only expiry selects the phase change.",
+        "00AD94": "A waiting visit ends through the usual service."
+      },
+      "count": 4
+    },
+    {
+      "at": "00AD97",
+      "m": 8,
+      "x": 8,
+      "role": "Advance at delay expiry.",
+      "notes": {
+        "00AD99": "The second increment advances the phase by two in total.",
+        "00AD9B": "Reset the substep.",
+        "00AD9D": "Dim the display after the longer interval."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C55F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose whether the stage selector will enqueue.",
+      "notes": {
+        "00C568": "Decrement the selector count.",
+        "00C56A": "Only a zero result reaches the parameter-four path.",
+        "00C56E": "Otherwise repeat at local offset two."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C571",
+      "m": 8,
+      "x": 8,
+      "role": "Enqueue with the stage-selector direct page installed.",
+      "notes": {
+        "00C57A": "Use D=0 for the first service.",
+        "00C57D": "Pass eight to a separate delay routine.",
+        "00C583": "Set D=$1E58 before the enqueue.",
+        "00C586": "Enqueue ($F6,$04) through absolute addressing with D still at $1E58.",
+        "00C589": "Replace the cursor with six.",
+        "00C58B": "Advance the selector state at $1E5A."
+      },
+      "count": 13
+    },
+    {
+      "at": "00C1C8",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the final route countdown.",
+      "notes": {
+        "00C1CA": "Seed the slot-local countdown to 90.",
+        "00C1CE": "Select offset $12 in the global control byte.",
+        "00C1D1": "Submit the current slot."
+      },
+      "count": 6
+    },
+    {
+      "at": "00C1D6",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for zero before publishing and installing the selected stage.",
+      "notes": {
+        "00C1D8": "Nonzero ticks skip both the command and the route changes.",
+        "00C1DC": "Enqueue ($F6,$04) when the byte reaches zero.",
+        "00C1E2": "Change D to zero only after the writer returns.",
+        "00C1E3": "Dim the display.",
+        "00C1E9": "Resume with D=$0D18.",
+        "00C1ED": "Set the active stage from $0D3E.",
+        "00C1F2": "Write four to the global phase.",
+        "00C1FB": "Finish clearing the three substep bytes.",
+        "00C1FE": "Both paths finish with submission."
+      },
+      "count": 18
+    },
+    {
+      "at": "00EF94",
+      "m": 8,
+      "x": 8,
+      "role": "Test both input masks before selecting dismissal.",
+      "notes": {
+        "00EF99": "Any masked bit in $00A9 chooses dismissal.",
+        "00EFA0": "With neither mask active, return without changing the substep.",
+        "00EFA4": "Write offset six for the next dispatch. No command is sent in this block."
+      },
+      "count": 9
+    },
+    {
+      "at": "00EFA7",
+      "m": 8,
+      "x": 8,
+      "role": "Publish at the start of stage-selector dismissal.",
+      "notes": {
+        "00EFA9": "Enqueue ($F6,$04) for offset six.",
+        "00EFAC": "Save the current D without branching on the result.",
+        "00EFB1": "Run display dimming with D=0.",
+        "00EFB6": "Set mask seven at $00A3.",
+        "00EFBC": "Restore the caller direct page.",
+        "00EFC3": "Finish clearing the first four local bytes."
+      },
+      "count": 16
+    },
+    {
+      "at": "00BECF",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the direct page for the route countdown.",
+      "notes": {
+        "00BED2": "D=$0D18. The table uses a global substep read by absolute address.",
+        "00BED6": "Call the handler in bank zero using the raw even offset."
+      },
+      "count": 4
+    },
+    {
+      "at": "00C1BC",
+      "m": 8,
+      "x": 8,
+      "role": "Qualify the 90-count initialization.",
+      "notes": {
+        "00C1BE": "Only a negative local byte reaches $C1C8.",
+        "00C1C4": "Otherwise decrement this byte after the intervening service.",
+        "00C1C6": "Skip the new timer setup on this path."
+      },
+      "count": 5
+    },
+    {
+      "at": "00EEEE",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the stage dismissal context and entry widths.",
+      "notes": {
+        "00EEF0": "Force byte A and indexes.",
+        "00EEF5": "Set D=$1E58.",
+        "00EEF8": "Index the local word table by +$01 without scaling it."
+      },
+      "count": 7
+    },
+    {
+      "at": "008E2D",
+      "m": 8,
+      "x": 8,
+      "role": "Check another parameter-two setup sequence.",
+      "notes": {
+        "008E2F": "Enqueue ($F6,$02).",
+        "008E32": "Clear $09D1 without resetting either cursor.",
+        "008E35": "Explicitly replace the returned X with zero."
+      },
+      "count": 5
+    },
+    {
+      "at": "008F9C",
+      "m": 8,
+      "x": 8,
+      "role": "Observe the direct display tail call.",
+      "notes": {
+        "008F9E": "Enqueue ($F6,$04).",
+        "008FA1": "Tail jump into the display routine, which reloads X and Y."
+      },
+      "count": 3
+    },
+    {
+      "at": "008FE0",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a selector after an independent enqueue.",
+      "notes": {
+        "008FE2": "Enqueue ($F6,$02).",
+        "008FE5": "Read a local selection instead of using the returned byte.",
+        "008FE9": "Double that selection for the following program-bank word table."
+      },
+      "count": 6
+    },
+    {
+      "at": "00953D",
+      "m": 8,
+      "x": 8,
+      "role": "Observe a register-setup caller.",
+      "notes": {
+        "00953F": "Enqueue ($F6,$02).",
+        "009544": "A fresh immediate supplies the register value.",
+        "009549": "Write a separate control byte."
+      },
+      "count": 6
+    },
+    {
+      "at": "00AA42",
+      "m": 8,
+      "x": 8,
+      "role": "Follow a parameter-two caller that switches direct pages.",
+      "notes": {
+        "00AA44": "Enqueue ($F6,$02).",
+        "00AA4A": "Install D=0 after the append.",
+        "00AA4B": "Run the independent display routine.",
+        "00AA5A": "Install D=$0D18 after the next service."
+      },
+      "count": 11
+    },
+    {
+      "at": "00EBCB",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the repeated two-request pattern.",
+      "notes": {
+        "00EBCD": "Enqueue ($F6,$04) on the admitted path.",
+        "00EBD0": "Load a new command.",
+        "00EBD2": "Append ($F1,$00), as at $009CFA.",
+        "00EBD6": "Restore saved processor status separately from the queue calls."
+      },
+      "count": 6
+    },
+    {
+      "at": "00EE9C",
+      "m": 8,
+      "x": 8,
+      "role": "Check another stored-D dismissal path.",
+      "notes": {
+        "00EE9E": "Enqueue ($F6,$04).",
+        "00EEA5": "Set D to zero.",
+        "00EEA6": "Use the display transition.",
+        "00EEB1": "Restore the original D."
+      },
+      "count": 11
+    },
+    {
+      "at": "00EEC5",
+      "m": 8,
+      "x": 8,
+      "role": "Check the neighboring parameter-four path.",
+      "notes": {
+        "00EEC7": "Enqueue ($F6,$04).",
+        "00EECF": "Dim with D zero.",
+        "00EED2": "Restore the saved direct page."
+      },
+      "count": 7
+    },
+    {
+      "at": "05C88D",
+      "m": 8,
+      "x": 8,
+      "role": "Cross-check an equivalent pair from the capsule controller.",
+      "notes": {
+        "05C88D": "Load parameter two.",
+        "05C88F": "Use command $F6 explicitly.",
+        "05C891": "Use the long wrapper with the same ($F6,$02) input pair."
+      },
+      "count": 4
+    },
+    {
+      "at": "088409",
+      "m": 8,
+      "x": 8,
+      "role": "Trace the CPU consumer of the fixed command in the relocated routine.",
+      "notes": {
+        "088409": "ROM $08:8409 corresponds to execution at $7E:2409. All branches here are relative.",
+        "08840E": "Compare the reader with the published writer.",
+        "088411": "Equal offsets return immediately even if an outstanding write has wrapped.",
+        "08841A": "A handshake mismatch also returns without advancing the reader.",
+        "08841D": "Publish the incremented handshake byte.",
+        "088424": "Write the queued parameter to $2141.",
+        "08842C": "An unsigned $F6 does not take this branch.",
+        "088430": "An unsigned $F6 is below $FE, so take the parameter-forwarding branch."
+      },
+      "count": 16
+    },
+    {
+      "at": "08843C",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the accepted CPU command and advance one pair.",
+      "notes": {
+        "08843C": "Runtime $7E:243C. The $F6 branch clears $2142.",
+        "08843F": "Forward the same parameter to $2143.",
+        "088442": "Write the command byte to $2140 after the parameter writes.",
+        "088448": "Mask the advanced reader to an even offset within the same area.",
+        "08844A": "Publish the new reader.",
+        "08844D": "Return without looping over any additional pending pairs."
+      },
+      "count": 9
+    },
+    {
+      "at": "088027",
+      "m": 8,
+      "x": 8,
+      "role": "Verify that delivery can be deferred by the interrupt scheduler.",
+      "notes": {
+        "088027": "The copied code executes at $7E:2027 with DBR $06.",
+        "08802D": "Either nonzero inhibit byte skips this call.",
+        "08802F": "At runtime $7E:202F, operand $2409 refers to the copied consumer in bank $7E.",
+        "088034": "Both paths set $09CE to $FF.",
+        "088037": "Clear the second inhibit byte."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2+2*i",
+      "size": 1,
+      "meaning": "Command byte for record i in 0..15. The short entry supplies $F6. The writer uses the incoming index before masking the increment.",
+      "refs": [
+        "008563",
+        "008580",
+        "008400",
+        "088427"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A3+2*i",
+      "size": 1,
+      "meaning": "Parameter byte for record i. The nine reviewed callers supply two or four in Y. Only the separate $8579 entry forces zero.",
+      "refs": [
+        "008584",
+        "00857B",
+        "088421",
+        "088424",
+        "08843F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Write displacement. Normal writes move from zero to two through $1E then wrap. The returned byte is the next displacement.",
+      "refs": [
+        "008406",
+        "00857D",
+        "00858A",
+        "00858C",
+        "08840E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D4",
+      "size": 1,
+      "meaning": "Read displacement. Equality with the write displacement suppresses delivery. A single accepted record advances it by two modulo 32.",
+      "refs": [
+        "008409",
+        "08840B",
+        "088411",
+        "088448",
+        "08844A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Control byte independently cleared by several callers. Clearing it does not reset either cursor.",
+      "refs": [
+        "009DC2",
+        "009EEB",
+        "00A0DA",
+        "00A166",
+        "008E32"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the remaining countdown on the life-cycle path. Its sign is rechecked after two appends and the delay.",
+      "refs": [
+        "009CEE",
+        "009CF1",
+        "009D02",
+        "009D05"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Bit 7 gates a stage exit and the saved-stage restore. Neither branch tests a ring cursor.",
+      "refs": [
+        "009EDE",
+        "009EE1",
+        "00A158",
+        "00A15B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E0",
+      "size": 2,
+      "meaning": "Temporary pair saved from $1FAE and $1FB5 before the first enqueue and restored after the second.",
+      "refs": [
+        "00A0BB",
+        "00A0C1",
+        "00A169",
+        "00A16F"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Unscaled substep byte for two stage dispatch tables. Distinct from the absolute index $09D3.",
+      "refs": [
+        "009D79",
+        "009DA7",
+        "00A0A5",
+        "00A0B6"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Two transition paths start a count of 60 after the parameter-two command. Its first decrement is a later substep.",
+      "refs": [
+        "009DB0",
+        "009DB3",
+        "00A0CB",
+        "00A0CE"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$DE",
+      "size": 1,
+      "meaning": "Independent 180-count loaded before the parameter-two call at $AD89.",
+      "refs": [
+        "00AD85",
+        "00AD8D"
+      ]
+    },
+    {
+      "base": "Selector D=$1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "The input test writes offset six. The next selected entry appends parameter four and later clears the local state.",
+      "refs": [
+        "00EEF6",
+        "00EFA4",
+        "00EFBF"
+      ]
+    },
+    {
+      "base": "Route D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "A negative byte enables a reset to 90. Offset $12 decrements it and emits parameter four only on zero.",
+      "refs": [
+        "00C1BC",
+        "00C1CA",
+        "00C1D6",
+        "00C1D8"
+      ]
+    },
+    {
+      "base": "Display direct page",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Low nibble is checked before subtracting the local decrement. Display dimming finishes with $80 independently of queue acceptance.",
+      "refs": [
+        "008649",
+        "00865A",
+        "008664"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFFFE",
+      "size": 1,
+      "meaning": "Expected handshake value. A mismatch prevents the consumer from committing either command or new reader.",
+      "refs": [
+        "088416",
+        "08841A",
+        "08841D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Task gate for delivery. Either this byte or $09D0 can inhibit one consumer call.",
+      "refs": [
+        "088027",
+        "08802D",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D0",
+      "size": 1,
+      "meaning": "Second inhibit byte. It is cleared after testing the two gates.",
+      "refs": [
+        "08802A",
+        "088037"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009D7E",
+      "width": 2,
+      "bank": "00",
+      "target": "009DA2",
+      "use": "009D7B",
+      "meaning": "Substep zero queues the command and seeds the delay."
+    },
+    {
+      "at": "009D80",
+      "width": 2,
+      "bank": "00",
+      "target": "009DB3",
+      "use": "009D7B",
+      "meaning": "Substep two starts the decrement on a later visit."
+    },
+    {
+      "at": "00A0AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0B4",
+      "use": "00A0A7",
+      "meaning": "Save stage bytes and begin the delay."
+    },
+    {
+      "at": "00A0AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0CE",
+      "use": "00A0A7",
+      "meaning": "Wait for the first timer."
+    },
+    {
+      "at": "00A0AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0E6",
+      "use": "00A0A7",
+      "meaning": "Continue into camera processing."
+    },
+    {
+      "at": "00A0B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A12A",
+      "use": "00A0A7",
+      "meaning": "Advance to the final substep."
+    },
+    {
+      "at": "00A0B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A144",
+      "use": "00A0A7",
+      "meaning": "Wait for a negative exit signal before restoring stage bytes."
+    },
+    {
+      "at": "00BF13",
+      "width": 2,
+      "bank": "00",
+      "target": "00C1BC",
+      "use": "00BED6",
+      "meaning": "Substep $10 can seed the 90-count."
+    },
+    {
+      "at": "00BF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00C1D6",
+      "use": "00BED6",
+      "meaning": "Substep $12 decrements the timer and calls $8561 only on expiry."
+    },
+    {
+      "at": "00EF1F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF27",
+      "use": "00EEF8",
+      "meaning": "Initialize the selector."
+    },
+    {
+      "at": "00EF21",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF83",
+      "use": "00EEF8",
+      "meaning": "Prepare the input substep."
+    },
+    {
+      "at": "00EF23",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF94",
+      "use": "00EEF8",
+      "meaning": "Evaluate the two input masks."
+    },
+    {
+      "at": "00EF25",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFA7",
+      "use": "00EEF8",
+      "meaning": "Enqueue on dismissal."
+    },
+    {
+      "at": "009D86",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Substep $08 selects the shared exit test."
+    },
+    {
+      "at": "009D8E",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Substep $10 selects the shared exit test."
+    },
+    {
+      "at": "009D94",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Substep $16 selects the shared exit test."
+    },
+    {
+      "at": "009D9A",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Substep $1C selects the shared exit test."
+    },
+    {
+      "at": "009DA0",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Substep $22 selects the shared exit test."
+    },
+    {
+      "at": "008FEC",
+      "width": 2,
+      "bank": "00",
+      "target": "008FF2",
+      "use": "008FE9",
+      "meaning": "One of three neighboring selection targets reached after the queue call."
+    },
+    {
+      "at": "008FEE",
+      "width": 2,
+      "bank": "00",
+      "target": "008FFE",
+      "use": "008FE9",
+      "meaning": "One of three neighboring selection targets reached after the queue call."
+    },
+    {
+      "at": "008FF0",
+      "width": 2,
+      "bank": "00",
+      "target": "009031",
+      "use": "008FE9",
+      "meaning": "One of three neighboring selection targets reached after the queue call."
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "ROM holds the word $2409. Execution in bank $7E selects the copy of $08:8409."
+    },
+    {
+      "at": "008573",
+      "width": 2,
+      "bank": "00",
+      "target": "00857D",
+      "use": "008572",
+      "meaning": "The caller supplies both command and parameter."
+    },
+    {
+      "at": "00CAD6",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "00CAD5",
+      "meaning": "Call the status-preserving wrapper with the complete bank byte."
+    },
+    {
+      "at": "00865E",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00865D",
+      "meaning": "Call the delay service with the value from X."
+    },
+    {
+      "at": "008667",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008666",
+      "meaning": "Continue through the separate task service."
+    },
+    {
+      "at": "009CF6",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "009CF5",
+      "meaning": "Enqueue ($F6,$04) on either admitted path."
+    },
+    {
+      "at": "009CFB",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "009CFA",
+      "meaning": "Append ($F1,$00) as a separate operation without waiting on the reader."
+    },
+    {
+      "at": "009D00",
+      "width": 2,
+      "bank": "00",
+      "target": "0081C0",
+      "use": "009CFF",
+      "meaning": "Run the independent delay service with A=4."
+    },
+    {
+      "at": "009DAC",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "009DAB",
+      "meaning": "Enqueue ($F6,$02) with the adjacent immediate Y."
+    },
+    {
+      "at": "009DC0",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009DBF",
+      "meaning": "Only after expiry run the separate display transition."
+    },
+    {
+      "at": "009EE6",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "009EE5",
+      "meaning": "Enqueue ($F6,$02) on a negative route byte."
+    },
+    {
+      "at": "009EE9",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "009EE8",
+      "meaning": "Dim the display with no test of the returned offset."
+    },
+    {
+      "at": "00A0C7",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00A0C6",
+      "meaning": "Enqueue ($F6,$02) after both saves."
+    },
+    {
+      "at": "00A161",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00A160",
+      "meaning": "Enqueue ($F6,$02) before the restore."
+    },
+    {
+      "at": "00A164",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00A163",
+      "meaning": "Enter the independent display transition."
+    },
+    {
+      "at": "00A176",
+      "width": 2,
+      "bank": "00",
+      "target": "009A85",
+      "use": "00A175",
+      "meaning": "Transfer to the reload path."
+    },
+    {
+      "at": "00AD8A",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00AD89",
+      "meaning": "Enqueue ($F6,$02) after seeding the timer."
+    },
+    {
+      "at": "00AD95",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00AD94",
+      "meaning": "A waiting visit ends through the usual service."
+    },
+    {
+      "at": "00AD9E",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00AD9D",
+      "meaning": "Dim the display after the longer interval."
+    },
+    {
+      "at": "00C57E",
+      "width": 2,
+      "bank": "00",
+      "target": "0081C0",
+      "use": "00C57D",
+      "meaning": "Pass eight to a separate delay routine."
+    },
+    {
+      "at": "00C587",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00C586",
+      "meaning": "Enqueue ($F6,$04) through absolute addressing with D still at $1E58."
+    },
+    {
+      "at": "00C1D2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00C1D1",
+      "meaning": "Submit the current slot."
+    },
+    {
+      "at": "00C1DD",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00C1DC",
+      "meaning": "Enqueue ($F6,$04) when the byte reaches zero."
+    },
+    {
+      "at": "00C1E4",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00C1E3",
+      "meaning": "Dim the display."
+    },
+    {
+      "at": "00C1FF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "00C1FE",
+      "meaning": "Both paths finish with submission."
+    },
+    {
+      "at": "00EFAA",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00EFA9",
+      "meaning": "Enqueue ($F6,$04) for offset six."
+    },
+    {
+      "at": "00EFB2",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EFB1",
+      "meaning": "Run display dimming with D=0."
+    },
+    {
+      "at": "008E30",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "008E2F",
+      "meaning": "Enqueue ($F6,$02)."
+    },
+    {
+      "at": "008F9F",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "008F9E",
+      "meaning": "Enqueue ($F6,$04)."
+    },
+    {
+      "at": "008FA2",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008FA1",
+      "meaning": "Tail jump into the display routine, which reloads X and Y."
+    },
+    {
+      "at": "008FE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "008FE2",
+      "meaning": "Enqueue ($F6,$02)."
+    },
+    {
+      "at": "009540",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00953F",
+      "meaning": "Enqueue ($F6,$02)."
+    },
+    {
+      "at": "00AA45",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00AA44",
+      "meaning": "Enqueue ($F6,$02)."
+    },
+    {
+      "at": "00AA4C",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00AA4B",
+      "meaning": "Run the independent display routine."
+    },
+    {
+      "at": "00EBCE",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00EBCD",
+      "meaning": "Enqueue ($F6,$04) on the admitted path."
+    },
+    {
+      "at": "00EBD3",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00EBD2",
+      "meaning": "Append ($F1,$00), as at $009CFA."
+    },
+    {
+      "at": "00EE9F",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00EE9E",
+      "meaning": "Enqueue ($F6,$04)."
+    },
+    {
+      "at": "00EEA7",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EEA6",
+      "meaning": "Use the display transition."
+    },
+    {
+      "at": "00EEC8",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00EEC7",
+      "meaning": "Enqueue ($F6,$04)."
+    },
+    {
+      "at": "00EED0",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EECF",
+      "meaning": "Dim with D zero."
+    },
+    {
+      "at": "05C892",
+      "width": 3,
+      "bank": "00",
+      "target": "00856D",
+      "use": "05C891",
+      "meaning": "Use the long wrapper with the same ($F6,$02) input pair."
+    }
+  ],
+  "gaps": [
+    "The 16-record writer does not check for a full ring. Sixteen uninterrupted appends from equal cursors would restore equality, which the consumer treats as empty. No observed runtime queue saturation is claimed.",
+    "The nine JSRs use the bank-zero addresses in the assignment. The same bytes are visible in the $80 mirror. The separate NMI call uses runtime program bank $7E and low-WRAM mirrors in DBR $06. The short writer itself assumes a DBR mapping low WRAM.",
+    "This trace ends at CPU command delivery. The parameter meaning on the receiving processor, actual interrupt timing and event reachability were not measured."
+  ]
+}

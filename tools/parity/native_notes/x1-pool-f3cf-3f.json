@@ -1,0 +1,1365 @@
+{
+  "id": "x1-pool-f3cf-3f",
+  "game": "X1",
+  "summary": "No static family 1 placement selects $3F. The source at $88:84B0 first checks three veto bytes and player contact, then requests a slot through $82:82D3. Only successful allocation sets player state and latch to $1E and retires the source directly. The child keeps sampling player coordinates and tests the shared latch only after its phase runs. Starting at 300, the first negative timer occurs on active update 301 if $0BE3 stays zero, or 28 if it stays nonzero. At either boundary $0C32 can defer release. The countdown continues while deferred. The upstream emitter uses the eight-slot projectile pool and a bit-zero marker to request $2F. That projectile tests the player against its zero-offset descriptor with half-extents (8,8). Touching edges pass the inclusive comparisons. It can survive a failed $3F request if still visible. The X1 stage $09 event review identifies the dynamic family 3 actor $69. Its phase four, substate two selects this emitter. The player-state helper names agree with the shared lock and unlock entries in XSharp research.",
+  "title": "Player lock via projectile $2F and family 1 overlay $3F",
+  "sources": [
+    "tools/parity/native_dispatch.py",
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "docs/parity/x1-capsule-acquisition.md",
+    "docs/parity/x1-capsule-player-source.json",
+    "tools/parity/extract_x1_capsule_player.py",
+    "docs/levels/x1-09-event-writer.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Install the normal data bank.",
+      "notes": {
+        "80801B": "Prepare bank $86.",
+        "80801E": "PLB establishes the normal data bank. The indirect calls use program bank $80."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk family 1 slots from $1928 up to $1D08 exclusive.",
+      "notes": {
+        "80D360": "Set D to the current record.",
+        "80D361": "Select narrow registers before dispatch.",
+        "80D365": "Skip empty records.",
+        "80D369": "Reset bit 7 of +$0E before the handler.",
+        "80D36B": "Read +$0A and double the byte for the $F3CF table.",
+        "80D36F": "Call the bank $80 bridge through the indexed word.",
+        "80D375": "Advance D by $20 for each of the 31 slots."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative pass with a high-bit activity filter.",
+      "notes": {
+        "80D386": "Force M8 and X8.",
+        "80D38A": "Empty slots skip both actions.",
+        "80D38C": "Nonzero slots with bit 7 clear skip the actor call.",
+        "80D390": "Clear bit 7 of +$0E before the call.",
+        "80D396": "Use the same word as the normal pass for this ID.",
+        "80D399": "Continue at the common slot increment."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional position check and slot increment.",
+      "notes": {
+        "80D39D": "Skip the position check unless +$0E bit 7 was set.",
+        "80D39F": "Call the common camera-relative check.",
+        "80D3A6": "Advance to the next $20-byte slot.",
+        "80D3AC": "Re-enter while below the end address."
+      }
+    },
+    {
+      "at": "80F586",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for family 1 ID $3F.",
+      "notes": {
+        "80F586": "Long call with the selected slot in D.",
+        "80F58A": "Return to the calling slot loop."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the pass in the main scheduler.",
+      "notes": {
+        "80D293": "Read the family 1 filter byte.",
+        "80D296": "Zero selects the ordinary pass.",
+        "80D298": "Otherwise update high-bit slots only.",
+        "80D29B": "Skip the other call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unfiltered path.",
+      "notes": {
+        "80D29D": "Run the ordinary pass."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first unused family 1 slot.",
+      "notes": {
+        "8282D5": "Start at the first direct page.",
+        "8282D8": "Read occupancy and phase as one word.",
+        "8282DB": "Both bytes must be zero.",
+        "8282E3": "Stop before the next pool.",
+        "8282EA": "No slot returns A8 = 1 and Z clear, with indexes still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the slot in X.",
+      "notes": {
+        "82833B": "Set M and Z, leaving both indexes wide."
+      }
+    },
+    {
+      "at": "88E364",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run a phase before applying the two lifetime gates.",
+      "notes": {
+        "88E364": "Read a byte offset from +$01.",
+        "88E366": "Use a bank $88 word table. Both routines return with an eight-bit accumulator.",
+        "88E36E": "Zero low-seven-bit player health forces release even when bit 7 is set.",
+        "88E373": "Survival additionally requires nonzero $0C16.",
+        "88E375": "Tail-call the common release routine."
+      }
+    },
+    {
+      "at": "88E379",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving slot.",
+      "notes": {
+        "88E379": "Tail-call the common camera position check."
+      }
+    },
+    {
+      "at": "88E381",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, attach to the player and seed a timer.",
+      "notes": {
+        "88E383": "Choose sequence $0D using the selector inherited from the spawner.",
+        "88E389": "Advance to the active offset $02.",
+        "88E390": "Copy the integer player X word.",
+        "88E395": "Copy the integer player Y word.",
+        "88E39A": "Seed the countdown with 300. No decrement on this update.",
+        "88E39C": "Narrow A before returning to the common checks."
+      }
+    },
+    {
+      "at": "88E39F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the player and conditionally subtract ten.",
+      "notes": {
+        "88E3A4": "Refresh X every active call.",
+        "88E3A9": "Refresh Y every active call.",
+        "88E3B0": "Zero $0BE3 skips the optional subtraction.",
+        "88E3B6": "Set carry for an exact word subtraction.",
+        "88E3BC": "A negative result goes straight to expiry. A nonnegative result still incurs the ordinary decrement."
+      }
+    },
+    {
+      "at": "88E3BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Always decrement unless the preceding subtraction already went negative.",
+      "notes": {
+        "88E3BE": "Normalize M16. The direct branch arrives with M8 and the subtraction path arrives with M16.",
+        "88E3C0": "Subtract one more.",
+        "88E3C4": "Only a negative result triggers expiry. Zero survives.",
+        "88E3C6": "Jump to the common continuation with A still wide."
+      }
+    },
+    {
+      "at": "8884D8",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Dynamic family 1 allocation.",
+      "notes": {
+        "8884D8": "Request a $20-byte slot in the $1928 pool. The allocator returns with X16 and M8."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the slot.",
+      "notes": {
+        "82839A": "Clear both occupancy and phase.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear position and sequence flags. The timer is left in memory until the next initialization."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check a surviving record against camera coordinates.",
+      "notes": {
+        "8280C3": "Reject an X offset outside [-32,287].",
+        "8280D2": "An in-range Y offset is [-16,239].",
+        "8280D6": "Out of bounds clears +$0E without freeing the effect."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-range path.",
+      "notes": {
+        "8280DD": "Write $81.",
+        "8280E7": "Continue through a bank $82 word indexed by +$12 or offset ten."
+      }
+    },
+    {
+      "at": "88E3C9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Recheck the global guard on a negative timer.",
+      "notes": {
+        "88E3CB": "Read the same guard that blocked the original allocation.",
+        "88E3CE": "Nonzero continues to the animation step without resetting the timer.",
+        "88E3D0": "On zero call the player-state helper.",
+        "88E3D4": "Skip the animation advance and return to the two lifetime checks."
+      }
+    },
+    {
+      "at": "88E3D7",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Advance on ordinary updates and on blocked expiry.",
+      "notes": {
+        "88E3D7": "Normalize M8. The negative guarded path already has M8 and the nonnegative path has M16.",
+        "88E3D9": "Advance the timing sequence without examining its terminal marker here."
+      }
+    },
+    {
+      "at": "88E3DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the lifetime checks.",
+      "notes": {
+        "88E3DD": "The phase call returns to $88:E369."
+      }
+    },
+    {
+      "at": "8884B0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A separate actor checks three gates and player contact before allocating.",
+      "notes": {
+        "8884B0": "Run the source actor phase first.",
+        "8884B5": "Select wide indexes for the player pointer.",
+        "8884B7": "An existing nonzero $0C16 bypasses allocation.",
+        "8884BC": "The second veto is $1F0C.",
+        "8884C1": "The third is $0C32.",
+        "8884C6": "Pass player base $0BA8 in X.",
+        "8884CD": "Carry clear continues with the source actor alone.",
+        "8884CF": "Carry set reaches the family 1 allocator."
+      }
+    },
+    {
+      "at": "8884DC",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "On success copy metadata and player position, then call the state helper.",
+      "notes": {
+        "888500": "Sample the player integer Y word.",
+        "888505": "Call the helper only after successful allocation.",
+        "888509": "Jump to the source actor release path.",
+        "8884DC": "Allocation failure bypasses the slot writes and the player-state call.",
+        "8884DE": "Set occupancy to one.",
+        "8884E3": "Set family 1 ID $3F.",
+        "8884E8": "Forward the caller sequence selector.",
+        "8884ED": "Forward its attributes.",
+        "8884F2": "Copy the caller +$18.",
+        "8884FA": "Sample the player integer X word."
+      }
+    },
+    {
+      "at": "88850C",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a veto, missed contact or full pool.",
+      "notes": {
+        "888518": "If still in view, return without freeing it.",
+        "88850C": "Restore narrow indexes.",
+        "88850E": "Keep advancing the source actor.",
+        "88851A": "Otherwise clear its record."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the larger source actor.",
+      "notes": {
+        "8283A5": "Clear occupancy and phase.",
+        "8283AB": "Also clear the word at +$2C, unlike the small-slot release."
+      }
+    },
+    {
+      "at": "888523",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the source actor.",
+      "notes": {
+        "888525": "Select sequence $0E on the source.",
+        "888532": "Store $C3FF in +$20.",
+        "88852B": "Set active phase $02."
+      }
+    },
+    {
+      "at": "888539",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active source step.",
+      "notes": {
+        "888539": "Call the common movement helper before the contact gate."
+      }
+    },
+    {
+      "at": "8884D2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Retire the source actor after applying the player state.",
+      "notes": {
+        "8884D2": "Restore eight-bit indexes.",
+        "8884D4": "Release the larger record and return through the source bridge."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Enter the shared player state on successful contact.",
+      "notes": {
+        "849FE8": "Set the main player state to $1E.",
+        "849FEB": "Reset the player substate.",
+        "849FEE": "Store the same $1E at the lifetime latch checked by the child."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the player state when expiry is allowed.",
+      "notes": {
+        "849FFE": "Reset the player state.",
+        "84A001": "Reset the player substate.",
+        "84A004": "Clear the latch, forcing the outer guard to retire the child this update."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the source collision record.",
+      "notes": {
+        "849C0F": "Read a full word from source +$20.",
+        "849C11": "A nonzero pointer continues.",
+        "849C14": "A missing pointer fails with carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the other collision record.",
+      "notes": {
+        "849C16": "Read a word from +$20 of the record addressed by X, here $0BA8.",
+        "849C1C": "A missing player pointer also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the two positions for the contact test.",
+      "notes": {
+        "849C21": "Load player X then Y from the indexed record.",
+        "849C2D": "Load X and Y from the source direct page.",
+        "849C37": "Return to byte operations for attributes."
+      }
+    },
+    {
+      "at": "80F8DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call bridge of the source actor.",
+      "notes": {
+        "80F8DF": "Execute the candidate source actor with D on its own record.",
+        "80F8E3": "Complete the source dispatch call."
+      }
+    },
+    {
+      "at": "849C39",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve contact descriptor pointers and combine their extents.",
+      "notes": {
+        "849C44": "Use the player pointer in Y.",
+        "849C47": "Load the source descriptor in X.",
+        "849C4D": "Temporarily use D zero for scratch.",
+        "849C52": "Add byte two of the descriptors for the X span.",
+        "849C5D": "Add byte three for the Y span.",
+        "849C6F": "Sign-extend the player horizontal offset.",
+        "849C76": "The attribute direction bit controls negation."
+      }
+    },
+    {
+      "at": "849C78",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Adjust horizontal offsets for facing.",
+      "notes": {
+        "849C7B": "Finish negating the player displacement.",
+        "849C80": "Read the source descriptor in the normal data bank.",
+        "849C8E": "Use the corresponding source direction flag."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player state independently from its effect.",
+      "notes": {
+        "81829C": "Player +$02 is a byte offset.",
+        "81829E": "Use the same-bank table at $81:82A1."
+      }
+    },
+    {
+      "at": "818B4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player state $1E.",
+      "notes": {
+        "818B4D": "The state helper cleared the substate at $0BAB.",
+        "818B4F": "Dispatch by this substate into the table at $81:8B52."
+      }
+    },
+    {
+      "at": "88DEAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the upstream attack substate.",
+      "notes": {
+        "88DEAD": "Select a substate using +$03.",
+        "88DEAF": "Use a bank $88 word, including offset four for the projectile request."
+      }
+    },
+    {
+      "at": "88DF01",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to create the source projectile.",
+      "notes": {
+        "88DF05": "An unset low marker bit skips the allocation.",
+        "88DF09": "Request a distinct $40-byte slot in the enemy projectile pool."
+      }
+    },
+    {
+      "at": "88DF0D",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile $2F and select the left displacement.",
+      "notes": {
+        "88DF0D": "Exhaustion leaves the emitter substate unchanged.",
+        "88DF11": "ID $2F belongs to table $80:F793.",
+        "88DF14": "Mark the projectile occupied.",
+        "88DF1E": "Bit 6 set selects the positive X displacement.",
+        "88DF23": "Otherwise use -24."
+      }
+    },
+    {
+      "at": "88DF29",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the other horizontal displacement.",
+      "notes": {
+        "88DF2C": "Use +24."
+      }
+    },
+    {
+      "at": "88DF2F",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Populate the projectile without linking back to the emitter.",
+      "notes": {
+        "88DF35": "Start at emitter X plus the signed displacement.",
+        "88DF3E": "Start seven units above emitter Y.",
+        "88DF43": "Copy the word at +$3C to projectile horizontal velocity.",
+        "88DF48": "Copy +$3E to vertical velocity.",
+        "88DF4F": "Pass through the sequence selector.",
+        "88DF56": "Use the OR of emitter +$11 and +$34.",
+        "88DF5B": "Forward +$18, later copied into the $3F record.",
+        "88DF60": "Only success advances the emitter to substate six."
+      }
+    },
+    {
+      "at": "88DF62",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the emitter on all paths.",
+      "notes": {
+        "88DF62": "Advance the emitter sequence. A skipped request still has X8. Success and allocation failure have X16."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free projectile record.",
+      "notes": {
+        "828360": "Return X16 with Z set if the first word is zero.",
+        "828367": "There are eight $40-byte slots before $1628.",
+        "82835A": "Start at $1428.",
+        "82836F": "On exhaustion clear Z with A = 1."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk projectile records.",
+      "notes": {
+        "80D4A8": "Select the current direct page.",
+        "80D4AF": "Dispatch only occupied slots.",
+        "80D4B8": "Use the same exclusive bound as the allocator."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by projectile ID.",
+      "notes": {
+        "80D4ED": "Preserve old X and Y.",
+        "80D4F9": "Read and double projectile ID $2F.",
+        "80D4FD": "The word at $80:F793 + $5E selects the source bridge."
+      }
+    },
+    {
+      "at": "849C92",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Compare facing-adjusted X coordinates.",
+      "notes": {
+        "849C95": "Finish negating the source offset.",
+        "849C9C": "Obtain source center minus player center.",
+        "849CA5": "Complete absolute value on the negative path.",
+        "849CAB": "Subtract the absolute separation from the combined span.",
+        "849CBA": "Borrow rejects the pair. Equality passes."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the corresponding absolute Y distance.",
+      "notes": {
+        "849CC7": "Sign-extend the player vertical offset.",
+        "849CD9": "Sign-extend the source vertical offset.",
+        "849CE3": "Subtract the player vertical offset after taking the Y difference.",
+        "849CEC": "Finish taking absolute value."
+      }
+    },
+    {
+      "at": "818B58",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select a player wait substate.",
+      "notes": {
+        "818B5A": "Set +$6F to $22.",
+        "818B60": "Prior player bit 2 at +$5E takes the alternate path.",
+        "818B64": "Otherwise select substate two.",
+        "818B68": "Select sequence $28 before the common continuation."
+      }
+    },
+    {
+      "at": "849CED",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the inclusive Y comparison and restore the caller.",
+      "notes": {
+        "849CF2": "No borrow means absolute separation no greater than the combined Y extents.",
+        "849D01": "Both axes converge here with the result in carry.",
+        "849D04": "Restore X16, followed by Y16."
+      }
+    },
+    {
+      "at": "818B6F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate player substate.",
+      "notes": {
+        "818B71": "Enter substate four.",
+        "818B77": "Select sequence $22."
+      }
+    },
+    {
+      "at": "88DEF3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance from the wait to the request substate.",
+      "notes": {
+        "88DEF5": "A nonzero timer only decrements.",
+        "88DEF9": "On a later zero test advance to four.",
+        "88DEFB": "Return before testing the request marker."
+      }
+    },
+    {
+      "at": "88DEFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait decrement and common return.",
+      "notes": {
+        "88DEFE": "The decrement does not trigger the request immediately."
+      }
+    },
+    {
+      "at": "88DF67",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "After a successful projectile request.",
+      "notes": {
+        "88DF69": "A nonterminal sequence still advances.",
+        "88DF6D": "On terminal set +$02 to four.",
+        "88DF73": "Set a 30-update countdown."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the family 3 emitter.",
+      "notes": {
+        "80D55A": "ID $69 doubles to $D2 for a word in the $F8F3 table."
+      }
+    },
+    {
+      "at": "80FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter bridge.",
+      "notes": {
+        "80FBD4": "Enter the bank $88 emitter logic."
+      }
+    },
+    {
+      "at": "88DAD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the emitter phase.",
+      "notes": {
+        "88DAD5": "Select a phase by byte offset. Offset four enters $88:DC8E."
+      }
+    },
+    {
+      "at": "88DF7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common post-request return.",
+      "notes": {
+        "88DF7E": "Continue the emitter sequence."
+      }
+    },
+    {
+      "at": "88DC8E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active emitter substate dispatch.",
+      "notes": {
+        "88DC90": "Offset two reaches the projectile attack through the bank $88 table."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Main scheduler filter byte. Nonzero sends family 1 to the restricted pass.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy starts at one. The child never sets the high bit locally, so the filtered pass can skip its countdown.",
+      "refs": [
+        "8884DE",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offset into the two-word phase table. Zero initializes and two follows the player.",
+      "refs": [
+        "88E364",
+        "88E389",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X loaded from $0BAD by both the spawner and child.",
+      "refs": [
+        "8884FA",
+        "88E390",
+        "88E3A4",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y loaded from $0BB0 by both the spawner and child.",
+      "refs": [
+        "888500",
+        "88E395",
+        "88E3A9",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $3F selects the bridge through table $80:F3CF.",
+      "refs": [
+        "8884E3",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Position visibility flags. Bit 7 can permit a restricted camera check without dispatching the child.",
+      "refs": [
+        "80D369",
+        "80D39B",
+        "8280D6",
+        "8280DD",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes inherited from the source record.",
+      "refs": [
+        "8884EB",
+        "8884ED"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Selector inherited from the source record, used with sequence $0D.",
+      "refs": [
+        "8884E6",
+        "8884E8",
+        "88E383"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied verbatim from source +$18.",
+      "refs": [
+        "8884F0",
+        "8884F2"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Countdown initialized to $012C. The code tests bit 15 after each subtraction. Expiry is strictly below zero for ordinary starting values.",
+      "refs": [
+        "88E39A",
+        "88E3B4",
+        "88E3BA",
+        "88E3C0",
+        "88E3C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X word.",
+      "refs": [
+        "8884F7",
+        "88E38D",
+        "88E3A1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player Y word.",
+      "refs": [
+        "8884FD",
+        "88E392",
+        "88E3A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health. Only the low seven bits gate survival.",
+      "refs": [
+        "88E369",
+        "88E36C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BE3",
+      "size": 1,
+      "meaning": "Any nonzero value triggers the additional subtraction of ten. Its magnitude does not scale the subtraction.",
+      "refs": [
+        "88E3AD",
+        "88E3B0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Nonzero prevents a new allocation and also defers the expiry helper while the old timer is negative.",
+      "refs": [
+        "8884C1",
+        "88E3CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Nonzero bypasses the source contact test.",
+      "refs": [
+        "8884BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player state set to $1E after successful allocation. The expiry helper resets it to zero.",
+      "refs": [
+        "849FE8",
+        "849FFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player substate cleared on both transitions.",
+      "refs": [
+        "849FEB",
+        "84A001"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "A nonzero value prevents a new source contact. Successful contact writes $1E. Any nonzero value can keep the overlay alive. The expiry helper clears it.",
+      "refs": [
+        "8884B7",
+        "849FEE",
+        "88E370",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Source direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Source phase offset. Zero initializes and two integrates motion.",
+      "refs": [
+        "8884B0",
+        "88852B"
+      ]
+    },
+    {
+      "base": "Source direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Source contact descriptor word $C3FF, required to be nonzero.",
+      "refs": [
+        "888532",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Player base $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Player contact descriptor word at $0BC8, required to be nonzero.",
+      "refs": [
+        "849C16"
+      ]
+    },
+    {
+      "base": "Emitter direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack byte offset. The request at offset four advances to six only on successful allocation.",
+      "refs": [
+        "88DEAD",
+        "88DF60"
+      ]
+    },
+    {
+      "base": "Source direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $2F in the $F793 table.",
+      "refs": [
+        "88DF11",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Source direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity copied from the emitter. This same offset holds the timer in the separate family 1 child.",
+      "refs": [
+        "88DF41",
+        "88DF43"
+      ]
+    },
+    {
+      "base": "Source direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity copied from the emitter.",
+      "refs": [
+        "88DF46",
+        "88DF48"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$C3FF",
+      "size": 4,
+      "meaning": "Stationary contact descriptor offsets (0,0) and extents (8,8). The helper reads via X using DBR $86.",
+      "refs": [
+        "888532",
+        "849C47",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F44D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F586",
+      "use": "80D36F",
+      "meaning": "Normal pass, indexed by twice ID $3F."
+    },
+    {
+      "at": "80F44D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F586",
+      "use": "80D396",
+      "meaning": "Restricted pass uses the same dispatch word."
+    },
+    {
+      "at": "80F587",
+      "width": 3,
+      "target": "88E364",
+      "use": "80F586",
+      "meaning": "Long operand of the family 1 bridge."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Filtered family 1 pass."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary family 1 pass."
+    },
+    {
+      "at": "88E37D",
+      "width": 2,
+      "bank": "88",
+      "target": "88E381",
+      "use": "88E366",
+      "meaning": "Initialization at offset zero."
+    },
+    {
+      "at": "88E37F",
+      "width": 2,
+      "bank": "88",
+      "target": "88E39F",
+      "use": "88E366",
+      "meaning": "Active step at offset two."
+    },
+    {
+      "at": "88E376",
+      "width": 3,
+      "target": "828398",
+      "use": "88E375",
+      "meaning": "Lifetime gate failed."
+    },
+    {
+      "at": "88E37A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E379",
+      "meaning": "Lifetime gates passed."
+    },
+    {
+      "at": "88E384",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E383",
+      "meaning": "Select sequence $0D."
+    },
+    {
+      "at": "88E3C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88E3D7",
+      "use": "88E3C6",
+      "meaning": "Nonnegative timer path."
+    },
+    {
+      "at": "8884D9",
+      "width": 3,
+      "target": "8282D3",
+      "use": "8884D8",
+      "meaning": "Common family 1 allocator."
+    },
+    {
+      "at": "88E3D1",
+      "width": 3,
+      "target": "849FFE",
+      "use": "88E3D0",
+      "meaning": "Player-state release helper."
+    },
+    {
+      "at": "88E3D5",
+      "width": 2,
+      "bank": "88",
+      "target": "88E3DD",
+      "use": "88E3D4",
+      "meaning": "Bypass the timing advance."
+    },
+    {
+      "at": "88E3DA",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88E3D9",
+      "meaning": "Advance timing."
+    },
+    {
+      "at": "88851F",
+      "width": 2,
+      "bank": "88",
+      "target": "888523",
+      "use": "8884B2",
+      "meaning": "Source actor initial phase."
+    },
+    {
+      "at": "888521",
+      "width": 2,
+      "bank": "88",
+      "target": "888539",
+      "use": "8884B2",
+      "meaning": "Source actor active phase."
+    },
+    {
+      "at": "8884CA",
+      "width": 3,
+      "target": "849C0E",
+      "use": "8884C9",
+      "meaning": "Player contact test."
+    },
+    {
+      "at": "8884D0",
+      "width": 2,
+      "bank": "88",
+      "target": "8884D8",
+      "use": "8884CF",
+      "meaning": "Allocate after successful contact."
+    },
+    {
+      "at": "888506",
+      "width": 3,
+      "target": "849FE6",
+      "use": "888505",
+      "meaning": "Apply the player state."
+    },
+    {
+      "at": "88850A",
+      "width": 2,
+      "bank": "88",
+      "target": "8884D2",
+      "use": "888509",
+      "meaning": "Release source actor."
+    },
+    {
+      "at": "88851B",
+      "width": 3,
+      "target": "8283A3",
+      "use": "88851A",
+      "meaning": "Release if outside."
+    },
+    {
+      "at": "888526",
+      "width": 3,
+      "target": "848F07",
+      "use": "888525",
+      "meaning": "Source sequence selection."
+    },
+    {
+      "at": "88853A",
+      "width": 3,
+      "target": "82820A",
+      "use": "888539",
+      "meaning": "Source motion."
+    },
+    {
+      "at": "8884D5",
+      "width": 3,
+      "target": "8283A3",
+      "use": "8884D4",
+      "meaning": "Release source record after player-state change."
+    },
+    {
+      "at": "80F8E0",
+      "width": 3,
+      "target": "8884B0",
+      "use": "80F8DF",
+      "meaning": "Long operand selecting the source actor."
+    },
+    {
+      "at": "8182BF",
+      "width": 2,
+      "bank": "81",
+      "target": "818B4D",
+      "use": "81829E",
+      "meaning": "Player state $1E vector."
+    },
+    {
+      "at": "818B52",
+      "width": 2,
+      "bank": "81",
+      "target": "818B58",
+      "use": "818B4F",
+      "meaning": "Initial substate after the player state is set."
+    },
+    {
+      "at": "88DEB3",
+      "width": 2,
+      "bank": "88",
+      "target": "88DEBB",
+      "use": "88DEAF",
+      "meaning": "Attack preparation."
+    },
+    {
+      "at": "88DEB5",
+      "width": 2,
+      "bank": "88",
+      "target": "88DEF3",
+      "use": "88DEAF",
+      "meaning": "Pre-request wait."
+    },
+    {
+      "at": "88DEB7",
+      "width": 2,
+      "bank": "88",
+      "target": "88DF01",
+      "use": "88DEAF",
+      "meaning": "Projectile request."
+    },
+    {
+      "at": "88DEB9",
+      "width": 2,
+      "bank": "88",
+      "target": "88DF67",
+      "use": "88DEAF",
+      "meaning": "After successful allocation."
+    },
+    {
+      "at": "88DF0A",
+      "width": 3,
+      "target": "828358",
+      "use": "88DF09",
+      "meaning": "Projectile search."
+    },
+    {
+      "at": "88DF27",
+      "width": 2,
+      "bank": "88",
+      "target": "88DF2F",
+      "use": "88DF26",
+      "meaning": "Common position setup."
+    },
+    {
+      "at": "88DF63",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88DF62",
+      "meaning": "Common sequence advance."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Projectile dispatch routine."
+    },
+    {
+      "at": "80F7F1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8DF",
+      "use": "80D4FD",
+      "meaning": "Projectile $2F maps to the source bridge in bank $80."
+    },
+    {
+      "at": "80F9C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD4",
+      "use": "80D55A",
+      "meaning": "Emitter ID $69 in family 3."
+    },
+    {
+      "at": "80FBD5",
+      "width": 3,
+      "target": "88DAD3",
+      "use": "80FBD4",
+      "meaning": "Emitter long call."
+    },
+    {
+      "at": "88DADC",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC8E",
+      "use": "88DAD5",
+      "meaning": "Emitter phase four."
+    },
+    {
+      "at": "88DD09",
+      "width": 2,
+      "bank": "88",
+      "target": "88DEAD",
+      "use": "88DC90",
+      "meaning": "Emitter attack substate."
+    }
+  ],
+  "gaps": [
+    "The durations count executed active updates after initialization. They are conditional on the player surviving, an uninterrupted ordinary pass, and no external changes to the timer or latch. The live source of every $0BE3 or $0C32 change is outside this trace.",
+    "Other actors also use the player-state helpers. The child checks only whether $0C16 is nonzero. It does not check for exactly $1E or track an owning actor, so interaction with other writers needs a runtime test.",
+    "The numeric dispatch roots and lock helpers are corroborated by local XSharp metadata. No controller, emulator, or visual equivalence run was performed.",
+    "A separate ID $3F store at $82:FF02 follows the $82:8321 large actor search at $82:FE97. It is outside this family 1 chain. Only the verified dynamic route is described here."
+  ]
+}

@@ -1,0 +1,1234 @@
+{
+  "id": "x1-actor-4b",
+  "game": "X1",
+  "title": "Six replenished actors with timed vertical motion",
+  "summary": "X1 USA 1.0. None of the 1,147 decoded placements selects type 3 $4B or $28. A type 0 $0C placement on stage 01 (index 38, parameter 0, X=4912, Y=464) leads through an allocated $28 controller to six logical $4B children. Replaying only stage records would miss the descending allocation order, shared occupancy flags and resource contention. Each child takes either a launch or a slow descent path, then can alternate descent and ascent before termination. Two contact checks surround action dispatch. Use the type and selector together when comparing native events with XSharp. HunterBaseStudio can retain the original event as the editable source and represent its generated children separately.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "docs/levels/x1-chameleon-arena.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal data bank.",
+      "notes": {
+        "80801E": "PLB selects $86 for absolute ROM data reads. Indexed code tables use the program bank instead."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the early object pass.",
+      "notes": {
+        "80D264": "Process the $30-byte slots including type 0.",
+        "80D26A": "Zero continues at the main actor pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter actor processing.",
+      "notes": {
+        "80D271": "Calls the scan after the earlier type 0 path."
+      }
+    },
+    {
+      "at": "80D354",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 selector dispatch.",
+      "notes": {
+        "80D358": "Twice $0C indexes program-bank words at $80:F336."
+      }
+    },
+    {
+      "at": "80F398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 $0C bridge.",
+      "notes": {
+        "80F398": "Long call into bank $82 followed by local return."
+      }
+    },
+    {
+      "at": "82EBC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 lifecycle.",
+      "notes": {
+        "82EBC3": "Use even +$01 directly as a byte offset."
+      }
+    },
+    {
+      "at": "82EBCC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Create the controller on initialization.",
+      "notes": {
+        "82EBCE": "Advance the outer object before trying to allocate.",
+        "82EBD2": "Clear the future link as a word.",
+        "82EBDE": "Actor allocator returns X16 and sets Z on success."
+      }
+    },
+    {
+      "at": "82EBE2",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the type 3 $28 link.",
+      "notes": {
+        "82EBE2": "BNE skips all writes on exhaustion. This initializer has already advanced.",
+        "82EBE4": "Claim the free actor.",
+        "82EBE9": "Set its selector to $28.",
+        "82EBEC": "Clear its subtype.",
+        "82EBEF": "Retain the 16-bit actor slot address in the outer object."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan main actors in ascending slot order.",
+      "notes": {
+        "80D500": "A child created in a later slot can be visited by the same scan. An earlier slot waits for a subsequent pass."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save position and dispatch the type 3 selector.",
+      "notes": {
+        "80D54A": "Save the pre-update integer X.",
+        "80D54E": "Save the pre-update integer Y.",
+        "80D554": "Clear bit 7 before dispatch.",
+        "80D556": "Read +$0A with M8.",
+        "80D55A": "ASL and TAX turn the selector into a byte offset for $80:F8F3. $4B selects $80:F989."
+      }
+    },
+    {
+      "at": "80FA8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $28 bridge.",
+      "notes": {
+        "80FA8F": "Call the controller in bank $82."
+      }
+    },
+    {
+      "at": "80FB3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $4B bridge.",
+      "notes": {
+        "80FB3E": "JSL has a three-byte operand. The callee returns by RTL.",
+        "80FB42": "Return to the local actor walker."
+      }
+    },
+    {
+      "at": "82D519",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the controller lifecycle.",
+      "notes": {
+        "82D51B": "Program bank $82 supplies the destination bank."
+      }
+    },
+    {
+      "at": "82D526",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the new controller.",
+      "notes": {
+        "82D528": "Set +$01 to 2, the offset for active dispatch."
+      }
+    },
+    {
+      "at": "82D576",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Order competing producer calls.",
+      "notes": {
+        "82D578": "Camera helper determines the local flag.",
+        "82D582": "A timed $49 sibling can consume an actor before this batch.",
+        "82D585": "Revisit the six occupancy bytes each active pass."
+      }
+    },
+    {
+      "at": "82D9AB",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Refill six logical positions in order 5 through 0.",
+      "notes": {
+        "82D9AD": "Use a 16-bit index for the occupancy array.",
+        "82D9B3": "Any nonzero byte skips this index.",
+        "82D9B5": "The allocator preserves Y.",
+        "82D9B9": "BNE aborts all lower indices on exhaustion. Existing claims survive and a later active pass can retry.",
+        "82D9BB": "Claim the new slot.",
+        "82D9C0": "Set actor selector $4B. This is the direct immediate assignment found in the image.",
+        "82D9C3": "Write the same constant to occupancy[i], not the slot address.",
+        "82D9C7": "Store i as subtype for initialization and eventual release.",
+        "82D9CD": "A word mask removes the stale upper byte after TYA. Two shifts give a four-byte coordinate stride.",
+        "82D9D3": "Read X from $86:CDDA + 4*i. Pairs for i=0..5 are (5530,403), (5546,403), (5562,403), (5514,423), (5530,423), (5546,423).",
+        "82D9D9": "Read Y from $86:CDDC + 4*i. Neither integer store writes the preceding fractional byte.",
+        "82D9E3": "Continue through index zero, then restore 8-bit indices."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first available main actor.",
+      "notes": {
+        "828321": "REP establishes M16 and X16 regardless of the caller's initial index size.",
+        "828329": "A zero leading word selects a free slot.",
+        "828334": "Continue below the exclusive limit. Exhaustion returns nonzero.",
+        "82832D": "Advance $40 bytes per candidate in [$0E68,$1228), giving 15 slots."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocator success.",
+      "notes": {
+        "82833B": "SEP #$22 sets Z and M. X stays 16-bit and points at the free slot."
+      }
+    },
+    {
+      "at": "87C75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select lifecycle by byte offset with M8 and X8 from the walker.",
+      "notes": {
+        "87C760": "No shift or bounds test. +$01 selects a word in program bank $87."
+      }
+    },
+    {
+      "at": "87C769",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and choose its first motion.",
+      "notes": {
+        "87C769": "Common initializer sets +$01=2, imports type data and clears both velocities and acceleration bytes.",
+        "87C76F": "Write 6 to +$12.",
+        "87C773": "Set ordinary contact damage to 3.",
+        "87C775": "Set the health byte to 3.",
+        "87C777": "Override the common +$28 value with zero.",
+        "87C77D": "Subtypes below 3 preserve the initial action, normally 0.",
+        "87C781": "Indices 3 through 5 start in action 2.",
+        "87C788": "Install the normal collision offset $D2F9 as a word. RTL leaves M16."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Load actor defaults using a selector minus one.",
+      "notes": {
+        "82827F": "Advance lifecycle to active.",
+        "82828A": "$86:A5E4 + 2*($4B-1) is $86:A678. The first byte is $81.",
+        "82828F": "The second byte $79 indexes two separate long-addressed tables in bank $7F.",
+        "8282A3": "Clear both velocity words.",
+        "8282A7": "Zero the two independent acceleration bytes together."
+      }
+    },
+    {
+      "at": "87C78B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the contact probe, one action and the ordinary contact path.",
+      "notes": {
+        "87C78B": "This probe can select action 8 before +$02 is sampled.",
+        "87C790": "JSR through five local action words. All return to the shared contact path.",
+        "87C793": "Check incoming weapon contact. No conditional branch intervenes.",
+        "87C797": "Run ordinary outgoing contact.",
+        "87C79B": "Tail-call the camera eligibility helper."
+      }
+    },
+    {
+      "at": "87C94C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Test a larger area before dispatch.",
+      "notes": {
+        "87C94E": "Skip action 0.",
+        "87C952": "Skip action 8.",
+        "87C956": "Build offset $D2FD using two byte stores. The record in bank $86 is centered with half extents 16 and 16.",
+        "87C95C": "Suppress ordinary damage for this probe.",
+        "87C962": "Zero leaves the action unchanged.",
+        "87C966": "Nonzero selects action 8 and clears its setup latch.",
+        "87C96C": "Restore $D2F9, centered with half extents 6 and 7.",
+        "87C974": "Restore damage 3 on either result."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish a player contact result from damage.",
+      "notes": {
+        "849D23": "Read actor damage while the target index is 16-bit.",
+        "849D27": "Zero or negative takes the success exit without the following damage update."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return a positive contact result.",
+      "notes": {
+        "849D79": "Restore short indices and return A=1."
+      }
+    },
+    {
+      "at": "87C7A9",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Action 0 launches the first three subtypes and tests Y before stepping.",
+      "notes": {
+        "87C7AB": "A nonzero setup latch bypasses initialization.",
+        "87C7B8": "Keep the low random byte as a zero-extended word in scratch RAM.",
+        "87C7C2": "$86:D305 + 2*i supplies signed bases -768, -512 or -256.",
+        "87C7C9": "Use base plus 0..255 for signed X velocity.",
+        "87C7CE": "Set upward velocity to $0700 in units of 1/256 pixel per step.",
+        "87C7D3": "$0040 puts 64 in vertical acceleration and zero in horizontal acceleration.",
+        "87C7DD": "Sequence 1. Setup falls through to the first step.",
+        "87C7E3": "An expired counter cannot retrigger the side effect.",
+        "87C7E9": "The fifth visit including setup attempts a separate object.",
+        "87C7EE": "Set bits $30 regardless of allocation.",
+        "87C7F9": "Unsigned Y below 416 skips the transition. Starting at 403 with zero fraction, n ideal steps give 403+n*(n-55)/8. The first qualifying position is after step 57.",
+        "87C7FB": "Attempt a second effect at the threshold.",
+        "87C806": "Nonzero low two bits keep X=2. Zero selects 8.",
+        "87C80A": "Set the next action and clear its latch.",
+        "87C80E": "Apply acceleration and motion even on the transition visit.",
+        "87C812": "Advance the sequence."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply two separate acceleration bytes before moving.",
+      "notes": {
+        "828178": "Mask +$1E to eight bits. Negation of acceleration minus velocity yields the new vertical velocity.",
+        "828186": "Repeat with +$1F for horizontal motion.",
+        "828193": "Continue to the shared integrator."
+      }
+    },
+    {
+      "at": "87C817",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Action 2 sets a delayed descent.",
+      "notes": {
+        "87C819": "Branch to the movement path once initialized.",
+        "87C824": "Two random bits index $86:D301, selecting 96, 128, 160 or 192.",
+        "87C82B": "Set bits $30 in the attribute byte.",
+        "87C836": "Store a nine-bit draw as a word. Later decrement uses only its low byte.",
+        "87C840": "Finish at common downward speed setup without stepping."
+      }
+    },
+    {
+      "at": "87C843",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move down for the selected number of visits.",
+      "notes": {
+        "87C845": "While nonzero, proceed directly to vertical motion.",
+        "87C849": "Expiration selects action 4, clears the latch and still steps once.",
+        "87C84D": "No depth test or secondary decrement runs in this action."
+      }
+    },
+    {
+      "at": "87C856",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Action 4 begins a shorter descent.",
+      "notes": {
+        "87C858": "Skip setup if latched.",
+        "87C865": "The low five bits plus 48 give 48..79 movement visits.",
+        "87C86D": "Set downward speed and return without movement."
+      }
+    },
+    {
+      "at": "87C8E6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Install downward velocity by two byte stores.",
+      "notes": {
+        "87C8E8": "Clear the low byte.",
+        "87C8EC": "High byte $FF gives -256, so subtracting the velocity adds one pixel to Y."
+      }
+    },
+    {
+      "at": "87C870",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action 4 moves and applies two overrides.",
+      "notes": {
+        "87C872": "While nonzero keep the descent action.",
+        "87C876": "On zero schedule action 6 before moving.",
+        "87C882": "Test the updated depth.",
+        "87C885": "Tail-call the secondary countdown even when the depth limit fired."
+      }
+    },
+    {
+      "at": "87C982",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the descent depth limit.",
+      "notes": {
+        "87C98B": "Unsigned Y below $02B0 returns unchanged.",
+        "87C98F": "At 688 or deeper replace the selected action with 8 and reset the latch."
+      }
+    },
+    {
+      "at": "87C888",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Action 6 begins a fixed ascent.",
+      "notes": {
+        "87C88A": "Skip preparation on later visits.",
+        "87C890": "Set 30 movement visits.",
+        "87C898": "High byte 1 and low byte 0 give +256 or one pixel up.",
+        "87C89C": "Select sequence 0 and return without stepping."
+      }
+    },
+    {
+      "at": "87C8A1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step upward and return to descent.",
+      "notes": {
+        "87C8A3": "Nonzero bypasses action selection.",
+        "87C8A7": "Select action 4 and reset the latch before the last upward step.",
+        "87C8B3": "Only the secondary countdown can override here. There is no depth check."
+      }
+    },
+    {
+      "at": "87C977",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one secondary tick only on movement visits of actions 4 and 6.",
+      "notes": {
+        "87C977": "M8 decrements +$34 alone. An initial low byte of zero takes 256 such visits.",
+        "87C979": "A nonzero remainder preserves the action.",
+        "87C97D": "Zero overrides even a scheduled reversal with action 8."
+      }
+    },
+    {
+      "at": "87C8B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action 8 arms a one-tick terminal delay.",
+      "notes": {
+        "87C8B8": "After setup branch to the countdown.",
+        "87C8BE": "Write one and return without decrement."
+      }
+    },
+    {
+      "at": "87C8C1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the delay and request a final actor.",
+      "notes": {
+        "87C8C5": "Copy the long-addressed attribute byte.",
+        "87C8CA": "An even remaining count skips the mask. The initial value 1 takes the odd path.",
+        "87C8CE": "Clear bits $0E when selected.",
+        "87C8D2": "A remaining count postpones the transition.",
+        "87C8D6": "Choose outer lifecycle 4. Common contact handling still follows the RTS.",
+        "87C8D8": "Attempt $4A while this actor still occupies a slot."
+      }
+    },
+    {
+      "at": "87C8DD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the logical position and actor.",
+      "notes": {
+        "87C8DF": "Zero $1F3F + subtype so the controller can refill the position.",
+        "87C8E2": "Tail-call common cleanup."
+      }
+    },
+    {
+      "at": "87C8EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try to allocate a $20-byte effect slot.",
+      "notes": {
+        "87C8EF": "The allocator returns a 16-bit slot index and success in Z."
+      }
+    },
+    {
+      "at": "87C8F3",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the fifth-visit object.",
+      "notes": {
+        "87C8F3": "Nonzero skips writes and restores widths. The parent timer is already zero.",
+        "87C8FA": "The small-slot selector is $10.",
+        "87C8FF": "Use subtype $1A.",
+        "87C904": "Install attribute bits $30.",
+        "87C910": "$86:D30B + 2*i gives X=5531,5547,5563 for the launch indices.",
+        "87C919": "Set Y to 376."
+      }
+    },
+    {
+      "at": "87C91F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the threshold allocation on the camera helper.",
+      "notes": {
+        "87C923": "Carry set skips the allocation.",
+        "87C925": "On the attempted path the allocator widens X."
+      }
+    },
+    {
+      "at": "87C929",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Create a second small object if there is room.",
+      "notes": {
+        "87C929": "On failure skip writes and restore widths.",
+        "87C930": "Use small-slot selector $0C and clear its subtype.",
+        "87C940": "Copy the actor integer X.",
+        "87C946": "Use fixed Y=416.",
+        "87C938": "Issue command $2E only on successful allocation."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the separate short-object pool.",
+      "notes": {
+        "8282DB": "A zero leading word shares the Z-set success exit of the actor allocator.",
+        "8282DF": "Stride $20 in [$1928,$1D08) gives 31 candidates.",
+        "8282E6": "At the end return nonzero without claiming a slot."
+      }
+    },
+    {
+      "at": "84A445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one last main actor allocation.",
+      "notes": {
+        "84A445": "A successful call returns X16."
+      }
+    },
+    {
+      "at": "84A449",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Set the final actor type and position.",
+      "notes": {
+        "84A449": "An exhausted pool skips this spawn with no local retry.",
+        "84A450": "Write selector $4A.",
+        "84A457": "Copy integer X.",
+        "84A45C": "Copy integer Y."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 24-bit positions using sign extension.",
+      "notes": {
+        "828225": "Subtract upward velocity from fractional and low Y.",
+        "828237": "Propagate borrow with sign extension. PLP restores the caller widths.",
+        "82820F": "Add horizontal velocity to the fractional and low integer X bytes.",
+        "82821C": "Carry plus sign extension reaches the high X byte."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical-only step used during slow motion.",
+      "notes": {
+        "828263": "Subtract the stored velocity without applying acceleration.",
+        "82826B": "Negative velocity needs $FF as the high extension."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a downward step.",
+      "notes": {
+        "828277": "Subtract $FF with the prior borrow for a negative word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 $0C",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Slot address of the allocated $28 controller. Zeroed before the attempt.",
+      "refs": [
+        "82EBD2",
+        "82EBEF"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F3F",
+      "size": 6,
+      "meaning": "One shared occupancy byte per logical index 0..5. Nonzero skips allocation. The producer writes $4B and the child clears its byte during release.",
+      "refs": [
+        "82D9B0",
+        "82D9C3",
+        "87C8DF"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claim byte. The allocator tests the whole leading word and the walker tests the first byte.",
+      "refs": [
+        "828326",
+        "82D9BB",
+        "80D508"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offsets 0,2,4. Initial setup, running update and cleanup.",
+      "refs": [
+        "87C75E",
+        "82827F",
+        "87C8D6"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offsets 0..8. The larger contact test may replace a movement action before dispatch.",
+      "refs": [
+        "87C781",
+        "87C78E",
+        "87C80A",
+        "87C966",
+        "87C97D"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Setup latch. Zero permits entry initialization. Reset on action changes.",
+      "refs": [
+        "87C7A9",
+        "87C7AD",
+        "87C80C",
+        "87C968"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at spawn and during threshold-effect positioning.",
+      "refs": [
+        "82D9D6",
+        "80D548",
+        "87C93E"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for unsigned depth checks. The launch test is before motion and the descent test is after it.",
+      "refs": [
+        "82D9DC",
+        "87C7F2",
+        "87C986"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local type 3 selector $4B. Also controls common data lookup.",
+      "refs": [
+        "82D9C0",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Logical index 0..5. Selects the initial action, launch tables and occupancy byte to release.",
+      "refs": [
+        "82D9C7",
+        "87C779",
+        "87C7BB",
+        "87C8DD"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes. Bits $30 are set together. Terminal processing replaces the byte and may clear $0E.",
+      "refs": [
+        "87C7EE",
+        "87C82B",
+        "87C8C5",
+        "87C8CE"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initialized to 6. Its consumer is outside the reviewed code.",
+      "refs": [
+        "87C76F"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units.",
+      "refs": [
+        "8282A3",
+        "87C7C9",
+        "828191"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward. The slow phases install -256 or +256.",
+      "refs": [
+        "87C7CE",
+        "828183",
+        "87C8E8",
+        "87C8EC",
+        "87C898"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude subtracted each launch step.",
+      "refs": [
+        "87C7D3",
+        "828178"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Independent horizontal acceleration. Cleared by the high byte of the launch write.",
+      "refs": [
+        "87C7D3",
+        "828186"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 collision offset. $D2F9 normally and $D2FD temporarily.",
+      "refs": [
+        "87C788",
+        "87C956",
+        "87C95A",
+        "87C96C",
+        "87C970"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X snapshot before dispatch.",
+      "refs": [
+        "80D54A"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y snapshot before dispatch.",
+      "refs": [
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Ordinary contact damage 3. Zero for the larger detection test.",
+      "refs": [
+        "87C773",
+        "87C95C",
+        "849D23",
+        "87C974"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte initialized to 3. Subsequent damage processing is external.",
+      "refs": [
+        "87C775"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Common value 3 overridden with zero by this initializer.",
+      "refs": [
+        "828283",
+        "87C777"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Phase timer reused for launch effect, movement durations and terminal delay.",
+      "refs": [
+        "87C7D9",
+        "87C7E5",
+        "87C827",
+        "87C865",
+        "87C890",
+        "87C8BE",
+        "87C8D0"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Nine-bit random value. Only the low byte is decremented on movement visits in actions 4 and 6.",
+      "refs": [
+        "87C836",
+        "87C977"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction in 1/256 pixel units.",
+      "refs": [
+        "82820D",
+        "828211"
+      ]
+    },
+    {
+      "base": "Type 3 $4B",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction in 1/256 pixel units.",
+      "refs": [
+        "828223",
+        "828227",
+        "828260",
+        "828265"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D265",
+      "width": 2,
+      "target": "80D2F4",
+      "use": "80D264",
+      "meaning": "Early slot pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Main actor pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80F34E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F398",
+      "use": "80D358",
+      "meaning": "Type 0 $0C bridge word."
+    },
+    {
+      "at": "80F399",
+      "width": 3,
+      "target": "82EBC1",
+      "use": "80F398",
+      "meaning": "Outer object."
+    },
+    {
+      "at": "82EBC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82EBCC",
+      "use": "82EBC3",
+      "meaning": "Outer initializer."
+    },
+    {
+      "at": "82EBDF",
+      "width": 3,
+      "target": "828321",
+      "use": "82EBDE",
+      "meaning": "Allocate the controller."
+    },
+    {
+      "at": "80F943",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA8F",
+      "use": "80D55A",
+      "meaning": "Type 3 $28 bridge word."
+    },
+    {
+      "at": "80F989",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB3E",
+      "use": "80D55A",
+      "meaning": "Type 3 $4B bridge word."
+    },
+    {
+      "at": "80FA90",
+      "width": 3,
+      "target": "82D519",
+      "use": "80FA8F",
+      "meaning": "Controller entry."
+    },
+    {
+      "at": "80FB3F",
+      "width": 3,
+      "target": "87C75E",
+      "use": "80FB3E",
+      "meaning": "Actor entry."
+    },
+    {
+      "at": "82D51E",
+      "width": 2,
+      "bank": "82",
+      "target": "82D526",
+      "use": "82D51B",
+      "meaning": "Controller setup."
+    },
+    {
+      "at": "82D520",
+      "width": 2,
+      "bank": "82",
+      "target": "82D576",
+      "use": "82D51B",
+      "meaning": "Controller active."
+    },
+    {
+      "at": "82D586",
+      "width": 2,
+      "target": "82D9AB",
+      "use": "82D585",
+      "meaning": "Replenish missing children.",
+      "bank": "82"
+    },
+    {
+      "at": "82D9B6",
+      "width": 3,
+      "target": "828321",
+      "use": "82D9B5",
+      "meaning": "Allocate each child."
+    },
+    {
+      "at": "87C763",
+      "width": 2,
+      "bank": "87",
+      "target": "87C769",
+      "use": "87C760",
+      "meaning": "Initialize at byte offset 0."
+    },
+    {
+      "at": "87C765",
+      "width": 2,
+      "bank": "87",
+      "target": "87C78B",
+      "use": "87C760",
+      "meaning": "Update at byte offset 2."
+    },
+    {
+      "at": "87C767",
+      "width": 2,
+      "bank": "87",
+      "target": "87C8DD",
+      "use": "87C760",
+      "meaning": "Release at byte offset 4."
+    },
+    {
+      "at": "87C79F",
+      "width": 2,
+      "bank": "87",
+      "target": "87C7A9",
+      "use": "87C790",
+      "meaning": "Launch at byte offset 0."
+    },
+    {
+      "at": "87C7A1",
+      "width": 2,
+      "bank": "87",
+      "target": "87C817",
+      "use": "87C790",
+      "meaning": "Long descent at byte offset 2."
+    },
+    {
+      "at": "87C7A3",
+      "width": 2,
+      "bank": "87",
+      "target": "87C856",
+      "use": "87C790",
+      "meaning": "Short descent at byte offset 4."
+    },
+    {
+      "at": "87C7A5",
+      "width": 2,
+      "bank": "87",
+      "target": "87C888",
+      "use": "87C790",
+      "meaning": "Ascent at byte offset 6."
+    },
+    {
+      "at": "87C7A7",
+      "width": 2,
+      "bank": "87",
+      "target": "87C8B6",
+      "use": "87C790",
+      "meaning": "Terminal delay at byte offset 8."
+    },
+    {
+      "at": "87C76A",
+      "width": 3,
+      "target": "82827D",
+      "use": "87C769",
+      "meaning": "Initialize defaults."
+    },
+    {
+      "at": "87C78C",
+      "width": 2,
+      "target": "87C94C",
+      "use": "87C78B",
+      "meaning": "Check the larger region.",
+      "bank": "87"
+    },
+    {
+      "at": "87C95F",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C95E",
+      "meaning": "Probe contact with zero damage."
+    },
+    {
+      "at": "87C794",
+      "width": 3,
+      "target": "849B43",
+      "use": "87C793",
+      "meaning": "Incoming contact."
+    },
+    {
+      "at": "87C798",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C797",
+      "meaning": "Outgoing contact."
+    },
+    {
+      "at": "87C79C",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87C79B",
+      "meaning": "Camera handling."
+    },
+    {
+      "at": "87C7EA",
+      "width": 2,
+      "target": "87C8EF",
+      "use": "87C7E9",
+      "meaning": "First launch effect.",
+      "bank": "87"
+    },
+    {
+      "at": "87C7FC",
+      "width": 2,
+      "target": "87C91F",
+      "use": "87C7FB",
+      "meaning": "Threshold effect.",
+      "bank": "87"
+    },
+    {
+      "at": "87C80F",
+      "width": 3,
+      "target": "828174",
+      "use": "87C80E",
+      "meaning": "Accelerate and step."
+    },
+    {
+      "at": "87C84E",
+      "width": 3,
+      "target": "82825D",
+      "use": "87C84D",
+      "meaning": "Vertical movement."
+    },
+    {
+      "at": "87C841",
+      "width": 2,
+      "target": "87C8E6",
+      "use": "87C840",
+      "meaning": "Install descent.",
+      "bank": "87"
+    },
+    {
+      "at": "87C86E",
+      "width": 2,
+      "target": "87C8E6",
+      "use": "87C86D",
+      "meaning": "Reinstall descent.",
+      "bank": "87"
+    },
+    {
+      "at": "87C883",
+      "width": 2,
+      "target": "87C982",
+      "use": "87C882",
+      "meaning": "Check depth.",
+      "bank": "87"
+    },
+    {
+      "at": "87C886",
+      "width": 2,
+      "target": "87C977",
+      "use": "87C885",
+      "meaning": "Descent countdown.",
+      "bank": "87"
+    },
+    {
+      "at": "87C8B4",
+      "width": 2,
+      "target": "87C977",
+      "use": "87C8B3",
+      "meaning": "Ascent countdown.",
+      "bank": "87"
+    },
+    {
+      "at": "87C8D9",
+      "width": 3,
+      "target": "84A445",
+      "use": "87C8D8",
+      "meaning": "Final allocation."
+    },
+    {
+      "at": "87C8E3",
+      "width": 3,
+      "target": "828398",
+      "use": "87C8E2",
+      "meaning": "Release current actor."
+    },
+    {
+      "at": "87C8F0",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C8EF",
+      "meaning": "Fifth-visit small object."
+    },
+    {
+      "at": "87C926",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C925",
+      "meaning": "Threshold small object."
+    },
+    {
+      "at": "84A446",
+      "width": 3,
+      "target": "828321",
+      "use": "84A445",
+      "meaning": "Final actor uses the main pool."
+    }
+  ],
+  "gaps": [
+    "Static reachability only. The native tuple and selector writes support this chain but cannot establish the camera, controller lifetime, available slots or random draws in an actual run. No character name is inferred.",
+    "The direct immediate store search located $82:D9BE. Computed selector writes or other indirect producers remain possible. Alternate collision targets, offscreen accounting and exceptional death paths outside the reviewed lifecycle require separate traces."
+  ]
+}

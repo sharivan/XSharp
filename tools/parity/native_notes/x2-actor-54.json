@@ -1,0 +1,1036 @@
+{
+  "id": "x2-actor-54",
+  "game": "X2",
+  "title": "Alarm and proximity paths for falling floor blocks",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $54 has two routes. Four placed blocks wait for a nonzero spotlight alarm. Farther along stage $05, four type 1 controllers with ID $3C can create $54 actors with subtype $80, bypassing the alarm. Both routes allow player contact, wait through 30 countdown updates, replace a single foreground map cell and start falling on the following update. A check before each active step retires the block only after it passes its Y limit. The indirect calls use byte offsets in the executing bank. The words at $80:FC36 and $80:F6CB select the two long-call bridges, and the handlers run in bank $05. Absolute low-memory fields assume the normal WRAM mirror. The $06 data bank selected at $00:8038..803B supplies the actor descriptor and constructor counts. The map writer independently selects bank $04. Stage $05 type 3 stream indices 15, 16, 17 and 18 at $29:E610, E617, E61F and E626 contain (subtype, X, Y) tuples (1,1080,439), (0,1064,439), (3,1112,439) and (2,1096,439). These are all the $54 placements across thirteen primary streams. The X2/05 package stores each as original_object. The four type 1 records at $29:E89C, E8B4, E8CC and E8D4 are indices 102, 105, 108 and 109. Tuples are (0,6216,1495), (1,6456,1495), (2,6680,1495) and (3,6840,1495). Their attempts are separate from the $54 placement count.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/enemies/native/review/X2-BleckerSpotlight.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/BleckerSpotlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Blecker.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Save the type 3 position and dispatch by actor ID.",
+      "notes": {
+        "80D215": "Save integer X at +$22 before movement.",
+        "80D219": "Save integer Y at +$24. The restricted loop can enter at $D21B without these saves.",
+        "80D21B": "The pool loops set X to byte mode. The normal entry has a $40-byte record in D, starting at $0D18 and ending before $10D8.",
+        "80D21F": "Clear the high submission bit.",
+        "80D221": "Read the type 3 ID.",
+        "80D223": "Double $54 to a byte offset of $A8.",
+        "80D225": "The word at $FB8E+$A8 selects $FDFE in the same bank."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FDFE",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 bridge for $54.",
+      "notes": {
+        "80FDFE": "Call the block with byte accumulator and indexes and the current slot in D.",
+        "80FE02": "Return to the slot scheduler."
+      },
+      "count": 2
+    },
+    {
+      "at": "059485",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the block lifetime.",
+      "notes": {
+        "059485": "Use the state as a byte offset, not a word index.",
+        "059487": "Three program-bank words implement initialization, contact and delayed retirement."
+      },
+      "count": 2
+    },
+    {
+      "at": "059490",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the solid actor and decide whether it waits for an alarm.",
+      "notes": {
+        "059490": "Use the common defaults for an existing type 3 slot. $00:DA22..DA50 returns in byte mode.",
+        "059496": "Set health to one.",
+        "059498": "Store one in the contact damage field. This does not prove an actual damage event.",
+        "05949C": "OR $30 into inherited attributes.",
+        "05949E": "Select submission queue zero.",
+        "0594A0": "Clear +$2F.",
+        "0594A7": "Write the word $D886. In data bank $06 the descriptor has zero center offsets and half extents of eleven on both axes.",
+        "0594AD": "Use lifetime $02 starting with the next call.",
+        "0594AF": "Default action zero waits.",
+        "0594B3": "A clear subtype sign bit retains the waiting action.",
+        "0594B7": "A set sign bit chooses action $02 directly. This branch does not explicitly clear +$03."
+      },
+      "count": 20
+    },
+    {
+      "at": "0594BA",
+      "m": 8,
+      "x": 8,
+      "role": "Test player contact before either active action.",
+      "notes": {
+        "0594BC": "Set the high bit and reset the low contact flags at the start of this update.",
+        "0594BE": "$08:CC7F preserves P. A shallow upper contact can set bit zero at +$2C. Bit 7 bypasses the lower squeeze request.",
+        "0594C2": "$08:D651 saves P, retests overlap and on a hit updates player $0A04 bits 7 and 6. It restores P before returning.",
+        "0594C6": "Fetch the action after both tests.",
+        "0594C8": "Dispatch through the two bank-$05 words."
+      },
+      "count": 6
+    },
+    {
+      "at": "0594CF",
+      "m": 8,
+      "x": 8,
+      "role": "Latch the alarm once while maintaining platform contact.",
+      "notes": {
+        "0594CF": "The shared byte is incremented at $29:99FF by a type 3 spotlight. No source pointer is compared.",
+        "0594D2": "Zero retains the waiting action.",
+        "0594D6": "Select active behavior without entering it on this update. Later alarm clearing cannot undo this choice.",
+        "0594D8": "Reset the local motion step.",
+        "0594DC": "Ignore the preset high bit.",
+        "0594DE": "Skip passenger motion if the low seven bits are clear.",
+        "0594E0": "Add the platform integer displacement to player X and Y. The helper at $08:CD2E saves and restores P. The waiting path then returns without calling $00:D859."
+      },
+      "count": 10
+    },
+    {
+      "at": "0594E5",
+      "m": 8,
+      "x": 8,
+      "role": "Test the Y limit, run one step and submit the block.",
+      "notes": {
+        "059500": "Without a passenger, go straight to submission.",
+        "059502": "Apply current minus saved integer position to the player after the step.",
+        "059506": "Tail-call the normal narrow submission test. A missed submission does not itself retire this controller.",
+        "0594E7": "Default maximum integer Y is $0210, or 528.",
+        "0594EA": "With M=16 and X=8 the sign comes from the subtype byte.",
+        "0594EC": "Keep the low limit for placed subtypes $00..$03.",
+        "0594EE": "Use $0610, or 1552, for negative subtypes.",
+        "0594F1": "Compare limit minus current integer Y as unsigned words.",
+        "0594F5": "Carry clear means Y exceeds the limit. Equality permits the step.",
+        "0594F9": "Use +$03 as an even byte offset into three phase words. Each target returns in byte mode.",
+        "0594FE": "Check low contact flags from before the step."
+      },
+      "count": 15
+    },
+    {
+      "at": "05950A",
+      "m": 8,
+      "x": 8,
+      "role": "Defer removal by one dispatch.",
+      "notes": {
+        "05950C": "Select state $04. This update skips the phase, passenger displacement and submission after already doing the contact tests."
+      },
+      "count": 3
+    },
+    {
+      "at": "059515",
+      "m": 8,
+      "x": 8,
+      "role": "Prime velocity and the delay without moving.",
+      "notes": {
+        "059517": "Clear the horizontal speed word.",
+        "059522": "Set acceleration magnitude 64 in the same subpixel units per update squared.",
+        "059526": "Initialize the countdown to 30.",
+        "059532": "Choose the countdown for the next call.",
+        "05951C": "Set signed upward speed to -1024 in 1/256 pixels per update.",
+        "05952A": "Select animation one. $08:C690 restores the saved P at $08:C6D9.",
+        "05952E": "Zero the byte following the acceleration."
+      },
+      "count": 15
+    },
+    {
+      "at": "059535",
+      "m": 8,
+      "x": 8,
+      "role": "Count down and prepare a position-relative map edit for spawned blocks.",
+      "notes": {
+        "059535": "Advance animation with caller status preserved.",
+        "059549": "For negative subtypes put integer X minus eight in absolute scratch $002C.",
+        "059552": "Put integer Y minus seven in $002E. These addresses are distinct from actor fields.",
+        "059559": "Selector seven enters the map writer after the origin clears. The writer restores DBR, D and P.",
+        "05953B": "Count once per visit and return while nonzero.",
+        "05953F": "Branch to a fixed edit for a nonnegative subtype.",
+        "05955D": "Continue to the common falling-state store."
+      },
+      "count": 18
+    },
+    {
+      "at": "05955F",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the fixed stage edit and arm falling.",
+      "notes": {
+        "059560": "Use the low subtype plus three. Placed values zero through three map to edit selectors three through six.",
+        "059562": "The ordinary map writer clears both origin words before resolving the selector.",
+        "059568": "Set step four. This path returns before applying velocity."
+      },
+      "count": 6
+    },
+    {
+      "at": "05956B",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate downward motion.",
+      "notes": {
+        "05956B": "Advance the animation before motion.",
+        "05956F": "$00:D98D subtracts the acceleration magnitude from the upward velocity, then subtracts that velocity from Y. The first movement is 4.25 pixels downward. PHP and PLP preserve the byte widths."
+      },
+      "count": 3
+    },
+    {
+      "at": "059574",
+      "m": 8,
+      "x": 8,
+      "role": "Release without clearing a backing event byte.",
+      "notes": {
+        "059574": "Enter $00:DB5C directly. It zeros the three words at +$00, +$02 and +$0E, skipping the event-link handling at $00:DB4B."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D00E",
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the separate type 1 constructor.",
+      "notes": {
+        "80D00E": "Set byte registers. This loop visits $20-byte slots at $1818 through $1CF8.",
+        "80D012": "Skip inactive slots.",
+        "80D016": "Clear submission bit 7.",
+        "80D01A": "Double the type 1 selector. ID $3C becomes $78.",
+        "80D01C": "The word at $F653+$78 selects a different bridge from type 3 ID $54."
+      },
+      "count": 9
+    },
+    {
+      "at": "80F803",
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 bridge for $3C.",
+      "notes": {
+        "80F803": "Enter the constructor in bank $05 with D still on the smaller type 1 slot.",
+        "80F807": "Return to the caller after RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "05958A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the constructor lifetime.",
+      "notes": {
+        "05958C": "Choose initialization, update or retirement using +$01 directly."
+      },
+      "count": 2
+    },
+    {
+      "at": "059595",
+      "m": 8,
+      "x": 8,
+      "role": "Load the number of allocation attempts.",
+      "notes": {
+        "059595": "Read the subtype as an unscaled byte index. No range check is present here.",
+        "059597": "For placed indices zero through three the four bytes at $06:D88B are five, four, eight and eleven.",
+        "05959A": "Store this as an attempt count in the parent, separate from the child attribute field.",
+        "05959E": "Select the active lifetime.",
+        "0595A0": "Start in the approach test."
+      },
+      "count": 7
+    },
+    {
+      "at": "0595A3",
+      "m": 8,
+      "x": 8,
+      "role": "Choose approach, allocation or cooldown.",
+      "notes": {
+        "0595A5": "Use the byte offset +$02 to select one of three words in bank $05."
+      },
+      "count": 2
+    },
+    {
+      "at": "0595AE",
+      "m": 8,
+      "x": 8,
+      "role": "Trigger when the player reaches the interval ending at the constructor.",
+      "notes": {
+        "0595B3": "Compute constructor X minus player X. No Y or alarm test occurs here.",
+        "0595B6": "Reject a negative word difference.",
+        "0595BB": "Reject 48 or more. The accepted interval is player X from constructor X minus 47 through constructor X inclusive.",
+        "0595BF": "Schedule a first allocation attempt for the next call. The comparison is not repeated during the burst.",
+        "0595C1": "Return to an eight-bit accumulator on every branch."
+      },
+      "count": 11
+    },
+    {
+      "at": "0595C4",
+      "m": 8,
+      "x": 8,
+      "role": "Request an actor slot with byte registers.",
+      "notes": {
+        "0595C4": "$00:DAE5 searches fifteen $40-byte type 3 records for a zero header word. Both exits use byte A and word indexes. Success sets Z at $00:DAFF."
+      },
+      "count": 1
+    },
+    {
+      "at": "0595C8",
+      "m": 8,
+      "x": 16,
+      "role": "Consume an allocation attempt on both exits. Both enter with 16-bit indexes.",
+      "notes": {
+        "0595C8": "Both allocator exits leave M=8 and X=16. Failure skips the child writes and reaches $05:95E9 without advancing the parent cursor.",
+        "0595CA": "Activate the free slot.",
+        "0595CF": "Set its type 3 ID to $54.",
+        "0595D4": "Set subtype $80, enabling the immediate path and the 1552-pixel limit.",
+        "0595DB": "Give the child the current integer X.",
+        "0595E2": "Move the parent cursor 16 pixels right only on success.",
+        "0595E6": "Copy integer Y. No parent or child pointer is written.",
+        "0595E9": "SEP #$30 accepts M=16 on success or M=8 on failure. Both have X=16 here and both continue with byte registers.",
+        "0595ED": "Start a ten-call cooldown.",
+        "0595F1": "Select the cooldown action.",
+        "0595F3": "Decrement remaining attempts unconditionally.",
+        "0595F5": "If any remain, keep the constructor active.",
+        "0595F9": "When the last attempt is spent, select the release state instead."
+      },
+      "count": 24
+    },
+    {
+      "at": "0595FC",
+      "m": 8,
+      "x": 8,
+      "role": "Space consecutive attempts by eleven constructor updates.",
+      "notes": {
+        "059602": "Return to allocation for the next update, skipping the initial proximity comparison.",
+        "0595FC": "Count ten cooldown visits after each nonfinal attempt.",
+        "0595FE": "Stay in cooldown until zero."
+      },
+      "count": 5
+    },
+    {
+      "at": "059605",
+      "m": 8,
+      "x": 8,
+      "role": "End the constructor independently of its children.",
+      "notes": {
+        "059605": "Use the same no-link retirement entry as the spawned block."
+      },
+      "count": 1
+    },
+    {
+      "at": "2AA800",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the stage edit origin for fixed blocks.",
+      "notes": {
+        "2AA800": "Save the byte-mode caller status.",
+        "2AA803": "Clear the low X offset.",
+        "2AA806": "Clear the high X offset.",
+        "2AA809": "Clear the low Y offset.",
+        "2AA80C": "Clear the high Y offset.",
+        "2AA80F": "Skip the second entry and keep the selector in A."
+      },
+      "count": 7
+    },
+    {
+      "at": "2AA811",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a stage-relative directory and an absolute script word.",
+      "notes": {
+        "2AA811": "Relative entry preserves the two origin words already written by the caller.",
+        "2AA818": "Double the byte selector for the per-stage word list.",
+        "2AA81A": "Save the actor direct page.",
+        "2AA81F": "Use data bank $04 for both levels of the table.",
+        "2AA823": "Set D to zero for the map writer scratch.",
+        "2AA824": "Widen A and indexes and clear carry.",
+        "2AA826": "Stage comes from $1FAD. The mask and shift keep the following addition free of incoming carry.",
+        "2AA82F": "For stage five, $04:DE2E holds relative offset $008E from $DE24. Add the doubled selector to that offset.",
+        "2AA833": "Read the absolute script address at $04:DEB2 plus twice the selector.",
+        "2AA836": "Save that word in direct-page scratch $20, with DBR still $04.",
+        "2AA83B": "Initialize the default destination base.",
+        "2AA841": "Copy the default layout parameter.",
+        "2AA847": "Load the first word. The five scripts start with $8201.",
+        "2AA849": "A nonzero header proceeds to layout selection.",
+        "2AA84B": "A zero word would skip directly to restoration."
+      },
+      "count": 32
+    },
+    {
+      "at": "2AA84E",
+      "m": 16,
+      "x": 16,
+      "role": "Select the foreground path for the five stage scripts.",
+      "notes": {
+        "2AA84F": "The low bit of the header is set, retaining X zero and bypassing the alternate layout setup.",
+        "2AA860": "Save zero for the normal layout.",
+        "2AA862": "Begin reading at script byte one."
+      },
+      "count": 9
+    },
+    {
+      "at": "2AA865",
+      "m": 16,
+      "x": 16,
+      "role": "Decode a one-cell map edit.",
+      "notes": {
+        "2AA867": "Clear per-command counters.",
+        "2AA870": "Start with a horizontal cursor.",
+        "2AA873": "Read the command byte as part of a word.",
+        "2AA878": "Stop if the low seven bits are zero. The next command in each selected script is a terminator.",
+        "2AA87B": "The masked command $02 shifts to count one with carry clear.",
+        "2AA888": "Set the number of cells for the command.",
+        "2AA88F": "Preserve command bits 7 and 0 separately from the count.",
+        "2AA893": "Read the X word at script offset two.",
+        "2AA896": "Add the fixed or caller-provided X origin.",
+        "2AA898": "Publish the target X to the lookup scratch.",
+        "2AA89C": "Read Y at script offset four.",
+        "2AA89F": "Add the Y origin.",
+        "2AA8A1": "Publish the target Y.",
+        "2AA8A5": "Read the relative value offset, nine in each selected script.",
+        "2AA8A8": "Add the script base, still in data bank $04.",
+        "2AA8AA": "Save the resolved word address at scratch $24.",
+        "2AA8B1": "Nonzero layout would take the other lookup.",
+        "2AA8B3": "$08:CC28 computes the foreground cell offset using the $7E:E800 scene layout. It returns with M=16 and X=16.",
+        "2AA8B7": "Join the cell write."
+      },
+      "count": 42
+    },
+    {
+      "at": "2AA8BD",
+      "m": 16,
+      "x": 16,
+      "role": "Commit the selected cell in WRAM.",
+      "notes": {
+        "2AA8BF": "Add the saved layout base, zero here.",
+        "2AA8C2": "Read the replacement word from the script-relative pointer.",
+        "2AA8C4": "Write the map cell at $7E:2800 plus the resolved byte offset. Follow-up display bookkeeping is outside this block."
+      },
+      "count": 6
+    },
+    {
+      "at": "2AA8EB",
+      "m": 16,
+      "x": 16,
+      "role": "Restore the actor context after the script terminator.",
+      "notes": {
+        "2AA8EB": "Restore the incoming data bank.",
+        "2AA8EC": "Restore the slot direct page.",
+        "2AA8ED": "Recover the caller status including M and X."
+      },
+      "count": 3
+    },
+    {
+      "at": "2AA8EE",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the block controller.",
+      "notes": {
+        "2AA8EE": "Both reviewed call sites expect byte A and byte indexes after PLP."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte offset. Zero initializes, two processes contact and four releases on the next call.",
+      "refs": [
+        "059485",
+        "0594AD",
+        "05950C"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset. Zero waits for the shared byte and two runs the limit and phase checks.",
+      "refs": [
+        "0594AF",
+        "0594B7",
+        "0594C6",
+        "0594D6"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Active motion step. Offsets zero, two and four mean setup, delay and falling.",
+      "refs": [
+        "0594D8",
+        "0594F7",
+        "059532",
+        "059568"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used for the relative map origin and saved by the ordinary dispatcher.",
+      "refs": [
+        "80D213",
+        "059543"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y checked before each step and used in the relative map origin.",
+      "refs": [
+        "80D217",
+        "0594F1",
+        "05954C"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 selector $54, doubled for the word dispatch.",
+      "refs": [
+        "80D221"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects the immediate alarm bypass, higher Y threshold and relative patch. Placed values zero through three choose fixed patches.",
+      "refs": [
+        "0594B1",
+        "0594EA",
+        "05953D"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherit attributes from the type 3 defaults and force bits 4 and 5.",
+      "refs": [
+        "05949C"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, cleared in setup.",
+      "refs": [
+        "059517"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per update, starting at -1024.",
+      "refs": [
+        "05951C",
+        "05956F"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration byte $40 followed by zero. Movement uses the low byte as a positive magnitude.",
+      "refs": [
+        "059522",
+        "05952E",
+        "05956F"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox address $D886 in the normal data bank.",
+      "refs": [
+        "0594A7"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer X and Y words used for player transport after motion.",
+      "refs": [
+        "80D215",
+        "80D219",
+        "0594E0",
+        "059502"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set to $80 before contact. Low seven bits are checked for passenger transport, independent of the absolute origin scratch.",
+      "refs": [
+        "0594BC",
+        "0594DA",
+        "0594FC"
+      ]
+    },
+    {
+      "base": "Type 3 $54 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Thirty-step countdown. It starts during setup and does not decrement until the following visit.",
+      "refs": [
+        "059526",
+        "059539"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte offset, with four scheduling release.",
+      "refs": [
+        "05958A",
+        "05959E",
+        "0595F9"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset for proximity, allocation and cooldown.",
+      "refs": [
+        "0595A0",
+        "0595A3",
+        "0595BF",
+        "0595F1",
+        "059602"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Constructor X, initially the trigger position, then a cursor advancing by 16 on each successful allocation.",
+      "refs": [
+        "0595B0",
+        "0595D9",
+        "0595E2"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Fixed constructor integer Y copied to each successful child.",
+      "refs": [
+        "0595E4"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled attempt-count selector, zero to three for the observed records.",
+      "refs": [
+        "059595"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Remaining attempts, decremented on success or failure.",
+      "refs": [
+        "05959A",
+        "0595F3"
+      ]
+    },
+    {
+      "base": "Type 1 $3C constructor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Ten-update cooldown between attempts.",
+      "refs": [
+        "0595ED",
+        "0595FC"
+      ]
+    },
+    {
+      "base": "Allocated type 3 base in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Separate ID and subtype bytes $54 and $80.",
+      "refs": [
+        "0595CF",
+        "0595D4"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D88B",
+      "size": 4,
+      "meaning": "Attempt counts $05, $04, $08 and $0B. All four constructors together can attempt 28 allocations.",
+      "refs": [
+        "059597"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Shared alarm. Any nonzero value permanently advances a waiting block to the active path.",
+      "refs": [
+        "0594CF",
+        "0594D2"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two absolute word offsets for the map edit, distinct from the slot-relative contact field.",
+      "refs": [
+        "059549",
+        "059552",
+        "2AA803",
+        "2AA809",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Bank $04 map directory",
+      "offset": "$DE2E",
+      "size": 2,
+      "meaning": "Stage five directory displacement $008E, measured in bytes from $DE24.",
+      "refs": [
+        "2AA82F"
+      ]
+    },
+    {
+      "base": "Bank $04 script",
+      "offset": "+$01",
+      "size": 8,
+      "meaning": "One-byte command, X and Y words, relative payload word, then terminator. Each selected command has count one and points to a replacement word at +$09.",
+      "refs": [
+        "2AA873",
+        "2AA893",
+        "2AA89C",
+        "2AA8A5",
+        "2AA8C2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "Foreground map word indexed by the offset returned from the coordinate lookup.",
+      "refs": [
+        "2AA8B3",
+        "2AA8C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FC36",
+      "width": 2,
+      "bank": "80",
+      "target": "80FDFE",
+      "use": "80D225",
+      "meaning": "Type 3 directory slot $FB8E + 2*$54."
+    },
+    {
+      "at": "80FDFF",
+      "width": 3,
+      "bank": "05",
+      "target": "059485",
+      "use": "80FDFE",
+      "meaning": "Long operand for the block entry."
+    },
+    {
+      "at": "80F6CB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F803",
+      "use": "80D01C",
+      "meaning": "Type 1 directory slot $F653 + 2*$3C."
+    },
+    {
+      "at": "80F804",
+      "width": 3,
+      "bank": "05",
+      "target": "05958A",
+      "use": "80F803",
+      "meaning": "Long operand for the constructor."
+    },
+    {
+      "at": "05948A",
+      "width": 2,
+      "bank": "05",
+      "target": "059490",
+      "use": "059487",
+      "meaning": "Offset $00. Initialize the block."
+    },
+    {
+      "at": "05948C",
+      "width": 2,
+      "bank": "05",
+      "target": "0594BA",
+      "use": "059487",
+      "meaning": "Offset $02. Process contact and choose the action."
+    },
+    {
+      "at": "05948E",
+      "width": 2,
+      "bank": "05",
+      "target": "059574",
+      "use": "059487",
+      "meaning": "Offset $04. Release the block."
+    },
+    {
+      "at": "0594CB",
+      "width": 2,
+      "bank": "05",
+      "target": "0594CF",
+      "use": "0594C8",
+      "meaning": "Offset $00. Wait for the alarm."
+    },
+    {
+      "at": "0594CD",
+      "width": 2,
+      "bank": "05",
+      "target": "0594E5",
+      "use": "0594C8",
+      "meaning": "Offset $02. Check the active Y range."
+    },
+    {
+      "at": "05950F",
+      "width": 2,
+      "bank": "05",
+      "target": "059515",
+      "use": "0594F9",
+      "meaning": "Offset $00. Set up falling motion."
+    },
+    {
+      "at": "059511",
+      "width": 2,
+      "bank": "05",
+      "target": "059535",
+      "use": "0594F9",
+      "meaning": "Offset $02. Delay and edit the map."
+    },
+    {
+      "at": "059513",
+      "width": 2,
+      "bank": "05",
+      "target": "05956B",
+      "use": "0594F9",
+      "meaning": "Offset $04. Apply acceleration and motion."
+    },
+    {
+      "at": "05958F",
+      "width": 2,
+      "bank": "05",
+      "target": "059595",
+      "use": "05958C",
+      "meaning": "Offset $00. Initialize the type 1 spawner."
+    },
+    {
+      "at": "059591",
+      "width": 2,
+      "bank": "05",
+      "target": "0595A3",
+      "use": "05958C",
+      "meaning": "Offset $02. Run the spawner."
+    },
+    {
+      "at": "059593",
+      "width": 2,
+      "bank": "05",
+      "target": "059605",
+      "use": "05958C",
+      "meaning": "Offset $04. Release the spawner."
+    },
+    {
+      "at": "0595A8",
+      "width": 2,
+      "bank": "05",
+      "target": "0595AE",
+      "use": "0595A5",
+      "meaning": "Offset $00. Gate on horizontal proximity."
+    },
+    {
+      "at": "0595AA",
+      "width": 2,
+      "bank": "05",
+      "target": "0595C4",
+      "use": "0595A5",
+      "meaning": "Offset $02. Attempt one allocation."
+    },
+    {
+      "at": "0595AC",
+      "width": 2,
+      "bank": "05",
+      "target": "0595FC",
+      "use": "0595A5",
+      "meaning": "Offset $04. Wait between attempts."
+    },
+    {
+      "at": "059491",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "059490",
+      "meaning": "Initialize the current actor."
+    },
+    {
+      "at": "0594BF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "0594BE",
+      "meaning": "Resolve solid contact."
+    },
+    {
+      "at": "0594C3",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "0594C2",
+      "meaning": "Retest player overlap and side."
+    },
+    {
+      "at": "0594E1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "0594E0",
+      "meaning": "Transport while waiting."
+    },
+    {
+      "at": "059503",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "059502",
+      "meaning": "Transport after the motion phase."
+    },
+    {
+      "at": "059507",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "059506",
+      "meaning": "Submit within the camera bounds."
+    },
+    {
+      "at": "05955A",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "use": "059559",
+      "meaning": "Relative patch entry."
+    },
+    {
+      "at": "059563",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "059562",
+      "meaning": "Fixed patch entry."
+    },
+    {
+      "at": "059570",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "05956F",
+      "meaning": "Subtract acceleration before motion."
+    },
+    {
+      "at": "059575",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "059574",
+      "meaning": "Release the block."
+    },
+    {
+      "at": "0595C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "0595C4",
+      "meaning": "Allocate a child in the type 3 pool."
+    },
+    {
+      "at": "059606",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "059605",
+      "meaning": "Release the constructor."
+    },
+    {
+      "at": "04DEB8",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3AD",
+      "use": "2AA833",
+      "meaning": "Selector 3. Write $0064 at (1056,432)."
+    },
+    {
+      "at": "04DEBA",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3B8",
+      "use": "2AA833",
+      "meaning": "Selector 4. Write $0025 at (1072,432)."
+    },
+    {
+      "at": "04DEBC",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3C3",
+      "use": "2AA833",
+      "meaning": "Selector 5. Write $0025 at (1088,432)."
+    },
+    {
+      "at": "04DEBE",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3CE",
+      "use": "2AA833",
+      "meaning": "Selector 6. Write $006A at (1104,432)."
+    },
+    {
+      "at": "04DEC0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E3D9",
+      "use": "2AA833",
+      "meaning": "Selector seven. Add caller origins to (0,0) and write $0000."
+    }
+  ],
+  "gaps": [
+    "The alarm is shared, subject to residency and update order. No live evidence confirms player entry into each proximity interval, slot availability or simultaneous activations.",
+    "For uninterrupted falling with a zero initial Y fraction, the displacement after n moves is 4n + n(n+1)/8 pixels. Y=439 first exceeds 528 on move 15, and Y=1495 first exceeds 1552 on move 11. The next active call schedules release. This calculation assumes step zero at activation. The negative-subtype initializer does not clear +$03 itself. Fresh slot initialization and $00:DB5C cleanup are relevant to reuse.",
+    "The X2 module explicitly registers spotlight $55 and Blecker reads its alarm. Neither fact demonstrates a working $54 controller or type 1 constructor in the host. The roster also uses metadata-driven registration. No actor name, rendered effect, map refresh timing or runtime parity is inferred from these static findings."
+  ]
+}

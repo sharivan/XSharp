@@ -1,0 +1,675 @@
+{
+  "id": "x2-actor-02",
+  "game": "X2",
+  "title": "Camera-gated transfer controller with paired subtypes",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $02 selects $80:FC70 through the word at $80:FB92 and enters $01:ACB9. This is a controller for timed transfer requests. It uses the enemy pool, but no attack, hit, movement, child allocation or ordinary sprite draw occurs in its three handlers. Admission compares the full ID and parameter word, allowing the paired $01 and $00 events at each opening marker to coexist. An existing equal pair at any coordinates prevents a second instance. Active visits check only camera X before advancing the clock and consuming a pending transfer. The marker controls admission, not the active horizontal interval. Exit stores mode four and the following ordinary dispatch releases the slot and its linked camera marker.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/event-activation-source.json",
+    "docs/enemies/common-enemy-inventory.json",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Objects.X2/Module.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Gameplay.X2/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass establishes the direct page and widths.",
+      "notes": {
+        "80D1C3": "First candidate is $0D18.",
+        "80D1C6": "Point D at this 64-byte record.",
+        "80D1C7": "Set A and indexes to eight bits for dispatch.",
+        "80D1CB": "An inactive low byte skips the call.",
+        "80D1CD": "Save the slot-loop return address before the table jump.",
+        "80D1D3": "A change to $1F27 transfers to restricted scheduling.",
+        "80D1D5": "Set word A and clear carry. A retirement may have left wide indexes, unused before the next SEP.",
+        "80D1D8": "Advance by the 64-byte stride.",
+        "80D1DB": "The exclusive end $10D8 leaves 15 possible slots.",
+        "80D1DE": "Visit in ascending address order.",
+        "80D1E0": "Exit in byte widths."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the matching bank-$80 bridge.",
+      "notes": {
+        "80D211": "Widen A for the integer position snapshot.",
+        "80D215": "Save integer X.",
+        "80D219": "Save integer Y.",
+        "80D21B": "Narrow A. X remains eight bits.",
+        "80D21F": "Clear bit $80 of +$0E.",
+        "80D221": "Read the actor ID alone.",
+        "80D223": "Double the ID to obtain the byte offset.",
+        "80D225": "Program-bank word at $FB8E + 2 * $02 is $FC70. The parameter is not part of this dispatch."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FC70",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $02 bridge.",
+      "notes": {
+        "80FC70": "Long call to the bank-$01 controller. D is still the actor record.",
+        "80FC74": "Return to the slot loop after the root or one of its long tail transfers."
+      },
+      "count": 2
+    },
+    {
+      "at": "01ACB9",
+      "m": 8,
+      "x": 8,
+      "role": "Three local lifecycle words.",
+      "notes": {
+        "01ACB9": "Load +$01 as an even byte displacement.",
+        "01ACBB": "Jump in bank $01. The following six bytes are three little-endian pointers."
+      },
+      "count": 2
+    },
+    {
+      "at": "01ACC4",
+      "m": 8,
+      "x": 8,
+      "role": "Reject any other occupied record with identical ID and parameter.",
+      "notes": {
+        "01ACC4": "Widen A and indexes. Both the header and identity comparisons are sixteen-bit.",
+        "01ACC6": "Begin at the first enemy slot.",
+        "01ACC9": "Read activity and mode as one little-endian word.",
+        "01ACCC": "Only a completely zero header is free for this test.",
+        "01ACCE": "Get the current record base from D.",
+        "01ACCF": "Store it as an absolute scratch word.",
+        "01ACD5": "Skip self even when its identity matches.",
+        "01ACD7": "Read the candidate word with ID low and parameter high.",
+        "01ACDA": "Compare the same two bytes of this record. The two opening events compare as $0102 and $0002.",
+        "01ACDC": "Different parameters coexist. Position and mode are not compared once the header is nonzero.",
+        "01ACDE": "An exact match tail-releases this newly initializing record immediately."
+      },
+      "count": 12
+    },
+    {
+      "at": "01ACE2",
+      "m": 16,
+      "x": 16,
+      "role": "Configure a surviving controller without an ordinary actor initializer.",
+      "notes": {
+        "01ACE4": "Advance one enemy slot.",
+        "01ACE8": "Test the exclusive limit.",
+        "01ACEB": "Repeat while below $10D8.",
+        "01ACED": "Return to byte widths before reading the parameter.",
+        "01ACF1": "Select active mode two. There is no camera-X test on this visit.",
+        "01ACF5": "Write literal $FF as the resource index.",
+        "01ACF7": "Read the entire unmasked parameter.",
+        "01ACF9": "Double the byte for the pointer table.",
+        "01ACFB": "Only A widens to read the selected word.",
+        "01ACFD": "Load the transfer-directory address at $06:BB35 + 2 * parameter.",
+        "01AD00": "Keep this word at +$31 for later use in bank $05.",
+        "01AD04": "Reload the original byte index, without scaling.",
+        "01AD06": "Read the destination adjustment at $06:BAFD + parameter.",
+        "01AD09": "Parameter one writes six. The other placed values write zero.",
+        "01AD0B": "Read the animation group at $06:BB05 + parameter.",
+        "01AD0E": "Store the group. Parameters zero and one share $B0.",
+        "01AD10": "Fetch the initial selector at $06:BB0D + parameter.",
+        "01AD13": "Tail-call setup with the selector in byte A. It sets the pending bit and returns to the bridge. No transfer helper is called here."
+      },
+      "count": 25
+    },
+    {
+      "at": "01AD17",
+      "m": 8,
+      "x": 8,
+      "role": "Advance only inside a half-open horizontal camera interval.",
+      "notes": {
+        "01AD17": "Use the original parameter byte for an independent table.",
+        "01AD19": "Two byte shifts give a four-byte row offset.",
+        "01AD1C": "Widen A for whole-pixel camera X and both bounds. Keep X eight bits.",
+        "01AD1E": "Read camera left, not the player or either stored marker coordinate.",
+        "01AD21": "Compare against the unsigned lower bound at row offset zero.",
+        "01AD24": "Below the lower bound requests release. Equality stays active.",
+        "01AD26": "Compare the same X against the next word.",
+        "01AD29": "Equality or above the upper bound requests release.",
+        "01AD2B": "Restore byte A for the shared clock.",
+        "01AD2D": "Advance the animation first. The shared helper saves and restores status and data bank.",
+        "01AD31": "Tail-call the pending transfer service. This call can consume the request armed at setup or one newly set by the clock."
+      },
+      "count": 13
+    },
+    {
+      "at": "01AD35",
+      "m": 16,
+      "x": 8,
+      "role": "Defer release after leaving the interval.",
+      "notes": {
+        "01AD35": "Both failing bounds branches arrive with A16 and X8.",
+        "01AD39": "Set mode four without advancing or queuing work.",
+        "01AD3B": "Leave the active byte and marker intact on this visit."
+      },
+      "count": 4
+    },
+    {
+      "at": "01AD3C",
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next ordinary dispatch.",
+      "notes": {
+        "01AD3C": "No camera recheck. The marker and header release helper is shared with immediate duplicate rejection."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DD72",
+      "m": 8,
+      "x": 16,
+      "role": "Success path of the camera reader for these placed records.",
+      "notes": {
+        "00DD72": "With A8 and wide indexes the source cursor points to byte three of a seven-byte bank-$29 event and X addresses the allocated slot.",
+        "00DD75": "Copy selector $02 into +$0A.",
+        "00DD78": "Read the following byte without masking it.",
+        "00DD7B": "Copy the complete parameter to +$0B. This becomes the high byte of the duplicate identity.",
+        "00DD81": "Copy the low byte of integer X.",
+        "00DD86": "Strip the high event flags from X, separately from the parameter.",
+        "00DD88": "Write the upper five X bits.",
+        "00DD8B": "Mark the free record active before its first initialization.",
+        "00DD8E": "Use word A for the WRAM link.",
+        "00DD92": "Link this slot to its own marker status in bank $7E."
+      },
+      "count": 16
+    },
+    {
+      "at": "00DB4B",
+      "m": 16,
+      "x": 16,
+      "role": "Release the marker and free the record.",
+      "notes": {
+        "00DB4B": "Force A8 whether entered from the word duplicate scan or byte mode-four dispatch.",
+        "00DB4D": "Widen the link index.",
+        "00DB4F": "Read the optional WRAM marker offset.",
+        "00DB51": "A null marker skips only the external clear.",
+        "00DB57": "Set DBR=$7E for the status reset.",
+        "00DB58": "Clear one byte to allow later camera admission.",
+        "00DB5B": "Restore the previous bank.",
+        "00DB5C": "Use word clears on the actor record.",
+        "00DB5E": "Free activity and mode together.",
+        "00DB60": "Clear the second header word.",
+        "00DB62": "Clear +$0E and +$0F. Other record bytes can survive.",
+        "00DB64": "Return with byte A and wide indexes.",
+        "00DB66": "Long return directly to the bridge RTS."
+      },
+      "count": 16
+    },
+    {
+      "at": "08C673",
+      "m": 8,
+      "x": 8,
+      "role": "Clock gate used before the transfer request.",
+      "notes": {
+        "08C673": "Save status and DBR.",
+        "08C675": "Use byte widths.",
+        "08C677": "Predecrement +$13.",
+        "08C679": "A nonzero timer jumps to the restore sequence. The active body still calls $08:C9B8 afterward."
+      },
+      "count": 5
+    },
+    {
+      "at": "08C6C1",
+      "m": 16,
+      "x": 16,
+      "role": "Relevant setup and frame-change writes.",
+      "notes": {
+        "08C6C1": "Store the resolved control pointer. Setup arrives with word indexes and the advance path can arrive with byte indexes.",
+        "08C6C3": "Use byte A and indexes for the control record.",
+        "08C6C7": "Load its duration into the clock.",
+        "08C6CD": "Store the flags byte.",
+        "08C6D2": "Store the request index.",
+        "08C6D6": "Set bit $80 of +$17 to indicate pending work.",
+        "08C6D8": "Restore the preserved DBR.",
+        "08C6D9": "Restore caller status."
+      },
+      "count": 14
+    },
+    {
+      "at": "08C6DA",
+      "m": 8,
+      "x": 8,
+      "role": "Clock or setup return.",
+      "notes": {
+        "08C6DA": "The reviewed controller enters both services with byte A and byte indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C9B8",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending bit and use the selected transfer pointer.",
+      "notes": {
+        "08C9B8": "Save processor status.",
+        "08C9B9": "Check the request byte using narrow widths.",
+        "08C9BD": "Bit seven clear takes the nearby PLP and RTL with no queue work.",
+        "08C9BF": "Mask the request to seven bits.",
+        "08C9C1": "Consume the pending bit before dereferencing the table.",
+        "08C9C3": "Push the bank pair $06 and $05.",
+        "08C9C6": "Pop $05 into DBR for the current transfer table.",
+        "08C9C7": "Use word A and indexes.",
+        "08C9CE": "Double the masked resource number. This actor uses $FF, producing $01FE.",
+        "08C9D0": "Read the current resource adjustment from $7F:81FE for this actor.",
+        "08C9D4": "Save the source adjustment.",
+        "08C9D9": "Keep only the low request byte from the word.",
+        "08C9DC": "Double it to select a word.",
+        "08C9DF": "Use the word in +$31 as a bank-$05 table base.",
+        "08C9E1": "The selected word is relative to that same base. The subsequent queue builder is shared."
+      },
+      "count": 23
+    },
+    {
+      "at": "08C9B6",
+      "m": 8,
+      "x": 8,
+      "role": "Clean request status restore.",
+      "notes": {
+        "08C9B6": "Restore P on the early exit before any bank switch."
+      },
+      "count": 1
+    },
+    {
+      "at": "08C9B7",
+      "m": 8,
+      "x": 8,
+      "role": "Clean request return.",
+      "notes": {
+        "08C9B7": "Return to the actor bridge with no pending-bit write."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CA23",
+      "m": 16,
+      "x": 16,
+      "role": "Destination adjustment in a queued record.",
+      "notes": {
+        "08CA23": "Load +$17 and +$18 as one word.",
+        "08CA25": "Discard the low byte, retaining the destination adjustment in the high byte.",
+        "08CA28": "Four logical shifts divide the word by sixteen.",
+        "08CA2C": "The adjustment is +$18 times sixteen destination words. Opening parameter one contributes $60 and parameter zero contributes zero."
+      },
+      "count": 7
+    },
+    {
+      "at": "08CA59",
+      "m": 8,
+      "x": 16,
+      "role": "Bank restore on the pending path.",
+      "notes": {
+        "08CA59": "Pull the second byte of $0605 to return DBR to $06.",
+        "08CA5A": "Restore status before the long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CA5B",
+      "m": 8,
+      "x": 8,
+      "role": "Pending request return.",
+      "notes": {
+        "08CA5B": "Long return to $80:FC74 for this caller."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Low byte marks activity. High byte is the mode. Ordinary dispatch tests only the low byte, while duplicate rejection treats the entire word as occupied when nonzero.",
+      "refs": [
+        "00DD8B",
+        "80D1C9",
+        "01ACC9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement into the three-word table. Zero initializes, two runs and four retires without another camera test.",
+      "refs": [
+        "01ACB9",
+        "01ACF1",
+        "01AD39"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole-pixel marker X packed from thirteen bits by the camera reader. The running interval reads the global camera position instead.",
+      "refs": [
+        "00DD81",
+        "00DD88",
+        "80D213"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole-pixel marker Y copied by the ordinary actor pass. No vertical test appears in this root.",
+      "refs": [
+        "80D217"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Little-endian identity is (parameter << 8) | $02. Expected placed keys are $0002, $0102, $0402 and $0602. The census includes other uninitialized and pending-retirement records.",
+      "refs": [
+        "00DD75",
+        "00DD7B",
+        "01ACD7",
+        "01ACDA"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full parameter, unscaled for three byte arrays, doubled for the bank-$05 pointer and multiplied by four for the camera limits. No independent parameter flags are decoded here.",
+      "refs": [
+        "01ACF7",
+        "01AD04",
+        "01AD17"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset within bank $7E of the placement flag. Cleared indirectly on duplicate rejection and delayed retirement, unless the offset is zero.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource number fixed to $FF. The consumer masks, doubles and indexes a WRAM word lookup.",
+      "refs": [
+        "01ACF5",
+        "08C9C9",
+        "08C9CE",
+        "08C9D0"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Byte countdown decremented once per in-range active call.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group selected by the parameter. Both opening variants select $B0.",
+      "refs": [
+        "01AD0E"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending flag $80 and low seven-bit request index. The setup service sets the pending bit and the transfer service clears it before lookup.",
+      "refs": [
+        "08C6D2",
+        "08C6D6",
+        "08C9BB",
+        "08C9C1"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Destination adjustment in units of sixteen words. Parameter one is the only nonzero entry.",
+      "refs": [
+        "01AD09",
+        "08CA23",
+        "08CA2C"
+      ]
+    },
+    {
+      "base": "Type 3 direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Address of a bank-$05 table of relative word offsets. Parameters zero and one share the base address $8581 but have different initial selectors and destination adjustments.",
+      "refs": [
+        "01AD00",
+        "08C9DF",
+        "08C9E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch copy of D for excluding the current record. The transfer service reuses it for the source adjustment.",
+      "refs": [
+        "01ACCF",
+        "01ACD2",
+        "08C9D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned camera-left coordinate in whole pixels. The running predicate is lower <= X < upper.",
+      "refs": [
+        "01AD1E",
+        "01AD21",
+        "01AD26"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BAFD",
+      "size": 8,
+      "meaning": "Eight one-byte destination adjustments. Parameter one gives six. All seven other aligned entries are zero.",
+      "refs": [
+        "01AD06"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BB05",
+      "size": 8,
+      "meaning": "One animation group per index. In order from zero these are $B0, $B0, $B1, $B1, $B2, $B3, $B4 and $B5.",
+      "refs": [
+        "01AD0B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BB0D",
+      "size": 8,
+      "meaning": "Initial selector by index. Only parameters one and three choose one. The remaining values choose zero.",
+      "refs": [
+        "01AD10",
+        "01AD13"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BB15",
+      "size": 32,
+      "meaning": "Eight four-byte rows of lower and exclusive upper little-endian bounds. Decimal intervals by parameter are [5184,6528) for 0 and 1, [0,8192) for 2 and 3, [1072,2688) for 4, [528,1040) for 5, [3872,4256) for 6 and [0,8191) for 7.",
+      "refs": [
+        "01AD19",
+        "01AD21",
+        "01AD26"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BB35",
+      "size": 16,
+      "meaning": "Eight adjacent bank-$05 pointer words align with the preceding tables. The four placed indices use three distinct bases. No following out-of-range row is assumed.",
+      "refs": [
+        "01ACFD",
+        "01AD00"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D1CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D211",
+      "use": "80D1CD",
+      "meaning": "The normal pass calls the actor selector."
+    },
+    {
+      "at": "80FB92",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC70",
+      "use": "80D225",
+      "meaning": "ID $02 word. The indexed JMP uses the program bank, not the data bank."
+    },
+    {
+      "at": "80FC71",
+      "width": 3,
+      "bank": "01",
+      "target": "01ACB9",
+      "use": "80FC70",
+      "meaning": "The three-byte JSL operand in the supplied bridge."
+    },
+    {
+      "at": "01ACBE",
+      "width": 2,
+      "bank": "01",
+      "target": "01ACC4",
+      "use": "01ACBB",
+      "meaning": "Initialize or reject a duplicate. Byte offset $00."
+    },
+    {
+      "at": "01ACC0",
+      "width": 2,
+      "bank": "01",
+      "target": "01AD17",
+      "use": "01ACBB",
+      "meaning": "Check the camera interval and advance. Byte offset $02."
+    },
+    {
+      "at": "01ACC2",
+      "width": 2,
+      "bank": "01",
+      "target": "01AD3C",
+      "use": "01ACBB",
+      "meaning": "Release. Byte offset $04."
+    },
+    {
+      "at": "01ACDF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01ACDE",
+      "meaning": "Duplicate rejection bypasses delayed retirement."
+    },
+    {
+      "at": "01AD14",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01AD13",
+      "meaning": "Animation setup tail transfer."
+    },
+    {
+      "at": "01AD2E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01AD2D",
+      "meaning": "Advance the clock on an in-range active visit."
+    },
+    {
+      "at": "01AD32",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "01AD31",
+      "meaning": "Process pending transfer work after the advance."
+    },
+    {
+      "at": "01AD3D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01AD3C",
+      "meaning": "Mode-four terminal tail transfer."
+    },
+    {
+      "at": "06BB35",
+      "width": 2,
+      "bank": "05",
+      "target": "058581",
+      "use": "01ACFD",
+      "meaning": "Placed parameter $00 selects this bank-$05 address. The word is read at $01:ACFD, stored at +$31 and dereferenced only after the transfer helper switches DBR."
+    },
+    {
+      "at": "06BB37",
+      "width": 2,
+      "bank": "05",
+      "target": "058581",
+      "use": "01ACFD",
+      "meaning": "Placed parameter $01 selects this bank-$05 address. The word is read at $01:ACFD, stored at +$31 and dereferenced only after the transfer helper switches DBR."
+    },
+    {
+      "at": "06BB3D",
+      "width": 2,
+      "bank": "05",
+      "target": "0585A1",
+      "use": "01ACFD",
+      "meaning": "Placed parameter $04 selects this bank-$05 address. The word is read at $01:ACFD, stored at +$31 and dereferenced only after the transfer helper switches DBR."
+    },
+    {
+      "at": "06BB41",
+      "width": 2,
+      "bank": "05",
+      "target": "0585D1",
+      "use": "01ACFD",
+      "meaning": "Placed parameter $06 selects this bank-$05 address. The word is read at $01:ACFD, stored at +$31 and dereferenced only after the transfer helper switches DBR."
+    }
+  ],
+  "gaps": [
+    "The bank-$29 stream, events/native.json and original_object rows agree for all seven placements. Stage 00 indices 35 and 36 at (5504,832) and 46 and 47 at (6384,896) each use parameters one then zero. Stage 04 indices 39 at (1392,1664) and 81 at (2672,448) both use four. Stage 07 index 72 at (4176,4992) uses six. The corresponding seven-byte ROM records begin at $29:D500, $29:D507, $29:D555, $29:D55C, $29:E3B6, $29:E4EE and $29:EF01 respectively. Positions and event indices are decimal. Placement is not proof of an actual camera crossing or a successful allocation.",
+    "The packages preserve the seven original_object positions with id 2 and matching subid, without an explicit game override. LevelEntityLoader passes these to BaseEngine.AddObjectEvent after its eligibility gate. EnemyContentRegistry.TryCreate checks a subtype factory and then a game/ID factory. No type 3 ID $02 handler was identified in the reviewed X2 modules or common inventory. The built-in $02 case requires X1 and the unmatched fallback returns null. The X2 gameplay module registers a stage 2 controller, which does not register this object ID. Other host extensions were not ruled out.",
+    "The adjoining byte tables and four-byte bounds rows support eight aligned parameter indices. No bounds check occurs in this handler. Only indices zero, one, four and six were found in the supplied stage streams. The remaining rows establish data, not reachability. The exact visual identity of this controller, transfer visibility and behavior under slot exhaustion were not established by a live run.",
+    "Normal processing uses eight-bit A and indexes with D at the current record. The duplicate scan explicitly widens both and compares the whole +$0A word. Absolute setup and bound tables use the usual DBR=$06, whereas the subsequent pointer consumer explicitly selects bank $05. The restricted scheduler can bypass ordinary processing, so a next visit need not mean the next video frame."
+  ]
+}

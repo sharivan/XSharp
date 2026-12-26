@@ -1,0 +1,1115 @@
+{
+  "title": "Charged Gravity Well platform in Catfish",
+  "summary": "Static X3 USA review, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. The sole packaged type 3 selector $37 is stage $05 index 10, parameter 0 at (1080,896). The stage exports it as original_object with decimal ID 55. Functionally this is a rideable platform. Its receiver row $11 maps ordinary Gravity Well to zero and charged Gravity Well to response 5. That special response lets the body implement its own rise, 60-update hold after release and terrain-limited return. While the field remains active the platform can rise at 192/256 pixel per update up to an integer displacement of 192. A field ending early can leave a shorter rise. Returning speed is 224/256 pixel downward. The rider transfer precedes motion during rise but follows motion and precedes terrain correction during descent. The dispatcher sets both register widths to eight bits. Absolute actor data references follow the X3 DB $06 convention. The word directory is in program bank $80, mirrored by bank $00.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel",
+    "docs/parity/x3-gravity-well/README.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Players/X3GravityReaction.cs",
+    "XSharp/Engine/Entities/Enemies/EnemyGravityWell.cs",
+    "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs"
+  ],
+  "gaps": [
+    "No canonical actor name is inferred. One stage record establishes placement only. This review did not observe activation, boarding, exact hold timing, motion through scenery or the player's resulting coordinates in gameplay.",
+    "LevelEntityLoader passes this unqualified original_object to AddObjectEvent. BaseEngine consults registered content first, and the visible $37 Hotarion fallback belongs to X1. The generic GravityWellReaction enum names Lift as 4 and has no value for response 5. EnemyGravityWell has a custom binding hook. No dedicated X3 implementation or loaded content provider for this placement was verified.",
+    "No child allocation or explicit subtype branch appears in this body. State $0A forwards to a common service, but no caller selecting $0A for this placement was established. The charged path instead uses states $06 and $08.",
+    "The vertical threshold uses the sign of a 16-bit subtraction result, not an overflow-corrected signed comparison. Movement examples assume ordinary stage coordinates. Starting fractions, collision results, update ordering across entities and possible recapture during descent require a live comparison."
+  ],
+  "id": "x3-actor-37",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the body position before indexing the selector table.",
+      "notes": {
+        "80DD10": "The normal active loop enters with byte registers. Use word A for both coordinate copies.",
+        "80DD14": "Save the current integer X at +$22.",
+        "80DD18": "Save integer Y at +$24 before movement.",
+        "80DD1A": "Restore byte A.",
+        "80DD1E": "Remove the old submission flag.",
+        "80DD20": "Read the type 3 selector.",
+        "80DD22": "Double the byte ID for a local pointer word.",
+        "80DD24": "The slot for $37 is $FA2F plus $6E."
+      }
+    },
+    {
+      "at": "80FC1A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through the $37 bridge.",
+      "notes": {
+        "80FC1A": "Long-call the body in bank $01.",
+        "80FC1E": "Return to the scheduler. RTS is independent of the wider X on retirement."
+      }
+    },
+    {
+      "at": "01CBA9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of six states by byte offset.",
+      "notes": {
+        "01CBA9": "Use +$01 directly as an index, without another shift.",
+        "01CBAB": "Six little-endian pointers occupy $CBAF through $CBBA.",
+        "01CBAE": "Return through the long-call bridge. Active widths are shown."
+      }
+    },
+    {
+      "at": "01CBBB",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set the resting height, motion and two collision rectangles.",
+      "notes": {
+        "01CBBB": "The default loader uses index 5 times ($37 minus 1) and ends with byte widths.",
+        "01CBC1": "Choose submission category 6.",
+        "01CBC5": "Select the ordinary contact state.",
+        "01CBC7": "Start at rest in substate zero.",
+        "01CBCB": "Clear the Y speed word.",
+        "01CBCD": "Clear the X speed word.",
+        "01CBCF": "Read the original integer Y before any rise.",
+        "01CBD1": "Save it as the height reference. Landing does not rewrite this value.",
+        "01CBD6": "Point to the two five-byte records at DB:$C5D4.",
+        "01CBDA": "Clear the upper motion auxiliary byte.",
+        "01CBDC": "Clear the lower auxiliary byte.",
+        "01CBDE": "Allow the first gravity update to initialize the ascent.",
+        "01CBE2": "Select animation zero."
+      }
+    },
+    {
+      "at": "01CBE7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run gravity handling, then start the ascent exactly once.",
+      "notes": {
+        "01CBE7": "Submit this frame's pre-move position.",
+        "01CBEB": "Advance the existing animation.",
+        "01CBEF": "Reaction 5 returns directly from its own branch to $CBF3, including on the release dispatch.",
+        "01CBF3": "Check the local initialization latch.",
+        "01CBF5": "Later updates use the contact and travel path.",
+        "01CBF9": "Change to animation one.",
+        "01CBFF": "Set positive vertical speed $00C0. The integrator subtracts this speed from Y.",
+        "01CC02": "Store 192 subpixels upward per update.",
+        "01CC06": "Set the one-time latch.",
+        "01CC0A": "Seed the eventual hold with 60. No movement or rider call occurs on this setup dispatch."
+      }
+    },
+    {
+      "at": "01CC0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat contact and movement while in the gravity state.",
+      "notes": {
+        "01CC0D": "Reset the top-contact flag and test the player.",
+        "01CC12": "Require bit 0 to carry the rider.",
+        "01CC14": "Unoccupied platforms still evaluate the travel limit.",
+        "01CC16": "Apply the position difference before this update's integration.",
+        "01CC1A": "Check the current integer displacement against 192 pixels.",
+        "01CC1D": "A nonzero result stops movement without forcing a state change.",
+        "01CC1F": "Integrate only while below the threshold. No terrain helper is called here."
+      }
+    },
+    {
+      "at": "01CC24",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Hold at the reached height after the field releases.",
+      "notes": {
+        "01CC24": "Submit while held.",
+        "01CC28": "Tick the animation.",
+        "01CC2C": "Run a fresh contact check.",
+        "01CC33": "Skip rider transfer without top contact.",
+        "01CC35": "Use the saved integer delta, with no integration in this state.",
+        "01CC39": "Clear the shared reaction delay byte on every hold dispatch.",
+        "01CC3B": "Predecrement the countdown initialized on entering state 6.",
+        "01CC3D": "Return on nonzero. The sixtieth decrement triggers the return setup.",
+        "01CC41": "Restore animation zero.",
+        "01CC47": "Re-enter main state 2.",
+        "01CC49": "Choose descending substate 2 with the same accumulator value.",
+        "01CC4D": "$FF20 is -224 as a signed word.",
+        "01CC50": "Subtraction converts this to downward movement. The first descending step occurs on a later dispatch."
+      }
+    },
+    {
+      "at": "01CC55",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate shared-state entry.",
+      "notes": {
+        "01CC55": "Delegate state $0A to the common status routine. The charged sequence has no direct jump here."
+      }
+    },
+    {
+      "at": "01CC5A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary update dispatch.",
+      "notes": {
+        "01CC5A": "Request submission with the common camera check.",
+        "01CC5E": "Advance the animation even before choosing motion.",
+        "01CC62": "Clear the ascent latch so a later capture can initialize again.",
+        "01CC64": "Use the even motion byte.",
+        "01CC66": "Offset zero is stationary and two is descending."
+      }
+    },
+    {
+      "at": "01CC6E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared retirement.",
+      "notes": {
+        "01CC6E": "Clear the source latch when present and clear the local slot. This helper returns with word indexes."
+      }
+    },
+    {
+      "at": "01CC72",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after retirement.",
+      "notes": {
+        "01CC72": "RTS does not depend on the index width."
+      }
+    },
+    {
+      "at": "01CC73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "At rest, provide a surface and carry standing players.",
+      "notes": {
+        "01CC73": "Contact helper overwrites +$2C before each test.",
+        "01CC78": "Keep only the top support bit.",
+        "01CC7A": "Otherwise no movement is applied to the player.",
+        "01CC7C": "Apply this actor's integer displacement to the player."
+      }
+    },
+    {
+      "at": "01CC81",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Descend until terrain supplies support.",
+      "notes": {
+        "01CC81": "Check the rider against the pre-move rectangle.",
+        "01CC84": "Integrate the signed velocity before transferring displacement.",
+        "01CC8A": "Use the previously established top-contact bit.",
+        "01CC8C": "No rider still leaves terrain handling active.",
+        "01CC8E": "Transfer whole-pixel movement before any floor correction.",
+        "01CC92": "Run terrain resolution with the second five-byte rectangle.",
+        "01CC98": "Test only bit 2 of the terrain byte.",
+        "01CC9A": "Other contacts do not stop descent.",
+        "01CC9C": "Return to rest. This instruction does not clear velocity or snap to the originally saved height."
+      }
+    },
+    {
+      "at": "01CC9F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compare integer height with the origin.",
+      "notes": {
+        "01CCA1": "Load the integer Y saved during initialization.",
+        "01CCA4": "Compute saved Y minus current Y modulo 65536.",
+        "01CCA6": "Test this word against $00C0. There is no fractional comparison.",
+        "01CCA9": "The width change preserves N from CMP.",
+        "01CCAB": "For normal stage heights, a displacement of at least 192 goes to the stop path.",
+        "01CCAF": "Set bit 6 in the reaction byte, preserving its low selector.",
+        "01CCB1": "Return zero to authorize integration."
+      }
+    },
+    {
+      "at": "01CCB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the travel limit without zeroing the speed.",
+      "notes": {
+        "01CCB6": "Clear bit 6 of the reaction byte without altering response 5.",
+        "01CCB8": "Return one so the caller skips integration."
+      }
+    },
+    {
+      "at": "01CCBB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a new solid contact pass.",
+      "notes": {
+        "01CCBD": "Replace the entire byte with $80. This clears old support and suppresses the underside crush check.",
+        "01CCBF": "The player contact helper can add bit zero. It restores the incoming processor status."
+      }
+    },
+    {
+      "at": "02E160",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Verify the initializer's receiver index using the actual five-byte stride.",
+      "notes": {
+        "02E160": "The helper has already widened both registers at $02:E15C.",
+        "02E162": "Keep the ID without the parameter.",
+        "02E165": "Convert it to a zero-based row.",
+        "02E166": "Retain that row for stride calculation.",
+        "02E16C": "Four times the row plus the original row gives $010E for $37.",
+        "02E172": "Use that offset for attributes at $06:E28E.",
+        "02E17D": "Install main state 2.",
+        "02E182": "Set +$26 to 1.",
+        "02E187": "Set +$27 to 1.",
+        "02E18C": "Install receiver index $11 from $06:E3A0."
+      }
+    },
+    {
+      "at": "01A506",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Gravity Well offers a different delay.",
+      "notes": {
+        "01A508": "The ordinary weapon supplies 60, but the zero response for this body prevents binding.",
+        "01A50B": "Scan the ordinary body pool."
+      }
+    },
+    {
+      "at": "01B9D8",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Charged Gravity Well calls the same scan.",
+      "notes": {
+        "01B9D8": "The preceding word counter path restores byte A here.",
+        "01B9DC": "Use a value of one for the shared delay.",
+        "01B9DF": "Bind eligible bodies including selector $37."
+      }
+    },
+    {
+      "at": "01A5AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Identify which records receive the gravity update.",
+      "notes": {
+        "01A5B0": "Record stride is $40 bytes.",
+        "01A5B6": "End before $10D8.",
+        "01A5B9": "Start at $0D18, giving fifteen body records.",
+        "01A5BC": "Use the common capture loop."
+      }
+    },
+    {
+      "at": "01A5CF",
+      "count": 29,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the relative directory and bind a nonzero response.",
+      "notes": {
+        "01A5CF": "Use byte operations with word indexes.",
+        "01A5D4": "Skip a free record.",
+        "01A5DB": "Only main state 2 is considered. This test does not inspect +$02.",
+        "01A5E0": "A nonzero delay blocks binding.",
+        "01A5E2": "Read the current weapon actor ID.",
+        "01A5E4": "Store the low byte of the column index.",
+        "01A5E7": "Zero its high byte.",
+        "01A5EC": "Read the candidate's receiver field.",
+        "01A5F2": "Scale $11 by two to select the offset word at $06:E4C7.",
+        "01A5F4": "The value $020E is relative to $06:E4A5, not an absolute pointer.",
+        "01A5F9": "Add $0C for ordinary or $15 for charged Gravity Well.",
+        "01A5FD": "The low byte at $06:E6BF is zero and the low byte at $06:E6C8 is five.",
+        "01A604": "Zero bypasses all three actor writes.",
+        "01A608": "Write reaction 5 for this body on the charged path.",
+        "01A60E": "Copy the offered delay to the target.",
+        "01A613": "Change the target's main state to 6."
+      }
+    },
+    {
+      "at": "01A616",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance to the next candidate slot.",
+      "notes": {
+        "01A616": "Some skip branches already have word A.",
+        "01A61A": "Add the recorded stride.",
+        "01A620": "Stop at the exclusive end.",
+        "01A623": "Test the next target with Y as its address."
+      }
+    },
+    {
+      "at": "01A625",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the scan.",
+      "notes": {
+        "01A625": "Return to the weapon caller in byte mode."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the fifth gravity reaction.",
+      "notes": {
+        "02DB41": "Only the low three bits select a routine. Local bit 6 does not change the entry.",
+        "02DB43": "Subtract one before doubling for the pointer table.",
+        "02DB48": "Bits 3 and 4 form a secondary phase for other reactions.",
+        "02DB4C": "Write the phase byte to scratch.",
+        "02DB4F": "Push one status byte before the indirect call.",
+        "02DB50": "For response 5 use the word at $02:DB74. Its target removes this inner return itself."
+      }
+    },
+    {
+      "at": "02DD4F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the ordinary gravity response and its post-call processing.",
+      "notes": {
+        "02DD4F": "Check whether the field in slot $10D8 still qualifies.",
+        "02DD52": "Carry set keeps main state 6.",
+        "02DD54": "On release, two increments change state 6 to 8.",
+        "02DD58": "With byte A pull the low byte of the dispatcher's JSR return.",
+        "02DD59": "Discard its high byte.",
+        "02DD5A": "Discard the status byte from $02:DB4F, without PLP.",
+        "02DD5B": "RTL consumes the long return to $01:CBF3. The current body update continues even after the state changed."
+      }
+    },
+    {
+      "at": "02DDD3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test the weapon record rather than the platform's own timer.",
+      "notes": {
+        "02DDD3": "Preserve the input widths.",
+        "02DDD6": "Read the weapon ID at $10D8 plus $0A.",
+        "02DDDB": "Charged ID $15 bypasses the extra check at $10E6.",
+        "02DDDF": "Any remaining ID other than $0C fails.",
+        "02DDE4": "Ordinary ID $0C requires the byte at $10E6 to be nonzero.",
+        "02DDE9": "Require an occupied weapon slot.",
+        "02DDEE": "Reject nonzero $1108, the weapon's +$30 field.",
+        "02DDF0": "Restore status before setting the result."
+      }
+    },
+    {
+      "at": "02DDF1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report a live field.",
+      "notes": {
+        "02DDF1": "Carry set retains state 6."
+      }
+    },
+    {
+      "at": "02DDF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller status on release.",
+      "notes": {
+        "02DDF3": "PLP precedes CLC."
+      }
+    },
+    {
+      "at": "02DDF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report release.",
+      "notes": {
+        "02DDF4": "Carry clear selects the two increments at $02:DD54."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish which player can be supported.",
+      "notes": {
+        "04BFAE": "Save processor status. The platform enters in byte mode.",
+        "04BFB1": "Use word target indexes.",
+        "04BFB6": "Skip if bit 6 of $0CD3 is set.",
+        "04BFBB": "A nonzero $0A3C also blocks this pass.",
+        "04BFC2": "Require a nonzero low seven bits of player HP.",
+        "04BFC4": "Select the player at $09D8.",
+        "04BFC7": "Test both current rectangles. Carry encodes overlap.",
+        "04BFCB": "Only overlap enters the geometric response.",
+        "04BFCD": "Restore the caller's processor status on rejection."
+      }
+    },
+    {
+      "at": "04BFCE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without a rider.",
+      "notes": {
+        "04BFCE": "Leave the actor's preset $80 intact."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Classify shallow overlap for vertical resolution.",
+      "notes": {
+        "04BFD2": "Store target address for the response.",
+        "04BFDD": "Save player integer X displacement.",
+        "04BFE0": "Read the vertical overlap depth.",
+        "04BFE6": "Depth below eight enters the vertical path. Deeper overlap uses the side path."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Set the platform support bit for the upper face.",
+      "notes": {
+        "04C019": "Read the signed vertical overlap direction from scratch.",
+        "04C01C": "Nonnegative selects the underside branch.",
+        "04C021": "Set actor +$2C bit zero using a word mask of one.",
+        "04C029": "Only the player target takes the next two clears.",
+        "04C02B": "Reset $0A7F.",
+        "04C02E": "Reset $0A8C.",
+        "04C031": "Select target support mask four.",
+        "04C03A": "Cap the correction input at three.",
+        "04C044": "Join the target Y adjustment after negating the corrected depth."
+      }
+    },
+    {
+      "at": "04C046",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Check the underside policy.",
+      "notes": {
+        "04C048": "Read the actor contact byte as a byte after SEP.",
+        "04C04A": "The $80 preset skips the crush branch and goes to downward correction."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply whole-pixel displacement to the rider.",
+      "notes": {
+        "04C07F": "Save caller status before word operations.",
+        "04C085": "Subtract pre-update X from current X.",
+        "04C08B": "Add this delta to player integer X.",
+        "04C091": "Subtract pre-update Y from current Y.",
+        "04C097": "Apply the delta to the integer Y coordinate. This call cannot transfer a later integration step.",
+        "04C09C": "Restore processor status."
+      }
+    },
+    {
+      "at": "04C09D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish rider transfer.",
+      "notes": {
+        "04C09D": "No fractional player position is written."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Check the sign convention for the platform's vertical motion.",
+      "notes": {
+        "02D78E": "Preserve caller status.",
+        "02D795": "Add horizontal velocity to the fractional byte and low integer X byte.",
+        "02D7A2": "Propagate signed carry to the upper integer X byte.",
+        "02D7A7": "Read Y fraction and low integer Y as a word.",
+        "02D7A9": "Subtract the signed 8.8 velocity from the packed position.",
+        "02D7AB": "Store the new fraction and low integer byte.",
+        "02D7AF": "Start with a zero high extension.",
+        "02D7B4": "A nonnegative speed keeps zero.",
+        "02D7B6": "A negative velocity extends with $FF.",
+        "02D7BB": "Subtract the extension with the previous borrow.",
+        "02D7BE": "Store the upper Y byte.",
+        "02D7C0": "Restore the incoming processor status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish signed integration.",
+      "notes": {
+        "02D7C1": "All shown callers resume with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Platform direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main-state offsets. 0 initializes, 2 processes ordinary support and descent, 4 retires, 6 rises, 8 holds and $0A delegates.",
+      "refs": [
+        "01CBA9",
+        "01CBC5",
+        "01CC47",
+        "01A613",
+        "02DD54",
+        "02DD56"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Ordinary substate 0 rests and 2 descends. The capture scan changes main state without consulting this byte.",
+      "refs": [
+        "01CBC7",
+        "01CC49",
+        "01CC64",
+        "01CC9C"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal coordinate, fraction followed by integer word. Initialization sets the horizontal speed to zero.",
+      "refs": [
+        "80DD12",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical coordinate with an eight-bit fraction at +$07 and integer pixels at +$08. Only the integer word determines the cap.",
+      "refs": [
+        "01CBCF",
+        "01CCA4",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Category 6 is used for the common submission pass.",
+      "refs": [
+        "01CBC1",
+        "01CBE7",
+        "01CC24",
+        "01CC5A"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed subtracted from position. $00C0 rises by 0.75 pixel per step and $FF20 descends by 0.875.",
+      "refs": [
+        "01CBCB",
+        "01CC02",
+        "01CC50",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative rectangle pointer $C5D4 for solid contact and terrain checks.",
+      "refs": [
+        "01CBD6",
+        "01CC92",
+        "01CCBF"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "X position at entry to the current body pass, in integer pixels.",
+      "refs": [
+        "80DD14",
+        "04C085"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Y position at entry to the current body pass. Changes before and after the carry call are not interchangeable.",
+      "refs": [
+        "80DD18",
+        "04C091"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Reaction row $11 copied from $06:E3A0, doubled for the relative offset directory.",
+      "refs": [
+        "02E18C",
+        "01A5EC",
+        "01A5F2"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Only support bit 2 clears descending substate 2.",
+      "refs": [
+        "01CC92",
+        "01CC96",
+        "01CC98"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Preset $80 prevents underside crush. Support adds bit 0. The regular, rising, held and descending paths all test bit 0.",
+      "refs": [
+        "01CCBD",
+        "04C021",
+        "04C048",
+        "01CC12",
+        "01CC31",
+        "01CC78",
+        "01CC8A"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Capture lock/delay byte. Must be zero at bind time. Charged binding sets 1. Held updates zero it.",
+      "refs": [
+        "01A5DD",
+        "01A60E",
+        "01CC39"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Low three bits select reaction 5. Travel below the threshold sets bit 6, reaching it clears bit 6. Both $05 and $45 still dispatch to $02:DD4F.",
+      "refs": [
+        "01A608",
+        "02DB41",
+        "01CCAF",
+        "01CCB6"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown measured in state-8 updates. Seeded once on entering the rise, decremented only during the local hold.",
+      "refs": [
+        "01CC0A",
+        "01CC3B"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero after the first state-6 update. Ordinary state 2 clears this latch even during descent.",
+      "refs": [
+        "01CBDE",
+        "01CBF3",
+        "01CC06",
+        "01CC62"
+      ]
+    },
+    {
+      "base": "Platform direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Initial integer Y in pixels, 896 for the recorded placement if its origin is unchanged. A threshold of 192 gives integer Y=704 in the usual range. Starting with zero fraction, 255 upward steps give Y=704.75, so the next check already stops.",
+      "refs": [
+        "01CBD1",
+        "01CCA1",
+        "01CCA6"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C5D4",
+      "size": 10,
+      "meaning": "Two five-byte rectangles. Both have zero offsets, half-width 32, half-height 16 and a trailing zero. The first is used for player contact and the second for terrain.",
+      "refs": [
+        "01CBD6",
+        "01CCBF",
+        "01CC92"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E39C",
+      "size": 5,
+      "meaning": "Defaults for $37 at $E28E plus $010E. The final three values copied to +$26 through +$28 are 1, 1 and $11.",
+      "refs": [
+        "02E172",
+        "02E17F",
+        "02E184",
+        "02E189"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E4C7",
+      "size": 2,
+      "meaning": "Receiver $11's little-endian relative offset $020E. Add it to $06:E4A5 to obtain $06:E6B3 before applying the weapon column.",
+      "refs": [
+        "01A5F2",
+        "01A5F4",
+        "01A5F9"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E6BF",
+      "size": 1,
+      "meaning": "Column $0C of receiver $11 is zero, so ordinary Gravity Well cannot bind this row in this loop.",
+      "refs": [
+        "01A5FD",
+        "01A604"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E6C8",
+      "size": 1,
+      "meaning": "Column $15 is response 5. It leads to the independent body state sequence rather than generic reaction 4.",
+      "refs": [
+        "01A5FD",
+        "01A608"
+      ]
+    },
+    {
+      "base": "Body pool",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "Fifteen $40-byte records below $10D8. The gravity scan examines nonzero status, exact main state 2 and a zero delay.",
+      "refs": [
+        "01A5B0",
+        "01A5B6",
+        "01A5B9",
+        "01A5D1",
+        "01A5D6",
+        "01A5DD"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status is required to retain the gravity state.",
+      "refs": [
+        "02DDE6"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The liveness helper accepts charged ID $15 directly. ID $0C also needs +$0E nonzero. The separate response-table gate still excludes ordinary binding for this row.",
+      "refs": [
+        "02DDD6",
+        "02DDDB",
+        "02DDE1"
+      ]
+    },
+    {
+      "base": "Weapon slot $10D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Must be zero for the field to remain active, independently of the platform's own +$30.",
+      "refs": [
+        "02DDEB",
+        "02DDEE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA9D",
+      "width": 2,
+      "target": "80FC1A",
+      "use": "80DD24",
+      "meaning": "Type $37 through the two-byte body directory.",
+      "bank": "80"
+    },
+    {
+      "at": "80FC1B",
+      "width": 3,
+      "target": "01CBA9",
+      "use": "80FC1A",
+      "meaning": "Only assigned bridge, a long call followed by RTS."
+    },
+    {
+      "at": "01CBAF",
+      "width": 2,
+      "target": "01CBBB",
+      "use": "01CBAB",
+      "meaning": "Initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "01CBB1",
+      "width": 2,
+      "target": "01CC5A",
+      "use": "01CBAB",
+      "meaning": "Ordinary update.",
+      "bank": "01"
+    },
+    {
+      "at": "01CBB3",
+      "width": 2,
+      "target": "01CC6E",
+      "use": "01CBAB",
+      "meaning": "Rearm and retire.",
+      "bank": "01"
+    },
+    {
+      "at": "01CBB5",
+      "width": 2,
+      "target": "01CBE7",
+      "use": "01CBAB",
+      "meaning": "Gravity-controlled rise.",
+      "bank": "01"
+    },
+    {
+      "at": "01CBB7",
+      "width": 2,
+      "target": "01CC24",
+      "use": "01CBAB",
+      "meaning": "Hold after field expiration.",
+      "bank": "01"
+    },
+    {
+      "at": "01CBB9",
+      "width": 2,
+      "target": "01CC55",
+      "use": "01CBAB",
+      "meaning": "Delegate the alternate status.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC6A",
+      "width": 2,
+      "target": "01CC73",
+      "use": "01CC66",
+      "meaning": "Resting surface.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC6C",
+      "width": 2,
+      "target": "01CC81",
+      "use": "01CC66",
+      "meaning": "Descending surface.",
+      "bank": "01"
+    },
+    {
+      "at": "02DB74",
+      "width": 2,
+      "target": "02DD4F",
+      "use": "02DB50",
+      "meaning": "Fifth reaction at $DB6C plus eight. Its return bypasses the rest of the dispatcher.",
+      "bank": "02"
+    },
+    {
+      "at": "01CBBC",
+      "width": 3,
+      "target": "02E15C",
+      "use": "01CBBB",
+      "meaning": "Common defaults."
+    },
+    {
+      "at": "01CBE8",
+      "width": 3,
+      "target": "02D636",
+      "use": "01CBE7",
+      "meaning": "Submit the actor."
+    },
+    {
+      "at": "01CBF0",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "01CBEF",
+      "meaning": "Run the selected gravity reaction."
+    },
+    {
+      "at": "01CC0E",
+      "width": 2,
+      "target": "01CCBB",
+      "use": "01CC0D",
+      "meaning": "Rising support test.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC17",
+      "width": 3,
+      "target": "04C07F",
+      "use": "01CC16",
+      "meaning": "Carry before rising."
+    },
+    {
+      "at": "01CC1B",
+      "width": 2,
+      "target": "01CC9F",
+      "use": "01CC1A",
+      "meaning": "Height cap.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC20",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01CC1F",
+      "meaning": "Ascent integration."
+    },
+    {
+      "at": "01CC2D",
+      "width": 2,
+      "target": "01CCBB",
+      "use": "01CC2C",
+      "meaning": "Held support test.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC36",
+      "width": 3,
+      "target": "04C07F",
+      "use": "01CC35",
+      "meaning": "Held displacement."
+    },
+    {
+      "at": "01CC56",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "01CC55",
+      "meaning": "Alternate common handling."
+    },
+    {
+      "at": "01CC6F",
+      "width": 3,
+      "target": "02D917",
+      "use": "01CC6E",
+      "meaning": "Source rearm and release."
+    },
+    {
+      "at": "01CC74",
+      "width": 2,
+      "target": "01CCBB",
+      "use": "01CC73",
+      "meaning": "Stationary support.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC7D",
+      "width": 3,
+      "target": "04C07F",
+      "use": "01CC7C",
+      "meaning": "Carry at rest."
+    },
+    {
+      "at": "01CC82",
+      "width": 2,
+      "target": "01CCBB",
+      "use": "01CC81",
+      "meaning": "Contact before descent.",
+      "bank": "01"
+    },
+    {
+      "at": "01CC85",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01CC84",
+      "meaning": "Downward integration."
+    },
+    {
+      "at": "01CC8F",
+      "width": 3,
+      "target": "04C07F",
+      "use": "01CC8E",
+      "meaning": "Carry after integration."
+    },
+    {
+      "at": "01CC93",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01CC92",
+      "meaning": "Terrain resolution."
+    },
+    {
+      "at": "01CCC0",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "01CCBF",
+      "meaning": "Player against solid body."
+    },
+    {
+      "at": "01A50C",
+      "width": 2,
+      "target": "01A5AB",
+      "use": "01A50B",
+      "meaning": "Ordinary binding pass.",
+      "bank": "01"
+    },
+    {
+      "at": "01B9E0",
+      "width": 2,
+      "target": "01A5AB",
+      "use": "01B9DF",
+      "meaning": "Charged binding pass.",
+      "bank": "01"
+    },
+    {
+      "at": "02DD50",
+      "width": 2,
+      "target": "02DDD3",
+      "use": "02DD4F",
+      "meaning": "Evaluate the live weapon slot.",
+      "bank": "02"
+    },
+    {
+      "at": "04BFC8",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04BFC7",
+      "meaning": "Player overlap and penetration depth."
+    }
+  ]
+}

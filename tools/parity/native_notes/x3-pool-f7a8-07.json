@@ -1,0 +1,1887 @@
+{
+  "id": "x3-pool-f7a8-07",
+  "game": "X3",
+  "title": "Ordinary Acid Burst $07 launch branches, impact and linked droplets",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon pool $F7A8 has no stage family. ID $07 comes from the ordinary player selection table, then $80:F7B6 and $80:F817 route it to $01:9143. The decoded launch branches differ from the horizontal case in X3AcidBurstWeapon.Launch. Evaluating all 16 low nibbles of $0A0F against the actual branch displacements gives index $04 when bit 3 is set, $08 for bit 2 alone among those two bits, and zero otherwise. The BEQ at $01:91B5 targets $91A5, so horizontal-only values 1, 2 and 3 select magnitude 288. The managed horizontal case selects 512. The candidate LDX #$0C at $91BB has no predecessor on this path. Existing tests compare four data rows to managed choices, which does not verify reachability. This is static control-flow evidence only.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/x3-acid-burst/README.md",
+    "XSharp/Engine/Entities/Weapons/X3AcidBurstWeapon.cs",
+    "XSharp.Tests/AcidBurstTests.cs"
+  ],
+  "gaps": [
+    "A native input and state trace is still needed to confirm what values reach $0A0F, any alternate entry to $91BB and the initial position with a horizontal-only input. Compare +$1A before the first movement update. The table alone cannot resolve this difference.",
+    "No direct stage placement query applies to this pool. Literal ID $07 writes in the $0B48, $1318 and $1818 pools do not select this handler. Charged releases and external receiver logic remain separate.",
+    "No emulation, media analysis or managed regression execution. Exact scheduling of collision writes, marker values, saturation cases and external slot reuse remains to be measured.",
+    "The managed ordinary water-surface branch aligns integer Y directly to a 16-pixel boundary. Compare it against the descriptor-adjusted formula at $01:9340 after accounting for the two coordinate origins. The managed emission test checks bit zero, while the native latch accepts any positive marker. Actual equivalence depends on the sequence flags seen at runtime."
+  ],
+  "blocks": [
+    {
+      "at": "80DBEF",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan snapshots position before dispatch.",
+      "notes": {
+        "80DBEF": "Widen A, retaining X8.",
+        "80DBF3": "Store the current whole-pixel X for the terrain test.",
+        "80DBF7": "Store whole-pixel Y."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DBF9",
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch in the player weapon pool.",
+      "notes": {
+        "80DBF9": "Normalize M16 from $DBEF and M8 from the restricted call at $DBCF. Both paths have X8.",
+        "80DBFD": "Clear bit 7 of +$0E.",
+        "80DBFF": "Read +$0A.",
+        "80DC01": "Double $07 to $0E.",
+        "80DC03": "Fetch the bank-$80 word at $F7B6."
+      },
+      "count": 7
+    },
+    {
+      "at": "80F817",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Acid Burst bridge.",
+      "notes": {
+        "80F817": "Call $01:9143 with M8/X8 and D at the weapon record.",
+        "80F81B": "Return to the weapon scanner."
+      },
+      "count": 2
+    },
+    {
+      "at": "019143",
+      "m": 8,
+      "x": 8,
+      "role": "Main mode selects a word in bank $01.",
+      "notes": {
+        "019143": "Read the even mode directly.",
+        "019145": "Use $9148 plus the raw offset $00..$0A."
+      },
+      "count": 2
+    },
+    {
+      "at": "019154",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and reserve a mask in the shared byte.",
+      "notes": {
+        "019156": "Set mode two.",
+        "019158": "Select the first clear bit of $1F64.",
+        "01915B": "Retain the returned mask. STA preserves Z from TSB.",
+        "01915D": "BNE tests overlap before TSB, not whether A is nonzero. A freshly selected free bit normally leaves Z set.",
+        "01915F": "Clear +$18 on the normal path including exhaustion.",
+        "019161": "Skip the alternate assignment."
+      },
+      "count": 7
+    },
+    {
+      "at": "019163",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize flags and locate the muzzle.",
+      "notes": {
+        "019165": "Set the alternate value two.",
+        "019169": "Write $FF below the facing byte.",
+        "01916B": "Reset +$30, +$12, +$37 and +$3E.",
+        "01917A": "Copy $09E9 bits 4..6 and set bits 1 and 2.",
+        "01917C": "Derive position from the player. The zero-index path at $8C42 leaves coordinates unchanged and returns M8/X8."
+      },
+      "count": 13
+    },
+    {
+      "at": "01917F",
+      "m": 8,
+      "x": 8,
+      "role": "Test submerged launch before reading directions.",
+      "notes": {
+        "01917F": "Widen A for integer Y.",
+        "019183": "Check stage-specific water and Y via $02:DF16.",
+        "019187": "Narrow A without changing carry.",
+        "019189": "Carry clear selects the ordinary launch.",
+        "01918D": "Carry set selects action four.",
+        "01918F": "Increment the contact gate.",
+        "019193": "Set the emission countdown to 20.",
+        "019197": "Set the lifetime countdown to 60.",
+        "019199": "Run the water action immediately on this call."
+      },
+      "count": 13
+    },
+    {
+      "at": "01919B",
+      "m": 8,
+      "x": 8,
+      "role": "Neutral launch and fallback from the bit-2 test.",
+      "notes": {
+        "01919B": "M16 for input but X8 for row offsets.",
+        "01919D": "Read the current input word.",
+        "0191A3": "Nonzero low nibble goes to the bit-3 test.",
+        "0191A5": "Zero or a later failed bit-2 test selects row zero.",
+        "0191A7": "Skip all remaining selection logic."
+      },
+      "count": 6
+    },
+    {
+      "at": "0191A9",
+      "m": 16,
+      "x": 8,
+      "role": "Bit 3 wins, even with bit 2 set.",
+      "notes": {
+        "0191AC": "A clear bit 3 continues to the bit-2 test.",
+        "0191AE": "Select byte offset four for up.",
+        "0191B0": "Use the common word loader."
+      },
+      "count": 4
+    },
+    {
+      "at": "0191B2",
+      "m": 16,
+      "x": 8,
+      "role": "Bit 2 decides between down and the neutral fallback.",
+      "notes": {
+        "0191B5": "Signed branch byte $EE sends clear bit 2 back to $91A5, including horizontal-only input.",
+        "0191B7": "Select byte offset eight for down.",
+        "0191B9": "Jump over the following two-byte load."
+      },
+      "count": 4
+    },
+    {
+      "at": "0191BD",
+      "m": 16,
+      "x": 8,
+      "role": "Load signed velocities under DBR $06 with four bytes per row.",
+      "notes": {
+        "0191BD": "Read horizontal magnitude at $06:B893 + X.",
+        "0191C0": "M16 BIT takes V from bit 6 of +$11.",
+        "0191C2": "Keep positive magnitude if set. Otherwise negate the word.",
+        "0191C8": "Store signed horizontal speed.",
+        "0191CA": "Read vertical speed at $06:B895 + X.",
+        "0191CD": "Store the value subtracted from screen Y.",
+        "0191D2": "Set vertical acceleration $20 and horizontal acceleration zero.",
+        "0191D7": "Install terrain descriptor $B87F.",
+        "0191DC": "Store the shared service parameter $DE72.",
+        "0191DE": "Restore M8."
+      },
+      "count": 15
+    },
+    {
+      "at": "0191E0",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the ordinary launch before movement.",
+      "notes": {
+        "0191E2": "Store group five.",
+        "0191E6": "Select sequence two.",
+        "0191EA": "Run the shared update service.",
+        "0191EE": "Display and test visibility without moving on this initialization path."
+      },
+      "count": 6
+    },
+    {
+      "at": "0191F1",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $02 selects travel, splash or submerged behavior.",
+      "notes": {
+        "0191F1": "Index by even +$02.",
+        "0191F3": "Tail-dispatch through the three words at $91F6."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A331",
+      "m": 8,
+      "x": 8,
+      "role": "Find an available bit in the shared mask.",
+      "notes": {
+        "01A333": "Start a one-bit candidate in absolute scratch.",
+        "01A338": "Read $1F64 once.",
+        "01A33B": "Shift the source byte toward carry.",
+        "01A33C": "A clear bit ends the search.",
+        "01A33E": "Shift the candidate left each time an occupied bit is passed.",
+        "01A342": "Eight occupied bits wrap the candidate to zero."
+      },
+      "count": 9
+    },
+    {
+      "at": "01A344",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve and return the candidate.",
+      "notes": {
+        "01A344": "Read the candidate, zero if all eight bits are occupied.",
+        "01A347": "TSB sets Z for no preexisting overlap and then merges the mask. With an unchanged $1F64, Z is set even when the mask is nonzero."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DB9F",
+      "m": 8,
+      "x": 8,
+      "role": "Regular scan of nine $40-byte player weapon records.",
+      "notes": {
+        "80DBA4": "Set D from the record base.",
+        "80DBA5": "Force byte registers.",
+        "80DBA9": "Skip empty slots.",
+        "80DBAB": "Snapshot position before dispatch.",
+        "80DBB1": "A change in $1F25 redirects to the restricted loop tail.",
+        "80DBB6": "Step $40 bytes.",
+        "80DBBC": "Repeat up to but excluding $1318."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DBC1",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan omits the position snapshot.",
+      "notes": {
+        "80DBC7": "Set M8/X8 after installing the slot D.",
+        "80DBCB": "Skip zero.",
+        "80DBCD": "Positive status allows display only.",
+        "80DBCF": "Negative status enters the dispatch directly.",
+        "80DBD2": "Continue at the restricted loop tail."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DBD4",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional display and restricted iteration.",
+      "notes": {
+        "80DBD6": "Positive or zero +$0E skips display.",
+        "80DBD8": "Refresh display without advancing the weapon.",
+        "80DBDF": "Zero $1F25 switches to the regular tail.",
+        "80DBE4": "Step $40 bytes.",
+        "80DBEA": "Iterate below $1318."
+      },
+      "count": 12
+    },
+    {
+      "at": "0191FC",
+      "m": 8,
+      "x": 8,
+      "role": "Travel updates position before clamping stored vertical speed.",
+      "notes": {
+        "0191FC": "Subtract acceleration then integrate fractional X and Y.",
+        "019204": "The sign of $FA minus +$1D controls the high-byte clamp.",
+        "019206": "Replace only the high byte. The low byte and completed movement survive.",
+        "019208": "Clear the sample offset.",
+        "01920A": "Read the material.",
+        "019210": "Other values go to the terrain test.",
+        "019212": "For $0E align the lower edge to a 16-pixel boundary. Return M16."
+      },
+      "count": 10
+    },
+    {
+      "at": "019215",
+      "m": 16,
+      "x": 8,
+      "role": "Surface contact joins floor impact.",
+      "notes": {
+        "019215": "Restore byte A after alignment.",
+        "019217": "Ignore side terrain on this path."
+      },
+      "count": 2
+    },
+    {
+      "at": "019219",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary terrain check.",
+      "notes": {
+        "019219": "Test both axes through the descriptor.",
+        "01921F": "Any flag enters impact selection.",
+        "019221": "Advance sequence only on clear terrain here.",
+        "019225": "Run the shared update service.",
+        "019229": "Display and test visibility."
+      },
+      "count": 6
+    },
+    {
+      "at": "01922C",
+      "m": 8,
+      "x": 8,
+      "role": "Prioritize wall bits over floor and ceiling.",
+      "notes": {
+        "01922D": "Bit 0 selects wall.",
+        "019230": "Bit 1 also selects wall.",
+        "019233": "Bit 2 selects floor.",
+        "019235": "Other nonzero values use row one and sequence $0A.",
+        "019239": "Join common impact."
+      },
+      "count": 9
+    },
+    {
+      "at": "01923B",
+      "m": 8,
+      "x": 8,
+      "role": "Wall impact.",
+      "notes": {
+        "01923B": "Preserve sequence $0B in X temporarily.",
+        "019242": "Toggle facing bit 6.",
+        "019245": "Select surface row zero.",
+        "019247": "Join common impact."
+      },
+      "count": 8
+    },
+    {
+      "at": "019249",
+      "m": 8,
+      "x": 8,
+      "role": "Floor and common impact.",
+      "notes": {
+        "019249": "Select row two and sequence seven.",
+        "01924D": "Store surface index as a zero-extended word.",
+        "019251": "Select the impact sequence.",
+        "019259": "Disable further contact.",
+        "01925B": "Set pending marker latch one.",
+        "01925F": "Request the impact command.",
+        "019263": "Advance action by two.",
+        "019267": "Display immediately."
+      },
+      "count": 14
+    },
+    {
+      "at": "01926A",
+      "m": 8,
+      "x": 8,
+      "role": "Submerged action tests lifetime before decrement.",
+      "notes": {
+        "01926C": "Nonzero runs the timing helper.",
+        "019270": "A call starting at zero selects cleanup."
+      },
+      "count": 5
+    },
+    {
+      "at": "019273",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement lifetime including the launch call.",
+      "notes": {
+        "019273": "The initial 60 becomes 59 immediately.",
+        "019275": "Run the emission window helper."
+      },
+      "count": 3
+    },
+    {
+      "at": "019279",
+      "m": 8,
+      "x": 8,
+      "role": "Modes four, six and eight share the contact override.",
+      "notes": {
+        "01927B": "Zero +$37 selects the one-time setup.",
+        "01927F": "Otherwise restore mode two.",
+        "019281": "Dispatch the current action immediately."
+      },
+      "count": 5
+    },
+    {
+      "at": "019284",
+      "m": 8,
+      "x": 8,
+      "role": "Single setup while +$37 is zero.",
+      "notes": {
+        "019286": "Nonzero +$3E skips reinitialization.",
+        "01928A": "Mark initialized.",
+        "01928E": "Choose row two.",
+        "019294": "Select sequence six.",
+        "019298": "Skip fragment creation and join the effect pass."
+      },
+      "count": 10
+    },
+    {
+      "at": "01929A",
+      "m": 8,
+      "x": 8,
+      "role": "Splash checks the existing sequence marker before advancing.",
+      "notes": {
+        "01929C": "Negative +$37 means already consumed.",
+        "0192A0": "A zero marker waits.",
+        "0192A2": "A negative marker also waits. The accepted range is $01..$7F.",
+        "0192A6": "Nonzero parameter suppresses the burst but still consumes it.",
+        "0192A8": "Attempt up to four droplets.",
+        "0192AD": "Write $FF even when allocation stopped early."
+      },
+      "count": 10
+    },
+    {
+      "at": "0192AF",
+      "m": 8,
+      "x": 8,
+      "role": "Effect pass and completion test after sequence advancement.",
+      "notes": {
+        "0192AF": "Request the periodic effects.",
+        "0192B2": "Advance before testing the end flag.",
+        "0192B8": "Bit 7 clear keeps the current mode.",
+        "0192BE": "Only +$13 equal to one ends this sequence.",
+        "0192C2": "Queue cleanup.",
+        "0192C4": "Run display processing."
+      },
+      "count": 10
+    },
+    {
+      "at": "0192C7",
+      "m": 8,
+      "x": 8,
+      "role": "Main weapon cleanup releases its own mask.",
+      "notes": {
+        "0192C9": "Clear the reserved mask from $1F64."
+      },
+      "count": 2
+    },
+    {
+      "at": "0192D3",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the surface word and prepare four attempts.",
+      "notes": {
+        "0192D3": "Save width flags.",
+        "0192DA": "Set four remaining.",
+        "0192E0": "Preserve the surface index.",
+        "0192E4": "Multiply by eight for four two-byte entries.",
+        "0192E6": "Select M8/X16 for allocation."
+      },
+      "count": 13
+    },
+    {
+      "at": "0192E8",
+      "m": 8,
+      "x": 16,
+      "role": "Allocate droplets until four succeed or the first failure.",
+      "notes": {
+        "0192E8": "Search the same nine weapon slots.",
+        "0192EC": "Failure restores the surface and leaves previous successes active.",
+        "0192EE": "Count one additional live weapon per success.",
+        "0192F4": "Activate the child.",
+        "0192F9": "Assign ID $18.",
+        "0192FE": "Set the contact delay to ten.",
+        "019301": "Also delay terrain checks by ten.",
+        "019306": "Copy facing and attributes.",
+        "01930B": "Read the current word index.",
+        "019310": "Add signed X offset without mirroring.",
+        "01931A": "Add signed Y offset.",
+        "019321": "Load horizontal speed before child mirroring.",
+        "019328": "Load vertical speed.",
+        "01932F": "Advance the byte offset by two.",
+        "019337": "Repeat while attempts remain.",
+        "01933C": "Restore the surface word.",
+        "01933E": "Restore P."
+      },
+      "count": 36
+    },
+    {
+      "at": "01933F",
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring P.",
+      "notes": {
+        "01933F": "Ordinary splash caller resumes with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "019340",
+      "m": 8,
+      "x": 8,
+      "role": "Snap water contact using the descriptor offset.",
+      "notes": {
+        "019342": "Load a word at $06:B887 and mask to low byte four.",
+        "019351": "Align Y plus four downward to a multiple of 16.",
+        "019358": "Store ((Y + 4) AND $FFF0) - 4. The fractional byte is unchanged.",
+        "01935A": "Return M16 to $9215."
+      },
+      "count": 12
+    },
+    {
+      "at": "01935B",
+      "m": 8,
+      "x": 8,
+      "role": "Submerged launch attempts three effects every fourth call.",
+      "notes": {
+        "01935F": "Zero window skips emission.",
+        "019362": "Decrement before testing the low two bits.",
+        "019366": "Emit on remaining counts 16, 12, 8, 4 and 0.",
+        "019368": "Limit this burst to three.",
+        "01936B": "Request a $20-byte effect slot at $1818..$1CF8.",
+        "01936F": "Stop this burst on the first failure.",
+        "019371": "Activate the effect.",
+        "019376": "Write ID $0C.",
+        "01937B": "Set parameter $22.",
+        "019382": "Copy bits 1..3.",
+        "019387": "Sample RNG only after allocation.",
+        "019394": "Set X to parent X plus a value from -8 to 7.",
+        "019397": "Take a second sample.",
+        "0193A1": "Add zero to seven to parent Y.",
+        "0193A7": "Repeat for remaining attempts."
+      },
+      "count": 33
+    },
+    {
+      "at": "0193A9",
+      "m": 8,
+      "x": 16,
+      "role": "Leave the bubble helper.",
+      "notes": {
+        "0193A9": "Normalize M8/X8 on success, exhaustion and skipped calls."
+      },
+      "count": 2
+    },
+    {
+      "at": "019460",
+      "m": 8,
+      "x": 8,
+      "role": "Visibility tail shared with droplets.",
+      "notes": {
+        "019460": "Recompute display eligibility.",
+        "019466": "Nonzero keeps the selected mode.",
+        "01946A": "Zero queues mode $0A instead of freeing immediately."
+      },
+      "count": 6
+    },
+    {
+      "at": "0192CC",
+      "m": 8,
+      "x": 8,
+      "role": "Shared retirement for parent and droplet.",
+      "notes": {
+        "0192CC": "Decrement the outstanding count. Droplets enter here directly.",
+        "0192CF": "Clear record words +$00, +$02, +$0E and +$2C."
+      },
+      "count": 2
+    },
+    {
+      "at": "04A44A",
+      "m": 8,
+      "x": 8,
+      "role": "Player request for a free weapon slot.",
+      "notes": {
+        "04A44A": "Search nine records via $02:D8C4. Return M8/X16, Z set on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "04A44E",
+      "m": 8,
+      "x": 16,
+      "role": "Call selection only with a free slot.",
+      "notes": {
+        "04A44E": "A full pool skips creation.",
+        "04A450": "Choose an actor ID. On ordinary acid selection the word-sized slot index is recovered via TYX.",
+        "04A453": "A rejected request skips activation."
+      },
+      "count": 3
+    },
+    {
+      "at": "04A474",
+      "m": 8,
+      "x": 16,
+      "role": "Accepted player shot initializes count and parameter.",
+      "notes": {
+        "04A474": "Increment player +$35, absolute $0A0D for D equal to $09D8.",
+        "04A476": "Activate the selected slot.",
+        "04A47E": "Zero skips the alternate +$18 assignment.",
+        "04A485": "Default Y to zero with a three-byte LDY.",
+        "04A48A": "A nonzero weapon code retains parameter zero.",
+        "04A48F": "Store the parameter read later by the splash."
+      },
+      "count": 13
+    },
+    {
+      "at": "04A4C5",
+      "m": 8,
+      "x": 16,
+      "role": "Common release tail including failure.",
+      "notes": {
+        "04A4C5": "Restore byte index width.",
+        "04A4C7": "Clear player +$59."
+      },
+      "count": 3
+    },
+    {
+      "at": "04A4CA",
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary selection accepts the low release states.",
+      "notes": {
+        "04A4CC": "Zero enters the common selector.",
+        "04A4D0": "One also enters that selector. Other states have additional checks."
+      },
+      "count": 4
+    },
+    {
+      "at": "04A4F7",
+      "m": 8,
+      "x": 16,
+      "role": "Use Y as the destination while X indexes the base table.",
+      "notes": {
+        "04A4F7": "Retain the free record in Y.",
+        "04A507": "Read the base ID through DBR $06.",
+        "04A50A": "Seed +$0A before the weapon override.",
+        "04A50D": "Nonzero skips fallback.",
+        "04A511": "Zero skips fallback.",
+        "04A515": "A nonzero restriction also skips fallback.",
+        "04A519": "Write fallback ID six.",
+        "04A51E": "Clear the display selector."
+      },
+      "count": 21
+    },
+    {
+      "at": "04A521",
+      "m": 8,
+      "x": 16,
+      "role": "Special-weapon override by player selector and offset.",
+      "notes": {
+        "04A523": "No weapon override for zero.",
+        "04A52B": "Set bit 3 skips the cost call.",
+        "04A52F": "Apply the resource check and establish the table offset on the ordinary paid path.",
+        "04A532": "Carry set exits.",
+        "04A538": "Selector $12 skips the override.",
+        "04A53C": "Halve the even weapon code.",
+        "04A53E": "Add absolute scratch $0004. For code two and offset zero the result is one.",
+        "04A542": "Read $06:B38B + X. $06:B38C contains $07.",
+        "04A545": "Negative values exit before the store.",
+        "04A547": "Write this pool-local ID to the free slot.",
+        "04A54C": "Clear its selector.",
+        "04A552": "Recover the destination in X."
+      },
+      "count": 26
+    },
+    {
+      "at": "80F86C",
+      "m": 8,
+      "x": 8,
+      "role": "ID $18 droplet bridge in the same pool.",
+      "notes": {
+        "80F86C": "Enter $01:93AC for each allocated droplet.",
+        "80F870": "Return to the weapon scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "0193AC",
+      "m": 8,
+      "x": 8,
+      "role": "Droplet main mode dispatch.",
+      "notes": {
+        "0193AC": "Read the droplet mode.",
+        "0193AE": "Use $93B1 plus the even mode. Cleanup bypasses the parent mask release."
+      },
+      "count": 2
+    },
+    {
+      "at": "0193BD",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a droplet without another mask reservation.",
+      "notes": {
+        "0193BF": "Select active mode.",
+        "0193C3": "Write $FF below the copied facing byte.",
+        "0193CD": "M16 BIT reads bit 6 of +$11. Keep the horizontal velocity when set.",
+        "0193D5": "Otherwise negate only horizontal speed.",
+        "0193DA": "Set gravity to $30.",
+        "0193DF": "Store the child terrain pointer.",
+        "0193E4": "Store the shared parameter.",
+        "0193EA": "Store group five.",
+        "0193EE": "Select sequence four.",
+        "0193F2": "Run the update service.",
+        "0193F6": "Use the common visibility tail."
+      },
+      "count": 26
+    },
+    {
+      "at": "0193F9",
+      "m": 8,
+      "x": 8,
+      "role": "Droplet action dispatch.",
+      "notes": {
+        "0193F9": "Read the raw even action.",
+        "0193FB": "Two words at $93FE select movement or the termination sequence."
+      },
+      "count": 2
+    },
+    {
+      "at": "019402",
+      "m": 8,
+      "x": 8,
+      "role": "Separate arming and terrain delays.",
+      "notes": {
+        "019404": "A zero contact counter stays zero.",
+        "019406": "Otherwise decrement before movement.",
+        "019408": "Integrate using child gravity.",
+        "019410": "Test the high byte after movement.",
+        "019412": "Clamp only that high byte.",
+        "019416": "Only a call starting at zero tests material.",
+        "019418": "Decrement the terrain delay.",
+        "01941A": "Skip all contacts on the first ten movement calls."
+      },
+      "count": 12
+    },
+    {
+      "at": "01941C",
+      "m": 8,
+      "x": 8,
+      "role": "Test water first, then terrain on odd global frames.",
+      "notes": {
+        "01941C": "Sample material after the delay.",
+        "019422": "Material $0E ends travel.",
+        "019426": "Material $0D also ends travel.",
+        "01942D": "Even global frame skips the terrain helper.",
+        "01942F": "Refresh terrain flags on odd frames.",
+        "019435": "A nonzero flag selects impact.",
+        "019437": "Advance the sequence.",
+        "01943B": "Run the shared update service.",
+        "01943F": "Use the common visibility tail."
+      },
+      "count": 14
+    },
+    {
+      "at": "019442",
+      "m": 8,
+      "x": 8,
+      "role": "Droplet impact.",
+      "notes": {
+        "019442": "Increment action twice to reach offset two.",
+        "019448": "Disable contact.",
+        "01944C": "Select sequence five.",
+        "019450": "Use the visibility tail."
+      },
+      "count": 7
+    },
+    {
+      "at": "019453",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate droplet contact modes.",
+      "notes": {
+        "019455": "Set action four.",
+        "019459": "Set surface word two before falling through."
+      },
+      "count": 5
+    },
+    {
+      "at": "01945D",
+      "m": 8,
+      "x": 8,
+      "role": "Droplet end sequence.",
+      "notes": {
+        "01945D": "Join after the periodic effect pass, bypassing the parent burst test."
+      },
+      "count": 1
+    },
+    {
+      "at": "01965B",
+      "m": 8,
+      "x": 8,
+      "role": "Periodic splash attempts three effects on frames divisible by 16.",
+      "notes": {
+        "019665": "Skip when the low nibble is nonzero.",
+        "019669": "Start three attempts.",
+        "01966F": "Preserve the row word.",
+        "019676": "Mask to a byte and multiply by eight.",
+        "01967C": "Read the indexed X offset.",
+        "019683": "Read the corresponding Y offset.",
+        "01968A": "Attempt one independent effect allocation.",
+        "01968D": "Advance to the next word.",
+        "019695": "Continue even if the previous request failed.",
+        "01969A": "Restore the row.",
+        "01969C": "Restore caller widths."
+      },
+      "count": 32
+    },
+    {
+      "at": "01969D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the splash sequence.",
+      "notes": {
+        "01969D": "Resume with the saved M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "01969E",
+      "m": 16,
+      "x": 16,
+      "role": "One periodic effect attempt with a local width save.",
+      "notes": {
+        "01969E": "Preserve M16/X16.",
+        "0196A1": "Allocate from the $1818 pool with M8/X16.",
+        "0196A5": "Failure skips this attempt including its RNG call.",
+        "0196A7": "Activate the child.",
+        "0196AC": "Assign ID $10.",
+        "0196B1": "Set parameter $0D.",
+        "0196B6": "Set its action to $10.",
+        "0196BD": "Copy attribute bits 4..6.",
+        "0196CB": "Store X with the table offset.",
+        "0196D4": "Store Y with the table offset.",
+        "0196D7": "Zero horizontal movement.",
+        "0196DA": "Sample RNG on success.",
+        "0196E5": "Set vertical movement in $0100..$01FF.",
+        "0196E8": "Restore caller widths."
+      },
+      "count": 31
+    },
+    {
+      "at": "0196E9",
+      "m": 16,
+      "x": 16,
+      "role": "Return to the three-attempt loop.",
+      "notes": {
+        "0196E9": "Resume word-sized iteration after PLP."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DF16",
+      "m": 16,
+      "x": 8,
+      "role": "Muzzle water gate for stage four.",
+      "notes": {
+        "02DF16": "Save status. This caller supplies M16/X8.",
+        "02DF19": "Save integer Y in absolute scratch.",
+        "02DF25": "Other stages go to the second test.",
+        "02DF2A": "Set the threshold to $03C0.",
+        "02DF2D": "Join the water-enable test."
+      },
+      "count": 10
+    },
+    {
+      "at": "02DF2F",
+      "m": 16,
+      "x": 8,
+      "role": "Stage $0B splits at camera X $1000.",
+      "notes": {
+        "02DF32": "Other stages bypass immersion.",
+        "02DF3A": "Select the later region when camera X reaches $1000.",
+        "02DF3F": "Earlier threshold $0830.",
+        "02DF42": "Join common test."
+      },
+      "count": 8
+    },
+    {
+      "at": "02DF44",
+      "m": 16,
+      "x": 8,
+      "role": "Later threshold for stage $0B.",
+      "notes": {
+        "02DF47": "Use $0200.",
+        "02DF4A": "Join the common test."
+      },
+      "count": 3
+    },
+    {
+      "at": "02DF4C",
+      "m": 16,
+      "x": 8,
+      "role": "All other stages.",
+      "notes": {
+        "02DF4C": "Return carry clear."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DF4E",
+      "m": 16,
+      "x": 8,
+      "role": "Require the water flag and a nonnegative Y difference.",
+      "notes": {
+        "02DF54": "Bit zero clear bypasses immersion.",
+        "02DF5C": "A negative Y minus threshold takes the dry path.",
+        "02DF5E": "Restore input widths."
+      },
+      "count": 7
+    },
+    {
+      "at": "02DF5F",
+      "m": 16,
+      "x": 8,
+      "role": "Submerged return.",
+      "notes": {
+        "02DF5F": "Carry set selects the stationary branch."
+      },
+      "count": 2
+    },
+    {
+      "at": "02DF61",
+      "m": 16,
+      "x": 8,
+      "role": "Restore the dry path status.",
+      "notes": {
+        "02DF61": "Restore input widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "02DF62",
+      "m": 16,
+      "x": 8,
+      "role": "Dry return.",
+      "notes": {
+        "02DF62": "Carry clear selects the launch table."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in a nine-record pool from $10D8 to $12D8, stride $40. Restricted scan dispatches only negative statuses.",
+      "refs": [
+        "80DBA7",
+        "80DBC9",
+        "80DBCD",
+        "04A476"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main even offset. Zero initializes, two runs the action, four through eight share the contact route, $0A frees the slot.",
+      "refs": [
+        "019143",
+        "019156",
+        "019270",
+        "01927F",
+        "0192C2",
+        "01946A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Parent action offsets zero for flight, two for splash and four for submerged. Child actions use a different table.",
+      "refs": [
+        "01918D",
+        "0191F1",
+        "019263",
+        "0193F9",
+        "019442"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X captured for terrain and used for unmirrored child offsets. +$04 holds the fraction.",
+      "refs": [
+        "80DBF1",
+        "01930D",
+        "019314",
+        "01938E"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y tested at the muzzle and adjusted on surface contact. +$07 holds the fraction.",
+      "refs": [
+        "019181",
+        "019317",
+        "01934B",
+        "019358"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Table-local ID $07 for this shot, $18 for droplets. The type 3 and effect tables are independent.",
+      "refs": [
+        "80DBFF",
+        "04A547",
+        "0192F9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Player weapon request normally supplies zero. Nonzero suppresses the four-droplet release.",
+      "refs": [
+        "04A48F",
+        "0192A4"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. Zero after display requests mode $0A.",
+      "refs": [
+        "80DBFD",
+        "019464",
+        "01946A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Values 1..127 can release the burst before advancement. Bit 7 after advancement participates in retirement.",
+      "refs": [
+        "01929E",
+        "0192B6"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing at bit 6. M16 BIT +$10 reads this as V. Walls toggle it before copying to droplets.",
+      "refs": [
+        "01917A",
+        "0191C0",
+        "019242",
+        "019306",
+        "0193CB"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Sequence countdown. The final sign flag queues retirement only at one.",
+      "refs": [
+        "0192BA",
+        "0192BC"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Normally cleared because TSB on an available bit leaves Z set. A nonzero overlap selects two.",
+      "refs": [
+        "01915D",
+        "01915F",
+        "019165",
+        "01A347"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, 1/256 pixel units. Facing controls the initial sign and droplets mirror only this word.",
+      "refs": [
+        "0191C8",
+        "019325",
+        "0193D5"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed velocity subtracted from Y. After displacement the clamp replaces only high byte +$1D.",
+      "refs": [
+        "0191CD",
+        "019202",
+        "019206",
+        "01932C",
+        "019412"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration bytes. Low byte $20 for ordinary and $30 for droplets is subtracted from vertical speed. High byte zero leaves X speed unchanged.",
+      "refs": [
+        "0191D2",
+        "0191FC",
+        "0193DA",
+        "019408"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor relative to DBR $06, $B87F for the shot or $B8A3 for a droplet.",
+      "refs": [
+        "0191D7",
+        "019219",
+        "0193DF",
+        "01942F"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Regular scan copies two previous integer coordinates. The restricted entry at $80:DBF9 bypasses this copy.",
+      "refs": [
+        "80DBF3",
+        "80DBF7",
+        "80DBCF"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Either low bit takes the wall case, then bit 2 selects floor, then any remaining nonzero selects ceiling.",
+      "refs": [
+        "01921D",
+        "01922C",
+        "01922F",
+        "019232",
+        "019433"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact gate. One for submerged or spent records. Child ten decrements before movement.",
+      "refs": [
+        "01918F",
+        "019259",
+        "0192FE",
+        "019406",
+        "019448"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Impact latch zero initially, one for pending, $FF for consumed. No retry of a partial fragment burst.",
+      "refs": [
+        "01916F",
+        "01925B",
+        "019279",
+        "01929A",
+        "0192AD"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Submerged emission counter starts at 20. Decrement first, test low bits, stop after issuing at zero.",
+      "refs": [
+        "019193",
+        "01935D",
+        "019362"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Submerged lifetime 60 including initial dispatch. Child terrain delay ten is tested before decrement.",
+      "refs": [
+        "019197",
+        "01926A",
+        "019273",
+        "019301",
+        "019414",
+        "019418"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Surface word zero wall, one ceiling, two floor. Multiplied by eight for four word entries, then restored.",
+      "refs": [
+        "01924D",
+        "01924F",
+        "0192DE",
+        "0192E4",
+        "01933C",
+        "01969A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "First available bit mask returned by $A331, zero when full. Retained until parent cleanup.",
+      "refs": [
+        "01915B",
+        "0192C7",
+        "0192C9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Remaining attempts. Four for droplets, three for periodic effects. Only the droplet loop aborts on failure.",
+      "refs": [
+        "0192DA",
+        "019335",
+        "019669",
+        "019693"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "One-time alternate contact initialization while +$37 stays zero.",
+      "refs": [
+        "019171",
+        "019284",
+        "01928A"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0A0F",
+      "size": 2,
+      "meaning": "Input sample. Only the low nibble is tested at launch. Bit 3 precedes bit 2.",
+      "refs": [
+        "01919D",
+        "0191A0",
+        "0191A9",
+        "0191B2"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Shared reservation byte. The parent merges and later clears its chosen bit. Droplets skip this step.",
+      "refs": [
+        "01A338",
+        "01A347",
+        "0192C9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Weapon count. Each allocated droplet increments it and each retiring record decrements it once.",
+      "refs": [
+        "0192EE",
+        "0192CC"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Frame low bit controls delayed droplet terrain tests. A zero low nibble permits periodic splash effects.",
+      "refs": [
+        "019428",
+        "01942D",
+        "019660",
+        "019665"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B893",
+      "size": 16,
+      "meaning": "Four rows of two signed words. In screen units of 1/256 pixel before mirroring they are (288,-640), (0,-1280), (0,1280), (512,-640). Row offset $0C has no demonstrated predecessor in this selector.",
+      "refs": [
+        "0191BD",
+        "0191CA"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B8AD",
+      "size": 96,
+      "meaning": "Four consecutive 24-byte arrays of signed words for X offsets, Y offsets, X speeds and Y speeds. Each surface takes four entries per array.",
+      "refs": [
+        "019310",
+        "01931A",
+        "019321",
+        "019328"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B38C",
+      "size": 1,
+      "meaning": "Selection table byte $07 at $B38B + 1 supplies the ID for the weapon slot.",
+      "refs": [
+        "04A542",
+        "04A547"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Bit zero enables stage-specific water tests.",
+      "refs": [
+        "02DF4E",
+        "02DF51",
+        "02DF54"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7B6",
+      "width": 2,
+      "target": "80F817",
+      "use": "80DC03",
+      "meaning": "JMP in bank $80, word at $F7A8 + $0E. Ordinary Acid Burst bridge.",
+      "bank": "80"
+    },
+    {
+      "at": "019148",
+      "width": 2,
+      "target": "019154",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $00. Initialize and reserve a mask in the shared byte.",
+      "bank": "01"
+    },
+    {
+      "at": "01914A",
+      "width": 2,
+      "target": "0191F1",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $02. Mode $02 selects travel, splash or submerged behavior.",
+      "bank": "01"
+    },
+    {
+      "at": "01914C",
+      "width": 2,
+      "target": "019279",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $04. Modes four, six and eight share the contact override.",
+      "bank": "01"
+    },
+    {
+      "at": "01914E",
+      "width": 2,
+      "target": "019279",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $06. Modes four, six and eight share the contact override.",
+      "bank": "01"
+    },
+    {
+      "at": "019150",
+      "width": 2,
+      "target": "019279",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $08. Modes four, six and eight share the contact override.",
+      "bank": "01"
+    },
+    {
+      "at": "019152",
+      "width": 2,
+      "target": "0192C7",
+      "use": "019145",
+      "meaning": "JMP in bank $01, word at $9148 + $0A. Main weapon cleanup releases its own mask.",
+      "bank": "01"
+    },
+    {
+      "at": "0191F6",
+      "width": 2,
+      "target": "0191FC",
+      "use": "0191F3",
+      "meaning": "JMP in bank $01, word at $91F6 + $00. Travel updates position before clamping stored vertical speed.",
+      "bank": "01"
+    },
+    {
+      "at": "0191F8",
+      "width": 2,
+      "target": "01929A",
+      "use": "0191F3",
+      "meaning": "JMP in bank $01, word at $91F6 + $02. Splash checks the existing sequence marker before advancing.",
+      "bank": "01"
+    },
+    {
+      "at": "0191FA",
+      "width": 2,
+      "target": "01926A",
+      "use": "0191F3",
+      "meaning": "JMP in bank $01, word at $91F6 + $04. Submerged action tests lifetime before decrement.",
+      "bank": "01"
+    },
+    {
+      "at": "80F7D8",
+      "width": 2,
+      "target": "80F86C",
+      "use": "80DC03",
+      "meaning": "JMP in bank $80, word at $F7A8 + $30. ID $18 droplet bridge in the same pool.",
+      "bank": "80"
+    },
+    {
+      "at": "0193B1",
+      "width": 2,
+      "target": "0193BD",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $00. Initialize a droplet without another mask reservation.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B3",
+      "width": 2,
+      "target": "0193F9",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $02. Droplet action dispatch.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B5",
+      "width": 2,
+      "target": "019453",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $04. Alternate droplet contact modes.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B7",
+      "width": 2,
+      "target": "019453",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $06. Alternate droplet contact modes.",
+      "bank": "01"
+    },
+    {
+      "at": "0193B9",
+      "width": 2,
+      "target": "019453",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $08. Alternate droplet contact modes.",
+      "bank": "01"
+    },
+    {
+      "at": "0193BB",
+      "width": 2,
+      "target": "0192CC",
+      "use": "0193AE",
+      "meaning": "JMP in bank $01, word at $93B1 + $0A. Shared retirement for parent and droplet.",
+      "bank": "01"
+    },
+    {
+      "at": "0193FE",
+      "width": 2,
+      "target": "019402",
+      "use": "0193FB",
+      "meaning": "JMP in bank $01, word at $93FE + $00. Separate arming and terrain delays.",
+      "bank": "01"
+    },
+    {
+      "at": "019400",
+      "width": 2,
+      "target": "01945D",
+      "use": "0193FB",
+      "meaning": "JMP in bank $01, word at $93FE + $02. Droplet end sequence.",
+      "bank": "01"
+    },
+    {
+      "at": "80F818",
+      "width": 3,
+      "target": "019143",
+      "use": "80F817",
+      "meaning": "Call $01:9143 with M8/X8 and D at the weapon record."
+    },
+    {
+      "at": "019159",
+      "width": 2,
+      "target": "01A331",
+      "use": "019158",
+      "meaning": "Select the first clear bit of $1F64.",
+      "bank": "01"
+    },
+    {
+      "at": "01917D",
+      "width": 2,
+      "target": "018C2F",
+      "use": "01917C",
+      "meaning": "Derive position from the player. The zero-index path at $8C42 leaves coordinates unchanged and returns M8/X8.",
+      "bank": "01"
+    },
+    {
+      "at": "019184",
+      "width": 3,
+      "target": "02DF16",
+      "use": "019183",
+      "meaning": "Check stage-specific water and Y via $02:DF16."
+    },
+    {
+      "at": "0191E7",
+      "width": 3,
+      "target": "04B967",
+      "use": "0191E6",
+      "meaning": "Select sequence two."
+    },
+    {
+      "at": "0191EB",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "0191EA",
+      "meaning": "Run the shared update service."
+    },
+    {
+      "at": "0191EF",
+      "width": 2,
+      "target": "019460",
+      "use": "0191EE",
+      "meaning": "Display and test visibility without moving on this initialization path.",
+      "bank": "01"
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Snapshot position before dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Negative status enters the dispatch directly.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD9",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DBD8",
+      "meaning": "Refresh display without advancing the weapon."
+    },
+    {
+      "at": "0191FD",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "0191FC",
+      "meaning": "Subtract acceleration then integrate fractional X and Y."
+    },
+    {
+      "at": "01920B",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "01920A",
+      "meaning": "Read the material."
+    },
+    {
+      "at": "019213",
+      "width": 2,
+      "target": "019340",
+      "use": "019212",
+      "meaning": "For $0E align the lower edge to a 16-pixel boundary. Return M16.",
+      "bank": "01"
+    },
+    {
+      "at": "01921A",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "019219",
+      "meaning": "Test both axes through the descriptor."
+    },
+    {
+      "at": "019222",
+      "width": 3,
+      "target": "04B94A",
+      "use": "019221",
+      "meaning": "Advance sequence only on clear terrain here."
+    },
+    {
+      "at": "019226",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "019225",
+      "meaning": "Run the shared update service."
+    },
+    {
+      "at": "01922A",
+      "width": 2,
+      "target": "019460",
+      "use": "019229",
+      "meaning": "Display and test visibility.",
+      "bank": "01"
+    },
+    {
+      "at": "019252",
+      "width": 3,
+      "target": "04B967",
+      "use": "019251",
+      "meaning": "Select the impact sequence."
+    },
+    {
+      "at": "019260",
+      "width": 3,
+      "target": "01802B",
+      "use": "01925F",
+      "meaning": "Request the impact command."
+    },
+    {
+      "at": "019268",
+      "width": 2,
+      "target": "019460",
+      "use": "019267",
+      "meaning": "Display immediately.",
+      "bank": "01"
+    },
+    {
+      "at": "019276",
+      "width": 2,
+      "target": "01935B",
+      "use": "019275",
+      "meaning": "Run the emission window helper.",
+      "bank": "01"
+    },
+    {
+      "at": "019282",
+      "width": 2,
+      "target": "0191F1",
+      "use": "019281",
+      "meaning": "Dispatch the current action immediately.",
+      "bank": "01"
+    },
+    {
+      "at": "019295",
+      "width": 3,
+      "target": "04B967",
+      "use": "019294",
+      "meaning": "Select sequence six."
+    },
+    {
+      "at": "0192A9",
+      "width": 2,
+      "target": "0192D3",
+      "use": "0192A8",
+      "meaning": "Attempt up to four droplets.",
+      "bank": "01"
+    },
+    {
+      "at": "0192B0",
+      "width": 2,
+      "target": "01965B",
+      "use": "0192AF",
+      "meaning": "Request the periodic effects.",
+      "bank": "01"
+    },
+    {
+      "at": "0192B3",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0192B2",
+      "meaning": "Advance before testing the end flag."
+    },
+    {
+      "at": "0192C5",
+      "width": 2,
+      "target": "019460",
+      "use": "0192C4",
+      "meaning": "Run display processing.",
+      "bank": "01"
+    },
+    {
+      "at": "0192E9",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "0192E8",
+      "meaning": "Search the same nine weapon slots."
+    },
+    {
+      "at": "01936C",
+      "width": 3,
+      "target": "02D859",
+      "use": "01936B",
+      "meaning": "Request a $20-byte effect slot at $1818..$1CF8."
+    },
+    {
+      "at": "019388",
+      "width": 3,
+      "target": "04BE35",
+      "use": "019387",
+      "meaning": "Sample RNG only after allocation."
+    },
+    {
+      "at": "019398",
+      "width": 3,
+      "target": "04BE35",
+      "use": "019397",
+      "meaning": "Take a second sample."
+    },
+    {
+      "at": "019461",
+      "width": 3,
+      "target": "02D636",
+      "use": "019460",
+      "meaning": "Recompute display eligibility."
+    },
+    {
+      "at": "0192D0",
+      "width": 3,
+      "target": "02D933",
+      "use": "0192CF",
+      "meaning": "Clear record words +$00, +$02, +$0E and +$2C."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Search nine records via $02:D8C4. Return M8/X16, Z set on success."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "Choose an actor ID. On ordinary acid selection the word-sized slot index is recovered via TYX.",
+      "bank": "04"
+    },
+    {
+      "at": "04A530",
+      "width": 2,
+      "target": "04A55A",
+      "use": "04A52F",
+      "meaning": "Apply the resource check and establish the table offset on the ordinary paid path.",
+      "bank": "04"
+    },
+    {
+      "at": "80F86D",
+      "width": 3,
+      "target": "0193AC",
+      "use": "80F86C",
+      "meaning": "Enter $01:93AC for each allocated droplet."
+    },
+    {
+      "at": "0193EF",
+      "width": 3,
+      "target": "04B967",
+      "use": "0193EE",
+      "meaning": "Select sequence four."
+    },
+    {
+      "at": "0193F3",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "0193F2",
+      "meaning": "Run the update service."
+    },
+    {
+      "at": "0193F7",
+      "width": 2,
+      "target": "019460",
+      "use": "0193F6",
+      "meaning": "Use the common visibility tail.",
+      "bank": "01"
+    },
+    {
+      "at": "019409",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "019408",
+      "meaning": "Integrate using child gravity."
+    },
+    {
+      "at": "01941D",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "01941C",
+      "meaning": "Sample material after the delay."
+    },
+    {
+      "at": "019430",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01942F",
+      "meaning": "Refresh terrain flags on odd frames."
+    },
+    {
+      "at": "019438",
+      "width": 3,
+      "target": "04B94A",
+      "use": "019437",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "01943C",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01943B",
+      "meaning": "Run the shared update service."
+    },
+    {
+      "at": "019440",
+      "width": 2,
+      "target": "019460",
+      "use": "01943F",
+      "meaning": "Use the common visibility tail.",
+      "bank": "01"
+    },
+    {
+      "at": "01944D",
+      "width": 3,
+      "target": "04B967",
+      "use": "01944C",
+      "meaning": "Select sequence five."
+    },
+    {
+      "at": "019451",
+      "width": 2,
+      "target": "019460",
+      "use": "019450",
+      "meaning": "Use the visibility tail.",
+      "bank": "01"
+    },
+    {
+      "at": "01945E",
+      "width": 2,
+      "target": "0192B2",
+      "use": "01945D",
+      "meaning": "Join after the periodic effect pass, bypassing the parent burst test.",
+      "bank": "01"
+    },
+    {
+      "at": "01968B",
+      "width": 2,
+      "target": "01969E",
+      "use": "01968A",
+      "meaning": "Attempt one independent effect allocation.",
+      "bank": "01"
+    },
+    {
+      "at": "0196A2",
+      "width": 3,
+      "target": "02D859",
+      "use": "0196A1",
+      "meaning": "Allocate from the $1818 pool with M8/X16."
+    },
+    {
+      "at": "0196DB",
+      "width": 3,
+      "target": "04BE35",
+      "use": "0196DA",
+      "meaning": "Sample RNG on success."
+    },
+    {
+      "at": "0191D5",
+      "width": 2,
+      "target": "06B87F",
+      "use": "0191D4",
+      "meaning": "DBR $06 terrain descriptor literal stored at +$20. The floor alignment helper separately reads descriptor offset eight.",
+      "bank": "06"
+    },
+    {
+      "at": "0193DD",
+      "width": 2,
+      "target": "06B8A3",
+      "use": "0193DC",
+      "meaning": "Droplet terrain descriptor installed for the delayed collision check under DBR $06.",
+      "bank": "06"
+    }
+  ]
+}

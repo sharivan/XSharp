@@ -1,0 +1,844 @@
+{
+  "id": "x3-pool-f527-21",
+  "game": "X3",
+  "title": "Ganseki mine and Drill Waying share effect $21",
+  "summary": "In X3 USA the $F527 pool contains a smoke helper created directly by two callers despite having no type 1 placement with ID $21. A Ganseki mine impact chooses an X offset from the side before toggling it and seeds upward speed of half a pixel per visit. Drill Waying starts a stationary helper 20 pixels below the source. Each supplies a different selector in +$1E. Initialization consumes that byte before clearing both acceleration bytes and horizontal speed. On later visits movement precedes the camera check, which precedes script advancement. A failed camera check or a negative script control byte schedules release for the following eligible visit. The restricted scan bypasses this state machine for both initial positive headers. Keep these effects separate from the Blast Hornet projectile with the same numeric ID. With Ganseki mine set $32 and selector 3, uninterrupted visible processing schedules retirement on active visit 36. With Drill Waying set $58 and selector 5, uninterrupted visible processing schedules retirement on active visit 16.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-actor-drill-waying.md",
+    "docs/parity/native-code/x3/x3-actor-hotareeca.md",
+    "docs/bosses/review/X3-BlastHornet-details.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of forty small slots in the $F527 pool.",
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "Install each slot as direct page.",
+        "80DB0D": "Reset A and both index registers to bytes before dispatch.",
+        "80DB11": "Skip zero headers.",
+        "80DB15": "Clear flag bit 7 before the call.",
+        "80DB17": "Read the local ID, which can be $21 even without a type 1 placement.",
+        "80DB19": "Double $21 to obtain byte offset $42.",
+        "80DB1B": "Resolve $80:F569 through the program-bank table and call its bridge.",
+        "80DB21": "Step by $20 bytes.",
+        "80DB27": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "80F64F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into the shared bank $02 handler for selector $21.",
+      "notes": {
+        "80F64F": "Call the helper with its direct page and byte widths intact.",
+        "80F653": "Return to the appropriate scan loop."
+      }
+    },
+    {
+      "at": "02F873",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the local state as an even byte offset.",
+      "notes": {
+        "02F873": "Read X8 from +$01.",
+        "02F875": "Index the program-bank words at $F879 with 0, 2 or 4. There is no local bounds check.",
+        "02F878": "Return to the common long-call bridge."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan with the same direct-page layout.",
+      "notes": {
+        "80DB31": "Install the same slot base.",
+        "80DB32": "Establish byte widths.",
+        "80DB36": "Skip an empty slot.",
+        "80DB38": "Positive headers bypass this handler, even when their visibility bit permits the alternate service.",
+        "80DB3C": "Clear bit 7 for a negative active header.",
+        "80DB42": "The same doubled ID indexes the same word as $80:DB1B. Return directly to the restricted scan.",
+        "80DB45": "Skip the alternative update."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan fallback and increment.",
+      "notes": {
+        "80DB49": "For a positive header test the previous high flag without clearing it first.",
+        "80DB4B": "Call the shared service when bit 7 is set, bypassing the local state machine.",
+        "80DB52": "Advance by the same slot size.",
+        "80DB58": "Loop until the exclusive end of the small pool."
+      }
+    },
+    {
+      "at": "02F87F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and consume a caller-provided selector.",
+      "notes": {
+        "02F87F": "Explicitly force byte widths.",
+        "02F883": "Set +$12 to 2.",
+        "02F887": "Advance to state 2 before choosing the script.",
+        "02F889": "Read the selector from +$1E once.",
+        "02F88B": "Resolve the selector against the caller-supplied set at +$16.",
+        "02F891": "Clear both bytes of +$1A with A16.",
+        "02F895": "Clear the high byte of the final word.",
+        "02F897": "Discard the selector, clearing the low byte too.",
+        "02F899": "No active update on the initialization visit."
+      }
+    },
+    {
+      "at": "02F89A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step the active state and test the two exit conditions.",
+      "notes": {
+        "02F89A": "Apply signed acceleration and integrate both fractional positions.",
+        "02F89E": "Refresh the slot's visibility flags.",
+        "02F8A4": "A completely zero +$0E schedules release before any script update.",
+        "02F8A6": "Advance script control once if any flag remains.",
+        "02F8AC": "A negative control byte after advancement selects the same release path.",
+        "02F8AE": "Nonnegative control keeps state 2."
+      }
+    },
+    {
+      "at": "02F8AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule release without clearing the header on this visit.",
+      "notes": {
+        "02F8B1": "Set main state 4. The following eligible dispatch performs the clear."
+      }
+    },
+    {
+      "at": "02F8B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clear this slot through the shared header service.",
+      "notes": {
+        "02F8B4": "Retire through $02:D928 without attempting linked source reactivation.",
+        "02F8B8": "Return to the local state dispatcher."
+      }
+    },
+    {
+      "at": "07CA60",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Ganseki mine effect request with a vertical speed word.",
+      "notes": {
+        "07CA62": "Find a free slot in the $1818 pool.",
+        "07CA66": "If the pool is full skip all writes. This path arrives at $CAA9 in A8 and X16.",
+        "07CA68": "A successful search leaves a zero header. Increment its low byte to one.",
+        "07CA6D": "Assign local ID $21.",
+        "07CA72": "Copy the caller's +$18 byte.",
+        "07CA77": "Inherit the caller's script set.",
+        "07CA7C": "Supply selector 3 in the future vertical acceleration byte.",
+        "07CA84": "Copy the caller's +$10 to the new slot's +$11.",
+        "07CA8B": "The test retains the zero flag from the parent's +$35 through REP. A nonzero value leaves Y at zero.",
+        "07CA8D": "Zero selects byte offset 2.",
+        "07CA98": "Add the selected bank $06 word to the parent X.",
+        "07CA9B": "Write child integer X.",
+        "07CAA0": "Copy the parent's integer Y.",
+        "07CAA6": "Supply vertical speed $0080 before the child runs.",
+        "07CAA9": "Both failure and success restore byte widths. The listing follows the successful A16 path."
+      }
+    },
+    {
+      "at": "07CAAB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the requesting mine.",
+      "notes": {
+        "07CAAB": "No child handle is stored by this routine."
+      }
+    },
+    {
+      "at": "08C6DC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Drill Waying uses the same handler with a stationary seed.",
+      "notes": {
+        "08C6DE": "Request one free $20-byte slot.",
+        "08C6E2": "A failed search jumps directly to the index-width reset, skipping both child creation and the later control call.",
+        "08C6E4": "Activate with header 1.",
+        "08C6E9": "Assign the same local ID $21.",
+        "08C6EE": "Copy the caller's +$18 byte.",
+        "08C6F3": "Inherit the script set.",
+        "08C6F8": "Copy the parent's +$10 into child +$11.",
+        "08C6FD": "Supply selector 5 for the same initialization path.",
+        "08C704": "Copy integer X without offset.",
+        "08C70D": "Store parent integer Y plus 20 pixels.",
+        "08C710": "Clear the vertical velocity word at creation.",
+        "08C717": "Issue control request $13 only after success.",
+        "08C71B": "Normalize the index width on both paths."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search for a wholly empty header and state word.",
+      "notes": {
+        "02D85B": "Begin at the start of the same pool that $80:DB07 scans.",
+        "02D85E": "Test both header and state together.",
+        "02D861": "A zero word branches to the common success return with X pointing to that slot.",
+        "02D865": "Advance by $20.",
+        "02D86C": "Stop at the exclusive bound $1D18.",
+        "02D870": "Exhaustion returns nonzero A8 with X16."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful allocation probe.",
+      "notes": {
+        "02D8C1": "Force byte A and set the zero flag for the caller. The caller activates the slot."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed acceleration bytes before moving.",
+      "notes": {
+        "02D7C2": "Preserve caller widths and flags for the common movement tail.",
+        "02D7C6": "The former selector now acts as signed vertical acceleration.",
+        "02D7CE": "Skip high-byte extension if the low byte is nonnegative.",
+        "02D7D3": "Subtract old vertical speed from the first signed byte.",
+        "02D7D9": "Negate the difference and store old vertical speed minus the first byte.",
+        "02D7DC": "Read and mask the second signed byte.",
+        "02D7E4": "Nonnegative needs no sign extension.",
+        "02D7E9": "Subtract old horizontal speed.",
+        "02D7EF": "Store old horizontal speed minus the second signed byte.",
+        "02D7F1": "Both acceleration bytes were cleared on initialization. Continue into the shared integration tail."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Window test on updated integer coordinates.",
+      "notes": {
+        "02D63B": "Subtract the camera X word.",
+        "02D645": "Reject unsigned X minus camera X plus 32 at or above 320.",
+        "02D64A": "Subtract camera Y.",
+        "02D654": "Retain positions with unsigned Y minus camera Y plus 32 below 288.",
+        "02D658": "An outside position clears the entire +$0E byte."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the local record without touching an external link.",
+      "notes": {
+        "02D92A": "Clear the header and main state in one word.",
+        "02D92C": "Clear +$02 and +$03.",
+        "02D92E": "Clear both control bytes at +$0E.",
+        "02D930": "Restore A8. The activation flag at +$00 is now zero."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve script control using the inherited set and one-time seed.",
+      "notes": {
+        "04B967": "Save caller flags and data bank.",
+        "04B96B": "Save the incoming selector for the later low-byte mask.",
+        "04B970": "Limit the set ID to one byte.",
+        "04B978": "Two times the set plus the original gives a three-byte stride.",
+        "04B97C": "Read the low word of the set directory entry.",
+        "04B980": "Save the base temporarily in +$14.",
+        "04B984": "Load the bank from the third byte of the directory entry.",
+        "04B989": "Use this bank for the nested word lookup.",
+        "04B98F": "Mask the caller's selector to one byte.",
+        "04B992": "Double the selector to get a relative word-table offset.",
+        "04B994": "Read the relative displacement from this set.",
+        "04B996": "Add the set base. The shift of the masked byte leaves carry clear.",
+        "04B998": "Install the resolved low word in the slot.",
+        "04B99E": "Set the byte duration from the current record.",
+        "04B9A4": "Set the control flags checked by the helper.",
+        "04B9AD": "Mark the third record byte as pending."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two signed 8.8 velocities into 24-bit positions.",
+      "notes": {
+        "02D78F": "Enter with A16 from the acceleration path. Clear carry.",
+        "02D793": "Add horizontal speed to the lower two bytes of X.",
+        "02D79D": "Negative horizontal speed supplies $FF as the high extension.",
+        "02D7A2": "Store the new X high byte including carry.",
+        "02D7A9": "Subtract the vertical speed from the lower two bytes of Y.",
+        "02D7B4": "Keep extension zero for positive speed, which moves upward.",
+        "02D7BB": "Propagate borrow and sign into the high byte.",
+        "02D7C0": "Restore entry flags and widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the caller in byte mode.",
+      "notes": {
+        "02D7C1": "The main handler now checks the new position."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark an in-range record before using its secondary selector.",
+      "notes": {
+        "02D65F": "Set the in-range flag byte to $81.",
+        "02D663": "The helper wrote selector 2 during initialization.",
+        "02D665": "A nonnegative byte bypasses the fallback selector.",
+        "02D669": "Use the unscaled offset in the visibility service's own bank $02 table."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a three-byte script record only on countdown expiry.",
+      "notes": {
+        "04B94E": "Predecrement the byte timer. An initial zero wraps to $FF.",
+        "04B950": "Retain the current record and flags on a nonzero timer.",
+        "04B955": "Use data bank $3F on the advancement path.",
+        "04B95A": "Form the next sequential record address.",
+        "04B95F": "Bit 7 clear selects sequential advance.",
+        "04B963": "The negative-control path reads a relative word at the advanced cursor and adds it.",
+        "04B965": "Join the shared installer at $04:B998. The helper checks the resulting control byte on return."
+      }
+    },
+    {
+      "at": "04B9AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller's data bank and status.",
+      "notes": {
+        "04B9AF": "Both installation and a still-running timer join here.",
+        "04B9B0": "Restore A8 and X8 for these call sites."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from script control.",
+      "notes": {
+        "04B9B1": "The active handler tests bit 7 of +$0F immediately after this return."
+      }
+    },
+    {
+      "at": "07C94E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the Ganseki mine effect before changing the side.",
+      "notes": {
+        "07C94E": "Try creating the impact helper using the current side byte.",
+        "07C955": "Toggle the parent side even if allocation failed.",
+        "07C958": "Update the parent's script after the toggle."
+      }
+    },
+    {
+      "at": "08C48C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Drill Waying release path after the hub test.",
+      "notes": {
+        "08C48F": "A nonzero result skips creation and state changes.",
+        "08C491": "Try creating the stationary release helper.",
+        "08C496": "Both allocation outcomes still set the parent's pause byte.",
+        "08C49A": "Select phase six in the parent.",
+        "08C49E": "Save phase four as the destination."
+      }
+    },
+    {
+      "at": "02D6A4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue one visible slot address for class 2 if there is room.",
+      "notes": {
+        "02D6A4": "Read the byte count for this class.",
+        "02D6A9": "Counts at or above 32 skip insertion without undoing the $81 visibility value.",
+        "02D6AB": "Double the count to index word entries.",
+        "02D6B0": "Store the slot direct-page address at $0780 plus twice the count.",
+        "02D6B5": "Advance the count only for accepted entries."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Both creators increment an empty header to 1. The restricted scan calls this handler only for a negative header.",
+      "refs": [
+        "07CA68",
+        "08C6E4",
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset of a local bank $02 word. Allocation checks that header and state are both zero. The main path advances through 0, 2 and 4.",
+      "refs": [
+        "02D85E",
+        "02F873",
+        "02F887",
+        "02F8B1",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X, one fractional byte followed by a 16-bit integer at +$05. Both producers assign only the integer part. The common integrator propagates carry into +$06.",
+      "refs": [
+        "07CA9B",
+        "08C704",
+        "02D791",
+        "02D795",
+        "02D7A2",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y in the same format. Positive speed is subtracted. Neither shown creator resets the fractional byte at +$07.",
+      "refs": [
+        "07CAA0",
+        "08C70D",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $21. Both successful producers write it before the first update.",
+      "refs": [
+        "07CA6D",
+        "08C6E9",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The camera check stores zero outside or $81 inside. Zero bypasses the script update and schedules release. A full class queue does not clear this value.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "02D658",
+        "02D65F",
+        "02F8A2",
+        "02F8A4"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script control byte. The handler tests bit 7 after the timer service and schedules release as soon as this bit is set.",
+      "refs": [
+        "04B9A4",
+        "04B95D",
+        "02F8AA",
+        "02F8AC"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied from the caller at +$10. Neither creator writes an owner pointer here.",
+      "refs": [
+        "07CA82",
+        "07CA84",
+        "08C6F6",
+        "08C6F8"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility class offset 2 selects the second bank $02 word, $D6A4.",
+      "refs": [
+        "02F883",
+        "02D663",
+        "02D669"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Time remaining on a script record. Predecremented on each visible active visit. A zero reload delays expiry by 256 such decrements unless the control byte already ends the effect.",
+      "refs": [
+        "04B99E",
+        "04B94E",
+        "04B950"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script cursor. Initially the low word of a three-byte set entry. A relative word indexed by twice the seed is added to that base. The subsequent advance service selects bank $3F explicitly.",
+      "refs": [
+        "04B980",
+        "04B994",
+        "04B996",
+        "04B998",
+        "04B958",
+        "04B95A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited set number. Index the directory at $3F:8000 at a stride of three bytes.",
+      "refs": [
+        "07CA77",
+        "08C6F3",
+        "04B96E",
+        "04B978",
+        "04B97C",
+        "04B984"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited parent attribute byte. No active branch in the local helper reads this value.",
+      "refs": [
+        "07CA72",
+        "08C6EE"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in 1/256 pixel units. Cleared on initialization and unchanged by the two shown seeds.",
+      "refs": [
+        "02F891",
+        "02D7E9",
+        "02D7EF",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed in 1/256 pixel units. Ganseki supplies $0080 for half a pixel upward each update. Drill Waying supplies zero.",
+      "refs": [
+        "07CAA6",
+        "08C710",
+        "02D7D3",
+        "02D7D9",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "One-time selector 3 or 5. Cleared after selection and reused as the signed byte subtracted from vertical velocity.",
+      "refs": [
+        "07CA7C",
+        "08C6FD",
+        "02F889",
+        "02F897",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed byte subtracted from horizontal speed. Cleared before the first motion step.",
+      "refs": [
+        "02F895",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X in pixels. In-range relative X extends from minus 32 through 287, inclusive.",
+      "refs": [
+        "02D63B",
+        "02D63F",
+        "02D642"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y in pixels. In-range relative Y extends from minus 32 through 255, inclusive.",
+      "refs": [
+        "02D64A",
+        "02D64E",
+        "02D651"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Count for the class 2 list. At 32 the insertion is skipped.",
+      "refs": [
+        "02D6A4",
+        "02D6A9",
+        "02D6B5"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Up to 32 little-endian slot direct-page addresses for this visibility class.",
+      "refs": [
+        "02D6AB",
+        "02D6B0"
+      ]
+    },
+    {
+      "base": "Ganseki offset words",
+      "offset": "$06:C0D5",
+      "size": 4,
+      "meaning": "The parent side byte at +$35 selects signed X displacement plus 18 when nonzero or minus 11 when zero, before the calling routine toggles the side.",
+      "refs": [
+        "07CA87",
+        "07CA8B",
+        "07CA8D",
+        "07CA98",
+        "07C955"
+      ]
+    },
+    {
+      "base": "Script control directory",
+      "offset": "$3F:9C49",
+      "size": 2,
+      "meaning": "For inherited set $32, selector 3 adds this relative displacement to $3F:9C43, resolving to $3F:9C78. The first flagged record is number 4. The preceding timers total 36 visible updates before release is scheduled, without waiting for the last timer to expire.",
+      "refs": [
+        "04B994",
+        "04B996",
+        "04B94E",
+        "02F8AC"
+      ]
+    },
+    {
+      "base": "Script control directory",
+      "offset": "$3F:9CAE",
+      "size": 2,
+      "meaning": "For inherited set $58, selector 5 adds this relative displacement to $3F:9CA4, resolving to $3F:9CFF. The first flagged record is number 9. The preceding timers total 16 visible updates before release is scheduled, without waiting for the last timer to expire.",
+      "refs": [
+        "04B994",
+        "04B996",
+        "04B94E",
+        "02F8AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F569",
+      "width": 2,
+      "bank": "80",
+      "target": "80F64F",
+      "use": "80DB1B",
+      "meaning": "The normal and restricted calls both index the word at $80:F569. The second use is $80:DB42."
+    },
+    {
+      "at": "02F879",
+      "width": 2,
+      "bank": "02",
+      "target": "02F87F",
+      "use": "02F875",
+      "meaning": "Initialize the caller-supplied script and motion."
+    },
+    {
+      "at": "02F87B",
+      "width": 2,
+      "bank": "02",
+      "target": "02F89A",
+      "use": "02F875",
+      "meaning": "Move, check the camera and advance the timer."
+    },
+    {
+      "at": "02F87D",
+      "width": 2,
+      "bank": "02",
+      "target": "02F8B4",
+      "use": "02F875",
+      "meaning": "Release the local record."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Visibility class 2 uses the queue at $0780. The offset is already in bytes."
+    },
+    {
+      "at": "80F650",
+      "width": 3,
+      "target": "02F873",
+      "use": "80F64F",
+      "meaning": "Call the helper with its direct page and byte widths intact."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Call the shared service when bit 7 is set, bypassing the local state machine."
+    },
+    {
+      "at": "02F88C",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F88B",
+      "meaning": "Resolve the selector against the caller-supplied set at +$16."
+    },
+    {
+      "at": "02F89B",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "02F89A",
+      "meaning": "Apply signed acceleration and integrate both fractional positions."
+    },
+    {
+      "at": "02F89F",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F89E",
+      "meaning": "Refresh the slot's visibility flags."
+    },
+    {
+      "at": "02F8A7",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F8A6",
+      "meaning": "Advance script control once if any flag remains."
+    },
+    {
+      "at": "02F8B5",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F8B4",
+      "meaning": "Retire through $02:D928 without attempting linked source reactivation."
+    },
+    {
+      "at": "07C94F",
+      "width": 2,
+      "target": "07CA60",
+      "use": "07C94E",
+      "meaning": "Try creating the impact helper using the current side byte.",
+      "bank": "07"
+    },
+    {
+      "at": "07CA63",
+      "width": 3,
+      "target": "02D859",
+      "use": "07CA62",
+      "meaning": "Find a free slot in the $1818 pool."
+    },
+    {
+      "at": "08C492",
+      "width": 2,
+      "target": "08C6DC",
+      "use": "08C491",
+      "meaning": "Try creating the stationary release helper.",
+      "bank": "08"
+    },
+    {
+      "at": "08C6DF",
+      "width": 3,
+      "target": "02D859",
+      "use": "08C6DE",
+      "meaning": "Request one free $20-byte slot."
+    },
+    {
+      "at": "3F8096",
+      "width": 3,
+      "target": "3F9C43",
+      "use": "04B97C",
+      "meaning": "Ganseki mine control directory for inherited set $32. The low word is read at $04:B97C and the third byte at $04:B984 supplies the data bank."
+    },
+    {
+      "at": "3F8108",
+      "width": 3,
+      "target": "3F9CA4",
+      "use": "04B97C",
+      "meaning": "Drill Waying control directory for inherited set $58. The low word is read at $04:B97C and the third byte at $04:B984 supplies the data bank."
+    }
+  ],
+  "gaps": [
+    "The two direct producers were checked against the local HunterBaseStudio GansekiMine and DrillWaying research records. Additional indirect producers may exist. No direct placement or exhaustive spawn inventory is implied.",
+    "Script timing assumes the indicated inherited set, an in-range position and ordinary positive-header updates. Dispatches can be skipped. The shown producers leave the fractional position bytes untouched.",
+    "Queue consumption, rendered appearance, runtime reachability and exact screen timing remain untested. No sprite or audio data is reproduced."
+  ]
+}

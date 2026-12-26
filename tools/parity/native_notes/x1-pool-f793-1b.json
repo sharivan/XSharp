@@ -1,0 +1,1764 @@
+{
+  "game": "X1",
+  "id": "x1-pool-f793-1b",
+  "title": "Boomer Kuwanger horn launch, steering and catch",
+  "summary": "Static X1 USA 1.0 code, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Hostile ID $1B is created dynamically by type 3 ID $05, placed at stage 07 index 81 (1920,40) and stage 09 index 93 (4224,296). A consumed throw marker can allocate one horn. The launch copies integer X and Y minus 24 and retains the slot fractions. The next eligible horn call aims at the player without moving. After forty straight moves, the horn turns by at most one of 32 headings per call toward the owner Y minus 16. Both integer errors must be below six after motion. The normal projectile pass precedes the body. The body runs its current action before consuming a return, clearing the horn-away byte and restoring the script countdown.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x1-event-review.md",
+    "docs/parity/native-code/x1/x1-boomer-kuwanger.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-actor-batton-m501.md",
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs",
+    "XSharp.Bosses.X1/Controllers/KuwangerChildren.cs",
+    "XSharp.Bosses.X1/KuwangerShot.cs",
+    "XSharp.Tests/X1KuwangerChildrenTests.cs",
+    "XSharp.Tests/X1BoomerKuwangerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal hostile traversal starts at the first of eight records.",
+      "notes": {
+        "80D4A5": "Load the base $1428.",
+        "80D4A9": "Normalize A and indices to byte width for each slot.",
+        "80D4AD": "Zero status skips the record.",
+        "80D4AF": "Call the snapshot entry while retaining the bank-local return frame.",
+        "80D4B2": "Clear carry and use a word accumulator.",
+        "80D4B5": "Advance by the $40-byte record size.",
+        "80D4BB": "Continue below $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The combined restricted traversal begins eight records earlier.",
+      "notes": {
+        "80D4C2": "This pass covers $1228 through $1627.",
+        "80D4C6": "Restore byte registers.",
+        "80D4CA": "Skip empty slots.",
+        "80D4CC": "Nonnegative occupied status branches to presentation only.",
+        "80D4CE": "Negative records enter the same ID table without taking a position snapshot.",
+        "80D4D1": "Continue the traversal."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Held positive records require a prior admission marker.",
+      "notes": {
+        "80D4D5": "Skip if bit seven is clear.",
+        "80D4D7": "Retest display eligibility without advancing this controller.",
+        "80D4DE": "Advance by the same record stride.",
+        "80D4E4": "Stop at the common exclusive limit."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and select a hostile controller.",
+      "notes": {
+        "80D4ED": "Save integer X to +$22.",
+        "80D4F1": "Save integer Y to +$24.",
+        "80D4F3": "Restricted negative records join here.",
+        "80D4F7": "Clear the prior high admission bit only.",
+        "80D4F9": "Read the ID from this record.",
+        "80D4FB": "Double it for a word offset.",
+        "80D4FD": "Jump through the bank $80 table. The bridge RTS will return to the traversal."
+      }
+    },
+    {
+      "at": "80F87B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long call with a local return to the pool traversal.",
+      "notes": {
+        "80F87B": "The 24-bit target includes bank $83 and receives D at the current record.",
+        "80F87F": "After RTL, unwind the bank-local caller with RTS."
+      }
+    },
+    {
+      "at": "83AB58",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Before every state, check the linked record health.",
+      "notes": {
+        "83AB58": "Y selects the linked +$27 byte.",
+        "83AB5A": "The indirect word at +$0C is a live parent slot address, read through the data bank.",
+        "83AB5C": "Ignore the high hit marker.",
+        "83AB5E": "Nonzero low health permits this visit.",
+        "83AB60": "Otherwise clear the projectile without incrementing the parent return byte."
+      }
+    },
+    {
+      "at": "83AB64",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a script flag and dispatch on the raw state offset.",
+      "notes": {
+        "83AB64": "Read the projectile script flags before the state body.",
+        "83AB66": "A clear high bit skips the request.",
+        "83AB6A": "Issue control request $51 before selecting the state.",
+        "83AB6E": "Load the byte state without rescaling.",
+        "83AB70": "Three words select setup, outbound movement or return steering."
+      }
+    },
+    {
+      "at": "83AB79",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Set a heading, collision properties and the outward timer.",
+      "notes": {
+        "83AB79": "Clear +$28.",
+        "83AB7B": "Obtain the initial direction index.",
+        "83AB7F": "Preserve the index for later steering.",
+        "83AB81": "Two shifts scale the index into pairs of signed words.",
+        "83AB86": "Read horizontal velocity from the normal data bank.",
+        "83AB89": "Double the word before storing.",
+        "83AB8C": "Read upward speed from the second word of the same pair.",
+        "83AB90": "Store twice this component.",
+        "83AB95": "Install the bank-relative contact offset.",
+        "83AB9B": "Start a 40-visit countdown.",
+        "83ABA1": "Copy a runtime resource byte.",
+        "83ABA7": "Copy the corresponding attribute byte.",
+        "83ABAB": "Use group $75.",
+        "83ABAF": "Install script $16 immediately.",
+        "83ABB5": "Request state two for the next eligible visit.",
+        "83ABB9": "Initialize +$26 and +$27 to two.",
+        "83ABBD": "Invoke the common contact routine before any position step.",
+        "83ABC1": "Tail-call the display gate."
+      }
+    },
+    {
+      "at": "83ABC5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move straight for forty visits, including the expiration visit.",
+      "notes": {
+        "83ABC5": "Integrate the current velocity before decrementing the timer.",
+        "83ABC9": "Decrement the byte in +$38.",
+        "83ABCB": "Any nonzero value keeps state two.",
+        "83ABCF": "Expiration selects four but does not run steering on this visit.",
+        "83ABD1": "Advance the script on either path.",
+        "83ABD5": "Test contact after movement.",
+        "83ABD9": "Request display even on the transition visit."
+      }
+    },
+    {
+      "at": "83ABDD",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Form a target 16 pixels above the linked record and choose one turn step.",
+      "notes": {
+        "83ABDD": "Widen A and indices for addresses and coordinates.",
+        "83ABDF": "Reload the live parent word.",
+        "83ABE4": "Destination X is the parent integer X.",
+        "83ABEB": "Shift the target above the parent by sixteen pixels.",
+        "83ABEE": "Write target Y.",
+        "83ABF3": "Write current integer X.",
+        "83ABF8": "Write current integer Y.",
+        "83ABFB": "The direction helper takes byte registers.",
+        "83ABFD": "Quantize the displacement in absolute scratch.",
+        "83AC02": "Subtract the saved direction from the requested direction.",
+        "83AC04": "Equality makes no turn.",
+        "83AC06": "Inspect bit four of the byte difference.",
+        "83AC08": "Clear bit means increment.",
+        "83AC0A": "Decrement for a set bit, including a separation of sixteen headings.",
+        "83AC0C": "Join the masking step."
+      }
+    },
+    {
+      "at": "83AC0E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap to 32 headings, double both components and move before testing arrival.",
+      "notes": {
+        "83AC0E": "Advance by one index on the positive side.",
+        "83AC12": "Mask to the low five bits on every path.",
+        "83AC14": "Store the wrapped heading.",
+        "83AC16": "Two shifts select a four-byte pair.",
+        "83AC19": "Widen both A and X before the movement call.",
+        "83AC1B": "Read the first component.",
+        "83AC1F": "Write the doubled horizontal speed.",
+        "83AC21": "Read the second component.",
+        "83AC25": "Write the doubled upward speed.",
+        "83AC27": "Integrate the new vector immediately."
+      }
+    },
+    {
+      "at": "83AC2B",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Accept arrival only within five integer pixels on both axes.",
+      "notes": {
+        "83AC2B": "Reload the parent address with word indices after integration.",
+        "83AC30": "Subtract parent integer X from new projectile X.",
+        "83AC33": "Nonnegative unsigned subtraction skips the two-byte negation.",
+        "83AC39": "Compare absolute X difference against six.",
+        "83AC3C": "Six or more misses, so no Y test is needed.",
+        "83AC41": "Add sixteen to projectile Y to compare against the same target.",
+        "83AC45": "Subtract the parent Y.",
+        "83AC48": "No borrow skips correction.",
+        "83AC4E": "Test the second absolute difference against six.",
+        "83AC51": "Six or more follows the normal active tail.",
+        "83AC53": "Restore byte A but retain the full parent pointer in X.",
+        "83AC55": "Increment one byte in the parent at +$37.",
+        "83AC58": "Retire immediately without the miss-path script, contact or display calls."
+      }
+    },
+    {
+      "at": "83AC5C",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "A miss retains state four.",
+      "notes": {
+        "83AC5C": "Restore byte registers on either axis miss.",
+        "83AC5E": "Advance the script.",
+        "83AC62": "Run the contact test.",
+        "83AC66": "Submit through the standard display gate."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear status and flags without erasing the whole projectile.",
+      "notes": {
+        "8283A5": "Zero the leading status and primary state together.",
+        "8283A7": "Clear both subordinate state bytes.",
+        "8283A9": "Clear admission and script flags.",
+        "8283AB": "Clear the +$2C pair.",
+        "8283AD": "Restore byte A. The early parent-health exit uses byte indices, while successful return enters with word X."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player-aim entry builds the absolute temporary coordinate pairs.",
+      "notes": {
+        "84A07C": "Preserve processor widths and flags.",
+        "84A081": "Store source integer X.",
+        "84A086": "Store source integer Y.",
+        "84A089": "Read player X at $0BAD.",
+        "84A08C": "Write target X.",
+        "84A08F": "Read player Y at $0BB0.",
+        "84A092": "Write target Y.",
+        "84A095": "Join the common quantizer after a single PHP."
+      }
+    },
+    {
+      "at": "84A097",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return-aim entry keeps the points already supplied.",
+      "notes": {
+        "84A097": "Save the caller status without rereading player position.",
+        "84A098": "Use word A for coordinate differences."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 41,
+      "m": 16,
+      "x": 8,
+      "role": "Build an index from signs and dominant axis.",
+      "notes": {
+        "84A09A": "Byte X tracks sign and ratio class.",
+        "84A09C": "Save the projectile direct page.",
+        "84A0A0": "Set D to zero temporarily.",
+        "84A0A6": "Compute target X minus source X.",
+        "84A0AA": "A nonnegative result needs no sign bit.",
+        "84A0B0": "Save horizontal magnitude for a negative result.",
+        "84A0B4": "Add $20 for a leftward vector.",
+        "84A0BB": "Compute source Y minus target Y, positive upward.",
+        "84A0BF": "A nonnegative value skips the correction.",
+        "84A0C5": "Save the vertical magnitude after negation.",
+        "84A0C9": "Add $10 for downward movement.",
+        "84A0D1": "Keep the magnitudes in place for vertical dominance, including equality.",
+        "84A0D6": "Otherwise move the larger horizontal magnitude to $0A.",
+        "84A0D9": "Save the smaller magnitude in $08.",
+        "84A0DD": "Add eight for horizontal dominance."
+      }
+    },
+    {
+      "at": "84A0E1",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Classify the magnitude ratio without division.",
+      "notes": {
+        "84A0E3": "Shift the smaller magnitude three times.",
+        "84A0E6": "Store eight times the smaller magnitude, modulo 65536.",
+        "84A0EB": "Store twice the larger magnitude.",
+        "84A0ED": "Permit at most four increments of the lookup index.",
+        "84A0F1": "Compare the current odd multiple of the larger magnitude with eight times the smaller.",
+        "84A0F3": "Equality keeps the lower bin.",
+        "84A0F8": "Add two more copies of the larger value on each failed comparison.",
+        "84A0FC": "Advance the ratio bin.",
+        "84A0FE": "Repeat for multipliers one, three, five and seven.",
+        "84A100": "Restore projectile D.",
+        "84A103": "Read the heading byte in the normal data bank. Only five entries in each eight-byte group are indexed.",
+        "84A106": "Restore the saved processor flags."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return a heading in the low byte of A.",
+      "notes": {
+        "84A107": "Both callers use byte A and indices. The caller supplies SEC before computing a turn."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Position integration preserves the calling widths.",
+      "notes": {
+        "82820A": "The straight visit enters with byte registers. The return visit enters with both registers wide.",
+        "82820B": "Widen A and clear carry.",
+        "82820F": "Add signed horizontal velocity to the low position word.",
+        "828211": "Store the fractional and low integer bytes.",
+        "828219": "Select zero or $FF for the speed sign extension.",
+        "82821C": "Propagate the low carry to the high integer byte.",
+        "828225": "Subtract signed upward velocity from the low Y word.",
+        "828227": "Store the Y fraction and low integer byte.",
+        "82822B": "Reuse absolute scratch, no longer needed by the heading helper.",
+        "828232": "Negative velocity uses $FF as the high subtraction byte.",
+        "828237": "Carry the low borrow into the final Y subtraction.",
+        "82823C": "PLP restores byte widths for state two or word widths for state four."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the motion caller.",
+      "notes": {
+        "82823D": "Shown for the byte-width straight path. The same RTL also serves the word-width return path."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free hostile record from the bottom of the pool.",
+      "notes": {
+        "828358": "Force word registers.",
+        "82835A": "First record at $1428.",
+        "82835D": "Status and primary state together must be zero.",
+        "828360": "Successful search jumps to the shared return.",
+        "828364": "Add one $40-byte stride.",
+        "82836B": "Repeat below $1628.",
+        "82836F": "Exhaustion returns A equal to one, Z clear and indices still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot in full-width X.",
+      "notes": {
+        "82833B": "Set M and Z explicitly, leaving word indices."
+      }
+    },
+    {
+      "at": "878DE6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the launching action substate in the linked parent.",
+      "notes": {
+        "878DE6": "The parent uses its own +$03 byte.",
+        "878DE8": "Dispatch through three word offsets in bank $87."
+      }
+    },
+    {
+      "at": "878DF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the launch script.",
+      "notes": {
+        "878DF1": "Run the parent orientation helper.",
+        "878DF7": "Request selector five from the parent script helper.",
+        "878DFC": "Advance the launch substate to two."
+      }
+    },
+    {
+      "at": "878DFF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only a fresh marker with nonzero low flags permits allocation.",
+      "notes": {
+        "878DFF": "Run the orientation helper.",
+        "878E03": "Advance the parent script first.",
+        "878E09": "Require the high bit of +$17 or return.",
+        "878E0D": "Consume that marker before any allocation attempt.",
+        "878E11": "Keep the low seven bits of the parent script flags.",
+        "878E13": "Zero bypasses creation and goes to the end-flag check.",
+        "878E15": "Search the hostile pool. Success and failure both return with full X."
+      }
+    },
+    {
+      "at": "878E19",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Successful launch copies integer coordinates and installs a parent pointer.",
+      "notes": {
+        "878E19": "Exhaustion skips all counters and child stores.",
+        "878E1B": "Count only successful launches in parent +$35.",
+        "878E1D": "Activate the free record with status one.",
+        "878E22": "Install hostile ID $1B.",
+        "878E29": "Copy parent integer X.",
+        "878E2F": "Subtract 24 from parent Y for the starting point.",
+        "878E32": "Store integer Y without touching its fraction.",
+        "878E35": "TDC obtains the parent record base.",
+        "878E36": "Install the word pointer at projectile +$0C.",
+        "878E39": "Normalize register widths on both paths."
+      }
+    },
+    {
+      "at": "878E3B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the high end flag independently of allocation.",
+      "notes": {
+        "878E3D": "A clear high flag keeps the launching substate.",
+        "878E41": "Select recovery even when the allocator was full.",
+        "878E45": "Install parent selector zero.",
+        "878E4A": "Set a countdown of eight calls."
+      }
+    },
+    {
+      "at": "878E4D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from the launching action.",
+      "notes": {
+        "878E4D": "Advance the parent script.",
+        "878E51": "Decrement once per recovery visit.",
+        "878E53": "Return until expiration.",
+        "878E55": "Reset both substate and action offset to zero."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared script tick and relative transition.",
+      "notes": {
+        "848EEA": "Preserve caller status and data bank.",
+        "848EEE": "Decrement the script timer.",
+        "848EF0": "Keep the current record on a nonzero result.",
+        "848EF5": "Use the script bank for expiration.",
+        "848EFA": "Advance the record pointer by three.",
+        "848EFF": "Without a high flag install the sequential record.",
+        "848F03": "On a high flag add the indirect displacement.",
+        "848F05": "Join the record installer."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Script installation sets the freshness flag consumed by the launch routine.",
+      "notes": {
+        "848F0B": "Save the selector in absolute scratch.",
+        "848F13": "Isolate the group ID.",
+        "848F18": "Form three times the group.",
+        "848F20": "Save the bank-local base.",
+        "848F29": "Switch to the group bank.",
+        "848F32": "Scale the selector to word offsets.",
+        "848F34": "Load the relative word.",
+        "848F38": "Install the selected record offset.",
+        "848F3E": "Load its duration.",
+        "848F44": "Copy its flag byte.",
+        "848F49": "Install the third byte.",
+        "848F4D": "Set bit seven even before the next tick.",
+        "848F4F": "Restore the data bank.",
+        "848F50": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after script service.",
+      "notes": {
+        "848F51": "Both callers here use byte registers."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen rejection does not release the slot.",
+      "notes": {
+        "8280B9": "Compute X relative to the camera.",
+        "8280C3": "Reject outside the unsigned window after adding 32.",
+        "8280C8": "Compute Y relative to the camera.",
+        "8280D2": "Accept Y when the biased value is below $0100.",
+        "8280D6": "Clear only the presentation marker on rejection."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark admission before queue selection.",
+      "notes": {
+        "8280DD": "Write $81 before queue processing.",
+        "8280E1": "Load the local queue offset. The horn initializer does not explicitly write it.",
+        "8280E5": "A negative value selects offset ten.",
+        "8280E7": "Jump through the queue word table."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact checks run before the new display call.",
+      "notes": {
+        "849B05": "Read the full projectile health byte.",
+        "849B07": "Zero prevents contact.",
+        "849B0B": "Require a nonzero admission marker.",
+        "849B10": "A nonzero common gate also skips contact.",
+        "849B15": "Either player routing flag redirects toward the vehicle.",
+        "849B1C": "Candidate player record at $0BA8.",
+        "849B1F": "Test overlap.",
+        "849B23": "A miss skips the reaction.",
+        "849B25": "Continue the player response."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact when the record health is zero.",
+      "notes": {
+        "849B79": "Restore both widths.",
+        "849B7B": "Return zero."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the separate stage-actor directory.",
+      "notes": {
+        "80D556": "The type 3 ID is $05 for the producer.",
+        "80D558": "Scale the actor ID by two.",
+        "80D55A": "Actor directory base $F8F3."
+      }
+    },
+    {
+      "at": "80F9E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Boomer Kuwanger body bridge.",
+      "notes": {
+        "80F9E0": "Enter the linked parent in bank $87.",
+        "80F9E4": "Return to the actor traversal."
+      }
+    },
+    {
+      "at": "878A7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the body primary mode.",
+      "notes": {
+        "878A7E": "Load the parent mode.",
+        "878A80": "Combat is offset four."
+      }
+    },
+    {
+      "at": "878C1A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the return signal after the current combat action.",
+      "notes": {
+        "878C1E": "Read parent action.",
+        "878C20": "Execute the action before examining a catch.",
+        "878C23": "Check the return byte written by the projectile.",
+        "878C25": "No signal means no script reset.",
+        "878C27": "Clear return and outstanding flags together on the signaled path.",
+        "878C2B": "Save the current post-action timer.",
+        "878C30": "Use the low flag bits as a selector.",
+        "878C32": "Install the parent script.",
+        "878C37": "Restore the saved duration, overriding the initial value.",
+        "878C41": "Continue with the parent weapon-response row."
+      }
+    },
+    {
+      "at": "8790B1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent script according to the outstanding horn byte.",
+      "notes": {
+        "8790B1": "Check parent +$35.",
+        "8790B3": "With no horn away use the original action index.",
+        "8790B6": "Otherwise shift the index by seven.",
+        "8790B9": "Read the selector from the normal data bank.",
+        "8790BC": "Install it through the shared routine."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Vehicle contact alternative.",
+      "notes": {
+        "849B2B": "Missing vehicle skips contact.",
+        "849B30": "Respect vehicle inhibition.",
+        "849B35": "Test the vehicle instead.",
+        "849B39": "A miss does not retry the player.",
+        "849B3B": "Enter the vehicle response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No admitted target.",
+      "notes": {
+        "849B3E": "Restore byte indices and return zero."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the hostile traversal before regular actors.",
+      "notes": {
+        "80D24D": "Test the hostile hold byte.",
+        "80D250": "Zero runs the ordinary sweep.",
+        "80D252": "Nonzero runs the combined restricted sweep.",
+        "80D255": "Join the next decision."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal sweep and the intervening pool.",
+      "notes": {
+        "80D257": "Run the hostile pool.",
+        "80D25D": "The next pool has its own selector.",
+        "80D25F": "Restricted intervening pass.",
+        "80D262": "Join the actor selector test."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the body hold independently.",
+      "notes": {
+        "80D264": "Ordinary intervening pass.",
+        "80D267": "Read the main actor selector later.",
+        "80D26A": "Zero permits ordinary actors.",
+        "80D26C": "Run restricted actors.",
+        "80D26F": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary main actors run after hostiles.",
+      "notes": {
+        "80D271": "Dispatch main actors, including the body.",
+        "80D276": "Mark the next scheduling interval."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan fifteen regular actors.",
+      "notes": {
+        "80D502": "First actor base.",
+        "80D506": "Byte widths for the status test.",
+        "80D50A": "Skip inactive records.",
+        "80D50C": "Enter the regular snapshot and dispatch path.",
+        "80D512": "Step by $40.",
+        "80D518": "Stop below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the body for the regular directory.",
+      "notes": {
+        "80D54A": "Snapshot X.",
+        "80D54E": "Snapshot Y.",
+        "80D554": "Clear its old high admission flag before loading the ID."
+      }
+    },
+    {
+      "at": "878BFC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Body initializes combat flags.",
+      "notes": {
+        "878BFC": "Call the setup service.",
+        "878C02": "Select combat offset four.",
+        "878C08": "No outstanding horn at entry.",
+        "878C0A": "Clear the return signal.",
+        "878C11": "Skip the optional request when the gate is zero.",
+        "878C15": "Issue the gated control request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The producer activates a free hostile slot with one. The restricted traversal skips its controller while the sign remains clear.",
+      "refs": [
+        "878E1D",
+        "80D4AB",
+        "80D4C8",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offsets zero, two and four select setup, straight flight and steering. The allocator only accepts a zero leading word, so activation leaves this state zero.",
+      "refs": [
+        "82835D",
+        "83AB6E",
+        "83AB70",
+        "83ABB5",
+        "83ABCF",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by integer X. The producer copies only the integer word. Horizontal displacement adds signed speed at fractional precision.",
+      "refs": [
+        "878E29",
+        "82820D",
+        "828211",
+        "82821E",
+        "83AC2D"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Spawn uses parent Y minus 24, while steering uses parent Y minus 16. The integrator subtracts signed upward speed.",
+      "refs": [
+        "878E2F",
+        "878E32",
+        "828223",
+        "828227",
+        "82823A",
+        "83ABEB",
+        "83AC41"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile ID $1B in the $80:F793 directory. It has no independent type in the stage placement inventory.",
+      "refs": [
+        "878E22",
+        "80D4F9",
+        "80D4FB",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Runtime parent address obtained from the parent direct page. The early health check reads indirectly through it, and steering reloads the full slot in X. There is no additional ID or generation check in this controller.",
+      "refs": [
+        "878E35",
+        "878E36",
+        "83AB5A",
+        "83ABDF",
+        "83AC2B"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation marker. Dispatch clears bit seven. The contact service tests the remaining byte before the display gate updates it.",
+      "refs": [
+        "80D4D3",
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "High script flag permits request $51 on entry, after parent health and before the current state script tick. No local clear accompanies the request.",
+      "refs": [
+        "83AB64",
+        "83AB66",
+        "83AB6A",
+        "848F44",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte copied from the long-address runtime table at $7F:8369.",
+      "refs": [
+        "83ABA3",
+        "83ABA7"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown to the next script record, distinct from +$38. A new record reloads the byte.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current script offset. Expiration advances by three bytes and optionally follows a relative displacement.",
+      "refs": [
+        "848EF8",
+        "848EFA",
+        "848F01",
+        "848F03",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $75 used to install selector $16. The script installer indexes a three-byte directory by group.",
+      "refs": [
+        "83ABAB",
+        "83ABAF",
+        "848F0E",
+        "848F18"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime resource byte copied from $7F:8269.",
+      "refs": [
+        "83AB9D",
+        "83ABA1"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The setup and steering paths both double the first vector word.",
+      "refs": [
+        "83AB86",
+        "83AB8A",
+        "83AC1B",
+        "83AC1F",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. The second vector word is doubled and then subtracted from Y during the move.",
+      "refs": [
+        "83AB8C",
+        "83AB90",
+        "83AC21",
+        "83AC25",
+        "828225"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Common bank $86 contact record at $C319. Zero center offsets and two half sizes of five pixels. This geometry is separate from the parent return test.",
+      "refs": [
+        "83AB92",
+        "83AB95",
+        "83ABBD",
+        "83AC39",
+        "83AC4E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Normal traversal stores pre-dispatch integer X and Y. Restricted negative slots do not receive the snapshot.",
+      "refs": [
+        "80D4ED",
+        "80D4F1",
+        "80D4CE"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value two. The body test also checks the other gates before applying a reaction.",
+      "refs": [
+        "83ABB9",
+        "83ABBD",
+        "83ABD5",
+        "83AC62"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Own health starts at two. The body test checks this byte separately from the masked parent health check.",
+      "refs": [
+        "83ABBB",
+        "849B05",
+        "849B07"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared on initialization. No local read in the two flight states.",
+      "refs": [
+        "83AB79"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Heading index zero through 31, initially aimed at the player. Return steering advances one bin, holds or retreats one bin. Bit four of the difference resolves an exact opposite heading by decrement.",
+      "refs": [
+        "83AB7F",
+        "83AC02",
+        "83AC06",
+        "83AC0A",
+        "83AC0E",
+        "83AC12",
+        "83AC14"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Straight-flight countdown seeded with $28. Decrement follows movement. The first steering call can occur only after forty such visits. There is no local timeout during steering.",
+      "refs": [
+        "83AB9B",
+        "83ABC9",
+        "83ABCB",
+        "83ABCF"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Throw substate zero starts the script, two waits for a marker, and four counts the recovery period.",
+      "refs": [
+        "878DE6",
+        "878DE8",
+        "878DFC",
+        "878E41",
+        "878E55"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low seven bits of a fresh parent record enable a spawn attempt. The separate high bit selects recovery even if allocation fails.",
+      "refs": [
+        "878E0F",
+        "878E11",
+        "878E13",
+        "878E3B",
+        "878E3D"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "The script loader sets the high freshness bit. The producer consumes it before requesting a slot. No immediate retry on the same consumed marker.",
+      "refs": [
+        "848F49",
+        "848F4D",
+        "878E07",
+        "878E09",
+        "878E0D"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Only the low seven bits of the linked parent health are tested by the projectile. A hit marker alone does not keep the projectile active.",
+      "refs": [
+        "83AB58",
+        "83AB5A",
+        "83AB5C",
+        "83AB60"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery timer of eight eligible parent visits after the script end flag.",
+      "refs": [
+        "878E4A",
+        "878E51",
+        "878E53"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Temporary integer source X, source Y, target X and target Y. The initial direction uses the current player. Steering explicitly supplies a point above the parent. The integrator can later reuse byte zero.",
+      "refs": [
+        "84A081",
+        "84A086",
+        "84A08C",
+        "84A092",
+        "83ABE4",
+        "83ABEE",
+        "83ABF3",
+        "83ABF8",
+        "82822B"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0008",
+      "size": 6,
+      "meaning": "After D is temporarily set to zero, the direction code uses three words for magnitudes and ratio testing. These are not projectile +$08 through +$0D.",
+      "refs": [
+        "84A0A0",
+        "84A0A8",
+        "84A0BD",
+        "84A0E6",
+        "84A0EB",
+        "84A100"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BB5A",
+      "size": 64,
+      "meaning": "Eight groups of eight bytes. Horizontal sign adds $20, vertical sign $10 and horizontal dominance eight. The bounded ratio loop selects an additional zero through four.",
+      "refs": [
+        "84A0B4",
+        "84A0C9",
+        "84A0DD",
+        "84A0ED",
+        "84A0FC",
+        "84A103"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "Thirty-two signed velocity pairs with four-byte stride. Heading zero is up, eight right, sixteen down and twenty-four left. A cardinal step spans four pixels after doubling.",
+      "refs": [
+        "83AB81",
+        "83AB86",
+        "83AB8C",
+        "83AC16",
+        "83AC1B",
+        "83AC21"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Incremented only on a successful allocation. A nonzero value shifts script-selection indices by seven until the post-action catch check clears this byte.",
+      "refs": [
+        "878E1B",
+        "8790B1",
+        "8790B6",
+        "878C29"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "A return increments this byte after both distance checks. A nonzero value is consumed after the parent combat action. This is not the projectile heading at the same offset.",
+      "refs": [
+        "83AC55",
+        "878C23",
+        "878C27"
+      ]
+    },
+    {
+      "base": "Boomer Kuwanger direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "The combat wrapper preserves this timer around the script reset after a return.",
+      "refs": [
+        "878C2B",
+        "878C32",
+        "878C37"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$C597",
+      "size": 12,
+      "meaning": "Parent selector bytes. Throw startup index five selects $15. Recovery index zero selects $19 if the horn is away and zero on failure with no prior outstanding horn.",
+      "refs": [
+        "878DF5",
+        "878E43",
+        "8790B6",
+        "8790B9"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Selects normal or combined restricted hostile traversal. The main actor selector $1F15 is sampled later.",
+      "refs": [
+        "80D24D",
+        "80D252",
+        "80D257",
+        "80D267"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F87B",
+      "use": "80D4FD",
+      "meaning": "Bank $80 word table $F793 plus $36 from twice ID $1B selects the bridge."
+    },
+    {
+      "at": "80F87C",
+      "width": 3,
+      "bank": "83",
+      "target": "83AB58",
+      "use": "80F87B",
+      "meaning": "Three operand bytes supply the complete controller address, low byte through program bank."
+    },
+    {
+      "at": "83AB73",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB79",
+      "use": "83AB70",
+      "meaning": "Even offset $00 selects one-time setup."
+    },
+    {
+      "at": "83AB75",
+      "width": 2,
+      "bank": "83",
+      "target": "83ABC5",
+      "use": "83AB70",
+      "meaning": "Even offset $02 selects fixed outbound velocity."
+    },
+    {
+      "at": "83AB77",
+      "width": 2,
+      "bank": "83",
+      "target": "83ABDD",
+      "use": "83AB70",
+      "meaning": "Even offset $04 selects steered return."
+    },
+    {
+      "at": "83AB93",
+      "width": 2,
+      "bank": "86",
+      "target": "86C319",
+      "use": "83AB92",
+      "meaning": "The immediate offset $C319 is stored in +$20 for the common data bank $86."
+    },
+    {
+      "at": "878DEB",
+      "width": 2,
+      "bank": "87",
+      "target": "878DF1",
+      "use": "878DE8",
+      "meaning": "Even offset $00 selects launch preparation."
+    },
+    {
+      "at": "878DED",
+      "width": 2,
+      "bank": "87",
+      "target": "878DFF",
+      "use": "878DE8",
+      "meaning": "Even offset $02 selects marker-triggered allocation."
+    },
+    {
+      "at": "878DEF",
+      "width": 2,
+      "bank": "87",
+      "target": "878E4D",
+      "use": "878DE8",
+      "meaning": "Even offset $04 selects eight-visit recovery."
+    },
+    {
+      "at": "80F8FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E0",
+      "use": "80D55A",
+      "meaning": "Parent ID five resolves through a different directory from the hostile ID."
+    },
+    {
+      "at": "878A83",
+      "width": 2,
+      "bank": "87",
+      "target": "878A8B",
+      "use": "878A80",
+      "meaning": "Even offset $00 selects initialization."
+    },
+    {
+      "at": "878A85",
+      "width": 2,
+      "bank": "87",
+      "target": "878AD2",
+      "use": "878A80",
+      "meaning": "Even offset $02 selects appearance."
+    },
+    {
+      "at": "878A87",
+      "width": 2,
+      "bank": "87",
+      "target": "878C1A",
+      "use": "878A80",
+      "meaning": "Even offset $04 selects combat."
+    },
+    {
+      "at": "878A89",
+      "width": 2,
+      "bank": "87",
+      "target": "87907E",
+      "use": "878A80",
+      "meaning": "Even offset $06 selects retirement."
+    },
+    {
+      "at": "878CF2",
+      "width": 2,
+      "bank": "87",
+      "target": "878CFC",
+      "use": "878C20",
+      "meaning": "Even offset $00 selects dash."
+    },
+    {
+      "at": "878CF4",
+      "width": 2,
+      "bank": "87",
+      "target": "878DE6",
+      "use": "878C20",
+      "meaning": "Even offset $02 selects horn throw."
+    },
+    {
+      "at": "878CF6",
+      "width": 2,
+      "bank": "87",
+      "target": "878E5A",
+      "use": "878C20",
+      "meaning": "Even offset $04 selects warp."
+    },
+    {
+      "at": "878CF8",
+      "width": 2,
+      "bank": "87",
+      "target": "878F46",
+      "use": "878C20",
+      "meaning": "Even offset $06 selects grab."
+    },
+    {
+      "at": "878CFA",
+      "width": 2,
+      "bank": "87",
+      "target": "878FF4",
+      "use": "878C20",
+      "meaning": "Even offset $08 selects recoil."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Even offset $00 selects queue zero."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Even offset $02 selects queue two."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Even offset $04 selects queue four."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Even offset $06 selects queue six."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Even offset $08 selects queue eight."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Even offset $0A selects queue ten."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Call the snapshot entry while retaining the bank-local return frame."
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Negative records enter the same ID table without taking a position snapshot."
+    },
+    {
+      "at": "80D4D8",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80D4D7",
+      "meaning": "Retest display eligibility without advancing this controller."
+    },
+    {
+      "at": "83AB61",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AB60",
+      "meaning": "Otherwise clear the projectile without incrementing the parent return byte."
+    },
+    {
+      "at": "83AB6B",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83AB6A",
+      "meaning": "Issue control request $51 before selecting the state."
+    },
+    {
+      "at": "83AB7C",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "83AB7B",
+      "meaning": "Obtain the initial direction index."
+    },
+    {
+      "at": "83ABB0",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83ABAF",
+      "meaning": "Install script $16 immediately."
+    },
+    {
+      "at": "83ABBE",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83ABBD",
+      "meaning": "Invoke the common contact routine before any position step."
+    },
+    {
+      "at": "83ABC2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83ABC1",
+      "meaning": "Tail-call the display gate."
+    },
+    {
+      "at": "83ABC6",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83ABC5",
+      "meaning": "Integrate the current velocity before decrementing the timer."
+    },
+    {
+      "at": "83ABD2",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83ABD1",
+      "meaning": "Advance the script on either path."
+    },
+    {
+      "at": "83ABD6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83ABD5",
+      "meaning": "Test contact after movement."
+    },
+    {
+      "at": "83ABDA",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83ABD9",
+      "meaning": "Request display even on the transition visit."
+    },
+    {
+      "at": "83ABFE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A097",
+      "use": "83ABFD",
+      "meaning": "Quantize the displacement in absolute scratch."
+    },
+    {
+      "at": "83AC28",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83AC27",
+      "meaning": "Integrate the new vector immediately."
+    },
+    {
+      "at": "83AC59",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AC58",
+      "meaning": "Retire immediately without the miss-path script, contact or display calls."
+    },
+    {
+      "at": "83AC5F",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83AC5E",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "83AC63",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83AC62",
+      "meaning": "Run the contact test."
+    },
+    {
+      "at": "83AC67",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83AC66",
+      "meaning": "Submit through the standard display gate."
+    },
+    {
+      "at": "878DF2",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "878DF1",
+      "meaning": "Run the parent orientation helper."
+    },
+    {
+      "at": "878DF8",
+      "width": 2,
+      "bank": "87",
+      "target": "8790B1",
+      "use": "878DF7",
+      "meaning": "Request selector five from the parent script helper."
+    },
+    {
+      "at": "878E00",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "878DFF",
+      "meaning": "Run the orientation helper."
+    },
+    {
+      "at": "878E04",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "878E03",
+      "meaning": "Advance the parent script first."
+    },
+    {
+      "at": "878E16",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "878E15",
+      "meaning": "Search the hostile pool. Success and failure both return with full X."
+    },
+    {
+      "at": "878E46",
+      "width": 2,
+      "bank": "87",
+      "target": "8790B1",
+      "use": "878E45",
+      "meaning": "Install parent selector zero."
+    },
+    {
+      "at": "878E4E",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "878E4D",
+      "meaning": "Advance the parent script."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Test overlap."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Continue the player response."
+    },
+    {
+      "at": "80F9E1",
+      "width": 3,
+      "bank": "87",
+      "target": "878A7E",
+      "use": "80F9E0",
+      "meaning": "Enter the linked parent in bank $87."
+    },
+    {
+      "at": "878C33",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "878C32",
+      "meaning": "Install the parent script."
+    },
+    {
+      "at": "8790BD",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8790BC",
+      "meaning": "Install it through the shared routine."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Test the vehicle instead."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Enter the vehicle response."
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "Nonzero runs the combined restricted sweep."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Run the hostile pool."
+    },
+    {
+      "at": "80D260",
+      "width": 2,
+      "bank": "80",
+      "target": "80D316",
+      "use": "80D25F",
+      "meaning": "Restricted intervening pass."
+    },
+    {
+      "at": "80D265",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2F4",
+      "use": "80D264",
+      "meaning": "Ordinary intervening pass."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Run restricted actors."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Dispatch main actors, including the body."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Enter the regular snapshot and dispatch path."
+    },
+    {
+      "at": "878BFD",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "878BFC",
+      "meaning": "Call the setup service."
+    },
+    {
+      "at": "878C16",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "use": "878C15",
+      "meaning": "Issue the gated control request."
+    }
+  ],
+  "gaps": [
+    "The linked byte check reads masked HP only. Parent replacement, slot pressure and a delayed catch under restricted scheduling were not observed. This is a static source comparison, without a replay or managed test execution.",
+    "The C# controller implements the same one-bin tie break and strict post-move catch. It uses wider integer coordinates where the original position writes wrap at 24 bits. Ordinary positions do not establish equivalence across address-sized wrap. The script flag logic alone does not prove the managed fixed 16-step request period."
+  ]
+}

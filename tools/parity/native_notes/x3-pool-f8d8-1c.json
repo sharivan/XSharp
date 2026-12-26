@@ -1,0 +1,2609 @@
+{
+  "id": "x3-pool-f8d8-1c",
+  "game": "X3",
+  "title": "Intro actor $62 and its $1C projectiles in the $F8D8 pool",
+  "summary": "On X3 USA the projectile directory resolves $1C through $80:F910 and $80:F9C5 to $08:D4A2. This pool has no placement family. The two verified creators belong to type 3 actor $62. Intro event 37 places subtype 0 at (4400,1696). It emits argument $80 and places the projectile address in the fixed scene slot, which independently tests overlap and requests removal. Intro item event 77, type 0 ID $16 at (6128,679), can create subtype 1 of actor $62. Its attacks launch arguments 0 and 1 toward the player. The three arguments select different movement and contact paths. A different hit check and an eight-tick firing cadence distinguish the repeated shots from the initial single shot.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the eight hostile projectile slots in the ordinary pass.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC5F": "Select M8/X8 before each header test.",
+        "80DC63": "Ignore empty slots.",
+        "80DC65": "Save integer coordinates and dispatch an active record.",
+        "80DC6B": "A change in $1F26 can switch scan tails.",
+        "80DC70": "Advance by $40.",
+        "80DC73": "Stop before $1518."
+      }
+    },
+    {
+      "at": "80DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the alternate scan by the sign of the activation byte.",
+      "notes": {
+        "80DC85": "Zero skips the slot.",
+        "80DC87": "Positive headers skip the controller. Both creators examined here increment an initially zero byte.",
+        "80DC89": "A negative header bypasses the position snapshot.",
+        "80DC8C": "Join the alternate advance."
+      }
+    },
+    {
+      "at": "80DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit an eligible positive header without integrating.",
+      "notes": {
+        "80DC90": "Skip when bit 7 is clear.",
+        "80DC92": "Only refresh visibility and submission.",
+        "80DC99": "Rejoin the ordinary scan if the gate clears.",
+        "80DCA4": "Same eight-slot limit."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the projectile ID in program bank $80.",
+      "notes": {
+        "80DCAD": "Save integer X at +$22.",
+        "80DCB1": "Save integer Y at +$24.",
+        "80DCB3": "Both passes now use M8/X8.",
+        "80DCB7": "Clear the prior bit 7 and preserve the low visibility bits.",
+        "80DCBB": "ID $1C becomes byte offset $38.",
+        "80DCBD": "Read the word at $F8D8 + $38."
+      }
+    },
+    {
+      "at": "80F9C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cross into the projectile controller.",
+      "notes": {
+        "80F9C5": "The JSL operand supplies all three bytes of $08:D4A2.",
+        "80F9C9": "Return to the scan after the controller RTL or a terminal long jump."
+      }
+    },
+    {
+      "at": "08D4A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the primary mode, already an even byte offset.",
+      "notes": {
+        "08D4A2": "D selects the projectile. Both registers are eight bits wide.",
+        "08D4A4": "Six words follow. Modes 6, 8 and $0A reuse the same action dispatcher as mode 2."
+      }
+    },
+    {
+      "at": "08D4B3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the contact value, sequence and movement selector.",
+      "notes": {
+        "08D4B5": "Select primary mode 2.",
+        "08D4B9": "Assign a raw contact value of 2. No corresponding write to +$27 occurs.",
+        "08D4BD": "Only the low nibble contributes to the sequence selector.",
+        "08D4C2": "The verified arguments $00 and $80 use 9, while $01 uses 10.",
+        "08D4CB": "Add two to the inherited attribute byte.",
+        "08D4CF": "Bit 7 selects the scene path.",
+        "08D4D1": "For nonnegative values double the full argument, not its masked nibble.",
+        "08D4D4": "Join common collision setup."
+      }
+    },
+    {
+      "at": "08D4D6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Force action 4 for the scene projectile and install the common contact box.",
+      "notes": {
+        "08D4D8": "A negative argument always selects X-only motion.",
+        "08D4DF": "Store the word $D4C7. DB $06 resolves centered half-extents of 8 pixels in both axes.",
+        "08D4E1": "This is a word spanning ID and argument. Its sign comes from +$0B bit 7.",
+        "08D4E3": "Ordinary shots retain the velocity pair written by the creator.",
+        "08D4E8": "A negative argument sets VX to -$0800, or eight pixels left per tick. VY is unused by action 4.",
+        "08D4EC": "Submit once without integrating."
+      }
+    },
+    {
+      "at": "08D4F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the secondary byte to choose one of three update paths.",
+      "notes": {
+        "08D4F0": "Use the action directly, without a second multiplication.",
+        "08D4F2": "Table at $08:D4F5. Offsets 0, 2 and 4 are supported by the verified creators."
+      }
+    },
+    {
+      "at": "08D4FB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Argument 0 integrates both axes and checks the player directly.",
+      "notes": {
+        "08D4FB": "Widen indexes for the fixed player address.",
+        "08D4FD": "Integrate VX and VY in 1/256 pixel units. The shared helper restores P.",
+        "08D501": "Target the player at $09D8 without first entering the generic +$27 gate.",
+        "08D504": "$04:CC5C returns carry for box overlap, preserving X16 and returning M8.",
+        "08D508": "A miss reaches the common visibility test with X16.",
+        "08D50C": "A hit schedules removal before the player response.",
+        "08D50E": "$04:D062 jumps to $04:CD6A. The response uses +$26 and returns M8/X8."
+      }
+    },
+    {
+      "at": "08D512",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one final state on direct contact.",
+      "notes": {
+        "08D514": "Select 8 on contact, independently of the initial selector.",
+        "08D518": "Submit immediately. Primary mode 4 frees the slot on its next controller dispatch."
+      }
+    },
+    {
+      "at": "08D51C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Argument 1 integrates both axes and requests the generic contact check.",
+      "notes": {
+        "08D51C": "The same velocity integrator runs first.",
+        "08D520": "The shared service can reject the call before overlap. Its result is not used to set mode 4 here.",
+        "08D524": "Continue to the common visibility test regardless of contact result."
+      }
+    },
+    {
+      "at": "08D526",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Argument $80 moves left without a local player check.",
+      "notes": {
+        "08D526": "The X-only integrator adds +$1A to +$04 through +$06 and leaves Y unchanged. The fixed scene controller handles its own overlap."
+      }
+    },
+    {
+      "at": "08D52A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use the previous visibility state before refreshing submission.",
+      "notes": {
+        "08D52A": "A miss from action 0 arrives X16. The other two actions arrive X8. The byte load is the same on all paths.",
+        "08D52C": "A nonzero byte permits sequence advance and a new visibility check.",
+        "08D530": "Zero schedules release without resubmitting.",
+        "08D532": "A visibility loss produced by the later submission is tested on a subsequent dispatch."
+      }
+    },
+    {
+      "at": "08D533",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and then submit a continuing shot.",
+      "notes": {
+        "08D533": "The sequence service saves and restores status.",
+        "08D537": "The visibility helper writes $81 in bounds and zero outside. No further local test follows."
+      }
+    },
+    {
+      "at": "08D53B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release in primary mode 4.",
+      "notes": {
+        "08D53B": "Clear the header, actions and selected flags. This path does not unlink the fixed scene record."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the allocator shared by both projectile creators.",
+      "notes": {
+        "02D8E0": "X16 is a full low-RAM slot address.",
+        "02D8E3": "Require both activity and mode bytes to be zero.",
+        "02D8E6": "A free header takes the success exit.",
+        "02D8EA": "Advance by $40.",
+        "02D8EE": "Limit the eight-slot pool to below $1518.",
+        "02D8F5": "Exhaustion returns A = 1 with Z clear and X16."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize only the allocator default and success status.",
+      "notes": {
+        "02D8FC": "Write 3 to +$28. This store is one byte wide.",
+        "02D8FF": "Return M8/X16 with Z set."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Verify which words of the projectile are cleared.",
+      "notes": {
+        "02D935": "Clear activation and primary mode.",
+        "02D937": "Clear the action pair.",
+        "02D939": "Clear the submission word.",
+        "02D93B": "Also clear +$2C. The fractional bytes, +$27 and external links survive this routine."
+      }
+    },
+    {
+      "at": "04D062",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the direct response entry.",
+      "notes": {
+        "04D062": "Near jump to the player damage service in the same bank."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Check the raw contact value on the direct response path.",
+      "notes": {
+        "04CD6E": "Read +$26 from projectile D.",
+        "04CD70": "A zero value takes the short return.",
+        "04CD72": "So does a negative byte. The verified initializer wrote 2.",
+        "04CD74": "Update the player hit state.",
+        "04CD7C": "Pass the raw amount in scratch for the subsequent damage rules."
+      }
+    },
+    {
+      "at": "04CE24",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the index width returned by the normal player response.",
+      "notes": {
+        "04CE26": "Set the high bit in the player HP byte.",
+        "04CE2D": "Compare the contacting integer X with the player X.",
+        "04CE34": "Write the player response direction.",
+        "04CE37": "Return with X8.",
+        "04CE39": "A = 1 on the normal return."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the additional gate for argument 1.",
+      "notes": {
+        "04CB31": "Select X16 before reading the live projectile record.",
+        "04CB35": "A nonzero +$27 is required to continue.",
+        "04CB37": "Zero returns through $04:CBBF without testing player overlap."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Identify the other contact gates and the player path.",
+      "notes": {
+        "04CB3C": "Require nonzero visibility.",
+        "04CB41": "A nonzero shared gate skips interaction.",
+        "04CB46": "A nonzero player flag redirects the check to the fixed slot.",
+        "04CB4B": "Either flag selects that path.",
+        "04CB50": "Otherwise use the player box at $09D8.",
+        "04CB54": "Clear carry means no overlap.",
+        "04CB56": "A hit takes the same damage service used by argument 0."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the alternate fixed-slot target.",
+      "notes": {
+        "04CB5C": "Require active $0CC8.",
+        "04CB61": "A nonzero fixed-slot inhibitor blocks contact.",
+        "04CB66": "Check overlap with the fixed slot.",
+        "04CB6C": "Use the distinct response at $04:CE8F."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return on a failed generic contact test.",
+      "notes": {
+        "04CB6F": "Normalize X8 and return zero."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return on the initial zero gate.",
+      "notes": {
+        "04CBBF": "Normalize both widths before returning zero."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the parent in the separate type 3 directory.",
+      "notes": {
+        "80DD22": "Actor ID $62 doubles to $C4.",
+        "80DD24": "The word at $80:FAF3 resolves to $80:FCF1."
+      }
+    },
+    {
+      "at": "80FCF1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the actor which can produce all three arguments.",
+      "notes": {
+        "80FCF1": "D now selects an actor slot rather than the projectile pool."
+      }
+    },
+    {
+      "at": "08B7B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow actor $62 to the active subtype check.",
+      "notes": {
+        "08B7B3": "Mode 0 sets up the actor, while mode 2 selects a subtype by +$0B."
+      }
+    },
+    {
+      "at": "08B7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the partner and preserve the original attributes for later launches.",
+      "notes": {
+        "08B7C2": "The normal actor setup selects mode 2 and returns M8/X8.",
+        "08B7CA": "Cache the normal receiver at +$39.",
+        "08B7CE": "The dynamically linked form skips the placed setup.",
+        "08B7E7": "The two stores install the actor box at $06:CF03.",
+        "08B7EB": "Keep the launch attribute source in parent +$38.",
+        "08B7EF": "The linked form uses another selector and timer.",
+        "08B7F3": "The placed form enters with selector zero."
+      }
+    },
+    {
+      "at": "08B7F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the nonzero parent subtype.",
+      "notes": {
+        "08B7F7": "Set an initial countdown to 60.",
+        "08B7FB": "Apply the chosen selector."
+      }
+    },
+    {
+      "at": "08B7FF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the placed and linked routes.",
+      "notes": {
+        "08B801": "Subtype zero takes the placed Intro route. Nonzero selects the combat table.",
+        "08B805": "The placed route uses near words at $08:B819."
+      }
+    },
+    {
+      "at": "08B808",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the linked actor action.",
+      "notes": {
+        "08B808": "Refresh the shared damage timer.",
+        "08B80E": "Leave the temporary receiver in place while the countdown remains nonzero.",
+        "08B812": "Restore the cached receiver after it elapses.",
+        "08B816": "Four linked-action offsets from zero through six."
+      }
+    },
+    {
+      "at": "08B82D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reposition the placed partner and start the scene delay.",
+      "notes": {
+        "08B832": "Preserve the first bound.",
+        "08B839": "Preserve the other bound.",
+        "08B849": "Set parent X to $11F0 independently of its placement.",
+        "08B84E": "Set Y to $06A0.",
+        "08B854": "Seed 120 parent updates.",
+        "08B858": "Advance the action by two."
+      }
+    },
+    {
+      "at": "08B85E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first scene countdown.",
+      "notes": {
+        "08B860": "Stay in this action until the decrement reaches zero.",
+        "08B864": "Then advance by two."
+      }
+    },
+    {
+      "at": "08B86A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request the intervening scene step.",
+      "notes": {
+        "08B86C": "Advance before the request.",
+        "08B873": "Send the request with $34 in scratch."
+      }
+    },
+    {
+      "at": "08B87B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the second delay.",
+      "notes": {
+        "08B880": "A negative $1F3F holds this state.",
+        "08B888": "Seed 60 updates once clear."
+      }
+    },
+    {
+      "at": "08B88E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the firing sequence at the end of the second delay.",
+      "notes": {
+        "08B890": "Skip preparation until the last countdown tick.",
+        "08B894": "Select action $0A.",
+        "08B8A5": "Initialize the sequence whose marker drives allocation."
+      }
+    },
+    {
+      "at": "08B8AD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the sequence flag before trying the scene projectile.",
+      "notes": {
+        "08B8AD": "Advance before checking +$0F.",
+        "08B8B3": "Without bit 6, skip both allocation and scene installation.",
+        "08B8B5": "The projectile allocator returns M8/X16 on either outcome."
+      }
+    },
+    {
+      "at": "08B8B9",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the $80 variant and couple the scene slot to both actors.",
+      "notes": {
+        "08B8B9": "Failure skips all projectile writes and every fixed-slot setup write.",
+        "08B8BB": "Activate the selected slot.",
+        "08B8C0": "Write the high-bit argument $80.",
+        "08B8C5": "Set hostile projectile ID $1C.",
+        "08B8CA": "Use the current actor attributes.",
+        "08B8D7": "Increment the activity byte of the fixed slot at $0CC8.",
+        "08B8DC": "Select fixed-slot type 1.",
+        "08B8E1": "Its primary mode is 2.",
+        "08B8E4": "Clear both action bytes.",
+        "08B8EA": "Save the full projectile address at fixed +$0C.",
+        "08B8F0": "Store the emitting actor D at fixed +$1E.",
+        "08B8F9": "Store integer X minus 24. The scene position yields $11D8.",
+        "08B902": "Store integer Y plus 4, or $06A4."
+      }
+    },
+    {
+      "at": "08B905",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Check sequence completion independently of the allocation result.",
+      "notes": {
+        "08B905": "Normalize M/X. Success arrives M16/X16, failure M8/X16 and a skipped attempt M8/X8.",
+        "08B909": "Stay while bit 7 is clear.",
+        "08B90D": "Advance the scene even when the allocation was skipped.",
+        "08B911": "Select the next parent sequence."
+      }
+    },
+    {
+      "at": "03BCB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the independently placed Intro item to the linked actor.",
+      "notes": {
+        "03BCB4": "The item countdown expiring triggers the two claims.",
+        "03BCBA": "Otherwise continue submitting the owner."
+      }
+    },
+    {
+      "at": "03BCBE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt actor $62 before its hanger.",
+      "notes": {
+        "03BCC2": "Create the linked subtype.",
+        "03BCC5": "The hanger request follows regardless of the first result."
+      }
+    },
+    {
+      "at": "03BD21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the combat parent in the actor pool.",
+      "notes": {
+        "03BD23": "This is a $0D18 actor allocation. The subsequent projectile uses a different allocator."
+      }
+    },
+    {
+      "at": "03BD27",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Confirm the dynamically created subtype and its owner reference.",
+      "notes": {
+        "03BD27": "If exhausted, skip setup and leave the owner link unchanged.",
+        "03BD2E": "Actor ID $62.",
+        "03BD33": "Subtype 1 selects the combat route.",
+        "03BD3F": "Place at camera X plus 176.",
+        "03BD49": "Place at camera Y plus 80.",
+        "03BD4C": "Remember the address in item +$27."
+      }
+    },
+    {
+      "at": "08B97F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the linked actor movement after its sequence ends.",
+      "notes": {
+        "08B985": "Wait for marker bit 7.",
+        "08B98D": "Seed the 120-update counter.",
+        "08B991": "Set the vertical acceleration byte to $40."
+      }
+    },
+    {
+      "at": "08B997",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the combat selection wait on terrain contact.",
+      "notes": {
+        "08B9A3": "Require contact bit 2.",
+        "08B9A7": "Advance to action 4.",
+        "08B9AF": "Call the shared service on the ground-contact path."
+      }
+    },
+    {
+      "at": "08B9B7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Pick the next attack start as an even offset.",
+      "notes": {
+        "08B9BA": "Update orientation relative to the player.",
+        "08B9C0": "Wait for the counter to expire.",
+        "08B9C6": "Use a four-bit draw to index sixteen bytes.",
+        "08B9C9": "The verified entries select starts $00, $08, $0E or $12 four times each.",
+        "08B9CD": "Store the offset directly at +$03.",
+        "08B9D1": "Select action 6, which dispatches the chosen attack.",
+        "08B9B7": "This caller continues after the response helper without testing its carry. Action 6 explicitly tests it."
+      }
+    },
+    {
+      "at": "08B9D7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the actor response before advancing an attack.",
+      "notes": {
+        "08B9D7": "The local response helper returns carry set on its negative-result branch.",
+        "08B9DA": "Only a clear result reaches the attack step.",
+        "08B9DC": "Otherwise skip firing on this dispatch."
+      }
+    },
+    {
+      "at": "08B9E0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by linked actor step after updating facing.",
+      "notes": {
+        "08B9E0": "Refresh bit 6 of the parent attribute byte from relative X.",
+        "08B9E4": "Use the selected attack offset without multiplying again.",
+        "08B9E6": "Twelve near words precede the random start table at $08:BA01."
+      }
+    },
+    {
+      "at": "08BA11",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the jumping branch.",
+      "notes": {
+        "08BA1C": "Initial native VY is +$0700.",
+        "08BA1E": "No horizontal velocity.",
+        "08BA23": "Set vertical acceleration $40 with the adjacent horizontal byte zero.",
+        "08BA25": "M16 makes the two increments word operations. The low step advances from 0 to 2 without a carry into the fraction."
+      }
+    },
+    {
+      "at": "08BA2D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the sequence before entering the movement step.",
+      "notes": {
+        "08BA33": "Remain on this step while the marker is nonnegative.",
+        "08BA37": "Advance from 2 to 4 or from $14 to $16."
+      }
+    },
+    {
+      "at": "08BA3D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm repeated shots as the jump begins to descend.",
+      "notes": {
+        "08BA47": "Wait until the native vertical speed becomes negative.",
+        "08BA4B": "Set the first delay to 8.",
+        "08BA51": "Select step 6."
+      }
+    },
+    {
+      "at": "08BA57",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check for landing before consuming the airborne shot timer.",
+      "notes": {
+        "08BA5F": "Clamp the vertical speed through the local helper.",
+        "08BA66": "No ground bit means the countdown can run.",
+        "08BA6E": "Landing skips another shot and returns to the owner wait."
+      }
+    },
+    {
+      "at": "08BA71",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an argument 1 shot every eight airborne dispatches.",
+      "notes": {
+        "08BA73": "No shot on nonzero delay.",
+        "08BA77": "Reload before trying the allocation.",
+        "08BA79": "Request the repeated-shot variant.",
+        "08BA7E": "The parent changes sequence even on exhaustion."
+      }
+    },
+    {
+      "at": "08BA86",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an argument 0 launch, then wait before a burst.",
+      "notes": {
+        "08BA86": "Request a single shot with the direct player overlap path.",
+        "08BA91": "Advance to step $0A regardless of whether a slot was free.",
+        "08BA95": "Seed 120 waiting updates.",
+        "08BA99": "Set the burst counter to eight."
+      }
+    },
+    {
+      "at": "08BA9F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait between the single shot and the burst.",
+      "notes": {
+        "08BAA1": "A nonzero counter bypasses the transition.",
+        "08BAA5": "Advance to step $0C.",
+        "08BAA9": "Set an eight-update spacing delay."
+      }
+    },
+    {
+      "at": "08BAB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down before either repeating or ending the burst.",
+      "notes": {
+        "08BAB5": "Skip the attempt until the spacing timer expires.",
+        "08BAB7": "Decrement the remaining count before testing for another shot.",
+        "08BAB9": "Starting at 8, counts 7 through 1 yield seven requests. Count zero ends without firing.",
+        "08BAC1": "Return to the waiting action."
+      }
+    },
+    {
+      "at": "08BAC4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Try one repeated shot after reloading the delay.",
+      "notes": {
+        "08BAC6": "Reset the delay to 8.",
+        "08BAC8": "Attempt argument 1. A failed request does not undo the timer changes.",
+        "08BACB": "Advance the sequence even on a skipped shot."
+      }
+    },
+    {
+      "at": "08BAD3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the same burst without the preceding single shot.",
+      "notes": {
+        "08BADB": "Advance from step $0E to $10.",
+        "08BADF": "Eight-tick spacing.",
+        "08BAE3": "Eight predecrements still produce seven attempts."
+      }
+    },
+    {
+      "at": "08BBA7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the linked attack after the burst or a landing.",
+      "notes": {
+        "08BBAB": "Return to action 4.",
+        "08BBAD": "Clear the attack step.",
+        "08BBB1": "Wait 60 updates before selecting another attack."
+      }
+    },
+    {
+      "at": "08BBB7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select argument zero.",
+      "notes": {
+        "08BBB9": "Use direct player contact.",
+        "08BBBB": "Join the common shot builder."
+      }
+    },
+    {
+      "at": "08BBBD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select argument one or continue the shared setup.",
+      "notes": {
+        "08BBBF": "Use the generic contact route.",
+        "08BBC1": "Preserve the argument in absolute scratch before calling the allocator.",
+        "08BBC4": "Request one of eight projectile records. Return M8/X16."
+      }
+    },
+    {
+      "at": "08BBC8",
+      "count": 43,
+      "m": 8,
+      "x": 16,
+      "role": "Launch an aimed shot from the parent with a signed facing offset.",
+      "notes": {
+        "08BBC8": "Z clear skips every write. No retry occurs in the builder.",
+        "08BBCA": "Activate the selected slot.",
+        "08BBD0": "Recover the argument before the aiming service reuses scratch.",
+        "08BBD5": "Set ID $1C.",
+        "08BBDA": "Use cached parent +$38, unlike the placed scene.",
+        "08BBEC": "M16 tests parent +$11 bit 6 via word BIT at +$10.",
+        "08BBEE": "Keep -24 for a clear bit or negate to +24 for a set bit.",
+        "08BBF7": "Write integer X and preserve the slot fraction.",
+        "08BC00": "Y is the parent integer Y plus 4.",
+        "08BC04": "Save the child address on the stack.",
+        "08BC05": "Aim from the parent origin to the player, independently of the displaced spawn position. P is restored as M16/X16.",
+        "08BC09": "Recover the child pointer in Y.",
+        "08BC0A": "Select one of 32 directions and scale by four bytes per pair.",
+        "08BC10": "Read the signed horizontal component using an explicit bank byte.",
+        "08BC16": "Store four times the table value with word wrap.",
+        "08BC1F": "The vertical component is scaled the same way.",
+        "08BC22": "Restore M8/X8 on both success and failure."
+      }
+    },
+    {
+      "at": "08BAE9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the distance-based jump from the firing choices.",
+      "notes": {
+        "08BAF1": "Form the absolute horizontal separation in the normal coordinate range.",
+        "08BAFA": "Use the nearer thresholds below 128 pixels.",
+        "08BAFE": "Use the first velocity pair for the far branch."
+      }
+    },
+    {
+      "at": "08BB00",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the remaining distance test.",
+      "notes": {
+        "08BB03": "Below 64 use the last pair.",
+        "08BB07": "Otherwise use byte offset 4."
+      }
+    },
+    {
+      "at": "08BB09",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Take the nonfiring jump into the shared sequence wait.",
+      "notes": {
+        "08BB09": "Select the third pair.",
+        "08BB0B": "Load a word from the bank $08 pair table.",
+        "08BB11": "Mirror horizontal velocity with the current facing.",
+        "08BB1D": "Apply the matching vertical speed.",
+        "08BB2E": "Advance from $12 to $14. No projectile request occurs in this branch.",
+        "08BB36": "The three data pairs immediately following the jump are not instructions."
+      }
+    },
+    {
+      "at": "08BB46",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the nonfiring jump for landing.",
+      "notes": {
+        "08BB55": "Continue moving without firing until the contact bit is set.",
+        "08BB61": "Rejoin the ordinary post-attack delay."
+      }
+    },
+    {
+      "at": "08BB64",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the nonfiring jump.",
+      "notes": {
+        "08BB64": "End this update through the submission service."
+      }
+    },
+    {
+      "at": "08BB68",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve actor contact before evaluating the current firing step.",
+      "notes": {
+        "08BB6B": "Check the receiver response.",
+        "08BB6F": "A negative result schedules actor removal.",
+        "08BB71": "A nonzero result enters the temporary response.",
+        "08BB73": "A zero result permits the normal player check.",
+        "08BB77": "Join the carry-clear return."
+      }
+    },
+    {
+      "at": "08BB79",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status after the nonlethal branch.",
+      "notes": {
+        "08BB81": "Seed the temporary countdown to 60.",
+        "08BB89": "Temporarily set receiver 1.",
+        "08BB8B": "Restore incoming M8/X8."
+      }
+    },
+    {
+      "at": "08BB8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Permit further attack processing.",
+      "notes": {
+        "08BB8C": "Carry clear admits the attack on this dispatch."
+      }
+    },
+    {
+      "at": "08BB8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the negative response.",
+      "notes": {
+        "08BB90": "Schedule primary mode 4.",
+        "08BB94": "Clear the current step.",
+        "08BB96": "Restore caller status before setting carry."
+      }
+    },
+    {
+      "at": "08BB97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal that the attack should be skipped.",
+      "notes": {
+        "08BB97": "Return carry set to $08:B9DA."
+      }
+    },
+    {
+      "at": "08BB99",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clamp downward speed on both jump paths.",
+      "notes": {
+        "08BB9C": "Use -$0600 in native vertical units.",
+        "08BBA1": "Leave the existing speed when the signed subtraction is negative.",
+        "08BBA3": "Otherwise store the limit.",
+        "08BBA5": "Restore the incoming status. The distance jump also calls with M16."
+      }
+    },
+    {
+      "at": "08BBA6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller after the clamp.",
+      "notes": {
+        "08BBA6": "No further width-sensitive operation."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Verify the source and target passed to the direction calculation.",
+      "notes": {
+        "04D308": "Save M16/X16 from the projectile builder.",
+        "04D30D": "The source is integer X from the current parent D.",
+        "04D312": "Source Y also comes from the parent.",
+        "04D318": "Target X comes from the player.",
+        "04D31E": "Target Y comes from the player.",
+        "04D321": "Join the shared direction quantizer, which saves and temporarily clears D."
+      }
+    },
+    {
+      "at": "04D38C",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Check the direction result register and status.",
+      "notes": {
+        "04D38C": "Restore the parent direct page.",
+        "04D38F": "Read the direction code into the low byte of A.",
+        "04D392": "Restore the width bits set by the builder. Its $001F mask discards the hidden high byte."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Resume the builder with wide indexes.",
+      "notes": {
+        "04D393": "The caller can now pull the full child address into Y."
+      }
+    },
+    {
+      "at": "00DA3B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the independent fixed-slot dispatch.",
+      "notes": {
+        "00DA3E": "Ignore an inactive fixed record.",
+        "00DA43": "Use $0CC8 as direct page.",
+        "00DA48": "Type 1 selects the second near word.",
+        "00DA4B": "Restore byte widths after the callback."
+      }
+    },
+    {
+      "at": "00DA7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the type 1 fixed controller.",
+      "notes": {
+        "00DA7A": "The mode written by actor $62 is 2."
+      }
+    },
+    {
+      "at": "03A822",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Find the scene mode written during the high-bit launch.",
+      "notes": {
+        "03A824": "Offset 2 leads to $03:AA02. Other modes are independent of this handoff."
+      }
+    },
+    {
+      "at": "03AA02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the fixed scene actions that consume the projectile address.",
+      "notes": {
+        "03AA04": "The placed actor clears the action, selecting setup and then the overlap wait."
+      }
+    },
+    {
+      "at": "03AA29",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the fixed record to test the scene projectile.",
+      "notes": {
+        "03AA2B": "Select action 2. Execution falls through to the overlap test immediately.",
+        "03AA3E": "Increment the shared interaction gate.",
+        "03AA47": "Increment the fixed-slot contact inhibitor.",
+        "03AA53": "Copy current player integer X into the fixed record.",
+        "03AA58": "Copy current player integer Y.",
+        "03AA5D": "Copy the player collision pointer.",
+        "03AA6B": "Initialize the scene sequence before the first overlap check."
+      }
+    },
+    {
+      "at": "03AA6F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use the saved $1C slot address for the scene overlap test.",
+      "notes": {
+        "03AA71": "With X16 this reads the full address from $0CD4.",
+        "03AA73": "D is the scene record and X is the projectile. No ID comparison intervenes.",
+        "03AA77": "Clear carry leaves the scene in its wait action.",
+        "03AA81": "Write primary mode 4 to the linked projectile while X still contains its full address.",
+        "03AA84": "$04:8E81 starts with SEP #$30 and returns M8/X8. It discards the high index bytes."
+      }
+    },
+    {
+      "at": "03AA88",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the scene without assuming that a truncated index still points at the projectile.",
+      "notes": {
+        "03AA88": "$04:B6D0 restores status to M8/X8. It does not recover the original wide X.",
+        "03AA91": "X8 makes this an absolute low-memory store at $0001 + X. It cannot address the $1318 through $1517 projectile pool.",
+        "03AA96": "Advance the fixed action to 4.",
+        "03AA9A": "Start a separate 120-update wait.",
+        "03AAA9": "Request a small effect. The call leaves M8/X16."
+      }
+    },
+    {
+      "at": "03AAAD",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the scene transition independently of the original projectile.",
+      "notes": {
+        "03AAAD": "Failure still leaves the projectile removal request and the new scene action in place.",
+        "03AAB4": "The small slot ID is $10.",
+        "03AAC3": "Here $1C is an argument of that effect, not a second projectile ID.",
+        "03AAC6": "Read the retained emitting actor address from $0CE6.",
+        "03AACE": "Use the parent attribute plus two.",
+        "03AAE4": "Save this distinct small effect address at fixed +$3F.",
+        "03AAE6": "The common exit also accepts the overlap-miss and allocation-failure paths with M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. A free record requires a zero word at +$00. The parent writes 1, so the alternate pass skips full execution.",
+      "refs": [
+        "80DC61",
+        "80DC87",
+        "02D8E3",
+        "08B8BB",
+        "08BBCA"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte. Mode 0 initializes, 2 dispatches, 4 releases. Entries 6, 8 and $0A repeat the mode 2 target.",
+      "refs": [
+        "08D4A2",
+        "08D4B5",
+        "08D50C",
+        "08D530",
+        "03AA81",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset 0 for direct player overlap, 2 for generic contact and 4 for the horizontal scene projectile.",
+      "refs": [
+        "08D4D2",
+        "08D4D8",
+        "08D4F0"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 1/256 pixel units. Both creators set the integer word at +$05 and leave the low fractional byte.",
+      "refs": [
+        "08B8F9",
+        "08BBF7",
+        "08D4FD",
+        "08D526"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units. Starts four integer pixels below the parent. The scene variant never integrates Y locally.",
+      "refs": [
+        "08B902",
+        "08BC00",
+        "08D51C",
+        "08D526"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local hostile projectile ID $1C. The same value in a player weapon or small effect slot does not select this directory.",
+      "refs": [
+        "08B8C5",
+        "08BBD5",
+        "80DCB9"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Argument. Low nibble selects sequence 9 plus nibble. Bit 7 forces the scene movement path. For a clear bit 7 the full byte is doubled into +$02.",
+      "refs": [
+        "08B8C0",
+        "08BBD0",
+        "08D4BB",
+        "08D4CD",
+        "08D4E1"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission status. The slot loop removes only bit 7. Zero after movement schedules cleanup. Fresh visibility is computed at the end of a continuing path.",
+      "refs": [
+        "80DCB7",
+        "08D52A",
+        "08D52C",
+        "08D537"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited current or cached parent attribute byte, incremented by two on initialization.",
+      "refs": [
+        "08B8CA",
+        "08BBDA",
+        "08D4CB"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX added to X. The aimed variants store a quadrupled direction component. The scene override is -$0800.",
+      "refs": [
+        "08BC10",
+        "08BC16",
+        "08D4E8",
+        "08D526"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed VY subtracted from Y during two-axis movement. No vertical component is required on the scene path.",
+      "refs": [
+        "08BC19",
+        "08BC1F",
+        "08D4FD",
+        "08D51C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor pointer $D4C7 in DB $06. Signed offsets zero, half-extents 8 and 8.",
+      "refs": [
+        "08D4DC",
+        "08D4DF",
+        "08D504",
+        "03AA73"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Raw contact amount 2 read by the common damage service before its player-dependent adjustments.",
+      "refs": [
+        "08D4B9",
+        "04CD6E",
+        "04CD7C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Generic contact eligibility byte. A zero value immediately bypasses the argument 1 check. No demonstrated assignment in this projectile lifecycle.",
+      "refs": [
+        "04CB33",
+        "04CB35",
+        "04CB37"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Allocator default 3. Distinct from the preceding eligibility byte.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero for Intro event 37. The owner from Intro event 77 requests a second instance with subtype 1.",
+      "refs": [
+        "03BD33",
+        "08B7CC",
+        "08B7FF"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset into the table for the selected parent subtype. Placed action $0A emits the scene projectile. Linked action 6 runs the attack table.",
+      "refs": [
+        "08B803",
+        "08B814",
+        "08B894",
+        "08B9D1",
+        "08BBAB"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Linked attack step. The random start byte is used directly as an even displacement.",
+      "refs": [
+        "08B9CD",
+        "08B9E4",
+        "08BA91",
+        "08BADB",
+        "08BBAD"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags on the placed path. Bit 6 gates allocation, bit 7 gates progression separately.",
+      "refs": [
+        "08B8B1",
+        "08B8B3",
+        "08B907",
+        "08B909"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Parent countdown reused across delays and the eight-update shot cadence.",
+      "refs": [
+        "08B854",
+        "08B888",
+        "08BA4B",
+        "08BA71",
+        "08BA95",
+        "08BAA9",
+        "08BAB3",
+        "08BAC6"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Burst counter starts at eight. Only seven nonzero post-decrement values generate attempts.",
+      "refs": [
+        "08BA99",
+        "08BAB7",
+        "08BAB9",
+        "08BAE3"
+      ]
+    },
+    {
+      "base": "Actor $62",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cached parent attributes for aimed shots. The facing offset instead tests the live +$11 bit 6.",
+      "refs": [
+        "08B7EB",
+        "08BBD8",
+        "08BBEC"
+      ]
+    },
+    {
+      "base": "Scene D = $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Fixed-slot type 1 selects the controller at $03:A822.",
+      "refs": [
+        "08B8DC",
+        "00DA44",
+        "00DA48"
+      ]
+    },
+    {
+      "base": "Scene D = $0CC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Projectile slot address at $0CD4. The scene reads it as a 16-bit X index before testing overlap and requesting mode 4.",
+      "refs": [
+        "08B8EA",
+        "03AA71",
+        "03AA73",
+        "03AA81"
+      ]
+    },
+    {
+      "base": "Scene D = $0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Emitting actor address at $0CE6. Used while preparing the later small effect.",
+      "refs": [
+        "08B8F0",
+        "03AAC6",
+        "03AAC8"
+      ]
+    },
+    {
+      "base": "Scene D = $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Post-overlap delay set to 120 before the optional small effect request.",
+      "refs": [
+        "03AA9A",
+        "03AAA9"
+      ]
+    },
+    {
+      "base": "Intro item owner",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Address of the linked subtype 1 parent, written only on success.",
+      "refs": [
+        "03BD27",
+        "03BD4C"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "Thirty-two direction records. Each contains a horizontal then a vertical signed word, both shifted left twice when constructing a shot.",
+      "refs": [
+        "08BC0A",
+        "08BC10",
+        "08BC19"
+      ]
+    },
+    {
+      "base": "Bank $08",
+      "offset": "$BA01",
+      "size": 16,
+      "meaning": "Attack-start byte table indexed by a four-bit draw. Each of 0, 8, $0E and $12 occurs four times.",
+      "refs": [
+        "08B9C6",
+        "08B9C9",
+        "08B9CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal dispatch with coordinate backup."
+    },
+    {
+      "at": "80DC8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCB3",
+      "use": "80DC89",
+      "meaning": "Alternate dispatch for negative headers."
+    },
+    {
+      "at": "80F910",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9C5",
+      "use": "80DCBD",
+      "meaning": "Projectile ID $1C selects $F8D8 plus twice $1C."
+    },
+    {
+      "at": "80F9C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D4A2",
+      "use": "80F9C5",
+      "meaning": "Three-byte long operand in the assigned veneer."
+    },
+    {
+      "at": "80FAF3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCF1",
+      "use": "80DD24",
+      "meaning": "Actor $62 selects $FA2F plus twice $62 in a distinct table."
+    },
+    {
+      "at": "80FCF2",
+      "width": 3,
+      "bank": "08",
+      "target": "08B7B1",
+      "use": "80FCF1",
+      "meaning": "Caller actor bridge."
+    },
+    {
+      "at": "08B7B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7C2",
+      "use": "08B7B3",
+      "meaning": "Parent initialization."
+    },
+    {
+      "at": "08B7B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Active parent subtype selection."
+    },
+    {
+      "at": "08BA7A",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBBD",
+      "use": "08BA79",
+      "meaning": "Attempt a repeated shot during descent."
+    },
+    {
+      "at": "08BA87",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBB7",
+      "use": "08BA86",
+      "meaning": "Attempt a direct-contact shot."
+    },
+    {
+      "at": "08BAC9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBBD",
+      "use": "08BAC8",
+      "meaning": "Attempt a repeated shot from the timed burst."
+    },
+    {
+      "at": "08B9D8",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB68",
+      "use": "08B9D7",
+      "meaning": "Check whether to skip the current firing step."
+    },
+    {
+      "at": "08BA60",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB99",
+      "use": "08BA5F",
+      "meaning": "Clamp the parent vertical speed."
+    },
+    {
+      "at": "03BCC3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD21",
+      "use": "03BCC2",
+      "meaning": "Intro item creates actor subtype 1."
+    },
+    {
+      "at": "00DA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7A",
+      "use": "00DA48",
+      "meaning": "Fixed type 1 routes through a separate near bridge."
+    },
+    {
+      "at": "03A829",
+      "width": 2,
+      "bank": "03",
+      "target": "03AA02",
+      "use": "03A824",
+      "meaning": "Fixed mode 2 selected by the placed actor."
+    },
+    {
+      "at": "03AA07",
+      "width": 2,
+      "bank": "03",
+      "target": "03AA29",
+      "use": "03AA04",
+      "meaning": "Initialize the overlap proxy."
+    },
+    {
+      "at": "03AA09",
+      "width": 2,
+      "bank": "03",
+      "target": "03AA6F",
+      "use": "03AA04",
+      "meaning": "Poll against the projectile by its saved address."
+    },
+    {
+      "at": "04D063",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04D062",
+      "meaning": "Direct player response bypasses the initial +$27 test."
+    },
+    {
+      "at": "04CB38",
+      "width": 2,
+      "bank": "04",
+      "target": "04CBBF",
+      "use": "04CB37",
+      "meaning": "Return zero on missing eligibility."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Generic player response on contact."
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Alternate fixed-slot response."
+    },
+    {
+      "at": "08D4A7",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4B3",
+      "use": "08D4A4",
+      "meaning": "Initialize the projectile at byte offset $00."
+    },
+    {
+      "at": "08D4A9",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4F0",
+      "use": "08D4A4",
+      "meaning": "Select motion at byte offset $02."
+    },
+    {
+      "at": "08D4AB",
+      "width": 2,
+      "bank": "08",
+      "target": "08D53B",
+      "use": "08D4A4",
+      "meaning": "Free the slot at byte offset $04."
+    },
+    {
+      "at": "08D4AD",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4F0",
+      "use": "08D4A4",
+      "meaning": "Alias motion at byte offset $06."
+    },
+    {
+      "at": "08D4AF",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4F0",
+      "use": "08D4A4",
+      "meaning": "Alias motion at byte offset $08."
+    },
+    {
+      "at": "08D4B1",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4F0",
+      "use": "08D4A4",
+      "meaning": "Alias motion at byte offset $0A."
+    },
+    {
+      "at": "08D4F5",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4FB",
+      "use": "08D4F2",
+      "meaning": "Integrate and check player directly at byte offset $00."
+    },
+    {
+      "at": "08D4F7",
+      "width": 2,
+      "bank": "08",
+      "target": "08D51C",
+      "use": "08D4F2",
+      "meaning": "Integrate and request generic contact at byte offset $02."
+    },
+    {
+      "at": "08D4F9",
+      "width": 2,
+      "bank": "08",
+      "target": "08D526",
+      "use": "08D4F2",
+      "meaning": "Move only on X at byte offset $04."
+    },
+    {
+      "at": "08B819",
+      "width": 2,
+      "bank": "08",
+      "target": "08B82D",
+      "use": "08B805",
+      "meaning": "Set scene coordinates at byte offset $00."
+    },
+    {
+      "at": "08B81B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B85E",
+      "use": "08B805",
+      "meaning": "Wait 120 updates at byte offset $02."
+    },
+    {
+      "at": "08B81D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B86A",
+      "use": "08B805",
+      "meaning": "Request a scene step at byte offset $04."
+    },
+    {
+      "at": "08B81F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B87B",
+      "use": "08B805",
+      "meaning": "Wait for the shared flag at byte offset $06."
+    },
+    {
+      "at": "08B821",
+      "width": 2,
+      "bank": "08",
+      "target": "08B88E",
+      "use": "08B805",
+      "meaning": "Wait 60 updates at byte offset $08."
+    },
+    {
+      "at": "08B823",
+      "width": 2,
+      "bank": "08",
+      "target": "08B8AD",
+      "use": "08B805",
+      "meaning": "Attempt the linked scene projectile at byte offset $0A."
+    },
+    {
+      "at": "08B977",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97F",
+      "use": "08B816",
+      "meaning": "Prepare entry at byte offset $00."
+    },
+    {
+      "at": "08B979",
+      "width": 2,
+      "bank": "08",
+      "target": "08B997",
+      "use": "08B816",
+      "meaning": "Advance until grounded at byte offset $02."
+    },
+    {
+      "at": "08B97B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B7",
+      "use": "08B816",
+      "meaning": "Select attack at byte offset $04."
+    },
+    {
+      "at": "08B97D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9D7",
+      "use": "08B816",
+      "meaning": "Execute chosen step at byte offset $06."
+    },
+    {
+      "at": "08B9E9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA11",
+      "use": "08B9E6",
+      "meaning": "Initialize jump at byte offset $00."
+    },
+    {
+      "at": "08B9EB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA2D",
+      "use": "08B9E6",
+      "meaning": "Wait for marker at byte offset $02."
+    },
+    {
+      "at": "08B9ED",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA3D",
+      "use": "08B9E6",
+      "meaning": "Detect descent at byte offset $04."
+    },
+    {
+      "at": "08B9EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "08B9E6",
+      "meaning": "Fire until landing at byte offset $06."
+    },
+    {
+      "at": "08B9F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA86",
+      "use": "08B9E6",
+      "meaning": "Attempt the single shot at byte offset $08."
+    },
+    {
+      "at": "08B9F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA9F",
+      "use": "08B9E6",
+      "meaning": "Wait for burst at byte offset $0A."
+    },
+    {
+      "at": "08B9F5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB3",
+      "use": "08B9E6",
+      "meaning": "Process delayed burst at byte offset $0C."
+    },
+    {
+      "at": "08B9F7",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAD3",
+      "use": "08B9E6",
+      "meaning": "Arm immediate burst at byte offset $0E."
+    },
+    {
+      "at": "08B9F9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB3",
+      "use": "08B9E6",
+      "meaning": "Process immediate burst at byte offset $10."
+    },
+    {
+      "at": "08B9FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAE9",
+      "use": "08B9E6",
+      "meaning": "Choose jump by distance at byte offset $12."
+    },
+    {
+      "at": "08B9FD",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA2D",
+      "use": "08B9E6",
+      "meaning": "Wait for jump marker at byte offset $14."
+    },
+    {
+      "at": "08B9FF",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB46",
+      "use": "08B9E6",
+      "meaning": "Finish nonfiring jump at byte offset $16."
+    },
+    {
+      "at": "80DC93",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "80DC92",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08D4C3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D4C2",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08D4ED",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D4EC",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08D4FE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08D4FD",
+      "meaning": "Apply both velocity components."
+    },
+    {
+      "at": "08D505",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "08D504",
+      "meaning": "Test collision and return carry."
+    },
+    {
+      "at": "08D50F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D062",
+      "use": "08D50E",
+      "meaning": "Enter the direct player hit response."
+    },
+    {
+      "at": "08D515",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08D514",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08D519",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D518",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08D51D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08D51C",
+      "meaning": "Apply both velocity components."
+    },
+    {
+      "at": "08D521",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08D520",
+      "meaning": "Apply the generic contact gates."
+    },
+    {
+      "at": "08D527",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "08D526",
+      "meaning": "Advance horizontal position only."
+    },
+    {
+      "at": "08D534",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08D533",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08D538",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08D537",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08D53C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08D53B",
+      "meaning": "Free the projectile record."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Test collision and return carry."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Test collision and return carry."
+    },
+    {
+      "at": "08B7C3",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "08B7C2",
+      "meaning": "Read actor profile defaults."
+    },
+    {
+      "at": "08B7D8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "08B7D7",
+      "meaning": "Run the placed setup with A = $1140."
+    },
+    {
+      "at": "08B7FC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B7FB",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08B809",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "08B808",
+      "meaning": "Process the shared damage timer."
+    },
+    {
+      "at": "08B85B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B85A",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B867",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B866",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B874",
+      "width": 3,
+      "bank": "02",
+      "target": "02FCB1",
+      "use": "08B873",
+      "meaning": "Request a scene step."
+    },
+    {
+      "at": "08B878",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B877",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B88B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B88A",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B8A6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B8A5",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08B8AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B8A9",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B8AE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B8AD",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08B8B6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "08B8B5",
+      "meaning": "Allocate in the eight-slot hostile projectile pool."
+    },
+    {
+      "at": "08B912",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B911",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08B916",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B915",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "03BCB7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "03BCB6",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "03BCBB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "03BCBA",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "03BD24",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03BD23",
+      "meaning": "Allocate in the type 3 actor pool."
+    },
+    {
+      "at": "08B980",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08B97F",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08B994",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B993",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B998",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "08B997",
+      "meaning": "Apply acceleration before integration."
+    },
+    {
+      "at": "08B99C",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08B99B",
+      "meaning": "Resolve terrain contact."
+    },
+    {
+      "at": "08B9AC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08B9AB",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08B9B0",
+      "width": 3,
+      "bank": "04",
+      "target": "04D130",
+      "use": "08B9AF",
+      "meaning": "Called on the linked actor ground-contact path."
+    },
+    {
+      "at": "08B9B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B9B3",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B9BB",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "08B9BA",
+      "meaning": "Update facing relative to player X."
+    },
+    {
+      "at": "08B9C3",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "08B9C2",
+      "meaning": "Draw a byte for the attack choice."
+    },
+    {
+      "at": "08B9D4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B9D3",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B9DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08B9DC",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08B9E1",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "08B9E0",
+      "meaning": "Update facing relative to player X."
+    },
+    {
+      "at": "08BA14",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BA13",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BA2A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BA29",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BA2E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08BA2D",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08BA3A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BA39",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BA3E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "08BA3D",
+      "meaning": "Apply acceleration before integration."
+    },
+    {
+      "at": "08BA42",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08BA41",
+      "meaning": "Resolve terrain contact."
+    },
+    {
+      "at": "08BA54",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BA53",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BA58",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "08BA57",
+      "meaning": "Apply acceleration before integration."
+    },
+    {
+      "at": "08BA5C",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08BA5B",
+      "meaning": "Resolve terrain contact."
+    },
+    {
+      "at": "08BA6B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BA6A",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BA7F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BA7E",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BA83",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BA82",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BA8C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BA8B",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BA9C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BA9B",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BAAC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08BAAB",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08BAB0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BAAF",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BABE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BABD",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BACC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "08BACB",
+      "meaning": "Advance the current sequence."
+    },
+    {
+      "at": "08BAD0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BACF",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BAD6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BAD5",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BAE6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BAE5",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BBB4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BBB3",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BBC5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "08BBC4",
+      "meaning": "Allocate in the eight-slot hostile projectile pool."
+    },
+    {
+      "at": "08BC06",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "08BC05",
+      "meaning": "Compute direction from this actor to the player."
+    },
+    {
+      "at": "08BB20",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "08BB1F",
+      "meaning": "Apply acceleration before integration."
+    },
+    {
+      "at": "08BB24",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08BB23",
+      "meaning": "Resolve terrain contact."
+    },
+    {
+      "at": "08BB33",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BB32",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BB37",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BB36",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BB47",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "08BB46",
+      "meaning": "Apply acceleration before integration."
+    },
+    {
+      "at": "08BB4B",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08BB4A",
+      "meaning": "Resolve terrain contact."
+    },
+    {
+      "at": "08BB5E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08BB5D",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "08BB65",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08BB64",
+      "meaning": "Check visibility and submit."
+    },
+    {
+      "at": "08BB6C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "08BB6B",
+      "meaning": "Check weapon contact against the actor."
+    },
+    {
+      "at": "08BB74",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08BB73",
+      "meaning": "Apply the generic contact gates."
+    },
+    {
+      "at": "08BB7C",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "08BB7B",
+      "meaning": "Issue a control request."
+    },
+    {
+      "at": "00DA7B",
+      "width": 3,
+      "bank": "03",
+      "target": "03A822",
+      "use": "00DA7A",
+      "meaning": "Enter the fixed scene controller."
+    },
+    {
+      "at": "03AA6C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03AA6B",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "03AA74",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "03AA73",
+      "meaning": "Test collision and return carry."
+    },
+    {
+      "at": "03AA7C",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "03AA7B",
+      "meaning": "Issue a control request."
+    },
+    {
+      "at": "03AA85",
+      "width": 3,
+      "bank": "04",
+      "target": "048E81",
+      "use": "03AA84",
+      "meaning": "Clear the player transition fields, leaving byte indexes."
+    },
+    {
+      "at": "03AA89",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "03AA88",
+      "meaning": "Run the player state service while restoring status."
+    },
+    {
+      "at": "03AAA2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "03AAA1",
+      "meaning": "Set the sequence selected in A."
+    },
+    {
+      "at": "03AAAA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "03AAA9",
+      "meaning": "Request an independent small effect."
+    }
+  ],
+  "gaps": [
+    "This is static evidence from the supplied image. The stated counts assume uninterrupted owner updates and no alternate scan. Slot order, actual overlap, prior contents, hit reactions and missed allocations were not observed live.",
+    "The ordinary argument 1 path calls $04:CB31, which skips contact for a zero +$27. Neither verified projectile creator nor the local initializer assigns that byte. The allocator writes +$28, and release preserves +$27. Trace a cleared slot and a reused one before asserting that every such shot damages the player.",
+    "The scene slot keeps an address without a generation check. The linked projectile can separately request removal after losing visibility. The effect of any intervening reuse on the fixed-slot test remains unresolved.",
+    "No local case validates other nonnegative arguments or explains how every exceptional lifecycle value is entered. The parent attack and scene excerpts stop after establishing firing, feedback and cleanup. No identification beyond the actor and event associations is assumed."
+  ]
+}

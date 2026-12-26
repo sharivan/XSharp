@@ -1,0 +1,1012 @@
+{
+  "id": "x3-pool-f527-39",
+  "game": "X3",
+  "title": "Capsule particle bursts and effect $39 descent",
+  "summary": "X3 USA, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No direct type 1 placement selects $39. The capsule body $4D has nine type 3 placements. Its emission helper at $13:C46F uses the $1818 effect pool, publishes $39 and passes the current strength. The other immediate $39 store at $3C:B298 follows $02:D8A7, a different $0D18 pool with $40 stride. Effect dispatch instead uses $80:F599, bridge $80:F6BD and target $39:B64C. Both nested tables are program-bank relative in $39. The velocity data is in DBR $06. Counting consecutive charge calls from one, the first scheduled emissions at strengths one through seven occur at calls 8, 64, 86, 105, 121, 134 and 144. There are 78 scheduled bursts up to and including call 255, or at most 312 successful children across the whole phase. Expiry happens after emission. The transition retains strength seven, countdown two and ramp count two. The decreasing phase starts with those values and changes strength on its second scheduled burst if it lasts that long. Capacity failures skip some or all creations without postponing a scheduled counter change. Spawn and initialization draw different samples. The child's integer start is parent X plus [-16,15] and parent Y minus 24. The target is parent Y plus 16. The first controller update already performs a range check and a step. With starting fraction f, negative table base v and 11-bit sample s, the relative raw Y after n steps is f + n*(s-v) + 32*n*(n+1) before wrap. For ordinary nonwrapping coordinates, reaching 40*256 raw units takes 5..14 steps at strength one, 4..13 at two, 4..12 at three, 4..11 at four, 4..10 at five, 4..9 at six and 4..8 at seven. One more movement follows the successful threshold test, then state four retires on the next eligible call. XSharp's CapsuleParticleMotion and X3ArmorCapsuleParticleControl agree on the fixed-point recurrence, pre-motion threshold test, same-call first step and deferred retirement. The source exposes a draw request on motion updates. Native visibility separately requires camera-relative X in [-32,288), Y in [-32,256) and queue capacity.",
+  "blocks": [
+    {
+      "at": "80F6BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller through its bank $80 bridge.",
+      "notes": {
+        "80F6BD": "The long operand selects $39:B64C with D pointing at the selected slot.",
+        "80F6C1": "Return to the pool sweep."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk 40 effect slots in ascending address order.",
+      "notes": {
+        "80DB09": "Begin at $1818.",
+        "80DB0C": "Set direct page D to the current slot.",
+        "80DB0D": "Reset M8 and X8 for every record.",
+        "80DB11": "Skip inactive records.",
+        "80DB15": "Clear presentation bit seven before dispatch.",
+        "80DB17": "Read the selector in byte width.",
+        "80DB19": "Double $39 to $72.",
+        "80DB1B": "Use the program bank $80 table at $F527 and word $F599.",
+        "80DB1E": "Set M16 and clear carry for the stride.",
+        "80DB21": "Add $20.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the effect sweep by the activity sign bit.",
+      "notes": {
+        "80DB32": "Restore byte widths for each slot.",
+        "80DB36": "Empty records bypass both controller and presentation.",
+        "80DB38": "Positive activity bypasses the state machine.",
+        "80DB3E": "Only negative activity reaches the same ID lookup.",
+        "80DB42": "Resolve $39 through the same $80:F599 word.",
+        "80DB45": "Skip the presentation-only case."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation path and loop tail.",
+      "notes": {
+        "80DB49": "A positive record can still qualify for presentation if bit seven of +$0E is set.",
+        "80DB4B": "The shared service receives this record without a controller update.",
+        "80DB52": "Same 32-byte stride."
+      }
+    },
+    {
+      "at": "39B64C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the effect by its primary state.",
+      "notes": {
+        "39B64C": "Use +$01 directly as an even byte offset.",
+        "39B64E": "Jump through one of three program-bank words, retaining the bridge's long return."
+      }
+    },
+    {
+      "at": "39B657",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared fields and enter motion immediately.",
+      "notes": {
+        "39B659": "Advance to state two.",
+        "39B65D": "Set the presentation selector to two.",
+        "39B661": "Clear the horizontal speed word. The parent supplies the starting position.",
+        "39B663": "Zero the acceleration word before local setup.",
+        "39B669": "Set the type-specific presentation byte to $88. No separate delay is inserted."
+      }
+    },
+    {
+      "at": "39B66B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch motion and always tail-call presentation on this route.",
+      "notes": {
+        "39B66B": "Use +$02 directly as the secondary offset.",
+        "39B66D": "Choose setup or continued movement.",
+        "39B670": "Even a movement step that selected retirement receives this last presentation call."
+      }
+    },
+    {
+      "at": "39B678",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Set the randomized velocity and fixed retirement boundary once.",
+      "notes": {
+        "39B67A": "Set the secondary offset to two before touching any shared scratch.",
+        "39B67E": "Enter the shared random service with M16.",
+        "39B682": "Retain eleven bits, between zero and 2047.",
+        "39B685": "Keep the masked sample in absolute scratch.",
+        "39B688": "The word load overlaps +$0C but the mask removes its contribution.",
+        "39B68D": "Double the low parameter byte before TAX. X is still eight bits.",
+        "39B68F": "Read the parameter-selected base velocity word.",
+        "39B693": "Subtract the sample with carry set.",
+        "39B696": "Store the resulting 16-bit speed.",
+        "39B69B": "Add forty pixels to the starting integer Y, modulo 65536.",
+        "39B69E": "This slot uses +$0C as a threshold.",
+        "39B6A3": "Set the acceleration word to $0040.",
+        "39B6A9": "Select sequence three, then fall through to the first boundary test."
+      }
+    },
+    {
+      "at": "39B6AD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the previous integer Y before moving.",
+      "notes": {
+        "39B6B1": "Compare the integer coordinate and stored threshold as unsigned words.",
+        "39B6B3": "Restore byte A without changing carry.",
+        "39B6B5": "Below the limit continue with the motion helper.",
+        "39B6B9": "Equality or greater selects state four. It does not suppress the following call.",
+        "39B6BB": "Take a final motion step even after selecting retirement.",
+        "39B6BF": "Return to the presentation tail."
+      }
+    },
+    {
+      "at": "39B6C0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the next eligible state dispatch.",
+      "notes": {
+        "39B6C0": "Jump directly to short-record retirement."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the effect scheduling mode.",
+      "notes": {
+        "80DA16": "Check $1F29 separately from the following event-pool flag.",
+        "80DA19": "Zero selects the ordinary effect pass.",
+        "80DA1B": "Nonzero calls the restricted pass."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal effect pass.",
+      "notes": {
+        "80DA20": "Start the ascending 40-slot scan."
+      }
+    },
+    {
+      "at": "808038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Install the usual absolute data bank.",
+      "notes": {
+        "80803B": "DBR becomes $06. This accounts for the short speed-table reads in bank $39."
+      }
+    },
+    {
+      "at": "13C323",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the capsule's burst counters.",
+      "notes": {
+        "13C325": "Start with eight bursts until the first ramp change.",
+        "13C329": "The first emission is due after eight calls to the timer.",
+        "13C32D": "The first region of the speed table used by this producer is parameter one."
+      }
+    },
+    {
+      "at": "13C330",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule requests the increasing parameter direction.",
+      "notes": {
+        "13C330": "A zero selects increment when a ramp counter expires.",
+        "13C332": "Process the burst before the outer countdown.",
+        "13C335": "The capsule also advances a separate phase timer."
+      }
+    },
+    {
+      "at": "13C352",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule requests the decreasing parameter direction.",
+      "notes": {
+        "13C352": "Set the direction input to one.",
+        "13C354": "Reuse the same burst timer and ramp fields."
+      }
+    },
+    {
+      "at": "13C46F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the burst timer and prepare the next interval before changing the parameter.",
+      "notes": {
+        "13C46F": "Keep A in absolute scratch until the direction check.",
+        "13C472": "Decrement the capsule's byte countdown.",
+        "13C474": "A nonzero result exits without allocation.",
+        "13C479": "Compute nine minus the old parameter.",
+        "13C47B": "Reload before changing the value given to this burst.",
+        "13C47D": "The ramp counter counts scheduled bursts, including attempts blocked by the pool.",
+        "13C47F": "Nonzero skips the parameter change.",
+        "13C484": "Nonzero input chooses the decreasing direction.",
+        "13C486": "Advance the parameter when below seven.",
+        "13C489": "Join the same allocation loop."
+      }
+    },
+    {
+      "at": "13C48B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Process the other ramp direction.",
+      "notes": {
+        "13C48B": "Decrease the parameter unless it is one."
+      }
+    },
+    {
+      "at": "13C48E",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a burst of up to four effects, aborting at the first full-pool result.",
+      "notes": {
+        "13C490": "Y counts down from three through zero. Both services preserve this loop counter.",
+        "13C493": "Allocate the first free 32-byte slot.",
+        "13C497": "Z clear ends the burst immediately. Earlier children remain active and the missed attempts are not queued.",
+        "13C499": "The empty low byte becomes one.",
+        "13C49E": "Assign the effect ID $39 in this pool.",
+        "13C4A3": "Copy the parent flag byte.",
+        "13C4A8": "Copy the parent attribute byte.",
+        "13C4AD": "Forward the current ramp parameter.",
+        "13C4B0": "Set M16 and clear carry.",
+        "13C4B7": "Integer Y starts 24 pixels above the capsule.",
+        "13C4BA": "Only successful creation draws a sample here. The child's later speed sample is a separate call.",
+        "13C4BE": "Keep five bits for X jitter.",
+        "13C4CE": "Set the integer X to parent X minus 16 plus the sample, in the range -16 through +15 relative to the capsule.",
+        "13C4D4": "Continue through Y = zero, then exit after underflow.",
+        "13C4D6": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "13C4D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the capsule parameter at three-burst intervals after the initial countdown.",
+      "notes": {
+        "13C4DD": "Only equality with seven bypasses increment.",
+        "13C4DF": "Increase before this burst allocates its children.",
+        "13C4E3": "Reload the ramp counter with three even at the cap."
+      }
+    },
+    {
+      "at": "13C4E6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the capsule parameter at each due burst after the current ramp countdown expires.",
+      "notes": {
+        "13C4EA": "Only equality with one bypasses decrement.",
+        "13C4EC": "Reduce before the current burst.",
+        "13C4F0": "Reload the ramp counter with one."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Check occupancy as a word, traversing the same pool as the scheduler.",
+      "notes": {
+        "02D85B": "First address $1818.",
+        "02D85E": "Both activity and primary phase must be zero.",
+        "02D861": "Found a free record. Leave its address in X.",
+        "02D865": "Move forward by $20.",
+        "02D869": "End at $1D18 exclusive.",
+        "02D870": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "04BE35",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the shared sample once and preserve the caller's widths.",
+      "notes": {
+        "04BE38": "Read the 16-bit state.",
+        "04BE3D": "Form three times the state modulo 65536.",
+        "04BE40": "Exchange accumulator bytes before switching to byte mode.",
+        "04BE43": "Replace the state's high byte with the high byte of the product.",
+        "04BE47": "Add the original low state byte to the new high byte modulo 256.",
+        "04BE4A": "Write the resulting low state byte. The returned A high byte still holds the low product byte.",
+        "04BE4D": "Both relevant callers recover M16, with the original index width."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return the sample.",
+      "notes": {
+        "04BE4E": "The capsule masks it with $001F. The effect masks it with $07FF."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful effect allocation.",
+      "notes": {
+        "02D8C1": "SEP sets M8 and Z together, leaving X16 and Y16."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned acceleration bytes to the signed velocities before movement.",
+      "notes": {
+        "02D6F8": "Save widths and flags.",
+        "02D6FE": "Zero-extend the low byte at +$1E.",
+        "02D701": "Subtract the old vertical speed, then negate the difference.",
+        "02D707": "Vertical speed becomes old speed minus $0040, giving increasing downward motion.",
+        "02D70C": "The horizontal acceleration is the adjacent +$1F byte, zero for this effect.",
+        "02D715": "The initialized horizontal velocity remains zero.",
+        "02D717": "Continue directly into the common coordinate integrator."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the updated 8.8 velocities into packed coordinates.",
+      "notes": {
+        "02D78F": "Use M16 and clear carry.",
+        "02D793": "Add X velocity across the fraction and the low integer byte.",
+        "02D7A2": "Propagate carry and the speed sign to the high integer byte.",
+        "02D7A9": "Subtract vertical speed from the packed Y low word. Negative speeds therefore move downward.",
+        "02D7AF": "Prepare zero extension, changed to $FF for a negative vertical velocity.",
+        "02D7BB": "Subtract the sign extension and propagated borrow.",
+        "02D7BE": "Commit the high integer byte.",
+        "02D7C0": "Restore the original status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the particle handler.",
+      "notes": {
+        "02D7C1": "The caller used byte widths."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select a presentation outcome without retiring the effect.",
+      "notes": {
+        "02D63B": "Subtract integer camera X.",
+        "02D642": "Unsigned X difference plus 32 must be below 320.",
+        "02D645": "Outside skips the Y check.",
+        "02D64A": "Subtract integer camera Y.",
+        "02D651": "Unsigned Y difference plus 32 must be below 288.",
+        "02D654": "If inside both ranges take the indexed presentation path.",
+        "02D658": "Clear +$0E only. This does not kill the slot."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve visible records.",
+      "notes": {
+        "02D65F": "A visible record gets $81 in +$0E, separate from the activity byte.",
+        "02D663": "The particle selected offset two.",
+        "02D669": "Use a program-bank word at $02:D66E."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the effect without marker indirection.",
+      "notes": {
+        "02D92A": "Clear the active and primary state bytes.",
+        "02D92C": "Clear secondary state and the byte following it.",
+        "02D92E": "Clear presentation and its flags. Position fractions, velocities and the former threshold remain in memory."
+      }
+    },
+    {
+      "at": "13C261",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The capsule body has its own phase table.",
+      "notes": {
+        "13C261": "Read parent +$03, independent of the particle's phases.",
+        "13C263": "The two particle-emitting phases use byte offsets four and six."
+      }
+    },
+    {
+      "at": "13C304",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the charge phase and its outer timer.",
+      "notes": {
+        "13C306": "Only the expiry of the prior timer starts this phase.",
+        "13C30A": "Advance to byte offset four.",
+        "13C315": "The charge timer is 255 parent calls.",
+        "13C321": "Continue directly to the burst counters."
+      }
+    },
+    {
+      "at": "13C337",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the charging phase after the burst step.",
+      "notes": {
+        "13C337": "The parent still has charge time remaining if the decremented counter is nonzero.",
+        "13C33B": "On expiry enter phase six.",
+        "13C33F": "Replace the parent timer. The burst counters carry across this transition."
+      }
+    },
+    {
+      "at": "02D6A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offer the current slot to the selector-two presentation queue.",
+      "notes": {
+        "02D6A7": "Test the queue counter against 32.",
+        "02D6A9": "A full queue skips this offer.",
+        "02D6AB": "Double for a two-byte address array.",
+        "02D6B0": "Store the direct page address at $0780 + 2*index.",
+        "02D6B5": "Advance the queue count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Parent phases four and six call the burst logic with opposite directions.",
+      "refs": [
+        "13C261",
+        "13C30A",
+        "13C33B"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Independent phase countdown set to 255 for charge, advanced after the burst step.",
+      "refs": [
+        "13C315",
+        "13C335",
+        "13C33F"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Presentation queue count for selector two, checked against 32 before publication.",
+      "refs": [
+        "02D6A4",
+        "02D6B5"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "Up to 32 two-byte direct page addresses in this queue. A full queue does not cancel the motion step.",
+      "refs": [
+        "02D6B0"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Capsule creation sets one. Positive activity is suspended in the restricted controller sweep.",
+      "refs": [
+        "13C499",
+        "80DB0F",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase byte. Offsets zero, two and four select initialization, motion and direct retirement.",
+      "refs": [
+        "39B64C",
+        "39B659",
+        "39B6B9",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary offset zero initializes the trajectory. Offset two updates it until primary retirement.",
+      "refs": [
+        "39B66B",
+        "39B67A",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Packed X, fraction followed by integer word. Spawn writes only the integer part. The initialized speed leaves X stationary.",
+      "refs": [
+        "13C4CE",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Packed Y, fraction followed by integer word. Spawn sets the integer part to parent Y minus 24. Integration retains fractional precision.",
+      "refs": [
+        "13C4B7",
+        "39B698",
+        "39B6AF",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $39, used only with the $F527 directory.",
+      "refs": [
+        "13C49E",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Capsule parameter one through seven. Doubling then transferring to X8 makes the byte offset (parameter times two) modulo 256. No local range check.",
+      "refs": [
+        "13C4AD",
+        "39B688",
+        "39B68A",
+        "39B68E"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Retirement threshold in integer pixels equal to initial integer Y plus forty, or parent Y plus sixteen, modulo 65536.",
+      "refs": [
+        "39B69E",
+        "39B6B1"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flags cleared on ordinary dispatch and set to $81 when the expanded bounds test succeeds.",
+      "refs": [
+        "80DB15",
+        "02D658",
+        "02D65F"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags copied on each successful creation.",
+      "refs": [
+        "13C4A3"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Offset two in the visibility service's presentation table.",
+      "refs": [
+        "39B65D",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group byte $88 passed to sequence initialization.",
+      "refs": [
+        "39B669",
+        "39B6A9"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Attribute copied from parent +$18.",
+      "refs": [
+        "13C4A8"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity initialized to zero and integrated additively.",
+      "refs": [
+        "39B661",
+        "02D715",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 vertical velocity. Initial base minus the 11-bit sample, then minus 64 before every step including the first.",
+      "refs": [
+        "39B696",
+        "02D701",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical deceleration $40 in units of 1/256 pixel per update squared.",
+      "refs": [
+        "39B6A3",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Type 1 slot at $1818 + $20*i, i = 0 through 39",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal deceleration, zero high byte of the same word store.",
+      "refs": [
+        "39B6A3",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Current strength from one to seven. The reload uses the old value and this burst uses the new value.",
+      "refs": [
+        "13C32D",
+        "13C479",
+        "13C4AB",
+        "13C4DF",
+        "13C4EC"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Time to next scheduled burst, initially eight. Reload with nine minus the current strength.",
+      "refs": [
+        "13C329",
+        "13C472",
+        "13C47B"
+      ]
+    },
+    {
+      "base": "Capsule parent direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bursts left until the next strength change. Initialize to eight and reload with three on increase or one on decrease.",
+      "refs": [
+        "13C325",
+        "13C47D",
+        "13C4E3",
+        "13C4F0"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Shared transient scratch for the capsule direction, X sample and later vertical sample. The motion helper reuses the low byte for sign extension.",
+      "refs": [
+        "13C46F",
+        "13C4C1",
+        "39B685",
+        "02D7AF"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. Each successful creation and each initial motion dispatch consume separate samples.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X used in the presentation test.",
+      "refs": [
+        "02D63B"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y used in the presentation test.",
+      "refs": [
+        "02D64A"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted pass for the effect pool.",
+      "refs": [
+        "80DA16",
+        "80DA19"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DF21",
+      "size": 16,
+      "meaning": "Sixteen-byte reviewed span of base-speed words. Offsets zero and two both contain $FF00. Parameters one through seven read -256, -384, -512, -640, -768, -896 and -1024 respectively.",
+      "refs": [
+        "39B68F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F599",
+      "width": 2,
+      "target": "80F6BD",
+      "use": "80DB1B",
+      "meaning": "Selector $39 doubled to $72 chooses this bank $80 word in table $F527.",
+      "bank": "80"
+    },
+    {
+      "at": "80F599",
+      "width": 2,
+      "target": "80F6BD",
+      "use": "80DB42",
+      "meaning": "Selector $39 doubled to $72 chooses this bank $80 word in table $F527.",
+      "bank": "80"
+    },
+    {
+      "at": "80F6BE",
+      "width": 3,
+      "target": "39B64C",
+      "use": "80F6BD",
+      "meaning": "The three-byte JSL operand contains the controller address, including its program bank."
+    },
+    {
+      "at": "80DB4C",
+      "width": 3,
+      "target": "02D636",
+      "use": "80DB4B",
+      "meaning": "Presentation-only path for restricted records."
+    },
+    {
+      "at": "39B651",
+      "width": 2,
+      "target": "39B657",
+      "use": "39B64E",
+      "meaning": "State zero initializes and falls through.",
+      "bank": "39"
+    },
+    {
+      "at": "39B653",
+      "width": 2,
+      "target": "39B66B",
+      "use": "39B64E",
+      "meaning": "State two dispatches motion.",
+      "bank": "39"
+    },
+    {
+      "at": "39B655",
+      "width": 2,
+      "target": "39B6C0",
+      "use": "39B64E",
+      "meaning": "State four retires.",
+      "bank": "39"
+    },
+    {
+      "at": "39B674",
+      "width": 2,
+      "target": "39B678",
+      "use": "39B66D",
+      "meaning": "Substate zero initializes motion and immediately takes one step.",
+      "bank": "39"
+    },
+    {
+      "at": "39B676",
+      "width": 2,
+      "target": "39B6AD",
+      "use": "39B66D",
+      "meaning": "Substate two continues the same position test and movement.",
+      "bank": "39"
+    },
+    {
+      "at": "39B671",
+      "width": 3,
+      "target": "02D636",
+      "use": "39B670",
+      "meaning": "Shared effect presentation."
+    },
+    {
+      "at": "39B67F",
+      "width": 3,
+      "target": "04BE35",
+      "use": "39B67E",
+      "meaning": "Single random sample on substate zero."
+    },
+    {
+      "at": "39B6AA",
+      "width": 3,
+      "target": "04B967",
+      "use": "39B6A9",
+      "meaning": "Initialize presentation with command three."
+    },
+    {
+      "at": "39B6BC",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "39B6BB",
+      "meaning": "Shared motion helper."
+    },
+    {
+      "at": "39B6C1",
+      "width": 3,
+      "target": "02D928",
+      "use": "39B6C0",
+      "meaning": "Release without following +$0C as a placement pointer."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Full pass.",
+      "bank": "80"
+    },
+    {
+      "at": "13C333",
+      "width": 2,
+      "target": "13C46F",
+      "use": "13C332",
+      "meaning": "Capsule ramp-up call.",
+      "bank": "13"
+    },
+    {
+      "at": "13C355",
+      "width": 2,
+      "target": "13C46F",
+      "use": "13C354",
+      "meaning": "Capsule ramp-down call.",
+      "bank": "13"
+    },
+    {
+      "at": "13C487",
+      "width": 2,
+      "target": "13C4D9",
+      "use": "13C486",
+      "meaning": "Increasing phase of the ramp.",
+      "bank": "13"
+    },
+    {
+      "at": "13C48C",
+      "width": 2,
+      "target": "13C4E6",
+      "use": "13C48B",
+      "meaning": "Decreasing phase of the ramp.",
+      "bank": "13"
+    },
+    {
+      "at": "13C494",
+      "width": 3,
+      "target": "02D859",
+      "use": "13C493",
+      "meaning": "Search the effect pool."
+    },
+    {
+      "at": "13C4BB",
+      "width": 3,
+      "target": "04BE35",
+      "use": "13C4BA",
+      "meaning": "Draw the placement offset sample."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Selector two uses the word at offset two of the shared presentation table.",
+      "bank": "02"
+    },
+    {
+      "at": "13C26A",
+      "width": 2,
+      "target": "13C330",
+      "use": "13C263",
+      "meaning": "Charging phase with increasing parameter.",
+      "bank": "13"
+    },
+    {
+      "at": "13C26C",
+      "width": 2,
+      "target": "13C352",
+      "use": "13C263",
+      "meaning": "Recession phase with decreasing parameter.",
+      "bank": "13"
+    }
+  ],
+  "sources": [
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "XSharp/Engine/Players/X3ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleParticleControl.cs",
+    "XSharp/Engine/Players/CapsuleParticleMotion.cs",
+    "XSharp/Engine/Players/X3CapsuleParticleData.g.cs",
+    "XSharp.Tests/NativeCapsuleParticleMachine.cs",
+    "XSharp.Tests/X3CapsuleParticleTests.cs"
+  ],
+  "gaps": [
+    "The controller's native creator assigns integer X and Y only, and retirement leaves both fraction bytes untouched. The managed constructor starts Y at an exact integer and rejects an initialization restore with a nonzero fraction. A stale slot fraction can matter to the last step. The reviewed paths do not establish which fractions occur in a live scene.",
+    "The trajectory bounds are arithmetic over the masked sample domain, not a claim of uniform draws, an actual sample sequence or a timing measurement. A wrapped target near $FFFF can trip the unsigned threshold on the initial call. Schedules can also pause in the restricted sweep.",
+    "Managed code constrains the parameter to zero through seven. Native indexing doubles a byte without explicit validation. The capsule ramp supplies one through seven. No evidence here establishes a different producer using other values.",
+    "The local placement, source and test references do not by themselves establish scene entry, overlay duration, global allocation pressure or host callback order. No emulator or C# tests were run."
+  ]
+}

@@ -1,0 +1,741 @@
+{
+  "id": "x1-pool-f3cf-1e",
+  "game": "X1",
+  "title": "Anglerge linked small actor and delayed retirement",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct family 1 ID $1E placements were found. Regular $21 creates it through $82:B731. Stage $01 regular records 19 and 33 carry parameters $80 at (3022,633) and $82 at (4382,633), with native rows and original_object entities. A new small actor links both ways, starts at owner X and Y + 4, then receives a further 80-pixel entrance shift for these high-bit parameters. Owner actions four and six gate sequence changes. Loss of occupancy schedules release on the next actor visit. The current visit falls through with X = $0200 and can still call the display service. The movement-looking words set on that path are never integrated by this controller.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "docs/bosses/X1.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80F4E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for selector $1E.",
+      "notes": {
+        "80F4E1": "Enter the selected controller with D addressing this pool record.",
+        "80F4E5": "Resume the pool scan via the local return."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-object scan. Set D to each candidate and select byte widths before dispatch.",
+      "notes": {
+        "80D35D": "First small slot.",
+        "80D360": "Each slot is its own direct page.",
+        "80D361": "Use byte accumulators and indexes for this controller.",
+        "80D365": "Skip a zero occupancy byte.",
+        "80D369": "Clear the preceding submission bit.",
+        "80D36D": "Double the ID for a two-byte table entry.",
+        "80D36F": "Use the program-bank word at $F40B.",
+        "80D375": "Advance by 32 bytes.",
+        "80D37B": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered pass over the same records.",
+      "notes": {
+        "80D385": "Select the slot as the direct page.",
+        "80D386": "Set both widths to eight bits.",
+        "80D38A": "Skip an empty record.",
+        "80D38C": "Positive occupancy bypasses actor updates.",
+        "80D390": "Clear the submission bit on the dispatch path.",
+        "80D396": "Dispatch negative occupancy through the same bank-$80 table.",
+        "80D399": "Advance to the next record."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive records can receive display processing without a controller visit.",
+      "notes": {
+        "80D39D": "Skip the display service if slot +$0E bit 7 is clear.",
+        "80D39F": "Use the current coordinates without advancing the state.",
+        "80D3A6": "Advance by one small record.",
+        "80D3AC": "Repeat below the exclusive boundary."
+      }
+    },
+    {
+      "at": "82F3C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $1E controller. Initial byte widths come from the bank-$80 scan.",
+      "notes": {
+        "82F3C9": "Read the state byte.",
+        "82F3CB": "Tail-dispatch by byte offset in the three-word bank-$82 table. Each handler returns to the bridge via a shared service."
+      }
+    },
+    {
+      "at": "82F3D4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "State zero initializes and falls directly into the linked update.",
+      "notes": {
+        "82F3D6": "Select offset two for future calls.",
+        "82F3DA": "Set the display selector to four.",
+        "82F3E0": "Copy the cache byte keyed by $31.",
+        "82F3E4": "Set descriptor $33.",
+        "82F3E8": "Choose sequence three. No return separates initialization from the parent checks."
+      }
+    },
+    {
+      "at": "82F3EC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "State two follows parent status. An empty owner schedules state four, but this visit still reaches the display tail.",
+      "notes": {
+        "82F3F0": "Refresh the attribute byte every linked visit.",
+        "82F3F2": "Use word indexes for the parent pointer.",
+        "82F3F4": "Load the owner address stored by $82:B742.",
+        "82F3F9": "Parent status bit 7 clear leaves the cached attributes intact.",
+        "82F3FD": "When set, mask away attribute bits 1 through 3.",
+        "82F3FF": "Read parent occupancy. No parent ID or generation is verified here.",
+        "82F402": "Occupied parents keep X pointing to the owner.",
+        "82F406": "An empty owner selects release offset four for the next dispatch.",
+        "82F40C": "Restore the unmasked cache byte.",
+        "82F411": "Store $FEE0 as a word at +$1A.",
+        "82F416": "Store $0200 at +$1C. X is now $0200 and no longer holds the owner address.",
+        "82F418": "Clear the high acceleration byte.",
+        "82F41C": "Write $10 to +$1E. No movement service consumes these words before state four releases the record."
+      }
+    },
+    {
+      "at": "82F41E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Check owner phase and action. The owner-loss fallthrough indexes $0200 instead of the owner.",
+      "notes": {
+        "82F41E": "Read target +$01. After owner loss this is absolute $0201 under the normal low-WRAM mirror.",
+        "82F421": "A zero phase goes straight to the display tail.",
+        "82F423": "Read target +$02. There is no reload of X from +$0C.",
+        "82F428": "If the byte is not four, try action six.",
+        "82F42D": "A zero +$2C advances the current sequence without restarting it.",
+        "82F431": "A nonzero signal on action four selects sequence three.",
+        "82F435": "Advance it on this same visit."
+      }
+    },
+    {
+      "at": "82F437",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Action six selects between two sequences on the parent signal.",
+      "notes": {
+        "82F439": "Other actions skip advancement and display the current pose.",
+        "82F43E": "With a zero signal just advance the existing sequence.",
+        "82F440": "Default to index three.",
+        "82F446": "A nonzero target +$1F keeps the default.",
+        "82F448": "Zero chooses sequence seven.",
+        "82F44C": "Initialize from the low byte of Y.",
+        "82F450": "Advance after a restart or on an unsignaled action four or six.",
+        "82F454": "Restore byte indexes for all display paths.",
+        "82F456": "Tail-call the display service. This controller has no subsequent display-result retirement test."
+      }
+    },
+    {
+      "at": "82F45A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four performs only cleanup.",
+      "notes": {
+        "82F45A": "Tail-call the slot clearer. No detached motion or local lifetime countdown is present."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor dispatch, distinct from the small-object table.",
+      "notes": {
+        "80D554": "Clear the previous display bit on a byte-mode regular actor.",
+        "80D558": "Double regular ID $21 to offset $42.",
+        "80D55A": "Select the regular veneer through the word at $F935."
+      }
+    },
+    {
+      "at": "80FA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular ID $21 bridge.",
+      "notes": {
+        "80FA6C": "Enter the parent controller."
+      }
+    },
+    {
+      "at": "82AE11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch of the parent.",
+      "notes": {
+        "82AE13": "Offset zero enters setup and two enters the active phase."
+      }
+    },
+    {
+      "at": "82AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary dispatch during the entrance.",
+      "notes": {
+        "82AE1E": "Offset zero constructs the linked actors. Four drives their vertical translation."
+      }
+    },
+    {
+      "at": "82AE29",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Parent initialization orders three child requests before seeding combat fields.",
+      "notes": {
+        "82AE2F": "Set the parent collision pointer.",
+        "82AE3A": "Transfer 14 bytes of setup data with word A and indexes.",
+        "82AE40": "Seed the parent word at +$3B.",
+        "82AE42": "Restore byte widths.",
+        "82AE44": "Restore the prior data bank.",
+        "82AE45": "Call the preceding setup service.",
+        "82AE48": "Request small actor $1C first. Its link is kept at parent +$1A.",
+        "82AE4B": "Request a separate record from $82:82B9. Its link is kept at +$1C.",
+        "82AE4E": "Request small $1E last. This link occupies parent +$0F.",
+        "82AE53": "Set the initial parent display byte.",
+        "82AE55": "Clear the parent attributes.",
+        "82AE59": "Set contact damage to four.",
+        "82AE5D": "Set the parent status byte to $40.",
+        "82AE5F": "Store the same initial value at +$29.",
+        "82AE63": "Select control value seven.",
+        "82AE65": "Clear the child sequence restart signal.",
+        "82AE67": "Clear the later action-six mask control.",
+        "82AE6F": "Set the parent cache byte to $FF.",
+        "82AE73": "Both placed high-bit parameters branch to the extra entrance displacement.",
+        "82AE77": "The alternative enters primary offset two directly."
+      }
+    },
+    {
+      "at": "82AE7A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance bit 7 shifts all three children down by 80 pixels.",
+      "notes": {
+        "82AE7C": "Enter secondary offset two.",
+        "82AE7E": "Publish the same value globally.",
+        "82AE81": "Widen A and indexes and clear carry.",
+        "82AE8B": "Shift the first child.",
+        "82AE97": "Shift the second child.",
+        "82AE9A": "Reload the small $1E address as a word.",
+        "82AEA3": "Add 80 to the integer Y initialized at parent Y plus four. At this point both placed parents yield Y = 717."
+      }
+    },
+    {
+      "at": "82B731",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Create the linked child from a regular actor.",
+      "notes": {
+        "82B731": "The small allocator returns byte A and a word X. There is no success test before the following write."
+      }
+    },
+    {
+      "at": "82B735",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Publish small $1E and set up both directions of the relationship.",
+      "notes": {
+        "82B735": "Increment the low header byte immediately after allocation.",
+        "82B73A": "Set the small-object ID to $1E.",
+        "82B73D": "A word STX writes the child address at parent +$0F and +$10.",
+        "82B73F": "Widen A and clear carry.",
+        "82B741": "Read the current parent direct page.",
+        "82B742": "Write that address as the child back pointer at +$0C.",
+        "82B74A": "Copy parent integer X with zero added.",
+        "82B753": "Write integer Y four pixels below the parent.",
+        "82B756": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the small pool in ascending address order.",
+      "notes": {
+        "8282D5": "First record at $1928.",
+        "8282DB": "A zero word gives a free slot.",
+        "8282DF": "Step by 32 bytes.",
+        "8282E6": "Stop at the exclusive end $1D08. X retains this end value if exhausted.",
+        "8282EA": "Return A = 1 and Z clear on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful small allocation.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing X."
+      }
+    },
+    {
+      "at": "82AF54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance offset four calls the linked translation helper.",
+      "notes": {
+        "82AF54": "Translate all three linked records.",
+        "82AF57": "Then attempt a separate effect through another service."
+      }
+    },
+    {
+      "at": "82B759",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "The three linked Y adjustments narrow X before the last byte of each subtraction.",
+      "notes": {
+        "82B75B": "Select sibling one through parent +$1A.",
+        "82B764": "Write the low position word after subtracting $0108.",
+        "82B767": "Narrow both A and indexes, discarding the upper X byte.",
+        "82B76E": "The byte write uses this narrowed index.",
+        "82B773": "Select sibling two through parent +$1C.",
+        "82B77C": "Apply the same low-word displacement.",
+        "82B786": "The final byte again uses a narrow X.",
+        "82B78B": "Read the small $1E pointer with wide X.",
+        "82B794": "Subtract 264 subpixels from the fractional and low integer Y bytes.",
+        "82B797": "SEP #$30 truncates the child address in X to eight bits before the borrow step.",
+        "82B799": "Read at absolute $0009 plus the low byte of the child pointer.",
+        "82B79E": "The borrow write targets the same low address. The high byte of the child pointer has been discarded."
+      }
+    },
+    {
+      "at": "82AF97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active parent secondary dispatch.",
+      "notes": {
+        "82AF99": "Both actions read by small $1E use the same handler at $82:B07B."
+      }
+    },
+    {
+      "at": "82B07B",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Parent action offsets four and six set the signals consumed by small $1E.",
+      "notes": {
+        "82B07D": "A later substate branches to $82:B0B5, which clears the signal.",
+        "82B07F": "Advance the action initializer.",
+        "82B081": "Raise the restart byte at +$2C.",
+        "82B085": "Seed the action timer with 120.",
+        "82B087": "Write the same value to +$1F before any action-six adjustment.",
+        "82B089": "Clear the local word in two byte operations.",
+        "82B091": "Action four skips the action-six setup.",
+        "82B093": "Begin with a zero mask.",
+        "82B098": "Nonzero +$3A retains zero.",
+        "82B09C": "Otherwise use mask three.",
+        "82B09F": "Clear the mask control.",
+        "82B0A1": "Draw from the shared random service.",
+        "82B0A8": "Write the masked byte. Later code can still change it before the child visit.",
+        "82B0AA": "A nonzero result skips the zero-specific continuation."
+      }
+    },
+    {
+      "at": "82B0B5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Following parent action substate.",
+      "notes": {
+        "82B0B5": "Clear +$2C, ending the sequence restart request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary dispatch accepts any nonzero occupancy. The filtered scan requires bit 7.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $1E doubled to a program-bank word offset by both scans.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State offset zero for birth, two while linked and four for next-visit removal.",
+      "refs": [
+        "82F3C9",
+        "82F3D6",
+        "82F406"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the owner at construction. This child updater does not follow the parent coordinates every visit.",
+      "refs": [
+        "82B74A"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by a little-endian pixel word. Parent entrance code updates the low two bytes using the wide child index.",
+      "refs": [
+        "82B753",
+        "82AEA3",
+        "82B78D",
+        "82B794"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low-WRAM owner address stored by TDC. The same offset can have a different purpose in stage-placed objects.",
+      "refs": [
+        "82B742",
+        "82F3F4"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes reloaded from $7F:8331. Parent status bit 7 clears bits 1 through 3. The empty-owner path reloads them.",
+      "refs": [
+        "82F3F0",
+        "82F3FD",
+        "82F40C"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Word $FEE0 seeded on loss of owner. No movement call appears on the release path.",
+      "refs": [
+        "82F411"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Word $0200 seeded on owner loss, also left in X for the fallthrough reads.",
+      "refs": [
+        "82F416",
+        "82F41E"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Written as two bytes $10 and zero when the owner is gone.",
+      "refs": [
+        "82F418",
+        "82F41C"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy is the only owner identity check.",
+      "refs": [
+        "82F3FF",
+        "82F402"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero suppresses animation advancement in the linked path.",
+      "refs": [
+        "82F41E",
+        "82F421"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action four or six enables the advance path. Other values skip it.",
+      "refs": [
+        "82F423",
+        "82F426",
+        "82F437",
+        "82AF97"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$0F",
+      "size": 2,
+      "meaning": "Child link for small $1E. Distinct from the sibling links at +$1A and +$1C.",
+      "refs": [
+        "82B73D",
+        "82AE9A",
+        "82B78B"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Action-six sequence selector. A zero sample selects seven, otherwise three.",
+      "refs": [
+        "82B087",
+        "82B0A8",
+        "82F443"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Bit 7 requests a temporary child attribute mask.",
+      "refs": [
+        "82AE5D",
+        "82F3F6"
+      ]
+    },
+    {
+      "base": "Regular $21 owner direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Sequence restart byte. Cleared on setup, raised on action entry and cleared again in the later substate.",
+      "refs": [
+        "82AE65",
+        "82B081",
+        "82B0B5",
+        "82F42A",
+        "82F43B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F40B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4E1",
+      "use": "80D36F",
+      "meaning": "Selector $1E uses the word at $F3CF + 2 * $1E in the program bank."
+    },
+    {
+      "at": "80F40B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4E1",
+      "use": "80D396",
+      "meaning": "Selector $1E uses the word at $F3CF + 2 * $1E in the program bank."
+    },
+    {
+      "at": "80F4E2",
+      "width": 3,
+      "target": "82F3C9",
+      "use": "80F4E1",
+      "meaning": "Long operand at the selected same-bank bridge."
+    },
+    {
+      "at": "82F3CE",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3D4",
+      "use": "82F3CB",
+      "meaning": "Small offset zero initializes and falls into linked processing."
+    },
+    {
+      "at": "82F3D0",
+      "width": 2,
+      "bank": "82",
+      "target": "82F3EC",
+      "use": "82F3CB",
+      "meaning": "Offset two refreshes attributes and checks the owner."
+    },
+    {
+      "at": "82F3D2",
+      "width": 2,
+      "bank": "82",
+      "target": "82F45A",
+      "use": "82F3CB",
+      "meaning": "Offset four clears the record. Three words precede the first handler."
+    },
+    {
+      "at": "80F935",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA6C",
+      "use": "80D55A",
+      "meaning": "Regular ID $21 at $F8F3 + 2 * $21 in bank $80."
+    },
+    {
+      "at": "82AE16",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE1C",
+      "use": "82AE13",
+      "meaning": "Parent primary offset zero handles the entrance."
+    },
+    {
+      "at": "82AE18",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF91",
+      "use": "82AE13",
+      "meaning": "Parent primary offset two reaches the active action dispatcher."
+    },
+    {
+      "at": "82AE21",
+      "width": 2,
+      "bank": "82",
+      "target": "82AE29",
+      "use": "82AE1E",
+      "meaning": "Parent entrance offset zero creates multiple child records."
+    },
+    {
+      "at": "82AE25",
+      "width": 2,
+      "bank": "82",
+      "target": "82AF54",
+      "use": "82AE1E",
+      "meaning": "Parent entrance offset four translates the records."
+    },
+    {
+      "at": "82AFD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Action four shares its entry with action six."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "Action six further selects a sequence via +$1F."
+    },
+    {
+      "at": "80FA6D",
+      "width": 3,
+      "target": "82AE11",
+      "use": "80FA6C",
+      "meaning": "Anglerge owner entry."
+    },
+    {
+      "at": "82AE4F",
+      "width": 2,
+      "bank": "82",
+      "target": "82B731",
+      "use": "82AE4E",
+      "meaning": "Create the small $1E actor."
+    },
+    {
+      "at": "82B732",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82B731",
+      "meaning": "Search for a free small slot."
+    },
+    {
+      "at": "82AF55",
+      "width": 2,
+      "bank": "82",
+      "target": "82B759",
+      "use": "82AF54",
+      "meaning": "Translate the three links during entrance."
+    },
+    {
+      "at": "82F3E9",
+      "width": 3,
+      "target": "848F07",
+      "use": "82F3E8",
+      "meaning": "Set initial sequence three."
+    },
+    {
+      "at": "82F432",
+      "width": 3,
+      "target": "848F07",
+      "use": "82F431",
+      "meaning": "Restart sequence three under action four."
+    },
+    {
+      "at": "82F44D",
+      "width": 3,
+      "target": "848F07",
+      "use": "82F44C",
+      "meaning": "Choose sequence three or seven under action six."
+    },
+    {
+      "at": "82F451",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82F450",
+      "meaning": "Advance the selected sequence."
+    },
+    {
+      "at": "82F457",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82F456",
+      "meaning": "Display path including the last owner-loss visit."
+    },
+    {
+      "at": "82F45B",
+      "width": 3,
+      "target": "828398",
+      "use": "82F45A",
+      "meaning": "Release on the following dispatch."
+    }
+  ],
+  "gaps": [
+    "The constructor does not branch on allocator failure. The allocator returns Z clear with X at the exclusive end on exhaustion. No runtime evidence establishes that the surrounding entrance can encounter a full pool.",
+    "The translation helper truncates X before the final borrow operation. This is a static effective-address observation. The actual borrow, owner-loss scratch values and any visible consequence remain unmeasured.",
+    "An active reused owner slot would satisfy the occupancy check. Slot reuse, entrance timing and a corresponding XSharp child controller were not demonstrated. The numeric selector is local to the small pool."
+  ]
+}

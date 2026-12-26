@@ -1,0 +1,1439 @@
+{
+  "id": "x2-pool-f90d-1d",
+  "game": "X2",
+  "title": "X2 purple arm shot $1D with two satellites and six possible trail records",
+  "summary": "The X2 USA player weapon pass reaches $2A:C1E2 through $80:F947 and $80:F9DB. The stored second arm request uses player +$59 = 6 and +$33 = 0. The $06:AF22 lookup at index three selects ID $1D with variant zero. This is a runtime allocation with no event family. The core tries variants two then one in the same nine-slot pool. Each satellite independently requests three $0B48 followers in order 2, 1, 0. Exhaustion preserves earlier allocations. A satellite follows the core's integer X displacement while stepping an unmirrored velocity pattern, then detaches without moving on the transition update. It subsequently integrates X alone. Impact, recovery, secondary contact effects and drain use distinct lifecycle offsets.",
+  "sources": [
+    "tools/parity/extract_x2_arm_buster.py",
+    "docs/parity/x2-arm-buster-source.json",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterControl.cs",
+    "XSharp/Engine/PlayerX2ArmBuster.cs",
+    "XSharp/Engine/Entities/Weapons/X2PurpleBuster.cs",
+    "XSharp.Tests/X2ArmBusterTests.cs",
+    "XSharp.Tests/PlayerX2ArmFiringTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D0A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player weapon pass.",
+      "notes": {
+        "80D0A2": "Nine records start at $10D8.",
+        "80D0A5": "D points at this weapon.",
+        "80D0A6": "M8/X8 for the controller.",
+        "80D0AA": "Skip inactive slots.",
+        "80D0AC": "Snapshot position and dispatch.",
+        "80D0B2": "A switch can move the remaining scan to the restricted path.",
+        "80D0B7": "Step by $40.",
+        "80D0BD": "Stop before $1318."
+      }
+    },
+    {
+      "at": "80D0C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass.",
+      "notes": {
+        "80D0C4": "Scan the same nine slots.",
+        "80D0C8": "M8/X8 for each record.",
+        "80D0CE": "Positive active bytes bypass logic. The observed producer increments a free slot to one.",
+        "80D0D0": "Negative active slots still dispatch without the position snapshot."
+      }
+    },
+    {
+      "at": "80D0D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted redraw and iteration.",
+      "notes": {
+        "80D0D7": "Only bit seven in +$0E enables this redraw.",
+        "80D0DD": "Read the shared pass flag again.",
+        "80D0E0": "Resume ordinary iteration if cleared.",
+        "80D0E5": "Same stride."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon directory dispatch.",
+      "notes": {
+        "80D0F4": "Store previous integer X. The satellites later subtract it from current X.",
+        "80D0F8": "Store previous integer Y.",
+        "80D0FA": "The restricted path can enter at this SEP with M8 instead of M16.",
+        "80D0FE": "Clear the old visibility high bit.",
+        "80D100": "Fetch +$0A.",
+        "80D104": "Doubling $1D gives byte offset $3A."
+      }
+    },
+    {
+      "at": "80F9DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for ID $1D.",
+      "notes": {
+        "80F9DB": "Call bank $2A with M8/X8 and the record in D.",
+        "80F9DF": "Return to the pass."
+      }
+    },
+    {
+      "at": "2AC1E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Split by weapon variant.",
+      "notes": {
+        "2AC1E4": "Zero is the core.",
+        "2AC1E6": "Nonzero reaches the satellite table."
+      }
+    },
+    {
+      "at": "2AC1E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Core lifecycle.",
+      "notes": {
+        "2AC1E9": "Use the phase as an even byte offset.",
+        "2AC1EB": "Select one of six bank $2A words."
+      }
+    },
+    {
+      "at": "2AC2FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite lifecycle.",
+      "notes": {
+        "2AC2FA": "Use the same phase field.",
+        "2AC2FC": "A different six-word table applies."
+      }
+    },
+    {
+      "at": "2AC1FA",
+      "count": 59,
+      "m": 8,
+      "x": 8,
+      "role": "Core initialization and satellite attempts.",
+      "notes": {
+        "2AC1FC": "Enter flight phase two.",
+        "2AC202": "Increment the charged projectile counter. Firing already accounted for this root in $0A0D.",
+        "2AC205": "Clear response state.",
+        "2AC209": "Draw selector four.",
+        "2AC20D": "Attribute eight.",
+        "2AC216": "Use player attributes masked with $70 and set $06.",
+        "2AC218": "Gun anchoring uses player position and +$3C pose offset. Integer writes retain fractions.",
+        "2AC221": "Word BIT tests bit six of +$11 as V.",
+        "2AC228": "Start at signed horizontal speed +2 or -2 pixels per update.",
+        "2AC22F": "Low byte zero, high byte $40 for horizontal acceleration.",
+        "2AC234": "Core hit descriptor.",
+        "2AC239": "Store shared table offset.",
+        "2AC23F": "Two child attempts in descending order.",
+        "2AC242": "First-free weapon allocator returns M8/X16 on either result.",
+        "2AC246": "Stop on failure. Retain the core and any earlier child.",
+        "2AC24D": "Use weapon ID $1D again.",
+        "2AC251": "Variant two first, then one.",
+        "2AC261": "Store the core address from D.",
+        "2AC266": "Copy integer X and Y without replacing destination fractions.",
+        "2AC271": "Retry only for the second child.",
+        "2AC273": "Restore X8.",
+        "2AC27B": "Family $54 selector two.",
+        "2AC283": "End with the narrow visibility request."
+      }
+    },
+    {
+      "at": "2AC287",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase six recovery and phase two visibility gate.",
+      "notes": {
+        "2AC289": "Offset six returns to phase two with +$30 cleared.",
+        "2AC28F": "Nonzero retained visibility permits motion.",
+        "2AC293": "A zero latch only requests phase ten this update."
+      }
+    },
+    {
+      "at": "2AC296",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Core leftward acceleration.",
+      "notes": {
+        "2AC298": "Bit six selects the right branch.",
+        "2AC29A": "Subtract +$1F from X speed and move before capping.",
+        "2AC2A5": "A speed within the negative limit goes directly to cursor processing.",
+        "2AC2A7": "Store -8 pixels per update for the next integration."
+      }
+    },
+    {
+      "at": "2AC2AB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Core rightward acceleration and common tail.",
+      "notes": {
+        "2AC2AB": "Add +$1F and move first.",
+        "2AC2B6": "At or below +8, leave velocity unchanged.",
+        "2AC2B8": "Cap the stored word, leaving this step's displacement intact.",
+        "2AC2BA": "Both directional branches join M16/X8.",
+        "2AC2BC": "Advance the animation cursor.",
+        "2AC2C4": "Refresh visibility."
+      }
+    },
+    {
+      "at": "2AC2C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase four impact.",
+      "notes": {
+        "2AC2CA": "Only substate zero selects animation three.",
+        "2AC2D6": "Check bit seven before advancing.",
+        "2AC2DA": "Request release next call when the current cursor has ended.",
+        "2AC2DC": "Still advance and issue visibility processing."
+      }
+    },
+    {
+      "at": "2AC2E8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase eight.",
+      "notes": {
+        "2AC2EA": "Set phase ten without resetting +$02.",
+        "2AC2EC": "Request type 1 ID $09 through a long jump."
+      }
+    },
+    {
+      "at": "2AC2F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase ten.",
+      "notes": {
+        "2AC2F0": "Balance the firing and charged-object counters.",
+        "2AC2F6": "Clear the weapon record."
+      }
+    },
+    {
+      "at": "2AC30B",
+      "count": 63,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite initialization.",
+      "notes": {
+        "2AC30D": "Select active phase two.",
+        "2AC313": "Count this satellite only when its handler initializes.",
+        "2AC316": "Also increment $0A55.",
+        "2AC31D": "Index the seed directly by variant, yielding byte offsets zero and $2A.",
+        "2AC324": "Start the countdown at one to force a pattern load.",
+        "2AC32B": "Increase inherited +$18 by four.",
+        "2AC336": "Use 2*(variant-1) for the signed X and Y offset pair.",
+        "2AC342": "Sign extend X without a facing test.",
+        "2AC348": "Add to integer X.",
+        "2AC355": "Sign extend Y.",
+        "2AC35B": "Add to integer Y.",
+        "2AC360": "Smaller collision descriptor.",
+        "2AC372": "Choose $B800 or $B900 by variant. There is no allocator for these addresses.",
+        "2AC376": "Fill the entire history buffer.",
+        "2AC379": "Request three independent trail records.",
+        "2AC37C": "Reset history cursor to zero.",
+        "2AC37E": "Load the first velocity row without moving.",
+        "2AC387": "Family $54, selector one.",
+        "2AC38F": "Only variant one calls the additional $08:C9B8 helper on entry.",
+        "2AC395": "Both variants test visibility."
+      }
+    },
+    {
+      "at": "2AC399",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite phase six recovery and ordinary gate.",
+      "notes": {
+        "2AC39B": "Offset six returns to phase two.",
+        "2AC39D": "Clear response state.",
+        "2AC3A1": "A visible child enters its selected motion phase.",
+        "2AC3A5": "Otherwise request drain.",
+        "2AC3A7": "Reset substate to arm a new sentinel."
+      }
+    },
+    {
+      "at": "2AC3AA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Visible satellite update.",
+      "notes": {
+        "2AC3AC": "Select attachment state using +$02.",
+        "2AC3AF": "Publish position and draw selector after the selected subroutine, including detachment.",
+        "2AC3B2": "Finish with a visibility request."
+      }
+    },
+    {
+      "at": "2AC3BA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment test and one-call transition.",
+      "notes": {
+        "2AC3BD": "Z set means an active record with the same weapon ID. No variant or generation check follows.",
+        "2AC3C1": "A missing or changed parent selects detached substate two.",
+        "2AC3C8": "Use the inherited facing bit.",
+        "2AC3CF": "Set speed to +8 or -8. Vertical velocity remains stored.",
+        "2AC3D3": "Return without motion this call."
+      }
+    },
+    {
+      "at": "2AC3D4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attached movement.",
+      "notes": {
+        "2AC3D4": "Step the pattern clock.",
+        "2AC3D7": "Integrate both signed velocities.",
+        "2AC3DB": "Tail to the parent's integer X displacement adjustment."
+      }
+    },
+    {
+      "at": "2AC3DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Detached movement.",
+      "notes": {
+        "2AC3DE": "Only X and its fraction move. No new pattern row is sampled."
+      }
+    },
+    {
+      "at": "2AC3E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite phase four impact.",
+      "notes": {
+        "2AC3E7": "Increment zero substate. No new cursor selection here.",
+        "2AC3EB": "Test the current marker before advance.",
+        "2AC3EF": "Request drain when marked.",
+        "2AC3F1": "Reset substate to zero for drain setup.",
+        "2AC3FB": "Publish history even on the update requesting phase ten."
+      }
+    },
+    {
+      "at": "2AC402",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite phase ten setup.",
+      "notes": {
+        "2AC404": "Nonzero substate jumps straight to the countdown.",
+        "2AC40A": "Arm 30 following updates.",
+        "2AC411": "First PLB installs $7F.",
+        "2AC417": "Write terminal X word $FFFF at the next history cursor.",
+        "2AC419": "Second PLB restores $06.",
+        "2AC41C": "Setup does not consume a countdown update."
+      }
+    },
+    {
+      "at": "2AC41D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Drain and release.",
+      "notes": {
+        "2AC422": "Advance the byte cursor by eight with wrap.",
+        "2AC426": "Until 30 decrements have elapsed, return without drawing.",
+        "2AC428": "Balance the two satellite counters.",
+        "2AC42E": "Release the weapon slot."
+      }
+    },
+    {
+      "at": "2AC432",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pattern clock.",
+      "notes": {
+        "2AC432": "Decrement before deciding whether to load.",
+        "2AC434": "A nonzero remainder retains the current velocity.",
+        "2AC438": "Read the row duration in data bank $06.",
+        "2AC43D": "A zero duration rewinds to byte offset zero.",
+        "2AC43F": "Read the replacement row immediately."
+      }
+    },
+    {
+      "at": "2AC441",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a six-byte motion row.",
+      "notes": {
+        "2AC441": "Store the new countdown.",
+        "2AC446": "Draw-list selector from row byte one.",
+        "2AC44D": "Signed 8.8 X velocity at +2.",
+        "2AC452": "Upward-positive Y velocity at +4.",
+        "2AC45B": "Advance by six to the next duration."
+      }
+    },
+    {
+      "at": "2AC45E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Add parent displacement to the child's own motion.",
+      "notes": {
+        "2AC460": "Owner base in X16.",
+        "2AC466": "Subtract the previous integer X from current integer X.",
+        "2AC46C": "Add the integer displacement only. No adjustment to fraction or Y.",
+        "2AC46E": "Restore byte registers."
+      }
+    },
+    {
+      "at": "2AC471",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the link.",
+      "notes": {
+        "2AC478": "Inactive record is invalid.",
+        "2AC47F": "Compare weapon ID only, without a variant or generation test.",
+        "2AC481": "SEP #$10 preserves Z from the successful comparison."
+      }
+    },
+    {
+      "at": "2AC484",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Missing parent exit.",
+      "notes": {
+        "2AC484": "Arrive M8/X16.",
+        "2AC486": "Return nonzero to request detachment."
+      }
+    },
+    {
+      "at": "2AC489",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Publish an eight-byte history record.",
+      "notes": {
+        "2AC48E": "Switch DB to $7F.",
+        "2AC48F": "Load the byte write index.",
+        "2AC493": "Store integer X.",
+        "2AC499": "Store integer Y at +2.",
+        "2AC4A1": "Store the draw selector at +4. Leave +5..7 untouched.",
+        "2AC4A3": "Restore data bank $06.",
+        "2AC4A8": "Four increments and add four yield a wrapped eight-byte step."
+      }
+    },
+    {
+      "at": "2AC4AB",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate up to three trail actors per satellite.",
+      "notes": {
+        "2AC4AD": "Attempt effects in descending order 2, 1, 0.",
+        "2AC4B0": "$00:DAB1 scans twelve $20-byte slots. Returns M8/X16 with Z set on success.",
+        "2AC4B4": "Failure stops further requests without rolling earlier slots back.",
+        "2AC4BB": "Local effect ID $05 in the separate $0B48 pool.",
+        "2AC4C4": "Store the ordinal.",
+        "2AC4C9": "Copy adjusted attribute.",
+        "2AC4CF": "Link +$0C to this satellite.",
+        "2AC4D4": "Copy the bank $7F history offset.",
+        "2AC4DC": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "2AC4DF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a complete 256-byte history.",
+      "notes": {
+        "2AC4E4": "Use bank $7F.",
+        "2AC4E5": "Start with offset 254.",
+        "2AC4EB": "Clear the upper two words in each record.",
+        "2AC4F6": "Fill each position with $7F00. This differs from the terminal $FFFF.",
+        "2AC4FE": "Repeat backwards for all 32 records.",
+        "2AC500": "Restore DB=$06.",
+        "2AC501": "Return M8/X8."
+      }
+    },
+    {
+      "at": "80D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Linked effect dispatch.",
+      "notes": {
+        "80D14D": "The effect scan supplies X8.",
+        "80D151": "Clear the prior redraw bit.",
+        "80D153": "The requested local ID is $05.",
+        "80D157": "Byte offset $0A in the $F9EA directory."
+      }
+    },
+    {
+      "at": "80FA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Trail bridge.",
+      "notes": {
+        "80FA19": "Call the follower in bank $01.",
+        "80FA1D": "Return to the effect pass."
+      }
+    },
+    {
+      "at": "018539",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the satellite cursor or retire.",
+      "notes": {
+        "018541": "Use family $54.",
+        "018545": "Ordinals 0, 1, 2 select 1, 0, 0 from $06:B5A4.",
+        "018555": "Use the linked satellite address without a validity check.",
+        "018565": "Select DB=$7F.",
+        "018568": "Only the X word is tested against $FFFF.",
+        "01853B": "Only initialization selects a cursor.",
+        "01855B": "Add -16, -24 or -32 from the signed word table at $06:B59E.",
+        "01855E": "Wrap to 256 bytes. The high byte next to +$3D does not contribute.",
+        "01856D": "Restore bank $06 before the sentinel release.",
+        "01856E": "Release through $00:DB5C in M16/X16."
+      }
+    },
+    {
+      "at": "018572",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Read one live history sample.",
+      "notes": {
+        "018572": "Copy X.",
+        "018578": "Copy Y.",
+        "018580": "Copy the stored draw class.",
+        "018582": "Restore data bank $06.",
+        "018585": "Request visibility. The controller does not advance the trail animation here.",
+        "01857C": "Read the following selector in byte mode."
+      }
+    },
+    {
+      "at": "08E167",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight secondary contact effect.",
+      "notes": {
+        "08E16C": "Try the separate forty-slot pool at $1818. Return M8/X16.",
+        "08E170": "Failure skips all writes.",
+        "08E177": "Set type 1 ID $09.",
+        "08E17C": "Use variant one.",
+        "08E183": "Transfer the integer contact point from +$33 and +$35.",
+        "08E18C": "Save the weapon address at +$1A.",
+        "08E18F": "Restore status from M8/X16 on failure or M16/X16 after a successful copy."
+      }
+    },
+    {
+      "at": "08E190",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary effect return.",
+      "notes": {
+        "08E190": "The phase-eight jump returns through RTL to the weapon bridge."
+      }
+    },
+    {
+      "at": "08B051",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Stored-shot selection on this path.",
+      "notes": {
+        "08B053": "Place value six in player +$59.",
+        "08B055": "Consume the +$8F stock.",
+        "08B059": "Prepare attribute eight."
+      }
+    },
+    {
+      "at": "08BDFF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second selector writer.",
+      "notes": {
+        "08BE01": "Also set +$59 to six.",
+        "08BE07": "Clear the same stock and go to $BD51."
+      }
+    },
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common firing request.",
+      "notes": {
+        "08B711": "Try the nine-slot pool. $00:DB02 normalizes M16/X16, returning M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Admit and activate a core.",
+      "notes": {
+        "08B715": "No free slot skips creation.",
+        "08B717": "Select the projectile ID using the free address in X16.",
+        "08B71A": "A zero result also cancels.",
+        "08B733": "Final player gate before activation.",
+        "08B735": "Player +$35 is $0A0D.",
+        "08B737": "Activate the record.",
+        "08B746": "Default variant zero.",
+        "08B74D": "The $0C exception does not apply to the default arm request.",
+        "08B75B": "Write core variant zero."
+      }
+    },
+    {
+      "at": "08B862",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Player selector table.",
+      "notes": {
+        "08B862": "Keep the free address in Y16.",
+        "08B865": "Six shifted right once gives three.",
+        "08B867": "Bank $06 byte $AF25 is $1D.",
+        "08B86D": "A nonzero lookup skips the zero-ID exception.",
+        "08B883": "Nonzero special-weapon selections use a separate route.",
+        "08B885": "Ordinary arm shot keeps the table ID."
+      }
+    },
+    {
+      "at": "08B926",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Return to firing.",
+      "notes": {
+        "08B929": "Load the selected ID through Y.",
+        "08B92C": "Restore the record pointer in X16."
+      }
+    },
+    {
+      "at": "08B781",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Gun position index and common exit.",
+      "notes": {
+        "08B789": "Double the sum of the pose nibble and firing offset.",
+        "08B78A": "Supply +$3C for the gun anchor.",
+        "08B795": "Normalize indices, including failed requests.",
+        "08B797": "Consume the request."
+      }
+    },
+    {
+      "at": "08D7AC",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Target-side weapon eligibility.",
+      "notes": {
+        "08D7AC": "X16 starts on the first weapon slot.",
+        "08D7B4": "Skip an inactive projectile.",
+        "08D7B9": "A nonzero weapon +$30 suppresses overlap. This check does not exclude phase ten.",
+        "08D7BB": "Test the collision boxes.",
+        "08D7C1": "Enter the hit response on contact."
+      }
+    },
+    {
+      "at": "08DAD4",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Classify weapon response.",
+      "notes": {
+        "08DAD4": "Read $06:F3A4 plus the receiver row offset and weapon ID.",
+        "08DAD7": "Low responses use normal damage. Negative response bytes select an indirect handler.",
+        "08DADF": "For example, receiver row zero with ID $1D gives $80 at $06:F473, selecting offset zero.",
+        "08DAE2": "Recover weapon X16."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary damage branch.",
+      "notes": {
+        "08DB02": "Subtract the table damage from the receiver's seven-bit HP.",
+        "08DB05": "Negative or zero selects the lethal path.",
+        "08DB13": "A survivor sends the weapon to phase eight.",
+        "08DB16": "Reset substate.",
+        "08DB19": "Clear +$03. The +$30 increment follows at $DB23.",
+        "08DB23": "For ID $1D increment the weapon's hit suppression byte."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal branch.",
+      "notes": {
+        "08DB28": "Zero target health.",
+        "08DB31": "Set weapon phase six without incrementing +$30.",
+        "08DB36": "Mark the target response."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Reflection response for selector zero.",
+      "notes": {
+        "08DB7D": "Recover the weapon pointer from scratch.",
+        "08DB82": "Enter phase four.",
+        "08DB85": "Clear the weapon substate.",
+        "08DB93": "ID $1D passes both exceptions and increments +$30."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common pose request gates.",
+      "notes": {
+        "08B6EE": "Reject at the current shot limit.",
+        "08B6F3": "Reject while a prior request is pending.",
+        "08B6F7": "Default weapon selection zero reaches the free-slot search."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "ID selection entry.",
+      "notes": {
+        "08B839": "Zero or one goes through the ordinary selection gate.",
+        "08B841": "The default arm route accepts selection zero here."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Additional gate for a different weapon.",
+      "notes": {
+        "08B85A": "Default selection bypasses the check for selection two."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Target response table input.",
+      "notes": {
+        "08DAA6": "Store the colliding weapon's byte ID as a word.",
+        "08DAB2": "The target in D provides the receiver class.",
+        "08DAB9": "Read the relative row offset using twice the class.",
+        "08DABD": "Add the weapon ID.",
+        "08DAC9": "Retain it for the response code.",
+        "08DAD3": "Clear the hidden high accumulator before TAX in the indirect path."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the contact point.",
+      "notes": {
+        "08DB5D": "Compute overlap location.",
+        "08DB67": "Save integer X in the weapon.",
+        "08DB6D": "Save integer Y for phase eight.",
+        "08DB70": "Normalize M8/X8 before returning the response."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte, set by the creator and also read by satellites when validating the core.",
+      "refs": [
+        "2AC248",
+        "2AC475",
+        "80D0A8"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in one of two six-word tables. Offsets 0/2/4/6/8/A handle initialization, active processing, impact, recovery, secondary effect and retirement.",
+      "refs": [
+        "2AC1E9",
+        "2AC2FA",
+        "2AC1FC",
+        "2AC289",
+        "2AC2EA",
+        "2AC30D"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase-specific substate. Zero follows a parent or arms an impact or drain. Flight offset two is detached. Drain setup increments to one.",
+      "refs": [
+        "2AC2C8",
+        "2AC3A7",
+        "2AC3AA",
+        "2AC3C1",
+        "2AC402",
+        "2AC406"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by integer word. Creating satellites copies only the integer. Parent displacement also uses integers.",
+      "refs": [
+        "2AC264",
+        "2AC266",
+        "2AC348",
+        "2AC46C",
+        "2AC491"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by integer word. Detached motion leaves Y unchanged.",
+      "refs": [
+        "2AC269",
+        "2AC26B",
+        "2AC35B",
+        "2AC3DE",
+        "2AC497"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $1D shared by the core and satellites. Link validation compares this byte.",
+      "refs": [
+        "08B86A",
+        "80D100",
+        "2AC24D",
+        "2AC47A",
+        "2AC47D"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero dispatches the core. Only one and two are allocated as satellites. Any nonzero byte would take the child path without a local bounds test.",
+      "refs": [
+        "08B75B",
+        "2AC1E2",
+        "2AC251",
+        "2AC31B",
+        "2AC32F"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Satellite's link to the core slot in low WRAM. No generation or variant check.",
+      "refs": [
+        "2AC261",
+        "2AC460",
+        "2AC473"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result after clearing bit seven at dispatch. Zero requests phase ten.",
+      "refs": [
+        "80D0FE",
+        "2AC28D",
+        "2AC39F"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags, with bit seven tested before advancing in phase four.",
+      "refs": [
+        "2AC2D4",
+        "2AC3E9"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player-derived attributes. Bit six selects rightward core motion and the detached X direction. It does not mirror satellite offsets or row velocities.",
+      "refs": [
+        "2AC216",
+        "2AC254",
+        "2AC296",
+        "2AC3C8"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Core draw class four. Satellite row selects two or six and logs it in each history record.",
+      "refs": [
+        "2AC209",
+        "2AC446",
+        "2AC49F"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Cursor family $54. Core starts at selector two, satellites at one.",
+      "refs": [
+        "2AC277",
+        "2AC27B",
+        "2AC383",
+        "2AC387"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Value eight on the core and twelve after satellite initialization. Propagated to every trail effect.",
+      "refs": [
+        "2AC20D",
+        "2AC25B",
+        "2AC32B",
+        "2AC4C9"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Core starts at two pixels per update and accelerates by one quarter before moving. The stored magnitude caps at eight after motion.",
+      "refs": [
+        "2AC228",
+        "2AC29A",
+        "2AC2A7",
+        "2AC2B8",
+        "2AC3CF",
+        "2AC44D"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 Y velocity. The last row's value survives detachment without moving Y.",
+      "refs": [
+        "2AC22A",
+        "2AC452",
+        "2AC3DE"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Core acceleration pair. Low byte zero for Y and high byte $40 for X.",
+      "refs": [
+        "2AC22F",
+        "2AC29A",
+        "2AC2AB"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision offset in data bank $06. $BA4D has X offset -2 before facing adjustment and half-extents 15 by 18. $BA51 is centered with half-extents eight.",
+      "refs": [
+        "2AC234",
+        "2AC360"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X,Y from normal weapon dispatch. Only prior X contributes to attached motion.",
+      "refs": [
+        "80D0F4",
+        "80D0F8",
+        "2AC466"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hit suppression byte. Initialization and phase six clear it. Drain alone does not set it.",
+      "refs": [
+        "08D7B6",
+        "08DB23",
+        "08DB93",
+        "2AC205",
+        "2AC28B",
+        "2AC319",
+        "2AC39D"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Integer impact coordinates used by the separate type 1 ID $09 producer.",
+      "refs": [
+        "08DB67",
+        "08DB6D",
+        "08E181",
+        "08E186"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Next pattern offset. Seeds at $06:BA59 indexed by variant select offsets 0 and 42, half a cycle apart.",
+      "refs": [
+        "2AC31D",
+        "2AC320",
+        "2AC436",
+        "2AC43D",
+        "2AC45B"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Row countdown during motion. Phase ten reuses it for 30 subsequent drain updates.",
+      "refs": [
+        "2AC324",
+        "2AC432",
+        "2AC441",
+        "2AC40A",
+        "2AC424"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "History address in bank $7F. Variant one uses $B800 and variant two uses $B900.",
+      "refs": [
+        "2AC372",
+        "2AC417",
+        "2AC493",
+        "2AC4D2"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Offset of the next write in a 256-byte ring. Both motion and draining increment by eight with byte wrap.",
+      "refs": [
+        "2AC37C",
+        "2AC412",
+        "2AC422",
+        "2AC48F",
+        "2AC4A8"
+      ]
+    },
+    {
+      "base": "Follower D=$0B48+$20*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Follower ordinal 0, 1 or 2 chooses the animation and relative history offset.",
+      "refs": [
+        "2AC4C4",
+        "018543",
+        "01854E"
+      ]
+    },
+    {
+      "base": "Follower D=$0B48+$20*slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Satellite record address. The follower reads its cursor without the core validity check.",
+      "refs": [
+        "2AC4CF",
+        "018555",
+        "018557"
+      ]
+    },
+    {
+      "base": "Follower D=$0B48+$20*slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Copy of the satellite's history base. Relative offsets $FFF0, $FFE8, $FFE0 correspond to the second, third and fourth most recent entries.",
+      "refs": [
+        "2AC4D4",
+        "01855B",
+        "018566"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$B800",
+      "size": 512,
+      "meaning": "Two 32-record histories. Each record holds integer X and Y at +0 and +2, draw class at +4, and three unused bytes. A terminal X word alone marks release.",
+      "refs": [
+        "2AC372",
+        "2AC417",
+        "2AC493",
+        "2AC499",
+        "2AC4A1",
+        "018568"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A0D",
+      "size": 1,
+      "meaning": "Player shot count. Satellite initialization increments it, retirement decrements it.",
+      "refs": [
+        "08B735",
+        "2AC313",
+        "2AC428",
+        "2AC2F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A55",
+      "size": 1,
+      "meaning": "Charged projectile count incremented once per initialized weapon body and balanced on release.",
+      "refs": [
+        "2AC202",
+        "2AC316",
+        "2AC2F3",
+        "2AC42B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Stored arm request six selects index three of $06:AF22 and ID $1D when +$33 is zero.",
+      "refs": [
+        "08B053",
+        "08BE01",
+        "08B863",
+        "08B867"
+      ]
+    },
+    {
+      "base": "Weapon D=$10D8+$40*slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even gun offset used by $01:892B to index $06:B5F6. Unsigned X mirrors on heading, Y is signed.",
+      "refs": [
+        "08B78A",
+        "2AC218"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F947",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9DB",
+      "use": "80D104",
+      "meaning": "Little-endian word at $80:F90D + $3A. No other reference to this bridge among the 128 doubled byte offsets."
+    },
+    {
+      "at": "80F9DC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC1E2",
+      "use": "80F9DB",
+      "meaning": "Full long operand selects the upgraded-arm projectile."
+    },
+    {
+      "at": "2AC1EE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC1FA",
+      "use": "2AC1EB",
+      "meaning": "Initialize core."
+    },
+    {
+      "at": "2AC1F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC28D",
+      "use": "2AC1EB",
+      "meaning": "Core flight."
+    },
+    {
+      "at": "2AC1F2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2C8",
+      "use": "2AC1EB",
+      "meaning": "Core impact."
+    },
+    {
+      "at": "2AC1F4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC287",
+      "use": "2AC1EB",
+      "meaning": "Return to flight after clearing +$30."
+    },
+    {
+      "at": "2AC1F6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2E8",
+      "use": "2AC1EB",
+      "meaning": "Shared secondary effect request."
+    },
+    {
+      "at": "2AC1F8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2F0",
+      "use": "2AC1EB",
+      "meaning": "Release core."
+    },
+    {
+      "at": "2AC2FF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC30B",
+      "use": "2AC2FC",
+      "meaning": "Initialize satellite."
+    },
+    {
+      "at": "2AC301",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC39F",
+      "use": "2AC2FC",
+      "meaning": "Satellite flight."
+    },
+    {
+      "at": "2AC303",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3E3",
+      "use": "2AC2FC",
+      "meaning": "Satellite impact."
+    },
+    {
+      "at": "2AC305",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC399",
+      "use": "2AC2FC",
+      "meaning": "Resume satellite flight."
+    },
+    {
+      "at": "2AC307",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2E8",
+      "use": "2AC2FC",
+      "meaning": "Shared secondary effect request."
+    },
+    {
+      "at": "2AC309",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC402",
+      "use": "2AC2FC",
+      "meaning": "Drain trail and release."
+    },
+    {
+      "at": "2AC3B6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3BA",
+      "use": "2AC3AC",
+      "meaning": "Initially attached."
+    },
+    {
+      "at": "2AC3B8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3DE",
+      "use": "2AC3AC",
+      "meaning": "Detached horizontal motion."
+    },
+    {
+      "at": "80F9F4",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA19",
+      "use": "80D157",
+      "meaning": "Small pool ID $05 reads the satellite history."
+    },
+    {
+      "at": "80FA1A",
+      "width": 3,
+      "bank": "01",
+      "target": "018539",
+      "use": "80FA19",
+      "meaning": "Full long target for the follower."
+    },
+    {
+      "at": "2AC219",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "2AC218",
+      "meaning": "Gun origin from the pose offset."
+    },
+    {
+      "at": "2AC243",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "2AC242",
+      "meaning": "First-free weapon slot."
+    },
+    {
+      "at": "2AC2ED",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "2AC2EC",
+      "meaning": "Secondary contact effect."
+    },
+    {
+      "at": "2AC3DF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "2AC3DE",
+      "meaning": "Horizontal-only motion."
+    },
+    {
+      "at": "2AC4B1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "2AC4B0",
+      "meaning": "Shared twelve-slot effect allocator."
+    },
+    {
+      "at": "2AC377",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC4DF",
+      "use": "2AC376",
+      "meaning": "Clear the history."
+    },
+    {
+      "at": "2AC37A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC4AB",
+      "use": "2AC379",
+      "meaning": "Request trail followers."
+    },
+    {
+      "at": "2AC37F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC432",
+      "use": "2AC37E",
+      "meaning": "Load starting velocity."
+    },
+    {
+      "at": "2AC3B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC489",
+      "use": "2AC3AF",
+      "meaning": "Record the motion result."
+    },
+    {
+      "at": "2AC3BB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC471",
+      "use": "2AC3BA",
+      "meaning": "Check core address."
+    },
+    {
+      "at": "2AC3DC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC45E",
+      "use": "2AC3DB",
+      "meaning": "Apply core displacement."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response byte $80 selects reflection."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Allocate a free player-weapon record."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Evaluate player gates and choose a projectile."
+    }
+  ],
+  "gaps": [
+    "The pattern has 14 six-byte rows starting at $06:BA5C with duration one, then a zero duration at $06:BAB0. The selector is two for seven rows and six for seven. The extractor retains 97 bytes, but the zero resets the cursor at offset 84. The initial row loads without integrating. The next attached update loads the following row before moving.",
+    "Family $54 selector one starts with bit seven set at $2F:D0B4. A reflected satellite tests this marker immediately. Core impact selector three starts at $2F:D0C7 and reaches its marker after eight advances, tested on the following impact call. The comment at X2ArmBusterControl.cs line 103 gives $08:DB19 for the suppression increment. That address clears +$03. The increment is at $08:DB23. This is an address correction.",
+    "PlayerX2ArmBuster counts fewer than eight matching weapons when original slots are enabled. The ROM searches nine physical records. The actor rounds a satellite origin to the core's integers, whereas native copies retain destination fractions. The controller follows a live core reference, whereas the ROM accepts any active slot with the same ID. Check slot pressure and reuse before attributing visible differences.",
+    "The hosted controller advances a trail index. I found no corresponding writes to two variant-indexed histories or allocation of six small followers in the reviewed host paths. Draining does not by itself set +$30. Target eligibility still depends on overlap and receiver state. I inspected controller and fixture tests without running them. No gameplay or visual parity claim follows."
+  ]
+}

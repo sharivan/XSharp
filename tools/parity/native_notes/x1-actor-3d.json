@@ -1,0 +1,1030 @@
+{
+  "id": "x1-actor-3d",
+  "game": "X1",
+  "title": "Boomer Kuwanger elevator contact and ascent",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 module registers $3D as BoomerKuwangerElevator. The type 3 placement list has exactly one, in stage $07. Parsing its 33 columns and 82 events places index 31 at $85:98A1 in column $28 with ID $3D, subtype zero, X 1280, Y 4416 and flags four. The packaged native event and original_object entity agree. This is a spawn marker. The first call replaces the integer position with (1408,4480). The slot keeps its fractions. The normal $80:F96D word points to $80:FAF8 and that bridge calls $87:ADD8. The routine uses M8 and X8 on entry, reads the velocity table with DBR $86, and uses program bank $87 for both indexed routine tables. At $82:827D the common initializer uses twice (ID minus one) for the type record and clears the velocity words. Active processing pauses outside camera-relative X -64 through 319 or Y -64 through 287. The final $82:808F pass uses wider ranges of -96 through 351 and -80 through 303. It clears +$0E when outside or sets $81 and hands off to presentation when inside. Each eligible control call corrects the rider first, updates the phase, then transfers integer displacement only if contact was accepted. Once started, the lift can continue without a rider. No child allocation, local release or phase reset was found. Boarding issues map command zero. Its stage $07 script at $84:C866 has header one and two vertical strips of four cells at X $0500 and $0510, both starting at Y $1120, followed by the terminator at $84:C875. The interpreter updates the map and separately filters its transfer work by camera position. The lift changes camera bounds and focus thresholds, then requests independent vertical shakes on ascent and arrival. Both use duration sixteen, first with amplitude three and period one, later amplitude one and period four. Counting boarding as eligible update zero, updates 1 through 60 wait. Closed-form arithmetic for all 256 initial Y fractions gives 321, 128, 384 and 433 moving updates in the four nonzero bands. The first motion occurs at +61 and the 1266th at +1326, reaching $0ACE with the starting fraction. Zero speed at +1327 only selects phase four. At +1328 the one-time arrival handler sets integer Y to $0ACF and can carry a supported player down one pixel. The motor request occurs 76 times at motion calls 64, 80 and every sixteen through 1264. These are static control counts, excluding skipped calls and delays in other systems.",
+  "sources": [
+    "XSharp.Objects.X1/Module.cs",
+    "XSharp.Objects.X1/BoomerKuwangerElevator.cs",
+    "XSharp.Tests/X1SavedPlacementTests.cs",
+    "XSharp.Tests/X1ObjectAliasTests.cs",
+    "docs/objects/README.md",
+    "docs/objects/x1-moving-support-source.json",
+    "docs/physics-moving-support.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB90",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Locate the stage $07 stream using the stage index.",
+      "notes": {
+        "80DB90": "Set byte widths before multiplying the stage number.",
+        "80DB95": "Read stream addresses in bank $85.",
+        "80DB99": "The directory has two bytes per stage.",
+        "80DB9D": "Stage $07 selects $85:82D0 and resolves to $85:97B6.",
+        "80DBA0": "Set the stage stream cursor.",
+        "80DBAA": "The five-byte placement records begin at $7E:FA02."
+      }
+    },
+    {
+      "at": "80DD6E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Populate an admitted type 3 slot from a seven-byte placement.",
+      "notes": {
+        "80DD75": "Mark the placement admitted in bank $7E.",
+        "80DD77": "Restore the source bank before fetching marker coordinates.",
+        "80DD7E": "Store the low byte of Y.",
+        "80DD84": "Complete the original Y word $1140 (4416).",
+        "80DD87": "Y now addresses source offset three. The stage $07 event at $85:98A1 has ID $3D.",
+        "80DD8A": "Publish the ID in the slot.",
+        "80DD90": "Store the zero parameter. No branch in this elevator's controller reads it.",
+        "80DD96": "Write the low X byte.",
+        "80DD9B": "Discard the three packed flag bits.",
+        "80DD9D": "The initial placement X is $0500. The elevator replaces this word on its first dispatch.",
+        "80DDA0": "The newly occupied slot has active byte one, which requires the ordinary sweep.",
+        "80DDA7": "Store the WRAM placement pointer at +$0C."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary sweep visits fifteen regular enemy slots.",
+      "notes": {
+        "80D502": "Start with slot $0E68.",
+        "80D505": "Transfer each base to D.",
+        "80D506": "Establish M8 and X8 before reading the active byte.",
+        "80D50A": "Skip inactive records.",
+        "80D50C": "Save both position words, then dispatch by type.",
+        "80D50F": "Restore M16 and clear carry before the stride calculation. The elevator initializer can return with M16 already set.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted sweep skips the normal positive elevator record.",
+      "notes": {
+        "80D51F": "Use the same pool.",
+        "80D522": "Install the current record as D.",
+        "80D527": "Skip an empty record.",
+        "80D529": "A positive active byte bypasses type dispatch.",
+        "80D52B": "Only a negative active byte takes the short path without position snapshots.",
+        "80D52E": "Rejoin the loop tail."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer position before dispatching ID $3D.",
+      "notes": {
+        "80D54A": "Save the current integer X at +$22.",
+        "80D54E": "Save the current integer Y at +$24.",
+        "80D550": "Narrow A again. The restricted exceptional path joins at this point.",
+        "80D554": "Clear the presentation high bit.",
+        "80D558": "Double the ID in byte mode, giving offset $7A.",
+        "80D55A": "Use a word in program bank $80 at $F8F3 + $7A = $F96D."
+      }
+    },
+    {
+      "at": "80FAF8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type $3D bridge.",
+      "notes": {
+        "80FAF8": "The long call enters the elevator with M8, X8 and D pointing to its record.",
+        "80FAFC": "Return to the original sweep. This RTS has no width-dependent operand."
+      }
+    },
+    {
+      "at": "87ADD8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fixed route once, regardless of the placement coordinates.",
+      "notes": {
+        "87ADD8": "Read the primary byte. It is a zero versus nonzero test here.",
+        "87ADDA": "Any nonzero value selects active processing.",
+        "87ADDC": "Common setup sets +$01 to two, loads type data and resets velocity.",
+        "87ADE0": "Select presentation offset zero.",
+        "87ADE4": "Initialize sequence zero.",
+        "87ADEA": "Set the common slot parameter to one.",
+        "87ADF1": "Write integer X = $0580 (1408), retaining the fraction at +$04.",
+        "87ADF6": "Write integer Y = $1180 (4480), retaining the fraction at +$07.",
+        "87ADFB": "Install the shape word $D19E. The manual player test below uses its own thresholds.",
+        "87ADFD": "Initialization returns with M16. No contact or motion occurs during this dispatch."
+      }
+    },
+    {
+      "at": "87ADFE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause the controller outside the expanded camera rectangle.",
+      "notes": {
+        "87ADFE": "Check the current position before clearing contact or dispatching a phase.",
+        "87AE02": "Carry clear enters the contact and phase logic.",
+        "87AE04": "Carry set returns without releasing the slot or advancing any timer. Even the previous contact field is left intact."
+      }
+    },
+    {
+      "at": "87AE05",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve support before motion, carry after motion.",
+      "notes": {
+        "87AE05": "Clear the low contact byte each eligible update.",
+        "87AE07": "Resolve player contact using the platform's current integer position.",
+        "87AE0A": "Read the phase as a byte offset into three words.",
+        "87AE0C": "Select the waiting, moving or settled phase in program bank $87.",
+        "87AE0F": "Test the earlier support decision again after the phase handler.",
+        "87AE11": "No support bypasses delta transfer, without cancelling the ascent.",
+        "87AE13": "Add current-minus-saved platform integer deltas to the player.",
+        "87AE17": "Tail-call presentation even after arrival. This branch has no local retirement."
+      }
+    },
+    {
+      "at": "87AE21",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 0 waits for contact. Boarding starts the delay, changes the map and locks horizontal camera travel.",
+      "notes": {
+        "87AE21": "The test sees the result of this update's contact pass.",
+        "87AE23": "Without support return directly to the common phase tail.",
+        "87AE27": "Contact latches phase two. Later contact loss does not reset this state.",
+        "87AE2B": "Run map command zero for stage seven. The shared service uses absolute scratch $002C, distinct from this slot's +$2C.",
+        "87AE31": "Issue request $5E once on boarding.",
+        "87AE37": "Initialize a sixty-update wait.",
+        "87AE3B": "Seed the reload byte with 64.",
+        "87AE3D": "The first countdown also starts at 64.",
+        "87AE44": "Change the camera parameter pair to $0080 and $00A0.",
+        "87AE50": "Constrain the minimum and maximum camera X to $0500.",
+        "87AE56": "Set the right bound equal to the left bound.",
+        "87AE5C": "Set the vertical lower numerical bound to $0A00. The upper numerical bound is untouched here.",
+        "87AE5F": "Return to byte operations."
+      }
+    },
+    {
+      "at": "87AE62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 indexes the movement subphase table.",
+      "notes": {
+        "87AE62": "The subphase is already an even byte offset. No multiplication occurs.",
+        "87AE64": "A tail jump reuses the caller's indexed JSR return address."
+      }
+    },
+    {
+      "at": "87AE6D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Movement subphase 0 consumes the complete wait.",
+      "notes": {
+        "87AE6D": "The first decrement occurs on the next eligible update after boarding.",
+        "87AE6F": "Nonzero values finish the update.",
+        "87AE73": "At zero set subphase two. This update still has no motion."
+      }
+    },
+    {
+      "at": "87AE76",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Movement subphase 2 requests a shake and immediately begins moving.",
+      "notes": {
+        "87AE78": "Subsequent calls go straight to subphase four.",
+        "87AE7C": "Request duration $10 with the service defaults and continue into the countdown."
+      }
+    },
+    {
+      "at": "87AE80",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Movement subphase 4 handles cadence, velocity choice and displacement in that order.",
+      "notes": {
+        "87AE80": "Decrement the current interval even on the final zero-speed selection.",
+        "87AE82": "A nonzero counter skips the reload and request.",
+        "87AE86": "Copy the previous reload byte. After the first lookup it is always sixteen.",
+        "87AE8A": "Request $5F first at motion call 64, then every sixteen calls.",
+        "87AE8E": "Resolve unsigned Y bands before applying displacement.",
+        "87AE93": "Check both bytes of the chosen 8.8 velocity.",
+        "87AE95": "A nonzero speed leaves the phase unchanged.",
+        "87AE99": "Zero speed selects phase four. The endpoint snap waits for the next eligible dispatch.",
+        "87AE9B": "Clear the arrival latch.",
+        "87AE9D": "Subtract the selected velocity even when zero."
+      }
+    },
+    {
+      "at": "87AEA2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 corrects the endpoint once and keeps supporting the player.",
+      "notes": {
+        "87AEA4": "A nonzero subphase suppresses repeated arrival effects. The outer contact pass still runs.",
+        "87AEA6": "Set subphase one as a latch, no longer a table offset.",
+        "87AEAE": "Request a sixteen-tick shake with X = one and Y = four.",
+        "87AEB4": "Issue request $5D once.",
+        "87AEBD": "Correct integer Y from $0ACE to $0ACF for the normal route, retaining the fractional byte. A rider receives the positive one-pixel delta.",
+        "87AEC2": "Restore the parameter pair to $0060 and $0080.",
+        "87AECE": "Open the right camera bound to $0600. The left remains $0500.",
+        "87AED4": "Fix the vertical upper numerical bound at $0A00, matching the earlier lower bound.",
+        "87AED7": "Restore byte A. There is no slot release."
+      }
+    },
+    {
+      "at": "87AEDA",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of five unsigned Y bands with M16, X8 and Y8.",
+      "notes": {
+        "87AEDC": "Start at word offset zero. Y is the reload constant $10 in every band.",
+        "87AEE0": "Compare only the integer coordinate.",
+        "87AEE5": "At or above $1040 choose $0100.",
+        "87AEEE": "From $0F80 through $103F choose $0180.",
+        "87AEF7": "From $0C80 through $0F7F choose $0200.",
+        "87AF00": "From $0ACF through $0C7F choose $0100. Equality still moves one more pixel.",
+        "87AF04": "Below $0ACF select offset eight and retain the same reload value.",
+        "87AF06": "DBR $86 supplies five speed words at $86:D1A2, with offsets zero, two, four, six and eight.",
+        "87AF09": "Store the complete 8.8 speed.",
+        "87AF0B": "STY writes one byte despite M16.",
+        "87AF0D": "Restore M8 before the caller tests both velocity bytes."
+      }
+    },
+    {
+      "at": "87AF10",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Qualify the player and correct the integer anchor before any motion.",
+      "notes": {
+        "87AF13": "Mask out bit seven of $0BCF. Any surviving bit permits the geometric tests.",
+        "87AF15": "With no qualifying bits, return in byte mode.",
+        "87AF17": "All bounds and the final contact store use M16.",
+        "87AF1C": "The X limits are hard-coded world coordinates.",
+        "87AF1F": "Reject X below $0520.",
+        "87AF24": "Reject X at or above $05DF. Accepted X is 1312 through 1502, inclusive.",
+        "87AF29": "Add 45 to the platform's integer Y.",
+        "87AF2F": "Reject the player if integer Y exceeds the result.",
+        "87AF34": "Subtract nineteen to get the top surface.",
+        "87AF37": "Save that value in absolute scratch $0000.",
+        "87AF3E": "Use player integer Y plus thirteen as the lower contact point.",
+        "87AF42": "Subtract the saved surface.",
+        "87AF45": "A borrow rejects player Y below elevator Y minus 32 in this route's coordinate range.",
+        "87AF47": "Negate penetration and add it back to player integer Y. No velocity or direction test occurs here.",
+        "87AF4F": "Place the integer anchor at elevator Y minus 32. The fractional byte at $0BAF survives.",
+        "87AF55": "Set bit two in the player word without clearing other bits.",
+        "87AF58": "Store word $0004 at +$2C, also zeroing +$2D. The earlier clear and later tests only use the low byte.",
+        "87AF5A": "Return from every word-width branch with M8."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply only integer platform deltas when contact survived.",
+      "notes": {
+        "82C70E": "Save processor status.",
+        "82C714": "Subtract the pre-dispatch X snapshot.",
+        "82C71A": "The route keeps X fixed, so this normally adds zero.",
+        "82C720": "Subtract the earlier integer Y, allowing one- or two-pixel displacement even at fractional speed.",
+        "82C726": "Apply the result to the already corrected player anchor.",
+        "82C72B": "Restore caller widths."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the elevator's presentation tail.",
+      "notes": {
+        "82C72C": "The elevator entered this helper with M8 and X8."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Expanded camera test used before every active phase.",
+      "notes": {
+        "828073": "Use the horizontal camera word.",
+        "82807A": "Require unsigned X minus camera X plus 64 below 384.",
+        "82807D": "Carry set short-circuits the vertical check.",
+        "828082": "Use the vertical camera word.",
+        "828089": "Require unsigned Y minus camera Y plus 64 below 352.",
+        "82808C": "Restore byte A without changing the carry returned to $87:AE02."
+      }
+    },
+    {
+      "at": "848014",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the elevator's stage-local command after the shared absolute-offset clear.",
+      "notes": {
+        "848018": "Double the command byte. Command zero supplies zero with carry clear.",
+        "84801F": "Install bank $84 as DBR, saving the old register.",
+        "848023": "Use a zero direct page while resolving the map command.",
+        "848025": "For stage $07 the directory offset byte is $A7 at $84:B8A9.",
+        "848028": "Add the doubled command to the stage offset.",
+        "84802C": "Read the low byte of the word at $84:B949.",
+        "848034": "The completed pointer in $20..$21 addresses $84:C866."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted actor sweep when $1F15 is nonzero.",
+      "notes": {
+        "80D267": "Inspect the actor scheduling flag.",
+        "80D26A": "Zero takes the ordinary sweep.",
+        "80D26C": "The restricted sweep does not advance a positive slot.",
+        "80D26F": "Skip the ordinary sweep."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scheduler call.",
+      "notes": {
+        "80D271": "Process the regular actor bank."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive records can still receive a presentation pass.",
+      "notes": {
+        "80D530": "Check the previous presentation flag.",
+        "80D532": "Skip the call when bit seven is clear.",
+        "80D534": "Only the presentation helper runs here.",
+        "80D53B": "Advance by one regular slot."
+      }
+    },
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default data bank on startup.",
+      "notes": {
+        "80801B": "Load the bank for ordinary absolute data reads.",
+        "80801E": "DBR becomes $86. The elevator's world-data reads rely on this bank."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Elevator direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker. The initial value one qualifies for the normal sweep and is skipped in the restricted pass.",
+      "refs": [
+        "80DDA0",
+        "80D50A",
+        "80D529"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary entry selector. The common initializer writes two for an active record.",
+      "refs": [
+        "87ADD8",
+        "87ADDC"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase offsets zero, two and four select boarding, ascent and settlement.",
+      "refs": [
+        "87AE0A",
+        "87AE27",
+        "87AE99"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Movement table offset zero, two or four during ascent. In phase four this becomes the zero or nonzero arrival latch.",
+      "refs": [
+        "87AE62",
+        "87AE73",
+        "87AE78",
+        "87AE9B",
+        "87AEA2",
+        "87AEA6"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "X fraction. The route initializer replaces only the adjacent integer word.",
+      "refs": [
+        "87ADF1"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The spawn marker is $0500 and the fixed route center is $0580.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "87ADF1",
+        "82C711"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction. The ascent subtracts 8.8 velocities from the packed coordinate and both endpoint writes retain this byte.",
+      "refs": [
+        "87ADF6",
+        "87AE9D",
+        "87AEBD"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, forced initially to $1180 and on arrival to $0ACF.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "87ADF6",
+        "87AEE0",
+        "87AEBD",
+        "87AF26",
+        "82C71D"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type ID $3D produces byte offset $7A in the regular actor table.",
+      "refs": [
+        "80DD8A",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter zero, unused by this controller's branch logic.",
+      "refs": [
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Admission record pointer. Placement index 31 corresponds to $7E:FA9D in the five-byte record pool.",
+      "refs": [
+        "80DDA7"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flag. The sweep clears the high bit before dispatch and the broader visibility helper updates the byte after the phase.",
+      "refs": [
+        "80D554",
+        "87AE17"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector zero, separate from the two state selectors.",
+      "refs": [
+        "87ADE0",
+        "87AE17"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive 8.8 Y speed. The five choices are $0100, $0180, $0200, $0100 and zero.",
+      "refs": [
+        "87AF09",
+        "87AE91",
+        "87AE93",
+        "87AE9D"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape pointer $D19E. Bank $86 holds zero offsets and half-extents 80 and 19. The rider check uses its own absolute X limits.",
+      "refs": [
+        "87ADFB",
+        "87AF1C",
+        "87AF34"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X copied by the normal sweep before dispatch.",
+      "refs": [
+        "80D54A",
+        "82C714"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y for the post-phase carry.",
+      "refs": [
+        "80D54E",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Contact scratch. Byte tests and clear use +$2C. On acceptance a word write sets +$2C to four and +$2D to zero.",
+      "refs": [
+        "87AE05",
+        "87AF58",
+        "87AE21",
+        "87AE0F"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Common slot parameter cleared during setup and then set to one by this actor. No local reader determines its wider effect.",
+      "refs": [
+        "87ADDC",
+        "87ADEA"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sixty eligible updates of pre-motion delay.",
+      "refs": [
+        "87AE37",
+        "87AE6D"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown to the next motor request. Starts at 64 and reloads on reaching zero.",
+      "refs": [
+        "87AE3D",
+        "87AE80",
+        "87AE86"
+      ]
+    },
+    {
+      "base": "Elevator direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initial reload 64 overwritten with 16 by every speed lookup, including the first.",
+      "refs": [
+        "87AE3B",
+        "87AE84",
+        "87AF0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Integer support surface Y computed as platform Y minus nineteen.",
+      "refs": [
+        "87AF37",
+        "87AF42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. Test against [$0520,$05DF), then add the platform's integer displacement on contact.",
+      "refs": [
+        "87AF19",
+        "82C717",
+        "82C71A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y. Qualification spans platform Y minus 32 through platform Y plus 45 inclusive in this route. Correct first, then carry.",
+      "refs": [
+        "87AF2C",
+        "87AF3A",
+        "87AF4F",
+        "82C723",
+        "82C726"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Any low-seven-bit flag enables this geometric contact test. Bit seven alone is insufficient.",
+      "refs": [
+        "87AF10",
+        "87AF13"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 2,
+      "meaning": "Set support bit $0004 via a word TSB. Other bits are preserved. There is no corresponding clear in the elevator.",
+      "refs": [
+        "87AF55"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X integer used for the pre-phase gate.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y integer used for the pre-phase gate.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Minimum camera X becomes $0500 on boarding.",
+      "refs": [
+        "87AE50"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Maximum camera X is $0500 during ascent and $0600 at the endpoint.",
+      "refs": [
+        "87AE56",
+        "87AECE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Minimum camera Y becomes $0A00 on boarding.",
+      "refs": [
+        "87AE5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Maximum camera Y becomes $0A00 at arrival.",
+      "refs": [
+        "87AED4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Upper vertical focus threshold in screen pixels changes to $0080 during ascent and $0060 at settlement.",
+      "refs": [
+        "87AE44",
+        "87AEC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E72",
+      "size": 2,
+      "meaning": "Lower vertical focus threshold in screen pixels changes to $00A0 during ascent and $0080 at settlement.",
+      "refs": [
+        "87AE4A",
+        "87AEC8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage $07 selects both the placement stream and the command-zero row.",
+      "refs": [
+        "80DB96",
+        "848025"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted actor sweep, which skips control for positive active markers.",
+      "refs": [
+        "80D267",
+        "80D26A"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$D1A2",
+      "size": 10,
+      "meaning": "Five consecutive little-endian words, indexed by even byte offset from zero through eight. The crossing test is unsigned and inclusive.",
+      "refs": [
+        "87AF06"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582D0",
+      "width": 2,
+      "target": "8597B6",
+      "use": "80DB9D",
+      "meaning": "The stage $07 stream starts at $85:97B6 and reaches the next stream at $85:9A16 after its repeated-column terminator.",
+      "bank": "85"
+    },
+    {
+      "at": "80F96D",
+      "width": 2,
+      "target": "80FAF8",
+      "use": "80D55A",
+      "meaning": "Type $3D selects the word at $80:F96D in the ordinary actor directory.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAF9",
+      "width": 3,
+      "target": "87ADD8",
+      "use": "80FAF8",
+      "meaning": "The bridge contains a 24-bit little-endian operand targeting the elevator entry."
+    },
+    {
+      "at": "87AE1B",
+      "width": 2,
+      "target": "87AE21",
+      "use": "87AE0C",
+      "meaning": "Wait for the first qualifying rider at phase offset $00.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE1D",
+      "width": 2,
+      "target": "87AE62",
+      "use": "87AE0C",
+      "meaning": "Delay and ascend at phase offset $02.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE1F",
+      "width": 2,
+      "target": "87AEA2",
+      "use": "87AE0C",
+      "meaning": "Settle once, then stay active at phase offset $04.",
+      "bank": "87"
+    },
+    {
+      "at": "87ADDD",
+      "width": 3,
+      "target": "82827D",
+      "use": "87ADDC",
+      "meaning": "Shared type initializer."
+    },
+    {
+      "at": "87ADFF",
+      "width": 3,
+      "target": "82806E",
+      "use": "87ADFE",
+      "meaning": "Expanded pre-dispatch camera bounds."
+    },
+    {
+      "at": "87AE08",
+      "width": 2,
+      "target": "87AF10",
+      "use": "87AE07",
+      "meaning": "Local contact correction before movement.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE14",
+      "width": 3,
+      "target": "82C70E",
+      "use": "87AE13",
+      "meaning": "Transfer integer displacement to a supported player."
+    },
+    {
+      "at": "87AE18",
+      "width": 3,
+      "target": "82808F",
+      "use": "87AE17",
+      "meaning": "Tail-call the broader presentation check."
+    },
+    {
+      "at": "87AE2C",
+      "width": 3,
+      "target": "848000",
+      "use": "87AE2B",
+      "meaning": "Map command zero on first contact."
+    },
+    {
+      "at": "87AE32",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87AE31",
+      "meaning": "Boarding request."
+    },
+    {
+      "at": "87AE67",
+      "width": 2,
+      "target": "87AE6D",
+      "use": "87AE64",
+      "meaning": "Count down at subphase offset $00.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE69",
+      "width": 2,
+      "target": "87AE76",
+      "use": "87AE64",
+      "meaning": "Begin ascent and fall through at subphase offset $02.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE6B",
+      "width": 2,
+      "target": "87AE80",
+      "use": "87AE64",
+      "meaning": "Continue ascent at subphase offset $04.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE7D",
+      "width": 3,
+      "target": "84A333",
+      "use": "87AE7C",
+      "meaning": "Default vertical shake on the first ascent step."
+    },
+    {
+      "at": "87AE8B",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87AE8A",
+      "meaning": "Repeated motor request."
+    },
+    {
+      "at": "87AE8F",
+      "width": 2,
+      "target": "87AEDA",
+      "use": "87AE8E",
+      "meaning": "Choose the vertical velocity and refresh the interval.",
+      "bank": "87"
+    },
+    {
+      "at": "87AE9E",
+      "width": 3,
+      "target": "82825D",
+      "use": "87AE9D",
+      "meaning": "Subtract the 8.8 speed from the packed Y coordinate."
+    },
+    {
+      "at": "87AEAF",
+      "width": 3,
+      "target": "84A33C",
+      "use": "87AEAE",
+      "meaning": "Custom vertical shake on arrival."
+    },
+    {
+      "at": "87AEB5",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87AEB4",
+      "meaning": "Arrival request."
+    },
+    {
+      "at": "84B949",
+      "width": 2,
+      "target": "84C866",
+      "use": "84802C",
+      "meaning": "Stage $07 command zero selects a map update script via the stage offset byte $A7.",
+      "bank": "84"
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Restricted scheduler branch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary scheduler branch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Position snapshots before regular actor dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Dispatch without snapshots for negative markers only.",
+      "bank": "80"
+    },
+    {
+      "at": "80D535",
+      "width": 3,
+      "target": "82808F",
+      "use": "80D534",
+      "meaning": "Restricted presentation pass."
+    },
+    {
+      "at": "87ADE5",
+      "width": 3,
+      "target": "848F07",
+      "use": "87ADE4",
+      "meaning": "Select the initial sequence with command byte zero."
+    }
+  ],
+  "gaps": [
+    "The module's HasRider checks a live, non-dying player with nonnegative vertical velocity, moving hitbox overlap and a one-pixel bottom tolerance. The native helper instead gates on $0BCF low bits and fixed integer windows. Its accepted Y range is 78 values wide. Engine-wide collision ordering and upstream player flags need a trace to determine which boundary cases are reachable.",
+    "Managed OnThink follows the delay and speed bands, but on the zero-speed call it assigns DestinationY immediately. With the default integer destination this discards any Y fraction and snaps one eligible call earlier than $87:AEBD. The managed arrival request still waits until the following call. Compare calls +1326 through +1328 with a nonzero starting fraction and a supported player.",
+    "The reviewed managed OnThink has no explicit equivalents of the native expanded camera gate, command-zero map update, focus and bound changes or two shake calls. Other engine services may supply parts of these behaviors. No whole-engine absence is inferred.",
+    "TryImport accepts a single stage-seven idle (0,0) or settled (4,1) record with primary two, matching placement and endpoint, zero velocity and no rider. It restores fractions. Saved-placement tests do not establish running ascent parity. The source comment about release on settlement is not a local native release condition. Contact continues to be recomputed in phase four.",
+    "The packaged row and three matching support source spans establish static provenance. They do not prove admission, runtime DBR under every caller, controller-only reachability, actual camera motion or rendered outcomes. No gameplay or engine execution was performed."
+  ]
+}

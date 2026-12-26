@@ -1,0 +1,512 @@
+{
+  "id": "x3-actor-21",
+  "game": "X3",
+  "title": "Mine impact signal triggers delayed foreground patches",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "docs/enemies/native/review/X3-GansekiMine.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMine.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage $00 type 3 ID $21 has seven subtype-zero placements, indices 61 through 67 at X 5760 and Y 720 through 1392 in steps of 112. A nonzero $7F:CD90 latches each already waiting slot independently. Nearby Ganseki Mines can set this byte on wall contact. After 33 countdown updates the slot requests four effects, applies foreground patch two and retires without rearming its source. Projecting all seven patches onto the initial stage gives 168 distinct writes and 112 changed map IDs. All 168 initial map IDs matched the package and every original and replacement material byte was zero. The initial stage layout, scene, block and collision pointers resolve to $35:F800, $38:8000, $16:8000 and $14:D000. Only scene IDs 9, 16, 23 and 29 decimal are touched. None repeat elsewhere in the initial layout.",
+  "gaps": [
+    "The package retains indices 57 through 63 in entities/entities.json as original_object. LevelEntityLoader calls AddObjectEvent. No dedicated X3 $21 binding was found in the roster or fallback. GansekiMine.ReverseAtWall handles shake and smoke without forwarding this shared byte. No live activation or C# replay was tested.",
+    "A mine is a verified writer, not a unique owner. Other writers, initialization order, slot pressure and camera admission can affect which placements react. No timing claim assumes all seven coexist. The unused five bytes at $04:DFF7 have no established incoming edge from this controller."
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy dispatch through the ROM mirror.",
+      "notes": {
+        "80DD20": "Byte widths from $00:DCC6. D advances in $40-byte steps from $0D18 through $1098.",
+        "80DD22": "Double ID $21.",
+        "80DD24": "Index the program-bank word at $FA2F plus $42."
+      }
+    },
+    {
+      "at": "80FBAC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Assigned bridge.",
+      "notes": {
+        "80FBAC": "Enter bank $04.",
+        "80FBB0": "Return to the scanner."
+      }
+    },
+    {
+      "at": "04DF93",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select a routine.",
+      "notes": {
+        "04DF93": "Read an unscaled even offset from +$01.",
+        "04DF95": "Six words before $DFA5. No local bound check."
+      }
+    },
+    {
+      "at": "04DFA5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a waiting slot.",
+      "notes": {
+        "04DFA5": "$02:E15C uses a five-byte row at $E28E plus five times (ID minus one). With DB $06, $E32E supplies damage one and HP five.",
+        "04DFAB": "Select submission offset $0C.",
+        "04DFAF": "Enter routine two.",
+        "04DFB1": "Clear the auxiliary state.",
+        "04DFB5": "Clear the shared byte even if another slot has set it.",
+        "04DFBB": "Initialize script zero."
+      }
+    },
+    {
+      "at": "04DFC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate routine six.",
+      "notes": {
+        "04DFC2": "A negative +$33 bypasses the decrement.",
+        "04DFC6": "Nonzero remaining delay also visits the signal test.",
+        "04DFC8": "Otherwise invoke the common response."
+      }
+    },
+    {
+      "at": "04DFCD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume waiting.",
+      "notes": {
+        "04DFCF": "Restore routine two.",
+        "04DFD1": "Test the signal immediately."
+      }
+    },
+    {
+      "at": "04DFD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate routine ten.",
+      "notes": {
+        "04DFD3": "Delegate to shared hurt handling."
+      }
+    },
+    {
+      "at": "04DFD8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the impact once.",
+      "notes": {
+        "04DFD8": "Read a global byte without comparing coordinates or subtype.",
+        "04DFDC": "Zero returns before submission.",
+        "04DFDE": "Check the display range using the old selector $0C.",
+        "04DFE4": "Seed 32. No decrement occurs here.",
+        "04DFE8": "Change the submission selector to eight.",
+        "04DFEC": "Restart script zero.",
+        "04DFF2": "Switch to routine four, independent of subsequent signal changes.",
+        "04DFF4": "Reset the auxiliary byte."
+      }
+    },
+    {
+      "at": "04DFFC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run the delayed effect and patch.",
+      "notes": {
+        "04DFFC": "Attempt submission each update. Its result does not gate the countdown.",
+        "04E000": "Decrement a byte from $20.",
+        "04E002": "Return through zero. The next decrement gives $FF and falls through.",
+        "04E006": "Issue the one-time request.",
+        "04E00C": "Seed scratch arguments. The fragment helper rewrites these bytes.",
+        "04E016": "Request index zero. $06:A69F plus four times $21 gives selectors one through four at $06:A723.",
+        "04E01C": "Request index one regardless of prior allocation.",
+        "04E022": "Request index two.",
+        "04E028": "Request index three.",
+        "04E02C": "Apply the map change even if all allocations failed.",
+        "04E02F": "Clear slot words at +$00, +$02 and +$0E. Entering $D928 skips the source rearm at $D917."
+      }
+    },
+    {
+      "at": "04E034",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Derive an origin from integer slot coordinates.",
+      "notes": {
+        "04E034": "Widen A only.",
+        "04E039": "Add signed -40 to X.",
+        "04E03C": "Pass X 5720 through absolute scratch.",
+        "04E042": "Add signed -24 to Y.",
+        "04E045": "Pass Y 696 through 1368 in steps of 112.",
+        "04E04B": "Narrow A.",
+        "04E04F": "Pass selector two to the relative patch reader. Target columns are 357 through 362 and starting rows 43, 50, 57, 64, 71, 78 and 85."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the submission selector in range.",
+      "notes": {
+        "02D65F": "Mark +$0E as $81.",
+        "02D661": "Force byte widths.",
+        "02D663": "Read +$12.",
+        "02D665": "Both observed selectors are nonnegative.",
+        "02D669": "Dispatch through bank-$02 words.",
+        "02D65B": "The in-range branch at $02:D654 arrives with word A from $02:D636 and byte indexes. SEP narrows A before the submission flag is loaded."
+      }
+    },
+    {
+      "at": "02D68E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Initial submission.",
+      "notes": {
+        "02D68E": "Selector $0C returns without queuing a slot."
+      }
+    },
+    {
+      "at": "02D6E3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed submission.",
+      "notes": {
+        "02D6E8": "Reject a full list at 32 entries.",
+        "02D6EA": "Double the count for word indexing.",
+        "02D6EF": "Append D at $0840 plus twice the count.",
+        "02D6F4": "Increment only on success."
+      }
+    },
+    {
+      "at": "07C8CA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mine in flight.",
+      "notes": {
+        "07C8CA": "Resolve terrain.",
+        "07C8D2": "Either low side bit branches to $C92B before the floor test."
+      }
+    },
+    {
+      "at": "07C95D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling mine.",
+      "notes": {
+        "07C95D": "Check terrain.",
+        "07C965": "The same side mask reaches the shared writer."
+      }
+    },
+    {
+      "at": "07C92B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the global pulse.",
+      "notes": {
+        "07C92D": "Request horizontal shake.",
+        "07C933": "Publish one to all waiting slots.",
+        "07C939": "Load two into the mine's own timer."
+      }
+    },
+    {
+      "at": "07C87A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End the pulse on the ordinary mine tail.",
+      "notes": {
+        "07C87A": "If reached on impact, decrement two to one immediately.",
+        "07C87C": "Return while nonzero.",
+        "07C880": "Clear the shared byte at zero without checking which mine set it."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve patch two from the stage directory.",
+      "notes": {
+        "02C411": "Save status and use byte widths for selector scaling.",
+        "02C418": "Double the selector before widening Y.",
+        "02C41F": "Set DB to $05.",
+        "02C423": "Select direct page zero.",
+        "02C424": "Widen A and indexes. Y already holds twice the selector.",
+        "02C42C": "Double the stage index.",
+        "02C42F": "Stage zero adds $001C to four.",
+        "02C433": "Read $05:E759, which points to $05:E7FE.",
+        "02C436": "Save the script pointer."
+      }
+    },
+    {
+      "at": "02C4C2",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Commit a map cell.",
+      "notes": {
+        "02C4C2": "Read the selected map word.",
+        "02C4C4": "Write at $7E:2800 plus the scene-relative index.",
+        "02C4C8": "Check display eligibility only after the write."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "$21 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte. Zero initializes, two waits, four counts down and retires.",
+      "refs": [
+        "04DF93",
+        "04DFAF",
+        "04DFF2"
+      ]
+    },
+    {
+      "base": "$21 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate in pixels.",
+      "refs": [
+        "04E036",
+        "04E039"
+      ]
+    },
+    {
+      "base": "$21 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate in pixels.",
+      "refs": [
+        "04E03F",
+        "04E042"
+      ]
+    },
+    {
+      "base": "$21 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Even display-list selector. $0C initially, $08 once signaled.",
+      "refs": [
+        "04DFAB",
+        "04DFE8",
+        "02D663"
+      ]
+    },
+    {
+      "base": "$21 slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown in actor dispatches. Zero is still waiting.",
+      "refs": [
+        "04DFE4",
+        "04E000",
+        "04E002"
+      ]
+    },
+    {
+      "base": "Mine slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side-contact mask $03 reaches the pulse writer from flight and rolling.",
+      "refs": [
+        "07C8CE",
+        "07C8D0",
+        "07C961",
+        "07C963"
+      ]
+    },
+    {
+      "base": "Mine slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Local pulse countdown. An uninterrupted impact normally decrements twice across two tails.",
+      "refs": [
+        "07C939",
+        "07C87A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Shared impact byte. Waiting slots read it without consuming it. Initialization or a mine tail can clear it.",
+      "refs": [
+        "04DFB5",
+        "04DFD8",
+        "07C933",
+        "07C880"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two consecutive origin words containing X minus 40 and Y minus 24.",
+      "refs": [
+        "04E03C",
+        "04E045"
+      ]
+    },
+    {
+      "base": "Patch $05:E7FE",
+      "offset": "+$01",
+      "size": 28,
+      "meaning": "After foreground header $01, four seven-byte commands use $8C, zero X, Y offsets 0/16/32/48 and relative sources $32/$3E/$4A/$56. Each writes six horizontal cells. Offset $1D terminates the list.",
+      "refs": [
+        "02C433",
+        "02C436",
+        "02C4C2",
+        "02C4C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA71",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBAC",
+      "use": "80DD24",
+      "meaning": "Type 3 ID $21 in the mirrored program bank."
+    },
+    {
+      "at": "80FBAD",
+      "width": 3,
+      "bank": "04",
+      "target": "04DF93",
+      "use": "80FBAC",
+      "meaning": "Long-call bridge."
+    },
+    {
+      "at": "04DF99",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFA5",
+      "use": "04DF95",
+      "meaning": "Setup."
+    },
+    {
+      "at": "04DF9B",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFD8",
+      "use": "04DF95",
+      "meaning": "Wait for a signal."
+    },
+    {
+      "at": "04DF9D",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFFC",
+      "use": "04DF95",
+      "meaning": "Delay and patch."
+    },
+    {
+      "at": "04DF9F",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFC0",
+      "use": "04DF95",
+      "meaning": "Response."
+    },
+    {
+      "at": "04DFA1",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFCD",
+      "use": "04DF95",
+      "meaning": "Resume."
+    },
+    {
+      "at": "04DFA3",
+      "width": 2,
+      "bank": "04",
+      "target": "04DFD3",
+      "use": "04DF95",
+      "meaning": "Hurt."
+    },
+    {
+      "at": "04DFDF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "04DFDE",
+      "meaning": "Initial range test."
+    },
+    {
+      "at": "04E017",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "use": "04E016",
+      "meaning": "First of four effect requests."
+    },
+    {
+      "at": "04E02D",
+      "width": 2,
+      "bank": "04",
+      "target": "04E034",
+      "use": "04E02C",
+      "meaning": "Compute patch origin."
+    },
+    {
+      "at": "04E030",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "04E02F",
+      "meaning": "Direct slot release."
+    },
+    {
+      "at": "04E050",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "04E04F",
+      "meaning": "Relative patch interpreter."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "Selector $0C."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Selector $08."
+    },
+    {
+      "at": "05E759",
+      "width": 2,
+      "bank": "05",
+      "target": "05E7FE",
+      "use": "02C433",
+      "meaning": "Stage zero, patch two. Data bank $05."
+    }
+  ]
+}

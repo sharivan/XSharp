@@ -1,0 +1,753 @@
+{
+  "id": "x2-pool-f653-02",
+  "game": "X2",
+  "title": "Type 1 ID $02, shared short-lived effects and the body explosion",
+  "summary": "The X2 USA type 1 ID $02 bridge is shared by the ordinary and restricted scans. No source placement for this ID was found in the type 1 event tuples. The verified producers allocate in the $1818 pool at runtime and select family $08, animation $05. Scriver requests a body explosion before its five fragment attempts, and a falling type 3 ID $41 body also calls this producer at its region exit. Cue requests precede allocation and can survive exhaustion. A separate masked producer can choose a cue and skip allocation independently. On the ordinary path the cursor starts without ticking. A zero visibility latch or a newly reached end marker stops it before another draw. The restricted path can redraw an ordinary value-one explosion without advancing it.",
+  "sources": [
+    "docs/scriver-port.md",
+    "XSharp.Enemies.X2/X2ExplosionControl.cs",
+    "XSharp.Enemies.X2/X2EnemyExplosion.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/X2ExplosionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass.",
+      "notes": {
+        "80D00A": "Forty records begin at $1818.",
+        "80D00D": "D becomes the current record base.",
+        "80D00E": "Use byte accumulator and index registers for dispatch.",
+        "80D012": "Skip inactive records.",
+        "80D016": "Clear bit seven from the previous visibility byte.",
+        "80D018": "Fetch local ID.",
+        "80D01C": "Double $02 to $04 for the program-bank word at $F657.",
+        "80D022": "Add the $20-byte stride.",
+        "80D028": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80F6E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect bridge.",
+      "notes": {
+        "80F6E5": "Call bank $01 in M8/X8 with D still pointing at the effect.",
+        "80F6E9": "Return to the active type 1 scan."
+      }
+    },
+    {
+      "at": "01E68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First eligible update.",
+      "notes": {
+        "01E691": "Any nonzero phase takes the continuation.",
+        "01E693": "Initialize the byte latch from zero to one.",
+        "01E695": "Read the player's +$11 byte from $09D8+$11.",
+        "01E698": "Keep bits four and five only.",
+        "01E69C": "Store those bits plus fixed bit two.",
+        "01E69E": "Draw selector zero.",
+        "01E6A0": "The creator supplied the animation number here and the family in +$16.",
+        "01E6A2": "Select the cursor without advancing it.",
+        "01E6A6": "Request visibility and drawing directly on initialization."
+      }
+    },
+    {
+      "at": "01E6AA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent eligible update.",
+      "notes": {
+        "01E6AA": "Observe the previous draw result after the pass removed bit seven.",
+        "01E6AC": "Zero skips the cursor advance and releases immediately.",
+        "01E6AE": "Advance, preserving caller status.",
+        "01E6B4": "Retire when the updated flag byte is negative.",
+        "01E6B6": "Only a surviving cursor requests another visibility test."
+      }
+    },
+    {
+      "at": "01E6BA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the record.",
+      "notes": {
+        "01E6BA": "Jump directly to $00:DB5C. The release bypasses event-link handling."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common body death producer.",
+      "notes": {
+        "08E0F0": "Save the incoming status for the common allocator tail.",
+        "08E0F3": "Request effect cue $23 before trying to allocate a record.",
+        "08E0FB": "Copy the dying body's integer X.",
+        "08E100": "Copy integer Y.",
+        "08E103": "Little-endian pair $0508 selects family $08 and cursor $05.",
+        "08E109": "Join the allocator after its alternative PHP."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Allocate a small record.",
+      "notes": {
+        "08E0BF": "The death path arrives with A16. Other producers also enter through $E0BE. Normalize X16 and A8.",
+        "08E0C3": "Try the first free type 1 record, returning M8/X16."
+      }
+    },
+    {
+      "at": "08E0C7",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a slot only after successful allocation.",
+      "notes": {
+        "08E0C7": "If the pool is full jump to PLP without writing the destination.",
+        "08E0C9": "Activate the free record as value one.",
+        "08E0CE": "Set type 1 ID $02.",
+        "08E0D4": "Copy the family byte.",
+        "08E0DA": "Copy the animation selector.",
+        "08E0DD": "Clear +$18.",
+        "08E0E5": "Copy only integer X. The fraction is retained.",
+        "08E0EB": "Copy only integer Y.",
+        "08E0EE": "Success reaches PLP in M16/X16, failure in M8/X16. Restore the incoming caller status."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the creator.",
+      "notes": {
+        "08E0EF": "RTL is width independent. The common body route restores M8/X8. The masked route through $E0BE can restore M16/X8."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Type 1 pool search.",
+      "notes": {
+        "00DA97": "Set M16/X16 before testing the whole first word.",
+        "00DA99": "First slot at $1818.",
+        "00DA9F": "Both active and phase bytes must be zero.",
+        "00DAA3": "Advance $20 bytes.",
+        "00DAAA": "Exclusive limit $1D18.",
+        "00DAAE": "Failure returns A=1 and Z clear with X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set M8 and Z with X16 still holding the free address."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release without clearing the full record.",
+      "notes": {
+        "00DB5E": "Clear active flag and phase.",
+        "00DB60": "Clear the next two bytes.",
+        "00DB62": "Clear visibility and animation flags. Fractions and later fields remain."
+      }
+    },
+    {
+      "at": "80D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass on the same type 1 records.",
+      "notes": {
+        "80D02F": "Reuse the ordinary pool.",
+        "80D033": "Enter dispatch M8/X8.",
+        "80D037": "Empty slots skip all work.",
+        "80D039": "A positive active byte bypasses logic. This includes value one from the common explosion producer.",
+        "80D03D": "Negative active records lose the high visibility bit before logic.",
+        "80D043": "Dispatch on the doubled ID through the same word used by the ordinary pass."
+      }
+    },
+    {
+      "at": "80D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted redraw and loop advance.",
+      "notes": {
+        "80D04A": "Positive active slots request a redraw only when +$0E has bit seven set.",
+        "80D04C": "Redraw without running the cursor or checking its end marker.",
+        "80D053": "Advance one $20-byte record.",
+        "80D059": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility window with wrapped 16-bit differences.",
+      "notes": {
+        "00D85E": "Integer X minus camera X.",
+        "00D868": "Reject if unsigned X difference plus 32 is at least 320.",
+        "00D86D": "Integer Y minus camera Y.",
+        "00D877": "Accept if unsigned Y difference plus 16 is below 256.",
+        "00D87B": "Clear the latch. The next eligible controller update then releases."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In-window path.",
+      "notes": {
+        "00D882": "Set $81 before checking available queue space.",
+        "00D886": "ID $02 installed selector zero.",
+        "00D88C": "Select the record queue by program-bank word."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero stores at most 32 addresses.",
+      "notes": {
+        "00D8B5": "A full queue skips insertion while leaving the visibility latch set.",
+        "00D8B7": "Scale the count to a two-byte offset.",
+        "00D8BC": "Store the record base taken from D.",
+        "00D8C1": "Advance count only on success."
+      }
+    },
+    {
+      "at": "08E0BE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Alternative request with prepared arguments.",
+      "notes": {
+        "08E0BE": "Save the caller status and join $E0BF without issuing a cue here. $08:E161 supplies M16/X8. Other callers enter with M8."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the effect cursor.",
+      "notes": {
+        "08C677": "Decrement the remaining duration before checking the marker.",
+        "08C679": "While time remains restore bank and flags without loading a new entry.",
+        "08C683": "Control entries are three bytes apart.",
+        "08C688": "Nonnegative current flags use the next entry directly.",
+        "08C68C": "Generic negative flags instead use a relative continuation. This effect exits when a newly loaded marker appears."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Select a control stream and load its current timer and flags.",
+      "notes": {
+        "08C694": "Retain the requested selector in global scratch.",
+        "08C697": "Read the family from this record.",
+        "08C6A1": "Form three times the byte family.",
+        "08C6A5": "Family eight uses the low word at $2F:A018.",
+        "08C6AD": "Read the pointer bank from the third byte.",
+        "08C6BD": "For selector five the relative word at $2F:A964 is $0028.",
+        "08C6BF": "Add base $A95A to get $A982.",
+        "08C6C1": "This is also the cursor advance join.",
+        "08C6C7": "Load duration.",
+        "08C6CD": "Load control flags including the end marker.",
+        "08C6D9": "Restore M8/X8 for these calls.",
+        "08C6B8": "Keep the low selector byte from the saved argument."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor helper return.",
+      "notes": {
+        "08C6DA": "Return after restoring the caller status."
+      }
+    },
+    {
+      "at": "03CDE0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One in-region body reaching the common producer.",
+      "notes": {
+        "03CDE5": "Type 3 ID $41 checks the player X threshold.",
+        "03CDEA": "A negative difference continues falling.",
+        "03CDEC": "Otherwise request the shared effect at the body position.",
+        "03CDF0": "Then release the falling body."
+      }
+    },
+    {
+      "at": "079005",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scriver death requests a body explosion first.",
+      "notes": {
+        "079005": "Request the type 1 effect before any fragments.",
+        "079029": "The loot decision follows the fragment calls.",
+        "07900B": "First of five separate fragment attempts in the same small pool.",
+        "07902D": "Release the parent."
+      }
+    },
+    {
+      "at": "80CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small-object pass.",
+      "notes": {
+        "80CF2F": "Read the type 1 control byte.",
+        "80CF32": "Zero chooses the ordinary scan.",
+        "80CF34": "A nonzero value requests restricted processing.",
+        "80CF37": "Both paths continue with the next pool."
+      }
+    },
+    {
+      "at": "80CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass call.",
+      "notes": {
+        "80CF39": "Invoke the full type 1 scan."
+      }
+    },
+    {
+      "at": "08E10B",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative producer with caller-supplied offsets, masks and cadence.",
+      "notes": {
+        "08E10B": "Save status. Some callers enter M16. The next instruction forces both registers to bytes.",
+        "08E113": "Only low-nibble zero permits a cue decision.",
+        "08E115": "One random draw selects between two cue requests.",
+        "08E126": "Test the caller's cadence mask against $09CC independently of that decision.",
+        "08E129": "Any shared set bit skips position sampling and allocation.",
+        "08E12D": "Draw and mask horizontal variation, with M16 restored by $08:CB42.",
+        "08E13A": "Parent integer X plus the caller's offset and masked sample.",
+        "08E144": "A separate draw supplies Y variation.",
+        "08E158": "Store the final Y coordinate.",
+        "08E15B": "Also uses family eight, selector five.",
+        "08E161": "Enter through the independent status save at $E0BE.",
+        "08E165": "Both the M8 skip and M16 spawn path restore incoming widths."
+      }
+    },
+    {
+      "at": "08E166",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the masked producer.",
+      "notes": {
+        "08E166": "RTL uses no width-sensitive operand."
+      }
+    },
+    {
+      "at": "01C994",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Example masked request in bank $01.",
+      "notes": {
+        "01C994": "Signed X offset minus four.",
+        "01C99A": "Y offset zero.",
+        "01C99D": "Use mask $0010 on each position draw.",
+        "01C9A8": "Test low four clock bits.",
+        "01C9AD": "Call the masked producer, which preserves status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The common producer increments zero to one. The restricted pass only dispatches active records with bit seven set.",
+      "refs": [
+        "08E0C9",
+        "80D010",
+        "80D035",
+        "80D039",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-update latch. Zero is required together with zero occupancy for the allocator to reuse the record.",
+      "refs": [
+        "00DA9C",
+        "01E68F",
+        "01E693",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction plus integer X. The allocator writes only +$05..06, leaving the existing fraction at +$04.",
+      "refs": [
+        "08E0E5",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction plus integer Y. The integer write does not replace +$07.",
+      "refs": [
+        "08E0EB",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local ID $02 in the small type 1 pool. Other tables can assign ID $02 to unrelated actors.",
+      "refs": [
+        "08E0CE",
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Animation selector from scratch $0005. The verified producers supply $05.",
+      "refs": [
+        "08E0DA",
+        "01E6A0"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility and redraw byte. The draw test stores $81 or zero. After the ordinary pass clears bit seven, an in-window predecessor leaves one.",
+      "refs": [
+        "80D016",
+        "80D048",
+        "01E6AA",
+        "00D87B",
+        "00D882",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control flags. Negative after advance releases the record before another draw.",
+      "refs": [
+        "08C6CD",
+        "01E6B2",
+        "01E6B4"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initialization copies player attributes masked to $30 and sets $04.",
+      "refs": [
+        "01E695",
+        "01E698",
+        "01E69C"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw-list selector, always cleared to zero here.",
+      "refs": [
+        "01E69E",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current duration. Only continuing visible updates decrement it.",
+      "refs": [
+        "08C677",
+        "08C6C7"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Control-stream offset. Selector five resolves via $2F:A95A plus $0028 to $2F:A982. Advance normally adds three.",
+      "refs": [
+        "08C681",
+        "08C683",
+        "08C6A9",
+        "08C6BD",
+        "08C6BF",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Producer-supplied family byte. Value $08 selects the triple at $2F:A018.",
+      "refs": [
+        "08E0D4",
+        "08C697",
+        "08C6A5"
+      ]
+    },
+    {
+      "base": "Type 1 effect D=$1818+$20*slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on successful allocation. No direct use in the ID $02 controller.",
+      "refs": [
+        "08E0DD"
+      ]
+    },
+    {
+      "base": "Global scratch",
+      "offset": "+$0000",
+      "size": 4,
+      "meaning": "Two integer position words used as prepared allocation input. In the masked producer they start as relative offsets.",
+      "refs": [
+        "08E0FB",
+        "08E100",
+        "08E141",
+        "08E158",
+        "08E0E2",
+        "08E0E8"
+      ]
+    },
+    {
+      "base": "Global scratch",
+      "offset": "+$0004",
+      "size": 4,
+      "meaning": "The masked route reads two randomization masks, then replaces the first with the family and selector bytes before allocation.",
+      "refs": [
+        "08E131",
+        "08E148",
+        "08E15E",
+        "08E106",
+        "08E0D1",
+        "08E0D7"
+      ]
+    },
+    {
+      "base": "Global scratch",
+      "offset": "+$0008",
+      "size": 1,
+      "meaning": "Mask applied to the clock byte to decide whether to spawn.",
+      "refs": [
+        "01C9AA",
+        "08E126"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F29",
+      "size": 1,
+      "meaning": "Type 1 pass switch, zero for full logic.",
+      "refs": [
+        "80CF2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00E9",
+      "size": 1,
+      "meaning": "Queue zero count, limited to 32 addresses at $0740.",
+      "refs": [
+        "00D8B0",
+        "00D8B5",
+        "00D8C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F657",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6E5",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $02 in the ordinary pass."
+    },
+    {
+      "at": "80F657",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6E5",
+      "use": "80D043",
+      "meaning": "Same little-endian word in the restricted pass."
+    },
+    {
+      "at": "80F6E6",
+      "width": 3,
+      "bank": "01",
+      "target": "01E68F",
+      "use": "80F6E5",
+      "meaning": "Long operand, including bank $01."
+    },
+    {
+      "at": "01E6A3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01E6A2",
+      "meaning": "Cursor selection uses the supplied family and animation bytes."
+    },
+    {
+      "at": "01E6A7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01E6A6",
+      "meaning": "Initial draw-window test."
+    },
+    {
+      "at": "01E6AF",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01E6AE",
+      "meaning": "Countdown and cursor advance."
+    },
+    {
+      "at": "01E6B7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01E6B6",
+      "meaning": "Surviving update draw-window test."
+    },
+    {
+      "at": "01E6BB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01E6BA",
+      "meaning": "Clear occupancy, phase and visibility words."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Find a free type 1 slot."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Draw selector zero for type 1 ID $02."
+    },
+    {
+      "at": "2FA018",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FA95A",
+      "use": "08C6A5",
+      "meaning": "Family eight table pointer. The low word and bank are read separately by $08:C6A5 and $08:C6AD."
+    },
+    {
+      "at": "03CDED",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "03CDEC",
+      "meaning": "Direct call from the falling block controller."
+    },
+    {
+      "at": "079006",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "079005",
+      "meaning": "Scriver death producer."
+    },
+    {
+      "at": "80CF35",
+      "width": 2,
+      "bank": "80",
+      "target": "80D02D",
+      "use": "80CF34",
+      "meaning": "Restricted type 1 scan."
+    },
+    {
+      "at": "80CF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D008",
+      "use": "80CF39",
+      "meaning": "Ordinary type 1 scan."
+    },
+    {
+      "at": "01C9AE",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "01C9AD",
+      "meaning": "Example cadence mask $0F. Both the cue and position gates use the low nibble."
+    },
+    {
+      "at": "08E162",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0BE",
+      "use": "08E161",
+      "meaning": "Alternative route to the common allocator."
+    }
+  ],
+  "gaps": [
+    "Control-only timer reads at $2F:A982 through $2F:A99D give 22 eligible visible updates before the negative marker. This includes the initial draw request. The count is not a guarantee of 22 consecutive display frames. The restricted pass can suspend logic, offscreen culling can shorten it, and a full queue can suppress a draw without clearing visibility.",
+    "X2ExplosionControl selects script five and tests the end marker after advancing. X2EnemyExplosion reapplies retained slot fractions and tests the same wrapped camera bounds. X2ExplosionTests contains six recorded cases totalling 132 states plus an offscreen test. Those tests were inspected and not executed here.",
+    "The hosted adapter uses previouslyVisible and the engine update scheduler. I did not establish equivalent handling of the restricted $1F29 scan, queue saturation, simultaneous pool contention or every masked producer. The listed call sites demonstrate allocation routes and do not prove in-game reachability or exhaust indirect callers. No rendering or audio comparison was performed.",
+    "The six direct JSL $08:E0BE call sites found in banks $00 through $08 all prepare $0508. The general handler reads those bytes from its record, so the observed pair need not constrain other callers. HunterBaseStudio's X2 runtime research describes a revision-specific symbol profile. These offsets were verified against X2 USA only."
+  ]
+}

@@ -1,0 +1,1566 @@
+{
+  "id": "x2-pool-fa37-0b",
+  "game": "X2",
+  "title": "Crystal Snail burst, capture latch and escape timing",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Projectile ID $0B is local to the eight-slot $FA37 table and has no separate level event. Crystal Snail is type 3 $1D at stage 06 index 125 and stage $0C index 2. A single random pattern selects up to three shots in reverse row order. An active shot runs its state, attempts contact if the shared capture latch is clear, optionally sweeps terrain and finally requests display. The latch feeds back into two boss decisions. During airborne capture, player Y receives the projectile integer Y before the next motion update. Even the second landing performs a final integration after entering hold. Only newly asserted input bits spend escape counts. Program-bank $80 labels use the LoROM mirror of $00. Absolute tables assume DBR $06. The ordinary scan snapshots integer positions before dispatch. With $1F26 active an alternate pass restricts logic to negative activity bytes. The burst sets activity to one, so freshly activated shots skip logic there. Neither the projectile clear routine nor the muzzle or flight setup resets fractional position bytes. Fractional carryover on slot reuse is therefore possible.",
+  "sources": [
+    "docs/bosses/review/crystal-snail/Projectiles.md",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailProjectile.cs",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Tests/X2CrystalSnailProjectileTests.cs",
+    "EnemyExtractor/RomImage.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the projectile records.",
+      "notes": {
+        "80D15C": "Select the first of eight slots.",
+        "80D15F": "TCD makes this slot the direct page.",
+        "80D160": "Restore both byte widths.",
+        "80D164": "Skip inactive slots.",
+        "80D166": "Dispatch the current projectile.",
+        "80D16C": "The global gate can divert the rest of the pass.",
+        "80D171": "Step through $40-byte records.",
+        "80D177": "Loop below $1518."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID dispatch.",
+      "notes": {
+        "80D1AE": "Save the previous integer X for terrain resolution.",
+        "80D1B2": "Save integer Y.",
+        "80D1B8": "Clear bit seven of the previous display byte.",
+        "80D1BA": "Load the projectile ID.",
+        "80D1BE": "Index the word table by twice the ID."
+      }
+    },
+    {
+      "at": "80FACF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Trap projectile veneer.",
+      "notes": {
+        "80FACF": "Call the bank $02 controller and return to the slot scan."
+      }
+    },
+    {
+      "at": "07BA97",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Boss attack marker.",
+      "notes": {
+        "07BA99": "Bit six takes priority over bit seven and triggers the burst.",
+        "07BA9B": "Without bit seven simply advance the script.",
+        "07BA9D": "The remaining terminal case resets the boss action and substate."
+      }
+    },
+    {
+      "at": "07BAA2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the shot request before allocation.",
+      "notes": {
+        "07BAA4": "Notify the shared service even when the projectile pool is full.",
+        "07BAA8": "Call the burst constructor once.",
+        "07BAAB": "Advance the boss script after the burst."
+      }
+    },
+    {
+      "at": "07BEC7",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a four-byte row and attempt up to three projectile allocations.",
+      "notes": {
+        "07BEC7": "Widen indexes to retain both slot address and ordinal.",
+        "07BEC9": "One random draw covers this entire burst.",
+        "07BECD": "Keep the low two bits.",
+        "07BED1": "Save four times the pattern in absolute scratch.",
+        "07BED4": "Start at row byte two, skipping byte three.",
+        "07BED7": "Request a $40-byte projectile slot. A returns narrow and X wide.",
+        "07BEDB": "Stop at the first failed allocation without rolling back earlier shots.",
+        "07BEDD": "Mark the slot active.",
+        "07BEE2": "Set ID $0B.",
+        "07BEE7": "Copy caller flags from +$39.",
+        "07BEEF": "Word BIT sees facing in bit six of the high byte at +$39.",
+        "07BEF1": "If clear keep -37 pixels, else use +37.",
+        "07BEF8": "Store the muzzle X word.",
+        "07BEFD": "Copy the boss integer Y.",
+        "07BF02": "Save the ordinal.",
+        "07BF05": "Zero the hidden accumulator high byte before transferring into wide Y.",
+        "07BF0B": "Index the row by pattern base plus current ordinal.",
+        "07BF0C": "Fetch a direction selector, zero to three.",
+        "07BF0F": "Store the projectile subtype.",
+        "07BF14": "Iterate downward through zero.",
+        "07BF16": "Restore byte indexes on both exits."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Bounded projectile allocation.",
+      "notes": {
+        "00DB1C": "Widen both register classes.",
+        "00DB1E": "Start at $1318.",
+        "00DB21": "Require a zero leading word for a free slot.",
+        "00DB24": "The shared success path retains X and sets Z.",
+        "00DB28": "Advance one record.",
+        "00DB2F": "Stop at $1518 exclusive.",
+        "00DB33": "On exhaustion return one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free projectile slot.",
+      "notes": {
+        "00DAFF": "Set M and Z while leaving X wide."
+      }
+    },
+    {
+      "at": "02D9AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main projectile phase dispatch.",
+      "notes": {
+        "02D9AF": "Use offsets 0, 2 and 4 as byte offsets into the three program-bank words."
+      }
+    },
+    {
+      "at": "02D9B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test material at the spawn point.",
+      "notes": {
+        "02D9B8": "Clear both contact sample offsets.",
+        "02D9BC": "Read material at the current center.",
+        "02D9C2": "Only unsigned values below $33 enter flight initialization.",
+        "02D9C4": "Remove immediately on rejection."
+      }
+    },
+    {
+      "at": "02D9C8",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a flying trap.",
+      "notes": {
+        "02D9CA": "Select active phase two.",
+        "02D9CC": "Set the contact eligibility byte to two.",
+        "02D9D2": "Store the shared selector byte.",
+        "02D9DA": "Combine common flags with the inherited facing.",
+        "02D9DC": "Clear display class.",
+        "02D9E7": "Twice-shifted subtype indexes a four-byte velocity row.",
+        "02D9E8": "Read horizontal speed magnitude.",
+        "02D9ED": "Facing set preserves positive speed. Otherwise negate the word.",
+        "02D9F3": "Save signed horizontal velocity.",
+        "02D9F8": "Save native upward velocity.",
+        "02D9FD": "Use the flight descriptor at DBR:$DEDE.",
+        "02DA03": "Read the acceleration byte from the same direction index.",
+        "02DA06": "All four entries give sixteen.",
+        "02DA08": "Clear horizontal acceleration, contact flags, terrain suppression and direct damage.",
+        "02DA12": "Arm a 240-move lifetime.",
+        "02DA16": "Set group $30.",
+        "02DA18": "Write the same value to the response byte.",
+        "02DA1C": "Start script zero.",
+        "02DA20": "Request display without integrating on this visit."
+      }
+    },
+    {
+      "at": "02DA24",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Active state, contact, terrain and display in order.",
+      "notes": {
+        "02DA26": "Execute one of six handlers before the contact checks.",
+        "02DA2C": "A nonzero global latch skips further capture attempts.",
+        "02DA2E": "Test contact. The helper also requires nonzero +$27.",
+        "02DA32": "No accepted hit leaves the current state alone.",
+        "02DA36": "Select capture mode eight.",
+        "02DA38": "Reset the capture substate.",
+        "02DA3A": "Publish eight in the shared latch.",
+        "02DA3D": "Clear the response byte and contact eligibility.",
+        "02DA41": "Request player capture.",
+        "02DA47": "Suppress terrain while +$37 is nonzero.",
+        "02DA49": "Update terrain after the state and contact logic.",
+        "02DA4D": "Request display last."
+      }
+    },
+    {
+      "at": "02DA5D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flight first tests the previous ground flag.",
+      "notes": {
+        "02DA61": "A clear ground bit permits wall tests.",
+        "02DA65": "Floor selects mode two, winning ties against walls."
+      }
+    },
+    {
+      "at": "02DA68",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the first wall bit.",
+      "notes": {
+        "02DA6A": "If absent test the remaining side.",
+        "02DA6E": "Bit zero selects mode four."
+      }
+    },
+    {
+      "at": "02DA71",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the second wall bit.",
+      "notes": {
+        "02DA73": "No collision allows free motion.",
+        "02DA77": "Bit one selects mode six."
+      }
+    },
+    {
+      "at": "02DA7A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free flight.",
+      "notes": {
+        "02DA7A": "Subtract acceleration before integrating both velocity words.",
+        "02DA7E": "Advance the script.",
+        "02DA82": "Spend exactly one lifetime count on this path.",
+        "02DA84": "Continue while nonzero.",
+        "02DA88": "Select main phase four on exhaustion."
+      }
+    },
+    {
+      "at": "02DC1B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the selected impact mode.",
+      "notes": {
+        "02DC1B": "Save mode two, four or six.",
+        "02DC1D": "Reset the local impact latch.",
+        "02DC1F": "Disable capture eligibility.",
+        "02DC21": "Set terrain suppression. Position correction waits until the next dispatch."
+      }
+    },
+    {
+      "at": "02DA8B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Floor impact.",
+      "notes": {
+        "02DA8D": "Subsequent visits inspect the marker.",
+        "02DA8F": "Mark the first visit complete.",
+        "02DA96": "Add eight to integer Y low byte only, leaving $09 unchanged.",
+        "02DA9A": "Start script two."
+      }
+    },
+    {
+      "at": "02DA9F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Floor impact lifetime.",
+      "notes": {
+        "02DAA1": "Nonterminal markers only advance the script.",
+        "02DAA5": "A terminal marker selects retirement.",
+        "02DAA7": "Advance even after choosing retirement."
+      }
+    },
+    {
+      "at": "02DAAC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First wall impact.",
+      "notes": {
+        "02DAAE": "Branch on later visits.",
+        "02DAB0": "Mark setup complete.",
+        "02DAB4": "Set facing bit six.",
+        "02DABB": "Add eight to integer X low byte without carry propagation.",
+        "02DABF": "Start script three."
+      }
+    },
+    {
+      "at": "02DAC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First wall lifetime.",
+      "notes": {
+        "02DAC6": "Nonnegative markers continue.",
+        "02DACA": "Mark retirement on a negative marker.",
+        "02DACC": "Advance the current script."
+      }
+    },
+    {
+      "at": "02DAD1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite wall impact.",
+      "notes": {
+        "02DAD3": "Branch on later visits.",
+        "02DAD5": "Mark setup complete.",
+        "02DAD9": "Clear facing bit six.",
+        "02DAE0": "Add $F8 to integer X low byte, a wrapping subtraction of eight.",
+        "02DAE4": "Start script three."
+      }
+    },
+    {
+      "at": "02DAE9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite wall lifetime.",
+      "notes": {
+        "02DAEB": "Nonnegative markers continue.",
+        "02DAEF": "Select retirement on a terminal marker.",
+        "02DAF1": "Advance the script."
+      }
+    },
+    {
+      "at": "02DAF6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check for interrupted capture before every nested state.",
+      "notes": {
+        "02DAF9": "A nonzero global aborts capture.",
+        "02DB00": "Zero masked player HP also aborts.",
+        "02DB07": "Continue unless player state is $0E.",
+        "02DB0B": "Interrupted capture selects shatter mode $0A.",
+        "02DB0D": "Clear the shared latch immediately. This branch skips the normal escape service."
+      }
+    },
+    {
+      "at": "02DB11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nested capture dispatch.",
+      "notes": {
+        "02DB13": "Byte offsets 0, 2, 4 and 6 select attachment, growth, bounce and hold."
+      }
+    },
+    {
+      "at": "02DB1E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Attach to the player.",
+      "notes": {
+        "02DB20": "Select growth for the next visit.",
+        "02DB22": "Allow the terrain sweep.",
+        "02DB29": "Save only the player facing bit.",
+        "02DB33": "Keep the low six flag bits and replace the top two with the masked facing.",
+        "02DB37": "Increase vertical acceleration to 64.",
+        "02DB3E": "Copy integer player X, preserving the projectile fraction.",
+        "02DB43": "Copy integer player Y. The prior speed is still present.",
+        "02DB48": "Switch the descriptor to DBR:$A153.",
+        "02DB4E": "Begin script one."
+      }
+    },
+    {
+      "at": "02DB53",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Choose hold or bounce at the growth marker.",
+      "notes": {
+        "02DB55": "A clear high bit skips directly to script advancement.",
+        "02DB59": "Send the completion request.",
+        "02DB61": "Default to fifty escape inputs.",
+        "02DB63": "Suppress terrain by default.",
+        "02DB69": "A floor flag keeps the default hold state.",
+        "02DB6D": "Without a floor clear both velocity words.",
+        "02DB75": "Replace the count with two landings.",
+        "02DB77": "Enable the sweep in air.",
+        "02DB7B": "Select step six on ground or four in air.",
+        "02DB7D": "Advance the script last."
+      }
+    },
+    {
+      "at": "02DB82",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Bounce and update the player anchor.",
+      "notes": {
+        "02DB86": "Skip bounce response without a floor flag.",
+        "02DB8A": "Request a thirty-count shake.",
+        "02DB96": "Logically halve the negated 16-bit vertical speed.",
+        "02DB97": "Store the rebound before acceleration.",
+        "02DB9B": "Spend one landing.",
+        "02DB9D": "A remaining landing continues to the movement step.",
+        "02DBA1": "At zero select hold step six.",
+        "02DBA5": "Reload fifty escape inputs.",
+        "02DBA7": "Suppress terrain from this visit onward.",
+        "02DBAD": "Copy crystal Y to the player before movement even on the transition into hold.",
+        "02DBB2": "Accelerate and integrate once more.",
+        "02DBB6": "Tail-jump to the high-byte speed limit."
+      }
+    },
+    {
+      "at": "02DC24",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bound downward speed after integration.",
+      "notes": {
+        "02DC28": "Test the sign of the wrapped byte subtraction $FB minus the speed high byte.",
+        "02DC2A": "For ordinary downward speeds beyond the threshold write $FB to the high byte only, retaining the fraction."
+      }
+    },
+    {
+      "at": "02DBB9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow X and spend newly pressed input edges.",
+      "notes": {
+        "02DBBE": "Copy the player integer X word at the start of every hold update.",
+        "02DBC0": "Load the complete two-byte mapped input edge word.",
+        "02DBC5": "SEP preserved the word zero result. No edge leaves the count unchanged.",
+        "02DBC7": "Increment only +$05, so the nudge wraps within the integer low byte.",
+        "02DBC9": "Spend one count regardless of how many bits were set.",
+        "02DBCB": "Continue until fifty qualifying visits have elapsed.",
+        "02DBCF": "Select shatter for the next update.",
+        "02DBD1": "Release the shared latch.",
+        "02DBD4": "Call the successful escape service."
+      }
+    },
+    {
+      "at": "02DBD9",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Shatter into small-pool fragments.",
+      "notes": {
+        "02DBDB": "Start at eight and include zero for nine attempts.",
+        "02DBDE": "Use the separate $1818 scene pool, not the projectile allocator.",
+        "02DBE2": "Stop on the first unavailable slot.",
+        "02DBE4": "Activate a successful slot.",
+        "02DBE9": "Set small-object ID $2B.",
+        "02DBEC": "Draw a random bit for this successful fragment.",
+        "02DBF7": "Store subtype $B4 or $B5.",
+        "02DBFC": "Copy the trap flags.",
+        "02DC03": "Copy integer X.",
+        "02DC08": "Copy integer Y.",
+        "02DC0E": "Iterate through zero.",
+        "02DC10": "Restore byte indexes.",
+        "02DC14": "Retire even if allocation stopped early."
+      }
+    },
+    {
+      "at": "02DC17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile retirement.",
+      "notes": {
+        "02DC17": "Tail-call the projectile slot clearing service."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear projectile state.",
+      "notes": {
+        "00DB69": "Reset activity and phase.",
+        "00DB6B": "Clear mode and nested step.",
+        "00DB6D": "Clear range and marker.",
+        "00DB6F": "Clear the extra pair at +$2C."
+      }
+    },
+    {
+      "at": "08DBC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request player capture.",
+      "notes": {
+        "08DBCB": "Set $0A07 to eight.",
+        "08DBD0": "Request state $96.",
+        "08DBD5": "Clear bit seven in $0A7D.",
+        "08DBD8": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DBD9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to projectile processing.",
+      "notes": {
+        "08DBD9": "Continue with the terrain gate."
+      }
+    },
+    {
+      "at": "08DC55",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request release after fifty input edges.",
+      "notes": {
+        "08DC5A": "Request $88 in $0A7B.",
+        "08DC5F": "Clear bit seven of $0A7D.",
+        "08DC62": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DC63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after normal escape.",
+      "notes": {
+        "08DC63": "Continue with the shatter transition."
+      }
+    },
+    {
+      "at": "07B6E2",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Boss decision influenced by the capture latch.",
+      "notes": {
+        "07B6E5": "A nonzero latch jumps straight to selector six.",
+        "07B6EA": "A separate zero global can divert the normal decision.",
+        "07B6F0": "Boss HP below ten also selects six.",
+        "07B6F4": "Sample the random state.",
+        "07B6FA": "A nonzero low pair keeps selector two.",
+        "07B6FC": "Choose six.",
+        "07B6FF": "Store the selected boss step.",
+        "07B703": "The timer still runs after choosing six.",
+        "07B709": "Reload thirty on expiry.",
+        "07B711": "A zero random pair re-enters the write of six.",
+        "07B717": "A local count of four or higher also forces six.",
+        "07B71B": "Otherwise overwrite the step with fourteen."
+      }
+    },
+    {
+      "at": "07B92D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Boss target angle adjustment.",
+      "notes": {
+        "07B930": "Skip the adjustment while the capture latch is set.",
+        "07B934": "Another local flag can suppress it independently.",
+        "07B93A": "Otherwise add three to the scratch direction.",
+        "07B941": "Skip subtraction below 32.",
+        "07B945": "Store the wrapped angle.",
+        "07B94B": "Compare the result with the local target angle."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned byte accelerations to signed velocity words.",
+      "notes": {
+        "00D91F": "Use only the vertical acceleration byte.",
+        "00D922": "Subtract speed from acceleration and negate to obtain speed minus acceleration.",
+        "00D928": "Store the new upward velocity.",
+        "00D92D": "Use only horizontal acceleration.",
+        "00D936": "Store the new X velocity.",
+        "00D938": "Enter common motion code."
+      }
+    },
+    {
+      "at": "08DFA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a landing shake.",
+      "notes": {
+        "08DFAE": "Select one in Y.",
+        "08DFB0": "Forward A unchanged to the request writer."
+      }
+    },
+    {
+      "at": "08DFB5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Write the landing shake request.",
+      "notes": {
+        "08DFB5": "Copy the thirty-count request.",
+        "08DFB8": "Store three.",
+        "08DFBB": "Store one in both selectors.",
+        "08DFC6": "Set bit one in the global request mask.",
+        "08DFC9": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DFCA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the rebound calculation.",
+      "notes": {
+        "08DFCA": "Continue with the velocity word."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check contact eligibility.",
+      "notes": {
+        "08D754": "Read projectile eligibility with byte A and word X.",
+        "08D756": "Zero returns immediately even when the global capture latch has just cleared."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Ineligible contact.",
+      "notes": {
+        "08D7D0": "Restore both byte widths.",
+        "08D7D2": "Return zero."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate one of forty small-object records.",
+      "notes": {
+        "00DA97": "Widen both registers.",
+        "00DA99": "Begin at $1818.",
+        "00DA9C": "Check activity and phase as one word.",
+        "00DA9F": "A zero word returns this address.",
+        "00DAA3": "Move to the next record at stride $20.",
+        "00DAAA": "Continue below $1D18 exclusive.",
+        "00DAAE": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the signed velocities into two 24-bit positions.",
+      "notes": {
+        "00D9B4": "Add horizontal velocity to fraction and integer low byte.",
+        "00D9BC": "Test the sign of velocity without disturbing the carry.",
+        "00D9C1": "Add zero or minus one with the retained carry to the X high byte.",
+        "00D9CA": "Subtract positive-up velocity from the Y coordinate.",
+        "00D9D3": "Check the vertical sign while retaining the borrow.",
+        "00D9DC": "Finish the high-byte subtraction with sign extension.",
+        "00D9E1": "Restore saved status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from both forms of projectile movement.",
+      "notes": {
+        "00D9E2": "Resume flight script or bounce limiting."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate projectile scan.",
+      "notes": {
+        "80D17E": "Use the same pool.",
+        "80D181": "Install D while A is still wide.",
+        "80D186": "Skip empty slots.",
+        "80D188": "Positive slots skip logic.",
+        "80D18A": "Negative slots enter the shared dispatch after the position snapshot.",
+        "80D18D": "Recheck the alternate gate."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Positive slots during the alternate pass.",
+      "notes": {
+        "80D18F": "Check display status before skipping to the gate."
+      }
+    },
+    {
+      "at": "80D197",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck the alternate scan gate.",
+      "notes": {
+        "80D19A": "If clear, resume ordinary iteration after the current slot.",
+        "80D19F": "Otherwise advance by the same $40-byte stride.",
+        "80D1A5": "Continue until $1518."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1318 through $1517",
+      "size": 512,
+      "meaning": "Eight $40-byte records. Allocation tests a zero leading word. The scan uses the activity byte.",
+      "refs": [
+        "00DB1E",
+        "00DB21",
+        "00DB28",
+        "00DB2C",
+        "80D15C",
+        "80D162",
+        "80D171",
+        "80D174"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Copied flags. BIT on the word at +$38 reads bit six here to select a muzzle offset of plus or minus 37.",
+      "refs": [
+        "07BEE5",
+        "07BEEF",
+        "07BEF1"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Selector six takes priority during capture, subject to the timer override.",
+      "refs": [
+        "07B6FC",
+        "07B6FF",
+        "07B71B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Decision timer spent after the capture test. It reloads to thirty and may override the immediate choice.",
+      "refs": [
+        "07B703",
+        "07B709",
+        "07B711",
+        "07B717"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local direction compared with the adjusted or unadjusted scratch direction according to the capture latch and +$35.",
+      "refs": [
+        "07B932",
+        "07B93A",
+        "07B94B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Burst row offset zero, four, eight or twelve. Reused as scratch for the facing bit during capture.",
+      "refs": [
+        "07BED1",
+        "07BF08",
+        "02DB29",
+        "02DB30"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$C634",
+      "size": 16,
+      "meaning": "Four records at stride four. Ordinals two through zero select directions (2,1,0), (3,2,1), (0,3,2) or (1,0,3). The final $FF of each record is skipped.",
+      "refs": [
+        "07BED4",
+        "07BF0C",
+        "07BF14"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$DEE8",
+      "size": 16,
+      "meaning": "Four pairs of horizontal magnitude and upward velocity in units of 1/256 pixel per update. The pairs are (256,1024), (512,768), (768,512) and (1280,256).",
+      "refs": [
+        "02D9E7",
+        "02D9E8",
+        "02D9F5"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$DEF8",
+      "size": 4,
+      "meaning": "One unsigned acceleration byte per selector, all sixteen.",
+      "refs": [
+        "02DA01",
+        "02DA03"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The burst activates the slot by incrementing the leading zero. Retirement clears activity and phase together.",
+      "refs": [
+        "07BEDD",
+        "80D162",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase offsets zero for initialization, two for active and four for cleanup.",
+      "refs": [
+        "02D9AD",
+        "02D9CA",
+        "02DA88",
+        "02DC14"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets zero for flight, two for floor, four and six for walls, eight for capture and ten for shatter.",
+      "refs": [
+        "02DA24",
+        "02DA36",
+        "02DC1B",
+        "02DB0B",
+        "02DBCF"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Single-use impact latch or nested capture step zero, two, four or six.",
+      "refs": [
+        "02DA38",
+        "02DB11",
+        "02DB20",
+        "02DB7B",
+        "02DBA1",
+        "02DC1D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Wall offsets and the hold nudge affect only the low byte, unlike the initial muzzle and player copies.",
+      "refs": [
+        "07BEF8",
+        "02DABB",
+        "02DAE0",
+        "02DB3E",
+        "02DBBE",
+        "02DBC7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Floor impact adds eight to its low byte. Bounce reads the word before integration for the player anchor.",
+      "refs": [
+        "07BEFD",
+        "02DA96",
+        "02DB43",
+        "02DBAB"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0B within the $FA37 projectile table.",
+      "refs": [
+        "07BEE2",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction zero to three. Scales by four for the velocity pair and by one for acceleration.",
+      "refs": [
+        "07BF0F",
+        "02D9E0",
+        "02DA01"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker sign controls impact retirement and completion of the growth script.",
+      "refs": [
+        "02DA9F",
+        "02DAC4",
+        "02DAE9",
+        "02DB53"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Combined flags. Facing bit six signs horizontal velocity, changes on wall contact and adopts the player bit on capture.",
+      "refs": [
+        "07BEE7",
+        "02D9DA",
+        "02D9EB",
+        "02DAB4",
+        "02DAD9",
+        "02DB33"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, cleared before the first airborne bounce.",
+      "refs": [
+        "02D9F3",
+        "02DB6D",
+        "00D930",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. The airborne path starts at zero and applies a logical half of the negated word on rebound. The post-motion limit changes only the high byte.",
+      "refs": [
+        "02D9F8",
+        "02DB6F",
+        "02DB97",
+        "02DC2A",
+        "00D922",
+        "00D928"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration sixteen in flight and 64 during capture.",
+      "refs": [
+        "02DA06",
+        "02DB37",
+        "00D91D",
+        "00D91F"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration is zero throughout this controller.",
+      "refs": [
+        "02DA08",
+        "00D92B",
+        "00D92D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor offset $DEDE during flight and $A153 after attachment.",
+      "refs": [
+        "02D9FA",
+        "02D9FD",
+        "02DB45",
+        "02DB48"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Direct damage initialized to zero.",
+      "refs": [
+        "02DA0E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact eligibility starts at two. Capture and terrain impact both disable it. Zero causes an immediate no-contact return.",
+      "refs": [
+        "02D9CC",
+        "02DA3F",
+        "02DC1F",
+        "08D754",
+        "08D756"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response byte initialized with group $30 and cleared on capture.",
+      "refs": [
+        "02DA18",
+        "02DA3D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain results from the previous sweep. Ground bit two takes precedence over wall bits zero and one.",
+      "refs": [
+        "02DA0A",
+        "02DA5D",
+        "02DA5F",
+        "02DA68",
+        "02DA71",
+        "02DB65",
+        "02DB82"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonzero suppresses the sweep on impact or hold. The value need not be one. The second landing writes fifty.",
+      "refs": [
+        "02DA0C",
+        "02DA45",
+        "02DC21",
+        "02DB22",
+        "02DB63",
+        "02DB77",
+        "02DBA7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Two airborne landings or fifty hold inputs according to the nested step. The second landing immediately reloads fifty.",
+      "refs": [
+        "02DB61",
+        "02DB75",
+        "02DB9B",
+        "02DBA5",
+        "02DBC9"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Initial lifetime 240. Only a free movement update spends a count.",
+      "refs": [
+        "02DA12",
+        "02DA82"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Shared capture latch. Active contact publishes eight. Interrupt and escape clear it. Other shots skip capture while the boss decision and direction adjustment both consult the latch.",
+      "refs": [
+        "02DA29",
+        "02DA3A",
+        "02DB0D",
+        "02DBD1",
+        "07B6E2",
+        "07B92D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero value breaks capture before the nested step.",
+      "refs": [
+        "02DAF6",
+        "02DAF9"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP low seven bits. Zero forces interrupted capture.",
+      "refs": [
+        "02DAFB",
+        "02DAFE",
+        "02DB00"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state $0E interrupts capture.",
+      "refs": [
+        "02DB02",
+        "02DB05",
+        "02DB07"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. Attachment and each hold update copy this word into the trap.",
+      "refs": [
+        "02DB3B",
+        "02DBBB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y read on attachment and written from crystal Y before airborne movement.",
+      "refs": [
+        "02DB40",
+        "02DBAD",
+        "02DBB2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Word of newly asserted mapped inputs. Any nonzero word spends exactly one count even if multiple bits are set.",
+      "refs": [
+        "02DBC0",
+        "02DBC5",
+        "02DBC9"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A07",
+      "size": 1,
+      "meaning": "Capture request sets this byte to eight.",
+      "refs": [
+        "08DBCB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Player state request $96 on capture or $88 on successful escape.",
+      "refs": [
+        "08DBD0",
+        "08DC5A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Both request helpers clear bit seven.",
+      "refs": [
+        "08DBD5",
+        "08DC5F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E8A",
+      "size": 1,
+      "meaning": "The landing request writes thirty and raises bit one at $1E88.",
+      "refs": [
+        "02DB88",
+        "02DB8A",
+        "08DFB5",
+        "08DFC6"
+      ]
+    },
+    {
+      "base": "Small object at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Shatter allocates up to nine ID $2B slots in a separate pool at $1818 with stride $20.",
+      "refs": [
+        "00DA99",
+        "00DAA3",
+        "02DBDB",
+        "02DBDE",
+        "02DBE2",
+        "02DBE9",
+        "02DC0E"
+      ]
+    },
+    {
+      "base": "Small object at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A single random bit per admitted fragment selects $B4 or $B5.",
+      "refs": [
+        "02DBEC",
+        "02DBF0",
+        "02DBF3",
+        "02DBF5",
+        "02DBF7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Fractional X participates in 24-bit integration. The reviewed cleanup and muzzle writes leave it untouched.",
+      "refs": [
+        "00D9B2",
+        "00D9B4",
+        "00D9B6",
+        "00D9C1",
+        "00D9C3",
+        "07BEF8"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Fractional Y participates in signed velocity subtraction and survives integer-only attachment.",
+      "refs": [
+        "00D9C8",
+        "00D9CA",
+        "00D9CC",
+        "00D9DC",
+        "00D9DF",
+        "02DB43"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two previous integer coordinates, X then Y, saved by normal dispatch only. Alternate negative slots enter after both writes.",
+      "refs": [
+        "80D1AE",
+        "80D1B2",
+        "80D18A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Switch between ordinary processing and the sign-gated alternate scan at each slot boundary.",
+      "refs": [
+        "80D169",
+        "80D16C",
+        "80D197",
+        "80D19A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D9B2",
+      "width": 2,
+      "bank": "02",
+      "target": "02D9B8",
+      "use": "02D9AF",
+      "meaning": "Test material at the spawn point. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "02D9B4",
+      "width": 2,
+      "bank": "02",
+      "target": "02DA24",
+      "use": "02D9AF",
+      "meaning": "Active state, contact, terrain and display in order. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "02D9B6",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC17",
+      "use": "02D9AF",
+      "meaning": "Projectile retirement. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "02DA51",
+      "width": 2,
+      "bank": "02",
+      "target": "02DA5D",
+      "use": "02DA26",
+      "meaning": "Flight first tests the previous ground flag. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "02DA53",
+      "width": 2,
+      "bank": "02",
+      "target": "02DA8B",
+      "use": "02DA26",
+      "meaning": "Floor impact. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "02DA55",
+      "width": 2,
+      "bank": "02",
+      "target": "02DAAC",
+      "use": "02DA26",
+      "meaning": "First wall impact. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "02DA57",
+      "width": 2,
+      "bank": "02",
+      "target": "02DAD1",
+      "use": "02DA26",
+      "meaning": "Opposite wall impact. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "02DA59",
+      "width": 2,
+      "bank": "02",
+      "target": "02DAF6",
+      "use": "02DA26",
+      "meaning": "Check for interrupted capture before every nested state. Program-bank word at byte offset $08."
+    },
+    {
+      "at": "02DA5B",
+      "width": 2,
+      "bank": "02",
+      "target": "02DBD9",
+      "use": "02DA26",
+      "meaning": "Shatter into small-pool fragments. Program-bank word at byte offset $0A."
+    },
+    {
+      "at": "02DB16",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB1E",
+      "use": "02DB13",
+      "meaning": "Attach to the player. Program-bank word at byte offset $00."
+    },
+    {
+      "at": "02DB18",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB53",
+      "use": "02DB13",
+      "meaning": "Choose hold or bounce at the growth marker. Program-bank word at byte offset $02."
+    },
+    {
+      "at": "02DB1A",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB82",
+      "use": "02DB13",
+      "meaning": "Bounce and update the player anchor. Program-bank word at byte offset $04."
+    },
+    {
+      "at": "02DB1C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DBB9",
+      "use": "02DB13",
+      "meaning": "Follow X and spend newly pressed input edges. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Projectile ID dispatch."
+    },
+    {
+      "at": "80FAD0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9AD",
+      "use": "80FACF",
+      "meaning": "Main projectile phase dispatch."
+    },
+    {
+      "at": "07BAA9",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEC7",
+      "use": "07BAA8",
+      "meaning": "Choose a four-byte row and attempt up to three projectile allocations."
+    },
+    {
+      "at": "07BED8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07BED7",
+      "meaning": "Bounded projectile allocation."
+    },
+    {
+      "at": "02D9C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "02D9C4",
+      "meaning": "Clear projectile state."
+    },
+    {
+      "at": "02DA2F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02DA2E",
+      "meaning": "Check contact eligibility."
+    },
+    {
+      "at": "02DA42",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBC6",
+      "use": "02DA41",
+      "meaning": "Request player capture."
+    },
+    {
+      "at": "02DA66",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC1B",
+      "use": "02DA65",
+      "meaning": "Enter the selected impact mode."
+    },
+    {
+      "at": "02DA6F",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC1B",
+      "use": "02DA6E",
+      "meaning": "Enter the selected impact mode."
+    },
+    {
+      "at": "02DA78",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC1B",
+      "use": "02DA77",
+      "meaning": "Enter the selected impact mode."
+    },
+    {
+      "at": "02DA7B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "02DA7A",
+      "meaning": "Apply unsigned byte accelerations to signed velocity words."
+    },
+    {
+      "at": "02DB8B",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFA9",
+      "use": "02DB8A",
+      "meaning": "Set up a landing shake."
+    },
+    {
+      "at": "02DBB3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "02DBB2",
+      "meaning": "Apply unsigned byte accelerations to signed velocity words."
+    },
+    {
+      "at": "02DBB7",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC24",
+      "use": "02DBB6",
+      "meaning": "Bound downward speed after integration."
+    },
+    {
+      "at": "02DBD5",
+      "width": 3,
+      "bank": "08",
+      "target": "08DC55",
+      "use": "02DBD4",
+      "meaning": "Request release after fifty input edges."
+    },
+    {
+      "at": "02DBDF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02DBDE",
+      "meaning": "Allocate one of forty small-object records."
+    },
+    {
+      "at": "02DC18",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "02DC17",
+      "meaning": "Clear projectile state."
+    },
+    {
+      "at": "80FA4D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FACF",
+      "use": "80D1BE",
+      "meaning": "Trap projectile veneer. Program-bank word at byte offset $16."
+    }
+  ],
+  "gaps": [
+    "This is static controller evidence. Stage $0C placement alone does not prove admission. The mapped input word, terrain service and damage resolver have not been compared in a live encounter. Fractional carryover depends on other slot writers between retirement and first integration.",
+    "CrystalSnailProjectile.Advance applies full fixed-point increments to impact X or Y and the escape nudge. The ROM writes only the low integer byte. At $xxFF the hold nudge wraps to $xx00, not the next page. Similar differences occur at floor or wall offsets crossing a page. It remains unknown which cases are reachable in play.",
+    "CrystalSnailShot anchors the player after Advance. The native bounce writes player Y before moving the crystal. The net visible order depends on other player updates. Native bounce uses a logical right shift after negation, whereas C# uses a signed shift. They agree for the expected nonpositive incoming velocities. Unexpected floor flags during ascent were not measured.",
+    "The capture latch is cleared during the transition to shatter. The contact service may then be called again, but +$27 is zero on that path. Fragment lifetimes and the later screen effects are outside this review."
+  ]
+}

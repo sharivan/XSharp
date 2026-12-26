@@ -1,0 +1,1050 @@
+{
+  "id": "x1-shared-80c8db",
+  "game": "X1",
+  "title": "Pause armor overlay selection and record lifetime",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. All three same-bank JSR callers use byte A, X and Y with D = $1EC8. The service saves P and D, chooses up to four 32-byte records starting at $1928, then restores D and P including carry. The callers rely on the queued addresses and make no test of a return value. A, X and Y are scratch. The low four bits of $1F99 choose legs, body, arms and a mandatory base with or without the helmet. Each selected record initializes once per opening. All five selectors resolve script $22 to $AF:A378. The later queue consumer still uses each distinct family byte. The native armor bit order differs from the live XSharp pause view.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "tools/parity/extract_native_armor_pose_layers.py",
+    "tools/parity/build_pause_menu_fixtures.py",
+    "tools/parity/capture_pause_menu.py",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharpShared/Graphics/Snes/SnesMenuPackage.cs",
+    "XSharp.Tests/X1PauseMenuTests.cs",
+    "XSharp.Tests/Fixtures/Profiles/x1-native-menu-views.json",
+    "tools/PauseMenuExtractor/Program.cs",
+    "tools/PauseMenuRasterProbe/Program.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80C8DB",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh up to four fixed pause records.",
+      "notes": {
+        "80C8DB": "Save caller status, including carry and register widths.",
+        "80C8DC": "Preserve the menu direct page.",
+        "80C8DD": "Use byte A and indexes within this service.",
+        "80C8E2": "Set D to $1928 even if the first test fails.",
+        "80C8EA": "Bit 3 clear skips this entire record without clearing it.",
+        "80C8EC": "Legs use selector 4, family $5F.",
+        "80C8EE": "Initialize if needed, then submit.",
+        "80C8F4": "D becomes $1948.",
+        "80C8FC": "Require bit 2 for the second record.",
+        "80C8FE": "Body uses selector 3, family $5E.",
+        "80C900": "Submit the second record.",
+        "80C906": "D becomes $1968.",
+        "80C90E": "Require bit 1 for the third record.",
+        "80C910": "Arms use selector 2, family $5D.",
+        "80C912": "Submit the third record.",
+        "80C918": "D becomes $1988.",
+        "80C91E": "Bit 0 selects family $18 with helmet or $00 without. Store selector 1 or 0 respectively.",
+        "80C920": "Always submit the final record.",
+        "80C923": "Restore the caller's direct page.",
+        "80C924": "Restore entry status. Flags from the final submission do not escape."
+      },
+      "count": 35
+    },
+    {
+      "at": "80C925",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the pause phase.",
+      "notes": {
+        "80C925": "All three reviewed callers use byte A and indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C926",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a selected overlay once and submit it on each visit.",
+      "notes": {
+        "80C928": "Any nonzero initialization byte skips all setup, even if selector +$0B just changed.",
+        "80C92A": "Change the zero latch to one.",
+        "80C92C": "Clear the high bytes of both pixel coordinates.",
+        "80C932": "Set integer X to 128.",
+        "80C936": "Set integer Y to 160.",
+        "80C938": "Selector is a byte index, not a word-table offset.",
+        "80C93A": "Read one family byte from DB:$A03A plus selector.",
+        "80C93D": "Write the family only on first initialization.",
+        "80C941": "Set fixed flags $33.",
+        "80C943": "Clear +$18.",
+        "80C945": "Use presentation list offset zero.",
+        "80C949": "Select script $22 in this family.",
+        "80C94D": "Check the window and submit. Repeated visits skip script selection and make no script advance call."
+      },
+      "count": 20
+    },
+    {
+      "at": "80C4DC",
+      "m": 8,
+      "x": 8,
+      "role": "Fade phase refreshes only once after the brightness loop.",
+      "notes": {
+        "80C4E0": "Temporarily set D to zero for the brightness helper.",
+        "80C4E5": "Use wait argument 1 and step 2.",
+        "80C4E8": "Restore D to $1EC8 before changing the pause state.",
+        "80C4EB": "Set primary phase 4.",
+        "80C4ED": "Refresh with the same latches as on opening.",
+        "80C4F0": "Return before processing commands."
+      },
+      "count": 11
+    },
+    {
+      "at": "80C4F1",
+      "m": 8,
+      "x": 8,
+      "role": "Active phase refreshes before both navigation and reserve transfer.",
+      "notes": {
+        "80C4F1": "Run the overlay service first.",
+        "80C4F4": "Reload the substate from the restored pause page.",
+        "80C4F6": "Use the even byte offset directly in the two-entry program-bank table."
+      },
+      "count": 3
+    },
+    {
+      "at": "80C4FD",
+      "m": 8,
+      "x": 8,
+      "role": "Active substate 0.",
+      "notes": {
+        "80C4FF": "Process navigation after the overlay refresh."
+      },
+      "count": 3
+    },
+    {
+      "at": "80C739",
+      "m": 8,
+      "x": 8,
+      "role": "Active substate 2.",
+      "notes": {
+        "80C739": "Count down the transfer interval after refreshing the overlay.",
+        "80C73B": "Even a waiting turn has already called $C8DB.",
+        "80C73F": "Reload four on expiry."
+      },
+      "count": 4
+    },
+    {
+      "at": "80C695",
+      "m": 8,
+      "x": 8,
+      "role": "Active substate 0 starts by copying the cursor.",
+      "notes": {
+        "80C697": "This +$0B belongs to the pause page. It is independent of all four overlay selectors.",
+        "80C69E": "Skip horizontal navigation without a horizontal input.",
+        "80C6A8": "Skip vertical navigation when neither bit is set.",
+        "80C6AC": "Distinguish the two vertical directions."
+      },
+      "count": 13
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Check the integer position against the camera.",
+      "notes": {
+        "8280C3": "Reject unsigned X minus camera X plus 32 at or above 320.",
+        "8280D2": "Accept unsigned Y minus camera Y plus 16 below 256.",
+        "8280D6": "Clear +$0E on rejection. No list insertion on this branch."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "In-window submission.",
+      "notes": {
+        "8280DD": "Set status $81. The initialized pause coordinates qualify when the camera is zero.",
+        "8280E1": "Load the presentation list offset.",
+        "8280E3": "A negative offset would fall back to $0A. The normal pause path sets zero.",
+        "8280E7": "Branch through program-bank words."
+      },
+      "count": 8
+    },
+    {
+      "at": "80C431",
+      "m": 8,
+      "x": 8,
+      "role": "Enter pause with clear state offsets.",
+      "notes": {
+        "80C433": "Clear the main selector.",
+        "80C436": "Clear the active substate."
+      },
+      "count": 4
+    },
+    {
+      "at": "80C43A",
+      "m": 8,
+      "x": 8,
+      "role": "Install the pause direct page and dispatch the current phase.",
+      "notes": {
+        "80C43C": "Force byte A and byte indexes.",
+        "80C441": "D becomes $1EC8 for the phase handler.",
+        "80C442": "The state already contains an even byte offset.",
+        "80C444": "Use the four program-bank words at $C44C.",
+        "80C447": "Recover the enclosing direct page.",
+        "80C448": "Restore the status saved on dispatcher entry."
+      },
+      "count": 9
+    },
+    {
+      "at": "80C449",
+      "m": 8,
+      "x": 8,
+      "role": "Join the common presentation path.",
+      "notes": {
+        "80C449": "The short jump is independent of the restored widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C454",
+      "m": 8,
+      "x": 8,
+      "role": "Opening saves stage and effect-slot state before the first refresh.",
+      "notes": {
+        "80C460": "Save $100 bytes from $00:0300 to $7F:C000.",
+        "80C475": "Keep the prior camera X in the pause record.",
+        "80C47A": "Keep the prior camera Y.",
+        "80C47C": "Zero camera X and Y for the absolute menu positions.",
+        "80C482": "Restore byte widths.",
+        "80C497": "Complete the page setup.",
+        "80C49E": "Use half the equipped offset as the cursor.",
+        "80C4AD": "Resolve the adjacent cursor table.",
+        "80C4B2": "Next phase is fade-in.",
+        "80C4B7": "Source is $00:1928.",
+        "80C4BA": "Destination is $7F:BB00.",
+        "80C4C0": "MVN copies A + 1 = 160 bytes. This spans five $20-byte records, one more than $C8DB visits.",
+        "80C4C5": "Restore the original data bank after the move.",
+        "80C4CC": "Clear +$01 at $1928.",
+        "80C4CF": "Clear +$01 at $1948.",
+        "80C4D2": "Clear +$01 at $1968.",
+        "80C4D5": "Clear +$01 at $1988. These four writes leave the rest of the saved space untouched.",
+        "80C4D8": "Call with M8, X8 and D = $1EC8. No return flag is tested."
+      },
+      "count": 54
+    },
+    {
+      "at": "80C786",
+      "m": 8,
+      "x": 8,
+      "role": "The cursor directory begins immediately after the five family bytes.",
+      "notes": {
+        "80C788": "Double the cursor index for word entries.",
+        "80C78C": "Read from $A03F + 2 times the cursor.",
+        "80C78F": "Store the word in the cursor record.",
+        "80C796": "Set its bank byte to $86. This agrees with interpreting the preceding family list in bank $86."
+      },
+      "count": 11
+    },
+    {
+      "at": "808979",
+      "m": 8,
+      "x": 8,
+      "role": "Fade-in loop finishes before the second overlay call.",
+      "notes": {
+        "808982": "For a value below 15, CMP left carry clear so the increment here is exactly Y.",
+        "808988": "Below 15, store the computed brightness.",
+        "808992": "Loop here, without another $C8DB call between steps.",
+        "80897F": "Exit when the brightness byte already equals 15.",
+        "80898A": "Clamp the ordinary rising sequence at 15.",
+        "80898F": "Wait with A from X."
+      },
+      "count": 14
+    },
+    {
+      "at": "808994",
+      "m": 8,
+      "x": 8,
+      "role": "Ramp complete.",
+      "notes": {
+        "808994": "Return to the fade caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C503",
+      "m": 8,
+      "x": 8,
+      "role": "Select the close path.",
+      "notes": {
+        "80C50D": "Zero requests the ordinary fade.",
+        "80C514": "Run the alternative fade with D zero.",
+        "80C518": "Continue to camera restoration."
+      },
+      "count": 11
+    },
+    {
+      "at": "80C51A",
+      "m": 8,
+      "x": 8,
+      "role": "Restore camera and close state without reinitializing the overlays.",
+      "notes": {
+        "80C523": "Run the ordinary fade.",
+        "80C52B": "Restore the camera X used by the window test.",
+        "80C533": "Restore camera Y.",
+        "80C554": "Use the common presentation service with D zero.",
+        "80C561": "Restore the gameplay page.",
+        "80C56B": "Clear both pause state selectors.",
+        "80C56F": "Begin restoring the saved context."
+      },
+      "count": 37
+    },
+    {
+      "at": "82810B",
+      "m": 8,
+      "x": 8,
+      "role": "Presentation list zero holds word addresses of records.",
+      "notes": {
+        "828110": "A full list silently skips insertion after the $81 status write.",
+        "828112": "Double the count for a word offset.",
+        "828116": "Read D as a word.",
+        "828117": "Save the actual overlay slot address at $0960 + 2 times count.",
+        "82810E": "Capacity is 32 addresses.",
+        "82811C": "Increment only after successful insertion.",
+        "82811F": "Return with byte A and indexes."
+      },
+      "count": 11
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "First visit selects a script through a banked directory.",
+      "notes": {
+        "848F0B": "Save the incoming A word in absolute scratch. Only its low byte is later used.",
+        "848F10": "Mask the family to one byte.",
+        "848F18": "Compute three times family for the long pointer directory.",
+        "848F1C": "Read the base word.",
+        "848F20": "Store the low word temporarily at +$14.",
+        "848F24": "Read the corresponding bank byte separately.",
+        "848F29": "Use that bank for the indirect word lookup.",
+        "848F32": "Double the masked script number. $22 becomes offset $44 and leaves carry clear.",
+        "848F34": "Read a relative word from family base plus $44.",
+        "848F38": "Replace +$14 with the base plus the relative word.",
+        "848F3E": "Load the first script timer.",
+        "848F44": "Copy initial flags.",
+        "848F4D": "Set bit 7 in the state byte.",
+        "848F4F": "Restore the caller's data bank.",
+        "848F50": "Restore caller status."
+      },
+      "count": 38
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the first submission.",
+      "notes": {
+        "848F51": "The pause caller immediately enters $82:80B4."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C572",
+      "m": 8,
+      "x": 8,
+      "role": "Restore all five saved records before returning to gameplay.",
+      "notes": {
+        "80C575": "Apply close selection before the block move.",
+        "80C57D": "Preserve the permanent data bank.",
+        "80C580": "Read the saved block from $7F:BB00.",
+        "80C583": "Destination is $00:1928.",
+        "80C589": "Restore $A0 bytes through $00:19C7, including all four overlay records and an extra saved record.",
+        "80C58E": "Restore the prior data bank."
+      },
+      "count": 13
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "role": "Normal data-bank setup.",
+      "notes": {
+        "80801E": "Install DBR $86. The pause table reads below assume this ordinary bank on entry."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D585",
+      "m": 8,
+      "x": 8,
+      "role": "Common list consumption after the pause dispatcher.",
+      "notes": {
+        "80D589": "Widen indexes for record addresses.",
+        "80D597": "Temporarily install DBR $8D.",
+        "80D598": "Process queued records including the list at $0960.",
+        "80D59B": "Other armor records are handled by another pass.",
+        "80D5A4": "Narrow both registers."
+      },
+      "count": 15
+    },
+    {
+      "at": "80D5F5",
+      "m": 8,
+      "x": 16,
+      "role": "The $0920 list precedes the pause records.",
+      "notes": {
+        "80D5FE": "When this earlier list is exhausted, restart the index at $D60C.",
+        "80D605": "Pass its word record address in X."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D60C",
+      "m": 8,
+      "x": 16,
+      "role": "Read the $0960 queue in insertion order with direct page zero.",
+      "notes": {
+        "80D60C": "Clear the low RAM iterator, distinct from an overlay's own +$0E.",
+        "80D610": "Zero the high accumulator byte for transfer to word Y.",
+        "80D615": "Advance to the next list only after all entries.",
+        "80D619": "Read the next overlay address as a word.",
+        "80D61C": "Pass this record address to the common consumer.",
+        "80D61F": "Increment the entry index by one."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D6BD",
+      "m": 8,
+      "x": 16,
+      "role": "Interpret a queued record at X.",
+      "notes": {
+        "80D6BF": "Separate the facing bit.",
+        "80D6CB": "Use the overlay's cleared +$18.",
+        "80D6CF": "Read its signed +$19 vertical offset. The overlay initializer does not explicitly reset it.",
+        "80D6DB": "Apply this offset to the integer Y before subtracting the camera.",
+        "80D6E9": "Keep camera-relative X.",
+        "80D6EC": "Use the stored family from +$16. The submission selector at +$0B does not enter this lookup.",
+        "80D6F5": "Multiply the family byte by three for a separate lookup.",
+        "80D6F8": "Read the low address word for this specific family. The script aliases do not merge the families here.",
+        "80D6FE": "Read the bank byte via a second word load.",
+        "80D707": "Mask off bit 7 of the script state."
+      },
+      "count": 38
+    },
+    {
+      "at": "80D5E2",
+      "m": 8,
+      "x": 16,
+      "role": "Reset consumed presentation queues.",
+      "notes": {
+        "80D5E6": "Select word stores.",
+        "80D5EC": "Clear the $E8 and $E9 lengths together. The old pointer words remain in memory.",
+        "80D5F2": "Restore DBR.",
+        "80D5F3": "Restore status."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D5F4",
+      "m": 8,
+      "x": 8,
+      "role": "Return from common processing.",
+      "notes": {
+        "80D5F4": "Byte mode shown for the pause path."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Native armor flags. Legs $08, body $04, arms $02 and helmet $01. Upper bits do not enter the four tests.",
+      "refs": [
+        "80C8E5",
+        "80C8F7",
+        "80C909",
+        "80C919"
+      ]
+    },
+    {
+      "base": "Pause at $1EC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. 0 initializes, 2 fades, 4 accepts commands, 6 closes.",
+      "refs": [
+        "80C433",
+        "80C442",
+        "80C4B2",
+        "80C4EB",
+        "80C56B"
+      ]
+    },
+    {
+      "base": "Pause at $1EC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Command offset. Both 0 and 2 run after overlay refresh.",
+      "refs": [
+        "80C436",
+        "80C4F4",
+        "80C4F6"
+      ]
+    },
+    {
+      "base": "Pause at $1EC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Saved camera X for restoration when the page closes.",
+      "refs": [
+        "80C475",
+        "80C529"
+      ]
+    },
+    {
+      "base": "Pause at $1EC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Saved camera Y for restoration.",
+      "refs": [
+        "80C47A",
+        "80C531"
+      ]
+    },
+    {
+      "base": "Pause at $1EC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Working cursor in the outer direct page. The helper restores D before navigation writes it.",
+      "refs": [
+        "80C923",
+        "80C697"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$BB00",
+      "size": 160,
+      "meaning": "Backup for $1928 through $19C7. Five 32-byte records are saved even though four are visited.",
+      "refs": [
+        "80C4BA",
+        "80C4C0",
+        "80C580",
+        "80C589"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1928",
+      "size": 128,
+      "meaning": "Four overlay records at $20-byte stride, selected by assigning D directly. No allocation or activity test occurs in the overlay routine.",
+      "refs": [
+        "80C8DF",
+        "80C8F1",
+        "80C903",
+        "80C915"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time latch. Opening clears all four. Omitted records retain their current value.",
+      "refs": [
+        "80C4CC",
+        "80C4CF",
+        "80C4D2",
+        "80C4D5",
+        "80C928",
+        "80C92A"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X set to $0080 only at first use.",
+      "refs": [
+        "80C92C",
+        "80C932",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y set to $00A0 only at first use.",
+      "refs": [
+        "80C92E",
+        "80C936",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector written every eligible visit, but read for initialization only. Slots get 4, 3, 2, then 0 or 1.",
+      "refs": [
+        "80C8EC",
+        "80C8FE",
+        "80C910",
+        "80C91E",
+        "80C938"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status zero when rejected or $81 when in range. The latter is set before queue capacity is checked.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "828110"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Initial script flags from the common record.",
+      "refs": [
+        "848F44"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed attributes $33.",
+      "refs": [
+        "80C941"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Offset zero chooses list $0960 through the first dispatch word.",
+      "refs": [
+        "80C945",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "First script timer. This refresh routine does not decrement it.",
+      "refs": [
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Temporary table base $A210 then resolved script word $A378. The bank byte $AF is loaded separately into DBR.",
+      "refs": [
+        "848F20",
+        "848F29",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family from selector table. It stays latched while +$01 is nonzero.",
+      "refs": [
+        "80C93D",
+        "848F0E",
+        "80D6EC"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third byte of the initial script state, with bit 7 forced on.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on initialization.",
+      "refs": [
+        "80C943"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$A03A",
+      "size": 5,
+      "meaning": "Byte map for selectors 0 through 4. Values are $00, $18, $5D, $5E and $5F. The cursor word table immediately follows.",
+      "refs": [
+        "80C93A",
+        "80C78C"
+      ]
+    },
+    {
+      "base": "Bank $AF",
+      "offset": "$A254",
+      "size": 2,
+      "meaning": "Relative word $0168 for script $22 at common base $A210 plus twice $22. The result is $AF:A378.",
+      "refs": [
+        "848F32",
+        "848F34",
+        "848F36"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X temporarily zero while paused.",
+      "refs": [
+        "80C47C",
+        "8280B9",
+        "80C52B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y temporarily zero while paused.",
+      "refs": [
+        "80C47F",
+        "8280C8",
+        "80C533"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Current list length. A value of 32 or greater suppresses insertion.",
+      "refs": [
+        "82810B",
+        "828110",
+        "82811C",
+        "80D613",
+        "80D5EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Up to 32 direct-page base addresses written in submission order using a two-byte stride.",
+      "refs": [
+        "828112",
+        "828117",
+        "80D619"
+      ]
+    },
+    {
+      "base": "Overlay record",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Signed pixel adjustment applied by the common consumer. The overlay path itself leaves the previous byte in place.",
+      "refs": [
+        "80D6CF",
+        "80D6D3",
+        "80D6DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Word scratch during script selection. The later list traversal uses only its low byte as an entry index.",
+      "refs": [
+        "848F0B",
+        "848F2C",
+        "80D60C",
+        "80D61F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C4D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80C8DB",
+      "use": "80C4D8",
+      "meaning": "Initial refresh following four latch resets."
+    },
+    {
+      "at": "80C4EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C8DB",
+      "use": "80C4ED",
+      "meaning": "Refresh after switching pause phase."
+    },
+    {
+      "at": "80C4F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80C8DB",
+      "use": "80C4F1",
+      "meaning": "Refresh before interactive subdispatch."
+    },
+    {
+      "at": "80C8EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80C926",
+      "use": "80C8EE",
+      "meaning": "Optional selector 4."
+    },
+    {
+      "at": "80C901",
+      "width": 2,
+      "bank": "80",
+      "target": "80C926",
+      "use": "80C900",
+      "meaning": "Optional selector 3."
+    },
+    {
+      "at": "80C913",
+      "width": 2,
+      "bank": "80",
+      "target": "80C926",
+      "use": "80C912",
+      "meaning": "Optional selector 2."
+    },
+    {
+      "at": "80C921",
+      "width": 2,
+      "bank": "80",
+      "target": "80C926",
+      "use": "80C920",
+      "meaning": "Required base selector 0 or 1."
+    },
+    {
+      "at": "80C93B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A03A",
+      "use": "80C93A",
+      "meaning": "Five family bytes indexed by the overlay selector."
+    },
+    {
+      "at": "80C94A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "80C949",
+      "meaning": "Initialize script $22 for this record."
+    },
+    {
+      "at": "80C94E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "80C94D",
+      "meaning": "Submit an initialized record."
+    },
+    {
+      "at": "80C4E6",
+      "width": 2,
+      "bank": "80",
+      "target": "808979",
+      "use": "80C4E5",
+      "meaning": "Complete the brightness ramp."
+    },
+    {
+      "at": "80C500",
+      "width": 2,
+      "bank": "80",
+      "target": "80C695",
+      "use": "80C4FF",
+      "meaning": "Cursor update."
+    },
+    {
+      "at": "80C4F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4FD",
+      "use": "80C4F6",
+      "meaning": "Navigation after refresh."
+    },
+    {
+      "at": "80C4FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80C739",
+      "use": "80C4F6",
+      "meaning": "Reserve transfer after refresh."
+    },
+    {
+      "at": "80C44C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C454",
+      "use": "80C444",
+      "meaning": "Set up the page and initialize the overlay."
+    },
+    {
+      "at": "80C44E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4DC",
+      "use": "80C444",
+      "meaning": "Fade in and refresh."
+    },
+    {
+      "at": "80C450",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4F1",
+      "use": "80C444",
+      "meaning": "Refresh before input or reserve transfer."
+    },
+    {
+      "at": "80C452",
+      "width": 2,
+      "bank": "80",
+      "target": "80C503",
+      "use": "80C444",
+      "meaning": "Close without another call to $C8DB."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Presentation list offset zero."
+    },
+    {
+      "at": "80C44A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80C449",
+      "meaning": "Common processing after the pause phase returns."
+    },
+    {
+      "at": "80C4AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C786",
+      "use": "80C4AD",
+      "meaning": "Cursor directory setup before overlay initialization."
+    },
+    {
+      "at": "80C562",
+      "width": 2,
+      "bank": "80",
+      "target": "80C617",
+      "use": "80C561",
+      "meaning": "Gameplay restoration."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Family $00 aliases the same script table. The bank comes from the separate read at $84:8F24."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Family $18 aliases the same script table. The bank comes from the separate read at $84:8F24."
+    },
+    {
+      "at": "AFA117",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Family $5D aliases the same script table. The bank comes from the separate read at $84:8F24."
+    },
+    {
+      "at": "AFA11A",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Family $5E aliases the same script table. The bank comes from the separate read at $84:8F24."
+    },
+    {
+      "at": "AFA11D",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Family $5F aliases the same script table. The bank comes from the separate read at $84:8F24."
+    },
+    {
+      "at": "848F1D",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA000",
+      "use": "848F1C",
+      "meaning": "Long indexed operand for the family directory. Each entry occupies three bytes."
+    },
+    {
+      "at": "848F25",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA002",
+      "use": "848F24",
+      "meaning": "Long indexed operand for the bank byte of each family entry."
+    },
+    {
+      "at": "80D599",
+      "width": 2,
+      "bank": "80",
+      "target": "80D5F5",
+      "use": "80D598",
+      "meaning": "Queue traversal."
+    },
+    {
+      "at": "80D61D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D61C",
+      "meaning": "Read the queued slot by its word address."
+    },
+    {
+      "at": "80D6F9",
+      "width": 3,
+      "bank": "8D",
+      "target": "8D8000",
+      "use": "80D6F8",
+      "meaning": "Separate family lookup in the queue consumer."
+    },
+    {
+      "at": "80D6FF",
+      "width": 3,
+      "bank": "8D",
+      "target": "8D8002",
+      "use": "80D6FE",
+      "meaning": "Bank field of the separate family lookup."
+    }
+  ],
+  "gaps": [
+    "GetNativePauseView in NativePauseMenu.cs assigns helmet 8, arms 4, body 2 and legs 1. The ROM and extract_native_armor_pose_layers.py use helmet 1, arms 2, body 4 and legs 8. X1PauseMenuRaster forwards the view mask to ArmorObjects, which uses it directly. Reversing the four native bits changes 12 of 16 mask numbers. Only 0, 6, 9 and 15 coincide. A helmet-only inventory selects mask 8 at the host boundary instead of native mask 1.",
+    "The 72 checked-in X1 view fixtures include a case for every raw mask. The capture and package extractor preserve the mask in the case name. The fixture generator reads the low nibble of $1F99 and the raster test takes its view directly from a fixture. That path bypasses host inventory mapping. No live rendering, state transition or managed test was run here.",
+    "The native helper skips missing optional records without clearing their latches. Changing the helmet bit while open changes base +$0B but leaves an initialized +$16 unchanged. No normal mid-menu acquisition is established. The downstream consumer reads +$19 even though this initializer does not set it. Its usual prior contents, list saturation during pause and resulting on-screen effects remain unverified."
+  ]
+}

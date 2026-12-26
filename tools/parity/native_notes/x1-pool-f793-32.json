@@ -1,0 +1,2087 @@
+{
+  "id": "x1-pool-f793-32",
+  "game": "X1",
+  "title": "Sigma phase $10 feeds a 64-shot descending fan through projectile ID $32",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $0C event 1 places type 3 ID $65 at (128,176). Its lifetime offset $10 selects the late Sigma combat controller. Action six waits 60 admitted owner updates and attempts an allocation every three updates thereafter. Only successes spend the 64-shot counter. The parameter descends from 31 to zero, twice per value. A shared orientation bit mirrors the horizontal fan. Every admitted motion adds eight pixels to world Y. The first update only initializes and requests presentation. Subsequent contact follows movement, sequence advance and camera acceptance. This provides a concrete late-phase attack route within ID $65 without requiring a dedicated placement for Wolf Sigma.",
+  "sources": [
+    "docs/bosses/X1.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-actor-slide-cannon.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Choose the projectile pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D24D": "Read the restriction selector.",
+        "80D250": "Zero reaches the ordinary eight-slot pass.",
+        "80D252": "The restricted pass starts one pool earlier."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "role": "Ordinary projectile pass call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D257": "Use the eight records beginning at $1428."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Ordinary projectile scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4A8": "Install the record in D.",
+        "80D4A9": "Byte accumulator and index widths at dispatch.",
+        "80D4AD": "Skip an empty header.",
+        "80D4AF": "Save coordinates and call the slot handler.",
+        "80D4B5": "Stride $40 bytes.",
+        "80D4B8": "Exclusive upper bound $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "role": "Restricted pass over sixteen records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4C2": "Start at $1228, including the eight slots before the projectile pool.",
+        "80D4CA": "Skip zero.",
+        "80D4CC": "Positive records such as these shots receive no state update here.",
+        "80D4CE": "Negative headers dispatch without coordinate snapshots."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "role": "Restricted presentation and advance.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4D5": "Only a positive record with +$0E bit 7 set is presented.",
+        "80D4D7": "Presentation without movement, contact or local retirement.",
+        "80D4E1": "Same exclusive upper bound."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Coordinate snapshot and projectile dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4ED": "Save integer X to +$22.",
+        "80D4F1": "Save integer Y to +$24.",
+        "80D4F3": "Restricted dispatch enters here.",
+        "80D4F7": "Clear the presentation bit.",
+        "80D4F9": "Double the byte ID into X.",
+        "80D4FD": "Word $80F7F7 selects the ID $32 bridge."
+      }
+    },
+    {
+      "at": "80F8EE",
+      "count": 2,
+      "role": "Program-bank bridge for ID $32.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F8EE": "Enter the assigned controller by long call with its record in D.",
+        "80F8F2": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "88D13B",
+      "count": 2,
+      "role": "Projectile state selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D13B": "The routine byte is already a byte displacement.",
+        "88D13D": "Jump to one of two program-bank targets. Neither takes a local return address."
+      }
+    },
+    {
+      "at": "88D144",
+      "count": 41,
+      "role": "Convert the producer parameter into a mirrored velocity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D146": "Select motion for the next admitted update.",
+        "88D148": "Read one parameter byte.",
+        "88D14C": "Clear the old high byte after widening A.",
+        "88D14F": "Six left shifts multiply by 64.",
+        "88D156": "Add -1024 in signed 8.8 units.",
+        "88D15B": "The word starting at +$10 includes +$11 as its high byte.",
+        "88D15F": "The second shift puts original +$11 bit 6 in carry. Set keeps the signed velocity.",
+        "88D167": "Clear bit 6 selects the negated velocity.",
+        "88D16C": "Store -8 in 8.8 units. The motion helper subtracts this value.",
+        "88D171": "Install the data-bank-relative contact descriptor.",
+        "88D177": "Set bits in +$11 without clearing the orientation bit.",
+        "88D17B": "Select group $3E.",
+        "88D181": "Use offset two in the presentation queue directory.",
+        "88D185": "Contact strength 14.",
+        "88D187": "Enable the contact gate with a nonzero byte.",
+        "88D189": "Clear the receiver selector.",
+        "88D18D": "Start sequence $12.",
+        "88D191": "Tail-call the camera and presentation service. Even rejection does not immediately retire on initialization."
+      }
+    },
+    {
+      "at": "88D195",
+      "count": 8,
+      "role": "Move before checking termination, visibility and contact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D195": "Apply signed velocity to both fixed-point coordinates.",
+        "88D199": "Advance the sequence before reading the marker.",
+        "88D19F": "A negative marker skips presentation and collision.",
+        "88D1A1": "Test camera bounds and request the selected queue.",
+        "88D1A7": "A zero presentation flag also releases the projectile.",
+        "88D1A9": "Tail-call body contact. No local retirement follows a hit."
+      }
+    },
+    {
+      "at": "88D1AD",
+      "count": 1,
+      "role": "The two local retirement paths converge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D1AD": "Clear this projectile, including its routine."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "role": "Signed 8.8 motion with 24-bit position fields.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82820B": "Clear carry for addition.",
+        "82820F": "Add horizontal velocity to fraction and low integer X.",
+        "828219": "For a negative word decrement the zero extension to $FF.",
+        "82821C": "Propagate extension and carry into the high X byte.",
+        "828225": "Subtract vertical velocity. $F800 therefore adds $0800 to the low position word.",
+        "828230": "Negative vertical velocity selects extension $FF.",
+        "828237": "Subtract extension and borrow from the high Y byte.",
+        "82823C": "Restore the incoming flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Return from motion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823D": "Resume the projectile in byte mode."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Release a projectile without clearing every byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8283A5": "Reset header and state as a word.",
+        "8283A7": "Clear secondary state.",
+        "8283A9": "Clear the flags and event marker.",
+        "8283AB": "Clear the word at +$2C. Positions and velocity words are left behind."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Camera rejection clears the flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8280C0": "Unsigned X minus camera X plus 32 must be below 320.",
+        "8280C3": "At or above the limit, reject.",
+        "8280CF": "Unsigned Y minus camera Y plus 16 must be below 256.",
+        "8280D2": "Accept the ordinary range X in [-32,288) and Y in [-16,240).",
+        "8280D6": "Signal rejection by zeroing +$0E."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Camera acceptance precedes queue capacity testing.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8280DD": "Set +$0E to $81 even when the subsequent queue is full.",
+        "8280E1": "Read the priority byte.",
+        "8280E7": "This projectile supplies offset two."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "role": "Priority-two queue.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828125": "A full queue returns without clearing +$0E. The shot still tests contact.",
+        "828127": "Double the queue index.",
+        "82812C": "Store the direct page as a slot pointer.",
+        "828131": "Count this successful enqueue."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Ordinary scan of the type 3 owner pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D502": "Install the first body slot.",
+        "80D50C": "Save coordinates and dispatch an occupied record.",
+        "80D515": "Stop before $1228 after fifteen records."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Actor dispatch uses a different directory.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D556": "Double the actor ID.",
+        "80D55A": "Type 3 ID $65 selects $80F9BD."
+      }
+    },
+    {
+      "at": "80FBC0",
+      "count": 2,
+      "role": "Owner bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80FBC0": "Enter the same $65 controller throughout the phase changes.",
+        "80FBC4": "Return to the actor pass."
+      }
+    },
+    {
+      "at": "88C3B2",
+      "count": 2,
+      "role": "Sigma lifetime dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88C3B2": "The byte is a lifetime offset within the same body slot.",
+        "88C3B4": "Late combat at offset $10 ultimately requests the ID $32 projectiles."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "role": "Owner scan is selected after the projectile pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D267": "The independent actor hold is $1F15.",
+        "80D26A": "Zero selects the ordinary owner scan.",
+        "80D26C": "Otherwise use the restricted actor scan."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Call the ordinary actor scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D271": "A shot allocated here missed the earlier ordinary projectile scan of this scheduler pass."
+      }
+    },
+    {
+      "at": "88C6C0",
+      "count": 37,
+      "role": "Earlier combat selects the transition on a negative weapon result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88C6C8": "Earlier actions use a different table.",
+        "88C6D3": "Cache the earlier receiver selection.",
+        "88C6E0": "Current contact descriptor.",
+        "88C6E9": "Skip the weapon response if masked player health is zero.",
+        "88C6EB": "Check incoming weapons.",
+        "88C6EF": "Zero leaves the transition alone.",
+        "88C6F1": "A positive result takes a separate hit response.",
+        "88C6F5": "Negative selects offset $0C in the original body.",
+        "88C6F7": "Reset both action selectors.",
+        "88C6FE": "Increment the global contact hold.",
+        "88C712": "Clear the auxiliary phase marker before entering transition."
+      }
+    },
+    {
+      "at": "88CA36",
+      "count": 7,
+      "role": "Transition callback selects lifetime $0E.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CA36": "Invoke the shared phase service indexed by +$03.",
+        "88CA3A": "Nonnegative returns continue the setup logic.",
+        "88CA3E": "A negative result advances the same body to offset $0E.",
+        "88CA40": "Reset both substate bytes."
+      }
+    },
+    {
+      "at": "88CA48",
+      "count": 4,
+      "role": "Auxiliary setup threshold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CA4C": "Only +$03 at least $14 enters the setup test.",
+        "88CA4E": "Otherwise present and return."
+      }
+    },
+    {
+      "at": "88CA52",
+      "count": 6,
+      "role": "Latch a one-time setup request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CA54": "Negative means the linked setup was already attempted successfully for the first child.",
+        "88CA56": "A positive value polls scheduler readiness.",
+        "88CA58": "First entry marks the request pending.",
+        "88CA5D": "Tail-call the external setup helper."
+      }
+    },
+    {
+      "at": "88CA61",
+      "count": 16,
+      "role": "Configure the late body and try the first auxiliary slot.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CA64": "Wait while $0040 is busy.",
+        "88CA68": "Use group $3E for this part of the fight.",
+        "88CA7D": "Set integer X to 128.",
+        "88CA82": "Set integer Y to 62.",
+        "88CA84": "A different allocator is used here than for the later projectile."
+      }
+    },
+    {
+      "at": "88CA88",
+      "count": 14,
+      "role": "Record the link and request separate body records.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CA88": "Failure returns without committing the negative marker.",
+        "88CA8F": "Write ID $43 to the auxiliary slot.",
+        "88CA97": "Mark the setup before the two later actor requests.",
+        "88CA9C": "Give this auxiliary the owner address.",
+        "88CA9F": "Clear three adjacent words through $1F44.",
+        "88CAA8": "Request another actor."
+      }
+    },
+    {
+      "at": "88CACD",
+      "count": 1,
+      "role": "Presentation after the setup marker is negative.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CACD": "Return via the presentation helper."
+      }
+    },
+    {
+      "at": "88CAD1",
+      "count": 3,
+      "role": "Preparatory action dispatch within owner lifetime $0E.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CAD1": "Use the new action byte.",
+        "88CAD3": "Six preparatory states lead to lifetime $10.",
+        "88CAD6": "Present the body after each state returns."
+      }
+    },
+    {
+      "at": "88CAE6",
+      "count": 10,
+      "role": "Begin the preparatory handshake.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CAEB": "Select offset two.",
+        "88CAF9": "Raise $1F3F and wait for a separate clear."
+      }
+    },
+    {
+      "at": "88CAFD",
+      "count": 3,
+      "role": "First auxiliary request gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CB00": "Remain in this state while the latch is nonzero.",
+        "88CB02": "Search the auxiliary pool."
+      }
+    },
+    {
+      "at": "88CB06",
+      "count": 18,
+      "role": "Link auxiliary ID $43 variant $80.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CB06": "Slot failure leaves the action unchanged.",
+        "88CB12": "This request supplies variant $80.",
+        "88CB18": "Write the owner address into the child.",
+        "88CB1B": "Publish the owner address globally as well.",
+        "88CB22": "Advance to action four only on success.",
+        "88CB26": "Raise the handshake again.",
+        "88CB29": "Clear owner health for the upcoming fill."
+      }
+    },
+    {
+      "at": "88CB2E",
+      "count": 3,
+      "role": "Second auxiliary request gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CB31": "Wait for the latch to clear.",
+        "88CB33": "Request the next auxiliary."
+      }
+    },
+    {
+      "at": "88CB37",
+      "count": 16,
+      "role": "Link auxiliary ID $43 variant one.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CB37": "Retry on a later admitted update if no slot is available.",
+        "88CB43": "Supply variant one.",
+        "88CB49": "Store the owner address.",
+        "88CB50": "Raise the latch.",
+        "88CB55": "Advance to offset six."
+      }
+    },
+    {
+      "at": "88CB5A",
+      "count": 5,
+      "role": "Last handshake wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CB5D": "Remain until the latch is zero.",
+        "88CB61": "Select the fill state."
+      }
+    },
+    {
+      "at": "88CB64",
+      "count": 18,
+      "role": "Fill the owner to 32 and prepare the delay.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CB68": "Only updates with $0B9C bit zero set increment the count.",
+        "88CB72": "Ignore the marker bit before incrementing.",
+        "88CB79": "Continue until the low count reaches 32.",
+        "88CB7D": "Select the final preparatory delay.",
+        "88CB81": "Load 30.",
+        "88CB85": "Set the high marker on either path."
+      }
+    },
+    {
+      "at": "88CB88",
+      "count": 27,
+      "role": "Activate the later combat state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CB8A": "Wait for 30 admitted decrements.",
+        "88CB8E": "Set lifetime offset $10 without changing actor ID.",
+        "88CB90": "Clear the action and subaction.",
+        "88CBA5": "First decision waits 16 updates.",
+        "88CBA7": "Release the handshake.",
+        "88CBB5": "Preserve selected attribute bits.",
+        "88CBB9": "The owner strength ten differs from its projectile strength 14.",
+        "88CBBB": "Call the player-state release helper."
+      }
+    },
+    {
+      "at": "88CBC6",
+      "count": 30,
+      "role": "Choose the action before testing incoming weapons.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CBCC": "Index by owner +$02.",
+        "88CBCE": "The attack can spawn a shot before weapon response on the same visit.",
+        "88CBD6": "Use the receiver descriptor for the weapon scan.",
+        "88CBE2": "Choose receiver selector $13 when the cooldown is clear, zero otherwise.",
+        "88CBE8": "No result continues to the contact branch.",
+        "88CBEA": "Positive enters the cooldown path.",
+        "88CBEE": "Negative interrupts the action and moves the owner to lifetime $12.",
+        "88CBF6": "Set $1F3F bit seven and clear the following four command bytes.",
+        "88CC08": "Increment the global contact hold."
+      }
+    },
+    {
+      "at": "88CC0F",
+      "count": 18,
+      "role": "Nonterminal body response and contact.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CC11": "Set a 60-update cooldown for a positive response.",
+        "88CC1B": "Skip the decrement when no cooldown remains.",
+        "88CC1E": "Spend one immediately on the positive-response path.",
+        "88CC22": "Only a multiple of four clears the attribute mask.",
+        "88CC2D": "Replace the weapon descriptor with the body-contact descriptor.",
+        "88CC31": "Body contact is separate from the child calls.",
+        "88CC35": "Present the owner."
+      }
+    },
+    {
+      "at": "88CC41",
+      "count": 13,
+      "role": "The first decision draw can avoid both projectile series.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CC43": "Wait until the byte timer becomes zero.",
+        "88CC4A": "A clear low random bit enters projectile selection.",
+        "88CC50": "Otherwise a second draw chooses one of two command bytes.",
+        "88CC55": "Set either $1F40 or $1F41 to one.",
+        "88CC5A": "Enter the command wait."
+      }
+    },
+    {
+      "at": "88CC5D",
+      "count": 14,
+      "role": "Choose orientation, then choose between the two projectile patterns.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CC61": "Use bit six of a fresh draw for the whole series.",
+        "88CC63": "Save zero or $40.",
+        "88CC69": "A separate draw supplies bit seven.",
+        "88CC6A": "Clear selects ID $31 instead.",
+        "88CC6E": "Set selects action six.",
+        "88CC72": "Initialize a descending counter at 63, including zero as the last valid shot.",
+        "88CC76": "Wait 60 calls before the first attempt.",
+        "88CC78": "Publish the same value to a separate auxiliary countdown."
+      }
+    },
+    {
+      "at": "88CC7C",
+      "count": 8,
+      "role": "Alternative pattern initialization.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CC7E": "Select action four.",
+        "88CC82": "Start its counter at eight.",
+        "88CC86": "First attempt waits 30 calls.",
+        "88CC88": "Publish the alternative countdown."
+      }
+    },
+    {
+      "at": "88CC8C",
+      "count": 11,
+      "role": "Wait for both external command bytes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CC8E": "Read $1F40 and $1F41 together.",
+        "88CC93": "Either nonzero byte holds this state.",
+        "88CC9E": "Reload a variable wait in the range 16 through 79.",
+        "88CCA0": "Go back to selection."
+      }
+    },
+    {
+      "at": "88CCA3",
+      "count": 5,
+      "role": "Alternative ID $31 cadence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CCA5": "Wait until the countdown expires.",
+        "88CCA9": "Reload 16 before the allocation attempt.",
+        "88CCAB": "Use the same projectile allocator."
+      }
+    },
+    {
+      "at": "88CCAF",
+      "count": 26,
+      "role": "Neighbor ID $31 uses a different parameter and origin.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CCAF": "Failure skips the counter decrement.",
+        "88CCB6": "ID $31 is the other pattern.",
+        "88CCC0": "Pass the entire counter to this projectile.",
+        "88CCD0": "Use owner Y plus 16.",
+        "88CCD7": "A nonnegative decremented count continues the series.",
+        "88CCE4": "After nine successes re-enter the decision wait."
+      }
+    },
+    {
+      "at": "88CCE9",
+      "count": 5,
+      "role": "Current ID $32 attempt cadence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CCEB": "Return unless the predecremented timer has just reached zero.",
+        "88CCEF": "Reload three before searching. Failure still incurs the next delay.",
+        "88CCF1": "Obtain a $1428-pool slot in 16-bit X."
+      }
+    },
+    {
+      "at": "88CCF5",
+      "count": 27,
+      "role": "Successful allocations alone advance the descending fan.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CCF5": "Failure restores byte indexing and preserves +$38.",
+        "88CCF7": "Claim a zero header word by incrementing its low byte.",
+        "88CCFC": "Assign projectile ID $32.",
+        "88CD01": "Logical shift pairs counters 63 and 62 at parameter 31 down to one and zero at parameter zero.",
+        "88CD07": "Copy the series orientation into child +$11.",
+        "88CD0E": "Copy integer owner X.",
+        "88CD17": "Use owner Y plus 24. Neither fractional coordinate byte is explicitly initialized here.",
+        "88CD1C": "Spend one counter value only after constructing the shot.",
+        "88CD1E": "Zero continues the burst. The transition from zero to $FF ends it.",
+        "88CD24": "Mask the next random result to 0 through 63.",
+        "88CD29": "Use 16 through 79 calls for the next decision.",
+        "88CD2B": "Return to action zero. With no failures or interruptions the 64th spawn is on action-six call 249."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "First-free search in the hostile projectile pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82835A": "Search exactly eight addresses from $1428 through $15E8.",
+        "828360": "Require both header and state bytes to be zero.",
+        "828364": "Advance by one $40-byte slot.",
+        "82836B": "Continue below $1628.",
+        "82836F": "A one signals exhaustion with Z clear. X remains wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Shared successful allocation exit.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "82833B": "Force byte A and set Z. X remains a 16-bit free address until the producer writes it."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "role": "Random-byte helper underlying pattern choice and delays.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849089": "Read the current two-byte state.",
+        "84908E": "Form three times the state modulo 65536.",
+        "849091": "Exchange the accumulator bytes.",
+        "849094": "Store the high product byte.",
+        "84909B": "The low byte receives the sum of that byte and the old low byte modulo 256.",
+        "84909E": "Restore incoming flags. Callers isolate the desired result bit themselves."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "role": "Return the random byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84909F": "A is the new low state byte."
+      }
+    },
+    {
+      "at": "88CAAC",
+      "count": 12,
+      "role": "Request up to two body-pool ID $6B records after linking the first auxiliary.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CAAC": "Failure skips both $6B writes.",
+        "88CAB6": "First variant zero.",
+        "88CAB9": "Search the body pool again.",
+        "88CABD": "A failed second search leaves the first live.",
+        "88CAC9": "Second variant $80."
+      }
+    },
+    {
+      "at": "88CACC",
+      "count": 1,
+      "role": "Setup returns directly.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88CACC": "No explicit width reset here. The busy path arrives with byte indexes and allocation paths can arrive with word indexes."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "role": "Auxiliary pool search.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "A zero word uses the shared success return.",
+        "8282DF": "Advance by $20, distinct from an enemy projectile.",
+        "8282E3": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "role": "Actor pool search used by the transition.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "828323": "Start at $0E68.",
+        "828329": "Free slot on a zero word.",
+        "82832D": "Advance by $40.",
+        "828331": "Stop before $1228."
+      }
+    },
+    {
+      "at": "88CD30",
+      "count": 2,
+      "role": "The terminal owner state uses a new table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CD32": "The fan table is no longer active here."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "role": "Owner weapon receiver gating.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B49": "Mask the high HP marker.",
+        "849B4B": "Zero masked health skips the scan.",
+        "849B4F": "A busy +$30 also prevents a scan.",
+        "849B53": "Require a nonzero owner presentation flag.",
+        "849B55": "Start with the player weapon pool.",
+        "849B62": "Reject busy weapon records.",
+        "849B68": "Carry clear advances to the next record.",
+        "849B6A": "A collision tail-calls the shared weapon response."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 6,
+      "role": "Advance through the weapon records.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B6D": "Resume the scan after an empty, busy or nonoverlapping record."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Projectile contact against a player or alternate target.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B07": "Require nonzero +$27. The shot initializes it to 14.",
+        "849B0B": "Zero +$0E rejects.",
+        "849B10": "The global hold rejects both targets.",
+        "849B15": "A nonzero player gate redirects to the alternate record.",
+        "849B1A": "The second gate has the same redirection.",
+        "849B1C": "Use the player record with 16-bit X.",
+        "849B23": "Carry clear returns without player response.",
+        "849B25": "Continue through the shared response, whose positive-strength branch applies damage."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Alternate Ride Armor target.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B2B": "Require an active vehicle.",
+        "849B30": "Require vehicle +$30 clear.",
+        "849B39": "No retry against the player on a miss.",
+        "849B3B": "Transfer to the vehicle response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "role": "Contact miss.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B40": "Return zero without releasing the projectile."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "role": "Disabled or exhausted receiver.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B79": "Normalize widths before returning zero."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "role": "Check the source rectangle pointer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C0F": "Read +$20 as a word into Y.",
+        "849C14": "A null pointer returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "role": "Check the target rectangle pointer.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C16": "Read the target pointer from indexed +$20.",
+        "849C1C": "A null target also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "role": "Source and target geometry inputs.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C21": "Copy target integer coordinates to scratch.",
+        "849C2D": "Copy source integer coordinates.",
+        "849C44": "Y addresses the target descriptor.",
+        "849C47": "X addresses the source descriptor. This projectile supplies $D7B9.",
+        "849C4D": "Use zero direct page while comparing.",
+        "849C4E": "Read the horizontal half-extent of the source. It contributes nine under DBR $86.",
+        "849C59": "The source vertical half-extent is also nine."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 38,
+      "role": "Player positive-strength response after shared entry handling.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849D25": "Zero strength does not debit health here.",
+        "849D27": "Negative strength also takes the early return.",
+        "849D31": "Enter hurt action $0E.",
+        "849D39": "Use the projectile strength as the initial debit.",
+        "849D41": "Without equipment bit two retain the full 14.",
+        "849D43": "Halve when equipped.",
+        "849D46": "Round odd inputs up. Fourteen yields seven.",
+        "849D51": "Subtract from the low seven health bits.",
+        "849D57": "A zero or negative result depletes health.",
+        "849D60": "Use action $0C on depletion.",
+        "849D68": "Set the high marker.",
+        "849D76": "Write the reaction direction.",
+        "849D7B": "A one returns to the projectile bridge through the long-call frame."
+      }
+    },
+    {
+      "at": "849D7E",
+      "count": 32,
+      "role": "Vehicle damage and recoil use different magnitudes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849D80": "Negative strength bypasses this path. The shot strength is positive.",
+        "849D95": "Save the side.",
+        "849D9E": "Cap the recoil magnitude at seven.",
+        "849DA8": "Write signed recoil according to the side.",
+        "849DB1": "Subtract the original 14, independent of recoil and player mitigation.",
+        "849DB8": "Clamp underflow to zero.",
+        "849DBD": "Mark the updated health byte."
+      }
+    },
+    {
+      "at": "849DC5",
+      "count": 2,
+      "role": "Negative vehicle strength return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849DC5": "This early return is not selected by strength 14."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "role": "Auxiliary slot directory for the command countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D35D": "Begin at the same base used by $8282D3.",
+        "80D365": "Skip an empty byte.",
+        "80D369": "Clear the presentation bit.",
+        "80D36F": "ID $43 selects word $80F455.",
+        "80D378": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80F59A",
+      "count": 2,
+      "role": "Auxiliary bridge.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F59A": "Enter the auxiliary controller."
+      }
+    },
+    {
+      "at": "88CF4A",
+      "count": 2,
+      "role": "Auxiliary lifetime selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CF4C": "Follow the negative variant from setup to offset $0E."
+      }
+    },
+    {
+      "at": "88CF5F",
+      "count": 5,
+      "role": "Auxiliary variant test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CF65": "The preparatory state wrote $80 into +$0B.",
+        "88CF67": "Any nonzero value advances to the sign test."
+      }
+    },
+    {
+      "at": "88D01E",
+      "count": 25,
+      "role": "Negative variant completes its owner handshake.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D020": "Until the terminal bit is set, use the sequence-step path.",
+        "88D024": "Wait for the child countdown to expire.",
+        "88D028": "Reload 32.",
+        "88D03C": "Advance the operation index.",
+        "88D042": "Four operations complete this path.",
+        "88D046": "Select the linked countdown consumer.",
+        "88D048": "Clear the owner handshake flag.",
+        "88D04D": "Start the next sequence."
+      }
+    },
+    {
+      "at": "88D052",
+      "count": 1,
+      "role": "Auxiliary presentation tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D052": "Return through the camera service."
+      }
+    },
+    {
+      "at": "88D056",
+      "count": 7,
+      "role": "Begin the auxiliary handshake countdown on completion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D056": "Advance the auxiliary sequence.",
+        "88D05C": "A nonterminal marker skips the counter reset.",
+        "88D060": "Set a 32-update delay.",
+        "88D062": "Start at operation zero."
+      }
+    },
+    {
+      "at": "88D092",
+      "count": 12,
+      "role": "Separate consumption of the attack countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D094": "Read the owner link.",
+        "88D099": "Follow owner X and Y.",
+        "88D0A2": "Read $1F42 independently of the owner timer +$33.",
+        "88D0A5": "Zero suppresses further stepping here.",
+        "88D0A7": "Decrement only the auxiliary byte.",
+        "88D0AA": "Step and present the auxiliary."
+      }
+    },
+    {
+      "at": "88D0B2",
+      "count": 1,
+      "role": "Auxiliary wait.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "88D0B2": "The zero-count path returns without releasing the auxiliary."
+      }
+    },
+    {
+      "at": "88CF92",
+      "count": 16,
+      "role": "Nonzero child variant sign test.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CF92": "Bit seven selects the preparatory variant that later reads $1F42.",
+        "88CFAE": "Variant one starts state six instead."
+      }
+    },
+    {
+      "at": "88CFB8",
+      "count": 18,
+      "role": "Negative variant starts the operation sequence.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CFC7": "Set the X word to 128.",
+        "88CFCC": "Set the Y word to 62.",
+        "88CFD7": "Start state eight.",
+        "88CFE3": "Return through the presentation service."
+      }
+    },
+    {
+      "at": "88D00B",
+      "count": 7,
+      "role": "Variant one also acknowledges its request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88D011": "Wait for the terminal marker.",
+        "88D015": "Select state $0C.",
+        "88D017": "Clear $1F3F for the waiting owner."
+      }
+    },
+    {
+      "at": "84A66D",
+      "count": 2,
+      "role": "Transition service dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A66D": "Use the owner subphase, independent of the lifetime byte.",
+        "84A66F": "Follow the last countdown state relevant to the stage $0C transition."
+      }
+    },
+    {
+      "at": "84A9CD",
+      "count": 10,
+      "role": "Final part of the transition state at offset $14.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A9D6": "Wait for the preceding counter to expire.",
+        "84A9D8": "Advance +$03 by two.",
+        "84A9DE": "Load the 30-step countdown for offset $16."
+      }
+    },
+    {
+      "at": "84A9E5",
+      "count": 16,
+      "role": "Offset $16 can release the owner into the next lifetime state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A9EE": "While the counter is nonzero return zero.",
+        "84A9F5": "An additional call is specific to $0BDB equal to four.",
+        "84AA02": "Advance the phase by two before processing the stage.",
+        "84AA0B": "Stage $0C meets the unsigned threshold nine."
+      }
+    },
+    {
+      "at": "84AA3B",
+      "count": 2,
+      "role": "Transition not yet complete.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84AA3B": "A zero return leaves N clear at the owner branch."
+      }
+    },
+    {
+      "at": "84AA3E",
+      "count": 14,
+      "role": "Stage $0C transition return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84AA43": "Stage $0C bypasses this player release call. The owner later calls it at $88CBBB.",
+        "84AA4C": "Clear the global contact hold.",
+        "84AA5D": "Select $04 in $1F10.",
+        "84AA60": "Return $80. The resulting N flag admits the change from lifetime $0C to $0E."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 80,
+      "role": "Rectangle comparison after the descriptor reads.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849C66": "Sign-extend the target horizontal offset.",
+        "849C76": "Mirror according to the target attribute.",
+        "849C80": "The source descriptor has a zero horizontal offset.",
+        "849C9C": "Compare the adjusted source and target centers.",
+        "849C9E": "Take the absolute horizontal distance.",
+        "849CAB": "Subtract it from the sum of the horizontal half-extents. Equality retains carry.",
+        "849CBA": "Reject on borrow before computing vertical overlap.",
+        "849CBC": "Sign-extend the target vertical offset.",
+        "849CCE": "Source vertical offset is zero for this projectile.",
+        "849CE5": "Take the absolute vertical distance.",
+        "849CF2": "Subtract from the combined vertical half-extents. Equality also passes here.",
+        "849D01": "Carry survives the stack and width restoration."
+      }
+    },
+    {
+      "at": "88CF69",
+      "count": 17,
+      "role": "Auxiliary variant zero starts the first handshake.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CF78": "Initial integer X is 128.",
+        "88CF7D": "Initial integer Y is 196.",
+        "88CF82": "Store the initial vertical step.",
+        "88CF88": "Select state two."
+      }
+    },
+    {
+      "at": "88CFE7",
+      "count": 7,
+      "role": "Variant zero waits for the owner request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CFEA": "Remain until $1F3F becomes nonzero.",
+        "88CFEE": "Select state four.",
+        "88CFF2": "Load 156 motion updates."
+      }
+    },
+    {
+      "at": "88CFF8",
+      "count": 7,
+      "role": "Variant zero acknowledges the owner after its countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "88CFF8": "Apply a vertical step first.",
+        "88CFFE": "Continue while the decremented byte is nonzero.",
+        "88D002": "Select state $0A.",
+        "88D004": "Clear the owner latch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header incremented to positive one after the allocator finds a zero word. A held pass therefore skips projectile logic.",
+      "refs": [
+        "82835D",
+        "88CCF7",
+        "80D4CC",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine starts at zero because the search checked the entire header word. Two selects the repeated motion and contact path.",
+      "refs": [
+        "828360",
+        "88D13B",
+        "88D146",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X with fraction first. The producer copies the integer word only. The ordinary scan snapshots that word before the signed step.",
+      "refs": [
+        "88CD0E",
+        "80D4ED",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y with fraction first. The integer portion begins 24 pixels below the owner. Each motion subtracts $F800 and thus adds eight pixels.",
+      "refs": [
+        "88CD14",
+        "88CD17",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile directory ID $32. Neither stage placements nor selectors in the $1928 and $0E68 pools identify this projectile.",
+      "refs": [
+        "88CCFC",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter is floor of the owner counter divided by two. The values 31 down to zero are each used for two successes.",
+      "refs": [
+        "88CCFF",
+        "88CD01",
+        "88CD02",
+        "88D148"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Camera rejection clears this byte. Acceptance writes $81 before a queue capacity check. Bit seven enables restricted presentation.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "828125",
+        "80D4D5",
+        "88D1A5"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "After sequence advance, bit 7 retires the shot before presentation and contact.",
+      "refs": [
+        "88D199",
+        "88D19D",
+        "88D19F"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 comes from owner +$3D. Tested as bit 14 of the word read at +$10 before ORing the attribute mask $2F.",
+      "refs": [
+        "88CD07",
+        "88D15B",
+        "88D15E",
+        "88D15F",
+        "88D177"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Offset two selects the 32-entry address queue at $09A0.",
+      "refs": [
+        "88D181",
+        "8280E1",
+        "8280E7",
+        "82812C"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. With bit 6 set use 64 * parameter - 1024, descending from +3.75 to -4 pixels per motion. With bit 6 clear negate it. Parameter 16 is stationary horizontally.",
+      "refs": [
+        "88D156",
+        "88D159",
+        "88D167",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical operand $F800. The position helper uses subtraction on this axis.",
+      "refs": [
+        "88D16C",
+        "828225",
+        "82822E"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word $D7B9 used under DBR $86. Two signed center offsets are zero. Both half-extents are nine and equality passes on both axes.",
+      "refs": [
+        "88D16E",
+        "88D171",
+        "849C47",
+        "849C4E",
+        "849C59",
+        "849CAB",
+        "849CF2"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Raw strength 14. Player equipment mask $04 halves it to seven. The vehicle response caps recoil magnitude at seven while using 14 for the health subtraction.",
+      "refs": [
+        "88D185",
+        "849D37",
+        "849D43",
+        "849D9E",
+        "849DB1"
+      ]
+    },
+    {
+      "base": "Projectile at $1428 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The contact gate tests this entire byte for nonzero. Initialization writes $0E.",
+      "refs": [
+        "88D187",
+        "849B05",
+        "849B07"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime offsets $0A, $0C, $0E, $10 and $12 occur in the same actor. Offset $10 contains the attack dispatch.",
+      "refs": [
+        "88C3B2",
+        "88C6F5",
+        "88CA3E",
+        "88CB8E",
+        "88CBEE"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action within the current lifetime. During $10 the choices are zero for selection, two for a command wait, four for ID $31 and six for ID $32.",
+      "refs": [
+        "88CBCC",
+        "88CC5A",
+        "88CC7E",
+        "88CC6E",
+        "88CD2B"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Subphase used by the transition helper. Its threshold $14 admits linked setup before the $16 countdown finishes.",
+      "refs": [
+        "88CA4A",
+        "84A66D",
+        "84A9D8",
+        "84AA02"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health count in the low seven bits. Cleared on successful auxiliary allocation, filled to 32 on eligible calls and marked in bit seven.",
+      "refs": [
+        "88CB29",
+        "88CB70",
+        "88CB77",
+        "88CB85"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Predecrement timer reused across states. Action six begins at 60 and reloads three on every attempt, including a failed one. Burst completion sets a 16 to 79 decision delay.",
+      "refs": [
+        "88CC76",
+        "88CCE9",
+        "88CCEF",
+        "88CD29"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Weapon-response cooldown loaded with 60 and spent immediately on the same positive response. Nonzero selects receiver zero.",
+      "refs": [
+        "88CBDC",
+        "88CBE2",
+        "88CC11",
+        "88CC1E"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Descending success counter initialized to 63 for the fan. Only successful spawns decrement it, ending on $FF. The neighboring attack instead starts at eight.",
+      "refs": [
+        "88CC72",
+        "88CC82",
+        "88CCFF",
+        "88CD1C",
+        "88CD1E"
+      ]
+    },
+    {
+      "base": "Type 3 actor $65 direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Transition marker reused as a constant direction mask for the whole burst. The direction draw preserves only bit six.",
+      "refs": [
+        "88C712",
+        "88CA97",
+        "88CC63",
+        "88CD05"
+      ]
+    },
+    {
+      "base": "Auxiliary $43 at $1928 + $20 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address in each linked auxiliary. State $0E reads it as a word and follows the owner positions.",
+      "refs": [
+        "88CA9C",
+        "88CB18",
+        "88CB49",
+        "88D094",
+        "88D096",
+        "88D09B"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Owner and auxiliary request latch. The initial variant, variant $80 and variant one each clear the latch on their own paths.",
+      "refs": [
+        "88CAF9",
+        "88D004",
+        "88CB26",
+        "88D048",
+        "88CB50",
+        "88D017",
+        "88CB5D"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Two adjacent command bytes. Action two tests both with one word load and resumes selection only after both are clear.",
+      "refs": [
+        "88CC55",
+        "88CC8E",
+        "88CC93"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Initial series delay copied into an independent auxiliary countdown. The producer retries through +$33 without reloading $1F42.",
+      "refs": [
+        "88CC78",
+        "88CC88",
+        "88D0A2",
+        "88D0A7",
+        "88CBFF"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Normal or restricted projectile pass. A separate selector at $1F15 controls the later actor update.",
+      "refs": [
+        "80D24D",
+        "80D250",
+        "80D267"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Number of priority-two addresses. Hitting 32 suppresses another address write but leaves the acceptance flag intact.",
+      "refs": [
+        "828120",
+        "828125",
+        "828131"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8EF",
+      "use": "80F8EE",
+      "width": 3,
+      "target": "88D13B",
+      "meaning": "Controller for ID $32."
+    },
+    {
+      "at": "80F7F7",
+      "use": "80D4FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8EE",
+      "meaning": "Offset $64. ID $32 in the program-bank word table."
+    },
+    {
+      "at": "88D140",
+      "use": "88D13D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D144",
+      "meaning": "Offset $00. Initialize and request presentation."
+    },
+    {
+      "at": "88D142",
+      "use": "88D13D",
+      "width": 2,
+      "bank": "88",
+      "target": "88D195",
+      "meaning": "Offset $02. Move, advance the sequence and test contact or retire."
+    },
+    {
+      "at": "8280EC",
+      "use": "8280E7",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "meaning": "Offset $02. The projectile queue accepts at most 32 addresses."
+    },
+    {
+      "at": "80F9BD",
+      "use": "80D55A",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBC0",
+      "meaning": "Offset $CA. Owner type 3 ID $65 at stage $0C event 1."
+    },
+    {
+      "at": "88C3C1",
+      "use": "88C3B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88C6C0",
+      "meaning": "Offset $0A. Earlier combat."
+    },
+    {
+      "at": "88C3C3",
+      "use": "88C3B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CA36",
+      "meaning": "Offset $0C. Transition and auxiliary requests."
+    },
+    {
+      "at": "88C3C5",
+      "use": "88C3B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAD1",
+      "meaning": "Offset $0E. Prepare late combat."
+    },
+    {
+      "at": "88C3C7",
+      "use": "88C3B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CBC6",
+      "meaning": "Offset $10. Late combat and projectile producer."
+    },
+    {
+      "at": "88C3C9",
+      "use": "88C3B4",
+      "width": 2,
+      "bank": "88",
+      "target": "88CD30",
+      "meaning": "Offset $12. Exit sequence."
+    },
+    {
+      "at": "88CADA",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAE6",
+      "meaning": "Offset $00. Start the handshake."
+    },
+    {
+      "at": "88CADC",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CAFD",
+      "meaning": "Offset $02. Request variant $80."
+    },
+    {
+      "at": "88CADE",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB2E",
+      "meaning": "Offset $04. Request variant one."
+    },
+    {
+      "at": "88CAE0",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB5A",
+      "meaning": "Offset $06. Wait for the external latch."
+    },
+    {
+      "at": "88CAE2",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB64",
+      "meaning": "Offset $08. Increment masked health."
+    },
+    {
+      "at": "88CAE4",
+      "use": "88CAD3",
+      "width": 2,
+      "bank": "88",
+      "target": "88CB88",
+      "meaning": "Offset $0A. Wait 30 updates and activate combat."
+    },
+    {
+      "at": "88CC39",
+      "use": "88CBCE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC41",
+      "meaning": "Offset $00. Predecrement decision timer."
+    },
+    {
+      "at": "88CC3B",
+      "use": "88CBCE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CC8C",
+      "meaning": "Offset $02. Wait on a two-byte command."
+    },
+    {
+      "at": "88CC3D",
+      "use": "88CBCE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CCA3",
+      "meaning": "Offset $04. Separate ID $31 series."
+    },
+    {
+      "at": "88CC3F",
+      "use": "88CBCE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CCE9",
+      "meaning": "Offset $06. ID $32 descending fan."
+    },
+    {
+      "at": "80F455",
+      "use": "80D36F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F59A",
+      "meaning": "Offset $86. Auxiliary $43 linked to the same Sigma owner."
+    },
+    {
+      "at": "88CF4F",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88CF5F",
+      "meaning": "Offset $00. Choose a variant."
+    },
+    {
+      "at": "88CF51",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFE7",
+      "meaning": "Offset $02. Wait for the initial request."
+    },
+    {
+      "at": "88CF53",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88CFF8",
+      "meaning": "Offset $04. Acknowledge the initial request after the motion delay."
+    },
+    {
+      "at": "88CF55",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88D00B",
+      "meaning": "Offset $06. Nonzero positive variant."
+    },
+    {
+      "at": "88CF57",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88D01E",
+      "meaning": "Offset $08. Negative variant handshake."
+    },
+    {
+      "at": "88CF5D",
+      "use": "88CF4C",
+      "width": 2,
+      "bank": "88",
+      "target": "88D092",
+      "meaning": "Offset $0E. Consume the auxiliary countdown."
+    },
+    {
+      "at": "84A686",
+      "use": "84A66F",
+      "width": 2,
+      "bank": "84",
+      "target": "84A95D",
+      "meaning": "Offset $14. Prior state can advance +$03 to $16."
+    },
+    {
+      "at": "84A688",
+      "use": "84A66F",
+      "width": 2,
+      "bank": "84",
+      "target": "84A9E5",
+      "meaning": "Offset $16. Countdown and stage dispatch."
+    },
+    {
+      "at": "84A68A",
+      "use": "84A66F",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA3B",
+      "meaning": "Offset $18. Zero-result return."
+    },
+    {
+      "at": "80D253",
+      "use": "80D252",
+      "width": 2,
+      "target": "80D4C0",
+      "meaning": "Restricted projectile scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "use": "80D257",
+      "width": 2,
+      "target": "80D4A3",
+      "meaning": "Ordinary projectile scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4B0",
+      "use": "80D4AF",
+      "width": 2,
+      "target": "80D4E9",
+      "meaning": "Snapshot and dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "use": "80D4CE",
+      "width": 2,
+      "target": "80D4F3",
+      "meaning": "Direct restricted dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "88D18E",
+      "use": "88D18D",
+      "width": 3,
+      "target": "848F07",
+      "meaning": "Select the projectile sequence."
+    },
+    {
+      "at": "88D192",
+      "use": "88D191",
+      "width": 3,
+      "target": "8280B4",
+      "meaning": "Initialization camera test."
+    },
+    {
+      "at": "88D196",
+      "use": "88D195",
+      "width": 3,
+      "target": "82820A",
+      "meaning": "Signed coordinate step."
+    },
+    {
+      "at": "88D19A",
+      "use": "88D199",
+      "width": 3,
+      "target": "848EEA",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "88D1A2",
+      "use": "88D1A1",
+      "width": 3,
+      "target": "8280B4",
+      "meaning": "Camera test and queue request."
+    },
+    {
+      "at": "88D1AA",
+      "use": "88D1A9",
+      "width": 3,
+      "target": "849B03",
+      "meaning": "Contact service."
+    },
+    {
+      "at": "88D1AE",
+      "use": "88D1AD",
+      "width": 3,
+      "target": "8283A3",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "80D272",
+      "use": "80D271",
+      "width": 2,
+      "target": "80D500",
+      "meaning": "Ordinary owner scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "use": "80D50C",
+      "width": 2,
+      "target": "80D546",
+      "meaning": "Owner dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80FBC1",
+      "use": "80FBC0",
+      "width": 3,
+      "target": "88C3B2",
+      "meaning": "Sigma owner."
+    },
+    {
+      "at": "88C6EC",
+      "use": "88C6EB",
+      "width": 3,
+      "target": "849B43",
+      "meaning": "Earlier weapon scan."
+    },
+    {
+      "at": "88CA37",
+      "use": "88CA36",
+      "width": 3,
+      "target": "84A66D",
+      "meaning": "Transition state service."
+    },
+    {
+      "at": "88CA85",
+      "use": "88CA84",
+      "width": 3,
+      "target": "8282D3",
+      "meaning": "First auxiliary request."
+    },
+    {
+      "at": "88CAA9",
+      "use": "88CAA8",
+      "width": 3,
+      "target": "828321",
+      "meaning": "First actor request."
+    },
+    {
+      "at": "88CABA",
+      "use": "88CAB9",
+      "width": 3,
+      "target": "828321",
+      "meaning": "Second actor request."
+    },
+    {
+      "at": "88CB03",
+      "use": "88CB02",
+      "width": 3,
+      "target": "8282D3",
+      "meaning": "Negative variant auxiliary request."
+    },
+    {
+      "at": "88CB34",
+      "use": "88CB33",
+      "width": 3,
+      "target": "8282D3",
+      "meaning": "Positive variant auxiliary request."
+    },
+    {
+      "at": "88CBBC",
+      "use": "88CBBB",
+      "width": 3,
+      "target": "849FFE",
+      "meaning": "Delayed player release."
+    },
+    {
+      "at": "88CBE5",
+      "use": "88CBE4",
+      "width": 3,
+      "target": "849B43",
+      "meaning": "Late owner weapon scan."
+    },
+    {
+      "at": "88CC32",
+      "use": "88CC31",
+      "width": 3,
+      "target": "849B03",
+      "meaning": "Separate owner contact."
+    },
+    {
+      "at": "88CC46",
+      "use": "88CC45",
+      "width": 3,
+      "target": "849086",
+      "meaning": "Decision bit draw."
+    },
+    {
+      "at": "88CC5E",
+      "use": "88CC5D",
+      "width": 3,
+      "target": "849086",
+      "meaning": "Direction draw."
+    },
+    {
+      "at": "88CC66",
+      "use": "88CC65",
+      "width": 3,
+      "target": "849086",
+      "meaning": "Pattern draw."
+    },
+    {
+      "at": "88CCAC",
+      "use": "88CCAB",
+      "width": 3,
+      "target": "828358",
+      "meaning": "Alternative series allocation."
+    },
+    {
+      "at": "88CCF2",
+      "use": "88CCF1",
+      "width": 3,
+      "target": "828358",
+      "meaning": "Projectile $32 allocation."
+    },
+    {
+      "at": "88CD21",
+      "use": "88CD20",
+      "width": 3,
+      "target": "849086",
+      "meaning": "Reload delay draw."
+    },
+    {
+      "at": "80F59B",
+      "use": "80F59A",
+      "width": 3,
+      "target": "88CF4A",
+      "meaning": "Linked auxiliary controller."
+    },
+    {
+      "at": "849B20",
+      "use": "849B1F",
+      "width": 3,
+      "target": "849C0E",
+      "meaning": "Player rectangle overlap."
+    },
+    {
+      "at": "849B26",
+      "use": "849B25",
+      "width": 2,
+      "target": "849D07",
+      "meaning": "Player response entry.",
+      "bank": "84"
+    },
+    {
+      "at": "849B36",
+      "use": "849B35",
+      "width": 3,
+      "target": "849C0E",
+      "meaning": "Ride Armor overlap."
+    },
+    {
+      "at": "849B3C",
+      "use": "849B3B",
+      "width": 2,
+      "target": "849D7E",
+      "meaning": "Ride Armor response.",
+      "bank": "84"
+    },
+    {
+      "at": "88D16F",
+      "use": "88D16E",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7B9",
+      "meaning": "Immediate descriptor address written to +$20. The rectangle reader uses the assumed DBR $86."
+    }
+  ],
+  "gaps": [
+    "The stage placement and lifetime chain identify late Sigma combat inside ID $65. The name Wolf Sigma follows the project roster and phase context. This is static evidence for the owner dispatch, without a live observation of the encounter, a managed implementation or proof of visual identity.",
+    "The series count assumes uninterrupted visits to action six. Allocation failures add three admitted calls per retry and a negative weapon response can interrupt the attack. Random draw probabilities, actual slot availability, external command consumers and the complete encounter path were not measured.",
+    "The descriptor assumes DBR $86 as in the existing X1 rectangle research. No live bank trace, sequence duration or exact first-frame fraction values were established. Shared player and weapon response internals outside the listed control paths were not re-audited."
+  ]
+}

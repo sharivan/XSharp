@@ -1,0 +1,1664 @@
+{
+  "title": "Charged Parasitic Bomb target selection, reticles and child links",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. Weapon $11 is the charged Parasitic Bomb cursor and its bee, corroborated by $06:B398 and the player request. This pool has no direct stage family. At ordinary screen distances $01:B0DF and $01:B0E7 branch past replacement on smaller deltas, leaving Y zero. The first eligible unreserved slot wins. XSharp's Improves accepts improvement on either axis. Another difference appears on pool exhaustion. $01:AE2C advances to waiting and invokes the debit service even when $01:B004 skipped both link stores. SpawnBomb checks capacity before charging, and UpdateCursor enters Waiting only with a child. These distinctions matter for headless comparisons with competing targets and a full weapon pool.",
+  "sources": [
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp/Engine/NativeParasiticBomb.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/ParasiticBombTests.cs",
+    "docs/parity/native-code/x3/x3-buster-hit.md"
+  ],
+  "gaps": [
+    "Absolute descriptor, corner and cost reads assume the game's normal data bank $06. Long operands encode their own bank. Alternate entries sharing one instruction may reach it with different widths, as noted.",
+    "The ordinary-distance conclusion assumes at least one absolute delta under $7FFF per candidate. If both comparisons fall through, TXY copies a slot address and its later use as a list offset needs separate testing.",
+    "The trace proves a possible stale link and an attempted debit. Whether the full-pool path occurs in a normal encounter and how damage handling or other cleanup changes the result remain untested. No runtime parity claim."
+  ],
+  "id": "x3-pool-f7a8-11",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80F849",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $11 bridge.",
+      "notes": {
+        "80F849": "The controller or its long tail must RTL to $80:F84D.",
+        "80F84D": "Resume the slot loop by RTS after the indirect JMP."
+      }
+    },
+    {
+      "at": "01AC82",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch.",
+      "notes": {
+        "01AC82": "Use the raw even state as a byte offset.",
+        "01AC84": "Two entries alias the same destruction handler."
+      }
+    },
+    {
+      "at": "01AD46",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active dispatch.",
+      "notes": {
+        "01AD48": "Eight words indexed by +$02 without a scaling step."
+      }
+    },
+    {
+      "at": "80DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal player-weapon pass.",
+      "notes": {
+        "80DBA1": "Nine 64-byte records, $10D8 through $12D8.",
+        "80DBAB": "Dispatch each nonempty slot.",
+        "80DBB1": "$1F25 can redirect the next step to the restricted pass."
+      }
+    },
+    {
+      "at": "80DBC1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted player-weapon pass.",
+      "notes": {
+        "80DBCD": "Only bit 7 set on a live record reaches the controller.",
+        "80DBCF": "Enter before the width reset and after the position snapshot."
+      }
+    },
+    {
+      "at": "80DBD4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted refresh and stride.",
+      "notes": {
+        "80DBD6": "Positive records with +$0E bit 7 clear skip the refresh.",
+        "80DBDF": "Return to the normal advance when $1F25 clears."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal snapshot and common dispatch.",
+      "notes": {
+        "80DBF3": "Copy previous X and Y words into +$22 and +$24.",
+        "80DBFD": "Clear only bit 7 of +$0E.",
+        "80DC03": "Use twice the ID as a byte offset in bank $80."
+      }
+    },
+    {
+      "at": "01AC93",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization and cursor reservation.",
+      "notes": {
+        "01AC95": "Select the active table next.",
+        "01ACA1": "Increment +$30 rather than assigning a literal.",
+        "01ACAA": "Retain player bits 4..6 and force bits 1..2.",
+        "01ACBA": "Bit 7 selects the child path.",
+        "01ACC4": "Bit 6 preserves an existing flag assignment on restart.",
+        "01ACC9": "Preserve the returned mask and OR in its four-bit shift.",
+        "01ACD5": "Only ordinal zero reaches the setup call.",
+        "01ACE1": "Seed turn bit $10 only on its first entry."
+      }
+    },
+    {
+      "at": "01ACE6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor arm.",
+      "notes": {
+        "01ACE8": "Latch bit 6.",
+        "01ACF2": "Clear this ordinal's two-byte reservation in long WRAM.",
+        "01ACFC": "Write little-endian descriptor $BA5A.",
+        "01AD05": "The positioning helper returns with A wide."
+      }
+    },
+    {
+      "at": "01AD07",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Child arm.",
+      "notes": {
+        "01AD07": "Increment all three player counters.",
+        "01AD12": "Start secondary state $0C.",
+        "01AD14": "Child owns no reservation mask.",
+        "01AD1C": "Request launch coordinates.",
+        "01AD22": "Ten-step launch delay.",
+        "01AD2A": "Set the direction-adjusted high byte of +$1E, then clear the low byte.",
+        "01AD37": "Direction-adjusted $FD00, then zero vertical speed.",
+        "01AD3E": "Select descriptor $BA5E."
+      }
+    },
+    {
+      "at": "01AD42",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization tail.",
+      "notes": {
+        "01AD42": "Both arms queue. The child reaches this with A8 and the cursor with A16. The target immediately widens A."
+      }
+    },
+    {
+      "at": "01AD5B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Idle cancellation.",
+      "notes": {
+        "01AD5E": "Carry set requests retirement immediately."
+      }
+    },
+    {
+      "at": "01AD67",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire on this cursor's turn.",
+      "notes": {
+        "01AD6B": "Test the high half of the cursor mask against $1F64.",
+        "01AD73": "No candidate leaves the state unchanged.",
+        "01AD7B": "Four-update turn timer.",
+        "01AD7D": "Aim before recomputing the corner."
+      }
+    },
+    {
+      "at": "01AD83",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Idle display.",
+      "notes": {
+        "01AD83": "Positioning left A wide. Tick then queue."
+      }
+    },
+    {
+      "at": "01AD8B",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Approach and handoff.",
+      "notes": {
+        "01AD8B": "Ignore carry here. The cancellation count is still updated.",
+        "01AD92": "Rotate the high token only on the 1 to 0 transition.",
+        "01AD9E": "Shift left, wrapping bit 7 to bit 4.",
+        "01ADA7": "Follow the selected enemy address.",
+        "01ADB8": "Branch if bit 15 of abs(dx) minus 5 is set. Either axis suffices.",
+        "01ADC9": "Repeat on Y only if X did not qualify."
+      }
+    },
+    {
+      "at": "01ADCB",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Still approaching.",
+      "notes": {
+        "01ADD4": "Re-aim when the global counter is divisible by four.",
+        "01ADDB": "Integrate the current speed."
+      }
+    },
+    {
+      "at": "01ADE1",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Acquire lock.",
+      "notes": {
+        "01ADE4": "Snap both coordinates even if just one axis qualified.",
+        "01ADEF": "Seed 16 and advance to state 4."
+      }
+    },
+    {
+      "at": "01ADFB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Approach tail.",
+      "notes": {
+        "01ADFB": "Both paths enter the visibility gate."
+      }
+    },
+    {
+      "at": "01ADFE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Lock delay and retry.",
+      "notes": {
+        "01AE03": "A zero timer retries the gate without a new delay.",
+        "01AE07": "A positive timer reaches the gate on the decrement to zero.",
+        "01AE0D": "Carry set leaves state 4 unchanged.",
+        "01AE13": "Follow the target even on the transition."
+      }
+    },
+    {
+      "at": "01AE1C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fire gate.",
+      "notes": {
+        "01AE24": "BMI uses bit 7 of the byte difference from $49. Values $00..$48 and $C9..$FF take the launch path.",
+        "01AE28": "Otherwise return to state 4."
+      }
+    },
+    {
+      "at": "01AE2C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request the child.",
+      "notes": {
+        "01AE30": "State already advanced to 8. Failure returns here too.",
+        "01AE35": "Pass 4 to the energy service after either outcome.",
+        "01AE39": "A failed follow check can replace the state with recovery."
+      }
+    },
+    {
+      "at": "01AE42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Watch child.",
+      "notes": {
+        "01AE47": "Read the saved link without a local validity check.",
+        "01AE52": "Primary 0 or 2 keeps waiting. Other values start a 30-step recovery."
+      }
+    },
+    {
+      "at": "01AE5D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Waiting display.",
+      "notes": {
+        "01AE5D": "Follow and tick before queueing."
+      }
+    },
+    {
+      "at": "01AE68",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery.",
+      "notes": {
+        "01AE6A": "A preexisting cancellation bypasses the timer.",
+        "01AE6F": "This invocation still decrements after calling the checker."
+      }
+    },
+    {
+      "at": "01AE74",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery expiry.",
+      "notes": {
+        "01AE74": "Check again when the counter reaches zero.",
+        "01AE7B": "Retire on carry set."
+      }
+    },
+    {
+      "at": "01AE80",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restart cursor.",
+      "notes": {
+        "01AE82": "Clear both dispatch bytes for setup with bit 6 retained."
+      }
+    },
+    {
+      "at": "01AE87",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Cursor visibility gate.",
+      "notes": {
+        "01AE8B": "Test the remaining +$0E byte before the next queue call.",
+        "01AE93": "A zero byte starts state $0A with timer 10."
+      }
+    },
+    {
+      "at": "01AE96",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor visible.",
+      "notes": {
+        "01AE96": "Tail queue."
+      }
+    },
+    {
+      "at": "01AE9A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Child delay.",
+      "notes": {
+        "01AE9C": "Predecrement. On zero select state $0E, seed 120 and aim at the parent cursor."
+      }
+    },
+    {
+      "at": "01AEAB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delay tick.",
+      "notes": {
+        "01AEAB": "Only nonzero countdowns reach the launch motion helper.",
+        "01AEAF": "Both paths tick."
+      }
+    },
+    {
+      "at": "01AEB5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Child pursuit.",
+      "notes": {
+        "01AEB9": "A nonzero +$30 inhibits countdown.",
+        "01AEBB": "When enabled, expire on the decrement to zero.",
+        "01AEC5": "Request retirement."
+      }
+    },
+    {
+      "at": "01AEC8",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Parent overlap and movement direction.",
+      "notes": {
+        "01AECD": "Check for the parent's wait state 8 and nonzero visibility.",
+        "01AEDC": "Only carry set from overlap clears +$30.",
+        "01AEE1": "Re-aim every fourth counter value while these parent tests pass.",
+        "01AEEC": "Negative X velocity clears facing bit 6."
+      }
+    },
+    {
+      "at": "01AEF2",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Integrate child.",
+      "notes": {
+        "01AEF4": "Both facing branches integrate and tick."
+      }
+    },
+    {
+      "at": "01AEFE",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Child or recoil visibility gate.",
+      "notes": {
+        "01AF02": "Test +$0E before queueing. Zero schedules retirement."
+      }
+    },
+    {
+      "at": "01AF09",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Visible child or recoil.",
+      "notes": {
+        "01AF09": "Tail queue."
+      }
+    },
+    {
+      "at": "01AF0D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset 4.",
+      "notes": {
+        "01AF19": "First invocation zeroes both velocities and writes $0020 at +$1E.",
+        "01AF29": "Subsequent calls go straight to motion."
+      }
+    },
+    {
+      "at": "01AF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offsets 6 and 8.",
+      "notes": {
+        "01AF2F": "Shared effect request then retirement."
+      }
+    },
+    {
+      "at": "01AF38",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset $0A.",
+      "notes": {
+        "01AF38": "Decrement the same three counters as the two creation paths.",
+        "01AF43": "Clear both assigned bits. Child mask is zero.",
+        "01AF46": "Release the weapon slot."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear weapon record.",
+      "notes": {
+        "02D935": "Zero words at +$00, +$02, +$0E and +$2C. Neither stored link is cleared here."
+      }
+    },
+    {
+      "at": "01A331",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate an ownership bit.",
+      "notes": {
+        "01A33B": "Shift through set low bits. Each one doubles the scratch mask."
+      }
+    },
+    {
+      "at": "01A344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Claim the first clear bit.",
+      "notes": {
+        "01A347": "Return the mask in A and set it in the shared byte."
+      }
+    },
+    {
+      "at": "01AF5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cancellation predicate.",
+      "notes": {
+        "01AF60": "Indexed energy high six bits OR low byte must be nonzero.",
+        "01AF6F": "Player action $2C cancels.",
+        "01AF76": "Action $1E also cancels.",
+        "01AF7D": "Otherwise require $0A0F bit 6.",
+        "01AF7F": "Increment the cancellation byte before returning carry set."
+      }
+    },
+    {
+      "at": "01AF83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue.",
+      "notes": {
+        "01AF83": "Carry clear leaves the count untouched."
+      }
+    },
+    {
+      "at": "01AF85",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Track a receiver.",
+      "notes": {
+        "01AF85": "Preserve incoming widths including the wait path's wide index.",
+        "01AF91": "Require primary state 2.",
+        "01AF98": "Copy integer coordinates."
+      }
+    },
+    {
+      "at": "01AFA1",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Lost receiver.",
+      "notes": {
+        "01AFA3": "Reuse ten-step recovery."
+      }
+    },
+    {
+      "at": "01AFA9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore widths.",
+      "notes": {
+        "01AFA9": "The failed check reaches this with A8 and the successful check with A16."
+      }
+    },
+    {
+      "at": "01AFAA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return.",
+      "notes": {
+        "01AFAA": "Caller widths restored."
+      }
+    },
+    {
+      "at": "01AFAB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Position at a corner.",
+      "notes": {
+        "01AFAD": "Four bytes per ordinal under DB $06. Words at $BA62 give (-16,-20), (-16,20), (16,-20), (16,20).",
+        "01AFBB": "Add to integer player coordinates.",
+        "01AFC6": "REP leaves A wide on return."
+      }
+    },
+    {
+      "at": "01AFC9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Steer at +$0C.",
+      "notes": {
+        "01AFCC": "Enemy for a cursor, launcher for its child.",
+        "01AFE4": "Direction from source at scratch $0000/$0002 to destination at $0004/$0006.",
+        "01AFEE": "Four-byte stride at $06:E18E. Double both velocity words.",
+        "01AFFC": "Restore incoming status."
+      }
+    },
+    {
+      "at": "01AFFD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to caller.",
+      "notes": {
+        "01AFFD": "X is wide on the pursuit path."
+      }
+    },
+    {
+      "at": "01AFFE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the child.",
+      "notes": {
+        "01B004": "Failure jumps past both pointer writes. The old +$39 survives.",
+        "01B00B": "Use the same weapon ID.",
+        "01B010": "Mark the child with bit 7 on the inherited parameter.",
+        "01B01D": "Child +$0C points to the cursor.",
+        "01B020": "Cursor +$39 points to the child.",
+        "01B022": "Success reaches this with A16 and failure with A8."
+      }
+    },
+    {
+      "at": "01B024",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to fire state.",
+      "notes": {
+        "01B024": "There is no failure branch in the caller."
+      }
+    },
+    {
+      "at": "01B025",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Scan enemy slots.",
+      "notes": {
+        "01B02B": "Byte count of candidate words.",
+        "01B035": "First of fifteen $40-byte records.",
+        "01B040": "Compare reservation offsets 6, 4, 2 and 0.",
+        "01B04B": "Exclude any already reserved slot."
+      }
+    },
+    {
+      "at": "01B04F",
+      "count": 27,
+      "m": 16,
+      "x": 16,
+      "role": "Candidate filter.",
+      "notes": {
+        "01B054": "Require occupied, visible, primary 2, and +$30 zero.",
+        "01B06C": "Multiply receiver byte by two.",
+        "01B071": "Read the receiver row offset relative to $06:E4A5.",
+        "01B076": "Add attack byte $11 to that offset.",
+        "01B081": "A zero response rejects the slot.",
+        "01B086": "Append the address to a compact word list."
+      }
+    },
+    {
+      "at": "01B08E",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the receiver search.",
+      "notes": {
+        "01B08E": "Both byte rejects and word paths converge here.",
+        "01B095": "The exclusive end is the weapon pool base."
+      }
+    },
+    {
+      "at": "01B09D",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Empty list.",
+      "notes": {
+        "01B09F": "Any candidate enters the second pass.",
+        "01B0A1": "Restore caller status before returning carry clear."
+      }
+    },
+    {
+      "at": "01B0A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Failure.",
+      "notes": {
+        "01B0A2": "No reservation written."
+      }
+    },
+    {
+      "at": "01B0A4",
+      "count": 46,
+      "m": 16,
+      "x": 16,
+      "role": "Second pass and reservation.",
+      "notes": {
+        "01B0A4": "Y starts at zero, the first list offset.",
+        "01B0AD": "Both comparison words start at $7FFF.",
+        "01B0BA": "TAX replaces the list index with an enemy slot address.",
+        "01B0DF": "BMI skips replacement on a smaller ordinary absolute X delta.",
+        "01B0E7": "The Y comparison has the same polarity.",
+        "01B0F2": "Only if neither BMI fires does Y receive X, then an actor address.",
+        "01B0FE": "Walk two bytes per candidate.",
+        "01B100": "For ordinary screen distances Y remains zero. This reads the first qualifying slot.",
+        "01B110": "Reserve it at $7F:B800 + twice the low parameter nibble."
+      }
+    },
+    {
+      "at": "01B114",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore cursor widths.",
+      "notes": {
+        "01B114": "Reservation is complete before status restore."
+      }
+    },
+    {
+      "at": "01B115",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Success.",
+      "notes": {
+        "01B115": "Set carry after PLP."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon allocator.",
+      "notes": {
+        "02D8C9": "Require a zero word at the slot base.",
+        "02D8D4": "Stride $40 and exclusive limit $1318.",
+        "02D8DB": "Return 1 on exhaustion with X16."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "02D8C1": "Set M and Z. X retains the free slot address."
+      }
+    },
+    {
+      "at": "04D2A5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Lock gate.",
+      "notes": {
+        "04D2B2": "Reject $0A7D bit 4, $0A8B = $34, negative $0A7B or actions $0C and $0E.",
+        "04D2CD": "Accept by writing $EC."
+      }
+    },
+    {
+      "at": "04D2D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ready.",
+      "notes": {
+        "04D2D1": "Carry clear permits state 6."
+      }
+    },
+    {
+      "at": "04D2D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Busy.",
+      "notes": {
+        "04D2D3": "Restore status before explicit carry set."
+      }
+    },
+    {
+      "at": "04D2D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retry.",
+      "notes": {
+        "04D2D4": "Carry set keeps the lock."
+      }
+    },
+    {
+      "at": "018CA4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Facing correction.",
+      "notes": {
+        "018CA7": "Bit 14 of the word is bit 6 of +$11.",
+        "018CAB": "Negate the word when set."
+      }
+    },
+    {
+      "at": "018CB0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Negated return.",
+      "notes": {
+        "018CB0": "Both callers preserve their original width."
+      }
+    },
+    {
+      "at": "018CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged path.",
+      "notes": {
+        "018CB1": "Skip negation and restore status."
+      }
+    },
+    {
+      "at": "018CB2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Unchanged return.",
+      "notes": {
+        "018CB2": "A8 for the acceleration call and A16 for velocity."
+      }
+    },
+    {
+      "at": "04804E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player controller call.",
+      "notes": {
+        "04804E": "Enter the charged cursor request with player direct page."
+      }
+    },
+    {
+      "at": "04B753",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor request gates.",
+      "notes": {
+        "04B758": "Skip player action $2C.",
+        "04B75E": "Require +$33 = 4, nonzero +$58, +$5B = 1.",
+        "04B76A": "With A = 1 this tests bit zero.",
+        "04B771": "The blocked combination goes to the charge reset.",
+        "04B77F": "Existing count must read zero after any check.",
+        "04B784": "Mask off ownership flags. Require a whole unit."
+      }
+    },
+    {
+      "at": "04B788",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Batch allocation.",
+      "notes": {
+        "04B78A": "Y is the ordinal from 0 through 3.",
+        "04B791": "First failure ends the loop, preserving any earlier slots.",
+        "04B793": "Increment three player counters only on success.",
+        "04B79E": "Write selector $11 to the weapon.",
+        "04B7A2": "Store the ordinal before incrementing Y."
+      }
+    },
+    {
+      "at": "04B7AB",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "End of batch.",
+      "notes": {
+        "04B7AB": "Narrow X even on an immediate failure.",
+        "04B7AF": "Both loop exits reach this control request."
+      }
+    },
+    {
+      "at": "04B7B5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected request.",
+      "notes": {
+        "04B7B5": "Early return without the reset path."
+      }
+    },
+    {
+      "at": "04B7B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset charge fields.",
+      "notes": {
+        "04B7BC": "Clear the two tested charge fields before the local tail transfer."
+      }
+    },
+    {
+      "at": "01B163",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing count probe.",
+      "notes": {
+        "01B163": "Delegate to the action predicate."
+      }
+    },
+    {
+      "at": "01B117",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Action predicate.",
+      "notes": {
+        "01B11C": "If bit 6 is clear use the reset path.",
+        "01B145": "The last comparison returns Z directly."
+      }
+    },
+    {
+      "at": "01B148",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reset and reject.",
+      "notes": {
+        "01B14D": "Return Z set."
+      }
+    },
+    {
+      "at": "01B150",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset relevant globals.",
+      "notes": {
+        "01B159": "This path zeroes $0A67, separate from +$89."
+      }
+    },
+    {
+      "at": "04A556",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry for the energy service.",
+      "notes": {
+        "04A556": "Short call then RTL."
+      }
+    },
+    {
+      "at": "04A55A",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional weapon debit.",
+      "notes": {
+        "04A566": "Index by $0A0B. For index 4 the base cost word at $06:B356 is $0100.",
+        "04A57C": "Halve the base if both tested bits of $1FD1 are set.",
+        "04A585": "Zero balance takes the failure exit.",
+        "04A58B": "Clamp the subtraction to zero.",
+        "04A590": "Restore high flags.",
+        "04A5A2": "A request value of four includes the extra debit.",
+        "04A5A4": "At index 4, $06:B36C is zero.",
+        "04A5C7": "Store the resulting word independently of the allocator."
+      }
+    },
+    {
+      "at": "04A5D1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore Y and report success.",
+      "notes": {
+        "04A5D2": "The caller ignores carry."
+      }
+    },
+    {
+      "at": "04A5D4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Zero balance.",
+      "notes": {
+        "04A5D4": "Restore saved widths."
+      }
+    },
+    {
+      "at": "04A5D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Failure return.",
+      "notes": {
+        "04A5D6": "Set both carry and zero."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Launch adjustment.",
+      "notes": {
+        "02D7D3": "Subtract sign-extended +$1E from vertical velocity by reversing and negating the difference.",
+        "02D7E9": "Apply +$1F to horizontal velocity the same way.",
+        "02D7F1": "Continue past the integrator's PHP."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Integrate signed 8.8 speed.",
+      "notes": {
+        "02D793": "Add horizontal velocity to fractional and integer X with sign extension.",
+        "02D7A9": "Subtract vertical velocity from Y.",
+        "02D7C0": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after motion.",
+      "notes": {
+        "02D7C1": "The launch adjustment path restores X8, while the pursuit call restores X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Count at $0A0D. Each allocated cursor increments it here, children at initialization. Retirement decrements it.",
+      "refs": [
+        "04B793",
+        "01AD07",
+        "01AF38"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Second count at $0A55. Same creation and retirement pair.",
+      "refs": [
+        "04B797",
+        "01AD0A",
+        "01AF3B"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$89",
+      "size": 1,
+      "meaning": "Third count at $0A61. A nonzero value gates new cursor batches.",
+      "refs": [
+        "04B773",
+        "04B795",
+        "01AD0D",
+        "01AF3E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon and energy index at $0A0B. Creation checks for 4. The debit reads it again later.",
+      "refs": [
+        "04B75A",
+        "01AF5D",
+        "04A566"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Bit 7 also allows dispatch on the restricted pass.",
+      "refs": [
+        "04B799",
+        "01B006",
+        "80DBCD",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. States 6 and 8 share a target.",
+      "refs": [
+        "01AC82",
+        "01AC95",
+        "01AD62",
+        "01AF35"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active state offset. Cursor uses 0 through $0A, child uses $0C and $0E. Primary 4 reuses it as a flag.",
+      "refs": [
+        "01AD46",
+        "01AD12",
+        "01AE58",
+        "01AE9E",
+        "01AF19"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction followed by little-endian integer X. Cursor positioning copies just the integer word.",
+      "refs": [
+        "01AFBB",
+        "01ADE4",
+        "02D791",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Same format for Y. Integration subtracts vertical velocity.",
+      "refs": [
+        "01AFC4",
+        "01ADE9",
+        "02D7A7",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon selector $11, also the response column added to the receiver row offset.",
+      "refs": [
+        "04B79E",
+        "80DBFF",
+        "01B00B",
+        "01B02D"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal in low nibble, assigned mask latch in bit 6 and child flag in bit 7.",
+      "refs": [
+        "04B7A2",
+        "01ACE8",
+        "01ACBA",
+        "01B012"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Live slot address. Cursor stores enemy and child stores cursor.",
+      "refs": [
+        "01B105",
+        "01B01D",
+        "01ADA7",
+        "01AEC8"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Pre-dispatch bit 7 clear leaves low flags for cursor and child tests.",
+      "refs": [
+        "80DBFD",
+        "01AE89",
+        "01AF00"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player-derived attributes. Bit 6 controls launch sign and later follows velocity sign.",
+      "refs": [
+        "01ACAA",
+        "018CA7",
+        "01AEEE",
+        "01AEF2"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed 8.8 velocity words X then Y, set from the doubled direction table.",
+      "refs": [
+        "01AD37",
+        "01AD39",
+        "01AFF3",
+        "01AFFA"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed Y and X adjustment bytes. Also reused in primary 4.",
+      "refs": [
+        "01AD2A",
+        "01AD2C",
+        "02D7C6",
+        "02D7DC",
+        "01AF27"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB $06 box offset. $BA5A cursor has offsets 0,0 and half extents 8,8. $BA5E child has offsets 1,-2 and extents 8,9.",
+      "refs": [
+        "01ACFC",
+        "01AD00",
+        "01AD3E"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incremented at initialization. Nonzero suppresses the child timer. Cursor overlap clears it.",
+      "refs": [
+        "01ACA1",
+        "01AEB7",
+        "01AEDC"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Shared countdown. Uses 4 for turn, 16 for lock, 10 or 30 for recovery, 10 for launch and 120 for child lifetime after arming.",
+      "refs": [
+        "01AD7B",
+        "01ADEF",
+        "01AE56",
+        "01AE8F",
+        "01AD22",
+        "01AEA4"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cursor mask contains the ownership bit and its high-nibble copy. Child initializes zero.",
+      "refs": [
+        "01ACC9",
+        "01ACCF",
+        "01AD14",
+        "01AD67",
+        "01AF41"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Child link stored only on successful allocation. State 8 dereferences it without a fresh success check.",
+      "refs": [
+        "01B020",
+        "01AE47"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Candidate list length in bytes, advanced by two.",
+      "refs": [
+        "01B02B",
+        "01B08A",
+        "01B08C",
+        "01B0FC"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Cancellation count reset on initialization. Some calls defer acting on it until recovery.",
+      "refs": [
+        "01AC9F",
+        "01AF7F",
+        "01AE68"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Low nibble tracks the cursor ownership bits. High nibble rotates the active search bit.",
+      "refs": [
+        "01A347",
+        "01ACE1",
+        "01AD9A",
+        "01ADA2",
+        "01AF43"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:B800",
+      "size": 8,
+      "meaning": "Four little-endian reservation words. Each cursor reset clears its own ordinal. Every candidate compares all four.",
+      "refs": [
+        "01ACF2",
+        "01ACF6",
+        "01B042",
+        "01B110"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:B808",
+      "size": 30,
+      "meaning": "Maximum footprint of fifteen candidate addresses at stride two, reused for each search.",
+      "refs": [
+        "01B086",
+        "01B0B6",
+        "01B101"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7CA",
+      "width": 2,
+      "target": "80F849",
+      "use": "80DC03",
+      "meaning": "Bank-$80 word at $F7A8 + 2*$11.",
+      "bank": "80"
+    },
+    {
+      "at": "80F84A",
+      "width": 3,
+      "target": "01AC82",
+      "use": "80F849",
+      "meaning": "Full 24-bit weapon target."
+    },
+    {
+      "at": "01AC87",
+      "width": 2,
+      "target": "01AC93",
+      "use": "01AC84",
+      "meaning": "Initialization at byte offset $00.",
+      "bank": "01"
+    },
+    {
+      "at": "01AC89",
+      "width": 2,
+      "target": "01AD46",
+      "use": "01AC84",
+      "meaning": "Active at byte offset $02.",
+      "bank": "01"
+    },
+    {
+      "at": "01AC8B",
+      "width": 2,
+      "target": "01AF0D",
+      "use": "01AC84",
+      "meaning": "Recoil at byte offset $04.",
+      "bank": "01"
+    },
+    {
+      "at": "01AC8D",
+      "width": 2,
+      "target": "01AF2F",
+      "use": "01AC84",
+      "meaning": "Shared removal request at byte offset $06.",
+      "bank": "01"
+    },
+    {
+      "at": "01AC8F",
+      "width": 2,
+      "target": "01AF2F",
+      "use": "01AC84",
+      "meaning": "Shared removal request at byte offset $08.",
+      "bank": "01"
+    },
+    {
+      "at": "01AC91",
+      "width": 2,
+      "target": "01AF38",
+      "use": "01AC84",
+      "meaning": "Retirement at byte offset $0A.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD4B",
+      "width": 2,
+      "target": "01AD5B",
+      "use": "01AD48",
+      "meaning": "Idle at byte offset $00.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD4D",
+      "width": 2,
+      "target": "01AD8B",
+      "use": "01AD48",
+      "meaning": "Approach at byte offset $02.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD4F",
+      "width": 2,
+      "target": "01ADFE",
+      "use": "01AD48",
+      "meaning": "Attach at byte offset $04.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD51",
+      "width": 2,
+      "target": "01AE1C",
+      "use": "01AD48",
+      "meaning": "Fire at byte offset $06.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD53",
+      "width": 2,
+      "target": "01AE42",
+      "use": "01AD48",
+      "meaning": "Watch child at byte offset $08.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD55",
+      "width": 2,
+      "target": "01AE68",
+      "use": "01AD48",
+      "meaning": "Recovery at byte offset $0A.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD57",
+      "width": 2,
+      "target": "01AE9A",
+      "use": "01AD48",
+      "meaning": "Child launch delay at byte offset $0C.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD59",
+      "width": 2,
+      "target": "01AEB5",
+      "use": "01AD48",
+      "meaning": "Child pursuit at byte offset $0E.",
+      "bank": "01"
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Normal short call.",
+      "bank": "80"
+    },
+    {
+      "at": "80DBD0",
+      "width": 2,
+      "target": "80DBF9",
+      "use": "80DBCF",
+      "meaning": "Restricted entry bypasses the snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "01ACC7",
+      "width": 2,
+      "target": "01A331",
+      "use": "01ACC6",
+      "meaning": "First free bit.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD03",
+      "width": 2,
+      "target": "01AFAB",
+      "use": "01AD02",
+      "meaning": "Cursor corner.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD1D",
+      "width": 3,
+      "target": "018B99",
+      "use": "01AD1C",
+      "meaning": "Child origin."
+    },
+    {
+      "at": "01AD34",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01AD33",
+      "meaning": "Apply facing to the X velocity word."
+    },
+    {
+      "at": "01AD71",
+      "width": 2,
+      "target": "01B025",
+      "use": "01AD70",
+      "meaning": "Select a receiver.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD7E",
+      "width": 2,
+      "target": "01AFC9",
+      "use": "01AD7D",
+      "meaning": "Choose initial motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01AD81",
+      "width": 2,
+      "target": "01AFAB",
+      "use": "01AD80",
+      "meaning": "Corner refresh.",
+      "bank": "01"
+    },
+    {
+      "at": "01AE0A",
+      "width": 3,
+      "target": "04D2A5",
+      "use": "01AE09",
+      "meaning": "Lock readiness."
+    },
+    {
+      "at": "01AE31",
+      "width": 2,
+      "target": "01AFFE",
+      "use": "01AE30",
+      "meaning": "Request a weapon slot for the child.",
+      "bank": "01"
+    },
+    {
+      "at": "01AE36",
+      "width": 3,
+      "target": "04A556",
+      "use": "01AE35",
+      "meaning": "Energy service after the request."
+    },
+    {
+      "at": "01AE14",
+      "width": 2,
+      "target": "01AF85",
+      "use": "01AE13",
+      "meaning": "Follow the selected receiver.",
+      "bank": "01"
+    },
+    {
+      "at": "01AE6D",
+      "width": 2,
+      "target": "01AF5D",
+      "use": "01AE6C",
+      "meaning": "Check for cancellation during recovery.",
+      "bank": "01"
+    },
+    {
+      "at": "01AED7",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01AED6",
+      "meaning": "Test child against its parent."
+    },
+    {
+      "at": "01AF47",
+      "width": 3,
+      "target": "02D933",
+      "use": "01AF46",
+      "meaning": "Clear active and state words."
+    },
+    {
+      "at": "01B001",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "01B000",
+      "meaning": "Same allocator for bees and cursors."
+    },
+    {
+      "at": "01AFE5",
+      "width": 3,
+      "target": "04D323",
+      "use": "01AFE4",
+      "meaning": "Direction index."
+    },
+    {
+      "at": "01AEAC",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "01AEAB",
+      "meaning": "Launch velocity adjustment and integration."
+    },
+    {
+      "at": "01AEF5",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01AEF4",
+      "meaning": "Pursuit integration."
+    },
+    {
+      "at": "01AD27",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01AD26",
+      "meaning": "Direction-adjusted acceleration byte."
+    },
+    {
+      "at": "04804F",
+      "width": 2,
+      "target": "04B753",
+      "use": "04804E",
+      "meaning": "Direct player update call.",
+      "bank": "04"
+    },
+    {
+      "at": "04B778",
+      "width": 3,
+      "target": "01B163",
+      "use": "04B777",
+      "meaning": "Existing count check."
+    },
+    {
+      "at": "04B78E",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "04B78D",
+      "meaning": "Request up to four ordinary weapon slots."
+    },
+    {
+      "at": "01B164",
+      "width": 2,
+      "target": "01B117",
+      "use": "01B163",
+      "meaning": "Existing count action predicate.",
+      "bank": "01"
+    },
+    {
+      "at": "01B149",
+      "width": 2,
+      "target": "01B150",
+      "use": "01B148",
+      "meaning": "Reset player-side state.",
+      "bank": "01"
+    },
+    {
+      "at": "04A557",
+      "width": 2,
+      "target": "04A55A",
+      "use": "04A556",
+      "meaning": "Local debit routine.",
+      "bank": "04"
+    },
+    {
+      "at": "04B7C3",
+      "width": 2,
+      "target": "04B6D6",
+      "use": "04B7C2",
+      "meaning": "Tail after charge reset.",
+      "bank": "04"
+    }
+  ]
+}

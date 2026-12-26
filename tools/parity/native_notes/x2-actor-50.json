@@ -1,0 +1,1605 @@
+{
+  "id": "x2-actor-50",
+  "game": "X2",
+  "title": "Batton Bone wake range, pursuit and ceiling return",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/BattonBoneG.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 scan in the bank $80 mirror.",
+      "notes": {
+        "80D1C3": "Start at $0D18.",
+        "80D1C6": "Select the slot as direct page.",
+        "80D1C7": "Use byte A and indexes.",
+        "80D1CB": "Skip inactive slots.",
+        "80D1CD": "Dispatch the current slot.",
+        "80D1D3": "A changed global gate diverts later work.",
+        "80D1D8": "Advance 64 bytes.",
+        "80D1DE": "Continue below $10D8. Fifteen enemy slots fit."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "The ID byte selects a same-bank code bridge.",
+      "notes": {
+        "80D215": "Save the incoming integer X.",
+        "80D219": "Save Y.",
+        "80D21F": "Clear the previous high output bit while keeping the low bits.",
+        "80D221": "Read event ID $50 in byte mode.",
+        "80D223": "Double the ID to $A0.",
+        "80D225": "Add $A0 to $FB8E for the word at $80:FC2E."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FDEA",
+      "m": 8,
+      "x": 8,
+      "role": "Event $50 bridge.",
+      "notes": {
+        "80FDEA": "Call the long controller with byte A and indexes.",
+        "80FDEE": "Return to the ordinary slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACB67",
+      "m": 8,
+      "x": 8,
+      "role": "Four lifecycle words in the controller program bank.",
+      "notes": {
+        "2ACB67": "Read byte offset from main state.",
+        "2ACB69": "Offsets 0, 2, 4 and 6 select initialization, update, cleanup and output only."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACB74",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize values and keep a fixed reference position. No wake check runs here.",
+      "notes": {
+        "2ACB74": "Common setup selects family $92 for ID $50, initializes attributes and clears both speeds.",
+        "2ACB78": "Read the resulting attribute byte.",
+        "2ACB7A": "Save it for later merges.",
+        "2ACB7E": "Initialize three HP.",
+        "2ACB82": "Set contact value one.",
+        "2ACB86": "Select response row one.",
+        "2ACB8A": "Set this local flag. Its downstream meaning is unresolved.",
+        "2ACB8D": "Store output group two.",
+        "2ACB93": "Save integer home X.",
+        "2ACB97": "Save integer home Y.",
+        "2ACB9B": "Clear the second acceleration byte.",
+        "2ACB9D": "Clear the first acceleration byte.",
+        "2ACBA1": "Enter lifecycle two.",
+        "2ACBA3": "Choose idle action.",
+        "2ACBA5": "Choose its setup phase."
+      },
+      "count": 26
+    },
+    {
+      "at": "2ACBA8",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve camera, outgoing contact, action and incoming weapon contact in that order.",
+      "notes": {
+        "2ACBA8": "Test wrapped camera-relative X in [-64,319] and Y in [-64,287]. Carry set means outside.",
+        "2ACBAC": "Schedule retirement before any contact or movement on failure.",
+        "2ACBB0": "Merge the saved attributes without clearing other bits.",
+        "2ACBB5": "Ignore player HP bit 7.",
+        "2ACBB7": "Keep the pre-contact low seven bits.",
+        "2ACBB9": "Run the contact service before movement using the existing shape and activity.",
+        "2ACBC0": "Mask the updated HP the same way.",
+        "2ACBC2": "Save the second sample for wake and escape decisions.",
+        "2ACBC4": "Read the action offset.",
+        "2ACBC6": "Execute one action using the four-word table.",
+        "2ACBC9": "Test incoming weapons after any position or shape change.",
+        "2ACBCD": "Zero submits directly.",
+        "2ACBCF": "A negative result runs the defeat path.",
+        "2ACBD3": "A positive result clears attribute bits 1 to 3.",
+        "2ACBD5": "Use the common camera and output routine."
+      },
+      "count": 19
+    },
+    {
+      "at": "2ACBD9",
+      "m": 8,
+      "x": 8,
+      "role": "Defeat requests precede delayed cleanup.",
+      "notes": {
+        "2ACBD9": "Request the common defeat effect.",
+        "2ACBDF": "Invoke the weighted item selector with row five.",
+        "2ACBE3": "Camera rejection joins here without those requests.",
+        "2ACBE5": "Set lifecycle four. Actual release is deferred."
+      },
+      "count": 6
+    },
+    {
+      "at": "2ACBF0",
+      "m": 8,
+      "x": 8,
+      "role": "Idle phase table.",
+      "notes": {
+        "2ACBF0": "Read the current phase offset.",
+        "2ACBF2": "Offset zero initializes the hanging state and two checks proximity."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACBF9",
+      "m": 8,
+      "x": 8,
+      "role": "Install the resting sequence and shape before testing distance on later visits.",
+      "notes": {
+        "2ACBFB": "Select sequence zero.",
+        "2ACC01": "Use the short descriptor address in the inherited data bank.",
+        "2ACC04": "Store the resting shape.",
+        "2ACC0A": "Select the proximity loop.",
+        "2ACC0C": "No countdown is initialized here."
+      },
+      "count": 9
+    },
+    {
+      "at": "2ACC0D",
+      "m": 8,
+      "x": 8,
+      "role": "Wake from horizontal proximity to a living player.",
+      "notes": {
+        "2ACC0D": "Advance the current sequence before checking the player.",
+        "2ACC13": "Read integer player X.",
+        "2ACC17": "Subtract the current body X, not home X.",
+        "2ACC19": "Keep nonnegative differences.",
+        "2ACC1B": "Invert and increment for a negative difference.",
+        "2ACC1F": "Compare magnitude to 96 as a word.",
+        "2ACC24": "Equality or greater stays idle.",
+        "2ACC26": "Load masked HP after contact.",
+        "2ACC28": "Zero keeps the body idle.",
+        "2ACC2C": "Select opening sequence one.",
+        "2ACC32": "Switch to pursuit action.",
+        "2ACC34": "Reset its phase to zero."
+      },
+      "count": 19
+    },
+    {
+      "at": "2ACC37",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the post-advance marker before enabling motion.",
+      "notes": {
+        "2ACC39": "Nonzero phase skips opening.",
+        "2ACC3B": "Advance first.",
+        "2ACC41": "A clear high bit means keep waiting.",
+        "2ACC45": "Select sequence two.",
+        "2ACC4B": "Load the flying shape address.",
+        "2ACC4E": "Replace the resting shape.",
+        "2ACC53": "Start a word counter at 600.",
+        "2ACC57": "Clear the bearing delay so the next DEC underflows.",
+        "2ACC59": "Mark pursuit initialized.",
+        "2ACC5B": "This visit has no displacement."
+      },
+      "count": 16
+    },
+    {
+      "at": "2ACC5C",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the home test in absolute low-memory scratch.",
+      "notes": {
+        "2ACC5C": "Advance during pursuit.",
+        "2ACC65": "Store the horizontal limit 256.",
+        "2ACC6B": "Store the vertical limit 160.",
+        "2ACC70": "Copy original integer X into scratch.",
+        "2ACC75": "Copy original integer Y into scratch.",
+        "2ACC78": "Test the current position relative to home. This helper returns byte A and carry."
+      },
+      "count": 11
+    },
+    {
+      "at": "2ACC7C",
+      "m": 8,
+      "x": 8,
+      "role": "Home departure takes precedence over timeout and contact-driven return.",
+      "notes": {
+        "2ACC7C": "Carry set chooses departure without a timer decrement.",
+        "2ACC80": "Otherwise predecrement the 16-bit budget.",
+        "2ACC84": "Zero requests ceiling search before movement.",
+        "2ACC86": "Load the earlier HP snapshot.",
+        "2ACC88": "An already dead player cannot have lost more HP.",
+        "2ACC8A": "Compare previous HP with current HP.",
+        "2ACC8C": "Equality continues pursuit.",
+        "2ACC8E": "After excluding equality, carry set means HP decreased. Increasing HP continues pursuit.",
+        "2ACC90": "Tail-call the steering helper. Its RTS returns to the common hit check."
+      },
+      "count": 11
+    },
+    {
+      "at": "2ACC93",
+      "m": 8,
+      "x": 8,
+      "role": "Crossing either home boundary selects upward departure.",
+      "notes": {
+        "2ACC93": "Select action six.",
+        "2ACC95": "Share velocity setup without entering the ceiling search."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACC97",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare ascent without moving on this update.",
+      "notes": {
+        "2ACC97": "Select action four for timeout or player damage.",
+        "2ACC99": "Store the selected ascent action.",
+        "2ACC9B": "Reset the phase.",
+        "2ACC9F": "Clear horizontal velocity.",
+        "2ACCA4": "Positive $0200 is subtracted from Y, two pixels upward.",
+        "2ACCA8": "The next action performs the first ascent step."
+      },
+      "count": 9
+    },
+    {
+      "at": "2ACCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Ceiling return phase table.",
+      "notes": {
+        "2ACCA9": "Read byte phase.",
+        "2ACCAB": "Use offsets zero, two and four."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ACCB4",
+      "m": 8,
+      "x": 8,
+      "role": "Rise and test two points above the new body position.",
+      "notes": {
+        "2ACCB4": "Advance sequence two.",
+        "2ACCB8": "Move upward first.",
+        "2ACCBC": "Both samples use the current X.",
+        "2ACCC0": "Probe signed Y offset -40.",
+        "2ACCC2": "Read the terrain byte.",
+        "2ACCC8": "A value below $33 skips the second read and keeps rising.",
+        "2ACCCC": "Change Y offset to -24.",
+        "2ACCCE": "Sample the nearer point.",
+        "2ACCD4": "Values below $33 also keep rising.",
+        "2ACCD8": "Select sequence one after both samples qualify.",
+        "2ACCDE": "Start explicit ceiling contact checks next visit."
+      },
+      "count": 18
+    },
+    {
+      "at": "2ACCE1",
+      "m": 8,
+      "x": 8,
+      "role": "Keep moving until the terrain solver reports an upper contact.",
+      "notes": {
+        "2ACCE1": "Advance the selected sequence.",
+        "2ACCE5": "Integrate upward speed.",
+        "2ACCE9": "Refresh terrain contact flags.",
+        "2ACCEF": "Test mask $08.",
+        "2ACCF1": "Keep rising when clear.",
+        "2ACCF5": "Install sequence zero.",
+        "2ACCFB": "Set a 60-visit countdown.",
+        "2ACCFF": "Select the stationary phase. The shape is still the flight shape."
+      },
+      "count": 13
+    },
+    {
+      "at": "2ACD02",
+      "m": 8,
+      "x": 8,
+      "role": "The pause itself has no animation advance or motion.",
+      "notes": {
+        "2ACD02": "Predecrement the byte countdown.",
+        "2ACD04": "Stay until zero.",
+        "2ACD06": "Select idle action.",
+        "2ACD08": "Schedule idle setup, which restores the resting shape next visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ACD0B",
+      "m": 8,
+      "x": 8,
+      "role": "The home-boundary exit has no terrain checks or pause.",
+      "notes": {
+        "2ACD0B": "Advance animation.",
+        "2ACD0F": "Move upward. The next common update can still cull or damage the actor."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ACD14",
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup is separate from the decision to retire.",
+      "notes": {
+        "2ACD14": "Clear a nonzero linked WRAM marker and selected words of this slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "2ACD18",
+      "m": 8,
+      "x": 8,
+      "role": "Fourth lifecycle entry for external selection.",
+      "notes": {
+        "2ACD1A": "Merge the saved attribute bits.",
+        "2ACD1C": "Request output without the normal action or contact checks."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ACD20",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the sector on visits 1, 6, 11 and so on, but integrate every pursuit movement visit.",
+      "notes": {
+        "2ACD20": "Decrement the byte delay.",
+        "2ACD22": "A nonnegative result keeps the previous vector.",
+        "2ACD26": "Reload four to allow four intervening movement visits.",
+        "2ACD28": "Obtain a sector from integer body and player coordinates.",
+        "2ACD2C": "Shift the sector twice to form a four-byte offset.",
+        "2ACD2E": "Keep the offset in byte X while A widens.",
+        "2ACD31": "Load signed horizontal speed from the common vector table.",
+        "2ACD34": "Arithmetic half with sign restored.",
+        "2ACD37": "Save horizontal 8.8 speed.",
+        "2ACD39": "Read the signed upward component.",
+        "2ACD3C": "Apply the same rounding.",
+        "2ACD3F": "Store upward 8.8 speed.",
+        "2ACD43": "Add X and subtract upward Y from the 16.8 coordinates, even on visits without a refresh."
+      },
+      "count": 18
+    },
+    {
+      "at": "2ACD48",
+      "m": 16,
+      "x": 8,
+      "role": "Emulate a signed right shift, rounding negative odd values downward.",
+      "notes": {
+        "2ACD48": "Save the full word.",
+        "2ACD4B": "Isolate its sign bit.",
+        "2ACD4E": "Save that bit in the second scratch word.",
+        "2ACD51": "Reload the original value.",
+        "2ACD54": "Logical right shift.",
+        "2ACD55": "Put the original sign back. For example +361 becomes +180 and -361 becomes -181."
+      },
+      "count": 7
+    },
+    {
+      "at": "2ACD59",
+      "m": 16,
+      "x": 8,
+      "role": "Test both strict limits with magnitudes of wrapped 16-bit differences.",
+      "notes": {
+        "2ACD5B": "Read current integer X.",
+        "2ACD5E": "Subtract home X.",
+        "2ACD61": "Nonnegative differences need no negation.",
+        "2ACD63": "Invert then increment.",
+        "2ACD67": "Compare against 256.",
+        "2ACD6A": "Equality already leaves the home rectangle.",
+        "2ACD6C": "Read current integer Y.",
+        "2ACD6F": "Subtract home Y.",
+        "2ACD72": "Keep a nonnegative difference.",
+        "2ACD74": "Negate negative differences.",
+        "2ACD78": "Compare against 160.",
+        "2ACD7B": "Reject equality and larger magnitudes.",
+        "2ACD7D": "Narrow A before returning.",
+        "2ACD7F": "Clear carry for inside."
+      },
+      "count": 20
+    },
+    {
+      "at": "2ACD81",
+      "m": 16,
+      "x": 8,
+      "role": "Return an out-of-range result to the pursuit branch.",
+      "notes": {
+        "2ACD81": "SEP sets both M and carry. The caller resumes with byte A and carry set."
+      },
+      "count": 2
+    },
+    {
+      "at": "08DD6A",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot both positions before computing the sector.",
+      "notes": {
+        "08DD6A": "Save the caller flags.",
+        "08DD6F": "Put actor X in absolute scratch.",
+        "08DD74": "Store actor Y.",
+        "08DD7A": "Store player X.",
+        "08DD80": "Store player Y.",
+        "08DD83": "Use the common sector routine with word A."
+      },
+      "count": 11
+    },
+    {
+      "at": "08DD88",
+      "m": 16,
+      "x": 8,
+      "role": "Choose the octant from the signs of screen X and upward Y.",
+      "notes": {
+        "08DD88": "Keep the table index in eight bits.",
+        "08DD8A": "Save direct page.",
+        "08DD8E": "Address the low scratch area directly.",
+        "08DD8F": "Begin at octant offset zero.",
+        "08DD94": "Subtract actor X from player X.",
+        "08DD96": "Save the difference.",
+        "08DD98": "A target at or to the right adds no horizontal sign bit.",
+        "08DD9E": "Store magnitude after negation.",
+        "08DDA2": "A left target adds $20.",
+        "08DDA9": "Subtract player Y from actor Y so positive is up.",
+        "08DDAB": "Save vertical difference.",
+        "08DDAD": "A target at or above actor Y adds no vertical sign bit.",
+        "08DDB3": "Store magnitude.",
+        "08DDB7": "A lower target adds $10.",
+        "08DDBD": "Compare vertical and horizontal magnitudes.",
+        "08DDBF": "Vertical dominance includes equality.",
+        "08DDC4": "Otherwise store the larger horizontal magnitude in scratch $0A.",
+        "08DDC7": "Move the smaller vertical value to $08.",
+        "08DDCB": "Mark horizontal dominance by adding eight."
+      },
+      "count": 41
+    },
+    {
+      "at": "08DDCF",
+      "m": 16,
+      "x": 8,
+      "role": "Determine a bin within the octant using odd multiples of the larger magnitude.",
+      "notes": {
+        "08DDD4": "Store eight times the smaller magnitude.",
+        "08DDD9": "Store twice the larger magnitude.",
+        "08DDDB": "Allow at most four increments.",
+        "08DDDF": "Compare the current odd multiple to eight times the smaller magnitude.",
+        "08DDE1": "Equality ends the search in the current bin.",
+        "08DDE6": "Add twice the larger magnitude for the next threshold.",
+        "08DDE8": "Save that threshold.",
+        "08DDEA": "Advance the lookup index.",
+        "08DDEC": "Stop on the fourth increment even without a match.",
+        "08DDEE": "Restore the actor direct page.",
+        "08DDF1": "Resolve one of 40 octant cells to a sector byte.",
+        "08DDF4": "Restore status, including byte A and byte X for this caller."
+      },
+      "count": 23
+    },
+    {
+      "at": "08DDF5",
+      "m": 8,
+      "x": 8,
+      "role": "Return the bearing.",
+      "notes": {
+        "08DDF5": "The sector remains in byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DA2A",
+      "m": 8,
+      "x": 8,
+      "role": "Family selection during the common entry.",
+      "notes": {
+        "00DA2A": "ID $50 enters with byte widths.",
+        "00DA2D": "Compute twice the ID minus two.",
+        "00DA2F": "The $9E offset selects $06:A3EB under normal DB=$06.",
+        "00DA32": "Install family $92.",
+        "00DA34": "Fetch property index $9A.",
+        "00DA38": "Read its first WRAM property.",
+        "00DA3C": "Install it.",
+        "00DA3E": "Read initial attributes.",
+        "00DA42": "Store the attributes later cached by the controller."
+      },
+      "count": 12
+    },
+    {
+      "at": "08C6A5",
+      "m": 16,
+      "x": 16,
+      "role": "Relevant selector lookup for the opening condition.",
+      "notes": {
+        "08C6A5": "Prior code computed three times $92. Read the low word at $2F:A1B6.",
+        "08C6A9": "Save the family base.",
+        "08C6AD": "Read its bank at $2F:A1B8.",
+        "08C6B2": "Install that data bank locally.",
+        "08C6BB": "Double the selector.",
+        "08C6BD": "Read the relative script displacement.",
+        "08C6BF": "Add the base. The shifted one-byte selector has cleared carry.",
+        "08C6C1": "Install the record pointer. The separate advance path can arrive with X8 instead.",
+        "08C6C7": "Install the duration.",
+        "08C6CD": "Install the flag byte. The selector later restores DB and status."
+      },
+      "count": 20
+    },
+    {
+      "at": "08C673",
+      "m": 8,
+      "x": 8,
+      "role": "An advance that leaves nonzero duration retains the current flags.",
+      "notes": {
+        "08C673": "Save caller status.",
+        "08C677": "Decrement the current record duration.",
+        "08C679": "Branch to restore and return when nonzero. Sequence one starts with eight and bit 7 already set."
+      },
+      "count": 5
+    },
+    {
+      "at": "08D752",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player contact has independent gates before the overlap test.",
+      "notes": {
+        "08D752": "Widen both indexes.",
+        "08D756": "A zero health byte bypasses the test.",
+        "08D75A": "A zero activity byte also skips it.",
+        "08D75F": "Global gate nonzero suppresses this path.",
+        "08D764": "Check an alternate receiver when $0A62 is nonzero.",
+        "08D769": "The same applies to $0A60.",
+        "08D76B": "Use the player record.",
+        "08D76E": "Test overlap with the current actor shape.",
+        "08D772": "No overlap skips the damage service.",
+        "08D774": "Enter ordinary player damage on overlap."
+      },
+      "count": 15
+    },
+    {
+      "at": "08D9E0",
+      "m": 8,
+      "x": 16,
+      "role": "The damage service changes player HP before returning to the body.",
+      "notes": {
+        "08D9E3": "Discard the high status bit.",
+        "08D9E6": "Subtract the prepared damage.",
+        "08D9E9": "Write new HP.",
+        "08D9EC": "Zero uses the depleted path.",
+        "08D9EE": "Positive results skip depletion handling.",
+        "08D9F0": "Clamp depleted HP to zero.",
+        "08D9F5": "Write the depleted player state.",
+        "08D9FA": "Clear this state bit.",
+        "08D9FF": "Set HP status bit 7, which the body masks away."
+      },
+      "count": 14
+    },
+    {
+      "at": "08D79A",
+      "m": 8,
+      "x": 8,
+      "role": "Check incoming weapons after the selected action.",
+      "notes": {
+        "08D79A": "Use 16-bit indexes.",
+        "08D7A0": "Remove high HP status.",
+        "08D7A2": "Skip zero HP.",
+        "08D7A6": "Skip while the local gate is active.",
+        "08D7AA": "Skip an inactive receiver.",
+        "08D7AC": "Begin the weapon pool.",
+        "08D7B4": "Skip an inactive weapon.",
+        "08D7B9": "Skip gated weapons.",
+        "08D7BB": "Check the current shape against the weapon.",
+        "08D7BF": "Continue scanning if separate.",
+        "08D7C1": "Resolve a hit using the current response row."
+      },
+      "count": 18
+    },
+    {
+      "at": "08DA9B",
+      "m": 8,
+      "x": 16,
+      "role": "Select the damage entry from the weapon ID and body response row.",
+      "notes": {
+        "08DA9D": "Store the attacking weapon address.",
+        "08DAA0": "Read its ID and adjacent byte.",
+        "08DAA6": "Save the masked ID.",
+        "08DAAC": "Only weapon seven receives a link here.",
+        "08DAAF": "Store the receiving direct page on that path.",
+        "08DAB2": "Read the body row.",
+        "08DAB7": "Double the row selector.",
+        "08DAB9": "Row one reads displacement $0066 from $06:F3A6.",
+        "08DABD": "Add the masked weapon ID.",
+        "08DAC3": "Clear secondary response scratch.",
+        "08DAC9": "Publish the weapon ID.",
+        "08DACE": "Start with response one.",
+        "08DAD4": "Read the response byte at $06:F40A plus ID.",
+        "08DAD7": "Positive or zero takes the ordinary path. Negative codes use a distinct handler."
+      },
+      "count": 27
+    },
+    {
+      "at": "08DFF5",
+      "m": 8,
+      "x": 8,
+      "role": "Row five uses a subtractive byte partition.",
+      "notes": {
+        "08DFF5": "Shift the row number three times.",
+        "08DFF9": "Index the byte before its first bucket.",
+        "08DFFA": "Obtain one byte from the common generator.",
+        "08DFFE": "Advance to the next weight.",
+        "08E000": "Subtract the selected weight.",
+        "08E003": "If the unsigned value covered it, continue.",
+        "08E006": "Keep the bucket number.",
+        "08E008": "Double for a word table.",
+        "08E00A": "Resolve a program-bank return or item request."
+      },
+      "count": 15
+    },
+    {
+      "at": "08E01D",
+      "m": 8,
+      "x": 8,
+      "role": "Row five bucket four.",
+      "notes": {
+        "08E01D": "Request parameter zero.",
+        "08E01F": "Join the ID one item allocator."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E021",
+      "m": 8,
+      "x": 8,
+      "role": "Row five bucket three.",
+      "notes": {
+        "08E021": "Request parameter one.",
+        "08E023": "Tail-call the type 0 allocator wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E035",
+      "m": 8,
+      "x": 8,
+      "role": "Row five bucket zero.",
+      "notes": {
+        "08E035": "No item request."
+      },
+      "count": 1
+    },
+    {
+      "at": "08DFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Item creation depends on a free record.",
+      "notes": {
+        "08DFCD": "Save the chosen parameter.",
+        "08DFD0": "Request a type 0 slot.",
+        "08DFD4": "Failure leaves the item absent.",
+        "08DFD6": "Activate the allocated record.",
+        "08DFDB": "Store ID one.",
+        "08DFE1": "Set the selected parameter.",
+        "08DFE8": "Copy integer X.",
+        "08DFED": "Copy integer Y.",
+        "08DFF2": "Restore byte indexes."
+      },
+      "count": 17
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Remove the actor and release a linked marker when one exists.",
+      "notes": {
+        "00DB4F": "Read the linked status offset.",
+        "00DB51": "A zero offset skips the remote write.",
+        "00DB57": "Select data bank $7E temporarily.",
+        "00DB58": "Clear the linked byte.",
+        "00DB5B": "Restore DB.",
+        "00DB5E": "Clear activation and lifecycle.",
+        "00DB60": "Clear both action bytes.",
+        "00DB62": "Clear activity and flags.",
+        "00DB64": "Only A is narrowed. This path leaves the indexes wide until the next normalization."
+      },
+      "count": 16
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "Fifteen slots, stride $40, ending before $10D8. Each occupied record becomes the direct page for one scan step.",
+      "refs": [
+        "80D1C3",
+        "80D1C6",
+        "80D1D8",
+        "80D1DB"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero activates the ordinary scan. The cleanup word store clears both activation and lifecycle.",
+      "refs": [
+        "80D1C9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset 0 for initialization, 2 for active control, 4 for deferred cleanup and 6 for the externally selectable output-only path.",
+      "refs": [
+        "2ACB67",
+        "2ACBA1",
+        "2ACBE5"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offsets 0 for idle, 2 for pursuit, 4 for the return search and 6 for continued upward departure.",
+      "refs": [
+        "2ACBA3",
+        "2ACBC4",
+        "2ACC32",
+        "2ACC99",
+        "2ACD06"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Idle phase 0 installs the shape and 2 tests distance. Pursuit uses 0 for opening and nonzero for flight. Return phases 0, 2 and 4 search, contact and wait.",
+      "refs": [
+        "2ACBF0",
+        "2ACC0A",
+        "2ACC37",
+        "2ACC59",
+        "2ACCA9",
+        "2ACCDE",
+        "2ACCFF"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The shared movement call updates 16.8 X including the preceding fractional byte.",
+      "refs": [
+        "2ACB91",
+        "2ACC17",
+        "2ACD5B",
+        "2ACD43"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer screen Y. The movement call subtracts signed upward velocity from the 16.8 coordinate starting at +$07.",
+      "refs": [
+        "2ACB95",
+        "2ACD6C",
+        "2ACCB8",
+        "2ACD0F"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $50 selects the type 3 directory and ID-based family metadata.",
+      "refs": [
+        "80D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E status offset. A nonzero link is cleared at cleanup, before clearing slot headers.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity and output flags. The ordinary dispatcher clears bit 7. A zero byte suppresses the reviewed outgoing and incoming checks.",
+      "refs": [
+        "80D21F",
+        "08D758",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current sequence flags. Bit 7 is checked only while opening, after the advance call.",
+      "refs": [
+        "2ACC3F",
+        "2ACC41",
+        "08C6CD"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attributes. Active visits OR the saved mask, then a positive weapon result clears bits 1 to 3.",
+      "refs": [
+        "2ACB78",
+        "2ACBB0",
+        "2ACBD3"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Output group two from a left shift of one.",
+      "refs": [
+        "2ACB8C",
+        "2ACB8D"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family $92 selected using enemy ID $50 and table $06:A34D.",
+      "refs": [
+        "00DA2F",
+        "00DA32"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed with eight fractional bits. Updated only on steering visits and cleared before ascent.",
+      "refs": [
+        "2ACD37",
+        "2ACC9F"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed with eight fractional bits. $0200 produces a two-pixel upward step.",
+      "refs": [
+        "2ACD3F",
+        "2ACCA4"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two acceleration bytes cleared on initialization.",
+      "refs": [
+        "2ACB9B",
+        "2ACB9D"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact shape offset in bank $06. $D7E7 has base X,Y offsets +1,-2 and half-extents 6,9. $D7F1 uses 0,-3 and half-extents 8,7. Return does not replace the latter until idle setup.",
+      "refs": [
+        "2ACC04",
+        "2ACC4E",
+        "08D76E",
+        "08D7BB"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact damage is one. Player damage processing has separate conditions.",
+      "refs": [
+        "2ACB82",
+        "2ACBB9"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Three HP initially. The weapon test masks the high status bit before checking for zero.",
+      "refs": [
+        "2ACB7E",
+        "08D754",
+        "08D79C",
+        "08D7A0"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row one. Its relative word at $06:F3A6 selects the byte array at $06:F40A, indexed by the weapon ID.",
+      "refs": [
+        "2ACB86",
+        "08DAB2",
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed offset pair for terrain probes. X stays zero, Y is -40 then -24.",
+      "refs": [
+        "2ACCBC",
+        "2ACCC0",
+        "2ACCCC"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Upper contact bit $08 after terrain resolution controls transition to rest.",
+      "refs": [
+        "2ACCED",
+        "2ACCEF"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Initialized to one. No further direct read in this controller.",
+      "refs": [
+        "2ACB8A"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Initial attribute mask reapplied with TSB rather than a full byte replacement.",
+      "refs": [
+        "2ACB7A",
+        "2ACBAE",
+        "2ACD18"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Steering delay resets to four on signed underflow. During rest it becomes a 60-visit countdown.",
+      "refs": [
+        "2ACC57",
+        "2ACD20",
+        "2ACD26",
+        "2ACCFB",
+        "2ACD02"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Masked player HP before contact. A strict decrease selects return when the home test succeeds and time remains.",
+      "refs": [
+        "2ACBB7",
+        "2ACC86",
+        "2ACC8A",
+        "2ACC8E"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Masked HP after contact. Zero blocks waking. The pursuit compares both samples.",
+      "refs": [
+        "2ACBC2",
+        "2ACC26",
+        "2ACC8A"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "600 eligible in-bounds pursuit visits. Expiry is tested before movement, so at most 599 steering or movement visits occur. This permits at most 120 new bearings.",
+      "refs": [
+        "2ACC53",
+        "2ACC80",
+        "2ACC84"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Home X captured at initialization. A magnitude of at least 256 selects departure.",
+      "refs": [
+        "2ACB93",
+        "2ACC6E",
+        "2ACD5E"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Home Y captured at initialization. The departure threshold is 160. The return path does not overwrite home.",
+      "refs": [
+        "2ACB97",
+        "2ACC73",
+        "2ACD6F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Low seven bits give player HP. The contact service can set status bit 7 even when the numeric value reaches zero.",
+      "refs": [
+        "2ACBB2",
+        "2ACBBD",
+        "08D9E9",
+        "08D9FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Four words used first as X and Y limits and home coordinates. Steering reuses them for actor and player positions. The signed shift reuses the first pair.",
+      "refs": [
+        "2ACC65",
+        "2ACC6B",
+        "2ACC70",
+        "2ACC75",
+        "08DD6F",
+        "08DD74",
+        "08DD7A",
+        "08DD80",
+        "2ACD48",
+        "2ACD4E"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B04F",
+      "size": 61,
+      "meaning": "Sparse sector lookup. The eight octant bases are multiples of eight through $38. Bins 0 to 4 give 40 referenced cells within a 61-byte span. The other positions are not classified.",
+      "refs": [
+        "08DDA2",
+        "08DDB7",
+        "08DDCB",
+        "08DDDB",
+        "08DDF1"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$F324",
+      "size": 128,
+      "meaning": "32 sector pairs at stride four. Read signed X then upward Y and halve each by arithmetic shift. Sector 0 is up, 8 right, 16 down and 24 left. Sector 4 uses +180,+180 and sector 20 uses -181,-181 after halving.",
+      "refs": [
+        "2ACD31",
+        "2ACD39",
+        "2ACD54",
+        "2ACD55"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B0BE",
+      "size": 8,
+      "meaning": "Eight weights for the selected row at $B096 plus 5 times 8. Nonzero weights occur at buckets 0, 3 and 4.",
+      "refs": [
+        "2ACBDF",
+        "08E000",
+        "08E006"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$F0A2",
+      "size": 3,
+      "meaning": "Opening selector one is a three-byte record with duration eight and flag $80. Its first advance leaves seven and retains that flag, so entering the flight phase does not require eight opening visits.",
+      "refs": [
+        "2ACC2C",
+        "08C677",
+        "08C679",
+        "2ACC3B",
+        "2ACC41"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80D225",
+      "at": "80FC2E",
+      "width": 2,
+      "meaning": "ID $50 uses the word at $FB8E + $A0. The mirror is expressed in bank $80 to match the recorded directory.",
+      "bank": "80",
+      "target": "80FDEA"
+    },
+    {
+      "use": "2ACB69",
+      "at": "2ACB6C",
+      "width": 2,
+      "meaning": "Offset $00. Initialize the body.",
+      "bank": "2A",
+      "target": "2ACB74"
+    },
+    {
+      "use": "2ACB69",
+      "at": "2ACB6E",
+      "width": 2,
+      "meaning": "Offset $02. Process the active state.",
+      "bank": "2A",
+      "target": "2ACBA8"
+    },
+    {
+      "use": "2ACB69",
+      "at": "2ACB70",
+      "width": 2,
+      "meaning": "Offset $04. Clear the linked slot.",
+      "bank": "2A",
+      "target": "2ACD14"
+    },
+    {
+      "use": "2ACB69",
+      "at": "2ACB72",
+      "width": 2,
+      "meaning": "Offset $06. Submit only.",
+      "bank": "2A",
+      "target": "2ACD18"
+    },
+    {
+      "use": "2ACBC6",
+      "at": "2ACBE8",
+      "width": 2,
+      "meaning": "Offset $00. Idle and wake.",
+      "bank": "2A",
+      "target": "2ACBF0"
+    },
+    {
+      "use": "2ACBC6",
+      "at": "2ACBEA",
+      "width": 2,
+      "meaning": "Offset $02. Opening and pursuit.",
+      "bank": "2A",
+      "target": "2ACC37"
+    },
+    {
+      "use": "2ACBC6",
+      "at": "2ACBEC",
+      "width": 2,
+      "meaning": "Offset $04. Ceiling search and rest.",
+      "bank": "2A",
+      "target": "2ACCA9"
+    },
+    {
+      "use": "2ACBC6",
+      "at": "2ACBEE",
+      "width": 2,
+      "meaning": "Offset $06. Upward departure.",
+      "bank": "2A",
+      "target": "2ACD0B"
+    },
+    {
+      "use": "2ACBF2",
+      "at": "2ACBF5",
+      "width": 2,
+      "meaning": "Offset $00. Install resting shape.",
+      "bank": "2A",
+      "target": "2ACBF9"
+    },
+    {
+      "use": "2ACBF2",
+      "at": "2ACBF7",
+      "width": 2,
+      "meaning": "Offset $02. Test proximity.",
+      "bank": "2A",
+      "target": "2ACC0D"
+    },
+    {
+      "use": "2ACCAB",
+      "at": "2ACCAE",
+      "width": 2,
+      "meaning": "Offset $00. Move and probe twice.",
+      "bank": "2A",
+      "target": "2ACCB4"
+    },
+    {
+      "use": "2ACCAB",
+      "at": "2ACCB0",
+      "width": 2,
+      "meaning": "Offset $02. Move until ceiling contact.",
+      "bank": "2A",
+      "target": "2ACCE1"
+    },
+    {
+      "use": "2ACCAB",
+      "at": "2ACCB2",
+      "width": 2,
+      "meaning": "Offset $04. Wait before resetting.",
+      "bank": "2A",
+      "target": "2ACD02"
+    },
+    {
+      "use": "2ACC01",
+      "at": "2ACC02",
+      "width": 2,
+      "meaning": "Resting contact descriptor. The immediate word is stored at +$20 and used under data bank $06.",
+      "bank": "06",
+      "target": "06D7E7"
+    },
+    {
+      "use": "2ACC4B",
+      "at": "2ACC4C",
+      "width": 2,
+      "meaning": "Airborne contact descriptor under the same data bank.",
+      "bank": "06",
+      "target": "06D7F1"
+    },
+    {
+      "use": "08C6A5",
+      "at": "2FA1B6",
+      "width": 3,
+      "meaning": "Family $92 uses the low word here and the next bank byte at $08:C6AD. The resolved table is $2F:F086.",
+      "target": "2FF086"
+    },
+    {
+      "use": "08E00A",
+      "at": "08E00D",
+      "width": 2,
+      "meaning": "Bucket 0. Return without allocating.",
+      "bank": "08",
+      "target": "08E035"
+    },
+    {
+      "use": "08E00A",
+      "at": "08E013",
+      "width": 2,
+      "meaning": "Bucket 3. Select ID one with parameter one.",
+      "bank": "08",
+      "target": "08E021"
+    },
+    {
+      "use": "08E00A",
+      "at": "08E015",
+      "width": 2,
+      "meaning": "Bucket 4. Select ID one with parameter zero.",
+      "bank": "08",
+      "target": "08E01D"
+    },
+    {
+      "use": "80D1CD",
+      "at": "80D1CE",
+      "width": 2,
+      "meaning": "Dispatch the current slot.",
+      "bank": "80",
+      "target": "80D211"
+    },
+    {
+      "use": "80FDEA",
+      "at": "80FDEB",
+      "width": 3,
+      "meaning": "Call the long controller with byte A and indexes.",
+      "target": "2ACB67"
+    },
+    {
+      "use": "2ACB74",
+      "at": "2ACB75",
+      "width": 3,
+      "meaning": "Common setup selects family $92 for ID $50, initializes attributes and clears both speeds.",
+      "target": "00DA22"
+    },
+    {
+      "use": "2ACBA8",
+      "at": "2ACBA9",
+      "width": 3,
+      "meaning": "Test wrapped camera-relative X in [-64,319] and Y in [-64,287]. Carry set means outside.",
+      "target": "00D813"
+    },
+    {
+      "use": "2ACBB9",
+      "at": "2ACBBA",
+      "width": 3,
+      "meaning": "Run the contact service before movement using the existing shape and activity.",
+      "target": "08D752"
+    },
+    {
+      "use": "2ACBC9",
+      "at": "2ACBCA",
+      "width": 3,
+      "meaning": "Test incoming weapons after any position or shape change.",
+      "target": "08D79A"
+    },
+    {
+      "use": "2ACBD5",
+      "at": "2ACBD6",
+      "width": 3,
+      "meaning": "Use the common camera and output routine.",
+      "target": "00D859"
+    },
+    {
+      "use": "2ACBD9",
+      "at": "2ACBDA",
+      "width": 3,
+      "meaning": "Request the common defeat effect.",
+      "target": "08E0F0"
+    },
+    {
+      "use": "2ACBDF",
+      "at": "2ACBE0",
+      "width": 3,
+      "meaning": "Invoke the weighted item selector with row five.",
+      "target": "08DFF5"
+    },
+    {
+      "use": "2ACBFB",
+      "at": "2ACBFC",
+      "width": 3,
+      "meaning": "Select sequence zero.",
+      "target": "08C690"
+    },
+    {
+      "use": "2ACC0D",
+      "at": "2ACC0E",
+      "width": 3,
+      "meaning": "Advance the current sequence before checking the player.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACC2C",
+      "at": "2ACC2D",
+      "width": 3,
+      "meaning": "Select opening sequence one.",
+      "target": "08C690"
+    },
+    {
+      "use": "2ACC3B",
+      "at": "2ACC3C",
+      "width": 3,
+      "meaning": "Advance first.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACC45",
+      "at": "2ACC46",
+      "width": 3,
+      "meaning": "Select sequence two.",
+      "target": "08C690"
+    },
+    {
+      "use": "2ACC5C",
+      "at": "2ACC5D",
+      "width": 3,
+      "meaning": "Advance during pursuit.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACC78",
+      "at": "2ACC79",
+      "width": 3,
+      "meaning": "Test the current position relative to home. This helper returns byte A and carry.",
+      "target": "2ACD59"
+    },
+    {
+      "use": "2ACC90",
+      "at": "2ACC91",
+      "width": 2,
+      "meaning": "Tail-call the steering helper. Its RTS returns to the common hit check.",
+      "bank": "2A",
+      "target": "2ACD20"
+    },
+    {
+      "use": "2ACCB4",
+      "at": "2ACCB5",
+      "width": 3,
+      "meaning": "Advance sequence two.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACCB8",
+      "at": "2ACCB9",
+      "width": 3,
+      "meaning": "Move upward first.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "2ACCC2",
+      "at": "2ACCC3",
+      "width": 3,
+      "meaning": "Read the terrain byte.",
+      "target": "08CB5C"
+    },
+    {
+      "use": "2ACCCE",
+      "at": "2ACCCF",
+      "width": 3,
+      "meaning": "Sample the nearer point.",
+      "target": "08CB5C"
+    },
+    {
+      "use": "2ACCD8",
+      "at": "2ACCD9",
+      "width": 3,
+      "meaning": "Select sequence one after both samples qualify.",
+      "target": "08C690"
+    },
+    {
+      "use": "2ACCE1",
+      "at": "2ACCE2",
+      "width": 3,
+      "meaning": "Advance the selected sequence.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACCE5",
+      "at": "2ACCE6",
+      "width": 3,
+      "meaning": "Integrate upward speed.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "2ACCE9",
+      "at": "2ACCEA",
+      "width": 3,
+      "meaning": "Refresh terrain contact flags.",
+      "target": "08CD5E"
+    },
+    {
+      "use": "2ACCF5",
+      "at": "2ACCF6",
+      "width": 3,
+      "meaning": "Install sequence zero.",
+      "target": "08C690"
+    },
+    {
+      "use": "2ACD0B",
+      "at": "2ACD0C",
+      "width": 3,
+      "meaning": "Advance animation.",
+      "target": "08C673"
+    },
+    {
+      "use": "2ACD0F",
+      "at": "2ACD10",
+      "width": 3,
+      "meaning": "Move upward. The next common update can still cull or damage the actor.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "2ACD14",
+      "at": "2ACD15",
+      "width": 3,
+      "meaning": "Clear a nonzero linked WRAM marker and selected words of this slot.",
+      "target": "00DB4B"
+    },
+    {
+      "use": "2ACD1C",
+      "at": "2ACD1D",
+      "width": 3,
+      "meaning": "Request output without the normal action or contact checks.",
+      "target": "00D859"
+    },
+    {
+      "use": "2ACD28",
+      "at": "2ACD29",
+      "width": 3,
+      "meaning": "Obtain a sector from integer body and player coordinates.",
+      "target": "08DD6A"
+    },
+    {
+      "use": "2ACD34",
+      "at": "2ACD35",
+      "width": 2,
+      "meaning": "Arithmetic half with sign restored.",
+      "bank": "2A",
+      "target": "2ACD48"
+    },
+    {
+      "use": "2ACD3C",
+      "at": "2ACD3D",
+      "width": 2,
+      "meaning": "Apply the same rounding.",
+      "bank": "2A",
+      "target": "2ACD48"
+    },
+    {
+      "use": "2ACD43",
+      "at": "2ACD44",
+      "width": 3,
+      "meaning": "Add X and subtract upward Y from the 16.8 coordinates, even on visits without a refresh.",
+      "target": "00D9AF"
+    },
+    {
+      "use": "08D76E",
+      "at": "08D76F",
+      "width": 3,
+      "meaning": "Test overlap with the current actor shape.",
+      "target": "08D865"
+    },
+    {
+      "use": "08D774",
+      "at": "08D775",
+      "width": 2,
+      "meaning": "Enter ordinary player damage on overlap.",
+      "bank": "08",
+      "target": "08D963"
+    },
+    {
+      "use": "08D7BB",
+      "at": "08D7BC",
+      "width": 3,
+      "meaning": "Check the current shape against the weapon.",
+      "target": "08D865"
+    },
+    {
+      "use": "08D7C1",
+      "at": "08D7C2",
+      "width": 2,
+      "meaning": "Resolve a hit using the current response row.",
+      "bank": "08",
+      "target": "08DA9B"
+    },
+    {
+      "use": "08DFFA",
+      "at": "08DFFB",
+      "width": 3,
+      "meaning": "Obtain one byte from the common generator.",
+      "target": "08CB42"
+    },
+    {
+      "use": "08E023",
+      "at": "08E024",
+      "width": 2,
+      "meaning": "Tail-call the type 0 allocator wrapper.",
+      "bank": "08",
+      "target": "08DFCB"
+    },
+    {
+      "use": "08DFD0",
+      "at": "08DFD1",
+      "width": 3,
+      "meaning": "Request a type 0 slot.",
+      "target": "00DA7D"
+    }
+  ],
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $80:FB8E directory maps type 3 ID $50 to $2A:CB67. EnemyExtractor calls it Batton Bone and the X2 fallback in BaseEngine selects BattonBoneG. All 27 placements have parameter zero. This controller uses its initial integer position as a fixed home. A living player within 95 horizontal pixels can wake it regardless of vertical distance. The pursuit samples a quantized bearing once per five movement visits. Exceeding the home rectangle causes unconditional ascent. While still inside, counter expiry or a fall in player HP during the contact service initiates a separate ascent that searches for a ceiling, rests and rearms. Incoming weapon resolution follows the selected action. Camera loss and defeat schedule cleanup on the next ordinary dispatch.",
+  "gaps": [
+    "All 13 native event files matched the recorded package digests and all 27 source tuples matched the bank $29 streams, the lab inventory and ordered original_object rows. Stages $03, $06, $09, $0A and $0B contain 5, 10, 4, 2 and 6 entries. Stage $03 index 3 is at $29:DE1C, (264,392). Stage $0B index 70 is at $29:FC26, (1616,1864). Coordinates and indices are decimal. No local read of +$0B or linked child allocation was found in the body. No live admission was observed.",
+    "LevelEntityLoader routes the packaged original_object entries to BaseEngine.AddObjectEvent. With enemies enabled, registered content gets first refusal. The X2 switch at ID $50 calls AddBattonBoneG, which places an actor using Origin. The comment there about Batton M-501 does not identify a separate native X2 subtype. X1 ID $2D also reaches that fallback class, but its behavior was not used as evidence for this image.",
+    "BattonBoneG.OnSpawn sets health 2 and contact damage 1. The native values are 3 and 1. OnIdle requires frameCounter at least 60 and max(abs(dx),abs(dy)) at most 128. The native wake check uses only integer abs(dx) below 96 and positive masked HP after contact. With ordinary valid coordinates, (dx,dy)=(96,0) and (95,129) produce opposite decisions between these predicates once the managed delay has elapsed. These examples compare gates only.",
+    "OnAttacking computes a normalized direction on every callback and escapes when the managed player reference is missing. The native pursuit does not repeat its initial alive test. It checks the saved home rectangle before decrementing a 600-update counter, then checks for a local HP decrease. OnHurt follows successful managed damage in Sprite.ApplyHurt and starts an upward escape without that substate restriction. The reviewed host class has no equivalent timeout or home departure branch.",
+    "The native return requires two terrain bytes at least $33, then a ceiling contact and 60 decrements before idle setup. Native departure instead ignores terrain and keeps rising until another condition intervenes. Both ascend by two pixels per motion call. Managed OnEscaping returns to idle on BlockedUp and OnStopMoving can also reset it. Collision, defeat timing, simultaneous contacts, camera conditions and the resulting player experience were not tested live.",
+    "The death path chooses native row 5. Among 256 possible input bytes, 178 select no item, 48 request type 0 ID 1 with parameter 1 and 30 request ID 1 with parameter 0. Allocation can fail. BattonBoneG sets weights 9000, 300, 100, 400, 175 and 25 for nothing, small and large health, small and large ammunition and a life. The two selections differ. These are static partitions and weights, not measured drop rates.",
+    "The fourth lifecycle entry reapplies attributes and submits only. This body never assigns that lifecycle. External writers of +$01 or +$2F, shifts of the inherited data bank, unusual slot reuse and interactions with other systems remain unverified. Distances use 16-bit subtraction and conditional two's-complement magnitude. Angle products wrap at 16 bits. Ordinary stage coordinates are assumed for the geometric interpretation."
+  ]
+}

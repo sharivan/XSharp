@@ -1,0 +1,1044 @@
+{
+  "id": "x3-pool-f527-20",
+  "game": "X3",
+  "title": "Alternating draw and delayed release for the shared debris chip",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. F527 ID $20 has no static type 1 placement. Hell Crusher tries seven allocations at each of six impacts ten eligible calls apart. Each success consumes three factory draws, with a separate fourth draw when initialized. Drimole W drilling tries one allocation when its decremented timer reaches 40,32,24,16,8 and supplies a fixed script and horizontal speed. Both paths leave coordinate fractions untouched and use the same positive-up speed controller. The first dispatch selects a script without motion. Later dispatches subtract 48 from vertical velocity and move even when $09CB is odd. Only even values refresh eligibility, and rejection defers actual freeing to the next dispatch. The $02:F825..F872 controller and its words have SHA-256 17e495e0a5d5dda193e76bf81d5d3ae139c9679cdfed42bd9a47987d10d7bfcc.",
+  "sources": [
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs",
+    "docs/enemies/native/review/X3-DrimoleW.md",
+    "docs/parity/native-code/x3/x3-actor-drimole-w.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DrimoleWDrillingEffect.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 19,
+      "role": "Full scan of 40 records in low WRAM.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB09": "Start at $1818.",
+        "80DB0C": "Install the slot direct page.",
+        "80DB11": "Skip empty records.",
+        "80DB15": "Clear the old +$0E high bit.",
+        "80DB17": "Double the byte ID as an eight-bit index.",
+        "80DB1B": "Read the little endian word from the bank $80 code table.",
+        "80DB21": "Advance 32 bytes.",
+        "80DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "role": "Restricted scan of the same records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB31": "Install this direct page.",
+        "80DB36": "Skip empty records.",
+        "80DB38": "Positive states bypass the controller.",
+        "80DB3C": "Clear the high bit only here for negative status.",
+        "80DB42": "Use the same table as $80:DB1B.",
+        "80DB45": "Join the stride calculation."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "role": "Handle positive statuses and step the restricted scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB49": "Skip service for a clear high bit.",
+        "80DB4B": "Refresh without invoking the ID controller.",
+        "80DB52": "Move to the next record.",
+        "80DB58": "Repeat while below the exclusive limit."
+      }
+    },
+    {
+      "at": "80F64A",
+      "count": 2,
+      "role": "Run the selected controller on its slot direct page.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F64A": "Enter with byte registers.",
+        "80F64E": "Return to the scan."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "role": "Look for a zero status and mode word in this pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D859": "Widen A and indexes.",
+        "02D85E": "Read both status and mode.",
+        "02D861": "Return the first free address in X.",
+        "02D865": "Walk in $20-byte units.",
+        "02D869": "Test the exclusive end.",
+        "02D86E": "Revert to byte A for failure.",
+        "02D870": "Return nonzero with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "role": "Allocator success convention.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8C1": "Force Z set and byte A while retaining wide X."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "role": "Test coarse screen eligibility with unsigned word comparisons.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D639": "Read integer X.",
+        "02D63B": "Subtract the horizontal origin then add 32.",
+        "02D645": "Reject adjusted X at or above 320.",
+        "02D648": "Read integer Y.",
+        "02D64A": "Subtract the vertical origin then add 32.",
+        "02D654": "Accept adjusted Y below 288.",
+        "02D658": "Either rejection clears +$0E."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "role": "Enter the priority service for an eligible record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D65F": "Mark +$0E as $81.",
+        "02D663": "Load priority.",
+        "02D665": "A negative byte selects fallback offset ten.",
+        "02D669": "Continue through a bank $02 word."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "role": "Reference data-bank setup at startup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "008036": "Set byte widths.",
+        "008038": "Push $06 into the data bank register.",
+        "00803B": "Adopt $06. Later bank changes must be considered separately."
+      }
+    },
+    {
+      "at": "3CA96A",
+      "count": 40,
+      "role": "Try one F527 debris allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA96A": "Widen indexes for the allocator.",
+        "3CA970": "Failure restores widths and returns before sampling random values.",
+        "3CA972": "Activate the free record.",
+        "3CA977": "Set small effect ID $20.",
+        "3CA97C": "Copy +$18.",
+        "3CA981": "Copy the parent script family.",
+        "3CA986": "Copy +$11.",
+        "3CA989": "First draw supplies the low byte.",
+        "3CA98D": "Clear the hidden upper byte for wide TAY.",
+        "3CA991": "Restrict to one of four bytes.",
+        "3CA994": "Index the script table with unit stride.",
+        "3CA997": "Cache for the child initializer.",
+        "3CA99C": "Second draw supplies horizontal speed.",
+        "3CA9A4": "Masked nine-bit value minus 768.",
+        "3CA9A7": "Store signed velocity.",
+        "3CA9AA": "Third draw selects a Y offset.",
+        "3CA9B1": "Shift masked value to produce offsets 0,4,...,28.",
+        "3CA9B7": "Read every other word relative to $C4DC.",
+        "3CA9BA": "Write integer Y.",
+        "3CA9C1": "Anchor X at the horizontal origin plus 240.",
+        "3CA9C4": "Write integer X.",
+        "3CA9C7": "Restore byte registers on both outcomes."
+      }
+    },
+    {
+      "at": "3CA0B4",
+      "count": 18,
+      "role": "Run the impact countdown and launch seven independent requests.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA0B6": "Return unless the countdown reached zero.",
+        "3CA0B8": "Separate burst routine runs first.",
+        "3CA0BD": "Request $20 units of horizontal shake.",
+        "3CA0C1": "Initialize the descending loop at six.",
+        "3CA0C3": "Save the loop index.",
+        "3CA0C4": "Try one chip, independent of earlier allocation failures.",
+        "3CA0C7": "Restore the loop index.",
+        "3CA0C9": "Include zero for seven calls total.",
+        "3CA0CD": "Apply the indexed room change.",
+        "3CA0D0": "Count impacts downward.",
+        "3CA0D2": "Exit the sequence on underflow.",
+        "3CA0D6": "Reload ten between impacts."
+      }
+    },
+    {
+      "at": "02F825",
+      "count": 3,
+      "role": "Dispatch by direct-page mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F825": "Read the existing byte offset.",
+        "02F827": "Call through three bank $02 words.",
+        "02F82A": "Return through the bank $80 bridge."
+      }
+    },
+    {
+      "at": "02F831",
+      "count": 16,
+      "role": "Initialize from the factory fields.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F835": "Set the vertical decrement to 48.",
+        "02F837": "Zero horizontal decrement.",
+        "02F83B": "Set priority to four even if another value was supplied.",
+        "02F83F": "Make a separate draw with wide A.",
+        "02F843": "Retain ten low bits.",
+        "02F846": "Store positive-up vertical speed.",
+        "02F84C": "Select active mode for the next dispatch.",
+        "02F84E": "Read supplied script number.",
+        "02F850": "Select that script without a movement call."
+      }
+    },
+    {
+      "at": "02F855",
+      "count": 8,
+      "role": "Advance before testing parity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F855": "Apply decrements and change positions on every active call.",
+        "02F85E": "Return directly on odd values.",
+        "02F860": "Only even values refresh eligibility.",
+        "02F866": "Zero eligibility requests teardown.",
+        "02F868": "Leave an eligible or unchecked record active."
+      }
+    },
+    {
+      "at": "02F869",
+      "count": 3,
+      "role": "Defer actual freeing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F86B": "Change mode to four without resetting status."
+      }
+    },
+    {
+      "at": "02F86E",
+      "count": 2,
+      "role": "Free the chip on the next dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F86E": "Clear status, mode and two other words."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "role": "Release a short record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D92A": "Clear status and mode.",
+        "02D92C": "Reset +$02 and +$03.",
+        "02D92E": "Clear the eligibility word leaving other contents intact."
+      }
+    },
+    {
+      "at": "04BE35",
+      "count": 13,
+      "role": "Shared random source with caller-dependent return width.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04BE35": "Preserve flags.",
+        "04BE38": "Read the current word.",
+        "04BE3D": "Compute three times the state, modulo 65536.",
+        "04BE40": "Exchange bytes.",
+        "04BE43": "Store the high byte of the product at $09D7.",
+        "04BE47": "Add the previous low seed byte.",
+        "04BE4A": "Update low state. The hidden high accumulator byte is still the low byte of the product.",
+        "04BE4D": "Restore caller widths."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "count": 1,
+      "role": "Return the random accumulator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04BE4E": "Callers use either eight or sixteen bits."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "role": "Subtract signed byte decrements before movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7C2": "Preserve flags for the common integrator.",
+        "02D7C6": "Read low vertical decrement.",
+        "02D7CE": "Nonnegative requires no sign extension.",
+        "02D7D3": "Form decrement minus vertical velocity.",
+        "02D7D9": "Store its two-complement negation.",
+        "02D7DC": "The next byte controls horizontal decrement.",
+        "02D7E4": "Extend only if negative.",
+        "02D7EF": "Store prior horizontal velocity minus decrement.",
+        "02D7F1": "Integrate both axes."
+      }
+    },
+    {
+      "at": "3CA0D9",
+      "count": 17,
+      "role": "Finish the impact sequence in the parent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA0DB": "Copy the parent attribute.",
+        "3CA0DF": "Save +$28 globally.",
+        "3CA0E4": "Select step six.",
+        "3CA0E6": "Clear the mode.",
+        "3CA0E8": "Clear the impact index.",
+        "3CA0EF": "Set horizontal velocity to -576.",
+        "3CA0F1": "Clear vertical speed.",
+        "3CA0F7": "Select script four.",
+        "3CA0FB": "Refresh the parent position."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "role": "Integrate signed velocities into three-byte coordinates.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D78F": "Clear carry before adding X.",
+        "02D793": "Add velocity to fraction and integer low byte.",
+        "02D79D": "Negative X velocity uses $FF sign extension.",
+        "02D7A2": "Write high X with carry.",
+        "02D7A9": "Subtract upward speed from fraction and low Y.",
+        "02D7B4": "Negative Y speed needs sign extension.",
+        "02D7BB": "Propagate borrow through high Y.",
+        "02D7C0": "Restore caller flags."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "role": "Return after movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7C1": "Back to parity check."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "role": "Handle priority offset four selected by this controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6BE": "With 32 entries already queued, skip insertion while leaving +$0E set.",
+        "02D6C0": "Double the entry count.",
+        "02D6C4": "Use the slot direct-page address as the queue item.",
+        "02D6C5": "Write the word at $07C0 plus twice the count.",
+        "02D6CA": "Count only successful insertion."
+      }
+    },
+    {
+      "at": "3CA09B",
+      "count": 12,
+      "role": "Set up the descending impact index and timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA09D": "Starting index five gives six visits including zero.",
+        "3CA0A1": "Parent priority eight.",
+        "3CA0A7": "Start with ten.",
+        "3CA0AB": "Request setup with Y equal to eight.",
+        "3CA0B0": "Request setup with Y equal to ten."
+      }
+    },
+    {
+      "at": "3CA694",
+      "count": 10,
+      "role": "Distinguish the preceding group of shared effects.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA694": "Loop from byte index ten.",
+        "3CA696": "Default offset zero.",
+        "3CA699": "One group draw before the chip loop.",
+        "3CA69F": "Zero keeps the default.",
+        "3CA6A3": "One selects twenty.",
+        "3CA6A7": "Either remaining value selects ten.",
+        "3CA6AA": "Join the loop."
+      }
+    },
+    {
+      "at": "3CA6AC",
+      "count": 27,
+      "role": "Emit six separate effects before the ID $20 loop.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA6AE": "Store group base twenty.",
+        "3CA6B3": "Preserve the loop byte.",
+        "3CA6B6": "Low byte of group plus index reaches X.",
+        "3CA6C2": "Subtract a word from origin plus 248.",
+        "3CA6CC": "Add a Y word to the origin.",
+        "3CA6D5": "Store request parameter $0508.",
+        "3CA6DA": "Use the separate effect helper.",
+        "3CA6E1": "Decrement twice down to zero inclusive."
+      }
+    },
+    {
+      "at": "08BF79",
+      "count": 8,
+      "role": "Initialize the drilling timer and choose movement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08BF7B": "Begin at 48.",
+        "08BF83": "Attribute bit six selects the positive word.",
+        "08BF88": "Join the velocity store."
+      }
+    },
+    {
+      "at": "08BF8A",
+      "count": 6,
+      "role": "Commit drilling action.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "08BF8A": "Use positive speed $50.",
+        "08BF8D": "Store either signed speed.",
+        "08BF93": "Select action four."
+      }
+    },
+    {
+      "at": "08BF96",
+      "count": 9,
+      "role": "Decrement the drilling countdown before checking for a chip.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08BF9A": "Decrement every eligible call.",
+        "08BF9C": "Nonzero continues.",
+        "08BFA0": "Zero selects mode four.",
+        "08BFA2": "Set action four.",
+        "08BFA6": "Write the terminal flag and omit the chip at zero."
+      }
+    },
+    {
+      "at": "08BFA9",
+      "count": 7,
+      "role": "Attempt only at nonzero multiples of eight.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08BFAB": "Send the control request.",
+        "08BFB1": "Mask the three low bits.",
+        "08BFB3": "Bypass the factory if any are set.",
+        "08BFB5": "One attempt at 40,32,24,16,8.",
+        "08BFB8": "Branch directly to the return."
+      }
+    },
+    {
+      "at": "08BFBA",
+      "count": 1,
+      "role": "Return from drilling.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08BFBA": "No catch-up attempts."
+      }
+    },
+    {
+      "at": "08BFDF",
+      "count": 21,
+      "role": "Allocate a chip for the drilling projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08BFE1": "Use the same short record allocator.",
+        "08BFE5": "Failure exits before writes.",
+        "08BFE7": "Activate.",
+        "08BFEC": "Set ID $20.",
+        "08BFF1": "Copy source attributes.",
+        "08BFF6": "Copy the script family.",
+        "08BFFB": "Priority six is later replaced by four.",
+        "08C000": "Set script eight.",
+        "08C005": "Copy the orientation byte.",
+        "08C00C": "A set bit six selects negative horizontal velocity.",
+        "08C011": "Otherwise commit positive $0180."
+      }
+    },
+    {
+      "at": "08C013",
+      "count": 8,
+      "role": "Set velocity and integer position without a factory draw.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "08C013": "Use -384 when bit six was set.",
+        "08C016": "Store the selected signed speed.",
+        "08C01B": "Copy integer X.",
+        "08C020": "Copy integer Y.",
+        "08C023": "Restore byte registers on success and failure."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero selects full updates. Only negative values select the restricted update. The allocator checks this byte together with +$01.",
+      "refs": [
+        "80DB0F",
+        "80DB34",
+        "80DB38",
+        "02D85E"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $20 selects the bank $80 bridge via its doubled byte.",
+      "refs": [
+        "80DB17",
+        "80DB1B",
+        "80DB3E",
+        "80DB42"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "High bit cleared before dispatch and used as an eligibility test on the positive-status bypass.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used in screen-relative checks.",
+      "refs": [
+        "02D639",
+        "02D63B"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used in screen-relative checks.",
+      "refs": [
+        "02D648",
+        "02D64A"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority offset with a fallback of ten when negative.",
+      "refs": [
+        "02D663",
+        "02D665"
+      ]
+    },
+    {
+      "base": "Hell Crusher at direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Descending impact index passed to the patch service. A negative result after decrement ends the train.",
+      "refs": [
+        "3CA0CB",
+        "3CA0D0",
+        "3CA0D2"
+      ]
+    },
+    {
+      "base": "Hell Crusher at direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Decrement before test, ten eligible updates between burst requests.",
+      "refs": [
+        "3CA0B4",
+        "3CA0B6",
+        "3CA0D6"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied from the spawning parent.",
+      "refs": [
+        "3CA984",
+        "3CA986"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script family copied from the spawning parent.",
+      "refs": [
+        "3CA97F",
+        "3CA981"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from the spawning parent.",
+      "refs": [
+        "3CA97A",
+        "3CA97C"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$C4DC + 4*i",
+      "size": 2,
+      "meaning": "Eight possible Y offsets relative to $1E60 are 88,160,192,112,152,96,144,200. The index skips the intervening words.",
+      "refs": [
+        "3CA9AE",
+        "3CA9B1",
+        "3CA9B7"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes, two moves and four releases.",
+      "refs": [
+        "02F825",
+        "02F84C",
+        "02F86B",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Factory script selector consumed on initialization.",
+      "refs": [
+        "3CA997",
+        "02F84E",
+        "02F850"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 units. Hell Crusher supplies -768 through -257. Initializer retains it.",
+      "refs": [
+        "3CA9A7",
+        "02D7E9",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up velocity in 1/256 units. Initial draw is masked to 0..1023. Subtract 48 per active dispatch.",
+      "refs": [
+        "02F846",
+        "02D7D3",
+        "02D7D9"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed vertical decrement set to $30.",
+      "refs": [
+        "02F835",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed horizontal decrement cleared on initialization.",
+      "refs": [
+        "02F837",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Low bit skips eligibility and removal checks, without skipping integration.",
+      "refs": [
+        "02F859",
+        "02F85C",
+        "02F85E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state. The returned wide accumulator can differ from this updated word.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE47",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$C518 + i",
+      "size": 1,
+      "meaning": "Four selectors $0E,$0F,$10,$0E. The first and fourth choices alias.",
+      "refs": [
+        "3CA991",
+        "3CA994",
+        "3CA997"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then little endian X. Each factory writes only the integer part. The movement helper carries through the high byte.",
+      "refs": [
+        "3CA9C4",
+        "08C01B",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "F527 record at direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then little endian Y. Position decreases by the new positive-up velocity.",
+      "refs": [
+        "3CA9BA",
+        "08C020",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Drilling projectile at direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Countdown from 48. Nonzero multiples of eight after decrement trigger a chip.",
+      "refs": [
+        "08BF7B",
+        "08BF9A",
+        "08BFAF",
+        "08BFB1"
+      ]
+    },
+    {
+      "base": "Chip written by drilling factory",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed -384 when bit six is set or +384 when clear.",
+      "refs": [
+        "08C008",
+        "08C00E",
+        "08C013",
+        "08C016"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Count for priority offset four. Reaching 32 suppresses insertion without forcing retirement.",
+      "refs": [
+        "02D6B9",
+        "02D6BE",
+        "02D6CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$07C0 + 2*i",
+      "size": 2,
+      "meaning": "Direct page of a queued record, up to 32 entries.",
+      "refs": [
+        "02D6C0",
+        "02D6C4",
+        "02D6C5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F567",
+      "width": 2,
+      "bank": "80",
+      "target": "80F64A",
+      "use": "80DB1B",
+      "meaning": "F527 word at offset $40 for ID $20. Both scans use this slot in bank $80."
+    },
+    {
+      "at": "80F64B",
+      "width": 3,
+      "bank": "02",
+      "target": "02F825",
+      "use": "80F64A",
+      "meaning": "Long operand for F527 controller $20."
+    },
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $00."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $02."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $04."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $06."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $08."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Bank $02 priority service word for offset $0A."
+    },
+    {
+      "at": "3CA96D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "3CA96C",
+      "meaning": "Look for a free F527 record."
+    },
+    {
+      "at": "3CA98A",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3CA989",
+      "meaning": "Random draw for script."
+    },
+    {
+      "at": "3CA99D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3CA99C",
+      "meaning": "Random draw for horizontal speed."
+    },
+    {
+      "at": "3CA9AB",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3CA9AA",
+      "meaning": "Random draw for height."
+    },
+    {
+      "at": "3CA0B9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA694",
+      "use": "3CA0B8",
+      "meaning": "Separate impact effects."
+    },
+    {
+      "at": "3CA0BE",
+      "width": 3,
+      "bank": "04",
+      "target": "04D577",
+      "use": "3CA0BD",
+      "meaning": "Shake request."
+    },
+    {
+      "at": "3CA0C5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA96A",
+      "use": "3CA0C4",
+      "meaning": "Single ID $20 attempt."
+    },
+    {
+      "at": "3CA0CE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA73B",
+      "use": "3CA0CD",
+      "meaning": "Apply the current room patch."
+    },
+    {
+      "at": "02F82B",
+      "width": 2,
+      "bank": "02",
+      "target": "02F831",
+      "use": "02F827",
+      "meaning": "Initialize a chip."
+    },
+    {
+      "at": "02F82D",
+      "width": 2,
+      "bank": "02",
+      "target": "02F855",
+      "use": "02F827",
+      "meaning": "Apply movement and test even updates."
+    },
+    {
+      "at": "02F82F",
+      "width": 2,
+      "bank": "02",
+      "target": "02F86E",
+      "use": "02F827",
+      "meaning": "Clear the record."
+    },
+    {
+      "at": "02F840",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "02F83F",
+      "meaning": "Separate initial vertical draw."
+    },
+    {
+      "at": "02F851",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02F850",
+      "meaning": "Initial script."
+    },
+    {
+      "at": "02F856",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "02F855",
+      "meaning": "Move the chip."
+    },
+    {
+      "at": "02F861",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02F860",
+      "meaning": "Even-update screen check."
+    },
+    {
+      "at": "02F86F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02F86E",
+      "meaning": "Release the chip."
+    },
+    {
+      "at": "3CA69A",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3CA699",
+      "meaning": "Independent blast group draw."
+    },
+    {
+      "at": "3CA6DB",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6AE",
+      "use": "3CA6DA",
+      "meaning": "Separate effect request."
+    },
+    {
+      "at": "08BFB6",
+      "width": 2,
+      "bank": "08",
+      "target": "08BFDF",
+      "use": "08BFB5",
+      "meaning": "One drilling chip attempt."
+    },
+    {
+      "at": "08BFE2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "08BFE1",
+      "meaning": "Allocate from F527."
+    }
+  ],
+  "gaps": [
+    "Two factory paths are confirmed. No claim that every indirect producer was found. Parent identity follows the cited research. A matching ID under a different allocation routine does not identify this effect.",
+    "The HellCrusherDebris managed loop returns at the first failed allocation. The ROM still attempts any remaining iterations without consuming random draws on failure. A difference in visible results would require additional evidence, such as capacity changing between attempts.",
+    "The managed velocity sign reflects downward-positive Y. Managed kill and allocation timing, retained fractions, initial random state and update order have not been compared in a running game. Absolute ROM reads use the usual $06 data bank."
+  ]
+}

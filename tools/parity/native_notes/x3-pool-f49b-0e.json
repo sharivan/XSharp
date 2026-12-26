@@ -1,0 +1,765 @@
+{
+  "id": "x3-pool-f49b-0e",
+  "game": "X3",
+  "title": "Two player contacts drive opposite three-step patch passes",
+  "summary": "In X3 USA, type 0 IDs $0E and $0F share the same handler. Neither ID occurs in the supplied type 0 placement list. The first overlap with the player changes the contact rectangle and starts a timed sequence of three selector 9 calls at Y plus 16, Y and Y minus 16. A second overlap with the new rectangle permits selector 10 in reverse order. Both passes leave X unchanged. Each begins with a setup visit and issues requests one, nine and seventeen visits later. With a clean slot and immediate success at each contact test, the first contact occurs during initialization, the second on visit 20, and release on visit 39 counting initialization as visit 1. No child is allocated. For XSharp and HunterBaseStudio, retain the alias pair separately from type 0 IDs $10 and $11, which share a different bridge at $80:F50E. The scripts depend on the current stage, so the same requests can even end without a map write.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-event-1b.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-boss-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Iterate sixteen type 0 records of $30 bytes.",
+      "notes": {
+        "80DAA2": "Begin at $1518.",
+        "80DAA5": "Put the current slot in D.",
+        "80DAA6": "Establish byte accumulator and indices before testing activity.",
+        "80DAAA": "Skip empty entries.",
+        "80DAAC": "Dispatch normal records after saving position.",
+        "80DAB2": "A change to the scan restriction can affect subsequent slots.",
+        "80DAB7": "Advance in $30-byte increments.",
+        "80DABD": "Stop before $1818."
+      }
+    },
+    {
+      "at": "80DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan path for records with bit 7 set.",
+      "notes": {
+        "80DACC": "Skip inactive entries.",
+        "80DACE": "A positive active header bypasses the following handler call.",
+        "80DAD0": "Negative headers enter the common dispatch after the snapshot.",
+        "80DAD3": "Advance to the restricted loop increment."
+      }
+    },
+    {
+      "at": "80DAF0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save coordinates only on the normal path and clear one flag on either path.",
+      "notes": {
+        "80DAF4": "Save integer X in +$22.",
+        "80DAF8": "Save integer Y in +$24.",
+        "80DAFA": "The restricted path can enter here with A8. Both paths use X8.",
+        "80DAFE": "Clear bit 7 of +$0E."
+      }
+    },
+    {
+      "at": "80DB00",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 0 handler from the item pool in bank $80.",
+      "notes": {
+        "80DB00": "Read the ID with the slot direct page active and byte widths established by the scan.",
+        "80DB02": "Double the ID to obtain a byte index. IDs $0E and $0F select offsets $1C and $1E.",
+        "80DB04": "Both program-bank words point to $F509. There is no range guard here."
+      }
+    },
+    {
+      "at": "80F509",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Both selectors share one bridge.",
+      "notes": {
+        "80F509": "Call the bank $01 dispatcher without replacing the slot direct page.",
+        "80F50D": "Return to the item scan after the long return."
+      }
+    },
+    {
+      "at": "01EA58",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Index the top-level state with no additional scaling.",
+      "notes": {
+        "01EA58": "X8 takes the even byte directly from +$01.",
+        "01EA5A": "Transfer through three bank $01 words for offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "01EA63",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the active handler and fall into its secondary dispatch.",
+      "notes": {
+        "01EA65": "Store main state 2.",
+        "01EA6C": "Write the first 16-bit descriptor offset. Neither secondary state nor timer is cleared here.",
+        "01EA6E": "Restore A8 before falling through."
+      }
+    },
+    {
+      "at": "01EA70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the contact or patch phase.",
+      "notes": {
+        "01EA70": "Load the unscaled byte from +$02.",
+        "01EA72": "Four local words cover offsets 0, 2, 4 and 6. The caller must initialize +$02 and +$03 correctly."
+      }
+    },
+    {
+      "at": "01EA7D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test the first descriptor against the player object.",
+      "notes": {
+        "01EA7F": "Pass the player base as a 16-bit index while D still selects the item.",
+        "01EA82": "Run the shared carry-returning overlap test for the first region.",
+        "01EA86": "Return X to byte mode without changing carry.",
+        "01EA88": "On a miss leave the phase unchanged.",
+        "01EA8C": "On a hit schedule the descending pass.",
+        "01EA93": "Replace the first descriptor with $D83F before the first patch.",
+        "01EA97": "No timer is started on this contact visit."
+      }
+    },
+    {
+      "at": "01EA98",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Seed a descending pass once.",
+      "notes": {
+        "01EA9A": "A nonzero latch goes directly to the countdown.",
+        "01EA9C": "Mark the pass initialized.",
+        "01EAA0": "Seed 3 for a decrement before each lookup.",
+        "01EAA4": "Give the first request a one-visit delay.",
+        "01EAA6": "Return without issuing a request on setup."
+      }
+    },
+    {
+      "at": "01EAA7",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Send three requests for patch 9 in descending index order.",
+      "notes": {
+        "01EAA9": "A nonzero delay skips all request work.",
+        "01EAAB": "Index sequence 2, 1, 0.",
+        "01EAAD": "Indices 2 and 1 leave the active phase unchanged.",
+        "01EAB1": "Index 0 schedules the next contact check before submitting this final request.",
+        "01EAB3": "Clear the setup latch for later reuse.",
+        "01EAB7": "Reload eight even on the final step.",
+        "01EABB": "Issue control request $0C on each step.",
+        "01EAC3": "Preserve integer world X as the absolute patch origin.",
+        "01EAC6": "X remains byte-wide despite A16.",
+        "01EAC8": "Fetch a word at a byte stride in data bank $06.",
+        "01EACB": "Discard the adjacent high byte.",
+        "01EAD1": "A nonnegative byte needs no extension.",
+        "01EAD3": "Convert $F0 to the signed word for minus 16.",
+        "01EAD7": "Add the relative displacement to the unchanged slot Y.",
+        "01EAD9": "Save Y plus 16, Y and Y minus 16 across the three requests.",
+        "01EADF": "Enter the stage patch writer with selector 9 and the two supplied origins. It restores A16 and X8.",
+        "01EAE3": "Restore A8 for the parent."
+      }
+    },
+    {
+      "at": "01EAE6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for contact with the replacement region.",
+      "notes": {
+        "01EAE8": "Use the same player base with 16-bit X.",
+        "01EAEB": "Run the overlap test using the second descriptor installed by the first hit.",
+        "01EAF1": "Keep waiting while carry is clear.",
+        "01EAF5": "On a hit select phase 6 for the next update. There is no explicit leave-and-reenter requirement."
+      }
+    },
+    {
+      "at": "01EAF8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the ascending pass.",
+      "notes": {
+        "01EAFA": "Repeated visits branch to the countdown.",
+        "01EAFC": "Set the private initialization latch.",
+        "01EB00": "Start at $FF. The first increment wraps to zero.",
+        "01EB04": "A delay of one makes the next visit issue the first request."
+      }
+    },
+    {
+      "at": "01EB07",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Send three requests for patch 10 in ascending index order.",
+      "notes": {
+        "01EB09": "A nonzero delay returns without a patch.",
+        "01EB0B": "Advance the byte through 0, 1, 2.",
+        "01EB11": "Indices other than 2 continue the pass.",
+        "01EB15": "Schedule main state 4 before the last request. This does not cancel the current write.",
+        "01EB19": "Reload eight visits.",
+        "01EB1D": "Repeat control request $0C on each step.",
+        "01EB25": "Supply the same integer X as before.",
+        "01EB2A": "Read the same signed byte table in the opposite direction.",
+        "01EB2D": "Retain only the indexed byte.",
+        "01EB33": "Bypass extension for zero and positive offsets.",
+        "01EB35": "Extend the negative value to a word.",
+        "01EB3B": "Save Y minus 16, Y and Y plus 16 in order.",
+        "01EB41": "Enter the same stage patch service with selector 10. It restores A16 and X8.",
+        "01EB45": "Restore A8 for the item scan."
+      }
+    },
+    {
+      "at": "01EB48",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the visit after the final request.",
+      "notes": {
+        "01EB48": "Tail-call the local clear portion of the shared service. This skips the source rearm logic at $02:D917."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local words and return directly to the bridge.",
+      "notes": {
+        "02D92A": "Clear occupancy and main state.",
+        "02D92C": "Clear both secondary state bytes.",
+        "02D92E": "Clear two flag bytes. The descriptor and timer are outside these stores.",
+        "02D930": "Set A8 before the long return. This entry leaves the caller's X8 unchanged."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject contact when the item descriptor is absent.",
+      "notes": {
+        "04CC5D": "Load the word offset in the slot.",
+        "04CC5F": "Continue for a nonzero offset.",
+        "04CC62": "Return clear carry on a missing offset."
+      }
+    },
+    {
+      "at": "04CC64",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the same check to the supplied player base.",
+      "notes": {
+        "04CC64": "Read the player descriptor at $09D8 plus $20.",
+        "04CC67": "Require both descriptors to proceed.",
+        "04CC6A": "Clear carry on a missing player box."
+      }
+    },
+    {
+      "at": "04CC87",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Combine the horizontal and vertical half-extents after caching the attributes.",
+      "notes": {
+        "04CC87": "Read the player's orientation byte.",
+        "04CC8D": "Read the item's own orientation byte.",
+        "04CC8F": "Save the item flags in absolute scratch $0009.",
+        "04CC95": "Use X for the item descriptor and Y for the player descriptor.",
+        "04CC9B": "Set D to zero for scratch.",
+        "04CC9C": "Item half-width is 8 for both boxes.",
+        "04CCA0": "Combine half-widths in A8.",
+        "04CCA7": "Item half-height is 20 for both boxes.",
+        "04CCAB": "Combine half-heights in A8."
+      }
+    },
+    {
+      "at": "04CCCE",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the orientation bit to the signed horizontal displacement.",
+      "notes": {
+        "04CCCE": "Read the low byte at the item descriptor.",
+        "04CCD7": "Only the first offset, minus 16, needs sign extension.",
+        "04CCDC": "The high byte at $09 supplies item bit 6 to V.",
+        "04CCDE": "A clear bit keeps the signed displacement. A set bit negates it.",
+        "04CCE4": "Add the signed offset to the cached item X."
+      }
+    },
+    {
+      "at": "04CCF6",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Test the horizontal distance before computing vertical contact.",
+      "notes": {
+        "04CCF9": "Compare summed half-widths to the absolute center separation.",
+        "04CCFB": "Increment the penetration value without changing carry.",
+        "04CD08": "A borrow rejects contact. Equality proceeds to the Y test."
+      }
+    },
+    {
+      "at": "04CD4D",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the vertical test and restore the caller's register widths.",
+      "notes": {
+        "04CD50": "Compare summed half-heights to absolute Y distance. Equality keeps carry set.",
+        "04CD5F": "The horizontal failure path also enters this cleanup with carry clear.",
+        "04CD61": "Restore the slot direct page.",
+        "04CD64": "Return carry to the phase handler with A8 and X16."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Decode the stage-specific request at the caller's A16 and X8 widths.",
+      "notes": {
+        "02C411": "Save status before forcing byte widths.",
+        "02C418": "Double the selector byte to a byte offset of 18 or 20.",
+        "02C41F": "Use data bank $05 for the script directory.",
+        "02C423": "Set direct page to zero to use the supplied absolute origins.",
+        "02C426": "Read and mask the stage ID.",
+        "02C42F": "Add the relative stage index to the doubled selector.",
+        "02C433": "Fetch the bank $05 word from the resulting address without a selector bounds check.",
+        "02C436": "Install the script word in interpreter scratch."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Select the destination layer.",
+      "notes": {
+        "02C44E": "Layer byte 1 sets carry while 2 clears it.",
+        "02C44F": "The foreground path retains X zero.",
+        "02C45D": "The other path selects a $7E00 offset.",
+        "02C460": "Save the destination layer offset."
+      }
+    },
+    {
+      "at": "02C473",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Decode the command length and direction.",
+      "notes": {
+        "02C475": "Retain the low seven bits of the control byte.",
+        "02C478": "A terminator ends interpretation even when a layer byte was present.",
+        "02C47A": "Controls $88 and $94 yield 4 and 10 cells respectively.",
+        "02C47B": "Carry clear selects horizontal stepping in these examples."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller after the final control byte.",
+      "notes": {
+        "02C4EB": "Restore data bank and direct page.",
+        "02C4ED": "Restore the saved status from the 16-bit selector call."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the original caller widths.",
+      "notes": {
+        "02C4EE": "Both call sites then explicitly force byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Item header at $1518 plus $30 per slot. Inactive when zero. Bit 7 permits dispatch under the restricted scan.",
+      "refs": [
+        "80DAA8",
+        "80DACA",
+        "80DACE",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offset. Zero sets up the first descriptor, two dispatches phases, four clears the record.",
+      "refs": [
+        "01EA58",
+        "01EA65",
+        "01EB15",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset. Contact and request phases alternate at 0, 2, 4 and 6.",
+      "refs": [
+        "01EA70",
+        "01EA8C",
+        "01EAB1",
+        "01EAF5",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time setup latch for each timed pass. Cleared when the first pass reaches index zero and again on release.",
+      "refs": [
+        "01EA98",
+        "01EA9C",
+        "01EAB3",
+        "01EAF8",
+        "01EAFC",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. The contact center changes independently of this fixed patch origin.",
+      "refs": [
+        "01EAC1",
+        "01EB23"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels. Both passes add signed byte offsets to the same anchor.",
+      "refs": [
+        "01EAD7",
+        "01EB39"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 selector. The shared handler does not branch on the alias or read a separate subtype.",
+      "refs": [
+        "80DB00",
+        "80DB02"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word offset into bank $06 for the item contact rectangle. On first contact $D83F replaces $D83B.",
+      "refs": [
+        "01EA6C",
+        "01EA93",
+        "04CC5D",
+        "04CC95"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Unsigned countdown in visits to the current timed phase. Start at 1, decrement before testing, reload 8. Requests occur on visits 1, 9 and 17 after setup.",
+      "refs": [
+        "01EAA4",
+        "01EAA7",
+        "01EAB7",
+        "01EB04",
+        "01EB07",
+        "01EB19"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Byte index, seeded with 3 before descending through 2, 1, 0 and with $FF before ascending through 0, 1, 2.",
+      "refs": [
+        "01EAA0",
+        "01EAAB",
+        "01EAC6",
+        "01EB00",
+        "01EB0B",
+        "01EB28"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Horizontal origin word retained by the patch writer.",
+      "refs": [
+        "01EAC3",
+        "01EB25"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Adjusted vertical origin word retained by the patch writer.",
+      "refs": [
+        "01EAD9",
+        "01EB3B"
+      ]
+    },
+    {
+      "base": "Absolute work RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Current stage index. Doubled after masking and used with the relative table at $05:E739.",
+      "refs": [
+        "02C426",
+        "02C429",
+        "02C42C",
+        "02C42F"
+      ]
+    },
+    {
+      "base": "Signed displacement table",
+      "offset": "$06:D843",
+      "size": 3,
+      "meaning": "Three adjacent byte offsets of minus 16, zero and plus 16 pixels. A16 loads overlap, and the mask drops the high byte even at the last index.",
+      "refs": [
+        "01EAC8",
+        "01EACB",
+        "01EB2A",
+        "01EB2D"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 reflects the horizontal center adjustment. The two offsets are minus 16 and plus 80 pixels when clear, plus 16 and minus 80 when set.",
+      "refs": [
+        "04CC8D",
+        "04CC8F",
+        "04CCDC",
+        "04CCDE"
+      ]
+    },
+    {
+      "base": "Item rectangles",
+      "offset": "$06:D83B",
+      "size": 8,
+      "meaning": "Two four-byte records, each with signed center offsets followed by half-width and half-height. Y offset is zero, horizontal offsets differ by 96 pixels and each half-size is 8 by 20.",
+      "refs": [
+        "01EA6C",
+        "01EA93",
+        "04CC9C",
+        "04CCA7",
+        "04CCCE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F4B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F509",
+      "use": "80DB04",
+      "meaning": "Type 0 ID $0E enters the common bridge in bank $80."
+    },
+    {
+      "at": "80F4B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F509",
+      "use": "80DB04",
+      "meaning": "Type 0 ID $0F uses the very same bridge."
+    },
+    {
+      "at": "01EA5D",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA63",
+      "use": "01EA5A",
+      "meaning": "Prime the first region and fall through."
+    },
+    {
+      "at": "01EA5F",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA70",
+      "use": "01EA5A",
+      "meaning": "Run the current phase."
+    },
+    {
+      "at": "01EA61",
+      "width": 2,
+      "bank": "01",
+      "target": "01EB48",
+      "use": "01EA5A",
+      "meaning": "Release the item after both passes."
+    },
+    {
+      "at": "01EA75",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA7D",
+      "use": "01EA72",
+      "meaning": "Wait for contact with descriptor $D83B."
+    },
+    {
+      "at": "01EA77",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA98",
+      "use": "01EA72",
+      "meaning": "Step through patch 9."
+    },
+    {
+      "at": "01EA79",
+      "width": 2,
+      "bank": "01",
+      "target": "01EAE6",
+      "use": "01EA72",
+      "meaning": "Wait for contact with descriptor $D83F."
+    },
+    {
+      "at": "01EA7B",
+      "width": 2,
+      "bank": "01",
+      "target": "01EAF8",
+      "use": "01EA72",
+      "meaning": "Step through patch 10."
+    },
+    {
+      "at": "80DAAD",
+      "width": 2,
+      "target": "80DAF0",
+      "use": "80DAAC",
+      "meaning": "Dispatch normal records after saving position.",
+      "bank": "80"
+    },
+    {
+      "at": "80DAD1",
+      "width": 2,
+      "target": "80DAFA",
+      "use": "80DAD0",
+      "meaning": "Negative headers enter the common dispatch after the snapshot.",
+      "bank": "80"
+    },
+    {
+      "at": "80F50A",
+      "width": 3,
+      "target": "01EA58",
+      "use": "80F509",
+      "meaning": "Call the bank $01 dispatcher without replacing the slot direct page."
+    },
+    {
+      "at": "01EA83",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01EA82",
+      "meaning": "Run the shared carry-returning overlap test for the first region."
+    },
+    {
+      "at": "01EAE0",
+      "width": 3,
+      "target": "02C411",
+      "use": "01EADF",
+      "meaning": "Enter the stage patch writer with selector 9 and the two supplied origins. It restores A16 and X8."
+    },
+    {
+      "at": "01EAEC",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01EAEB",
+      "meaning": "Run the overlap test using the second descriptor installed by the first hit."
+    },
+    {
+      "at": "01EB42",
+      "width": 3,
+      "target": "02C411",
+      "use": "01EB41",
+      "meaning": "Enter the same stage patch service with selector 10. It restores A16 and X8."
+    },
+    {
+      "at": "01EB49",
+      "width": 3,
+      "target": "02D928",
+      "use": "01EB48",
+      "meaning": "Tail-call the local clear portion of the shared service. This skips the source rearm logic at $02:D917."
+    },
+    {
+      "at": "01EA6A",
+      "width": 2,
+      "bank": "06",
+      "target": "06D83B",
+      "use": "01EA69",
+      "meaning": "The initial word constant stored in +$20 selects the first data-bank contact box."
+    },
+    {
+      "at": "01EA91",
+      "width": 2,
+      "bank": "06",
+      "target": "06D83F",
+      "use": "01EA90",
+      "meaning": "The second immediate word stored in +$20 selects the replacement contact box."
+    },
+    {
+      "at": "05E7A9",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED25",
+      "use": "02C433",
+      "meaning": "Conditional lookup only. Stage 7 selector 9, second layer, one four-cell horizontal run."
+    },
+    {
+      "at": "05E7AB",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED2E",
+      "use": "02C433",
+      "meaning": "Conditional lookup only. Stage 7 selector 10, second layer, one four-cell horizontal run."
+    },
+    {
+      "at": "05E7CD",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE72",
+      "use": "02C433",
+      "meaning": "Conditional lookup only. Stage $0A selector 9, foreground, three ten-cell horizontal runs at Y offsets 0, 16 and 32."
+    },
+    {
+      "at": "05E7CF",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE89",
+      "use": "02C433",
+      "meaning": "Conditional lookup only. Stage $0A selector 10, foreground, immediate terminator with no cells requested."
+    }
+  ],
+  "gaps": [
+    "No spawning path or live stage assignment was established for either alias. Stage 7 and $0A script lookups below illustrate the directory, without assigning the controller to either stage.",
+    "Timing is counted in eligible dispatches. A missing player descriptor, a failed contact or a held item can extend the wait. Setup assumes clean secondary state bytes. No runtime observations were made.",
+    "The geometry assumes the usual data bank $06 and the current item orientation. The visible effect, screen updates and a specific gameplay name remain unresolved."
+  ]
+}

@@ -1,0 +1,1135 @@
+{
+  "id": "x3-shared-3cbe48",
+  "game": "X3",
+  "title": "Volt Kurageil port transfer queue and its interrupt reader",
+  "summary": "All seven JSR operands point to $3C:BE48 in program bank $3C. The caller supplies a zero-based transfer selector in 8-bit A. The routine expands a terminated list of byte runs into the shared $0600 buffer and publishes its new end offset in $00A5. The interrupt code copied from bank $08 to bank $7E later consumes that buffer. A normal lower-right close uses selector 8. If the linked body is gone or in mode 4 while that port is selected, the cleanup lookup instead requests 6, whose destination range belongs to the upper-right port.",
+  "sources": [
+    "docs/bosses/encounters/X3-VoltKurageil.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/levels/x3-event-review.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Bosses.X3/VoltKurageil.cs",
+    "XSharp.Bosses.X3/Controllers/VoltKurageilControl.cs",
+    "XSharp.Tests/VoltKurageilTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CBE48",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Expand one selected list into the pending transfer queue",
+      "notes": {
+        "3CBE48": "Entry A8, X8, Y8. Save the actor direct page. This code never widens the index registers.",
+        "3CBE49": "Absolute store to low RAM $0000 under DBR $06. This is not actor +$00. The first nonempty run reuses this byte.",
+        "3CBE4C": "Double the selector for the 16-bit table. This ASL sets C from bit 7. No later instruction here changes carry.",
+        "3CBE4D": "Y is the doubled byte offset for this one lookup.",
+        "3CBE51": "Switch direct page to zero using the pushed literal.",
+        "3CBE54": "A16. DBR $06 selects the word table at $06:C984,Y. The ten observed indices need no bank crossing.",
+        "3CBE57": "Store the little-endian list pointer in $0010..11.",
+        "3CBE5A": "Back to A8 for the count and data bytes.",
+        "3CBE5C": "X starts at the existing end offset. Earlier requests are retained.",
+        "3CBE5E": "Y now measures bytes from the selected list base.",
+        "3CBE60": "Read count at DBR:($10)+Y, using the bank of the data table.",
+        "3CBE62": "Zero terminates the entire list. No end record is appended.",
+        "3CBE64": "Use $0000 as the remaining byte count.",
+        "3CBE66": "Store length in header byte 3 before writing the other fields.",
+        "3CBE6C": "Header byte 0 is $80, later consumed as the VRAM increment mode.",
+        "3CBE72": "Read the next two bytes as a VRAM word address with A16.",
+        "3CBE74": "After the first INX, write that word into header bytes 1 and 2.",
+        "3CBE79": "Advance three more destination bytes to skip the saved count and reach data.",
+        "3CBE7C": "Advance two source bytes past the destination word.",
+        "3CBE7E": "Copy one byte from the list under DBR $06.",
+        "3CBE80": "Append at the current destination offset.",
+        "3CBE85": "One DEC per byte. Each run consumes 3+n source bytes and 4+n queue bytes.",
+        "3CBE89": "Y already points at the next count. X is the next free queue offset."
+      }
+    },
+    {
+      "at": "3CBE8B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the pending length and restore the actor",
+      "notes": {
+        "3CBE8B": "Publish X as the new byte cursor only after reaching the zero count.",
+        "3CBE8D": "Restore D. PLD sets N and Z from the saved direct page, replacing the count test flags.",
+        "3CBE8E": "RTS with low A zero, X at the new end, Y on the terminator, M8/X8. C is clear for 0..9. DBR is unchanged. No caller tests a result flag."
+      }
+    },
+    {
+      "at": "80FC79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage actor veneer for $4A",
+      "notes": {
+        "80FC79": "The $80:FAC3 word selects this stub. JSL explicitly establishes program bank $3C."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor directory lookup",
+      "notes": {
+        "80DD20": "Read actor ID.",
+        "80DD24": "Word at $80:FA2F + 2 * $4A reaches the stub."
+      }
+    },
+    {
+      "at": "3CB5FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor mode dispatch",
+      "notes": {
+        "3CB5FD": "Mode is a raw even byte offset.",
+        "3CB5FF": "Active mode 2 indexes $3C:B605."
+      }
+    },
+    {
+      "at": "3CB8E7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check the linked core before routing by role",
+      "notes": {
+        "3CB8E9": "Core role 0 skips the parent check.",
+        "3CB8ED": "For roles 1..5, read the 16-bit parent direct page.",
+        "3CB8F2": "An empty owner takes the cleanup branch.",
+        "3CB8F9": "So does owner mode 4.",
+        "3CB8FB": "Restore 8-bit X before the role dispatch.",
+        "3CB8FF": "Double +$0B for the program-bank word table.",
+        "3CB901": "Role selects a controller, not a transfer index."
+      }
+    },
+    {
+      "at": "3CB909",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Remove a port after owner loss or defeat",
+      "notes": {
+        "3CB909": "This branch receives X16 from the parent lookup and switches back to X8.",
+        "3CB90B": "Compare selected role in shared WRAM with this port.",
+        "3CB911": "Unselected ports bypass the transfer.",
+        "3CB913": "Run the cleanup lookup even if the ordinary close has not started.",
+        "3CB91A": "Switch the local slot to mode 4, clearing both lower states. This path does not clear the shared selected-role byte."
+      }
+    },
+    {
+      "at": "3CBEA7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use a separate cleanup selector table",
+      "notes": {
+        "3CBEA7": "X receives the byte role directly, without doubling.",
+        "3CBEA9": "Read the DBR $06 byte table at $C97E. Entries for roles 1..5 are 5,6,9,7,6. The role-0 entry 9 is bypassed by the owner check.",
+        "3CBEAC": "Append cleanup from the table. For role 5 this reaches $06:CB41 instead of the ordinary $06:CBD1.",
+        "3CBEAF": "Return to the mode-4 transition."
+      }
+    },
+    {
+      "at": "3CB9D1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bottom transfer routing",
+      "notes": {
+        "3CB9D3": "Step offsets 0 and 8 eventually request the two transfers.",
+        "3CB9D6": "Check weapons after the dispatched step.",
+        "3CB9DA": "Refresh position after state processing."
+      }
+    },
+    {
+      "at": "3CB9E8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the bottom port",
+      "notes": {
+        "3CB9EC": "Require selected role 3.",
+        "3CB9F6": "Set step 2 before appending the opening.",
+        "3CB9FA": "Seed the descending attack index at 5.",
+        "3CB9FE": "The animation service preserves caller widths.",
+        "3CBA02": "A = 4 is the transfer selector.",
+        "3CBA04": "Append selector 4 and return immediately."
+      }
+    },
+    {
+      "at": "3CBA3D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the bottom closing delay",
+      "notes": {
+        "3CBA3F": "Start at 80.",
+        "3CBA43": "Step 6 runs the signed countdown."
+      }
+    },
+    {
+      "at": "3CBA4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for bottom closure",
+      "notes": {
+        "3CBA4C": "Zero is still nonnegative. Enter the closing script on decrement 81, when 0 becomes $FF.",
+        "3CBA56": "Step 8 waits for script completion."
+      }
+    },
+    {
+      "at": "3CBA5D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Close the bottom port",
+      "notes": {
+        "3CBA5F": "Without bit 7 skip the transfer and continue animation and submission.",
+        "3CBA6B": "Use constant 9.",
+        "3CBA6D": "Append the normal bottom close.",
+        "3CBA72": "Clear the global selection.",
+        "3CBA76": "Reset step zero."
+      }
+    },
+    {
+      "at": "3CBA81",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Upper transfer routing",
+      "notes": {
+        "3CBA83": "Dispatch one of six upper steps.",
+        "3CBA86": "Refresh position after the step."
+      }
+    },
+    {
+      "at": "3CBA96",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Open an upper port",
+      "notes": {
+        "3CBA9A": "No selection returns immediately.",
+        "3CBA9E": "A different selected role moves this port to hold.",
+        "3CBAA6": "Subtract one from role 1 or 2.",
+        "3CBAA9": "Append selector 0 or 1.",
+        "3CBAAE": "Move to step 2 and submit."
+      }
+    },
+    {
+      "at": "3CBAB5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hold an unselected upper port",
+      "notes": {
+        "3CBAB5": "Use step $0A until selection clears."
+      }
+    },
+    {
+      "at": "3CBAF2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the first upper delay",
+      "notes": {
+        "3CBAF4": "Wait for the existing timer to become zero.",
+        "3CBAF8": "Set the second interval to 112.",
+        "3CBAFC": "Continue at step 6."
+      }
+    },
+    {
+      "at": "3CBB03",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the upper closing animation",
+      "notes": {
+        "3CBB05": "Wait for timer expiry.",
+        "3CBB0F": "Enter step 8. No transfer until the script ends."
+      }
+    },
+    {
+      "at": "3CBB16",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Close an upper port",
+      "notes": {
+        "3CBB18": "Bit 7 gates the closing request.",
+        "3CBB23": "Add four to role 1 or 2.",
+        "3CBB25": "Append selector 5 or 6.",
+        "3CBB28": "Reset the step.",
+        "3CBB2C": "Clear selection before submission and animation."
+      }
+    },
+    {
+      "at": "3CBB39",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release upper hold",
+      "notes": {
+        "3CBB3D": "Stay held while another role owns the attack."
+      }
+    },
+    {
+      "at": "3CBB42",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lower transfer routing",
+      "notes": {
+        "3CBB44": "Dispatch by lower step, offsets 0 through 6.",
+        "3CBB47": "Refresh position after the step."
+      }
+    },
+    {
+      "at": "3CBB53",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Open a lower port",
+      "notes": {
+        "3CBB57": "No selection means no transfer.",
+        "3CBB5B": "A different selection enters lower hold.",
+        "3CBB63": "Subtract two from role 4 or 5.",
+        "3CBB67": "Append selector 2 or 3.",
+        "3CBB6C": "Advance to step 2 and submit."
+      }
+    },
+    {
+      "at": "3CBB73",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hold an unselected lower port",
+      "notes": {
+        "3CBB73": "Select step 6."
+      }
+    },
+    {
+      "at": "3CBB97",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Close a lower port on the return latch",
+      "notes": {
+        "3CBB9B": "Zero $7F:CD96 keeps waiting. No local countdown substitutes for this test.",
+        "3CBBA0": "Add three to role 4 or 5.",
+        "3CBBA2": "Append selector 7 or 8.",
+        "3CBBA7": "Clear selection.",
+        "3CBBAB": "Return to step zero."
+      }
+    },
+    {
+      "at": "3CBBB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release lower hold",
+      "notes": {
+        "3CBBB6": "Return to idle only after the shared selection clears."
+      }
+    },
+    {
+      "at": "00801A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Startup installation of the queue reader and its interrupt vector",
+      "notes": {
+        "00801A": "Set DBR to $08 for the source copy.",
+        "008027": "($8623 - $8000) rounded down to an even word offset is $0622.",
+        "00802B": "Load source words backward from bank $08.",
+        "00802E": "Write to $7E:2000,X. The copied region covers $08:8000..8623 inclusive.",
+        "008034": "Two decrements per iteration include the word at offset zero.",
+        "00803B": "Restore DBR $06. Actor list reads also use this ordinary data bank.",
+        "00803E": "Read twelve bytes from $06:8075..8080.",
+        "008041": "Install the interrupt stubs at $1FF3..1FFE. The native NMI vector at $00:FFEA contains $1FF3."
+      }
+    },
+    {
+      "at": "068075",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Source of the installed NMI jump",
+      "notes": {
+        "068075": "This instruction is copied to $00:1FF3 before execution. Its 24-bit target is $7E:2000. Incoming M/X do not affect JML."
+      }
+    },
+    {
+      "at": "088000",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt entry at runtime $7E:2000",
+      "notes": {
+        "088000": "Incoming widths depend on the interrupted instruction. Shown from an 8/8 caller. REP forces both to 16 and clears decimal mode before saving registers.",
+        "08800A": "Set D to zero for shared storage.",
+        "08800B": "Return A and indexes to eight bits.",
+        "088010": "DBR = $06. Low RAM and I/O are mirrored in this bank.",
+        "088024": "JSR $22E0 uses program bank $7E, from the ROM source at $08:8024."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt path selection at $7E:22E0",
+      "notes": {
+        "0882E0": "Default byte offset 4.",
+        "0882E5": "Nonzero $09D5 keeps that default.",
+        "0882EC": "Otherwise select by $09D1.",
+        "0882EF": "Indirect word table runs at $7E:22F2. Its original bytes are at $08:82F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional service path at $7E:22F8",
+      "notes": {
+        "088303": "Check $09CE OR $09D0.",
+        "088309": "If nonzero, bypass these two calls.",
+        "08830E": "Call the queue service with 8-bit registers."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate interrupt offset",
+      "notes": {
+        "088332": "Branch to the same gate check at runtime $7E:2303."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Direct service path at $7E:233F",
+      "notes": {
+        "08833F": "Run the preceding interrupt service.",
+        "088342": "Then call the queue service without the $09CE/$09D0 test."
+      }
+    },
+    {
+      "at": "08819D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue service at $7E:219D",
+      "notes": {
+        "08819F": "Nonzero $A3 enters an earlier transfer pass.",
+        "0881A1": "With $A3 clear, skip directly to the next queue tests."
+      }
+    },
+    {
+      "at": "088234",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Transition between pending transfer classes",
+      "notes": {
+        "088234": "Longer path restores eight-bit indexes.",
+        "088236": "The $A3 shortcut enters here, already in 8/8.",
+        "08823B": "An empty $A4 queue branches to the $A5 reader. Otherwise $A4 is serviced first."
+      }
+    },
+    {
+      "at": "08827A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End of the preceding transfer pass",
+      "notes": {
+        "08827A": "Clear the earlier cursor and its flag before falling through."
+      }
+    },
+    {
+      "at": "08827F",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the port-compatible queue at runtime $7E:227F",
+      "notes": {
+        "08827F": "D = 0. Read the byte end offset published by $3C:BE8B.",
+        "088281": "Zero skips the queue and enters the next service.",
+        "088285": "Channel 0 mode 1 alternates the two destination registers.",
+        "08828A": "Target register $18 starts at $2118.",
+        "08828D": "Clear carry for the first record advance.",
+        "08828E": "X begins at the first queued header.",
+        "088293": "Header byte 0 goes to $2115. The producer supplies $80.",
+        "088299": "Header bytes 1 and 2 give the little-endian VRAM address via $2116 and $2117.",
+        "0882A5": "Header byte 3 is a byte count. Clear its high byte.",
+        "0882AF": "Four increments have selected the payload. Form the source address $00:0600 + X.",
+        "0882BC": "Start DMA channel 0. Transfer occurs here, separately from the actor.",
+        "0882C0": "Advance by the byte count just before the payload. On repeated iterations CPX was below the end for a valid packet.",
+        "0882C3": "This is a carry self-branch, not ordinary queue wrapping. Normal packet accounting assumes the sum fits.",
+        "0882C6": "Compare the next header offset with the published cursor. No terminator byte is read here.",
+        "0882CA": "Clear the cursor after processing the last record.",
+        "0882CC": "Jump to the next transfer service at $7E:244E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Actor mode. When the linked body is absent or in mode 4 the local port enters mode 4, after selected-port cleanup if applicable.",
+      "refs": [
+        "3CB5FD",
+        "3CB91A"
+      ]
+    },
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step offset within the current role's table. Opening and closing branches update it separately from the transfer selector.",
+      "refs": [
+        "3CB9D1",
+        "3CB9F6",
+        "3CBA76",
+        "3CBA81",
+        "3CBB28",
+        "3CBB42",
+        "3CBBAB"
+      ]
+    },
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role 0 is the core. Ports 1 and 2 are upper left and right, 3 bottom, 4 and 5 lower left and right. Selection formulas and cleanup use these byte roles directly.",
+      "refs": [
+        "3CB8E7",
+        "3CB8FD",
+        "3CBAA6",
+        "3CBB20",
+        "3CBB63",
+        "3CBB9D",
+        "3CBEA7"
+      ]
+    },
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates the bottom and upper closing requests. The lower pair uses a shared return latch instead.",
+      "refs": [
+        "3CBA5D",
+        "3CBB16"
+      ]
+    },
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Per-port countdown. Bottom closes after decrement below zero. Upper delays advance on exact zero.",
+      "refs": [
+        "3CBA3F",
+        "3CBA4A",
+        "3CBAF2",
+        "3CBAF8",
+        "3CBB03"
+      ]
+    },
+    {
+      "base": "Volt Kurageil port direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Linked body direct page read with 16-bit X. Owner +$00 and +$01 determine whether cleanup replaces normal dispatch.",
+      "refs": [
+        "3CB8ED",
+        "3CB8EF",
+        "3CB8F4"
+      ]
+    },
+    {
+      "base": "Shared bank $7F",
+      "offset": "+$CD90",
+      "size": 1,
+      "meaning": "Selected port byte. The ordinary closing callers clear it after appending. The owner-loss caller tests it before appending.",
+      "refs": [
+        "3CB90B",
+        "3CB9E8",
+        "3CBA72",
+        "3CBA96",
+        "3CBB2C",
+        "3CBB53",
+        "3CBBA7"
+      ]
+    },
+    {
+      "base": "Shared bank $7F",
+      "offset": "+$CD96",
+      "size": 1,
+      "meaning": "Nonzero returning-shot latch permits normal lower closure.",
+      "refs": [
+        "3CBB97",
+        "3CBB9B"
+      ]
+    },
+    {
+      "base": "Low RAM with D = 0",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Initially the selector via absolute addressing. After changing D the same byte holds the remaining run length and reaches zero after the final run.",
+      "refs": [
+        "3CBE49",
+        "3CBE64",
+        "3CBE85"
+      ]
+    },
+    {
+      "base": "Low RAM with D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Little-endian list base in the active data bank $06. Indirect reads add the 8-bit Y offset for lengths, addresses and payload bytes.",
+      "refs": [
+        "3CBE57",
+        "3CBE60",
+        "3CBE72",
+        "3CBE7E"
+      ]
+    },
+    {
+      "base": "Low RAM with D = 0",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Byte cursor shared between producer and interrupt reader. Existing contents are preserved until the new end is committed. The consumer clears it after draining.",
+      "refs": [
+        "3CBE5C",
+        "3CBE8B",
+        "08827F",
+        "0882C6",
+        "0882CA"
+      ]
+    },
+    {
+      "base": "Queue record at $0600 + header offset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VRAM increment mode $80. Supplied by the writer, absent from the source list.",
+      "refs": [
+        "3CBE6C",
+        "088290",
+        "088293"
+      ]
+    },
+    {
+      "base": "Queue record at $0600 + header offset",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian VRAM word address copied by one 16-bit store after incrementing X.",
+      "refs": [
+        "3CBE72",
+        "3CBE74",
+        "088296",
+        "08829C"
+      ]
+    },
+    {
+      "base": "Queue record at $0600 + header offset",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Number of following bytes. Nonzero and even for all ten lists. The consumer advances by 4 plus this count.",
+      "refs": [
+        "3CBE66",
+        "0882A2",
+        "0882A5",
+        "0882C0"
+      ]
+    },
+    {
+      "base": "Queue record at $0600 + header offset",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "First byte of the variable-length payload. The transfer engine consumes exactly the preceding count.",
+      "refs": [
+        "3CBE80",
+        "0882AF",
+        "0882BC"
+      ]
+    },
+    {
+      "base": "ROM list run in bank $06",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Byte count n. Zero ends the list without an address or payload.",
+      "refs": [
+        "3CBE60",
+        "3CBE62"
+      ]
+    },
+    {
+      "base": "ROM list run in bank $06",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination in word units, passed unchanged into the queue header.",
+      "refs": [
+        "3CBE69",
+        "3CBE72"
+      ]
+    },
+    {
+      "base": "ROM list run in bank $06",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First of n data bytes. Y advances through each byte to the next run count.",
+      "refs": [
+        "3CBE7E",
+        "3CBE83",
+        "3CBE85"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$C97E",
+      "size": 6,
+      "meaning": "Cleanup map, indexed by raw role 0..5. Role 5 requests selector 6, sharing role 2's closing list.",
+      "refs": [
+        "3CBEA9"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$C984",
+      "size": 20,
+      "meaning": "Ten little-endian addresses in the same bank. Selectors 0..4 open the five ports. Selectors 5..9 close the matching ordinary port.",
+      "refs": [
+        "3CBE4C",
+        "3CBE54"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06C984",
+      "width": 2,
+      "bank": "06",
+      "target": "06C998",
+      "use": "3CBE54",
+      "meaning": "Selector 0. Open upper left. 6 runs, 19 distinct word addresses, 62 queued bytes. Source terminator at Y = $38."
+    },
+    {
+      "at": "06C986",
+      "width": 2,
+      "bank": "06",
+      "target": "06C9D1",
+      "use": "3CBE54",
+      "meaning": "Selector 1. Open upper right. 6 runs, 19 distinct word addresses, 62 queued bytes. Source terminator at Y = $38."
+    },
+    {
+      "at": "06C988",
+      "width": 2,
+      "bank": "06",
+      "target": "06CA0A",
+      "use": "3CBE54",
+      "meaning": "Selector 2. Open lower left. 6 runs, 34 distinct word addresses, 92 queued bytes. Source terminator at Y = $56."
+    },
+    {
+      "at": "06C98A",
+      "width": 2,
+      "bank": "06",
+      "target": "06CA61",
+      "use": "3CBE54",
+      "meaning": "Selector 3. Open lower right. 6 runs, 34 distinct word addresses, 92 queued bytes. Source terminator at Y = $56."
+    },
+    {
+      "at": "06C98C",
+      "width": 2,
+      "bank": "06",
+      "target": "06CAB8",
+      "use": "3CBE54",
+      "meaning": "Selector 4. Open bottom. 5 runs, 32 distinct word addresses, 84 queued bytes. Source terminator at Y = $4F."
+    },
+    {
+      "at": "06C98E",
+      "width": 2,
+      "bank": "06",
+      "target": "06CB08",
+      "use": "3CBE54",
+      "meaning": "Selector 5. Close upper left. 6 runs, 19 distinct word addresses, 62 queued bytes. Source terminator at Y = $38."
+    },
+    {
+      "at": "06C990",
+      "width": 2,
+      "bank": "06",
+      "target": "06CB41",
+      "use": "3CBE54",
+      "meaning": "Selector 6. Close upper right and also serve role 5 on selected-port cleanup. 6 runs, 19 distinct word addresses, 62 queued bytes. Source terminator at Y = $38."
+    },
+    {
+      "at": "06C992",
+      "width": 2,
+      "bank": "06",
+      "target": "06CB7A",
+      "use": "3CBE54",
+      "meaning": "Selector 7. Close lower left. 6 runs, 34 distinct word addresses, 92 queued bytes. Source terminator at Y = $56."
+    },
+    {
+      "at": "06C994",
+      "width": 2,
+      "bank": "06",
+      "target": "06CBD1",
+      "use": "3CBE54",
+      "meaning": "Selector 8. Close lower right. 6 runs, 34 distinct word addresses, 92 queued bytes. Source terminator at Y = $56."
+    },
+    {
+      "at": "06C996",
+      "width": 2,
+      "bank": "06",
+      "target": "06CC28",
+      "use": "3CBE54",
+      "meaning": "Selector 9. Close bottom. 5 runs, 32 distinct word addresses, 84 queued bytes. Source terminator at Y = $4F."
+    },
+    {
+      "at": "80FAC3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC79",
+      "use": "80DD24",
+      "meaning": "Actor $4A in the bank $80 mirror."
+    },
+    {
+      "at": "80FC7A",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CB5FD",
+      "use": "80FC79",
+      "meaning": "Long call to the body and attached ports."
+    },
+    {
+      "at": "3CB605",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB8E7",
+      "use": "3CB5FF",
+      "meaning": "Active mode uses the role router."
+    },
+    {
+      "at": "3CB921",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB92D",
+      "use": "3CB901",
+      "meaning": "Byte offset $00 in the program-bank table at $B921. Core role 0."
+    },
+    {
+      "at": "3CB923",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA81",
+      "use": "3CB901",
+      "meaning": "Byte offset $02 in the program-bank table at $B921. Upper left, role 1."
+    },
+    {
+      "at": "3CB925",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA81",
+      "use": "3CB901",
+      "meaning": "Byte offset $04 in the program-bank table at $B921. Upper right, role 2."
+    },
+    {
+      "at": "3CB927",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB9D1",
+      "use": "3CB901",
+      "meaning": "Byte offset $06 in the program-bank table at $B921. Bottom, role 3."
+    },
+    {
+      "at": "3CB929",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB42",
+      "use": "3CB901",
+      "meaning": "Byte offset $08 in the program-bank table at $B921. Lower left, role 4."
+    },
+    {
+      "at": "3CB92B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB42",
+      "use": "3CB901",
+      "meaning": "Byte offset $0A in the program-bank table at $B921. Lower right, role 5."
+    },
+    {
+      "at": "3CB914",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBEA7",
+      "use": "3CB913",
+      "meaning": "Selected port cleanup only."
+    },
+    {
+      "at": "3CB9DE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB9E8",
+      "use": "3CB9D3",
+      "meaning": "Byte offset $00 in the program-bank table at $B9DE. Bottom opening."
+    },
+    {
+      "at": "3CB9E0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA08",
+      "use": "3CB9D3",
+      "meaning": "Byte offset $02 in the program-bank table at $B9DE. Opening animation."
+    },
+    {
+      "at": "3CB9E2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA23",
+      "use": "3CB9D3",
+      "meaning": "Byte offset $04 in the program-bank table at $B9DE. Launch sequence."
+    },
+    {
+      "at": "3CB9E4",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA4A",
+      "use": "3CB9D3",
+      "meaning": "Byte offset $06 in the program-bank table at $B9DE. Closing delay."
+    },
+    {
+      "at": "3CB9E6",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA5D",
+      "use": "3CB9D3",
+      "meaning": "Byte offset $08 in the program-bank table at $B9DE. Bottom close."
+    },
+    {
+      "at": "3CBA8A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBA96",
+      "use": "3CBA83",
+      "meaning": "Byte offset $00 in the program-bank table at $BA8A. Upper opening."
+    },
+    {
+      "at": "3CBA8C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBABA",
+      "use": "3CBA83",
+      "meaning": "Byte offset $02 in the program-bank table at $BA8A. Spiral requests."
+    },
+    {
+      "at": "3CBA8E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBAF2",
+      "use": "3CBA83",
+      "meaning": "Byte offset $04 in the program-bank table at $BA8A. First delay."
+    },
+    {
+      "at": "3CBA90",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB03",
+      "use": "3CBA83",
+      "meaning": "Byte offset $06 in the program-bank table at $BA8A. Second delay."
+    },
+    {
+      "at": "3CBA92",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB16",
+      "use": "3CBA83",
+      "meaning": "Byte offset $08 in the program-bank table at $BA8A. Upper close."
+    },
+    {
+      "at": "3CBA94",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB39",
+      "use": "3CBA83",
+      "meaning": "Byte offset $0A in the program-bank table at $BA8A. Hold."
+    },
+    {
+      "at": "3CBB4B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB53",
+      "use": "3CBB44",
+      "meaning": "Byte offset $00 in the program-bank table at $BB4B. Lower opening."
+    },
+    {
+      "at": "3CBB4D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB78",
+      "use": "3CBB44",
+      "meaning": "Byte offset $02 in the program-bank table at $BB4B. Returning shot request."
+    },
+    {
+      "at": "3CBB4F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBB97",
+      "use": "3CBB44",
+      "meaning": "Byte offset $04 in the program-bank table at $BB4B. Return wait and close."
+    },
+    {
+      "at": "3CBB51",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBBB2",
+      "use": "3CBB44",
+      "meaning": "Byte offset $06 in the program-bank table at $BB4B. Hold."
+    },
+    {
+      "at": "3CBA05",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBA04",
+      "meaning": "Same-bank JSR with A8/X8. Bottom open, index 4."
+    },
+    {
+      "at": "3CBA6E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBA6D",
+      "meaning": "Same-bank JSR with A8/X8. Bottom close, index 9."
+    },
+    {
+      "at": "3CBAAA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBAA9",
+      "meaning": "Same-bank JSR with A8/X8. Upper open, role minus one."
+    },
+    {
+      "at": "3CBB26",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBB25",
+      "meaning": "Same-bank JSR with A8/X8. Upper close, role plus four."
+    },
+    {
+      "at": "3CBB68",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBB67",
+      "meaning": "Same-bank JSR with A8/X8. Lower open, role minus two."
+    },
+    {
+      "at": "3CBBA3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBBA2",
+      "meaning": "Same-bank JSR with A8/X8. Lower close, role plus three."
+    },
+    {
+      "at": "3CBEAD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CBE48",
+      "use": "3CBEAC",
+      "meaning": "Same-bank JSR with A8/X8. Selected port cleanup, byte lookup by role."
+    },
+    {
+      "at": "068076",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2000",
+      "use": "068075",
+      "meaning": "Long target in the stub copied to the native NMI vector destination."
+    },
+    {
+      "at": "088025",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "Relocated interrupt dispatch, source $08:82E0."
+    },
+    {
+      "at": "0882F2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "Byte offset $00 in the runtime table at $7E:22F2, copied from $08:82F2. Check the shared transfer gates."
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "Byte offset $02 in the runtime table at $7E:22F2, copied from $08:82F2. Join the same gate check."
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "Byte offset $04 in the runtime table at $7E:22F2, copied from $08:82F2. Enter the transfer services directly."
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Runtime queue service. The code source is $08:819D."
+    },
+    {
+      "at": "088343",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "088342",
+      "meaning": "Runtime queue service. The code source is $08:819D."
+    },
+    {
+      "at": "0881A2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2236",
+      "use": "0881A1",
+      "meaning": "Runtime shortcut to the queue checks at source $08:8236."
+    },
+    {
+      "at": "0882CD",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E244E",
+      "use": "0882CC",
+      "meaning": "Tail jump in the WRAM copy. Target source $08:844E."
+    }
+  ],
+  "gaps": [
+    "Static review of the local X3 USA image. The stage $0B type 3 record at $3C:F851 is index 87, ID $4A, parameter 0, position (4384,384). The supplied placement inventory contains no second $4A row. The alternate stage stream and factory gate are described in native-stage-variants.md and Module.cs. The one placement supplies the body. The numbered ports are separate runtime slots.",
+    "BackgroundPages reads each byte count, converts the word destination relative to $5800 and checks that each normal closing list undoes its paired opening. OpeningAndClosingWriteTheSameBackgroundAddresses and PortTracksPlayerThenHoldsUntilClosing exercise those normal pairs. Only list metadata and address footprints were checked here. The tests were read, not executed, and no transfer payload or graphic was reconstructed.",
+    "VoltKurageilControl.Advance returns the same five ordinary pairs. VoltKurageil.OnThink selects the precomputed page, treating all closing IDs as idle. OnDying calls Defeat and selects idle directly. That path does not reproduce the role-5 cleanup address choice at $06:C983. The native cleanup destinations and normal lower-right destinations are disjoint. Whether the interrupted port has opened, another transfer supersedes it or any difference appears on screen requires a trace.",
+    "Packet lengths assume an available queue and the ten selectors reached by these callers. The writer does not check the byte cursor against remaining capacity, reserve an effect slot or report allocation failure. Nothing here establishes the available capacity at a particular update. Queueing does not guarantee that the interrupt consumes the request on that frame.",
+    "ROM-source locations $08:8000..8623 are listed at their original addresses. Code in this range runs at $7E:2000..2623 after startup. For a source instruction in that interval, subtract $6000 from the low word for its runtime offset. Relocated short pointers below use runtime bank $7E. Relative branch labels printed against the ROM image represent the same offsets in the relocated copy. The seven port calls themselves run in bank $3C."
+  ]
+}

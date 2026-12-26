@@ -1,0 +1,730 @@
+{
+  "id": "x2-pool-f653-35",
+  "game": "X2",
+  "title": "Stage 07 vehicle placement and boarding",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Type 1 ID $35 is a one-visit request for the single vehicle record at $0CC8. Its two static tuples (stage, index, type, ID, parameter, X, Y) are (7, 15, 1, 53, 64, 824, 5520) at $29:ED49 and (7, 68, 1, 53, 64, 3544, 4944) at $29:EEE2, in decimal. Both set the orientation byte to $40. Occupancy prevents overwriting the first vehicle. Even a refused request retires the small record and releases a nonzero source link. In the ordinary scheduler the vehicle pass precedes the request pass, so this handler does not run the new vehicle in place. Absolute low RAM accesses use the normal WRAM mirror and table words use the current program bank.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D00E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary type 1 dispatch from the $80 LoROM mirror.",
+      "notes": {
+        "80D00E": "Select byte registers for this record. The loop starts at $1818 and advances by $20 to below $1D18.",
+        "80D012": "Skip a zero activity byte.",
+        "80D016": "Clear the old presentation bit before dispatch.",
+        "80D01C": "Use twice the byte ID as a word offset into $F653."
+      }
+    },
+    {
+      "at": "80D033",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass on the same forty slots.",
+      "notes": {
+        "80D033": "Reset both widths to eight for the current slot.",
+        "80D037": "Skip a zero entry.",
+        "80D039": "A positive entry bypasses controller execution. Only bit 7 admits the restricted call.",
+        "80D043": "The restricted pass uses the same ID and program-bank word.",
+        "80D046": "Rejoin the slot stride update."
+      }
+    },
+    {
+      "at": "80F7E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $35 bridge.",
+      "notes": {
+        "80F7E0": "Long call switches the program bank and retains the source direct page.",
+        "80F7E4": "The near return consumes no width-dependent operand."
+      }
+    },
+    {
+      "at": "03F5E8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer a small type 1 request into the dedicated vehicle record.",
+      "notes": {
+        "03F5E8": "Test occupancy before all writes to the destination.",
+        "03F5EB": "Any nonzero value bypasses the entire transfer and still retires the source.",
+        "03F5ED": "Change zero to one without scanning the normal type 3 slots.",
+        "03F5F2": "Set vehicle ID one at +$0A.",
+        "03F5F5": "Clear vehicle phase, action and nested state separately.",
+        "03F5FE": "Read the complete parameter byte. Both observed rows carry $40.",
+        "03F600": "Copy it to vehicle +$33 without masking.",
+        "03F603": "Use word A to copy whole pixels.",
+        "03F607": "Write integer vehicle X without touching the fractional byte at $0CCC.",
+        "03F60C": "Write integer vehicle Y without touching the fractional byte at $0CCF.",
+        "03F60F": "Restore M8 on the successful path.",
+        "03F611": "Both paths tail-call the same linked retirement helper. No child pointer is retained in the small slot."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release a populated source link and end the request.",
+      "notes": {
+        "00DB4D": "Read a full 16-bit pointer with X.",
+        "00DB51": "A null link skips the remote status clear.",
+        "00DB57": "Address the source record in bank $7E.",
+        "00DB58": "Clear only the status byte before restoring DBR.",
+        "00DB5C": "Local retirement uses word stores at +$00, +$02 and +$0E of the original small record.",
+        "00DB66": "Return through the veneer with M8/X16. The walker resets widths before the next active dispatch."
+      }
+    },
+    {
+      "at": "00CE92",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the vehicle pass before type 1 processing.",
+      "notes": {
+        "00CE95": "A clear $1F27 selects normal vehicle logic.",
+        "00CE97": "A nonzero gate selects presentation-only handling.",
+        "00CE9A": "Skip the ordinary dispatch."
+      }
+    },
+    {
+      "at": "00CE9C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Execute the vehicle logic in the ordinary pass.",
+      "notes": {
+        "00CE9C": "The later small-slot call at $CF39 sees the post-vehicle state."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a separate scheduling gate for type 1.",
+      "notes": {
+        "00CF32": "When $1F29 is zero run the ordinary small-slot pass.",
+        "00CF34": "Otherwise the restricted pass may omit positive slots.",
+        "00CF37": "Rejoin after the small actors."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary type 1 dispatch.",
+      "notes": {
+        "00CF39": "This call reaches $D01C after the earlier vehicle dispatch."
+      }
+    },
+    {
+      "at": "00CF4F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Retarget DP to the dedicated vehicle.",
+      "notes": {
+        "00CF52": "Skip vehicle processing if the occupancy byte is zero.",
+        "00CF57": "Direct offsets now refer to $0CC8.",
+        "00CF58": "Select the ID installed by the request.",
+        "00CF5C": "The two-word table at $CF72 maps ID one through the second word."
+      }
+    },
+    {
+      "at": "00CF60",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the restricted vehicle behavior.",
+      "notes": {
+        "00CF63": "Return immediately when empty.",
+        "00CF68": "Retarget DP to the occupied vehicle.",
+        "00CF6B": "Skip the presentation call unless +$0E is negative.",
+        "00CF6D": "Only the presentation helper runs here."
+      }
+    },
+    {
+      "at": "00CF7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ID one vehicle routine.",
+      "notes": {
+        "00CF7B": "The vehicle uses its own bank-$02 controller, separate from $03:F5E8."
+      }
+    },
+    {
+      "at": "02A000",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare vehicle input and dispatch by phase.",
+      "notes": {
+        "02A000": "Use word data and byte indexes.",
+        "02A007": "Copy the first player input word.",
+        "02A00C": "Copy the second player input word.",
+        "02A00E": "Word BIT starting at +$0F places +$10 bit 6 in V.",
+        "02A010": "Preserve both words only when the mounted bit was set.",
+        "02A012": "Otherwise clear both copied inputs.",
+        "02A018": "Save the previous integer X.",
+        "02A01C": "Save the previous integer Y.",
+        "02A01E": "Return to byte A for state calls.",
+        "02A022": "Use main phase as a raw word offset, initially zero."
+      }
+    },
+    {
+      "at": "02A02B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the vehicle on its first eligible pass.",
+      "notes": {
+        "02A02D": "Select phase $02 for the following visit.",
+        "02A031": "Initialize the two local selector bytes with $22.",
+        "02A039": "Store the resolved resource key.",
+        "02A03F": "Reset the terrain field and secondary contact byte.",
+        "02A043": "Clear the mounted flag and other +$10 bits.",
+        "02A045": "Clear the contact mode and local bytes +$3B..+$3F.",
+        "02A053": "Initialize the HP/status byte to ten.",
+        "02A05A": "Use descriptor $B2EE in DBR $06, with center offsets zero and radii 13 and 11.",
+        "02A05E": "Run the terrain solver with the newly installed descriptor.",
+        "02A062": "Derive a category from +$2E. This helper returns byte A.",
+        "02A066": "Seed both current and preceding category bytes.",
+        "02A06C": "Initialize +$34 to $10.",
+        "02A070": "Request selector $1D through the local wrapper and finish without checking for a rider."
+      }
+    },
+    {
+      "at": "02A074",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire an active vehicle that leaves its own camera margin.",
+      "notes": {
+        "02A074": "Calculate the carry result from the whole-pixel position.",
+        "02A077": "Carry clear continues active processing.",
+        "02A079": "Clear the vehicle locally. The original type 1 link was already handled."
+      }
+    },
+    {
+      "at": "02A4A9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test a wider vehicle margin in word arithmetic.",
+      "notes": {
+        "02A4AE": "Subtract camera X from vehicle X.",
+        "02A4B8": "Reject when the biased result is at least $0200. For local coordinates X must be in [-128,384).",
+        "02A4BD": "Only accepted X reaches the Y test.",
+        "02A4C4": "Y must be in [-128,352).",
+        "02A4C7": "Narrow A while retaining comparison carry."
+      }
+    },
+    {
+      "at": "02A0A6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an active vehicle action.",
+      "notes": {
+        "02A0A8": "Combine the two prior contact bytes.",
+        "02A0AA": "Keep their union for the post-action checks.",
+        "02A0AC": "Action zero is the initial value from the type 1 transfer.",
+        "02A0AE": "Six word entries cover offsets $00 through $0A."
+      }
+    },
+    {
+      "at": "02A0C8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the placement orientation during the active tail.",
+      "notes": {
+        "02A0CA": "Remove the two high attribute bits.",
+        "02A0CC": "Merge the full +$33 byte. The two stage placements contribute bit 6.",
+        "02A0CE": "Store the combined value in +$11."
+      }
+    },
+    {
+      "at": "02A0F8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the first action visit from boarding checks.",
+      "notes": {
+        "02A0FA": "Only a previously initialized action reaches the overlap test.",
+        "02A0FC": "Mark the first visit.",
+        "02A100": "Restore the local $10 value.",
+        "02A104": "Select $1D again and return without testing player contact."
+      }
+    },
+    {
+      "at": "02A108",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Test the player rectangle followed by four independent admission conditions.",
+      "notes": {
+        "02A10A": "Pass the player slot base in word X.",
+        "02A10D": "Inclusive rectangle test against the vehicle. It returns M8/X16.",
+        "02A111": "Restore byte indexes while preserving carry.",
+        "02A113": "No overlap ends the action.",
+        "02A118": "Reject a nonzero $1F36.",
+        "02A11F": "Require nonzero low seven player HP bits.",
+        "02A124": "Require $0A60 to be clear.",
+        "02A129": "Also require $1F1D to be clear.",
+        "02A12D": "Issue a command after the checks have passed.",
+        "02A133": "Set action two and reset its nested state.",
+        "02A136": "Change player state and set the mounted bit.",
+        "02A13B": "Publish $7E through the mounted-state wrapper."
+      }
+    },
+    {
+      "at": "02A42C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the next action.",
+      "notes": {
+        "02A42C": "Replace the action byte with two on boarding.",
+        "02A42E": "Reset its nested state to zero."
+      }
+    },
+    {
+      "at": "02A431",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Write the player selector only while mounted.",
+      "notes": {
+        "02A433": "BIT reads bit 6 of the vehicle flag byte. Skip the write if clear.",
+        "02A435": "Publish the supplied selector to $0A53.",
+        "02A438": "Clear the player's substate."
+      }
+    },
+    {
+      "at": "02A43C",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Install player-side boarding state and mark the vehicle mounted.",
+      "notes": {
+        "02A43E": "Set the pending player status byte to $AC.",
+        "02A443": "Clear bit zero in $0A56.",
+        "02A448": "Clear bit 7 in $0A7D.",
+        "02A44B": "Write $80 at $0A08, $0A3C and $0A54.",
+        "02A454": "Clear several player fields including the terrain contact byte at $0A03.",
+        "02A468": "Set $09E6 to one.",
+        "02A46D": "Issue the player transition command.",
+        "02A471": "Select word A and indexes and clear carry.",
+        "02A479": "Use $0100 plus the low byte of $0A0B as a selector.",
+        "02A47D": "The helper restores P to M16/X16.",
+        "02A484": "Install player descriptor $B2F8.",
+        "02A487": "Restore byte widths.",
+        "02A48B": "Set vehicle +$10 bit 6 before the common position synchronization."
+      }
+    },
+    {
+      "at": "02A48D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the mounted player's integer position.",
+      "notes": {
+        "02A48F": "Only the mounted branch copies coordinates.",
+        "02A495": "Copy integer vehicle X to the player.",
+        "02A49A": "Copy integer vehicle Y to the player.",
+        "02A49D": "Restore byte A before further attribute handling."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 record DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Nonzero admits normal processing and bit 7 also admits restricted processing.",
+      "refs": [
+        "80D010",
+        "80D035",
+        "80D039"
+      ]
+    },
+    {
+      "base": "Type 1 record DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Byte selector $35 in the $F653 family.",
+      "refs": [
+        "80D018",
+        "80D03F"
+      ]
+    },
+    {
+      "base": "Type 1 record DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter copied unchanged when the destination is free.",
+      "refs": [
+        "03F5FE"
+      ]
+    },
+    {
+      "base": "Type 1 record DP",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank-$7E source status pointer used during retirement.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Singleton occupancy. A nonzero byte rejects replacement even if the vehicle has not reached its initial active action.",
+      "refs": [
+        "03F5E8",
+        "03F5ED",
+        "00CF4F"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase as a word-table byte offset. The request clears this byte and initialization advances it to two.",
+      "refs": [
+        "03F5F5",
+        "02A020",
+        "02A02D"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero waits for admission. Two is selected after overlap and the additional gates.",
+      "refs": [
+        "03F5F8",
+        "02A0AC",
+        "02A42C"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested action phase. Zero postpones the first overlap test by one eligible action visit.",
+      "refs": [
+        "03F5FB",
+        "02A0F8",
+        "02A0FC",
+        "02A42E"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at $0CCD, copied from source +$05. The player later inherits it while mounted.",
+      "refs": [
+        "03F605",
+        "03F607",
+        "02A493",
+        "02A495"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at $0CD0, copied from source +$08 and later synchronized to the player.",
+      "refs": [
+        "03F60A",
+        "03F60C",
+        "02A498",
+        "02A49A"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID one in the dedicated vehicle table at $00:CF72.",
+      "refs": [
+        "03F5F2",
+        "00CF58"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Mounted status is bit 6. Word BIT at +$0F captures it as V. It controls input retention and player position synchronization.",
+      "refs": [
+        "02A00E",
+        "02A043",
+        "02A48B",
+        "02A48D"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor $B2EE in the normal data bank. Compared against the player record in the idle action.",
+      "refs": [
+        "02A05A",
+        "02A10D"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation byte at $0CFB initialized by the type 1 parameter. $40 contributes bit 6 to +$11 here independently of the mounted flag.",
+      "refs": [
+        "03F600",
+        "02A0CC",
+        "02A0CE"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$37",
+      "size": 4,
+      "meaning": "Two input words copied from $0A0E and $0A12. Both are cleared before dispatch when +$10 bit 6 was clear.",
+      "refs": [
+        "02A007",
+        "02A00C",
+        "02A012",
+        "02A014"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Zero permits ordinary vehicle dispatch. Nonzero selects the restricted path.",
+      "refs": [
+        "00CE92"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Independent gate for the type 1 pass that can create the vehicle.",
+      "refs": [
+        "00CF2F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7E0",
+      "use": "80D01C",
+      "meaning": "Type 1 word at $F653 + 2 * $35. The same word is used by the restricted call at $80:D043."
+    },
+    {
+      "at": "80F7E1",
+      "width": 3,
+      "bank": "03",
+      "target": "03F5E8",
+      "use": "80F7E0",
+      "meaning": "Long operand of the type 1 bridge."
+    },
+    {
+      "at": "03F612",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03F611",
+      "meaning": "Long retirement operand used by both occupancy outcomes."
+    },
+    {
+      "at": "00CE9D",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF4F",
+      "use": "00CE9C",
+      "meaning": "Ordinary vehicle pass."
+    },
+    {
+      "at": "00CE98",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF60",
+      "use": "00CE97",
+      "meaning": "Restricted vehicle pass."
+    },
+    {
+      "at": "00CF35",
+      "width": 2,
+      "bank": "00",
+      "target": "00D02D",
+      "use": "00CF34",
+      "meaning": "Restricted small-slot pass."
+    },
+    {
+      "at": "00CF3A",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00CF39",
+      "meaning": "Ordinary small-slot pass."
+    },
+    {
+      "at": "00CF74",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF7B",
+      "use": "00CF5C",
+      "meaning": "ID one selects the second program-bank word at $CF72 + 2."
+    },
+    {
+      "at": "00CF7C",
+      "width": 3,
+      "bank": "02",
+      "target": "02A000",
+      "use": "00CF7B",
+      "meaning": "Vehicle ID one controller."
+    },
+    {
+      "at": "02A025",
+      "width": 2,
+      "bank": "02",
+      "target": "02A02B",
+      "use": "02A022",
+      "meaning": "Main phase zero initializes the vehicle."
+    },
+    {
+      "at": "02A027",
+      "width": 2,
+      "bank": "02",
+      "target": "02A074",
+      "use": "02A022",
+      "meaning": "Main phase two starts with the camera test."
+    },
+    {
+      "at": "02A029",
+      "width": 2,
+      "bank": "02",
+      "target": "02A25F",
+      "use": "02A022",
+      "meaning": "Main phase four enters another dispatcher outside this review."
+    },
+    {
+      "at": "02A075",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4A9",
+      "use": "02A074",
+      "meaning": "Active camera test."
+    },
+    {
+      "at": "02A0EC",
+      "width": 2,
+      "bank": "02",
+      "target": "02A0F8",
+      "use": "02A0AE",
+      "meaning": "Action zero separates setup and player admission."
+    },
+    {
+      "at": "02A0EE",
+      "width": 2,
+      "bank": "02",
+      "target": "02A13F",
+      "use": "02A0AE",
+      "meaning": "Action two selected on successful boarding."
+    },
+    {
+      "at": "02A0F0",
+      "width": 2,
+      "bank": "02",
+      "target": "02A16B",
+      "use": "02A0AE",
+      "meaning": "Action four, outside the initial admission path."
+    },
+    {
+      "at": "02A0F2",
+      "width": 2,
+      "bank": "02",
+      "target": "02A18E",
+      "use": "02A0AE",
+      "meaning": "Action six, outside the initial admission path."
+    },
+    {
+      "at": "02A0F4",
+      "width": 2,
+      "bank": "02",
+      "target": "02A1C2",
+      "use": "02A0AE",
+      "meaning": "Action eight, outside the initial admission path."
+    },
+    {
+      "at": "02A0F6",
+      "width": 2,
+      "bank": "02",
+      "target": "02A208",
+      "use": "02A0AE",
+      "meaning": "Action ten, outside the initial admission path."
+    },
+    {
+      "at": "02A10E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "02A10D",
+      "meaning": "Player overlap check with the vehicle direct page."
+    },
+    {
+      "at": "02A134",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A133",
+      "meaning": "Commit the boarding action."
+    },
+    {
+      "at": "02A137",
+      "width": 2,
+      "bank": "02",
+      "target": "02A43C",
+      "use": "02A136",
+      "meaning": "Player and mounted status update."
+    },
+    {
+      "at": "02A13C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A13B",
+      "meaning": "Conditional player selector update."
+    }
+  ],
+  "gaps": [
+    "Static admission and first eligible boarding path only. The camera must admit the event and a type 1 slot must be available. A released source status does not establish a particular retry frame.",
+    "The initializer copies integer coordinates only. Prior values of the fractional bytes and unrelated vehicle fields were not measured. Other phases of vehicle motion, damage, dismount, presentation and live-stage timing are outside this note.",
+    "The package native event stream contains both records. The managed pool capacity alone does not prove equivalent vehicle behavior. Type 3 ID $35 uses a different directory and is outside this mapping."
+  ]
+}

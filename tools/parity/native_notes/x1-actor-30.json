@@ -1,0 +1,1780 @@
+{
+  "id": "x1-actor-30",
+  "game": "X1",
+  "title": "Dig Labour pickaxe timing, owner feedback and exhausted shot slots",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. BaseEngine maps type 3 ID $30 to DigLabour. The bank $85 streams and four native event packages agree on all 36 placements. Stages $03, $04, $0A and $0B have 16, 13, 3 and 4 respectively. All use subtype and match zero. Twenty-nine terminate their block and seven do not. Examples include stage $03 index 30 at $85:8AF5 (2020,2412) and stage $0B index 32 at $85:A3B2 (1232,684). Counting initialization as call 0, uninterrupted state dispatch attempts throws on calls 65 and 187. A hit reported by a linked hostile shot $14 replaces the current state with an 80-call wait using sequence 3. It can also follow a Ride Armor hit. A full hostile pool leaves X at $1628. Even that branch stores the owner's direct page at $1634 in the next pool and consumes the attack. These are static paths, conditional on scheduling, visibility and survival.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/DigLabour/DigLabour.cs",
+    "XSharp/Engine/Entities/Enemies/DigLabour/DigLabourPickaxe.cs",
+    "XSharpShared/Math/Fixed/Physics/MovementUtil.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "80801B": "DBR $86 supplies the actor shape words and drop weights below. Indexed indirect code dispatch instead uses the program bank."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Select the hostile update mode.",
+      "notes": {
+        "80D24D": "Read this gate before sampling the enemy gate.",
+        "80D250": "Zero calls the ordinary hostile sweep.",
+        "80D252": "The alternate path applies a separate active sign test."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "role": "Visit hostile slots before new throws.",
+      "notes": {
+        "80D257": "A child allocated in the following enemy sweep has missed this pass."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "role": "Check the enemy gate.",
+      "notes": {
+        "80D26A": "Zero permits the full enemy sweep.",
+        "80D26C": "Restricted scheduling can delay positive slots."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Run the ordinary enemy sweep.",
+      "notes": {
+        "80D271": "The thrower updates here, after its existing pickaxes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Scan fifteen actor records.",
+      "notes": {
+        "80D502": "The first enemy starts at $0E68.",
+        "80D506": "Select byte A and indices before testing occupancy.",
+        "80D50C": "A nonzero active byte dispatches the record.",
+        "80D512": "Advance 64 bytes.",
+        "80D515": "Stop before the player weapon pool."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Resolve enemy $30.",
+      "notes": {
+        "80D54A": "Save the previous integer position in the slot.",
+        "80D554": "Clear bit 7 without discarding the low visibility marker.",
+        "80D558": "Twice $30 gives byte index $60.",
+        "80D55A": "Read the bridge word from program bank $80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FAB7",
+      "count": 2,
+      "role": "Enter the bank $83 thrower.",
+      "notes": {
+        "80FAB7": "JSL invokes the body with D still pointing to the enemy.",
+        "80FABB": "Return to the scanner that called $D546."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE03",
+      "count": 12,
+      "role": "Dispatch first, then face and test damage.",
+      "notes": {
+        "83CE03": "Load the even state as a byte. The four following table words use PBR $83.",
+        "83CE05": "The selected handler completes before facing is refreshed.",
+        "83CE08": "$879ED4 sets +$11 bit 6 for player X at or right of the actor and clears it for left. A throw thus uses the incoming direction.",
+        "83CE0E": "Zero health skips both contact passes and the feedback test.",
+        "83CE10": "The common weapon service strips the HP high bit and checks the actor cooldown and incoming visibility.",
+        "83CE14": "A zero result restores the saved attribute bits.",
+        "83CE1A": "Remaining low-seven HP selects a nonlethal flash.",
+        "83CE1C": "Request the death effect.",
+        "83CE20": "Clear the placement and retire the body. +$05 and +$08 remain available to the drop request."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE2E",
+      "count": 4,
+      "role": "Hide the saved attribute bits on a surviving hit.",
+      "notes": {
+        "83CE30": "$F1 clears only bits 1 through 3.",
+        "83CE34": "Continue to body contact without restoring those bits."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE36",
+      "count": 5,
+      "role": "Restore attributes and read feedback after contact.",
+      "notes": {
+        "83CE38": "Merge the initialization mask into the current attributes.",
+        "83CE3C": "Body contact uses the incoming visibility byte. Its result does not itself trigger the laugh.",
+        "83CE40": "Read the subtype byte repurposed by the pickaxe."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE42",
+      "count": 9,
+      "role": "Consume the $FF hit marker.",
+      "notes": {
+        "83CE44": "Ordinary updates proceed directly to visibility.",
+        "83CE46": "Clear the one-byte mailbox.",
+        "83CE4A": "Select the laughing sequence.",
+        "83CE50": "State 2 is shared with ordinary waiting.",
+        "83CE54": "The delay is 80 calls before attack preparation. There is no separate laugh state."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE56",
+      "count": 4,
+      "role": "Refresh visibility, then retire out-of-range actors.",
+      "notes": {
+        "83CE56": "$8280B4 updates +$0E for the next contact test.",
+        "83CE5A": "$82806E returns carry set outside the wider camera bounds.",
+        "83CE60": "Release the event and reset the slot header."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE64",
+      "count": 1,
+      "role": "Finish the body call.",
+      "notes": {
+        "83CE64": "Rejoin the bank $80 bridge. The caller resets both widths before the next slot."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE6D",
+      "count": 22,
+      "role": "Initialize and arm a one-call wait.",
+      "notes": {
+        "83CE6D": "Shared initialization supplies state 2, actor metadata and cleared movement words.",
+        "83CE75": "Preserve only bits 1 through 3 from the original attributes.",
+        "83CE79": "Initialize eight HP.",
+        "83CE7D": "Overwrite the common resistance selector with one.",
+        "83CE81": "Three units of body damage.",
+        "83CE87": "Clear any former source parameter.",
+        "83CE8E": "Store the bank $86 collision descriptor word.",
+        "83CE94": "The first wait lasts one dispatch, unlike a subsequent recovery.",
+        "83CE98": "Start sequence zero."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE9D",
+      "count": 9,
+      "role": "Count down the shared wait.",
+      "notes": {
+        "83CE9D": "Predecrement once per state-2 call.",
+        "83CE9F": "If nonzero, advance the current sequence.",
+        "83CEA3": "State 4 starts before the next dispatch.",
+        "83CEA7": "Select attack sequence one.",
+        "83CEAD": "Seed 64 attack calls before one throw attempt.",
+        "83CEAF": "This transition skips the usual advance."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CEB2",
+      "count": 2,
+      "role": "Continue idle or laugh.",
+      "notes": {
+        "83CEB2": "Tick the already selected sequence.",
+        "83CEB6": "Return to the common body tail."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CEB7",
+      "count": 8,
+      "role": "Attempt the throw exactly once.",
+      "notes": {
+        "83CEB9": "Only counter expiry calls the allocator.",
+        "83CEBB": "Returns even on a full pool.",
+        "83CEC0": "Seed an 18-call follow-through.",
+        "83CEC4": "State 6 waits for recovery with or without a spawned child."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CEC9",
+      "count": 2,
+      "role": "Continue preparation.",
+      "notes": {
+        "83CEC9": "Advance unless this update entered follow-through."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CECE",
+      "count": 7,
+      "role": "Finish the follow-through.",
+      "notes": {
+        "83CECE": "Count down only in state 6.",
+        "83CED4": "Return to sequence zero.",
+        "83CEDA": "Re-enter state 2 with the 40-call wait prepared by the throw helper."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CEDF",
+      "count": 2,
+      "role": "Continue follow-through.",
+      "notes": {
+        "83CEDF": "Tick the sequence without an additional allocation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CE24",
+      "count": 4,
+      "role": "Normalize indices and roll the drop.",
+      "notes": {
+        "83CE24": "The retire service can leave 16-bit indices. Force byte indices before selecting the row.",
+        "83CE28": "Use drop argument one even when no free item slot exists.",
+        "83CE2C": "Skip the contact and visibility paths on death."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "83CEE4",
+      "count": 20,
+      "role": "Allocate a pickaxe and handle the left origin.",
+      "notes": {
+        "83CEE4": "Use 16-bit X to address WRAM records.",
+        "83CEE6": "$828358 returns byte A, word X and Z set on success.",
+        "83CEEA": "Failure jumps directly to the owner write with X equal to $1628.",
+        "83CEEC": "Mark the free hostile slot active.",
+        "83CEF1": "Object ID $14 belongs to the hostile directory.",
+        "83CEF4": "Read the cached entry selected by the same $4E index as body metadata.",
+        "83CEFD": "Use saved bits even when the previous body update removed them.",
+        "83CF02": "The inherited bit 6 chooses the integer X offset before this call refreshes facing.",
+        "83CF0E": "Left origin is actor X minus 20.",
+        "83CF11": "Stage launch X in absolute scratch, distinct from actor direct page +$04."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83CF17",
+      "count": 6,
+      "role": "Handle the right origin.",
+      "notes": {
+        "83CF1C": "Add exactly 20 to the actor's integer X.",
+        "83CF22": "Supply the computed origin to the launch routine."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "83CF25",
+      "count": 15,
+      "role": "Compute and install the velocity pair.",
+      "notes": {
+        "83CF2A": "Both facings subtract twelve from integer Y.",
+        "83CF30": "Store launch Y in absolute scratch.",
+        "83CF33": "Save word X while the solver claims the index registers.",
+        "83CF36": "The local wrapper stages player X/Y and initial speed.",
+        "83CF3B": "Restore the destination slot with word indices.",
+        "83CF3F": "Copy the signed horizontal component.",
+        "83CF45": "Copy vertical velocity. The motion service later subtracts it from Y."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "83CF48",
+      "count": 7,
+      "role": "Join both allocator outcomes and write the owner.",
+      "notes": {
+        "83CF48": "A is already wide on success. Failure enters with byte A and word X.",
+        "83CF4A": "Transfer the current direct-page base, not a generation identifier.",
+        "83CF4B": "On success write the pickaxe owner link. On failure $1628 + $0C is $1634 in the first item record.",
+        "83CF4E": "Restore byte registers before touching the countdown.",
+        "83CF52": "Arm a 40-call post-attack wait unconditionally."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "83CF55",
+      "count": 10,
+      "role": "Prepare the integer launch request.",
+      "notes": {
+        "83CF57": "Player X goes to absolute $0000.",
+        "83CF5D": "Player Y goes to absolute $0002.",
+        "83CF63": "The nominal launch speed is $0600, or 6 pixels per update in 8.8 units.",
+        "83CF6B": "$84ACB4 temporarily sets D to zero. The result overwrites both input coordinates."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "Return the first free shot or the end address.",
+      "notes": {
+        "828360": "A zero word branches to the shared success return.",
+        "828364": "Eight 64-byte records end at $1628.",
+        "828368": "The final comparison leaves X at the exclusive end when all records are busy.",
+        "82835A": "Start at $1428 with both registers wide.",
+        "82835D": "Test the entire first word, including the phase byte.",
+        "82836F": "Return byte A=1, Z clear and X still 16 bits."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Report a free record.",
+      "notes": {
+        "82833B": "Set M and Z. X retains the word address of the first free slot."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "role": "Identify the adjacent item records.",
+      "notes": {
+        "8282BB": "The pickup allocator starts exactly at the failed hostile search end.",
+        "8282C5": "The item stride is 48 bytes.",
+        "8282C9": "The region ends before small effects at $1928."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Dispatch active hostile records.",
+      "notes": {
+        "80D4A5": "This pass starts at the same address as the allocator.",
+        "80D4A9": "Force byte registers before dispatch.",
+        "80D4AF": "Call only when +$00 is nonzero.",
+        "80D4B5": "Use a 64-byte stride.",
+        "80D4B8": "$1628 is outside the dispatch range."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Resolve hostile ID $14.",
+      "notes": {
+        "80D4ED": "Cache the pre-update integer X.",
+        "80D4F7": "Remove the high visibility bit while leaving the low bit available for contact.",
+        "80D4FB": "The doubled ID selects byte offset $28.",
+        "80D4FD": "Read the word in program bank $80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F858",
+      "count": 2,
+      "role": "Enter the hostile child.",
+      "notes": {
+        "80F858": "The pickaxe uses a different directory and slot layout from its thrower.",
+        "80F85C": "Return to the hostile loop."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83A6B4",
+      "count": 3,
+      "role": "Dispatch the pickaxe by its own phase.",
+      "notes": {
+        "83A6B4": "The first word was free before +$00 was incremented, so ordinary admission starts at phase zero.",
+        "83A6B6": "Two program-bank words select initialization or flight."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83A6BE",
+      "count": 22,
+      "role": "Initialize without moving or testing contact.",
+      "notes": {
+        "83A6C0": "Switch to flight on the next dispatch.",
+        "83A6C2": "Store HP 2. This controller never calls the common weapon test.",
+        "83A6CA": "Contact damage is 2.",
+        "83A6D2": "Subtract $40 per update from the vertical velocity.",
+        "83A6D4": "Start with owner feedback permitted.",
+        "83A6DB": "Install the bank $86 pickaxe shape.",
+        "83A6E5": "Choose sequence two from set $50.",
+        "83A6E9": "Refresh visibility and return. The full outside test starts in flight."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83A6EE",
+      "count": 17,
+      "role": "Check owner health and contact before motion.",
+      "notes": {
+        "83A6F0": "Reload the raw owner address from the child.",
+        "83A6F5": "Mask out the owner's HP status bit.",
+        "83A6FB": "Latch loss of owner health. This does not despawn the shot.",
+        "83A6FF": "A nonzero body-contact result can mean a player or vehicle hit.",
+        "83A703": "Any accepted target skips motion and goes straight to retirement.",
+        "83A705": "$8281E8 subtracts byte gravity from signed VY before adding VX to X and subtracting VY from Y.",
+        "83A70D": "Update the visible marker after motion.",
+        "83A711": "The wider camera test can now retire the child.",
+        "83A717": "Use the hostile clear routine. This path never writes the owner's mailbox."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83A71E",
+      "count": 12,
+      "role": "Retire on impact before testing the callback.",
+      "notes": {
+        "83A71E": "Clear the header but retain +$0C and +$37.",
+        "83A724": "Once the owner was seen with zero masked HP, do not notify it.",
+        "83A72A": "The recorded slot must still contain ID $30.",
+        "83A734": "It must also be active. No generation is compared.",
+        "83A738": "Write $FF into the body parameter so its next surviving tail can consume it."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "83A73B",
+      "count": 2,
+      "role": "Restore the index width for every return.",
+      "notes": {
+        "83A73B": "Paths that read the owner arrive with word X. Others can still have byte X."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Retire the child without erasing its callback fields.",
+      "notes": {
+        "8283A3": "The four word clears leave both +$0C and +$37 intact.",
+        "8283AD": "Return to byte accumulator mode."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Choose the player or vehicle before overlap testing.",
+      "notes": {
+        "849B09": "Actor +$0E must still be nonzero.",
+        "849B0D": "The global gate must be zero.",
+        "849B15": "Either nonzero player gate selects the vehicle path.",
+        "849B1C": "Otherwise test the player record.",
+        "849B23": "A miss returns zero without trying the second target."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "role": "Accept a vehicle hit independently of a player hit.",
+      "notes": {
+        "849B2B": "Require an active Ride Armor record.",
+        "849B30": "Require a clear vehicle cooldown.",
+        "849B35": "Check the shot against the vehicle shape.",
+        "849B3B": "The accepted damage path reaches $849DC0 with a nonzero return."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "849DC0",
+      "count": 3,
+      "role": "Return success after vehicle damage.",
+      "notes": {
+        "849DC2": "The same nonzero result can trigger feedback without direct damage to the player."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "84ACB4",
+      "count": 55,
+      "role": "Transform the aim inputs and test a first velocity.",
+      "notes": {
+        "84ACB5": "Save the caller's actor direct page.",
+        "84ACBD": "Set D to zero. All following direct offsets are scratch, separate from slot fields.",
+        "84ACC3": "$FFFF seeds the first candidate. Byte increment wraps its low byte to zero.",
+        "84ACC8": "Target X minus launch X. Preserve its sign separately.",
+        "84ACD2": "Store absolute horizontal distance.",
+        "84ACD7": "Launch Y minus target Y.",
+        "84ACDC": "BMI uses the subtraction sign bit. Ordinary positive rises of 256 or more take the $FF cap.",
+        "84ACE6": "Mark a target below the origin before taking the magnitude.",
+        "84ACEE": "Byte swap the magnitude for the trajectory comparison.",
+        "84ACF8": "Divide $0600 by 32 to get multiplier $30.",
+        "84ACFC": "Read the first pair of signed scale values.",
+        "84ACFF": "Estimate flight count for this vertical component.",
+        "84AD04": "A flagged calculation starts refinement.",
+        "84AD09": "An unflagged candidate short of the target returns directly. The initial curve is the long-distance fallback.",
+        "84AD0D": "First adjustment is sixteen indices.",
+        "84AD11": "Seed $20 before evaluating the next pair.",
+        "84AD1B": "A flagged estimate and sufficient horizontal travel both increase the index.",
+        "84AD20": "Carry clear instead selects subtraction."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD22",
+      "count": 4,
+      "role": "Decrease the trial angle index.",
+      "notes": {
+        "84AD25": "Subtract the current step when predicted travel is too short."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD29",
+      "count": 17,
+      "role": "Halve the step and restore the horizontal sign.",
+      "notes": {
+        "84AD2C": "Add the current step.",
+        "84AD30": "Five adjustments use 16, 8, 4, 2 and 1.",
+        "84AD36": "Compute a final pair at the adjusted index without testing it again.",
+        "84AD3B": "Only negative horizontal displacement negates the result.",
+        "84AD45": "Return the signed horizontal component.",
+        "84AD47": "PLD restores the caller's direct page with either byte A on a nonnegative result or word A after negation. PLP then restores M and X.",
+        "84AD48": "Restore caller widths. Both early and refined paths restore the same saved status."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD49",
+      "count": 1,
+      "role": "Return the velocity through scratch.",
+      "notes": {
+        "84AD49": "The throw wrapper entered with byte registers."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD4A",
+      "count": 14,
+      "role": "Compare the estimated horizontal distance.",
+      "notes": {
+        "84AD4C": "Load the two Mode 7 multiplier bytes in sequence.",
+        "84AD59": "Use the low flight-count byte as the multiplier.",
+        "84AD61": "Read the product with eight fraction bits removed.",
+        "84AD64": "Carry set means the projected integer travel reaches or exceeds the requested gap."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD6B",
+      "count": 25,
+      "role": "Step the simulated height toward the target.",
+      "notes": {
+        "84AD70": "Clear both the count and failure word.",
+        "84AD76": "Start with the candidate upward speed.",
+        "84AD7E": "Overflow also ends this accumulation.",
+        "84AD82": "A level target reaches this branch on the first iteration with count zero.",
+        "84AD87": "A negative rise switches the sign of the acceleration used in this auxiliary loop.",
+        "84AD91": "The increasing branch stops on reaching $2000.",
+        "84AD99": "Repeat with the updated trial speed."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84AD9B",
+      "count": 7,
+      "role": "Reduce the upward trial speed.",
+      "notes": {
+        "84AD9E": "Use the same $40 acceleration quantum as the child.",
+        "84ADA1": "A borrow increments the failure word.",
+        "84ADA5": "Pop the partial height before another iteration."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "84ADA8",
+      "count": 22,
+      "role": "Combine a gravity quotient with the height count.",
+      "notes": {
+        "84ADA8": "Entered only on the subtraction borrow. Other paths enter at $ADAA or $ADAB.",
+        "84ADAA": "Balance the vertical trial's temporary stack push.",
+        "84ADAD": "Use the original vertical speed as the hardware dividend.",
+        "84ADB2": "Divide by $40.",
+        "84ADBD": "Read the quotient after the delay.",
+        "84ADC0": "Double the quotient.",
+        "84ADC3": "Nonnegative rise subtracts the height count.",
+        "84ADC6": "A target below the origin adds the count.",
+        "84ADCA": "Restore the caller status."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "84ADCB",
+      "count": 1,
+      "role": "Return the longer estimate.",
+      "notes": {
+        "84ADCB": "The solver calls this helper with byte registers."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84ADCC",
+      "count": 4,
+      "role": "Compute the nonnegative-rise estimate.",
+      "notes": {
+        "84ADCD": "Subtract the height count from twice the integer quotient.",
+        "84ADCF": "For level targets this is twice floor(VY / $40)."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "84ADD2",
+      "count": 1,
+      "role": "Return the shorter estimate.",
+      "notes": {
+        "84ADD2": "The result is in absolute scratch $0014."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84ADEB",
+      "count": 34,
+      "role": "Generate a quantized 8.8 velocity pair.",
+      "notes": {
+        "84ADED": "Increment in byte mode before widening, so the first index wraps from $FF to zero.",
+        "84ADF5": "The doubled shifts produce a four-byte stride in bank $86.",
+        "84ADF8": "Read the horizontal scale word from $BBD7 + 4*index.",
+        "84AE09": "Write the staged speed multiplier.",
+        "84AE0F": "Retain the upper sixteen product bits in two byte reads.",
+        "84AE19": "Read the vertical scale word two bytes later.",
+        "84AE33": "Store the vertical low byte.",
+        "84AE38": "Store the high byte and restore byte indices."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "role": "Select an outcome from row one.",
+      "notes": {
+        "84A382": "The actor passes 1. The first INX therefore selects column zero at $86:BBA7.",
+        "84A384": "$849086 supplies one byte of random input.",
+        "84A38A": "Subtract the current weight from the unassigned input range.",
+        "84A38D": "Carry set moves to the following column, retaining the remainder.",
+        "84A390": "Use only the column within the row.",
+        "84A394": "Read the outcome word from program bank $84."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3A7",
+      "count": 2,
+      "role": "Request parameter zero for item 1.",
+      "notes": {
+        "84A3A9": "Share the item 1 tail."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3AB",
+      "count": 2,
+      "role": "Request parameter one for item 1.",
+      "notes": {
+        "84A3AD": "Consume A as the parameter."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3B0",
+      "count": 2,
+      "role": "Request parameter zero for item 2.",
+      "notes": {
+        "84A3B2": "Share the item 2 tail."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3B4",
+      "count": 2,
+      "role": "Request parameter two for item 2.",
+      "notes": {
+        "84A3B6": "Consume A as the parameter."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "role": "Request a life.",
+      "notes": {
+        "84A3B9": "This branch is reached only for $FE and $FF in row one."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A355",
+      "count": 17,
+      "role": "Try to admit a type 1 pickup.",
+      "notes": {
+        "84A35A": "The same $1628 allocator identifies the pool following the pickaxes.",
+        "84A35E": "A full item pool discards the request.",
+        "84A365": "Store item ID 1.",
+        "84A36B": "Copy the selected parameter."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3CD",
+      "count": 17,
+      "role": "Try to admit a type 2 pickup.",
+      "notes": {
+        "84A3D2": "Search 48-byte item records.",
+        "84A3D6": "Return if full.",
+        "84A3DD": "Store item ID 2.",
+        "84A3E3": "Store parameter 0 or 2."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "role": "Admit a life only if space exists.",
+      "notes": {
+        "84A3F7": "The life shares the same item capacity."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "84A3FB",
+      "count": 4,
+      "role": "Mark an allocated life slot.",
+      "notes": {
+        "84A3FB": "The allocator returns with word X. Failure skips initialization.",
+        "84A402": "Store item ID 4."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "84A3BF",
+      "count": 5,
+      "role": "Return without allocating a pickup.",
+      "notes": {
+        "84A3C7": "Both paths finish without a call to the item allocator."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "role": "Refresh facing after each body handler.",
+      "notes": {
+        "879ED9": "Subtract actor X from player X as unsigned integer words.",
+        "879EDC": "Only strictly smaller player X takes the clear path.",
+        "879EE2": "Set bit 6 on equality as well as on the right."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "role": "Clear facing for a player to the left.",
+      "notes": {
+        "879EEB": "Clear only bit 6.",
+        "879EF1": "Both facing paths finish in byte mode."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "role": "Initialize common enemy fields for type $30.",
+      "notes": {
+        "828287": "($30 - 1)*2 gives metadata byte offset $5E.",
+        "82827F": "Write state 2 before actor-specific overrides.",
+        "82828A": "$86:A642 supplies set $50.",
+        "82828F": "$86:A643 supplies lookup index $4E, also hard-coded by the pickaxe allocator.",
+        "82829D": "The actor saves three bits from these initial attributes.",
+        "8282A3": "Zero movement before the thrower sets its own stats."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "role": "Subtract gravity before movement.",
+      "notes": {
+        "8281EC": "Read the child's acceleration low byte only.",
+        "8281F1": "Compute acceleration minus vertical velocity.",
+        "8281F7": "Negation yields old VY minus acceleration.",
+        "8281F9": "Continue into the shared fixed-point adder."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "role": "Integrate signed velocities into 16.8 positions.",
+      "notes": {
+        "828217": "Propagate the signed horizontal extension to the top byte.",
+        "828225": "Subtract upward-positive VY from screen Y.",
+        "828237": "Transfer borrow and sign into the top Y byte.",
+        "82820D": "Load the fractional X byte and low integer byte.",
+        "82823C": "Restore caller widths."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Return to the flight handler.",
+      "notes": {
+        "82823D": "Byte A and X for this caller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "role": "Release a placed enemy without clearing all its data.",
+      "notes": {
+        "828394": "Store zero through the slot link in DBR $7E and restore the old bank.",
+        "82838B": "Read a word link while D still denotes the enemy.",
+        "82838D": "Zero skips event clearing.",
+        "82839A": "Clear the first two words and visibility word. Position and HP remain readable.",
+        "8283A0": "Return with byte A and word X."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Dispatch requires nonzero, as does the child callback to its recorded owner.",
+      "refs": [
+        "80D508",
+        "83A731"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offsets 0, 2, 4 and 6 select initialization, wait, preparation and follow-through. Laughing uses 2.",
+      "refs": [
+        "83CE03",
+        "82827F",
+        "83CE50",
+        "83CEA3",
+        "83CEC4",
+        "83CEDA"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Stationary integer X used both by the post-dispatch facing check and the earlier throw.",
+      "refs": [
+        "879EDA",
+        "83CF08",
+        "83CF19"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Throw origin is twelve pixels above this value.",
+      "refs": [
+        "83CF27"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $30. Child impact checks the ID after following the link.",
+      "refs": [
+        "80D556",
+        "83A72A"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Input subtype zero here. Initialization clears it. $FF is a pending impact signal from a linked shot.",
+      "refs": [
+        "83CE87",
+        "83A738",
+        "83CE40",
+        "83CE46"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior visibility. The dispatcher clears bit 7 before the shared contact test checks the remaining byte.",
+      "refs": [
+        "80D554",
+        "849B09",
+        "83CE56"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the side of the next throw. Bits 1..3 are hidden on the nonlethal weapon path and restored on a miss.",
+      "refs": [
+        "83CE71",
+        "83CE32",
+        "83CE3A",
+        "83CEFD",
+        "879EE4",
+        "879EEF"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Body queue selector 4, distinct from the shot selector 2.",
+      "refs": [
+        "83CE85"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set number $50 from the pair indexed by the enemy ID.",
+      "refs": [
+        "82828D"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision word $CF71 in DBR $86. Signed offsets 0,+1 and half sizes 11,17 agree with DigLabour.HITBOX.",
+      "refs": [
+        "83CE8E"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount 3 before common player or armor processing.",
+      "refs": [
+        "83CE81"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP 8. Weapon survival and the child owner check use bits 0..6.",
+      "refs": [
+        "83CE79",
+        "83CE0C",
+        "83CE16",
+        "83A6F2"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon resistance selector. The actor overrides common value 3 with 1.",
+      "refs": [
+        "828283",
+        "83CE7D"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "State 2 predecrements this wait. Seeds are 1 at admission, 40 on a throw attempt and 80 after feedback.",
+      "refs": [
+        "83CE94",
+        "83CE9D",
+        "83CF52",
+        "83CE54"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved original mask $0E. Restored to the actor on a miss and merged into outgoing child attributes.",
+      "refs": [
+        "83CE75",
+        "83CE36",
+        "83CEFB"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "State 4 and 6 predecrement the same byte. Values are 64 and 18 calls respectively.",
+      "refs": [
+        "83CEAD",
+        "83CEB7",
+        "83CEC0",
+        "83CECE"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A free first word must be zero. Incrementing the low byte activates the slot while keeping the phase zero.",
+      "refs": [
+        "82835D",
+        "83CEEC",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0 initializes and phase 2 flies. A newly launched shot has no movement in the first phase.",
+      "refs": [
+        "83A6B4",
+        "83A6C0"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction byte then integer X. Throw setup writes the integer word at +$05 only. The adder includes the existing fraction.",
+      "refs": [
+        "83CF0E",
+        "83CF1F",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction byte then integer Y. Only +$08..09 are assigned at launch.",
+      "refs": [
+        "83CF2D",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile ID $14, handled through the separate bank $80 projectile directory.",
+      "refs": [
+        "83CEF1",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low WRAM address of the parent, copied from D. Survives hostile header clearing. The callback checks activity and ID without a generation number.",
+      "refs": [
+        "83CF4B",
+        "83A6F0",
+        "83A728"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility tested before motion. Initialization calls the writer once and flight updates it after motion.",
+      "refs": [
+        "80D4F7",
+        "83A6E9",
+        "849B09",
+        "83A70D"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of the parent attributes after restoring the saved low bits.",
+      "refs": [
+        "83CEFF"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector 2.",
+      "refs": [
+        "83A6CE"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Set number $50, with sequence 2 selected on initialization.",
+      "refs": [
+        "83A6E1",
+        "83A6E5"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached entry from $7F824E, matching the body metadata index.",
+      "refs": [
+        "83CEF4",
+        "83CEF8"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed added to X.",
+      "refs": [
+        "83CF3F",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. Gravity is applied before subtraction from Y.",
+      "refs": [
+        "83CF45",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity $40 equals one quarter pixel per update squared. Although loaded as a word, the next instruction masks the high byte.",
+      "refs": [
+        "83A6D2",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision shape word $C2C9 in bank $86. Zero offsets and half sizes 11,12.",
+      "refs": [
+        "83A6DB"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount 2 before target defenses.",
+      "refs": [
+        "83A6CA"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to 2 for the contact gate. Flight has no incoming weapon scan.",
+      "refs": [
+        "83A6C2",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initialized to resistance class 1, without a local weapon-processing call.",
+      "refs": [
+        "83A6C6"
+      ]
+    },
+    {
+      "base": "Pickaxe D = $1428 + $40*n",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Sticky no-feedback flag. Set when owner masked HP is zero, never cleared during flight or by impact cleanup.",
+      "refs": [
+        "83A6D4",
+        "83A6FB",
+        "83A722"
+      ]
+    },
+    {
+      "base": "Low WRAM item region",
+      "offset": "$1634",
+      "size": 2,
+      "meaning": "First item slot +$0C. A failed pickaxe search ends at X=$1628 and the joined owner write still stores D here.",
+      "refs": [
+        "828368",
+        "83CEEA",
+        "83CF4B",
+        "8282BB"
+      ]
+    },
+    {
+      "base": "Aim scratch with D = 0",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Target X,Y words replaced by signed VX,VY words.",
+      "refs": [
+        "83CF5A",
+        "83CF60",
+        "84AE12",
+        "84AE33",
+        "83CF3C",
+        "83CF42"
+      ]
+    },
+    {
+      "base": "Aim scratch with D = 0",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Launch X,Y integer words. Caller stores via absolute addressing while D still points to the enemy.",
+      "refs": [
+        "83CF11",
+        "83CF22",
+        "83CF30",
+        "84ACC8",
+        "84ACD4"
+      ]
+    },
+    {
+      "base": "Aim scratch with D = 0",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Initial speed $0600. Solver divides it by 32 to supply multiplier $30.",
+      "refs": [
+        "83CF66",
+        "84ACF8",
+        "84AE04"
+      ]
+    },
+    {
+      "base": "Aim scratch with D = 0",
+      "offset": "$0010",
+      "size": 1,
+      "meaning": "Trial index before increment. Starts at $FF, then the search begins at $20. The adjacent high byte of the original word seed is ignored.",
+      "refs": [
+        "84ACC3",
+        "84AD11",
+        "84AD2E",
+        "84ADEB"
+      ]
+    },
+    {
+      "base": "Aim scratch with D = 0",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Flight count estimate. Its low byte scales the candidate horizontal speed.",
+      "refs": [
+        "84AD70",
+        "84AD84",
+        "84ADCF",
+        "84AD54"
+      ]
+    },
+    {
+      "base": "Bank $86 launch table",
+      "offset": "$86:BBD7",
+      "size": 4,
+      "meaning": "Per-index horizontal and vertical scale words. The fallback uses index 0. Five signed updates starting at 32 plus the final increment bound all refined accesses within 2..64.",
+      "refs": [
+        "84ADF8",
+        "84ADFE",
+        "84AE19",
+        "84AE1F"
+      ]
+    },
+    {
+      "base": "Bank $86 drop table",
+      "offset": "$86:BBA7",
+      "size": 8,
+      "meaning": "Row one covers all 256 inputs with weights 158,32,32,16,16,2,0,0. No spill into another row.",
+      "refs": [
+        "83CE26",
+        "84A38A"
+      ]
+    },
+    {
+      "base": "Enemy D = $0E68 + $40*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement link interpreted in bank $7E on death or range exit. The child uses this offset for a different link.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F953",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAB7",
+      "use": "80D55A",
+      "meaning": "Enemy directory $F8F3 + 2*$30 in PBR $80."
+    },
+    {
+      "at": "80FAB8",
+      "width": 3,
+      "bank": "83",
+      "target": "83CE03",
+      "use": "80FAB7",
+      "meaning": "Absolute long address of Dig Labour."
+    },
+    {
+      "at": "83CE65",
+      "width": 2,
+      "bank": "83",
+      "target": "83CE6D",
+      "use": "83CE05",
+      "meaning": "Body state 0. Initialize."
+    },
+    {
+      "at": "83CE67",
+      "width": 2,
+      "bank": "83",
+      "target": "83CE9D",
+      "use": "83CE05",
+      "meaning": "Body state 2. Wait or laugh."
+    },
+    {
+      "at": "83CE69",
+      "width": 2,
+      "bank": "83",
+      "target": "83CEB7",
+      "use": "83CE05",
+      "meaning": "Body state 4. Prepare to throw."
+    },
+    {
+      "at": "83CE6B",
+      "width": 2,
+      "bank": "83",
+      "target": "83CECE",
+      "use": "83CE05",
+      "meaning": "Body state 6. Follow through."
+    },
+    {
+      "at": "83CE09",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "83CE08",
+      "meaning": "Face the player after dispatch."
+    },
+    {
+      "at": "83CE11",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83CE10",
+      "meaning": "Test player weapons."
+    },
+    {
+      "at": "83CE21",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83CE20",
+      "meaning": "Clear the linked placement and actor header."
+    },
+    {
+      "at": "83CE29",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "83CE28",
+      "meaning": "Select a drop using row one."
+    },
+    {
+      "at": "83CE3D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83CE3C",
+      "meaning": "Resolve body contact."
+    },
+    {
+      "at": "83CE6E",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83CE6D",
+      "meaning": "Initialize the enemy record."
+    },
+    {
+      "at": "83CE8C",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF71",
+      "use": "83CE8B",
+      "meaning": "Bank $86 collision descriptor. The four bytes encode offsets 0,+1 and half sizes 11,17."
+    },
+    {
+      "at": "83CEBC",
+      "width": 2,
+      "bank": "83",
+      "target": "83CEE4",
+      "use": "83CEBB",
+      "meaning": "Attempt to spawn a hostile pickaxe."
+    },
+    {
+      "at": "83CEE7",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83CEE6",
+      "meaning": "Search the eight hostile records."
+    },
+    {
+      "at": "83CF37",
+      "width": 2,
+      "bank": "83",
+      "target": "83CF55",
+      "use": "83CF36",
+      "meaning": "Build the aim inputs."
+    },
+    {
+      "at": "83CF6C",
+      "width": 3,
+      "bank": "84",
+      "target": "84ACB4",
+      "use": "83CF6B",
+      "meaning": "Search for a discrete launch vector with the staged origin and speed."
+    },
+    {
+      "at": "80F7BB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F858",
+      "use": "80D4FD",
+      "meaning": "Hostile directory $F793 + 2*$14 in PBR $80."
+    },
+    {
+      "at": "80F859",
+      "width": 3,
+      "bank": "83",
+      "target": "83A6B4",
+      "use": "80F858",
+      "meaning": "Long call to the pickaxe."
+    },
+    {
+      "at": "83A6BA",
+      "width": 2,
+      "bank": "83",
+      "target": "83A6BE",
+      "use": "83A6B6",
+      "meaning": "Hostile state zero initializes the record."
+    },
+    {
+      "at": "83A6BC",
+      "width": 2,
+      "bank": "83",
+      "target": "83A6EE",
+      "use": "83A6B6",
+      "meaning": "Hostile state two handles movement and contact."
+    },
+    {
+      "at": "83A6D9",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2C9",
+      "use": "83A6D8",
+      "meaning": "With DBR $86 the collision descriptor has offsets 0,0 and half sizes 11,12."
+    },
+    {
+      "at": "83A700",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83A6FF",
+      "meaning": "Route contact by the current player gates."
+    },
+    {
+      "at": "83A706",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "83A705",
+      "meaning": "Apply gravity then integrate."
+    },
+    {
+      "at": "83A70E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83A70D",
+      "meaning": "Refresh visibility."
+    },
+    {
+      "at": "83A712",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83A711",
+      "meaning": "Evaluate the larger camera bounds."
+    },
+    {
+      "at": "83A71F",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83A71E",
+      "meaning": "Clear the shot before owner validation."
+    },
+    {
+      "at": "84ACFD",
+      "width": 2,
+      "bank": "84",
+      "target": "84ADEB",
+      "use": "84ACFC",
+      "meaning": "Generate the fallback vector."
+    },
+    {
+      "at": "84AD00",
+      "width": 2,
+      "bank": "84",
+      "target": "84AD6B",
+      "use": "84ACFF",
+      "meaning": "Estimate the initial flight count."
+    },
+    {
+      "at": "84AD07",
+      "width": 2,
+      "bank": "84",
+      "target": "84AD4A",
+      "use": "84AD06",
+      "meaning": "Compare predicted integer travel."
+    },
+    {
+      "at": "84AD14",
+      "width": 2,
+      "bank": "84",
+      "target": "84ADEB",
+      "use": "84AD13",
+      "meaning": "Generate each refined candidate."
+    },
+    {
+      "at": "84AD17",
+      "width": 2,
+      "bank": "84",
+      "target": "84AD6B",
+      "use": "84AD16",
+      "meaning": "Estimate each refined flight count."
+    },
+    {
+      "at": "84AD1E",
+      "width": 2,
+      "bank": "84",
+      "target": "84AD4A",
+      "use": "84AD1D",
+      "meaning": "Compare the refined prediction."
+    },
+    {
+      "at": "84AD37",
+      "width": 2,
+      "bank": "84",
+      "target": "84ADEB",
+      "use": "84AD36",
+      "meaning": "Generate the final vector."
+    },
+    {
+      "at": "84A397",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "Row one, column 0. 158 inputs select no pickup."
+    },
+    {
+      "at": "84A399",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Row one, column 1. 32 inputs request ID 2, parameter 2."
+    },
+    {
+      "at": "84A39B",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B0",
+      "use": "84A394",
+      "meaning": "Row one, column 2. 32 inputs request ID 2, parameter 0."
+    },
+    {
+      "at": "84A39D",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3AB",
+      "use": "84A394",
+      "meaning": "Row one, column 3. 16 inputs request ID 1, parameter 1."
+    },
+    {
+      "at": "84A39F",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3A7",
+      "use": "84A394",
+      "meaning": "Row one, column 4. 16 inputs request ID 1, parameter 0."
+    },
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Row one, column 5. 2 inputs request ID 4."
+    },
+    {
+      "at": "84A35B",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "84A35A",
+      "meaning": "Check the 16 item slots starting at $1628."
+    },
+    {
+      "at": "83CE61",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83CE60",
+      "meaning": "Retire the body on camera exit."
+    },
+    {
+      "at": "83A718",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83A717",
+      "meaning": "Retire the child on camera exit without sending feedback."
+    }
+  ],
+  "gaps": [
+    "DigLabour.cs starts with a 90-count idle, calls ThrowPickaxe at attack counter 18 and leaves attack at 38. The native first wait is one call, preparation 64, follow-through 18 and repeat wait 40. The native 80-call laugh delay proceeds straight into preparation. The managed 80-count laugh instead schedules a 50-count idle. These are code counters. Matching displayed frames requires the actual scheduling and animation trace.",
+    "The native release uses the prior facing but samples the current player position for aim. Crossing the actor on release can put the shot origin on the opposite side from its velocity. The C# spawn uses Direction and MovementUtil.GetObliqueLaunchVelocity. For a level target 100 pixels to the right of launch, the native table indices are 0,33,17,25,29,31,32. The final velocity words are +587 and +1419 (upward). At 200 pixels the first estimate is 135, so +1086,+1086 is retained. With gravity 0.25 the continuous C# formula gives horizontal speeds about 2.247 and 4.869 respectively before FixedSingle conversion. Actual managed gravity, fractions and movement order require runtime checks.",
+    "The native $37 latch checks owner HP before contact. The callback additionally checks ID and activity but cannot distinguish a same-ID slot reuse between visits. The managed pickaxe uses an EntityReference and calls NotifyPlayerDamagedByPickaxe from OnContactDamage(Player). Ride Armor contact and owner reuse need separate comparisons. A child can survive its owner.",
+    "Bank $86 row one gives 158 of 256 inputs to no request and two to an extra life. The managed configured weights are 9000 and 25 of 10000 respectively. Selection counts do not establish observed drop rates or guarantee a free pickup slot.",
+    "The failed hostile allocation store reaches $1634 even when no child is activated. No later read of that item word or gameplay consequence is established here. The managed ThrowPickaxe has no equivalent write. Restricted scheduling, offscreen removal, prior slot fractions and live pool saturation were not traced."
+  ]
+}

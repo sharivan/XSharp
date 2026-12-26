@@ -1,0 +1,907 @@
+{
+  "title": "Mosquitus and the linked $26 effect",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. Family 1 has zero placed $26 events. A separate family 3 event $5B (catalog Mosquitus, stage $0B index 40, parameter 0 at 2752,1920) reaches $08:91F2 and requests this helper after the entry delay. Success installs the owner's direct page in a 32-byte record. Failure still advances the owner. The child follows integer coordinates and flags. Seeing owner state 4 changes the next dispatch, then owner +$34 selects hidden, queued or released. Ticking and queuing reverse order between phases. A simulation needs a retained owner pointer and distinct phase clocks.",
+  "sources": [
+    "EnemyExtractor/Data/catalog.json",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/bosses/X3.md",
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "gaps": [
+    "Catalog evidence names the owner only. No visual identity is assigned to the helper. The stage count describes placements, independent of encounter frequency.",
+    "Slot reuse or an alternative exit could invalidate a retained link. No generation check appears in the three child phases. This does not establish actual reuse or exact synchronization in play.",
+    "The owner trace covers entry and phase-four gates relevant to the helper. Combat subroutines, later alternate exit and queue internals remain outside this trace."
+  ],
+  "id": "x3-pool-f527-26",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "80DB07",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal effect scan.",
+      "notes": {
+        "80DB09": "First direct page of forty.",
+        "80DB0D": "Force both widths to eight bits.",
+        "80DB15": "Remove the queued bit before dispatch.",
+        "80DB1B": "Twice selector $26 gives byte offset $4C."
+      }
+    },
+    {
+      "at": "80DB1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance after a vacant slot or child return.",
+      "notes": {
+        "80DB1E": "Clear carry before adding $20.",
+        "80DB24": "Stop at the exclusive bound $1D18."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80DB38": "Positive occupancy skips controller execution.",
+        "80DB42": "Negative occupancy dispatches through the same bank-$80 word table."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted refresh.",
+      "notes": {
+        "80DB49": "Only previously queued positive records call the visibility routine. The observed spawn writes +$00 = 1."
+      }
+    },
+    {
+      "at": "80DB4F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan stride.",
+      "notes": {
+        "80DB55": "Same bounds and stride as the normal scan."
+      }
+    },
+    {
+      "at": "80F668",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector $26 bridge.",
+      "notes": {
+        "80F668": "Push a long return into this veneer.",
+        "80F66C": "The controller or its tail target returns by RTL. RTS resumes the scan."
+      }
+    },
+    {
+      "at": "01FAAF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Helper dispatch.",
+      "notes": {
+        "01FAAF": "Use +$01 as a byte offset already in word steps.",
+        "01FAB1": "No range check before the bank-$01 jump."
+      }
+    },
+    {
+      "at": "01FABA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero.",
+      "notes": {
+        "01FABC": "Advance to 2.",
+        "01FAC0": "Initialize selection 7 using the copied +$16. No position copy or queue call yet."
+      }
+    },
+    {
+      "at": "01FAC4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two follows the owner.",
+      "notes": {
+        "01FAC6": "Load the owner's 16-bit WRAM slot address.",
+        "01FACB": "Exact test for owner primary state 4.",
+        "01FACF": "Latch 4 without redispatching this update.",
+        "01FAD4": "Copy the whole attribute byte.",
+        "01FAD8": "Copy the two integer words only.",
+        "01FAE4": "Queue first even on the state-change update.",
+        "01FAE8": "Tail-call the script tick."
+      }
+    },
+    {
+      "at": "01FAEC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four copies even on hidden and final updates.",
+      "notes": {
+        "01FAEE": "Reload the same owner link.",
+        "01FB04": "Preserve the owner's substate in absolute scratch $0000.",
+        "01FB0A": "Only index width changes. N and Z still describe parent +$34.",
+        "01FB0C": "Bit 7 set releases immediately.",
+        "01FB0E": "Zero reaches the queue path.",
+        "01FB10": "Values $01..$7F leave both tick and queue untouched."
+      }
+    },
+    {
+      "at": "01FB11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Visible exit path.",
+      "notes": {
+        "01FB14": "BMI tests bit 7 of the wrapped byte difference +$3B minus 8. Skip tick for $00..$07 and $88..$FF.",
+        "01FB18": "For $08..$87 tick before queuing, reversing the offset-two order.",
+        "01FB1C": "Queue for either outcome of this comparison."
+      }
+    },
+    {
+      "at": "01FB20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release path.",
+      "notes": {
+        "01FB20": "Tail-call the short clear routine without clearing an external pointer."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility comparisons and reject.",
+      "notes": {
+        "02D642": "Unsigned X minus camera X plus 32 must be below 320.",
+        "02D651": "Unsigned Y minus camera Y plus 32 must be below 288.",
+        "02D658": "Clear +$0E without releasing occupancy."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Visibility accept.",
+      "notes": {
+        "02D65F": "Write $81 before the queue dispatch.",
+        "02D663": "Queue selection uses +$12, with negative selectors mapped to $0A."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a small effect.",
+      "notes": {
+        "02D92A": "Zero words at +$00, +$02 and +$0E. This leaves the link at +$1A in memory."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Independent owner dispatch.",
+      "notes": {
+        "80DD24": "Family 3 selector $5B doubles to $B6 in the $FA2F table."
+      }
+    },
+    {
+      "at": "80FCCE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner bridge.",
+      "notes": {
+        "80FCCE": "This long operand identifies the caller chain, distinct from the child's $26."
+      }
+    },
+    {
+      "at": "0891F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner primary table.",
+      "notes": {
+        "0891F4": "Trace offset 0 for creation, 2 for combat and 4 for the child's exit gate."
+      }
+    },
+    {
+      "at": "089226",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner setup dispatch.",
+      "notes": {
+        "089228": "Index by +$02."
+      }
+    },
+    {
+      "at": "089231",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Owner setup offset zero.",
+      "notes": {
+        "089234": "Wait for $0040 to clear.",
+        "089253": "Start at 30.",
+        "08923C": "Copy fifteen bytes downward into long WRAM."
+      }
+    },
+    {
+      "at": "08925A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delay.",
+      "notes": {
+        "08925C": "Test before decrement. The call reducing 1 to 0 still returns."
+      }
+    },
+    {
+      "at": "089261",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Owner positioning and attempt.",
+      "notes": {
+        "089286": "Camera X plus 320.",
+        "089294": "Parent motion word $FD00.",
+        "08928F": "Camera Y plus 64.",
+        "08929D": "Try once on this path."
+      }
+    },
+    {
+      "at": "08995E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and retain the parent.",
+      "notes": {
+        "089964": "Z clear branches straight to RTS without child writes.",
+        "089966": "Vacant low byte becomes 1.",
+        "089973": "Copy the parent's selector.",
+        "089978": "TDC reads the parent address while X addresses the child.",
+        "089979": "Store a 16-bit link into the child.",
+        "08996B": "Set effect ID $26.",
+        "08996E": "Clear one byte only.",
+        "08997E": "Both paths leave M8 and X16."
+      }
+    },
+    {
+      "at": "0892A0",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Resume owner after either allocator outcome.",
+      "notes": {
+        "0892A2": "Set setup substate 4 even if no effect exists.",
+        "0892A4": "Reset primary state for continuing setup.",
+        "0892AE": "Tail tick after initialization."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Vacancy scan.",
+      "notes": {
+        "02D85E": "Test a full word for zero including child +$01.",
+        "02D869": "Last candidate is $1CF8.",
+        "02D870": "Failure returns A = 1, Z clear, wide X."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Vacancy found.",
+      "notes": {
+        "02D8C1": "Set M and Z, retaining the successful 16-bit index."
+      }
+    },
+    {
+      "at": "0892F6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Owner combat return.",
+      "notes": {
+        "089300": "Run owner action before the exit test.",
+        "089307": "Negative result selects phase 4.",
+        "08930D": "A zero result and zero +$27 select the same path."
+      }
+    },
+    {
+      "at": "089315",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero alternative.",
+      "notes": {
+        "089315": "Request the control call and bypass the state-four write."
+      }
+    },
+    {
+      "at": "089329",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Owner phase handoff.",
+      "notes": {
+        "089331": "Reset exit selector +$3B.",
+        "089337": "Publish the three state bytes before the common queue and tick.",
+        "08932B": "Store 4 in +$01. This is the exact value tested at $01:FACB."
+      }
+    },
+    {
+      "at": "0895E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Owner exit table.",
+      "notes": {
+        "0895E8": "Use +$3B, the same byte the helper compares to 8."
+      }
+    },
+    {
+      "at": "0895F7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the alternate phase.",
+      "notes": {
+        "0895FA": "Zero uses the delayed route.",
+        "0895FE": "Nonzero selects 8, allowing the exit tick if +$34 is zero."
+      }
+    },
+    {
+      "at": "089608",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed route and common queue.",
+      "notes": {
+        "089613": "Select 2 and mirror to +$0B.",
+        "089619": "Thirty decrements before the first service call.",
+        "08961F": "Both setup paths queue the owner."
+      }
+    },
+    {
+      "at": "089623",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Exit delay.",
+      "notes": {
+        "089625": "Start service on the call after the countdown reaches 0."
+      }
+    },
+    {
+      "at": "08962B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared service gate.",
+      "notes": {
+        "08962F": "The same +$34 that controls helper release also gates the owner's advance."
+      }
+    },
+    {
+      "at": "089634",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance after sign set.",
+      "notes": {
+        "089636": "The parent moves to 4 while the child can now clear itself."
+      }
+    },
+    {
+      "at": "089675",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate phase eight.",
+      "notes": {
+        "089684": "The center interval reaches $96A3.",
+        "08967C": "Branch on the wrapped word difference from $0742."
+      }
+    },
+    {
+      "at": "08968F",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate position adjustment.",
+      "notes": {
+        "08969A": "Add the signed correction and skip to the tick."
+      }
+    },
+    {
+      "at": "0896A3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate transition.",
+      "notes": {
+        "0896AB": "Advance to $0A, also in the helper's tick range."
+      }
+    },
+    {
+      "at": "3FE1C9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Owner service.",
+      "notes": {
+        "3FE1D0": "Index by +$02, previously reset in $08:932D."
+      }
+    },
+    {
+      "at": "3FE209",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary service dispatch.",
+      "notes": {
+        "3FE20B": "Selector +$03 indexes the second table."
+      }
+    },
+    {
+      "at": "3FE22A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Service mark.",
+      "notes": {
+        "3FE22F": "This path needs $0058 = 5.",
+        "3FE23D": "Write 1 to +$34, gating off both child tick and queue.",
+        "3FE241": "Select substate 4."
+      }
+    },
+    {
+      "at": "3FE249",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Other service values.",
+      "notes": {
+        "3FE24B": "Unsigned values at least 3 bypass the conditional local call."
+      }
+    },
+    {
+      "at": "3FE258",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on $0058.",
+      "notes": {
+        "3FE25B": "Exit until bit 7 is set.",
+        "3FE25F": "Seed 60 before switching to countdown phase."
+      }
+    },
+    {
+      "at": "3FE268",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Service terminal countdown.",
+      "notes": {
+        "3FE26A": "Predecrement and advance only when +$35 becomes zero.",
+        "3FE283": "Conditional global clears do not bypass the final mark.",
+        "3FE28B": "Write $FF. The parent and child both test its high bit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy and restricted-scan sign gate. Creation produces positive one.",
+      "refs": [
+        "089966",
+        "80DB0F",
+        "80DB38",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset 0, 2 or 4. Cleared by the same release word as occupancy.",
+      "refs": [
+        "01FAAF",
+        "01FABC",
+        "01FACF",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the owner in both follow phases.",
+      "refs": [
+        "01FADB",
+        "01FAF3",
+        "02D639"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied separately from the owner.",
+      "refs": [
+        "01FAE0",
+        "01FAF8",
+        "02D648"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Local effect selector $26.",
+      "refs": [
+        "08996B",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility and restricted refresh control. Bit 7 is cleared before an ordinary tick.",
+      "refs": [
+        "80DB15",
+        "80DB47",
+        "02D65F",
+        "02D658"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attribute byte mirrored before either exit test.",
+      "refs": [
+        "01FAD4",
+        "01FAFF"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group copied from owner by the allocator's caller.",
+      "refs": [
+        "089971",
+        "089973",
+        "01FAC0"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on creation separately from the group.",
+      "refs": [
+        "08996E"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Live owner direct-page address. The owner uses its own +$1A for a motion word.",
+      "refs": [
+        "089979",
+        "01FAC6",
+        "01FAEE"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset. Value four latches the child into its exit path.",
+      "refs": [
+        "08932B",
+        "01FAC8"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Linked gate. Zero permits queuing, 1 through 127 suppress both calls, bit 7 releases the child.",
+      "refs": [
+        "3FE23D",
+        "3FE28B",
+        "08962F",
+        "01FB07"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Pretested countdown reused for setup and delayed exit.",
+      "refs": [
+        "089253",
+        "08925E",
+        "089619",
+        "089627"
+      ]
+    },
+    {
+      "base": "Owner direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Exit dispatch offset. Compared as an eight-bit subtraction in the child.",
+      "refs": [
+        "089331",
+        "0895E6",
+        "0895FE",
+        "089613",
+        "0896AB",
+        "01FB01"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch across the child's +$34 decision.",
+      "refs": [
+        "01FB04",
+        "01FB11"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F573",
+      "width": 2,
+      "target": "80F668",
+      "use": "80DB1B",
+      "meaning": "$F527 + 2*$26 in the program bank, also read by $80:DB42.",
+      "bank": "80"
+    },
+    {
+      "at": "80F573",
+      "width": 2,
+      "target": "80F668",
+      "use": "80DB42",
+      "meaning": "Restricted pass uses the same $F527 + $4C word after LDA $0A, ASL A and TAX at $80:DB3E.",
+      "bank": "80"
+    },
+    {
+      "at": "80F669",
+      "width": 3,
+      "target": "01FAAF",
+      "use": "80F668",
+      "meaning": "Three-byte direct operand of the selector $26 bridge."
+    },
+    {
+      "at": "01FAB4",
+      "width": 2,
+      "target": "01FABA",
+      "use": "01FAB1",
+      "meaning": "Initialization at byte offset zero.",
+      "bank": "01"
+    },
+    {
+      "at": "01FAB6",
+      "width": 2,
+      "target": "01FAC4",
+      "use": "01FAB1",
+      "meaning": "Follow handler at byte offset two.",
+      "bank": "01"
+    },
+    {
+      "at": "01FAB8",
+      "width": 2,
+      "target": "01FAEC",
+      "use": "01FAB1",
+      "meaning": "Owner exit handler at byte offset four.",
+      "bank": "01"
+    },
+    {
+      "at": "01FAC1",
+      "width": 3,
+      "target": "04B967",
+      "use": "01FAC0",
+      "meaning": "Initial script selection."
+    },
+    {
+      "at": "01FAE5",
+      "width": 3,
+      "target": "02D636",
+      "use": "01FAE4",
+      "meaning": "Normal visibility pass."
+    },
+    {
+      "at": "01FAE9",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01FAE8",
+      "meaning": "Normal tick."
+    },
+    {
+      "at": "01FB19",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01FB18",
+      "meaning": "Conditional exit tick."
+    },
+    {
+      "at": "01FB1D",
+      "width": 3,
+      "target": "02D636",
+      "use": "01FB1C",
+      "meaning": "Exit visibility pass."
+    },
+    {
+      "at": "01FB21",
+      "width": 3,
+      "target": "02D928",
+      "use": "01FB20",
+      "meaning": "Release this small record."
+    },
+    {
+      "at": "80FAE5",
+      "width": 2,
+      "target": "80FCCE",
+      "use": "80DD24",
+      "meaning": "Owner word in bank $80 at $FA2F + $B6.",
+      "bank": "80"
+    },
+    {
+      "at": "80FCCF",
+      "width": 3,
+      "target": "0891F2",
+      "use": "80FCCE",
+      "meaning": "Mosquitus entry from family 3."
+    },
+    {
+      "at": "0891F7",
+      "width": 2,
+      "target": "089226",
+      "use": "0891F4",
+      "meaning": "Owner setup.",
+      "bank": "08"
+    },
+    {
+      "at": "0891F9",
+      "width": 2,
+      "target": "0892F6",
+      "use": "0891F4",
+      "meaning": "Active owner.",
+      "bank": "08"
+    },
+    {
+      "at": "0891FB",
+      "width": 2,
+      "target": "0895E6",
+      "use": "0891F4",
+      "meaning": "Owner state 4.",
+      "bank": "08"
+    },
+    {
+      "at": "08922B",
+      "width": 2,
+      "target": "089231",
+      "use": "089228",
+      "meaning": "Entry delay setup.",
+      "bank": "08"
+    },
+    {
+      "at": "08922D",
+      "width": 2,
+      "target": "08925A",
+      "use": "089228",
+      "meaning": "Entry delay and allocation.",
+      "bank": "08"
+    },
+    {
+      "at": "08929E",
+      "width": 2,
+      "target": "08995E",
+      "use": "08929D",
+      "meaning": "Local helper creation attempt.",
+      "bank": "08"
+    },
+    {
+      "at": "089961",
+      "width": 3,
+      "target": "02D859",
+      "use": "089960",
+      "meaning": "Search the effect pool."
+    },
+    {
+      "at": "0895EB",
+      "width": 2,
+      "target": "0895F7",
+      "use": "0895E8",
+      "meaning": "Initial route choice.",
+      "bank": "08"
+    },
+    {
+      "at": "0895ED",
+      "width": 2,
+      "target": "089623",
+      "use": "0895E8",
+      "meaning": "Delayed service.",
+      "bank": "08"
+    },
+    {
+      "at": "0895F3",
+      "width": 2,
+      "target": "089675",
+      "use": "0895E8",
+      "meaning": "Alternate route.",
+      "bank": "08"
+    },
+    {
+      "at": "08962C",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "08962B",
+      "meaning": "Service runs on the owner's direct page."
+    },
+    {
+      "at": "3FE1D5",
+      "width": 2,
+      "target": "3FE209",
+      "use": "3FE1D0",
+      "meaning": "Service offset two.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE1D7",
+      "width": 2,
+      "target": "3FE268",
+      "use": "3FE1D0",
+      "meaning": "Service offset four.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE210",
+      "width": 2,
+      "target": "3FE22A",
+      "use": "3FE20B",
+      "meaning": "Wait for the first signal.",
+      "bank": "3F"
+    },
+    {
+      "at": "3FE212",
+      "width": 2,
+      "target": "3FE258",
+      "use": "3FE20B",
+      "meaning": "Wait for signal bit 7.",
+      "bank": "3F"
+    }
+  ]
+}

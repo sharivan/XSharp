@@ -1,0 +1,1904 @@
+{
+  "id": "x2-pool-fa37-0a",
+  "game": "X2",
+  "title": "X2 $FA37 selector $0A, reversible vertical motion under stage 01 weather",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Two verified callers at $29:D0EE and $29:D193 reserve a projectile from eight $40-byte slots. Their parent is type 1 ID $1B with eight stage 01 placements. On creation the projectile either starts at rest at the bottom or already moving down from the top. The weather byte controls the sign of the target speed. The current speed changes by eight subpixels, including on equality. A strict boundary crossing retires the object before any weapon scan. Only an in-range shot with a nonzero weapon result requests a secondary effect. The downward producer stores the top into $000C,Y using the profile displacement. This leaves the slot top unwritten on that path.",
+  "sources": [
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/enemies/native/review/X2-Rightod.md"
+  ],
+  "blocks": [
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup bank selection for the absolute data accesses.",
+      "notes": {
+        "008038": "Load bank $06.",
+        "00803B": "Select DBR $06."
+      }
+    },
+    {
+      "at": "80D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal scan of the eight $40-byte projectile slots.",
+      "notes": {
+        "80D15C": "First direct page $1318.",
+        "80D164": "Empty slots bypass the handler.",
+        "80D166": "Take the normal snapshot path.",
+        "80D16C": "A nonzero global switches to the other scan tail.",
+        "80D174": "Exclusive end $1518."
+      }
+    },
+    {
+      "at": "80D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass can enter after the snapshot.",
+      "notes": {
+        "80D188": "Nonnegative active header bypasses dispatch on this pass.",
+        "80D18A": "Start at the common status and ID logic."
+      }
+    },
+    {
+      "at": "80D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Status-only refresh and alternate scan tail.",
+      "notes": {
+        "80D193": "Refresh visibility when the prior status is negative.",
+        "80D19A": "Check for a return to the normal scan tail.",
+        "80D1A2": "Same range and step."
+      }
+    },
+    {
+      "at": "80D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot position and route by slot ID.",
+      "notes": {
+        "80D1AE": "Save the prior X word.",
+        "80D1B2": "Save the prior Y word.",
+        "80D1B8": "Clear only bit 7 of status.",
+        "80D1BA": "Double this pool selector.",
+        "80D1BE": "Tail jump through the $FA37 directory."
+      }
+    },
+    {
+      "at": "80FACA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID $0A bridge.",
+      "notes": {
+        "80FACA": "Call bank $02 with direct page still on the projectile.",
+        "80FACE": "Return to whichever scan entered the dispatcher."
+      }
+    },
+    {
+      "at": "02D922",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Two-way motion controller.",
+      "notes": {
+        "02D922": "+$01 is an unscaled even byte offset.",
+        "02D924": "Read a bank $02 code word."
+      }
+    },
+    {
+      "at": "02D92B",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the velocity pair and collision receiver.",
+      "notes": {
+        "02D92B": "Advance random state once.",
+        "02D931": "Read the resulting state word.",
+        "02D938": "Base magnitude is $0180 to $01BF inclusive.",
+        "02D93B": "Set target.",
+        "02D93D": "Begin at rest if bit 7 is set.",
+        "02D941": "Test the low byte only.",
+        "02D944": "Set bit skips negation.",
+        "02D94D": "Clear bit selects negative twice the base.",
+        "02D94F": "Start current velocity equal to that negative target.",
+        "02D951": "Rectangle word $DED4 in the normal data bank.",
+        "02D954": "Bind rectangle once.",
+        "02D95C": "Copy indexed runtime value to +$18.",
+        "02D962": "Copy second runtime value to +$11.",
+        "02D966": "Set selector $3B.",
+        "02D96A": "Initialize sequence zero.",
+        "02D970": "Visibility dispatch offset two.",
+        "02D972": "Clear the weapon-scan inhibit byte.",
+        "02D97A": "Set one unit in the low seven bits.",
+        "02D97E": "Weapon response class three.",
+        "02D982": "Next primary offset is two.",
+        "02D986": "Clear remaining substate and return before any movement."
+      }
+    },
+    {
+      "at": "02D989",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve force, motion, exit and weapon reaction in that order.",
+      "notes": {
+        "02D989": "Adjust sign of target from applied weather.",
+        "02D98D": "Step the velocity toward or through its target.",
+        "02D991": "Integrate Y only.",
+        "02D995": "Compare the new integer Y to the bound for the current direction.",
+        "02D999": "Carry set bypasses contact and its secondary effect.",
+        "02D99B": "Scan eligible weapon slots using the existing visibility latch.",
+        "02D99F": "A nonzero result requests the effect.",
+        "02D9A1": "Zero result refreshes visibility and keeps the slot."
+      }
+    },
+    {
+      "at": "02D9A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A weapon result and a bounds exit share retirement.",
+      "notes": {
+        "02D9A5": "Request secondary effect before release.",
+        "02D9A9": "Both exits clear the header without following +$0C as a placement pointer."
+      }
+    },
+    {
+      "at": "04D8E1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the target sign without changing its magnitude.",
+      "notes": {
+        "04D8E4": "Read applied weather byte.",
+        "04D8E7": "Zero leaves the previous target intact.",
+        "04D8ED": "Nonzero values other than one request a negative target.",
+        "04D8F1": "One retains an already nonnegative target.",
+        "04D8F3": "Otherwise negate."
+      }
+    },
+    {
+      "at": "04D8F5",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Conditionally negate the target word and restore flags.",
+      "notes": {
+        "04D8F7": "Keep a negative target in the second case.",
+        "04D8F9": "Two-complement negation.",
+        "04D8FD": "Only the target changes."
+      }
+    },
+    {
+      "at": "04D900",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from sign selection.",
+      "notes": {
+        "04D900": "Caller flags restored."
+      }
+    },
+    {
+      "at": "04D8CA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare speed and target using the N bit of their difference.",
+      "notes": {
+        "04D8D1": "Negative difference takes the addition path.",
+        "04D8D4": "A difference of zero also subtracts eight.",
+        "04D8D7": "Rejoin for the common store."
+      }
+    },
+    {
+      "at": "04D8D9",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Increment if below and store on both paths.",
+      "notes": {
+        "04D8DA": "Add eight without clamping.",
+        "04D8DD": "A fixed target therefore permits a two-value oscillation."
+      }
+    },
+    {
+      "at": "04D8E0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the velocity step.",
+      "notes": {
+        "04D8E0": "Return with original widths."
+      }
+    },
+    {
+      "at": "00DA02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract signed 8.8 vertical speed from 16.8 Y.",
+      "notes": {
+        "00DA08": "Subtract from fraction and low integer byte together.",
+        "00DA10": "Branch on speed sign with borrow preserved.",
+        "00DA14": "For nonnegative speed subtract the borrow from Y high."
+      }
+    },
+    {
+      "at": "00DA19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after nonnegative movement.",
+      "notes": {
+        "00DA19": "Y complete."
+      }
+    },
+    {
+      "at": "00DA1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed moves downward.",
+      "notes": {
+        "00DA1C": "Include the negative sign extension in the final subtraction."
+      }
+    },
+    {
+      "at": "00DA21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative movement.",
+      "notes": {
+        "00DA21": "Y complete."
+      }
+    },
+    {
+      "at": "04D901",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the upper bound for nonnegative velocity, including zero.",
+      "notes": {
+        "04D906": "Negative speed selects the other bound.",
+        "04D90A": "Compare integer Y to +$0C as an unsigned word.",
+        "04D90E": "Strictly below the numeric top sets carry.",
+        "04D910": "Equality survives."
+      }
+    },
+    {
+      "at": "04D912",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Test the lower bound for negative velocity.",
+      "notes": {
+        "04D914": "Compare integer Y to +$1A.",
+        "04D918": "Equality survives.",
+        "04D91A": "A value above the bottom coordinate sets carry."
+      }
+    },
+    {
+      "at": "04D91D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "In range.",
+      "notes": {
+        "04D91D": "Return carry clear."
+      }
+    },
+    {
+      "at": "04D920",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Out of range.",
+      "notes": {
+        "04D920": "Restore caller flags before replacing carry."
+      }
+    },
+    {
+      "at": "04D921",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal retirement.",
+      "notes": {
+        "04D921": "Return carry set."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check receiver and weapon eligibility, then enter the resolver on first overlap.",
+      "notes": {
+        "08D79E": "Remove previous hit flag.",
+        "08D7A2": "Zero low HP bypasses the scan.",
+        "08D7A6": "Nonzero inhibit bypasses it too.",
+        "08D7AA": "Zero previous visibility rejects contact.",
+        "08D7AC": "Start with weapon slot $10D8.",
+        "08D7B9": "Skip an inhibited candidate.",
+        "08D7BB": "Use receiver and weapon rectangle words.",
+        "08D7C1": "Resolve the first eligible overlap."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through the weapon pool.",
+      "notes": {
+        "08D7C7": "Next slot is $40 bytes away.",
+        "08D7CB": "Stop before the start of the projectile pool.",
+        "08D7D2": "Return zero on a miss."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver with a null rectangle fails.",
+      "notes": {
+        "08D866": "Load this projectile rectangle from +$20."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Candidate with a null rectangle fails.",
+      "notes": {
+        "08D86D": "Load the candidate rectangle from the slot addressed by X."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon interaction selects a response row from receiver class.",
+      "notes": {
+        "08DA9D": "Save the weapon slot.",
+        "08DAA3": "Use the candidate ID byte.",
+        "08DAB4": "Mask receiver class to a byte.",
+        "08DAB9": "Class three selects the displacement $0124 at $06:F3AA.",
+        "08DABD": "Add candidate ID to that displacement.",
+        "08DACE": "Initialize the returned result to one.",
+        "08DAD4": "Read response entry.",
+        "08DADF": "High-bit entries use special handlers."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary response can return zero without retiring this projectile.",
+      "notes": {
+        "08DAE9": "A zero response clears the result byte.",
+        "08DB02": "Subtract ordinary response from the low seven bits.",
+        "08DB07": "A depleted receiver takes the zero-HP path.",
+        "08DB26": "Rejoin the common hit tail."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Record depletion and set the hit flag.",
+      "notes": {
+        "08DB28": "Clear low HP.",
+        "08DB2C": "Set result $FF.",
+        "08DB36": "Mark receiver bit 7 before resolving the effect position."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Return the saved response byte after position processing.",
+      "notes": {
+        "08DB54": "Save the primary response first.",
+        "08DB5D": "Compute the shared contact position.",
+        "08DB75": "A secondary flag can set overflow.",
+        "08DB77": "Final PLA sets Z from the primary response tested by the projectile."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Build the request from the current projectile coordinates.",
+      "notes": {
+        "08E0F3": "Send control request $23.",
+        "08E0FB": "Stage X.",
+        "08E100": "Stage Y.",
+        "08E106": "Pass low byte $08 and high byte $05 to the effect initializer.",
+        "08E109": "Join the short-effect allocator."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "A full effect pool skips creation and still returns to projectile retirement.",
+      "notes": {
+        "08E0C3": "Request a $20-byte type 1 record.",
+        "08E0C7": "Skip all writes on failure.",
+        "08E0CE": "Effect ID $02.",
+        "08E0D4": "Set effect +$16 from $08.",
+        "08E0DA": "Parameter $05.",
+        "08E0EB": "Copy the integer Y."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the effect request.",
+      "notes": {
+        "08E0EF": "Return to the projectile release instruction."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release without clearing positions or bounds.",
+      "notes": {
+        "00DB5E": "Zero header, substate pair and status pair only.",
+        "00DB64": "Upper bound at +$0C can persist beyond release."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the active slot even when visibility changes.",
+      "notes": {
+        "00D865": "Accept X relative to camera in [-32,288).",
+        "00D874": "Accept Y in [-16,240).",
+        "00D87B": "Outside clears status, leaving the header intact."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Inside the visibility window.",
+      "notes": {
+        "00D882": "Inside sets $81.",
+        "00D88C": "Continue through the presentation directory."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocator used by both producers.",
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB24": "Zero header word yields the current slot.",
+        "00DB28": "Advance $40.",
+        "00DB2C": "Eight slots before exclusive end $1518.",
+        "00DB33": "Failure returns A=1."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set Z and return byte A and word X."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Parent is in the independent type 1 directory.",
+      "notes": {
+        "80D018": "Load type 1 ID.",
+        "80D01C": "Near call indexed by twice ID."
+      }
+    },
+    {
+      "at": "80F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $1B parent bridge.",
+      "notes": {
+        "80F75E": "Call the stage controller in bank $29."
+      }
+    },
+    {
+      "at": "29CFDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent primary dispatch.",
+      "notes": {
+        "29CFDF": "Byte offset in the parent state table."
+      }
+    },
+    {
+      "at": "29CFE6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prevent another active controller of the same type.",
+      "notes": {
+        "29CFE6": "Count other type 1 slots matching +$0A.",
+        "29CFEC": "Only zero permits startup.",
+        "29CFEE": "Release duplicate with the placement-aware helper."
+      }
+    },
+    {
+      "at": "29CFF2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Read a nine-byte weather record by placement parameter.",
+      "notes": {
+        "29CFF7": "Seed the first interval with ten.",
+        "29D001": "Initialize spawn delay to one.",
+        "29D005": "Store selected profile globally.",
+        "29D00C": "Multiply parameter by nine.",
+        "29D00F": "Read mode byte from $06:E9D9 + 9*p.",
+        "29D012": "Store the parent secondary offset.",
+        "29D014": "First phase is offset zero."
+      }
+    },
+    {
+      "at": "29D01B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "An out-of-range parent clears the force before release.",
+      "notes": {
+        "29D01B": "Check player against expanded X and exact Y ranges.",
+        "29D020": "Clear global force, leaving existing projectiles with their last targets.",
+        "29D023": "Clean up the two parent links.",
+        "29D029": "Release the parent."
+      }
+    },
+    {
+      "at": "29D02D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weather pattern by profile.",
+      "notes": {
+        "29D02F": "Profile zero uses offset 0, profiles one to three use offset 4."
+      }
+    },
+    {
+      "at": "29D038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed upward cycle.",
+      "notes": {
+        "29D03A": "Dispatch by parent +$03."
+      }
+    },
+    {
+      "at": "29D042",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the upward producer after one linked request.",
+      "notes": {
+        "29D044": "Attempt the parent side allocation.",
+        "29D049": "Offset two on next invocation."
+      }
+    },
+    {
+      "at": "29D04C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed downward cycle.",
+      "notes": {
+        "29D04E": "This pattern exists even though no matched placement selects mode 2."
+      }
+    },
+    {
+      "at": "29D056",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the downward producer.",
+      "notes": {
+        "29D058": "Attempt the parent side allocation.",
+        "29D05D": "Offset two on next invocation."
+      }
+    },
+    {
+      "at": "29D060",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternating cycle decrements its word timer before dispatch.",
+      "notes": {
+        "29D064": "Decrement the phase timer.",
+        "29D068": "At zero change phase instead of producing this update.",
+        "29D06C": "Nonzero selects the current phase."
+      }
+    },
+    {
+      "at": "29D070",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "On expiry advance by two and wrap at eight.",
+      "notes": {
+        "29D070": "Release tracked side allocations.",
+        "29D082": "Store new phase.",
+        "29D086": "Entering upward and downward phases takes separate request paths."
+      }
+    },
+    {
+      "at": "29D08E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entering upward phase.",
+      "notes": {
+        "29D08E": "Parameter $1C."
+      }
+    },
+    {
+      "at": "29D092",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Entering downward or completing a phase change.",
+      "notes": {
+        "29D092": "Parameter $1D.",
+        "29D094": "Request the side allocations.",
+        "29D09B": "Timers by phase are 600,300,600,300. The next expiry consumes the last visit.",
+        "29D09E": "Store the word interval."
+      }
+    },
+    {
+      "at": "29D0AB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set upward force before the spawn delay expires.",
+      "notes": {
+        "29D0AD": "Write one to $1F53.",
+        "29D0B5": "Apply the player-range check for the secondary setting.",
+        "29D0B8": "Decrement the shared byte delay.",
+        "29D0BC": "A nonzero result ends the phase visit."
+      }
+    },
+    {
+      "at": "29D0BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the number of sibling effects before rerolling delay.",
+      "notes": {
+        "29D0BF": "Carry set at 32 or more type 1 ID $1A objects.",
+        "29D0C4": "Delay stays zero on rejection, so the next decrement wraps."
+      }
+    },
+    {
+      "at": "29D0C5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Only low random bits 00 request the projectile.",
+      "notes": {
+        "29D0C5": "Advance random state for the delay.",
+        "29D0CC": "Reload 1 through 32 before allocation.",
+        "29D0CE": "New random value selects pool.",
+        "29D0D4": "Zero branches to ID $0A.",
+        "29D0E1": "Other values request the short sibling.",
+        "29D0E9": "Type 1 selector $1A.",
+        "29D0EC": "Both paths share placement code."
+      }
+    },
+    {
+      "at": "29D0EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Upward allocation request.",
+      "notes": {
+        "29D0EE": "Request the $1318 pool. X returns at word width."
+      }
+    },
+    {
+      "at": "29D0F2",
+      "count": 40,
+      "m": 8,
+      "x": 16,
+      "role": "Sample X inside the selected profile on success.",
+      "notes": {
+        "29D0F2": "No free slot, return with the new delay already loaded.",
+        "29D0F6": "Store projectile ID $0A.",
+        "29D0F9": "Reset subtype to zero.",
+        "29D0FB": "Activate.",
+        "29D104": "Clear all three state offsets.",
+        "29D10B": "Projectile parameter is $80.",
+        "29D11B": "Y takes the profile offset, nine times parameter.",
+        "29D11C": "Advance random state on every retry.",
+        "29D128": "Even delta from -256 through 254.",
+        "29D132": "Add player X.",
+        "29D138": "Retry below left.",
+        "29D13D": "Retry at or beyond right.",
+        "29D13F": "Accepted X.",
+        "29D145": "Start at bottom.",
+        "29D148": "Also store bottom in +$1A.",
+        "29D14E": "Correctly index the top store by child slot X."
+      }
+    },
+    {
+      "at": "29D151",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from upward allocation.",
+      "notes": {
+        "29D151": "Success uses word A and X. Failure reaches the same RTS with byte A."
+      }
+    },
+    {
+      "at": "29D152",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set downward force before delay testing.",
+      "notes": {
+        "29D154": "Set weather to two.",
+        "29D15C": "Apply the secondary setting.",
+        "29D15F": "Same byte countdown."
+      }
+    },
+    {
+      "at": "29D164",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Downward sibling cap.",
+      "notes": {
+        "29D164": "Same 32-object check before reloading delay.",
+        "29D169": "Rejection returns with zero delay."
+      }
+    },
+    {
+      "at": "29D16A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose projectile or sibling after reloading delay.",
+      "notes": {
+        "29D16A": "Advance random state.",
+        "29D171": "Delay 1 through 32.",
+        "29D173": "Advance again to choose pool.",
+        "29D179": "Low bits 00 choose the projectile.",
+        "29D186": "Otherwise allocate the sibling.",
+        "29D18E": "Type 1 selector $1A.",
+        "29D191": "Share coordinate setup."
+      }
+    },
+    {
+      "at": "29D193",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Downward allocation request.",
+      "notes": {
+        "29D193": "Request a projectile. X returns at word width."
+      }
+    },
+    {
+      "at": "29D197",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Downward projectile path uses different indexing for one bound.",
+      "notes": {
+        "29D197": "On exhaustion skip initialization.",
+        "29D19B": "ID $0A.",
+        "29D19E": "Clear subtype.",
+        "29D1A0": "Activate slot.",
+        "29D1A9": "Clear dispatch offsets.",
+        "29D1AE": "Projectile parameter is zero.",
+        "29D1BE": "Y holds 9*p while X holds the allocated slot.",
+        "29D1BF": "Reroll until X is in range.",
+        "29D1CB": "Even delta in [-256,254].",
+        "29D1D5": "Add player X.",
+        "29D1E0": "Right boundary is excluded.",
+        "29D1E2": "Write accepted X.",
+        "29D1E8": "Start at top.",
+        "29D1EB": "Opcode $99 indexes by Y. For the alternating profiles this writes $0015, $001E or $0027, leaving child +$0C unchanged.",
+        "29D1F1": "Bottom bound uses the child index X."
+      }
+    },
+    {
+      "at": "29D1F4",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from downward allocation.",
+      "notes": {
+        "29D1F4": "Success uses word A and X. Failure reaches the same RTS with byte A."
+      }
+    },
+    {
+      "at": "29D1F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Neutral intervals leave existing projectiles moving.",
+      "notes": {
+        "29D1F5": "Clear applied weather.",
+        "29D1FD": "Continue with the secondary setting."
+      }
+    },
+    {
+      "at": "29D25A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Parent range check with DBR $06 profile data.",
+      "notes": {
+        "29D26C": "Y is nine times profile.",
+        "29D273": "Player X plus 192 must reach the left edge.",
+        "29D27B": "The successful compare supplied carry, giving player X minus 192.",
+        "29D281": "Retire at or beyond right with that adjusted value.",
+        "29D286": "Top is inclusive.",
+        "29D28E": "Bottom is exclusive."
+      }
+    },
+    {
+      "at": "29D293",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "In range return.",
+      "notes": {
+        "29D293": "Clear carry."
+      }
+    },
+    {
+      "at": "29D295",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore flags on failure.",
+      "notes": {
+        "29D295": "Restore widths."
+      }
+    },
+    {
+      "at": "29D296",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside profile.",
+      "notes": {
+        "29D296": "Set carry."
+      }
+    },
+    {
+      "at": "29D2C9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily substitute the sibling ID to count short effects.",
+      "notes": {
+        "29D2CD": "Search for type 1 ID $1A.",
+        "29D2CF": "Count matching slots as a byte displacement.",
+        "29D2D5": "Restore parent ID $1B.",
+        "29D2D7": "Y at least $40 means at least 32 siblings."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied type 1 entries by ID.",
+      "notes": {
+        "08DEB9": "Search from $1818.",
+        "08DEC6": "Compare with the caller ID.",
+        "08DECD": "Record a matching slot in scratch.",
+        "08DED7": "Exclude the caller itself from the count.",
+        "08DED9": "Increment Y twice per retained slot.",
+        "08DEE1": "Exclusive end $1D18."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active low header in the $40-byte projectile pool.",
+      "refs": [
+        "80D162",
+        "00DB21",
+        "29D0FB",
+        "29D1A0",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset, zero on creation then two.",
+      "refs": [
+        "29D0FE",
+        "29D1A3",
+        "02D922",
+        "02D982"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Cleared subordinate bytes, no secondary dispatch observed.",
+      "refs": [
+        "02D984",
+        "02D986",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Accepted integer X around player X. This controller has no horizontal integration.",
+      "refs": [
+        "29D13F",
+        "29D1E2",
+        "80D1AC"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and integer Y. Producers set only the integer word.",
+      "refs": [
+        "29D145",
+        "29D1E8",
+        "00DA08",
+        "00DA16",
+        "00DA1E"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $0A in the independent $FA37 pool.",
+      "refs": [
+        "29D0F6",
+        "29D19B",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects bottom start at rest or top start with doubled negative speed.",
+      "refs": [
+        "29D10B",
+        "29D1AE",
+        "02D941"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Top for nonnegative speed. Explicitly set by the upward producer only.",
+      "refs": [
+        "29D14E",
+        "29D1EB",
+        "04D90A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility after clearing bit 7. A zero byte suppresses weapon resolution.",
+      "refs": [
+        "80D1B8",
+        "08D7A8",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied from $7F833A on admission.",
+      "refs": [
+        "02D95E",
+        "02D962"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation dispatch offset two.",
+      "refs": [
+        "02D970",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Initialization selector $3B.",
+      "refs": [
+        "02D966"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied from $7F823A on admission.",
+      "refs": [
+        "02D958",
+        "02D95C"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Bottom coordinate for negative velocity. Both producers set it.",
+      "refs": [
+        "29D148",
+        "29D1F1",
+        "04D914"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Current signed 8.8 velocity, positive upward. Step by eight before integration.",
+      "refs": [
+        "02D93D",
+        "02D94F",
+        "04D8DD",
+        "00DA08",
+        "04D904"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Target signed speed. Weather changes its sign and preserves magnitude.",
+      "refs": [
+        "02D93B",
+        "02D94D",
+        "04D8FD",
+        "04D8CF"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle word $DED4 with data bank $06.",
+      "refs": [
+        "02D954",
+        "08D866"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer X then Y captured by normal dispatch. Alternate dispatch starts after this snapshot.",
+      "refs": [
+        "80D1AE",
+        "80D1B2",
+        "80D18A"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Initialized to one. No player-contact call seen on the two entry paths.",
+      "refs": [
+        "02D976"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "One initial HP, bit 7 flagged by the ordinary weapon resolver and stripped on next scan.",
+      "refs": [
+        "02D97A",
+        "08D79E",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Class three for the weapon response table.",
+      "refs": [
+        "02D97E",
+        "08DAB2",
+        "08DAB9"
+      ]
+    },
+    {
+      "base": "Slot direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses weapon testing.",
+      "refs": [
+        "02D972",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Weather force. Zero holds the previous target, one requests upward and two requests downward.",
+      "refs": [
+        "04D8E4",
+        "29D0AD",
+        "29D154",
+        "29D1F5",
+        "29D020"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Parent profile selected by the stage parameter.",
+      "refs": [
+        "29D003",
+        "29D005"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X used for range tests and random placement.",
+      "refs": [
+        "29D26F",
+        "29D12E",
+        "29D1D1"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y tested against the parent profile.",
+      "refs": [
+        "29D283"
+      ]
+    },
+    {
+      "base": "Type 1 parent $1B",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode byte from a nine-byte profile.",
+      "refs": [
+        "29D012",
+        "29D02D"
+      ]
+    },
+    {
+      "base": "Type 1 parent $1B",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase offset in the selected code table.",
+      "refs": [
+        "29D014",
+        "29D06A",
+        "29D082"
+      ]
+    },
+    {
+      "base": "Type 1 parent $1B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Stage 01 placements 12,19,43 use profile 0. Placements 74,101,113,122,135 use 2,1,3,1,2 respectively.",
+      "refs": [
+        "29D003",
+        "29D00C",
+        "29D110",
+        "29D1B3"
+      ]
+    },
+    {
+      "base": "Type 1 parent $1B",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Spawn delay starts at one, decremented in active phases. The effect cap check precedes reload.",
+      "refs": [
+        "29D001",
+        "29D0B8",
+        "29D0CC",
+        "29D15F",
+        "29D171"
+      ]
+    },
+    {
+      "base": "Type 1 parent $1B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Alternating timer starts at ten and decrements before phase work.",
+      "refs": [
+        "29CFF7",
+        "29D064",
+        "29D09E"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$E9D9 + 9*p",
+      "size": 9,
+      "meaning": "Mode, then four little-endian words left, right, top and bottom. Rows are (0,928,1728,792,960), (4,3616,4128,1040,1504), (4,3424,4224,1528,1744), (4,3872,4064,1824,2016).",
+      "refs": [
+        "29D00F",
+        "29D135",
+        "29D13A",
+        "29D14B",
+        "29D142"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D927",
+      "width": 2,
+      "bank": "02",
+      "target": "02D92B",
+      "use": "02D924",
+      "meaning": "Bank 02 word at byte offset 0 selects projectile admission."
+    },
+    {
+      "at": "02D929",
+      "width": 2,
+      "bank": "02",
+      "target": "02D989",
+      "use": "02D924",
+      "meaning": "Bank 02 word at byte offset 2 selects weather-driven vertical motion and contact."
+    },
+    {
+      "at": "02D952",
+      "width": 2,
+      "bank": "06",
+      "target": "06DED4",
+      "use": "02D951",
+      "meaning": "Immediate word passed to +$20. The four descriptor bytes encode center (0,0) and half extents (8,8) under DBR $06."
+    },
+    {
+      "at": "80F687",
+      "width": 2,
+      "bank": "80",
+      "target": "80F759",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $1A sibling bridge at $F653 + $34."
+    },
+    {
+      "at": "80F689",
+      "width": 2,
+      "bank": "80",
+      "target": "80F75E",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $1B weather producer bridge at $F653 + $36."
+    },
+    {
+      "at": "29CFE2",
+      "width": 2,
+      "bank": "29",
+      "target": "29CFE6",
+      "use": "29CFDF",
+      "meaning": "Bank 29 word at byte offset 0 selects parent initialization."
+    },
+    {
+      "at": "29CFE4",
+      "width": 2,
+      "bank": "29",
+      "target": "29D01B",
+      "use": "29CFDF",
+      "meaning": "Bank 29 word at byte offset 2 selects parent update."
+    },
+    {
+      "at": "29D032",
+      "width": 2,
+      "bank": "29",
+      "target": "29D038",
+      "use": "29D02F",
+      "meaning": "Bank 29 word at byte offset 0 selects fixed upward cycle."
+    },
+    {
+      "at": "29D034",
+      "width": 2,
+      "bank": "29",
+      "target": "29D04C",
+      "use": "29D02F",
+      "meaning": "Bank 29 word at byte offset 2 selects fixed downward cycle available in code."
+    },
+    {
+      "at": "29D036",
+      "width": 2,
+      "bank": "29",
+      "target": "29D060",
+      "use": "29D02F",
+      "meaning": "Bank 29 word at byte offset 4 selects alternating cycle."
+    },
+    {
+      "at": "29D03E",
+      "width": 2,
+      "bank": "29",
+      "target": "29D042",
+      "use": "29D03A",
+      "meaning": "Bank 29 word at byte offset 0 selects initial request $1C."
+    },
+    {
+      "at": "29D040",
+      "width": 2,
+      "bank": "29",
+      "target": "29D0AB",
+      "use": "29D03A",
+      "meaning": "Bank 29 word at byte offset 2 selects upward producer."
+    },
+    {
+      "at": "29D052",
+      "width": 2,
+      "bank": "29",
+      "target": "29D056",
+      "use": "29D04E",
+      "meaning": "Bank 29 word at byte offset 0 selects initial request $1D."
+    },
+    {
+      "at": "29D054",
+      "width": 2,
+      "bank": "29",
+      "target": "29D152",
+      "use": "29D04E",
+      "meaning": "Bank 29 word at byte offset 2 selects downward producer."
+    },
+    {
+      "at": "29D0A3",
+      "width": 2,
+      "bank": "29",
+      "target": "29D1F5",
+      "use": "29D06C",
+      "meaning": "Bank 29 word at byte offset 0 selects neutral interval."
+    },
+    {
+      "at": "29D0A5",
+      "width": 2,
+      "bank": "29",
+      "target": "29D0AB",
+      "use": "29D06C",
+      "meaning": "Bank 29 word at byte offset 2 selects upward producer."
+    },
+    {
+      "at": "29D0A7",
+      "width": 2,
+      "bank": "29",
+      "target": "29D1F5",
+      "use": "29D06C",
+      "meaning": "Bank 29 word at byte offset 4 selects neutral interval."
+    },
+    {
+      "at": "29D0A9",
+      "width": 2,
+      "bank": "29",
+      "target": "29D152",
+      "use": "29D06C",
+      "meaning": "Bank 29 word at byte offset 6 selects downward producer."
+    },
+    {
+      "at": "29D010",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9D9",
+      "use": "29D00F",
+      "meaning": "Profile mode, stride nine bytes under normal DBR $06."
+    },
+    {
+      "at": "29D09C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9FD",
+      "use": "29D09B",
+      "meaning": "Four word intervals indexed by phase under normal DBR $06."
+    },
+    {
+      "at": "29D136",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DA",
+      "use": "29D135",
+      "meaning": "Left inclusive under normal DBR $06."
+    },
+    {
+      "at": "29D13B",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DC",
+      "use": "29D13A",
+      "meaning": "Right exclusive under normal DBR $06."
+    },
+    {
+      "at": "29D143",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9E0",
+      "use": "29D142",
+      "meaning": "Bottom under normal DBR $06."
+    },
+    {
+      "at": "29D14C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DE",
+      "use": "29D14B",
+      "meaning": "Top under normal DBR $06."
+    },
+    {
+      "at": "29D1D9",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DA",
+      "use": "29D1D8",
+      "meaning": "Left inclusive under normal DBR $06."
+    },
+    {
+      "at": "29D1DE",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DC",
+      "use": "29D1DD",
+      "meaning": "Right exclusive under normal DBR $06."
+    },
+    {
+      "at": "29D1E6",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9DE",
+      "use": "29D1E5",
+      "meaning": "Top under normal DBR $06."
+    },
+    {
+      "at": "29D1EF",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9E0",
+      "use": "29D1EE",
+      "meaning": "Bottom under normal DBR $06."
+    },
+    {
+      "at": "80D167",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1AA",
+      "use": "80D166",
+      "meaning": "Take the normal snapshot path."
+    },
+    {
+      "at": "80D18B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1B4",
+      "use": "80D18A",
+      "meaning": "Start at the common status and ID logic."
+    },
+    {
+      "at": "80D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D193",
+      "meaning": "Refresh visibility when the prior status is negative."
+    },
+    {
+      "at": "80FACB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D922",
+      "use": "80FACA",
+      "meaning": "Call bank $02 with direct page still on the projectile."
+    },
+    {
+      "at": "02D92C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02D92B",
+      "meaning": "Advance random state once."
+    },
+    {
+      "at": "02D96B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "02D96A",
+      "meaning": "Initialize sequence zero."
+    },
+    {
+      "at": "02D98A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "02D989",
+      "meaning": "Adjust sign of target from applied weather."
+    },
+    {
+      "at": "02D98E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CA",
+      "use": "02D98D",
+      "meaning": "Step the velocity toward or through its target."
+    },
+    {
+      "at": "02D992",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "02D991",
+      "meaning": "Integrate Y only."
+    },
+    {
+      "at": "02D996",
+      "width": 3,
+      "bank": "04",
+      "target": "04D901",
+      "use": "02D995",
+      "meaning": "Compare the new integer Y to the bound for the current direction."
+    },
+    {
+      "at": "02D99C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02D99B",
+      "meaning": "Scan eligible weapon slots using the existing visibility latch."
+    },
+    {
+      "at": "02D9A2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02D9A1",
+      "meaning": "Zero result refreshes visibility and keeps the slot."
+    },
+    {
+      "at": "02D9A6",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "02D9A5",
+      "meaning": "Request secondary effect before release."
+    },
+    {
+      "at": "02D9AA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02D9A9",
+      "meaning": "Both exits clear the header without following +$0C as a placement pointer."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Use receiver and weapon rectangle words."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Resolve the first eligible overlap."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Compute the shared contact position."
+    },
+    {
+      "at": "08E0F4",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08E0F3",
+      "meaning": "Send control request $23."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Request a $20-byte type 1 record."
+    },
+    {
+      "at": "80F75F",
+      "width": 3,
+      "bank": "29",
+      "target": "29CFDD",
+      "use": "80F75E",
+      "meaning": "Call the stage controller in bank $29."
+    },
+    {
+      "at": "29CFE7",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "29CFE6",
+      "meaning": "Count other type 1 slots matching +$0A."
+    },
+    {
+      "at": "29CFEF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "29CFEE",
+      "meaning": "Release duplicate with the placement-aware helper."
+    },
+    {
+      "at": "29D01C",
+      "width": 2,
+      "bank": "29",
+      "target": "29D25A",
+      "use": "29D01B",
+      "meaning": "Check player against expanded X and exact Y ranges."
+    },
+    {
+      "at": "29D024",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D023",
+      "meaning": "Clean up the two parent links."
+    },
+    {
+      "at": "29D02A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "29D029",
+      "meaning": "Release the parent."
+    },
+    {
+      "at": "29D045",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D044",
+      "meaning": "Attempt the parent side allocation."
+    },
+    {
+      "at": "29D059",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D058",
+      "meaning": "Attempt the parent side allocation."
+    },
+    {
+      "at": "29D071",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D070",
+      "meaning": "Release tracked side allocations."
+    },
+    {
+      "at": "29D095",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D094",
+      "meaning": "Request the side allocations."
+    },
+    {
+      "at": "29D0B6",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D0B5",
+      "meaning": "Apply the player-range check for the secondary setting."
+    },
+    {
+      "at": "29D0C0",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2C9",
+      "use": "29D0BF",
+      "meaning": "Carry set at 32 or more type 1 ID $1A objects."
+    },
+    {
+      "at": "29D0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D0C5",
+      "meaning": "Advance random state for the delay."
+    },
+    {
+      "at": "29D0CF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D0CE",
+      "meaning": "New random value selects pool."
+    },
+    {
+      "at": "29D0E2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29D0E1",
+      "meaning": "Other values request the short sibling."
+    },
+    {
+      "at": "29D0EF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29D0EE",
+      "meaning": "Request the $1318 pool. X returns at word width."
+    },
+    {
+      "at": "29D11D",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D11C",
+      "meaning": "Advance random state on every retry."
+    },
+    {
+      "at": "29D15D",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D15C",
+      "meaning": "Apply the secondary setting."
+    },
+    {
+      "at": "29D165",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2C9",
+      "use": "29D164",
+      "meaning": "Same 32-object check before reloading delay."
+    },
+    {
+      "at": "29D16B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D16A",
+      "meaning": "Advance random state."
+    },
+    {
+      "at": "29D174",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D173",
+      "meaning": "Advance again to choose pool."
+    },
+    {
+      "at": "29D187",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "29D186",
+      "meaning": "Otherwise allocate the sibling."
+    },
+    {
+      "at": "29D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "29D193",
+      "meaning": "Request a projectile. X returns at word width."
+    },
+    {
+      "at": "29D1C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "29D1BF",
+      "meaning": "Reroll until X is in range."
+    },
+    {
+      "at": "29D1FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D1FD",
+      "meaning": "Continue with the secondary setting."
+    },
+    {
+      "at": "29D2D0",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "29D2CF",
+      "meaning": "Count matching slots as a byte displacement."
+    },
+    {
+      "at": "80FA4B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FACA",
+      "use": "80D1BE",
+      "meaning": "Selector $0A at twice its ID in the bank $80 directory based at $FA37."
+    }
+  ],
+  "gaps": [
+    "The WRAM alias and ROM data tables assume normal DBR $06 as seen at $00:803B. No runtime capture was made. In particular, values inherited in the fraction bytes and in downward-spawn +$0C have not been established.",
+    "The two producers and associated placements give a concrete path to this selector. Other producers are not excluded. The phase changes in specific play sessions, and how often any shot survives a reversal to read its old upper bound, remain unmeasured.",
+    "The weapon resolver can choose special handlers. Only the shared checks and return convention are documented here. A nonzero return is the observed condition for this selector, independent of the low HP bits."
+  ]
+}

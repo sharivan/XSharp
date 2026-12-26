@@ -1,0 +1,1028 @@
+{
+  "id": "x1-actor-5c",
+  "game": "X1",
+  "title": "Capsule hologram and portrait ownership",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No family 3 placement has ID $5C. A capsule body ($4D) allocates the world hologram with parameter zero at body X and body Y + 10. The hologram attempts a second enemy allocation for its portrait with parameter one at camera left + 192 and top + 56. Both advance the caller state before attempting allocation. Neither retries on pool exhaustion. Each also runs independently of the smaller $2A window record. The portrait responds to the text visibility byte. The world actor waits for visibility, then checks the printing bit and gates mouth animation on task status. Its terminal animation releases the player and restores camera requests from the body's saved words. Actual removal uses the following dispatch.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/x1-capsule-acquisition.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "XSharp/Engine/Players/X1ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X1.cs",
+    "XSharp/Engine/Entities/HUD/X1CapsuleDialogueHUD.cs",
+    "XSharp/Engine/Entities/HUD/X1CapsulePortraitHUD.cs",
+    "XSharp.Tests/X1CapsuleHologramTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch with D at a 64-byte enemy slot.",
+      "notes": {
+        "80D558": "Double the ID to obtain a word-table offset.",
+        "80D55A": "The program-bank word at $80:F9AB selects the $5C bridge."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FB93",
+      "m": 8,
+      "x": 8,
+      "role": "World and portrait bridge.",
+      "notes": {
+        "80FB93": "Enter bank $88 with byte registers.",
+        "80FB97": "Return to the iterator. World initialization exits with word A, which this RTS does not consume."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FB48",
+      "m": 8,
+      "x": 8,
+      "role": "Related capsule body bridge.",
+      "notes": {
+        "80FB48": "The same enemy table routes ID $4D to the producer."
+      },
+      "count": 2
+    },
+    {
+      "at": "87CA7B",
+      "m": 8,
+      "x": 8,
+      "role": "Select the capsule's primary phase.",
+      "notes": {
+        "87CA7D": "The active offset 2 reaches $CB16."
+      },
+      "count": 2
+    },
+    {
+      "at": "87CB53",
+      "m": 8,
+      "x": 8,
+      "role": "Inside the active body path, dispatch its scene state.",
+      "notes": {
+        "87CB55": "State 2 waits for contact. State 4 can open and allocate the hologram.",
+        "87CB58": "Process the body's pending update.",
+        "87CB5C": "Exit through the shared presentation service."
+      },
+      "count": 4
+    },
+    {
+      "at": "87CBBB",
+      "m": 8,
+      "x": 8,
+      "role": "The capsule captures camera bounds before requesting scene movement.",
+      "notes": {
+        "87CBBD": "Skip the one-time script setup once initialized.",
+        "87CBBF": "Latch initialization.",
+        "87CBC3": "Set the waiting script.",
+        "87CBC9": "Install the low contact pointer byte.",
+        "87CBCD": "Complete pointer $D336.",
+        "87CBCF": "Run shared contact handling.",
+        "87CBD3": "No result skips the scene and camera changes.",
+        "87CBD7": "Issue the entry control request.",
+        "87CBDD": "Select secondary phase 4.",
+        "87CBDF": "Reset the opening step.",
+        "87CBE1": "Set the scene gate.",
+        "87CBE4": "Request player scene control.",
+        "87CBED": "Save $1E56 as camera word 0.",
+        "87CBF4": "Save $1E58 as word 1.",
+        "87CBFB": "Save $1E5A as word 2.",
+        "87CC02": "Save $1E5C as word 3.",
+        "87CC0F": "Stage times four indexes word pairs at $86:D3A1.",
+        "87CC12": "A zero first word skips all four target writes.",
+        "87CC14": "Set the first horizontal request.",
+        "87CC17": "Set the other horizontal request to the same value.",
+        "87CC1D": "Use the second table word for the first vertical request.",
+        "87CC20": "Duplicate it into the other vertical request.",
+        "87CC25": "Advance the body script."
+      },
+      "count": 42
+    },
+    {
+      "at": "87CC2A",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three body opening steps.",
+      "notes": {
+        "87CC2C": "Offsets 0, 2 and 4 dispatch via bank $87."
+      },
+      "count": 2
+    },
+    {
+      "at": "87CC35",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for stationary scroll when the stage supplies a camera target.",
+      "notes": {
+        "87CC43": "Zero bypasses the scroll wait.",
+        "87CC4B": "A change in camera X defers opening.",
+        "87CC53": "Both current scroll words must equal their prior samples. No comparison against the target is made here.",
+        "87CC55": "Return to byte A for the waiting path."
+      },
+      "count": 16
+    },
+    {
+      "at": "87CC58",
+      "m": 16,
+      "x": 8,
+      "role": "Admit the opening script on the next pass.",
+      "notes": {
+        "87CC5C": "Set the body opening step to 2.",
+        "87CC5E": "Clear the scene gate."
+      },
+      "count": 5
+    },
+    {
+      "at": "87CC62",
+      "m": 8,
+      "x": 8,
+      "role": "Start the opening script and attempt one world actor reservation on its terminal bit.",
+      "notes": {
+        "87CC64": "Use step 4 on later visits.",
+        "87CC68": "Send the opening command.",
+        "87CC6E": "Select script 1 and fall into the first flag test.",
+        "87CC74": "A clear bit 7 advances the script once.",
+        "87CC78": "Set the body state to 6 before allocation.",
+        "87CC7A": "Reset its local step.",
+        "87CC7C": "Tail-call the allocator. Exhaustion does not restore phase 4."
+      },
+      "count": 12
+    },
+    {
+      "at": "87CC7F",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the opening animation.",
+      "notes": {
+        "87CC7F": "Advance only on the nonterminal branch."
+      },
+      "count": 2
+    },
+    {
+      "at": "87CFEA",
+      "m": 8,
+      "x": 8,
+      "role": "Request a world hologram slot.",
+      "notes": {
+        "87CFEA": "The first free word in fifteen $40-byte slots starting at $0E68 returns Z set and word X."
+      },
+      "count": 1
+    },
+    {
+      "at": "87CFEE",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the world variant only on success.",
+      "notes": {
+        "87CFEE": "If full skip all child writes.",
+        "87CFF0": "Activate the selected slot.",
+        "87CFF5": "Install ID $5C.",
+        "87CFFA": "Copy parent flags, subject to subsequent shared initialization.",
+        "87CFFD": "Clear the parameter for world mode.",
+        "87D004": "Add 10 to integer body Y.",
+        "87D007": "Store child integer Y.",
+        "87D00C": "Use the body's integer X unchanged.",
+        "87D00F": "Normalize both success and failure paths to byte widths."
+      },
+      "count": 15
+    },
+    {
+      "at": "88A793",
+      "m": 8,
+      "x": 8,
+      "role": "Select the actor's primary phase.",
+      "notes": {
+        "88A795": "Dispatch through three bank-$88 words using +1 directly."
+      },
+      "count": 2
+    },
+    {
+      "at": "88A79E",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and distinguish the portrait from the world instance.",
+      "notes": {
+        "88A79E": "Common initialization sets phase 2 and reloads +$11 through the enemy metadata, overriding the flags copied during allocation.",
+        "88A7A4": "Set the ordinary resource index.",
+        "88A7AB": "Stage 3 alone substitutes three fields.",
+        "88A7AF": "Select the alternate resource index.",
+        "88A7B3": "Override the script family byte.",
+        "88A7B9": "Replace flags from $7F:839E.",
+        "88A7BD": "Set the shared byte at +$18.",
+        "88A7C1": "Select presentation group 4.",
+        "88A7C5": "A zero parameter falls through to the world branch.",
+        "88A7C9": "Nonzero starts directly at portrait offset 6."
+      },
+      "count": 21
+    },
+    {
+      "at": "88A7CC",
+      "m": 8,
+      "x": 8,
+      "role": "Only the world variant sets up blink timing and player facing.",
+      "notes": {
+        "88A7CE": "Set three initial visible visits.",
+        "88A7D0": "Start visible.",
+        "88A7D7": "Only stage 4 flips the actor's facing bit.",
+        "88A7DD": "Save the flipped flags.",
+        "88A7E5": "Set player +$69 to the opposite horizontal bit, 0 or $40.",
+        "88A7EC": "Issue the scene entry control command.",
+        "88A7F5": "Store the word $B307 at +$31. Its consumer is unresolved."
+      },
+      "count": 20
+    },
+    {
+      "at": "88A7F8",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a secondary phase and apply the world blink after the action.",
+      "notes": {
+        "88A7FA": "The four secondary offsets are 0, 2, 4 and 6.",
+        "88A7FF": "Nonzero parameter always skips world blinking.",
+        "88A803": "Test the old phase before decrementing its timer.",
+        "88A805": "Submit this world actor when visible.",
+        "88A809": "Count one active world visit.",
+        "88A80B": "Keep the phase while time remains.",
+        "88A811": "Toggle zero and one.",
+        "88A814": "DB = $86. Read 3 for visible or 1 for hidden.",
+        "88A817": "Reload the timer for the newly selected phase.",
+        "88A819": "World mode runs the common pending-update service even on a hidden visit."
+      },
+      "count": 16
+    },
+    {
+      "at": "88A81D",
+      "m": 8,
+      "x": 8,
+      "role": "Portrait presentation exit.",
+      "notes": {
+        "88A81D": "Submit even on the visit setting primary phase 4. Actual removal comes later."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A829",
+      "m": 8,
+      "x": 8,
+      "role": "Begin materialization.",
+      "notes": {
+        "88A82B": "After initialization go directly to advancement.",
+        "88A82D": "Latch this phase's initialization.",
+        "88A831": "Start script zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "88A836",
+      "m": 8,
+      "x": 8,
+      "role": "Complete materialization and request the window once.",
+      "notes": {
+        "88A836": "Advance the current script.",
+        "88A83C": "A clear bit 7 leaves the materializing state unchanged.",
+        "88A840": "Enter the dialogue phase before requesting a window.",
+        "88A842": "Reset its initialization latch.",
+        "88A846": "Select waiting script 1.",
+        "88A84C": "Supply center X = 128.",
+        "88A851": "Supply center Y = 80.",
+        "88A856": "Set target half-width 88.",
+        "88A85B": "Set target half-height 48.",
+        "88A861": "Use a byte index from stage at $86:D4E3.",
+        "88A864": "Pass the selected dialogue identifier.",
+        "88A867": "Try the 31-slot small-object pool for window $2A. No local retry on failure."
+      },
+      "count": 21
+    },
+    {
+      "at": "88A86C",
+      "m": 8,
+      "x": 8,
+      "role": "When the window is visible, sample its mouth byte before allocating a portrait.",
+      "notes": {
+        "88A86E": "A nonzero latch skips the visibility wait and allocation.",
+        "88A873": "Stay at the wait entry until the visibility byte is nonzero.",
+        "88A877": "Issue the speech-start request.",
+        "88A87B": "Set the latch before requesting a second $5C.",
+        "88A87F": "Set initial speech script 2.",
+        "88A886": "Remember the initial mouth value.",
+        "88A888": "Tail-call portrait allocation exactly once."
+      },
+      "count": 12
+    },
+    {
+      "at": "88A88B",
+      "m": 8,
+      "x": 8,
+      "role": "Unopened window return.",
+      "notes": {
+        "88A88B": "The main update still processes world blink."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A88C",
+      "m": 8,
+      "x": 8,
+      "role": "World completion is separate from portrait visibility.",
+      "notes": {
+        "88A88F": "Bit 7 set permits the speech path.",
+        "88A893": "A clear bit selects dematerialization for the next visit.",
+        "88A895": "Clear its initialization latch."
+      },
+      "count": 6
+    },
+    {
+      "at": "88A898",
+      "m": 8,
+      "x": 8,
+      "role": "World mouth updates require a running text task.",
+      "notes": {
+        "88A89B": "A zero task byte skips advancement but still updates the sample at $A8BA.",
+        "88A8A2": "An unchanged mouth advances without reselecting.",
+        "88A8A6": "Choose according to the previous value, even for a nonzero-to-nonzero change.",
+        "88A8AA": "Previous zero selects script 1.",
+        "88A8AE": "Advance the newly selected script on this visit."
+      },
+      "count": 10
+    },
+    {
+      "at": "88A8B0",
+      "m": 8,
+      "x": 8,
+      "role": "World animation and mouth sample.",
+      "notes": {
+        "88A8B2": "Previous nonzero selects script 2 on a changed sample.",
+        "88A8B6": "Advance on enabled visits.",
+        "88A8BD": "Remember the current byte even on a held visit."
+      },
+      "count": 6
+    },
+    {
+      "at": "88A8C0",
+      "m": 8,
+      "x": 8,
+      "role": "Begin world dematerialization.",
+      "notes": {
+        "88A8C2": "Initialized visits go to the exit flag checks.",
+        "88A8C4": "Latch the first visit.",
+        "88A8CA": "Issue the exit control request once.",
+        "88A8D0": "Select script 5."
+      },
+      "count": 9
+    },
+    {
+      "at": "88A8D5",
+      "m": 8,
+      "x": 8,
+      "role": "Release the scene and restore four camera requests on the terminal marker.",
+      "notes": {
+        "88A8D5": "Advance before checking the two independent script flags.",
+        "88A8DB": "Bit 6 clear skips the control request.",
+        "88A8DF": "Send a control command while bit 6 is set.",
+        "88A8E5": "Bit 7 clear keeps the world instance active.",
+        "88A8E9": "Select retirement before the final presentation pass.",
+        "88A8EB": "Clear the three player scene bytes.",
+        "88A8F5": "Restore request $1E5E from saved $1E56.",
+        "88A8FC": "Restore $1E60 from saved $1E58.",
+        "88A903": "Restore $1E68 from saved $1E5A.",
+        "88A90A": "Restore $1E6E from saved $1E5C. These are request fields, not a write to current scroll.",
+        "88A90D": "Restore byte A."
+      },
+      "count": 21
+    },
+    {
+      "at": "88A910",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the portrait's independent mouth latch.",
+      "notes": {
+        "88A912": "Skip initialization on later visits.",
+        "88A914": "Mark initialized.",
+        "88A919": "Seed the local sample from the current mouth byte.",
+        "88A91D": "Select portrait script 4."
+      },
+      "count": 8
+    },
+    {
+      "at": "88A922",
+      "m": 8,
+      "x": 8,
+      "role": "Portrait lifetime depends only on the visibility signal here.",
+      "notes": {
+        "88A925": "While visible, continue without testing $0060 or $1F2C.",
+        "88A929": "Set retirement after visibility clears."
+      },
+      "count": 5
+    },
+    {
+      "at": "88A92C",
+      "m": 8,
+      "x": 8,
+      "role": "Portrait mouth transitions.",
+      "notes": {
+        "88A931": "Equal sample skips selection but advances the script.",
+        "88A935": "A previous nonzero value selects the alternate branch.",
+        "88A939": "Previous zero selects script 3.",
+        "88A93D": "Join advancement."
+      },
+      "count": 8
+    },
+    {
+      "at": "88A93F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the visible portrait.",
+      "notes": {
+        "88A941": "Previous nonzero selects script 4.",
+        "88A945": "Advance even after a new selection.",
+        "88A94C": "Store the latest sample."
+      },
+      "count": 6
+    },
+    {
+      "at": "88A94F",
+      "m": 8,
+      "x": 8,
+      "role": "Release either variant.",
+      "notes": {
+        "88A94F": "Clear slot words +0, +2 and +$0E through the non-rearming exit."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A953",
+      "m": 8,
+      "x": 8,
+      "role": "Request a second enemy slot.",
+      "notes": {
+        "88A953": "Z reports success and the allocator returns X in word mode."
+      },
+      "count": 1
+    },
+    {
+      "at": "88A957",
+      "m": 8,
+      "x": 16,
+      "role": "Construct the portrait from the camera origin.",
+      "notes": {
+        "88A957": "On allocation failure restore byte widths without writing a child.",
+        "88A959": "Mark active.",
+        "88A95E": "Install the same ID $5C.",
+        "88A965": "Copy only the low six flag bits before common setup reloads the field.",
+        "88A96A": "Parameter 1 selects portrait mode.",
+        "88A975": "Set X to camera left + 192.",
+        "88A97F": "Set Y to camera top + 56. No actor pointer is stored.",
+        "88A982": "Restore byte register widths on either path."
+      },
+      "count": 19
+    },
+    {
+      "at": "849FFE",
+      "m": 8,
+      "x": 8,
+      "role": "Player release at terminal dematerialization.",
+      "notes": {
+        "849FFE": "Clear player +2.",
+        "84A001": "Clear player +3.",
+        "84A004": "Clear player +$6E."
+      },
+      "count": 4
+    },
+    {
+      "at": "80E98B",
+      "m": 8,
+      "x": 8,
+      "role": "Text-task visibility signal.",
+      "notes": {
+        "80E98B": "Increment the byte observed by world and portrait.",
+        "80E98E": "Yield with the visibility change published.",
+        "80E991": "Resume text processing."
+      },
+      "count": 3
+    },
+    {
+      "at": "80E83C",
+      "m": 8,
+      "x": 8,
+      "role": "Text-task teardown.",
+      "notes": {
+        "80E83C": "Clear the world speech advancement gate.",
+        "80E83F": "Clear the portrait visibility gate.",
+        "80E844": "Set the mouth byte to 1.",
+        "80E847": "Exit the scheduler task."
+      },
+      "count": 5
+    },
+    {
+      "at": "83F615",
+      "m": 8,
+      "x": 8,
+      "role": "The window actor clears a different completion bit.",
+      "notes": {
+        "83F618": "A nonzero budget byte delays this transition.",
+        "83F61C": "Enter the following window phase.",
+        "83F620": "Request the map update.",
+        "83F625": "Clear $1F2C bit 7. This lets the world actor select its exit."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset. Common initialization sets 2, and both completion paths select 4 for a later dispatch.",
+      "refs": [
+        "88A793",
+        "88A79E",
+        "88A8E9",
+        "88A929"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset into four words. World phases 0, 2 and 4 share the active exit. Portrait uses 6.",
+      "refs": [
+        "88A7C9",
+        "88A7F8",
+        "88A840",
+        "88A893"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase-local initialization byte. Its preallocation increment prevents repeated portrait attempts.",
+      "refs": [
+        "88A842",
+        "88A86C",
+        "88A87B",
+        "88A895",
+        "88A914"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The world uses the capsule coordinate and portrait uses camera left plus 192.",
+      "refs": [
+        "87D00C",
+        "88A975"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, capsule Y plus 10 or camera top plus 56.",
+      "refs": [
+        "87D007",
+        "88A97F"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter 0 selects world, any nonzero value selects the portrait branch. This producer uses 1.",
+      "refs": [
+        "87CFFD",
+        "88A7C3",
+        "88A7FD",
+        "88A96A"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit 7 ends materialization or dematerialization. Bit 6 has an independent exit action.",
+      "refs": [
+        "88A83A",
+        "88A8D9",
+        "88A8E3"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Common initialization reloads this attribute byte. Stage 3 substitutes $7F:839E and stage 4 flips bit 6 in world mode.",
+      "refs": [
+        "88A79E",
+        "88A7B9",
+        "88A7DD",
+        "88A7DF"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "World initialization word $B307, little-endian. No consumer identified here.",
+      "refs": [
+        "88A7F2",
+        "88A7F5"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "World blink visits remaining. Decrement after the presentation decision.",
+      "refs": [
+        "88A7CE",
+        "88A809",
+        "88A817"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "World phase 0 enables submission, 1 skips it. This byte is the timer-table index after toggling.",
+      "refs": [
+        "88A7D0",
+        "88A801",
+        "88A811",
+        "88A813"
+      ]
+    },
+    {
+      "base": "Actor $5C direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous mouth byte. World and portrait keep separate samples.",
+      "refs": [
+        "88A886",
+        "88A8A0",
+        "88A8BD",
+        "88A919",
+        "88A92F",
+        "88A94C"
+      ]
+    },
+    {
+      "base": "Actor $4D direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body opening uses 4 and changes to 6 before the world allocation attempt.",
+      "refs": [
+        "87CB53",
+        "87CBDD",
+        "87CC78"
+      ]
+    },
+    {
+      "base": "Actor $4D direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Body opening steps 0, 2 and 4. Reset when changing state.",
+      "refs": [
+        "87CBDF",
+        "87CC2A",
+        "87CC5C",
+        "87CC64",
+        "87CC7A"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$D4E1",
+      "size": 2,
+      "meaning": "Two one-byte blink durations, 3 then 1.",
+      "refs": [
+        "88A814"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$D4E3 + stage",
+      "size": 1,
+      "meaning": "Stage-indexed message identifier. The reviewed entries are for stages 2, 3, 4, 5 and 8. No index clamp here.",
+      "refs": [
+        "88A85E",
+        "88A861"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$D3A1 + 4*stage",
+      "size": 4,
+      "meaning": "Two camera target words. Stage 2 and 3 targets have X = 0, bypassing the settle check. Stages 4, 5 and 8 supply nonzero X.",
+      "refs": [
+        "87CC0F",
+        "87CC1A",
+        "87CC40"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Task state. Zero holds the world speech animation but still permits sampling the mouth byte.",
+      "refs": [
+        "80E83C",
+        "88A898"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window activity bit 7. Clearing it ends the world dialogue phase after the visibility latch has been set.",
+      "refs": [
+        "83F625",
+        "88A88C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Text visibility byte independently gates portrait construction and retirement.",
+      "refs": [
+        "80E98B",
+        "80E83F",
+        "88A870",
+        "88A922"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Current mouth byte compared against each actor's local previous sample.",
+      "refs": [
+        "80E844",
+        "88A89D",
+        "88A92C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Player facing request, opposite to the world's horizontal flag bit.",
+      "refs": [
+        "88A7E1",
+        "88A7E3",
+        "88A7E5"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$F000",
+      "size": 8,
+      "meaning": "Four consecutive words saved by the capsule and read by the world actor. The writeback goes to $1E5E, $1E60, $1E68 and $1E6E.",
+      "refs": [
+        "87CBED",
+        "87CBF4",
+        "87CBFB",
+        "87CC02",
+        "88A8F1",
+        "88A8F8",
+        "88A8FF",
+        "88A906"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB93",
+      "use": "80D55A",
+      "meaning": "Type 3 table $F8F3 + 2*$5C."
+    },
+    {
+      "at": "80FB94",
+      "width": 3,
+      "bank": "88",
+      "target": "88A793",
+      "use": "80FB93",
+      "meaning": "World and portrait long entry."
+    },
+    {
+      "at": "80F98D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB48",
+      "use": "80D55A",
+      "meaning": "ID $4D body producer."
+    },
+    {
+      "at": "80FB49",
+      "width": 3,
+      "bank": "87",
+      "target": "87CA7B",
+      "use": "80FB48",
+      "meaning": "Body long entry."
+    },
+    {
+      "at": "87CA82",
+      "width": 2,
+      "bank": "87",
+      "target": "87CB16",
+      "use": "87CA7D",
+      "meaning": "Body primary offset 2."
+    },
+    {
+      "at": "87CB62",
+      "width": 2,
+      "bank": "87",
+      "target": "87CBBB",
+      "use": "87CB55",
+      "meaning": "Body state 2 detection."
+    },
+    {
+      "at": "87CB64",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC2A",
+      "use": "87CB55",
+      "meaning": "Body state 4 opening."
+    },
+    {
+      "at": "87CB66",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC84",
+      "use": "87CB55",
+      "meaning": "Body state 6 follows the allocation attempt."
+    },
+    {
+      "at": "87CC2F",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC35",
+      "use": "87CC2C",
+      "meaning": "Settle the body opening sequence."
+    },
+    {
+      "at": "87CC31",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC62",
+      "use": "87CC2C",
+      "meaning": "Start the body opening sequence."
+    },
+    {
+      "at": "87CC33",
+      "width": 2,
+      "bank": "87",
+      "target": "87CC72",
+      "use": "87CC2C",
+      "meaning": "Poll the body opening sequence."
+    },
+    {
+      "at": "87CC7D",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFEA",
+      "use": "87CC7C",
+      "meaning": "World reservation transfer."
+    },
+    {
+      "at": "87CFEB",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87CFEA",
+      "meaning": "Enemy allocator shared with the portrait."
+    },
+    {
+      "at": "88A798",
+      "width": 2,
+      "bank": "88",
+      "target": "88A79E",
+      "use": "88A795",
+      "meaning": "Primary table, initialize."
+    },
+    {
+      "at": "88A79A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A7F8",
+      "use": "88A795",
+      "meaning": "Primary table, active."
+    },
+    {
+      "at": "88A79C",
+      "width": 2,
+      "bank": "88",
+      "target": "88A94F",
+      "use": "88A795",
+      "meaning": "Primary table, retire."
+    },
+    {
+      "at": "88A821",
+      "width": 2,
+      "bank": "88",
+      "target": "88A829",
+      "use": "88A7FA",
+      "meaning": "Secondary table, materialize."
+    },
+    {
+      "at": "88A823",
+      "width": 2,
+      "bank": "88",
+      "target": "88A86C",
+      "use": "88A7FA",
+      "meaning": "Secondary table, dialogue."
+    },
+    {
+      "at": "88A825",
+      "width": 2,
+      "bank": "88",
+      "target": "88A8C0",
+      "use": "88A7FA",
+      "meaning": "Secondary table, dematerialize."
+    },
+    {
+      "at": "88A827",
+      "width": 2,
+      "bank": "88",
+      "target": "88A910",
+      "use": "88A7FA",
+      "meaning": "Secondary table, portrait."
+    },
+    {
+      "at": "88A79F",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88A79E",
+      "meaning": "Common initialization with per-ID metadata."
+    },
+    {
+      "at": "88A81A",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "88A819",
+      "meaning": "World pending-update exit."
+    },
+    {
+      "at": "88A81E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88A81D",
+      "meaning": "Portrait presentation."
+    },
+    {
+      "at": "88A868",
+      "width": 3,
+      "bank": "83",
+      "target": "83F74A",
+      "use": "88A867",
+      "meaning": "Window constructor for actor $2A."
+    },
+    {
+      "at": "88A889",
+      "width": 2,
+      "bank": "88",
+      "target": "88A953",
+      "use": "88A888",
+      "meaning": "Single portrait allocation attempt."
+    },
+    {
+      "at": "88A8EC",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "88A8EB",
+      "meaning": "Release the player before restoring camera requests."
+    },
+    {
+      "at": "88A950",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88A94F",
+      "meaning": "Direct retirement without rearming."
+    },
+    {
+      "at": "88A954",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88A953",
+      "meaning": "Enemy allocator for portrait mode."
+    }
+  ],
+  "gaps": [
+    "Native portrait allocation stores world coordinates once. X1CapsulePortraitHUD maintains a camera-relative HUD offset and centers it in a larger viewport. ArmorCapsule.X1 uses separate TryCreate calls. Equal admission under native enemy and small-slot pressure has not been established.",
+    "Window allocation failure leaves the world actor waiting for the global visibility signal. There is no local timeout here. Interactions with another dialogue and actual scheduling or visibility were not tested.",
+    "The stage streams have direct $4D rows in stages $03, $04, $05 and $08. A separate allocator writes $4D at $87:FC2D. Its triggering conditions and all alternate routes are outside this trace. No award or child owner pointer was found in either $5C spawn sequence."
+  ]
+}

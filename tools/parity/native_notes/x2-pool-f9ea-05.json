@@ -1,0 +1,1551 @@
+{
+  "id": "x2-pool-f9ea-05",
+  "game": "X2",
+  "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+  "summary": "X2 USA. The $F9EA directory belongs to twelve $20-byte slots at $0B48 and has no direct stage-event family. Its ID $05 is a sampled-position reader allocated by the upgraded purple Buster satellites. A weapon $1D core in the separate $F90D table can reserve satellite subtypes two and one, each able to request three readers from $0B48. Failure can leave a partial set at either level. The $80 addresses use the mirror of the low-bank dispatcher. Initial DB=$06 follows $00:8038..803B. The history uses two 256-byte pages in $7F, each with 32 eight-byte entries. Interpreting +$3D as a next-write cursor is essential for the sample ages.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2PurpleBuster.cs",
+    "XSharp/Engine/PlayerX2ArmBuster.cs",
+    "XSharp.Tests/X2ArmBusterTests.cs",
+    "XSharp.Tests/PlayerX2ArmFiringTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D107",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Regular $0B48 pool scan, shown in the bank $80 mirror.",
+      "notes": {
+        "80D109": "Begin at $0B48.",
+        "80D10D": "Force byte accumulator and indexes after selecting each direct page.",
+        "80D111": "Skip empty slots.",
+        "80D113": "Visit all occupied slots on this path.",
+        "80D116": "Clear carry and widen A for the stride.",
+        "80D11C": "Stop at $0CC8 after twelve $20-byte slots."
+      }
+    },
+    {
+      "at": "80D124",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over the same pool.",
+      "notes": {
+        "80D12A": "Both widths are byte-sized.",
+        "80D12E": "Zero skips the slot.",
+        "80D130": "Positive occupancy bypasses dispatch.",
+        "80D132": "Only the sign-set case reaches the ID selector.",
+        "80D135": "Join the slot increment."
+      }
+    },
+    {
+      "at": "80D137",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted display gate and common slot advance.",
+      "notes": {
+        "80D139": "A clear high bit in +$0E skips the display service.",
+        "80D13B": "Display-window helper.",
+        "80D145": "The exclusive limit is unchanged."
+      }
+    },
+    {
+      "at": "80D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared local ID selector.",
+      "notes": {
+        "80D151": "Clear bit 7 in +$0E.",
+        "80D153": "Double the ID in byte A with byte indexes.",
+        "80D157": "Resolve the bank-local word at $F9EA plus twice the ID."
+      }
+    },
+    {
+      "at": "80FA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local ID $05 bridge.",
+      "notes": {
+        "80FA19": "Enter the controller with the slot direct page and M8/X8.",
+        "80FA1D": "Return to the selected pool scan."
+      }
+    },
+    {
+      "at": "018539",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, compute a history offset and stop at a sentinel.",
+      "notes": {
+        "018539": "Nonzero +$01 skips initialization.",
+        "01853D": "Mark initialized on the first visit.",
+        "018541": "Set sequence group $54.",
+        "018543": "Use the byte ordinal directly.",
+        "018545": "Fetch the selector byte under DB=$06.",
+        "018548": "Shared initialization saves and restores the caller flags. The following REP sets both widths explicitly.",
+        "01854E": "The word includes adjacent link bits, masked out at $8550.",
+        "018553": "Double the ordinal for a two-byte displacement table.",
+        "018555": "Read the owner direct page address as a word.",
+        "018557": "Load a word at owner +$3D. Only its low byte contributes after the final mask.",
+        "01855B": "Add the ordinal displacement from $06:B59E.",
+        "01855E": "Wrap the sum to a byte offset before the first indirect read.",
+        "018562": "Push $067F, low byte on top. This stages two fixed bank selections without using PHB.",
+        "018565": "Select DB=$7F while D remains the child slot.",
+        "018566": "Read a 16-bit X from the buffer at +$1A plus the computed offset.",
+        "018568": "Compare X alone with the terminator $FFFF.",
+        "01856B": "Other values use the live path.",
+        "01856D": "Consume the remaining stack byte to select DB=$06.",
+        "01856E": "Tail-clear slot words +$00, +$02 and +$0E. $00:DB5C restores M8, preserving X16."
+      }
+    },
+    {
+      "at": "018572",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Apply a live sample.",
+      "notes": {
+        "018572": "Write integer X.",
+        "018576": "Read the adjacent Y word at offset two.",
+        "01857C": "Select byte A for the fifth byte.",
+        "01857E": "Read the sample attribute.",
+        "018580": "Write the display-order field.",
+        "018582": "Select DB=$06 using the other half of PEA.",
+        "018583": "Restore byte indexes.",
+        "018585": "Tail-call the display-window service. Off-window rejection clears +$0E without freeing the slot."
+      }
+    },
+    {
+      "at": "2AC4AB",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve up to three display children in descending ordinal order.",
+      "notes": {
+        "2AC4AD": "Start with word Y equal to two.",
+        "2AC4B0": "Search the twelve $20-byte slots at $0B48. Both returns are M8/X16 and preserve Y.",
+        "2AC4B4": "On failure stop immediately, preserving any earlier reservations.",
+        "2AC4B6": "Increment the low occupancy byte of a free slot.",
+        "2AC4BB": "Assign local ID $05 in the $F9EA directory.",
+        "2AC4C0": "Copy the owner attribute byte.",
+        "2AC4C4": "Store the low byte of the ordinal as +$0B.",
+        "2AC4C9": "Copy owner +$18.",
+        "2AC4CF": "Store the owner direct page as a word in +$0C.",
+        "2AC4D4": "Copy the buffer base word into child +$1A. Later updates read this copy.",
+        "2AC4DA": "Try ordinals two, one and zero until Y goes negative.",
+        "2AC4DC": "Restore byte indexes even on allocation failure."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Free-slot search for the $0B48 pool.",
+      "notes": {
+        "00DAB1": "Use M16/X16 internally.",
+        "00DAB6": "Inspect the full occupancy and initialization word.",
+        "00DAB9": "A zero word branches to $00:DAFF, whose SEP sets Z and M8.",
+        "00DAC1": "Stop at the exclusive $0CC8 limit.",
+        "00DAC8": "Exhaustion returns one and clears Z with X16 retained."
+      }
+    },
+    {
+      "at": "80D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon pool dispatch before the history readers.",
+      "notes": {
+        "80D0F2": "The ordinary weapon pass saves previous integer coordinates at +$22 and +$24.",
+        "80D0FE": "Clear bit 7 of the display flags before dispatch.",
+        "80D104": "Use the $F90D directory for the nine $40-byte weapon slots from $10D8 to below $1318."
+      }
+    },
+    {
+      "at": "80F9DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $1D bridge.",
+      "notes": {
+        "80F9DB": "Enter bank $2A with a weapon slot selected."
+      }
+    },
+    {
+      "at": "2AC1E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Classify weapon $1D by subtype.",
+      "notes": {
+        "2AC1E4": "Zero selects the core.",
+        "2AC1E6": "A nonzero value dispatches the satellite."
+      }
+    },
+    {
+      "at": "2AC1E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Core state dispatch.",
+      "notes": {
+        "2AC1EB": "Phase is an even byte offset."
+      }
+    },
+    {
+      "at": "2AC1FA",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Create the weapon core and attempt a satellite pair.",
+      "notes": {
+        "2AC1FC": "Set phase two.",
+        "2AC202": "Increment the second active counter.",
+        "2AC216": "Copy player orientation and priority bits.",
+        "2AC218": "Resolve gun coordinates before the satellite copies.",
+        "2AC228": "Set horizontal speed to plus or minus 512 subpixels.",
+        "2AC22F": "Set X acceleration byte $40.",
+        "2AC23F": "Request subtype two before subtype one.",
+        "2AC242": "$00:DB02 scans the weapon pool. On either return A is byte-sized and indexes are words."
+      }
+    },
+    {
+      "at": "2AC246",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Populate secondary weapon slots, retaining partial success.",
+      "notes": {
+        "2AC246": "Failure stops further satellite attempts without aborting the core.",
+        "2AC24D": "Secondary slots also have ID $1D.",
+        "2AC251": "Store the subtype from Y.",
+        "2AC261": "Store the core address in satellite +$0C.",
+        "2AC264": "Copy integer coordinates only.",
+        "2AC271": "Attempt the next subtype if nonzero.",
+        "2AC273": "Force byte indexes after either outcome.",
+        "2AC27B": "Select group $54 sequence two.",
+        "2AC27F": "Shared update preserves the status.",
+        "2AC283": "Enter the display-window service."
+      }
+    },
+    {
+      "at": "2AC2E8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase eight requests a separate contact effect.",
+      "notes": {
+        "2AC2EA": "Select phase $0A.",
+        "2AC2EC": "The effect uses $08:E167 in the separate $1818 pool, not a $0B48 reader."
+      }
+    },
+    {
+      "at": "2AC2FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite state dispatch.",
+      "notes": {
+        "2AC2FC": "Six word targets addressed directly by +$01."
+      }
+    },
+    {
+      "at": "2AC30B",
+      "count": 63,
+      "m": 8,
+      "x": 8,
+      "role": "Each initialized satellite owns one circular history.",
+      "notes": {
+        "2AC30D": "Enter phase two.",
+        "2AC313": "Increment both active counters.",
+        "2AC31D": "Subtypes one and two select pattern offsets zero and $2A via $06:BA59 plus subtype.",
+        "2AC324": "Seed duration one to force an immediate record load.",
+        "2AC329": "Adjust inherited +$18 by four.",
+        "2AC335": "Compute twice the subtype minus one, with subtraction before doubling.",
+        "2AC337": "Sign-extend the X offset byte.",
+        "2AC34A": "Sign-extend Y independently. Offsets are (+8,-21) and (-8,+21).",
+        "2AC367": "Mask subtype to a byte, subtract one and exchange bytes to scale by 256.",
+        "2AC36F": "Add $B800, producing $B800 or $B900.",
+        "2AC372": "Save the buffer address.",
+        "2AC376": "Initialize all records.",
+        "2AC379": "Attempt three children using a different pool.",
+        "2AC37C": "Reset the write cursor even on partial or total failure.",
+        "2AC37E": "Select the first movement record. Initial setup does not publish an actual position.",
+        "2AC387": "Select group $54 sequence one.",
+        "2AC391": "Only subtype one makes this shared service call here.",
+        "2AC395": "Enter display processing."
+      }
+    },
+    {
+      "at": "08B078",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "One documented origin of the core weapon.",
+      "notes": {
+        "08B084": "Use player +$8F as an unscaled byte index.",
+        "08B089": "The two nonzero stock levels at $06:AFF7 both select weapon $1D.",
+        "08B08C": "Store the weapon ID into the allocated slot.",
+        "08B093": "Consume the second stock.",
+        "08B095": "Common display reset with the slot index preserved.",
+        "08B09A": "Submit the shared request.",
+        "08B09E": "Activate the slot.",
+        "08B0A3": "Clear subtype so the first entry selects the core."
+      }
+    },
+    {
+      "at": "80CEAB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Early weapon-pass selection.",
+      "notes": {
+        "80CEAE": "A nonzero $1F35 bypasses this early pair of scans.",
+        "80CEB5": "A nonzero $1F25 selects restricted weapon processing."
+      }
+    },
+    {
+      "at": "80CEBA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Early ordinary weapon pass and child gate.",
+      "notes": {
+        "80CEBA": "$80:D0A0 walks the weapon slots before the reader slots.",
+        "80CEBD": "Test $1F25 again, independently of the prior choice.",
+        "80CEC2": "Restricted child scan."
+      }
+    },
+    {
+      "at": "80CEC7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early ordinary child pass.",
+      "notes": {
+        "80CEC7": "Readers see the cursor after the weapon pass."
+      }
+    },
+    {
+      "at": "80CEF1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Late weapon-pass selection.",
+      "notes": {
+        "80CEF4": "A zero $1F35 skips the late pair.",
+        "80CEFB": "Restricted weapon pass."
+      }
+    },
+    {
+      "at": "80CF00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary weapon pass and child gate.",
+      "notes": {
+        "80CF00": "The same weapon-before-reader order applies here.",
+        "80CF08": "Restricted reader scan."
+      }
+    },
+    {
+      "at": "80CF0D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late ordinary child pass.",
+      "notes": {
+        "80CF0D": "Enter the same $0B48 scan."
+      }
+    },
+    {
+      "at": "2AC287",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase six and the camera gate of phase two.",
+      "notes": {
+        "2AC289": "Resume phase two and clear the damage gate.",
+        "2AC28F": "A nonzero previous display flag permits movement.",
+        "2AC293": "Schedule retirement on the next visit."
+      }
+    },
+    {
+      "at": "2AC296",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Core leftward motion.",
+      "notes": {
+        "2AC298": "Bit $40 selects the opposite direction.",
+        "2AC29A": "Accelerate and move before clamping stored velocity.",
+        "2AC2A7": "Store the negative limit when needed."
+      }
+    },
+    {
+      "at": "2AC2AB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Core rightward motion and common update.",
+      "notes": {
+        "2AC2AB": "Accelerate and move before the positive limit.",
+        "2AC2B8": "Limit the stored velocity to $0800.",
+        "2AC2BA": "Rejoin with M8/X8 after SEP.",
+        "2AC2BC": "Advance the core sequence.",
+        "2AC2C0": "Invoke the shared update.",
+        "2AC2C4": "Apply the display window."
+      }
+    },
+    {
+      "at": "2AC2C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase four.",
+      "notes": {
+        "2AC2CC": "Latch initial entry.",
+        "2AC2D0": "Select sequence three.",
+        "2AC2DA": "A negative sequence flag selects phase $0A.",
+        "2AC2DC": "Advance the sequence.",
+        "2AC2E0": "Apply the common update.",
+        "2AC2E4": "Test the display window."
+      }
+    },
+    {
+      "at": "2AC2F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Core phase ten.",
+      "notes": {
+        "2AC2F0": "Balance both counters.",
+        "2AC2F6": "The core retires immediately in phase ten. Satellites have a separate drain phase."
+      }
+    },
+    {
+      "at": "2AC399",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Satellite phase six and the active camera gate.",
+      "notes": {
+        "2AC39B": "Restore phase two and clear the weapon-side gate.",
+        "2AC39F": "Phase two reads the previous contact flags.",
+        "2AC3A5": "A zero byte arms phase $0A and resets the secondary selector. No sample is published on this path."
+      }
+    },
+    {
+      "at": "2AC3AA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary satellite update.",
+      "notes": {
+        "2AC3AC": "The movement byte is an offset in the two-word table.",
+        "2AC3AF": "Publish a sample after movement, including on the switch to independent motion.",
+        "2AC3B2": "Reach the display service only after publication."
+      }
+    },
+    {
+      "at": "2AC3BA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to independent travel if the core check fails.",
+      "notes": {
+        "2AC3BA": "The helper returns Z for an occupied core slot with matching local ID.",
+        "2AC3BD": "A successful check branches into tracked motion.",
+        "2AC3C1": "On a mismatch latch motion two.",
+        "2AC3C8": "Test bit $40 in +$11 via word BIT at +$10.",
+        "2AC3CF": "Set horizontal velocity to +$0800 or -$0800. This transition does not integrate."
+      }
+    },
+    {
+      "at": "2AC3D4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Tracked motion.",
+      "notes": {
+        "2AC3D4": "Refresh the motion segment if due.",
+        "2AC3D7": "Integrate the satellite velocities.",
+        "2AC3DB": "Tail-add the integer core X displacement before publishing the sample."
+      }
+    },
+    {
+      "at": "2AC3DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent motion.",
+      "notes": {
+        "2AC3DE": "Integrate X only. The sequence of movement records no longer advances."
+      }
+    },
+    {
+      "at": "2AC3E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four still publishes samples.",
+      "notes": {
+        "2AC3E7": "Mark entry once.",
+        "2AC3EB": "A sign-set sequence flag selects phase $0A and resets +$02.",
+        "2AC3F3": "Advance the sequence.",
+        "2AC3F7": "Run the shared helper.",
+        "2AC3FB": "Publish one final sample even on the transition.",
+        "2AC3FE": "Tail-call display."
+      }
+    },
+    {
+      "at": "2AC402",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Write a single X terminator into the next history slot.",
+      "notes": {
+        "2AC404": "Later calls bypass this write.",
+        "2AC406": "Mark entry once.",
+        "2AC40A": "Start the 30-step cleanup countdown.",
+        "2AC40E": "Stage DB=$7F and then DB=$06.",
+        "2AC412": "Y is byte-sized and holds the current cursor.",
+        "2AC417": "Write only the first word $FFFF. Do not advance the cursor yet.",
+        "2AC419": "Restore DB to $06."
+      }
+    },
+    {
+      "at": "2AC41D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Drain the buffer before retiring the satellite.",
+      "notes": {
+        "2AC420": "Advance the byte cursor by eight even without writing another sample.",
+        "2AC424": "Count thirty subsequent visits.",
+        "2AC426": "While nonzero jump back to the RTL at $C41C.",
+        "2AC428": "Balance both active counters.",
+        "2AC42E": "Clear the weapon slot through the projectile retirement service."
+      }
+    },
+    {
+      "at": "2AC432",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Duration and rewind logic for the movement records.",
+      "notes": {
+        "2AC432": "Predecrement the current duration.",
+        "2AC434": "Keep current values if time remains.",
+        "2AC438": "Use the byte offset into $06:BA5C.",
+        "2AC43D": "A zero duration resets the offset, then retries immediately."
+      }
+    },
+    {
+      "at": "2AC441",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Load a six-byte movement record.",
+      "notes": {
+        "2AC441": "Store duration and display byte.",
+        "2AC44A": "Read signed 8.8 X and Y velocity words.",
+        "2AC459": "Advance the byte offset by six."
+      }
+    },
+    {
+      "at": "2AC45E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Add the parent displacement.",
+      "notes": {
+        "2AC460": "Access the core using the satellite backlink.",
+        "2AC466": "Subtract the integer X snapshot saved at +$22.",
+        "2AC46C": "Apply the difference to satellite integer X and restore both byte widths."
+      }
+    },
+    {
+      "at": "2AC471",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the satellite link to the core.",
+      "notes": {
+        "2AC478": "Empty core fails.",
+        "2AC47D": "Only compare local IDs. No subtype, generation or backlink validation is visible.",
+        "2AC481": "SEP leaves the comparison zero flag unchanged."
+      }
+    },
+    {
+      "at": "2AC484",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Core-link mismatch.",
+      "notes": {
+        "2AC486": "Return nonzero with byte indexes."
+      }
+    },
+    {
+      "at": "2AC489",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Publish one sample into the circular buffer.",
+      "notes": {
+        "2AC48B": "Stage DB=$7F then DB=$06.",
+        "2AC48F": "Read the byte cursor into Y.",
+        "2AC493": "Store integer X.",
+        "2AC499": "Store integer Y two bytes later.",
+        "2AC4A1": "Store display byte +$12 at offset four.",
+        "2AC4A3": "Restore DB=$06 without PHB.",
+        "2AC4A6": "Add four to the already advanced Y, giving an eight-byte stride modulo 256."
+      }
+    },
+    {
+      "at": "2AC4DF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare all 32 history entries before creating children.",
+      "notes": {
+        "2AC4E4": "Select DB=$7F.",
+        "2AC4E5": "Descend from byte offset $FE in two-byte stores.",
+        "2AC4EB": "Clear bytes four through seven of each record.",
+        "2AC4F3": "Seed both integer coordinate words with $7F00. This is distinct from $FFFF retirement.",
+        "2AC4FE": "Continue until word Y underflows.",
+        "2AC500": "Restore DB=$06 and M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy one after allocation. This enters the ordinary pass but takes the presentation-only branch on restricted visits.",
+      "refs": [
+        "2AC4B6",
+        "80D10F",
+        "80D12C"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero initializes and falls through to the first sample.",
+      "refs": [
+        "018539",
+        "01853D"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Sampled integer X. The fractional byte is untouched.",
+      "refs": [
+        "018572"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Sampled integer Y.",
+      "refs": [
+        "018578"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local ID $05.",
+      "refs": [
+        "2AC4BB",
+        "80D153"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal from two down to zero. Indexes one byte per sequence selector and one word per history displacement.",
+      "refs": [
+        "2AC4C4",
+        "018543",
+        "01854E",
+        "018550"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Direct page address of the owner, used as a word index into low WRAM.",
+      "refs": [
+        "2AC4CF",
+        "018555"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display eligibility high bit cleared by the ordinary controller pass.",
+      "refs": [
+        "80D151",
+        "80D137"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied once from the owner before the first child update.",
+      "refs": [
+        "2AC4C0"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Fifth sample byte passed to the display service.",
+      "refs": [
+        "01857E",
+        "018580"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shared group $54.",
+      "refs": [
+        "018541"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copy of owner +$18.",
+      "refs": [
+        "2AC4C9"
+      ]
+    },
+    {
+      "base": "Pool $0B48 ID $05 child",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Buffer base in bank $7F, copied once from the owner and addressed indirectly with Y.",
+      "refs": [
+        "2AC4D4",
+        "018566",
+        "018576",
+        "01857E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B59E",
+      "size": 6,
+      "meaning": "Three little-endian signed displacement words indexed by twice the ordinal. Values -16, -24 and -32 select progressively older samples.",
+      "refs": [
+        "01855B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B5A4",
+      "size": 3,
+      "meaning": "Selector bytes one, zero and zero for ordinals zero, one and two.",
+      "refs": [
+        "018545"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Phase $0A drains the history.",
+      "refs": [
+        "2AC2FA",
+        "2AC30D",
+        "2AC3A5",
+        "2AC3EF"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary movement selector reused for first entry into cleanup.",
+      "refs": [
+        "2AC3AA",
+        "2AC3C1",
+        "2AC402",
+        "2AC406"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype two or one. Determines buffer page and initial displacement.",
+      "refs": [
+        "2AC251",
+        "2AC31B",
+        "2AC367"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Core weapon address. This is distinct from the child link in the $0B48 pool.",
+      "refs": [
+        "2AC261",
+        "2AC460",
+        "2AC473"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display-order byte from the pattern, included in the position sample.",
+      "refs": [
+        "2AC446",
+        "2AC49F"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, independent of the child pointer at the same offset.",
+      "refs": [
+        "2AC3CF",
+        "2AC44D"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity. Independent motion updates X only.",
+      "refs": [
+        "2AC452"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Movement record byte offset, normally advanced by six.",
+      "refs": [
+        "2AC320",
+        "2AC436",
+        "2AC45B"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Duration during motion, then a 30-visit countdown during drain.",
+      "refs": [
+        "2AC324",
+        "2AC432",
+        "2AC441",
+        "2AC40A",
+        "2AC424"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Buffer base $B800 for subtype one and $B900 for subtype two, both in bank $7F.",
+      "refs": [
+        "2AC372",
+        "2AC4D2",
+        "2AC493",
+        "2AC417"
+      ]
+    },
+    {
+      "base": "Weapon $1D satellite",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next-write offset modulo 256. The reader loads a word but discards the adjacent high byte after addition.",
+      "refs": [
+        "2AC37C",
+        "2AC48F",
+        "2AC4A8",
+        "2AC422",
+        "018557"
+      ]
+    },
+    {
+      "base": "History record in bank $7F",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Integer X. Initial $7F00 keeps it outside the window. A word equal to $FFFF ends this child.",
+      "refs": [
+        "2AC493",
+        "2AC4FA",
+        "2AC417",
+        "018566"
+      ]
+    },
+    {
+      "base": "History record in bank $7F",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Integer Y. Not consulted if X is the sentinel.",
+      "refs": [
+        "2AC499",
+        "2AC4F6",
+        "018576"
+      ]
+    },
+    {
+      "base": "History record in bank $7F",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Copied display-order byte. No velocity or fraction is read from this record.",
+      "refs": [
+        "2AC4A1",
+        "01857E"
+      ]
+    },
+    {
+      "base": "History record in bank $7F",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Remaining bytes of the eight-byte stride initialized to zero. No use in the reviewed playback path.",
+      "refs": [
+        "2AC4EB",
+        "2AC4EF"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA55",
+      "size": 4,
+      "meaning": "Two signed XY byte pairs for initial satellite displacement.",
+      "refs": [
+        "2AC337",
+        "2AC34A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA59",
+      "size": 3,
+      "meaning": "First motion-record offsets indexed by weapon subtype.",
+      "refs": [
+        "2AC31D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA5C",
+      "size": 85,
+      "meaning": "Fourteen six-byte records, each containing duration, display byte and XY velocity words, followed by a zero duration.",
+      "refs": [
+        "2AC438",
+        "2AC443",
+        "2AC44A",
+        "2AC44F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D114",
+      "width": 2,
+      "bank": "80",
+      "target": "80D14D",
+      "use": "80D113",
+      "meaning": "Visit all occupied slots on this path."
+    },
+    {
+      "at": "80D133",
+      "width": 2,
+      "bank": "80",
+      "target": "80D14D",
+      "use": "80D132",
+      "meaning": "Only the sign-set case reaches the ID selector."
+    },
+    {
+      "at": "80D13C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "80D13B",
+      "meaning": "Display-window helper."
+    },
+    {
+      "at": "80F9F4",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA19",
+      "use": "80D157",
+      "meaning": "Pool $F9EA ID $05, offset $0A."
+    },
+    {
+      "at": "80FA1A",
+      "width": 3,
+      "bank": "01",
+      "target": "018539",
+      "use": "80FA19",
+      "meaning": "Enter the controller with the slot direct page and M8/X8."
+    },
+    {
+      "at": "018549",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "018548",
+      "meaning": "Shared initialization saves and restores the caller flags. The following REP sets both widths explicitly."
+    },
+    {
+      "at": "01856F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01856E",
+      "meaning": "Tail-clear slot words +$00, +$02 and +$0E. $00:DB5C restores M8, preserving X16."
+    },
+    {
+      "at": "018586",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "018585",
+      "meaning": "Tail-call the display-window service. Off-window rejection clears +$0E without freeing the slot."
+    },
+    {
+      "at": "2AC4B1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAB1",
+      "use": "2AC4B0",
+      "meaning": "Search the twelve $20-byte slots at $0B48. Both returns are M8/X16 and preserve Y."
+    },
+    {
+      "at": "80F947",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9DB",
+      "use": "80D104",
+      "meaning": "Weapon ID $1D, separate from the local history-reader ID."
+    },
+    {
+      "at": "80F9DC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AC1E2",
+      "use": "80F9DB",
+      "meaning": "Enter bank $2A with a weapon slot selected."
+    },
+    {
+      "at": "2AC1E7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2FA",
+      "use": "2AC1E6",
+      "meaning": "A nonzero value dispatches the satellite."
+    },
+    {
+      "at": "2AC1EE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC1FA",
+      "use": "2AC1EB",
+      "meaning": "Initialize core."
+    },
+    {
+      "at": "2AC1F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC28D",
+      "use": "2AC1EB",
+      "meaning": "Core motion."
+    },
+    {
+      "at": "2AC1F2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2C8",
+      "use": "2AC1EB",
+      "meaning": "Core reaction."
+    },
+    {
+      "at": "2AC1F4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC287",
+      "use": "2AC1EB",
+      "meaning": "Resume core motion."
+    },
+    {
+      "at": "2AC1F6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2E8",
+      "use": "2AC1EB",
+      "meaning": "Transition with contact effect."
+    },
+    {
+      "at": "2AC1F8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2F0",
+      "use": "2AC1EB",
+      "meaning": "Core retirement."
+    },
+    {
+      "at": "2AC219",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "2AC218",
+      "meaning": "Resolve gun coordinates before the satellite copies."
+    },
+    {
+      "at": "2AC243",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "2AC242",
+      "meaning": "$00:DB02 scans the weapon pool. On either return A is byte-sized and indexes are words."
+    },
+    {
+      "at": "2AC27C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AC27B",
+      "meaning": "Select group $54 sequence two."
+    },
+    {
+      "at": "2AC280",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2AC27F",
+      "meaning": "Shared update preserves the status."
+    },
+    {
+      "at": "2AC284",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC283",
+      "meaning": "Enter the display-window service."
+    },
+    {
+      "at": "2AC2ED",
+      "width": 3,
+      "bank": "08",
+      "target": "08E167",
+      "use": "2AC2EC",
+      "meaning": "The effect uses $08:E167 in the separate $1818 pool, not a $0B48 reader."
+    },
+    {
+      "at": "2AC2FF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC30B",
+      "use": "2AC2FC",
+      "meaning": "Initialize satellite."
+    },
+    {
+      "at": "2AC301",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC39F",
+      "use": "2AC2FC",
+      "meaning": "Update and publish."
+    },
+    {
+      "at": "2AC303",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3E3",
+      "use": "2AC2FC",
+      "meaning": "Reaction still publishes."
+    },
+    {
+      "at": "2AC305",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC399",
+      "use": "2AC2FC",
+      "meaning": "Resume ordinary update."
+    },
+    {
+      "at": "2AC307",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC2E8",
+      "use": "2AC2FC",
+      "meaning": "Request contact effect."
+    },
+    {
+      "at": "2AC309",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC402",
+      "use": "2AC2FC",
+      "meaning": "Drain the history."
+    },
+    {
+      "at": "2AC377",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC4DF",
+      "use": "2AC376",
+      "meaning": "Initialize all records."
+    },
+    {
+      "at": "2AC37A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC4AB",
+      "use": "2AC379",
+      "meaning": "Attempt three children using a different pool."
+    },
+    {
+      "at": "2AC37F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC432",
+      "use": "2AC37E",
+      "meaning": "Select the first movement record. Initial setup does not publish an actual position."
+    },
+    {
+      "at": "2AC388",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AC387",
+      "meaning": "Select group $54 sequence one."
+    },
+    {
+      "at": "2AC392",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2AC391",
+      "meaning": "Only subtype one makes this shared service call here."
+    },
+    {
+      "at": "2AC396",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC395",
+      "meaning": "Enter display processing."
+    },
+    {
+      "at": "08B096",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD51",
+      "use": "08B095",
+      "meaning": "Common display reset with the slot index preserved."
+    },
+    {
+      "at": "08B09B",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08B09A",
+      "meaning": "Submit the shared request."
+    },
+    {
+      "at": "80CEB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEB5",
+      "meaning": "A nonzero $1F25 selects restricted weapon processing."
+    },
+    {
+      "at": "80CEBB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CEBA",
+      "meaning": "$80:D0A0 walks the weapon slots before the reader slots."
+    },
+    {
+      "at": "80CEC3",
+      "width": 2,
+      "bank": "80",
+      "target": "80D124",
+      "use": "80CEC2",
+      "meaning": "Restricted child scan."
+    },
+    {
+      "at": "80CEC8",
+      "width": 2,
+      "bank": "80",
+      "target": "80D107",
+      "use": "80CEC7",
+      "meaning": "Readers see the cursor after the weapon pass."
+    },
+    {
+      "at": "80CEFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0C2",
+      "use": "80CEFB",
+      "meaning": "Restricted weapon pass."
+    },
+    {
+      "at": "80CF01",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A0",
+      "use": "80CF00",
+      "meaning": "The same weapon-before-reader order applies here."
+    },
+    {
+      "at": "80CF09",
+      "width": 2,
+      "bank": "80",
+      "target": "80D124",
+      "use": "80CF08",
+      "meaning": "Restricted reader scan."
+    },
+    {
+      "at": "80CF0E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D107",
+      "use": "80CF0D",
+      "meaning": "Enter the same $0B48 scan."
+    },
+    {
+      "at": "2AC29B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "2AC29A",
+      "meaning": "Accelerate and move before clamping stored velocity."
+    },
+    {
+      "at": "2AC2AC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "2AC2AB",
+      "meaning": "Accelerate and move before the positive limit."
+    },
+    {
+      "at": "2AC2BD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AC2BC",
+      "meaning": "Advance the core sequence."
+    },
+    {
+      "at": "2AC2C1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2AC2C0",
+      "meaning": "Invoke the shared update."
+    },
+    {
+      "at": "2AC2C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC2C4",
+      "meaning": "Apply the display window."
+    },
+    {
+      "at": "2AC2D1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2AC2D0",
+      "meaning": "Select sequence three."
+    },
+    {
+      "at": "2AC2DD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AC2DC",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "2AC2E1",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2AC2E0",
+      "meaning": "Apply the common update."
+    },
+    {
+      "at": "2AC2E5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC2E4",
+      "meaning": "Test the display window."
+    },
+    {
+      "at": "2AC2F7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "2AC2F6",
+      "meaning": "The core retires immediately in phase ten. Satellites have a separate drain phase."
+    },
+    {
+      "at": "2AC3B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC489",
+      "use": "2AC3AF",
+      "meaning": "Publish a sample after movement, including on the switch to independent motion."
+    },
+    {
+      "at": "2AC3B3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC3B2",
+      "meaning": "Reach the display service only after publication."
+    },
+    {
+      "at": "2AC3B6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3BA",
+      "use": "2AC3AC",
+      "meaning": "Motion zero tracks the core."
+    },
+    {
+      "at": "2AC3B8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC3DE",
+      "use": "2AC3AC",
+      "meaning": "Motion two travels independently."
+    },
+    {
+      "at": "2AC3BB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC471",
+      "use": "2AC3BA",
+      "meaning": "The helper returns Z for an occupied core slot with matching local ID."
+    },
+    {
+      "at": "2AC3D5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC432",
+      "use": "2AC3D4",
+      "meaning": "Refresh the motion segment if due."
+    },
+    {
+      "at": "2AC3D8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "2AC3D7",
+      "meaning": "Integrate the satellite velocities."
+    },
+    {
+      "at": "2AC3DC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC45E",
+      "use": "2AC3DB",
+      "meaning": "Tail-add the integer core X displacement before publishing the sample."
+    },
+    {
+      "at": "2AC3DF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "2AC3DE",
+      "meaning": "Integrate X only. The sequence of movement records no longer advances."
+    },
+    {
+      "at": "2AC3F4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2AC3F3",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "2AC3F8",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "2AC3F7",
+      "meaning": "Run the shared helper."
+    },
+    {
+      "at": "2AC3FC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC489",
+      "use": "2AC3FB",
+      "meaning": "Publish one final sample even on the transition."
+    },
+    {
+      "at": "2AC3FF",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2AC3FE",
+      "meaning": "Tail-call display."
+    },
+    {
+      "at": "2AC42F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "2AC42E",
+      "meaning": "Clear the weapon slot through the projectile retirement service."
+    }
+  ],
+  "gaps": [
+    "On an ordinary pass the owner writes a sample, then increments the cursor by eight. The reader offsets -16, -24 and -32 therefore select one, two and three published samples before the newest one. The first visible sample for each ordinal follows two, three or four writes respectively when the previous entries still carry $7F00. Window admission is a separate requirement. The first free child gets ordinal two, so reduced capacity favors the oldest sample.",
+    "Phase $0A writes one $FFFF X word at the current cursor and advances nothing on that visit. The next thirty owner visits advance by eight without writing another sample. With uninterrupted ordinary scans and no collision with another writer, ordinals zero, one and two read the terminator after two, three and four advances respectively. The reader ends on the X word alone. A real X of $FFFF would also match. The switch from motion to cleanup does not itself free the owner.",
+    "The reader follows a raw owner address for the cursor and a copied page address for the data, without validating owner occupancy, identity or generation. Each satellite validates its own core by occupancy and local ID only. These tests establish no protection against stale links or two concurrent writers choosing the same subtype page. Actual coexistence, slot contention and interruption behavior remain unmeasured.",
+    "X2ArmBusterControl models the unmirrored initial offsets, movement records, parent displacement, cursor increments and the 30-update drain. X2PurpleBuster synchronizes the current part and suppresses visibility in routine ten. The inspected paths do not show a corresponding 32-record history buffer or six separately reserved $0B48 readers. The managed arm tests compare TrailIndex and the root and two satellite variants. Those checks alone cannot verify delayed child coordinates or sentinel timing.",
+    "Normal and restricted dispatch can differ. The restricted pass skips controller updates for occupancy one, even when an older display flag permits presentation. Age estimates above count cursor advances, not unconditional game frames. This is a static review with no emulator, rendered output or test execution."
+  ]
+}

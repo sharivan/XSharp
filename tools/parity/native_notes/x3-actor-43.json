@@ -1,0 +1,2031 @@
+{
+  "id": "x3-actor-43",
+  "game": "X3",
+  "title": "Godkarmachine hands, capture and return signals",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. No type 3 stage row has ID $43. The Godkarmachine combat owner $5D at $05:8E14 creates it dynamically through the primary slot allocator. Parameter 0 follows the owner, 2 captures, 4 intercepts and 6 continues the throw. Parameters are even byte indices into separate initialization and update tables. Parts communicate through $7F:CD90 flags and a low X byte at $7F:CD91. After both low bits are set, each returning hand independently signals bit 7 when its low X byte is within eight of the owner. The other hand need not have retired yet.",
+  "sources": [
+    "docs/bosses/encounters/X3-Godkarmachine.md",
+    "XSharp.Bosses.X3/GodkarmachinePart.cs",
+    "XSharp.Bosses.X3/Godkarmachine.cs",
+    "XSharp.Bosses.X3/Controllers/GodkarmachineControl.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/entity-proximity-activation.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch the primary ID.",
+      "notes": {
+        "80DD20": "The primary actor loop sets byte indices and A before loading the ID.",
+        "80DD24": "Double $43 to $86 for slot $FAB5. The owner $5D uses $FAE9."
+      }
+    },
+    {
+      "at": "80FC56",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enter the dynamic part.",
+      "notes": {
+        "80FC56": "Long call to the primary $43 handler, followed by RTS to the pool loop."
+      }
+    },
+    {
+      "at": "80FCD8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Identify the combat owner.",
+      "notes": {
+        "80FCD8": "The $5D veneer enters $05:8E14 as documented by the X3 encounter review."
+      }
+    },
+    {
+      "at": "058F6F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Create the attached part during combat setup.",
+      "notes": {
+        "058F71": "Select active owner state.",
+        "058F79": "Publish the owner receiver byte.",
+        "058F7E": "Set a ten-count owner delay.",
+        "058F80": "Request the parameter-zero part."
+      }
+    },
+    {
+      "at": "059155",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the owner hand sequence.",
+      "notes": {
+        "059157": "The byte at owner +3 selects one of five bank-$05 words."
+      }
+    },
+    {
+      "at": "059164",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Reset shared signals.",
+      "notes": {
+        "059166": "Enter owner phase 2.",
+        "059170": "Request selector 5.",
+        "05916A": "Clear all eight shared result bits before starting the hand pair."
+      }
+    },
+    {
+      "at": "059175",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Request the first moving hand.",
+      "notes": {
+        "059179": "Wait for animation bit 6.",
+        "059180": "Advance to phase 4 even if allocation failed.",
+        "05917B": "Attempt parameter 2."
+      }
+    },
+    {
+      "at": "059183",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Wait for the first signal.",
+      "notes": {
+        "059189": "Bit 0 has priority and starts the second launch sequence.",
+        "059191": "A lone bit 1 instead starts a 60-count delay.",
+        "059193": "Reset the owner action.",
+        "059197": "Request the idle selector.",
+        "05918D": "Without either low bit, continue waiting."
+      }
+    },
+    {
+      "at": "05919C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Prepare the second hand.",
+      "notes": {
+        "05919E": "Select phase 6.",
+        "0591A2": "Request selector 6."
+      }
+    },
+    {
+      "at": "0591A7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Request the intercepting hand.",
+      "notes": {
+        "0591AB": "Wait for animation bit 6.",
+        "0591AD": "Attempt parameter 4.",
+        "0591B2": "Enter phase 8 without checking allocation success."
+      }
+    },
+    {
+      "at": "0591B5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Wait for a returning part.",
+      "notes": {
+        "0591B9": "Only shared bit 7 ends the wait.",
+        "0591BD": "Store 60 for recovery.",
+        "0591BF": "Reset the action.",
+        "0591C3": "Request idle."
+      }
+    },
+    {
+      "at": "0592FC",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Allocate the attached part.",
+      "notes": {
+        "059302": "A full pool skips construction.",
+        "059304": "Populate the child record, returning with X16.",
+        "059307": "Parameter zero follows the owner.",
+        "0592FE": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success.",
+        "05930C": "Copy owner +$28.",
+        "05930F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "059311",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Allocate the hook part.",
+      "notes": {
+        "059313": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success.",
+        "059317": "A full pool skips construction.",
+        "059319": "Populate the child record, returning with X16.",
+        "059321": "Restore byte widths.",
+        "05931E": "Set parameter 2."
+      }
+    },
+    {
+      "at": "059323",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Allocate the interceptor part.",
+      "notes": {
+        "059325": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success.",
+        "059329": "A full pool skips construction.",
+        "059330": "Set parameter 4.",
+        "059333": "All exits restore byte A and indices.",
+        "05932B": "Populate the child record, returning with X16."
+      }
+    },
+    {
+      "at": "059336",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Fill the linked part record.",
+      "notes": {
+        "059338": "Activate the free record.",
+        "059342": "Share the owner resource family.",
+        "059345": "Clear the secondary resource byte.",
+        "059355": "Copy integer X.",
+        "059361": "Restore byte A while keeping X16 for the subtype write.",
+        "05933D": "Use primary ID $43.",
+        "05934E": "Merge owner attributes, owner +$38 and mask $30.",
+        "05935A": "Copy integer Y.",
+        "05935E": "Store owner D in the final word of the child."
+      }
+    },
+    {
+      "at": "32F2E9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select the part outer state.",
+      "notes": {
+        "32F2E9": "Load state as a byte.",
+        "32F2EB": "Six program-bank entries are indexed by even offsets."
+      }
+    },
+    {
+      "at": "32F2FA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initialize by parameter.",
+      "notes": {
+        "32F2FC": "Enter outer state 2.",
+        "32F2FE": "Clear the action.",
+        "32F300": "Start substate zero.",
+        "32F304": "Use +$0B directly as an even offset without masking or bounds checking."
+      }
+    },
+    {
+      "at": "32F30F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Set up the attached contact part.",
+      "notes": {
+        "32F311": "Set HP $7F.",
+        "32F315": "Set contact damage 8.",
+        "32F31D": "Finish the $EA1D descriptor offset using separate byte stores.",
+        "32F321": "Set draw mode $0C.",
+        "32F325": "Tail-call selector zero."
+      }
+    },
+    {
+      "at": "32F329",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Set up the capturing hand.",
+      "notes": {
+        "32F32B": "Set HP $7F.",
+        "32F32F": "Set receiver 1.",
+        "32F333": "Set damage 6.",
+        "32F337": "Clear the shared low-X handoff.",
+        "32F340": "Use descriptor $EA21.",
+        "32F345": "Horizontal speed is -64 subpixels per visit.",
+        "32F34D": "Start 16 pixels left of the owner.",
+        "32F355": "Move the starting Y down three pixels.",
+        "32F35B": "Begin a 40-visit approach.",
+        "32F35D": "Clear the impact latch.",
+        "32F361": "Use draw mode 2.",
+        "32F365": "Tail-call selector 15."
+      }
+    },
+    {
+      "at": "32F369",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Set up the intercepting hand.",
+      "notes": {
+        "32F36B": "Set HP $7F.",
+        "32F36F": "Use receiver 1.",
+        "32F373": "Set damage 6.",
+        "32F37B": "Complete descriptor $EA21.",
+        "32F382": "Set speed to -64 subpixels.",
+        "32F38A": "Start 28 pixels left of the owner.",
+        "32F392": "Start five pixels lower.",
+        "32F398": "Delay 64 visits before the fast sweep.",
+        "32F39C": "Use draw mode 4.",
+        "32F3A0": "Tail-call selector 21."
+      }
+    },
+    {
+      "at": "32F3A4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Initialize the separate throw part.",
+      "notes": {
+        "32F3A6": "Use receiver 1.",
+        "32F3A8": "Set damage 1. No HP assignment is present here.",
+        "32F3AF": "Select descriptor $EA2B.",
+        "32F3B4": "Move left four pixels per visit.",
+        "32F3BA": "Use draw mode $0C.",
+        "32F3BC": "Set player control fields through the capture service.",
+        "32F3C2": "Tail-call selector 21."
+      }
+    },
+    {
+      "at": "32F3C6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Handle the temporary reaction state.",
+      "notes": {
+        "32F3C8": "Negative +$33 skips the timer.",
+        "32F3CC": "While the decremented counter is nonzero, run the active path.",
+        "32F3CE": "Tail-call the reaction service."
+      }
+    },
+    {
+      "at": "32F3D2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume the active state.",
+      "notes": {
+        "32F3D4": "Restore state 2.",
+        "32F3D6": "Rejoin the global check."
+      }
+    },
+    {
+      "at": "32F3D8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the alternate service before the active gate.",
+      "notes": {
+        "32F3D8": "Call the shared service before the fallthrough to the byte gate."
+      }
+    },
+    {
+      "at": "32F3DC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Honor the global exit condition.",
+      "notes": {
+        "32F3E1": "Any value other than 4 continues.",
+        "32F3E3": "State 4 requests slot cleanup next visit, skipping all active calls now."
+      }
+    },
+    {
+      "at": "32F3E6",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Run the parameter update, then submit and animate.",
+      "notes": {
+        "32F3E8": "Use +$0B to select the update word.",
+        "32F3EB": "Request display even if the update just selected state 4.",
+        "32F3EF": "Finish through the animation advance service."
+      }
+    },
+    {
+      "at": "32F3FB",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Follow the linked owner with byte copies.",
+      "notes": {
+        "32F3FD": "Seed contact flags with $50.",
+        "32F401": "Load the owner address as a word. A remains byte-sized.",
+        "32F406": "Copy only the low integer X byte.",
+        "32F40B": "Copy only the low integer Y byte.",
+        "32F40F": "Run weapon interaction.",
+        "32F413": "Run body contact.",
+        "32F417": "Resolve physical contact."
+      }
+    },
+    {
+      "at": "32F41C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select one of eight hook substates.",
+      "notes": {
+        "32F41E": "Use +3 as a byte offset into the hook table."
+      }
+    },
+    {
+      "at": "32F432",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Approach for 40 updates.",
+      "notes": {
+        "32F432": "Integrate X speed before decrementing.",
+        "32F438": "Nonzero takes the ordinary interaction path.",
+        "32F43C": "Advance the offset by two.",
+        "32F43E": "Choose a constrained velocity pair.",
+        "32F443": "Select 16."
+      }
+    },
+    {
+      "at": "32F448",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Apply approach interaction.",
+      "notes": {
+        "32F448": "Run weapon checks.",
+        "32F44C": "Run body contact."
+      }
+    },
+    {
+      "at": "32F451",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Pursue, testing contact before moving.",
+      "notes": {
+        "32F451": "Return a nonzero result for accepted contact.",
+        "32F455": "Branch to the health gate before any movement.",
+        "32F457": "Integrate both stored speeds.",
+        "32F45B": "Resolve terrain.",
+        "32F463": "Vertical contact bits take priority.",
+        "32F467": "Bit 1 selects the return-ready path.",
+        "32F469": "Otherwise recompute aim.",
+        "32F46C": "Continue with weapon checks."
+      }
+    },
+    {
+      "at": "32F46E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Signal a missed pursuit.",
+      "notes": {
+        "32F474": "Set shared bit 0 without writing a low-X handoff.",
+        "32F47D": "Set X speed to +2 pixels per visit.",
+        "32F483": "Jump directly to substate $0E."
+      }
+    },
+    {
+      "at": "32F486",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Respond to vertical contact.",
+      "notes": {
+        "32F48B": "Set X speed to -4.",
+        "32F48D": "Clear vertical speed.",
+        "32F491": "Continue to weapon checks."
+      }
+    },
+    {
+      "at": "32F493",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Latch the player after a live contact.",
+      "notes": {
+        "32F498": "Zero masked player HP skips capture.",
+        "32F49A": "Set player control fields and timers.",
+        "32F4A3": "Set stored Y speed $FFE0. The Y integrator subtracts it, moving down one eighth pixel.",
+        "32F4A5": "Stop horizontal motion.",
+        "32F4AB": "Set a 40-count limit.",
+        "32F4AF": "Select 17.",
+        "32F4B5": "Advance to the capture phase.",
+        "32F4B7": "Run weapon checks even if capture was skipped."
+      }
+    },
+    {
+      "at": "32F4BC",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Carry the player through the slow movement phase.",
+      "notes": {
+        "32F4BC": "Copy hand coordinates before integration.",
+        "32F4BF": "Integrate Y.",
+        "32F4C3": "Resolve terrain.",
+        "32F4CB": "Bit 2 skips the timeout.",
+        "32F4CF": "Continue unless the timer reached zero.",
+        "32F4D3": "Enter phase 6.",
+        "32F4D7": "Select 18.",
+        "32F4E0": "Store +$0400 for upward movement."
+      }
+    },
+    {
+      "at": "32F4E5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Raise the captured player until an impact.",
+      "notes": {
+        "32F4E5": "Write player coordinates first.",
+        "32F4EA": "An existing latch selects the countdown instead of moving.",
+        "32F4EC": "Subtract four pixels from Y.",
+        "32F4F0": "Resolve terrain.",
+        "32F4F8": "Bit 3 clear postpones the impact.",
+        "32F4FC": "Start the 60-unit impact request.",
+        "32F500": "Call damage handling with the current part.",
+        "32F506": "Load a 96-visit hold.",
+        "32F508": "Latch the impact.",
+        "32F50A": "Return without decrementing on this visit."
+      }
+    },
+    {
+      "at": "32F50C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Expire the impact hold.",
+      "notes": {
+        "32F50E": "A nonzero count keeps the player held.",
+        "32F512": "Select 19.",
+        "32F518": "Load 60 visits.",
+        "32F51C": "Advance to phase 8.",
+        "32F523": "Restore stored Y speed -32 subpixels."
+      }
+    },
+    {
+      "at": "32F528",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Move slowly for 60 visits.",
+      "notes": {
+        "32F528": "Latch integer player position.",
+        "32F52B": "Update Y.",
+        "32F531": "Continue until zero.",
+        "32F535": "Select 20.",
+        "32F53B": "Advance to phase $0A.",
+        "32F542": "Set stored Y speed -$0400 for four pixels downward."
+      }
+    },
+    {
+      "at": "32F547",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Publish the intercept coordinate.",
+      "notes": {
+        "32F547": "Latch the captive before moving.",
+        "32F54A": "Move Y by the stored speed.",
+        "32F54E": "Return zero when low Y is at least $78.",
+        "32F551": "Nonzero skips publication.",
+        "32F555": "Select 19.",
+        "32F55F": "Set shared bit 0.",
+        "32F565": "Publish only low integer X. A zero byte cannot act as a pending handoff.",
+        "32F56B": "Advance to phase $0C."
+      }
+    },
+    {
+      "at": "32F56E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Wait for the interceptor to clear the coordinate.",
+      "notes": {
+        "32F56E": "Continue copying captive position.",
+        "32F575": "Nonzero keeps waiting.",
+        "32F577": "Call the conditional player release service.",
+        "32F57D": "Select 15.",
+        "32F586": "Return to the right at +2 pixels per visit.",
+        "32F588": "Zero Y speed.",
+        "32F58E": "Advance to phase $0E."
+      }
+    },
+    {
+      "at": "32F591",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Wait for both low bits, then converge on the linked owner.",
+      "notes": {
+        "32F599": "Both request bits must be set before return movement.",
+        "32F59B": "Integrate X before measuring distance.",
+        "32F5A1": "Obtain owner from +$3E as a word.",
+        "32F5A3": "The shared helper corrects low Y and returns carry from a low-X distance comparison.",
+        "32F5A7": "Carry set keeps the hand active.",
+        "32F5AF": "Publish shared bit 7.",
+        "32F5B5": "Select cleanup on the next visit.",
+        "32F5B7": "Restore byte indices."
+      }
+    },
+    {
+      "at": "32F63A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Wait for both low bits, then converge on the linked owner.",
+      "notes": {
+        "32F642": "Both request bits must be set before return movement.",
+        "32F644": "Integrate X before measuring distance.",
+        "32F64A": "Obtain owner from +$3E as a word.",
+        "32F64C": "The shared helper corrects low Y and returns carry from a low-X distance comparison.",
+        "32F650": "Carry set keeps the hand active.",
+        "32F658": "Publish shared bit 7.",
+        "32F65E": "Select cleanup on the next visit.",
+        "32F660": "Restore byte indices."
+      }
+    },
+    {
+      "at": "32F5BA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the intercepting hand phase.",
+      "notes": {
+        "32F5BC": "Use +3 as an even offset into three words."
+      }
+    },
+    {
+      "at": "32F5C6",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Delay the fast sweep for 64 visits.",
+      "notes": {
+        "32F5C6": "Integrate X first.",
+        "32F5CC": "Nonzero postpones the sweep.",
+        "32F5D0": "Advance the offset by two.",
+        "32F5D7": "Set X speed to -4 pixels.",
+        "32F5D9": "Clear Y speed.",
+        "32F5DF": "Select 22."
+      }
+    },
+    {
+      "at": "32F5E4",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Handle a low-byte intercept.",
+      "notes": {
+        "32F5E4": "Check the shared marker before moving.",
+        "32F5E7": "A miss continues into terrain processing.",
+        "32F5E9": "Attempt the damage response.",
+        "32F5F2": "Zero masked player HP skips creation and goes to weapon checks.",
+        "32F5F4": "Try a new parameter 6 slot. No return flag is tested.",
+        "32F5FC": "Set X speed to +2.",
+        "32F602": "Clear the marker even on allocation failure.",
+        "32F608": "Enter the return phase."
+      }
+    },
+    {
+      "at": "32F60B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Move the interceptor when the marker test fails.",
+      "notes": {
+        "32F60B": "Move horizontally.",
+        "32F60F": "Resolve terrain.",
+        "32F617": "Neither lateral bit set continues to interactions.",
+        "32F61E": "On contact reverse to +2.",
+        "32F628": "Publish bit 1 without a throw.",
+        "32F62E": "Enter return."
+      }
+    },
+    {
+      "at": "32F631",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Run normal contact when the sweep continues.",
+      "notes": {
+        "32F631": "Check player contact.",
+        "32F635": "Check weapon contacts."
+      }
+    },
+    {
+      "at": "32F663",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the throw phase.",
+      "notes": {
+        "32F665": "Read one of two offsets by +3."
+      }
+    },
+    {
+      "at": "32F66D",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Move the new throw slot until terrain returns a nonzero byte.",
+      "notes": {
+        "32F66D": "Copy the part position to the player.",
+        "32F670": "Move left.",
+        "32F674": "Resolve terrain.",
+        "32F67A": "Zero keeps the throw in flight. No particular wall bit is required.",
+        "32F67E": "Start a 48-unit impact request.",
+        "32F684": "Advance to the hold.",
+        "32F688": "Load 48."
+      }
+    },
+    {
+      "at": "32F68B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "End the throw after 48 hold visits.",
+      "notes": {
+        "32F68B": "Keep the player at the current location.",
+        "32F690": "Wait for zero.",
+        "32F692": "Request player release.",
+        "32F69C": "Set shared bit 1.",
+        "32F6A2": "Schedule cleanup."
+      }
+    },
+    {
+      "at": "32F6A5",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Discard the part.",
+      "notes": {
+        "32F6A5": "Tail-call slot-only cleanup. The initial and secondary constructors have no placement marker."
+      }
+    },
+    {
+      "at": "32F6A9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Constrain the player-relative direction.",
+      "notes": {
+        "32F6AB": "The direction service stages the part and player integer coordinates and restores caller widths.",
+        "32F6B3": "Masked values at least $1E become $1E.",
+        "32F6B7": "Keep values $12 through $1D.",
+        "32F6BB": "Below $10 selects $18.",
+        "32F6BF": "Values $10 and $11 become $12."
+      }
+    },
+    {
+      "at": "32F6C1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Choose the horizontal direction.",
+      "notes": {
+        "32F6C3": "Use $18, whose velocity pair has zero Y."
+      }
+    },
+    {
+      "at": "32F6C5",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Read and double the selected signed velocity pair.",
+      "notes": {
+        "32F6C5": "Use direction $1E at the upper bound.",
+        "32F6C7": "Two shifts produce a four-byte stride in byte Y.",
+        "32F6CC": "Read the signed X word under inherited DBR $06.",
+        "32F6D0": "Store twice the table speed.",
+        "32F6D2": "Read the second word of the same record.",
+        "32F6D6": "Store twice the Y speed for the subtractive integrator."
+      }
+    },
+    {
+      "at": "32F6DB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Test low integer Y only.",
+      "notes": {
+        "32F6DD": "A8 reads only +8.",
+        "32F6E1": "Unsigned Y at least 120 returns zero. Lower values return one."
+      }
+    },
+    {
+      "at": "32F6E6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Accept the low Y threshold.",
+      "notes": {
+        "32F6E6": "Return zero, setting Z."
+      }
+    },
+    {
+      "at": "32F6E9",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Copy the captive coordinates.",
+      "notes": {
+        "32F6ED": "Replace integer player X only.",
+        "32F6F2": "Replace integer player Y only. Both fractions survive."
+      }
+    },
+    {
+      "at": "32F6F8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Test the pending intercept marker.",
+      "notes": {
+        "32F6FC": "Zero means no pending marker.",
+        "32F700": "Compare low part X with the nonzero marker as bytes.",
+        "32F704": "The negative flag of the difference is decisive, with no overflow correction. Equality returns zero."
+      }
+    },
+    {
+      "at": "32F709",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Accept the intercept.",
+      "notes": {
+        "32F709": "Return one."
+      }
+    },
+    {
+      "at": "32F70C",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Spawn another primary ID $43 with parameter 6.",
+      "notes": {
+        "32F70E": "Allocate in the primary enemy pool with X16.",
+        "32F712": "A full pool skips construction.",
+        "32F714": "Claim the free record.",
+        "32F719": "Set ID $43.",
+        "32F71E": "Copy +$18.",
+        "32F723": "Copy +$16.",
+        "32F728": "Choose the throw initializer.",
+        "32F72F": "Copy integer X.",
+        "32F734": "Copy integer Y. No owner pointer is stored here.",
+        "32F737": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "08B170",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Correct low Y when the unsigned byte distance is at least four.",
+      "notes": {
+        "08B172": "A8 loads low Y and X16 addresses the owner.",
+        "08B179": "No borrow means the magnitude already fits in A.",
+        "08B180": "Below four pixels skip vertical correction.",
+        "08B183": "The saved byte difference selects correction direction via its sign bit.",
+        "08B185": "Increment only the low byte.",
+        "08B187": "Join the X comparison."
+      }
+    },
+    {
+      "at": "08B189",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Return the result of the horizontal comparison.",
+      "notes": {
+        "08B189": "Decrement only the low Y byte on the other sign.",
+        "08B18E": "Subtract owner low X.",
+        "08B191": "On borrow take the two’s complement magnitude.",
+        "08B196": "Carry clear means absolute difference below eight. No Y threshold participates in this final result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Part slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset, including state 4 for deferred removal.",
+      "refs": [
+        "32F2E9",
+        "32F2FC",
+        "32F3E3",
+        "32F5B5",
+        "32F65E",
+        "32F6A2"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte substate offset interpreted separately by each moving parameter.",
+      "refs": [
+        "32F300",
+        "32F41C",
+        "32F5BA",
+        "32F663"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Several coordination routines read the low byte only.",
+      "refs": [
+        "32F34D",
+        "32F38A",
+        "32F563",
+        "32F6EB",
+        "32F6FE"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Only the low byte participates in the $78 test.",
+      "refs": [
+        "32F355",
+        "32F392",
+        "32F6DD",
+        "32F6F0"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even parameter 0, 2, 4 or 6. Indexed without a bounds check.",
+      "refs": [
+        "059307",
+        "05931E",
+        "059330",
+        "32F302",
+        "32F3E6",
+        "32F728"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed added to X.",
+      "refs": [
+        "32F345",
+        "32F382",
+        "32F3B4",
+        "32F47D",
+        "32F6D0"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed subtracted from Y.",
+      "refs": [
+        "32F4A3",
+        "32F4E0",
+        "32F542",
+        "32F6D6"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset in the inherited data bank. Initialized to $EA1D, $EA21 or $EA2B.",
+      "refs": [
+        "32F319",
+        "32F31D",
+        "32F340",
+        "32F379",
+        "32F37B",
+        "32F3AF"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage byte 8, 6, 6 or 1 in parameter order.",
+      "refs": [
+        "32F315",
+        "32F333",
+        "32F373",
+        "32F3A8"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The first three initializers set HP $7F. Parameter 6 does not repeat the write.",
+      "refs": [
+        "32F311",
+        "32F32B",
+        "32F36B"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bit mask $0C tests vertical contact and $03 lateral contact. The throw uses the whole byte.",
+      "refs": [
+        "32F45F",
+        "32F4C7",
+        "32F4F4",
+        "32F613",
+        "32F678"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Phase countdown decremented before testing for zero. Durations include 40, 64, 96, 60 and 48 active visits.",
+      "refs": [
+        "32F35B",
+        "32F398",
+        "32F436",
+        "32F506",
+        "32F518",
+        "32F688"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Latch separating the initial vertical impact from the subsequent hold.",
+      "refs": [
+        "32F35D",
+        "32F4E8",
+        "32F508"
+      ]
+    },
+    {
+      "base": "Part slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent direct-page address in the last word of the 64-byte slot. Written for 0, 2 and 4.",
+      "refs": [
+        "05935E",
+        "32F401",
+        "32F5A1",
+        "32F64A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Shared signal bits. Bit 0 announces first-hand readiness. Bit 1 announces second-hand readiness or completed throw. Bit 7 signals a return.",
+      "refs": [
+        "05916A",
+        "059183",
+        "0591B5",
+        "32F474",
+        "32F55F",
+        "32F5AF",
+        "32F628",
+        "32F658",
+        "32F69C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Low integer X byte of a pending intercept. The hook waits for it to become zero.",
+      "refs": [
+        "32F337",
+        "32F565",
+        "32F571",
+        "32F602",
+        "32F6F8",
+        "32F700"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Value 4 selects retirement for an active part.",
+      "refs": [
+        "32F3DC",
+        "32F3E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X integer word, overwritten in capture phases.",
+      "refs": [
+        "32F6ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y integer word, overwritten in capture phases.",
+      "refs": [
+        "32F6F2"
+      ]
+    },
+    {
+      "base": "Inherited bank $06",
+      "offset": "$E1D6",
+      "size": 52,
+      "meaning": "Thirteen four-byte pairs accessed for directions $12..$1E relative to $E18E. Each pair contains signed X then signed Y. Entry $18 gives -512 and 0 before doubling.",
+      "refs": [
+        "32F6C7",
+        "32F6CC",
+        "32F6D2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FAB5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC56",
+      "use": "80DD24",
+      "meaning": "Primary ID $43 in bank $80."
+    },
+    {
+      "at": "80FAE9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCD8",
+      "use": "80DD24",
+      "meaning": "Primary ID $5D in the same table."
+    },
+    {
+      "at": "05915A",
+      "width": 2,
+      "bank": "05",
+      "target": "059164",
+      "use": "059157",
+      "meaning": "Byte offset 0 selects preparation."
+    },
+    {
+      "at": "05915C",
+      "width": 2,
+      "bank": "05",
+      "target": "059175",
+      "use": "059157",
+      "meaning": "Byte offset 2 selects hook-launch."
+    },
+    {
+      "at": "05915E",
+      "width": 2,
+      "bank": "05",
+      "target": "059183",
+      "use": "059157",
+      "meaning": "Byte offset 4 selects wait."
+    },
+    {
+      "at": "059160",
+      "width": 2,
+      "bank": "05",
+      "target": "0591A7",
+      "use": "059157",
+      "meaning": "Byte offset 6 selects punch-launch."
+    },
+    {
+      "at": "059162",
+      "width": 2,
+      "bank": "05",
+      "target": "0591B5",
+      "use": "059157",
+      "meaning": "Byte offset 8 selects return."
+    },
+    {
+      "at": "32F2EE",
+      "width": 2,
+      "bank": "32",
+      "target": "32F2FA",
+      "use": "32F2EB",
+      "meaning": "Byte offset 0 selects initialize."
+    },
+    {
+      "at": "32F2F0",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3DC",
+      "use": "32F2EB",
+      "meaning": "Byte offset 2 selects active."
+    },
+    {
+      "at": "32F2F2",
+      "width": 2,
+      "bank": "32",
+      "target": "32F6A5",
+      "use": "32F2EB",
+      "meaning": "Byte offset 4 selects retire."
+    },
+    {
+      "at": "32F2F4",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3C6",
+      "use": "32F2EB",
+      "meaning": "Byte offset 6 selects response."
+    },
+    {
+      "at": "32F2F6",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3D2",
+      "use": "32F2EB",
+      "meaning": "Byte offset 8 selects resume."
+    },
+    {
+      "at": "32F2F8",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3D8",
+      "use": "32F2EB",
+      "meaning": "Byte offset 10 selects auxiliary."
+    },
+    {
+      "at": "32F307",
+      "width": 2,
+      "bank": "32",
+      "target": "32F30F",
+      "use": "32F304",
+      "meaning": "Byte offset 0 selects attachment."
+    },
+    {
+      "at": "32F309",
+      "width": 2,
+      "bank": "32",
+      "target": "32F329",
+      "use": "32F304",
+      "meaning": "Byte offset 2 selects hook."
+    },
+    {
+      "at": "32F30B",
+      "width": 2,
+      "bank": "32",
+      "target": "32F369",
+      "use": "32F304",
+      "meaning": "Byte offset 4 selects interception."
+    },
+    {
+      "at": "32F30D",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3A4",
+      "use": "32F304",
+      "meaning": "Byte offset 6 selects throw."
+    },
+    {
+      "at": "32F3F3",
+      "width": 2,
+      "bank": "32",
+      "target": "32F3FB",
+      "use": "32F3E8",
+      "meaning": "Byte offset 0 selects attachment."
+    },
+    {
+      "at": "32F3F5",
+      "width": 2,
+      "bank": "32",
+      "target": "32F41C",
+      "use": "32F3E8",
+      "meaning": "Byte offset 2 selects hook."
+    },
+    {
+      "at": "32F3F7",
+      "width": 2,
+      "bank": "32",
+      "target": "32F5BA",
+      "use": "32F3E8",
+      "meaning": "Byte offset 4 selects interceptor."
+    },
+    {
+      "at": "32F3F9",
+      "width": 2,
+      "bank": "32",
+      "target": "32F663",
+      "use": "32F3E8",
+      "meaning": "Byte offset 6 selects throw."
+    },
+    {
+      "at": "32F422",
+      "width": 2,
+      "bank": "32",
+      "target": "32F432",
+      "use": "32F41E",
+      "meaning": "Byte offset 0 selects approach."
+    },
+    {
+      "at": "32F424",
+      "width": 2,
+      "bank": "32",
+      "target": "32F451",
+      "use": "32F41E",
+      "meaning": "Byte offset 2 selects pursuit."
+    },
+    {
+      "at": "32F426",
+      "width": 2,
+      "bank": "32",
+      "target": "32F4BC",
+      "use": "32F41E",
+      "meaning": "Byte offset 4 selects capture."
+    },
+    {
+      "at": "32F428",
+      "width": 2,
+      "bank": "32",
+      "target": "32F4E5",
+      "use": "32F41E",
+      "meaning": "Byte offset 6 selects lift."
+    },
+    {
+      "at": "32F42A",
+      "width": 2,
+      "bank": "32",
+      "target": "32F528",
+      "use": "32F41E",
+      "meaning": "Byte offset 8 selects pause."
+    },
+    {
+      "at": "32F42C",
+      "width": 2,
+      "bank": "32",
+      "target": "32F547",
+      "use": "32F41E",
+      "meaning": "Byte offset 10 selects descend."
+    },
+    {
+      "at": "32F42E",
+      "width": 2,
+      "bank": "32",
+      "target": "32F56E",
+      "use": "32F41E",
+      "meaning": "Byte offset 12 selects wait."
+    },
+    {
+      "at": "32F430",
+      "width": 2,
+      "bank": "32",
+      "target": "32F591",
+      "use": "32F41E",
+      "meaning": "Byte offset 14 selects return."
+    },
+    {
+      "at": "32F5C0",
+      "width": 2,
+      "bank": "32",
+      "target": "32F5C6",
+      "use": "32F5BC",
+      "meaning": "Byte offset 0 selects approach."
+    },
+    {
+      "at": "32F5C2",
+      "width": 2,
+      "bank": "32",
+      "target": "32F5E4",
+      "use": "32F5BC",
+      "meaning": "Byte offset 2 selects sweep."
+    },
+    {
+      "at": "32F5C4",
+      "width": 2,
+      "bank": "32",
+      "target": "32F63A",
+      "use": "32F5BC",
+      "meaning": "Byte offset 4 selects return."
+    },
+    {
+      "at": "32F669",
+      "width": 2,
+      "bank": "32",
+      "target": "32F66D",
+      "use": "32F665",
+      "meaning": "Byte offset 0 selects flight."
+    },
+    {
+      "at": "32F66B",
+      "width": 2,
+      "bank": "32",
+      "target": "32F68B",
+      "use": "32F665",
+      "meaning": "Byte offset 2 selects hold."
+    },
+    {
+      "at": "80FC57",
+      "target": "32F2E9",
+      "bank": "32",
+      "width": 3,
+      "use": "80FC56",
+      "meaning": "Long call to the primary $43 handler, followed by RTS to the pool loop."
+    },
+    {
+      "at": "80FCD9",
+      "target": "058E14",
+      "bank": "05",
+      "width": 3,
+      "use": "80FCD8",
+      "meaning": "The $5D veneer enters $05:8E14 as documented by the X3 encounter review."
+    },
+    {
+      "at": "058F81",
+      "target": "0592FC",
+      "bank": "05",
+      "width": 2,
+      "use": "058F80",
+      "meaning": "Request the parameter-zero part."
+    },
+    {
+      "at": "059171",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "059170",
+      "meaning": "Request selector 5."
+    },
+    {
+      "at": "05917C",
+      "target": "059311",
+      "bank": "05",
+      "width": 2,
+      "use": "05917B",
+      "meaning": "Attempt parameter 2."
+    },
+    {
+      "at": "059198",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "059197",
+      "meaning": "Request the idle selector."
+    },
+    {
+      "at": "0591A3",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "0591A2",
+      "meaning": "Request selector 6."
+    },
+    {
+      "at": "0591AE",
+      "target": "059323",
+      "bank": "05",
+      "width": 2,
+      "use": "0591AD",
+      "meaning": "Attempt parameter 4."
+    },
+    {
+      "at": "0591C4",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "0591C3",
+      "meaning": "Request idle."
+    },
+    {
+      "at": "0592FF",
+      "target": "02D8A7",
+      "bank": "02",
+      "width": 3,
+      "use": "0592FE",
+      "meaning": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success."
+    },
+    {
+      "at": "059305",
+      "target": "059336",
+      "bank": "05",
+      "width": 2,
+      "use": "059304",
+      "meaning": "Populate the child record, returning with X16."
+    },
+    {
+      "at": "059314",
+      "target": "02D8A7",
+      "bank": "02",
+      "width": 3,
+      "use": "059313",
+      "meaning": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success."
+    },
+    {
+      "at": "05931A",
+      "target": "059336",
+      "bank": "05",
+      "width": 2,
+      "use": "059319",
+      "meaning": "Populate the child record, returning with X16."
+    },
+    {
+      "at": "059326",
+      "target": "02D8A7",
+      "bank": "02",
+      "width": 3,
+      "use": "059325",
+      "meaning": "Request a primary 64-byte slot from $0D18 through $1098. The allocator returns A8, X16 and Z set on success."
+    },
+    {
+      "at": "05932C",
+      "target": "059336",
+      "bank": "05",
+      "width": 2,
+      "use": "05932B",
+      "meaning": "Populate the child record, returning with X16."
+    },
+    {
+      "at": "32F326",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F325",
+      "meaning": "Tail-call selector zero."
+    },
+    {
+      "at": "32F366",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F365",
+      "meaning": "Tail-call selector 15."
+    },
+    {
+      "at": "32F3A1",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F3A0",
+      "meaning": "Tail-call selector 21."
+    },
+    {
+      "at": "32F3BD",
+      "target": "04D034",
+      "bank": "04",
+      "width": 3,
+      "use": "32F3BC",
+      "meaning": "Set player control fields through the capture service."
+    },
+    {
+      "at": "32F3C3",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F3C2",
+      "meaning": "Tail-call selector 21."
+    },
+    {
+      "at": "32F3CF",
+      "target": "02DB3F",
+      "bank": "02",
+      "width": 3,
+      "use": "32F3CE",
+      "meaning": "Tail-call the reaction service."
+    },
+    {
+      "at": "32F3D9",
+      "target": "02DDFE",
+      "bank": "02",
+      "width": 3,
+      "use": "32F3D8",
+      "meaning": "Call the shared service before the fallthrough to the byte gate."
+    },
+    {
+      "at": "32F3EC",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "32F3EB",
+      "meaning": "Request display even if the update just selected state 4."
+    },
+    {
+      "at": "32F3F0",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "32F3EF",
+      "meaning": "Finish through the animation advance service."
+    },
+    {
+      "at": "32F410",
+      "target": "04CB74",
+      "bank": "04",
+      "width": 3,
+      "use": "32F40F",
+      "meaning": "Run weapon interaction."
+    },
+    {
+      "at": "32F414",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "32F413",
+      "meaning": "Run body contact."
+    },
+    {
+      "at": "32F418",
+      "target": "04BFAE",
+      "bank": "04",
+      "width": 3,
+      "use": "32F417",
+      "meaning": "Resolve physical contact."
+    },
+    {
+      "at": "32F433",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F432",
+      "meaning": "Integrate X speed before decrementing."
+    },
+    {
+      "at": "32F43F",
+      "target": "32F6A9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F43E",
+      "meaning": "Choose a constrained velocity pair."
+    },
+    {
+      "at": "32F444",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F443",
+      "meaning": "Select 16."
+    },
+    {
+      "at": "32F449",
+      "target": "04CB74",
+      "bank": "04",
+      "width": 3,
+      "use": "32F448",
+      "meaning": "Run weapon checks."
+    },
+    {
+      "at": "32F44D",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "32F44C",
+      "meaning": "Run body contact."
+    },
+    {
+      "at": "32F452",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "32F451",
+      "meaning": "Return a nonzero result for accepted contact."
+    },
+    {
+      "at": "32F458",
+      "target": "02D78E",
+      "bank": "02",
+      "width": 3,
+      "use": "32F457",
+      "meaning": "Integrate both stored speeds."
+    },
+    {
+      "at": "32F45C",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "32F45B",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "32F46A",
+      "target": "32F6A9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F469",
+      "meaning": "Otherwise recompute aim."
+    },
+    {
+      "at": "32F49B",
+      "target": "04D034",
+      "bank": "04",
+      "width": 3,
+      "use": "32F49A",
+      "meaning": "Set player control fields and timers."
+    },
+    {
+      "at": "32F4B0",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4AF",
+      "meaning": "Select 17."
+    },
+    {
+      "at": "32F4B8",
+      "target": "04CB74",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4B7",
+      "meaning": "Run weapon checks even if capture was skipped."
+    },
+    {
+      "at": "32F4BD",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F4BC",
+      "meaning": "Copy hand coordinates before integration."
+    },
+    {
+      "at": "32F4C0",
+      "target": "02D812",
+      "bank": "02",
+      "width": 3,
+      "use": "32F4BF",
+      "meaning": "Integrate Y."
+    },
+    {
+      "at": "32F4C4",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4C3",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "32F4D8",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4D7",
+      "meaning": "Select 18."
+    },
+    {
+      "at": "32F4E6",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F4E5",
+      "meaning": "Write player coordinates first."
+    },
+    {
+      "at": "32F4ED",
+      "target": "02D812",
+      "bank": "02",
+      "width": 3,
+      "use": "32F4EC",
+      "meaning": "Subtract four pixels from Y."
+    },
+    {
+      "at": "32F4F1",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4F0",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "32F4FD",
+      "target": "04D599",
+      "bank": "04",
+      "width": 3,
+      "use": "32F4FC",
+      "meaning": "Start the 60-unit impact request."
+    },
+    {
+      "at": "32F501",
+      "target": "04CD6A",
+      "bank": "04",
+      "width": 3,
+      "use": "32F500",
+      "meaning": "Call damage handling with the current part."
+    },
+    {
+      "at": "32F513",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F512",
+      "meaning": "Select 19."
+    },
+    {
+      "at": "32F529",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F528",
+      "meaning": "Latch integer player position."
+    },
+    {
+      "at": "32F52C",
+      "target": "02D812",
+      "bank": "02",
+      "width": 3,
+      "use": "32F52B",
+      "meaning": "Update Y."
+    },
+    {
+      "at": "32F536",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F535",
+      "meaning": "Select 20."
+    },
+    {
+      "at": "32F548",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F547",
+      "meaning": "Latch the captive before moving."
+    },
+    {
+      "at": "32F54B",
+      "target": "02D812",
+      "bank": "02",
+      "width": 3,
+      "use": "32F54A",
+      "meaning": "Move Y by the stored speed."
+    },
+    {
+      "at": "32F54F",
+      "target": "32F6DB",
+      "bank": "32",
+      "width": 2,
+      "use": "32F54E",
+      "meaning": "Return zero when low Y is at least $78."
+    },
+    {
+      "at": "32F556",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F555",
+      "meaning": "Select 19."
+    },
+    {
+      "at": "32F56F",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F56E",
+      "meaning": "Continue copying captive position."
+    },
+    {
+      "at": "32F578",
+      "target": "04D0C0",
+      "bank": "04",
+      "width": 3,
+      "use": "32F577",
+      "meaning": "Call the conditional player release service."
+    },
+    {
+      "at": "32F57E",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F57D",
+      "meaning": "Select 15."
+    },
+    {
+      "at": "32F59C",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F59B",
+      "meaning": "Integrate X before measuring distance."
+    },
+    {
+      "at": "32F5A4",
+      "target": "08B170",
+      "bank": "08",
+      "width": 3,
+      "use": "32F5A3",
+      "meaning": "The shared helper corrects low Y and returns carry from a low-X distance comparison."
+    },
+    {
+      "at": "32F645",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F644",
+      "meaning": "Integrate X before measuring distance."
+    },
+    {
+      "at": "32F64D",
+      "target": "08B170",
+      "bank": "08",
+      "width": 3,
+      "use": "32F64C",
+      "meaning": "The shared helper corrects low Y and returns carry from a low-X distance comparison."
+    },
+    {
+      "at": "32F5C7",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F5C6",
+      "meaning": "Integrate X first."
+    },
+    {
+      "at": "32F5E0",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "32F5DF",
+      "meaning": "Select 22."
+    },
+    {
+      "at": "32F5E5",
+      "target": "32F6F8",
+      "bank": "32",
+      "width": 2,
+      "use": "32F5E4",
+      "meaning": "Check the shared marker before moving."
+    },
+    {
+      "at": "32F5EA",
+      "target": "04CD6A",
+      "bank": "04",
+      "width": 3,
+      "use": "32F5E9",
+      "meaning": "Attempt the damage response."
+    },
+    {
+      "at": "32F5F5",
+      "target": "32F70C",
+      "bank": "32",
+      "width": 2,
+      "use": "32F5F4",
+      "meaning": "Try a new parameter 6 slot. No return flag is tested."
+    },
+    {
+      "at": "32F60C",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F60B",
+      "meaning": "Move horizontally."
+    },
+    {
+      "at": "32F610",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "32F60F",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "32F632",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "32F631",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "32F636",
+      "target": "04CB74",
+      "bank": "04",
+      "width": 3,
+      "use": "32F635",
+      "meaning": "Check weapon contacts."
+    },
+    {
+      "at": "32F66E",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F66D",
+      "meaning": "Copy the part position to the player."
+    },
+    {
+      "at": "32F671",
+      "target": "02D7F3",
+      "bank": "02",
+      "width": 3,
+      "use": "32F670",
+      "meaning": "Move left."
+    },
+    {
+      "at": "32F675",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "32F674",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "32F67F",
+      "target": "04D577",
+      "bank": "04",
+      "width": 3,
+      "use": "32F67E",
+      "meaning": "Start a 48-unit impact request."
+    },
+    {
+      "at": "32F68C",
+      "target": "32F6E9",
+      "bank": "32",
+      "width": 2,
+      "use": "32F68B",
+      "meaning": "Keep the player at the current location."
+    },
+    {
+      "at": "32F693",
+      "target": "04D0C0",
+      "bank": "04",
+      "width": 3,
+      "use": "32F692",
+      "meaning": "Request player release."
+    },
+    {
+      "at": "32F6A6",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "32F6A5",
+      "meaning": "Tail-call slot-only cleanup. The initial and secondary constructors have no placement marker."
+    },
+    {
+      "at": "32F6AC",
+      "target": "04D308",
+      "bank": "04",
+      "width": 3,
+      "use": "32F6AB",
+      "meaning": "The direction service stages the part and player integer coordinates and restores caller widths."
+    },
+    {
+      "at": "32F70F",
+      "target": "02D8A7",
+      "bank": "02",
+      "width": 3,
+      "use": "32F70E",
+      "meaning": "Allocate in the primary enemy pool with X16."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. No frame-by-frame input, damage eligibility, stage routing, presentation or full encounter parity was tested. The regular owner and hand paths are covered. External reaction and defeat services are treated as calls.",
+    "GodkarmachinePart.MoveHand checks room-relative Y below 120 for selector 20. Here the helper returns zero at unsigned low Y at least $78, and only that result advances. The native inter-hand test uses bit 7 of a byte difference and rejects equality. The managed capture branch uses a full-coordinate less-than-or-equal comparison. Coordinate conversion and resulting behavior require a trace.",
+    "MoveHand models the wall throw on the existing part and tests a room edge. The native code requests a separate parameter 6 record and tests the terrain byte. A full pool still clears the low-X handoff byte after this failed allocation. No recovery from a missing signal is assumed.",
+    "The return distance check compares ordinary absolute differences of unsigned low X bytes, not a wrapped shortest distance or full world X. Managed Returning checks Origin.X against body.Origin.X. Screen-boundary behavior and hazards from stale slot addresses remain unverified."
+  ]
+}

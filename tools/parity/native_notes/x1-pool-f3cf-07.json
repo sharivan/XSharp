@@ -1,0 +1,738 @@
+{
+  "id": "x1-pool-f3cf-07",
+  "game": "X1",
+  "title": "Launch Octopus arm fragments, motion and alternating visibility",
+  "summary": "X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) creates type 1 effect $07 dynamically. There are no surveyed direct placements. The Launch Octopus hit handler counts accepted weapon columns $0D and $16. On the third qualifying hit, arm loss is committed before requesting up to four fragments in order 3, 2, 1, 0. Each successful effect applies a signed spawn offset, draws two nine-bit values, then integrates immediately. It moves and advances its script every eligible dispatch. A visibility refresh and possible retirement occur only when the fragment index and global frame byte have opposite parity.",
+  "sources": [
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/OctopusShot.cs",
+    "XSharp.Bosses.X1/Octopus.cs",
+    "docs/parity/native-code/x1/x1-service-8198f2.md",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 pass iterates 31 slots of 32 bytes at $1928 through $1CE8.",
+      "notes": {
+        "80D35D": "First slot base.",
+        "80D360": "Make D the current record address.",
+        "80D361": "Use byte widths before each status and ID load.",
+        "80D365": "Skip an unoccupied record.",
+        "80D369": "Clear bit 7 of the visibility byte before executing this controller.",
+        "80D36B": "Read the type 1 selector.",
+        "80D36D": "Multiply by two for the program-bank word table.",
+        "80D36F": "Call the bridge indexed through $80:F3CF.",
+        "80D372": "Restore word accumulator and clear carry.",
+        "80D375": "Next record is 32 bytes later.",
+        "80D37B": "Loop below the exclusive $1D08 limit."
+      },
+      "count": 19
+    },
+    {
+      "at": "80D380",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass dispatches only records with negative status bytes.",
+      "notes": {
+        "80D385": "Install this slot as D.",
+        "80D386": "Select byte register widths.",
+        "80D38A": "An empty slot does no work.",
+        "80D38C": "Positive status bypasses controller execution.",
+        "80D390": "Clear visibility bit 7 for a negative status.",
+        "80D392": "Read the same selector as the ordinary pass.",
+        "80D396": "Call through the same table after doubling the ID.",
+        "80D399": "Advance without also taking the positive-status branch."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D39B",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive-status path and loop tail.",
+      "notes": {
+        "80D39D": "A clear sign bit in +$0E suppresses even the visibility refresh.",
+        "80D39F": "Refresh the common actor queue without advancing the local phase.",
+        "80D3A6": "Advance by one 32-byte slot.",
+        "80D3AC": "Use the same exclusive bound as the ordinary pass."
+      },
+      "count": 10
+    },
+    {
+      "at": "80F47A",
+      "m": 8,
+      "x": 8,
+      "role": "The $07 directory word selects this two-instruction bridge.",
+      "notes": {
+        "80F47A": "Enter bank $88 with the effect slot at D and M8/X8.",
+        "80F47E": "Return from the long call to whichever slot pass invoked it."
+      },
+      "count": 2
+    },
+    {
+      "at": "88E9BA",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize exactly once and choose the control bytes indexed by the cutter fragment number.",
+      "notes": {
+        "88E9BA": "Read a flag rather than a table index.",
+        "88E9BC": "Any nonzero value skips all setup and both random draws.",
+        "88E9BE": "Mark initialized.",
+        "88E9C2": "Start with attribute byte $29.",
+        "88E9C4": "Clear +$18.",
+        "88E9C6": "Choose visibility queue zero.",
+        "88E9CA": "Store the controller resource selector $76.",
+        "88E9CC": "Read the fragment index 0 through 3 as supplied by the boss.",
+        "88E9CE": "Read the orientation flag at DBR:$DC50 plus the index.",
+        "88E9D1": "Set bit 6 for fragments 0 and 3. Fragments 1 and 2 retain the base byte.",
+        "88E9D3": "Choose selector $11 for indices 0 and 1 or $12 for indices 2 and 3.",
+        "88E9D6": "Initialize the selected script. The service saves and restores the register widths.",
+        "88E9DA": "Reload the index after the call.",
+        "88E9DD": "Double it for two-byte coordinate entries."
+      },
+      "count": 17
+    },
+    {
+      "at": "88E9DE",
+      "m": 8,
+      "x": 8,
+      "role": "Apply integer offsets, draw a horizontal speed and select its sign from attribute bit 6.",
+      "notes": {
+        "88E9E0": "Read signed word at $86:DC54 plus twice the index.",
+        "88E9E6": "Add the offset to integer X without changing the fractional byte.",
+        "88E9E8": "Read the corresponding word from $86:DC5C.",
+        "88E9EE": "Add the signed Y offset.",
+        "88E9F0": "Advance the shared generator with a word accumulator. The helper restores P.",
+        "88E9F4": "Use the low nine returned bits for magnitude, 0 through 511 subpixels per update.",
+        "88E9F7": "Store the provisional positive value.",
+        "88E9F9": "Read the word at +$10. Its bit 14 is bit 6 of +$11.",
+        "88E9FD": "Two shifts place that bit in carry. A set bit retains the positive magnitude.",
+        "88EA01": "Complement the word, then increment to negate it.",
+        "88EA05": "Store nonpositive horizontal speed for indices 1 and 2."
+      },
+      "count": 20
+    },
+    {
+      "at": "88EA07",
+      "m": 16,
+      "x": 8,
+      "role": "Draw upward velocity and install the acceleration byte.",
+      "notes": {
+        "88EA07": "Advance the same generator a second time.",
+        "88EA0B": "Mask the new return value to nine bits.",
+        "88EA0E": "Initial upward speed is nonnegative before gravity.",
+        "88EA14": "Only byte +$1E is required. The gravity helper masks the word to its low byte."
+      },
+      "count": 6
+    },
+    {
+      "at": "88EA16",
+      "m": 8,
+      "x": 8,
+      "role": "Both fresh and established fragments move before the parity filter.",
+      "notes": {
+        "88EA16": "Subtract 44 subpixels from upward velocity before integrating X and Y, including the first visit.",
+        "88EA1A": "Advance the script regardless of the subsequent parity check.",
+        "88EA20": "XOR the fragment index with the global frame byte.",
+        "88EA23": "Carry receives the low parity bit.",
+        "88EA24": "Equal parity returns directly. No visibility refresh or release happens on this branch.",
+        "88EA26": "For opposite parity, run the common visibility and queue service.",
+        "88EA2A": "Test its visibility result.",
+        "88EA2C": "A nonzero result retains the fragment.",
+        "88EA2E": "On a miss, clear words at +$00, +$02 and +$0E via the local release entry and return to the bridge."
+      },
+      "count": 10
+    },
+    {
+      "at": "88EA32",
+      "m": 8,
+      "x": 8,
+      "role": "Shared retained exit.",
+      "notes": {
+        "88EA32": "Return on equal parity or a successful visibility refresh."
+      },
+      "count": 1
+    },
+    {
+      "at": "81C580",
+      "m": 8,
+      "x": 8,
+      "role": "The boss tests weapon columns on the accepted-hit path.",
+      "notes": {
+        "81C580": "Read the current weapon column from low WRAM.",
+        "81C585": "Column $0D qualifies.",
+        "81C589": "All remaining columns except $16 skip the arm counter.",
+        "81C58B": "Both cutter columns call the same countdown and allocation path."
+      },
+      "count": 6
+    },
+    {
+      "at": "81CAA7",
+      "m": 8,
+      "x": 8,
+      "role": "Commit arm loss and save the selected animation state before trying to allocate effects.",
+      "notes": {
+        "81CAA9": "A zero count prevents repeated arm loss.",
+        "81CAAB": "Consume one accepted cutter hit.",
+        "81CAAD": "Only the transition to zero attempts the burst.",
+        "81CAAF": "Set the disarmed state by incrementing +$36.",
+        "81CAB3": "Resolve selector index 4 with the new disarmed bank of five entries already selected.",
+        "81CAB8": "Save the selected +$17 byte at +$2C.",
+        "81CABC": "Save flags +$0F in +$10.",
+        "81CAC0": "Save timer +$13 in +$3E.",
+        "81CAC4": "Save the low script pointer byte.",
+        "81CAC8": "Save the high script pointer byte.",
+        "81CACC": "Set the resume state to $0A.",
+        "81CACE": "Reset the local substate.",
+        "81CAD0": "Start Y at three. The allocator widens indexes and preserves the numeric Y value."
+      },
+      "count": 21
+    },
+    {
+      "at": "81CAD2",
+      "m": 8,
+      "x": 8,
+      "role": "First allocation enters with byte registers. Subsequent iterations can enter with both widths wide.",
+      "notes": {
+        "81CAD2": "The first instruction in $82:82D3 forces M16/X16, scans from $1928 in $20-byte strides and returns M8/X16 with Z set for a free word. JSL itself is width-independent."
+      },
+      "count": 1
+    },
+    {
+      "at": "81CAD6",
+      "m": 8,
+      "x": 16,
+      "role": "Assign one type 1 slot and copy the boss integer coordinates.",
+      "notes": {
+        "81CAD6": "Allocator failure stops the burst, retaining earlier successes and the disarmed state.",
+        "81CAD8": "Increment the slot status from zero to one.",
+        "81CADD": "Write ID $07 into the small-effect pool, independent of other $07 selectors.",
+        "81CAE0": "Transfer the low byte of the descending Y index.",
+        "81CAE1": "Store the fragment parameter.",
+        "81CAE8": "Copy whole-pixel X.",
+        "81CAED": "Copy whole-pixel Y. Neither fraction is touched by this producer."
+      },
+      "count": 11
+    },
+    {
+      "at": "81CAF0",
+      "m": 16,
+      "x": 16,
+      "role": "Repeat with word registers until the signed index becomes negative.",
+      "notes": {
+        "81CAF1": "Y values following the decrement are 2, 1, 0 and $FFFF. The last ends the loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "81CAF3",
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths and return to the hit handler.",
+      "notes": {
+        "81CAF3": "SEP sets M8/X8 after either the exhausted-pool or completed-loop exit. The early count checks jump directly to RTS in byte mode."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C47A",
+      "m": 8,
+      "x": 8,
+      "role": "Initial cutter count in the boss setup.",
+      "notes": {
+        "81C47C": "The producer's +$0C starts at three. This byte belongs to the boss, not the 32-byte child slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "81CA35",
+      "m": 8,
+      "x": 8,
+      "role": "The caller at $81:CAB3 passes four to the boss's two-group selector.",
+      "notes": {
+        "81CA35": "Read the arm-loss latch.",
+        "81CA37": "Zero uses the intact group.",
+        "81CA3A": "With lost arms add five to the supplied index.",
+        "81CA3D": "Index nine at $86:C624 yields $0E in this image.",
+        "81CA40": "Select the boss script before preserving the new script state."
+      },
+      "count": 8
+    },
+    {
+      "at": "81C58E",
+      "m": 8,
+      "x": 8,
+      "role": "Common boss continuation for both weapon columns and noncutters.",
+      "notes": {
+        "81C590": "Skip the recoil countdown when zero.",
+        "81C593": "Store the decremented count.",
+        "81C597": "Clear the attribute bits only on the masked zero result.",
+        "81C59B": "Clear bits 1 through 3 of the boss attribute.",
+        "81C59F": "Set bit 7 in the boss health byte.",
+        "81C5A3": "Nonzero +$3B suppresses this contact call.",
+        "81C5A5": "Run the ordinary player-contact service.",
+        "81C5AE": "A nonzero low-seven-bit player health value bypasses inhibition.",
+        "81C5B2": "Set +$30 if player health tested zero.",
+        "81C5B4": "Tail transfer to the common visibility path."
+      },
+      "count": 19
+    },
+    {
+      "at": "849086",
+      "m": 16,
+      "x": 8,
+      "role": "The two random calls each save the caller status. For incoming word seed S let P be three times S modulo 65536.",
+      "notes": {
+        "849086": "Preserve the caller's word accumulator mode.",
+        "849089": "Read the previous seed word.",
+        "849091": "After swapping bytes the hidden high byte is the low byte of P.",
+        "849094": "Write the high byte of P to the seed high byte.",
+        "849098": "Add the original seed low byte to the current low accumulator byte without carry.",
+        "84908E": "Add S after doubling with carry cleared, producing P.",
+        "84909B": "Store this wrapped sum as the new seed low byte.",
+        "84909E": "Restore M16. The caller masks nine bits of A, so bit 8 is the low bit of P, equal to the low bit of the previous seed."
+      },
+      "count": 13
+    },
+    {
+      "at": "84909F",
+      "m": 16,
+      "x": 8,
+      "role": "Return the accumulator value with caller widths restored.",
+      "notes": {
+        "84909F": "Both effect call sites use M16. The ninth bit need not match bit 8 of the stored seed."
+      },
+      "count": 1
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity entry to the signed motion helper.",
+      "notes": {
+        "8281E8": "Save caller P before using M16.",
+        "8281EE": "Mask the gravity parameter to eight bits.",
+        "8281F1": "Subtract the prior upward velocity from gravity.",
+        "8281F7": "After complement and increment the result is previous upward speed minus gravity, modulo 65536.",
+        "8281F9": "Enter the integrator after its separate status-save instruction."
+      },
+      "count": 10
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate one horizontal and vertical displacement with signed carry propagation.",
+      "notes": {
+        "828211": "Add signed X velocity to the fraction and low integer byte.",
+        "828219": "For a negative velocity decrement zero to form sign extension $FF.",
+        "828227": "Subtract updated upward speed from Y fraction and low integer byte.",
+        "828230": "A nonnegative upward word uses zero sign extension.",
+        "828232": "A negative upward word uses $FF for the high-byte subtraction.",
+        "82820B": "Widen A and clear carry for X.",
+        "82821E": "Propagate the X carry to the high integer byte.",
+        "82823A": "Finish Y with borrow propagation.",
+        "82823C": "Restore the caller's byte widths."
+      },
+      "count": 25
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the fragment after its movement.",
+      "notes": {
+        "82823D": "RTL resumes at $88:EA1A."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Positive status set to one at creation. The ordinary pass executes this fragment while the negative-status pass can only refresh its queue entry.",
+      "refs": [
+        "81CAD8",
+        "80D365",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero performs setup and falls through to motion. Subsequent updates skip setup.",
+      "refs": [
+        "88E9BA",
+        "88E9BC",
+        "88E9BE"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point world X. Fractional byte at +$04 and 16-bit integer at +$05. The producer and local offset write the integer only.",
+      "refs": [
+        "81CAE8",
+        "88E9E6",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point world Y. Fractional byte at +$07 and integer at +$08. Positive upward speed is subtracted.",
+      "refs": [
+        "81CAED",
+        "88E9EE",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $07 in the $80:F3CF directory. Launch Octopus also has common actor ID $07 in a separate directory.",
+      "refs": [
+        "81CADD",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descending fragment index from 3 through 0. Indexes byte and word tables and supplies the parity bit.",
+      "refs": [
+        "81CAE1",
+        "88E9CC",
+        "88E9DA",
+        "88EA1E"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. Zero retires the fragment only when the parity gate admits the visibility call.",
+      "refs": [
+        "80D369",
+        "88EA26",
+        "88EA2A",
+        "88EA2E"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base $29 with bit 6 added for indices 0 and 3. A word read from +$10 tests that bit as bit 14.",
+      "refs": [
+        "88E9C2",
+        "88E9D1",
+        "88E9F9",
+        "88E9FD"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility queue offset zero.",
+      "refs": [
+        "88E9C6",
+        "88EA26"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Controller resource selector $76. The script byte comes independently from the subtype table.",
+      "refs": [
+        "88E9CA",
+        "88E9D3",
+        "88E9D6"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. Nine-bit random magnitude with positive sign for 0 and 3, negative for 1 and 2, in 1/256 pixel units.",
+      "refs": [
+        "88E9F4",
+        "88E9F7",
+        "88EA05",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Raw value initially 0 through 511. The first integration uses -44 through 467 after gravity.",
+      "refs": [
+        "88EA0E",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Arm fragment at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude 44 subpixels per update squared. Only the low byte participates.",
+      "refs": [
+        "88EA14",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Launch Octopus at D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Accepted cutter hits still required. Initialized to three. A nonzero count is decremented before testing for the severing transition.",
+      "refs": [
+        "81C47C",
+        "81CAA7",
+        "81CAAB",
+        "81CAAD"
+      ]
+    },
+    {
+      "base": "Launch Octopus at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Arm loss latch. Incremented before the effect allocation loop and used to choose the disarmed group.",
+      "refs": [
+        "81CAAF",
+        "81CA35"
+      ]
+    },
+    {
+      "base": "Launch Octopus at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Resume state $0A after the severing transition.",
+      "refs": [
+        "81CACC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon column. $0D and $16 are the two cutter entries reaching the countdown after the hit gate.",
+      "refs": [
+        "81C580",
+        "81C583",
+        "81C587"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "Frame counter byte. Only bit zero after XOR with fragment index controls the queue check.",
+      "refs": [
+        "88EA20",
+        "88EA23",
+        "88EA24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared generator seed used twice per initialized fragment. The speed mask reads the returned accumulator rather than reloading this word.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B",
+        "88E9F0",
+        "88EA07"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$DC4C",
+      "size": 4,
+      "meaning": "One byte per fragment. The first two entries choose $11 and the last two choose $12.",
+      "refs": [
+        "88E9D3"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$DC50",
+      "size": 4,
+      "meaning": "Byte masks in ascending fragment order are $40, 0, 0 and $40.",
+      "refs": [
+        "88E9CE",
+        "88E9D1"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$DC54",
+      "size": 8,
+      "meaning": "Four signed X offsets at two-byte stride. Index order 0 through 3 gives 22, -22, -17 and 17 pixels.",
+      "refs": [
+        "88E9E0",
+        "88E9E6"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$DC5C",
+      "size": 8,
+      "meaning": "Four signed Y offsets at two-byte stride. Index order 0 through 3 gives -14, -14, 11 and 11 pixels.",
+      "refs": [
+        "88E9E8",
+        "88E9EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3DD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F47A",
+      "use": "80D36F",
+      "meaning": "Word at $F3CF plus twice type 1 ID $07. The second walker at $80:D396 uses the same table."
+    },
+    {
+      "at": "80F47B",
+      "width": 3,
+      "bank": "88",
+      "target": "88E9BA",
+      "use": "80F47A",
+      "meaning": "Long-call operand for the arm fragment."
+    },
+    {
+      "at": "88E9D7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "88E9D6",
+      "meaning": "Initialize a selected fragment script."
+    },
+    {
+      "at": "88E9F1",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88E9F0",
+      "meaning": "First random draw for horizontal magnitude."
+    },
+    {
+      "at": "88EA08",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88EA07",
+      "meaning": "Second random draw for upward speed."
+    },
+    {
+      "at": "88EA17",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "88EA16",
+      "meaning": "Apply gravity and signed displacement."
+    },
+    {
+      "at": "88EA1B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "88EA1A",
+      "meaning": "Advance the current script after movement."
+    },
+    {
+      "at": "88EA27",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88EA26",
+      "meaning": "Conditional visibility and queue processing."
+    },
+    {
+      "at": "88EA2F",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88EA2E",
+      "meaning": "Retire on a failed visibility check."
+    },
+    {
+      "at": "81C58C",
+      "width": 2,
+      "bank": "81",
+      "target": "81CAA7",
+      "use": "81C58B",
+      "meaning": "Consume an accepted cutter column."
+    },
+    {
+      "at": "81CAB4",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA35",
+      "use": "81CAB3",
+      "meaning": "Choose the boss's disarmed selector group."
+    },
+    {
+      "at": "81CA41",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81CA40",
+      "meaning": "Set the boss script before issuing the fragment batch."
+    },
+    {
+      "at": "81CAD3",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81CAD2",
+      "meaning": "Find a free type 1 slot for this fragment."
+    },
+    {
+      "at": "81C5A6",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81C5A5",
+      "meaning": "Shared player interaction after returning from the hit path."
+    },
+    {
+      "at": "81C5B5",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81C5B4",
+      "meaning": "Boss visibility continuation independent of the child."
+    }
+  ],
+  "gaps": [
+    "The controller proves a dynamic producer, not a fixed number of live fragments. The allocator can return early and leaves previous successes intact. Initial fractions are retained by the slot rather than copied from the boss. Live slot contents and actual order of random draws across other actors are unresolved.",
+    "The signed descriptor offsets assume DBR $86 as in the local Launch Octopus review. The producer supplies indices 0 through 3. There is no local bound check for arbitrary other indices. No image, display timing or runtime replay comparison was performed.",
+    "The C# OctopusFragment.OnThink in OctopusShot.cs checks its camera box before moving on every call. In this ROM the visibility and retirement test follows integration and is skipped on equal parity. Present sets Visible on equal parity against Engine.FrameCounter, whereas the CPU invokes its queue service on opposite parity against $0B9B. Counter alignment and any resulting visible difference are unverified."
+  ]
+}

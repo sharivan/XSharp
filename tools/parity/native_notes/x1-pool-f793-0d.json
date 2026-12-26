@@ -1,0 +1,1616 @@
+{
+  "id": "x1-pool-f793-0d",
+  "game": "X1",
+  "title": "Bee Blader burst rounds and turning missiles",
+  "summary": "In the reviewed X1 revision, $80:F793 projectile ID $0D runs $82:8E72. Its producer is family 3 ID $22 at the two Intro placements, indices 40 and 48 with parameters zero and one. These identify the ships. Their two projectile forms instead come from writes of $00 and $0D to child +$0B. An uninterrupted burst requests 61 rounds. The other attack requests missiles on updates 1 and 60. Each successful shot initializes without moving. A missile accelerates over twelve movement passes, chooses its path once, then either travels horizontally or changes direction on six evenly spaced updates. The acceleration path calls the weapon scanner twice per pass. Only the subsequent contact result or masked owner HP directly selects the blast in the common tail. All counts describe controller calls, conditional on continued dispatch.",
+  "sources": [
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x1/x1-event-1b.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Bosses.X1/BeeBladerShot.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan of the eight enemy projectile slots.",
+      "notes": {
+        "80D4A5": "First direct page $1428.",
+        "80D4A9": "Force A8 and X8 before checking activity.",
+        "80D4AF": "Active records dispatch through the coordinate snapshot routine.",
+        "80D4B2": "Clear carry and widen A.",
+        "80D4B5": "Step by $40 bytes.",
+        "80D4B8": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan also includes the earlier weapon records.",
+      "notes": {
+        "80D4C2": "This pass starts at $1228.",
+        "80D4CA": "Skip a free record.",
+        "80D4CC": "Positive activity goes to the resubmission check.",
+        "80D4CE": "Negative activity skips the snapshots and dispatches the controller."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive records in the alternate pass can resubmit without advancing.",
+      "notes": {
+        "80D4D5": "Test bit seven of the previous status.",
+        "80D4D7": "Resubmit only when set.",
+        "80D4E1": "Both scan paths end before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer position and route by doubled projectile ID.",
+      "notes": {
+        "80D4ED": "Save previous integer X.",
+        "80D4F1": "Save previous integer Y.",
+        "80D4F3": "Both controller paths use byte A and X.",
+        "80D4F7": "Clear bit seven but preserve bit zero for the contact gates.",
+        "80D4F9": "Read the pool-local selector.",
+        "80D4FD": "Program-bank words, two bytes per ID."
+      }
+    },
+    {
+      "at": "80F835",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $0D bridge.",
+      "notes": {
+        "80F835": "Long call to the bank $82 projectile dispatcher.",
+        "80F839": "Return to the current scan."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate family 3 scheduler for the producer.",
+      "notes": {
+        "80D556": "Read the ship event ID.",
+        "80D55A": "Program-bank words for regular actors."
+      }
+    },
+    {
+      "at": "80FA71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family 3 ID $22 bridge.",
+      "notes": {
+        "80FA71": "Enter the Bee Blader controller.",
+        "80FA75": "Resume actor scheduling."
+      }
+    },
+    {
+      "at": "82B88F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Producer phase dispatch on the normal path.",
+      "notes": {
+        "82B893": "Call the parent range check.",
+        "82B897": "Carry set routes to the separate outside path.",
+        "82B899": "Use the unscaled body mode byte.",
+        "82B89B": "Phases eight and ten request projectile $0D."
+      }
+    },
+    {
+      "at": "82B9A5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The hover timer selects the next attack only on expiry.",
+      "notes": {
+        "82B9A7": "Nonzero skips attack selection.",
+        "82B9AD": "Mask the draw to five bits.",
+        "82B9B0": "With DB=$86, indices 0 through 13 choose eight, 14 through 20 choose ten, and 21 through 31 choose twelve.",
+        "82B9B3": "Store the next body mode.",
+        "82B9B5": "Reset the entry latch.",
+        "82B9B7": "Complete the hover pass before running a new attack."
+      }
+    },
+    {
+      "at": "82B9C1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Burst producer decrements its timer on the entry pass.",
+      "notes": {
+        "82B9C3": "Skip initialization once latched.",
+        "82B9C7": "Start at 241.",
+        "82B9CB": "The first tested value is 240.",
+        "82B9D1": "Request a round at 240, 236 and every fourth value down to zero inclusive.",
+        "82B9D5": "Issue the control request before allocating.",
+        "82B9D9": "Return A8 and X16 with Z set for a free slot."
+      }
+    },
+    {
+      "at": "82B9DD",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Successful round requests set integer coordinates and a zero subtype.",
+      "notes": {
+        "82B9DD": "Failure skips the slot writes without delaying the attack.",
+        "82B9DF": "Claim a free record.",
+        "82B9E4": "Set the projectile ID.",
+        "82B9E7": "Write subtype zero explicitly.",
+        "82B9F2": "Integer X is ship X minus 52.",
+        "82B9FB": "Integer Y is ship Y plus 28. Fractions are untouched.",
+        "82B9FE": "Both outcomes restore byte widths."
+      }
+    },
+    {
+      "at": "82BA00",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the burst even when the last allocation failed.",
+      "notes": {
+        "82BA02": "Nonzero timer retains phase eight.",
+        "82BA06": "Reload with sixteen.",
+        "82BA0A": "Return to hover.",
+        "82BA0C": "Apply the body update after the muzzle position was read."
+      }
+    },
+    {
+      "at": "82BA16",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Missile producer makes two independent calls over 60 body updates.",
+      "notes": {
+        "82BA18": "Subsequent updates skip the initial request.",
+        "82BA1E": "Initialize to sixty.",
+        "82BA20": "Attempt the first launch immediately.",
+        "82BA25": "Send the control request even if the allocation failed.",
+        "82BA29": "Entry immediately decrements the counter to 59.",
+        "82BA2B": "Skip the second call until zero.",
+        "82BA2D": "Second launch on update 60.",
+        "82BA32": "Again issue the request regardless of success.",
+        "82BA38": "Reload hover delay sixty.",
+        "82BA3C": "Select hover.",
+        "82BA3E": "The body continues updating."
+      }
+    },
+    {
+      "at": "82BBF6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search the same projectile pool as the burst.",
+      "notes": {
+        "82BBF6": "Allocation returns byte A, wide X and a Z success flag."
+      }
+    },
+    {
+      "at": "82BBFA",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "The missile producer records the ship address as a word.",
+      "notes": {
+        "82BBFA": "On failure restore widths and return without retrying.",
+        "82BBFC": "Claim the slot.",
+        "82BC01": "Projectile ID $0D.",
+        "82BC04": "Reuse the same A value for subtype $0D.",
+        "82BC0F": "Integer X is ship X minus 24.",
+        "82BC18": "Integer Y is ship Y plus 11.",
+        "82BC1B": "Read the owner direct page with word A.",
+        "82BC1C": "Store the two-byte owner pointer.",
+        "82BC1F": "Restore A8 and X8 for either outcome."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocation scans the same eight $40-byte slots as ordinary dispatch.",
+      "notes": {
+        "82835A": "First possible slot.",
+        "82835D": "Test activity and mode as a single word.",
+        "828360": "First zero word succeeds.",
+        "828368": "Stop at the exclusive end.",
+        "82836F": "Return nonzero with X still wide on failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success.",
+      "notes": {
+        "82833B": "Set Z and narrow A, preserving the full slot address in X."
+      }
+    },
+    {
+      "at": "828E72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile modes are already byte offsets. A8 and X8 come from the outer loop.",
+      "notes": {
+        "828E72": "Read the state directly with byte X.",
+        "828E74": "Bank $82 table has seven words and no local bounds check."
+      }
+    },
+    {
+      "at": "828E85",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode zero temporarily selects the ship defaults.",
+      "notes": {
+        "828E87": "Substitute the body ID for the common initializer.",
+        "828E89": "The shared setup sets mode two and clears the motion words.",
+        "828E8F": "Both forms choose queue offset two.",
+        "828E93": "Restore projectile ID $0D.",
+        "828E97": "Start with one HP.",
+        "828E9B": "Every nonzero subtype takes the missile path."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initializer used under temporary ID $22.",
+      "notes": {
+        "82827F": "Set mode two, retained by the round.",
+        "828283": "Default receiver row three.",
+        "828287": "Convert the temporary ID to a zero-based index.",
+        "82828A": "Read the first byte of the two-byte record.",
+        "828292": "The second byte supplies a lookup index.",
+        "82829F": "Clear the weapon contact delay.",
+        "8282A3": "Clear horizontal speed.",
+        "8282A5": "Clear upward speed.",
+        "8282A7": "Clear the two acceleration bytes as one word.",
+        "8282A9": "Return A to byte width."
+      }
+    },
+    {
+      "at": "828E9D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Round setup uses direction twenty from the signed velocity table.",
+      "notes": {
+        "828E9F": "Contact damage one.",
+        "828EA3": "Set the terrain probe flag to $FF.",
+        "828EAA": "Install descriptor $C141.",
+        "828EAC": "Under DB=$86 this is the horizontal word at $EE37 + 20 times four.",
+        "828EB2": "Three shifts give -2888 subpixels horizontally.",
+        "828EBA": "The upward component is also -2888, producing downward travel.",
+        "828EC0": "Set control sequence two.",
+        "828EC4": "Submit immediately without movement."
+      }
+    },
+    {
+      "at": "828EC8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Missile setup selects acceleration and initializes a single future turn decision.",
+      "notes": {
+        "828ECA": "Start in mode six.",
+        "828ECE": "Contact damage two.",
+        "828ED0": "Override the common receiver row with zero.",
+        "828ED7": "Install descriptor $C14B.",
+        "828EDC": "Initial signed horizontal speed -512 subpixels.",
+        "828EE2": "Horizontal decrement 32 per pass.",
+        "828EE6": "Direction 24 points left.",
+        "828EEA": "Six angular changes remain.",
+        "828EEE": "Twelve accelerated movement passes before aiming.",
+        "828EF2": "Set control sequence four.",
+        "828EF6": "Submit without moving or writing the trail counter."
+      }
+    },
+    {
+      "at": "828EFA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Round flight moves before contact and terrain correction.",
+      "notes": {
+        "828EFA": "Advance both coordinates.",
+        "828EFE": "Test player contact at the moved position, then continue regardless of its return.",
+        "828F02": "Resolve the terrain.",
+        "828F08": "A zero contact byte skips impact.",
+        "828F0C": "The two increments change mode two to four.",
+        "828F0E": "Advance the impact control on the contact pass.",
+        "828F12": "Submit after resolution. A rejected submission has no local release branch here."
+      }
+    },
+    {
+      "at": "828F16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Impact mode omits movement and contact.",
+      "notes": {
+        "828F16": "Advance the control state.",
+        "828F1C": "A clear high bit continues submitting.",
+        "828F1E": "A set bit releases the record."
+      }
+    },
+    {
+      "at": "828F22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continuing impact.",
+      "notes": {
+        "828F22": "Resubmit without advancing the position."
+      }
+    },
+    {
+      "at": "828F26",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Missile acceleration selects its future path after movement twelve.",
+      "notes": {
+        "828F26": "Apply acceleration before moving. The twelfth step reaches -896 horizontal subpixels.",
+        "828F2A": "Predecrement the timer.",
+        "828F2C": "A nonzero result skips aiming but still reaches the first weapon call.",
+        "828F30": "Reload with six.",
+        "828F34": "Provisional straight mode eight.",
+        "828F36": "Quantize toward the player from the moved position.",
+        "828F3C": "Exact direction 24 keeps straight mode.",
+        "828F41": "Compare the wrapped difference from eight against sixteen.",
+        "828F45": "Directions eight through 23 select decreasing mode $0A.",
+        "828F47": "Directions zero through seven or 25 through 31 select increasing mode $0C.",
+        "828F49": "Join the mode store."
+      }
+    },
+    {
+      "at": "828F4B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration runs a weapon scan before entering a tail that scans again.",
+      "notes": {
+        "828F4B": "Choose decreasing mode.",
+        "828F4D": "Store the selected mode for the next pass.",
+        "828F4F": "First call to $84:9B43. Its result is not branched on here.",
+        "828F53": "The destination immediately calls the same service again."
+      }
+    },
+    {
+      "at": "828F56",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Straight path keeps the final horizontal velocity.",
+      "notes": {
+        "828F56": "Move X only with no further acceleration.",
+        "828F5A": "Join the shared missile tail."
+      }
+    },
+    {
+      "at": "828F5D",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Decreasing turns step through directions 23 to 18.",
+      "notes": {
+        "828F5F": "Once six changes have been used, do not decrement the timer again.",
+        "828F61": "Predecrement the interval byte.",
+        "828F63": "Otherwise hold the current velocity until expiry.",
+        "828F65": "Consume one step.",
+        "828F69": "Reset the interval to six.",
+        "828F6B": "Decrement without a mask. The seeded budget keeps this in range.",
+        "828F71": "Multiply the direction by four for the vector stride.",
+        "828F78": "Store twice the horizontal component.",
+        "828F7E": "Store twice the upward component.",
+        "828F84": "Skip a control change at direction 23.",
+        "828F88": "Directions 22 through 20 choose eight.",
+        "828F8A": "Directions 19 and 18 choose nine."
+      }
+    },
+    {
+      "at": "828F8E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decreasing turns move with the new vector immediately.",
+      "notes": {
+        "828F90": "Apply the selected control change.",
+        "828F94": "Advance both coordinates even on a hold pass.",
+        "828F98": "Continue to common contact and owner checks."
+      }
+    },
+    {
+      "at": "828F9B",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Increasing turns step through directions 25 to 30.",
+      "notes": {
+        "828F9D": "A zero budget freezes the final velocity.",
+        "828FA1": "A nonzero interval also holds the vector.",
+        "828FA3": "Consume one change.",
+        "828FA7": "Reload the interval with six.",
+        "828FAC": "Mask the incremented direction to five bits.",
+        "828FB2": "Four-byte vector stride.",
+        "828FB9": "Double the horizontal component.",
+        "828FBF": "Double the upward component.",
+        "828FC5": "No control change at direction 25.",
+        "828FC9": "Directions 26 through 28 use five.",
+        "828FCB": "Directions 29 and 30 use six."
+      }
+    },
+    {
+      "at": "828FCF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Increasing turns also move immediately.",
+      "notes": {
+        "828FD1": "Apply the control change.",
+        "828FD5": "Move on changes and on holds.",
+        "828FD9": "Continue to common processing."
+      }
+    },
+    {
+      "at": "828FDC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "All missile paths scan weapons, check player contact and owner HP, then submit.",
+      "notes": {
+        "828FDC": "Second scan for mode six, sole scan for modes eight, ten and twelve.",
+        "828FE0": "The player service replaces the flags from the weapon scan.",
+        "828FE4": "Nonzero contact requests a blast.",
+        "828FE8": "Read a byte at offset $27 through the owner pointer.",
+        "828FEA": "Ignore the owner hit marker.",
+        "828FEC": "No remaining owner HP requests the same blast.",
+        "828FEE": "Submit using the current camera window.",
+        "828FF4": "Failure jumps directly to release without the blast.",
+        "828FF6": "Decrement the retained trail counter only after a successful submission.",
+        "828FFC": "Odd results skip the effect request.",
+        "828FFE": "Even results try the smaller pool, returning A8 and X16."
+      }
+    },
+    {
+      "at": "829002",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate accepted passes attempt one small effect.",
+      "notes": {
+        "829002": "Full pool skips creation and retains the missile.",
+        "829004": "Claim the effect slot.",
+        "829009": "Effect ID $10.",
+        "82900E": "Effect parameter one.",
+        "829015": "Copy integer X.",
+        "82901A": "Copy integer Y.",
+        "82901D": "Restore byte widths after either allocator outcome."
+      }
+    },
+    {
+      "at": "82901F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary missile return.",
+      "notes": {
+        "82901F": "No local lifetime limit is tested."
+      }
+    },
+    {
+      "at": "829020",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Two paths into immediate release.",
+      "notes": {
+        "829020": "Contact or owner defeat requests a blast.",
+        "829024": "Submission failure enters here directly. Release without checking blast success."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-movement acceleration computes speed minus an unsigned byte for each axis.",
+      "notes": {
+        "82817A": "Retain the vertical acceleration byte.",
+        "82817D": "Form acceleration minus speed.",
+        "828183": "Store the negated difference. Here vertical acceleration is zero.",
+        "828188": "Only the low byte at +$1F participates.",
+        "828191": "Store horizontal speed minus 32 on the missile path.",
+        "828193": "Enter the shared integrator after its PHP, preserving this saved status."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Two-axis motion updates a fraction and two integer bytes per axis.",
+      "notes": {
+        "82820A": "Save flags for the direct entry.",
+        "82820B": "The acceleration path joins here with A16. Force word A and clear carry.",
+        "82820F": "Add horizontal speed to the fraction and integer low byte.",
+        "828217": "Inspect the speed sign while retaining carry.",
+        "82821C": "Propagate signed carry into the upper byte.",
+        "828225": "Subtract upward speed from the Y coordinate.",
+        "82822E": "Sign-extend the upward word to apply borrow.",
+        "82823A": "Finish the high Y byte.",
+        "82823C": "Restore the incoming status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restored-width motion return.",
+      "notes": {
+        "82823D": "Return with the original caller status."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Straight mode integrates only X.",
+      "notes": {
+        "828243": "Add the horizontal speed word.",
+        "82824B": "Negative speed takes the sign extension path.",
+        "82824F": "Otherwise add only carry.",
+        "828253": "Restore status."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed return.",
+      "notes": {
+        "828254": "Return to the straight mode caller."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative horizontal speed extends with $FF.",
+      "notes": {
+        "828257": "Propagate signed carry.",
+        "82825B": "Restore the caller status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "82825C": "Return to the straight path."
+      }
+    },
+    {
+      "at": "84A07C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Aim inputs use integer coordinates after the twelfth accelerated movement.",
+      "notes": {
+        "84A081": "Stage projectile X.",
+        "84A086": "Stage projectile Y.",
+        "84A089": "Player integer X.",
+        "84A08F": "Player integer Y.",
+        "84A095": "Use shared direction quantization."
+      }
+    },
+    {
+      "at": "84A09A",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Fold into octants and quantize the smaller component relative to the larger one.",
+      "notes": {
+        "84A09A": "Use word A and byte indices.",
+        "84A0A0": "Install zero direct page for scratch.",
+        "84A0A6": "Player X minus projectile X.",
+        "84A0B4": "A negative X difference contributes $20 to the table index.",
+        "84A0BB": "Projectile Y minus player Y.",
+        "84A0C9": "A negative Y difference contributes $10.",
+        "84A0D1": "Swap when horizontal magnitude exceeds vertical magnitude.",
+        "84A0DD": "Record the swap with offset eight.",
+        "84A0E6": "Scale the smaller magnitude by eight.",
+        "84A0EB": "Save twice the larger magnitude.",
+        "84A0ED": "At most four index increments.",
+        "84A0F3": "Stop when the odd multiple of the larger magnitude reaches the scaled smaller one.",
+        "84A0FC": "Increment the in-octant bin.",
+        "84A100": "Restore the actor direct page.",
+        "84A103": "Under DB=$86, $BB5A plus X maps sign, swap and bin to a direction byte.",
+        "84A106": "Restore the original status."
+      }
+    },
+    {
+      "at": "84A107",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Aim returns a byte.",
+      "notes": {
+        "84A107": "The caller compares the returned direction with 24."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon receiver service invoked twice on each accelerated update.",
+      "notes": {
+        "849B43": "Widen X while A remains a byte.",
+        "849B49": "Strip the high HP marker and write the result back.",
+        "849B4B": "Zero HP skips the scan.",
+        "849B4F": "A nonzero delay also skips it.",
+        "849B53": "Require a prior submission.",
+        "849B55": "First weapon record.",
+        "849B5D": "Skip an inactive weapon.",
+        "849B62": "Also skip weapons with nonzero delay.",
+        "849B64": "Test the pair for overlap.",
+        "849B68": "Continue after a miss.",
+        "849B6A": "Transfer to weapon resolution on the first accepted overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Iterate the eight weapon records.",
+      "notes": {
+        "849B70": "Step one $40-byte slot.",
+        "849B74": "Stop before the enemy projectile slots.",
+        "849B77": "Loop through the byte-A reset."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No eligible weapon or disabled receiver.",
+      "notes": {
+        "849B79": "Normalize both widths. The exhausted loop can arrive with word A.",
+        "849B7B": "Return zero."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary lethal weapon response marks a zero-HP receiver.",
+      "notes": {
+        "849E94": "Clear the receiver HP.",
+        "849E98": "Set the result byte to $FF.",
+        "849E9D": "Set the weapon mode to six.",
+        "849EA2": "Mark the receiver with $80. An immediate second scan can clear this before player contact."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact uses a raw HP test, unlike the preceding weapon scan.",
+      "notes": {
+        "849B05": "Test the entire HP byte, including bit seven.",
+        "849B07": "A zero value returns zero through $9B79.",
+        "849B0B": "Require previous submission.",
+        "849B10": "Global inhibit returns zero.",
+        "849B15": "A nonzero player flag chooses the alternate record check.",
+        "849B1C": "Usual player record.",
+        "849B23": "No overlap returns zero.",
+        "849B25": "Dispatch the contact response."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact record.",
+      "notes": {
+        "849B2B": "An empty alternate record gives no contact.",
+        "849B30": "A nonzero delay also prevents contact.",
+        "849B39": "A miss goes to the zero return.",
+        "849B3B": "Transfer to the alternate response."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No player contact.",
+      "notes": {
+        "849B3E": "Narrow X before returning.",
+        "849B40": "A zero result allows the missile to check the owner."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Successful ordinary player response.",
+      "notes": {
+        "849D79": "Restore byte X.",
+        "849D7B": "Return one so the missile branches to the blast."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Round terrain service preserves the direct page and clears the previous low contact byte.",
+      "notes": {
+        "8491C2": "Load the collision descriptor word.",
+        "8491C4": "A missing descriptor bypasses processing.",
+        "8491C7": "Retain the record address in X.",
+        "8491CB": "Use a zero direct page for terrain scratch.",
+        "8491D0": "Preserve the upper byte and clear the contact byte.",
+        "8491D5": "First terrain pass.",
+        "8491D8": "Second terrain pass.",
+        "8491DB": "Restore the projectile direct page."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the round contact test.",
+      "notes": {
+        "8491DD": "The caller reads +$2B."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Current camera test using word arithmetic and unsigned comparisons.",
+      "notes": {
+        "8280B9": "Subtract camera X.",
+        "8280C0": "Adding 32 before comparison admits offsets from -32 through 287.",
+        "8280C3": "Outside skips Y and clears submission.",
+        "8280C8": "Subtract camera Y.",
+        "8280CF": "Adding 16 admits offsets from -16 through 239.",
+        "8280D2": "Carry clear admits the projectile.",
+        "8280D6": "Clear the whole status byte on rejection."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Submission acceptance sets the flag before queue insertion.",
+      "notes": {
+        "8280DD": "Store $81 before any capacity check.",
+        "8280E1": "Fetch queue offset two for both forms.",
+        "8280E7": "Indexed program-bank word selects $82:8120."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue offset two stores up to 32 direct-page words.",
+      "notes": {
+        "828123": "Compare count against 32.",
+        "828125": "A full queue skips insertion and leaves +$0E unchanged.",
+        "828127": "Double the count for a word array.",
+        "82812C": "Store the direct-page address.",
+        "828131": "Count only successful appends."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Trail effects use 31 smaller slots.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "First zero word takes the shared success return.",
+        "8282DF": "Stride is $20 bytes.",
+        "8282E3": "Exclude $1D08.",
+        "8282EA": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release only the active, state and two auxiliary word pairs.",
+      "notes": {
+        "8283A5": "Clear activity and mode.",
+        "8283A7": "Clear the two substate bytes.",
+        "8283A9": "Clear submission and control flags.",
+        "8283AB": "Clear +$2C and +$2D. Coordinate fractions, velocity, owner and +$3A survive these stores."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode offset. Six chooses an attack on expiry, eight emits rounds, ten emits missiles and twelve has a separate actor deployment path.",
+      "refs": [
+        "82B899",
+        "82B9B3",
+        "82BA0A",
+        "82BA3C"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack initialization latch. The chooser clears it. The first producer pass increments it.",
+      "refs": [
+        "82B9B5",
+        "82B9C9",
+        "82BA1A"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Predecremented timer. The uninterrupted 241-pass burst requests updates 1, 5 and every fourth update through 241. The 60-pass missile attack requests updates 1 and 60.",
+      "refs": [
+        "82B9A5",
+        "82B9C7",
+        "82B9CB",
+        "82B9CF",
+        "82BA1E",
+        "82BA29"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker. The allocator tests it together with mode. Each producer increments the first free slot.",
+      "refs": [
+        "82835D",
+        "82B9DF",
+        "82BBFC",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled mode offset. Zero initializes, two is round flight, four is impact, six accelerates, eight flies straight and ten or twelve turn.",
+      "refs": [
+        "828E72",
+        "82827F",
+        "828ECA",
+        "828F0C",
+        "828F34",
+        "828F4D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and 16-bit integer. The muzzle writes only the integer. Motion adds signed horizontal speed to the full coordinate.",
+      "refs": [
+        "82B9F2",
+        "82BC0F",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and 16-bit integer. The muzzle preserves the fraction. Positive upward speed reduces Y.",
+      "refs": [
+        "82B9FB",
+        "82BC18",
+        "828223",
+        "828225",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool selector $0D. Temporarily set to $22 only while the shared initializer reads ship defaults.",
+      "refs": [
+        "82B9E4",
+        "82BC01",
+        "80D4F9",
+        "828E87",
+        "828E93"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects a burst round. The missile producer stores $0D and the handler accepts any nonzero value.",
+      "refs": [
+        "82B9E7",
+        "82BC04",
+        "828E99",
+        "828E9B"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Missile owner pointer. The child uses indirect indexed byte access at offset $27 and ignores the owner HP high bit. No owner generation or ID test is present.",
+      "refs": [
+        "82BC1C",
+        "828FE6",
+        "828FE8",
+        "828FEA"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Current acceptance writes $81. Ordinary dispatch strips bit seven, retaining the previous acceptance bit for contact. A full queue still leaves the status set.",
+      "refs": [
+        "80D4F7",
+        "849B51",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "828FF2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Impact exit bit seven, tested after advancing the control.",
+      "refs": [
+        "828F1A",
+        "828F1C",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue offset two for both variants.",
+      "refs": [
+        "828E8F",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The accelerated missile starts at -512 and loses 32 per pass through -896, for -8640 subpixels over twelve updates.",
+      "refs": [
+        "828EB2",
+        "828EDC",
+        "828191",
+        "82820F",
+        "828F78",
+        "828FB9"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. The round uses -2888 subpixels. Turns end at -914 or +914 after the sixth change.",
+      "refs": [
+        "828EBA",
+        "828183",
+        "828225",
+        "828F7E",
+        "828FBF"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical speed decrement, zero in the initial missile path.",
+      "refs": [
+        "8282A7",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal speed decrement of 32, applied only during mode six.",
+      "refs": [
+        "828EE2",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Under DB=$86 the round descriptor $C141 begins with signed offsets (4,-4) and half extents (5,5). The missile descriptor $C14B begins with (0,0) and (7,3).",
+      "refs": [
+        "828EAA",
+        "828ED7",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words copied by ordinary scheduling.",
+      "refs": [
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage one for a round and two for a missile. The impact handler omits the contact call.",
+      "refs": [
+        "828E9F",
+        "828ECE"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at one. Weapon processing clears bit seven before scanning. The player contact gate reads the full byte.",
+      "refs": [
+        "828E97",
+        "849B49",
+        "849B05",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Common receiver index three becomes zero for missiles.",
+      "refs": [
+        "828283",
+        "828ED0"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result byte. Any nonzero value advances a round to impact after the player test.",
+      "refs": [
+        "8491CE",
+        "8491D3",
+        "828F06",
+        "828F08"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain flag set to $FF in round setup. The managed round resolver also passes 255.",
+      "refs": [
+        "828EA3"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero blocks weapon scans. Cleared during initialization.",
+      "refs": [
+        "82829F",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial direction 24. On turns, one step every six moves selects a four-byte signed vector pair. Directions end at 18 or 30.",
+      "refs": [
+        "828EE6",
+        "828F6B",
+        "828F71",
+        "828FAE",
+        "828FB2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Six changes available. Reaching zero leaves the missile in its turn handler with a constant vector.",
+      "refs": [
+        "828EEA",
+        "828F5D",
+        "828F65",
+        "828F9B",
+        "828FA3"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Movement countdown. Aim after update 12. For a turn, change velocity before moving on updates 18, 24, 30, 36, 42 and 48.",
+      "refs": [
+        "828EEE",
+        "828F2A",
+        "828F30",
+        "828F61",
+        "828F69",
+        "828F9F",
+        "828FA7"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Retained parity byte. Decrement after accepted submission and try an effect on an even result. An initial zero wraps to $FF and skips the first request.",
+      "refs": [
+        "828FF6",
+        "828FF8",
+        "828FFA",
+        "828FFC"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Queue count with a capacity of 32 word addresses at $09A0.",
+      "refs": [
+        "828120",
+        "828125",
+        "82812C",
+        "828131"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 pairs of signed 16-bit X and upward components. Direction 20 supplies the round vector scaled by eight. Turn updates multiply each component by two.",
+      "refs": [
+        "828EAC",
+        "828EB4",
+        "828F74",
+        "828F7A",
+        "828FB5",
+        "828FBB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7AD",
+      "width": 2,
+      "target": "80F835",
+      "use": "80D4FD",
+      "meaning": "Bank $80 projectile table $F793 plus twice ID $0D.",
+      "bank": "80"
+    },
+    {
+      "at": "80F937",
+      "width": 2,
+      "target": "80FA71",
+      "use": "80D55A",
+      "meaning": "Bank $80 regular actor table $F8F3 plus twice ID $22.",
+      "bank": "80"
+    },
+    {
+      "at": "82B8D2",
+      "width": 2,
+      "target": "82B9A5",
+      "use": "82B89B",
+      "meaning": "Body phase six. Hover decision.",
+      "bank": "82"
+    },
+    {
+      "at": "82B8D4",
+      "width": 2,
+      "target": "82B9C1",
+      "use": "82B89B",
+      "meaning": "Body phase eight. Burst producer.",
+      "bank": "82"
+    },
+    {
+      "at": "82B8D6",
+      "width": 2,
+      "target": "82BA16",
+      "use": "82B89B",
+      "meaning": "Body phase ten. Missile producer.",
+      "bank": "82"
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Queue offset two selects the second bank $82 word.",
+      "bank": "82"
+    },
+    {
+      "at": "828E77",
+      "width": 2,
+      "target": "828E85",
+      "use": "828E74",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "82"
+    },
+    {
+      "at": "828E79",
+      "width": 2,
+      "target": "828EFA",
+      "use": "828E74",
+      "meaning": "Offset $02. Round flight.",
+      "bank": "82"
+    },
+    {
+      "at": "828E7B",
+      "width": 2,
+      "target": "828F16",
+      "use": "828E74",
+      "meaning": "Offset $04. Impact.",
+      "bank": "82"
+    },
+    {
+      "at": "828E7D",
+      "width": 2,
+      "target": "828F26",
+      "use": "828E74",
+      "meaning": "Offset $06. Accelerate and aim.",
+      "bank": "82"
+    },
+    {
+      "at": "828E7F",
+      "width": 2,
+      "target": "828F56",
+      "use": "828E74",
+      "meaning": "Offset $08. Straight flight.",
+      "bank": "82"
+    },
+    {
+      "at": "828E81",
+      "width": 2,
+      "target": "828F5D",
+      "use": "828E74",
+      "meaning": "Offset $0A. Decrease direction.",
+      "bank": "82"
+    },
+    {
+      "at": "828E83",
+      "width": 2,
+      "target": "828F9B",
+      "use": "828E74",
+      "meaning": "Offset $0C. Increase direction.",
+      "bank": "82"
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Snapshot and route.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Alternate dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80F836",
+      "width": 3,
+      "target": "828E72",
+      "use": "80F835",
+      "meaning": "Projectile bridge."
+    },
+    {
+      "at": "80FA72",
+      "width": 3,
+      "target": "82B88F",
+      "use": "80FA71",
+      "meaning": "Ship bridge."
+    },
+    {
+      "at": "82B9AA",
+      "width": 3,
+      "target": "849086",
+      "use": "82B9A9",
+      "meaning": "Attack draw."
+    },
+    {
+      "at": "82B9DA",
+      "width": 3,
+      "target": "828358",
+      "use": "82B9D9",
+      "meaning": "Round allocation."
+    },
+    {
+      "at": "82BA21",
+      "width": 2,
+      "target": "82BBF6",
+      "use": "82BA20",
+      "meaning": "First missile.",
+      "bank": "82"
+    },
+    {
+      "at": "82BA2E",
+      "width": 2,
+      "target": "82BBF6",
+      "use": "82BA2D",
+      "meaning": "Second missile.",
+      "bank": "82"
+    },
+    {
+      "at": "82BBF7",
+      "width": 3,
+      "target": "828358",
+      "use": "82BBF6",
+      "meaning": "Missile allocation."
+    },
+    {
+      "at": "828E8A",
+      "width": 3,
+      "target": "82827D",
+      "use": "828E89",
+      "meaning": "Common defaults."
+    },
+    {
+      "at": "828EC5",
+      "width": 3,
+      "target": "8280B4",
+      "use": "828EC4",
+      "meaning": "Round submission."
+    },
+    {
+      "at": "828EF7",
+      "width": 3,
+      "target": "8280B4",
+      "use": "828EF6",
+      "meaning": "Missile submission."
+    },
+    {
+      "at": "828EFB",
+      "width": 3,
+      "target": "82820A",
+      "use": "828EFA",
+      "meaning": "Round motion."
+    },
+    {
+      "at": "828EFF",
+      "width": 3,
+      "target": "849B03",
+      "use": "828EFE",
+      "meaning": "Round player check."
+    },
+    {
+      "at": "828F03",
+      "width": 3,
+      "target": "8491BE",
+      "use": "828F02",
+      "meaning": "Terrain check."
+    },
+    {
+      "at": "828F13",
+      "width": 3,
+      "target": "8280B4",
+      "use": "828F12",
+      "meaning": "Submit after terrain."
+    },
+    {
+      "at": "828F17",
+      "width": 3,
+      "target": "848EEA",
+      "use": "828F16",
+      "meaning": "Advance impact."
+    },
+    {
+      "at": "828F1F",
+      "width": 3,
+      "target": "8283A3",
+      "use": "828F1E",
+      "meaning": "Release impact."
+    },
+    {
+      "at": "828F23",
+      "width": 3,
+      "target": "8280B4",
+      "use": "828F22",
+      "meaning": "Continue impact."
+    },
+    {
+      "at": "828F27",
+      "width": 3,
+      "target": "828174",
+      "use": "828F26",
+      "meaning": "Accelerate and move."
+    },
+    {
+      "at": "828F37",
+      "width": 3,
+      "target": "84A07C",
+      "use": "828F36",
+      "meaning": "Aim once."
+    },
+    {
+      "at": "828F50",
+      "width": 3,
+      "target": "849B43",
+      "use": "828F4F",
+      "meaning": "First weapon scan."
+    },
+    {
+      "at": "828F54",
+      "width": 2,
+      "target": "828FDC",
+      "use": "828F53",
+      "meaning": "Enter the second scan.",
+      "bank": "82"
+    },
+    {
+      "at": "828F57",
+      "width": 3,
+      "target": "82823E",
+      "use": "828F56",
+      "meaning": "Move X only."
+    },
+    {
+      "at": "828F5B",
+      "width": 2,
+      "target": "828FDC",
+      "use": "828F5A",
+      "meaning": "Straight path tail.",
+      "bank": "82"
+    },
+    {
+      "at": "828F95",
+      "width": 3,
+      "target": "82820A",
+      "use": "828F94",
+      "meaning": "Decreasing vector motion."
+    },
+    {
+      "at": "828F99",
+      "width": 2,
+      "target": "828FDC",
+      "use": "828F98",
+      "meaning": "Common tail.",
+      "bank": "82"
+    },
+    {
+      "at": "828FD6",
+      "width": 3,
+      "target": "82820A",
+      "use": "828FD5",
+      "meaning": "Increasing vector motion."
+    },
+    {
+      "at": "828FDA",
+      "width": 2,
+      "target": "828FDC",
+      "use": "828FD9",
+      "meaning": "Common tail.",
+      "bank": "82"
+    },
+    {
+      "at": "828FDD",
+      "width": 3,
+      "target": "849B43",
+      "use": "828FDC",
+      "meaning": "Common weapon scan."
+    },
+    {
+      "at": "828FE1",
+      "width": 3,
+      "target": "849B03",
+      "use": "828FE0",
+      "meaning": "Missile player check."
+    },
+    {
+      "at": "828FEF",
+      "width": 3,
+      "target": "8280B4",
+      "use": "828FEE",
+      "meaning": "Camera window."
+    },
+    {
+      "at": "828FFF",
+      "width": 3,
+      "target": "8282D3",
+      "use": "828FFE",
+      "meaning": "Small effect allocation."
+    },
+    {
+      "at": "829021",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "829020",
+      "meaning": "Blast request."
+    },
+    {
+      "at": "829025",
+      "width": 3,
+      "target": "8283A3",
+      "use": "829024",
+      "meaning": "Immediate release."
+    }
+  ],
+  "gaps": [
+    "BeeBladerShot.OnThink checks owner and player availability before missile movement, uses managed collision handling and limits missile age to 240. The listed missile path moves first, performs explicit scans, then checks owner HP. No equivalent age counter occurs here. Compare the owner defeat tick, the two weapon scans and the prior submission bit during a boundary crossing.",
+    "The round path enters impact on terrain and never calls the player service in that mode. It leaves the damage byte unchanged. The managed path clears damage and uses an impact counter. The ROM exit tests a control flag. No fixed impact duration was derived from asset data.",
+    "The exact first trail pass depends on the retained +$3A byte. The reviewed allocator, projectile setup and release do not clear it. Verify reuse of slot fractions, owner address validity, effect allocation pressure and other writers in a trace. Static analysis does not establish actual shot counts or whole-stage parity."
+  ]
+}

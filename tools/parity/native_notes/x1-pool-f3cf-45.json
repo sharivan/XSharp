@@ -1,0 +1,705 @@
+{
+  "id": "x1-pool-f3cf-45",
+  "game": "X1",
+  "title": "Text-counter display slots and camera tracking",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. All twelve family 1 ID $45 placements occur in stage $00 at Y = 846. The 91-record source stream $85:82E2 up to $85:85AA exclusive agrees with the packaged records. Tuples (index, decimal subtype, X, source address, expanded WRAM record) are (6,11,576,$858312,$7EFA20), (10,10,912,$858331,$7EFA34), (11,9,912,$858338,$7EFA39), (19,8,1288,$858376,$7EFA61), (26,7,1741,$8583AD,$7EFA84), (33,6,2138,$8583E3,$7EFAA7), (36,5,2450,$8583FA,$7EFAB6), (39,4,2739,$858412,$7EFAC5), (44,3,3120,$858439,$7EFADE), (51,2,3584,$858471,$7EFB01), (55,1,3952,$858490,$7EFB15), (58,0,4212,$8584A7,$7EFB24). The two entries at X = 912 have different lookup rows but share counter key ten. Only the raw ten entry skips the transfer call. Initialization sets global display controls regardless of a match. Each slot has 156 matching visits and at most 155 normal display requests from the handler. The first visit retains source X. Later matches recenter horizontally. Nonmatches pause the timer but can retire through the wider bounds test.",
+  "sources": [
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F5A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge for selector $45.",
+      "notes": {
+        "80F5A4": "Enter the selected controller with D addressing this pool record.",
+        "80F5A8": "Resume the pool scan via the local return."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-object scan. Set D to each candidate and select byte widths before dispatch.",
+      "notes": {
+        "80D35D": "First small slot.",
+        "80D360": "Each slot is its own direct page.",
+        "80D361": "Use byte accumulators and indexes for this controller.",
+        "80D365": "Skip a zero occupancy byte.",
+        "80D369": "Clear the preceding submission bit.",
+        "80D36D": "Double the ID for a two-byte table entry.",
+        "80D36F": "Use the program-bank word at $F459.",
+        "80D375": "Advance by 32 bytes.",
+        "80D37B": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Filtered pass over the same records.",
+      "notes": {
+        "80D385": "Select the slot as the direct page.",
+        "80D386": "Set both widths to eight bits.",
+        "80D38A": "Skip an empty record.",
+        "80D38C": "Positive occupancy bypasses actor updates.",
+        "80D390": "Clear the submission bit on the dispatch path.",
+        "80D396": "Dispatch negative occupancy through the same bank-$80 table.",
+        "80D399": "Advance to the next record."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive records can receive display processing without a controller visit.",
+      "notes": {
+        "80D39D": "Skip the display service if slot +$0E bit 7 is clear.",
+        "80D39F": "Use the current coordinates without advancing the state.",
+        "80D3A6": "Advance by one small record.",
+        "80D3AC": "Repeat below the exclusive boundary."
+      }
+    },
+    {
+      "at": "80DD5D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the low nibble of the admitted source header, under source bank $85.",
+      "notes": {
+        "80DD61": "These twelve records have header $01. The table offset is two.",
+        "80DD66": "Use the family allocator. It returns byte A and word indexes."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Publish coordinates, ID, parameter and the WRAM placement link only after admission.",
+      "notes": {
+        "80DD6A": "If no slot is available skip every placement and slot write.",
+        "80DD72": "Switch to $7E for the placement claim.",
+        "80DD75": "Mark this five-byte placement record claimed.",
+        "80DD77": "Resume reading bank $85.",
+        "80DD7E": "Copy integer Y low.",
+        "80DD84": "Copy integer Y high.",
+        "80DD8A": "Write ID $45 for this family.",
+        "80DD90": "Preserve the complete subtype byte.",
+        "80DD96": "Write the low X byte.",
+        "80DD9B": "Keep the upper five X bits, excluding the packed flags.",
+        "80DD9D": "Commit the integer X high byte.",
+        "80DDA0": "Activate the former zero header.",
+        "80DDA7": "Write the low word of the bank-$7E placement address."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch the allocation request by doubled family number.",
+      "notes": {
+        "8282AE": "Family one selects the word at $82:82B3."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Search small records for a free two-byte header.",
+      "notes": {
+        "8282D5": "Begin at $1928.",
+        "8282DB": "Both occupancy and initial state must be zero.",
+        "8282DF": "Scan by $20 bytes.",
+        "8282E6": "Try all 31 records ending at $1CE8.",
+        "8282EA": "Exhaustion returns Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success leaves X pointing to the selected slot.",
+      "notes": {
+        "82833B": "Set M and Z, retaining 16-bit indexes."
+      }
+    },
+    {
+      "at": "88EA64",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the small-object state before testing its text counter key.",
+      "notes": {
+        "88EA66": "Two handler words in bank $88 select initialization or tracking.",
+        "88EA69": "Read the original subtype, independently of the handler result.",
+        "88EA6D": "Only subtype $0A takes the decremented path.",
+        "88EA6F": "Subtract one in A only.",
+        "88EA70": "Rejoin at INC A. The net key for $0A remains $0A."
+      }
+    },
+    {
+      "at": "88EA73",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the remaining keys and count only matching visits.",
+      "notes": {
+        "88EA75": "Subtype $0B keeps its own key by bypassing INC.",
+        "88EA77": "Subtypes zero through nine normally select key subtype + 1. Thus $09 and $0A both use ten.",
+        "88EA78": "Compare the normalized byte with the shared text progress counter.",
+        "88EA7B": "Mismatch takes the camera retention path without decrementing the timer.",
+        "88EA7F": "Predecrement the 16-bit lifetime. A matching initialization visit counts too.",
+        "88EA81": "The 156th matching visit releases the record before a display request.",
+        "88EA85": "Submit for display on the first 155 matching visits. There is no local test of the display result.",
+        "88EA89": "Return without the wider retention test."
+      }
+    },
+    {
+      "at": "88EA8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "During mismatch retain the last coordinates inside the wider camera bounds.",
+      "notes": {
+        "88EA8C": "With 16-bit unsigned wrap, test X - cameraX + 64 below 384 and Y - cameraY + 64 below 352.",
+        "88EA90": "Carry clear preserves the slot and its remaining lifetime."
+      }
+    },
+    {
+      "at": "88EA92",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Common release. Timer expiry arrives with word A, camera rejection with byte A.",
+      "notes": {
+        "88EA92": "Normalize to byte A.",
+        "88EA94": "Clear the current record without calling the placement rearm service.",
+        "88EA98": "Resume the bank-$80 bridge."
+      }
+    },
+    {
+      "at": "88EA9D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "State zero. Configure the record and shared display bytes before the first counter comparison.",
+      "notes": {
+        "88EAA2": "Seed 156 in the timer word.",
+        "88EAA8": "Select tracking offset two for subsequent visits.",
+        "88EAAC": "Write $17 to $00C0.",
+        "88EAB1": "Write seven to $00C1.",
+        "88EAB6": "Write two to $00C9.",
+        "88EABB": "Write $50 to $00CA.",
+        "88EAC2": "Only raw subtype ten bypasses the transfer. Its key-sharing neighbor nine still requests one.",
+        "88EAC6": "Scale the raw byte by four with byte indexes. The twelve placements span offsets $00 through $2C.",
+        "88EAC9": "Under DBR $86 read the first word of the parameter pair.",
+        "88EACC": "Save the first transfer argument outside the object direct page.",
+        "88EACF": "Fetch the second word at record offset two.",
+        "88EAD2": "Save the second argument.",
+        "88EAD7": "Load X from the first word.",
+        "88EADA": "Load Y from the second word.",
+        "88EADD": "Request the shared transfer with both register widths wide."
+      }
+    },
+    {
+      "at": "88EAE1",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Select a four-byte descriptor using the original subtype. The bypass path enters with byte widths.",
+      "notes": {
+        "88EAE1": "Restore byte widths after transfer or bypass.",
+        "88EAE7": "Use four times the raw parameter again.",
+        "88EAE8": "Read the cache selector from $86:E2C4 + Y.",
+        "88EAF0": "Store the selected $7F:8200 cache byte.",
+        "88EAF6": "Ordinary rows use the $18 attribute mask.",
+        "88EAFA": "Subtype ten chooses $1A instead.",
+        "88EAFD": "Join the common attribute write."
+      }
+    },
+    {
+      "at": "88EB00",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the remaining descriptor fields.",
+      "notes": {
+        "88EB02": "Save the ordinary mask $18.",
+        "88EB05": "Read the second cache byte with the same selector.",
+        "88EB0E": "Store (cached attributes AND $F1) OR the subtype mask.",
+        "88EB10": "Read descriptor byte three.",
+        "88EB13": "Set the display selector.",
+        "88EB15": "Read descriptor byte one.",
+        "88EB18": "Set the assembly selector.",
+        "88EB1A": "Read descriptor byte two.",
+        "88EB1D": "Initialize its sequence and return to the outer key test."
+      }
+    },
+    {
+      "at": "88EB22",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "State two repeats the counter-key transformation before following the camera.",
+      "notes": {
+        "88EB26": "Handle subtype ten separately.",
+        "88EB28": "The decrement and following increment cancel.",
+        "88EB29": "Join the increment at $88:EB30."
+      }
+    },
+    {
+      "at": "88EB2C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "On a match update the horizontal integer coordinate only.",
+      "notes": {
+        "88EB2E": "Raw eleven stays eleven.",
+        "88EB30": "Other raw values normally advance by one.",
+        "88EB34": "Mismatch preserves the prior X. The outer test uses it for retention.",
+        "88EB3C": "Center on the 256-pixel view using a word addition.",
+        "88EB3F": "Write camera X plus 128, preserving the fractional X byte and all of Y.",
+        "88EB43": "The outer routine repeats the key comparison to select lifetime or retention."
+      }
+    },
+    {
+      "at": "80E6ED",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "The text task initializes the shared progress byte before decoding commands.",
+      "notes": {
+        "80E6EF": "Reset the counter observed by the small object.",
+        "80E6F2": "Clear the separate adjacent byte.",
+        "80E6F5": "Increment the local control byte.",
+        "80E6FC": "Copy the text parameter.",
+        "80E6FF": "Fetch the next program byte.",
+        "80E704": "A clear bit 7 takes the ordinary text path outside this review.",
+        "80E706": "Dispatch control bytes."
+      }
+    },
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the low command nibble when bit 6 is clear.",
+      "notes": {
+        "80E7C5": "Bit 6 set selects a different path.",
+        "80E7C7": "Keep the low nibble.",
+        "80E7CB": "Command $8A selects offset $14 in the bank-$80 table. Command $82 selects offset four."
+      }
+    },
+    {
+      "at": "80E98B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Text progress increment.",
+      "notes": {
+        "80E98B": "Increment the byte counter rather than assigning a boolean flag.",
+        "80E98E": "Call the scheduler service.",
+        "80E991": "Resume the decoder."
+      }
+    },
+    {
+      "at": "80E83C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Text completion path.",
+      "notes": {
+        "80E83C": "Clear the task byte.",
+        "80E83F": "Reset the shared progression byte.",
+        "80E844": "Set the adjacent signal to one.",
+        "80E847": "Tail-transfer to the task service."
+      }
+    },
+    {
+      "at": "80A729",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A separate scene dispatcher samples the same counter and reaches the ordinary small-object pass.",
+      "notes": {
+        "80A72B": "The word table includes a state keyed to counter nine.",
+        "80A734": "Zero combined input bytes skip the local state change.",
+        "80A738": "Write the alternate outer state.",
+        "80A73E": "Issue a control request before the common continuation.",
+        "80A742": "Continue through the shared scan."
+      }
+    },
+    {
+      "at": "80A808",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scene substate six reacts to the same counter value used by subtype eight.",
+      "notes": {
+        "80A80D": "Return unless the shared byte is nine.",
+        "80A811": "Request bit 2.",
+        "80A816": "Clear the shared word.",
+        "80A81C": "Subtract eight pixels with the carry cleared by REP.",
+        "80A81F": "Store the horizontal camera word before the subsequent small-object pass.",
+        "80A827": "Continue this phase until the result equals 128.",
+        "80A82B": "Select the next scene offset eight."
+      }
+    },
+    {
+      "at": "80A931",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scene update order on this path.",
+      "notes": {
+        "80A933": "Run the full small-object pass, regardless of the ordinary scheduler selector.",
+        "80A936": "Then run the camera service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary dispatch accepts any nonzero occupancy. The filtered scan requires bit 7.",
+      "refs": [
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-local selector $45 doubled to a program-bank word offset by both scans.",
+      "refs": [
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset zero for initialization, two for camera tracking. The table contains exactly two words before the first handler.",
+      "refs": [
+        "88EA64",
+        "88EAA8"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Remaining matched visits. Starts at 156 and pauses on a mismatch. The zero transition precedes the display service.",
+      "refs": [
+        "88EAA2",
+        "88EA7F",
+        "88EA81"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The initial visit uses placement X. Subsequent matches write the current camera left plus 128.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "88EB3F"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y loaded from the source. All twelve placements use Y = 846 and the tracking handler never rewrites it.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw subtype used for two four-byte lookup tables. Counter keys are computed in A and never stored back.",
+      "refs": [
+        "80DD90",
+        "88EA69",
+        "88EABE",
+        "88EAE3",
+        "88EB22"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low word of the $7E placement address. The common slot release does not use the separate rearm service.",
+      "refs": [
+        "80DDA7",
+        "88EA94"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte with mask $1A for subtype ten and $18 otherwise.",
+      "refs": [
+        "88EAFA",
+        "88EB02",
+        "88EB0E"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector from descriptor byte three.",
+      "refs": [
+        "88EB10",
+        "88EB13"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector from descriptor byte one.",
+      "refs": [
+        "88EB15",
+        "88EB18"
+      ]
+    },
+    {
+      "base": "X1 small slot D = $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached byte indexed by the first descriptor field.",
+      "refs": [
+        "88EAEC",
+        "88EAF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Shared progress counter set to zero at text startup and completion, incremented by control $8A. Both local comparisons use equality.",
+      "refs": [
+        "80E6EF",
+        "80E83F",
+        "80E98B",
+        "88EA78",
+        "88EB31",
+        "80A808"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current horizontal camera position in pixels. A linked scene writes this word before its small-object pass.",
+      "refs": [
+        "80A81F",
+        "88EB38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Two consecutive one-byte display control writes, $17 then $07.",
+      "refs": [
+        "88EAAC",
+        "88EAB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Two consecutive one-byte display control writes, $02 then $50.",
+      "refs": [
+        "88EAB6",
+        "88EABB"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $86",
+      "offset": "$E2C4",
+      "size": 48,
+      "meaning": "Twelve four-byte records keyed by the raw subtype. Fields in order are cache index, assembly selector, sequence selector and display selector. No local bounds test.",
+      "refs": [
+        "88EAE8",
+        "88EB15",
+        "88EB1A",
+        "88EB10"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $86",
+      "offset": "$E2F4",
+      "size": 48,
+      "meaning": "Two little-endian word arguments per subtype. Entry ten is skipped by this routine. The largest observed offset is $2C.",
+      "refs": [
+        "88EAC2",
+        "88EAC9",
+        "88EACF",
+        "88EADD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F459",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5A4",
+      "use": "80D36F",
+      "meaning": "Selector $45 uses the word at $F3CF + 2 * $45 in the program bank."
+    },
+    {
+      "at": "80F459",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5A4",
+      "use": "80D396",
+      "meaning": "Selector $45 uses the word at $F3CF + 2 * $45 in the program bank."
+    },
+    {
+      "at": "80F5A5",
+      "width": 3,
+      "target": "88EA64",
+      "use": "80F5A4",
+      "meaning": "Long operand at the selected same-bank bridge."
+    },
+    {
+      "at": "8282B3",
+      "width": 2,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8282AE",
+      "meaning": "Allocation family one. Four family words begin at $82:82B1."
+    },
+    {
+      "at": "88EA99",
+      "width": 2,
+      "bank": "88",
+      "target": "88EA9D",
+      "use": "88EA66",
+      "meaning": "State offset zero initializes and sets the lifetime."
+    },
+    {
+      "at": "88EA9B",
+      "width": 2,
+      "bank": "88",
+      "target": "88EB22",
+      "use": "88EA66",
+      "meaning": "Offset two follows the camera only while the text key matches."
+    },
+    {
+      "at": "80E7E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E98B",
+      "use": "80E7CB",
+      "meaning": "Text command $8A advances the shared byte."
+    },
+    {
+      "at": "80E7D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E83C",
+      "use": "80E7CB",
+      "meaning": "Text command $82 clears the shared byte."
+    },
+    {
+      "at": "80A74B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A808",
+      "use": "80A72B",
+      "meaning": "Scene state offset six reacts to counter nine."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Allocate by the low source header nibble."
+    },
+    {
+      "at": "88EA86",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88EA85",
+      "meaning": "Display request after a surviving matched countdown."
+    },
+    {
+      "at": "88EA8D",
+      "width": 3,
+      "target": "82806E",
+      "use": "88EA8C",
+      "meaning": "Wider unmatched camera bounds test."
+    },
+    {
+      "at": "88EA95",
+      "width": 3,
+      "target": "828398",
+      "use": "88EA94",
+      "meaning": "Release the slot without rearming its source."
+    },
+    {
+      "at": "88EADE",
+      "width": 3,
+      "target": "828000",
+      "use": "88EADD",
+      "meaning": "Transfer request omitted only for raw subtype ten."
+    },
+    {
+      "at": "88EB1E",
+      "width": 3,
+      "target": "848F07",
+      "use": "88EB1D",
+      "meaning": "Initialize the sequence from the raw subtype descriptor."
+    },
+    {
+      "at": "80A743",
+      "width": 2,
+      "bank": "80",
+      "target": "80A931",
+      "use": "80A742",
+      "meaning": "Continue from the scene to the small-object pass."
+    },
+    {
+      "at": "80A934",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80A933",
+      "meaning": "Scan small slots before the camera service."
+    }
+  ],
+  "gaps": [
+    "The stage package has native records but no exported entity at any of these coordinates. The inspected managed dialogue control implements the counter operation. That alone does not establish a host controller for these slots.",
+    "The scene caller, shared text counter and matching keys are static links. The exact scene, admission order, pool pressure, rendered result and simultaneous visibility of both key-ten slots were not verified in play.",
+    "The table range reflects the twelve placed subtypes. Unplaced subtype behavior and alternative data-bank contexts remain unverified."
+  ]
+}

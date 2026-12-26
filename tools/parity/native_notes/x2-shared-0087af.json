@@ -1,0 +1,1054 @@
+{
+  "id": "x2-shared-0087af",
+  "game": "X2",
+  "title": "Two setup destinations and the delayed display-control write",
+  "summary": "Static X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The bank $00 transition code calls $87AF with byte A and indices. X is a byte destination selector, consumed once before the loop reuses X. With boot DBR $06, X zero selects VRAM word addresses $1000..10FF and X one selects $0000..00FF. Each call issues 16 groups of two runs of eight word stores. Fifteen caller pairs request zero then one. Two standalone calls select zero and one selects one. The $87A5 wrapper forwards incoming X with D temporarily zero. The routine temporarily masks interrupt sources, blanks the display and disables HDMA. It ends by zeroing the display shadow and enabling NMI from the current control shadow. There is no matching in-routine hardware unblank or HDMA restore. For a controller trace, distinguish writes to RAM from the later publication by relocated interrupt code.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-stage-route.md"
+  ],
+  "blocks": [
+    {
+      "at": "0087AF",
+      "m": 8,
+      "x": 8,
+      "role": "Mask, blank and choose the destination.",
+      "notes": {
+        "0087AF": "Preserve only bit 0 of the control shadow in hardware. X survives all three far helpers.",
+        "0087B3": "Disable all HDMA channels without writing their RAM mask.",
+        "0087B6": "Acknowledge the NMI status and assert forced blank.",
+        "0087BA": "Byte immediate requires M8 on entry.",
+        "0087BC": "Advance the VRAM word address by one on a high-port write.",
+        "0087BF": "Clear the destination low byte.",
+        "0087C2": "Index two observed byte choices through DBR $06. The program bank supplies the JSR target separately.",
+        "0087C5": "Install the selected address high byte.",
+        "0087C8": "Start the outer counter at zero."
+      },
+      "count": 9
+    },
+    {
+      "at": "0087CA",
+      "m": 8,
+      "x": 8,
+      "role": "Save the group counter and prepare a bounded run.",
+      "notes": {
+        "0087CA": "Save one byte per group. The matching PLA follows both runs.",
+        "0087CB": "Use the direct-page byte as a disposable shift register.",
+        "0087CD": "Two passes per counter. This immediate needs eight-bit indices.",
+        "0087CF": "Both passes start here.",
+        "0087D1": "Shift the next decision into carry.",
+        "0087D3": "Clear carry skips the decrement.",
+        "0087D6": "Exchange accumulator bytes to retain the first decision.",
+        "0087D9": "The second shift replaces carry.",
+        "0087DB": "Clear carry skips the second decrement.",
+        "0087DE": "Finish assembling the pending word.",
+        "0087DF": "Start the eight-store run at seven, replacing the selector."
+      },
+      "count": 14
+    },
+    {
+      "at": "0087E1",
+      "m": 8,
+      "x": 8,
+      "role": "Write one run.",
+      "notes": {
+        "0087E1": "Widen only A.",
+        "0087E3": "Each 16-bit STA touches both adjacent ports.",
+        "0087E6": "DEX remains eight-bit. Zero still schedules one more store.",
+        "0087E7": "Loop on nonnegative X. Exit after X wraps to $FF."
+      },
+      "count": 4
+    },
+    {
+      "at": "0087E9",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the two nested counts.",
+      "notes": {
+        "0087E9": "Restore M8 before pulling the counter.",
+        "0087EC": "Repeat at $87CF with Y one and the same scratch byte.",
+        "0087EE": "Recover the unshifted group number after Y reaches zero.",
+        "0087F0": "Compare incremented byte against 16.",
+        "0087F2": "Repeat for values below 16. Final CMP leaves C set."
+      },
+      "count": 7
+    },
+    {
+      "at": "0087F4",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the shadow, then restore the interrupt enables.",
+      "notes": {
+        "0087F4": "Only the RAM byte is zeroed. No store to $2100 occurs here.",
+        "0087F7": "Reload the current shadow and force its NMI bit on in hardware.",
+        "0087FB": "M8 X8, A = [$00C3] OR $80, X = $FF, Y = 0, C = 1, N = 1, Z = 0. V, I, decimal mode, D and DBR are unchanged."
+      },
+      "count": 3
+    },
+    {
+      "at": "08E484",
+      "m": 8,
+      "x": 8,
+      "role": "Entry control mask.",
+      "notes": {
+        "08E484": "Read the absolute low-RAM shadow through the caller's DBR.",
+        "08E487": "Keep only automatic controller read enable.",
+        "08E489": "Mask NMI and timer interrupt selection at the hardware register. No CPU I flag change.",
+        "08E48C": "RTL returns to $00:87B3 in the reviewed call."
+      },
+      "count": 4
+    },
+    {
+      "at": "08E461",
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge status and force blank.",
+      "notes": {
+        "08E461": "Read the NMI status register once.",
+        "08E464": "Bit 7 clear goes straight to the display shadow.",
+        "08E466": "If bit 7 was set, read a second time. No polling loop.",
+        "08E46C": "Preserve the shadow's other bits and set forced blank.",
+        "08E46E": "Write INIDISP immediately.",
+        "08E471": "Mirror the same byte in low RAM.",
+        "08E474": "A and index widths remain byte sized."
+      },
+      "count": 8
+    },
+    {
+      "at": "08E47B",
+      "m": 8,
+      "x": 8,
+      "role": "Exit control mask.",
+      "notes": {
+        "08E47B": "Reread the current shadow. The entry hardware value was never stacked.",
+        "08E47E": "Force NMI enable. ORA sets N and clears Z without changing C or V.",
+        "08E480": "Publish to NMITIMEN, leaving the shadow unchanged.",
+        "08E483": "Return long to the local RTS."
+      },
+      "count": 4
+    },
+    {
+      "at": "0087A5",
+      "m": 8,
+      "x": 8,
+      "role": "Far-call adapter with a temporary direct page.",
+      "notes": {
+        "0087A5": "Save D for the eventual RTL.",
+        "0087A9": "Install D zero. No instruction normalizes the incoming widths or X.",
+        "0087AA": "Use the requested selector with scratch at $0002.",
+        "0087AD": "Restore D. PLD replaces N and Z from the restored D, preserving the service's carry.",
+        "0087AE": "Return long to the outer caller."
+      },
+      "count": 6
+    },
+    {
+      "at": "008038",
+      "m": 8,
+      "x": 8,
+      "role": "Reset establishes the data bank.",
+      "notes": {
+        "008038": "Load $06 after the reset SEP #$30.",
+        "00803B": "PLB selects bank $06 for absolute data operands. Program-bank calls stay in $00."
+      },
+      "count": 3
+    },
+    {
+      "at": "0080B0",
+      "m": 8,
+      "x": 8,
+      "role": "Initial display and interrupt shadows.",
+      "notes": {
+        "0080B2": "Seed the shadow with forced blank.",
+        "0080B6": "Initial control mask $B1.",
+        "0080B8": "Write the same byte to hardware.",
+        "0080BB": "Enter the scheduler without changing program bank."
+      },
+      "count": 6
+    },
+    {
+      "at": "008869",
+      "m": 8,
+      "x": 8,
+      "role": "A later control-mask replacement.",
+      "notes": {
+        "008869": "A different setup uses $81.",
+        "00886B": "Update the global control shadow.",
+        "00886E": "Publish via the same long helper.",
+        "008872": "The caller separately sets I. This instruction is outside $87AF."
+      },
+      "count": 5
+    },
+    {
+      "at": "088303",
+      "m": 8,
+      "x": 8,
+      "role": "Relocated frame branch at $7E:2303.",
+      "notes": {
+        "088303": "ROM $08:8000..85DD is copied to $7E:2000..25DD. The execution offset here is $2303.",
+        "088306": "Test both frame-work gates.",
+        "088309": "Either nonzero skips the transfers and HDMA publication, reaching $7E:232B."
+      },
+      "count": 3
+    },
+    {
+      "at": "088314",
+      "m": 8,
+      "x": 8,
+      "role": "Conditional HDMA publication at $7E:2314.",
+      "notes": {
+        "088314": "Read the channel shadow on the work path.",
+        "088316": "Write hardware HDMAEN.",
+        "088319": "Zero goes straight to the display write. A nonzero mask first takes a copy path."
+      },
+      "count": 3
+    },
+    {
+      "at": "08832B",
+      "m": 8,
+      "x": 8,
+      "role": "Display publication at $7E:232B.",
+      "notes": {
+        "08832B": "D is zero in this interrupt body. Read the current RAM shadow.",
+        "08832D": "Publish it to INIDISP even on the work-skip path.",
+        "088330": "Relative branch executes at $7E:2330 and lands at $7E:2334."
+      },
+      "count": 3
+    },
+    {
+      "at": "0081ED",
+      "m": 8,
+      "x": 8,
+      "role": "Initial task setup.",
+      "notes": {
+        "0081ED": "Pass X zero.",
+        "0081EF": "First range starts at word $1000.",
+        "0081F2": "Reload X with one after the first call exhausted it.",
+        "0081F4": "Second range starts at word zero.",
+        "0081F7": "Replace the returned A with $17.",
+        "0081F9": "Store the new byte into +$C1.",
+        "0081FB": "Continue through the local setup helper."
+      },
+      "count": 7
+    },
+    {
+      "at": "00827C",
+      "m": 8,
+      "x": 8,
+      "role": "Setup after a scheduling delay.",
+      "notes": {
+        "00827C": "Pass X zero.",
+        "00827E": "First range starts at word $1000.",
+        "008281": "Reload X with one after the first call exhausted it.",
+        "008283": "Second range starts at word zero.",
+        "008286": "Continue directly to $86CD.",
+        "008289": "Load a new argument, with no result test."
+      },
+      "count": 7
+    },
+    {
+      "at": "0088A7",
+      "m": 8,
+      "x": 8,
+      "role": "Reset with an explicit HDMA shadow clear.",
+      "notes": {
+        "0088AE": "Pass X zero.",
+        "0088B0": "First range starts at word $1000.",
+        "0088B3": "Reload X with one after the first call exhausted it.",
+        "0088B5": "Second range starts at word zero.",
+        "0088A7": "Clear the frame selector.",
+        "0088AA": "Clear the channel shadow before either request.",
+        "0088AC": "Repeat the shadow clear.",
+        "0088B8": "Start the display register reset.",
+        "0088BB": "Clear the object region.",
+        "0088BE": "Call the channel reset independently of both $87AF calls.",
+        "0088C1": "Transfer into the common continuation."
+      },
+      "count": 11
+    },
+    {
+      "at": "0089F8",
+      "m": 8,
+      "x": 8,
+      "role": "Inline phase setup.",
+      "notes": {
+        "0089FC": "Pass X zero.",
+        "0089FE": "First range starts at word $1000.",
+        "008A01": "Reload X with one after the first call exhausted it.",
+        "008A03": "Second range starts at word zero.",
+        "0089FA": "Store phase $1A before the requests.",
+        "008A06": "Continue directly to display setup.",
+        "008A09": "Clear the object region.",
+        "008A0C": "Call channel reset.",
+        "008A0F": "Use a JSR to the continuation here."
+      },
+      "count": 10
+    },
+    {
+      "at": "008E3B",
+      "m": 8,
+      "x": 8,
+      "role": "Setup following the absolute mode write.",
+      "notes": {
+        "008E3E": "Pass X zero.",
+        "008E40": "First range starts at word $1000.",
+        "008E43": "Reload X with one after the first call exhausted it.",
+        "008E45": "Second range starts at word zero.",
+        "008E3B": "Save the mode byte before setup.",
+        "008E48": "Enter the shorter reset first.",
+        "008E4B": "Then run the display reset."
+      },
+      "count": 7
+    },
+    {
+      "at": "008E75",
+      "m": 8,
+      "x": 8,
+      "role": "Requests after a phase increment.",
+      "notes": {
+        "008E77": "Pass X zero.",
+        "008E79": "First range starts at word $1000.",
+        "008E7C": "Reload X with one after the first call exhausted it.",
+        "008E7E": "Second range starts at word zero.",
+        "008E75": "Increment the phase before calling.",
+        "008E81": "Replace the exhausted Y count with $20.",
+        "008E83": "Pass that index to the next helper."
+      },
+      "count": 7
+    },
+    {
+      "at": "009061",
+      "m": 8,
+      "x": 8,
+      "role": "Paired setup after clearing the frame selector.",
+      "notes": {
+        "009064": "Pass X zero.",
+        "009066": "First range starts at word $1000.",
+        "009069": "Reload X with one after the first call exhausted it.",
+        "00906B": "Second range starts at word zero.",
+        "009061": "Clear $09D1.",
+        "00906E": "Invoke the shorter reset.",
+        "009071": "Then use the common display reset."
+      },
+      "count": 7
+    },
+    {
+      "at": "009216",
+      "m": 8,
+      "x": 8,
+      "role": "Paired requests followed by the full reset sequence.",
+      "notes": {
+        "009216": "Pass X zero.",
+        "009218": "First range starts at word $1000.",
+        "00921B": "Reload X with one after the first call exhausted it.",
+        "00921D": "Second range starts at word zero.",
+        "009220": "Begin the display reset immediately.",
+        "009223": "Clear the object region.",
+        "009226": "Call channel reset.",
+        "009229": "Continue setup."
+      },
+      "count": 8
+    },
+    {
+      "at": "009698",
+      "m": 8,
+      "x": 8,
+      "role": "Setup before a tail transfer.",
+      "notes": {
+        "009698": "Pass X zero.",
+        "00969A": "First range starts at word $1000.",
+        "00969D": "Reload X with one after the first call exhausted it.",
+        "00969F": "Second range starts at word zero.",
+        "0096A2": "No conditional test of the service carry.",
+        "0096A5": "Clear the object region.",
+        "0096A8": "Reset channels.",
+        "0096AB": "Tail transfer after the resets."
+      },
+      "count": 8
+    },
+    {
+      "at": "009735",
+      "m": 8,
+      "x": 8,
+      "role": "Pair preceding a later single repeat.",
+      "notes": {
+        "009735": "Pass X zero.",
+        "009737": "First range starts at word $1000.",
+        "00973A": "Reload X with one after the first call exhausted it.",
+        "00973C": "Second range starts at word zero.",
+        "00973F": "Run display reset.",
+        "009742": "Clear the object region.",
+        "009745": "Call channel reset.",
+        "009748": "The later $9756 site independently selects X one."
+      },
+      "count": 8
+    },
+    {
+      "at": "009754",
+      "m": 8,
+      "x": 8,
+      "role": "Standalone repeat of destination one.",
+      "notes": {
+        "009754": "Load one explicitly.",
+        "009756": "One setup request for word address zero.",
+        "009759": "Replace the exhausted Y count with $20.",
+        "00975B": "Pass the index to $AFB6.",
+        "00975E": "Call the scheduler helper."
+      },
+      "count": 5
+    },
+    {
+      "at": "0097AB",
+      "m": 8,
+      "x": 8,
+      "role": "Setup after the +$D3 phase advance.",
+      "notes": {
+        "0097AD": "Pass X zero.",
+        "0097AF": "First range starts at word $1000.",
+        "0097B2": "Reload X with one after the first call exhausted it.",
+        "0097B4": "Second range starts at word zero.",
+        "0097AB": "Increment the phase first.",
+        "0097B7": "Set Y to $20 after both requests.",
+        "0097B9": "Continue with that Y."
+      },
+      "count": 7
+    },
+    {
+      "at": "0099BD",
+      "m": 8,
+      "x": 8,
+      "role": "The stage-specific write and both common calls.",
+      "notes": {
+        "0099C9": "Pass X zero.",
+        "0099CB": "First range starts at word $1000.",
+        "0099CE": "Reload X with one after the first call exhausted it.",
+        "0099D0": "Second range starts at word zero.",
+        "0099C2": "Skip the $1FB4 store unless the compared byte equals $0C. Both requests still run.",
+        "0099C6": "Write 1 on equality.",
+        "0099D3": "Continue with the reset sequence regardless of earlier comparison.",
+        "0099D6": "Clear the object region.",
+        "0099D9": "Call channel reset.",
+        "0099DC": "Tail transfer."
+      },
+      "count": 13
+    },
+    {
+      "at": "009C27",
+      "m": 8,
+      "x": 8,
+      "role": "Pair before preservation of a separate byte.",
+      "notes": {
+        "009C27": "Pass X zero.",
+        "009C29": "First range starts at word $1000.",
+        "009C2C": "Reload X with one after the first call exhausted it.",
+        "009C2E": "Second range starts at word zero.",
+        "009C31": "Discard the service accumulator and read $09FF.",
+        "009C34": "Save it in long-addressed RAM.",
+        "009C38": "Proceed with the common reset."
+      },
+      "count": 7
+    },
+    {
+      "at": "009D42",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle setup continuation.",
+      "notes": {
+        "009D42": "Pass X zero.",
+        "009D44": "First range starts at word $1000.",
+        "009D47": "Reload X with one after the first call exhausted it.",
+        "009D49": "Second range starts at word zero.",
+        "009D4C": "Enter display setup without a return-value branch.",
+        "009D4F": "Clear the object region.",
+        "009D52": "Call channel reset.",
+        "009D55": "Continue by local call."
+      },
+      "count": 8
+    },
+    {
+      "at": "009E7A",
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint entry selecting only the first destination.",
+      "notes": {
+        "009E7A": "Choose index zero.",
+        "009E7C": "A single call covers the range beginning at word $1000.",
+        "009E7F": "Immediately yield via the local scheduler helper.",
+        "009E82": "Resume with the next setup call."
+      },
+      "count": 4
+    },
+    {
+      "at": "009F2D",
+      "m": 8,
+      "x": 8,
+      "role": "Single setup before a scheduler tail jump.",
+      "notes": {
+        "009F2D": "Advance the first counter.",
+        "009F30": "Advance the second counter.",
+        "009F33": "Call the preceding helper.",
+        "009F36": "Reload byte X with zero.",
+        "009F38": "No companion call with X one on this path.",
+        "009F3B": "Jump straight to the scheduler helper."
+      },
+      "count": 6
+    },
+    {
+      "at": "00A1CC",
+      "m": 8,
+      "x": 8,
+      "role": "Paired reset in the $A1CC continuation.",
+      "notes": {
+        "00A1CC": "Pass X zero.",
+        "00A1CE": "First range starts at word $1000.",
+        "00A1D1": "Reload X with one after the first call exhausted it.",
+        "00A1D3": "Second range starts at word zero.",
+        "00A1D6": "Directly enter the common reset.",
+        "00A1D9": "Clear the object region.",
+        "00A1DC": "Call channel reset.",
+        "00A1DF": "Use a local call to continue."
+      },
+      "count": 8
+    },
+    {
+      "at": "0087FC",
+      "m": 8,
+      "x": 8,
+      "role": "Separate channel reset in several paired callers.",
+      "notes": {
+        "0087FC": "First of seven seven-byte-spaced fields.",
+        "008811": "Disable HDMA once more. The $C4 shadow remains a separate control.",
+        "008814": "Return locally."
+      },
+      "count": 9
+    },
+    {
+      "at": "00815F",
+      "m": 8,
+      "x": 8,
+      "role": "First scheduler steps after the two single X zero callers.",
+      "notes": {
+        "00815F": "Save incoming byte X.",
+        "008161": "Stack P before changing widths.",
+        "008166": "Prepare the scheduler word.",
+        "008169": "Branch to the slot update."
+      },
+      "count": 7
+    },
+    {
+      "at": "008175",
+      "m": 16,
+      "x": 8,
+      "role": "Record task state and suspend.",
+      "notes": {
+        "008175": "Read the active slot offset.",
+        "008177": "Install its scheduler word.",
+        "00817A": "Save its stack pointer.",
+        "00817C": "Force byte widths.",
+        "00817E": "Return to the dispatcher by branch."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Outer count copied from A then shifted twice in each of two passes. Four shifts leave zero for all sixteen inputs. The adapter explicitly selects page zero.",
+      "refs": [
+        "0087A9",
+        "0087CB",
+        "0087D1",
+        "0087D9",
+        "0087EC"
+      ]
+    },
+    {
+      "base": "Stack during each group",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "While the saved byte is on top of the stack, S+1 holds the unshifted group count 0 through 15. Two inner passes share the same push.",
+      "refs": [
+        "0087CA",
+        "0087EE",
+        "0087EF",
+        "0087F0",
+        "0087F2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$8176",
+      "size": 2,
+      "meaning": "Two observed single-byte selectors with stride one. X zero reads $10 and X one reads $00. The selected byte becomes the high byte of the hardware word address.",
+      "refs": [
+        "00803B",
+        "0087C2",
+        "0087C5"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Display shadow. The entry helper sets bit 7 in RAM and hardware. The exit clears RAM only. Relocated code later publishes the current value.",
+      "refs": [
+        "0080B2",
+        "08E469",
+        "08E471",
+        "0087F4",
+        "08832B",
+        "08832D"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt enable shadow. Observed values include $B1 and $81. Entry masks to bit 0 and exit forces bit 7 on. Neither helper writes this RAM byte.",
+      "refs": [
+        "0080B6",
+        "00886B",
+        "08E484",
+        "08E47B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "HDMA shadow, explicitly cleared by one caller. The service changes the hardware register alone. The frame path may republish this byte.",
+      "refs": [
+        "0088AA",
+        "0088AC",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4200",
+      "size": 1,
+      "meaning": "NMITIMEN. The mask helper disables the interrupt sources, preserving only automatic read enable. The restore helper uses the current shadow OR $80.",
+      "refs": [
+        "08E489",
+        "08E480",
+        "0080B8"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMAEN. Disabled before the loop. Separate setup work may disable it again. The interrupt path can publish the RAM mask.",
+      "refs": [
+        "0087B3",
+        "008811",
+        "088316"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4210",
+      "size": 1,
+      "meaning": "RDNMI. The first read acknowledges status. Bit 7 set selects one additional read.",
+      "refs": [
+        "08E461",
+        "08E464",
+        "08E466"
+      ]
+    },
+    {
+      "base": "PPU I/O",
+      "offset": "$2100",
+      "size": 1,
+      "meaning": "INIDISP. Set to forced blank immediately. A separate frame branch publishes the current shadow.",
+      "refs": [
+        "08E46E",
+        "08832D"
+      ]
+    },
+    {
+      "base": "PPU I/O",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "Increment the word address after a high-port write using a step of one.",
+      "refs": [
+        "0087BC"
+      ]
+    },
+    {
+      "base": "PPU I/O",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Word address, loaded in two byte writes. Low byte zero and indexed high byte.",
+      "refs": [
+        "0087BF",
+        "0087C2",
+        "0087C5"
+      ]
+    },
+    {
+      "base": "PPU I/O",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Adjacent data ports written by one word store. X counts down through zero. Y counts two runs and the saved group count stops before 16.",
+      "refs": [
+        "0087E1",
+        "0087E3",
+        "0087E7",
+        "0087EC",
+        "0087F0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0087B0",
+      "width": 3,
+      "bank": "08",
+      "target": "08E484",
+      "use": "0087AF",
+      "meaning": "Bank $08 mask helper. The long operand includes the bank byte."
+    },
+    {
+      "at": "0087B7",
+      "width": 3,
+      "bank": "08",
+      "target": "08E461",
+      "use": "0087B6",
+      "meaning": "Bank $08 forced blank helper."
+    },
+    {
+      "at": "0087F8",
+      "width": 3,
+      "bank": "08",
+      "target": "08E47B",
+      "use": "0087F7",
+      "meaning": "Bank $08 restore helper."
+    },
+    {
+      "at": "0087C3",
+      "width": 2,
+      "bank": "06",
+      "target": "068176",
+      "use": "0087C2",
+      "meaning": "Base of a byte-indexed address selector. The operand carries $8176 and boot DBR supplies $06."
+    },
+    {
+      "at": "0087AB",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0087AA",
+      "meaning": "Local program-bank call from the D-saving adapter."
+    },
+    {
+      "at": "00886F",
+      "width": 3,
+      "bank": "08",
+      "target": "08E47B",
+      "use": "00886E",
+      "meaning": "A second use corroborates the shadow-driven interrupt write."
+    },
+    {
+      "at": "0081F0",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0081EF",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "0081F5",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0081F4",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "00827F",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00827E",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "008284",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008283",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "0088B1",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0088B0",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "0088B6",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0088B5",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "0089FF",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0089FE",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "008A04",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008A03",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "008E41",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008E40",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "008E46",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008E45",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "008E7A",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008E79",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "008E7F",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "008E7E",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009067",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009066",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "00906C",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00906B",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009219",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009218",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "00921E",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00921D",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "00969B",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00969A",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "0096A0",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00969F",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009738",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009737",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "00973D",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00973C",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009757",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009756",
+      "meaning": "Standalone X one setup."
+    },
+    {
+      "at": "0097B0",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0097AF",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "0097B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0097B4",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "0099CC",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0099CB",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "0099D1",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "0099D0",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009C2A",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009C29",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "009C2F",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009C2E",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009D45",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009D44",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "009D4A",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009D49",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009E7D",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009E7C",
+      "meaning": "Checkpoint path, X zero."
+    },
+    {
+      "at": "009F39",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "009F38",
+      "meaning": "Single X zero setup before the tail jump."
+    },
+    {
+      "at": "00A1CF",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00A1CE",
+      "meaning": "First setup pass, X zero."
+    },
+    {
+      "at": "00A1D4",
+      "width": 2,
+      "bank": "00",
+      "target": "0087AF",
+      "use": "00A1D3",
+      "meaning": "Second setup pass, X one."
+    },
+    {
+      "at": "009E80",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009E7F",
+      "meaning": "Checkpoint continuation calls the scheduler helper."
+    },
+    {
+      "at": "009F3C",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009F3B",
+      "meaning": "This single-setup path uses a tail jump."
+    },
+    {
+      "at": "0088BF",
+      "width": 2,
+      "bank": "00",
+      "target": "0087FC",
+      "use": "0088BE",
+      "meaning": "Later channel reset distinct from the hardware store inside $87AF."
+    }
+  ],
+  "gaps": [
+    "Read-only control-flow review. No interrupt timing or physical display behavior was observed. The store count describes CPU requests. Interrupt interleaving and later writes can change what reaches hardware.",
+    "Only selectors 0 and 1 are established in the immediate callers. No upper-bound guard is present. The source of X for the $87A5 wrapper was not established. The table interpretation assumes the boot data bank and the shown scheduler context.",
+    "The 34 bank-zero call sites include the forwarding wrapper. This count describes matching decoded local calls in this bank, without claiming that every path executes. Identical offsets in other program banks have different targets."
+  ]
+}
