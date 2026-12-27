@@ -1,0 +1,399 @@
+{
+  "schema": "xsharp-movie-timeline-actors-v1",
+  "wholeSceneParity": false,
+  "scope": "Partial occupied slots only. Occurrences run from frame zero in ascending native address order within each pool/selector. Ranges are zero-based and inclusive. * denotes every occurrence. The link digest uses first-seen owner ordinals, independent of managed factory numbering. Baseline trace hashes record provenance only.",
+  "cases": [
+    {
+      "movie": "Kuwanger Stage (elevator).bk2",
+      "movieSha256": "59df8b31a72accf2ca7eeb730a431e726ebae3a432631088957f555f7d7fc244",
+      "sceneSha256": "10bb4d73dfa3539f75ba3bfa8640952fce1cd13d4fbf3ecd361a597190807ade",
+      "states": 1574,
+      "occupied": 4594,
+      "measured": 45651,
+      "linksSha256": "db7bab8b19ef2ceea37a31125d7955b5a55cf71bbe7cfc933c017d07aa84348e",
+      "baselineTraceSha256": "346bffd4f343e9cf93d988eab8676bcb3e02c08e82f54765930a54abe5bf0013",
+      "selectors": {
+        "child/25": {
+          "count": 68,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.MegaTortoise.X1MegaTortoiseBomb": "*"
+          },
+          "hidden": "0,34",
+          "pending": "0,34",
+          "fields": {
+            "animationCursor animationFlags direction health image imageTimer phase subphase visible": "1-33,35-67",
+            "lifecycle position velocity": "*"
+          }
+        },
+        "effect/02": {
+          "count": 22,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1SmallExplosionEffect": "*"
+          },
+          "fields": {
+            "animationFrame explosionAge lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/09": {
+          "count": 21,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1LemonImpact": "*"
+          },
+          "fields": {
+            "impactAge lifecycle parameter position sourceShot visible": "*"
+          }
+        },
+        "effect/0B": {
+          "count": 91,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1MovementFlash": "0-22",
+            "XSharp.Engine.Entities.Effects.X1HurtPulse": "23-90"
+          },
+          "hidden": "0,8,23,40,57,74",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/10": {
+          "count": 34,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.MegaTortoise.X1MegaTortoiseLaunch": "*"
+          },
+          "hidden": "0,17",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/31": {
+          "count": 225,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1DashDust": "*"
+          },
+          "hidden": "0,5,14,74,80,89,102,119,136",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position verticalVelocity visible": "*"
+          }
+        },
+        "enemy/36": {
+          "count": 842,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.Jamminger": "*"
+          },
+          "pending": "0,67,125,202,407,551",
+          "hidden": "1-5,68-71,127,129,131,133,205,208,211,214,239,242,245,248,251,254,257,260,263,266,269,272,275,278,281,284,287,290,293,296,299,302,305,308,311,314,317,320,323,326,329,332,335,338,341,344,347,350,353,356,359,362,365,368,371,374,399,401,403,405,408,410-411,413-414,416-417,419-420,423,426,429,432,435,438,441,444,447,450,453,456,459,462,465,468,471,474,477,480,483,486,489,492,495,498,501,504,507,510-511,513-514,516-517,519-520,522-523,525-526,528-529,531-532,534-535,537,539,541,543,545,547,549,552,554-555,557-558,560-561,563-564,567,570,573,576,579,582,585,588,591,594,597,600,603,606,609,612,615,618,621,624,627,630,633,636,639,642,679,681,683,685,687,689,691,693,695,697,699,701,703,705,707,709,711,713,715,717,719,721,723,725,727,729,731,733,735,737,739,741,743,745,747,749,751,753,755,757,759,761,763,765,767,769,771,773,775,777,779,781,783,785-841",
+          "fields": {
+            "animationCursor animationFlags counter direction health homeX image imageTimer pendingContact phase subphase velocity visible": "1-66,68-124,126-201,203-406,408-550,552-841",
+            "lifecycle position": "*",
+            "quadrant slowdownHorizontal slowdownUpward": "30-61,89-120,197,199,201,204,207,210,213,216,219,222,225,228,231,234,237,240,243,246,249,252,255,258,261,264,267-268,270-271,273-274,276-277,279-280,282-283,285-286,288-289,292,295,298,301,304,307,310,313,316,319,322,325,328,331,334,337,340,343,346,349,352,355,358,361,473,476,479,482,485,488,491,494,497,500,503,506,509,512,515,518,521,524,527,530,533,536,538,540,542,544,546,548,550,553,556,559,662,664,666,668,670,672,674,676,678,680,682,684,686,688,690,692,694,696,698,700,702,704,706,708,710,712,714,716,718,720,722,724"
+          }
+        },
+        "enemy/3D": {
+          "count": 1574,
+          "owners": {
+            "XSharp.Objects.X1.BoomerKuwangerElevator": "*"
+          },
+          "fields": {
+            "boardingDelay motorDelay motorInterval": "124-1450",
+            "lifecycle phase position step supported velocity": "*"
+          }
+        },
+        "enemy/4A": {
+          "count": 128,
+          "owners": {
+            "XSharp.Enemies.X1.SkyClawBlast": "*"
+          },
+          "hidden": "42,79",
+          "fields": {
+            "animationCursor animationFlags health image imageTimer lifecycle phase position velocity visible": "*"
+          }
+        },
+        "enemy/5B": {
+          "count": 129,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoise": "*"
+          },
+          "fields": {
+            "animationCursor animationFlags counter direction health image imageTimer lifecycle phase position subphase velocity visible": "*"
+          }
+        },
+        "event/00": {
+          "count": 534,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CameraLockTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "264",
+          "fields": {
+            "lifecycle phase region": "*",
+            "position": "264"
+          }
+        },
+        "event/0B": {
+          "count": 132,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CheckpointTriggerOnce": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "activation lifecycle phase position target": "*"
+          }
+        },
+        "event/15": {
+          "count": 268,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "backward forward lifecycle phase position": "*",
+            "side": "1-267"
+          }
+        },
+        "event/18": {
+          "count": 139,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "backward forward lifecycle phase position side": "*"
+          }
+        },
+        "shot/00": {
+          "count": 387,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterLemon": "*"
+          },
+          "fields": {
+            "animationCursor animationFlags animationTable contactWords direction gunPose hitboxPointer image imageTimer lemonState lifecycle parameter phase position previousPixels scanExclusion status velocity visible": "*",
+            "pendingImpact": "40,43,173"
+          }
+        }
+      }
+    },
+    {
+      "movie": "Moth Stage (slope jumps).bk2",
+      "movieSha256": "26482fad63e26442512c13c94f363b89c96d8e4d52c3a543f3abb9971b1d0dcf",
+      "sceneSha256": "37490f70940f29c7f1eff1839dcfe05ad5f9279a593c8cd7f88be2916d26ed24",
+      "states": 569,
+      "occupied": 5767,
+      "measured": 53078,
+      "linksSha256": "fd978f5509daf75be909b90ce65836271fc56261698de17283e667451740589f",
+      "baselineTraceSha256": "04070e551d51964e38f6e140ddc0d9f9351e6b1314f94683021c7b4f933211fc",
+      "selectors": {
+        "effect/0B": {
+          "count": 30,
+          "owners": {
+            "XSharp.Gameplay.X2.NativeDashSpark": "*"
+          },
+          "hidden": "0,15,18",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript drawRequested facingRight position": "*"
+          }
+        },
+        "effect/0F": {
+          "count": 87,
+          "owners": {
+            "XSharp.Enemies.X2.HangedReploidSupport": "*"
+          },
+          "hidden": "0-36,38,40,42,45,47,49,51",
+          "fields": {
+            "anchorY animationFlags animationFrame animationRemaining animationScript drawRequested facingRight position supportRemaining verticalStep": "*"
+          }
+        },
+        "effect/10": {
+          "count": 12,
+          "owners": {
+            "XSharp.Gameplay.X2.NativeWallKickDust": "*"
+          },
+          "hidden": "0,3,6,9",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript drawRequested facingRight position": "*"
+          }
+        },
+        "effect/31": {
+          "count": 325,
+          "owners": {
+            "XSharp.Gameplay.X2.NativeDashDust": "*"
+          },
+          "hidden": "0,25,30,38,52,65,107,131,200,205,214,227,300",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript drawRequested facingRight position velocity": "*"
+          }
+        },
+        "effect/33": {
+          "count": 933,
+          "owners": {
+            "XSharp.Engine.Entities.Logical.PaletteAnimation": "*"
+          },
+          "logical": "*",
+          "pending": "317-318,604",
+          "fields": {
+            "paletteInstruction paletteRemaining": "0-316,319,321,323,325,327,329,331,333,335,337,339,341,343,345,347,349,351,353,355,357,359,361,363,365,367,369,371,373,375,377,379,381,383,385,387,389,391,393,395,397,399,401-603,605-606,608-932",
+            "palettePhase paletteProgram position": "*"
+          }
+        },
+        "enemy/11": {
+          "count": 224,
+          "owners": {
+            "XSharp.Enemies.X2.HangedReploid": "*"
+          },
+          "pending": "0,21",
+          "hidden": "202,223",
+          "fields": {
+            "action animationFlags animationFrame animationRemaining animationScript facingRight health step velocity": "1-20,22-201,203-222",
+            "position routine": "*",
+            "support": "2-20,22,24-201,203-222"
+          }
+        },
+        "enemy/16": {
+          "count": 94,
+          "owners": {
+            "XSharp.Enemies.X2.GarakutaRobot": "*"
+          },
+          "pending": "0",
+          "hidden": "93",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript facingRight flicker health layer step velocity": "1-92",
+            "position routine": "*"
+          }
+        },
+        "enemy/49": {
+          "count": 180,
+          "owners": {
+            "XSharp.Enemies.X2.DiskBoy08": "*"
+          },
+          "pending": "0",
+          "hidden": "179",
+          "fields": {
+            "action animationFlags animationFrame animationRemaining animationScript diskOutstanding facingRight health proximityBand shieldCondition shieldEnabled step velocity": "1-178",
+            "position": "*",
+            "timer": "2-60,99-157"
+          }
+        },
+        "enemy/4A": {
+          "count": 179,
+          "owners": {
+            "XSharp.Enemies.X2.DiskBoyShield": "*"
+          },
+          "hidden": "0,60-97,157-178",
+          "fields": {
+            "action animationFlags animationFrame animationRemaining animationScript facingRight health owner step velocity": "0-177",
+            "position": "*"
+          }
+        },
+        "event/00": {
+          "count": 755,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CameraLockTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "430,433",
+          "fields": {
+            "marker phase": "*"
+          }
+        },
+        "event/0B": {
+          "count": 35,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CheckpointTriggerOnce": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "activation marker phase target": "*"
+          }
+        },
+        "event/15": {
+          "count": 126,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "49",
+          "fields": {
+            "backward forward marker phase side": "*"
+          }
+        },
+        "event/17": {
+          "count": 101,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "backward forward marker phase side": "*"
+          }
+        },
+        "pool0AE8/00": {
+          "count": 1707,
+          "owners": {
+            "XSharp.Engine.Players.X2ArmorFollower": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "activation attributes baseSheet drawGate field19 image initialization ordinal pending position scratch18 sheet submitted": "*"
+          }
+        },
+        "pool0B48/01": {
+          "count": 330,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.ChargingEffect": "*"
+          },
+          "fields": {
+            "facingRight initialized particleImage particleStage position": "*"
+          }
+        },
+        "pool0B48/03": {
+          "count": 477,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X2StrikeChainSegment": "*"
+          },
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript charged displayedFrame drawRequested facingRight hookOwner initialized position segmentIndex slotAddress": "*"
+          }
+        },
+        "projectile/20": {
+          "count": 101,
+          "owners": {
+            "XSharp.Enemies.X2.DiskBoyProjectile": "*"
+          },
+          "hidden": "0,72,74,76,78,80,82,84,86,88,90,92,94,96,98,100",
+          "pending": "0",
+          "fields": {
+            "action animationFlags animationFrame animationRemaining animationScript brake contactDamage displayedFrame gravity health hitbox lifetime reference velocity": "1-100",
+            "assembly drawRequested facingRight owner position routine": "*",
+            "wait": "58-100"
+          }
+        },
+        "weapon/0C": {
+          "count": 32,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.X2StrikeChainWeapon": "*"
+          },
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript carriedSlot carrying contact displayedFrame drawRequested facingRight launchFacingRight phase pose position referenceX referenceY routine slotAddress velocity": "*",
+            "material": "10-16,26-31",
+            "ropeGunX": "0-15,17-30",
+            "timer": "2-16,19-31"
+          }
+        },
+        "weapon/15": {
+          "count": 39,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.X2StrikeChainWeapon": "*"
+          },
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript carriedSlot carrying contact displayedFrame drawRequested facingRight launchFacingRight phase pose position referenceX referenceY routine savedPhase slotAddress velocity": "*",
+            "material": "26-38",
+            "ropeGunX": "0-37",
+            "timer": "11-38"
+          }
+        }
+      }
+    }
+  ]
+}

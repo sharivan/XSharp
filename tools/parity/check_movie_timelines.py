@@ -1,4 +1,4 @@
-"""Recheck independently observed player and camera fields over complete timelines.
+"""Recheck independently observed player, camera and selected actor fields over complete timelines.
 
 This diagnostic is separate from whole-scene certification. Neither its
 fixture nor any native samples are input to the simulator.
@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 import compare_movie_scene as scene
+import movie_timeline_actors
 from movie_progress_receipts import check_identity, check_launch, one
 from verified_movies import require
 
@@ -31,6 +32,7 @@ def cases():
                 type(row['checkpoint']) is int and row['checkpoint'] >= 0 and
                 all(re.fullmatch('[0-9a-f]{64}', row[k]) for k in ('movieSha256', 'sceneSha256')) and
                 fields and fields == [k for k in FIELDS if k in fields], f'Invalid timeline case for {name}')
+    movie_timeline_actors.attach(rows)
     return rows
 
 
@@ -61,11 +63,15 @@ def check_case(case, movies, run, report, inventory, captures):
     # stream and the pinned reference. compare verifies every input plus
     # frame zero, identities, unassisted status, length and native digest.
     trace = run / (movie.stem + '.jsonl.gz')
-    actual = scene.compare(movie, trace, entry, captures)
+    summary = dict(movie=name, states=case['states'], fields=case['fields'])
+    if 'actors' in case:
+        actual, summary['actors'] = movie_timeline_actors.replay(case, movie, trace, entry, captures, identity, receipt)
+    else:
+        actual = scene.compare(movie, trace, entry, captures)
     check_launch(case, launch, actual, game=game)
     require(actual['traceSha256'] == receipt['traceSha256'], f'Changed managed trace for {name}')
     check_fields(case, actual)
-    return dict(movie=name, states=case['states'], fields=case['fields'])
+    return summary
 
 
 def check(movies, run, captures):
