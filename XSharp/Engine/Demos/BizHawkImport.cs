@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.BombBeen;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.MegaTortoise;
 using XSharp.Engine.Entities.Items;
@@ -398,6 +399,7 @@ namespace XSharp.Engine
                 RefreshEntityCameraShake();
                 if (entityCameraShakeOffset != Vector.NULL_VECTOR)
                     Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
+                BombBeenBomb.RestoreActiveChildren(this, ram, SpawnImportedActor);
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
             }
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)

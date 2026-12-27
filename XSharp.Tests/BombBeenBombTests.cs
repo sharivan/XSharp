@@ -14,7 +14,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private BombBeenBomb PrepareHighwayBomb(int speed, byte subY, bool withBlast = false)
+    private void PrepareBombBeenChildren(bool withBlast)
     {
         PrepareEventSpawning();
         PrepareEnemyExplosion();
@@ -41,6 +41,11 @@ public partial class CommonEnemyIntegrationTests
             engine.World.ForegroundLayout.AddMap((x, 160), CollisionData.SOLID);
 
         engine.UseOriginalObjectSlots = engine.UpdatePlayerPhysicsBeforeActors = true;
+    }
+
+    private BombBeenBomb PrepareHighwayBomb(int speed, byte subY, bool withBlast = false)
+    {
+        PrepareBombBeenChildren(withBlast);
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
         var ram = new byte[8192];
         ram[0x1428 + 4] = 0xA8;
@@ -128,6 +133,29 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void BombBeenBombLosingItsSupportPreservesTheUnspentFuseThroughoutTheBlast()
+    {
+        // The ground sample runs before DEC +$38. In Penguin begin the
+        // probe under two planted bombs leaves the slope on the next tick.
+        var bomb = PrepareHighwayBomb(128, 0x18, withBlast: true);
+        FinishSpawn(bomb);
+        for (int i = 0; i < 20; ++i)
+            TickBomb(bomb);
+        Assert.Equal(BombBeenBombState.PLANTED, bomb.State);
+        bomb.Origin = (80, bomb.Origin.Y);
+        for (int tick = 0; tick < 42; ++tick)
+        {
+            TickBomb(bomb);
+            Assert.Equal(BombBeenBombState.EXPLODING, bomb.State);
+            Assert.Equal(0, bomb.OriginalFuseStage);
+            Assert.Equal(40, bomb.OriginalFuseRemaining);
+            Assert.False(bomb.MarkedToRemove);
+        }
+        TickBomb(bomb);
+        Assert.True(bomb.MarkedToRemove);
+    }
+
+    [Fact]
     public void BombBeenBombRunsTheFourBlinkStagesAndAllTenSharedBlastFrames()
     {
         var bomb = PrepareHighwayBomb(128, 0x18, withBlast: true);
@@ -154,6 +182,8 @@ public partial class CommonEnemyIntegrationTests
         {
             Assert.True(bomb.Visible);
             Assert.Equal(8, bomb.OriginalPhase);
+            Assert.Equal(4, bomb.OriginalFuseStage);
+            Assert.Equal(0, bomb.OriginalFuseRemaining);
             Assert.Equal(image - '0', bomb.OriginalImage);
             Assert.Equal("BombBlast", bomb.CurrentAnimationName);
             Assert.Equal(BombBeen.BlastSheet, bomb.PaletteName);

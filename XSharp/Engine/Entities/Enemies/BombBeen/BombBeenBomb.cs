@@ -16,7 +16,7 @@ public enum BombBeenBombState
     EXPLODING = 4
 }
 
-public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
+public partial class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
 {
     // The blast switches from assembly $24 to $25 and bypasses OBJ color math.
     public override byte? OriginalObjectPalette => Engine is { CurrentGame: OriginalGame.X1, CurrentLevel: 0 }
@@ -33,7 +33,7 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
 
     private int tick;
     private bool ownsChildSlot;
-    private readonly NativeSpriteAnimation blast = new();
+    private NativeSpriteAnimation blast = new();
 
     private bool OriginalMotion => Engine.CurrentGame == OriginalGame.X1 && Engine.UpdatePlayerPhysicsBeforeActors;
     private bool HasBlastSequence => SpriteSheet?.GetFrameSequence("BombBlast") != null;
@@ -57,7 +57,7 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
     };
 
     private int FuseLeft => FramesToExplode - tick;
-    public byte OriginalFuseStage => State == BombBeenBombState.EXPLODING ? (byte)4 :
+    public byte OriginalFuseStage => FuseLeft <= 0 ? (byte)4 :
         (byte)(FuseLeft switch { > 40 => 0, > 20 => 1, > 10 => 2, _ => 3 });
 
     public byte OriginalFuseRemaining => (byte)System.Math.Clamp(OriginalFuseStage switch
@@ -196,19 +196,22 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
 
     private void AdvanceFuse()
     {
-        tick++;
         if (!OriginalMotion)
+        {
+            tick++;
             return;
+        }
+        // $82:8CF4 and $82:8D33 branch to the blast before decrementing
+        // +$38 when support is gone. An ordinary timeout spends the fuse.
         int dx = 8 * Direction.GetHorizontalSignal();
         int dy = dx == 0 ? 12 : 0;
-        if (tick < FramesToExplode && (Sample(Origin.X.Floor() + dx, Origin.Y.Floor() + dy) & 0x3F) >= 0x34)
+        if ((Sample(Origin.X.Floor() + dx, Origin.Y.Floor() + dy) & 0x3F) >= 0x34 && ++tick < FramesToExplode)
         {
             CurrentAnimation.CurrentFrame = 8 * BlinkFrame;
             return;
         }
 
         State = BombBeenBombState.EXPLODING;
-        tick = 0;
         blast.Set(X1SkyClawData.BlastAnimationTable, 0, X1SkyClawData.Read);
         if (HasBlastSequence)
         {
