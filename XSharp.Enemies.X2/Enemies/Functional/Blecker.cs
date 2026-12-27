@@ -165,11 +165,7 @@ public sealed class Blecker : ContentEnemy
     {
         // $00:DA22 initializes receiver row 3 ($06:F4C8). Crystal Hunter
         // reflection is handled separately by Enemy.OnTakeDamage.
-        ReadOnlySpan<byte> row =
-        [
-            3, 5, 10, 8, 48, 4, 5, 128, 2, 15, 25, 4, 5, 5, 5, 48, 3, 5, 30,
-            50, 1, 1, 5, 1, 15, 16, 32, 15, 5, 10, 15, 30, 30, 10, 30, 1, 7, 127
-        ];
+        var row = X2CommonDamage.ClassThree;
         if (attacker is INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 } native
             && native.NativeWeaponIndex < row.Length && row[native.NativeWeaponIndex] < 128)
             return (FixedSingle) row[native.NativeWeaponIndex];

@@ -88,6 +88,26 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
+            else if (Game == "OstrichRamp")
+            {
+                // Group $76, key $77. The same three poses use two
+                // different VRAM destinations in the outdoor stage sets.
+                foreach (int row in new[] { 0x2ABA69, 0x2ABAB4 })
+                    if (rom[offset(row)] != 0x77 || word(row + 1) != (row == 0x2ABA69 ? 0x1000 : 0x0680) ||
+                        word(row + 3) != 0x0128 || rom[offset(row + 5)] != 64)
+                        throw new InvalidDataException("Unexpected Ostrich ramp resource.");
+                int colors = 0x060000 | word(0x06817A + 0x0128);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[19 * 32];
+                decompress(offset(pointer(0x06FA01 + 5 * 0x77)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x76);
+                for (int i = 0; i < 3; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
             else if (Game == "CrashRoaderPalette")
             {
                 // Program $016E. The separate $013C row already indexes
@@ -577,6 +597,7 @@
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
                 : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
                 : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
+                : Game == "OstrichRamp" ? "F3264B26068CFBD6F937730CD679CE4F4FAE6FC74C28748D1AD7490F5C15E76E"
                 : Game == "StagVent" ? "594BA06D2AA8DB6A3F58E6D8BAEE87BBA41C07D3CE3078625AE6FC296961647C"
                 : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
                 : Game == "StagLavaSurface" ? "4B5CCD61B690272ECC1974A2340A3A85A0F1C402048F0416B31660C5B67053A3"
@@ -636,6 +657,7 @@
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />

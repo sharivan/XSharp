@@ -6,6 +6,15 @@ namespace XSharp.Engine.Entities;
 /// $08:D651 wall test. Physics uses integer centers but retains subpixels.</summary>
 public static class X2MovingSolid
 {
+    /// <summary>$29:9965..9968 writes both integer Y words, leaving
+    /// horizontal movement and the rider's subpixels untouched.</summary>
+    public static void SnapRampY(Player player, int target)
+    {
+        var previous = player.LastOrigin;
+        player.Origin += (0, target - player.Origin.Y.Floor());
+        player.LastOrigin = previous + (0, target - previous.Y.Floor());
+    }
+
     public static Direction Probe(Player? player, Vector center, int radiusX, int radiusY,
         out Vector push, out Direction wall)
     {

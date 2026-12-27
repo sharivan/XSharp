@@ -247,6 +247,7 @@
     <StageEffectGame Include="OstrichPilot" />
     <StageEffectGame Include="OstrichSand" />
     <StageEffectGame Include="CrashRoaderPalette" />
+    <StageEffectGame Include="OstrichRamp" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />

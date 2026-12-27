@@ -108,12 +108,7 @@ public sealed class GarakutaRobot : ContentEnemy
 
     // $00:DA22 selects class 3 ($06:F4C8). Breaking a layer changes the
     // collider at $20 but leaves the weapon response selector at $28 alone.
-    private static ReadOnlySpan<byte> WeaponResponses =>
-    [
-        3, 5, 10, 8, 48, 4, 5, ReflectResponse, 2, 15, 25, 4, 5, 5, 5, 48,
-        3, 5, 30, 50, 1, 1, 5, 1, 15, 16, 32, 15, 5, 10, 15, 30,
-        30, 10, 30, 1, 7, 127
-    ];
+    private static ReadOnlySpan<byte> WeaponResponses => X2CommonDamage.ClassThree;
 
     private byte? WeaponResponse(Sprite attacker)
     {

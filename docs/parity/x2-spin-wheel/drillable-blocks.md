@@ -49,7 +49,7 @@ The receiver does not substitute an unrelated enemy explosion or guess RNG draws
 | Ice Block40 | `03:CB2C`, HP8, row15 at06:F6B5, two damage stages and falling/terrain states. Spin Wheel and Speed Burner 0E/17 reflect. Converted ID23 deals one. | [Shared state, falling and two-stage damage](../../enemies/native/review/X2-IceBlock.md). |
 | Wheel Gator barrier42 | `03:CF68`, HP32, the same row15. | [Four-column demolition and room release](../../enemies/native/review/X2-WheelGatorBarrier.md). |
 | Crystal Block51 | `05:91CC`, multi-state motion/contact controller. | [Four motion routes and placed terrain changes](../../enemies/native/review/X2-CrystalBlock.md). |
-| Wall52 | `29:97F4`, HP15, default row0F at06:F643, timed destruction and persistent recipes07/0A. Many weapons are accepted. | Keep separate; full animation/persistence adaptation remains pending. |
+| Wall52 | `29:97F4`, HP15, default row03 at06:F4C8, timed conversion and recipes07/0A. | [Three poses, terrain edits, re-entry and ramp support](../../levels/x2-ostrich-ramp.md). |
 | Roader65 | `2A:DD32`, mobile enemy, HP7 and row01. | Not a terrain receiver. |
 
 `Mmx2MapRecipes.ReadForeground` reuses the existing Slidame/Sea Canthller recipe
