@@ -52,11 +52,18 @@ public abstract partial class Item : Sprite
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
-    protected override bool TracksMountedPlayer => PersistentKind == null;
+    // Mounting disables the pilot's combat contacts. Stage items and drops
+    // still test the pilot, including persistent tanks and field modules.
+    protected override bool TracksMountedPlayer => true;
 
-    private Box PickupBounds(Player player) =>
-        TracksMountedPlayer && player.MountedVehicle is { Alive: true, MarkedToRemove: false } vehicle
-            ? vehicle.Hitbox : player.Hitbox;
+    private static Box PickupBounds(Player player)
+    {
+        if (player.MountedVehicle is not { Alive: true, MarkedToRemove: false } vehicle)
+            return player.Hitbox;
+        // X2 $03:8739 installs $06:B2C4 on the pilot. The Rabbit hull
+        // has a different origin and misses pickups beside the feet.
+        return vehicle is IPlayerVehicle { RiderHitbox: not null } ? player.Hitbox : vehicle.Hitbox;
+    }
 
     protected override bool CheckTouching(Entity entity)
     {

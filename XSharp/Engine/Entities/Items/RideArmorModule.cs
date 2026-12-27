@@ -76,7 +76,6 @@ public sealed class RideArmorModule : Item
         Animating = false;
     }
 
-    protected override bool TracksMountedPlayer => false;
     protected override Box GetHitbox() => new(-8, -8, 16, 16);
     protected override Box GetCollisionBox() => GetHitbox();
     public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(0x37);
