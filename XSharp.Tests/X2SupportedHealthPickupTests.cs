@@ -53,4 +53,75 @@ public sealed class X2SupportedHealthPickupTests
         Assert.Throws<NotSupportedException>(() => Idle.Visit(bank, 200, 240, 109, 431, 0x62, 0xA153, Floor));
         Assert.Throws<InvalidDataException>(() => Idle.Visit(new byte[0x8000], 0, 240, 109, 431, 0x62, 0xA153, Floor));
     }
+
+    [Fact]
+    public void AFullHealthOverlapFeedsTheFirstAvailableTankAndKeepsTheContactFrame()
+    {
+        var bank = Loop();
+        var hit = Idle.Visit(bank, 0, 240, 112, 334, 0x62, 0xA153, Floor, 0x0081808E);
+        Assert.Equal(13174 + 138, hit.HandlerMasterCycles);
+        Assert.Equal(0x0081828Eu, hit.SubTanks);
+        Assert.Equal((byte) 0x16, hit.Command);
+        Assert.Null(hit.SecondCommand);
+        Assert.True(hit.Queued);
+        Assert.Equal(new X2Cx4SpriteRecord(0x12, 4, 0, 313), hit.Sprite);
+        Assert.Equal(Idle with { CollectionDelay = 4 }, hit.State);
+
+        for (int delay = 3; delay >= 0; delay--)
+        {
+            hit = hit.State.Visit(bank, 0, 240, 112, 334, 0x62, 0xA153, Floor, 0x0081828E);
+            Assert.Equal(delay == 0 ? 2116 : 1310, hit.HandlerMasterCycles);
+            Assert.Equal(delay == 0, hit.Retired);
+            Assert.False(hit.Queued);
+            Assert.Null(hit.SubTanks);
+            if (delay == 0)
+                Assert.Equal((byte) 0x16, hit.Command);
+            else
+            {
+                Assert.Null(hit.Command);
+                Assert.Equal(delay, hit.State.CollectionDelay);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0, 12656, false)]
+    [InlineData(0x8E, 0x8E, 12688, false)]
+    [InlineData(0x8D, 0x8E, 13568, true)]
+    [InlineData(0x8C, 0x8E, 13700, true)]
+    public void UnavailableOrCompletedTanksScheduleTheShortRelease(
+        int tanks, int expectedTanks, int clocks, bool filled)
+    {
+        var hit = Idle.Visit(Loop(), 0, 240, 112, 334, 0x62, 0xA153, Floor, (uint) tanks);
+        Assert.Equal(clocks, hit.HandlerMasterCycles);
+        Assert.True(hit.Queued);
+        Assert.Equal((uint) expectedTanks, hit.SubTanks);
+        Assert.True(hit.State.ReleasePending);
+        if (filled)
+        {
+            Assert.Equal((byte) 0x16, hit.Command);
+            Assert.Equal((byte) 0x17, hit.SecondCommand);
+        }
+        else
+        {
+            Assert.Null(hit.Command);
+            Assert.Null(hit.SecondCommand);
+        }
+        var release = hit.State.Visit(Loop(), 0, 240, 112, 334, 0x62, 0xA153, Floor);
+        Assert.False(release.Queued);
+        Assert.True(release.Retired);
+        Assert.Equal(842, release.HandlerMasterCycles);
+    }
+
+    [Fact]
+    public void OnlyAnInclusiveDashBoxOverlapStartsCollection()
+    {
+        var bank = Loop();
+        var miss = Idle.Visit(bank, 0, 240, 113, 303, 0x22, 0xB045, Floor, 0x81);
+        Assert.Null(miss.SubTanks);
+        var hit = Idle.Visit(bank, 0, 240, 112, 303, 0x22, 0xB045, Floor, 0x81);
+        Assert.Equal(13070, hit.HandlerMasterCycles);
+        Assert.Equal(0x83u, hit.SubTanks);
+        Assert.Equal(4, hit.State.CollectionDelay);
+    }
 }

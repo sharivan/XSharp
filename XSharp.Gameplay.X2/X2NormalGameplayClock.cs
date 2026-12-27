@@ -262,7 +262,8 @@ public sealed class X2NormalGameplayClock
         byte life, byte maximumLife, bool visible,
         ReadOnlySpan<X2Cx4SpriteRecord> beforePlayer, ReadOnlySpan<X2Cx4SpriteRecord> afterPlayer,
         bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
-        bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null)
+        bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null,
+        ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default)
     {
         Start(X2NormalGameplayPhase.Actors);
         Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
@@ -274,13 +275,23 @@ public sealed class X2NormalGameplayClock
         Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
         Charge(X2GraphicsTriggerWorkPlanner.EmptyAuxiliaryMasterCycles);
 
-        // Only still-linked actors can prove $DD34's occupied branch.
-        // Retirements ran before this camera scan and released their links.
-        Span<ushort> links = stackalloc ushort[16];
-        int linked = 0;
+        // $DB4B releases retired triggers. Collected permanent pickups
+        // use $DB5C instead and keep their placement occupied.
+        if (permanentItemLinks.Length > 16)
+            throw new ArgumentOutOfRangeException(nameof(permanentItemLinks));
+        if (enemyLinks.Length > 15)
+            throw new ArgumentOutOfRangeException(nameof(enemyLinks));
+        Span<ushort> links = stackalloc ushort[16 + 16 + 15];
+        permanentItemLinks.CopyTo(links);
+        enemyLinks.CopyTo(links[permanentItemLinks.Length..]);
+        int linked = permanentItemLinks.Length + enemyLinks.Length;
         for (int i = 0; i < triggers.Length; i++)
-            if (triggers[i].Linked && !visits[i].Retired && triggers[i].PlacementAddress != 0)
+        {
+            if (visits[i].Retired)
+                placements?.Release(triggers[i].Slot);
+            else if (triggers[i].Linked && triggers[i].PlacementAddress != 0)
                 links[linked++] = triggers[i].PlacementAddress;
+        }
 
         int count = checked(beforePlayer.Length + afterPlayer.Length);
         Charge(X2SpriteCommandWorkPlanner.PrepareNormal(previousCameraX, previousCameraY, CameraX, CameraY,

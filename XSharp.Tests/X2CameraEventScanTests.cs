@@ -97,6 +97,37 @@ public sealed class X2CameraEventScanTests
     }
 
     [Fact]
+    public void TwoLocksInTheSameColumnAllocateInOrderAndInitializeOnTheFollowingPass()
+    {
+        var bank = Bank(9);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53D3), 0xD401);
+        bank[0x53F2] = 2;
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53F7), 9 << 5);
+        bank[0x53F9] = 2;
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FA), 48);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FE), 0x8000 | 9 << 5);
+        bank[0x5400] = 9;
+        var pool = new X2TriggerPlacementBuffer(0b10);
+        Assert.Equal(1788 + 136 + 1770 + 346 + 1770 + 2 * 174 + 156,
+            X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: pool));
+        Assert.Equal(0b111, pool.OccupiedSlots);
+        Assert.Equal(2, pool.Added.Count);
+        Assert.Equal(new X2GraphicsTrigger(0, 0, 0, 0, 288, 0, true, 0xFA02, 0), pool.Added[0]);
+        Assert.Equal(new X2GraphicsTrigger(0, 0, 0, 0, 288, 48, true, 0xFA07, 2), pool.Added[1]);
+
+        var data = new byte[0x8000];
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(0x6BE9), 0x8100);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(0x100), 0x8200);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(0x200), 120);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(0x204), 90);
+        var view = new X2TriggerView(0, 100, 60, 32, 0);
+        var first = X2GraphicsTriggerWorkPlanner.Visit(pool.Added[0], view, data, []);
+        var next = X2GraphicsTriggerWorkPlanner.Visit(pool.Added[0] with { Routine = 2 }, view, data, []);
+        Assert.Equal(next.IntrinsicMasterCycles + 474, first.IntrinsicMasterCycles);
+        Assert.False(first.Retired);
+    }
+
+    [Fact]
     public void ALivePlacementUsesItsFiveByteLinkAndStopsAtTheFirstLaterMiss()
     {
         var bank = Bank(9);

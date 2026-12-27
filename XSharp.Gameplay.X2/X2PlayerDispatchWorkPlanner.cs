@@ -102,8 +102,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool kickMotion = kicking && player.Substate == 4 && player.Motion.VelocityY > 0;
         bool kickSide = kickMotion && player.Motion.VelocityX != 0 &&
             player.Contacts2B == (player.Motion.VelocityX > 0 ? 1 : 2);
-        bool lateDash = kicking && player.Substate == 0 && input.Pressed == Dash;
-        bool airTap = ((jumping && player.Substate == 2 && player.Contacts2B == 0) || kickMotion) &&
+        bool lateDash = input.Pressed == Dash &&
+            ((kicking && player.Substate == 0) || (sliding && player.Substate == 2 && player.Contacts2B != 0));
+        bool airTap = (((jumping || kicking) && player.Substate == 2 && player.Contacts2B == 0) || kickMotion) &&
             direction != 0 && input.Pressed == direction && player.Timers.Tap == 0;
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
@@ -122,7 +123,11 @@ public static partial class X2PlayerDispatchWorkPlanner
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
-        bool landing = falling && player.Contacts2B == 4 && player.DashBoost55 != 0 &&
+        // $98DC tests the floor bit. $BA31 clears +55 unconditionally.
+        // $D242 establishes this floor bit only on a supported tile.
+        // A retained contact with an air tile is not a flat landing.
+        bool landing = falling && player.Contacts2B == 4 &&
+            (player.Slope2E & 63) is 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D &&
             direction == (right ? Right : Left) && player.Descriptor20 == 0xA153;
         bool fallSlide = falling && player.Substate == 2 && player.Contacts2B == (right ? 1 : 2) &&
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
@@ -170,6 +175,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             player = player with { Wall = player.Wall with { DashWindow56 = (byte) (player.Wall.DashWindow56 - 1) } };
             clocks += 38; // $95F9..95FF.
+        }
+        if (lateDash)
+        {
+            // $BB8D reaches $BBA2 for a kick. A slide also compares
+            // against $12 at $BBA6, adding 16 + 16 + 16 - 22 clocks.
+            // $9A99 refreshes the window only once kick startup runs.
+            clocks += (sliding ? 786 : 760) + (player.AirDashEquipped ? 88 : 0) +
+                ProbeWall(motion, readTile, out byte height, out _, out _);
+            player = player with { Wall = player.Wall with { Probe81 = height, DashWindow56 = 10 } };
         }
         ulong slots = input.SmallSlots;
         X2WallKickFlash? flash = null;
@@ -253,14 +267,6 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else if (kicking)
         {
-            if (lateDash)
-            {
-                // $BB8D reaches the mode-$10 comparison at $BBA2.
-                // $9A99 then refreshes the window on this same visit.
-                clocks += 760 + (player.AirDashEquipped ? 88 : 0) +
-                    ProbeWall(motion, readTile, out byte height, out _, out _);
-                player = player with { Wall = player.Wall with { Probe81 = height, DashWindow56 = 10 } };
-            }
             clocks += Kick(ref player, ref motion, ref timers, input, animation, ref slots, out flash, out animationEntry);
         }
         else if (jumping)

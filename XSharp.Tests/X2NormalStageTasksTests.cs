@@ -12,7 +12,7 @@ public sealed class X2NormalStageTasksTests
     private static ReadOnlySpan<byte> Buttons => [0x40, 0x80, 0x20, 8, 4, 1];
 
     [SourceFact]
-    public void LiveStageTasksAdvanceThroughANewTriggerFromOneInitialImport()
+    public void LiveStageTasksAdvanceThroughTheFirstEnemyJumpPreparationFromOneInitialImport()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         if (image.Length % 0x8000 == 512)
@@ -33,7 +33,7 @@ public sealed class X2NormalStageTasksTests
         var tile = X2LatePlayerWorkPlannerTests.WireStage();
         const int p = X2SceneMemory.PlayerAddress;
         int palettes = 0;
-        for (int i = 0; i < 446; i++)
+        for (int i = 0; i < 549; i++)
         {
             ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : i < 79 ? 0x180 :
                 i < 88 ? 0x8180 : i == 88 ? 0x180 : i < 106 ? 0x100 :
@@ -46,10 +46,17 @@ public sealed class X2NormalStageTasksTests
                 i < 358 ? 0x8180 : i < 361 ? 0x8100 : i < 365 ? 0x100 : i < 370 ? 0x8100 :
                 i < 380 ? 0x8000 : i < 385 ? 0x8200 : i < 389 ? 0x8000 : i < 391 ? 0 :
                 i == 391 ? 0x8000 : i < 400 ? 0x8080 : i < 422 ? 0x8280 : i < 433 ? 0x8200 :
-                i < 435 ? 0x200 : 0x280);
+                i < 435 ? 0x200 : i < 448 ? 0x280 : i < 458 ? 0x8280 : i < 460 ? 0x200 :
+                i < 464 ? 0x8200 : i < 471 ? 0x8000 : i < 479 ? 0x8100 :
+                i < 487 ? 0x8000 : i < 489 ? 0 : i < 493 ? 0x8000 : i < 505 ? 0x8100 :
+                i < 507 ? 0x100 : i < 513 ? 0x180 : i < 529 ? 0x8180 : i < 531 ? 0x8100 :
+                i < 533 ? 0x100 : i < 534 ? 0x180 : 0x8180);
             if (i is 40 or 75 or 81 or 102 or 105 or 118 or 125 or 127 or 133 or 141 or 153 or 157 or 159 or 160
                 or 162 or 169 or 170 or 171 or 186 or 195 or 209 or 231 or 233 or 243 or 255 or 263 or 274 or 287 or 293 or 294
-                or 301 or 302 or 325 or 341 or 363 or 374 or 384 or 393 or 398 or 399 or 400 or 401 or 405 or 413 or 427 or 429 or 436)
+                or 301 or 302 or 325 or 341 or 363 or 374 or 384 or 393 or 398 or 399 or 400 or 401 or 405 or 413 or 427 or 429 or 436
+                or 446 or 447 or 449 or 450 or 451 or 454 or 460 or 462 or 466 or 471 or 472 or 473 or 478 or 479
+                or 482 or 483 or 484 or 485 or 486 or 487 or 490 or 494 or 497 or 500 or 501 or 503 or 506 or 507 or 514
+                or 515 or 522 or 531 or 534 or 535 or 540 or 548)
                 tasks = Restore(tasks);
             int previousTriggers = tasks.Triggers.Length;
             var result = tasks.Advance(image, pad, tile, previousResident: true, commandResident: true);
@@ -98,11 +105,51 @@ public sealed class X2NormalStageTasksTests
             Assert.Equal(memory[0x1F38], game.Loader.Queue.UsedUnits);
             Assert.Equal(memory[0xA1] != 0, game.Loader.Queue.PalettePending);
             if (game.Loader.Queue.PalettePending) palettes++;
-            var item = tasks.Pickups[0];
-            Assert.Equal(Word(0x1518 + 20), item.ScriptAddress);
-            Assert.Equal(memory[0x1518 + 19], item.Remaining);
-            Assert.Equal(memory[0x1518 + 23], item.FrameFlags);
+            Assert.Equal(BinaryPrimitives.ReadUInt32LittleEndian(memory.AsSpan(0x1FB6)), tasks.SubTanks);
+            Assert.Equal(memory[0x1518] == 0 ? 0 : 1, tasks.Pickups.Length);
+            if (tasks.Pickups.Length != 0)
+            {
+                var item = tasks.Pickups[0];
+                Assert.Equal(Word(0x1518 + 20), item.ScriptAddress);
+                Assert.Equal(memory[0x1518 + 19], item.Remaining);
+                Assert.Equal(memory[0x1518 + 23], item.FrameFlags);
+                Assert.Equal(memory[0x1518 + 2] == 6 ? memory[0x1518 + 0x26] : 0, item.CollectionDelay);
+            }
+            if (i is 446 or 450)
+                Assert.Equal((byte) 0x16, Assert.Single(result.Value.PickupCommands));
+            else
+                Assert.Empty(result.Value.PickupCommands);
             Assert.Equal(i < 170 ? 170 - i : 770 - i, tasks.Weather.Timer);
+            int scrivers = 0;
+            for (int slot = 0; slot < 15; slot++)
+            {
+                int a = 0x0D18 + slot * 64;
+                if (memory[a] == 0 || memory[a + 10] != 9) continue;
+                var actor = tasks.Scrivers[scrivers++];
+                Assert.Equal(slot, actor.Slot);
+                Assert.Equal(Word(a + 12), actor.PlacementAddress);
+                Assert.Equal(Word(a + 5), actor.X);
+                Assert.Equal(Word(a + 8), actor.Y);
+                Assert.Equal(memory[a + 1], actor.Mode);
+                Assert.Equal(memory[a + 2], actor.Substate);
+                if (actor.Mode == 0) continue; // The new actor has not initialized its other fields.
+                Assert.Equal(memory[a + 7] | Word(a + 8) << 8, actor.YRaw);
+                Assert.Equal(memory[a + 0x11], actor.Flags11);
+                Assert.Equal(memory[a + 0x18], actor.TilePage);
+                Assert.Equal(unchecked((short) Word(a + 26)), actor.VelocityX);
+                Assert.Equal(unchecked((short) Word(a + 28)), actor.VelocityY);
+                Assert.Equal(memory[a + 0x2B], actor.Contacts);
+                Assert.Equal(memory[a + 0x2F], actor.FloorState);
+                Assert.Equal(memory[a + 0x33], actor.FacingClock);
+                Assert.Equal(memory[a + 0x34], actor.CanFace);
+                Assert.Equal(memory[a + 0x36], actor.IdleTimer);
+                Assert.Equal(memory[a + 14] != 0, actor.Visible);
+                Assert.Equal(Word(a + 20), actor.Animation.ScriptAddress);
+                Assert.Equal(memory[a + 19], actor.Animation.Remaining);
+                Assert.Equal(memory[a + 15], actor.Animation.Flags);
+                Assert.Equal(memory[a + 23], actor.Animation.FrameFlags);
+            }
+            Assert.Equal(scrivers, tasks.Scrivers.Length);
             int triggerCount = 0;
             for (int slot = 0; slot < 16; slot++)
             {
@@ -115,7 +162,7 @@ public sealed class X2NormalStageTasksTests
                 Assert.Equal(memory[a + 11], trigger.Packed);
                 Assert.Equal(Word(a + 12), trigger.PlacementAddress);
                 Assert.Equal(Word(a + 12) != 0, trigger.Linked);
-                if (trigger.Id == 0) continue; // Camera locks reuse +5 and +8 as scratch.
+                if (trigger.Id == 0 && trigger.Routine != 0) continue; // Camera locks reuse +5 and +8 as scratch.
                 Assert.Equal(memory[a + 2], trigger.Side);
                 Assert.Equal(Word(a + 5), trigger.X);
                 Assert.Equal(Word(a + 8), trigger.Y);
@@ -141,8 +188,8 @@ public sealed class X2NormalStageTasksTests
             }
         }
         Assert.True(palettes > 0);
-        // The next item visit enters its collection path.
-        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x280, tile, true, true));
+        // The next press requests a shot and a projectile slot.
+        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0xC180, tile, true, true));
         Assert.True(tasks.Faulted);
         Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));
     }

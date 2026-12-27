@@ -6,7 +6,7 @@ namespace XSharp.Gameplay.X2;
 /// X2 USA $00:DC50..DCE8 including empty columns, height misses and
 /// placements already occupied by live actors. Supply their current
 /// $7E:FA02 table addresses. Supply an optional free-slot mask
-/// for object and palette splitters that can enter the search band.
+/// for camera locks, object and palette splitters and supported enemies.
 /// </summary>
 public static class X2CameraEventScan
 {

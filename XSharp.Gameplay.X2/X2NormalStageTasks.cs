@@ -4,7 +4,10 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
 
-public readonly record struct X2NormalStagePass(X2MainAdmission Admission, long MainEntry, X2NormalDisplayResult Display);
+public readonly record struct X2NormalStagePass(X2MainAdmission Admission, long MainEntry, X2NormalDisplayResult Display)
+{
+    public IReadOnlyList<byte> PickupCommands { get; init; } = Array.Empty<byte>();
+}
 
 /// <summary>
 /// Optional normal X2 stage workload with steady background actors. Imports
@@ -24,8 +27,13 @@ public sealed partial class X2NormalStageTasks
 
     private X2CameraBoundsControl bounds = new();
     private X2SupportedHealthPickup[] pickups;
+    private ushort[] pickupLinks;
     private SmallTask[] small;
     private X2GraphicsTrigger[] triggers;
+    private X2ScriverTask[] scrivers = [];
+    private ushort occupiedEnemies, dormantLink;
+    private byte? initialCompletedSet;
+    private byte initialLastResource;
     private ulong occupied;
     private ushort occupiedTriggers;
     private bool weatherLink, dormant, visible, needsReplacement;
@@ -35,6 +43,8 @@ public sealed partial class X2NormalStageTasks
     public X2SteadyWeatherState Weather { get; private set; }
     public ReadOnlySpan<X2SupportedHealthPickup> Pickups => pickups;
     public ReadOnlySpan<X2GraphicsTrigger> Triggers => triggers;
+    public ReadOnlySpan<X2ScriverTask> Scrivers => scrivers;
+    public uint SubTanks { get; private set; }
     public byte FloorState => floorState;
     public X2CameraLimits CameraLimits => bounds.Effective;
     public X2CameraLimits RequestedCameraLimits => bounds.Requested;
@@ -88,13 +98,20 @@ public sealed partial class X2NormalStageTasks
         if (bounds.TransitionStep != 2)
             throw new NotSupportedException("Expected the normal X2 camera transition step.");
         stage = memory[0x1FAD];
+        if (memory[0x40] == 0 && loader.Phase == X2ObjectGraphicsPhase.Inactive)
+        {
+            initialCompletedSet = memory[0x1F18];
+            initialLastResource = memory[0x98];
+        }
         life = memory[p + 0x27];
         maximumLife = memory[0x1FD1];
+        SubTanks = BinaryPrimitives.ReadUInt32LittleEndian(memory[0x1FB6..]);
         floorState = memory[p + 0x2F];
         visible = memory[p + 14] != 0;
         Weather = weather;
 
         var items = new List<X2SupportedHealthPickup>();
+        var links = new List<ushort>();
         var actors = new List<SmallTask>();
         var gates = new List<X2GraphicsTrigger>();
         int owner = 0, link = 0;
@@ -109,6 +126,8 @@ public sealed partial class X2NormalStageTasks
                     fractionsY[slot] = memory[a + 7];
                     if (Word(memory, a) != 0) occupied |= 1UL << slot;
                 }
+                if (pool.Start == 0x0D18 && Word(memory, a) != 0)
+                    occupiedEnemies |= (ushort) (1 << ((a - 0x0D18) / 64));
                 if (pool.Start == 0x1D18 && Word(memory, a) != 0)
                     occupiedTriggers |= (ushort) (1 << ((a - 0x1D18) / 16));
                 if (memory[a] == 0) continue;
@@ -117,17 +136,22 @@ public sealed partial class X2NormalStageTasks
                 {
                     case 0x0D18 when !dormant && id == 0x2B:
                         dormant = true;
+                        dormantLink = Word(memory, a + 12);
                         break;
                     case 0x1318 when !weatherLink && id == 0x19:
                         weatherLink = true;
                         link = Word(memory, a + 0x37);
                         break;
-                    case 0x1518 when id == 2 && parameter == 0x80 && routine == 2 &&
-                        memory[a + 2] == 4 && memory[a + 3] == 1 && memory[a + 18] == 0 &&
+                    case 0x1518 when id == 2 && parameter == 0x80 &&
+                        ((routine == 2 && memory[a + 2] == 4 && memory[a + 3] == 1) ||
+                         (routine == 2 && memory[a + 2] == 6 && memory[a + 3] == 6 && memory[a + 0x26] is >= 1 and <= 4) ||
+                         (routine == 4 && memory[a + 2] == 6 && memory[a + 3] == 0)) && memory[a + 18] == 0 &&
                         memory[a + 22] == 0x12 && memory[a + 29] >= 128 &&
                         Word(memory, a + 0x20) == 0xE278 && memory[a + 0x28] == 0 && memory[a + 0x2F] == 0:
                         items.Add(new(Word(memory, a + 5), Word(memory, a + 8), memory[a + 17], memory[a + 19],
-                            memory[a + 15], memory[a + 23], Word(memory, a + 20)));
+                            memory[a + 15], memory[a + 23], Word(memory, a + 20),
+                            memory[a + 3] == 6 ? memory[a + 0x26] : (byte) 0, routine == 4));
+                        if (Word(memory, a + 12) != 0) links.Add(Word(memory, a + 12));
                         break;
                     case 0x1818 when routine == 1 && ((id is 0x31 or 0x10 && parameter == 0) ||
                         (id == 0x0B && parameter == 1)):
@@ -145,7 +169,7 @@ public sealed partial class X2NormalStageTasks
                         owner = a;
                         actors.Add(new() { Id = id });
                         break;
-                    case 0x1D18 when routine == 2 || (routine == 0 && id is 0x15 or 0x17 or 0x18 or 0x1A):
+                    case 0x1D18 when routine == 2 || (routine == 0 && id is 0 or 0x15 or 0x17 or 0x18 or 0x1A):
                         gates.Add(new(id, parameter, routine, memory[a + 2], Word(memory, a + 5),
                             Word(memory, a + 8), Word(memory, a + 12) != 0, Word(memory, a + 12),
                             (byte) ((a - 0x1D18) / 16)));
@@ -158,6 +182,7 @@ public sealed partial class X2NormalStageTasks
         if (owner == 0 || (weatherLink && link != owner))
             throw new NotSupportedException("The X2 weather queue has no matching owner.");
         pickups = items.ToArray();
+        pickupLinks = links.ToArray();
         small = actors.ToArray();
         triggers = gates.ToArray();
     }
@@ -190,22 +215,52 @@ public sealed partial class X2NormalStageTasks
         ushort x = (ushort) (player.Motion.XRaw >> 8), y = (ushort) (player.Motion.YRaw >> 8);
         Span<int> items = stackalloc int[pickups.Length];
         Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
-        int spriteCount = pickups.Length;
+        int spriteCount = 0, kept = 0;
+        List<byte>? commands = null;
         for (int i = 0; i < pickups.Length; i++)
         {
             var item = pickups[i].Visit(image.Slice(0x2F * 0x8000, 0x8000), Gameplay.CameraX, Gameplay.CameraY,
-                x, y, player.Flags11, player.Descriptor20, readTile);
+                x, y, player.Flags11, player.Descriptor20, readTile,
+                (life & 127) == maximumLife ? SubTanks : null);
             items[i] = item.HandlerMasterCycles;
-            sprites[i] = item.Sprite;
-            pickups[i] = item.State;
+            if (item.Queued) sprites[spriteCount++] = item.Sprite;
+            if (!item.Retired) pickups[kept++] = item.State;
+            if (item.SubTanks is uint tanks) SubTanks = tanks;
+            if (item.Command is byte command)
+            {
+                commands ??= [];
+                commands.Add(command);
+                if (item.SecondCommand is byte second) commands.Add(second);
+            }
         }
+        if (kept != pickups.Length) Array.Resize(ref pickups, kept);
         if ((player.Mode == 6 && player.Substate == 0) || (player.Mode == 8 && before.Mode != 8))
             floorState = 8; // $B9CC on launch or $BA2E on entry into free fall.
         if (player.Mode == 0x12)
             floorState = 0; // $BA5B before the first slide displacement.
+        Span<int> enemies = stackalloc int[15];
+        Span<ushort> enemyLinks = stackalloc ushort[15];
+        Span<X2Cx4SpriteRecord> afterPlayer = stackalloc X2Cx4SpriteRecord[15];
+        int enemyCount = 0, linkCount = 0, afterCount = 0;
+        if (dormant)
+        {
+            enemies[enemyCount++] = X2MainActorWorkPlanner.DormantObject2B(x);
+            if (dormantLink != 0) enemyLinks[linkCount++] = dormantLink;
+        }
+        foreach (var actor in scrivers)
+        {
+            var graphics = actor.Mode == 0
+                ? X2ScriverGraphics.Resolve(image, Gameplay.Loader, stage, initialCompletedSet, initialLastResource)
+                : default;
+            var step = actor.Visit(image.Slice(0x2F * 0x8000, 0x8000), graphics, Gameplay.CameraX, Gameplay.CameraY,
+                x, player.Flags11, player.Descriptor20, readTile, y);
+            enemies[enemyCount++] = step.HandlerMasterCycles;
+            enemyLinks[linkCount++] = actor.PlacementAddress;
+            if (step.Sprite.HasValue) afterPlayer[afterCount++] = step.Sprite.Value;
+        }
         Gameplay.ResolvePlayer(floorState, player.Ladder.Skip64, readTile,
             pool1318: weatherLink ? [X2MainActorWorkPlanner.IdleWeatherLink(true, 0x19, Weather.Mode)] : [],
-            pool1518: items, pool0D18: dormant ? [X2MainActorWorkPlanner.DormantObject2B(x)] : []);
+            pool1518: items, pool0D18: enemies[..enemyCount]);
         player = Gameplay.Player;
         if ((player.Contacts2B & 4) != 0)
             floorState = 0; // $D265.
@@ -214,7 +269,7 @@ public sealed partial class X2NormalStageTasks
         ushort previousX = Gameplay.CameraX, previousY = Gameplay.CameraY;
         Gameplay.TrackCamera(bounds);
         var placements = previousY != Gameplay.CameraY || previousX >> 5 != Gameplay.CameraX >> 5
-            ? new X2TriggerPlacementBuffer(occupiedTriggers) : null;
+            ? new X2TriggerPlacementBuffer(occupiedTriggers, occupiedEnemies) : null;
 
         Span<int> handlers = stackalloc int[40];
         for (int i = 0; i < small.Length; i++)
@@ -240,20 +295,27 @@ public sealed partial class X2NormalStageTasks
         }
         int active = small.Length + VisitEffects(handlers[small.Length..], sprites, ref spriteCount);
         var result = Gameplay.CompleteDisplay(image, stage, handlers[..active], triggers, life, maximumLife,
-            visible, sprites[..spriteCount], [], previousResident, commandResident,
-            requireNewObjectList: needsReplacement, placements: placements);
+            visible, sprites[..spriteCount], afterPlayer[..afterCount], previousResident, commandResident,
+            requireNewObjectList: needsReplacement, placements: placements, permanentItemLinks: pickupLinks,
+            enemyLinks: enemyLinks[..linkCount]);
         needsReplacement = false;
+        int retained = 0;
         for (int i = 0; i < triggers.Length; i++)
         {
+            var actor = triggers[i];
             var visit = result.Triggers[i];
-            if (visit.Retired)
-                throw new NotSupportedException("X2 trigger retirement changed the steady scene.");
+            // $EB77 applies commands before $EB99 tests the lifetime.
             if (visit.BoundWrites != 0)
-                bounds.Request(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(triggers[i], stage,
+                bounds.Request(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(actor, stage,
                     image.Slice(2 * 0x8000, 0x8000), bounds.Requested));
-            if (triggers[i].Id != 0)
-                triggers[i] = triggers[i] with { Routine = 2, Side = visit.Side };
+            if (visit.Retired)
+            {
+                occupiedTriggers ^= (ushort) (1 << actor.Slot);
+                continue;
+            }
+            triggers[retained++] = actor with { Routine = 2, Side = visit.Side };
         }
+        if (retained != triggers.Length) Array.Resize(ref triggers, retained);
         // $DC50 runs after this pass's $D05E. Dispatch new actors only
         // on the next pass and keep $1D18 slot order when reusing holes.
         if (placements != null && placements.Added.Count != 0)
@@ -262,8 +324,17 @@ public sealed partial class X2NormalStageTasks
             triggers = [.. triggers, .. placements.Added];
             Array.Sort(triggers, static (a, b) => a.Slot.CompareTo(b.Slot));
         }
+        if (placements != null && placements.AddedEnemies.Count != 0)
+        {
+            occupiedEnemies = placements.OccupiedEnemies.GetValueOrDefault();
+            scrivers = [.. scrivers, .. placements.AddedEnemies];
+            Array.Sort(scrivers, static (a, b) => a.Slot.CompareTo(b.Slot));
+        }
         Faulted = false;
-        return new X2NormalStagePass(admission.Value, entry, result);
+        return new X2NormalStagePass(admission.Value, entry, result)
+        {
+            PickupCommands = commands is null ? Array.Empty<byte>() : commands
+        };
     }
 
     private static ushort Word(ReadOnlySpan<byte> memory, int offset) =>
