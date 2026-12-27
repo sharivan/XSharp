@@ -39,7 +39,8 @@ public partial class Player
         // four updates apiece and repeat their last frame.
         if (Falling)
             return X1ArmBusterControl.GunPose(4, (byte)(x1FallGunAge / 4));
-        if (X1LandingPresentation is { } landing)
+        // The beam touchdown shares the renderer but has no landing gun pair.
+        if (Landing && X1LandingPresentation is { } landing)
             return X1ArmBusterControl.GunPose(7, (byte)(landing.Index == 0 ? 0 : 1));
         if (WalkingOnly)
             return X1ArmBusterControl.GunPose(9, x1WalkGunFrame);

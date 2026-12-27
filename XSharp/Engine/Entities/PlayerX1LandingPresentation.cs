@@ -12,7 +12,21 @@ public partial class Player
         get
         {
             if (Physics is not StrictMegaManXPhysicsProfile || !Physics.UseOriginalLandingTiming ||
-                !Landing || IsCaptured || EncounterHeld || CrossingBossDoor || X1VictoryActive)
+                IsCaptured || EncounterHeld || CrossingBossDoor || X1VictoryActive)
+                return null;
+            if (state is PlayerState.SPAWN or PlayerState.SPAWN_END)
+            {
+                // Rev 1 $81:8A25 selects the touchdown row. The shared
+                // atlas has already advanced by the time the sprite draws.
+                // $AF:A34A spans two visits, then each cell advances by
+                // three bytes through the terminal marker at $AF:A35C.
+                if (!spawning || teleporting || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
+                    TeleportCell is not { } pose)
+                    return null;
+                int cursor = state == PlayerState.SPAWN ? 0xA345 : 0xA34A + 3 * System.Math.Max(0, pose.Index - 2);
+                return new X1LandingPose(pose.Image, pose.Ticks, pose.Sequence, pose.Index, (ushort)cursor);
+            }
+            if (!Landing)
                 return null;
             int age = Physics.LandingDuration - landingFramesRemaining;
             if (age < 0)
