@@ -527,6 +527,99 @@
           }
         }
       }
+    },
+    {
+      "movie": "X1 Intro Stage (Jamminger area).bk2",
+      "movieSha256": "8a93ee0452b40a0efd1f636c039860beb8c0f5445c7a9ad32a231b14e81f237f",
+      "sceneSha256": "047f3abaa79453c34b47cd2c1e09980d8d99cdc8e368fbe549c49a815028b1f3",
+      "states": 350,
+      "occupied": 941,
+      "measured": 10446,
+      "linksSha256": "4e19d13855271a05a0d685c5efc6a91c7e176e0a7a1b342298d4d7ff56670e3c",
+      "baselineTraceSha256": "36bdd1957eb8ac846912456a52699c4eb240a84c9946b871f94a1a8078e52aa5",
+      "selectors": {
+        "effect/02": {
+          "count": 66,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1SmallExplosionEffect": "*"
+          },
+          "fields": {
+            "animationFrame explosionAge lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/09": {
+          "count": 7,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1LemonImpact": "*"
+          },
+          "fields": {
+            "impactAge lifecycle parameter position sourceShot visible": "*"
+          }
+        },
+        "enemy/36": {
+          "count": 215,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.Jamminger": "*"
+          },
+          "pending": "0,15,35,47,70",
+          "fields": {
+            "animationCursor animationFlags counter direction health homeX image imageTimer pendingContact phase subphase velocity visible": "1-14,16-34,36-46,48-69,71-214",
+            "lifecycle position": "*",
+            "quadrant slowdownHorizontal slowdownUpward": "34,67-69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103-128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166"
+          }
+        },
+        "event/11": {
+          "count": 350,
+          "owners": {
+            "XSharp.Engine.Entities.Logical.HighwayLight": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "gap left level parameter phase wait": "*"
+          }
+        },
+        "event/15": {
+          "count": 81,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "backward forward lifecycle phase position side": "*"
+          }
+        },
+        "item/01": {
+          "count": 39,
+          "owners": {
+            "XSharp.Engine.Entities.Items.BigAmmoRecover": "*"
+          },
+          "pending": "0",
+          "fields": {
+            "animationFrame collected drawEnabled small": "1-38",
+            "lifecycle position velocity": "*"
+          }
+        },
+        "shot/00": {
+          "count": 103,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterLemon": "*"
+          },
+          "fields": {
+            "animationCursor animationFlags animationTable contactWords direction gunPose hitboxPointer image imageTimer lemonState lifecycle parameter phase position previousPixels scanExclusion status velocity visible": "*",
+            "pendingImpact": "102"
+          }
+        },
+        "shot/01": {
+          "count": 80,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterSemiCharged": "*"
+          },
+          "hidden": "39,79",
+          "fields": {
+            "action animationCursor animationFlags animationTable contactWords direction gunPose hitboxPointer image imageTimer lifecycle parameter phase position previousPixels scanExclusion semiCell semiClock semiState status step velocity visible": "*"
+          }
+        }
+      }
     }
   ]
 }

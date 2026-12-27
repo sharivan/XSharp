@@ -21,7 +21,7 @@ def attach(rows):
     fixture = scene.document(FIXTURE)
     scopes = fixture['cases']
     require(fixture['schema'] == 'xsharp-movie-timeline-actors-v1' and fixture['wholeSceneParity'] is False
-            and len(scopes) == 3 and len({s['movieSha256'] for s in scopes}) == 3, 'Invalid actor fixture')
+            and len(scopes) == 4 and len({s['movieSha256'] for s in scopes}) == 4, 'Invalid actor fixture')
     for scope in scopes:
         case = one(rows, scope, 'protected actor timeline')
         require('actors' not in case and 'pools' not in scope and case['game'] in ('x1', 'x2')
@@ -34,8 +34,8 @@ def attach(rows):
 def expand(spec):
     """Decode zero-based occurrences within one native pool/selector stream."""
     n = spec['count']
-    require(type(n) is int and n > 0 and spec.keys() <= {'count', 'owners', 'fields', 'hidden', 'logical', 'pending'},
-            'Invalid selector scope')
+    allowed = {'count', 'owners', 'fields', 'hidden', 'logical', 'pending', 'linkOnly'}
+    require(type(n) is int and n > 0 and spec.keys() <= allowed, 'Invalid selector scope')
 
     def mask(text):
         return set(range(n)) if text == '*' else indices(text, n)
@@ -54,7 +54,11 @@ def expand(spec):
         seen.update(fields)
         for i in mask(text):
             required[i].update(fields)
-    require(all(owners) and all(required) and not hidden & logical, 'Incomplete actor mask')
+    # A logical controller can own its slot before its first measurable
+    # dispatch. Declare each such link separately, never a pending sprite.
+    links = mask(spec['linkOnly']) if 'linkOnly' in spec else set()
+    require(all(owners) and not hidden & logical and links <= logical - pending
+            and links == {i for i in range(n) if not required[i]}, 'Incomplete actor mask')
     return [(owners[i], None if i in logical else i not in hidden, i in pending, required[i]) for i in range(n)]
 
 
@@ -85,6 +89,10 @@ class Scan:
         self.excluded = {pool for pool, *_ in self.layout if pool not in names}
         self.excluded_slots = {a for pool, start, end, stride in self.layout if pool in self.excluded
                                for a in range(start, end, stride)}
+        if not self.excluded:
+            require(all(row[3] for rows in self.expected.values() for row in rows),
+                    'Full actor inventories require a measured field at every occurrence')
+        self.link_only = []
         self.excluded_claims = 0
         self.events, self.owners, self.frames = [], {}, 0
         self.links, self.digest = hashlib.sha256(), hashlib.sha256()
@@ -143,6 +151,8 @@ class Scan:
                 actor = actors[key]
                 require(event['type'] == actor['type'] == kind and actor['visible'] is visible
                         and actor['state']['spawning'] is pending, f'Changed owner or visibility at {where}')
+                if not required:
+                    self.link_only.append(where)
                 # Pin identity continuity without requiring any absolute factory index.
                 owner = self.owners.setdefault(key, len(self.owners))
                 self.links.update(f'{frame}:{address}:{selector}:{owner}\n'.encode())
@@ -213,7 +223,7 @@ class Scan:
                     matchedHidden=totals['matchedHidden'], matchedLogical=totals['matchedLogical'],
                     matchedPending=totals['matchedPending'], selectors=len(self.expected),
                     managed=actual['actorComparison']['managed'], protectedPools=[p[0] for p in self.pools],
-                    excludedPools=self.excluded_counts(actual, receipt),
+                    excludedPools=self.excluded_counts(actual, receipt), linkOnly=self.link_only,
                     additional={s: sum(v[s] for v in self.extra.values()) for s in STATES},
                     additionalFields={k: dict(v) for k, v in self.extra.items()})
 

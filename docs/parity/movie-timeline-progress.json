@@ -1,7 +1,7 @@
 {
   "schema": "xsharp-movie-timeline-progress-v1",
   "wholeSceneParity": false,
-  "source": "e442b7884ab1eec14104e5fc7cd8dd1e7a7d47d1",
+  "source": "d3ac06b8d534aad156f69d75aae8aca7113f52af",
   "cases": [
     {
       "movie": "Catfish Stage (heart tank).bk2",
@@ -11,7 +11,7 @@
       "states": 482,
       "movieSha256": "db12b9814498b394ee71602b56e59ced531697e8b23489ef496a8faff85b71de",
       "sceneSha256": "1287db69ca97760a820b49a9ceaa895ef07670c69d87d690e1398e6c5b8c5d62",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Catfish Stage (neons to heart tank).bk2",
@@ -21,7 +21,17 @@
       "states": 702,
       "movieSha256": "931bfd02446d98ffe459958b1d9695802ca5b7f9514eec58163419e7ae38be88",
       "sceneSha256": "19ad540e9f2f1e0bca3e0006d7050a4f4b5a33855bc536281973aa3a42b5f636",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
+    },
+    {
+      "movie": "Gator Capsule.bk2",
+      "game": "x2",
+      "stage": "X2/08",
+      "checkpoint": 0,
+      "states": 7396,
+      "movieSha256": "12e79d69acafb68953e14cd8464b14ac717d13104cbdc780ca9c59f16f781b15",
+      "sceneSha256": "4d5015c1bed31f47a9fae047051dad71b52a366b3f47bc40192afb21a4fd9f04",
+      "fields": ["camera"]
     },
     {
       "movie": "Iceless.bk2",
@@ -81,7 +91,7 @@
       "states": 1610,
       "movieSha256": "f741b429d28881a52fa2f068cd10c5c90aa07807480662b2f8dfb24d1ee22746",
       "sceneSha256": "922a38a4a6aab176c67eaf6aa66474ce4f3ab340331f226cf48c64724f6b7e3b",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Penguin Stage (entering the cave).bk2",
@@ -161,7 +171,7 @@
       "states": 490,
       "movieSha256": "91b17a980a160000248cfdc1636e4e4dc5ae009cf7b638e89679374a72d06ba8",
       "sceneSha256": "90c4e91fd20074d07f3623e8aa3f40490013e98f64b589a3f25e866bd8d2335c",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "X1 Intro Stage (falling floor area).bk2",

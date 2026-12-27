@@ -12,10 +12,12 @@ import movie_wram_receipts as wram
 class TimelineTests(unittest.TestCase):
     def test_committed_scope(self):
         cases = gate.cases()
-        self.assertEqual(len(cases), 21)
-        self.assertEqual(sum(c['states'] for c in cases), 24196)
-        self.assertEqual(sum(c['states'] * len(c['fields']) for c in cases), 114294)
-        self.assertEqual(sum(tuple(c['fields']) == gate.FIELDS for c in cases), 14)
+        self.assertEqual(len(cases), 22)
+        self.assertEqual(sum(c['states'] for c in cases), 31592)
+        self.assertEqual(sum(c['states'] * len(c['fields']) for c in cases), 131542)
+        self.assertEqual(sum(tuple(c['fields']) == gate.FIELDS for c in cases), 18)
+        gator = next(c for c in cases if c['movie'] == 'Gator Capsule.bk2')
+        self.assertEqual((gator['states'], gator['fields']), (7396, ['camera']))
         inventory = gate.scene.document(gate.scene.ROOT / 'docs/parity/movie-coverage.json')['movies']
         captures = wram.read_manifest(gate.scene.ROOT / wram.RECEIPT)['movies']
         for case in cases:
@@ -27,9 +29,13 @@ class TimelineTests(unittest.TestCase):
             self.assertEqual((case['states'], case['sceneSha256']),
                              (capture['states'], capture['sceneSha256']))
 
-    def test_penguin_and_tornado_fang_require_all_six_fields_through_the_last_input(self):
+    def test_protected_full_routes_require_all_six_fields_through_the_last_input(self):
         cases = {case['movie']: case for case in gate.cases()}
-        for name, states in (('Penguin Stage (entering the cave).bk2', 2839),
+        for name, states in (('Catfish Stage (heart tank).bk2', 482),
+                             ('Catfish Stage (neons to heart tank).bk2', 702),
+                             ('Penguin Stage (capsule).bk2', 1610),
+                             ('X1 Intro Stage (cars before Vile).bk2', 490),
+                             ('Penguin Stage (entering the cave).bk2', 2839),
                              ('Penguin Stage (post capsule).bk2', 733),
                              ('Penguin Stage (ride armor).bk2', 605),
                              ('Penguin Stage.bk2', 2745), ('Tornado Fang.bk2', 2036)):
@@ -109,7 +115,7 @@ class RecordedTimelineTests(unittest.TestCase):
         result = gate.check(Path(os.environ['XSHARP_PROGRESS_MOVIES']), Path(os.environ['XSHARP_TIMELINE_RUN']),
                             [Path(p) for p in paths if p])
         self.assertFalse(result['wholeSceneParity'])
-        self.assertEqual(result['comparisons'], 114294)
+        self.assertEqual(result['comparisons'], 131542)
 
 
 if __name__ == '__main__':

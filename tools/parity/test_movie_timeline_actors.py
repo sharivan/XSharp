@@ -70,7 +70,8 @@ class ActorTimelineTests(unittest.TestCase):
         self.assertEqual([(c['movie'], c['states'], c['actors']['occupied'], c['actors']['measured'])
                           for c in selected], [('Kuwanger Stage (elevator).bk2', 1574, 4594, 45651),
                                                ('Moth Stage (slope jumps).bk2', 569, 5767, 53078),
-                                               ('X1 Intro Stage (cars before Vile).bk2', 490, 4696, 33060)])
+                                               ('X1 Intro Stage (cars before Vile).bk2', 490, 4696, 33060),
+                                               ('X1 Intro Stage (Jamminger area).bk2', 350, 941, 10446)])
         for case in selected:
             actors.Scan(case, BytesIO())
         raw = gate.scene.document(gate.FIXTURE)['cases']
@@ -81,10 +82,27 @@ class ActorTimelineTests(unittest.TestCase):
                 actors.attach(rows)
         fixture = gate.scene.document(actors.FIXTURE)
         for change in (dict(wholeSceneParity=True), dict(cases=fixture['cases'][:1]),
-                       dict(cases=[fixture['cases'][0]] * 3),
+                       dict(cases=[fixture['cases'][0]] * len(fixture['cases'])),
                        dict(cases=[dict(fixture['cases'][0], pools=['enemy']), *fixture['cases'][1:]])):
             with patch.object(gate.scene, 'document', return_value={**fixture, **change}), self.assertRaises(ValueError):
                 actors.attach(deepcopy(raw))
+
+    def test_intro_jamminger_reservations_precede_the_active_measurements(self):
+        cases = [c for c in gate.cases() if c['movie'] == 'X1 Intro Stage (Jamminger area).bk2' and 'actors' in c]
+        self.assertEqual(len(cases), 1)
+        scan = actors.Scan(cases[0], BytesIO())
+        rows = scan.expected['enemy/36']
+        self.assertEqual(len(rows), 215)
+        self.assertEqual([i for i, row in enumerate(rows) if row[2]], [0, 15, 35, 47, 70])
+        self.assertEqual(sum('quadrant' in row[3] for row in rows), 65)
+        for owner, _, pending, fields in rows:
+            self.assertEqual(owner, 'XSharp.Engine.Entities.Enemies.Jamminger')
+            if pending:
+                # Velocity and the old script can survive a vacant slot.
+                self.assertEqual(fields, {'lifecycle', 'position'})
+            else:
+                self.assertLessEqual({'lifecycle', 'position', 'phase', 'subphase', 'velocity', 'visible',
+                                      'pendingContact', 'image', 'imageTimer', 'animationCursor'}, fields)
 
     def test_timeline_replay_runs_both_observers_on_the_same_frames(self):
         identity = dict(movie=self.case['movie'], game='x1', movieSha256='a' * 64, inputs=1, startsFromSavestate=True)
@@ -126,6 +144,38 @@ class ActorTimelineTests(unittest.TestCase):
         self.assertIs(summary['wholeSceneParity'], False)
         self.assertEqual(summary['measuredEqual'], 6)
         self.assertEqual(summary['additional'], dict(equal=1, different=1, unavailable=1))
+
+    def test_link_only_observation_cannot_hide_a_field_or_a_lost_owner(self):
+        scope = self.case['actors']
+        scope.update(pools=['enemy'], measured=5)
+        mask = scope['selectors']['enemy/11']
+        mask['fields']['x'] = '0,2-3'
+        self.events[0][1]['fields'].clear()
+        self.pool['metrics']['x']['equal'] = 3
+        with self.assertRaises(ValueError):
+            self.replay()
+        mask['linkOnly'] = '1'
+        self.assertEqual(self.replay()['linkOnly'], ['enemy/11 frame 0 slot 0x0ea8'])
+        mask['linkOnly'] = '1,3'
+        with self.assertRaises(ValueError):
+            self.replay()
+        mask['linkOnly'] = '1'
+        self.events[0].pop()
+        with self.assertRaisesRegex(ValueError, 'actor link'):
+            self.replay()
+
+    def test_link_only_is_limited_to_nonpending_logical_slots_in_partial_inventories(self):
+        scope = self.case['actors']
+        scope['measured'] = 5
+        mask = scope['selectors']['enemy/11']
+        mask['linkOnly'] = '1'
+        mask['fields']['x'] = '0,2-3'
+        with self.assertRaisesRegex(ValueError, 'Full actor inventories'):
+            actors.Scan(self.case, BytesIO())
+        scope['pools'] = ['enemy']
+        for change in (dict(logical='3'), dict(pending='0,1')):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Incomplete actor mask'):
+                actors.expand({**mask, **change})
 
     def test_same_totals_at_the_wrong_slot_do_not_pass(self):
         first, second = self.events[0]

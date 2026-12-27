@@ -165,14 +165,24 @@ Zero certified movies is zero coverage. Partial checks run separately.
 ### Partial timeline checks for saved starts
 
 The [timeline fixture](../parity/movie-timeline-progress.json) names fields
-that matched the original from sample zero through the last input in 21
-recordings. It covers 24,196 states and 114,294 field comparisons. Fourteen
+that matched the original from sample zero through the last input in 22
+recordings. It covers 31,592 states and 131,542 field comparisons. Eighteen
 cases include position, stored velocity, camera, controller family, image
 and image timer together. The others protect only their listed fields.
 The scope test checks every recording by movie hash against the
 [native WRAM receipts](../parity/movie-wram-receipts.json), including the
 sample count and scene digest. The simulator receives no timeline fixture,
 expected coordinates or timing corrections.
+
+The Gator Capsule check protects all 7,396 camera samples. The separate
+player fields still have gaps, including the image timer at 176 and 1753.
+
+The new six-field routes include `Catfish Stage (heart tank)` (482 states),
+`Catfish Stage (neons to heart tank)` (702) and `Penguin Stage (capsule)`
+(1,610). The cars before Vile add 490 states. The action check follows
+the controller that runs the input, including the X3 air handlers and
+heart acquisition. These fields must agree even at the first and last
+observations.
 
 The six-field checks include `Penguin Stage (entering the cave)` (2,839
 states), `Penguin Stage (post capsule)` (733), `Penguin Stage (ride armor)`
@@ -211,23 +221,25 @@ can share a pass. Each invocation reads the inputs, trace and native capture
 again. Omit `--with-timelines` for a world-only pass.
 
 The [actor fixture](../parity/movie-timeline-actors.json) extends this check
-to Kuwanger elevator, Moth slope jumps and the cars before Vile. Each observation
-links a native slot to one object, including hidden and logical owners,
-and distinguishes a pending spawn. The check reads slot occupancy from
-the original capture, verifies ownership across slot reuse and requires the
-listed fields at each occurrence. It reports newly observed fields separately.
+to Kuwanger elevator, Moth slope jumps, the cars before Vile and the Intro
+Jamminger area. Each observation links a native slot to one object, including
+hidden and logical owners, and distinguishes a pending spawn. The check reads
+slot occupancy from the original capture, verifies ownership across slot reuse
+and requires the listed fields at each occurrence. It reports newly observed
+fields separately.
 
 | Recording | States | Occupied slot observations | Equal fields | Hidden | Logical | Pending |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Kuwanger elevator | 1,574 | 4,594 | 45,651 | 296 | 1,073 | 11 |
 | Moth slope jumps | 569 | 5,767 | 53,078 | 145 | 3,657 | 13 |
 | Intro cars before Vile | 490 | 4,696 | 33,060 | 940 | 980 | 2 |
+| Intro Jamminger area | 350 | 941 | 10,446 | 2 | 431 | 6 |
 
 The [actor pool check](../../tools/parity/check_movie_actor_pools.py)
 also runs independently of player and camera matches. Its
-[fixture](../parity/movie-actor-pools.json) covers 5,695 states and 20,628
+[fixture](../parity/movie-actor-pools.json) covers 6,866 states and 25,412
 occupied slots. The named pools must retain all their observed links and
-165,041 equal fields in total. A pool outside the table can still diverge.
+208,291 equal fields in total. A pool outside the table can still diverge.
 The checker reports those gaps separately.
 
 | Recording | Checked pools | States | Occupied slots | Equal fields |
@@ -237,10 +249,26 @@ The checker reports those gaps separately.
 | Catfish neons to heart tank | enemy, projectile, stage | 702 | 417 | 3,363 |
 | Penguin ride armor | enemy, shot, event | 605 | 3,875 | 34,813 |
 | Moth begin with burner | event | 798 | 1,571 | 4,312 |
+| Intro TAScar | enemy | 1,171 | 4,784 | 43,250 |
+
+The Jamminger area has five pending enemy reservations. Each checks ownership,
+position and lifecycle before the 210 initialized observations can check motion
+and the animation script. TAScar starts with the same two active Jammingers
+that end the previous recording. The enemy pool check covers both at sample
+zero and all 422 later observations. The simulator starts each recording
+independently.
+
+At TAScar sample 930 the logical carrier has a slot before its first
+comparable controller fields. The checker requires ownership at that
+occurrence and reports it under `linkOnly`. This adds no field credit.
+At sample 1017 the Road Attacker and its body must both be hidden. The
+checker also requires each visibility field to be present and equal to
+the native value. The TAScar total includes both checks. Additional fields
+from later diagnostics are reported separately.
 
 Set `XSHARP_ACTOR_POOLS_RUN` to the run directory and use the same
 `XSHARP_PROGRESS_MOVIES` and `XSHARP_PROGRESS_CAPTURES` settings, including
-the Vile capture. Run the following from the repository root.
+the Vile and TAScar captures. Run the following from the repository root.
 
 ```powershell
 python -B -m unittest discover -s tools/parity -p test_movie_actor_pools.py -v

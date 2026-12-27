@@ -20,6 +20,7 @@ class ActorPoolScopeTests(unittest.TestCase):
             ('Catfish Stage (neons to heart tank).bk2', 702, ['enemy', 'projectile', 'stage'], 417, 3363),
             ('Penguin Stage (ride armor).bk2', 605, ['enemy', 'shot', 'event'], 3875, 34813),
             ('Moth Stage (begin with burner).bk2', 798, ['event'], 1571, 4312),
+            ('X1 Intro Stage (TAScar).bk2', 1171, ['enemy'], 4784, 43250),
         ])
         inventory = gate.scene.document(gate.INVENTORY)['movies']
         for case in cases:
@@ -29,6 +30,44 @@ class ActorPoolScopeTests(unittest.TestCase):
                              (movie['movie'], movie['game'], movie['inputs'] + 1))
             self.assertEqual(case['sceneSha256'], movie['native']['sceneSha256'])
             Scan(case, BytesIO())
+
+    def test_tascar_covers_the_two_inherited_jammingers_and_every_following_visit(self):
+        cases = [c for c in gate.cases() if c['movie'] == 'X1 Intro Stage (TAScar).bk2']
+        self.assertEqual(len(cases), 1)
+        scan = Scan(cases[0], BytesIO())
+        # The prior recording ends with the same two slots as TAScar frame zero.
+        rows = scan.expected['enemy/36']
+        self.assertEqual(len(rows), 2 + 422)
+        self.assertEqual(sum(row[1] is False for row in rows), 97)
+        expected = {'animationCursor', 'animationFlags', 'counter', 'direction', 'health', 'homeX', 'image',
+                    'imageTimer', 'lifecycle', 'pendingContact', 'phase', 'position', 'subphase', 'velocity', 'visible'}
+        for owner, _, pending, fields in rows:
+            self.assertEqual(owner, 'XSharp.Engine.Entities.Enemies.Jamminger')
+            self.assertFalse(pending)
+            self.assertEqual(fields, expected)
+
+        # The carrier's logical setup has a link before its first field pair.
+        self.assertEqual([(label, i) for label, stream in scan.expected.items()
+                          for i, row in enumerate(stream) if not row[3]], [('enemy/1A', 0)])
+
+    def test_tascar_requires_hidden_road_attacker_and_body_at_the_same_update(self):
+        case = next(c for c in gate.cases() if c['movie'] == 'X1 Intro Stage (TAScar).bk2')
+        scan = Scan(case, BytesIO())
+        # Local 1017. Each occurrence is counted within its own selector.
+        for label, index, kind in (('enemy/11', 1788, 'RoadAttacker'), ('enemy/12', 1785, 'RoadAttackerBody')):
+            stream = scan.expected[label]
+            self.assertEqual(sum('visible' in row[3] for row in stream), 2058)
+            owner, visible, pending, fields = stream[index]
+            self.assertEqual(owner, 'XSharp.Enemies.X1.' + kind)
+            self.assertIs(visible, False)
+            self.assertIs(pending, False)
+            self.assertIn('visible', fields)
+            # Check the two pairs independently. A wheel failure in the full
+            # replay would otherwise stop the scan before the body.
+            for pair in ({}, {'visible': dict(native=False, managed=True, status='different')},
+                         {'visible': dict(native=False, managed=None, status='unavailable')}):
+                with self.subTest(selector=label, pair=pair), self.assertRaisesRegex(ValueError, 'visible'):
+                    scan.score('enemy', label, label, pair, fields & {'visible'})
 
     def test_cannot_omit_duplicate_or_promote_a_scope(self):
         fixture = gate.scene.document(gate.FIXTURE)
@@ -70,8 +109,12 @@ class RecordedActorPoolTests(unittest.TestCase):
         result = gate.check(Path(os.environ['XSHARP_PROGRESS_MOVIES']), Path(os.environ['XSHARP_ACTOR_POOLS_RUN']),
                             [Path(p) for p in paths if p])
         self.assertIs(result['wholeSceneParity'], False)
-        self.assertEqual(len(result['movies']), 5)
-        self.assertEqual((result['states'], result['occupied'], result['measuredEqual']), (5695, 20628, 165041))
+        self.assertEqual(len(result['movies']), 6)
+        self.assertEqual((result['states'], result['occupied'], result['measuredEqual']), (6866, 25412, 208291))
+        tascar = next(row['actors'] for row in result['movies'] if row['movie'] == 'X1 Intro Stage (TAScar).bk2')
+        self.assertEqual(tascar['linkOnly'], ['enemy/1A frame 930 slot 0x0e68'])
+        self.assertEqual((tascar['measuredEqual'], tascar['matchedHidden'], tascar['matchedPending']),
+                         (43250, 903, 3))
         self.assertTrue(all(row['fields'] == [] and row['actors']['wholeSceneParity'] is False
                             for row in result['movies']))
 

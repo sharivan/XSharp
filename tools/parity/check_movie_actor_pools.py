@@ -24,7 +24,7 @@ def cases():
     fixture = scene.document(FIXTURE)
     scopes = fixture['cases']
     require(fixture['schema'] == 'xsharp-movie-actor-pools-v1' and fixture['wholeSceneParity'] is False
-            and len(scopes) == 5 and sum(c.get('pools') == '*' for c in scopes) == 1
+            and len(scopes) == 6 and sum(c.get('pools') == '*' for c in scopes) == 1
             and all(len({c.get(k) for c in scopes}) == len(scopes) for k in ('movie', 'movieSha256', 'sceneSha256')),
             'Missing, duplicate or downgraded actor scope')
     rows = []
