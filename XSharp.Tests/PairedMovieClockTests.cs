@@ -117,6 +117,94 @@ public sealed class PairedMovieClockTests
         Assert.Throws<InvalidDataException>(() => Read());
     }
 
+    [Theory]
+    [InlineData(0xA6)]
+    [InlineData(0xA7)]
+    [InlineData(0x1E7A)]
+    [InlineData(0x1E7D)]
+    [InlineData(0x1E9D)]
+    [InlineData(0x1EA1)]
+    [InlineData(0x1EBA)]
+    [InlineData(0x1EBD)]
+    public void X3HeldTaskRejectsPartialCameraOrMapTransfer(int address)
+    {
+        var bytes = Samples();
+        // A two-plane column crossing has already posted two $88-byte
+        // strips. The interrupted pass retains them across the next NMI.
+        foreach (int frame in new[] { 1, 2 })
+        {
+            bytes[frame * Size + 0xA6] = 0x10;
+            bytes[frame * Size + 0xA7] = 1;
+            bytes[frame * Size + 0x1E98] = 1;
+        }
+        bytes[2 * Size + address] ^= 1;
+        using var stream = new MemoryStream(bytes);
+        var error = Assert.Throws<InvalidDataException>(() =>
+            PairedMovieClock.Read(Movie(), bytes[..Size], stream, OriginalGame.X3));
+        Assert.Contains("sample 2", error.Message);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, 0, 0)]
+    [InlineData(OriginalGame.X3, 4, 0)]
+    [InlineData(OriginalGame.X3, 0, 1)]
+    public void X3OrdinaryTransferGateDoesNotApplyToOtherDisplayPaths(OriginalGame game, byte mode, byte split)
+    {
+        var bytes = Samples();
+        bytes[Size + 0x9D1] = mode;
+        bytes[2 * Size + 0x9D1] = mode;
+        bytes[Size + 0x9D5] = split;
+        bytes[2 * Size + 0x9D5] = split;
+        bytes[Size + 0xA6] = 0x88;
+        using var stream = new MemoryStream(bytes);
+        Assert.True(PairedMovieClock.Read(Movie(), bytes[..Size], stream, game).IsHeld(2));
+    }
+
+    [BizHawkCaptureTheory("XSHARP_TEST_X3_CAPTURES")]
+    [InlineData("Catfish Stage (climbing to body armor)")]
+    public void X3ClimbRepeatsTheSpriteTaskBeforeTheFirstCommandDash(string name)
+    {
+        string folder = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, name);
+        var movie = Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
+        using var stream = File.OpenRead(Path.Combine(folder, "scene-memory.bin"));
+        var clock = PairedMovieClock.Read(movie, stream);
+        Assert.Equal(new[] { 155, 161, 192, 237, 239, 242, 245, 249 },
+            Enumerable.Range(1, movie.FrameCount).Where(clock.IsHeld));
+
+        var ram = new byte[Size];
+        int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
+        int Coordinate(int address) => Word(address) | ram[address + 2] << 16;
+        stream.Position = 154L * Size;
+        for (int sample = 154; sample <= 156; sample++)
+        {
+            stream.ReadExactly(ram);
+            Assert.Equal(Keys.LEFT | Keys.JUMP | Keys.DASH, movie[sample - 1]);
+            Assert.Equal(0xCB + sample - 154, (int)ram[0x9CF]);
+            Assert.Equal(sample == 156 ? 0x58 : 0x57, (int)ram[0x9CB]);
+            Assert.Equal(sample == 156 ? 0x13 : 0x12, (int)ram[0x9CC]);
+            Assert.Equal(sample == 156 ? 0 : 0x110, Word(0xA6));
+            Assert.Equal(sample == 156 ? 240707 : 241592, Coordinate(0x9DC));
+            Assert.Equal(sample == 156 ? 425143 : 425482, Coordinate(0x9DF));
+            Assert.Equal(-885, (int)unchecked((short)Word(0x9F2)));
+            Assert.Equal(sample == 156 ? 339 : 403, Word(0x9F4));
+            if (sample == 154)
+            {
+                Assert.Equal(0xFF, ram[0x9CE]);
+                Assert.Equal(3, ram[0x30]);
+                Assert.Equal(0x8DEF, Word(0x132)); // $03:8DEF, inside the CX4 wrapper
+                Assert.Equal(3, ram[0x134]);
+                Assert.Equal(0xDD5C, Word(0x137));
+                Assert.Equal(0x9C5C, Word(0x13A));
+            }
+            else
+            {
+                Assert.Equal(0, ram[0x9CE]);
+                Assert.Equal(0x0102, Word(0x30));
+                Assert.Equal(0x998E, Word(0x13C));
+            }
+        }
+    }
+
     [Fact]
     public void PrefixStillRequiresTheEntirePairedRecording()
     {
