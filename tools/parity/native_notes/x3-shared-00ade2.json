@@ -1,0 +1,382 @@
+{
+  "id": "x3-shared-00ade2",
+  "game": "X3",
+  "title": "Checkpoint-four reload, overwritten right limit and the first two scroll records",
+  "summary": "$00:ADE2 (headerless file offset $002DE2). In mode six the second branch enters $00:ADB2 with $D2=2 and $D3=0. Only $D4 zero calls $A52B, selects stage zero checkpoint four and reaches $A1C9 through $B11D. The loader uses $06:A9EC. The script clears progress, increments $D4 once, selects route two and yields. This continuation subtracts eight from the requested right limit until equality with 256. The first decrement is undone by camera initialization in the observed route. Byte X, DBR=$06 and D zero on this path. A is explicitly widened after each resume.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "XSharp/Engine/Entities/NativeCameraBoundsController.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00ADE2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Resume after $ADDF and reduce the requested right limit.",
+      "notes": {
+        "00ADE2": "Force word A after every grant. Later loop iterations can already have M16.",
+        "00ADE7": "Subtract eight modulo 65536 with no incoming borrow.",
+        "00ADEB": "This is the requested bound. The effective bound is a different word at $1E68.",
+        "00ADF1": "Exact equality only. $0104 minus eight does not exit.",
+        "00ADF3": "The common pass can rewrite the same word, in particular through $E00E.",
+        "00ADF6": "Suspend before the next subtraction. No companion call to $DD59 on this back edge."
+      }
+    },
+    {
+      "at": "00ADF8",
+      "m": 16,
+      "x": 8,
+      "count": 21,
+      "role": "On equality, skip the final scan and prepare the axes separately.",
+      "notes": {
+        "00ADF8": "Restore byte widths.",
+        "00ADFA": "Gate the ordinary player pass and follow update.",
+        "00ADFF": "Use direct PPU writes for BG1SC and BG2SC.",
+        "00AE09": "Pass selector $16.",
+        "00AE0F": "Clear the vertical scroll words. Leave $B5 and $B9 intact.",
+        "00AE18": "Player integer X becomes 168.",
+        "00AE1E": "Fixed record X becomes 208.",
+        "00AE21": "Zero the two live horizontal coordinates without zeroing the horizontal shadows.",
+        "00AE2B": "Submit auxiliary group $20 before the explicit wait."
+      }
+    },
+    {
+      "at": "00AE31",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Complete the guarded setup on its first branch.",
+      "notes": {
+        "00AE31": "Advance the first HDMA enable byte.",
+        "00AE39": "Edges start at 254, 255, 0 and 224.",
+        "00AE4A": "Tail-enter a one-count wait. The outer dispatch also yields after this returns."
+      }
+    },
+    {
+      "at": "00AE59",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "The nonzero $D4 branch passes through $AE4D and selects $D3=2, $D4=0.",
+      "notes": {
+        "00AE5E": "Player Y becomes 1968.",
+        "00AE64": "Copy $B5 into the second record only.",
+        "00AE6A": "Repeat the identical word store. There is no paired write to $109D.",
+        "00AE70": "First 8.8 velocity is minus one and a half.",
+        "00AE76": "Second 8.8 velocity is minus one half.",
+        "00AE79": "Normalize and stage the four window bounds.",
+        "00AE80": "Set BG3SC directly.",
+        "00AE85": "Enable the same main and sub screen masks and set the main window mask directly.",
+        "00AE9A": "Write the brightness shadow without an extra fade."
+      }
+    },
+    {
+      "at": "00AE9E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Subsequent $D3=2 calls integrate first, then dispatch the phase.",
+      "notes": {
+        "00AEA5": "Advance the 16.8 X at $109C..9E via signed 8.8 velocity $10B2.",
+        "00AEAD": "Repeat with $10DC..DE and $10F2.",
+        "00AEB1": "D returns to zero.",
+        "00AEB5": "Publish first integer X, flooring negative halves in the unsigned word representation.",
+        "00AEBB": "Publish second integer X independently.",
+        "00AEC0": "Save byte widths and status before the selected phase.",
+        "00AEC3": "Index the program-bank words by $D4, an even displacement. No local range guard.",
+        "00AEC6": "Discard the phase flags before testing the global exit byte."
+      }
+    },
+    {
+      "at": "00AEC7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Only a negative exit signal advances to the last dispatch.",
+      "notes": {
+        "00AECA": "Zero and positive values continue the actor pass.",
+        "00AECC": "Clear the brightness shadow.",
+        "00AED1": "Select $D3=4, reset both remaining cursors and return without the shared pass."
+      }
+    },
+    {
+      "at": "00AED8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Nonnegative signal. D zero, M8/X8 and DBR=$06.",
+      "notes": {
+        "00AED8": "Run the common pass and tail-call the companion update."
+      }
+    },
+    {
+      "at": "00AEF4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Phase zero opens the left edge, then registers the worker.",
+      "notes": {
+        "00AEFD": "Set $0CD0 to player integer Y minus eight on each invocation.",
+        "00AF06": "Store the reduced left edge before normalization.",
+        "00AF08": "N clear reaches $AF1D. This is a sign test after a wrapping subtraction, not a carry test.",
+        "00AF0C": "The 32nd invocation from 254 crosses to minus two, selecting phase two.",
+        "00AF15": "Clear the previous worker signal.",
+        "00AF19": "Post selector $92 before falling into the shared window routine. Negative left is clamped there."
+      }
+    },
+    {
+      "at": "00AF2A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Phase two checks task status first.",
+      "notes": {
+        "00AF2D": "Any nonzero value retains the phase.",
+        "00AF34": "An unchanged signal skips the extra yield.",
+        "00AF36": "A changed signal requests one extra wait."
+      }
+    },
+    {
+      "at": "00AF38",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Task exit and signal changes share publication and suspension.",
+      "notes": {
+        "00AF38": "Only the idle task advances the phase.",
+        "00AF3E": "Set bit two in the request byte.",
+        "00AF41": "Wait even when the task just exited.",
+        "00AF44": "Reread the signal after the wait, allowing changes during suspension.",
+        "00AF47": "Replace the previous sample. The unchanged path also executes this store."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested horizontal upper bound. The equality test is on the post-subtraction word.",
+      "refs": [
+        "00ADE4",
+        "00ADEB"
+      ]
+    },
+    {
+      "base": "Scroll owner $1098",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "First X accumulator, little endian with fraction first. No store at $AE64 or $AE6A initializes it.",
+      "refs": [
+        "00AEA5",
+        "00AEB2"
+      ]
+    },
+    {
+      "base": "Scroll owner $10D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Second X accumulator. Only its integer word receives both seeding stores.",
+      "refs": [
+        "00AE64",
+        "00AE6A",
+        "00AEAD",
+        "00AEB8"
+      ]
+    },
+    {
+      "base": "Both scroll records",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocities used by the common integrator.",
+      "refs": [
+        "00AE70",
+        "00AE76",
+        "00AEA5",
+        "00AEAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Even phase. Phase two retains the value until task retirement.",
+      "refs": [
+        "00AEC1",
+        "00AED3",
+        "00AF0C",
+        "00AF0E",
+        "00AF38",
+        "00AF3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D6",
+      "size": 8,
+      "meaning": "Four window bounds, each a word. The first moves by eight in phase zero.",
+      "refs": [
+        "00AE39",
+        "00AE3C",
+        "00AE41",
+        "00AE46",
+        "00AF00",
+        "00AF06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DE",
+      "size": 1,
+      "meaning": "Most recent worker signal, reset before the request and updated after suspension.",
+      "refs": [
+        "00AF15",
+        "00AF32",
+        "00AF47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Signal sampled on active visits and sampled again after each wait.",
+      "refs": [
+        "00AF2F",
+        "00AF44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Only bit seven diverts from the ordinary update pair.",
+      "refs": [
+        "00AEC7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00ADF4",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "00ADF3",
+      "meaning": "Actor and camera update before retrying."
+    },
+    {
+      "at": "00AE0A",
+      "width": 3,
+      "target": "04DC97",
+      "use": "00AE09",
+      "meaning": "Pass the scene selector."
+    },
+    {
+      "at": "00AE2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00AE2B",
+      "meaning": "Submit the group in Y."
+    },
+    {
+      "at": "00AE2F",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00AE2E",
+      "meaning": "Wait after auxiliary completion."
+    },
+    {
+      "at": "00AE4B",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00AE4A",
+      "meaning": "Tail-enter the scheduler boundary."
+    },
+    {
+      "at": "00AE7A",
+      "width": 2,
+      "bank": "00",
+      "target": "00AF1D",
+      "use": "00AE79",
+      "meaning": "Normalize the initial window."
+    },
+    {
+      "at": "00AEA6",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "00AEA5",
+      "meaning": "Integrate the first 16.8 position."
+    },
+    {
+      "at": "00AEAE",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "00AEAD",
+      "meaning": "Integrate the second 16.8 position."
+    },
+    {
+      "at": "00AED9",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "00AED8",
+      "meaning": "Shared scene pass."
+    },
+    {
+      "at": "00AEDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00AEDB",
+      "meaning": "Shared display submission."
+    },
+    {
+      "at": "00AF1A",
+      "width": 3,
+      "target": "00E97B",
+      "use": "00AF19",
+      "meaning": "Start the worker in slot $60."
+    },
+    {
+      "at": "00AF42",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00AF41",
+      "meaning": "Wait on a signal change or worker exit."
+    },
+    {
+      "at": "00AEDE",
+      "width": 2,
+      "bank": "00",
+      "target": "00AEF4",
+      "use": "00AEC3",
+      "meaning": "Open the window."
+    },
+    {
+      "at": "00AEE0",
+      "width": 2,
+      "bank": "00",
+      "target": "00AF2A",
+      "use": "00AEC3",
+      "meaning": "Consume the worker signals."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_return.py tests the exact $0108 input, nonmatching and wrapping bounds, the overwritten second scroll coordinate, signed half steps, the worker signal reread and the exit sign. The direct checks stop at selected scheduler or common-call boundaries. A supplied signal represents an explicit intervention.",
+    "With --complete the stage-zero final countdown is seeded at one with route one, $09CB residue matching the last $AD8D visit of test_x3_final_checkpoint, the assumed drained outputs and audio suppression. The real load and actor passes run without call hooks. Grant 44 writes 512 at $E5A7. On 73 the script writes 504 and the first camera dispatch writes 512 back via $E00E. The next 32 decrements reach 256 on 105. The script therefore takes 33 subtraction visits. Grant 109 leaves the first scroll record at zero and the second at 452.",
+    "The only button intervention in the scheduler sample supplies mapped $0A0F bit four to the worker at $E728 and $E975. The job runs on grants 141..258. Thirteen signal changes and retirement each add one internal yield. On grant 261 the next indexed dispatch reaches $AF4A after 138 scroll steps, with $B5=$FF31 and $B9=$017F. This test measures CPU state at entry, without interpreting the worker contents or implying physical video timing.",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel has checkpoints 0, 1 and 2 in checkpoints/checkpoints.json. The explicit ROM checkpoint four used here cannot be selected from that list alone. NativeCameraBoundsController separates effective and requested bounds, but this review did not find a matching checkpoint-specific driver in that controller. Verify any alternate campaign loader before treating this as a runtime mismatch. The X2 stage-five checkpoint-seven route in test_x2_scripted_actions is separate."
+  ]
+}

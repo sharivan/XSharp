@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 83,
+  "changed": 0,
+  "families": {
+    "spawn_delay": {
+      "cases": 64,
+      "fixtureSha256": "82dc4bf13aa2c6cbfede219e6d14f43fdeaf1142b74af78ddd4ff4837df112f6",
+      "recordedSha256": "bc571d93ded40354332841ee54d59214d333e6b5a8538047ddd338825967835d",
+      "measuredSha256": "bc571d93ded40354332841ee54d59214d333e6b5a8538047ddd338825967835d",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "solar_light": {
+      "cases": 8,
+      "fixtureSha256": "c96cd28f2c7505d1ae63a3d663a4e6fc217c4f93430e43e9baaaf3562e14ecf1",
+      "recordedSha256": "3d908f0fc8b162d229ea60d7d3f57ec677f70af395bcb317fa3f58af6002388d",
+      "measuredSha256": "3d908f0fc8b162d229ea60d7d3f57ec677f70af395bcb317fa3f58af6002388d",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "hangerter_contact": {
+      "cases": 11,
+      "fixtureSha256": "c15b2d8e85b194fb66ba23b344a639639ba337fcac869670b1509235c2fab425",
+      "recordedSha256": "1d5fc5e0d7a69e256fda3daf65ebf823dcc14aea0c4a5fef7ec0e16c71bc240c",
+      "measuredSha256": "1d5fc5e0d7a69e256fda3daf65ebf823dcc14aea0c4a5fef7ec0e16c71bc240c",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

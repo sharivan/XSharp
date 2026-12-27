@@ -156,6 +156,81 @@ The .NET tests produced 23 outputs on each of the [historical](glen-historical.j
 | [X1 Mandrill ceiling stride, release and landing](../native-mandrill-climb/README.md) | 12 | 0 |
 | [X2 Slidame closure and restoration order](../native-slidame-exit/README.md) | 11 | 0 |
 
+## Freeze, defeat and capsule contact
+
+The .NET tests produced 36 outputs on each of the [historical](fern-historical.json) and [later](fern-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Mandrill leap, frozen descent and the ice hit](../native-mandrill-ice/README.md) | 11 | 0 |
+| [X2 Slidame item and fragment draws](../native-slidame-defeat/README.md) | 13 | 0 |
+| [X3 capsule admission and delayed contact](../native-x3-capsule-contact/README.md) | 12 | 0 |
+
+## Wall contact, projectile cleanup and equipment timing
+
+The .NET tests produced 36 outputs on each of the [historical](grove-historical.json) and [later](grove-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 field contact and wall kick](../native-slidame-kick/README.md) | 24 | 0 |
+| [X3 Hornet effect and retirement](../native-x3-hornet-cleanup/README.md) | 9 | 0 |
+| [X3 equipment opening and one-step Start pulses](../native-x3-pause-clock/README.md) | 3 | 0 |
+
+## Weather admission and Croaker Hopper jump timing
+
+The .NET tests produced 29 outputs on each of the [historical](birch-historical.json) and [later](birch-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 weather queue and Croaker Hopper spawn](../native-croaker-weather/README.md) | 21 | 0 |
+| [X2 Croaker Hopper jump timing](../native-croaker-hop/README.md) | 8 | 0 |
+
+## Landing stun, toss returns and port cleanup
+
+The .NET tests produced 33 outputs on each of the [historical](cedar-historical.json) and [later](cedar-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 landing stun and delayed admission](../native-mammoth-stun/README.md) | 4 | 0 |
+| [X2 companion throw and inclusive return edge](../native-croaker-toss/README.md) | 9 | 0 |
+| [X3 port opening, closure and defeat](../native-kurageil-cleanup/README.md) | 20 | 0 |
+
+## Croaker Hopper volley and retreat
+
+The .NET tests produced 15 outputs on each of the [historical](maple-historical.json) and [later](maple-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 Croaker Hopper projectile reuse](../native-croaker-volley/README.md) | 12 | 0 |
+| [X2 Croaker Hopper retreat and child contact](../native-croaker-retreat/README.md) | 3 | 0 |
+
+## Croaker Hopper and automatic weapon contacts
+
+The [historical visits](../native-croaker-hit/README.md) retain the eight outputs of `62966228`. The [callback measurements](../native-croaker-callbacks/README.md) compare the parent `9f2202ec` with `37ae8f91`. Both `cd6a24c2` and `3f93d11e` repeat the later outputs. Use the receipt matching the source checkout.
+
+## Checkpoint delay, light changes and hanger release
+
+The .NET tests produced 83 outputs on each of the [historical](elm-historical.json) and [later](elm-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 support at the checkpoint delay boundary](../native-spawn-delay/README.md) | 64 | 0 |
+| [X2 Sole Solar and the previous light level](../native-solar-light/README.md) | 8 | 0 |
+| [X3 Hangerter and ordinary Buster contact](../native-hangerter-contact/README.md) | 11 | 0 |
+
+## Rider contacts and effect allocation
+
+The .NET tests produced 16 outputs on each of the [historical](fir-historical.json) and [later](fir-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 Sole Solar and rider transport](../native-solar-rider/README.md) | 5 | 0 |
+| [X2 Sole Solar and competing effect slots](../native-solar-slots/README.md) | 11 | 0 |
+
+## Strike Chain and motor contacts
+
+Compare [the parent and child measurements](../native-contact-revisions/README.md) with [the original chain contacts](../native-solar-chain/README.md) and [both current motors](../native-x3-current-motors/README.md). All 14 chain and six motor outcomes changed between the historical and later builds. The 18 [Sole Solar flight controls](../native-solar-flight/README.md) retained every recorded field.
+
 ## Thunder Slimer and the vertical background transition
 
 The [two X1 controls](../native-slimer-anchor/README.md) require `BackgroundTransition.BandMode` and `MinimumY`. The historical revision `62966228` lacks both members and `X1BackgroundTransitionTests.cs`. The fixture cannot compile there, so that build contributes no sample. Use the matching report with `--check` when selecting a subset for an older build.

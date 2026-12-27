@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 16,
+  "changed": 0,
+  "families": {
+    "solar_rider": {
+      "cases": 5,
+      "fixtureSha256": "49977a2eeb76ff6497d64aca1d486a3717d6e796a4d9fbf80d7dfe4e533e6ca8",
+      "recordedSha256": "14827f1da70c632a7db033c43120d25bf6686fc582d1f846101cffc748d21de9",
+      "measuredSha256": "14827f1da70c632a7db033c43120d25bf6686fc582d1f846101cffc748d21de9",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "solar_slots": {
+      "cases": 11,
+      "fixtureSha256": "aa42174eac49ac628e6b6ec1f98a79058f2031f04744bbde63daacc178cb63f4",
+      "recordedSha256": "953c9bbf448801b49aab0efffc4a54f85778e0ca4b3adb2c3e1a7338db9724a0",
+      "measuredSha256": "953c9bbf448801b49aab0efffc4a54f85778e0ca4b3adb2c3e1a7338db9724a0",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

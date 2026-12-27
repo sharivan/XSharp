@@ -1,6 +1,6 @@
 # X3 — Terrain group admission, receiver rows and delayed retirement
 
-X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $0C tests other occupied event slots by ID alone, then consumes one descending enemy row per creation call. The first attempt is immediate. A full enemy pool consumes the attempt. After the last attempt, the next call tests a half-open scroll interval. Crossing a limit schedules retirement on the following call. Cleanup collects all occupied enemy slots of the chosen ID and clears three words in reverse discovery order, without checking group, row or origin. The nine placed entrances in decimal stages 1, 2, 3, 4, 6 and 8 select seven distinct groups and 23 distinct rows. Group two has no listed placement. Its row 16 is the only zero destruction mask in the 24-row table. A returning receiver with a latched bit requests its foreground change immediately, then consumes a retained byte at +$36 rather than a new four-count timer.
+X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $0C tests other occupied event slots by ID alone, then consumes one descending enemy row per creation call. The first attempt is immediate. A full enemy pool consumes the attempt. After the last attempt, the next call tests a half-open scroll interval. Crossing a limit schedules retirement on the following call. Cleanup collects all occupied enemy slots of the chosen ID and clears three words in reverse discovery order, without checking group, row or origin. The nine placed entrances in decimal stages 1, 2, 3, 4, 6 and 8 select seven distinct groups and 23 distinct rows. Group two has no listed placement. Its row 16 is the only zero destruction mask in the 24-row table. A returning receiver with a latched bit requests its foreground change immediately, then consumes a retained byte at +$36 rather than a new four-count timer. At stage 04 marker 42 ($3C:DDC9, headerless file $1E5DC9), group 3 installs the lower motor before the upper one. With both active the first lethal contact selects phase 4. Its bit appears on the next receiver visit and its patch request four further visits later.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -68,6 +68,19 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `07:BAA3` | `F7 BA` | `07` | `07:BAF7` | `07:BAA2` | Receiver follow-up. |
 | `07:BAA6` | `28 D9 02` | encoded | `02:D928` | `07:BAA5` | Clear receiver header. |
 | `07:BAF1` | `11 C4 02` | encoded | `02:C411` | `07:BAF0` | Request foreground change. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:E02E` | `03602E` | `03:C84F` | 1 | 1 | 1 | 1 | Operand `06:E02B`, first byte index 3. Group 3 creates actor $1A. |
+| `06:E036` | `036036` | `03:C7D4` | 1 | 1 | 1 | 1 | Operand `06:E033`, first byte index 3. Two creation attempts in group 3. |
+| `06:E03E` | `03603E` | `03:C855` | 1 | 1 | 1 | 1 | Operand `06:E03B`, first byte index 3. First row 17. Add one remaining attempt to obtain row 18 on the first call. |
+| `06:E04F` | `03604F` | `03:C824`, `03:C829` | 1 | 4 | 2 + 2 | 4 | Operand `06:E043`, first byte index 12. Group 3 camera interval [2304,4608), in pixels. |
+| `06:E066` | `036066` | `03:C7E9` | 1 | 1 | 1 | 1 | Operand `06:E063`, first byte index 3. Cleanup scans for actor $1A. |
+| `06:BF61` | `033F61` | `07:B9FC`, `07:BA01`, `07:BA06`, `07:BAD4`, `07:BADD`, `07:BAED`, `07:BA16`, `07:BA7D`, `07:BA0B` | 2 | 16 | 2 + 2 + 2 + 2 + 2 + 1 + 1 + 2 + 2 | 32 | Operand `06:0000`, first byte index 48993. Rows 17 and 18. X/Y, box, patch deltas, foreground and effect selectors, destruction mask and second box. Index X is the whole 16-bit DBR-relative address. |
 
 ## Annotated 65C816 instructions
 
@@ -548,11 +561,20 @@ Test the stage mask and prepare the foreground patch.
 - `XSharp/Engine/Demos/X3TerrainStart.cs`
 - `XSharp/Engine/Entities/CameraEventSpawner.cs`
 - `XSharp.Tests/X3CameraSlotTests.cs`
+- `XSharp/Engine/Entities/Objects/Breakable.cs`
+- `XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs`
+- `XSharp/Engine/Entities/Entity.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `docs/parity/native-code/x3/x3-pool-f7a8-24.md`
+- `docs/parity/native-code/x3/x3-event-0e.md`
 
 ## Open questions
 
-- Static revision-specific evidence only. No new emulation. The code counts active controller calls. The first visible update, exact task order, simultaneous camera-band admissions and contact timing are not measured.
+- The original review was static. Subsequent CPU controls bound the stage 04 admission and contact clocks below. Simultaneous admissions at all camera bands and time of first display remain open.
 - CameraGroup.CanSpawnFromProximity compares Members and layout as well as the peer lifecycle. CameraGroup.OnThink retires named members. The native duplicate and enemy cleanup scans compare only ID after the occupancy and self filters. A reachable behavioral difference has not been demonstrated.
 - Only stage 6 has two different placed groups. Their ranges [1280,2048) and [4608,5376) are disjoint and their child IDs differ. Camera transfers and imported state may need separate testing.
 - The normal data bank is $06. No local selector or group bounds check occurs. All eight counts are nonzero. A zero count would wrap on the first decrement. ExportTerrainBlock rejects a zero mask, but the unplaced row 16 cannot establish a default package error.
 - The collision, foreground and effect services are bounded here by their inputs and return tests. The visual result and persistence across a complete stage reload are not established.
+- Regression. test_x3_current_motors.py loads stage 04 checkpoint 1 and runs the first three scene passes at X=2304. The controller at D=$1D28 persists on equality. Enemy D=$0D18 row 18 spawns first, D=$0D58 row 17 second, and the third pass reaches $03:C81A. In an isolated column crossing from 2175 to 2176 the same controller logic first chooses phase 4 on call three and removes both $1A slots on four. A leftward crossing from 2464 to 2463 retains both. This control sets D=$1D18 by omitting unrelated admissions.
+- Contact control. After the latter crossing the test admits type 2 ID $0E at marker 72 ($3C:DEA6, file $1E5EA6), sets camera (3776,1024) and executes $00:D96E through the event pass with DBR=$06. The supplied wet Frog and pilot start at (3888,1183). Mapped Dash on t1 and Shot on t14,t46 produce upper and lower lethal contacts at t41,t57. $07:BA80 sets $1FE0 to 1 at t42 then 3 at t58, before $39:BB61. The current link $7E:FB6A clears only at t58. Each $07:BA9F reaches $02:C411 and queues 104 bytes at t46 and t62 respectively. Omit either shot to retain the controller. This is a controlled battle after separate admissions, with queues drained between visits.
+- XSharp. docs/parity/native-x3-current-motors/README.md compares the actual Breakable and X3RideArmorShot visit order in isolated .NET captures at 62966228. Upper contact at horizontal separation 25 takes two visits longer to reduce HP to zero than on SNES. The historical Broken event occurs in the damage visit, one visit after the native bit in this case. At separation 24 the lower damage is late by one but Broken coincides with the bit. The fixture does not execute imported outputs or a whole stage.

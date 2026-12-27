@@ -1,0 +1,842 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs": "8d667e8e1517b9270aba5330176a9a0af6572f9a8fb64c4f3496a2586acb8e68",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolarSeeker.cs": "7e778d5e7c4b5800d3348bc69ea6617800284c4bc1555c014803e49152e07fef",
+    "XSharp.Enemies.X2/Assets/Enemies/SoleSolar.json": "9d510af908351b648214bab6cb8606bedbef9d8d295266579c5c725f5b410a9f",
+    "XSharp.Enemies.Common/EnemyDefinition.cs": "3c71c04bfcff272e6ed7acdebd75341c7f3e9b000e5a7f02da6c00a104d0d763",
+    "XSharp.Enemies.Common/ContentEnemy.cs": "a37dc015280666b15f7047f2fc4c531c5f2536debd2772e9a3b1e04034e402a2",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/Camera.cs": "173b5388726bf5652c67c7a5f9a8932e95c9bdbb6b7d7dc1771697624e882b39",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "tools/parity/test_x2_bank08_charge_switch.py": "a24734df8f00e744625a15ff85c93e19f8ba77651f0d1b117a158d142df503a4",
+    "XSharp.Tests/X2SoleSolarReviewTests.cs": "a345b30807cfe81b529fa9690d0eaae999eff311820ef2d20f9cf82dbd674510",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_solar_light.py": "a56a28715393b69b736c10f1853f9de002783eafdda75440e6e444466ff20c45",
+    "tools/parity/test_x2_solar_flight.py": "49f7038983779872355503903fe2a2e891b1c5bafa95cd0be71626ee732f0880",
+    "tools/parity/native_solar_flight.py": "ef15b7a2d31b26bb4077ea4c9f51864c7de5dd3c051f149b58150b5df4c9e106",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "solar-flight-8-0-0-0": {
+      "cpu": {
+        "retirement": 29,
+        "contact": 29,
+        "finalHP": 14,
+        "finalX256": 245080,
+        "finalY256": 224746,
+        "frames": [
+          32,
+          33
+        ]
+      },
+      "managed": {
+        "retirement": 201,
+        "contact": 31,
+        "finalHP": 14,
+        "finalX256": 245136,
+        "finalY256": 223452,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ],
+        "firstTouch": 30,
+        "firstRequest": 31
+      },
+      "compared": 29,
+      "differingFields": {
+        "hp": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "hp": {
+          "age": 29,
+          "cpu": 14,
+          "managed": 16
+        },
+        "active": {
+          "age": 29,
+          "cpu": 0,
+          "managed": 1
+        }
+      }
+    },
+    "solar-flight-8-0-0-1": {
+      "cpu": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245136,
+        "finalY256": 223452,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ]
+      },
+      "managed": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245136,
+        "finalY256": 223452,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 201,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-8-1-0-0": {
+      "cpu": {
+        "retirement": 29,
+        "contact": 29,
+        "finalHP": 14,
+        "finalX256": 218072,
+        "finalY256": 223564,
+        "frames": [
+          25,
+          26
+        ]
+      },
+      "managed": {
+        "retirement": 72,
+        "contact": 31,
+        "finalHP": 14,
+        "finalX256": 204740,
+        "finalY256": 229772,
+        "frames": [
+          25,
+          26,
+          27,
+          28,
+          52
+        ],
+        "firstTouch": 30,
+        "firstRequest": 31
+      },
+      "compared": 29,
+      "differingFields": {
+        "hp": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "hp": {
+          "age": 29,
+          "cpu": 14,
+          "managed": 16
+        },
+        "active": {
+          "age": 29,
+          "cpu": 0,
+          "managed": 1
+        }
+      }
+    },
+    "solar-flight-8-1-0-1": {
+      "cpu": {
+        "retirement": 72,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 204740,
+        "finalY256": 229772,
+        "frames": [
+          25,
+          26,
+          27,
+          28,
+          52
+        ]
+      },
+      "managed": {
+        "retirement": 72,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 204740,
+        "finalY256": 229772,
+        "frames": [
+          25,
+          26,
+          27,
+          28,
+          52
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 72,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-8-0-1-1": {
+      "cpu": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245548,
+        "finalY256": 224591,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ]
+      },
+      "managed": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245548,
+        "finalY256": 224591,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 201,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-8-0-2-1": {
+      "cpu": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245396,
+        "finalY256": 224000,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ]
+      },
+      "managed": {
+        "retirement": 201,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 245396,
+        "finalY256": 224000,
+        "frames": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          51,
+          52,
+          53,
+          54
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 201,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-7-0-0-0": {
+      "cpu": {
+        "retirement": 48,
+        "contact": 9,
+        "finalHP": 11,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 13,
+        "contact": 13,
+        "finalHP": 11,
+        "finalX256": 277504,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": 12,
+        "firstRequest": 13
+      },
+      "compared": 13,
+      "differingFields": {
+        "frame": 13,
+        "hp": 4,
+        "x256": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        },
+        "hp": {
+          "age": 9,
+          "cpu": 11,
+          "managed": 16
+        },
+        "x256": {
+          "age": 13,
+          "cpu": 278528,
+          "managed": 277504
+        },
+        "active": {
+          "age": 13,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "solar-flight-7-0-0-1": {
+      "cpu": {
+        "retirement": 48,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 48,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 48,
+      "differingFields": {
+        "frame": 48
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        }
+      }
+    },
+    "solar-flight-7-0-0-2": {
+      "cpu": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 364544,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 363520,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 97,
+      "differingFields": {
+        "frame": 97,
+        "x256": 1
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        },
+        "x256": {
+          "age": 97,
+          "cpu": 364544,
+          "managed": 363520
+        }
+      }
+    },
+    "solar-flight-7-0-1-0": {
+      "cpu": {
+        "retirement": 48,
+        "contact": 11,
+        "finalHP": 13,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 13,
+        "contact": 13,
+        "finalHP": 13,
+        "finalX256": 277504,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": 12,
+        "firstRequest": 13
+      },
+      "compared": 13,
+      "differingFields": {
+        "hp": 2,
+        "x256": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "hp": {
+          "age": 11,
+          "cpu": 13,
+          "managed": 16
+        },
+        "x256": {
+          "age": 13,
+          "cpu": 278528,
+          "managed": 277504
+        },
+        "active": {
+          "age": 13,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "solar-flight-7-0-1-1": {
+      "cpu": {
+        "retirement": 48,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 48,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 313344,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 48,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-7-0-1-2": {
+      "cpu": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 364544,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 363520,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 97,
+      "differingFields": {
+        "x256": 1
+      },
+      "firstDifference": {
+        "x256": {
+          "age": 97,
+          "cpu": 364544,
+          "managed": 363520
+        }
+      }
+    },
+    "solar-flight-7-1-0-0": {
+      "cpu": {
+        "retirement": 49,
+        "contact": 9,
+        "finalHP": 11,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 13,
+        "contact": 13,
+        "finalHP": 11,
+        "finalX256": 250880,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": 12,
+        "firstRequest": 13
+      },
+      "compared": 13,
+      "differingFields": {
+        "frame": 13,
+        "hp": 4,
+        "x256": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        },
+        "hp": {
+          "age": 9,
+          "cpu": 11,
+          "managed": 16
+        },
+        "x256": {
+          "age": 13,
+          "cpu": 249856,
+          "managed": 250880
+        },
+        "active": {
+          "age": 13,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "solar-flight-7-1-0-1": {
+      "cpu": {
+        "retirement": 49,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 49,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 49,
+      "differingFields": {
+        "frame": 49
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        }
+      }
+    },
+    "solar-flight-7-1-0-2": {
+      "cpu": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 163840,
+        "finalY256": 213760,
+        "frames": [
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "managed": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 164864,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 97,
+      "differingFields": {
+        "frame": 97,
+        "x256": 1
+      },
+      "firstDifference": {
+        "frame": {
+          "age": 1,
+          "cpu": 19,
+          "managed": 18
+        },
+        "x256": {
+          "age": 97,
+          "cpu": 163840,
+          "managed": 164864
+        }
+      }
+    },
+    "solar-flight-7-1-1-0": {
+      "cpu": {
+        "retirement": 49,
+        "contact": 11,
+        "finalHP": 13,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 13,
+        "contact": 13,
+        "finalHP": 13,
+        "finalX256": 250880,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": 12,
+        "firstRequest": 13
+      },
+      "compared": 13,
+      "differingFields": {
+        "hp": 2,
+        "x256": 1,
+        "active": 1
+      },
+      "firstDifference": {
+        "hp": {
+          "age": 11,
+          "cpu": 13,
+          "managed": 16
+        },
+        "x256": {
+          "age": 13,
+          "cpu": 249856,
+          "managed": 250880
+        },
+        "active": {
+          "age": 13,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "solar-flight-7-1-1-1": {
+      "cpu": {
+        "retirement": 49,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 49,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 214016,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 49,
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-flight-7-1-1-2": {
+      "cpu": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 163840,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ]
+      },
+      "managed": {
+        "retirement": 97,
+        "contact": null,
+        "finalHP": 16,
+        "finalX256": 164864,
+        "finalY256": 213760,
+        "frames": [
+          18
+        ],
+        "firstTouch": null,
+        "firstRequest": null
+      },
+      "compared": 97,
+      "differingFields": {
+        "x256": 1
+      },
+      "firstDifference": {
+        "x256": {
+          "age": 97,
+          "cpu": 163840,
+          "managed": 164864
+        }
+      }
+    }
+  }
+}

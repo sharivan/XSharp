@@ -1,0 +1,327 @@
+{
+  "id": "x3-shared-03ba33",
+  "game": "X3",
+  "title": "Checkpoint four and the first-update exception to the queued-work gate",
+  "summary": "$03:BA33 (headerless file offset $01BA33). The first fixed actor uses mode $14. The second uses mode $16 at $03:BA5E (headerless file $01BA5E). Both repeat only while $1F38 is zero, but only $16 bypasses the queued-work test when initializing. Both keep their header and skip even the placement call when bit 6 of $1FB2 is set. D=$0CC8, DBR=$06, M8/X8 on the incoming fixed-slot dispatch.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00abde.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03ba9d.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "tools/parity/test_x3_final_checkpoint.py",
+    "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
+    "EnemyExtractor/X3DynamicSpriteTiles.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the outer fixed dispatch for the two late entries.",
+      "notes": {
+        "03A822": "Load the mode as a byte offset.",
+        "03A824": "Read the target word in bank $03, regardless of the data bank."
+      }
+    },
+    {
+      "at": "03BA33",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Gate the first mode on every call.",
+      "notes": {
+        "03BA36": "BIT immediate tests bit 6 through Z.",
+        "03BA3A": "Suppressed. Preserve the header and initialization byte."
+      }
+    },
+    {
+      "at": "03BA3B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Mode $14 setup. Both paths continue at the queued-work load.",
+      "notes": {
+        "03BA3D": "Any nonzero +$02 is enough to skip setup.",
+        "03BA3F": "Increment once. The setup at $03:BAC4 and $03:BAC6 increments twice more.",
+        "03BA41": "Group $4A and descriptor $D6A8.",
+        "03BA44": "Enter after the first palette request at $03:BA9D. End with attributes $2C and contact pointer $B40E.",
+        "03BA49": "Install selector $50 before testing the work byte. The pending bit can survive this visit."
+      }
+    },
+    {
+      "at": "03BA4D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Common gate for initial and repeat calls in mode $14.",
+      "notes": {
+        "03BA50": "All nonzero values skip both calls below, including values 1 and 63.",
+        "03BA52": "Advance the script before testing for a pending transfer.",
+        "03BA56": "Consume the pending bit, if present, through the shared job producer.",
+        "03BA5A": "Refresh the placement byte even when work blocked the advance."
+      }
+    },
+    {
+      "at": "03BA5E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Gate the second mode on every call.",
+      "notes": {
+        "03BA61": "Same suppression test as $03:BA36.",
+        "03BA65": "Return before the initialization latch or placement service."
+      }
+    },
+    {
+      "at": "03BA66",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Mode $16 setup. The first visit always advances.",
+      "notes": {
+        "03BA68": "Only a repeat visit reaches the load at $03:BA8C.",
+        "03BA6A": "A single increment is followed by the two in the shared setup.",
+        "03BA6C": "Group $4A and descriptor $D6A8.",
+        "03BA6F": "First request with X=$0050 and Y=$00D0, then shared setup.",
+        "03BA72": "Force X16 again after the shared helper restored byte registers.",
+        "03BA7A": "Repeat the palette entry with X=$0020 and Y=$00D0.",
+        "03BA7E": "Only the accumulator is set to byte width. X and Y are still words.",
+        "03BA82": "Replace attributes with $26.",
+        "03BA86": "Install selector $5C with M8/X16.",
+        "03BA8A": "Bypass the queued-work load even if earlier work is pending."
+      }
+    },
+    {
+      "at": "03BA8C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Gate repeat visits with byte registers.",
+      "notes": {
+        "03BA8C": "Read this byte only when already initialized.",
+        "03BA8F": "Branch to the placement tail for every nonzero work count."
+      }
+    },
+    {
+      "at": "03BA91",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Advance, check transfer and refresh placement.",
+      "notes": {
+        "03BA91": "First visit M8/X16, later visits M8/X8. All three long calls retain their instruction lengths.",
+        "03BA95": "In the supplied first visit this adds 22 units of work and sixteen bytes of list records.",
+        "03BA99": "Both paths tail through the same placement call. The caller restores M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode offset selected by the two checkpoint admissions.",
+      "refs": [
+        "03A822"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initialization latch. Starts at zero, becomes 3 after shared setup. A nonzero value skips setup.",
+      "refs": [
+        "03BA3B",
+        "03BA3F",
+        "03BA66",
+        "03BA6A"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The first setup retains $2C. The second replaces it with $26.",
+      "refs": [
+        "03BA44",
+        "03BA82"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Pose duration byte. In mode $14 the first decrement takes 80 to 79 when the work byte is clear.",
+      "refs": [
+        "03BA49",
+        "03BA52",
+        "03BA91"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pose index and pending bit. A blocked first $14 visit holds $80 until a later advancement admits the transfer.",
+      "refs": [
+        "03BA49",
+        "03BA56",
+        "03BA95"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 6 blocks both actors, even their placement tests. It leaves activation and the latch intact.",
+      "refs": [
+        "03BA33",
+        "03BA5E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Shared work count. Any nonzero value blocks a repeat. Mode $16 bypasses this gate for its initial pass.",
+      "refs": [
+        "03BA4D",
+        "03BA8C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte cursor of the transfer list, independently of the work estimate.",
+      "refs": [
+        "03BA56",
+        "03BA95"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A83B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA33",
+      "use": "03A824",
+      "meaning": "Mode $14 admitted by $00:AC44."
+    },
+    {
+      "at": "03A83D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA5E",
+      "use": "03A824",
+      "meaning": "Mode $16 admitted by $00:AE09."
+    },
+    {
+      "at": "03BA42",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03BA41",
+      "meaning": "Group $4A and descriptor $D6A8."
+    },
+    {
+      "at": "03BA45",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAA9",
+      "use": "03BA44",
+      "meaning": "Enter after the first palette request at $03:BA9D. End with attributes $2C and contact pointer $B40E."
+    },
+    {
+      "at": "03BA4A",
+      "width": 3,
+      "target": "04B967",
+      "use": "03BA49",
+      "meaning": "Install selector $50 before testing the work byte. The pending bit can survive this visit."
+    },
+    {
+      "at": "03BA53",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03BA52",
+      "meaning": "Advance the script before testing for a pending transfer."
+    },
+    {
+      "at": "03BA57",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03BA56",
+      "meaning": "Consume the pending bit, if present, through the shared job producer."
+    },
+    {
+      "at": "03BA5B",
+      "width": 3,
+      "target": "02D636",
+      "use": "03BA5A",
+      "meaning": "Refresh the placement byte even when work blocked the advance."
+    },
+    {
+      "at": "03BA6D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03BA6C",
+      "meaning": "Group $4A and descriptor $D6A8."
+    },
+    {
+      "at": "03BA70",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAA9",
+      "use": "03BA6F",
+      "meaning": "First request with X=$0050 and Y=$00D0, then shared setup."
+    },
+    {
+      "at": "03BA7B",
+      "width": 3,
+      "target": "01804A",
+      "use": "03BA7A",
+      "meaning": "Repeat the palette entry with X=$0020 and Y=$00D0."
+    },
+    {
+      "at": "03BA87",
+      "width": 3,
+      "target": "04B967",
+      "use": "03BA86",
+      "meaning": "Install selector $5C with M8/X16."
+    },
+    {
+      "at": "03BA92",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03BA91",
+      "meaning": "First visit M8/X16, later visits M8/X8. All three long calls retain their instruction lengths."
+    },
+    {
+      "at": "03BA96",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03BA95",
+      "meaning": "In the supplied first visit this adds 22 units of work and sixteen bytes of list records."
+    },
+    {
+      "at": "03BA9A",
+      "width": 3,
+      "target": "02D636",
+      "use": "03BA99",
+      "meaning": "Both paths tail through the same placement call. The caller restores M8/X8."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_poses.py reuses the $00:ABDE setup of test_x3_final_checkpoint.py and separately supplies camera bound 264 at $00:ADE2. Stop before the second resource request at $00:B47A. These are CPU call boundaries. The two short cuts do not replay the entire checkpoint. Use the earlier scheduler studies for grant intervals.",
+    "The first setup leaves $1F38=9 and $A4=16. With this list pending the isolated $14 visit sets duration 80 and keeps +$17=$80. The next blocked visit preserves both. Drain through the copied consumer and the next fixed pass leaves duration 79, $1F38=25 and $A4=16. With a pre-drain, the same advance occurs on the first pass. In mode $16 the first visit instead adds 22 units of work even if a synthetic nine were already present. The next blocked visit preserves duration one. The first resumed advance loads duration two and appends 25 units of work.",
+    "In the separate service-pair control, omit the drain between the first two calls, then drain before the third. The observed ($1F38,$A4) pairs for $14 are (42,40), (42,40), (25,16). For $16 with a clear starting list they are (31,32), (65,56), (25,16). These include other callers of the queue. The first two $16 durations both equal one despite the second increase in total work.",
+    "XSharp. X3CapsuleDialogueNativeTaskTests models resource blocking with zero or 64. These fixed gates also hold for a value as low as one. A single busy flag sampled after setup on every visit would miss the first $16 advance. Verify the phase of the consumer relative to the fixed dispatch when comparing managed counters. The probe does not claim a native-frame schedule or a rendered match."
+  ]
+}

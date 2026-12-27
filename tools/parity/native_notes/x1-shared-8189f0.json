@@ -1,0 +1,256 @@
+{
+  "id": "x1-shared-8189f0",
+  "game": "X1",
+  "title": "Action $22 times the descending beam, terrain probe and landing",
+  "summary": "X1 USA 1.0. $81:89F0 maps to headerless file offset $0089F0. The normal phase-zero initializer at $81:81C7 writes action $22. A nonzero $1F7F replaces it with $44 before the first dispatch. $80:E689 reads checkpoint +3,+5 and +$1C for X, Y and the terrain delay. After the player update $81:9D66..9D6A skips $84:91BE while +$64 is nonzero, including on the setup visit. The count never blocks the test of previously saved contact in this action. $81:829C loads the action byte at +$02. The JMP at $81:829E reads a program-bank word without pushing a new address. D=$0BA8, DBR=$86, PBR=$81, M8, X8 and binary arithmetic. The player phase owns the RTS frame. Both widths are 8 on return. A, X, Y and arithmetic flags are scratch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "tools/parity/test_x1_spawn_delay.py",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "docs/parity/native-checkpoints/README.md",
+    "tools/parity/native_checkpoints.py",
+    "tools/parity/test_x1_player_stagger.py",
+    "tools/parity/test_x1_sigma_return.py",
+    "XSharp.Tests/LadderGapPhysicsTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81829E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link action $22 in the shared indexed jump.",
+      "notes": {
+        "81829E": "For X=$22 the jump reads the word at $81:82C3."
+      }
+    },
+    {
+      "at": "8189F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use even byte offsets into a three-word table. There is no bounds check.",
+      "notes": {
+        "8189F0": "X receives the step, independent of the countdown.",
+        "8189F2": "Jump through the word at $81:89F5 + X using PBR."
+      }
+    },
+    {
+      "at": "8189FB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Step 0 changes velocities and selects a script without integrating or decrementing.",
+      "notes": {
+        "8189FD": "The next visit enters step 2.",
+        "8189FF": "Clear both contact sources after the common player prologue sampled them.",
+        "818A03": "Use M16 with X8.",
+        "818A05": "Set the horizontal word to zero.",
+        "818A07": "Signed $F800 is -2048 in the upward-positive convention.",
+        "818A0A": "The integrator subtracts this value, so Y rises numerically by 8 pixels per call.",
+        "818A0C": "Return to M8.",
+        "818A10": "Submit CPU command $0E once.",
+        "818A16": "Load script $47. Its negative marker is irrelevant during descent."
+      }
+    },
+    {
+      "at": "818A1B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step 2 decrements only a nonzero count. The floor test is unconditional.",
+      "notes": {
+        "818A1D": "Z set preserves zero.",
+        "818A1F": "The later terrain pass sees the decremented byte in this same update.",
+        "818A21": "Read the snapshot of +$2B OR +$2C at $81:813C..8140.",
+        "818A23": "Immediate BIT sets Z from bit 2 and preserves N and V.",
+        "818A25": "Zero goes to the position integrator even if the count just reached zero.",
+        "818A29": "Select step 4 on prior support. Skip integration.",
+        "818A2B": "Force the count to zero, even when +$2C supplied early support.",
+        "818A2F": "Initialize script $48 without advancing it here."
+      }
+    },
+    {
+      "at": "818A34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step 2 without prior support.",
+      "notes": {
+        "818A34": "Add signed VX to +$04..06 and subtract signed VY from +$07..09. No gravity or script tick."
+      }
+    },
+    {
+      "at": "818A39",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step 4 looks at the pre-tick marker and ignores current terrain.",
+      "notes": {
+        "818A39": "N receives bit 7 of the current marker.",
+        "818A3B": "Advance only when the old marker is nonnegative.",
+        "818A3D": "Tail to $81:95CC. SEP #$30 then clear +$55, +$2F, +$02 and +$03. Velocity is unchanged."
+      }
+    },
+    {
+      "at": "818A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal step 4.",
+      "notes": {
+        "818A40": "A terminal marker produced now cannot complete the action until the next call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action selector. $22 for the ordinary route. Zero after the marker return.",
+      "refs": [
+        "81829E",
+        "818A3D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step offset 0, 2 or 4.",
+      "refs": [
+        "8189F0",
+        "8189FD",
+        "818A29"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 1/256 pixel units, fraction first. The late terrain pass can correct the integer position.",
+      "refs": [
+        "818A34"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 of the current script marker. Only step 4 reads it here.",
+      "refs": [
+        "818A39",
+        "818A3B",
+        "818A40"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script delay. The last landing marker reports $FF at first observation.",
+      "refs": [
+        "818A2F",
+        "818A40"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity cleared on setup.",
+      "refs": [
+        "818A05",
+        "818A34"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity. Up is positive. The tests observe -2048 through release.",
+      "refs": [
+        "818A0A",
+        "818A34",
+        "818A3D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Separate contact bytes. The prologue ORs these into +$5E before the action.",
+      "refs": [
+        "8189FF",
+        "818A01",
+        "818A21"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot before integration. Bit 2 enters the landing pose.",
+      "refs": [
+        "818A21",
+        "818A23",
+        "818A25"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Countdown loaded from the checkpoint. It governs the subsequent terrain test.",
+      "refs": [
+        "818A1B",
+        "818A1F",
+        "818A2B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182C3",
+      "width": 2,
+      "bank": "81",
+      "target": "8189F0",
+      "use": "81829E",
+      "meaning": "Player action $22."
+    },
+    {
+      "at": "8189F5",
+      "width": 2,
+      "bank": "81",
+      "target": "8189FB",
+      "use": "8189F2",
+      "meaning": "Step 0. Initialize the descending beam."
+    },
+    {
+      "at": "8189F7",
+      "width": 2,
+      "bank": "81",
+      "target": "818A1B",
+      "use": "8189F2",
+      "meaning": "Step 2. Count and test the saved terrain bit."
+    },
+    {
+      "at": "8189F9",
+      "width": 2,
+      "bank": "81",
+      "target": "818A39",
+      "use": "8189F2",
+      "meaning": "Step 4. Wait for the next visit after the terminal marker."
+    }
+  ],
+  "gaps": [
+    "test_x1_spawn_delay starts a selected physical record with its foreground and camera. It stops phase zero before $81:8246 and tests the phase-two handler on a separate CPU with the resulting WRAM. For each visit supply the preceding integer coordinates, logic clock and empty queues. Run the player fragment $81:8136 up to $81:8167, the terrain pass $80:D274 up to $80:D285 and the camera at $80:DDF1. Actor slots, runtime map edits, device reads and visual presentation are outside the measurement.",
+    "Use --complete for all 43 physical entries under the ordinary route. This includes 00/2 and 05/2, which are absent from the default Sandbox list. The 44th record, 00/3, is covered separately with $1F7F=1 as in test_x1_sigma_return. The ordinary test does not assert that every checkpoint is reachable by normal play.",
+    "At t0 initialize the beam. Call the first floor-bit visit C. Stage 00 CP0 has delay 14 and C=14 at Y=367. Stage 01 CP0 has delay 18, C=20 at Y=415 and first terrain call at t18. Longer falls 01/1, 05/1 and 08/1 reach C=54,82,84 with final camera tops 543,527,768. In all ordinary tests the first correction leaves Y at origin + 8*C - 1. Script $48 starts on C+1, the sign bit first appears on C+8 and action zero is stored on C+9. No player steering or moving support is supplied.",
+    "Force +$64 to zero before t0 and 17 records land earlier. Thirteen of these already touch a solid at t0. As a separate control inject +$2C bit 2 on step 2 with 18 remaining. This enters step 4 without moving and unlocks terrain immediately. This proves the gate order without asserting a natural early-contact producer.",
+    "Player.cs uses LatchTeleportContact for the strict X1 profile. It decrements before the current sweep and reads WasLanded for the pose transition. Ordinary X1 keeps checks disabled on the update that reduces the count to zero, then tests support. LadderGapPhysicsTests includes the CP0 floors of 00, 06 and 07. Compare also 06/1, where the eighth step must land at Y=831, and 06/2, where the old foot exits a solid at that same step. A material-zero Map and an absent Map can take different paths through GetMapFrom. Do not infer a package discrepancy from a sparse synthetic layout."
+  ]
+}

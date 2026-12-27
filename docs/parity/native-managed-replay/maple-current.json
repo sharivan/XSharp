@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 15,
+  "changed": 0,
+  "families": {
+    "croaker_volley": {
+      "cases": 12,
+      "fixtureSha256": "6631d193c46dbd8e454916f43992836c7e09f70b3318d52b78a42f20e65b74cc",
+      "recordedSha256": "b98cd4d75ae11d399be6e576aa6f2f22edf99be4065efec03b0332ea409dd963",
+      "measuredSha256": "b98cd4d75ae11d399be6e576aa6f2f22edf99be4065efec03b0332ea409dd963",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "croaker_retreat": {
+      "cases": 3,
+      "fixtureSha256": "62d3fbb726b008c169c91d94404357c6312f2175fc34b6d18459b34593d47ae8",
+      "recordedSha256": "c820656fd3f4e2df1d738f2f8dd1a58b6ab535dc014092ce910cedd8796955c3",
+      "measuredSha256": "c820656fd3f4e2df1d738f2f8dd1a58b6ab535dc014092ce910cedd8796955c3",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

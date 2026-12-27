@@ -13,11 +13,13 @@
     "docs/parity/native-code/x2/x2-service-7e219d.md",
     "docs/parity/native-code/x2/x2-interrupts.md",
     "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
-    "tools/parity/test_x2_bank00_select.py"
+    "tools/parity/test_x2_bank00_select.py",
+    "tools/parity/native_select_packets.py",
+    "tools/parity/test_x3_select_packets.py"
   ],
   "gaps": [
     "Direct probes run all ten contiguous ROM pointers with both values of bit seven and a nonzero initial cursor. Group lengths including headers are 64,96,58,44,64,22,64,40,46,46. Template two is verified independently. No request for it was found in this phase. The template at $06:99A0 begins immediately after the tenth pointer. A forced fifth variant request reads the first two template bytes as another address.",
-    "The $00:8669 helper expands words. This routine takes lengths in bytes and retains every source byte regardless of selector bit seven. A malformed cursor or source can wrap either byte index. X2NormalNmiWorkPlanner accounts for the separate $7E:F000 inline path. The real $7E:227F reader is exercised after the stage-select groups. The probes do not model device transfers or establish that an arbitrary append fits."
+    "The $00:8669 helper expands words. This routine takes lengths in bytes and retains every source byte regardless of selector bit seven. A malformed cursor or source can wrap either byte index. X2NormalNmiWorkPlanner accounts for the separate $7E:F000 inline path. The real $7E:227F reader is exercised after the stage-select groups. The probes do not model device transfers or establish that an arbitrary append fits. In docs/parity/native-select-packets, six directly invoked lists total 256 bytes and publish zero. Their 26 requests all run in the separate word-cursor control, matching the planner's tile count. No screen path combining those six calls is known."
   ],
   "blocks": [
     {

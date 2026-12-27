@@ -5,12 +5,17 @@
     "docs/bosses/X3.md",
     "docs/parity/native-code/x3/x3-proximity.md",
     "EnemyExtractor/RomImage.cs",
-    "MegaEDXCore/MegaEDX/MMXCore.cs"
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "tools/parity/test_x3_rex_events.py",
+    "tools/parity/test_x3_bank03_successors.py"
   ],
   "gaps": [
     "The boss name follows the X3 boss inventory and its verified $51 bridge. No independent in-game name is assigned to $3E. Static placement and the allocation path do not establish successful creation in a live encounter.",
     "The span addresses assume ordinary DB=$06 except where the patch reader explicitly selects $05. The shared byte is updated independently by each admitted child. No assumption is made that all three start together or every allocation succeeds.",
-    "The external source and timing of $1F5F bit 1, the consumer of $09FA, visible transfer timing and any owner-slot reuse before a child's next check are unresolved. The child's owner check tests activity and mode without comparing ID."
+    "The consumer of $09FA, visible transfer timing and owner-slot reuse before the next check remain unresolved. The child tests activity and mode without comparing ID.",
+    "The fixed actor supplies $1F5F bit 1 in two places. See x3-shared-03b0dc and test_x3_rex_window.py. On transition of its word from one to zero, $03:B193 writes 2 even while $51 is active. Independently $03:B1A5 writes 2 for an inactive body. The ordinary short test puts the last count and a zero control before an otherwise identical actor pass.",
+    "In the longer --complete projection with stage $0A event 45, all four companions lose 473 updates while the fixed actor restricts the scan. After the sixth publication at t2273 the shared value is 3. At t2434 the fixed expiry precedes $3C:B47D, then all three children see mode 4 before decrement. At t2435 all four retire with each child still 140 visits from the next publication. The nine-request sequence assumes uninterrupted service and no stop signal."
   ],
   "id": "x3-actor-3e",
   "game": "X3",

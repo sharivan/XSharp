@@ -1,6 +1,6 @@
 # X3 — Event $51 patrol, attack branches and timed room companion
 
-X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The local catalog identifies $51 as REX-2000. The single default type-3 placement in stage $0A is record 45, subtype 0, flags 4, at (2688,672) in 10.xlevel. Initialization replaces the integer coordinates with camera X + 288 and Y + 160. The 32 HP body patrols at half a pixel per dispatch and selects different attack sequences according to player X. A separate $3E actor with 48 HP requests three timed records. Each writes the same $1F58 byte, independently counting down from nine in intervals of 300 active calls. Values below four suspend body actions and pose advance. Value two forces defeat on the zero weapon-result path, even with positive body HP. Small effect $29 and projectile $29 use different tables, slots and owner links. No dedicated $51 binding was found in the reviewed X3 module and roster.
+X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The local catalog identifies $51 as REX-2000. The single default type-3 placement in stage $0A is record 45, subtype 0, flags 4, at (2688,672) in 10.xlevel. Initialization replaces the integer coordinates with camera X + 288 and Y + 160. The 32 HP body patrols at half a pixel per dispatch and selects different attack sequences according to player X. A separate $3E actor with 48 HP requests three timed records. Each writes the same $1F58 byte, independently counting down from nine in intervals of 300 active calls. Values below four suspend body actions and pose advance. Value two forces defeat on the zero weapon-result path, even with positive body HP. Small effect $29 and projectile $29 use different tables, slots and owner links. No dedicated $51 binding was found in the reviewed X3 module and roster. The $30 movement mask is sampled before advancing the current animation. The approach and patrol use $3C:CD75 (headerless offset $1E4D75). The stage $0A marker at $3C:F34A (file $1E734A) is admitted by the original reader in the controlled enemy sweep below.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -41,6 +41,9 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Bank $7F | $CD98 | 4 | Saved left and right camera bound words. | `3C:CA46`, `3C:CA4D`, `3C:CD60` |
 | Enemy data bank $06 | $C6C5 | 6 | Three word X coordinates at stride two, indexed by variant minus one. | `3C:B3DF` |
 | Enemy data bank $06 | $E18E | 128 | Signed X and positive-up Y speed pairs, four bytes per direction for 32 indices. | `08:B6B6`, `08:B6BB`, `08:B764`, `08:B769` |
+| Enemy $51 direct page | +$13 | 1 | Animation budget. The approach starts at eight. The combat tail advances only for $1F58 at least four. | `3C:CAAB`, `3C:CAD4`, `3C:CB9A`, `3C:CB9C` |
+| Low WRAM | $09D3 | 1 | Even ring position consumed by $01:802B. The isolated control starts at $1E and wraps to zero on a command. | `3C:CD8B`, `3C:B4A9` |
+| Low WRAM | $09DD | 2 | Unsigned player X after the solid contact call. A supplied equal X can move left first. | `3C:CB37`, `3C:CC34`, `3C:CC37` |
 
 ## Pointers
 
@@ -107,6 +110,22 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `3C:B3BD` | `D2 B4` | `3C` | `3C:B4D2` | `3C:B3BC` | Direct JSR into the reviewed controller or helper. |
 | `3C:B3C2` | `D2 B4` | `3C` | `3C:B4D2` | `3C:B3C1` | Direct JSR into the reviewed controller or helper. |
 | `3C:B4A2` | `F1 B4` | `3C` | `3C:B4F1` | `3C:B4A1` | Direct JSR into the reviewed controller or helper. |
+| `3C:CAB4` | `75 CD` | `3C` | `3C:CD75` | `3C:CAB3` | Approach feedback before checking camera X. |
+| `3C:CBD5` | `75 CD` | `3C` | `3C:CD75` | `3C:CBD4` | Patrol feedback before testing the turn boundary. |
+| `3C:CD8C` | `2B 80 01` | encoded | `01:802B` | `3C:CD8B` | CPU ring request with zero argument. No device consumption is assumed. |
+| `3C:CC26` | `2B 80 01` | encoded | `01:802B` | `3C:CC25` | CPU ring request with zero argument. No device consumption is assumed. |
+| `3C:CC7D` | `2B 80 01` | encoded | `01:802B` | `3C:CC7C` | CPU ring request with zero argument. No device consumption is assumed. |
+| `3C:CCB5` | `2B 80 01` | encoded | `01:802B` | `3C:CCB4` | CPU ring request with zero argument. No device consumption is assumed. |
+| `3C:CCD5` | `2B 80 01` | encoded | `01:802B` | `3C:CCD4` | CPU ring request with zero argument. No device consumption is assumed. |
+| `3C:B4AA` | `2B 80 01` | encoded | `01:802B` | `3C:B4A9` | CPU ring request with zero argument. No device consumption is assumed. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:C6C5` | `0346C5` | `3C:B3DF` | 3 | 2 | 2 | 6 | Y is twice child parameter minus two. The timer origins are X=2656, 2816 and 2976 in parameter order. |
 
 ## Annotated 65C816 instructions
 
@@ -781,14 +800,33 @@ Compare the movement marker with its cached value.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-3C:CD75   8   8   LDA $0F
+3C:CD75   8   8   LDA $0F           ; JSR from $CAB3 on approach and $CBD4 during patrol. A, X and Y are bytes on the observed paths.
 3C:CD77   8   8   AND #$30
-3C:CD79   8   8   CMP $36           ; Compare only bits 4 and 5 to the cached byte.
+3C:CD79   8   8   CMP $36           ; Compare masked flags against the full saved byte. C records unsigned masked flags >= the prior byte.
 3C:CD7B   8   8   BEQ $3C:CD95      ; Unchanged returns immediately.
 3C:CD7D   8   8   AND #$30
 3C:CD7F   8   8   BEQ $3C:CD93      ; Zero clears the cache without a notification.
 3C:CD81   8   8   BIT #$10
 3C:CD83   8   8   BNE $3C:CD89      ; Bit 4 selects between the two nonzero notifications.
+```
+
+### 3C:CD85
+
+Mask $20 is the only changed nonzero combination without bit 4. D is the $51 slot and DBR=$06 on both measured callers.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+3C:CD85   8   8   LDA #$32          ; Load command $32. Bits outside $30, including pose completion, do not participate.
+3C:CD87   8   8   BRA $3C:CD8B      ; Skip the other selector. The JSL enqueues a CPU command and a zero argument.
+```
+
+### 3C:CD89
+
+Any changed mask with bit 4 takes priority.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+3C:CD89   8   8   LDA #$33          ; Load command $33 for $10 or $30. The combined value is an isolated input in the test.
 ```
 
 ### 3C:CD8B
@@ -797,11 +835,11 @@ Cache the marker after notification.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-3C:CD8B   8   8   JSL $01802B
+3C:CD8B   8   8   JSL $01802B       ; Write a pair at $09A2 plus $09D3. Advance the cursor by two modulo 32. The routine restores X, Y and the original widths.
 3C:CD8F   8   8   LDA $0F           ; Sample the flags again.
 3C:CD91   8   8   AND #$30
 3C:CD93   8   8   STA $36           ; Save the masked result.
-3C:CD95   8   8   RTS
+3C:CD95   8   8   RTS               ; Return with A=masked flags. Z is set on equality or clearing to zero. Changed nonzero returns Z clear. The comparison carry survives.
 ```
 
 ### 3C:CD96
@@ -1606,11 +1644,22 @@ Release the steering shot.
 - `docs/parity/native-code/x3/x3-boss-damage.md`
 - `docs/parity/native-code/x3/x3-buster-hit.md`
 - `docs/parity/native-code/x3/x3-service-00b1dc.md`
+- `docs/parity/native-code/x3/x3-actor-3e.md`
+- `docs/parity/native-code/x3/x3-service-01802b.md`
+- `docs/parity/native-code/x3/x3-shared-13c0b2.md`
+- `docs/parity/native-code/x3/x3-shared-03bb11.md`
+- `tools/parity/test_x3_rex_events.py`
+- `tools/parity/test_x3_bank03_successors.py`
 
 ## Open questions
 
-- This is a static review of the local revision and packaged placement. No live run establishes event activation, simultaneous allocation, the visual identity of individual parts or exact update order.
+- test_x3_rex_events.py crosses from camera (2431,512) to (2432,512) through $00:DD75 and $00:DE3A. Slot $0D18 has a $FAE3 marker link and the body replaces its position with (2720,672). The parent $3E enters at $0D58 and parameters 1..3 at $0D98, $0DD8 and $0E18 all publish 9 on t0. Reserving only zero or one free slot beyond $51 leaves $1F58 untouched. Releasing slots after the first attempt does not trigger a retry on t1. A synthetic earlier free slot delays initialization of the parent to t1.
 - The $3E timer children overwrite a single shared byte. Their writes are not additive. Under uninterrupted service a child publishes three at 1800 calls and two at 2100. Missing slots, early removal or another writer can change what the boss sees. A complete failure to allocate all three leaves this path without an initial nine write.
-- The attack paths test flags at +$0F. Their occurrence times depend on animation scripts outside this review. The four-count path counts completed cycles, not four game frames.
+- The controlled enemy scan advances camera X by one up to 2656 and supplies standing X at (2576,671). The approach marker at the end of t40 is $25. Its first command $32 occurs on t41. The next changes issue $33 on t65 and $32 on t105. On t107 the new X=2666 is below scroll+128=2667. Visit 108 performs the handoff and 109 selects patrol. Only positions, CPU states and command selectors are tested.
 - Data at $EA83, $C6C5, $DAD0 and $E18E assumes the ordinary enemy data-bank mapping to $06 or $86. The code stores both original camera bounds but the reviewed release path writes only the saved right bound plus 256. A later restoration of the left bound is unconfirmed.
 - The controller, generic contact helpers and linked actors are distinct. The exact scene effect of special weapon modes, the separate setup service and map writes still requires runtime corroboration.
+- With --complete, the first shot request is on t480. On t484 the supplied X coordinates 2847, 2848 and 2849 become 2841, 2842 and 2855 before $CC37 with body X=2848. The first two select 120 and the third selects four. The direct substate control retains equality and selects four. In the right-side fork the four attempts are on t496, 512, 528 and 544. The left path attempts seven more between t516 and t612 inclusive, spaced by 16. The later t660 attempt still sets its latch with all eight projectile slots held.
+- In the same uninterrupted enemy-only sweep, $51 reads the old count before all three children write 3 on t1800. From 1801 through 2100 it skips both action and pose progression while still checking weapons. The three children write 2 on t2100. On t2101 the zero-result branch enters defeat with 32 HP. The 120-count phase starts on t2102. With $1FB2 bit 6 clear, t2222 releases the body and changes the right camera bound from $0A60 to $0B60 while the companions are still active.
+- Use the early countdown intervention in the ordinary test only as a branch control. The longer case keeps the original timer progression. It does not run projectile, effect, player or camera controllers. Capacity pressure and X placement are test conditions. Actual map controls, frame timing, sound and simultaneous spawns remain unverified. No dedicated REX-2000 controller or $51 registration was found in the reviewed XSharp X3 roster and boss module.
+- Including the fixed actor changes that clock. See x3-shared-03b0dc and test_x3_rex_window.py --complete. After the same t108 handoff, $1F27 restricts actor processing on t109..581. The three writers reach 3 on t2273. Before they can post 2, the word expiry at $03:B193 signals removal on t2434. They retire on t2435. The linked body stays active with shared count 3 through t2697.
+- Control only. Alter the fixed word from one to zero just before the t2434 poll to bypass the transition. The children can publish 2 on t2573, the body enters defeat on t2574 and clears at t2695, exactly 473 visits later than in the earlier enemy-only test. On t2696 the fixed actor observes the inactive link and the player reaches action $66, step 4. The two controls do not establish the timing of a live defeat with weapons.

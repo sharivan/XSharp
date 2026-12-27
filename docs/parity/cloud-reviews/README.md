@@ -1,5 +1,12 @@
 # Shared routines to review after the December 26 handoff
 
+Start with the [December 27 research handoff in Portuguese](research-handoff.md)
+for the results, unresolved questions and checks to run after the pause.
+The [study catalog](studies.md) and the routine indexes for [X1](routine-index-x1.md),
+[X2](routine-index-x2.md) and [X3](routine-index-x3.md) link each listing to
+its limitations and execution evidence. See the [59 controller and tool checks](engine-checks.md)
+for the original cases alongside the Windows response at that checkpoint.
+
 The [review ledger](status.md) records the current result for every assignment.
 For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
 and [machine-readable cases](engine-findings.json).
@@ -109,6 +116,58 @@ For X3 see the [stage 12 transfer history](../native-code/x3/x3-service-00b1dc.m
 See the [X1 ceiling and drop controls](../native-mandrill-climb/README.md),
 [X2 terrain restoration](../native-slidame-exit/README.md) and
 [X3 stage previews](../native-code/x3/x3-shared-00bf32.md).
+
+The [Mandrill ice trial](../native-mandrill-ice/README.md) and the
+[Slidame final hit](../native-slidame-defeat/README.md) trace the damage pass.
+See also the [X3 capsule entry](../native-x3-capsule-contact/README.md),
+[pause transfer](../native-code/x3/x3-shared-00cc03.md) and [REX-2000 timers](../native-code/x3/x3-actor-51.md).
+
+The [damage table audit](../native-damage-rows/README.md) separates actor reads
+from injected indices. See the [X2 wall kick](../native-slidame-kick/README.md),
+[X3 projectile cleanup](../native-x3-hornet-cleanup/README.md),
+[live menu timing](../native-x3-pause-staging/README.md) and the
+[clock comparison](../native-x3-pause-clock/README.md).
+
+The X2 Croaker Hopper tests trace [admission with weather effects](../native-croaker-weather/README.md)
+and [the two jump sequences](../native-croaker-hop/README.md).
+
+The [Flame Mammoth control](../native-mammoth-stun/README.md) isolates the
+duration of landing stun. See also the [X2 companion toss](../native-croaker-toss/README.md)
+and the X3 [port lists](../native-kurageil-ports/README.md),
+[display timing](../native-kurageil-display/README.md) and
+[controller cleanup](../native-kurageil-cleanup/README.md).
+
+The [Croaker Hopper volley](../native-croaker-volley/README.md) tracks
+fractional positions at the next throw. The companion's
+[return and retreat](../native-croaker-retreat/README.md) also track when
+contact and draw requests stop.
+
+See [X2 charge timing](../native-croaker-hit/README.md),
+[damage inside weapon contact callbacks](../native-croaker-callbacks/README.md) and the
+[X3 contact and terrain samples](../native-column-contacts/README.md)
+for the three falling columns and the suspended Hangerter.
+
+Check [X1 checkpoint support](../native-spawn-delay/README.md),
+[X2 Sole Solar's light response](../native-solar-light/README.md)
+and [X3 Hangerter release](../native-hangerter-contact/README.md).
+
+The [X2 rider transport test](../native-solar-rider/README.md) and
+[Sole Solar slot controls](../native-solar-slots/README.md) isolate
+two sources of differences. The [retained X3 routines](../native-code/x3/x3-shared-01ed81.md)
+compare direct calls with two ordinary slot scans.
+
+Compare [Sole Solar's projectile paths](../native-solar-flight/README.md)
+and [Frog contact against both motors](../native-x3-current-motors/README.md)
+with the [X1 tail and defeat sequence](../native-code/x1/x1-shared-82c7ce.md).
+
+See [capsule admission](../native-capsule-admission/README.md),
+[Strike Chain receiver order](../native-solar-chain/README.md) and
+[the two transfer queues](../native-select-packets/README.md).
+Use [the paired builds](../native-contact-revisions/README.md) to separate
+older observations from changes to the Windows engine.
+The [X3 Stage Select trials](../native-x3-select-tasks/README.md)
+track the screen task across each interrupt.
+
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

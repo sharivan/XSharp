@@ -1,0 +1,1055 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperProjectile.cs": "98094e5c0146577180b4bcc25d56590540967674223ebe39dd02c49b47b6993a",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs": "830704c17e819ba4caee1b2359066027293e23817648d2a52ded45308f1e9cd0",
+    "XSharp.Enemies.X2/Factories.cs": "853f2fd5f5bbf8c2d271434d9e7967c223dc4cf2a9f550bbe2d4e955ce3209b3",
+    "XSharp.Enemies.X2/X2ActorCulling.cs": "f2b99db7aa3733a012ff2d185955aff86491c84dd5278b200e16d4bbeebc6317",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs": "2924abe3c38a4a1110e71f1f8f42359314d6090d57b2da33c3121ddb21460665",
+    "XSharpShared/Engine/Parity/SnesObjectSlotPool.cs": "45d123b835d0abd974e96991dfb1432e48ab71010428fb4677690e9357591e47",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp.Tests/X2CameraEnemyPoolTests.cs": "87e963388867ab058595702de0d7ab6aba64272b2ae8e68a05bf86c40eda08d5",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_croaker_toss.py": "bfe8e738ce1ed8f761cf23089ec30851d25aea62ba43c229ace34312838993e2",
+    "tools/parity/test_x2_croaker_volley.py": "6cf5d579e6aa38b0d15816bb7b04face6dc5901d1ff519e4e699d0f362e4afb4",
+    "tools/parity/native_croaker_volley.py": "ba748be9a14c6ce99e2df87aae0c621820225618422b437d10a2357951079a3c",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-volley--1-254-0-0": {
+      "visits": 138,
+      "nativeLaunch": [
+        3,
+        240
+      ],
+      "managedLaunch": [
+        3,
+        254
+      ],
+      "differentVisits": 100,
+      "differingFields": {
+        "free": 100,
+        "x0": 3,
+        "y0": 3,
+        "x1": 3,
+        "y1": 3
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 240,
+          "managed": 254
+        },
+        "x0": {
+          "visit": 222,
+          "cpu": 110816,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 222,
+          "cpu": 240288,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 222,
+          "cpu": 110752,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 222,
+          "cpu": 240256,
+          "managed": 240128
+        }
+      }
+    },
+    "croaker-volley--1-254-0-1": {
+      "visits": 98,
+      "nativeLaunch": [
+        3,
+        240
+      ],
+      "managedLaunch": [
+        3,
+        254
+      ],
+      "differentVisits": 97,
+      "differingFields": {
+        "free": 97,
+        "draw0": 15,
+        "draw1": 15,
+        "draw2": 15
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 240,
+          "managed": 254
+        },
+        "draw0": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        },
+        "draw1": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        },
+        "draw2": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-volley--1-0-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        0,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        0
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "vx0": 98,
+        "vy0": 98,
+        "x0": 98,
+        "y0": 98,
+        "timer0": 98,
+        "alive0": 98,
+        "vx1": 98,
+        "vy1": 98,
+        "x1": 98,
+        "y1": 98,
+        "timer1": 98,
+        "alive1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw0": 95,
+        "draw1": 95,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 3
+        },
+        "vx0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -195
+        },
+        "vy0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -473
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -425
+        },
+        "vy1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -284
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw0": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw1": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley--1-16-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        1,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        16
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "vx1": 98,
+        "vy1": 98,
+        "x1": 98,
+        "y1": 98,
+        "timer1": 98,
+        "alive1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw1": 95,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 1,
+          "managed": 3
+        },
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 16
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110672,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240304,
+          "managed": 240128
+        },
+        "vx1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -425
+        },
+        "vy1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -284
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw1": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley--1-66-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        2,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        66
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "x1": 98,
+        "y1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 2,
+          "managed": 3
+        },
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 66
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110624,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240352,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": 110704,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": 240272,
+          "managed": 240128
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley--1-146-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        3,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        146
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "x1": 98,
+        "y1": 98,
+        "x2": 98,
+        "y2": 98
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 146
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110624,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240352,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": 110672,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": 240304,
+          "managed": 240128
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": 110720,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": 240256,
+          "managed": 240128
+        }
+      }
+    },
+    "croaker-volley-1-254-0-0": {
+      "visits": 138,
+      "nativeLaunch": [
+        3,
+        240
+      ],
+      "managedLaunch": [
+        3,
+        254
+      ],
+      "differentVisits": 100,
+      "differingFields": {
+        "free": 100,
+        "x0": 3,
+        "y0": 3,
+        "x1": 3,
+        "y1": 3
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 240,
+          "managed": 254
+        },
+        "x0": {
+          "visit": 222,
+          "cpu": 110624,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 222,
+          "cpu": 240288,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 222,
+          "cpu": 110688,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 222,
+          "cpu": 240256,
+          "managed": 240128
+        }
+      }
+    },
+    "croaker-volley-1-254-0-1": {
+      "visits": 98,
+      "nativeLaunch": [
+        3,
+        240
+      ],
+      "managedLaunch": [
+        3,
+        254
+      ],
+      "differentVisits": 97,
+      "differingFields": {
+        "free": 97,
+        "draw0": 15,
+        "draw1": 15,
+        "draw2": 15
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 240,
+          "managed": 254
+        },
+        "draw0": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        },
+        "draw1": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        },
+        "draw2": {
+          "visit": 169,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-volley-1-0-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        0,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        0
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "vx0": 98,
+        "vy0": 98,
+        "x0": 98,
+        "y0": 98,
+        "timer0": 98,
+        "alive0": 98,
+        "vx1": 98,
+        "vy1": 98,
+        "x1": 98,
+        "y1": 98,
+        "timer1": 98,
+        "alive1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw0": 95,
+        "draw1": 95,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 3
+        },
+        "vx0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 195
+        },
+        "vy0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -473
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive0": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 425
+        },
+        "vy1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -284
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw0": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw1": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley-1-16-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        1,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        16
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "vx1": 98,
+        "vy1": 98,
+        "x1": 98,
+        "y1": 98,
+        "timer1": 98,
+        "alive1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw1": 95,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 1,
+          "managed": 3
+        },
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 16
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110672,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240304,
+          "managed": 240128
+        },
+        "vx1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 425
+        },
+        "vy1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": -284
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive1": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw1": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley-1-66-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        2,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        66
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "admitted": 98,
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "x1": 98,
+        "y1": 98,
+        "vx2": 98,
+        "vy2": 98,
+        "x2": 98,
+        "y2": 98,
+        "timer2": 98,
+        "alive2": 98,
+        "draw2": 95
+      },
+      "firstDifference": {
+        "admitted": {
+          "visit": 87,
+          "cpu": 2,
+          "managed": 3
+        },
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 66
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110624,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240352,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": 110704,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": 240272,
+          "managed": 240128
+        },
+        "vx2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 512
+        },
+        "vy2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 240128
+        },
+        "timer2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 0
+        },
+        "alive2": {
+          "visit": 87,
+          "cpu": -1,
+          "managed": 1
+        },
+        "draw2": {
+          "visit": 89,
+          "cpu": -1,
+          "managed": 1
+        }
+      }
+    },
+    "croaker-volley-1-146-1-0": {
+      "visits": 98,
+      "nativeLaunch": [
+        3,
+        0
+      ],
+      "managedLaunch": [
+        3,
+        146
+      ],
+      "differentVisits": 98,
+      "differingFields": {
+        "free": 97,
+        "x0": 98,
+        "y0": 98,
+        "x1": 98,
+        "y1": 98,
+        "x2": 98,
+        "y2": 98
+      },
+      "firstDifference": {
+        "free": {
+          "visit": 87,
+          "cpu": 0,
+          "managed": 146
+        },
+        "x0": {
+          "visit": 87,
+          "cpu": 110624,
+          "managed": 110592
+        },
+        "y0": {
+          "visit": 87,
+          "cpu": 240352,
+          "managed": 240128
+        },
+        "x1": {
+          "visit": 87,
+          "cpu": 110672,
+          "managed": 110592
+        },
+        "y1": {
+          "visit": 87,
+          "cpu": 240304,
+          "managed": 240128
+        },
+        "x2": {
+          "visit": 87,
+          "cpu": 110720,
+          "managed": 110592
+        },
+        "y2": {
+          "visit": 87,
+          "cpu": 240256,
+          "managed": 240128
+        }
+      }
+    }
+  }
+}

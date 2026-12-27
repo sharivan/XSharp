@@ -2,12 +2,15 @@
   "id": "x3-actor-6b",
   "game": "X3",
   "title": "Seven-step transfer with a separate task caller",
-  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 ID $6B appeared in the 15 placement streams. The same long target is directly called from $00:B112 with a global counter pair initialized by $00:B100. Byte widths follow the dispatch, immediate index operands and byte setup writes. With DBR $06 as installed at $00:8038, the seven 32-byte transfers visit four distinct offsets and retrace the first three. For uninterrupted calls from the initialized state, transfers occur on invocations 75, 79, 83, 87, 91, 95 and 99. The final call returns one and leaves the task on an RTS vector. This service has no local slot allocation, motion or retirement. A placement-only search misses the direct caller.",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 ID $6B appeared in the 15 placement streams. The same long target is directly called from $00:B112 with a global counter pair initialized by $00:B100. Byte widths follow the dispatch, immediate index operands and byte setup writes. With DBR $06 as installed at $00:8038, the seven 32-byte transfers visit four distinct offsets and retrace the first three. For uninterrupted calls from the initialized state, transfers occur on invocations 75, 79, 83, 87, 91, 95 and 99. The final call returns one and leaves the task on an RTS vector. This service has no local slot allocation, motion or retirement. A placement-only search misses the direct caller. The mode-six phase with $D2=2 and $D3=4 is now exercised from a supplied task entry. The first handler resumes at $00:B094 (headerless file offset $003094), completes its palette setup and reaches the direct call at $00:B112. $07:FBDB (file $03FBDB) runs with D zero there. The alternate bridge with actor D is a synthetic control.",
   "sources": [
     "EnemyExtractor/RomImage.cs",
     "MegaEDXCore/MegaEDX/MMXCore.cs",
     "docs/parity/native-code/x3/x3-interrupts.md",
-    "docs/parity/native-code/x3/x3-proximity.md"
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-shared-009043.md",
+    "XSharp/Engine/Demos/MoviePaletteImport.cs"
   ],
   "blocks": [
     {
@@ -86,6 +89,21 @@
       "role": "Incomplete status.",
       "notes": {
         "07FC22": "A=0 sets Z for the caller. Neither a waiting tick nor a nonfinal transfer advances its phase."
+      }
+    },
+    {
+      "at": "00B094",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Resume after the real $00:B091 suspension with D zero, byte registers and DBR $06.",
+      "notes": {
+        "00B094": "Use a byte offset into the word directory at $06:8180.",
+        "00B096": "$06:81DE points to $06:8464. Copy 16 words from $0C:B360 to $0340 and 64 from the same base to $0360.",
+        "00B09A": "Select the same $12 entry used by the preceding scene reset.",
+        "00B09C": "$06:8192 points to $06:83BB. Copy 32 words from $0C:B2C0 to $0300.",
+        "00B0A0": "Final byte offset. Each call starts with its own Y.",
+        "00B0A2": "$06:8250 points to $06:8551. Copy 16 words from $0C:B580 to $0420 and continue at $B0A6."
       }
     },
     {
@@ -326,6 +344,36 @@
         "088079",
         "088096"
       ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Incremented once per inner visit, including the three observed terminal visits.",
+      "refs": [
+        "00B0D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "The setup calls queue 44, 28 and 84 bytes in separate grants with intervening drains.",
+      "refs": [
+        "00B0EE",
+        "00B0F8",
+        "00B102"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 32,
+      "meaning": "The first setup row already matches the source of steps zero and six. Both still raise the request.",
+      "refs": [
+        "00B096",
+        "07FBFC"
+      ]
     }
   ],
   "pointers": [
@@ -448,10 +496,66 @@
       "target": "008691",
       "use": "00B102",
       "meaning": "Shared setup call for ordinal 3."
+    },
+    {
+      "at": "00B097",
+      "width": 3,
+      "target": "01805B",
+      "use": "00B096",
+      "meaning": "Issue palette selector $5E."
+    },
+    {
+      "at": "0681DE",
+      "width": 2,
+      "bank": "06",
+      "target": "068464",
+      "use": "00B096",
+      "meaning": "Directory word selected by Y for this call."
+    },
+    {
+      "at": "00B09D",
+      "width": 3,
+      "target": "01805B",
+      "use": "00B09C",
+      "meaning": "Issue palette selector $12."
+    },
+    {
+      "at": "068192",
+      "width": 2,
+      "bank": "06",
+      "target": "0683BB",
+      "use": "00B09C",
+      "meaning": "Directory word selected by Y for this call."
+    },
+    {
+      "at": "00B0A3",
+      "width": 3,
+      "target": "01805B",
+      "use": "00B0A2",
+      "meaning": "Issue palette selector $D0."
+    },
+    {
+      "at": "068250",
+      "width": 2,
+      "bank": "06",
+      "target": "068551",
+      "use": "00B0A2",
+      "meaning": "Directory word selected by Y for this call."
     }
   ],
   "gaps": [
-    "No actor identity or actual activation of the outer state machine was established. A programmatic type 3 dispatch would use the same globals and write three bytes to the current direct page. No such spawn was traced.",
-    "Equality with seven is a one-time completion indication. A caller that continues invoking the service could access offsets past the seven observed entries. No transfer payload, rendered result or wall-clock timing was examined."
+    "Regression. test_x3_final_loop.py enters the scheduler with mode six, $D2=2 and $D3=4 as reached by the optional history in test_x3_final_slots.py. It supplies the state rather than replaying that history. On local grant 6, $00:B094 installs 128 words in four ranges. The outer delay runs on 37..50 and the inner loop starts on 51. The first three substates call $8691. Direct calls to $07:FBDB then occupy grants 54..152. This path never visits the type-three bridge.",
+    "The seven transfers are on grants 128, 132, 136, 140, 144, 148 and 152. A single command with selector $1D is queued on the first transfer. Substate eight still increments the inner clock on 153..155 with step seven and countdown four unchanged. A separate first-step probe executes the actual relocated request consumer at $7E:2079. It programs a 512-byte channel-zero transfer and clears both request bytes. No device output or hardware frame timing was measured.",
+    "The explicitly injected actor in the same test writes its own +10..12 instead of page-zero scratch. No normal placement or programmatic spawn for that alternative was shown. Equality with seven is a one-time completion test. The forced continuation checks only an intervening countdown visit and stops before accessing any unreviewed table entry.",
+    "XSharp/Engine/Demos/MoviePaletteImport.cs restores type $33 palette records from the $1818 pool. This direct global sequence does not require such a record and cannot be inferred from that import routine alone. Check a separate scene implementation for the $D5 and $1F55..56 state before making a parity claim."
+  ],
+  "dataReads": [
+    {
+      "at": "06D0F8",
+      "use": "07FBF5",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Byte offsets through the final step, in forward and reverse order."
+    }
   ]
 }

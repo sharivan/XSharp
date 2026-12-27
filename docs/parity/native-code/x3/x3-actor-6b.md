@@ -1,6 +1,6 @@
 # X3 — Seven-step transfer with a separate task caller
 
-X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 ID $6B appeared in the 15 placement streams. The same long target is directly called from $00:B112 with a global counter pair initialized by $00:B100. Byte widths follow the dispatch, immediate index operands and byte setup writes. With DBR $06 as installed at $00:8038, the seven 32-byte transfers visit four distinct offsets and retrace the first three. For uninterrupted calls from the initialized state, transfers occur on invocations 75, 79, 83, 87, 91, 95 and 99. The final call returns one and leaves the task on an RTS vector. This service has no local slot allocation, motion or retirement. A placement-only search misses the direct caller.
+X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. No type 3 ID $6B appeared in the 15 placement streams. The same long target is directly called from $00:B112 with a global counter pair initialized by $00:B100. Byte widths follow the dispatch, immediate index operands and byte setup writes. With DBR $06 as installed at $00:8038, the seven 32-byte transfers visit four distinct offsets and retrace the first three. For uninterrupted calls from the initialized state, transfers occur on invocations 75, 79, 83, 87, 91, 95 and 99. The final call returns one and leaves the task on an RTS vector. This service has no local slot allocation, motion or retirement. A placement-only search misses the direct caller. The mode-six phase with $D2=2 and $D3=4 is now exercised from a supplied task entry. The first handler resumes at $00:B094 (headerless file offset $003094), completes its palette setup and reaches the direct call at $00:B112. $07:FBDB (file $03FBDB) runs with D zero there. The alternate bridge with actor D is a synthetic control.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -18,6 +18,9 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Data bank $06 | $D0F8 | 7 | Byte offsets into the source region. Only seven entries are used by the direct caller. | `07:FBF5` |
 | Low WRAM | $0340 | 32 | Destination subrange of the 512-byte upload buffer. | `07:FBFC`, `08:8088` |
 | Low WRAM | $00A1 | 1 | Upload request set to one by the producer and cleared by the NMI consumer. | `07:FC08`, `08:8079`, `08:8096` |
+| Low WRAM | $09CC | 1 | Incremented once per inner visit, including the three observed terminal visits. | `00:B0D5` |
+| Low WRAM | $00A5 | 1 | The setup calls queue 44, 28 and 84 bytes in separate grants with intervening drains. | `00:B0EE`, `00:B0F8`, `00:B102` |
+| Low WRAM | $0340 | 32 | The first setup row already matches the source of steps zero and six. Both still raise the request. | `00:B096`, `07:FBFC` |
 
 ## Pointers
 
@@ -38,6 +41,20 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `00:B0EF` | `91 86` | `00` | `00:8691` | `00:B0EE` | Shared setup call for ordinal 1. |
 | `00:B0F9` | `91 86` | `00` | `00:8691` | `00:B0F8` | Shared setup call for ordinal 2. |
 | `00:B103` | `91 86` | `00` | `00:8691` | `00:B102` | Shared setup call for ordinal 3. |
+| `00:B097` | `5B 80 01` | encoded | `01:805B` | `00:B096` | Issue palette selector $5E. |
+| `06:81DE` | `64 84` | `06` | `06:8464` | `00:B096` | Directory word selected by Y for this call. |
+| `00:B09D` | `5B 80 01` | encoded | `01:805B` | `00:B09C` | Issue palette selector $12. |
+| `06:8192` | `BB 83` | `06` | `06:83BB` | `00:B09C` | Directory word selected by Y for this call. |
+| `00:B0A3` | `5B 80 01` | encoded | `01:805B` | `00:B0A2` | Issue palette selector $D0. |
+| `06:8250` | `51 85` | `06` | `06:8551` | `00:B0A2` | Directory word selected by Y for this call. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:D0F8` | `0350F8` | `07:FBF5` | 7 | 1 | 1 | 7 | Byte offsets through the final step, in forward and reverse order. |
 
 ## Annotated 65C816 instructions
 
@@ -130,6 +147,20 @@ Incomplete status.
 ; Source    M   X   Instruction       Interpretation
 07:FC22   8   8   LDA #$00          ; A=0 sets Z for the caller. Neither a waiting tick nor a nonfinal transfer advances its phase.
 07:FC24   8   8   RTL
+```
+
+### 00:B094
+
+Resume after the real $00:B091 suspension with D zero, byte registers and DBR $06.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:B094   8   8   LDY #$5E          ; Use a byte offset into the word directory at $06:8180.
+00:B096   8   8   JSL $01805B       ; $06:81DE points to $06:8464. Copy 16 words from $0C:B360 to $0340 and 64 from the same base to $0360.
+00:B09A   8   8   LDY #$12          ; Select the same $12 entry used by the preceding scene reset.
+00:B09C   8   8   JSL $01805B       ; $06:8192 points to $06:83BB. Copy 32 words from $0C:B2C0 to $0300.
+00:B0A0   8   8   LDY #$D0          ; Final byte offset. Each call starts with its own Y.
+00:B0A2   8   8   JSL $01805B       ; $06:8250 points to $06:8551. Copy 16 words from $0C:B580 to $0420 and continue at $B0A6.
 ```
 
 ### 00:B0A6
@@ -283,8 +314,13 @@ Executed from `7E:2079` after the boot copy. Relative targets in the listing use
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 - `docs/parity/native-code/x3/x3-interrupts.md`
 - `docs/parity/native-code/x3/x3-proximity.md`
+- `docs/parity/native-code/x3/x3-shared-00a52b.md`
+- `docs/parity/native-code/x3/x3-shared-009043.md`
+- `XSharp/Engine/Demos/MoviePaletteImport.cs`
 
 ## Open questions
 
-- No actor identity or actual activation of the outer state machine was established. A programmatic type 3 dispatch would use the same globals and write three bytes to the current direct page. No such spawn was traced.
-- Equality with seven is a one-time completion indication. A caller that continues invoking the service could access offsets past the seven observed entries. No transfer payload, rendered result or wall-clock timing was examined.
+- Regression. test_x3_final_loop.py enters the scheduler with mode six, $D2=2 and $D3=4 as reached by the optional history in test_x3_final_slots.py. It supplies the state rather than replaying that history. On local grant 6, $00:B094 installs 128 words in four ranges. The outer delay runs on 37..50 and the inner loop starts on 51. The first three substates call $8691. Direct calls to $07:FBDB then occupy grants 54..152. This path never visits the type-three bridge.
+- The seven transfers are on grants 128, 132, 136, 140, 144, 148 and 152. A single command with selector $1D is queued on the first transfer. Substate eight still increments the inner clock on 153..155 with step seven and countdown four unchanged. A separate first-step probe executes the actual relocated request consumer at $7E:2079. It programs a 512-byte channel-zero transfer and clears both request bytes. No device output or hardware frame timing was measured.
+- The explicitly injected actor in the same test writes its own +10..12 instead of page-zero scratch. No normal placement or programmatic spawn for that alternative was shown. Equality with seven is a one-time completion test. The forced continuation checks only an intervening countdown visit and stops before accessing any unreviewed table entry.
+- XSharp/Engine/Demos/MoviePaletteImport.cs restores type $33 palette records from the $1818 pool. This direct global sequence does not require such a record and cannot be inferred from that import routine alone. Check a separate scene implementation for the $D5 and $1F55..56 state before making a parity claim.

@@ -1,0 +1,67 @@
+{
+  "inputs": {
+    "files": 3509,
+    "sha256": "6c408223b78da410f42e31016e3dde18751057167d94f8844e6e0df8facd36c5"
+  },
+  "cases": 6,
+  "changed": 6,
+  "families": {
+    "x3_current_motors": {
+      "cases": 6,
+      "fixtureSha256": "2c144532b429cb9b9f15297a1eceaa44a73a7d354898bd20eb3b74dd52198fac",
+      "recordedSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "measuredSha256": "41d314d0a1549d7a8fcb304c93bf3f44056c7fc7d8582b63876769614b99a0ed",
+      "changed": 6,
+      "firstChanges": {
+        "motor_upper_left": {
+          "path": [
+            30,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_upper": {
+          "path": [
+            29,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_upper_right": {
+          "path": [
+            28,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower_left": {
+          "path": [
+            13,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower": {
+          "path": [
+            12,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower_right": {
+          "path": [
+            12,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        }
+      }
+    }
+  }
+}

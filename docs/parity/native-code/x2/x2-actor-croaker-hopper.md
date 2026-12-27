@@ -1,6 +1,6 @@
 # X2 — Croaker Hopper body, companion handoff and volley slots
 
-In X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, the type 3 directory maps $17 to the body and $18 to a linked companion. All 13 primary ROM streams and their .xlevel native event records agree. Only stage 02 places $17, with 12 rows, all parameter 1. The first two at $29:DAFC and $29:DB04 are (432,948) and (656,884). None places $18. The companion lives in a separately allocated 64-byte enemy slot. Which slot is free determines whether its first update can occur later in the same ascending scan. The body and child exchange commands and replies, with distinct exits for terrain, attack, contact and camera loss. The volley uses three independent allocations from eight projectile slots. Program-bank pointers use their own bank. The near data lookups assume normal DB=$06. The double-hop timer precedes the pose-6 marker in the ROM. The child probe has two signed coordinates, and the return test includes the edge of each hitbox.
+In X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, the type 3 directory maps $17 to the body and $18 to a linked companion. All 13 primary ROM streams and their .xlevel native event records agree. Only stage 02 places $17, with 12 rows, all parameter 1. The first two at $29:DAFC and $29:DB04 are (432,948) and (656,884). None places $18. The companion lives in a separately allocated 64-byte enemy slot. Which slot is free determines whether its first update can occur later in the same ascending scan. The body and child exchange commands and replies, with distinct exits for terrain, attack, contact and camera loss. The volley uses three independent allocations from eight projectile slots. Program-bank pointers use their own bank. The near data lookups assume normal DB=$06. The double-hop timer precedes the pose-6 marker in the ROM. The child probe has two signed coordinates, and the return test includes the edge of each hitbox. $07:A653 maps to unheadered offset $03A653. Stage 02 weather and weapon probes now distinguish the applied byte at activation from the byte at the first choice. Entry on consecutive ticks can produce a different action or immediate removal with the same candidate and coordinates. The single hop at $07:A8A0 (file $03A8A0) and double hop at $07:AA12 ($03AA12) enter the same pose gate at different substeps. The CPU and managed controller first move the double-hop body on visit 14. Their first companion movements and second arcs already use different clocks. Two consecutive vertical tosses at $07:A81A (file $03A81A) expose the inclusive return height on the second flight. The mounted child keeps its own fractions at $07:AC6D ($03AC6D). A separate shot input kills the companion in flight and forces two redraws at the next owner decision. The launch loop at $07:A99B (file $03A99B) reuses residual fractions from the previous flight at $01:CE56 ($00CE56). A second scheduled volley exposes the difference without supplying residual coordinates. The departure countdown at $07:AAFF (file $03AAFF) triggers up to 23 particle requests in the tested stage 02 timing. The child starts falling when the owner slot is freed. A lethal body hit at $07:A6CD (file $03A6CD) can release the companion early enough to admit the same weapon again at $07:AC3D (file $03AC3D).
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -22,7 +22,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Body D | +$3B | 2 | Near pointer in DB=$06 to one of two consecutive 16-byte action arrays. $C4BB has counts 5 rest, 3 toss, 5 hop and 3 volley. $C4CB has 0, 4, 8 and 4 respectively. | `07:A694`, `07:A7B2`, `07:A80F`, `07:A813`, `07:AAED` |
 | Body D | +$3E | 1 | Copy of the scene byte made on entering the double hop. No later read established in this controller. | `07:AA46`, `07:AA49` |
 | Body D | +$3F | 1 | Nonzero selects the combined damage region. A null link on the final double-hop check also sets this flag. | `07:A6A0`, `07:A82B`, `07:A87E`, `07:AAD0`, `07:AADE`, `07:AAE8`, `07:AB45` |
-| Low WRAM | $1F53 | 1 | Scene byte. Value 2 blocks admission, while a later mobile choice maps 0 to departure, 1 to volley and 2..255 to normal behavior. | `07:A65E`, `07:A663`, `07:A74B`, `07:A750`, `07:A754`, `07:AA46` |
+| Low WRAM | $1F53 | 1 | Scene byte. Value 2 blocks admission, while a later mobile choice maps 0 to departure, 1 to volley and 2..255 to normal behavior. The producer runs later in the schedule. $07:FF37 supplies a tentative mode. Observe applied writes instead, including $07:F87E for 0, $07:F991 for 1, $07:FA83 for 3 and $07:FC1E for 2. | `07:A65E`, `07:A663`, `07:A74B`, `07:A750`, `07:A754`, `07:AA46` |
 | Low WRAM | $09CC | 1 | Logic counter. Low three bits gate departure effects. Bit zero gates drawing on the final 15 positive projectile lifetimes. | `07:AB75`, `07:AB78`, `01:CE9E`, `01:CEA1` |
 | Companion D | +$02 | 1 | Action offset. Commands 1..5 convert to 0,2,4,6,8. Offset zero follows the body. In phase 4 this byte chooses the removal path. | `07:AC25`, `07:AC2B`, `07:AC59`, `07:AC60`, `07:AD6B`, `07:ADF9` |
 | Companion D | +$03 | 1 | Launch substate. Both flight tables use offsets 0,2,4,6. The command handler resets it. | `07:AC27`, `07:AC85`, `07:AC8A`, `07:ACE9`, `07:ACFF`, `07:AD01` |
@@ -183,6 +183,14 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `07:A9C4` | `DB C4` | `06` | `06:C4DB` | `07:A9C3` | Read the same magnitude for left-facing shots. |
 | `07:A9CE` | `DD C4` | `06` | `06:C4DD` | `07:A9CD` | Vertical word two bytes into the first speed pair. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:C4DB` | `0344DB` | `07:A9B6`, `07:A9CD` | 3 | 4 | 2 + 2 | 12 | Projectile 05 horizontal magnitude and upward speed. The CPU observes DBR $06 and Y=8,4,0 at both word loads in the complete volley. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -297,10 +305,10 @@ Scene veto on entry.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:A65E   8   8   LDA $1F53
+07:A65E   8   8   LDA $1F53         ; Read the applied $1F53 before the small-object update. In the Crystal Hunter control, tick 222 still reads 1 and tick 223 reads 2.
 07:A661   8   8   CMP #$02
 07:A663   8   8   BNE $07:A669      ; Only scene byte 2 blocks initialization. The veto precedes the placement check.
-07:A665   8   8   JML $00DB4B       ; Rearm the linked placement and free the slot.
+07:A665   8   8   JML $00DB4B       ; Rearm the linked placement and free the slot. The slot is already clear by the end of this enemy pass. Entry with a raw marker tests removal, leaving the imported placement-bit lifecycle open.
 ```
 
 ### 07:A669
@@ -313,7 +321,7 @@ Initialize the owner.
 07:A66D   8   8   LDA #$04
 07:A66F   8   8   STA $12           ; Queue selector 4.
 07:A671   8   8   LDA #$02
-07:A673   8   8   STA $28           ; Set response byte 2.
+07:A673   8   8   STA $28           ; Set response byte 2. Admitted owners use 2. The pressure controls keep it through the first choice. This is distinct from HP 12 and contact amount 3. The shared $00:DA28 write supplied row 3. The owner replaces it with 2. With DBR=$06 and D=$0D18 the common $08:DAB9 lookup therefore reads $06:F3A8, offset $00FE.
 07:A675   8   8   LDA #$0C
 07:A677   8   8   STA $27           ; 12 HP.
 07:A679   8   8   LDA #$03
@@ -371,7 +379,7 @@ Respond to the hit result.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:A6BD   8   8   BEQ $07:A6C5      ; Zero bypasses the visual flag change.
-07:A6BF   8   8   BMI $07:A6CD      ; A negative result enters the defeat path.
+07:A6BF   8   8   BMI $07:A6CD      ; A negative result enters the defeat path. In the scripted pair a full hit on visit 5 writes HP $84 and sets the weapon to phase 8 with +$30=1. On visit 35 a semi-charged hit leaves HP $80 via $08:DB28..36. The N-set return takes this exit. A normal shot here leaves HP $81 and does not release the child.
 07:A6C1   8   8   LDA #$0E
 07:A6C3   8   8   TRB $11           ; Positive clears bits 1 through 3.
 07:A6C5   8   8   JSL $08D752       ; Test player contact.
@@ -386,7 +394,7 @@ Defeat handling before retirement.
 ; Source    M   X   Instruction       Interpretation
 07:A6CD   8   8   JSL $08E0F0       ; Request the common effect.
 07:A6D1   8   8   LDA #$00
-07:A6D3   8   8   JSL $08DFF5       ; Run the secondary defeat service with A zero.
+07:A6D3   8   8   JSL $08DFF5       ; Run the secondary defeat service with A zero. In the switched retreat control, $08:CB42 advances $1DB1 to $590A before the weather pass advances it to $0B15. The hidden-child control produces $C236 to $467C to $D34F.
 07:A6D7   8   8   REP #$10
 07:A6D9   8  16   LDX $37
 07:A6DB   8  16   BEQ $07:A6F2      ; No link skips child handling.
@@ -396,7 +404,7 @@ Defeat handling before retirement.
 07:A6E4   8  16   LDA $0002,X
 07:A6E7   8  16   BNE $07:A6F2      ; Only action zero receives the early release.
 07:A6E9   8  16   LDA #$04
-07:A6EB   8  16   STA $003B,X       ; Send command 4 to the mounted child.
+07:A6EB   8  16   STA $003B,X       ; Send command 4 to the mounted child. M8/X16 with X=$0D58. This does not clear +$3C or retire the weapon. The higher record consumes the command in the same pass. Cleanup on visit 36 sees a zero link.
 07:A6EE   8  16   STZ $37           ; Clear both pointer bytes to avoid sending twice.
 07:A6F0   8  16   STZ $38
 07:A6F2   8  16   SEP #$30          ; Also reached directly on camera loss. Normalize A and indexes to bytes.
@@ -416,7 +424,7 @@ Retry the enemy pool.
 07:A70D   8  16   JSL $00DAE5       ; The child uses the same pool as the body. First free slot is selected in ascending address order.
 07:A711   8  16   BEQ $07:A716      ; Z set means X contains a slot.
 07:A713   8  16   SEP #$10
-07:A715   8   8   RTS               ; Failure leaves action zero.
+07:A715   8   8   RTS               ; Failure leaves action zero. With fourteen inactive but reserved $0200 headers, allocation retries on ticks 1 and 2. One released word on 3 suffices. No fresh scene veto occurs.
 ```
 
 ### 07:A716
@@ -440,7 +448,7 @@ Build both links before the child is scheduled.
 07:A735  16  16   LDA $08
 07:A737  16  16   STA $0008,X       ; Seed only integer Y.
 07:A73A  16  16   TDC
-07:A73B  16  16   STA $0037,X       ; TDC supplies the owner's address for the reverse link.
+07:A73B  16  16   STA $0037,X       ; TDC supplies the owner's address for the reverse link. In the lower-owner case $0D18 points to $0D58 and the child records $0D18 here.
 07:A73E  16  16   SEP #$20
 07:A740   8  16   LDA #$02
 07:A742   8  16   STA $02           ; Decision is a later action. This path returns X16.
@@ -456,9 +464,9 @@ Choose scene override or distance test.
 07:A745   8   8   SEP #$30
 07:A747   8   8   LDA $0B
 07:A749   8   8   BEQ $07:A75C      ; Parameter zero forces volley.
-07:A74B   8   8   LDA $1F53
+07:A74B   8   8   LDA $1F53         ; With Buster at (695,854) the read changes from 1 on 21 to 0 on 22. At (1416,900) it changes from 1 on 106 to 3 on 107. Choice is two ticks after entry with a free child slot.
 07:A74E   8   8   CMP #$02
-07:A750   8   8   BCS $07:A762      ; A scene byte >=2 uses proximity. Even value 2 takes this route after the initial veto has been passed.
+07:A750   8   8   BCS $07:A762      ; A scene byte >=2 uses proximity. Even value 2 takes this route after the initial veto has been passed. A tick-222 Crystal Hunter entry admits the owner. Child allocation on 223 still succeeds. The choice on 224 samples 2 and reaches double hop.
 07:A752   8   8   CMP #$00
 07:A754   8   8   BNE $07:A75C      ; Scene 1 also forces volley.
 07:A756   8   8   LDA #$0E
@@ -539,16 +547,16 @@ Draw and validate a weighted action.
 07:A7AE   8   8   LSR A
 07:A7AF   8   8   AND #$0F
 07:A7B1   8   8   TAY               ; Y is bits 4..7 of the low result byte.
-07:A7B2   8   8   LDA ($3B),Y       ; Read the byte selected by Y through +$3B in bank $06. Nibble ranges differ after rest.
+07:A7B2   8   8   LDA ($3B),Y       ; Read the byte selected by Y through +$3B in bank $06. Nibble ranges differ after rest. The probe observes M8/X8, D=$0D18, DB=$06 and all 16 Y values for each live pointer. A16 at $07:A691 loads $C4BB and $07:A694 writes it to +$3B. After rest, $07:A80D/A80F and $07:A811/A813 supply $CB then $C4 as separate bytes. Thus the two data ranges are $06:C4BB..C4CA and $06:C4CB..C4DA (file $0344BB..0344DA).
 07:A7B4   8   8   STA $02           ; Store the candidate.
 07:A7B6   8   8   REP #$10
 07:A7B8   8  16   LDX $37
 07:A7BA   8  16   BNE $07:A7C0      ; Any candidate is legal with a child link.
 07:A7BC   8  16   CMP #$08
-07:A7BE   8  16   BCC $07:A7A5      ; Without a child, redraw while action <8. There is no retry counter.
-07:A7C0   8  16   REP #$10
+07:A7BE   8  16   BCC $07:A7A5      ; Without a child, redraw while action <8. There is no retry counter. With a forced null link and seed $0055, the same toss and seed recur on three bounded attempts. Seed $0056 reaches hop on the fourth draw. This control does not establish a naturally stalled encounter.
+07:A7C0   8  16   REP #$10          ; The scene and proximity branches arrive M8/X8. Fall-through from a weighted draw arrives M8/X16. REP #$10 unifies the widths before the child lookup.
 07:A7C2   8  16   LDX $37
-07:A7C4   8  16   STZ $003C,X       ; Clear child +$3C. With link zero this is absolute $003C, not owner +$3C.
+07:A7C4   8  16   STZ $003C,X       ; Clear child +$3C. With link zero this is absolute $003C, not owner +$3C. The scene-0 choice at tick 22 clears the initial $FF. The retreat keeps this gate open.
 07:A7C7   8  16   SEP #$10
 07:A7C9   8   8   STZ $03           ; Restart the substate.
 07:A7CB   8   8   RTS
@@ -572,7 +580,7 @@ Rest entry.
 07:A7DF   8  16   LDA #$01
 07:A7E1   8  16   STA $003B,X       ; Command 1 requests following.
 07:A7E4   8  16   SEP #$10
-07:A7E6   8   8   JSL $08CB42       ; Draw a new count.
+07:A7E6   8   8   JSL $08CB42       ; Draw a new count. This draw is separate from the preceding action choice. Seeds 0..3 after initial activation produce one through four repetitions.
 07:A7EA   8   8   LDA $09D6
 07:A7ED   8   8   AND #$03
 07:A7EF   8   8   INC A
@@ -602,7 +610,7 @@ Rest repeat.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:A802   8   8   DEC $35
-07:A804   8   8   BEQ $07:A80D      ; Zero ends this rest.
+07:A804   8   8   BEQ $07:A80D      ; Zero ends this rest. End checks succeed on visits 35, 67, 99 and 131 in the four-repeat control. The final pass installs the alternate choice table.
 07:A806   8   8   LDA #$00
 07:A808   8   8   JSL $08C690       ; Restart the same pose without another draw.
 07:A80C   8   8   RTS
@@ -644,7 +652,7 @@ Start vertical toss.
 07:A82B   8  16   STZ $3F           ; Separate the two hitboxes.
 07:A82D   8  16   LDX $37
 07:A82F   8  16   LDA #$02
-07:A831   8  16   STA $003B,X       ; Send vertical command 2.
+07:A831   8  16   STA $003B,X       ; Send vertical command 2. The normal vertical toss sends command 2 on visits 3 and 92. The later child slot consumes the command in the same pass.
 07:A834   8  16   SEP #$10
 07:A836   8   8   JSR $AB5D         ; Face the player.
 07:A839   8   8   LDA #$04
@@ -667,7 +675,7 @@ Wait specifically for reply 6.
 07:A84D   8  16   CMP #$FF
 07:A84F   8  16   BEQ $07:A861      ; $FF loses the link.
 07:A851   8  16   CMP #$06
-07:A853   8  16   BEQ $07:A856      ; Only 6 advances. An immediate 8 is not accepted here.
+07:A853   8  16   BEQ $07:A856      ; Only 6 advances. An immediate 8 is not accepted here. Reply 8 arriving before 6 fails this test. A prepared direct return on 9 leaves action 6, substep 2 through 100.
 07:A855   8  16   RTS
 ```
 
@@ -678,7 +686,7 @@ Begin recovery pose.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:A856   8  16   LDA #$05
-07:A858   8  16   JSL $08C690       ; Switch to pose 5 after reply 6.
+07:A858   8  16   JSL $08C690       ; Switch to pose 5 after reply 6. The normal owner consumes reply 6 on visits 39 and 128, one update after each publication.
 07:A85C   8  16   LDA #$04
 07:A85E   8  16   STA $03           ; Now wait for reply 8.
 07:A860   8  16   RTS
@@ -690,7 +698,7 @@ Lost while waiting for descent.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:A861   8  16   STZ $37           ; Clear both link bytes.
+07:A861   8  16   STZ $37           ; Clear both link bytes. A pre-motion material hit on 9 clears this link on 10. A Buster defeat on 17 publishes the terminal reply on 18 and clears this link on 19.
 07:A863   8  16   STZ $38
 07:A865   8  16   LDA #$02
 07:A867   8  16   STA $02           ; Choose again.
@@ -723,7 +731,7 @@ Successful rejoin.
 07:A87C   8  16   LDA #$01
 07:A87E   8  16   STA $3F           ; Select combined box.
 07:A880   8  16   LDA #$06
-07:A882   8  16   STA $03           ; Wait for recovery end.
+07:A882   8  16   STA $03           ; Wait for recovery end. With fractions retained, recovery begins on 43 and 131. Discarding the child's fractional Y during mounted copies moves the second recovery to 132.
 07:A884   8  16   RTS
 ```
 
@@ -733,7 +741,7 @@ Lost while waiting for rejoin.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:A885   8  16   STZ $37           ; Clear the link.
+07:A885   8  16   STZ $37           ; Clear the link. The same material hit on 39 occurs after the first descent notice. Owner substep 4 handles it on 40.
 07:A887   8  16   STZ $38
 07:A889   8  16   LDA #$02
 07:A88B   8  16   STA $02           ; Return to choice.
@@ -762,7 +770,7 @@ Finish toss.
 07:A897   8   8   LDA #$C4
 07:A899   8   8   STA $3C           ; Restore table $C4BB.
 07:A89B   8   8   LDA #$02
-07:A89D   8   8   STA $02           ; Select decision.
+07:A89D   8   8   STA $02           ; Select decision. Decision is ready on visits 90 and 179 despite the second-flight rejoin offset.
 07:A89F   8   8   RTS
 ```
 
@@ -800,11 +808,11 @@ Single-hop home bounds.
 07:A8CD  16   8   SEC
 07:A8CE  16   8   SBC #$0080
 07:A8D1  16   8   CMP $05
-07:A8D3  16   8   BCS $07:A8E5      ; Unsigned home-128 >= X forces right, including equality.
+07:A8D3  16   8   BCS $07:A8E5      ; Unsigned home-128 >= X forces right, including equality. At X=432 a home X of 560 forces right even for a target one pixel to the left. The same test holds for wrapped home X=127.
 07:A8D5  16   8   CLC
 07:A8D6  16   8   ADC #$0100
 07:A8D9  16   8   CMP $05
-07:A8DB  16   8   BCS $07:A8EB      ; If home+128 >= X keep the original facing.
+07:A8DB  16   8   BCS $07:A8EB      ; If home+128 >= X keep the original facing. At X=432 and home X=304 the upper bound is inclusive for retaining the prior facing. Home X=303 forces left.
 07:A8DD  16   8   SEP #$20
 07:A8DF   8   8   LDA #$40
 07:A8E1   8   8   TRB $11           ; Strictly beyond the upper limit force left.
@@ -843,7 +851,7 @@ Launch single hop.
 07:A906   8   8   LDA #$06
 07:A908   8   8   JSL $08C690       ; Select pose 6.
 07:A90C   8   8   LDA #$02
-07:A90E   8   8   STA $03           ; Substate 2 waits for the low marker bit before moving.
+07:A90E   8   8   STA $03           ; Substate 2 waits for the low marker bit before moving. Visit 3 sets both launch words. The low marker bit appears after animation advances on visit 8. Body state changes on 9.
 07:A910   8   8   RTS
 ```
 
@@ -855,7 +863,7 @@ Single-hop motion.
 ; Source    M   X   Instruction       Interpretation
 07:A911   8   8   LDA #$40
 07:A913   8   8   STA $1E           ; Use $40 acceleration.
-07:A915   8   8   JSL $00D919       ; Accelerate and move.
+07:A915   8   8   JSL $00D919       ; Accelerate and move. First displacement on visit 10. The upward word has fallen from 768 to 704 by the first position store.
 07:A919   8   8   JSL $08CD5E       ; Resolve terrain.
 07:A91D   8   8   LDA $2B
 07:A91F   8   8   BIT #$03
@@ -931,7 +939,7 @@ Freeze and face before firing.
 07:A975   8   8   REP #$10
 07:A977   8  16   LDA #$08
 07:A979   8  16   LDX $37
-07:A97B   8  16   BEQ $07:A984      ; Default to pose 8.
+07:A97B   8  16   BEQ $07:A984      ; Default to pose 8. After forced material-$40 child loss, decision 11 under scene 1 starts the unpaired action on 12. Pose 8 first shows frame 3. Marker 94 and release 96 preserve the paired delay.
 07:A97D   8  16   LDA #$01
 07:A97F   8  16   STA $003C,X       ; Disable companion updates after motion.
 07:A982   8  16   LDA #$0A          ; Select pose 10 if linked.
@@ -950,7 +958,7 @@ Read volley marker.
 ; Source    M   X   Instruction       Interpretation
 07:A98F   8   8   LDA $0F
 07:A991   8   8   AND #$7F
-07:A993   8   8   BNE $07:A996      ; Any nonzero low seven bits schedule release.
+07:A993   8   8   BNE $07:A996      ; Any nonzero low seven bits schedule release. From the first stage 02 marker with the linked child, pose frame 26 shows the low marker on visit 85. This gate reads it on 86.
 07:A995   8   8   RTS
 ```
 
@@ -973,7 +981,7 @@ Start reverse traversal.
 ; Source    M   X   Instruction       Interpretation
 07:A99B   8   8   REP #$30
 07:A99D  16  16   LDY #$0008        ; Three four-byte velocity pairs. Begin at offset 8.
-07:A9A0  16  16   JSL $00DB1C       ; Eight-slot pool. First attempt enters M16, retries M8. The allocator normalizes internally and returns M8/X16.
+07:A9A0  16  16   JSL $00DB1C       ; Eight-slot pool. First attempt enters M16, retries M8. The allocator normalizes internally and returns M8/X16. Visit 87 follows the normal projectile scan. The weather actor $19 holds $1318, so the free choices are $1358, $1398 and $13D8.
 ```
 
 ### 07:A9A4
@@ -982,7 +990,7 @@ Populate each available shot.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:A9A4   8  16   BNE $07:A9ED      ; Failure skips this vector and still advances Y.
+07:A9A4   8  16   BNE $07:A9ED      ; Failure skips this vector and still advances Y. Z set succeeds with X pointing to a zero word. Z clear has X=$1518. Each attempt retains the current Y. Tested all 256 vacancy masks with inactive $0200 headers as reservations.
 07:A9A6   8  16   REP #$20
 07:A9A8  16  16   LDA $05
 07:A9AA  16  16   STA $0005,X       ; Copy integer X only.
@@ -990,7 +998,7 @@ Populate each available shot.
 07:A9AF  16  16   SEC
 07:A9B0  16  16   SBC #$000A
 07:A9B3  16  16   STA $0008,X       ; Set integer Y ten pixels above the body.
-07:A9B6  16  16   LDA $C4DB,Y       ; Horizontal magnitude from DB:$C4DB+Y.
+07:A9B6  16  16   LDA $C4DB,Y       ; Horizontal magnitude from DB:$C4DB+Y. The live DBR is $06, D=$0D18, M16/X16 and Y=8,4,0 on full success. File $0344DB..$0344E6 supplies magnitudes 195, 425 and 512 in firing order. The left branch rereads the same indices at $07:A9C3.
 07:A9B9  16  16   STA $001A,X
 07:A9BC  16  16   LDA $11
 07:A9BE  16  16   BIT #$0040
@@ -999,7 +1007,7 @@ Populate each available shot.
 07:A9C6  16  16   EOR #$FFFF
 07:A9C9  16  16   INC A
 07:A9CA  16  16   STA $001A,X       ; Otherwise negate the word.
-07:A9CD  16  16   LDA $C4DD,Y       ; Positive upward speed follows at +2.
+07:A9CD  16  16   LDA $C4DD,Y       ; Positive upward speed follows at +2. The corresponding upward words are 473, 284 and 0. Velocities are in 1/256 pixel per update.
 07:A9D0  16  16   STA $001C,X
 07:A9D3  16  16   STZ $0002,X       ; Clear substate pair.
 07:A9D6  16  16   SEP #$20
@@ -1018,7 +1026,7 @@ Populate each available shot.
 07:A9F1   8  16   BPL $07:A9A0      ; Continue for offsets 4 and 0, stopping at $FFFC.
 07:A9F3   8  16   SEP #$10
 07:A9F5   8   8   LDA #$2E
-07:A9F7   8   8   JSL $00851E       ; Issue the common request after all attempts, including failures.
+07:A9F7   8   8   JSL $00851E       ; Issue the common request after all attempts, including failures. One request $2E with M8/X8, Y=$FC even on total exhaustion.
 07:A9FB   8   8   LDA #$06
 07:A9FD   8   8   STA $03           ; Enter recovery.
 07:A9FF   8   8   RTS
@@ -1046,7 +1054,7 @@ Finish volley.
 07:AA09   8   8   LDA #$C4
 07:AA0B   8   8   STA $3C           ; Restore $C4BB.
 07:AA0D   8   8   LDA #$02
-07:AA0F   8   8   STA $02           ; Enter decision.
+07:AA0F   8   8   STA $02           ; Enter decision. Paired visit 136 restores decision with +$03 still 6. The next selection fires again at 222.
 07:AA11   8   8   RTS
 ```
 
@@ -1078,7 +1086,7 @@ Prepare double hop.
 07:AA3A   8  16   STZ $3F           ; Use single body region.
 07:AA3C   8  16   SEP #$10
 07:AA3E   8   8   LDA #$04
-07:AA40   8   8   STA $34           ; Seed a four-count delay.
+07:AA40   8   8   STA $34           ; Seed a four-count delay. Visit 3 installs the delay. The pose 4 sequence is interrupted at the end of the countdown, before its own marker.
 07:AA42   8   8   LDA #$02
 07:AA44   8   8   STA $35           ; Two landings remain.
 07:AA46   8   8   LDA $1F53
@@ -1095,7 +1103,7 @@ Windup.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AA50   8   8   SEP #$20
-07:AA52   8   8   DEC $34           ; Count down once per action update.
+07:AA52   8   8   DEC $34           ; Count down once per action update. Visits 4..7 change the count from 4 to 0. Both velocity words are ready at the end of 7.
 07:AA54   8   8   BEQ $07:AA57      ; Only zero launches.
 07:AA56   8   8   RTS
 ```
@@ -1142,12 +1150,12 @@ Double-hop movement.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:AA86   8   8   JSL $00D919       ; Apply acceleration before displacement.
+07:AA86   8   8   JSL $00D919       ; Apply acceleration before displacement. First arc movement on 14. At X=432, both signs land on 27. The next arc moves on 45 and lands on 57.
 07:AA8A   8   8   JSL $08CD5E       ; Resolve collision.
 07:AA8E   8   8   LDA $2B
 07:AA90   8   8   BIT #$03
 07:AA92   8   8   BEQ $07:AA98      ; Wall flags clear both horizontal bytes.
-07:AA94   8   8   STZ $1A
+07:AA94   8   8   STZ $1A           ; With target X=1416 the first arc meets the wall on 17. Stored horizontal speed remains zero for the next launch.
 07:AA96   8   8   STZ $1B
 07:AA98   8   8   BIT #$04
 07:AA9A   8   8   BNE $07:AA9D      ; Landing flag advances.
@@ -1193,7 +1201,7 @@ Relaunch or wait for link.
 07:AABA   8   8   LDA #$06
 07:AABC   8   8   JSL $08C690       ; Resume pose 6.
 07:AAC0   8   8   LDA #$04
-07:AAC2   8   8   STA $03           ; Return to the pose marker wait at substate 4.
+07:AAC2   8   8   STA $03           ; Return to the pose marker wait at substate 4. Visit 38 restores the pose-6 gate. The low marker bit is present after animation on 43 and consumed on 44.
 07:AAC4   8   8   RTS
 ```
 
@@ -1262,7 +1270,7 @@ Shared marker gate.
 07:AAF4   8   8   LDA $0F
 07:AAF6   8   8   BIT #$01          ; Test bit 0 alone, unlike the volley.
 07:AAF8   8   8   BEQ $07:AAFE      ; Wait if clear. This marker follows the double-hop countdown.
-07:AAFA   8   8   INC $03           ; Advance by two. The single hop enters here at offset 2, the double hop at offset 4.
+07:AAFA   8   8   INC $03           ; Advance by two. The single hop enters here at offset 2, the double hop at offset 4. The shared gate advances on visit 9 for one hop, or on 13 and 44 for two. A successful test still returns before this actor moves.
 07:AAFC   8   8   INC $03
 07:AAFE   8   8   RTS
 ```
@@ -1276,7 +1284,7 @@ Departure entry.
 07:AAFF   8   8   LDX $03
 07:AB01   8   8   BNE $07:AB20      ; Later updates count down.
 07:AB03   8   8   LDA #$B4
-07:AB05   8   8   STA $34           ; Store 180.
+07:AB05   8   8   STA $34           ; Store 180. On the switch route admission 20, allocation 21 and decision 22 precede entry 23. The first decrement occurs on 24.
 07:AB07   8   8   STZ $3F           ; Start with single box.
 07:AB09   8   8   LDA $37
 07:AB0B   8   8   ORA $38
@@ -1292,7 +1300,7 @@ Combined departure.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AB13   8   8   LDA #$01
-07:AB15   8   8   STA $3F           ; Combined box and pose 12.
+07:AB15   8   8   STA $3F           ; Combined box and pose 12. The child keeps its own collision pass while the owner uses $06:C4B1.
 07:AB17   8   8   LDA #$0C
 07:AB19   8   8   JSL $08C690       ; Install departure pose.
 07:AB1D   8   8   INC $03           ; Mark initialized.
@@ -1306,8 +1314,8 @@ Departure lifetime.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AB20   8   8   DEC $34
-07:AB22   8   8   BNE $07:AB2F      ; Only nonterminal ticks can allocate a particle.
-07:AB24   8   8   JSL $08E0F0       ; Request the terminal effect.
+07:AB22   8   8   BNE $07:AB2F      ; Only nonterminal ticks can allocate a particle. The 180th decrement on 203 skips the cadence even in a control with $09CC=208.
+07:AB24   8   8   JSL $08E0F0       ; Request the terminal effect. $08:E0F0 issues command $23 even on small-pool failure. The active main loop resumes at $07:A6B6 and checks collisions again.
 07:AB28   8   8   LDA #$04
 07:AB2A   8   8   STA $01           ; Schedule phase 4.
 07:AB2C   8   8   STZ $02           ; Clear action. The active caller still resumes this update.
@@ -1333,7 +1341,7 @@ Release link and free body.
 07:AB34   8  16   LDX $37
 07:AB36   8  16   BEQ $07:AB3D      ; Null link skips the command.
 07:AB38   8  16   LDA #$04
-07:AB3A   8  16   STA $003B,X       ; Send command 4 to a linked child without touching its +$3C gate.
+07:AB3A   8  16   STA $003B,X       ; Send command 4 to a linked child without touching its +$3C gate. Tick 204. The child later in the same scan consumes 4, moves downward 64 subpixels and clears its command latch.
 07:AB3D   8  16   SEP #$10
 07:AB3F   8   8   JML $00DB4B       ; Rearm the parent row and clear the slot.
 ```
@@ -1361,7 +1369,7 @@ Publish the body hitbox.
 07:AB51  16   8   LDA #$C4B1
 07:AB54  16   8   STA $20           ; Write the bank-local pointer.
 07:AB56  16   8   SEP #$20
-07:AB58   8   8   JSL $08D79A       ; Run the weapon collision service.
+07:AB58   8   8   JSL $08D79A       ; Run the weapon collision service. The weapon ID stored by $08:B86A becomes the column at $08:DAA0, masked to eight bits with M16/X16. The reader takes the row word at $08:DAB9 and adds the column. $08:DAD4 reads one byte at $06:F3A4+Y with M8/X16. For body row 2 and columns 0, 1 and 3 this gives $06:F4A2/A3/A5, values 3, 5 and 8.
 07:AB5C   8   8   RTS
 ```
 
@@ -1401,7 +1409,7 @@ Departure particle cadence.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AB75   8   8   LDA $09CC
-07:AB78   8   8   AND #$07          ; Low three bits of the global logic counter.
+07:AB78   8   8   AND #$07          ; Low three bits of the global logic counter. With tick 0 as initial clock the first and last attempts in this path occur at 24 and 200. A separate eight-phase sweep confirms the gate.
 07:AB7A   8   8   BEQ $07:AB7D      ; Attempt only on multiples of eight.
 07:AB7C   8   8   RTS
 ```
@@ -1414,7 +1422,7 @@ Request one small-effect slot.
 ; Source    M   X   Instruction       Interpretation
 07:AB7D   8   8   REP #$10
 07:AB7F   8  16   JSL $00DA97       ; Pool $1818..$1D17, 40 slots of $20 bytes.
-07:AB83   8  16   BEQ $07:AB88      ; Only success consumes the two random draws.
+07:AB83   8  16   BEQ $07:AB88      ; Only success consumes the two random draws. Return M8/X16. A clear Z and X=$1D18 take failure. Header $0200 counts as occupied even when inactive.
 07:AB85   8  16   SEP #$10
 07:AB87   8   8   RTS               ; Failure returns without retrying this tick.
 ```
@@ -1430,14 +1438,14 @@ Initialize a departure particle.
 07:AB8D   8  16   STA $000A,X       ; Effect $10.
 07:AB90   8  16   STZ $0001,X
 07:AB93   8  16   LDA #$10
-07:AB95   8  16   STA $0002,X       ; Set its local mode to $10.
+07:AB95   8  16   STA $0002,X       ; Set its local mode to $10. ID $10, mode $10 and parameter $14 select the effect reader $03:EAC3 and later $03:EBC3. Its table row begins at $06:E83F. In this use the Y speed is $0100.
 07:AB98   8  16   STZ $0003,X
 07:AB9B   8  16   LDA #$14
 07:AB9D   8  16   STA $000B,X       ; Parameter $14.
 07:ABA0   8  16   LDA #$34
 07:ABA2   8  16   STA $0011,X       ; Attribute $34.
 07:ABA5   8  16   REP #$20
-07:ABA7  16  16   JSL $08CB42       ; First RNG advance.
+07:ABA7  16  16   JSL $08CB42       ; First RNG advance. The first particle on tick 24 advances $C8C3 to $5A1D and then $0E2B at $07:ABBB, setting (661,879). The later weather selection advances to $2A55.
 07:ABAB  16  16   LDA $09D6
 07:ABAE  16  16   AND #$000F
 07:ABB1  16  16   SEC
@@ -1456,7 +1464,7 @@ Initialize a departure particle.
 07:ABCF  16  16   LDA #$0100
 07:ABD2  16  16   STA $001C,X       ; Upward velocity 1 pixel per update.
 07:ABD5  16  16   SEP #$20
-07:ABD7   8  16   RTS               ; X stays wide on this success path.
+07:ABD7   8  16   RTS               ; X stays wide on this success path. Initialized via $00:D008 on the same tick. The first instance moves on ticks 25..48, sets a negative marker on 48 and retires before motion on 49. A single free slot serves every fourth attempt.
 ```
 
 ### 07:ABD8
@@ -1475,7 +1483,7 @@ Child initialization.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:ABE3   8   8   JSL $00DA22       ; Common setup selects phase 2.
+07:ABE3   8   8   JSL $00DA22       ; Common setup selects phase 2. A free slot above the owner initializes in the allocation pass. If $0D58 owns $0D18 the lower child keeps phase zero until the next pass. D=$0D58 retains row 3. This selects $06:F3AA, offset $0124. Rows 4, 17, 18 and 19 share its payload. The selector actually observed is 3.
 07:ABE7   8   8   LDA #$06
 07:ABE9   8   8   STA $12           ; Use draw selector 6.
 07:ABEB   8   8   LDA #$03
@@ -1515,7 +1523,7 @@ Consume one owner command.
 07:AC21   8   8   BEQ $07:AC2B      ; Zero preserves the current action.
 07:AC23   8   8   DEC A
 07:AC24   8   8   ASL A
-07:AC25   8   8   STA $02           ; Write 2*(command-1) as the action byte.
+07:AC25   8   8   STA $02           ; Write 2*(command-1) as the action byte. After a delayed allocation on 3 the $0C double hop sends command 3 on tick 5. A higher child consumes it on 5. A lower child still has +$3B=3, action 0 on 5 and advances to action 4 on 6. Command 4 maps to action 6. At (656,884), $07:AD91 sees air and the first step adds 1/4 pixel before the hit check.
 07:AC27   8   8   STZ $03           ; Restart the action's substate.
 07:AC29   8   8   STZ $3B           ; Acknowledge by clearing the command.
 07:AC2B   8   8   LDX $02
@@ -1532,7 +1540,7 @@ Resolve current child result.
 07:AC32   8   8   BNE $07:AC53      ; Nonzero +$39 branches with N from the load.
 07:AC34   8   8   LDA $3C
 07:AC36   8   8   BEQ $07:AC39      ; Zero gate allows pose, damage and contact.
-07:AC38   8   8   RTL               ; A suppressed child already ran its action. X16 returns also use this byte-only gate.
+07:AC38   8   8   RTL               ; A suppressed child already ran its action. X16 returns also use this byte-only gate. In FireOnly at (432,948), +$3C stays 1 after command 4 on visit 35. The child falls ten times to Y=961.75. Terrain ends the fall on 45 and the slot clears on 47, still carrying 3 HP.
 ```
 
 ### 07:AC39
@@ -1542,9 +1550,9 @@ Visible child collision sequence.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AC39   8   8   JSL $08C673       ; Advance the visible child pose. Entry X can also be wide after a command. $08:D79A forces word indexes.
-07:AC3D   8   8   JSL $08D79A       ; Check incoming weapon hit.
+07:AC3D   8   8   JSL $08D79A       ; Check incoming weapon hit. With the switch path this runs on ticks 22..213. Eligibility alone does not prove an accepted hit. The lethal-hit test exercises acceptance separately. With dx −16 in Retreat the same slot $10D8 enters this check on visit 35 in phase 6, +$30=0. Row 3 column 1 reads 5 at $06:F4C9. The earlier hit on the body did not consume the slot. At dx −32 the second overlap comes on visit 37 in phase 2.
 07:AC41   8   8   BEQ $07:AC49      ; No hit continues to contact.
-07:AC43   8   8   BMI $07:AC55      ; Negative status requests removal.
+07:AC43   8   8   BMI $07:AC55      ; Negative status requests removal. Both HP bytes are $80 by the end of visit 35 for the centered Retreat case. The two phase-4 records clear separately on visits 36 and 37.
 07:AC45   8   8   LDA #$0E
 07:AC47   8   8   TRB $11           ; Positive clears bits 1..3.
 07:AC49   8   8   JSL $08D752       ; Check player contact.
@@ -1588,7 +1596,7 @@ Follow by copying integer fields.
 07:AC71  16  16   LDA $0005,X
 07:AC74  16  16   STA $05           ; Copy owner X word only.
 07:AC76  16  16   LDA $0008,X
-07:AC79  16  16   STA $08           ; Copy Y without the fractional byte.
+07:AC79  16  16   STA $08           ; Copy Y without the fractional byte. STA writes the integer word at +$08. On visit 43 the child goes from Y=891.5 to 900.5. The 128 at +$07 survives this operation in all subsequent mounted copies.
 07:AC7B  16  16   SEP #$20
 07:AC7D   8  16   LDA $0011,X
 07:AC80   8  16   STA $11           ; Also copy the owner's attribute byte.
@@ -1716,7 +1724,7 @@ Attached flight terrain probe.
 07:AD23   8   8   JSL $08E0F0       ; Request effect on impact.
 07:AD27   8   8   LDA #$FF
 07:AD29   8   8   STA $39           ; Set terminal result $FF.
-07:AD2B   8   8   STA $3A           ; Also notify owner immediately with $FF.
+07:AD2B   8   8   STA $3A           ; Also notify owner immediately with $FF. At the eastern wall the companion exits phase 2 with $FF on 67. The owner sees the terminal reply when ready on 69.
 07:AD2D   8   8   RTS
 ```
 
@@ -1747,7 +1755,7 @@ Select the descent window.
 07:AD43  16  16   SEC
 07:AD44  16  16   SBC $08           ; Subtract child Y from parent Y.
 07:AD46  16  16   CMP #$0018
-07:AD49  16  16   BCC $07:AD52      ; Unsigned difference 0..23 permits overlap testing. A child below its owner fails.
+07:AD49  16  16   BCC $07:AD52      ; Unsigned difference 0..23 permits overlap testing. A child below its owner fails. In the leftward eastern double hop the companion enters the near-descent window on visit 60 and publishes reply 8 on 63.
 07:AD4B  16  16   SEP #$20
 07:AD4D   8  16   LDA #$02
 07:AD4F   8  16   STA $3A           ; Reply 2 means outside this descent window.
@@ -1761,7 +1769,7 @@ Test the actual pair of hitboxes.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AD52  16  16   SEP #$20
-07:AD54   8  16   JSL $08D865       ; Use X=owner, D=child. The common test returns overlap in carry.
+07:AD54   8  16   JSL $08D865       ; Use X=owner, D=child. The common test returns overlap in carry. At D=$0D58 and X=$0D18 this checks the same single-owner and child boxes as the 858-pair sweep. Carry set admits the boundary at |dx|=15 or height 12.
 07:AD58   8  16   BCS $07:AD5F      ; On overlap skip the near-only reply.
 07:AD5A   8  16   LDA #$06
 07:AD5C   8  16   STA $3A           ; Reply 6 reports near descent without overlap.
@@ -1776,7 +1784,7 @@ Overlap and remount.
 ; Source    M   X   Instruction       Interpretation
 07:AD5F   8  16   SEP #$20
 07:AD61   8  16   LDA #$08
-07:AD63   8  16   STA $3A           ; Send reply 8 directly. There need not be a prior reply 6.
+07:AD63   8  16   STA $3A           ; Send reply 8 directly. There need not be a prior reply 6. First return on 42. The second on 130 uses integer 900 minus 888. The child is still at Y=888.125 until the following copy.
 07:AD65   8  16   LDA #$03
 07:AD67   8  16   JSL $08C690       ; Select pose 3.
 07:AD6B   8  16   STZ $02           ; Select follow action zero. This call does not yet snap position or clear flight velocities.
@@ -1821,7 +1829,7 @@ Detached probe.
 07:AD8A  16   8   LDA #$FFFC
 07:AD8D  16   8   STA $29           ; Word $FFFC sets horizontal -4 and vertical -1.
 07:AD8F  16   8   SEP #$20
-07:AD91   8   8   JSL $08CB5C       ; Check the full returned collision byte.
+07:AD91   8   8   JSL $08CB5C       ; Check the full returned collision byte. The released child facing left probes four pixels to its right before moving. From Y=884 it reaches 897.75 on 213. Next tick sees $3B at (660,897).
 07:AD95   8   8   CMP #$00
 07:AD97   8   8   BNE $07:AD9C      ; Any nonzero value stops motion.
 07:AD99   8   8   JMP $AE0C         ; Move without reinitializing launch velocity or touching the owner link.
@@ -1834,7 +1842,7 @@ Detached impact.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AD9C   8   8   LDA #$FF
-07:AD9E   8   8   STA $39           ; $FF schedules effectful retirement.
+07:AD9E   8   8   STA $39           ; $FF schedules effectful retirement. The tick-214 collision requests phase 4 and action 0. The effect request follows on 215 and slot cleanup on 216. The separate camera-loss control bypasses the effect via +$39=$40.
 07:ADA0   8   8   RTS
 ```
 
@@ -1988,7 +1996,7 @@ Initialize projectile $05.
 01:CE7A   8   8   JSL $08C690       ; Select pose 9.
 01:CE7E   8   8   LDA #$60
 01:CE80   8   8   STA $37           ; 96 movement updates remain.
-01:CE82   8   8   INC $01           ; Mark active and return without moving.
+01:CE82   8   8   INC $01           ; Mark active and return without moving. In the paired run release 87 precedes setup 88 and the first displacement on 89.
 01:CE84   8   8   RTL
 ```
 
@@ -1999,7 +2007,7 @@ Projectile movement, collision and blink.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:CE85   8   8   JSL $00D813
-01:CE89   8   8   BCS $01:CEAA      ; Outside camera retires before movement.
+01:CE89   8   8   BCS $01:CEAA      ; Outside camera retires before movement. Pre-motion bounds relative to the camera are [-64,320) horizontally and [-64,288) vertically. The rejected endpoint keeps timer 96 in the retired record.
 01:CE8B   8   8   JSL $00D9AF       ; Apply constant velocity.
 01:CE8F   8   8   JSL $08D752       ; Contact runs even when visibility will be suppressed.
 01:CE93   8   8   LDA $37
@@ -2010,7 +2018,7 @@ Projectile movement, collision and blink.
 01:CE9C   8   8   BCS $01:CEA6      ; 16 or more takes the draw path.
 01:CE9E   8   8   LDA $09CC
 01:CEA1   8   8   BIT #$01
-01:CEA3   8   8   BEQ $01:CEA6      ; With 1..15 left only even $09CC updates draw.
+01:CEA3   8   8   BEQ $01:CEA6      ; With 1..15 left only even $09CC updates draw. Visits 169..183 use this branch. Normal dispatch has already cleared bit 7 of +$0E. A restricted scan on the next visit resubmits the last accepted draw and skips a suppressed one without advancing the timer.
 01:CEA5   8   8   RTL               ; Odd logic counter skips drawing without freeing the shot.
 ```
 
@@ -2097,7 +2105,7 @@ Retire the projectile.
 00:DB69  16   8   STZ $00           ; Free the first word.
 00:DB6B  16   8   STZ $02           ; Clear local state.
 00:DB6D  16   8   STZ $0E           ; Clear draw and pose flags.
-00:DB6F  16   8   STZ $2C           ; Also clear +$2C. Coordinate fractions +$04 and +$07 survive this helper.
+00:DB6F  16   8   STZ $2C           ; Also clear +$2C. Coordinate fractions +$04 and +$07 survive this helper. The 96th step on visit 184 leaves fractions (32,160), (96,128), (0,0) facing right. At 222 the allocator reuses those exact slots and fractions. Facing left gives X fractions 224,160,0.
 00:DB71  16   8   SEP #$20
 00:DB73   8   8   RTL
 ```
@@ -2380,12 +2388,59 @@ Shared terrain entry.
 - `XSharp.Tests/X2CroakerHopperReviewTests.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel`
 - `docs/levels/native-spatial-triggers.md`
+- `XSharp.Gameplay.X2/WeatherSelectionController.cs`
+- `XSharp.Gameplay.X2/X2WeatherSelection.cs`
+- `XSharp.Enemies.Common/ContentEnemyRegistration.cs`
+- `XSharp.Tests/CommonEnemyIntegrationTests.cs`
+- `tools/parity/native_notes/x2-actor-20.json`
+- `tools/parity/native_notes/x2-pool-f653-19.json`
+- `tools/parity/test_x2_croaker_weather.py`
+- `tools/parity/native_croaker_weather.py`
+- `tools/parity/test_x2_croaker_hop.py`
+- `tools/parity/native_croaker_hop.py`
+- `tools/parity/test_x2_croaker_toss.py`
+- `tools/parity/native_croaker_toss.py`
+- `tools/parity/native_notes/x2-boot-scheduler.json`
+- `tools/parity/native_notes/x2-weapon-slots.json`
+- `tools/parity/test_x2_croaker_volley.py`
+- `tools/parity/native_croaker_volley.py`
+- `XSharpShared/Engine/Parity/SnesObjectSlotPool.cs`
+- `XSharp.Tests/X2CameraEnemyPoolTests.cs`
+- `tools/parity/test_x2_croaker_retreat.py`
+- `tools/parity/native_croaker_retreat.py`
+- `tools/parity/native_notes/x2-shared-03909e.json`
+- `XSharp/Engine/BaseEngine.cs`
+- `XSharp/Engine/Entities/SnesObjectPoolController.cs`
+- `tools/parity/test_x2_croaker_hit.py`
+- `tools/parity/native_croaker_hit.py`
+- `tools/parity/native_damage_rows.py`
+- `tools/parity/native_notes/x2-buster-storage.json`
+- `XSharp/Engine/Entities/Entity.cs`
+- `XSharp/Engine/Entities/Weapons/Weapon.cs`
+- `XSharp/Engine/Entities/Weapons/X2StoredBuster.cs`
+- `XSharpShared/Engine/Players/X2/X2BusterControl.cs`
 
 ## Open questions
 
-- The previous review and CroakerHopper.Hop put the double-hop marker before the delay. The two actual pointer tables establish a different order. At $07:AA17 offset 2 counts down four updates, then $AA83 sets offset 4 for the marker in pose 6. After the first landing $AAC2 returns to that same marker wait. The single hop also visits $AAF4 before its first displacement, while the host enters Airborne directly. The existing timing test codifies the host order. No live tick comparison was run.
-- With the single body box and child box, the descent-window overlap accepts integer |dx| <=15 and height above owner from 0 through 12. CroakerHopperCompanion.Follow requires |dx| <15 and height <12. This gives 403 versus 348 integer pairs, with 55 edge pairs accepted only in the ROM calculation. A direct reply 8 need not produce 6 first, while the host sets Descending throughout the near window. Reachability of these exact states in a given flight remains unverified.
+- Visit 0 initializes the owner. Visit 1 allocates the companion, 2 decides and 3 starts the action. The controlled single hops choose index 8 under seed $0080 with |dx|=64. Their first displacement is on visit 10. CroakerHopper.Hop moves on 4 even though both pose markers appear on 8. The decision becomes ready on 42 in the CPU and 37 in the managed fixture.
+- For a double hop the ROM countdown precedes the pose-6 marker. The controller waits for the pose-4 marker before counting down, as asserted by CroakerHopperReviewWaitsForTheMarkerThenFourUpdatesBeforeTheDoubleHop. The first body displacement agrees at 14. Companion motion begins on 13 in the ROM and 9 in XSharp. The second rise begins on 45 and 40 respectively. At (432,948) the first CPU landing on 27 sets Y=948.25 while XSharp is at 946.25. Horizontal displacement at return to decision totals 70.875 versus 78.75 pixels in either direction.
+- The CPU test repeats both near-target eastern paths with the original small-pool weather controller active and marker (1416,900) admitted on weather tick 105. The resulting positions, velocities, pose frames, marker bits, actions and child availability agree with the scene-3 controls. A target at X=1415 sends the body off the left edge of the platform to (1313.625,932.5). The CPU child rejoins. The host loses it on 65 and finishes at (1308.375,932.75). The test compares the relevant terrain classes, leaving the precise collision correction and continuous player route open.
+- The weighted choice with no child rejects a toss and immediately redraws. In the prepared $0055 fixed-point control the CPU repeats that edge without changing the RNG. XSharp exits the loop if the seed did not change. The $0056 control accepts an action after four draws and clears $003C in low WRAM through the null X index. Actual occurrence of the fixed-point case after a legitimate child loss remains open.
+- With the single body box and child box the CPU accepts |dx|<=15 and integer height 0..12. Follow requires |dx|<15 and height<12. Both pass 792 of 858 test pairs into the near window. The CPU accepts 403 returns and XSharp accepts 348. The 55 differences are exactly the two sides and the remaining top edge. The 12-pixel edge occurs in the second scheduled toss below. The horizontal limits are controlled geometry cases.
+- The original stage 02 foreground and all twelve markers give a first return on 42 in both directions under the prepared active-scene control. For the scheduled pair, $00:809F..80A4 sets $0D37. A controlled prefix of 21 RNG calls gives $EAF9. Admit the mobile actor at (1416,900) on weather tick 105 with the target 64 pixels to either side. Visits 2 and 91 draw before weather. RNG calls 108 and 198 after the prefix change $1A07 to $4E55 and $469C to $D36F. Both choose action 6. This confirms two tosses without editing the choice, queue or actor state in between. A cold-start path to these inputs remains open.
+- Follow copies the entire owner position. The first difference is a half pixel on visit 43. At 130 the CPU child reaches Y=888.125 and returns. The host reaches 887.625 and returns on 131. Even supplying the missing half pixel to the host at 92 leaves the strict comparison at height 12. Moving both children one pixel down before 130 restores simultaneous return at 11. Conversely, clearing +$07 after each native mounted copy from 43 makes all nine fields agree across both 179-visit paths. Preserve the residual byte and the edge together when checking the host.
+- A separate Buster request on visit 7 uses ($09DD,$09E0)=(1352,870). At 17 the Buster at (1383,862) kills the airborne child at (1416,869), leaving body HP 12. After cleanup, visit 20 rejects nibbles 5 and 6 without a child and accepts 9 on the third draw. With player Y=800 before firing the shot misses, the child survives and the owner continues waiting. These inputs use the advancing reset-seed prefix. The fixed-point redraw control remains separate.
 - Both probes assign signed bytes (-4,-1) when facing right or (+4,0) when facing left. TouchesTerrain uses a zero vertical offset in both directions and masks to six bits. $08:CB60 returns all eight bits. Attached flight lacks the host's direct camera check. Among the attached and released paths, command 4 explicitly checks distance before the terrain sample.
 - The owner uses a raw slot link and the child runs independently in the enemy scan. The C# owner steps its linked child through Follow. Host Detach clears hidden, while the release command does not itself clear +$3C. The table contains a randomized fifth action. No owner command 5 was found here.
-- The native double-hop exit on a null link sets the combined hitbox flag. The host sets combined from whether a companion exists. Shoot checks the global entity count without calling the dispatcher's projectile reservation interface at that site. Verify eight-slot saturation, preserved fractions and host FrameCounter versus the native logic counter before claiming volley parity.
-- Only nonzero parameters occur in the 12 primary placements. Direct fire-only placement and the scene transitions are code paths, not evidence of a particular stage update. The host supplies Condition externally. The host also lacks the departure helper's two RNG draws per successful effect allocation. No dynamic trace, collision simulation, asset extraction or gameplay test is included.
+- The native double-hop exit on a null link sets the combined hitbox flag. The host sets combined from whether a companion exists.
+- The CPU comparison starts with the first mobile placement at (432,948), a fixed player target 50 pixels to either side and a camera centered at (432 ± 64,864). Scene 1 follows the initial weather scan. The managed test supplies FireOnly and reserves slot zero. Both runs admit three shots at 87 with an open budget. The CPU vacancy mask changes from $FE to $F0. In the native-slot fixture it remains $FE. CroakerHopper.Shoot checks the global entity limit and bypasses the dispatcher pool. Masks $00, $10 and $42 yield zero, one and two shots in the CPU versus three each in the host. Both issue one $2E command per release.
+- The CPU and managed movement agree through expiration with empty fractional bytes and aligned clocks. At 222 the host uses (432,938) for all three shots, losing the first two sets of fractions in both directions. With dispatcher and CPU logic counters offset by one from FrameCounter, all three final sets of 15 draw decisions invert. The comparison measures branch and visibility choices, leaving rendered pixels and a full stage traversal open.
+- The stage 02 CPU fixture imports mobile parameter 1 at the original coordinates, with controlled admission times. Tick zero starts the first small-pool weather marker. Execution begins with M8/X8 and DB=$06. $00:CEAB through $00:CF0F schedules the weapon and actor scans. $00:D008 processes $1818 afterward. The actor in $0D18 checks its child in $0D58 before those late writes. Tick zero at (432,948) therefore admits with scene 0 but chooses volley two updates later under 1. No parameter-zero placement occurs in the twelve rows.
+- With player (695,854), a prepared edge at $08:98CD on tick 2 admits the shot. Selection/request 0/2 gives ID 1 and 2/0 gives ID 7. $08:DAC9 sees both at (720,846) against actor $20 at (720,848). Buster leaves masked HP 59. Crystal Hunter leaves 63 and queues 4 then 10 after 0 and 2. Both reach applied scene 0 on tick 21. Crystal Hunter also reaches 1 on 138 and 2 on 222. The same body at (656,884) gives volley for entry 220, double hop for 221 and 222, and removal for 223. Buster still yields retreat on 223. A complete traversal with automatic placement and player movement remains open.
+- WeatherSelectionController and the game agree on candidates at all tested points. The managed placement does not derive Condition from the applied queue. Seven of ten default three-visit cases differ. Explicitly supplying the entry byte through allocation and refreshing at choice leaves one difference. A suppressed placement survives until the first Allocate update in the host. Sampling again during Allocate also removes a valid tick-222 entrant. Check suppression on activation, permit retries and apply the independent choice rule on each decision. See native_croaker_weather.py for both controlled variants.
+- For a switched retreat, start the reset seed $0D37 and the real stage 02 weather marker at tick 0, request Buster at (695,854) on 2 and admit (656,884) on 20. The queue applies scene 0 after the child allocation on 21. Both the CPU and the managed Retreat fixture initialize the counter on 23 and finish on 203. The child checks incoming hits from 22. CheckTouchingEntities stays false through 202 in XSharp.
+- With body before child, the managed AdvanceEntityControllers pass steps the orphan immediately on 203. The ROM sends release when freeing the owner on 204. The host marks the child for removal on 213 and the CPU enters cleanup on 214. Commands $23 from owner on 203 and child on 215 appear only in the CPU fixture. The host comparison leaves the switch queue, actual damage and rendering open.
+- The 39, 1 and 0 free small-slot controls produce 23, 6 and 0 successful particles. The corresponding extra 46, 12 and 0 calls to $08:CB42 precede the weather draw. No particle reservations or extra draws occur in the managed body path. Region 6 still selects candidate 2 in all cases. With a full pool all RNG words agree from tick 20 through 216. No visual or continuous gameplay parity follows from these tests.
+- test_x2_croaker_hit.py stages a stationary right-facing player at owner+(dx,1) on visit 4, runs $08:B711 with +$59=4 and repeats with 2 on 35. Visit 0 is owner setup. FireOnly starts at logic count 0 and switched Retreat at 20. The first full shot has +$30=2 on 4 even when the prior switch shot left descriptor $B5DE. Only on 5 does the slot expose $B688. On 35, moving only the requesting hand over (656,884) yields body X −17..19, Y −33..15 and a second hit at child X −15..15, Y −18..8, one axis at a time and inclusive.
+- native_croaker_hit.py exercises automatic touches with the controller scheduler, floor and X2 profiles. In 62966228 the centered setup damages the body on 4 and 35, then the detached child on 36 in both scenes. The CPU damages the body on 5 and 35 and the centered visible companion on 35. Its suppressed counterpart survives with three HP until terrain retirement. The host controls supply the scene and shot requests. A full pad path and concurrent stage traffic are still open.
+- A separate 3f93d11e run of this fixture observes the centered X2StoredBuster touching at zero damage on 4. On 5 the reported damage is 8 and CanHit is true, yet body HP stays 12. Entity.OnFrame handles touch before OnThink. Weapon.OnStartTouch calls Hit, which requires positive damage. Check persistence before retrying a touch. Suppressing body touches through 4 still misses, through 5 allows a hit on 6. In a 65-position muzzle sweep the CPU damages 45 offsets by 5, the historical controller 43 by 4 and this later controller 18 by 6. Counts refer to the controlled frame horizon.

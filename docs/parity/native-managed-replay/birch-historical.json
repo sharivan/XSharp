@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 29,
+  "changed": 0,
+  "families": {
+    "croaker_weather": {
+      "cases": 21,
+      "fixtureSha256": "639f29fba8e7a0dd6fa8b2bfc6d851c3620292bca5ca474af00fa1f178c04637",
+      "recordedSha256": "120712214cc129205eb3ac510e611a4cb52aa74a9560424b7e94f3639b12c93e",
+      "measuredSha256": "120712214cc129205eb3ac510e611a4cb52aa74a9560424b7e94f3639b12c93e",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "croaker_hop": {
+      "cases": 8,
+      "fixtureSha256": "4273aac59e6b23a2b553157a916a5874ba85b05bb263459ec035f6954151def0",
+      "recordedSha256": "594c3af5177a78ad8a321a4da60df9ba64affd0c78b778e348a4fdfee2f10696",
+      "measuredSha256": "594c3af5177a78ad8a321a4da60df9ba64affd0c78b778e348a4fdfee2f10696",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

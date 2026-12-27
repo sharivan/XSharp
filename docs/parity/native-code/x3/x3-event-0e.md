@@ -1,6 +1,6 @@
 # X3 — Giant Dam current, motor cutoffs and spray allocation
 
-Static trace of USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Event $0E has one veneer and eight placements, all in stage $04 with parameter zero. The two X coordinates 3328 and 4032 each occur at Y 640, 896, 1152 and 1408. These mark potential activation. Once a single matching slot survives, the regular handler independently samples the player for a signed position change and the camera center for a spray attempt. It does not read the marker coordinates or parameter to select a strength. XSharp maps the eight markers to twelve push volumes and one emitter. The placement inventory, branch conditions and raw records were checked locally. No live activation or timing claim is made.
+Column admission and processor tests of USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Event $0E has one veneer and eight placements, all in stage $04 with parameter zero. The two X coordinates 3328 and 4032 each occur at Y 640, 896, 1152 and 1408. These mark potential activation. Once a single matching slot survives, the regular handler independently samples the player for a signed position change and the camera center for a spray attempt. It does not read the marker coordinates or parameter to select a strength. XSharp maps the eight markers to twelve push volumes and one emitter. At $39:BB61 (headerless file $1CBB61), a controlled crossing now verifies both single and double admission. With two new contenders the first returns its marker link, and the second stays. No live gameplay route is implied.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -10,7 +10,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | --- | --- | ---: | --- | --- |
 | Type 2 direct page, $1D18 + $10 times index 0 through 15 | +$0A | 1 | ID byte. The same-ID finder compares this byte for all occupied event records and excludes the current direct page from its match count. | `80:DB69`, `39:BB6C` |
 | Type 2 direct page, $1D18 + $10 times index 0 through 15 | +$01 | 1 | Unscaled phase offset. Zero checks for duplicate activations. Two evaluates lifetime and both outputs. Four selects the release stub. This handler only writes two. | `39:BB61`, `39:BB75` |
-| Type 2 direct page, $1D18 + $10 times index 0 through 15 | +$0C | 2 | Optional little-endian offset used by the shared release routine to clear a byte in bank $7E. This event does not assign it. | `39:BB7A` |
+| Type 2 direct page, $1D18 + $10 times index 0 through 15 | +$0C | 2 | Optional bank-$7E marker offset assigned by $00:DF7C. Examples are $FB6A and $FB6F for records 72 and 73. The common exit clears the linked flag. | `39:BB7A` |
 | Low WRAM | $1FE0 | 1 | Bit zero removes the upper half and bit one removes the lower half. Mask 0 admits [1088,1216), 1 admits [1152,1216), 2 admits [1088,1152), 3 retires the event. The interval builder reads a word but only these low two bits determine its bounds. | `39:BB8F`, `39:BBA2` |
 | Low WRAM | $09DC | 3 | Player X in signed-delta Q8 position arithmetic. The slot lifetime and row search read only the integer word at $09DD. The displacement routine writes the low word and carries into $09DE. | `39:BB80`, `39:BBD1`, `04:DB86`, `04:DB8D`, `04:DB9D` |
 | Low WRAM | $09E0 | 2 | Integer player Y, compared unsigned with the active half-open range. | `39:BBC4` |
@@ -58,6 +58,16 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `39:BC5D` | `9F BB` | `39` | `39:BB9F` | `39:BC5C` | Rebuild the active interval, preserving the wide effect index. |
 | `39:BC6B` | `35 BE 04` | encoded | `04:BE35` | `39:BC6A` | Second random draw after allocation, with wide registers. |
 | `04:DB78` | `23 DC` | `04` | `04:DC23` | `04:DB77` | Health and action eligibility via Z. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:E06B` | `03606B` | `39:BBE2`, `39:BBEE` | 1 | 4 | 2 + 2 | 4 | Initial zero threshold and drift. The byte at +4 is not read on zero speed. |
+| `06:E070` | `036070` | `39:BBE2`, `39:BBEE`, `39:BC05` | 7 | 5 | 2 + 2 + 1 | 35 | Operand `06:E06B`, first byte index 5. Seven inner rows read as two words and one byte. The camera path reads the mask only on nonzero drift. |
+| `06:E093` | `036093` | `39:BBE2`, `39:BBEE` | 1 | 4 | 2 + 2 | 4 | Operand `06:E06B`, first byte index 40. Upper zero-speed threshold at 4026. The byte at +4 is skipped. |
 
 ## Annotated 65C816 instructions
 
@@ -458,11 +468,19 @@ Signal successful reservation search.
 - `XSharp/Engine/Entities/Triggers/TriggerPush.cs`
 - `XSharp/Engine/Entities/Logical/CurrentParticles.cs`
 - `XSharp.Tests/CurrentParticleTests.cs`
+- `docs/parity/native-code/x3/x3-event-dispatch.md`
+- `docs/parity/native-code/x3/x3-event-0c.md`
+- `tools/parity/test_native_event_handlers.py`
+- `XSharp/Engine/Entities/Effects/CurrentParticle.cs`
 
 ## Open questions
 
-- The level source confirms eight placed markers, not the actual admission sequence. A surviving controller performs no output on its initialization pass. This routine does not write its own phase four. Which external path requests phase four, and how often several markers contend at once, remain open.
+- Regression. test_x3_secondaries.py initializes stage $04 at $00:DD75 and supplies a one-pixel horizontal camera crossing before $00:DE3A. Each of records 70..73 ($3C:DE98..DEAD starts) and 84..87 ($3C:DF03..DF18 starts) admits individually at top Y equal to marker Y minus 112. The event pass then changes phase from 0 to 2 without a push or draw. The second pass samples both outputs. For three consecutive paired sweeps through $00:DA16 and the supplied $80:DA16 alias, the normalized instruction traces, player X, first effect record and RNG state agree. Long calls use the same bank. No external writer of phase 4 was established.
 - Data reads use DBR $06, consistent with the startup bank setup and the nine physical threshold rows. The program-bank table and its long-call veneer are independent of DBR. The handler itself does not load a bank register.
 - The XSharp hook merges adjacent equal strengths and binds motor outputs to six push strips per half and a single emitter. It does not create one contending $10-byte type 2 slot per marker. TriggerPush also checks engine conditions such as NoClip and stage exit. These extra predicates alone do not prove a reachable gameplay discrepancy.
 - CurrentParticles samples the engine viewport center and right edge plus 16. The CPU uses fixed additions of 128 and 272 to camera left. These expressions agree for the native viewport, with differences possible at other widths. Original small-effect capacity in XSharp depends on UseOriginalObjectSlots.
-- The annotation covers slot creation and the two random draws. Subsequent spray motion, presentation, motor writes, activation scheduling, full-scene ordering and collision against walls were not tested in a live game. Existing test sources were consulted without running the test suite.
+- The spray now runs through $02:F2FE. See x3-shared-02f2fe and test_x3_secondaries.py for movement, retirement and reuse. The actor passes do not measure hardware output, wall correction or input-driven progression through the stage.
+- Camera X 3071 to 3072 selects the 3328 column. The marker interval [top-32, top+256) includes both Y 1152 and Y 1408 for top 1153..1184. On either endpoint, $1D18 sees the later contender through $04:D3E8 and releases $7E:FB6A. The surviving $1D28 sees no remaining duplicate and keeps $7E:FB6F. Repeating the supplied crossing frees the first link again. The existing actor emits only once. The controls at top 1152 and 1185 each admit just one.
+- The boundary matrix supplies player X and camera center together across all nine thresholds, then varies them independently. X 3968 receives -2048 subpixels while camera left 3072 supplies -64 to the effect. Zero velocity, low health zero or a blocked action suppresses the player displacement without inhibiting the independent emitter. An isolated nonzero vertical component suffices. The displacement writes directly into position and leaves both velocity words unchanged.
+- Seed $08E6 reaches $1A00 on the first draw. A full pool stops there. With a successful reservation the state becomes $4E4E and integer Y is 1166 for masks 0 and 1, or 1102 for mask 2. Mask 3, player X below 3008 or X at least 4352 releases the event without a draw. X at 3008 or 4351 retains it. These are synthetic gate inputs after the original admission.
+- The isolated admission-only visit and marker contention have no direct counterpart in the merged XSharp volumes. Whether that distinction changes a run depends on the camera crossing and where the player and emitter are at that instant. No behavioral deviation is inferred from the structural difference alone.

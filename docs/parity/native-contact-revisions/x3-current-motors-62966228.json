@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 24,
+  "changed": 0,
+  "families": {
+    "solar_flight": {
+      "cases": 18,
+      "fixtureSha256": "9cd7120e35254a1ef4332e53097b4798da76a61c0b1ccdeb61cb60e6f52e2a76",
+      "recordedSha256": "56a2ba9f4a6b3e4dac2c3abdca11b302c38d5600240f0bb7a859470714d5814d",
+      "measuredSha256": "56a2ba9f4a6b3e4dac2c3abdca11b302c38d5600240f0bb7a859470714d5814d",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_current_motors": {
+      "cases": 6,
+      "fixtureSha256": "2c144532b429cb9b9f15297a1eceaa44a73a7d354898bd20eb3b74dd52198fac",
+      "recordedSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "measuredSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

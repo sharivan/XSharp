@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 36,
+  "changed": 0,
+  "families": {
+    "mandrill_ice": {
+      "cases": 11,
+      "fixtureSha256": "4d72738082a661b7520658120a586b6e0c4d3a984ccf529ad944406d2b2c35ad",
+      "recordedSha256": "b63ee8e1b3be9651c2ddd20748968616efbb5afba893782de5ab4fb60360f91c",
+      "measuredSha256": "b63ee8e1b3be9651c2ddd20748968616efbb5afba893782de5ab4fb60360f91c",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "slidame_defeat": {
+      "cases": 13,
+      "fixtureSha256": "3c08deb4bdc718b191803e9dafabc5147a7dc98b3480af8808c23f8869e157e1",
+      "recordedSha256": "e3d779c51fa59c85502053ee30b2941ef9b9430cde5aa09aa9e0e50e00fe87d4",
+      "measuredSha256": "e3d779c51fa59c85502053ee30b2941ef9b9430cde5aa09aa9e0e50e00fe87d4",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_capsule_contact": {
+      "cases": 12,
+      "fixtureSha256": "c08b64867b1747449185aafc197d6c10776e058eb2945f0e2fd814bb07aeb143",
+      "recordedSha256": "5b7b249681815918ed04490e70504bb7babcf42614b598477389fc28e1fb97da",
+      "measuredSha256": "5b7b249681815918ed04490e70504bb7babcf42614b598477389fc28e1fb97da",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

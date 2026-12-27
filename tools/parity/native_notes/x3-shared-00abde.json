@@ -1,0 +1,315 @@
+{
+  "id": "x3-shared-00abde",
+  "game": "X3",
+  "title": "Progress five, first checkpoint-four setup and the two task clocks",
+  "summary": "$00:ABDE (headerless file offset $002BDE). X3 USA. $00:9DD8 on progress five takes $9E36 and selects mode six. The indexed route from $9987 reaches $AB9B with D zero, DBR=$06 and byte widths. Stage zero and checkpoint four are selected. After the three auxiliary requests the first state sets $D3=2 and suspends. On resume this continuation prepares the window and scene. The later $D3=2 route calls the $AC60 table with an even byte offset in $D4. This selection is distinct from the explicit checkpoint load after $AD97.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-shared-009571.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-shared-07fdd6.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-shared-04b4bc.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Entities/PlayerX3Victory.cs",
+    "XSharp.Tests/X3VictoryTimingTests.cs",
+    "tools/parity/test_x1_sigma_handoff.py",
+    "tools/parity/test_x2_scripted_actions.py"
+  ],
+  "blocks": [
+    {
+      "at": "00ABDE",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "First task resume. $ABE6 next calls the common display initializer.",
+      "notes": {
+        "00ABDE": "Increment the player-pass gate. From zero it becomes one.",
+        "00ABE3": "Use DBR=$06 for the direct BG1SC store. The common helper resets all three control bytes $CB..CD."
+      }
+    },
+    {
+      "at": "00ABEE",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Initial word stores after $ABE9 sets both widths to sixteen.",
+      "notes": {
+        "00ABEE": "A=$FFC8 from $ABEB. Set the first signed horizontal offset to minus 56.",
+        "00ABF4": "Set the first vertical offset to 32.",
+        "00ABFA": "Set the second vertical offset to minus 32. The intervening word $B9 is untouched.",
+        "00AC00": "Clear the last offset. The next path uses $00D6 as D for edges 56, 200, 32 and 127."
+      }
+    },
+    {
+      "at": "00AC20",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Initial window already built. Call the player service before positioning either record.",
+      "notes": {
+        "00AC20": "D=$00D6, M16/X16. The player entry saves D and P and switches to $09D8 internally.",
+        "00AC24": "On return the same word widths and temporary D are active.",
+        "00AC27": "Player integer X=168.",
+        "00AC2D": "Fixed record at $0CC8, integer X=208.",
+        "00AC33": "Player integer Y=160.",
+        "00AC39": "Fixed integer Y=152. $AC3C narrows A, restores D, seeds the byte delay at $DE and posts the fade."
+      }
+    },
+    {
+      "at": "00AC57",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Existing indexed call, included to bind the five previously unlisted destinations.",
+      "notes": {
+        "00AC57": "X is the even $D4 byte loaded at $AC55. The return path calls $D957 and tail-enters $DD59."
+      }
+    },
+    {
+      "at": "00AC70",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase zero. Spend 120 dispatches before modifying the three shadows.",
+      "notes": {
+        "00AC70": "DEC is byte-sized. An entry of zero needs 256 decrements.",
+        "00AC74": "Advance only on post-decrement zero. No next-phase work on this call."
+      }
+    },
+    {
+      "at": "00AC79",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Phase two. Increment three bytes every fourth scheduler pass.",
+      "notes": {
+        "00AC79": "The counter comes from $008108, including visits on which the main task was suspended.",
+        "00AC7E": "Only residue zero advances.",
+        "00AC80": "Increment all three bytes without masking the stored values.",
+        "00AC8C": "Compare only the low five bits of the first.",
+        "00AC96": "The advancing path selects word A after the phase increments.",
+        "00AC9B": "Overwrite $B5 with minus 312.",
+        "00AC9E": "RTS accepts byte A on both early exits and word A after the store. $AB85 forces byte widths on each fresh dispatch."
+      }
+    },
+    {
+      "at": "00AC9F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Phase four. Remove one from the last two bytes every fourth scheduler pass.",
+      "notes": {
+        "00ACA4": "A nonzero residue returns without changing either byte.",
+        "00ACA6": "Leave the first component alone.",
+        "00ACAF": "Transition on the second low-five-bit field reaching zero. No check of the third field."
+      }
+    },
+    {
+      "at": "00ACB8",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Phase six. Decrement the first byte every eighth scheduler pass.",
+      "notes": {
+        "00ACBB": "Use the low three clock bits.",
+        "00ACC5": "Use the low five result bits. Zero selects phase eight.",
+        "00ACCF": "Write only $DE. $ACD4 reads $DE and $DF together, so an old high byte would add 256 grants per unit."
+      }
+    },
+    {
+      "at": "00AD57",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Phase twelve. Decrement the same low byte, then post the next task.",
+      "notes": {
+        "00AD57": "The movement phases leave zero here in the recorded history. The first call wraps to $FF.",
+        "00AD59": "Only call 256 posts the job from that seed.",
+        "00AD5D": "Set the request flag before registering the selector.",
+        "00AD62": "A=$52. $E97B registers $E624 at $0060 in this revision.",
+        "00AD68": "Override the default scroll step with one.",
+        "00AD6B": "Enable the test of $09CC low three bits in $E840.",
+        "00AD6E": "Advance to $0E. $AD73 waits on the task status, independent of the preceding timer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Nonzero gates ordinary player work in $D957.",
+      "refs": [
+        "00ABDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Signed horizontal offset, initialized and replaced after phase two.",
+      "refs": [
+        "00ABEE",
+        "00AC9B"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05 and +$08",
+      "size": 2,
+      "meaning": "Integer coordinates, one word each.",
+      "refs": [
+        "00AC27",
+        "00AC33"
+      ]
+    },
+    {
+      "base": "Fixed owner $0CC8",
+      "offset": "+$05 and +$08",
+      "size": 2,
+      "meaning": "Integer coordinates, one word each.",
+      "refs": [
+        "00AC2D",
+        "00AC39"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Even selector, incremented twice at each phase transition.",
+      "refs": [
+        "00AC74",
+        "00AC76",
+        "00AC92",
+        "00AC94",
+        "00ACB3",
+        "00ACB5",
+        "00ACC9",
+        "00ACCB",
+        "00AD6E",
+        "00AD70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DE",
+      "size": 1,
+      "meaning": "Byte countdown used on both sides of the movement loop. The intervening wait uses a word.",
+      "refs": [
+        "00AC70",
+        "00ACCF",
+        "00AD57"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Clock advanced by the scheduler itself.",
+      "refs": [
+        "00AC79",
+        "00AC9F",
+        "00ACB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Control shadows with separate changes per phase.",
+      "refs": [
+        "00AC80",
+        "00AC83",
+        "00AC86",
+        "00ACA6",
+        "00ACA9",
+        "00ACBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F48",
+      "size": 1,
+      "meaning": "Scroll step per eligible worker visit.",
+      "refs": [
+        "00AD68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4B",
+      "size": 1,
+      "meaning": "Enable separate actor-counter eligibility test.",
+      "refs": [
+        "00AD6B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00AC21",
+      "width": 3,
+      "target": "048000",
+      "use": "00AC20",
+      "meaning": "Player service preserves the window direct page."
+    },
+    {
+      "at": "00AD63",
+      "width": 3,
+      "target": "00E97B",
+      "use": "00AD62",
+      "meaning": "Register the worker using the byte selector in A."
+    },
+    {
+      "at": "00AC60",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC70",
+      "use": "00AC57",
+      "meaning": "Phase 00 in the first checkpoint-four script."
+    },
+    {
+      "at": "00AC62",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC79",
+      "use": "00AC57",
+      "meaning": "Phase 02 in the first checkpoint-four script."
+    },
+    {
+      "at": "00AC64",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC9F",
+      "use": "00AC57",
+      "meaning": "Phase 04 in the first checkpoint-four script."
+    },
+    {
+      "at": "00AC66",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACB8",
+      "use": "00AC57",
+      "meaning": "Phase 06 in the first checkpoint-four script."
+    },
+    {
+      "at": "00AC6C",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD57",
+      "use": "00AC57",
+      "meaning": "Phase 0C in the first checkpoint-four script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_checkpoint.py exercises the real $9DD8 progression check, then supplies stage zero, checkpoint four and $D3=2 at the resume. Isolated calls check all eight clock phases, a stale $DF and a zero byte timer. The $AC55 paths stop before running the common actor and display calls. The new test complements the single-increment, hooked $AD02 experiment in test_x3_bank07.py.",
+    "The optional --complete path supplies stage 0D, the last countdown visit at $03:B965 and a one-count remaining victory deadline. Suppress audio using $1FB2 bit zero and use the draining and grant assumptions of test_x3_gauntlet_rooms. No calls are replaced or physical frame rate inferred. The setup continuation runs on grant 110. Phases 0, 2, 4, 6 and 8 first run on 111, 231, 353, 477 and 721. The word wait sees 120. There are 56 updates at $ACE1 on the even grants 842..952.",
+    "Phase ten actually sees two grants between successive $AD40 samples, giving 64 visits on grants 954..1080. Only 32 samples adjust vertical positions. After the final window result of one, $AD4D starts the conditional setup. Phase twelve begins at 1081 and posts the next task at 1336. The separate $09CC clock advances inside $D957 and the new job tests its low three bits. The job enters on 1336 with $09CC=$52 and retires on 6711 with $09CC=$51. The main task sees the idle state at 6712. The next 180-visit delay expires on 6892. After 31 further fade grants the second branch starts on 6924.",
+    "PlayerX3Victory and X3VictoryTimingTests use native variant five to suppress the victory pose in ordinary rooms. That player rule alone does not perform the later two-branch script or select checkpoint four. Check the campaign callback independently before inferring a missing route. The X2 test_x2_scripted_actions comparison instead selects stage 05 checkpoint seven. X1 test_x1_sigma_handoff checks a different late handoff where availability of a message slot changes when progress four appears. The three timers have no established one-to-one mapping."
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/X3Water.cs": "168f90bcfe778a165398e6033cbd3a93425ed4e8f00fd2da8cff21a49e31a2b3",
+    "XSharp/Engine/Partition.cs": "7fa6d42b11364f3e9492d87bd0931704f8b44f5357ad56c26464bf9a15c2d0e2",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Objects/Breakable.cs": "b3a7b0c27ab5234c85067b3653df3dbc8d0ea4d02905446ca22239873a801227",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs": "87913d87459f03cc2e5839547c771d408ce64f31dbe64f437b28e1d0510b91d4",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs": "691d5da59df460787c15e04b2f30f2a63eda08bb585352ac70634aa432aaa663",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs": "c6babb1897c5b31bf352fe3a6aec6a22c6a53d095b38e6182b09681faf041a2a",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShotControl.cs": "d9d5a1d82ca9246d2ef787308cec562da998e5303da619120ae31e37dad66cae",
+    "XSharp/Engine/Entities/Weapons/X3WeaponArea.cs": "69a7ec91129a3eadfce204c32d69a04cf914447590fbb5ee9f196ffc5292d3d9",
+    "XSharp/Engine/Players/X3BusterDamageData.g.cs": "7415017e117125b66d707adfed4beca29d8630f1c769c7527d7a642fcac10b75",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs": "742bdf4c14978d5160a21e99785d821a63f438767b56a023e93a9d438ecc510d",
+    "XSharpShared/Math/Fixed/Interval.cs": "24ebbcfb461860f12c55b79247b26f09e77199ac8d1e52b4ebeb44925408da49",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/X3RideArmorSlotTests.cs": "bacbf03b26a3da8eaf3c046441e47d6a364813c9cee7927bd667b343ee81cf2b",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/test_x3_vehicle_controls.py": "8097d398a1bf0b11f51e686cc97800341b375f8bfe5fe26152876d2ed80dead9",
+    "tools/parity/test_x3_frog_motion.py": "b6d650b7bbc5e487e4700205eada18fe9ac2ca1ae61631cb0f3cb36f8ad45b63",
+    "tools/parity/test_x3_current_motors.py": "1ab1f7f3adf8501b79f7eaaa88461c9a5a48613a529c076c4c784b763f9e9fdb",
+    "tools/parity/native_x3_current_motors.py": "0f3ea3e7db58a8d54c8da7491ee91ed23fd29c334c427fc5d7bc55f06dca43ce",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "motor_upper_left": {
+      "initialX": 3887,
+      "targetY": 1120,
+      "visits": 32,
+      "positionVisits": 29,
+      "firstMismatch": 42,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1007104,
+          294400
+        ],
+        "firstBox": 42,
+        "damage": 42,
+        "signal": 43,
+        "dx": 25,
+        "dy": -19
+      },
+      "managed": {
+        "startQ8": [
+          1007104,
+          294400
+        ],
+        "firstBox": 43,
+        "canHit": 44,
+        "afterShot": 44,
+        "damage": 44,
+        "signal": 44,
+        "marked": 44
+      },
+      "different": {
+        "42": [
+          "hp"
+        ],
+        "43": [
+          "hp",
+          "signal"
+        ]
+      }
+    },
+    "motor_upper": {
+      "initialX": 3888,
+      "targetY": 1120,
+      "visits": 32,
+      "positionVisits": 28,
+      "firstMismatch": 41,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1007360,
+          294400
+        ],
+        "firstBox": 41,
+        "damage": 41,
+        "signal": 42,
+        "dx": 25,
+        "dy": -20
+      },
+      "managed": {
+        "startQ8": [
+          1007360,
+          294400
+        ],
+        "firstBox": 42,
+        "canHit": 43,
+        "afterShot": 43,
+        "damage": 43,
+        "signal": 43,
+        "marked": 43
+      },
+      "different": {
+        "41": [
+          "hp"
+        ],
+        "42": [
+          "hp",
+          "signal"
+        ]
+      }
+    },
+    "motor_upper_right": {
+      "initialX": 3889,
+      "targetY": 1120,
+      "visits": 32,
+      "positionVisits": 27,
+      "firstMismatch": 40,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1007616,
+          294400
+        ],
+        "firstBox": 40,
+        "damage": 40,
+        "signal": 41,
+        "dx": 25,
+        "dy": -22
+      },
+      "managed": {
+        "startQ8": [
+          1007616,
+          294400
+        ],
+        "firstBox": 41,
+        "canHit": 42,
+        "afterShot": 42,
+        "damage": 42,
+        "signal": 42,
+        "marked": 42
+      },
+      "different": {
+        "40": [
+          "hp"
+        ],
+        "41": [
+          "hp",
+          "signal"
+        ]
+      }
+    },
+    "motor_lower_left": {
+      "initialX": 3887,
+      "targetY": 1184,
+      "visits": 16,
+      "positionVisits": 12,
+      "firstMismatch": 57,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1018624,
+          297216
+        ],
+        "firstBox": 57,
+        "damage": 57,
+        "signal": 58,
+        "dx": 25,
+        "dy": 23
+      },
+      "managed": {
+        "startQ8": [
+          1018624,
+          297216
+        ],
+        "firstBox": 58,
+        "canHit": 59,
+        "afterShot": 59,
+        "damage": 59,
+        "signal": 59,
+        "marked": 59
+      },
+      "different": {
+        "57": [
+          "hp"
+        ],
+        "58": [
+          "hp",
+          "signal"
+        ]
+      }
+    },
+    "motor_lower": {
+      "initialX": 3888,
+      "targetY": 1184,
+      "visits": 16,
+      "positionVisits": 12,
+      "firstMismatch": 57,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1018880,
+          297216
+        ],
+        "firstBox": 57,
+        "damage": 57,
+        "signal": 58,
+        "dx": 24,
+        "dy": 23
+      },
+      "managed": {
+        "startQ8": [
+          1018880,
+          297216
+        ],
+        "firstBox": 57,
+        "canHit": 58,
+        "afterShot": 58,
+        "damage": 58,
+        "signal": 58,
+        "marked": 58
+      },
+      "different": {
+        "57": [
+          "hp"
+        ]
+      }
+    },
+    "motor_lower_right": {
+      "initialX": 3889,
+      "targetY": 1184,
+      "visits": 16,
+      "positionVisits": 12,
+      "firstMismatch": 57,
+      "firstPositionMismatch": null,
+      "native": {
+        "startQ8": [
+          1019136,
+          297216
+        ],
+        "firstBox": 57,
+        "damage": 57,
+        "signal": 58,
+        "dx": 23,
+        "dy": 23
+      },
+      "managed": {
+        "startQ8": [
+          1019136,
+          297216
+        ],
+        "firstBox": 57,
+        "canHit": 58,
+        "afterShot": 58,
+        "damage": 58,
+        "signal": 58,
+        "marked": 58
+      },
+      "different": {
+        "57": [
+          "hp"
+        ]
+      }
+    }
+  }
+}

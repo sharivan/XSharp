@@ -1,0 +1,203 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp.Bosses.X1/Mammoth.cs": "0903f9677107d760523762739c411c2e68c9a386fede7ee93a70cd0f8ade32dc",
+    "XSharp.Bosses.X1/MammothAtlas.cs": "1996ede164bb8137d610fbd4db5d1a848cfe269d1958f273706eb16f85047067",
+    "XSharp.Bosses.X1/MammothShot.cs": "6378e4736ebeb4d5006fb546899cdb7b7e13dfa6c2fac119434f35e7a861632f",
+    "XSharp.Bosses.X1/Controllers/MammothArt.g.cs": "09186fb483da659b9c940ff8e6deb87f612f54ea1e4044a03fd247d60b981a2d",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs": "4ae3a260feccb9cb3e96ed938034ae38f3e3f14255b5589e932f3d0786c5caa1",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp/Engine/Collision/SpriteCollider.cs": "ec4d1c878569c4d3262b44f512a4a02495b14e3c95c8762685ceb20a50af1d9e",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerControlSources.cs": "49f57fad95b80fe947130377d2d493f631d837df5fac4892c8eba8f5bd168b52",
+    "XSharp/Engine/Entities/PlayerSolidContacts.cs": "cc72f377e26ced6c157fdc74b41e9ff42cbd2e64adf7e439edeb1141bfcfcf11",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs": "7e457a82a63de2441aa7e50cddc5064e678b66ed48416c865dc68f5a8745f0d6",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs": "0f48d86720da8180f375613290e1f857c6a87e913b3a7d1f578df501ee023c81",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs": "3a155bc8ad5050810a09e492ce94e36d7fd2f48028dd11008bab5f54e54b8549",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/ImportedFacingTests.cs": "ef73d9254418fd6f4858d90b038a89240ca9027a3fbd549d91ccc7c10ab348e2",
+    "XSharp.Tests/X1FlameMammothControlTests.cs": "f2c790e8f2c36dab53bcc2aed05ab2a45d6e0408f57f8eed607af4dbc1f612ea",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_bank81_successors.py": "e671e4030e7a8dea795a94e087a7c36da0fc9260fa334b3679f8b101beb3c166",
+    "tools/parity/test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "tools/parity/test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "tools/parity/test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
+    "tools/parity/test_x1_player_stagger.py": "1470b6cdfe23029685d7c054d698067210b763e585bab1bbefa0952890b2de4f",
+    "tools/parity/native_mammoth_stun.py": "c968ef81892a54f41101992b4cd7dd739d76c238b152184b0263061f49087206",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "mammoth_stun_0": {
+      "rows": 65,
+      "suppliedLockVisits": 0,
+      "native": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 285,
+        "countAtAcceptance": 30,
+        "firstDecrease": 318,
+        "firstFree": 347,
+        "heldVisits": 62
+      },
+      "managed": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 285,
+        "countAtAcceptance": 30,
+        "firstDecrease": 286,
+        "firstFree": 315,
+        "heldVisits": 30
+      },
+      "firstDifference": 286,
+      "firstOwnershipDifference": 315,
+      "differentVisits": 61,
+      "fields": {
+        "visit": 0,
+        "bossStep": 0,
+        "offer": 0,
+        "bossX256": 0,
+        "bossY256": 0,
+        "count": 61,
+        "held": 32
+      }
+    },
+    "mammoth_stun_1": {
+      "rows": 65,
+      "suppliedLockVisits": 1,
+      "native": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 286,
+        "countAtAcceptance": 29,
+        "firstDecrease": 319,
+        "firstFree": 347,
+        "heldVisits": 61
+      },
+      "managed": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 286,
+        "countAtAcceptance": 29,
+        "firstDecrease": 287,
+        "firstFree": 315,
+        "heldVisits": 29
+      },
+      "firstDifference": 287,
+      "firstOwnershipDifference": 315,
+      "differentVisits": 60,
+      "fields": {
+        "visit": 0,
+        "bossStep": 0,
+        "offer": 0,
+        "bossX256": 0,
+        "bossY256": 0,
+        "count": 60,
+        "held": 32
+      }
+    },
+    "mammoth_stun_29": {
+      "rows": 65,
+      "suppliedLockVisits": 29,
+      "native": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 314,
+        "countAtAcceptance": 1,
+        "firstDecrease": 347,
+        "firstFree": 347,
+        "heldVisits": 33
+      },
+      "managed": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": 314,
+        "countAtAcceptance": 1,
+        "firstDecrease": 315,
+        "firstFree": 315,
+        "heldVisits": 1
+      },
+      "firstDifference": 315,
+      "firstOwnershipDifference": 315,
+      "differentVisits": 32,
+      "fields": {
+        "visit": 0,
+        "bossStep": 0,
+        "offer": 0,
+        "bossX256": 0,
+        "bossY256": 0,
+        "count": 32,
+        "held": 32
+      }
+    },
+    "mammoth_stun_30": {
+      "rows": 65,
+      "suppliedLockVisits": 30,
+      "native": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": null,
+        "countAtAcceptance": null,
+        "firstDecrease": null,
+        "firstFree": null,
+        "heldVisits": 0
+      },
+      "managed": {
+        "landing": 285,
+        "xyOnFirstVisit": [
+          2019680,
+          172031
+        ],
+        "accepted": null,
+        "countAtAcceptance": null,
+        "firstDecrease": null,
+        "firstFree": null,
+        "heldVisits": 0
+      },
+      "firstDifference": null,
+      "firstOwnershipDifference": null,
+      "differentVisits": 0,
+      "fields": {
+        "visit": 0,
+        "bossStep": 0,
+        "offer": 0,
+        "bossX256": 0,
+        "bossY256": 0,
+        "count": 0,
+        "held": 0
+      }
+    }
+  }
+}

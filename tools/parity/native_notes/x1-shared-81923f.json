@@ -1,0 +1,369 @@
+{
+  "id": "x1-shared-81923f",
+  "game": "X1",
+  "title": "Action $36 waits for a rebound before consuming the boss stagger timer",
+  "summary": "X1 USA. $81:923F is at headerless file offset $00923F. $84:A008 takes an eight-bit count, writes it to $0C2D, sets action $36 and clears its substate. This is a request to the next player visit. No actor calls the movement code directly. Player phase 2 dispatches via $81:829E, with D=$0BA8, DBR=$86, PBR=$81, M8, X8 and decimal mode clear. All paths return to the phase caller with both widths 8. The indexed jumps push no additional return address. A, X and flags are scratch. The six pointer words and the five parameter bytes below have separate read sites. The repeated outer jump and shared loads tie new data to existing readers.",
+  "sources": [
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "docs/parity/native-code/x1/x1-flame-mammoth.md",
+    "docs/parity/native-code/x1/x1-shared-88a068.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_player_stagger.py",
+    "tools/parity/native_mammoth_stun.py",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81829E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bind action $36 at byte offset $36 in the player table.",
+      "notes": {
+        "81829E": "LDX +$02 immediately before this jump selects the PBR-relative word $81:82D7."
+      }
+    },
+    {
+      "at": "81923F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of five steps. The even byte index is not checked here.",
+      "notes": {
+        "81923F": "X is 8-bit. Zero enters only the setup.",
+        "819241": "Read a little-endian target word in bank $81 and keep the phase caller's return address."
+      }
+    },
+    {
+      "at": "81924E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial script, flag and motion parameters. A saved floor bit chooses the delayed launch.",
+      "notes": {
+        "819250": "Queue command $09 at the standard CPU interface.",
+        "819256": "Select player script $4A.",
+        "81925C": "Set bit 7 without clearing other status bits. The wall senders test this bit.",
+        "81925E": "$81:992A derives byte index 3 * $36 = $A2. Horizontal sign depends on bit 6 of +$69.",
+        "819261": "$81:813C..8140 copied +$2B OR +$2C earlier in this visit.",
+        "819265": "Z set means no saved floor bit. This decision does not reuse the sending actor's snapshot.",
+        "819269": "Enter step 8. No integration or script advance in this visit."
+      }
+    },
+    {
+      "at": "81926C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The airborne entry returns without integrating either.",
+      "notes": {
+        "81926E": "Enter step 2 and wait for the first floor snapshot."
+      }
+    },
+    {
+      "at": "819271",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate every airborne visit. The first floor snapshot changes the velocity before this same integration.",
+      "notes": {
+        "819275": "Z set keeps the existing speed and script for the motion call.",
+        "819279": "Enter step 4 before the first rebound.",
+        "81927D": "Change to script $4B.",
+        "819283": "Queue command $07.",
+        "819287": "Use a 16-bit accumulator with eight-bit index registers.",
+        "81928B": "Negate the input word using complement and increment. Positive synthetic inputs are not clamped.",
+        "81928F": "Logical right shift. C gets the discarded bit. N clears and Z reflects the shifted result.",
+        "819290": "Store ((0 - VY) mod 65536) >> 1 before applying gravity.",
+        "819292": "Restore M8. X remains eight bits.",
+        "819294": "Apply acceleration and move now, including on floor contact.",
+        "819298": "Advance the selected script once."
+      }
+    },
+    {
+      "at": "81929D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step 4 continues the arc. The next floor snapshot starts the recovery script.",
+      "notes": {
+        "8192A1": "Missing ground goes directly to integration.",
+        "8192A5": "Step 6 starts decrementing on the next visit, not this one.",
+        "8192A9": "Queue command $07 for this landing.",
+        "8192AD": "Clear the player byte before selecting script $4C.",
+        "8192B5": "Integrate even after changing steps. The floor pass runs later in this fixture.",
+        "8192B9": "Advance the script once."
+      }
+    },
+    {
+      "at": "8192BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only step 6 consumes the supplied timer.",
+      "notes": {
+        "8192BE": "DEC is eight bits. An isolated initial zero becomes $FF.",
+        "8192C0": "BNE retains the lock and ticks the recovery script.",
+        "8192C4": "TRB clears only bit 7. Its Z result does not gate the exit.",
+        "8192C6": "Tail jump to $81:95CC. SEP #$30, clear +$55, +$2F, action and substate, then RTS. No normal movement dispatch yet."
+      }
+    },
+    {
+      "at": "8192C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A pending timer permits script advancement only.",
+      "notes": {
+        "8192C9": "The actor does not integrate here. A separate conveyor pass still moves the player."
+      }
+    },
+    {
+      "at": "8192CE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step 8 waits for the sign of the old script marker, then sets a fixed launch speed.",
+      "notes": {
+        "8192D0": "N clear goes straight to the script advance, so a marker produced there waits for another visit.",
+        "8192D4": "Enter step 4 directly, skipping the airborne half-speed calculation.",
+        "8192D8": "Select script $4B.",
+        "8192DE": "Low byte of the upward impulse.",
+        "8192E2": "High byte. The complete value is $0360 in units of 1/256 pixel.",
+        "8192E4": "Advance only. Motion starts on the following visit."
+      }
+    },
+    {
+      "at": "819937",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal word in the shared action table.",
+      "notes": {
+        "819937": "Read $86:BA53 at X=$A2. BIT +$68 tests bit 14 of the word. V set retains −138, V clear negates it."
+      }
+    },
+    {
+      "at": "819944",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical word from the same index.",
+      "notes": {
+        "819944": "Read $86:BA55. Initial speed is +512 upward."
+      }
+    },
+    {
+      "at": "81994B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Only the acceleration low byte is fetched.",
+      "notes": {
+        "81994B": "Read $86:BA57. The next store changes +$1E alone. Do not include $86:BA58."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. The request writes $36 and the shared exit clears it.",
+      "refs": [
+        "81829E",
+        "81925E",
+        "8192C6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate. Zero sets up, 2 waits for ground, 4 finishes the arc, 6 counts down, 8 waits for launch.",
+      "refs": [
+        "81923F",
+        "819269",
+        "81926E",
+        "819279",
+        "8192A5",
+        "8192D4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script status. Only its sign is consumed here.",
+      "refs": [
+        "8192CE",
+        "8192D0",
+        "8192E4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per integration.",
+      "refs": [
+        "819937",
+        "819294",
+        "8192B5"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, upward positive. The two entry paths replace it differently.",
+      "refs": [
+        "819944",
+        "819289",
+        "819290",
+        "8192DE",
+        "8192E2"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration low byte loaded as 64. The measured entry has a zero high byte.",
+      "refs": [
+        "81994B",
+        "819294",
+        "8192B5"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared at the second floor transition and at the common release.",
+      "refs": [
+        "8192AD",
+        "8192C6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of current terrain and secondary contacts. Bit 2 means grounded.",
+      "refs": [
+        "819261",
+        "819271",
+        "81929D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 determines whether the original horizontal word is retained by the shared helper.",
+      "refs": [
+        "81925E",
+        "819937"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$85",
+      "size": 1,
+      "meaning": "Offered count from the actor, unchanged through the launch, both arcs and landing.",
+      "refs": [
+        "8192BE",
+        "8192C0"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 7 is set on setup and cleared on expiry. Other bits survive both operations.",
+      "refs": [
+        "81925C",
+        "8192C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81923F",
+      "use": "81829E",
+      "meaning": "Action $36."
+    },
+    {
+      "at": "819244",
+      "width": 2,
+      "bank": "81",
+      "target": "81924E",
+      "use": "819241",
+      "meaning": "Step 0. Select launch path."
+    },
+    {
+      "at": "819246",
+      "width": 2,
+      "bank": "81",
+      "target": "819271",
+      "use": "819241",
+      "meaning": "Step 2. Integrate and check first contact."
+    },
+    {
+      "at": "819248",
+      "width": 2,
+      "bank": "81",
+      "target": "81929D",
+      "use": "819241",
+      "meaning": "Step 4. End the rebound."
+    },
+    {
+      "at": "81924A",
+      "width": 2,
+      "bank": "81",
+      "target": "8192BE",
+      "use": "819241",
+      "meaning": "Step 6. Consume the supplied count."
+    },
+    {
+      "at": "81924C",
+      "width": 2,
+      "bank": "81",
+      "target": "8192CE",
+      "use": "819241",
+      "meaning": "Step 8. Wait for the launch marker."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "86B9B1",
+      "firstIndex": 162,
+      "count": 1,
+      "stride": 5,
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "meaning": "Action $36 reads two signed words and one acceleration byte at $86:BA53..BA57. The observed first index is a byte displacement. No adjacent action is inferred."
+    }
+  ],
+  "gaps": [
+    "Flame Mammoth tests a positive remaining count in +$3A, a clear player +$8A and $1F0C, and saved floor bit 4 at player +$5E. $87:9732 sends the remaining count. Spark Mandrill at $88:A159 sends 32 for saved side contact, even with the saved floor bit set. D-Rex at $88:C1C9 sends 30 for current +$2B side contact without floor. Both side senders require +$8A clear and +$87 nonnegative. Only their final gates are exercised here. The two drop tests place X at (7879,640) in stage 04 to isolate the consumer. They do not establish those bosses' room trajectories.",
+    "The stage 04 control reuses event 94, seed $1234 and fixed camera (7807,656). After 209 visits of the entrance fixture, join a grounded player at (7879,687), press Right on visits 232 through 272 and release it. Each subsequent visit samples the mapped inputs, runs $81:8136 up to $81:8167, then $80:D267 up to $80:D285, including the enemy and final terrain passes. Refresh previous integer positions, logic clock and empty queues at the visit boundary. This is a CPU schedule with controlled entry, not video timing.",
+    "Landing at t285 requests 30. Step 8 starts at t286 and script $4A produces the marker on t290. At t291 VY becomes +864. Motion starts on t292, apex Y is 665 + 224/256 on t304, and the floor pass sets +$2B on t316. Only t317 sees this bit in +$5E. The first decrement is t318, the thirtieth is t347 and normal action runs at t348. The belt continues to displace X during the count. Supply $1F0C for 1 or 29 visits at landing and the sender passes 29 or 1 respectively. Both expire at t347. Blocking all 30 visits gives no request.",
+    "Press Jump only on t285. The actor still sees the old saved floor bit, but the current floor result is clear. At t286 action $36 takes step 2. The first floor snapshot at t303 changes VY from −512 to +256 before gravity yields +192. Step 6 begins at t307. The final decrement occurs at t337. This reaches the airborne branch without writing the action or lifting the player directly.",
+    "The 3f93d11e .NET fixture in native_mammoth_stun.py starts the real Mammoth actor at the last airborne sample with a supplied grounded player. Its boss coordinates, attack step and offered timer match across the four gate histories. BeginEncounterHold receives 30, 29 or 1 and Mammoth.OnThink decrements its private stun on each following call, releasing all three at t315. The CPU starts the player count only after recovery. Compare that ownership window independently of pose, player integration, campaign entry and other titles, which were not replayed in the managed fixture."
+  ]
+}

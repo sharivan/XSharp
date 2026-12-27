@@ -104,6 +104,18 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:C3E8` | `B9 C6` | `82` | `82:C6B9` | `82:C3E7` | Ordinary follower history lookup. |
 | `82:C792` | `B9 C6` | `82` | `82:C6B9` | `82:C791` | Terminal history lookup. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CCA2` | `034CA2` | `82:BDCE` | 2 | 2 | 2 | 4 | Initial head X for event parameters 0 and 1. The zero path later takes the player X. |
+| `86:CCA6` | `034CA6` | `82:BDD3` | 2 | 2 | 2 | 4 | Requested minimum camera X for the two rooms. |
+| `86:CCAA` | `034CAA` | `82:BDD9` | 2 | 2 | 2 | 4 | Requested maximum camera X. |
+| `86:CCAE` | `034CAE` | `82:BDDF` | 2 | 2 | 2 | 4 | Requested minimum camera Y. |
+| `86:CCB2` | `034CB2` | `82:BDE5` | 2 | 2 | 2 | 4 | Requested maximum camera Y. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1345,10 +1357,13 @@ Collect matching small-effect addresses.
 - `ROMExporter/MegaEDX/MMXCoreLoader.cs`
 - `XSharp/Engine/IO/LevelEntityLoader.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel`
+- `tools/parity/test_x1_stage01_emitter.py`
+- `tools/parity/test_x1_terminal_segment.py`
+- `tools/parity/native_notes/x1-shared-82c7ce.json`
 
 ## Open questions
 
-- Static review. Neither room entry, slot occupancy between the two passes, nor live camera motion was replayed. The numeric actor IDs are used because the reviewed runtime routes do not resolve a placement-specific class name.
-- The word-table reads assume DBR $86 for the actor path. Low WRAM addresses use the usual mirrors. No continuous trace of DBR lifetime was made. The camera words are requests for screen origins. Actual clipping and smoothing belong to the camera service.
-- The root and its direct handoff are covered. Only attack entry, follower sampling and the route to camera restoration are traced for the spawned actors. Other attacks, terrain probes, secondary effects, damage details and graphical output require separate review.
+- test_x1_terminal_segment selects the two original placements with controlled camera scans, object set 6 and pinned foreground. The event clears and hands off on visits one and two. The next enemy pass initializes the head, six body slots and the tail. Player movement into these rooms, streaming of graphics and live camera smoothing remain unmeasured. The numerical IDs identify the slots independently of any managed class name.
+- The head initializer reads the five setup words at DBR $86, M16, X8, with X=2 on marker 46 and X=0 on marker 52. Both requested bounds pairs are verified. The probes apply the bounds explicitly and select camera positions in the resulting rectangles. This does not establish continuous DBR lifetime in every caller.
+- See x1-shared-82c7ce for the separate terminal defeat, the competing weapon scans and the final history request. Remaining attacks, terrain responses, presentation and successful cartridge-dependent allocation need independent checks.
 - The root and follower allocations lack a local failure branch. Their normal path follows the clearing pass. The static exhaustion result alone does not establish that a live stage ever fills these records before the requests.

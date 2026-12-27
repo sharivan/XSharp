@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 24,
+  "changed": 6,
+  "families": {
+    "solar_flight": {
+      "cases": 18,
+      "fixtureSha256": "9cd7120e35254a1ef4332e53097b4798da76a61c0b1ccdeb61cb60e6f52e2a76",
+      "recordedSha256": "56a2ba9f4a6b3e4dac2c3abdca11b302c38d5600240f0bb7a859470714d5814d",
+      "measuredSha256": "56a2ba9f4a6b3e4dac2c3abdca11b302c38d5600240f0bb7a859470714d5814d",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_current_motors": {
+      "cases": 6,
+      "fixtureSha256": "2c144532b429cb9b9f15297a1eceaa44a73a7d354898bd20eb3b74dd52198fac",
+      "recordedSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "measuredSha256": "41d314d0a1549d7a8fcb304c93bf3f44056c7fc7d8582b63876769614b99a0ed",
+      "changed": 6,
+      "firstChanges": {
+        "motor_upper_left": {
+          "path": [
+            30,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_upper": {
+          "path": [
+            29,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_upper_right": {
+          "path": [
+            28,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower_left": {
+          "path": [
+            13,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower": {
+          "path": [
+            12,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        },
+        "motor_lower_right": {
+          "path": [
+            12,
+            8
+          ],
+          "recorded": 1,
+          "measured": 0
+        }
+      }
+    }
+  }
+}

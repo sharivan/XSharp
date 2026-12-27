@@ -30,3 +30,5 @@ stag-wall-kick-entry-*.json -text whitespace=blank-at-eol,blank-at-eof,space-bef
 stag-fourteen-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *motion-verification*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *-camera-request-fix-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# The archived display receipt hashes the exact bytes of the native request list.
+/native-kurageil-ports/ports.json text eol=lf

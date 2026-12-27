@@ -321,6 +321,76 @@ def glen_controls(series):
     return unchanged_controls(series, "glen", "Mandrill ceiling checks and Slidame terrain restoration", names, 23)
 
 
+def fern_controls(series):
+    names = {
+        "mandrill_ice": "X1 Mandrill leap, frozen descent and the ice hit",
+        "slidame_defeat": "X2 Slidame item and fragment draws",
+        "x3_capsule_contact": "X3 capsule admission and delayed contact",
+    }
+    return unchanged_controls(series, "fern", "Freeze, defeat and capsule contact", names, 36)
+
+
+def grove_controls(series):
+    names = {
+        "slidame_kick": "X2 field contact and wall kick",
+        "x3_hornet_cleanup": "X3 Hornet effect and retirement",
+        "x3_pause_clock": "X3 equipment opening and one-step Start pulses",
+    }
+    return unchanged_controls(series, "grove", "Wall contact, projectile cleanup and equipment timing", names, 36)
+
+
+def birch_controls(series):
+    names = {
+        "croaker_weather": "X2 weather queue and Croaker Hopper spawn",
+        "croaker_hop": "X2 Croaker Hopper jump timing",
+    }
+    return unchanged_controls(series, "birch", "Weather admission and Croaker Hopper jump timing", names, 29)
+
+
+def cedar_controls(series):
+    names = {
+        "mammoth_stun": "X1 landing stun and delayed admission",
+        "croaker_toss": "X2 companion throw and inclusive return edge",
+        "kurageil_cleanup": "X3 port opening, closure and defeat",
+    }
+    return unchanged_controls(series, "cedar", "Landing stun, toss returns and port cleanup", names, 33)
+
+
+def maple_controls(series):
+    names = {
+        "croaker_volley": "X2 Croaker Hopper projectile reuse",
+        "croaker_retreat": "X2 Croaker Hopper retreat and child contact",
+    }
+    return unchanged_controls(series, "maple", "Croaker Hopper volley and retreat", names, 15)
+
+
+def croaker_controls(series):
+    from native_croaker_callbacks import profiles
+    return profiles(dict(series, integration=read("anchor-integration")))
+
+
+def elm_controls(series):
+    names = {
+        "spawn_delay": "X1 support at the checkpoint delay boundary",
+        "solar_light": "X2 Sole Solar and the previous light level",
+        "hangerter_contact": "X3 Hangerter and ordinary Buster contact",
+    }
+    return unchanged_controls(series, "elm", "Checkpoint delay, light changes and hanger release", names, 83)
+
+
+def fir_controls(series):
+    names = {
+        "solar_rider": "X2 Sole Solar and rider transport",
+        "solar_slots": "X2 Sole Solar and competing effect slots",
+    }
+    return unchanged_controls(series, "fir", "Rider contacts and effect allocation", names, 16)
+
+
+def contact_revision_controls(series):
+    from native_contact_revisions import profiles
+    return profiles(dict(series, integration=read("anchor-integration")))
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -474,6 +544,15 @@ def guide():
     lines.extend(brook_controls(series))
     lines.extend(vale_controls(series))
     lines.extend(glen_controls(series))
+    lines.extend(fern_controls(series))
+    lines.extend(grove_controls(series))
+    lines.extend(birch_controls(series))
+    lines.extend(cedar_controls(series))
+    lines.extend(maple_controls(series))
+    lines.extend(croaker_controls(series))
+    lines.extend(elm_controls(series))
+    lines.extend(fir_controls(series))
+    lines.extend(contact_revision_controls(series))
     lines.extend(anchor_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "

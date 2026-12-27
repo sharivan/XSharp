@@ -1,0 +1,216 @@
+{
+  "id": "x1-shared-81917c",
+  "game": "X1",
+  "title": "Action $32 consumes post-actor cues on the following player pass",
+  "summary": "X1 USA 1.0. $81:917C maps to headerless file offset $00917C. The ally at $88:A58A calls $84:A070 on the terminal frame of the second charge. The helper writes +$02 and +$6E with $32, clears +$03 and preserves +$30. $81:917E uses the substate as a byte offset into five local words. Script setup is $84:8F07 and one tick is $84:8EEA. The tested player, ally, window and task run in that order, with independent stacks for foreground and worker. DBR $86 maps $1F3C to the low WRAM mirror. $81:829C loads the action byte at +$02. The JMP at $81:829E reads a program-bank word without pushing a new address. D=$0BA8, DBR=$86, PBR=$81, M8, X8 and binary arithmetic. The player phase owns the RTS frame. Both widths are 8 on return. A, X, Y and arithmetic flags are scratch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "tools/parity/test_x1_rescue_poses.py",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroPlayerControl.cs",
+    "docs/parity/native-code/x1/x1-shared-88a708.md",
+    "docs/parity/native-code/x1/x1-shared-88a626.md",
+    "tools/parity/test_x1_intro_successors.py",
+    "tools/parity/test_x1_sigma_window.py",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81829E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link action $32 in the shared indexed jump.",
+      "notes": {
+        "81829E": "For X=$32 the jump reads the word at $81:82D3."
+      }
+    },
+    {
+      "at": "81917C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the byte step. The table occupies $9181..$918A.",
+      "notes": {
+        "81917C": "X receives the raw step. Five even offsets are produced by the normal chain.",
+        "81917E": "PBR supplies the word bank and destination bank. No range check or stack change."
+      }
+    },
+    {
+      "at": "81918B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step 0 waits for any nonzero cue.",
+      "notes": {
+        "81918B": "Read the most recent worker publication.",
+        "81918E": "Zero preserves the previous pose and delay.",
+        "819192": "Select step 2. No fall-through into that handler.",
+        "819196": "Set script 1 from A, leaving the initial delay at 8.",
+        "81919A": "Both paths return without ticking."
+      }
+    },
+    {
+      "at": "81919B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step 2 checks cue 2, then ticks.",
+      "notes": {
+        "81919E": "Full-byte equality sets Z. A high-bit alias is rejected.",
+        "8191A0": "Without equality advance the current script.",
+        "8191A4": "Advance to step 4 on equality.",
+        "8191A8": "Reinstall script 1 even though the selector has not changed.",
+        "8191AC": "Advance immediately. Delay 7 remains on a match."
+      }
+    },
+    {
+      "at": "8191B1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step 4 checks cue 3, then ticks.",
+      "notes": {
+        "8191B4": "Only cue 3 advances the state.",
+        "8191B6": "On mismatch use the same tick without reinitializing.",
+        "8191BA": "Step 6 will be used on the following visit.",
+        "8191BE": "Select script 3.",
+        "8191C2": "Consume one delay unit on either path."
+      }
+    },
+    {
+      "at": "8191C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step 6 checks cue 5 and joins the step 8 tail.",
+      "notes": {
+        "8191CA": "Cue 4 leaves this step unchanged.",
+        "8191CC": "A mismatch also ticks through the shared tail.",
+        "8191D0": "Store the final step.",
+        "8191D4": "Select script 4 and continue into the final handler."
+      }
+    },
+    {
+      "at": "8191D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step 8 advances continuously, including after the final cue clears.",
+      "notes": {
+        "8191D8": "No further read of $1F3C from this step.",
+        "8191DC": "Return through the outer player dispatch frame."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offsets 0,2,4,6,8. Each visit can advance by at most one word.",
+      "refs": [
+        "81917C",
+        "819192",
+        "8191A4",
+        "8191BA",
+        "8191D0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Delay of the displayed record. Setup in step 0 returns before decrement.",
+      "refs": [
+        "819196",
+        "8191AC",
+        "8191C2",
+        "8191D8"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script cursor supplied through group +$16. Read as a little-endian word by the probe.",
+      "refs": [
+        "819196",
+        "8191A8",
+        "8191BE",
+        "8191D4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Latest cue byte from the text worker. The first test uses truthiness, the rest use full equality.",
+      "refs": [
+        "81918B",
+        "81919B",
+        "8191B1",
+        "8191C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182D3",
+      "width": 2,
+      "bank": "81",
+      "target": "81917C",
+      "use": "81829E",
+      "meaning": "Player action $32."
+    },
+    {
+      "at": "819181",
+      "width": 2,
+      "bank": "81",
+      "target": "81918B",
+      "use": "81917E",
+      "meaning": "Step 0."
+    },
+    {
+      "at": "819183",
+      "width": 2,
+      "bank": "81",
+      "target": "81919B",
+      "use": "81917E",
+      "meaning": "Step 2."
+    },
+    {
+      "at": "819185",
+      "width": 2,
+      "bank": "81",
+      "target": "8191B1",
+      "use": "81917E",
+      "meaning": "Step 4."
+    },
+    {
+      "at": "819187",
+      "width": 2,
+      "bank": "81",
+      "target": "8191C7",
+      "use": "81917E",
+      "meaning": "Step 6."
+    },
+    {
+      "at": "819189",
+      "width": 2,
+      "bank": "81",
+      "target": "8191D8",
+      "use": "81917E",
+      "meaning": "Step 8."
+    }
+  ],
+  "gaps": [
+    "test_x1_rescue_poses resumes the ally walk with reference positions from the earlier Rev 1 fixture and the first weapon signal already supplied. Only the pinned USA 1.0 code executes. It produces $3B bit 6 at t1734, bit 0 before weapon reservation at t1935, and the terminal marker at t1956. At t1957 it clears bit 0, retains bit 6 and selects player $32. Clearing only bit 6 instead sends the ally to $0A and leaves the player at $2E. The player lock +$30 remains $2E in the conversation control.",
+    "The last ascent is supplied at t2200. Held Start, the window and 313 scheduled grants from t2290..2602 publish cues 1,2,3,4,5,0 at the ends of t2291,2292,2299,2331,2382,2602. The next player visits read them. Cursor/delay are $CFA5/8 at t2292, $CFA5/7 at t2293, $CFCD/7 at t2300, $CFD0/7 at t2332 and $CFD5/7 at t2383. At t2603 the last script remains on $CFDB, delay 3. Synthetic cue 2 or $FF on the first visit still enters only step 2. Cue $82 cannot satisfy step 2.",
+    "IntroPlayerControl.Speak uses these same entry and exact-cue conditions. IntroRescue.AdvanceDeparture reads the managed snapshot before advancing the conversation. Check these visit labels against real snapshot publication when validating the full update. The managed Stun path hardcodes group $66. The alternate $A4 setup requires an injected equipment bit in the Intro controls, with no demonstrated normal-stage divergence. X2 and X3 message timing and PPU submissions are untested by this path."
+  ]
+}

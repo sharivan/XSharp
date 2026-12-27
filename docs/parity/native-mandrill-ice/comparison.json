@@ -1,0 +1,1064 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp.Bosses.X1/Mandrill.cs": "c8ed26c773f4cba270b3db3b6212aaa0ec2b7a4a698cca8003516f1dc3b4d716",
+    "XSharp.Bosses.X1/MandrillAtlas.cs": "7689b4b691fd8a6b7740b7d98228f38b7ab4480c204d88f7aca8289a6e49ec22",
+    "XSharp.Bosses.X1/Controllers/MandrillArt.g.cs": "9b631e4c33749c6d8b04639657ec9227d07e29563f300a1c6b1a3368443a21e6",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs": "c8aff0bd7caef74f6a10d9a40a08dc78ed34fa8bd68d211299cc95b0bf21bd75",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs": "1b16d83d422cd49665e1b080200760668e00c04db60cc30d43a8534fea9f71f4",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs": "7e457a82a63de2441aa7e50cddc5064e678b66ed48416c865dc68f5a8745f0d6",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs": "0f48d86720da8180f375613290e1f857c6a87e913b3a7d1f578df501ee023c81",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/X1MandrillAtlasTests.cs": "1115bdf8a49f97f53aeb5b0cade4bc12013bf30db9d09a3c97a052e2882be5b6",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs": "b5d1d76d061fb297200eea4e6cdec016df98a77a41fc6d7a323e8fe76a021ee2",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "XSharp.Bosses.X1/AssemblyInfo.cs": "eca083689ac73298107706b2636460fbaac59d7f5b02062a7fca977fec8a8c87",
+    "tools/parity/test_x1_bee_capacity.py": "2fda7064bc0e429aa7ab2d798cf2068b6fecb7e91cad3273b4c04849fbd7412a",
+    "tools/parity/test_x1_mandrill_ice.py": "0ab9c439272af089d268cdbd63a3338d9ac06cc69250c368e531fb0d2e76a282",
+    "tools/parity/test_x1_mandrill_climb.py": "2fe49ff03cffd9d31f80b4d2365cae133a3f8ae034c72010bc310c6dceb6470c",
+    "tools/parity/test_x1_bank83_weapons.py": "f7a3c23ab811f0ae6fc4c65d144a2e726610741c52413d66840f53797e787a9e",
+    "tools/parity/native_mandrill_ice.py": "9faa77eb56be00c68a8aeec44aca32dc720bf7bb59413fa674b885bd10974dd0",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "ice_ground_live": {
+      "rows": 225,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "550": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 430
+      },
+      "native": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 49,
+      "firstDifference": 451,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 49,
+        "probeX3": 0,
+        "probeY3": 49,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_air_live": {
+      "rows": 135,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 840,
+          "launch": 459,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "460": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 430
+      },
+      "native": {
+        "choice": [
+          564
+        ],
+        "startFreeze": 460,
+        "startThaw": 522,
+        "landing": 482,
+        "burst": 534,
+        "last": {
+          "visit": 564,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          564
+        ],
+        "startFreeze": 460,
+        "startThaw": 522,
+        "landing": 482,
+        "burst": 534,
+        "last": {
+          "visit": 564,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 9,
+      "firstDifference": 451,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 9,
+        "probeX3": 0,
+        "probeY3": 9,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_charged_live": {
+      "rows": 225,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 4,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "550": 23
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 430
+      },
+      "native": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 28,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 28,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 49,
+      "firstDifference": 451,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 49,
+        "probeX3": 0,
+        "probeY3": 49,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_empty_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 49407,
+          "repeat": null
+        },
+        "managedContactColumns": {},
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 550
+      },
+      "native": {
+        "choice": [
+          550
+        ],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 550,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 32,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          550
+        ],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 550,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 32,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_buster_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 0,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "550": 0
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 550
+      },
+      "native": {
+        "choice": [
+          550
+        ],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 550,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 59,
+          "health": 31,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          550
+        ],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 550,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 59,
+          "health": 31,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_again609_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": 609
+        },
+        "managedContactColumns": {
+          "550": 14,
+          "609": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 609
+      },
+      "native": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 609,
+          "action": 10,
+          "substate": 4,
+          "timer": 2,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 5,
+          "draw": -1
+        }
+      },
+      "managed": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 609,
+          "action": 10,
+          "substate": 4,
+          "timer": 2,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 5,
+          "draw": -1
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_again610_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": 610
+        },
+        "managedContactColumns": {
+          "550": 14,
+          "610": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 610
+      },
+      "native": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 610,
+          "action": 10,
+          "substate": 4,
+          "timer": 1,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": -1
+        }
+      },
+      "managed": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 610,
+          "action": 10,
+          "substate": 4,
+          "timer": 1,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": -1
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_again653_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": 653
+        },
+        "managedContactColumns": {
+          "550": 14,
+          "653": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 653
+      },
+      "native": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 653,
+          "action": 10,
+          "substate": 8,
+          "timer": 1,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": -1
+        }
+      },
+      "managed": {
+        "choice": [],
+        "startFreeze": null,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 653,
+          "action": 10,
+          "substate": 8,
+          "timer": 1,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": -1
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_again654_live": {
+      "rows": 1,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": 654
+        },
+        "managedContactColumns": {
+          "550": 14,
+          "654": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 654
+      },
+      "native": {
+        "choice": [
+          654
+        ],
+        "startFreeze": 654,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 654,
+          "action": 10,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          654
+        ],
+        "startFreeze": 654,
+        "startThaw": null,
+        "landing": null,
+        "burst": null,
+        "last": {
+          "visit": 654,
+          "action": 10,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 59,
+          "health": 26,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_ground_fields": {
+      "rows": 225,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 930,
+          "launch": 550,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "550": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 430
+      },
+      "native": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          550,
+          654
+        ],
+        "startFreeze": 550,
+        "startThaw": 612,
+        "landing": 506,
+        "burst": 624,
+        "last": {
+          "visit": 654,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "ice_air_fields": {
+      "rows": 135,
+      "controls": {
+        "native": {
+          "seedBefore429": 3,
+          "playerX": 7576,
+          "playerY": 840,
+          "launch": 459,
+          "request": 0,
+          "weapon": 16,
+          "energy": 56320,
+          "repeat": null
+        },
+        "managedContactColumns": {
+          "460": 14
+        },
+        "managedDraw": 3,
+        "managedFreeEffects": 16,
+        "firstRecorded": 430
+      },
+      "native": {
+        "choice": [
+          564
+        ],
+        "startFreeze": 460,
+        "startThaw": 522,
+        "landing": 482,
+        "burst": 534,
+        "last": {
+          "visit": 564,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "managed": {
+        "choice": [
+          564
+        ],
+        "startFreeze": 460,
+        "startThaw": 522,
+        "landing": 482,
+        "burst": 534,
+        "last": {
+          "visit": 564,
+          "action": 6,
+          "substate": 0,
+          "timer": 0,
+          "hitTimer": 0,
+          "health": 29,
+          "receiver": 10,
+          "draw": 6
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": null,
+      "firstStateDifference": null,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "upward": 0,
+        "airborne": 0,
+        "action": 0,
+        "substate": 0,
+        "timer": 0,
+        "hitTimer": 0,
+        "health": 0,
+        "receiver": 0,
+        "marker": 0,
+        "draw": 0,
+        "shake": 0,
+        "shards": 0,
+        "floor": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    }
+  }
+}

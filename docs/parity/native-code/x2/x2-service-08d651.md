@@ -1,6 +1,6 @@
 # X2 — Actor overlap supplies a wall-kick side to the player
 
-X2 USA $08:D651 tests the current actor against player slot $09D8. On overlap the player byte $0A04 becomes (old & $3F) | $80, with $40 added for a nonnegative horizontal correction. On a miss it stays unchanged. The descriptor comparison at $08:D8ED..D911 produces the signed correction at absolute $0000 from the adjusted center difference and inclusive overlap depth. Within the ordinary coordinate range, an actor center left of the player gives a positive correction and sets bit 6. Equal centers follow the other branch and clear bit 6. Successive calls can overwrite the side only on a successful test. The player path at $08:98E8 checks fresh Jump and consumes these high bits before its head and side probes. The local actor byte +$2C remains a separate displacement result. The reviewed callers use byte A and indices at dispatch, as shown by adjacent byte immediates and the controller traces. REP #$10 widens the indices for the player address and correction word. The overlap service exits a completed comparison with byte A and word indices at $08:D958..D95D. PHP and PLP restore the original status including carry at the shared wrapper.
+X2 USA $08:D651 at headerless file 0x045651 tests the current actor against player slot $09D8. On overlap the player byte $0A04 becomes (old & $3F) | $80, with $40 added for a nonnegative horizontal correction. On a miss it stays unchanged. The descriptor comparison at $08:D8ED..D911 produces the signed correction at absolute $0000 from the adjusted center difference and inclusive overlap depth. Within the ordinary coordinate range, an actor center left of the player gives a positive correction and sets bit 6. Equal centers follow the other branch and clear bit 6. Successive calls can overwrite the side only on a successful test. The player path at $08:98E8 checks fresh Jump and consumes these high bits before its head and side probes. The local actor byte +$2C remains a separate displacement result. The reviewed callers use byte A and indices at dispatch, as shown by adjacent byte immediates and the controller traces. REP #$10 widens the indices for the player address and correction word. The overlap service exits a completed comparison with byte A and word indices at $08:D958..D95D. PHP and PLP restore the original status including carry at the shared wrapper.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -60,7 +60,7 @@ Recheck actor overlap and publish contact and side in the player slot.
 08:D651   8   8   PHP               ; Save caller flags. The final PLP restores the incoming carry regardless of the hit result.
 08:D652   8   8   REP #$10          ; Widen X and Y for a full slot address and a signed correction word.
 08:D654   8  16   LDX #$09D8        ; Target the player slot at $09D8. The direct page still belongs to the actor.
-08:D657   8  16   JSL $08D865       ; Compare both active descriptors. A completed comparison returns byte A and word indices.
+08:D657   8  16   JSL $08D865       ; Compare both active descriptors. A completed comparison returns byte A and word indices. For Slidame this follows the $01:D822 correction. The second call sees the revised integer coordinates while the field itself has yet to move.
 08:D65B   8  16   BCC $08:D671      ; Carry clear skips every write to the player, preserving any earlier publication.
 08:D65D   8  16   LDA #$80
 08:D65F   8  16   TSB $0A04         ; Set the player contact bit without changing the lower seven bits.
@@ -69,7 +69,7 @@ Recheck actor overlap and publish contact and side in the player slot.
 08:D667   8  16   LDY $0000         ; Read the signed horizontal correction word from absolute scratch, distinct from the actor header.
 08:D66A   8  16   BPL $08:D671      ; Keep bit 6 if the correction is nonnegative.
 08:D66C   8  16   LDA #$40
-08:D66E   8  16   TRB $0A04         ; Clear only bit 6 for a negative correction. Bits 0 through 5 remain intact.
+08:D66E   8  16   TRB $0A04         ; Clear only bit 6 for a negative correction. Bits 0 through 5 remain intact. At Y=551 the right middle field leaves $81 on an inward overlap. The left middle field leaves $C2 by skipping this clear.
 08:D671   8  16   PLP               ; Restore the saved status, including the incoming index width.
 ```
 
@@ -202,13 +202,13 @@ On fresh Jump, prefer the player contact byte before probing terrain.
 08:98E8   8   8   LDA $3B           ; Under player direct page $09D8, read the fresh input byte.
 08:98EA   8   8   BIT #$80
 08:98EC   8   8   BEQ $08:9938      ; Without a new Jump edge, skip both kick paths here.
-08:98EE   8   8   LDA $2C           ; Read +$2C at player address $0A04.
+08:98EE   8   8   LDA $2C           ; Read +$2C at player address $0A04. The field scan is later than the current player pass. The next visit reads this publication before the two clears at $08:9493 and $00:CEA8.
 08:98F0   8   8   BPL $08:98FC      ; Bit 7 clear falls through the separate terrain checks at $98FC.
 08:98F2   8   8   AND #$40          ; Retain only the published side, either zero or $40.
 08:98F4   8   8   TAY               ; Pass that side in Y.
 08:98F5   8   8   STZ $81           ; Clear the probe index before forcing it to one.
-08:98F7   8   8   INC $81           ; Set player +$81 to one.
-08:98F9   8   8   JMP $BA47         ; Enter the common wall-kick request without testing the head or side tiles.
+08:98F7   8   8   INC $81           ; Set player +$81 to one. At 17 pixels the field caused zero displacement. Bit seven still admits this route when the grid test alone would fail.
+08:98F9   8   8   JMP $BA47         ; Enter the common wall-kick request without testing the head or side tiles. Clearing just the upper two bits before the next pass forces $08:98FC. Visits 181 and 213 still permit the terrain kick. Visits 196 and 232 lose it.
 ```
 
 ### 08:98FC
@@ -287,7 +287,7 @@ Convert the supplied side to a saved direction and request state $10.
 08:BA4B   8   8   STZ $6C           ; Clear player +$6C.
 08:BA4D   8   8   TYA
 08:BA4E   8   8   EOR #$40          ; Invert bit 6 of the supplied side.
-08:BA50   8   8   STA $4F           ; Save the inverted side. A published $C0 contributes zero here and $80 contributes $40, independent of the lower six bits.
+08:BA50   8   8   STA $4F           ; Save the inverted side. A published $C0 contributes zero here and $80 contributes $40, independent of the lower six bits. The twelve-pixel and seventeen-pixel field tests save zero from the left field and $40 from the right.
 08:BA52   8   8   LDA #$10
 08:BA54   8   8   JMP $C664         ; Pass action $10 to the player state setter.
 ```
@@ -301,9 +301,19 @@ Convert the supplied side to a saved direction and request state $10.
 - `docs/parity/stag-wall-kick-entry-source.json`
 - `XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs`
 - `XSharp.Bosses.X2/CrystalSnailShell.cs`
+- `tools/parity/test_x2_slidame_kick.py`
+- `tools/parity/native_slidame_kick.py`
+- `XSharp/Engine/Entities/PlayerSolidContacts.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs`
+- `docs/enemies/native/slidame-encounter-source.json`
 
 ## Open questions
 
-- Static evidence only. The controller traces support the player register convention. They do not establish that one of these actors caused a recorded wall kick. The order of overlapping actors, clearing of the player byte and its lifetime across updates require a scheduler trace.
+- test_x2_slidame_kick.py supplies the Intro placement at (6528,688), clock 51 at admission and camera (6400,560). After the field launch, set a falling player at Y=551, once at each inward offset 12, 17 or 18 from each middle field, before visits 181, 196, 213 and 232. Each of the 24 branches uses two $00:CE73 scans, a neutral player update and then fresh Jump. A held input with no new edge never reaches this decision. At 12 the field shifts X by four pixels. At 17 it shifts by zero. Both publish the same side. At 18 it misses.
+- At contact visit 196 the columns have centers 6464 and 6592. At 232 the centers are 6482 and 6574. Both visits give four field-only admissions each. Suppressing bits 6 and 7 at the following boundary makes the player stay in action eight. The two earlier-column controls at 181 and 213 preserve the jump even through the grid route. A successful request selects action $10 on the next player visit before the fields can update again.
+- native_slidame_kick.py measures the same contacts with the X2 profile, active world and sprite collisions and the same solid masks on three rows across eleven columns. SlidameField.Step passes displacement and crush directions. No field contact source supplies a side to Player.RefreshSolidContacts. Managed Player.Tick misses all eight field-only admissions. The other sixteen jump decisions agree. At the 12-pixel starts near a solid column the managed player is already one pixel higher before field displacement in four controls.
+- The Slidame cases use a prepared fall. A recorded player route remains open. The separate shell and platform examples still need their own scheduler traces. The controller traces support the player register convention without establishing that those actors caused a recorded wall kick.
 - CrystalSnailShellControl.Displacement returns an X/Y push and CrystalSnailShell applies it to the player before returning adjusted coordinates. This local managed path has no explicit counterpart to the second overlap and high-bit publication. A separate engine collision path may supply equivalent wall behavior.
 - The descriptor words $D4F5, $D4F1 and $D036 are stored without a bank byte. Bank $06 is the local data-bank convention. The note does not assign a name to the actors in banks $01 and $03 that use these three descriptors.

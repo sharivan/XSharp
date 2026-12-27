@@ -2,12 +2,17 @@
   "id": "x3-pool-f527-19",
   "game": "X3",
   "title": "Stage 00 dialogue sequencing and linked window requests",
-  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. A single type 1 ID $19 placement occurs at stage $00 event 99, subtype zero, (7104,685), flags four and match zero in 00.xlevel. This object pairs a player wait request with one or several calls to the dialogue factory. From a cleared record, $00D2 equal to $10 selects $53 alone, otherwise $3D precedes the bank $06 selector list. A latched high bit marks the last selector while only the low seven bits reach the factory. The parent follows the global busy and animation signals and does not retry window allocation or store a child pointer. The final player request is $B4 and the controller keeps the common update tail. The $08:D6EC..D7C8 code and tables have SHA-256 190a4b5aebf5aa79dde7715f7f915518212a2ce5ccddeb0d136bea597575caf3. The $2A child releases busy before freeing its own slot. While $1F5F bit two is set the child bypasses its pair of countdowns and can signal continuation with bit three.",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. A single type 1 ID $19 placement occurs at stage $00 event 99, subtype zero, (7104,685), flags four and match zero in 00.xlevel. This object pairs a player wait request with one or several calls to the dialogue factory. From a cleared record, $00D2 equal to $10 selects $53 alone, otherwise $3D precedes the bank $06 selector list. A latched high bit marks the last selector while only the low seven bits reach the factory. The parent follows the global busy and animation signals and does not retry window allocation or store a child pointer. The final player request is $B4 and the controller keeps the common update tail. The $08:D6EC..D7C8 code and tables have SHA-256 190a4b5aebf5aa79dde7715f7f915518212a2ce5ccddeb0d136bea597575caf3. The $2A child releases busy before freeing its own slot. While $1F5F bit two is set the child bypasses its pair of countdowns and can signal continuation with bit three. The parent at $08:D6EC (headerless file $0456EC) is now exercised from the event column and both checkpoint-three redirects. The setting in $0CC9 selects an independent fixed actor before the player on the following pass.",
   "sources": [
     "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
     "docs/parity/x3-player-wait.md",
     "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
-    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-04a09e.md",
+    "tools/parity/test_x3_player_requests.py",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
   ],
   "blocks": [
     {
@@ -116,9 +121,9 @@
         "08D703": "Set the script family to $9F.",
         "08D707": "Start script zero.",
         "08D70B": "Start at follow-up byte zero.",
-        "08D70D": "Decrement the shared byte even if it was zero.",
-        "08D712": "Write one.",
-        "08D715": "Clear the neighboring field.",
+        "08D70D": "Decrement the shared header. Zero becomes $FF and one becomes zero. No free-slot check.",
+        "08D712": "Set fixed ID one. $00:DA3B uses this ID only while the header is nonzero.",
+        "08D715": "Clear fixed substep. Leave the rest of the actor record to its own setup.",
         "08D71D": "For $10 skip the local increment and flag set.",
         "08D71F": "Increment the branch latch.",
         "08D723": "Set global bit two.",
@@ -134,7 +139,7 @@
       "x": 8,
       "notes": {
         "08D72C": "Select $08 and $53.",
-        "08D730": "Write the shared component.",
+        "08D730": "Select $03:AFD5 or $03:B020 through the fixed table, independently of the local own +$02.",
         "08D733": "Keep the selector in the slot.",
         "08D735": "Tail-call the position check."
       }
@@ -207,7 +212,7 @@
         "08D797": "Keep the end marker in the local copy.",
         "08D799": "Strip the high bit for the request.",
         "08D79B": "The factory can fail.",
-        "08D79F": "Advance unconditionally.",
+        "08D79F": "Advance even when no child was admitted. A later vacancy serves the next selector.",
         "08D7A1": "This is also the busy path.",
         "08D7A6": "Only value three changes the step.",
         "08D7AA": "Switch to step four.",
@@ -683,7 +688,7 @@
       "base": "Low WRAM",
       "offset": "$0CC8",
       "size": 3,
-      "meaning": "Decrement low byte, set next byte to $08 or $0A, clear last byte.",
+      "meaning": "Fixed header, mode and substep. Decrement the header, choose $08 or $0A and clear the substep. The fixed scan has already run.",
       "refs": [
         "08D70D",
         "08D730",
@@ -694,7 +699,7 @@
       "base": "Low WRAM",
       "offset": "$0CD2",
       "size": 1,
-      "meaning": "Set to one before choosing an opening.",
+      "meaning": "Fixed ID one, used to dispatch the separate actor at $03:A822.",
       "refs": [
         "08D712"
       ]
@@ -1170,8 +1175,27 @@
     }
   ],
   "gaps": [
-    "The title describes behavior only. Character identity, scene meaning, stage admission and the external path to deletion are unresolved. The capsule test and wait documentation provide context for shared services. They do not exercise this placement.",
+    "Character identity, scene interpretation and the external path to deletion of the event itself remain open. Admission is now verified in test_x3_intro_window.py. With camera X=6848 after 6847, the isolated column creates event $19 in $1818 with marker link $FBF1. The two long task routes instead use $1878. See x3-shared-03afd5 for both fixed actors and the grant assumptions.",
     "The short path relies on a zero +$03. The other path increments that byte. The listed selector sequences assume a stable $1FB2 bit six and data bank $06. There is no range check for a changed choice or damaged cursor.",
-    "The animation and dialogue services are followed through key controls only. Text, graphics and audio content are excluded. This is static review, with no live timing or managed parity claim."
+    "The animation and dialogue services are followed through key controls only. The probes record CPU requests and skip all text, graphics and audio content in reports. Live hardware timing and managed playback remain unverified.",
+    "Regression. With the player ready, force each busy release and run only this event. $D2=$10 requests $53 alone. $D2=$0A begins with $3D, then requests either $15, $16, $17 or only $16. $1F50=3 holds event step 4 until a later pass observes a different byte. The next request needs another pass. $1F51 nonzero inhibits the ordinary animation tick independently.",
+    "With every later event slot reserved, the initial player request $9E still posts. In the long-list control a single slot freed on request three receives $16. The earlier $3D and $15 are lost. Even the always-full case advances to $B4 with no successful child. The artificial release test does not establish whether player and fixed actor progress after losing the window. In particular the fixed actor requires each busy and clear transition.",
+    "XSharp. The stage 00 native export retains event 99 with all original fields while entities/entities.json contains no matching origin. The managed capsule window tests cover a different owner. Verify explicit stage handling for this event and the allocation failure path before treating those tests as coverage of this exchange."
+  ],
+  "dataReads": [
+    {
+      "at": "06D9F0",
+      "use": "08D794",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Ordinary follow-ups $15, $16 and marked $97. Strip the high bit only for the request."
+    },
+    {
+      "at": "06D9F3",
+      "use": "08D78F",
+      "count": 1,
+      "stride": 1,
+      "meaning": "With bit 6 set before the first follow-up the single marked value $96 requests $16."
+    }
   ]
 }

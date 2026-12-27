@@ -411,7 +411,7 @@ Check teardown proximity before ordinary validation.
 01:D739   8  16   AND $0037,X
 01:D73C   8  16   STA $0037,X       ; Near target clear the side high bit while retaining its low flags.
 01:D73F   8  16   LDA #$FF
-01:D741   8  16   STA $0038,X       ; Set its teardown byte to $FF. The visit-299 interruption reaches this write on 300. The following side increment wraps the byte to zero and can advance dismantling immediately.
+01:D741   8  16   STA $0038,X       ; Set its teardown byte to $FF. The visit-299 interruption reaches this write on 300. The following side increment wraps the byte to zero and can advance dismantling immediately. In the visit-298 damage test this near-target path shortens the side delay. The field scan still runs after both devices burst.
 01:D744   8  16   BRA $01:D780      ; Enter active handling without repeating the body and side ID checks.
 ```
 
@@ -480,11 +480,11 @@ Gate movement, update contact, step and test the endpoint.
 01:D780   8  16   SEP #$30          ; Restore byte widths.
 01:D782   8   8   LDA $0E
 01:D784   8   8   BEQ $01:D796      ; Skip contact while the range byte is zero.
-01:D786   8   8   JSL $01D822       ; Resolve player penetration before motion.
-01:D78A   8   8   JSL $08D651       ; Run the shared second contact pass.
+01:D786   8   8   JSL $01D822       ; Resolve player penetration before motion. At distance 17 the displacement is zero. The first pass still writes the inward horizontal bit on either field.
+01:D78A   8   8   JSL $08D651       ; Run the shared second contact pass. With the standing descriptor at Y=551, distances 12 and 17 on the inside produce $C2 or $81 in $0A04 after both passes. Distance 18 misses.
 01:D78E   8   8   LDA $2C
 01:D790   8   8   BEQ $01:D796      ; Skip the extra helper for a zero contact latch.
-01:D792   8   8   JSL $08CD2E       ; Invoke the additional contact service.
+01:D792   8   8   JSL $08CD2E       ; Invoke the additional contact service. The $08:CD2E service adds the integer differences from slot +$22 and +$24 to the player. The active scan just copied both at $00:CFF5 and $00:CFF9. At this point the field has yet to advance.
 01:D796   8   8   REP #$10
 01:D798   8  16   LDX $1E
 01:D79A   8  16   LDA $0037,X
@@ -648,7 +648,7 @@ Permit vertical separation only with deep horizontal overlap.
 01:D846  16  16   LDY $0002
 01:D849  16  16   BPL $01:D865      ; Nonnegative signed Y chooses the alternate formula.
 01:D84B  16  16   LDA #$0001
-01:D84E  16  16   TSB $2C           ; Set the field contact latch.
+01:D84E  16  16   TSB $2C           ; Set the field contact latch. With the player centered at the left field in archived frame 2067, $2C receives bit zero. The carry call sees the same X=6460 and Y=551 on both sides of its subtraction.
 01:D850  16  16   LDX #$0004        ; Choose mask four.
 01:D853  16  16   LDA $0006
 01:D856  16  16   CMP #$0006
@@ -675,7 +675,7 @@ Apply vertical separation then compute the edge difference as a byte.
 01:D873  16  16   ADC $09E0
 01:D876  16  16   STA $09E0         ; Update the integer player Y before the edge check.
 01:D879  16  16   TXA
-01:D87A  16  16   TSB $0A04         ; Merge the vertical mask.
+01:D87A  16  16   TSB $0A04         ; Merge the vertical mask. Mask four or eight is ORed into a word. Both accumulator and index registers are 16 bits.
 01:D87D  16  16   REP #$30
 01:D87F  16  16   LDA $08
 01:D881  16  16   LDX #$09D8
@@ -722,7 +722,7 @@ Apply vertical separation then compute the edge difference as a byte.
 01:D8DC  16  16   ADC $09DD
 01:D8DF  16  16   STA $09DD         ; Apply signed horizontal separation to the player.
 01:D8E2  16  16   TXA
-01:D8E3  16  16   TSB $0A04         ; OR the current X register value into the player contact word.
+01:D8E3  16  16   TSB $0A04         ; OR the current X register value into the player contact word. On the outward side of the right field, archived frames 2070 and 2072 show low bytes $DC and $D8. With zero prior contact the instruction writes $09DC or $09D8 as a word, retaining any merged vertical mask.
 01:D8E6  16  16   SEP #$30
 01:D8E8   8   8   PLP               ; Restore caller status.
 ```
@@ -753,6 +753,15 @@ Return from contact correction.
 - `XSharp.Tests/SlidameExitMapsTests.cs`
 - `MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs`
 - `tools/parity/test_x2_slidame_pressure.py`
+- `tools/parity/test_x2_slidame_defeat.py`
+- `tools/parity/native_slidame_defeat.py`
+- `tools/parity/test_x2_slidame_contact.py`
+- `XSharp.Tests/Fixtures/X2/slidame-field-contact.csv`
+- `tools/bizhawk/MMX2_Slidame_Capture.lua`
+- `tools/parity/test_x2_slidame_kick.py`
+- `tools/parity/native_slidame_kick.py`
+- `XSharp/Engine/Entities/PlayerSolidContacts.cs`
+- `XSharp/Engine/Entities/Player.cs`
 
 ## Open questions
 
@@ -761,4 +770,7 @@ Return from contact correction.
 - The test reuses the Intro prefix just before visits 221, 299, 313, 314 and 315. In every case the same 16 reset groups run, beginning one update after $01:B020. The visit-315 camera change defers that gate to 316. The first two gates match the archived logic ticks 16 and 94 and paired device bursts at offsets 27 and 5. The next two gates produce bursts one update later. The last produces none.
 - native_slidame_exit.py compares these ten cases at matched clocks. It finds equal body and device positions, field counts, two request counts and cumulative map edits on 1,049 visits. The test host uses the original coordinates with mock terrain stops and installed map IDs. This does not check contact, pixel output, dispatch order outside the fixture or map write order within a single managed visit. $1F5D is interpreted only inside this encounter.
 - test_x2_slidame_pressure.py checks exhausted field slots separately. With only five slots the last constructor receives X=$1818 and writes the first small record and part of the next. The managed ReleaseFields checks capacity. No stage capture establishes a natural occurrence.
-- The native contact resolver can OR the retained player address $09D8 into $0A04 if bit six is clear and horizontal depth is nonnegative. The managed direction result abstracts this as no horizontal direction in that case. The effects of unrelated bits require a separate check.
+- The separate lethal overlap at Intro visit 298 uses logic tick 93. Both side devices emit trail requests on offsets one and two, then burst on offset three. Two more map columns change in the later field scans. Six field X positions stop changing on offset ten and stay at the archived raw coordinates through offset twelve. test_x2_slidame_defeat.py checks the hit and each relative boundary against damagedFieldObservation.near. This control uses a prepared projectile, distinct from camera exit at 299.
+- test_x2_slidame_contact.py matches the 32 standing-player samples of slidame-field-contact.csv on 32 consecutive field visits starting at 181, using the actual Intro launch. The CSV frame labels include gaps. At $01:D822 for the recorded slot, supply that row's player position and standing descriptor $06:A153, with fresh contact flags. Capture the two integer coordinates, low contact byte, four scratch words and descriptor at $01:D837 or $01:D8E8. All 256 values and the 32 pairs of field coordinates agree. Player subpixels 205 and 113 stay intact. The selected post-contact carry calls see zero integer deltas. Fields in other branches and custom initial slots may differ.
+- The next update can use the adjusted overlap as a wall-kick surface. test_x2_slidame_kick.py runs two whole $00:CE73 visits after each placement. At the 196 and 232 contacts the next Jump requires this high-bit publication. At 181 and 213 terrain alone suffices. See x2-service-08d651 for the player latch and managed comparison.
+- The two right-field observations with a retained $09D8 address include a high byte $09 at $0A05 in the CPU test. Only the low byte was captured by the original script. SlidameFieldContact.Resolve returns no horizontal direction in this case. The lower two bits agree. The use of the neighboring high byte needs a separate player trace.

@@ -9,7 +9,9 @@
     "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
     "XSharp.Bosses.X1/Mandrill.cs",
     "XSharp/Engine/RNG.cs",
-    "XSharp.Tests/X1SparkMandrillControlTests.cs"
+    "XSharp.Tests/X1SparkMandrillControlTests.cs",
+    "tools/parity/test_x1_mandrill_ice.py",
+    "tools/parity/native_mandrill_ice.py"
   ],
   "blocks": [
     {
@@ -893,6 +895,6 @@
   "gaps": [
     "The weight read assumes DBR $86 as in the local symbol catalog. The program-bank control pointers are independent of DBR. This review does not trace DBR across every external helper.",
     "The seed computation assumes binary mode. Its local result does not establish the order or count of random draws by other actors.",
-    "The hit service, terrain routines, animation advancement and the live occurrence of a hit on a decision tick were not independently replayed. No original-frame or whole-scene equivalence is claimed."
+    "Stage 06 controlled first-slot replay. The new leap and freeze handlers are in x1-shared-88a17d and x1-shared-88a275. With the seed fixed to 3 before visit 429, the selection on visit 550 writes action $06 at $88:A37D. A primary or charged Shotgun Ice request through $81:93A8 on that visit reaches the ordinary weapon scan and the subsequent hit check. Both overwrite action $06 with $0A at $88:9E0D. A second primary on visit 653 cannot restart freeze. On 654 the thaw timer first chooses another action and the same contact restarts it. The test runs animation, map probes and the regular receiver. Player admission inputs and collision poses are controlled. An ordinary gameplay recording and full scheduler remain open."
   ]
 }

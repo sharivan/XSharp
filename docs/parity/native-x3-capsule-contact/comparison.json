@@ -1,0 +1,302 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs": "e40c20d2b4bbf12404b36f30b74018a4cc2dbf0b3deb3d7a48841b753e68b9e2",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.Configuration.cs": "b26c77660dbda98053c3173448ddd1a7c1ebb62ef94e7df044cc7881dcbc11d8",
+    "XSharp/Engine/Players/X3ArmorCapsulePolicy.cs": "c461ee2568ee9f8df31be37566acc71aacbd1cbe386e90a15ae0a49a7a2cb3ac",
+    "XSharp/Engine/Players/X3ArmorCapsuleWorldControl.cs": "b90f6edbd338115f79586351af7c2f219d559f71396d734b78de09ca222bd951",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs": "29b0d6aaf24f4ae967294c6dc42ba675ca9164af3397997edcbec888e7c556bf",
+    "XSharp/Engine/Players/X3CapsuleWorldData.g.cs": "04a76885f8ec28c1d988f18de0f9969c6763f409b9c74f1ca2b85132faad6156",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/ImportedFacingTests.cs": "ef73d9254418fd6f4858d90b038a89240ca9027a3fbd549d91ccc7c10ab348e2",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x3_capsule_admission.py": "a731686a6aabb03636f5fe7f55795d5a1279217a8b72fe44d3e95f6d578f92a7",
+    "tools/parity/native_x3_capsule_contact.py": "83bf0925187ec12ee0a83f5b7cf59dc9273edb7d78c664c163480acb64f9b3ab",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "x3capsule_inside": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": 27,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": 27,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    },
+    "x3capsule_right": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": 40,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": 40,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    },
+    "x3capsule_left": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": -40,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": -40,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    },
+    "x3capsule_outside": {
+      "visits": 3,
+      "firstMismatch": null,
+      "native": {
+        "entry": null,
+        "dxAfterSolids": 41,
+        "remaining": 8,
+        "control": 0
+      },
+      "managed": {
+        "entry": null,
+        "dxAfterSolids": 41,
+        "remaining": 8,
+        "control": 0
+      },
+      "different": {}
+    },
+    "x3capsule_outside_left": {
+      "visits": 3,
+      "firstMismatch": null,
+      "native": {
+        "entry": null,
+        "dxAfterSolids": -41,
+        "remaining": 8,
+        "control": 0
+      },
+      "managed": {
+        "entry": null,
+        "dxAfterSolids": -41,
+        "remaining": 8,
+        "control": 0
+      },
+      "different": {}
+    },
+    "x3capsule_late": {
+      "visits": 3,
+      "firstMismatch": null,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": 41,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 2,
+        "dxAfterSolids": 41,
+        "remaining": 8,
+        "control": 1
+      },
+      "different": {}
+    },
+    "x3capsule_depart": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": null,
+        "dxAfterSolids": 40,
+        "remaining": 8,
+        "control": 0
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": 40,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "phase",
+          "remaining",
+          "control"
+        ]
+      }
+    },
+    "x3capsule_upper": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": 31,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": 31,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    },
+    "x3capsule_above": {
+      "visits": 3,
+      "firstMismatch": null,
+      "native": {
+        "entry": null,
+        "dxAfterSolids": 31,
+        "remaining": 8,
+        "control": 0
+      },
+      "managed": {
+        "entry": null,
+        "dxAfterSolids": 31,
+        "remaining": 8,
+        "control": 0
+      },
+      "different": {}
+    },
+    "x3capsule_lower": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": 27,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": 27,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    },
+    "x3capsule_below": {
+      "visits": 3,
+      "firstMismatch": null,
+      "native": {
+        "entry": null,
+        "dxAfterSolids": 27,
+        "remaining": 8,
+        "control": 0
+      },
+      "managed": {
+        "entry": null,
+        "dxAfterSolids": 27,
+        "remaining": 8,
+        "control": 0
+      },
+      "different": {}
+    },
+    "x3capsule_column": {
+      "visits": 3,
+      "firstMismatch": 1,
+      "native": {
+        "entry": 2,
+        "dxAfterSolids": -40,
+        "remaining": 8,
+        "control": 1
+      },
+      "managed": {
+        "entry": 1,
+        "dxAfterSolids": -40,
+        "remaining": 9,
+        "control": 1
+      },
+      "different": {
+        "1": [
+          "phase",
+          "request",
+          "control"
+        ],
+        "2": [
+          "remaining",
+          "request"
+        ]
+      }
+    }
+  }
+}

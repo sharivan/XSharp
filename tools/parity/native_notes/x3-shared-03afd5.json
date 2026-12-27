@@ -1,0 +1,735 @@
+{
+  "id": "x3-shared-03afd5",
+  "game": "X3",
+  "title": "Checkpoint three and the two fixed actors paired with stage 00 event $19",
+  "summary": "$03:AFD5 (headerless file offset $01AFD5). The temporary redirect from stage one chooses mode 8. The all-eight route through $00:9E24 chooses mode $0A at $03:B020 (file $01B020). D=$0CC8 for these fixed-slot handlers, DBR=$06, M8/X8 and decimal clear on the incoming scan. The event writes the header after the fixed and player passes, so the first fixed visit is on the next pass. Bit 6 of $1FB2 can suppress the $0A actor while the parent event continues.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03ba9d.md",
+    "docs/parity/native-code/x3/x3-shared-03aef9.md",
+    "docs/parity/native-code/x3/x3-shared-03a85c.md",
+    "docs/parity/native-code/x3/x3-shared-04a09e.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "tools/parity/test_x3_gauntlet_history.py",
+    "tools/parity/test_x3_player_requests.py",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the outer dispatch to bind +$01 entries 8 and $0A.",
+      "notes": {
+        "03A822": "Byte selector set by $08:D730. No scaling here.",
+        "03A824": "PBR $03 supplies both table and target bank."
+      }
+    },
+    {
+      "at": "03AFD5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Temporary checkpoint. Four even offsets into a word table.",
+      "notes": {
+        "03AFD5": "The event clears this byte independently of its own +$03 latch.",
+        "03AFD7": "No bounds check. The last entry loops without incrementing."
+      }
+    },
+    {
+      "at": "03AFE2",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Temporary fixed pose. Two independent 16-bit additions.",
+      "notes": {
+        "03AFE4": "Camera X plus 144 gives 7056.",
+        "03AFED": "Camera Y plus 167 gives 679. No player coordinate is read.",
+        "03AFF6": "No horizontal velocity.",
+        "03AFFB": "The positive $0AA6 word is stored but not integrated by the tested hold.",
+        "03AFFF": "Group $4B and descriptor $DB47.",
+        "03B002": "Install the two palette requests and shared contact pointer, advance +$02 by two.",
+        "03B007": "Restore selector $1C after the busy bit falls.",
+        "03B00B": "Select $1F now and tail through the common update."
+      }
+    },
+    {
+      "at": "03B00E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Wait for the first negative $1F3F.",
+      "notes": {
+        "03B011": "BMI uses bit seven of the shared dialogue status. It does not test an animation marker.",
+        "03B013": "No request and no selector increment on the clear path."
+      }
+    },
+    {
+      "at": "03B015",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Enter the shared busy loop or keep the existing pose.",
+      "notes": {
+        "03B015": "Offset 2 becomes 4 once.",
+        "03B019": "Refresh placement on both paths without $04:B94A here."
+      }
+    },
+    {
+      "at": "03B01D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Remain at offset six until external teardown.",
+      "notes": {
+        "03B01D": "Advance the restored pose even if the busy bit rises again."
+      }
+    },
+    {
+      "at": "03B020",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Regular checkpoint. Fifteen even offsets.",
+      "notes": {
+        "03B020": "Load +$02 rather than the parent selector at event +$1F.",
+        "03B022": "Four consecutive wait and release pairs use the same two addresses."
+      }
+    },
+    {
+      "at": "03B043",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Check the independent actor suppression flag first.",
+      "notes": {
+        "03B046": "BIT immediate tests bit 6 through Z.",
+        "03B04A": "Set bit. Jump to the shared STZ +$00, leaving +$01 and the parent intact."
+      }
+    },
+    {
+      "at": "03B04D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Wait for the low action byte to equal $22.",
+      "notes": {
+        "03B04D": "No substate check. An already grounded player in action zero cannot start the fall.",
+        "03B054": "Return without a common placement update."
+      }
+    },
+    {
+      "at": "03B055",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Copy player integer position with a horizontal offset.",
+      "notes": {
+        "03B057": "Subtract 32 from X using the 16-bit addend $FFE0.",
+        "03B060": "Y is the current integer, independent of camera and fractional Y.",
+        "03B065": "Jump with M16/X8 into the alternate setup, before the common fall velocity."
+      }
+    },
+    {
+      "at": "03AF49",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Separate entry between the Maoh branch and its target.",
+      "notes": {
+        "03AF49": "The earlier branch at $03:AF47 bypasses this setup. This entry forces byte registers.",
+        "03AF4B": "Use group $4A and descriptor $D6A8.",
+        "03AF4E": "Shared contact record $B40E and attributes $2C. Continue with byte registers into the width-normalizing REP at $03:AF51 in x3-shared-03aef9. It stores X velocity zero and Y velocity $F55A."
+      }
+    },
+    {
+      "at": "03B068",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Motion before the contact gate.",
+      "notes": {
+        "03B068": "Subtract signed Y velocity in 8.8, normally adding 2726 subpixels here.",
+        "03B071": "Camera Y plus 128, ignoring carry-out.",
+        "03B075": "Subtract post-motion integer Y for flags only.",
+        "03B077": "N clear skips contact, including equality. With camera 512, Y=641 and $8280 both probe, $8281 wraps back to no probe."
+      }
+    },
+    {
+      "at": "03B079",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Only floor bit two ends the fall.",
+      "notes": {
+        "03B079": "N set from the preceding word compare. Restore M8.",
+        "03B07B": "Use the existing actor and stage foreground.",
+        "03B081": "Z set skips the step increment even past the camera threshold.",
+        "03B085": "Step 2 becomes 4.",
+        "03B08B": "Start selector $7E on contact."
+      }
+    },
+    {
+      "at": "03B08E",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Both skip paths share this absolute jump.",
+      "notes": {
+        "03B08E": "M16 after the camera gate or M8 after a contact miss. The jump has the same length and $03:BB11 normalizes both widths."
+      }
+    },
+    {
+      "at": "03B091",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Turn on the first pass after contact. Wait for a negative marker.",
+      "notes": {
+        "03B093": "TSB sets orientation bit 6 without erasing the remaining attributes.",
+        "03B095": "Consume the previous animation marker. The tested marker first becomes negative on the preceding pass.",
+        "03B099": "Ordinary advance while the marker is nonnegative."
+      }
+    },
+    {
+      "at": "03B09C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Install the post-landing hold.",
+      "notes": {
+        "03B09C": "Step 4 becomes 6.",
+        "03B0A2": "Save selector $50 for all four returns from $03:BAD1.",
+        "03B0A6": "Write sixty as a byte. It stays at sixty across the tested four window pairs.",
+        "03B0AA": "Select the held pose immediately."
+      }
+    },
+    {
+      "at": "03B0AD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Steps 6, $0A, $0E and $12.",
+      "notes": {
+        "03B0B0": "Each observed clear-to-busy transition permits a step. The actual branch is level sensitive.",
+        "03B0B2": "While clear the pose advances without moving the selector."
+      }
+    },
+    {
+      "at": "03B0B5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Start a shared busy substate.",
+      "notes": {
+        "03B0B5": "Advance by two, no local window number or child pointer.",
+        "03B0BB": "Choose $87. $03:BAD1 later restores $50 and advances two more."
+      }
+    },
+    {
+      "at": "03B0BE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "After four releases, wait for the player action itself.",
+      "notes": {
+        "03B0C1": "Action $34 at $09DA, not the earlier queued request $B4.",
+        "03B0C5": "Advance the current animation during the wait.",
+        "03B0C9": "This path skips the cached image comparison at $03:BB1E."
+      }
+    },
+    {
+      "at": "03B0CD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Start the fixed actor departure.",
+      "notes": {
+        "03B0CD": "Step $16 becomes $18.",
+        "03B0D3": "Enter the CPU command interface with A=$11. No device behavior inferred.",
+        "03B0D9": "Selector $7F. The remaining marker, rise and deactivation handlers are shared with earlier modes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substep. The four shared pointers in mode $0A implement four busy and release pairs.",
+      "refs": [
+        "03AFD5",
+        "03B020",
+        "03B085",
+        "03B09C",
+        "03B0B5",
+        "03B0CD"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. In mode 8 use scroll+144. In mode $0A use player X minus 32.",
+      "refs": [
+        "03AFEB",
+        "03B05E"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. In mode 8 use scroll+167. In mode $0A use player Y, then test after integration.",
+      "refs": [
+        "03AFF4",
+        "03B063",
+        "03B075"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior animation marker. Bit 7 starts the four-window hold only after landing.",
+      "refs": [
+        "03B095"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte with bit 6 set on each landing wait.",
+      "refs": [
+        "03B093"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Mode 8 zeroes this word without moving the fixed origin.",
+      "refs": [
+        "03AFF6"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Mode 8 stores positive 2726. Mode $0A reaches the shared setup that starts at negative 2726 and subtracts it each step.",
+      "refs": [
+        "03AFFB",
+        "03AF4E",
+        "03B068"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Only bit two is tested at the floor gate.",
+      "refs": [
+        "03B07F"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte value 60 at landing marker, no observed decrement while waiting.",
+      "refs": [
+        "03B0A6"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Restored selector $1C for the temporary checkpoint and $50 for the regular route.",
+      "refs": [
+        "03B007",
+        "03B0A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action sampled before the player pass. Gate on $22 for entry and $34 for departure.",
+      "refs": [
+        "03B04D",
+        "03B0BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 6 clears only the mode $0A actor at initialization.",
+      "refs": [
+        "03B043"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Sign set allows progress on the first half of each pair. Sign clear permits the other half at $03:BAD1.",
+      "refs": [
+        "03B00E",
+        "03B0AD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A82F",
+      "width": 2,
+      "bank": "03",
+      "target": "03AFD5",
+      "use": "03A824",
+      "meaning": "+$01=8, paired with selector $53."
+    },
+    {
+      "at": "03A831",
+      "width": 2,
+      "bank": "03",
+      "target": "03B020",
+      "use": "03A824",
+      "meaning": "+$01=$0A, paired with selector $3D and follow-ups."
+    },
+    {
+      "at": "03AFDA",
+      "width": 2,
+      "bank": "03",
+      "target": "03AFE2",
+      "use": "03AFD7",
+      "meaning": "Set camera-relative coordinates."
+    },
+    {
+      "at": "03AFDC",
+      "width": 2,
+      "bank": "03",
+      "target": "03B00E",
+      "use": "03AFD7",
+      "meaning": "Wait for busy."
+    },
+    {
+      "at": "03AFDE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03AFD7",
+      "meaning": "Shared busy and release handler from x3-shared-03aef9."
+    },
+    {
+      "at": "03AFE0",
+      "width": 2,
+      "bank": "03",
+      "target": "03B01D",
+      "use": "03AFD7",
+      "meaning": "Keep updating the restored pose."
+    },
+    {
+      "at": "03B025",
+      "width": 2,
+      "bank": "03",
+      "target": "03B043",
+      "use": "03B022",
+      "meaning": "Suppress or initialize."
+    },
+    {
+      "at": "03B027",
+      "width": 2,
+      "bank": "03",
+      "target": "03B068",
+      "use": "03B022",
+      "meaning": "Fall and test floor."
+    },
+    {
+      "at": "03B029",
+      "width": 2,
+      "bank": "03",
+      "target": "03B091",
+      "use": "03B022",
+      "meaning": "Wait for landing marker."
+    },
+    {
+      "at": "03B02B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0AD",
+      "use": "03B022",
+      "meaning": "Wait for busy 1."
+    },
+    {
+      "at": "03B02D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B022",
+      "meaning": "Wait for release 1."
+    },
+    {
+      "at": "03B02F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0AD",
+      "use": "03B022",
+      "meaning": "Wait for busy 2."
+    },
+    {
+      "at": "03B031",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B022",
+      "meaning": "Wait for release 2."
+    },
+    {
+      "at": "03B033",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0AD",
+      "use": "03B022",
+      "meaning": "Wait for busy 3."
+    },
+    {
+      "at": "03B035",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B022",
+      "meaning": "Wait for release 3."
+    },
+    {
+      "at": "03B037",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0AD",
+      "use": "03B022",
+      "meaning": "Wait for busy 4."
+    },
+    {
+      "at": "03B039",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B022",
+      "meaning": "Wait for release 4."
+    },
+    {
+      "at": "03B03B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0BE",
+      "use": "03B022",
+      "meaning": "Wait for player departure."
+    },
+    {
+      "at": "03B03D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9CF",
+      "use": "03B022",
+      "meaning": "Shared launch marker."
+    },
+    {
+      "at": "03B03F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9EE",
+      "use": "03B022",
+      "meaning": "Shared ascent and previous visibility."
+    },
+    {
+      "at": "03B041",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9FF",
+      "use": "03B022",
+      "meaning": "Clear the active header."
+    },
+    {
+      "at": "03B000",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB49",
+      "use": "03AFFF",
+      "meaning": "Group $4B and descriptor $DB47."
+    },
+    {
+      "at": "03B003",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA9D",
+      "use": "03B002",
+      "meaning": "Install the two palette requests and shared contact pointer, advance +$02 by two."
+    },
+    {
+      "at": "03B00C",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B00B",
+      "meaning": "Select $1F now and tail through the common update."
+    },
+    {
+      "at": "03B01A",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B019",
+      "meaning": "Refresh placement on both paths without $04:B94A here."
+    },
+    {
+      "at": "03B01E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B01D",
+      "meaning": "Advance the restored pose even if the busy bit rises again."
+    },
+    {
+      "at": "03B04B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9FF",
+      "use": "03B04A",
+      "meaning": "Set bit. Jump to the shared STZ +$00, leaving +$01 and the parent intact."
+    },
+    {
+      "at": "03B066",
+      "width": 2,
+      "bank": "03",
+      "target": "03AF49",
+      "use": "03B065",
+      "meaning": "Jump with M16/X8 into the alternate setup, before the common fall velocity."
+    },
+    {
+      "at": "03AF4C",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03AF4B",
+      "meaning": "Use group $4A and descriptor $D6A8."
+    },
+    {
+      "at": "03AF4F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA9D",
+      "use": "03AF4E",
+      "meaning": "Shared contact record $B40E and attributes $2C. Continue with byte registers into the width-normalizing REP at $03:AF51 in x3-shared-03aef9. It stores X velocity zero and Y velocity $F55A."
+    },
+    {
+      "at": "03B069",
+      "width": 3,
+      "target": "02D78E",
+      "use": "03B068",
+      "meaning": "Subtract signed Y velocity in 8.8, normally adding 2726 subpixels here."
+    },
+    {
+      "at": "03B07C",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B07B",
+      "meaning": "Use the existing actor and stage foreground."
+    },
+    {
+      "at": "03B08C",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B08B",
+      "meaning": "Start selector $7E on contact."
+    },
+    {
+      "at": "03B08F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B08E",
+      "meaning": "M16 after the camera gate or M8 after a contact miss. The jump has the same length and $03:BB11 normalizes both widths."
+    },
+    {
+      "at": "03B09A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B099",
+      "meaning": "Ordinary advance while the marker is nonnegative."
+    },
+    {
+      "at": "03B0AB",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B0AA",
+      "meaning": "Select the held pose immediately."
+    },
+    {
+      "at": "03B0B3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B0B2",
+      "meaning": "While clear the pose advances without moving the selector."
+    },
+    {
+      "at": "03B0BC",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B0BB",
+      "meaning": "Choose $87. $03:BAD1 later restores $50 and advances two more."
+    },
+    {
+      "at": "03B0C6",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03B0C5",
+      "meaning": "Advance the current animation during the wait."
+    },
+    {
+      "at": "03B0CA",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B0C9",
+      "meaning": "This path skips the cached image comparison at $03:BB1E."
+    },
+    {
+      "at": "03B0D4",
+      "width": 3,
+      "target": "01802B",
+      "use": "03B0D3",
+      "meaning": "Enter the CPU command interface with A=$11. No device behavior inferred."
+    },
+    {
+      "at": "03B0DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B0D9",
+      "meaning": "Selector $7F. The remaining marker, rise and deactivation handlers are shared with earlier modes."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_intro_window.py scans the original stage 00 column with camera X=6848, then supplies (6912,512), player (7008,512) with fractional fields from waiting(), action $22 and the standard test foreground. After the event pass the current player Y is 511. Isolated mode $0A first runs on t1. Contact is queried at t14..17 and succeeds at t17. The hold begins at t25. Four supplied busy pulses at t31, 33, 35 and 37 alternate with release visits. With action $34 supplied on t42 the release marker is consumed on t50, motion starts on t51, the last upward step reaches Y=466 on t70 and the header clears on t71.",
+    "Optional --complete uses the scheduler and the copied list drains from test_x3_gauntlet_history.py. Supply stage 1 checkpoint 2 and all eight acquisition flags, CPU command suppression, no preceding encounter and only mapped high-byte bit 7 when $00:E728 or $00:E975 reads $0A0F. These are scheduler grants under a controlled input model. No text, sound, imagery, interrupts or elapsed video times are inferred.",
+    "With stage selector 6, count one and $1F1C=$80, $00:9D02 sets bit 6 of $1FB2 and $00:A0B4 preserves the stage and checkpoint. Grant 94 enters $00:A578. Event $19 starts in $1878 at grant 143 and the fixed actor at 144. The only $02:FCB1 request is $53 at 175. Busy clears at 537. Grant 538 restores the fixed pose and queues $B4. Grant 570 reports $FF at $04:A0FF and enters $00:A15E.",
+    "The regular control enters selector $0A, substep 2, with $1FAF=0 and $1FB0 clear. At grant 38 $00:9E24 reaches $00:A578. Event $19 starts at grant 87. The first fixed update at 88 uses Y=512, reaches floor Y=679 at 104 and starts the hold at 112. Factory requests $3D, $15, $16 and $17 arrive at grants 119, 1058, 1125 and 1433. The busy bit clears at 1057, 1124, 1432 and 1572. The intervening fixed visit sees the clear bit before the parent can post the next request.",
+    "Grant 1573 restores the fixed pose and queues player request $B4. The player consumes it at 1574. The fixed actor first sees action $34 at 1575, rises on 1584, observes its prior visibility clear at 1603 and clears its header at 1604. Grant 1605 writes $1F36=$FF on the player pass. Stop at $00:9EE3 before the next stage operation. Unlike the earlier Maoh owner, this fixed actor never writes the stage completion byte itself.",
+    "Control with $1FB2 bit 6 also set on the regular route. At grant 88 the fixed actor clears only the low header byte. The event still requests $3D at 119 and $16 at 1058. The final release comes at 1413. It posts $B4 at 1414 and reaches the player signal at 1446, 159 grants earlier than the four-window case.",
+    "XSharp. The stage 00 export retains native event 99 without a same-origin entity. LevelEntityLoader resolves original_object entities and X3CapsuleDialogueWindowControl provides a capsule window. Neither fact confirms admission of this type-one event or the separate fixed actor. Check the stage-level event adapter and observe the relative scan order before assigning managed timing."
+  ]
+}

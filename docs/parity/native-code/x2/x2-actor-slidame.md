@@ -1,6 +1,6 @@
 # X2 — Slidame body ownership and the two attachment paths
 
-X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Body $01:AD40 starts at headerless file 0x00AD40. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.
+X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Body $01:AD40 starts at headerless file 0x00AD40. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag. The lethal hit requests the explosion and reserves fragments before a row-two drop draw. The smaller records consume their velocity draws on dispatch. Slidame.OnBreak skips the drop draw in the managed comparison.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -12,7 +12,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Stage low RAM | $1F5D | 1 | Local to this encounter, reset after the claim and incremented on reservation failure or window exit. This use gives no cross-stage invariant. | `01:AE72`, `01:AEEF`, `01:B026` |
 | Body | +$01 | 1 | Even phase offset $00 through $0E. Both departure and a separate health path can reach $0A. | `01:AD44`, `01:AD8E`, `01:AF81`, `01:B015`, `01:B024`, `01:B09B` |
 | Body | +$0B | 1 | Placement subtype. The five known placements use values zero through four. There is no local bounds check before the anchor lookup. | `01:AE58`, `01:B053`, `01:B109`, `01:B1F4` |
-| Body | +$27 | 1 | Set to one. The low seven bits must remain nonzero for either small attachment to keep following. | `01:AE3F`, `01:E707`, `01:E874`, `01:E8B4` |
+| Body | +$27 | 1 | Set to one. The low seven bits must remain nonzero for either small attachment to keep following. | `01:AE3F`, `01:E707`, `01:E874`, `01:E8B4`, `01:AD58`, `01:ADF9` |
+| Body | +$28 | 1 | Player weapon damage row three. The row-two pickup request is a separate immediate at $01:AD86. | `01:AE4B`, `01:AD4E`, `01:AD86` |
 | Body | +$33 | 4 | Even absolute integer anchor words X and Y, read from bank $06 at stride four. | `01:AE66`, `01:AE6E`, `01:B0DA`, `01:B0EA` |
 | Body | +$38 | 2 | Temporary direction word during approach. Its high byte shares storage with the later first side address. | `01:AF26`, `01:AF44`, `01:E8FC` |
 | Body | +$39 | 2 | Left $06 side slot address written through the $05 owner link. | `01:E8FC`, `01:AF96`, `01:AD92` |
@@ -36,6 +37,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Side $06 | +$38 | 1 | Dismantling counter. Low two bits gate the four-update cadence. Bit seven is set before final teardown. | `01:B1EC`, `01:B194`, `01:B19C`, `01:B1A8`, `01:EA18` |
 | Side $06 | +$3A | 1 | Dismantling ordinal matched by the small $07 trail. The fourth-update comparison happens before INC. | `01:B1EE`, `01:B1A0`, `01:B1B8`, `01:E952` |
 | Small $07 | +$03 | 1 | One-based creation ordinal for outward movement, return and dismantling. | `01:B296`, `01:E955`, `01:E9B7`, `01:E9F2`, `01:EA14` |
+| Low RAM | $0A04 | 1 | Horizontal bits consumed by the body. With player phase two and ladder action $26, $28 or $2A either bit suffices. Otherwise both must be set. | `01:ADB0`, `01:ADCD` |
+| Low RAM | $09FE | 1 | Raw request 50 sent to direct damage. HP at $09FF retains bit seven after the request. | `01:ADEC`, `01:ADEF` |
 
 ## Pointers
 
@@ -216,7 +219,7 @@ Claim the stage and select the fixed destination.
 01:AE45   8   8   LDA #$04
 01:AE47   8   8   STA $12           ; Set category $04.
 01:AE49   8   8   LDA #$03
-01:AE4B   8   8   STA $28
+01:AE4B   8   8   STA $28           ; Set the damage row to three. $06:F3A4 plus its word at offset six plus weapon ID one gives $06:F4C9, damage five.
 01:AE4D   8   8   STZ $04
 01:AE4F   8   8   STZ $07
 01:AE51   8   8   REP #$20
@@ -682,12 +685,12 @@ Body tail.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:ADF3   8  16   SEP #$10          ; The ordinary Intro tail arrives with X16. SEP normalizes X8 for the following checks.
+01:ADF3   8  16   SEP #$10          ; The ordinary Intro tail arrives with X16. SEP normalizes X8 for the following checks. The accepted crush and the paired low-bit rejection reach this SEP in X8. The activity and ID failures arrive in X16.
 01:ADF5   8   8   LDA $01
 01:ADF7   8   8   BEQ $01:AE0E
 01:ADF9   8   8   LDA $27
 01:ADFB   8   8   AND #$7F
-01:ADFD   8   8   BEQ $01:AE0E      ; The low seven health bits must be nonzero.
+01:ADFD   8   8   BEQ $01:AE0E      ; The low seven health bits must be nonzero. A lethal hit leaves $80 in the HP byte. This branch then skips the final $01:AE0A submission.
 01:ADFF   8   8   LDA $1F5E
 01:AE02   8   8   CMP #$02
 01:AE04   8   8   BEQ $01:AE0E      ; Suppress both tail services when the latch equals two.
@@ -1262,31 +1265,31 @@ A separate path can select $0A after the health check.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:AD4E   8   8   JSL $08D79A
+01:AD4E   8   8   JSL $08D79A       ; After the phase update, test player weapons with A8, X8, DBR $06 and D at the body. An empty scan or a nonzero cooldown +$30 returns Z=1. The accepted type 1 overlaps here return Z=0.
 01:AD52   8   8   BEQ $01:AD90
 01:AD54   8   8   LDA #$0E
-01:AD56   8   8   TRB $11
+01:AD56   8   8   TRB $11           ; Clear bits one through three even on a surviving hit.
 01:AD58   8   8   LDA $27
 01:AD5A   8   8   AND #$7F
-01:AD5C   8   8   BNE $01:AD90      ; Any nonzero masked health skips this sequence.
-01:AD5E   8   8   JSL $08E0F0
+01:AD5C   8   8   BNE $01:AD90      ; Any nonzero masked health skips this sequence. With the test weapon HP six survives with one. HP five is lethal.
+01:AD5E   8   8   JSL $08E0F0       ; Issue command $23 first. The ID $02 visual may consume the only free small slot.
 01:AD62   8   8   LDY #$06
-01:AD64   8   8   JSL $01B12B
+01:AD64   8   8   JSL $01B12B       ; A new subtype 6 reservation follows each LDY, including when the previous reservation failed.
 01:AD68   8   8   LDY #$06
 01:AD6A   8   8   JSL $01B12B
 01:AD6E   8   8   LDY #$06
 01:AD70   8   8   JSL $01B12B
 01:AD74   8   8   LDA $01
 01:AD76   8   8   CMP #$06
-01:AD78   8   8   BEQ $01:AD86      ; An anchored body skips the last two helper calls.
+01:AD78   8   8   BEQ $01:AD86      ; An anchored body skips the last two helper calls. These are both subtype 7. The devices can request their own later bursts.
 01:AD7A   8   8   LDY #$07
 01:AD7C   8   8   JSL $01B12B
 01:AD80   8   8   LDY #$07
 01:AD82   8   8   JSL $01B12B
 01:AD86   8   8   LDA #$02
-01:AD88   8   8   JSL $08DFF5
+01:AD88   8   8   JSL $08DFF5       ; Select row two at file 0x0330A6. The random draw precedes all debris velocity draws. Rolls 190..231 and 232..255 request health subtypes two and zero respectively in the field pool.
 01:AD8C   8   8   LDA #$0A
-01:AD8E   8   8   STA $01           ; Set phase $0A without incrementing $1F5E here.
+01:AD8E   8   8   STA $01           ; Set phase $0A without incrementing $1F5E here. After a visit-298 hit both sides see the hidden body on the same scan. $1F5E remains one.
 ```
 
 ### 01:AD90
@@ -1300,7 +1303,7 @@ Body contact gate reads the pair.
 01:AD94   8  16   LDA $0000,X
 01:AD97   8  16   LDX $3B
 01:AD99   8  16   ORA $0000,X
-01:AD9C   8  16   BEQ $01:ADF3      ; The OR need only be nonzero, but both records must still have ID $06.
+01:AD9C   8  16   BEQ $01:ADF3      ; The OR need only be nonzero, but both records must still have ID $06. In the stale-record tests either header alone is sufficient while both ID bytes still equal six. The two ID comparisons are independent.
 01:AD9E   8  16   LDX $39
 01:ADA0   8  16   LDA $000A,X
 01:ADA3   8  16   CMP #$06
@@ -1309,7 +1312,7 @@ Body contact gate reads the pair.
 01:ADA9   8  16   LDA $000A,X
 01:ADAC   8  16   CMP #$06
 01:ADAE   8  16   BNE $01:ADF3
-01:ADB0   8  16   LDA $0A04
+01:ADB0   8  16   LDA $0A04         ; Test only the low two horizontal bits. A successful second overlap may also have set $80 or $C0.
 01:ADB3   8  16   AND #$03
 01:ADB5   8  16   BEQ $01:ADF3      ; At least one player contact bit is needed.
 01:ADB7   8  16   LDA $09D9
@@ -1321,11 +1324,11 @@ Body contact gate reads the pair.
 01:ADC5   8  16   CMP #$28
 01:ADC7   8  16   BEQ $01:ADD6
 01:ADC9   8  16   CMP #$2A
-01:ADCB   8  16   BEQ $01:ADD6      ; Player state $02 with substate $26, $28 or $2A can bypass the two-contact requirement.
+01:ADCB   8  16   BEQ $01:ADD6      ; Player state $02 with substate $26, $28 or $2A can bypass the two-contact requirement. With the Intro player centered on visit 289 only the right contact arrives. Altering just these action bytes admits the ladder forms. States $02/$24, $02/$2C and $04/$26 stay out.
 01:ADCD   8  16   LDA $0A04
 01:ADD0   8  16   AND #$03
 01:ADD2   8  16   CMP #$03
-01:ADD4   8  16   BNE $01:ADF3
+01:ADD4   8  16   BNE $01:ADF3      ; At visit 290 each center is 17 pixels away. Both one-unit overlap depths set their direction even with no resulting X motion.
 01:ADD6   8  16   SEP #$20
 01:ADD8   8  16   REP #$10
 01:ADDA   8  16   LDX $39
@@ -1334,10 +1337,10 @@ Body contact gate reads the pair.
 01:ADE1   8  16   AND $0037,X
 01:ADE4   8  16   SEP #$10
 01:ADE6   8   8   AND #$01
-01:ADE8   8   8   BNE $01:ADF3      ; Skip the final action if both side low flags are set.
+01:ADE8   8   8   BNE $01:ADF3      ; Skip the final action if both side low flags are set. Visit 306 still admits damage with a one-sided stop. At 307 the two +$37 values are $81 and damage ceases.
 01:ADEA   8   8   LDA #$32
-01:ADEC   8   8   STA $09FE
-01:ADEF   8   8   JSL $08DBE4
+01:ADEC   8   8   STA $09FE         ; Store 50 before reduction. The body armor bit in $1FD0 reduces working damage to 48 while the stored amount stays 50.
+01:ADEF   8   8   JSL $08DBE4       ; Call direct player damage in A8/X8 after the final mask. The local +$8A immunity check used for ordinary terrain never runs here.
 ```
 
 ### 01:B051
@@ -2115,7 +2118,7 @@ Begin dismantling a side.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:B194   8   8   INC $38           ; The first owner rejection can arrive with wide X. This entry uses no index operand. For a camera exit at 221 the two counters continue for nine visits after the owner slot is freed. At 299 the first reset pass reaches the near-target branch and shortens the delay.
+01:B194   8   8   INC $38           ; The first owner rejection can arrive with wide X. This entry uses no index operand. For a camera exit at 221 the two counters continue for nine visits after the owner slot is freed. At 299 the first reset pass reaches the near-target branch and shortens the delay. After a lethal phase-six hit at visit 193, both sides reach their explosion 35 visits later. At 298 the delay falls to three visits.
 01:B196   8   8   LDA #$0A
 01:B198   8   8   STA $01
 01:B19A   8   8   LDA $38
@@ -2185,7 +2188,7 @@ Publish the fragment on success.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:B132   8  16   BNE $01:B156      ; Failure skips every fragment store.
+01:B132   8  16   BNE $01:B156      ; Failure skips every fragment store. The failed allocation leaves X16 and A8, with Z clear. The successful writer reaches PLP with X16 and A16.
 01:B134   8  16   INC $0000,X
 01:B137   8  16   LDA #$2B
 01:B139   8  16   STA $000A,X
@@ -2197,10 +2200,10 @@ Publish the fragment on success.
 01:B147   8  16   REP #$20
 01:B149  16  16   STZ $000C,X
 01:B14C  16  16   LDA $05
-01:B14E  16  16   STA $0005,X
+01:B14E  16  16   STA $0005,X       ; The fragment receives the integer body coordinates. Velocity waits for the small-object scan at $00:D008.
 01:B151  16  16   LDA $08
 01:B153  16  16   STA $0008,X
-01:B156  16  16   PLP               ; Restore entry status on success and failure.
+01:B156  16  16   PLP               ; Restore entry status on success and failure. The two observed incoming accumulator widths decode the same PLP. Each returns to this body with A8 and X8.
 ```
 
 ### 01:B157
@@ -2314,6 +2317,20 @@ Release a consumed trail.
 - `XSharp.Tests/SlidameExitMapsTests.cs`
 - `MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs`
+- `tools/parity/test_x2_slidame_defeat.py`
+- `tools/parity/native_slidame_defeat.py`
+- `XSharp.Enemies.X2/X2ActorDispatcher.cs`
+- `XSharp.Enemies.X2/X2EnemyDebris.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `XSharp/Engine/Entities/Enemies/Enemy.cs`
+- `tools/parity/native_notes/x2-service-08d865.json`
+- `tools/parity/native_notes/x2-shared-08e07f.json`
+- `tools/parity/native_notes/x2-shared-01d205.json`
+- `tools/parity/test_x2_slidame_contact.py`
+- `XSharp.Tests/Fixtures/X2/slidame-field-contact.csv`
+- `tools/bizhawk/MMX2_Slidame_Capture.lua`
+- `XSharp.Tests/SlidameFieldContactTests.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs`
 
 ## Open questions
 
@@ -2326,5 +2343,10 @@ Release a consumed trail.
 - The CPU rejects a duplicate owner without clearing $1F5E. One free attachment slot causes a 0 to 1 to 0 rollback of its header before the body relinquishes the claim. Slidame.cs creates the devices directly and has no equivalent pair of attachment records. An artificial +24 X displacement yields a late direction change and snaps to the original absolute anchor on t107. All five placed actors instead share X with their anchor. Slidame.cs uses a relative distance and vertical motion.
 - The side and field constructors use the end cursor even when the respective allocator returns failure. The tests stop before dispatching the affected adjacent pool. ReleaseFields in SlidameSideDevice.cs stops on an exhausted field pool. The constrained cases model occupied headers only. No ordinary stage replay establishes these shortages or the consequences of the subsequent dispatch.
 - No stage-wide initialization of the shared byte is assumed. The selected paths do not resolve all field behavior or ownership after slot reuse.
-- Existing controlled damage evidence used a synthetic overlap. The rising hit has three subtype-six and two subtype-seven fragments at frame 1899. The anchored hit has three subtype-six fragments on 2071 and one subtype-seven per side on 2106. These observations do not test a full pool.
+- test_x2_slidame_defeat.py starts from the Intro event with player (6455,688), camera (6400,560), clock 51 on admission and no other active enemies. After the field scan it supplies an active ID one shot in $10D8, descriptor $06:A153, and body +$0E=$81. At visit 22 the post-motion Y is 630. X offsets ±22 from 6528 are accepted and ±23 rejected. Cooldown one blocks the same centered shot. A hit at 193 or 298 uses the anchored Y=410. These are constructed overlaps, independent of player input.
+- The field scan precedes the body. The visual and then the three or five ID $2B allocations precede the pickup request. With seed 188 and zero to six free small slots beyond the attachments, the body always issues one command, draws once to reach 702 and spawns one small health item at (6528,630) in $1518. Only slots after the visual receive fragments. Filling every field header suppresses the item while preserving that draw. $01:F0C5 and $01:F0D2 draw twice per admitted fragment during the subsequent small scan.
+- The archived rising and anchored fragment batches begin at frames 1899 and 2071. Supplying their seeds 27942 and 8800 immediately before the small scan reproduces every velocity, integer origin and intermediate state. The later pair at 2106, with its own archived seed of 22685, follows 64 trail requests and uses no further body roll. These fragment inputs do not establish the RNG before damage.
+- native_slidame_defeat.py instead sets the inputs before damage. Seed 27942 yields no pickup but the first signed X/up vector changes from (-256,1408) on CPU to (256,1024) in the managed fixture. Seed 8800 yields one ID $02 subtype two at $1638 and (512,1408), versus no item and (384,512). Slidame.OnBreak hides the owner and returns false, skipping Enemy.OnBroke and DropItems through Sprite.Break. One extra draw before the managed Hurt aligns every fragment and both final seeds. It still omits the second pickup. Managed damage is direct. Neither host contact geometry nor the global RNG schedule is established here.
+- test_x2_slidame_contact.py uses the Intro field scan with a stationary standing descriptor at (6528,551) on each separate probe. The archived crush at frame 2178 aligns by centers (6514,6542) with visit 296. The two fields leave X=6527 and $0A04=$83, and HP 16 reaches zero. Centered probes before 290 and after 306 through 310 have no request. The 17 consecutive admissions are independent states, not one player surviving 17 hits. The ladder probes prepare action bytes without climbing.
+- A nonzero $0A62 does not block this call. At HP 16 or 32, with or without body armor, the request becomes $8C. At the artificial exact limits 50 or 48 it does the same. One point above each limit yields $8E. $08:9611 installs action $0C or $0E respectively and consumes the request. At HP 60 the remaining ten and twelve agree with the direct subtraction in Slidame.ApplyCrush. No normal 60 HP state is assumed. Its AdvanceEncounter requires both side objects alive. Whether either inactive-header case with two retained IDs can occur in gameplay remains open.
 - All 33 existing source-span hashes match the pinned image. The seven bytes immediately before the dispatch table at $01AE16 could clear the stage claim and jump to the body-release service. No covered edge reaches $01AE0F, so the fragment is excluded from the executable paths above.

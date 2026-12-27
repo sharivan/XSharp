@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "files": 3427,
+    "sha256": "6a4d7c65ad0611ccb9f8140d1baf9dac9b765af6315e116383c62ea692029749"
+  },
+  "cases": 14,
+  "changed": 0,
+  "families": {
+    "solar_chain": {
+      "cases": 14,
+      "fixtureSha256": "4322573e731a4aa5852a96e7474f7deced0116db9138111a76b461aaa3429cde",
+      "recordedSha256": "bbf0ee2aaf43114fdaac37ba503e58a77bee68dc4458388d557372d7359fe039",
+      "measuredSha256": "bbf0ee2aaf43114fdaac37ba503e58a77bee68dc4458388d557372d7359fe039",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}
