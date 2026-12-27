@@ -272,6 +272,15 @@ internal static class LevelEntityLoader
                     regions.Enqueue(record.GetProperty("subtype").GetByte());
                     continue;
                 }
+                if (eventId == 0x14 && package.Game == Content.OriginalGame.X1 && package.Stage == 1 &&
+                    record.GetProperty("subtype").GetByte() is 0 or 1)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    string factory = record.GetProperty("subtype").GetByte() == 0
+                        ? "logic_utuboros_vertical" : "logic_utuboros_horizontal";
+                    result.Add(engine => engine.Content.TryCreateEntity(factory, engine, position, out _));
+                    continue;
+                }
                 if (eventId == 0x20 && package.Game == Content.OriginalGame.X1 && package.Stage is 5 or 10)
                 {
                     var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());

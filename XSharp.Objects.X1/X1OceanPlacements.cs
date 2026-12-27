@@ -6,6 +6,7 @@ public sealed partial class X1ObjectsModule
 {
     static partial void RegisterOceanControllers(EnemyContentRegistry registry)
     {
+        RegisterUtuboros(registry);
         registry.RegisterEntityFactory("logic_sinking_ship", (engine, origin) =>
         {
             var controller = engine.Entities.Create<X1SinkingShipController>(

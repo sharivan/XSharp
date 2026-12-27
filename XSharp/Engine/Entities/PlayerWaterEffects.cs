@@ -24,6 +24,24 @@ public partial class Player : IEntitySnapshotListener
     [XSharp.Serialization.NamedSnapshotOnly] internal int X3WaterOffset;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X1WaterFollower> waterFollower;
     [XSharp.Serialization.NamedSnapshotOnly] internal EntityReference<X2WaterDescent> WaterDescent;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference waterFollowerBlocker;
+
+    internal bool X1WaterFollowerBlocked => waterFollowerBlocker?.Target is { Alive: true, MarkedToRemove: false };
+
+    // $82:BD73..BD89 removes only the first $18. The player normally
+    // recreates this effect on demand. Defer that repair while its
+    // suppressing actor survives, including during a snapshot restore.
+    public void SuspendX1WaterFollower(Entity owner)
+    {
+        if (!Engine.WaterFollowerEnabled || owner is not { Alive: true, MarkedToRemove: false }) return;
+        waterFollowerBlocker = Engine.Entities.GetReferenceTo(owner);
+        foreach (var entity in Engine.Entities)
+            if (entity is X1WaterFollower { MarkedToRemove: false } actor && (actor.Alive || actor.Spawning))
+            {
+                actor.Kill();
+                break;
+            }
+    }
 
     void IEntitySnapshotListener.OnSnapshotRestored()
     {
@@ -100,7 +118,7 @@ public partial class Player : IEntitySnapshotListener
             int mouth = x + (Direction == Direction.RIGHT ? 7 : -7);
             EmitWaterEffect((mouth, y - (mouth < x && mouth >= 0 ? 5 : 6)), 3);
         }
-        if (Engine.WaterFollowerEnabled &&
+        if (Engine.WaterFollowerEnabled && !X1WaterFollowerBlocked &&
             waterFollower?.Target is not { MarkedToRemove: false })
             waterFollower = X1WaterFollower.Start(this);
     }
@@ -119,7 +137,11 @@ public partial class Player : IEntitySnapshotListener
         return true;
     }
 
-    private bool EmitWaterEffect(Vector at, int selector)
+    // $82:C500. Reserve before drawing the horizontal displacement.
+    public bool EmitX1WakeBubble(Vector center) =>
+        Engine.CurrentGame == OriginalGame.X1 && EmitWaterEffect(center.RoundToFloor() + (0, 16), 3, wake: true);
+
+    private bool EmitWaterEffect(Vector at, int selector, bool wake = false)
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) return false;
         var slots = !Engine.UseOriginalObjectSlots ? null : Engine.CurrentGame == OriginalGame.X1
@@ -136,7 +158,9 @@ public partial class Player : IEntitySnapshotListener
             }
             at = slot.ApplyFractions(at);
         }
-        if (selector == 2)
+        if (wake)
+            at += ((Random.NextValue() & 31) - 16, 0);
+        else if (selector == 2)
             at += ((Random.NextValue() & 15) - 8, (Random.NextValue() & 7) + 8);
         else if (selector == 0x83)
             at += ((Random.NextValue() & 15) - 8, 0); // $82:F017, after allocation
