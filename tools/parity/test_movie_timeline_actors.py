@@ -69,7 +69,8 @@ class ActorTimelineTests(unittest.TestCase):
         selected = [c for c in cases if 'actors' in c]
         self.assertEqual([(c['movie'], c['states'], c['actors']['occupied'], c['actors']['measured'])
                           for c in selected], [('Kuwanger Stage (elevator).bk2', 1574, 4594, 45651),
-                                               ('Moth Stage (slope jumps).bk2', 569, 5767, 53078)])
+                                               ('Moth Stage (slope jumps).bk2', 569, 5767, 53078),
+                                               ('X1 Intro Stage (cars before Vile).bk2', 490, 4696, 33060)])
         for case in selected:
             actors.Scan(case, BytesIO())
         raw = gate.scene.document(gate.FIXTURE)['cases']
@@ -80,7 +81,8 @@ class ActorTimelineTests(unittest.TestCase):
                 actors.attach(rows)
         fixture = gate.scene.document(actors.FIXTURE)
         for change in (dict(wholeSceneParity=True), dict(cases=fixture['cases'][:1]),
-                       dict(cases=[fixture['cases'][0]] * 2)):
+                       dict(cases=[fixture['cases'][0]] * 3),
+                       dict(cases=[dict(fixture['cases'][0], pools=['enemy']), *fixture['cases'][1:]])):
             with patch.object(gate.scene, 'document', return_value={**fixture, **change}), self.assertRaises(ValueError):
                 actors.attach(deepcopy(raw))
 
@@ -173,6 +175,79 @@ class ActorTimelineTests(unittest.TestCase):
         self.events[1][0]['key'] = 'entity:0:2'
         with self.assertRaises(ValueError):
             self.replay()
+
+    def test_pool_filter_keeps_unlinked_native_slots_visible(self):
+        item = 0x1628
+        memory = bytearray(self.memory)
+        memory[item], memory[item+10] = 1, 7
+        self.memory = bytes(memory)
+        self.case['sceneSha256'] = self.result['sceneSha256'] = hashlib.sha256(self.memory).hexdigest()
+        self.events[0].append(dict(frame=0, pool='item', address=item, nativeSelector=7,
+                                   outcome='unlinked', claims=0, fields={}))
+        self.result['actorComparison']['pools']['item'].update(occupied=1, unlinked=1)
+        with self.assertRaises(ValueError):
+            self.replay()
+        self.case['actors']['pools'] = ['enemy']
+        result = self.replay()
+        self.assertIs(result['wholeSceneParity'], False)
+        self.assertEqual(result['protectedPools'], ['enemy'])
+        self.assertEqual(result['occupied'], 4)
+        self.assertEqual(result['excludedPools']['item']['unlinked'], 1)
+        self.assertNotIn('enemy', result['excludedPools'])
+        for stale in (0, True):
+            changed = deepcopy(self.result)
+            changed['actorComparison']['pools']['item']['unlinked'] = stale
+            with self.subTest(stale=stale), self.assertRaises(ValueError):
+                self.replay(changed)
+        event = self.events[1][0]
+        for change in (dict(pool='item'), dict(address=item)):
+            self.events[1][0] = {**event, **change}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.replay()
+        self.events[1][0] = event
+        del self.events[1][0]['fields']['x']
+        with self.assertRaises(ValueError):
+            self.replay()
+
+    def test_pool_filter_keeps_unverified_fields_out_of_the_totals(self):
+        item = 0x1628
+        memory = bytearray(self.memory)
+        memory[item], memory[item+10] = 1, 7
+        self.memory = bytes(memory)
+        self.case['sceneSha256'] = self.result['sceneSha256'] = hashlib.sha256(self.memory).hexdigest()
+        self.case['actors']['pools'] = ['enemy']
+        self.rows[0]['entities']['other'] = dict(slot=item, type='Item', visible=False,
+                                                 state=dict(alive=True, spawning=False))
+        self.events[0].append(dict(frame=0, pool='item', address=item, nativeSelector=7, managedSelector=7,
+                                   key='other', type='Item', outcome='matched', fields={
+                                       'x': dict(native=4, managed=5, status='different'),
+                                       'y': dict(native=2, managed=None, status='unavailable')}))
+        actors = self.result['actorComparison']
+        actors['managed']['eligible'] += 1
+        actors['pools']['item'].update(occupied=1, matched=1, matchedHidden=1,
+                                       metrics=dict(x=dict(equal=0, different=1, unavailable=0),
+                                                    y=dict(equal=0, different=0, unavailable=1)))
+        result = self.replay()
+        self.assertEqual(result['measuredEqual'], 6)
+        self.assertEqual(result['matchedHidden'], 1)
+        self.assertEqual(result['excludedPools']['item']['matchedHidden'], 1)
+        self.assertEqual(result['excludedPools']['item']['fields'], dict(equal=0, different=1, unavailable=1))
+        self.rows[0]['entities']['other']['ownedSlots'] = [0x0E68]
+        with self.assertRaises(ValueError):
+            self.replay()
+
+    def test_unknown_pool_or_malformed_selector_is_rejected_before_replay(self):
+        mask = self.case['actors']['selectors']['enemy/11']
+        for label in ('missing/11', 'enemy/1', 'enemy/011', 'enemy/G1', 'enemy/11/22'):
+            self.case['actors']['selectors'] = {label: mask}
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                actors.Scan(self.case, BytesIO())
+
+    def test_pool_filter_cannot_drop_or_invent_an_actor_group(self):
+        for pools in ([], ['enemy', 'enemy'], ['item'], ['enemy', 'missing'], ['enemy', 'item'], [{}], 'enemy', None):
+            self.case['actors']['pools'] = pools
+            with self.subTest(pools=pools), self.assertRaises(ValueError):
+                self.replay()
 
     def test_incomplete_or_misreported_scans_fail_closed(self):
         for change in (dict(matchedLogical=1), dict(matchedPending=True), dict(emptyLinked=1), dict(occupied=5)):

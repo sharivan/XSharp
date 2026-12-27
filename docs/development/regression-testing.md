@@ -182,7 +182,7 @@ a complete run of the listed cases. Other recordings may still be under
 investigation. Preserve their failures in the diagnostic report.
 
 The [actor fixture](../parity/movie-timeline-actors.json) extends this check
-to the elevator in Kuwanger and the slope jumps in Moth. Each observation
+to Kuwanger elevator, Moth slope jumps and the cars before Vile. Each observation
 links a native slot to one object, including hidden and logical owners,
 and distinguishes a pending spawn. The check reads slot occupancy from
 the original capture, verifies ownership across slot reuse and requires the
@@ -192,10 +192,34 @@ listed fields at each occurrence. It reports newly observed fields separately.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Kuwanger elevator | 1,574 | 4,594 | 45,651 | 296 | 1,073 | 11 |
 | Moth slope jumps | 569 | 5,767 | 53,078 | 145 | 3,657 | 13 |
+| Intro cars before Vile | 490 | 4,696 | 33,060 | 940 | 980 | 2 |
+
+The [actor pool check](../../tools/parity/check_movie_actor_pools.py)
+also runs independently of player and camera matches. Its
+[fixture](../parity/movie-actor-pools.json) covers 5,695 states and 20,628
+occupied slots. The named pools must retain all their observed links and
+165,041 equal fields in total. A pool outside the table can still diverge.
+The checker reports those gaps separately.
+
+| Recording | Checked pools | States | Occupied slots | Equal fields |
+| --- | --- | ---: | ---: | ---: |
+| Intro Vile | All native pools tracked by the comparison | 3,108 | 14,747 | 122,377 |
+| Catfish heart tank | weapon | 482 | 18 | 176 |
+| Catfish neons to heart tank | enemy, projectile, stage | 702 | 417 | 3,363 |
+| Penguin ride armor | enemy, shot, event | 605 | 3,875 | 34,813 |
+| Moth begin with burner | event | 798 | 1,571 | 4,312 |
+
+Set `XSHARP_ACTOR_POOLS_RUN` to the run directory and use the same
+`XSHARP_PROGRESS_MOVIES` and `XSHARP_PROGRESS_CAPTURES` settings, including
+the Vile capture. Run the following from the repository root.
+
+```powershell
+python -B -m unittest discover -s tools/parity -p test_movie_actor_pools.py -v
+```
 
 Pending observations can also be hidden or logical. These counts exclude
 unclaimed managed objects with no native slot, inactive slot memory and
-fields outside the recorded masks. Neither case certifies all scene state.
+fields outside the recorded masks. All of these checks cover partial state.
 
 Run this command from the repository root after producing the traces.
 

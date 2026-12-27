@@ -1,0 +1,475 @@
+{
+  "schema": "xsharp-movie-actor-pools-v1",
+  "wholeSceneParity": false,
+  "scope": "All states in the listed address pools. * as a pool scope covers every pool in the game layout. Other pools and player fields are unprotected. Each selector mask uses zero-based, inclusive occurrences in frame and native address order. * as a mask covers every occurrence. Link hashes use first-seen owner ordinals. Baseline trace hashes describe provenance.",
+  "cases": [
+    {
+      "movie": "X1 Intro Stage (Vile).bk2",
+      "game": "x1",
+      "stage": "X1/00",
+      "checkpoint": 2,
+      "pools": "*",
+      "movieSha256": "33b7f1f19346cd393a9ac55b123b589add7d301b1310fcf2cf74e4e7ad3344e9",
+      "sceneSha256": "7c79004ba3a4bf712caa5e0e7aa2aff28da40f618eacae27368aa1e003d4de7f",
+      "states": 3108,
+      "occupied": 14747,
+      "measured": 122377,
+      "linksSha256": "374ab500b3ecb90f8c8c39f312015b4eb720d1b3e13fe12fe2b380c66ca0da8c",
+      "baselineTraceSha256": "399d79bb56a6a4978d20fa017875145af65acc30ffdf7d162c519c3a945fbbad",
+      "selectors": {
+        "child/16": {
+          "count": 1010,
+          "owners": {
+            "XSharp.Enemies.X1.IntroStunShot": "*"
+          },
+          "hidden": "0-1,101,103,373,375,377,379,381,383,385,387,389,391,393,395,397,399,401,403,405,407",
+          "pending": "0,101",
+          "fields": {
+            "health lifecycle position velocity visible": "*",
+            "image imageTimer step": "1-100,102-1009"
+          }
+        },
+        "effect/02": {
+          "count": 49,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1SmallExplosionEffect": "*"
+          },
+          "fields": {
+            "animationFrame explosionAge lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/09": {
+          "count": 2104,
+          "owners": {
+            "XSharp.Objects.X1.RideArmorDust": "0-47,57,59,61,63,65-66,68-181,183,185,187,189,191,193,195,197,199,201,203,205,207,209,211,213,215,217,219,221,223-224,226-227,229-230,232-233,235,237-238,240,242-243,245,247-248,250,252-253,255,257-259,261,263-265,267,269-271,273,275-277,279,281-283,286,288-290,293,295-297,300,302-304,307,309-311,314,316-318,321,323-325,328,330-332,337-339,344-346,351-353,358-360,365-366,371-372,377-378,382-383,388,393,398,403",
+            "XSharp.Engine.Entities.Effects.X1LemonImpact": "48-56,58,60,62,64,67",
+            "XSharp.Engine.Entities.Effects.X1BossSmoke": "182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,225,228,231,234,236,239,241,244,246,249,251,254,256,260,262,266,268,272,274,278,280,284-285,287,291-292,294,298-299,301,305-306,308,312-313,315,319-320,322,326-327,329,333-336,340-343,347-350,354-357,361-364,367-370,373-376,379-381,384-387,389-392,394-397,399-402,404-2103"
+          },
+          "pending": "182-213",
+          "hidden": "479,482,486,490,494,498,502,506-507,510-511,513-514,517-518,521-522,525-526,529-530,533-535,537-539,541-543,545-547,549,551,553,555,557,559,561,563,565,567,569,571-573,575-577,579-580,583-584,587-588,591-592,595-596,599-600,603-604,607-608,612,616,620,624,628,632,636,640,1943,1947,1951,1955,1961,1965,1969,1973,1977,1979,1981,1983,1985,1987,1989,1991,1993,1995-1996,1999-2000,2003-2004,2007-2008,2010-2012,2014-2016,2018-2020,2022-2024,2026-2028,2030-2032,2034-2036,2038-2040,2042-2103",
+          "fields": {
+            "animationCursor animationFlags image imageTimer": "0-47,57,59,61,63,65-66,68-181,214-2103",
+            "impactAge sourceShot": "48-56,58,60,62,64,67",
+            "lifecycle parameter position": "*",
+            "velocity": "182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,225,228,231,234,236,239,241,244,246,249,251,254,256,260,262,266,268,272,274,278,280,284-285,287,291-292,294,298-299,301,305-306,308,312-313,315,319-320,322,326-327,329,333-336,340-343,347-350,354-357,361-364,367-370,373-376,379-381,384-387,389-392,394-397,399-402,404-2103",
+            "visible": "0-181,214-2103"
+          }
+        },
+        "effect/0B": {
+          "count": 2,
+          "owners": {
+            "XSharp.Engine.Entities.Effects.X1HurtPulse": "*"
+          },
+          "hidden": "*",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/0F": {
+          "count": 118,
+          "owners": {
+            "XSharp.Enemies.X1.RoadAttackerDebris": "*"
+          },
+          "hidden": "1,3,5,7,9,11-12,14,16,18,20,22,24-25,27,29,31,33,36,38,40,42,44-45,47,49,51,53,56,58,60,62,64-65,67-68,70,72,75,77-80,82,86,88-90,92,95,97-98,100,103,105-107,111-113,115,117",
+          "fields": {
+            "image lifecycle position velocity visible": "*"
+          }
+        },
+        "effect/10": {
+          "count": 21,
+          "owners": {
+            "XSharp.Enemies.X1.IntroArmorTrail": "*"
+          },
+          "hidden": "0",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/2A": {
+          "count": 808,
+          "owners": {
+            "XSharp.Engine.Entities.HUD.Dialogue": "*"
+          },
+          "pending": "0,315",
+          "hidden": "1-2,265-314,316,766-807",
+          "fields": {
+            "introFarewell windowPhase": "*",
+            "windowExtent": "2-314,316-807"
+          }
+        },
+        "effect/2B": {
+          "count": 104,
+          "owners": {
+            "XSharp.Enemies.X1.IntroArmorFragment": "*"
+          },
+          "hidden": "0,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94-103",
+          "fields": {
+            "lifecycle position velocity visible": "*"
+          }
+        },
+        "effect/2C": {
+          "count": 82,
+          "owners": {
+            "XSharp.Enemies.X1.IntroArmorTrail": "0-2",
+            "XSharp.Enemies.X1.IntroArmorFlash": "3-81"
+          },
+          "hidden": "0,3,15,45",
+          "fields": {
+            "animationCursor animationFlags image imageTimer lifecycle parameter position visible": "*"
+          }
+        },
+        "effect/2D": {
+          "count": 413,
+          "owners": {
+            "XSharp.Enemies.X1.IntroBoardingClamp": "*"
+          },
+          "hidden": "0,230",
+          "fields": {
+            "animationCursor animationFlags clampTimer controllerImage image imageTimer lifecycle phase position velocity visible": "*"
+          }
+        },
+        "enemy/1A": {
+          "count": 2922,
+          "owners": {
+            "XSharp.Enemies.X1.RoadAttackerCarrier": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "bob dropTimer engineTimer finished horizontalVelocity phase position retired step turnTimer": "*"
+          }
+        },
+        "enemy/32": {
+          "count": 1806,
+          "owners": {
+            "XSharp.Enemies.X1.RoadAttackerPassenger": "*"
+          },
+          "hidden": "0",
+          "fields": {
+            "action image imageTimer lifecycle position step submitted velocity": "*",
+            "armorRecoil": "426-1804",
+            "flashCooldown health": "0-1804"
+          }
+        },
+        "enemy/33": {
+          "count": 1417,
+          "owners": {
+            "XSharp.NPCs.X1.Zero": "*"
+          },
+          "hidden": "0-326,1415-1416",
+          "fields": {
+            "action health image lifecycle position step submitted velocity": "*",
+            "allyWait": "246-322,371-430,655-842",
+            "speechRemaining": "989-1299"
+          }
+        },
+        "enemy/3C": {
+          "count": 760,
+          "owners": {
+            "XSharp.Enemies.X1.IntroDialoguePortrait": "*"
+          },
+          "hidden": "0-92,225-409,411,413,415,417,419,421,423,425,427,429,431,433,435,437,439,441,443,445,447,449,451,453,455,457,459,461,463,465,467,469,471,473,475,477,479,481,483,485,487",
+          "fields": {
+            "animationCursor animationFlags controllerImage image imageTimer": "93-224,410,412,414,416,418,420,422,424,426,428,430,432,434,436,438,440,442,444,446,448,450,452,454,456,458,460,462,464,466,468,470,472,474,476,478,480,482,484,486,488-759",
+            "lifecycle phase position speaker visible": "*"
+          }
+        },
+        "event/11": {
+          "count": 2922,
+          "owners": {
+            "XSharp.Engine.Entities.Logical.HighwayLight": "*"
+          },
+          "logical": "*",
+          "fields": {
+            "gap left level parameter phase wait": "*"
+          }
+        },
+        "item/01": {
+          "count": 20,
+          "owners": {
+            "XSharp.Engine.Entities.Items.BigAmmoRecover": "*"
+          },
+          "fields": {
+            "animationFrame collected drawEnabled lifecycle position small velocity": "*"
+          }
+        },
+        "shot/00": {
+          "count": 73,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterLemon": "*"
+          },
+          "fields": {
+            "animationCursor animationFlags animationTable contactWords direction gunPose hitboxPointer image imageTimer lemonState lifecycle parameter phase position previousPixels scanExclusion status velocity visible": "*",
+            "pendingImpact": "60,72"
+          }
+        },
+        "shot/1C": {
+          "count": 116,
+          "owners": {
+            "XSharp.Enemies.X1.IntroRescueShot": "*"
+          },
+          "hidden": "0,71,115",
+          "pending": "0,71",
+          "fields": {
+            "image imageTimer": "1-70,72-115",
+            "lifecycle phase position source step velocity visible": "*"
+          }
+        }
+      }
+    },
+    {
+      "movie": "Catfish Stage (heart tank).bk2",
+      "game": "x3",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "pools": [
+        "weapon"
+      ],
+      "movieSha256": "db12b9814498b394ee71602b56e59ced531697e8b23489ef496a8faff85b71de",
+      "sceneSha256": "1287db69ca97760a820b49a9ceaa895ef07670c69d87d690e1398e6c5b8c5d62",
+      "states": 482,
+      "occupied": 18,
+      "measured": 176,
+      "linksSha256": "f8083046197210c935ada57bf88638ab4b3160e2a0dfcf2bde14c5576c5cf0a8",
+      "baselineTraceSha256": "12f21db04de8fea2e8c9091f859250a8f5a6ab4f967ff4fb53cd5e9be1ce4c69",
+      "selectors": {
+        "weapon/03": {
+          "count": 18,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.NativeX3Buster": "*"
+          },
+          "hidden": "0,17",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript": "1-17",
+            "drawRequested position routine state substate velocity": "*"
+          }
+        }
+      }
+    },
+    {
+      "movie": "Catfish Stage (neons to heart tank).bk2",
+      "game": "x3",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "pools": [
+        "enemy",
+        "projectile",
+        "stage"
+      ],
+      "movieSha256": "931bfd02446d98ffe459958b1d9695802ca5b7f9514eec58163419e7ae38be88",
+      "sceneSha256": "19ad540e9f2f1e0bca3e0006d7050a4f4b5a33855bc536281973aa3a42b5f636",
+      "states": 702,
+      "occupied": 417,
+      "measured": 3363,
+      "linksSha256": "22050ca41c3feacb7b063f4dc7a5fcf26df9fee7b985011c33420a4e06a578d6",
+      "baselineTraceSha256": "77aad5c19d816ba5dbfb1043cd3d1f06accc3ed2de701e33272433e35e08dc2d",
+      "selectors": {
+        "enemy/11": {
+          "count": 73,
+          "owners": {
+            "XSharp.Enemies.X3.Crablaster": "*"
+          },
+          "pending": "0",
+          "fields": {
+            "action attackTicks ceilingMounted drawRequested shellBroken": "1-71",
+            "animationFlags animationFrame animationRemaining animationScript health": "1-72",
+            "position": "*"
+          }
+        },
+        "enemy/18": {
+          "count": 122,
+          "owners": {
+            "XSharp.Enemies.X3.HeadGunner": "*"
+          },
+          "hidden": "121",
+          "fields": {
+            "action attackTicks drawRequested": "0-120",
+            "animationFrame animationRemaining customer facingRight health position": "*"
+          }
+        },
+        "enemy/26": {
+          "count": 108,
+          "owners": {
+            "XSharp.Engine.Entities.Objects.VerticalLift": "*"
+          },
+          "hidden": "0-1,99-107",
+          "pending": "0",
+          "fields": {
+            "animationFrame": "1-107",
+            "delay inTransit returning": "1-106",
+            "position": "*"
+          }
+        },
+        "projectile/09": {
+          "count": 102,
+          "owners": {
+            "XSharp.Enemies.X3.CrablasterShot": "*"
+          },
+          "hidden": "0-3,83,101",
+          "pending": "0-1",
+          "fields": {
+            "animationFlags animationFrame animationRemaining animationScript drawRequested health variant velocity": "2-101",
+            "position": "*"
+          }
+        },
+        "stage/01": {
+          "count": 12,
+          "owners": {
+            "XSharp.Engine.Entities.Items.BigAmmoRecover": "*"
+          },
+          "hidden": "0,2,7",
+          "pending": "0",
+          "fields": {
+            "drawRequested large velocity": "1-11",
+            "position": "*"
+          }
+        }
+      }
+    },
+    {
+      "movie": "Penguin Stage (ride armor).bk2",
+      "game": "x1",
+      "stage": "X1/08",
+      "checkpoint": 1,
+      "pools": [
+        "enemy",
+        "shot",
+        "event"
+      ],
+      "movieSha256": "e74b9b39c9b6caaf47a2c0216d1483387069be3fbd41379748bfbd333866120d",
+      "sceneSha256": "7431454a84272c46b2bfe846003c1feb7d09a83c7327f7e6f294b090be52305f",
+      "states": 605,
+      "occupied": 3875,
+      "measured": 34813,
+      "linksSha256": "ae7dcb785a1e982ab556eb4e32b6c07fe308dfa64c0cf351355173a096f4820a",
+      "baselineTraceSha256": "bbd6acd43d1887addcc5effdad9e616beaa4ca4813a1f14c5067fb10d294ffcd",
+      "selectors": {
+        "enemy/04": {
+          "count": 1815,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.Flammingle.Flammingle": "*"
+          },
+          "hidden": "*",
+          "fields": {
+            "animationCursor animationFlags direction feedback health image imageTimer lifecycle phase position routine subphase visible": "*"
+          }
+        },
+        "enemy/3A": {
+          "count": 117,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.Tombot.Tombot": "*"
+          },
+          "pending": "0",
+          "fields": {
+            "animationCursor animationFlags direction image imageTimer phase velocity visible": "1-116",
+            "lifecycle position": "*"
+          }
+        },
+        "enemy/57": {
+          "count": 1208,
+          "owners": {
+            "XSharp.Engine.Entities.Enemies.Igloo": "*"
+          },
+          "pending": "0,181,418",
+          "hidden": "109-180,182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,224,226,228,230,232,234,236,238,240,242,244,246,248,250,252,254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,284,286,288,290,292,294,296,298,300,302,304,306,308,310,312,314,316,318,320,322,324,326,328,330,332,334,336,338,340,342,344,346,348,350,352,354,356,358,360,362,364,366,368-417,419-420,422-423,425-426,428-429,431-432,434-435,437-438,440-441,443-444,446-447,449-450,452-453,455-456,458-459,461-462,464-465,467-468,470-471,473-474,476-477,479-480,482-483,485-486,488-489,491-492,494-495,497-498,500-501,503-504,506-507,509-510,512-513,515-516,518-519,521-522,524-525,527-528,530-531,533-534,536-537,539-540,542-543,545-546,548-549,551-552,554-555,557-558,560-561,563-564,566-567,569-570,572-573,575-576,578-579,581-582,584-585,587-588,590-591,593-594,596-597,599-600,602-603,605-606,608-609,611-612,614-615,617-618,620-621,623-624,626-627,629-630,632-633,635-636,638-639,641-642,644-645,647-648,650-651,653-654,656-657,659-660,662-663,665-666,668-669,671-672,674-675,677-678,680-681,683-684,686-687,689-690,692-693,695-696,698-699,701-702,704-705,707-1207",
+          "fields": {
+            "health phase remaining": "1-180,182-417,419-1207",
+            "lifecycle position": "*",
+            "spawnCounter": "61-180,182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,224,226,228,230,232,234,236,238,240,242,244,246,248,250,252,254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,284,286,288,290,292,294,296,298,300,302-417,419-420,422-423,425-426,428-429,431-432,434-435,437-438,440-441,443-444,446-447,449-450,452-453,455-456,458-459,461-462,464-465,467-468,470-471,473-474,476-477,479-480,482-483,485-486,488-489,491-492,494-495,497-498,500-501,503-504,506-507,509-510,512-513,515-516,518-519,521-522,524-525,527-528,530-531,533-534,536-537,539-540,542-543,545-546,548-549,551-552,554-555,557-558,560-561,563-564,566-567,569-570,572-573,575-576,578-579,581-582,585,588,591,594,597,600-601,603-604,606-607,609-610,612-613,615-616,618-619,621-622,624-625,627-628,630-631,633-634,636-637,639-640,642-643,645-646,648-649,651-652,654-655,657-658,660-661,663-664,666-667,669-670,672-673,675-676,678-679,681-682,684-685,687-688,690-691,693-694,696-697,699-700,702-703,705-706,708-709,711-712,714-715,717-718,720-721,723-724,726-727,729-730,732-733,735-736,738-739,741-742,744-745,747-748,750-751,753-754,756-757,759-760,762-763,765-766,768-769,771-772,774-775,777-778,780-781,783-784,786-787,789-790,792-793,795-796,798-799,801-802,804-805,807-808,810-811,813-814,816-817,819-820,822-823,825-826,828-829,831-832,834-835,837-838,840-841,843-844,846-847,849-850,852-853,855-856,858-859,861-862,864-865,867-868,870-871,873-874,876-877,879-880,882-883,885-886,888-889,891-892,894-895,897-898,900-901,903-904,906-907,909-910,912-913,915-916,918-919,921-922,924-925,927-928,930-931,933-934,936-937,939-940,942-943,945-946,948-949,951-952,954-955,957-958,960-961,963-964,966-967,969-970,972-973,975-976,978-979,981-982,984-985,987-988,990-991,993-994,996-997,999-1000,1002-1003,1005-1006,1008-1009,1011-1012,1014-1015,1017-1018,1020-1021,1023-1024,1026-1027,1029-1030,1032-1033,1035-1036,1038-1039,1041-1042,1044-1045,1047-1048,1050-1051,1053-1054,1056-1057,1059-1060,1062-1063,1065-1066,1068-1069,1071-1072,1074-1075,1077-1078,1080-1081,1083-1084,1086-1087,1089-1090,1092-1093,1095-1096,1098-1099,1101-1102,1104-1105,1107-1108,1111,1114,1117,1120,1123,1126,1129,1132,1135,1138,1141,1144,1147,1150,1153,1156,1159,1162,1165,1168,1171,1174,1177,1180,1183,1186,1189,1192,1195,1198,1201,1204,1207"
+          }
+        },
+        "event/00": {
+          "count": 471,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CameraLockTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "160,170",
+          "fields": {
+            "lifecycle phase region": "*",
+            "position": "160,170"
+          }
+        },
+        "event/15": {
+          "count": 123,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "backward forward lifecycle phase position": "*",
+            "side": "1-122"
+          }
+        },
+        "shot/00": {
+          "count": 35,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterLemon": "*"
+          },
+          "fields": {
+            "animationCursor animationFlags animationTable contactWords direction gunPose hitboxPointer image imageTimer lemonState lifecycle parameter phase position previousPixels scanExclusion status velocity visible": "*"
+          }
+        },
+        "shot/03": {
+          "count": 49,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.X1FullCharge": "*"
+          },
+          "hidden": "0,24,48",
+          "fields": {
+            "lifecycle position velocity visible": "*"
+          }
+        },
+        "shot/06": {
+          "count": 57,
+          "owners": {
+            "XSharp.Engine.Entities.Weapons.BusterLemon": "*"
+          },
+          "fields": {
+            "lifecycle position velocity visible": "*"
+          }
+        }
+      }
+    },
+    {
+      "movie": "Moth Stage (begin with burner).bk2",
+      "game": "x2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "pools": [
+        "event"
+      ],
+      "movieSha256": "3aadf36f5b015d8257c4be272a294f54e96c21a2b81e44931f85be6b67e6b9f2",
+      "sceneSha256": "7fecc7272adeb7ac347582004a70e3391ce82f840a06449328d5cf7dec35f80d",
+      "states": 798,
+      "occupied": 1571,
+      "measured": 4312,
+      "linksSha256": "d41c5cbdb72cd6e165fd0cfc780733e9bdf7031983f094fd1f715282f02a03ec",
+      "baselineTraceSha256": "b44c6e9d57479d21e62e376eaedf257fc3ca8bee983ad8f24e924258c9620bfd",
+      "selectors": {
+        "event/00": {
+          "count": 1181,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.CameraLockTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "0,107,123,256",
+          "fields": {
+            "marker phase": "*"
+          }
+        },
+        "event/18": {
+          "count": 390,
+          "owners": {
+            "XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger": "*"
+          },
+          "logical": "*",
+          "pending": "0",
+          "fields": {
+            "backward forward marker phase side": "*"
+          }
+        }
+      }
+    }
+  ]
+}
