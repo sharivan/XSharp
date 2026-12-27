@@ -39,7 +39,31 @@ public sealed class X2CameraEventScanTests
         Assert.Equal(11498, X2CameraEventScan.Measure(32, 1, 32, 0, Bank(), 0));
         Assert.Equal(11482 - 504, X2CameraEventScan.Measure(0, 0, 0, 1, Bank(), 0));
         Assert.Equal(1788 - 504, X2CameraEventScan.Measure(0x1EFF, 0, 0x1F00, 0, Bank(0), 0));
-        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(32, 1, 32, 0, Bank(5), 0));
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(32, 2, 32, 1, Bank(5), 0));
         Assert.Throws<InvalidDataException>(() => X2CameraEventScan.Measure(31, 0, 32, 0, new byte[0x8000], 0));
+    }
+
+    [Fact]
+    public void OccupiedColumnsCompareEveryHeightUntilAnEntryCouldSpawn()
+    {
+        var bank = Bank(5);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53D3), 0xD401);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53F3), 63);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53F7), 5 << 5);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FA), 96);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FE), 0x8000 | 5 << 5);
+        bank[0x5400] = 5;
+
+        // Upward leading edge covers [64, 96). A downward pass searches
+        // [336, 368). Both rows miss, including the exact upper endpoint.
+        Assert.Equal(11498 + 2 * 326, X2CameraEventScan.Measure(32, 97, 32, 96, bank));
+        Assert.Equal(11482 + 2 * 326, X2CameraEventScan.Measure(32, 95, 32, 96, bank));
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(32, 96, 32, 95, bank));
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(32, 98, 32, 97, bank));
+
+        var leading = Bank(9);
+        BinaryPrimitives.WriteUInt16LittleEndian(leading.AsSpan(0x53F3), 256);
+        Assert.Equal(1788 + 326, X2CameraEventScan.Measure(31, 0, 32, 0, leading));
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(31, 1, 32, 1, leading));
     }
 }

@@ -1,0 +1,228 @@
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Gameplay.X2;
+
+[Serializable]
+public readonly record struct X2PlayerWallState(byte SlideDelay77, byte Probe81, short SlideVelocity61,
+    byte DashWindow56 = 0);
+
+/// <summary>Work already allocated by $C375. The small handler owns initialization and drawing.</summary>
+public readonly record struct X2WallKickFlash(int Slot, ushort X, ushort Y, byte Flags11);
+
+public static partial class X2PlayerDispatchWorkPlanner
+{
+    // The wall routines reuse +4E (StepTime) for facing, then a countdown,
+    // and +4F (WalkGrace) for the retained wall direction.
+    private static int Slide(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, bool right, X2PlayerDispatchInput input,
+        X2PlayerAnimationClock animation, Func<ushort, ushort, byte> readTile)
+    {
+        int clocks = 574; // $9BA6, $9BD9..9C07. $B930 is charged by Animate.
+        var wall = player.Wall;
+        if (player.Substate == 0)
+        {
+            // $9BAF. Save the vertical speed from $06:AE93 before the delay
+            // clears it. The late terrain probes can restore dry gravity.
+            clocks += 2982 + (right ? 0 : 32);
+            player = player with { Substate = 2 };
+            wall = wall with { SlideDelay77 = 8, SlideVelocity61 = -512 };
+            timers = timers with { StepTime = (byte) (right ? 0x40 : 0) };
+            motion = motion with { VelocityX = (short) (right ? 256 : -256), AirSpeed = 376,
+                GravityY = 0, SurfaceDrift = 0 };
+            animation.Set(0x61);
+        }
+
+        if (timers.StepTime is not (0 or 0x40))
+            throw new NotSupportedException("Unexpected X2 wall facing.");
+        if ((input.Pressed & JumpButton) != 0)
+        {
+            // $9C09..9C20 selects the dust height. $BA47 switches modes
+            // after the slide animation, without moving or allocating yet.
+            clocks += 574 + ProbeWall(motion, readTile, out byte probe, out _, out _);
+            timers = timers with { WalkGrace = timers.StepTime };
+            player = player with { Mode = 0x10, Substate = 0, DashBoost55 = 0, Wall = wall with { Probe81 = probe } };
+            return clocks;
+        }
+
+        // $9C23 and $C2A6. The extra collision probe tests +4F, not +4E.
+        bool probeRight = (timers.WalkGrace & 0x40) != 0;
+        ushort x = unchecked((ushort) ((motion.XRaw >> 8) + (probeRight ? 14 : -14)));
+        ushort y = unchecked((ushort) ((motion.YRaw >> 8) + 8));
+        if (readTile(x, y) is 0x3E or 0x3F)
+            throw new NotSupportedException("The wall encountered a spike handler.");
+        clocks += 418 + (probeRight ? 3108 : 3164);
+
+        // $9C58..9C6D. $00:D9AF uses both velocities without gravity.
+        bool delay = wall.SlideDelay77 != 0;
+        if (delay)
+            wall = wall with { SlideDelay77 = (byte) (wall.SlideDelay77 - 1) };
+        short vy = delay ? (short) 0 : wall.SlideVelocity61;
+        motion = motion with { VelocityY = vy, XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF,
+            YRaw = (motion.YRaw - vy) & 0xFFFFFF };
+        player = player with { Wall = wall };
+        clocks += 1350 + (motion.VelocityX < 0 ? 8 : 0) + (vy < 0 ? 40 : 0) - (delay ? 0 : 98);
+        if (wall.SlideDelay77 == 0)
+        {
+            if ((input.LogicCounter & 3) == 0)
+                throw new NotSupportedException("A sliding dust request requires the actor RNG and another slot.");
+            clocks += 64;
+        }
+        return clocks;
+    }
+
+    private static int KickFromFall(ref X2PlayerDispatchState player, X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, X2PlayerDispatchInput input, Func<ushort, ushort, byte> readTile)
+    {
+        int clocks = 258 + 664; // $98A2..98E8 and $98E8..9912, $BA47, $C664.
+        var wall = player.Wall;
+        if ((input.Pressed & Dash) != 0)
+        {
+            if (player.AirDashEquipped)
+                throw new NotSupportedException("An equipped X2 air dash changes the $BB65 path.");
+            // $BB8D replaces the ordinary 158 clocks with 886 plus a
+            // full side search before the mode dispatcher runs.
+            clocks += 728 + ProbeWall(motion, readTile, out _, out _, out _);
+            wall = wall with { DashWindow56 = 10 };
+        }
+        clocks += CheckHead(motion, readTile);
+        clocks += ProbeWall(motion, readTile, out byte probe, out bool right, out int tile);
+        if (tile is 0x3E or 0x3F)
+            throw new NotSupportedException("A wall kick encountered a spike handler.");
+        if (tile == 0x3C && probe == 0)
+            clocks -= 6; // $D6F7 sets overflow, so $9910 is not taken.
+        timers = timers with { WalkGrace = (byte) (right ? 0x40 : 0) };
+        player = player with { Mode = 0x10, Substate = 0, DashBoost55 = 0, Wall = wall with { Probe81 = probe } };
+        return clocks;
+    }
+
+    private static int ProbeWall(X2PlayerDispatchMotion motion, Func<ushort, ushort, byte> readTile,
+        out byte probe, out bool right, out int tile)
+    {
+        // $D673 tries the right wall first. The offset for each $CB60 call
+        // is signed. The stored probe number selects a different dust offset.
+        int clocks = 0;
+        for (int side = 1; side >= -1; side -= 2)
+        {
+            right = side > 0;
+            clocks += side > 0 ? 158 : 166; // $D685 or $D692.
+            ushort x = unchecked((ushort) ((motion.XRaw >> 8) + side * 14));
+            for (probe = 0; probe < 3; probe++)
+            {
+                int dy = probe == 0 ? 8 : probe == 1 ? -1 : -18;
+                tile = readTile(x, unchecked((ushort) ((motion.YRaw >> 8) + dy))) & 63;
+                clocks += (probe == 0 ? 378 : probe == 1 ? 244 : 296) +
+                    2284 + (side < 0 ? 32 : 0) + (dy < 0 ? 32 : 0);
+                if (probe == 0)
+                {
+                    if (tile == 0x3C)
+                        return clocks + 6 + 66 + (side > 0 ? 144 : 216);
+                    clocks += 32;
+                }
+                if (tile < 0x33)
+                {
+                    if (probe != 2) continue;
+                    clocks += 6 + 80;
+                    break;
+                }
+                if (probe != 2)
+                    clocks += 6;
+                if (tile == 0x36)
+                {
+                    clocks += 38 + 80;
+                    break;
+                }
+                return clocks + 120 + (side > 0 ? 144 : 216);
+            }
+        }
+        throw new NotSupportedException("No supported X2 wall was found for the kick.");
+    }
+
+    private static int Kick(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, X2PlayerDispatchInput input, X2PlayerAnimationClock animation,
+        ref ulong slots, out X2WallKickFlash? flash, out int animationEntry)
+    {
+        animationEntry = 180; // $9ADF reaches $B957.
+        flash = null;
+        bool right = (timers.WalkGrace & 0x40) != 0;
+        int clocks = 0;
+        if (player.Substate == 0)
+        {
+            bool boost = (input.Held & Dash) != 0;
+            var wall = player.Wall;
+            if (boost)
+                wall = wall with { DashWindow56 = 16 };
+            player = player with { Substate = 2, Wall = wall,
+                Flags11 = (byte) ((player.Flags11 & 0x3F) | (right ? 0x40 : 0)) };
+            motion = motion with { SurfaceDrift = 0 };
+            timers = timers with { StepTime = 4 };
+            clocks += 2364 + (boost ? 40 : 0);
+            clocks += Allocate(ref slots, out int? slot);
+            if (slot is int index)
+            {
+                // $C375 obtains a slot once. Phase zero of the ID $10
+                // handler later translates subtype $0E into animation 6.
+                int dy = wall.Probe81 switch
+                {
+                    0 => 18, 1 => 0, 2 => -16,
+                    _ => throw new NotSupportedException("Invalid X2 wall kick probe.")
+                };
+                ushort x = unchecked((ushort) ((motion.XRaw >> 8) + (right ? 14 : -14)));
+                ushort y = unchecked((ushort) ((motion.YRaw >> 8) + dy));
+                flash = new X2WallKickFlash(index, x, y, (byte) ((player.Flags11 & 0xF1) | 4));
+                clocks += 900 - (right ? 0 : 18) + (dy < 0 ? 18 : 0);
+            }
+            else
+                clocks += 148;
+            animation.Set(0x64);
+        }
+
+        if (player.Substate == 2)
+        {
+            if (timers.StepTime > 4)
+                throw new NotSupportedException("Unexpected X2 wall kick preparation timer.");
+            if (timers.StepTime != 0)
+            {
+                timers = timers with { StepTime = (byte) (timers.StepTime - 1) };
+                return clocks + 290;
+            }
+
+            // $9AE4 temporarily reverses the facing bit. Velocity changes
+            // on this visit, but $C61A is first reached on the next one.
+            bool boost = player.Wall.DashWindow56 != 0;
+            short speed = boost ? (short) 0x375 : (short) 0x178;
+            motion = motion with { VelocityX = right ? (short) -speed : speed, VelocityY = 0x553,
+                AirSpeed = speed, GravityY = 64 };
+            timers = timers with { StepTime = 8 };
+            player = player with { Substate = 4, DashBoost55 = (byte) (boost ? 16 : 0) };
+            animationEntry = 0;
+            return clocks + 1406 + (boost ? 110 : 0) - (right ? 0 : 64);
+        }
+
+        if (player.Contacts2B == 8)
+        {
+            // $9B26..9B2C jumps to $BA25 before decrementing +4E.
+            // Keep the rising speed and pose through the late call.
+            player = player with { Mode = 8, Substate = 0 };
+            animationEntry = 0;
+            return clocks + 550;
+        }
+        if (timers.StepTime is 0 or > 8)
+            throw new NotSupportedException("Unexpected X2 wall kick motion timer.");
+        timers = timers with { StepTime = (byte) (timers.StepTime - 1) };
+        if (timers.StepTime == 0)
+        {
+            // $9B7A. The animation is selected without a countdown step.
+            if ((input.Held & JumpButton) == 0)
+                throw new NotSupportedException("An early X2 wall kick release enters a fresh fall.");
+            player = player with { Mode = 6, Substate = 2 };
+            animation.Set(0x4C);
+            animationEntry = 0;
+            return clocks + 326 + 1644;
+        }
+        animationEntry = 212;
+        short vy = unchecked((short) (motion.VelocityY - motion.GravityY));
+        motion = motion with { VelocityY = vy, XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF,
+            YRaw = (motion.YRaw - vy) & 0xFFFFFF };
+        return clocks + 326 + 1408 + (motion.VelocityX < 0 ? 8 : 0) + (vy < 0 ? 40 : 0);
+    }
+}

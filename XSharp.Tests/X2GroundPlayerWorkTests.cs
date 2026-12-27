@@ -11,7 +11,7 @@ public sealed class X2GroundPlayerWorkTests
     private static X2PlayerDispatchState Standing => new(
         new(1386938, 110455, 0, 0, 376, -1408, 0),
         new(0, 0, 0, 0, 11, 6, 3, 0, 1),
-        new(4, 0, 0, 0xA4D1), 0, 0, 2, 0xA153, 0x62, 4, 0x3B);
+        new(4, 0, 0, 0xA4D1), 0, 0, 2, 0xA153, 0x62, 4, 0x3B, Wall: new(0, 0, -512));
 
     private static byte Dry(ushort x, ushort y) => 0;
 

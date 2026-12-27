@@ -10,32 +10,47 @@ namespace XSharp.Tests;
 /// </summary>
 internal static class X2OpeningPointSourceReader
 {
-    public static X2OpeningPointSource Read(ReadOnlyMemory<byte> image)
+    public static X2OpeningPointSource Read(ReadOnlyMemory<byte> image) => Read(image, stage: 0);
+    public static X2StageEntrySource ReadStageFive(ReadOnlyMemory<byte> image) => new(
+        Read(image, stage: 5), image.Slice(5 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000));
+
+    private static X2OpeningPointSource Read(ReadOnlyMemory<byte> image, int stage)
     {
         ReadOnlySpan<byte> bank06 = image.Span.Slice(6 * 0x8000, 0x8000);
         ReadOnlySpan<byte> bank2A = image.Span.Slice(0x2A * 0x8000, 0x8000);
         const int points = 0x24C5;
-        int point = points + Word(bank06, points + Word(bank06, points) + 2 * 3);
-        if (point != 0x25BA || Word(bank06, point) != 0 || Word(bank06, point + 2) != 0 ||
-            Word(bank06, point + 8) != 0x1000 || Word(bank06, point + 10) != 0x600 ||
-            Word(bank06, point + 12) != 0 || bank06[point + 28] != 0x10)
-            throw new InvalidDataException("Unexpected first opening point selectors or camera.");
+        int index = stage == 0 ? 3 : 0;
+        int point = points + Word(bank06, points + Word(bank06, points + 2 * stage) + 2 * index);
+        if (stage == 0)
+        {
+            if (point != 0x25BA || Word(bank06, point) != 0 || Word(bank06, point + 2) != 0 ||
+                Word(bank06, point + 8) != 0x1000 || Word(bank06, point + 10) != 0x600 ||
+                Word(bank06, point + 12) != 0 || bank06[point + 28] != 0x10)
+                throw new InvalidDataException("Unexpected first opening point selectors or camera.");
+        }
+        else if (point != 0x2826 || Word(bank06, point) != 0 || Word(bank06, point + 2) != 0x200 ||
+            Word(bank06, point + 4) != 128 || Word(bank06, point + 6) != 272 || Word(bank06, point + 8) != 0 ||
+            Word(bank06, point + 10) != 272 || Word(bank06, point + 12) != 0 || Word(bank06, point + 14) != 136 ||
+            bank06[point + 28] != 0 || bank06[point + 29] != 18 || bank06[point + 30] != 0x40)
+            throw new InvalidDataException("Unexpected first stage-five checkpoint.");
 
-        // The common $B101 task is empty. $B1B2 handles two palette rows.
-        int tiles = FirstList(bank06, 0x1D6A);
-        int palette = FirstList(bank06, 0x1DD1);
+        // Both $B101 tasks have an empty list. $B1B2 handles two rows or one.
+        int tiles = FirstList(bank06, 0x1D6A, stage);
+        int palette = FirstList(bank06, 0x1DD1, stage);
+        int rows = stage == 0 ? 2 : 1;
         if (Word(bank06, tiles) != 0 || Word(bank06, palette) == 0xFFFF ||
-            Word(bank06, palette + 3) == 0xFFFF || Word(bank06, palette + 6) != 0xFFFF)
+            (rows == 2 && Word(bank06, palette + 3) == 0xFFFF) || Word(bank06, palette + 3 * rows) != 0xFFFF)
             throw new InvalidDataException("Unexpected opening tile or post-load palette list.");
-        foreach (ushort selector in new ushort[] { 0x60, 0, 0x40, 0x1C, 0xA0 })
+        ushort initial = (ushort) (0x60 + 2 * stage);
+        foreach (ushort selector in new ushort[] { initial, 0, 0x40, 0x1C, 0xA0 })
         {
             byte[] counts = PaletteRows(bank06, selector);
-            if (counts.Length != 1 || counts[0] != (selector == 0x60 ? 128 : 16))
+            if (counts.Length != 1 || counts[0] != (selector == initial ? 128 : 16))
                 throw new InvalidDataException("Unexpected opening common palette.");
         }
 
-        CheckEventCounts(image.Span.Slice(0x29 * 0x8000, 0x8000));
-        var loads = X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, 0, 0);
+        CheckEventCounts(image.Span.Slice(0x29 * 0x8000, 0x8000), stage);
+        var loads = X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, stage, 0);
         var jobs = new X2ObjectGraphicsJob[loads.Length];
         for (int i = 0; i < loads.Length; i++)
         {
@@ -47,19 +62,19 @@ internal static class X2OpeningPointSourceReader
             jobs[i] = new(load, descriptor, resource.Compressed, transfers, PaletteRows(bank06, load.PaletteOffset));
         }
 
-        return new(ReadLayer(image.Span, 0x0888), ReadLayer(image.Span, 0x0AB3), jobs);
+        return new(ReadLayer(image.Span, 0x0888 + 3 * stage), ReadLayer(image.Span, 0x0AB3 + 3 * stage), jobs);
     }
 
-    private static void CheckEventCounts(ReadOnlySpan<byte> bank)
+    private static void CheckEventCounts(ReadOnlySpan<byte> bank, int stage)
     {
-        int at = Word(bank, 0x53D1) - 0x8000;
+        int at = Word(bank, 0x53D1 + 2 * stage) - 0x8000;
         int last = -1, groups = 0, records = 0;
         while ((uint) at < bank.Length)
         {
             int index = bank[at++];
             if (last == index)
             {
-                if (groups == 46 && records == 74 && last == 229)
+                if ((groups, records, last) == (stage == 0 ? (46, 74, 229) : (64, 119, 238)))
                     return;
                 break;
             }
@@ -79,8 +94,8 @@ internal static class X2OpeningPointSourceReader
         throw new InvalidDataException("Unexpected opening event directory.");
     }
 
-    private static int FirstList(ReadOnlySpan<byte> bank, int start) =>
-        start + Word(bank, start + Word(bank, start));
+    private static int FirstList(ReadOnlySpan<byte> bank, int start, int stage) =>
+        start + Word(bank, start + Word(bank, start + 2 * stage));
 
     private static ushort Word(ReadOnlySpan<byte> bank, int offset) =>
         BinaryPrimitives.ReadUInt16LittleEndian(bank[offset..]);

@@ -3,16 +3,16 @@ using XSharp.Engine.Parity;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// Data supplied for X2 USA stage zero, point three, load set zero.
-/// The tile task for this point encounters a zero-length first descriptor.
+/// Data for a reviewed X2 USA checkpoint, with load set zero.
+/// The tile task for both points encounters a zero-length first descriptor.
 /// </summary>
 public readonly record struct X2OpeningPointSource(X2LayoutLayerCounts Foreground, X2LayoutLayerCounts Background,
     ReadOnlyMemory<X2ObjectGraphicsJob> Objects);
 
 /// <summary>
-/// Optional timing model of the first opening point. Enter at $00:A1F0
+/// Optional timing model of the opening and first stage-five point. Enter at $00:A1F0
 /// after command $25. The caller services exactly one indicated NMI after
-/// each false return. A true return resumes the caller at $A1F6.
+/// each false return. The stage-five scheduler instead enters at $97DB and resumes at $97E6.
 /// </summary>
 public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
 {
@@ -25,20 +25,27 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
 
     private enum Layer : byte { Foreground, Background, ShiftedBackground }
 
-    private const int Yield = 46 + 314; // JSR $815F and the byte-index requester save.
-    private const int IdleTail = 5 * 228 + 96 + 134; // $8118..812B through the empty $8136 jump.
+    internal const int Yield = 46 + 314; // JSR $815F and the byte-index requester save.
+    internal const int IdleTail = 5 * 228 + 96 + 134; // $8118..812B through the empty $8136 jump.
     private const int ClearEvents = 164 + 512 * (46 + 14 + 14 + 22) - 6 + 128; // $DB74
     private const int InitialWork = 1304 + ClearEvents + X2OpeningWorkClock.ClearStaging; // $A1F0..9DA6
 
-    // $DB8B installs a pointer per indexed position. Stage zero ends at
-    // position 229. Empty group gaps still run the $DBCB copy loop.
-    private const int Groups = 46, Records = 74, Positions = 230;
-    private const int EventIndex = 596 + (Groups + 1) * 206 + 6 + Groups * (110 + 110 - 6) +
-        Positions * 328 + Records * (1438 + 6) + Groups * (22 - 6) + 142 + (257 - Positions) * 320 - 6 + 134;
+    // $DB8B installs a pointer per indexed position. Empty gaps still
+    // run the $DBCB copy loop. Both fresh entry paths have run $DB74.
+    private static int EventIndex(int groups, int records, int positions) =>
+        596 + (groups + 1) * 206 + 6 + groups * (110 + 110 - 6) +
+        positions * 328 + records * (1438 + 6) + groups * (22 - 6) + 142 + (257 - positions) * 320 - 6 + 134;
+
+    // $A155 fills 2048 words and overwrites a 12 by 12 rectangle, then
+    // leaves the first word $2000 for subsequent $B2F7 comparisons.
+    private const int StageFiveFill = 22 + 24 + 24 + 2048 * (48 + 2 * 14 + 22) - 6 +
+        40 + 24 + 40 + 24 + 12 * (24 + 40 + 12 * (48 + 4 * 14 + 22) - 6 +
+        30 + 14 + 40 + 24 + 40 + 36 + 62 + 22) - 6 + 22 + 42;
 
     private readonly Func<byte, X2OpeningListRequest> readList;
     private readonly X2OpeningPointSource source;
-    private readonly ushort validationWord;
+    private readonly bool stageFive;
+    private ushort validationWord;
     private readonly int layoutWork;
     private readonly X2CameraTileQueue tiles = new();
     private readonly X2ObjectGraphicsLoader objects = new();
@@ -64,13 +71,21 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
     public bool CamerasActive { get; private set; }
 
     public X2OpeningPointLoader(Func<byte, X2OpeningListRequest> readList, X2OpeningPointSource source,
-        ushort validationWord)
+        ushort validationWord) : this(readList, source, validationWord, false)
+    {
+    }
+
+    internal X2OpeningPointLoader(Func<byte, X2OpeningListRequest> readList, X2OpeningPointSource source,
+        ushort validationWord, bool stageFive)
     {
         ArgumentNullException.ThrowIfNull(readList);
         this.readList = readList;
         this.source = source;
         this.validationWord = validationWord;
-        layoutWork = X2OpeningLayoutWork.Estimate(source.Foreground, source.Background);
+        this.stageFive = stageFive;
+        if (stageFive)
+            remaining += 48; // $97DB LDA $1FB5 and the untaken BNE.
+        layoutWork = X2OpeningLayoutWork.Estimate(source.Foreground, source.Background, stageFive ? 5 : 0);
     }
 
     public bool Advance(SnesNtscCpuClock clock)
@@ -104,11 +119,13 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
                 return Suspend(clock, Step.CheckStage, Yield); // $9DAE
             case Step.CheckStage:
                 Admit(clock);
-                return Suspend(clock, Step.StartLayout, 516 + Yield); // $9DB1..9E63
+                if (stageFive)
+                    validationWord = 0x2000;
+                return Suspend(clock, Step.StartLayout, (stageFive ? 596 + StageFiveFill : 516) + Yield); // $9DB1..9E63
             case Step.StartLayout:
                 Admit(clock);
                 PendingPalette = true;
-                // $9E66..9E77, one 128-word descriptor at $60 then $B83A.
+                // $9E66..9E77, one 128-word descriptor at $60 or $6A then $B83A.
                 remaining = 246 + 1220 + 128 * 234 + layoutWork;
                 step = Step.ExpandLayout;
                 goto case Step.ExpandLayout;
@@ -128,8 +145,8 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
                 return Suspend(clock, Step.InstallCamera, Yield); // $9E7F
             case Step.InstallCamera:
                 Admit(clock);
-                Charge(clock, 3286 + 46); // $9E82..9E85, including write list $10.
-                CameraY = 0x600;
+                Charge(clock, (stageFive ? 2728 : 3286) + 46); // $9E82..9E85, write list zero or $10.
+                CameraY = stageFive ? (ushort) 272 : (ushort) 0x600;
                 return BeginFill(clock, Layer.Foreground);
             case Step.ContinueFill:
                 Admit(clock, wide: true);
@@ -142,9 +159,11 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
                 return BeginFill(clock, Layer.ShiftedBackground);
             case Step.CommonPalette:
                 Admit(clock);
-                BackgroundX -= 256;
+                if (!stageFive)
+                    BackgroundX -= 256;
                 PendingPalette = true;
-                Charge(clock, 406 + 2 * 5040); // $9EAF..9EFA, including both partial palettes.
+                // Stage five goes from $9E8E to $9EBC without a third fill.
+                Charge(clock, (stageFive ? 312 : 406) + 2 * 5040);
                 return StartList(clock, 0, Step.PublishCommonList);
             case Step.PublishCommonList:
                 Publish(clock);
@@ -152,7 +171,7 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
                 return Suspend(clock, Step.RequestObjects, 172 + 5040 + 4964 + Yield); // $9F03..9F11
             case Step.RequestObjects:
                 Admit(clock);
-                objects.Request(0, 0);
+                objects.Request(stageFive ? 5 : 0, 0);
                 objects.PostDisplaySignal();
                 Charge(clock, 718 + Yield + 128); // $AD1C registration, then $8118 to slot one.
                 return VisitObjects(clock);
@@ -168,9 +187,10 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
                 Admit(clock);
                 CamerasActive = true;
                 PendingPalette = true;
-                // $9F25..9F3B. $B1B2 reads two rows. $DB8B indexes the stage
-                // zero stream (46 groups and 74 events). End by JMP $815F.
-                return Suspend(clock, Step.Return, 318 + 9304 + EventIndex + X2OpeningWorkClock.Setup + 314);
+                // $9F25..9F3B. $B1B2 reads one row or two. $DB8B indexes
+                // each stage's own event stream. End by JMP $815F.
+                int setup = stageFive ? 5020 + EventIndex(64, 119, 239) : 9304 + EventIndex(46, 74, 230);
+                return Suspend(clock, Step.Return, 318 + setup + X2OpeningWorkClock.Setup + 314);
             case Step.Return:
                 Admit(clock);
                 step = Step.Completed;
@@ -225,7 +245,7 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
     {
         // $B35A..B382 emits two rows and checks the decremented offset.
         // $B441 wraps $B560, whose transfer splits are shared with scrolling.
-        int build = tiles.AppendFillPair(layer == Layer.Foreground ? (ushort) 0x1000 : BackgroundX);
+        int build = tiles.AppendFillPair(layer == Layer.Foreground && !stageFive ? (ushort) 0x1000 : BackgroundX);
         Charge(clock, build + 2 * (46 + 350 + 160 + 16));
         rows -= 2;
         if (rows != 0)
@@ -237,7 +257,7 @@ public sealed class X2OpeningPointLoader : IX2OpeningPointLoader
             Charge(clock, 46); // $9E88. No yield separates the two layers.
             return BeginFill(clock, Layer.Background);
         }
-        return Suspend(clock, layer == Layer.Background ? Step.ShiftBackground : Step.CommonPalette, Yield);
+        return Suspend(clock, layer == Layer.Background && !stageFive ? Step.ShiftBackground : Step.CommonPalette, Yield);
     }
 
     private bool ResumeObjects(SnesNtscCpuClock clock)

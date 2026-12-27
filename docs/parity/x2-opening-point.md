@@ -38,8 +38,8 @@ during a decoder step is charged through its next checkpoint.
 compressed runs, incrementing cells, the padded grid and all 8 by 8 scene
 definitions. Its [two directories](native-layouts/x2.md) use three-byte
 entries. The narrow indexed reads at `$B857` and `$B85C` each add a six-clock
-idle cycle for selectors three through twelve. The stage-five case checks
-only the layout routine.
+idle cycle for selectors three through twelve. The independent stage-five layout
+check also supports the [stage-five entry scheduler](x2-stage-entry.md).
 
 | Stage | Cells | Runs | Incrementing cells | Scenes | Intrinsic master clocks |
 | --- | ---: | ---: | ---: | ---: | ---: |

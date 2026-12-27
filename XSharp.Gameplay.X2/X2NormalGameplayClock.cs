@@ -91,7 +91,8 @@ public sealed class X2NormalGameplayClock
                 p[30], Signed(p, 0x79)),
             new(p[0x7F], p[0x80], p[0x54], p[0x51], p[0x52], p[0x75], p[0x4E], p[0x4F], p[0x53]),
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
-            p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D]);
+            p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
+            new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56]), (memory[0x1FD0] & 8) != 0);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
     }
@@ -157,13 +158,22 @@ public sealed class X2NormalGameplayClock
         // for each axis. These offsets are the two supported $CD5E boxes.
         ArgumentNullException.ThrowIfNull(readTile);
         byte slope = Player.Slope2E, sideTile = Player.SideTile2D;
+        bool dry = false;
         byte Sample(ushort x, ushort y)
         {
             byte tile = readTile(x, y);
             if (unchecked((short) (y - Y)) is -1 or -10 or 8)
                 sideTile = tile;
             else
+            {
                 slope = tile;
+                // $D0C4/$D22A restore both dry-air constants. A wall
+                // slide initializes its own velocity with zero gravity.
+                if ((tile & 63) is 0 or 0x0F or 0x10)
+                    dry = true;
+                if ((tile & 63) is 0x0D or 0x0E)
+                    throw new NotSupportedException("Water changes the X2 terrain motion profile.");
+            }
             return tile;
         }
         bool launch = Player.Mode == 6 && Player.Substate == 0;
@@ -173,15 +183,23 @@ public sealed class X2NormalGameplayClock
         bool landing = Player.Mode == 8 && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
         bool rising = Player.Mode == 6 && !launch && Player.Motion.VelocityY > 0 &&
             (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
-        if ((work.X != X && !rising) || (work.Y != Y && !landing) ||
-            (!landing && !rising && contacts != (launch ? 0 : Player.Contacts2B)))
+        bool slide = Player.Mode == 0x12 && contacts == (Player.Timers.StepTime == 0x40 ||
+            Player.Substate == 0 && (Player.Flags11 & 0x40) != 0 ? 1 : 2);
+        bool kick = Player.Mode == 0x10 && Player.Substate == 0 && contacts == 0;
+        bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
+            Player.Contacts2B == 0 && contacts == 8;
+        bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
+        if ((work.X != X && !rising && !slide) || (work.Y != Y && !landing && !ceiling) ||
+            (!landing && !rising && !slide && !kick && !ceiling && !clearCeiling &&
+                contacts != (launch ? 0 : Player.Contacts2B)))
             throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
 
-        // $CF7D and $D242 write the integer words only. The downward
-        // velocity remains live through landing. $D5A9 clears drift.
+        // $CF7D, $D0DC and $D242 write integer words only. Speed stays
+        // live through contact. $D5A9 clears drift on landing.
         var motion = Player.Motion;
         motion = motion with { XRaw = (work.X << 8) | (motion.XRaw & 255),
             YRaw = (work.Y << 8) | (motion.YRaw & 255),
+            GravityY = dry ? (byte) 64 : motion.GravityY, TerminalY = dry ? (short) -1408 : motion.TerminalY,
             SurfaceDrift = (contacts & 4) != 0 ? (short) 0 : motion.SurfaceDrift };
         Player = Player with { Motion = motion, Contacts2B = contacts, SideTile2D = sideTile, Slope2E = slope };
         Charge(work.IntrinsicMasterCycles);

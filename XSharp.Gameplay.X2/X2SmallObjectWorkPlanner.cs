@@ -89,10 +89,22 @@ public static class X2SmallObjectWorkPlanner
         return 330 + Draw(x, y, priorityFull) + AdvanceAnimation(before);
     }
 
+    /// <summary>ID $10 subtype $0E. $03:EAC3 initializes sheet $17 animation 6.</summary>
+    public static int WallKickDust(X2WallDustOriginalState before, int x, int y, bool priorityFull = false)
+    {
+        // Y=$38 makes all four loads from $06:E7EF..E7F2 carry to the next page.
+        if (before == default)
+            return 620 + 4 * 6 + 1178;
+        // $EB28 tests the marker before advancing or requesting priority two.
+        if ((before.AnimationFlags & 128) != 0)
+            return 128 + 280;
+        return 128 + 146 + AdvanceAnimation(before) + Draw(x, y, priorityFull);
+    }
+
     private static int AdvanceAnimation(X2WallDustOriginalState before)
     {
         if (before.AnimationRemaining == 0)
-            throw new ArgumentException("Expected an active dash effect.", nameof(before));
+            throw new ArgumentException("Expected an active X2 effect.", nameof(before));
         if (before.AnimationRemaining > 1)
             return 232; // $08:C679 BNE.
         int low = (before.AnimationScript + 3) & 255;

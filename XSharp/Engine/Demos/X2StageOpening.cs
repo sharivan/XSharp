@@ -16,6 +16,20 @@ public readonly record struct X2StageOpening
     public int Ticks { get; }
     public int Image { get; }
 
+    /// <summary>Remaining hidden ticks of the initialized HUD task at $1D04.</summary>
+    public int DisplayDelay => Remaining is > FirstVisible and < Allocated ? Remaining - FirstVisible - 1 : 0;
+
+    /// <summary>Allocate the normal READY task as at $00:9868, before its first update.</summary>
+    public static X2StageOpening BeginReady() => new(Allocated);
+
+    /// <summary>One admitted READY visit. The terminal release leaves Remaining at zero.</summary>
+    public X2StageOpening AdvanceReady()
+    {
+        if (!HasReady)
+            throw new InvalidOperationException("No active READY task to advance.");
+        return new(Remaining - 1);
+    }
+
     internal X2StageOpening(int remaining)
     {
         Remaining = remaining;

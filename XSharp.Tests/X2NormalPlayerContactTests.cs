@@ -57,7 +57,11 @@ public sealed class X2NormalPlayerContactTests
         Assert.Equal(0, clock.Player.Slope2E);
         var rise = X2PlayerDispatchWorkPlanner.MeasureNormal(clock.Player, new(0x8100, 0, 72, 0), Wall);
         Assert.Equal(1423722 + 885, rise.Player.Motion.XRaw);
+        var release = X2PlayerDispatchWorkPlanner.MeasureNormal(clock.Player, new(0x100, 0, 72, 0), Wall);
+        Assert.Equal(0x12, release.Player.Mode);
+        Assert.Equal(-64, release.Player.Motion.VelocityY);
         Assert.Throws<NotSupportedException>(() =>
-            X2PlayerDispatchWorkPlanner.MeasureNormal(clock.Player, new(0x100, 0, 72, 0), Wall));
+            X2PlayerDispatchWorkPlanner.MeasureNormal(clock.Player with { SideTile2D = 0x36 },
+                new(0x100, 0, 72, 0), Wall));
     }
 }

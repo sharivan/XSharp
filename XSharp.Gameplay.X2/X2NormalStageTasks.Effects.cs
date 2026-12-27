@@ -40,10 +40,11 @@ public sealed partial class X2NormalStageTasks
     {
         int slot = (address - 0x1818) / 32;
         bool dust = memory[address + 10] == 0x31;
-        byte sheet = dust ? (byte) 0x17 : (byte) 0x60;
+        bool flash = memory[address + 10] == 0x10;
+        byte sheet = dust || flash ? (byte) 0x17 : (byte) 0x60;
         if (memory[address + 22] != sheet || memory[address + 18] != (dust ? 0 : 2) ||
             (dust && Word(memory, address + 30) != 16))
-            throw new NotSupportedException("Unexpected X2 dash effect variant.");
+            throw new NotSupportedException("Unexpected X2 small effect variant.");
         var effect = new DashEffect
         {
             Id = memory[address + 10],
@@ -53,9 +54,10 @@ public sealed partial class X2NormalStageTasks
             Flags11 = memory[address + 17],
             Visible = memory[address + 14] != 0
         };
-        effect.Animation.Restore(sheet, memory[address + 11], Word(memory, address + 20), memory[address + 19]);
+        effect.Animation.Restore(sheet, flash ? (byte) 6 : memory[address + 11],
+            Word(memory, address + 20), memory[address + 19]);
         if (effect.Animation.Flags != memory[address + 15] || effect.State.AnimationFrame != memory[address + 23])
-            throw new InvalidDataException("Inconsistent X2 dash animation.");
+            throw new InvalidDataException("Inconsistent X2 small animation.");
         effects[slot] = effect;
     }
 
@@ -81,6 +83,14 @@ public sealed partial class X2NormalStageTasks
                 Flags11 = (byte) ((work.Player.Flags11 & 0x70) | 2), Animation = new(0x60, 1)
             };
         }
+        if (work.WallKick is X2WallKickFlash flash)
+        {
+            effects[flash.Slot] = new()
+            {
+                Id = 0x10, Initial = true, X = flash.X, YRaw = (flash.Y << 8) | fractionsY[flash.Slot],
+                Flags11 = flash.Flags11, Animation = new(0x17, 6)
+            };
+        }
         occupied = work.SmallSlots;
     }
 
@@ -96,7 +106,7 @@ public sealed partial class X2NormalStageTasks
             if (task == null) continue;
             bool dust = task.Id == 0x31;
             var before = task.Initial ? default : task.State;
-            bool retire = !task.Initial && (task.Animation.Marker || (!dust && !dashing));
+            bool retire = !task.Initial && (task.Animation.Marker || (task.Id == 0x0B && !dashing));
             if (!task.Initial && !retire)
             {
                 task.Animation.Advance();
@@ -111,6 +121,7 @@ public sealed partial class X2NormalStageTasks
             int dx = task.X - Gameplay.CameraX, dy = y - Gameplay.CameraY;
             bool full = dust ? count == 32 : sparkCount == 32;
             handlers[visited++] = dust ? X2SmallObjectWorkPlanner.DashDust(before, dx, dy, full)
+                : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallKickDust(before, dx, dy, full)
                 : X2SmallObjectWorkPlanner.DashSpark(before, dx, dy, dashing, full);
             if (retire)
             {

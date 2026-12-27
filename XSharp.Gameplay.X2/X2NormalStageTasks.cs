@@ -57,7 +57,7 @@ public sealed partial class X2NormalStageTasks
             throw new NotSupportedException("Expected the normal unarmed X2 player, HUD and scheduler.");
         ReadOnlySpan<int> clear = [0x50, 0x60, 0x70, 0x80, 0x90, 0xA1, 0xA3, 0xA6, 0xA7,
             0x1F1D, 0x1F1F, 0x1F20, 0x1F35, 0x1F36, 0x1F37, 0x1F42, 0x1F60, 0x1F69, 0x1F6A, 0x1F6C,
-            p + 0x16, p + 0x18, p + 0x2C, p + 0x64, p + 0x6E, p + 0x73, p + 0x9C, p + 0x9D,
+            p + 0x16, p + 0x18, p + 0x2C, p + 0x64, p + 0x6C, p + 0x6E, p + 0x73, p + 0x9C, p + 0x9D,
             p + 0x9E, p + 0x9F, p + 0xA7, p + 0xA8];
         foreach (int address in clear)
             if (memory[address] != 0)
@@ -124,7 +124,8 @@ public sealed partial class X2NormalStageTasks
                         items.Add(new(Word(memory, a + 5), Word(memory, a + 8), memory[a + 17], memory[a + 19],
                             memory[a + 15], memory[a + 23], Word(memory, a + 20)));
                         break;
-                    case 0x1818 when routine == 1 && ((id == 0x31 && parameter == 0) || (id == 0x0B && parameter == 1)):
+                    case 0x1818 when routine == 1 && ((id is 0x31 or 0x10 && parameter == 0) ||
+                        (id == 0x0B && parameter == 1)):
                         ImportEffect(memory, a);
                         break;
                     case 0x1818 when id == 0x33 && routine == 4:
@@ -192,8 +193,10 @@ public sealed partial class X2NormalStageTasks
             sprites[i] = item.Sprite;
             pickups[i] = item.State;
         }
-        if (player.Mode == 6 && player.Substate == 0)
-            floorState = 8; // $B9CC. This persists through the subsequent fall.
+        if ((player.Mode == 6 && player.Substate == 0) || (player.Mode == 8 && before.Mode != 8))
+            floorState = 8; // $B9CC on launch or $BA2E on entry into free fall.
+        if (player.Mode == 0x12)
+            floorState = 0; // $BA5B before the first slide displacement.
         Gameplay.ResolvePlayer(floorState, 0, readTile,
             pool1318: weatherLink ? [X2MainActorWorkPlanner.IdleWeatherLink(true, 0x19, Weather.Mode)] : [],
             pool1518: items, pool0D18: dormant ? [X2MainActorWorkPlanner.DormantObject2B(x)] : []);
