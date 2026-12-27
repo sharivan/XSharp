@@ -18,6 +18,23 @@ python tools/parity/chain_x1_movies.py --segment "$MOVIES/Penguin Stage (capsule
 python tools/parity/audit_x1_penguin_ending.py "$OUT/join" "$OUT/engine"
 ```
 
+## Stationary impacts and interrupted work
+
+Rev 1 $80:D439 samples the previous pixel words (+$22 and +$24) on
+each admitted weapon visit. The semi-charge impact at $81:A3D9 holds
+the contact point while its timer runs. The first contact keeps the
+incoming position. Subsequent responses copy the contact point to the
+previous position even when no movement is requested. The transition at
+282–283 and the two-axis impact at 677–678 in Penguin Fight expose this
+distinction. Run the managed filter `FullyQualifiedName~X1LiveBusterStationaryImpact`.
+
+`test_x1_penguin_ending.py` checks the retained slot and the OBJ
+builder return words ($9AA5 and $D58D) at the six interruptions from
+286 through 382. The decoder at 72 and the yield at 527 follow separate
+paths. The retained words explain why the shot does not receive another
+visit on the interrupted pass. They do not determine the work cost of
+the enemies before the builder or predict the next interruption.
+
 ## Ledge jump
 
 Rev 1 dash checks the Jump edge and head clearance ($84:9958) before

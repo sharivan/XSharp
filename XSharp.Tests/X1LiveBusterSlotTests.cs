@@ -80,6 +80,48 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(shot.X1Pierced);
     }
 
+    [Theory]
+    [InlineData(47, 0)]
+    [InlineData(0, 32)]
+    public void X1LiveBusterStationaryImpactRefreshesPreviousPixelsOnEachDispatch(int dx, int dy)
+    {
+        var shot = (BusterSemiCharged)SpawnX1ContactShot(true, out var slots);
+        shot.RestoreImportedAge(10);
+        TickRecoveryActor(shot);
+        var incoming = shot.Origin;
+        var speed = shot.Velocity;
+        var receiver = new X1ContactReceiver { Origin = incoming + (dx, dy), Health = 8 };
+        Assert.True(shot.CanHit(receiver));
+        shot.NotifyHit(receiver, 2);
+        var contact = Assert.IsType<Vector>(shot.PendingX1Impact);
+        Assert.NotEqual(incoming.RoundToFloor(), contact);
+        var impact = contact + (incoming - incoming.RoundToFloor());
+
+        // Rev 1 $80:D439 runs before the weapon dispatch. The first
+        // response sees the incoming position. Later visits see the
+        // contact even when the response animation does not move.
+        for (int ticks = 10; ticks > 0; ticks--)
+        {
+            TickRecoveryActor(shot);
+            Assert.True(shot.Hitting);
+            Assert.Equal(ticks, shot.X1ImpactTicks);
+            Assert.Equal(speed, shot.Velocity);
+            Assert.Equal(impact, shot.Origin);
+            var previous = ticks == 10 ? incoming : impact;
+            Assert.Equal(previous, shot.LastOrigin);
+            var record = X1RegistrationState(shot).GetProperty("shotRecord");
+            Assert.Equal(previous.X.Floor(), record.GetProperty("previousPixels")[0].GetInt32());
+            Assert.Equal(previous.Y.Floor(), record.GetProperty("previousPixels")[1].GetInt32());
+            Assert.Equal(contact.X.Floor(), record.GetProperty("contactWords")[0].GetInt32());
+            Assert.Equal(contact.Y.Floor(), record.GetProperty("contactWords")[1].GetInt32());
+            Assert.Equal(2, record.GetProperty("scanExclusion").GetInt32());
+        }
+
+        TickRecoveryActor(shot);
+        Assert.True(shot.MarkedToRemove);
+        Assert.False(slots.Pool.TryGetOwnedSlot(shot.Index, out _));
+    }
+
     [Fact]
     public void X1LiveBusterTerminalResponseKeepsTheShapeAtContact()
     {

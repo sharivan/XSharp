@@ -132,10 +132,18 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             SetState(SemiChargedState.HITTING);
             x1ImpactTicks = 10;
         }
-        else if (Hitting && x1ImpactTicks > 0 && --x1ImpactTicks == 0)
+        else if (Hitting && x1ImpactTicks > 0)
         {
-            Kill();
-            return;
+            // Rev 1 $80:D439 samples +5/+8 on every weapon dispatch.
+            // The first response writes Origin above. The stationary
+            // visits still replace the previous position at +$22/+$24.
+            if (UsesX1ShotSlot)
+                LastOrigin = Origin;
+            if (--x1ImpactTicks == 0)
+            {
+                Kill();
+                return;
+            }
         }
         else if (InitialX1GunPose is byte pose && (Firing || State == SemiChargedState.SHOOTING))
         {
