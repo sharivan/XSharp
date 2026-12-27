@@ -16,6 +16,7 @@ public sealed class X2BusterControl
     private bool right, canDamage, initializedAnimation;
     private int x, y;
     private short vx;
+    [XSharp.Serialization.NamedSnapshotOnly] private short retainedVy;
 
     public bool Alive
     {
@@ -25,6 +26,7 @@ public sealed class X2BusterControl
     public bool DrawRequested { get; private set; }
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
+        id == 3 ? FixedSingle.FromRawValue(-retainedVy << 8) :
         (id is 0 or 6) && !canDamage && routine == 2 ? ImpactPoint.Y : 0);
     public Vector ImpactPoint { get; private set;
     }
@@ -32,7 +34,10 @@ public sealed class X2BusterControl
         initializedAnimation ? animation.Remaining : (byte) 0, initializedAnimation ? animation.Flags : (byte) 0,
         initializedAnimation ? animation.Frame : (byte) 0, initializedAnimation ? animation.Address : (ushort) 0);
 
-    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position)
+    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position) =>
+        Initialize(weaponId, poseIndex, facingRight, position, null);
+
+    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position, Vector? retainedVelocity)
     {
         if (weaponId is not (0 or 1 or 3 or 6))
             throw new ArgumentOutOfRangeException(nameof(weaponId));
@@ -49,7 +54,18 @@ public sealed class X2BusterControl
         // $01:86A8 and $01:8AFD return before the first draw submission.
         DrawRequested = id is 0 or 6;
         canDamage = id != 3;
-        vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+        // $01:8AD7 leaves +$1A/+$1C intact. Flight entry at $01:8B59
+        // only replaces VX. The later $00:D9E3 motion is horizontal.
+        if (id == 3 && retainedVelocity is Vector previous)
+        {
+            vx = unchecked((short)(previous.X.RawValue >> 8));
+            retainedVy = unchecked((short)(-previous.Y.RawValue >> 8));
+        }
+        else
+        {
+            vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+            retainedVy = 0;
+        }
         initializedAnimation = id != 3;
         if (initializedAnimation)
             animation.Set(id == 1 ? (byte) 14 : (byte) 8, id == 1 ? (byte) 0 : (byte) 4);
@@ -61,7 +77,8 @@ public sealed class X2BusterControl
     }
     // The firing script still owns the image and the contact box on the
     // marker visit. The next dispatch installs the flight script.
-    public bool Preparing => id is 1 or 3 && routine == 2 && (state == 0 || state == 2 && substate == 0);
+    public bool Preparing => id is 1 or 3 && (routine == 2 || routine == 6 && CanDamage) &&
+        (state == 0 || state == 2 && substate == 0);
 
     public Box Hitbox => right ? RightFacingHitbox : RightFacingHitbox.Mirror(Vector.NULL_VECTOR);
 
@@ -127,6 +144,18 @@ public sealed class X2BusterControl
         canDamage = false;
         ImpactPoint = contact;
     }
+
+    /// <summary>$08:DB28..DB34 leaves +$30 clear on depletion. A weapon
+    /// notification precedes the HP change, so resume only after the receiver
+    /// actually reached zero. The following weapon visit still owns phase 6.</summary>
+    public bool ConfirmDepletion()
+    {
+        if (!Alive || routine != 6 || canDamage)
+            return false;
+        canDamage = true;
+        return true;
+    }
+
     /// <summary>Reflection enters native routine4. Lemons bounce; semi/full
     /// charges use their stationary selector3 burst at the overlap contact.</summary>
     public bool Reflect()

@@ -1,6 +1,7 @@
 """Preserve measured actor links on opted-in timelines. No complete scene claim."""
 from collections import Counter, defaultdict
 import hashlib
+import json
 import re
 
 import compare_movie_scene as scene
@@ -20,10 +21,10 @@ def attach(rows):
     fixture = scene.document(FIXTURE)
     scopes = fixture['cases']
     require(fixture['schema'] == 'xsharp-movie-timeline-actors-v1' and fixture['wholeSceneParity'] is False
-            and len(scopes) == 2 and len({s['movieSha256'] for s in scopes}) == 2, 'Invalid actor fixture')
+            and len(scopes) == 3 and len({s['movieSha256'] for s in scopes}) == 3, 'Invalid actor fixture')
     for scope in scopes:
         case = one(rows, scope, 'protected actor timeline')
-        require('actors' not in case and case['game'] in ('x1', 'x2')
+        require('actors' not in case and 'pools' not in scope and case['game'] in ('x1', 'x2')
                 and all(exact(scope[k], case[k]) for k in ('movie', 'states', 'sceneSha256'))
                 and all(re.fullmatch('[0-9a-f]{64}', scope[k]) for k in ('linksSha256', 'baselineTraceSha256')),
                 f"Incorrect actor fixture for {case['movie']}")
@@ -66,7 +67,25 @@ class Scan:
         self.measured = sum(len(row[3]) for rows in self.expected.values() for row in rows)
         require(self.occupied and exact(scope['occupied'], self.occupied) and exact(scope['measured'], self.measured),
                 'Wrong protected slot or field count')
-        self.pools = profile(case['game']).POOLS
+        self.layout = profile(case['game']).POOLS
+        selected = scope.get('pools', '*')
+        names = {p[0] for p in self.layout}
+        groups = {label.partition('/')[0] for label in self.expected}
+        require(groups <= names and all(re.fullmatch('[^/]+/[0-9A-F]{2}', label) for label in self.expected),
+                'Invalid native actor selector')
+        if selected != '*':
+            require(type(selected) is list and selected and all(isinstance(p, str) for p in selected)
+                    and len(set(selected)) == len(selected)
+                    and set(selected) < names and set(selected) == groups,
+                    'Missing, duplicate or unsupported protected actor pool')
+            names = set(selected)
+        self.pools = [p for p in self.layout if p[0] in names]
+        # The address layout decides what belongs to a pool. The observed
+        # selector, owner and event labels cannot move a slot out of scope.
+        self.excluded = {pool for pool, *_ in self.layout if pool not in names}
+        self.excluded_slots = {a for pool, start, end, stride in self.layout if pool in self.excluded
+                               for a in range(start, end, stride)}
+        self.excluded_claims = 0
         self.events, self.owners, self.frames = [], {}, 0
         self.links, self.digest = hashlib.sha256(), hashlib.sha256()
         self.counts, self.totals = Counter(), defaultdict(Counter)
@@ -87,6 +106,8 @@ class Scan:
         self.digest.update(data)
         events = {e['address']: e for e in self.events}
         require(len(events) == len(self.events), f'Duplicate actor link at frame {frame}')
+        if self.excluded:
+            events = {a: event for a, event in events.items() if a not in self.excluded_slots}
         actors = row['entities']
         if game == 'x2':
             actors = include_followers(actors, row['player'])
@@ -98,7 +119,10 @@ class Scan:
             slots = claims(actor)
             require(len(slots) <= 1 and not slots.intersection(active), f'Ambiguous actor claims at frame {frame}')
             for address in slots:
-                active[address] = key
+                if address in self.excluded_slots:
+                    self.excluded_claims += 1
+                else:
+                    active[address] = key
         # The native bytes, never the emitted events, define the occurrence order.
         for pool, start, end, stride in self.pools:
             for address in range(start, end, stride):
@@ -148,9 +172,9 @@ class Scan:
         managed = actors['managed']
         require(result['wholeSceneParity'] is actors['wholeSceneParity'] is False and exact(actors['states'], self.frames)
                 and all(type(n) is int and n >= 0 for n in managed.values())
-                and managed['eligible'] - managed.get('withoutSlot', 0) == self.occupied
+                and managed['eligible'] - managed.get('withoutSlot', 0) == self.occupied + self.excluded_claims
                 and not managed.get('outsidePoolLinks') and not managed.get('conflictingSlots')
-                and actors['pools'].keys() == {p[0] for p in self.pools}, 'Invalid actor inventory')
+                and actors['pools'].keys() == {p[0] for p in self.layout}, 'Invalid actor inventory')
         for pool, start, end, stride in self.pools:
             summary = actors['pools'][pool]
             keys = ('occupied', 'matched', 'matchedHidden', 'matchedLogical', 'matchedPending', 'unlinked',
@@ -161,6 +185,20 @@ class Scan:
             require(metrics.keys() == self.metrics[pool].keys()
                     and all(exact(metrics[name][s], counts[s]) for name, counts in self.metrics[pool].items()
                             for s in STATES), f'Wrong {pool} field counts')
+
+    def excluded_counts(self, actual, receipt):
+        summaries = {}
+        for pool in sorted(self.excluded):
+            current = actual['actorComparison']['pools'][pool]
+            previous = receipt['actorComparison']['pools'][pool]
+            require(json.dumps(current, sort_keys=True) == json.dumps(previous, sort_keys=True),
+                    f'Changed {pool} counts outside the protected actor scope')
+            summary = {k: current[k] for k in ('occupied', 'matched', 'matchedHidden', 'matchedLogical',
+                                               'matchedPending', 'unlinked', 'ambiguous', 'unmappedSelector',
+                                               'selectorMismatch', 'emptyLinked')}
+            summary['fields'] = {s: sum(m[s] for m in current['metrics'].values()) for s in STATES}
+            summaries[pool] = summary
+        return summaries
 
     def finish(self, actual, receipt):
         require(self.frames == self.case['states'] and not self.events and not self.native.read(1)
@@ -174,7 +212,8 @@ class Scan:
         return dict(wholeSceneParity=False, states=self.frames, occupied=self.occupied, measuredEqual=self.measured,
                     matchedHidden=totals['matchedHidden'], matchedLogical=totals['matchedLogical'],
                     matchedPending=totals['matchedPending'], selectors=len(self.expected),
-                    managed=actual['actorComparison']['managed'],
+                    managed=actual['actorComparison']['managed'], protectedPools=[p[0] for p in self.pools],
+                    excludedPools=self.excluded_counts(actual, receipt),
                     additional={s: sum(v[s] for v in self.extra.values()) for s in STATES},
                     additionalFields={k: dict(v) for k, v in self.extra.items()})
 

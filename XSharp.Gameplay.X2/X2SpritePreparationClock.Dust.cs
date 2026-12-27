@@ -2,13 +2,17 @@ using System.Buffers.Binary;
 
 namespace XSharp.Gameplay.X2;
 
+internal readonly record struct X2SmallPoolPlan(X2RisingDustVisit[] Remaining, X2WeatherVisit? Weather,
+    X2EarlySmallSlot[]? Earlier);
+
 internal sealed partial class X2SpritePreparationClock
 {
     internal X2SpriteSmallPoolResult? SmallObjects { get; private set; }
 
     // Validate and predict all remaining effects before charging any work.
-    // Earlier slots have already contributed to the supplied queue counts.
-    internal static X2RisingDustVisit[] PlanAfterWeather(ReadOnlySpan<byte> memory, Span<byte> counts)
+    // Only slots before the chosen entry have contributed to the input counts.
+    internal static X2SmallPoolPlan PlanWeatherPool(ReadOnlySpan<byte> memory, Span<byte> counts,
+        X2WeatherQueueInput? queue, bool afterCamera, ReadOnlySpan<byte> bank06)
     {
         int owner = -1;
         for (int address = 0x1818; address < 0x1D18; address += 32)
@@ -16,35 +20,49 @@ internal sealed partial class X2SpritePreparationClock
             if (memory[address] == 0 || memory[address + 10] != 0x19)
                 continue;
             if (owner >= 0 || memory[address] != 1 || memory[address + 1] != 2)
-                throw new NotSupportedException("Expected one active X2 weather owner at the normal return.");
+                throw new NotSupportedException("Expected one active X2 weather owner at the ordinary dispatch.");
             owner = address;
         }
         if (owner < 0)
-            throw new NotSupportedException("Missing X2 weather owner at the small-object return.");
+            throw new NotSupportedException("Missing X2 weather owner in the small pool.");
 
+        X2WeatherVisit? weather = queue.HasValue ? X2WeatherVisit.Plan(memory, owner, queue.Value) : null;
         ushort cameraX = BinaryPrimitives.ReadUInt16LittleEndian(memory[0x1E5D..]);
         ushort cameraY = BinaryPrimitives.ReadUInt16LittleEndian(memory[0x1E60..]);
+        var earlier = afterCamera ? PlanEarlierSlots(memory, owner, bank06, cameraX, cameraY, counts) : null;
         var remaining = new X2RisingDustVisit[(0x1D18 - owner) / 32 - 1];
         for (int i = 0; i < remaining.Length; i++)
         {
             var slot = memory.Slice(owner + (i + 1) * 32, 32);
-            if (slot[0] == 0)
-                continue;
-            var animation = new NativeAnimation();
-            X2RisingDust.Import(slot, animation);
-            ushort x = BinaryPrimitives.ReadUInt16LittleEndian(slot[5..]);
-            int yRaw = slot[7] | BinaryPrimitives.ReadUInt16LittleEndian(slot[8..]) << 8;
-            remaining[i] = X2RisingDust.Visit(animation, slot[1] == 0, x, yRaw, cameraX, cameraY, counts[1] == 32);
-            if (remaining[i].Path == X2RisingDustPath.Submit)
-                counts[1]++;
+            remaining[i] = PlanDust(slot, cameraX, cameraY, counts);
         }
-        return remaining;
+        return new(remaining, weather, earlier);
     }
 
-    private void FinishSmallPool(ReadOnlySpan<X2RisingDustVisit> remaining)
+    private static X2RisingDustVisit PlanDust(ReadOnlySpan<byte> slot, ushort cameraX, ushort cameraY,
+        Span<byte> counts)
     {
-        long start = timing.Intrinsic;
+        if (slot[0] == 0)
+            return default;
+        var animation = new NativeAnimation();
+        X2RisingDust.Import(slot, animation);
+        ushort x = BinaryPrimitives.ReadUInt16LittleEndian(slot[5..]);
+        int yRaw = slot[7] | BinaryPrimitives.ReadUInt16LittleEndian(slot[8..]) << 8;
+        var visit = X2RisingDust.Visit(animation, slot[1] == 0, x, yRaw, cameraX, cameraY, counts[1] == 32);
+        if (visit.Path == X2RisingDustPath.Submit)
+            counts[1]++;
+        return visit;
+    }
+
+    private void FinishSmallPool(X2SmallPoolPlan pool)
+    {
         var effects = new List<X2RisingDustTiming>();
+        var palettes = new List<X2PaletteGateTiming>();
+        long? entry = pool.Earlier == null ? null : EarlierSlots(pool.Earlier, effects, palettes);
+        long? weatherEntry = pool.Weather.HasValue ? timing.Clock.MasterCycles : null;
+        X2WeatherTiming? weather = pool.Weather.HasValue ? RunWeather(pool.Weather.Value) : null;
+        ReadOnlySpan<X2RisingDustVisit> remaining = pool.Remaining;
+        long start = timing.Intrinsic;
         Return(); // $F758 RTS
         PoolAdvance(!remaining.IsEmpty); // $D01F..D028 for the weather slot
         int expected = 42 + 106 + 194 * remaining.Length - 6 + 64;
@@ -55,17 +73,9 @@ internal sealed partial class X2SpritePreparationClock
             PoolHeader(active);
             if (active)
             {
-                Bus(16); // $D014 LDA #$80
-                ModifyByte(); // TRB $0E
-                DirectByte();
-                Implied(2);
-                Step(8, 8, 8, 8, 8, 6, 8, 8); // JSR ($F653,X)
-                LongCall(); // $F72B JSL $03EAC3
-                long handler = timing.Clock.MasterCycles;
-                long? draw = RisingDust(visit);
+                CallSmallHandler();
                 ushort address = (ushort) (0x1D18 - (remaining.Length - i) * 32);
-                effects.Add(new(address, handler, draw, timing.Clock.MasterCycles,
-                    visit.Path == X2RisingDustPath.Submit));
+                effects.Add(RisingDust(address, visit));
                 Return(); // $F72F RTS
                 expected += 174 + 104 + visit.IntrinsicMasterCycles;
             }
@@ -75,11 +85,15 @@ internal sealed partial class X2SpritePreparationClock
         Return(); // $D02C RTS
         if (timing.Intrinsic - start != expected)
             throw new InvalidOperationException("Instruction work disagrees with the remaining X2 small pool.");
-        SmallObjects = new(timing.Clock.MasterCycles, effects);
+        SmallObjects = new(timing.Clock.MasterCycles, effects)
+        {
+            PoolEntry = entry, WeatherEntry = weatherEntry, PaletteVisits = palettes, Weather = weather
+        };
     }
 
-    private long? RisingDust(X2RisingDustVisit visit)
+    private X2RisingDustTiming RisingDust(ushort address, X2RisingDustVisit visit)
     {
+        long handler = timing.Clock.MasterCycles;
         long start = timing.Intrinsic;
         long? draw = null;
         DirectByte(); // $03:EAC3 LDA $01
@@ -134,7 +148,7 @@ internal sealed partial class X2SpritePreparationClock
         }
         if (timing.Intrinsic - start != visit.IntrinsicMasterCycles)
             throw new InvalidOperationException("Instruction work disagrees with the X2 rising dust visit.");
-        return draw;
+        return new(address, handler, draw, timing.Clock.MasterCycles, visit.Path == X2RisingDustPath.Submit);
     }
 
     private void SetDustAnimation()

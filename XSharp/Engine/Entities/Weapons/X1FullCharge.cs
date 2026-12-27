@@ -37,6 +37,11 @@ public sealed class X1FullCharge : BusterCharged
 
     protected override bool UsesClosedX1Contact => true;
 
+    // $83:8C52 excludes the initial muzzle until $83:8C7D. Recording
+    // an overlap early would consume this receiver's only OnStartTouch.
+    protected override bool CheckTouching(Entity entity) =>
+        (entity is not Enemy || !Firing || Damage > 0) && base.CheckTouching(entity);
+
     protected override void OnSpawn()
     {
         base.OnSpawn();

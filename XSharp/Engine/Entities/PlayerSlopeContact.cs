@@ -120,36 +120,4 @@ public partial class Player
             WasLanded = true;
         }
     }
-
-    private bool TrySampleSlope(SpriteCollider collider, FixedSingle dx, out CollisionData material,
-        out FixedSingle correction, int? probeReach = null)
-    {
-        material = CollisionData.NONE;
-        correction = 0;
-        // $84:9242..92AB marks only the center probe for slope contact. The
-        // side probes may support blocks, but must not lift X onto a slope.
-        // Grounded probing extends by four pixels (six in the native water mode).
-        int reach = probeReach ?? (collider.Underwater ? 6 : 4);
-        var point = new Vector((collider.Box.Origin.X + dx).Floor(), collider.Box.Bottom.Floor() + reach);
-        var map = Engine.World.ForegroundLayout.GetMapFrom(point);
-        if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
-        {
-            point -= (0, MAP_SIZE);
-            map = Engine.World.ForegroundLayout.GetMapFrom(point);
-        }
-        if (map == null) return false;
-        material = map.CollisionData;
-        var cell = GetMapBoundingBox(GetMapCellFromPos(point));
-        var distanceToTileTop = cell.Top - collider.Box.Bottom.Floor();
-        int pixelX = (int)(point.X - cell.Left);
-        if (!SnesSlopeSurface.TryGetHeight(material, pixelX, out int height))
-        {
-            correction = distanceToTileTop;
-            return false;
-        }
-        // The integer correction preserves the incoming fractional Y byte.
-        // A slope underneath the leading edge cannot replace center support.
-        correction = distanceToTileTop + height;
-        return correction.Abs <= reach;
-    }
 }

@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:A2A3. The body and its moving tread share one engine sprite.</summary>
-public sealed class Caterkiller : ContentEnemy, IX3WeaponTarget
+public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(Caterkiller),
         new(EnemyMotion.Crawl, EnemyAttack.Returning, Health: 5, Damage: 2, Speed: 0.75), nativeAnimation: true)
@@ -134,6 +134,7 @@ public sealed class Caterkiller : ContentEnemy, IX3WeaponTarget
         }
         if (SpawnOnCameraColumn && FrameCounter == 0)
         {
+            TreadRecord.Emit(this, CameraEventSlotAddress);
             Visible = false;
             return;
         }

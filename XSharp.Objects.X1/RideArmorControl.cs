@@ -72,6 +72,9 @@ public sealed partial class RideArmorControl
     [XSharp.Serialization.NotSerializable]
     public List<byte> SoundCommands { get; } = [];
     private bool enter = true, buttonDash;
+    internal bool BoardingContact => boardingContact;
+    [field: XSharp.Serialization.NotSerializable]
+    internal bool RiderPoseRequested { get; private set; }
     [XSharp.Serialization.NamedSnapshotOnly]
     private bool boardingContact;
     private short airSpeed = WalkSpeed;
@@ -91,6 +94,7 @@ public sealed partial class RideArmorControl
         DamageCooldown = 0;
         tapTimer = tapDirection = dashTimer = overheatInterval = overheatTimer = destroyTimer = 0;
         RiderSelector = 0;
+        RiderPoseRequested = false;
         buttonDash = beginKnockback = boardingContact = false;
         airSpeed = WalkSpeed;
         knockback = savedX = 0;
@@ -129,6 +133,7 @@ public sealed partial class RideArmorControl
     public void Step(Keys held, Keys pressed, bool landed, bool ceiling, bool wall)
     {
         SoundCommands.Clear();
+        RiderPoseRequested = false;
         Emission = RideArmorEmission.None;
         LandingThisFrame = MoveThisFrame = EjectThisFrame = OverheatPulse = false;
         if (Destroyed)
@@ -516,6 +521,9 @@ public sealed partial class RideArmorControl
         };
         Animation.Set(selector, RideArmor.AnimationData);
         RiderSelector = (byte) System.Math.Min(selector, 9);
+        // $83:86EA clears the pilot's entry marker even when the selector
+        // repeats. Both Mount ($84E5) and occupied Fall ($8597) do this.
+        RiderPoseRequested = Mounted && State is not (RideArmorState.Empty or RideArmorState.Dismount);
         if (State is RideArmorState.Idle or RideArmorState.Walk or RideArmorState.Land)
             airSpeed = WalkSpeed;
         if (State is RideArmorState.Empty or RideArmorState.Idle or RideArmorState.Punch or RideArmorState.DashEnd)

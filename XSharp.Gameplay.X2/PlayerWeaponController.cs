@@ -142,7 +142,8 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
     }
     internal void Release(NativeBuster weapon)
     {
-        Pool.Release(weapon.Index, weapon.Origin);
+        if (!SnesObjectPoolController.TryReleaseX2BusterSlot(weapon))
+            Pool.Release(weapon.Index, weapon.Origin);
     }
 
     internal void SpawnImpact(NativeBuster weapon, Vector contact) => SpawnImpact(weapon.NativeSlotAddress, contact);

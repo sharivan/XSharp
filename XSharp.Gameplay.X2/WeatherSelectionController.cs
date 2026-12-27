@@ -15,6 +15,19 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     private bool openingOwner;
     public byte? AppliedWeather => transition.AppliedWeather;
 
+    /// <summary>
+    /// Supply PrepareAfterCamera or PrepareFromWeather before advancing this
+    /// owner. Requires continuous ordinary low-band visits without external
+    /// weather requests, the original active slot and matching pre-visit RAM.
+    /// A low-memory import needs a region change to establish the refresh word.
+    /// </summary>
+    public X2WeatherQueueInput QueueForVisit(ReadOnlySpan<byte> lowRam)
+    {
+        if (!Alive || MarkedToRemove)
+            throw new NotSupportedException("Expected a live X2 weather owner.");
+        return transition.QueueForVisit(lowRam, CameraEventSlotAddress);
+    }
+
     public void AlignLogicClock(byte counter)
     {
         initialCounter = counter;

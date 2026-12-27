@@ -86,7 +86,15 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         base.OnPostSpawn();
         Origin = origin;
         Direction = facing;
+        if (WaitingForOpenPose)
+            CurrentAnimation = null;
     }
+
+    // The placement event and fixed-slot setup precede $83:8129. That
+    // first empty dispatch selects pose 9 and returns before $83:813F.
+    private bool WaitingForOpenPose =>
+        NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter <= 2;
+
     bool ILiftVehicle.AcceptsLiftContact => !Control.Overheating && !Control.Destroyed;
 
     void ILiftVehicle.OnLiftContact(VerticalLift source)
@@ -181,7 +189,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
 
     private void CheckBoarding(Player player)
     {
-        if (Rider != null || Control.State != RideArmorState.Empty || !Landed || !player.Alive)
+        if (Rider != null || Control.State != RideArmorState.Empty || WaitingForOpenPose || !Landed || !player.Alive)
             return;
 
         // $83:8152 runs before the player. $84:9C0E compares integer centers
@@ -214,9 +222,10 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
                 return;
             }
         }
-        // Event handoff and fixed-slot initialization precede the first floor probe.
-        if (NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter == 2)
+        if (WaitingForOpenPose)
         {
+            if (FrameCounter < 2)
+                return;
             var terrain = WorldCollider;
             var before = terrain.Box.Origin;
             if (terrain.AdjustOnTheFloor())
@@ -233,6 +242,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // latch support. Adjacency at the end of an unobstructed step is early.
         bool fallingFreely = !Control.Mounted && Control.State == RideArmorState.Fall && LiftContact != Direction.DOWN &&
             Velocity.Y > 0 && RequestedPhysicsOrigin.Y == Origin.Y;
+        bool boardingContact = Control.BoardingContact;
         Control.Step(held, pressed, !startingFall && !fallingFreely && supported, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;
         if (landingShake.Offset != 0)
@@ -249,8 +259,14 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // $80:D229 updates the fixed vehicle before the player at $80:D22C.
         // The rider consumes a selector written by THIS update's vehicle entry.
         RideArmorRider head = riderSprite;
-        if (Rider != null && head is { Alive: true })
+        // OnSpawn already consumes the $83:8181 request on contact, even
+        // if the pending sprite was admitted before the body ran.
+        if (Rider != null && head is { Alive: true } && !boardingContact)
+        {
+            if (Control.RiderPoseRequested)
+                head.SelectPose(Control.RiderSelector);
             head.Advance(Control.RiderSelector);
+        }
         if (Control.State != previousState)
             struck.Clear();
         if (Control.EjectThisFrame && Rider is { } exiting)
@@ -461,6 +477,8 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
     public RideArmorRider()
     {
     }
+    // $80:D22C runs the occupied player in the same update as admission.
+    public override bool InitializeInCurrentUpdate => true;
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmorRider));
     public override OriginalObjectDefinition Definition => Data;
     private static readonly OriginalObjectAnimationData animations = OriginalObjectAnimationData.Load(typeof(RideArmorRider));
@@ -500,13 +518,15 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
             Priority = body.Priority;
         }
     }
+    internal void SelectPose(byte next)
+    {
+        selector = next;
+        clock.Set(next, animations);
+    }
     public void Advance(byte next)
     {
         if (next != selector)
-        {
-            selector = next;
-            clock.Set(next, animations);
-        }
+            SelectPose(next);
         // $81:8E75 sets the animation if needed, then ALWAYS advances it.
         clock.Advance(animations);
         SetCurrentAnimationByName("Original", clock.Frame);

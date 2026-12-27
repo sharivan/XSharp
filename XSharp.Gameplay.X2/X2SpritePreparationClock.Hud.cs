@@ -7,7 +7,7 @@ internal sealed partial class X2SpritePreparationClock
     internal (long PostMain, long EventScan, long Hud, long Lists) BeforeLists(
         ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
         ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2RisingDustVisit[]? afterWeather = null)
+        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2SmallPoolPlan? pool = null)
     {
         Span<X2CameraEventScan.ColumnTiming> columns = stackalloc X2CameraEventScan.ColumnTiming[11];
         int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
@@ -21,8 +21,8 @@ internal sealed partial class X2SpritePreparationClock
                 allocatorCalled |= column.AllocatorCalled;
         }
 
-        if (afterWeather != null)
-            FinishSmallPool(afterWeather);
+        if (pool.HasValue)
+            FinishSmallPool(pool.Value);
         if (afterSmall)
             EmptyPools();
         long postMain = timing.Clock.MasterCycles;

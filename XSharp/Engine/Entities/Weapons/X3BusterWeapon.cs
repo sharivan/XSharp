@@ -7,6 +7,7 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class X3BusterWeapon : BusterWeapon
 {
     private EntityReference<SnesObjectPoolController> weaponPool;
+    private protected SnesObjectPoolController ShotSlots => weaponPool?.Target;
     [XSharp.Serialization.NotSerializable] private byte? storedArmImage;
 
     internal void SpawnFromArm(byte image)

@@ -77,6 +77,53 @@ class RabbitDispatchTests(unittest.TestCase):
             self.assertEqual(bool(p.byte(V + 43) & 4), t < 11 or t >= 23)
             self.assertEqual(p.byte(V + 2), 4 if t < 12 else 24 if t < 24 else 10)
 
+    def test_integer_floor_and_retained_fractions_through_every_ramp_join(self):
+        # Use a private material table in scratch WRAM. The shape, movement,
+        # collision dispatch and three probes still come from the loaded game.
+        left = 1120
+        for tiles in ((1, 2), (4, 3), (5, 6, 7, 8), (12, 11, 10, 9)):
+            ascending = tiles[0] in (1, 5)
+            right = left + len(tiles) * 16
+            terrain = deepcopy(self.stage_six)
+            terrain.put(0x9C2, 0x7FE000, 3)
+            for material in range(64):
+                terrain.put(0x7FE000 + material, material)
+            terrain.put(0x7EE800 + 3 * 32 + 4, 0)
+            for row in range(16):
+                for column in range(16):
+                    x = 1024 + 16 * column
+                    value = 0x3B if row >= 8 else 0
+                    if row == 7:
+                        if left <= x < right:
+                            value = tiles[(x - left) // 16]
+                        elif (x >= right) == ascending:
+                            value = 0x3B
+                    if row == 8 and left <= x < right and (x < (left + right) // 2) == ascending:
+                        value = 0x39 if ascending else 0x3A
+                    terrain.put(0x7E2800 + 32 * row + 2 * column, value, 2)
+
+            for direction in (1, -1):
+                for dash in (False, True):
+                    with self.subTest(tiles=tiles, direction=direction, dash=dash):
+                        p = deepcopy(terrain)
+                        start = (left - 16 if direction > 0 else right + 15) * 256 + 24
+                        p.put(V + 4, start, 3)
+                        p.put(V + 7, (868 if (direction > 0) == ascending else 852) * 256 + 128, 3)
+                        speed = direction * (0x400 if dash else 0x178)
+                        previous = 0
+                        count = len(tiles) * 8 + 7 if dash else len(tiles) * 13 + 20
+                        for tick in range(count):
+                            keys = 0x100 if direction > 0 else 0x200
+                            if dash and tick:
+                                keys |= 0x80
+                            step(p, tick + 65, keys, keys & ~previous)
+                            previous = keys
+                            x = start + speed * tick
+                            rise = max(0, min(x // 256 + 1 - left, right - left)) // len(tiles)
+                            y = 868 - rise if ascending else 852 + rise
+                            self.assertEqual(position(p, V), (x, y * 256 + 128), tick)
+                            self.assertEqual(p.byte(V + 43), 4, tick)
+
     def test_horizontal_and_ceiling_flags_last_only_through_resolution(self):
         p = deepcopy(self.stage_eight)
         for t in range(17):

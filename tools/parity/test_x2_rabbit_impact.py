@@ -83,6 +83,44 @@ class RabbitPunchImpactTests(unittest.TestCase):
                     self.weapon(p, 0)
                     self.assertEqual((p.word(FIST), p.byte(FIST + 48)), (0, 8 if also_hit_second else 6))
 
+    def test_buster_and_fist_compete_in_address_order_once_per_receiver(self):
+        # Use two live records produced by their respective update routines.
+        # Relocate only the records. Nonzero high bytes occupy the other
+        # slots for allocation, but +00 is still zero for the receiver scan.
+        from test_x2_bank01_buster import SHOT, buster, visit
+        projectile = buster(self.image, 1)
+        for _ in range(9):
+            visit(projectile)
+        self.assertEqual((projectile.word(SHOT + 0x20), projectile.byte(SHOT + 0x30)), (0xB5EA, 0))
+        low, high = FIST + 64, FIST + 8 * 64
+        for shot_first in (True, False):
+            for row in (3, 5):
+                for skip in ("none", "miss", "inhibit"):
+                    with self.subTest(shot_first=shot_first, row=row, skip=skip):
+                        p = self.arrange(row, 48)
+                        shot, fist = (low, high) if shot_first else (high, low)
+                        for i in range(64):
+                            p.put(fist + i, p.byte(FIST + i))
+                            p.put(shot + i, projectile.byte(SHOT + i))
+                        for address in range(FIST, high, 64):
+                            if address != low:
+                                p.put(address, 0x0200, 2)
+                        if skip == "miss":
+                            p.put(low + 5, p.word(low + 5) + 120, 2)
+                        elif skip == "inhibit":
+                            p.put(low + 0x30, 1)
+                        winner = low if skip == "none" else high
+                        damage = 5 if winner == shot else 16
+                        self.assertEqual(self.receive(p, FIRST), 48 if row == 5 else 48 - damage)
+                        self.assertEqual((p.word(0x1F30), p.byte(0x1F2F)), (winner, p.byte(winner + 10)))
+                        self.assertEqual((p.byte(winner + 1), p.byte(winner + 0x30)), (8, 1))
+                        other = high if winner == low else low
+                        self.assertEqual(p.byte(other + 1), 2)
+                        if skip == "none":
+                            self.assertEqual(p.byte(other + 0x30), 0)
+                            self.assertEqual(self.receive(p, SECOND), 64 - (5 if other == shot else 16))
+                            self.assertEqual(p.word(0x1F30), other)
+
     def test_untouched_fist_retains_phase_two_on_release(self):
         p = self.arrange(3, 48)
         p.put(FIRST + 14, 0)

@@ -48,6 +48,10 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
     }
     protected override void ThinkOriginalControl()
     {
+        // $02:B952..B976 returns after initialization. The first mode
+        // dispatch ($B98B) and action draw ($BC0F) run on the next visit.
+        if (ControllerAge == 1 && mode == 0)
+            return;
         if (Origin.Y >= DeathPlaneY)
         {
             OnExplode();

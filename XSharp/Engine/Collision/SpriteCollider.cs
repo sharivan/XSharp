@@ -311,9 +311,13 @@ public class SpriteCollider
     {
         var box = this.box.TruncateOrigin();
 
-        LeftCollider = ((box.Left, box.Origin.Y), (0, box.Mins.Y + headHeight - 1), (1, box.Maxs.Y - legsHeight - 1));
-        UpCollider = ((box.Origin.X, box.Top - 1), (box.Mins.X, 0), (box.Maxs.X, 1));
-        RightCollider = ((box.Right + 1, box.Origin.Y), (-1, box.Mins.Y + headHeight - 1), (0, box.Maxs.Y - legsHeight - 1));
+        FixedSingle riseExtension = checkCollisionWithWorld && !checkCollisionWithSolidSprites &&
+            Owner?.UseInclusiveWorldRiseProbes == true ? STEP_SIZE : 0;
+        // Extend the top away from the lower side sample, which already includes its last pixel.
+        FixedSingle sideTop = box.Mins.Y + headHeight - 1 - riseExtension;
+        LeftCollider = ((box.Left, box.Origin.Y), (0, sideTop), (1, box.Maxs.Y - legsHeight - 1));
+        UpCollider = ((box.Origin.X, box.Top - 1), (box.Mins.X, 0), (box.Maxs.X + riseExtension, 1));
+        RightCollider = ((box.Right + 1, box.Origin.Y), (-1, sideTop), (0, box.Maxs.Y - legsHeight - 1));
         // Native floor checks sample both endpoints, including +halfWidth.
         // A half-open box otherwise misses that final pixel at a platform's left edge.
         FixedSingle floorRightExtension = checkCollisionWithWorld && Owner?.UseInclusiveWorldFloorProbes == true ? STEP_SIZE : 0;

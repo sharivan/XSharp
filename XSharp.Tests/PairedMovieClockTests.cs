@@ -93,6 +93,89 @@ public sealed class PairedMovieClockTests
             Assert.Throws<InvalidDataException>(Read);
     }
 
+    [BizHawkCaptureTheory("XSHARP_TEST_X2_STAG_SCENE")]
+    [InlineData(3487, new[] { 216, 254, 763, 768, 1276, 1323, 1328, 2041, 2616 })]
+    public void StagPairedClockAcceptsTheHudAcknowledgementDuringTheHeldPass(int inputs, int[] holds)
+    {
+        string scene = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_STAG_SCENE")!;
+        if (Directory.Exists(scene))
+            scene = Path.Combine(scene, "scene-memory.bin");
+        var folder = Path.GetDirectoryName(Path.GetFullPath(scene))!;
+        var movie = Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
+        Assert.Equal(inputs, movie.FrameCount);
+        using var stream = File.OpenRead(scene);
+        var clock = PairedMovieClock.Read(movie, stream);
+        Assert.Equal(0, clock.ScriptedInputs);
+        Assert.Equal(holds.Length, clock.HoldCount);
+        Assert.Equal(holds, Enumerable.Range(1, inputs).Where(clock.IsHeld));
+    }
+
+    private static byte[] X2HudHold(byte mode = 0, byte life = 18)
+    {
+        // Stag 1275..1276. Slot zero returns from the HUD with a
+        // one-pass delay. $09FF clears only its redraw request.
+        var bytes = Samples();
+        bytes[Size + 0x30] = 3;
+        bytes[2 * Size + 0x30] = 2;
+        bytes[2 * Size + 0x31] = 1;
+        bytes[2 * Size + 0x9CE] = 0;
+        bytes[Size + 0xE4] = 16;
+        bytes[Size + 0xE6] = bytes[2 * Size + 0xE6] = 4;
+        bytes[Size + 0x1F22] = bytes[2 * Size + 0x1F22] = mode;
+        bytes[Size + 0x1FD1] = bytes[2 * Size + 0x1FD1] = 18;
+        bytes[Size + 0x9FF] = (byte)(life | 0x80);
+        bytes[2 * Size + 0x9FF] = life;
+        return bytes;
+    }
+
+    [Theory]
+    [InlineData(0, 18)]
+    [InlineData(2, 7)]
+    public void OnlyX2CanAcknowledgeAnUnchangedLifeCountWhileTheHudFinishes(byte mode, byte life)
+    {
+        var bytes = X2HudHold(mode, life);
+        using var stream = new MemoryStream(bytes);
+        var clock = PairedMovieClock.Read(Movie(), bytes[..Size], stream, OriginalGame.X2);
+        Assert.Equal(1, clock.HoldCount);
+        Assert.True(clock.IsHeld(2));
+        stream.Position = 0;
+        Assert.Throws<InvalidDataException>(() =>
+            PairedMovieClock.Read(Movie(), bytes[..Size], stream, OriginalGame.X3));
+    }
+
+    [Theory]
+    [InlineData(Size + 0x30, 2)]
+    [InlineData(2 * Size + 0x31, 0)]
+    [InlineData(Size + 0xA0, 16)]
+    [InlineData(Size + 0xE4, 0)]
+    [InlineData(2 * Size + 0xE4, 16)]
+    [InlineData(Size + 0x9CE, 0)]
+    [InlineData(2 * Size + 0x9CE, 255)]
+    [InlineData(2 * Size + 0x9FF, 17)]
+    [InlineData(2 * Size + 0x9DD, 1)]
+    [InlineData(2 * Size + 0xD18, 1)]
+    [InlineData(2 * Size + 0x1F22, 4)]
+    [InlineData(2 * Size + 0x1FD1, 17)]
+    public void X2HudAcknowledgementCannotHideAChangedActorOrAnUnfinishedPass(int offset, byte value)
+    {
+        var bytes = X2HudHold();
+        bytes[offset] = value;
+        using var stream = new MemoryStream(bytes);
+        Assert.Throws<InvalidDataException>(() =>
+            PairedMovieClock.Read(Movie(), bytes[..Size], stream, OriginalGame.X2));
+    }
+
+    [Fact]
+    public void X2HudCannotSetANewMarkerDuringAHold()
+    {
+        var bytes = X2HudHold();
+        bytes[Size + 0x9FF] = 18;
+        bytes[2 * Size + 0x9FF] = 0x92;
+        using var stream = new MemoryStream(bytes);
+        Assert.Throws<InvalidDataException>(() =>
+            PairedMovieClock.Read(Movie(), bytes[..Size], stream, OriginalGame.X2));
+    }
+
     [Fact]
     public void ScriptedPadDoesNotReplacePhysicalButtonsOrExcuseMismatchedInputOnExit()
     {

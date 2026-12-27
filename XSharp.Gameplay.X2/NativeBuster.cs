@@ -62,7 +62,8 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
         control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT,
-            slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.RequestedPhysicsOrigin, PoseIndex, Direction == Direction.RIGHT)));
+            slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.RequestedPhysicsOrigin, PoseIndex, Direction == Direction.RIGHT)),
+            WeaponId == 3 ? SnesObjectPoolController.X2BusterSlotVelocity(this) : null);
         Sync();
         Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2,
             WeaponId is 0 or 6 ? (byte) 1 : WeaponId == 1 ? (byte) 4 : (byte) 5,
@@ -135,5 +136,13 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         Engine.Entities.OfType<PlayerWeaponController>().Single().Release(this);
         PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3);
         base.OnDeath();
+    }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        if (victim is Enemy && victim.Health == 0 && SnesObjectPoolController.HasX2PlayerWeaponSlot(this) &&
+            control.ConfirmDepletion())
+            Damage = Engine.PlayerBuster.GetDamage(BusterKind, IsDashBuster);
+        base.OnHurt(victim, damage);
     }
 }

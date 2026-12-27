@@ -21,6 +21,8 @@ public sealed class LadderYadder : ContentEnemy
     public override bool InitializeInCurrentUpdate => true;
     protected override bool UseX1StandardBusterDamage => true;
     protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.CurrentGame == OriginalGame.X1 && Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
     private long initializedFrame;
     private int age;
     public override int ControllerAge => age;
@@ -55,9 +57,14 @@ public sealed class LadderYadder : ContentEnemy
         { Kill(); return; }
         // 87:AA16 reads facing from the previous attributes before phase dispatch.
         bool right = OriginalControl.Right;
-        if (Engine.FrameCounter != initializedFrame)
+        bool active = Engine.FrameCounter != initializedFrame;
+        if (active)
             OriginalControl.Advance(ReadTerrain);
         Sync(right);
+        // $87:AA22..AA31 checks the weapon against the moved body only
+        // when the new animation flags permit it. Initialization returns early.
+        if (active && OwnsWeaponCollisionPass && OriginalControl.Interactive)
+            CheckOriginalWeapons();
     }
 
     private void Sync(bool right)

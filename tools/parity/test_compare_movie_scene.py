@@ -267,6 +267,34 @@ class SceneComparisonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'identity'):
                     self.compare()
 
+    def test_repeated_entity_key_reuses_only_its_parsed_numbers(self):
+        # The same textual key can belong to unrelated actors in another movie.
+        scene._entity_parts.cache_clear()
+        self.addCleanup(scene._entity_parts.cache_clear)
+        self.compare()
+        before = scene._entity_parts.cache_info()
+        for row in self.rows:
+            row['entities']['entity:2:1']['type'] = 'NewMovieActor'
+        self.write()
+        self.assertEqual(self.compare()['actorComparison']['states'], 3)
+        after = scene._entity_parts.cache_info()
+        self.assertGreater(after.hits, before.hits)
+        self.assertEqual(after.misses, before.misses)
+        self.assertIsNotNone(after.maxsize)
+        self.rows[1]['entities']['entity:2:1']['type'] = 'UnannouncedReplacement'
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'identity at frame 1'):
+            self.compare()
+
+    def test_integer_vectors_preserve_exact_types_and_lengths(self):
+        for length in (0, 1, 2, 3, 4):
+            for value in (None, (), (0, 1), [], [1], [-1, 0], [1, True], [False, 2],
+                          [None, 3], [2, 0.0], [1, 2, 3], [1, 2, 3, 4], [1, 2, 3, False]):
+                with self.subTest(length=length, value=value):
+                    expected = isinstance(value, list) and len(value) == length and all(
+                        type(n) is int for n in value)
+                    self.assertIs(scene.vector(value, length), expected)
+
     def test_reused_index_can_change_type_with_a_new_generation(self):
         for row in self.rows[1:]:
             actors = row['entities']

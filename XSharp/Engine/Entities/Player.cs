@@ -1065,6 +1065,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected internal override bool UseInclusiveWorldFloorProbes => Physics.UseInclusiveWorldFloorProbes;
 
+    // $08:CE7F tests Y - 10 before $08:CD95 checks the head at Y - 18.
+    protected internal override bool UseInclusiveWorldRiseProbes =>
+        Physics is MegaManX2PhysicsProfile && Velocity.Y < 0;
+
     private bool UsesDeferredWorldCeilingContact => DeferPlayerCeiling(null);
 
     private bool DeferPlayerCeiling(SpriteCollider sweep) =>
@@ -1487,7 +1491,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (PressingLeft && TakingDamageFrameCounter >= 4)
+            if (!UsesX1RecoilScript && PressingLeft && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X < 0)
@@ -1521,7 +1525,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (PressingRight && TakingDamageFrameCounter >= 4)
+            if (!UsesX1RecoilScript && PressingRight && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X > 0)
@@ -2553,7 +2557,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (TakingDamage)
                 {
                     TakingDamageFrameCounter++;
-                    if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter))
+                    if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
+                        X1RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
                 }
                 else
@@ -4548,6 +4553,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
+        Direction recoilWall = X1RecoilWallSide;
         Direction wall = Physics.UseOriginalWallSlideTiming
             ? PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ? Direction.LEFT :
                 PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
@@ -4599,6 +4605,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
         ResolveWorldCeilingPenetration();
+        if (recoilWall != Direction.NONE && TakingDamage)
+        {
+            FinishX1RecoilAtWall(recoilWall);
+            return;
+        }
         if (Physics.UseOriginalWallSlideTiming && WallSliding)
             ResolveWallSlideFloorSnap();
         RememberGodRecoveryGround();
@@ -4655,10 +4666,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         // Both axes have moved. A lateral step can place the head inside a ledge after the vertical sweep.
         // X2 $08:D0DE..D0EC pushes integer Y out while preserving the movement-produced fractional byte.
-        Box box = CollisionBox.TruncateOrigin();
-        // Native collision probes use unshifted level pixels. Convert the head
-        // sample into the engine terrain's WORLD_OFFSET before querying geometry.
-        Box head = new Box((box.Origin.X, box.Top) + WORLD_OFFSET, (box.Mins.X, 0), (box.Maxs.X, 1));
+        // The world probe starts at the integrated head plus WORLD_OFFSET (0, -1).
+        // Keep the same endpoints for penetration and the subsequent spike check.
+        Box head = WorldCollider.UpCollider;
         int push = 0;
         while (push < MAP_SIZE && Engine.World.GetCollisionFlags(head, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
                    true, false).CanBlockTheMove(Direction.UP))

@@ -20,7 +20,22 @@ public partial class CommonEnemyIntegrationTests
         var actor = Spawn(typeof(Morgun));
         actor.Direction = facing;
         Vector start = actor.Origin;
-        StepMorgun(actor); // $02:B9C4 selects the walk without integrating yet.
+
+        // Stag Final Climb 222..224. On the first enemy visit the main
+        // controller has already drawn 1996. $02:B952..B976 returns
+        // without a second draw, even though the actor now owns a slot.
+        engine.RNG.UpdateSeed(1996);
+        StepMorgun(actor);
+        Assert.Equal(1, actor.ControllerAge);
+        Assert.Equal((ushort)1996, engine.RNG.Value);
+        Assert.Equal(start, actor.Origin);
+
+        // The next main update draws 6115, then Morgun alone advances
+        // the seed to 18218 at $02:BC0F. Walking starts one visit later.
+        Assert.Equal((ushort)6115, engine.RNG.NextValue());
+        StepMorgun(actor);
+        Assert.Equal(2, actor.ControllerAge);
+        Assert.Equal((ushort)18218, engine.RNG.Value);
         Assert.Equal(start, actor.Origin);
         Assert.Equal(0, actor.CurrentAnimation.CurrentFrame);
 

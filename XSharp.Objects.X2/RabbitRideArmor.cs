@@ -3,6 +3,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
@@ -397,6 +398,37 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         fistPool?.Target?.Pool.WriteRetainedByte(Index, 0x30, 1);
     }
 
+    // The optional enemy module can join the $08:D79A scan for its own
+    // reserved receivers. A free record can contain old data, so require
+    // live owners of both weapons and use the buster controller's CanHit.
+    public ushort? DeferredBusterSlot(Enemy receiver, Weapon shot) =>
+        Alive && !MarkedToRemove && PunchActive && Engine.Player == Rider &&
+        Engine.UpdatePlayerPhysicsBeforeActors && !Engine.Paused && !Engine.FreezingSprites &&
+        shot.Alive && !shot.MarkedToRemove && shot.Shooter == Rider &&
+        (shot is BusterWeapon || !shot.CheckTouchingEntities) &&
+        shot is INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2,
+            NativeWeaponIndex: 0 or 1 or 3 or 6 } &&
+        fistPool?.Target?.Pool is { UsesNativeSlots: true } pool && pool.TryGetOwnedSlot(Index, out _) &&
+        pool.TryGetOwnedSlot(shot.Index, out var slot) && OriginalSlot(Engine)?.ReceiverOrder(receiver) is < int.MaxValue
+            ? slot.Address : null;
+
+    // $08:D7AC..D7CE selects the first eligible overlap, even if its
+    // response byte is zero. A missed or inhibited fist imposes no limit.
+    private static Weapon? FirstBuster(Enemy enemy, int before)
+    {
+        if (enemy is not IX2BusterTarget target)
+            return null;
+        Weapon? first = null;
+        foreach (var shot in Engine.Entities.OfType<Weapon>())
+        {
+            if (target.DeferredBusterSlot(shot) is not ushort address || address >= before || !shot.CanHit(enemy))
+                continue;
+            first = shot;
+            before = address;
+        }
+        return first;
+    }
+
     private void ResolveCombat()
     {
         bool attacking = PunchActive && !punchInhibited;
@@ -410,14 +442,26 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         // $00:D1C1 visits type-three records by ascending address. Keep
         // the original enumeration order for actors without a native slot.
         var candidates = Engine.Entities.OfType<Enemy>();
+        int? fistAddress = null;
         if (attacking && OriginalSlot(Engine) is { } slots)
+        {
+            if (fistPool?.Target?.Pool is { } weapons && weapons.TryGetOwnedSlot(Index, out var fist))
+                fistAddress = fist.Address;
             candidates = candidates.Where(enemy => enemy.Alive && !enemy.MarkedToRemove && enemy.Health > 0)
                 .OrderBy(slots.ReceiverOrder);
+        }
         foreach (var enemy in candidates)
         {
             if (!enemy.Alive || enemy.MarkedToRemove || enemy.Health <= 0)
                 continue;
-            if (attacking && TouchesPart(punch, enemy))
+            bool overlaps = attacking && TouchesPart(punch, enemy);
+            if (fistAddress is int address && FirstBuster(enemy, overlaps ? address : int.MaxValue) is { } shot)
+            {
+                shot.Hit(enemy);
+                if (!enemy.Alive || enemy.MarkedToRemove || enemy.Health <= 0)
+                    continue;
+            }
+            else if (overlaps)
             {
                 var before = enemy.Health;
                 Hurt(enemy, Control.PunchDamage);
@@ -435,7 +479,9 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
                     continue;
             }
             ResolveBodyContact(enemy, body);
-            if (Invincible && !attacking)
+            // A surviving punch may inhibit only itself. A later receiver
+            // can still select a buster after the hull became invincible.
+            if (Invincible && !attacking && !fistAddress.HasValue)
                 break;
         }
     }

@@ -51,6 +51,37 @@ public sealed partial class SnesObjectPoolController : Entity
         return true;
     }
 
+    // $00:DB02 chooses a record before the arm actor exists. Use this
+    // controller's own index only during synchronous factory initialization.
+    // Never predict the new entity's index or reserve a second record.
+    internal T TryCreateX2ArmPart<T>(object initParams) where T : Weapons.BusterWeapon, new()
+    {
+        if (!Pool.UsesNativeSlots || Pool.TryGetOwnedSlot(Index, out _) || !Pool.TryAllocate(Index, out var slot))
+            return null;
+        bool transferred = false;
+        try
+        {
+            if (!Engine.Entities.TryCreate<T>(out var created, initParams))
+                return null;
+            var part = created.Target;
+            if (!Pool.TryTransferOwner(Index, part.Index))
+            {
+                // Never spawn or notify the player about an unowned actor.
+                Engine.Entities.Remove(part);
+                return null;
+            }
+            transferred = true;
+            part.DeathEvent += ReleaseSlot;
+            part.Origin = slot.ApplyFractions(part.Origin);
+            return part;
+        }
+        finally
+        {
+            if (!transferred)
+                Pool.ReleaseController(Index);
+        }
+    }
+
     internal Vector RetainedVelocity(Entity actor) => new(
         XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Pool.ReadRetainedWord(actor.Index, 26)),
         XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Pool.ReadRetainedWord(actor.Index, 28)));
@@ -111,6 +142,9 @@ public sealed partial class SnesObjectPoolController : Entity
         actor.DeathEvent -= ReleaseSlot;
         if (actor.CameraEventSlotAddress >= StartAddress && actor.CameraEventSlotAddress < StartAddress + SlotSize * Capacity)
             actor.CameraEventSlotAddress = 0;
+        if (addressSpace == OriginalGame.X2 && StartAddress == 0x10D8 && actor is Weapons.BusterWeapon buster &&
+            TryReleaseX2BusterSlot(buster))
+            return;
         // X1's stage objects and recovery items share $1628. The next
         // occupant can expose both old speeds until its launch update.
         bool stageMotion = StartAddress == 0x1628 && SlotSize == 48 && Engine.CurrentGame == OriginalGame.X1 &&
@@ -244,5 +278,42 @@ public sealed partial class SnesObjectPoolController : Entity
         controller.Pool = validated;
         controller.Spawn();
         return controller;
+    }
+
+    /// <summary>Check a live X2 player weapon without creating a pool.
+    /// X3 uses the same addresses in a separate address space.</summary>
+    public static bool HasX2PlayerWeaponSlot(Weapons.Weapon shot) => X2PlayerWeaponOwner(shot) != null;
+
+    private static SnesObjectPoolController X2PlayerWeaponOwner(Weapons.Weapon shot)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2 ||
+            Engine.Player == null || shot.Shooter != Engine.Player ||
+            shot is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 })
+            return null;
+        for (var e = Engine.Entities.FirstEntity; e != null; e = e.next)
+            if (e is SnesObjectPoolController { addressSpace: OriginalGame.X2,
+                StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots && slots.Pool.TryGetOwnedSlot(shot.Index, out _))
+                return slots;
+        return null;
+    }
+
+    public static Vector? X2BusterSlotVelocity(Weapons.Weapon shot) => X2PlayerWeaponOwner(shot)?.RetainedVelocity(shot);
+
+    // The optional native adapter releases explicitly. Core weapons use
+    // DeathEvent. In both cases $00:DB67 leaves the two speed words intact.
+    public static bool TryReleaseX2BusterSlot(Weapons.Weapon shot)
+    {
+        if (X2PlayerWeaponOwner(shot) is not { } slots)
+            return false;
+        if (!shot.Alive)
+        {
+            // A canceled reservation never ran gun placement or setup.
+            slots.Pool.ReleaseController(shot.Index);
+            return true;
+        }
+        slots.Pool.WriteRetainedWord(shot.Index, 0x1A, unchecked((ushort)(shot.Velocity.X.RawValue >> 8)));
+        slots.Pool.WriteRetainedWord(shot.Index, 0x1C, unchecked((ushort)(-shot.Velocity.Y.RawValue >> 8)));
+        slots.Pool.Release(shot.Index, shot.Origin);
+        return true;
     }
 }

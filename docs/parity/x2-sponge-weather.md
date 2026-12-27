@@ -64,14 +64,36 @@ publishing when the queue history cannot be reconstructed. The bridge,
 high-weather actions, weapon requests and graphical effects are outside this
 subset.
 
+### Timing inputs from the low-band history
+
+[The controller](../../XSharp.Gameplay.X2/WeatherSelectionController.cs)
+can supply the [weather timing entry](x2-graphics-interrupt-clock.md#outgoing-weather-fade-and-clear-successor)
+from the active owner before its next ordinary visit. A new owner seeds
+the refresh word with one at `$F73F`. A steady low-WRAM import has no such
+word. Unknown time stays unknown until a region change reaches `$FD9B`.
+This stores 600 even for a duplicate request. The next ordinary visits
+decrement once each, reloading at expiry. Named snapshots retain this
+history. The positional format keeps its existing fields and cannot
+supply the added timing evidence.
+
+For low codes the selected head changes before the outgoing phase.
+A new request during a busy transition can replace the pending tail.
+It leaves the selected head in place. The gate is two on entry, one
+on exit and zero after either unlock. Action two starts its
+[row timer](native-code/x2/x2-service-07fe93.md) at three and spends
+one tick on the loading visit. It reloads five at expiry and flips
+the page on each row update. Disabling preserves both controls. Loading
+the clear successor resets the page.
+
 The [body dispatcher](native-code/x2/x2-actor-croaker-hopper.md) samples the
 scene byte at admission and at later decisions. Explicit scenario overrides
 take precedence. The hopper keeps its current attack through a weather change.
 The opening route sees only volley and departure decisions. The single hop
 and both parts of the double hop have separate source-based marker tests.
 
-X2WeatherTransitionTests checks all six recorded weather bytes at every
-observation by digest, including the original repeated samples. This isolated
+X2WeatherTransitionTests checks all six recorded weather bytes and a
+second digest of the page and both row timer bytes at every observation,
+including the original repeated samples. This isolated
 check supplies the initial phase, logic cadence and region changes. The
 controller in gameplay receives no future recording observations.
 BasicMovementsCroakerFinishesTheVolleyBeforeTakingTheNewWeatherDecision
@@ -88,8 +110,8 @@ python -B tools/parity/verify_x2_sponge_weather.py --movie "$env:ProgramFiles/Bi
 ~~~
 
 The verifier checks the movie identity, both file digests, the steady
-initial state, clock and region changes, all six projected bytes and the
-body decisions. It expects 6,843 states, nine region observations including
+initial state, clock and region changes, both projections and the body
+decisions. It expects 6,843 states, nine region observations including
 the initial one, seven held logic updates and 13 decisions. The two
 surrounding weather samples must agree for each decision. A change in both
 pools on the same update would require finer evidence.

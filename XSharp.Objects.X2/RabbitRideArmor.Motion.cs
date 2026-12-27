@@ -73,6 +73,28 @@ public sealed partial class RabbitRideArmor : IPlayerUpdateObserver
     protected override bool UseInclusiveWorldFloorProbes => true;
     protected override bool UseThreePointWorldFloorProbes => true;
 
+    // $08:CD75 resolves sides before $08:CE12 tests the new center.
+    // A geometric sweep on a slope would change both subpixel bytes.
+    protected override bool ResolveFloorAfterHorizontalSweep => Control.MoveThisFrame && Control.MovementY == 0;
+
+    protected override CollisionFlags GetHorizontalCollisionIgnoreFlags(SpriteCollider collider) =>
+        collider == worldCollider ? CollisionFlags.SLOPE : base.GetHorizontalCollisionIgnoreFlags(collider);
+
+    protected override bool TryGetSlopeMotion(SpriteCollider collider, FixedSingle dx, out Vector motion)
+    {
+        motion = (dx, 0);
+        if (collider != worldCollider || !ResolveFloorAfterHorizontalSweep)
+            return false;
+
+        int reach = collider.Underwater ? 6 : 4;
+        bool ramp = TrySampleSlope(collider, dx, out var material, out var correction, reach);
+        if (!ramp && (!material.IsSolidBlock() || correction.Abs > reach))
+            return false;
+
+        motion = (dx, correction);
+        return true;
+    }
+
     public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN ||
         base.Landed && (Phase != RabbitRideArmorState.Falling || WasLanded ||
             !CheckCollisionWithWorld || !WorldCollider.LandedOnBlock ||
