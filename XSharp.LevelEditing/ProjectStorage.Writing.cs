@@ -16,7 +16,7 @@ public static partial class ProjectStorage
             throw new InvalidDataException("The saved level project would exceed the 64 MiB load limit.");
     }
 
-    private static byte[] Fingerprint(string path)
+    internal static byte[] Fingerprint(string path)
     {
         using var stream = File.OpenRead(path);
         return SHA256.HashData(stream);
@@ -27,7 +27,8 @@ public static partial class ProjectStorage
     internal static Dictionary<string, byte[]> SourceVersions(LevelProject project, string path, IReadOnlyDictionary<string, byte[]> assets)
     {
         var versions = new Dictionary<string, byte[]>(Paths);
-        if (File.Exists(path)) versions[path] = Fingerprint(path);
+        if (project.SourceManifest is { } source && Paths.Equals(source.Path, path)) versions[path] = source.Version;
+        else if (File.Exists(path)) versions[path] = Fingerprint(path);
         foreach (var asset in project.Assets)
             if (assets.TryGetValue(asset.Entry, out var data))
                 versions[AssetPath(path, asset)] = SHA256.HashData(data);
@@ -76,8 +77,9 @@ public static partial class ProjectStorage
         long size = 0;
         foreach (var asset in copy.Assets)
             StageLocalAsset(batch, path, asset, assets[asset.Entry], ref size);
-        batch.Stage(path, false, stream => WriteProject(stream, copy));
+        var version = batch.Stage(path, false, stream => WriteProject(stream, copy));
         batch.Commit();
+        project.SourceManifest = (path, version);
         project.Assets = copy.Assets;
     }
 
@@ -103,6 +105,7 @@ public static partial class ProjectStorage
         var protectedPaths = new HashSet<string>(versions.Keys, Paths) { source };
         var replaceable = new HashSet<string>(Paths);
         bool replaceProject = File.Exists(path);
+        byte[]? manifestVersion = null;
         if (copy)
         {
             foreach (var asset in project.Assets)
@@ -114,10 +117,17 @@ public static partial class ProjectStorage
             if (protectedPaths.Contains(path))
                 throw new IOException("Save As cannot overwrite a source asset.");
             if (replaceProject)
-                foreach (var asset in Load(path).Assets)
-                    replaceable.Add(AssetPath(path, asset));
+            {
+                var previous = Load(path);
+                manifestVersion = previous.SourceManifest!.Value.Version;
+                foreach (var asset in previous.Assets) replaceable.Add(AssetPath(path, asset));
+            }
         }
-        else if (replaceProject) RequireUnchanged(path, Fingerprint(path));
+        else if (replaceProject)
+        {
+            manifestVersion = Fingerprint(path);
+            RequireUnchanged(path, manifestVersion);
+        }
 
         void RequireUnchanged(string target, byte[] current)
         {
@@ -138,23 +148,21 @@ public static partial class ProjectStorage
             bool exists = File.Exists(target);
             if (copy && exists && !replaceable.Contains(target))
                 throw new IOException($"Save As would overwrite an unrelated file at '{target}'. Choose a different project name.");
-            byte[] next = SHA256.HashData(bytes);
-            result[target] = next;
-            if (exists)
+            byte[]? current = exists ? Fingerprint(target) : null;
+            if (current != null)
             {
-                byte[] current = Fingerprint(target);
-                if (current.AsSpan().SequenceEqual(next)) continue;
+                if (current.AsSpan().SequenceEqual(SHA256.HashData(bytes)))
+                {
+                    result[target] = current;
+                    continue;
+                }
                 if (!copy) RequireUnchanged(target, current);
             }
-            batch.Stage(target, exists, stream => stream.Write(bytes));
+            result[target] = batch.Stage(target, exists, stream => stream.Write(bytes), current);
         }
-        batch.Stage(path, replaceProject, stream =>
-        {
-            WriteProject(stream, output);
-            stream.Position = 0;
-            result[path] = SHA256.HashData(stream);
-        });
+        result[path] = batch.Stage(path, replaceProject, stream => WriteProject(stream, output), manifestVersion);
         batch.Commit();
+        project.SourceManifest = (path, result[path]);
         if (copy)
             for (int i = 0; i < project.Assets.Count; i++)
                 project.Assets[i].File = output.Assets[i].File;

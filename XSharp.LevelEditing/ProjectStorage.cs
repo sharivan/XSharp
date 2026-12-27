@@ -23,12 +23,19 @@ public static partial class ProjectStorage
             throw new InvalidDataException("Level project is too large.");
         var project = JsonSerializer.Deserialize<LevelProject>(file, LevelProject.JsonOptions) ?? throw new InvalidDataException("Empty level project.");
         project.Validate();
+        file.Position = 0;
+        project.SourceManifest = (file.Name, SHA256.HashData(file));
         return project;
     }
     public static void Save(LevelProject project, string path)
     {
         project.Validate();
-        AtomicWrite(path, stream => WriteProject(stream, project));
+        path = Path.GetFullPath(path);
+        var previous = project.SourceManifest is { } source && Paths.Equals(path, source.Path) ? source.Version : null;
+        using var batch = new ProjectWriteBatch();
+        var version = batch.Stage(path, File.Exists(path), stream => WriteProject(stream, project), previous);
+        batch.Commit();
+        project.SourceManifest = (path, version);
     }
     public static string AssetPath(string projectFile, ProjectAsset asset)
     {

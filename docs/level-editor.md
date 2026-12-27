@@ -62,6 +62,16 @@ the runtime output. Building never overwrites the source project or referenced
 assets. The compiler writes layer visibility, priority-plane visibility and
 opacity to the package. The editor's `Lock` setting protects tile edits only.
 
+### Concurrent saves
+
+The editor records the version of the manifest it actually read. Before
+publishing a batch it checks the staged bytes and the version of each target
+it replaces. It also checks the displaced file after each replacement. An
+I/O failure rolls back earlier writes in reverse order. When a published
+file has changed again, recovery leaves that version in place and reports
+the available backup path. These checks cover errors returned during a save.
+An abrupt process exit or power loss can still interrupt a multi-file save.
+
 ## Editing commands
 
 `MapDocument` provides pencil/line/rectangle/flood fill, bounded stamp copy/paste,

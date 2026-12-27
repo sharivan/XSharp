@@ -168,6 +168,118 @@ public sealed class ProjectStorageTests : IDisposable
     }
 
     [Fact]
+    public void OpeningAssetsCannotAdoptANewerManifestAsTheVersionOfAnOlderSnapshot()
+    {
+        var other = New();
+        var loaded = ProjectStorage.Load(Source);
+        // The editor resolves classes and reads external assets between parsing
+        // the manifest and recording the versions for the open document.
+        other.Paint("ForegroundLayout", 0, 0, 2);
+        other.Save();
+        byte[] newer = File.ReadAllBytes(Source);
+        var mine = new MapDocument(loaded, Source);
+        mine.UpdateJsonAsset(Palette, node => node["editor"] = true);
+
+        Assert.Throws<IOException>(() => mine.Save());
+        Assert.Equal(newer, File.ReadAllBytes(Source));
+        Assert.Equal(other.Assets[Palette], File.ReadAllBytes(PalettePath(mine)));
+        Assert.True(mine.Dirty);
+        Assert.True(mine.CanUndo);
+        mine.Save(Copy);
+        Assert.False(mine.Dirty);
+        Assert.Equal(mine.Assets[Palette], MapDocument.Open(Copy).Assets[Palette]);
+        Assert.Equal(newer, File.ReadAllBytes(Source));
+    }
+
+    [Fact]
+    public void AReplacementEditedAfterStagingSurvivesAndEarlierPublicationsRollBack()
+    {
+        var document = New();
+        string palette = PalettePath(document), added = PathFor("added.lua");
+        byte[] originalPalette = File.ReadAllBytes(palette), manifest = File.ReadAllBytes(Source);
+        var timestamp = File.GetLastWriteTimeUtc(Source);
+        byte[] concurrent;
+        using (var batch = new ProjectWriteBatch())
+        {
+            batch.Stage(palette, true, stream => stream.Write("staged"u8));
+            batch.Stage(added, false, stream => stream.Write("return 1"u8));
+            batch.Stage(Source, true, stream => stream.Write(manifest));
+            var other = ProjectStorage.Load(Source);
+            other.Name = "New label";
+            ProjectStorage.Save(other, Source);
+            File.SetLastWriteTimeUtc(Source, timestamp);
+            concurrent = File.ReadAllBytes(Source);
+            Assert.Equal(manifest.Length, concurrent.Length);
+            Assert.False(manifest.SequenceEqual(concurrent));
+            Assert.Throws<IOException>(batch.Commit);
+        }
+        Assert.Equal(concurrent, File.ReadAllBytes(Source));
+        Assert.Equal(originalPalette, File.ReadAllBytes(palette));
+        Assert.False(File.Exists(added));
+        Assert.Empty(Directory.EnumerateFiles(root, "*.tmp", SearchOption.AllDirectories));
+        Assert.Empty(Directory.EnumerateFiles(root, "*.bak", SearchOption.AllDirectories));
+    }
+
+    private sealed class DuringAssetRead(Dictionary<string, byte[]> source, Action change)
+        : Dictionary<string, byte[]>(source, StringComparer.Ordinal), IReadOnlyDictionary<string, byte[]>
+    {
+        private bool changed;
+        bool IReadOnlyDictionary<string, byte[]>.TryGetValue(string key,
+            [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte[] value)
+        {
+            if (!changed)
+            {
+                changed = true;
+                change();
+            }
+            return TryGetValue(key, out value);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AConcurrentSaveDuringAssetPreparationCannotReplaceTheValidatedManifest(bool saveAs)
+    {
+        var document = New();
+        if (saveAs) MapDocument.Open(Source).Save(Copy);
+        string target = saveAs ? Copy : Source;
+        var other = MapDocument.Open(target);
+        other.Paint("ForegroundLayout", 0, 0, 2);
+        var versions = ProjectStorage.SourceVersions(document.Project, Source, document.Assets);
+        document.UpdateJsonAsset(Palette, node => node["editor"] = true);
+        var assets = new DuringAssetRead(document.Assets, () => other.Save());
+
+        Assert.Throws<IOException>(() => ProjectStorage.SaveDocument(document.Project, Source, target, assets, versions));
+        Assert.False(other.Dirty);
+        Assert.True(document.Dirty);
+        Assert.Equal(Source, document.FilePath);
+        var reopened = MapDocument.Open(target);
+        Assert.Equal(2, reopened.Project.Layers[0].Cells[0]);
+        Assert.Equal(other.Assets[Palette], reopened.Assets[Palette]);
+    }
+
+    [Fact]
+    public void ATruncatedStagedManifestCannotReplaceTheProjectOrLeaveAPublishedAsset()
+    {
+        var document = New();
+        string palette = PalettePath(document);
+        byte[] originalPalette = File.ReadAllBytes(palette), manifest = File.ReadAllBytes(Source);
+        using (var batch = new ProjectWriteBatch())
+        {
+            batch.Stage(palette, true, stream => stream.Write("staged"u8));
+            batch.Stage(Source, true, stream => stream.Write(manifest));
+            string pending = Assert.Single(Directory.EnumerateFiles(root, "*.tmp", SearchOption.TopDirectoryOnly));
+            using (var file = File.OpenWrite(pending)) file.SetLength(12);
+            Assert.Throws<IOException>(batch.Commit);
+        }
+        Assert.Equal(manifest, File.ReadAllBytes(Source));
+        Assert.Equal(originalPalette, File.ReadAllBytes(palette));
+        Assert.Empty(Directory.EnumerateFiles(root, "*.tmp", SearchOption.AllDirectories));
+        Assert.Empty(Directory.EnumerateFiles(root, "*.bak", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public void MissingReferencedSourceCannotSilentlyDisappearFromTheLastGoodBuild()
     {
         var document = New();
