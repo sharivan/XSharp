@@ -43,6 +43,7 @@ internal sealed partial class MapCanvas
     {
         CancelPendingSelectionGesture();
         ResetEntityPick();
+        PruneEntitySelection();
         if (!CanSelectTiles) ClearTileSelection();
     }
 

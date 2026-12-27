@@ -531,6 +531,12 @@ public partial class LevelEditorForm : Form
             return;
         if (!canvas.CanSelectEntities || Selected is not { } source || document == null)
             return;
+        if (canvas.EntitySelectionCount > 1)
+        {
+            var copies = document.DuplicateEntities(canvas.SelectedEntityIds, canvasPosition.X, canvasPosition.Y);
+            canvas.SelectEntities(copies);
+            return;
+        }
         var clone = LevelProject.Clone(source);
         clone.Id = Guid.NewGuid();
         clone.MoveTo(canvasPosition.X, canvasPosition.Y);
@@ -557,7 +563,8 @@ public partial class LevelEditorForm : Form
         if (Selected is { } entity && document != null)
         {
             if (!canvas.CanSelectEntities) return;
-            document.RemoveEntity(entity.Id);
+            if (canvas.EntitySelectionCount > 1) document.RemoveEntities(canvas.SelectedEntityIds);
+            else document.RemoveEntity(entity.Id);
             SelectEntity(null);
         }
         else

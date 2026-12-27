@@ -214,5 +214,6 @@ public partial class LevelEditorForm
             "Undo failed to cancel an entity resize preview.");
         RunSelectionEdgeSmoke(form, front.Id, middle.Id, back.Id, trigger.Id);
         RunPointerSmoke(form, front.Id);
+        RunEntityGroupSmoke(form, front.Id, middle.Id, back.Id, trigger.Id);
     }
 }

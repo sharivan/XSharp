@@ -75,6 +75,9 @@ the root.
 Logical entities use editor icons. Actors with artwork show sprite previews.
 **View > Trigger bounds** shows activation areas and directional splitter
 lines. Click the same spot repeatedly without dragging to cycle overlaps.
+Use **Shift+click** to select several entities, including stacked ones. Drag any
+selected entity to move them together. **Ctrl+D** copies the group at the pointer
+and **Delete** removes it. **Ctrl+Z** undoes the operation in one step.
 Drag a marker in eight-pixel steps or hold **Ctrl** for single pixels.
 Orange handles resize configurable hitboxes. Expand **Editable hitbox** in
 **Properties** for numeric bounds. Bold values flag overrides that differ

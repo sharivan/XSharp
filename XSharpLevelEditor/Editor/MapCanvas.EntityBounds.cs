@@ -10,7 +10,7 @@ internal sealed partial class MapCanvas
     private CameraRegion resizedRegion;
     private int resizeHandle;
     private Point resizeStart;
-    private EditableEntityBounds? SelectedBounds => SelectionTarget != SelectionTarget.Tiles && SelectedEntity.HasValue &&
+    private EditableEntityBounds? SelectedBounds => SelectionTarget != SelectionTarget.Tiles && EntitySelectionCount == 1 &&
         Document?.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity) is { } entity &&
         (TriggerBounds || CameraPreview.TriggerBounds(entity) == null && !IsSplitter(entity))
         ? EditableEntityBounds.Read(entity, EntitySchema?.Invoke(entity)) : null;
