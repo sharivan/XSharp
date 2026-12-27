@@ -26,6 +26,7 @@ public partial class LevelEditorForm
         Command(saveProjectAsItem, () => SaveProject(true));
         Command(buildProjectItem, () => BuildProject());
         Command(runProjectItem, () => RunProject());
+        Command(importAsepriteItem, ImportAseprite);
         Command(undoItem, () => document?.Undo());
         Command(redoItem, () => document?.Redo());
         Command(copyItem, () => canvas.Copy());

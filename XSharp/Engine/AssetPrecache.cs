@@ -84,6 +84,7 @@ public abstract partial class BaseEngine
     {
         preparedEntityAssets.Clear();
         ResetDialogueAssets();
+        ResetLevelSpriteAnimations();
         // Keep shared textures and sounds warm. Only invalidate declarations
         // whose resources are discarded with the level that owned them.
         foreach (var action in precacheActions.Values)

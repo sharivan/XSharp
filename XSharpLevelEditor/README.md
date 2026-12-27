@@ -100,6 +100,11 @@ The runtime diagnoses and isolates a broken output connection once instead of
 stopping the game or flooding its console. Structural project errors are still
 reported when validating/building.
 
+Use **File > Import Aseprite Animation...** to preview animation tags and
+convert a sprite or JSON export to an engine manifest and PNG. The
+[Aseprite import guide](../docs/development/aseprite-import.md) covers project
+attachments, runtime loading and the noninteractive `--import-aseprite` command.
+
 The authoring/compiler API is in `XSharp.LevelEditing`; extraction and batch
 compilation are available through [ROMExporter](../ROMExporter/README.md).
 See the [workflow and current boundaries](../docs/level-editor.md),

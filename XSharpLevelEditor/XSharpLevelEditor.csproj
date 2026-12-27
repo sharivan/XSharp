@@ -26,6 +26,11 @@
     <ProjectReference Include="../XSharp.Objects.X2/XSharp.Objects.X2.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
     <Compile Update="Editor/LevelEditorForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/AsepriteImportForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/AsepriteImportForm.Preview.cs"><DependentUpon>AsepriteImportForm.cs</DependentUpon></Compile>
+    <Compile Update="Editor/AsepriteImportForm.Smoke.cs"><DependentUpon>AsepriteImportForm.cs</DependentUpon></Compile>
+    <Compile Update="Editor/AsepriteImportForm.Designer.cs"><DependentUpon>AsepriteImportForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/AsepriteImportForm.resx"><DependentUpon>AsepriteImportForm.cs</DependentUpon></EmbeddedResource>
     <Compile Update="Editor/MusicPickerForm.cs"><SubType>Form</SubType></Compile>
     <Compile Update="Editor/MusicPickerForm.Bindings.cs"><DependentUpon>MusicPickerForm.cs</DependentUpon></Compile>
     <Compile Update="Editor/MusicPickerForm.Designer.cs"><DependentUpon>MusicPickerForm.cs</DependentUpon></Compile>

@@ -36,6 +36,7 @@ public partial class LevelEditorForm
             form.LoadProject(path);
             Need(form.canvas.Tool == MapTool.Select, "Select is not the initial tool.");
             RunToolboxSmoke(form.catalog, path);
+            AsepriteImportForm.RunSmoke(root);
             RunPanSmoke(form);
             RunEntityPickSmoke(root, form.catalog);
             RunEntityBoundsSmoke(root);

@@ -52,6 +52,7 @@ namespace XSharp.Editor
             recentProjectsMenu = new ToolStripMenuItem();
             importProjectItem = new ToolStripMenuItem();
             importTiledMapItem = new ToolStripMenuItem();
+            importAsepriteItem = new ToolStripMenuItem();
             fileSeparator = new ToolStripSeparator();
             saveProjectItem = new ToolStripMenuItem();
             saveProjectAsItem = new ToolStripMenuItem();
@@ -252,7 +253,7 @@ namespace XSharp.Editor
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new ToolStripItem[] { newProjectItem, openProjectItem, recentProjectsMenu, importProjectItem, importTiledMapItem, fileSeparator, saveProjectItem, saveProjectAsItem, buildProjectItem, runProjectItem });
+            fileMenu.DropDownItems.AddRange(new ToolStripItem[] { newProjectItem, openProjectItem, recentProjectsMenu, importProjectItem, importTiledMapItem, importAsepriteItem, fileSeparator, saveProjectItem, saveProjectAsItem, buildProjectItem, runProjectItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Size = new Size(37, 20);
             fileMenu.Text = "&File";
@@ -288,6 +289,12 @@ namespace XSharp.Editor
             importTiledMapItem.Name = "importTiledMapItem";
             importTiledMapItem.Size = new Size(223, 22);
             importTiledMapItem.Text = "Import &Tiled map...";
+            //
+            // importAsepriteItem
+            //
+            importAsepriteItem.Name = "importAsepriteItem";
+            importAsepriteItem.Size = new Size(223, 22);
+            importAsepriteItem.Text = "Import &Aseprite Animation...";
             //
             // fileSeparator
             //
@@ -1869,6 +1876,7 @@ namespace XSharp.Editor
         private System.Windows.Forms.ToolStripMenuItem recentProjectsMenu;
         private System.Windows.Forms.ToolStripMenuItem importProjectItem;
         private System.Windows.Forms.ToolStripMenuItem importTiledMapItem;
+        private System.Windows.Forms.ToolStripMenuItem importAsepriteItem;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;
         private System.Windows.Forms.ToolStripMenuItem saveProjectItem;
         private System.Windows.Forms.ToolStripMenuItem saveProjectAsItem;

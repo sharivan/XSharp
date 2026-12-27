@@ -9,6 +9,7 @@ public sealed class DesignerSourceTests
 {
     [Theory]
     [InlineData("LevelEditorForm")]
+    [InlineData("AsepriteImportForm")]
     [InlineData("MusicPickerForm")]
     [InlineData("ResourceEditorForm")]
     [InlineData("ResourceBrowserForm")]
