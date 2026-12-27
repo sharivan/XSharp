@@ -136,9 +136,14 @@ Crablaster leaves large ammo in $1518 at 196. The drop retains Y fraction $70 an
 through initialization. $01:D447 sets upward speed $02F5 at 198.
 The ceiling correction at 202 leaves the velocity intact. $01:D465
 consumes contact bit 3 at 203, clearing velocity without drawing or
-advancing the pulse. The first falling update is 204. X has no
-special weapon selected at 207. Collection leaves eight units at +$27
-and the last pose on screen. The slot clears at 208.
+advancing the pulse. The first falling update is 204. At 207 X has
+the buster selected. $01:D55C calls $01:D625 to scan owned Maverick
+slots in ascending order without freezing gameplay. Frost Shield is
+full. Tornado Fang rises from 24 to 28, issuing sound command $16.
+The scan passes any surplus to the next incomplete weapon and retains
+fractions. The pickup keeps all eight units at +$27 and its last pose
+on screen. The slot clears at 208. The held-charge check compares
+Tornado Fang energy throughout ownership, including buster use.
 
 All 48 bytes of this vacant native record match from 208 through 701
 and from Heart Tank 0 through 44. The smoke compares the retained

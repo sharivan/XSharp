@@ -472,9 +472,10 @@ internal static class HeldChargeMovieSmoke
                     sample[0x9DA] == 8 && previousAction is 0x56 or 0x6A)
                     Check(x.WalkingResumeUpdatesRemaining == sample[0xA27], "walk resume",
                         $"{x.WalkingResumeUpdatesRemaining} vs {sample[0xA27]}");
-                if (weapon == BaseEngine.TornadoFangWeaponId)
-                    Check(engine.GetWeaponEnergy(weapon) == (Word(0x1FC9) & 0x3FFF), "Tornado Fang energy",
-                        $"{engine.GetWeaponEnergy(weapon)} vs {Word(0x1FC9) & 0x3FFF}");
+                // A pickup can refill a non-selected weapon instantly.
+                if ((Word(0x1FC9) & 0x4000) != 0)
+                    Check(engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (Word(0x1FC9) & 0x3FFF), "Tornado Fang energy",
+                        $"{engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)} vs {Word(0x1FC9) & 0x3FFF}");
                 var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
                 if (frame > 0 && !engine.Demo.TaskHeld && !previousFreeze &&
                     (sample[0x9DA] is 6 or 8 or 0x4E or 0x50 || IsAirDash(sample[0x9DA])))

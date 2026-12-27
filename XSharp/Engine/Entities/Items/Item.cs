@@ -369,11 +369,16 @@ public abstract partial class Item : Sprite
             }
             if (X3LaunchedAmmo && player.Health > 0)
             {
-                // $01:D54F leaves the pickup amount in +27 on the immediate path.
+                // $01:D54F..D56B leaves the original credit in +27 on
+                // the immediate path, even if the scan uses only part of it.
                 var weapon = Engine.SelectedSpecialWeapon;
-                if (weapon == null || weapon.AcceptEnergyDrops && Engine.GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
-                    SnesObjectPoolController.X3StageObjects(Engine)?.Pool.WriteRetainedByte(Index, 0x27,
-                        this is SmallAmmoRecover ? (byte)2 : (byte)8);
+                if (weapon == null || Engine.NativeHyperChargeSelected ||
+                    weapon.AcceptEnergyDrops && Engine.GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
+                {
+                    byte credit = this is SmallAmmoRecover ? (byte)2 : (byte)8;
+                    SnesObjectPoolController.X3StageObjects(Engine)?.Pool.WriteRetainedByte(Index, 0x27, credit);
+                    Engine.ApplyX3ImmediateAmmo(credit);
+                }
             }
             OnCollecting(player);
             if (RemoveAfterCollection)
