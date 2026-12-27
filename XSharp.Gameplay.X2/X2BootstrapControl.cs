@@ -128,13 +128,15 @@ public sealed class X2BootstrapControl
     }
 
     /// <summary>$B342 retires the request. The requester cannot see this until another pass.</summary>
-    public void CompleteGraphics(byte resource)
+    public void CompleteGraphics(byte resource) => CompleteGraphics(resource, keepPost: false);
+
+    internal void CompleteGraphics(byte resource, bool keepPost)
     {
-        if (!GraphicsRunning || GraphicsResource != resource)
+        if (!GraphicsRunning || GraphicsResource != resource || (keepPost && !DisplaySignalPending))
             throw new InvalidOperationException("Unexpected startup graphics completion.");
         GraphicsRunning = false;
         GraphicsResource = null;
-        DisplaySignalPending = false; // $8125 can consume a post after the last checkpoint.
+        DisplaySignalPending = keepPost; // Only a post after the $8125 clear survives.
     }
 
     /// <summary>The external diagnostic suspended slot zero for one ordinary pass.</summary>
@@ -151,7 +153,11 @@ public sealed class X2BootstrapControl
     /// Return from the outstanding call inside this pass. The diagnostic return
     /// here denotes the normal continuation into $CE63. Its internals are external.
     /// </summary>
-    public void CompleteService(X2BootstrapService completed)
+    public void CompleteService(X2BootstrapService completed) => CompleteService(completed, markerStored: false);
+
+    // The instruction clock can already have committed $8257 before the
+    // next upload begins. The coarse service boundary performs it here.
+    internal void CompleteService(X2BootstrapService completed, bool markerStored)
     {
         if (completed == X2BootstrapService.None || completed != Service)
             throw new InvalidOperationException("Unexpected startup service completion.");
@@ -164,7 +170,8 @@ public sealed class X2BootstrapControl
                 next = Resume.DiagnosticRefresh;
                 break;
             case X2BootstrapService.Transfer00:
-                ColdMarker = 1; // $8257 precedes both $F9 requests.
+                if (!markerStored)
+                    ColdMarker = 1; // $8257 precedes both $F9 requests.
                 Service = X2BootstrapService.Transfer01;
                 break;
             case X2BootstrapService.Transfer01:

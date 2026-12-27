@@ -17,6 +17,10 @@ public sealed class X2GraphicsDecodeClock
     private byte[] tiles = [];
     private X2NmiAudioState audio;
     private int source;
+    private bool stopAtNmi;
+    private int deferredWork;
+
+    internal bool AwaitingNmi { get; private set; }
 
     public int NmiCount => timing.Count;
     public bool LastNmiReplacedIdle => timing.ReplacedIdle;
@@ -48,6 +52,8 @@ public sealed class X2GraphicsDecodeClock
 
     public X2GraphicsDispatchWork Dispatch()
     {
+        if (AwaitingNmi)
+            throw new InvalidOperationException("Service the pending graphics interrupt before dispatch.");
         long start = timing.Intrinsic;
         var state = slot.State;
         var work = loader == null ? slot.Dispatch() : loader.DispatchDecoder();
@@ -78,6 +84,8 @@ public sealed class X2GraphicsDecodeClock
 
     public X2GraphicsDispatchWork Advance()
     {
+        if (AwaitingNmi)
+            throw new InvalidOperationException("Service the pending graphics interrupt before advancing.");
         var boundary = slot.Boundary;
         bool posted = slot.DisplaySignalPending;
         source = slot.SourceAddress + slot.ConsumedBytes;
@@ -276,24 +284,87 @@ public sealed class X2GraphicsDecodeClock
     private void SaveAndPoll() => Bus(40, 28, 22, 46); // $B28B or $B306
     private void Finish() => Bus(28, 24, 16, 32); // $B33A..B340
 
+    // A host consuming one sample at a time must be able to stop at the
+    // instruction that accepted the interrupt, before vectoring. The private
+    // decoder has already calculated its current checkpoint. Its remaining
+    // CPU work is resumed before any later signal access or task visit.
+    internal bool RunToInterrupt()
+    {
+        if (AwaitingNmi)
+            throw new InvalidOperationException("Service the pending graphics interrupt first.");
+        stopAtNmi = true;
+        try
+        {
+            while (!AwaitingNmi && slot.Boundary != X2GraphicsDispatchBoundary.BetweenPasses)
+                Advance();
+            return AwaitingNmi;
+        }
+        finally
+        {
+            stopAtNmi = false;
+        }
+    }
+
+    internal void ResumeInterrupt()
+    {
+        if (!AwaitingNmi)
+            throw new InvalidOperationException("No graphics interrupt is pending.");
+        Service();
+        timing.CompleteCheckpoint(deferredWork);
+        AwaitingNmi = false;
+        deferredWork = 0;
+    }
+
+    // Keep the interrupt line alive across $8128. A VBlank too late for
+    // the JMP can still be recognized during the $80F8 stack restart.
+    // On return the caller owns vectoring, service and the residual work.
+    internal int WaitAfterRelease()
+    {
+        if (AwaitingNmi || slot.State != X2GraphicsSlotState.Inactive ||
+            slot.Boundary != X2GraphicsDispatchBoundary.BetweenPasses || slot.DisplaySignalPending)
+            throw new InvalidOperationException("Expected the completed $8125 clear and jump.");
+        if (timing.Instruction(22, last: 6))
+            return 24 + 14 + 22;
+        if (timing.Instruction(24))
+            return 14 + 22;
+        if (timing.Instruction(14, last: 6, implied: true))
+            return 22;
+        if (timing.Instruction(22, last: 6))
+            return 0;
+        while (true)
+        {
+            if (timing.Instruction(32))
+                return 22; // $8100 loaded zero. The BEQ remains taken after RTI.
+            if (timing.Instruction(22, last: 6))
+                return 0;
+        }
+    }
+
+    private void Instruction(int cycles, int last = 8, bool implied = false)
+    {
+        if (AwaitingNmi)
+            deferredWork += cycles;
+        else if (timing.Instruction(cycles, last, implied))
+        {
+            if (stopAtNmi)
+                AwaitingNmi = true;
+            else
+                Service();
+        }
+    }
+
     private void Bus(params ReadOnlySpan<int> cycles)
     {
         foreach (int cost in cycles)
-            if (timing.Instruction(cost))
-                Service();
+            Instruction(cost);
     }
 
-    private void Internal(int cycles)
-    {
-        if (timing.Instruction(cycles, last: 6))
-            Service();
-    }
+    private void Internal(int cycles) => Instruction(cycles, last: 6);
 
     private void Implied(int count = 1)
     {
         for (int i = 0; i < count; i++)
-            if (timing.Instruction(14, last: 6, implied: true))
-                Service();
+            Instruction(14, last: 6, implied: true);
     }
 
     private void Service()
@@ -312,7 +383,7 @@ public sealed class X2GraphicsDecodeClock
 
     private X2GraphicsDispatchWork Check(X2GraphicsDispatchWork work, long start)
     {
-        if (timing.Intrinsic - start != work.IntrinsicMasterCycles)
+        if (timing.Intrinsic - start + deferredWork != work.IntrinsicMasterCycles)
             throw new InvalidOperationException("Instruction work disagrees with the decoder checkpoint.");
         return work;
     }

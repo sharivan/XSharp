@@ -72,8 +72,28 @@ visibility on each side of the read strobes, retries, terminal headers,
 bank crossings, sequence wrap, display service and the five-selector
 request. They use synthetic response times. The adapter splits the
 existing foreground intervals before the stores without adding work.
-The enclosing scheduler retains its nominal display-edge interruption
-model. Exact interrupt arbitration between adjacent instructions, a
-receiver oscillator phase, a processor-side command loop and independent
-whole-movie timing remain outside the evidence. No transferred payload
-or playback device is needed.
+
+## Cold upload interrupt positions
+
+For the three chained requests and the later selector `$11`,
+[the cold clock](../../XSharp.Gameplay.X2/X2BootstrapColdClock.cs) runs
+[a CPU timing schedule](../../XSharp.Gameplay.X2/X2PortInterruptClock.cs)
+from `$837B` through `$8456`. The schedule checks the cost and final
+cursor of every interval against the original framing implementation.
+Each six-clock I/O cycle and each eight-clock slow read or write finishes
+before vector entry. The four separate header stores can straddle an
+interrupt. The two bus cycles of the data store stay together. A pending
+interrupt that misses the final RTS sample carries into the caller.
+
+[Focused regressions](../../XSharp.Tests/X2PortInterruptClockTests.cs)
+place the display transition inside the ready word, an index increment,
+a word store, the terminal return and the [cold call chain](native-code/x2/x2-shared-0081df.md).
+The first two continuations cost 174 and 78 intrinsic clocks. The first
+sets the marker at the end of the 40-clock store at `$8257`, before
+`$825D` can start the next request. None of those interrupts admits
+another ordinary pass.
+
+Opening and stage transfers still use the nominal display-edge model.
+The receiver oscillator phase, reply visibility and command readiness
+remain external. The CPU timing alone cannot establish independent
+whole-movie timing. No transferred payload or playback device is needed.

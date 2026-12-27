@@ -22,8 +22,9 @@ the sequence accepts service boundaries from its caller.
 * [List $20 and list $2C](native-code/x2/x2-service-00afde.md) each issue a
   [slot-six request](native-code/x2/x2-resource-worker.md). At a checkpoint
   observing a new post, `YieldGraphics` preserves the post for the next pass.
-  `CompleteGraphics` clears a possible late signal. The next ordinary pass
-  publishes one upload. The [display refresh](native-code/x2/x2-shared-0087fc.md)
+  `CompleteGraphics` clears an outstanding signal at the final store.
+  The connected clock preserves a later post after that store. The next
+  admitted ordinary pass publishes one upload. The [display refresh](native-code/x2/x2-shared-0087fc.md)
   and each explicit one-count wait are separate.
 * At `Service`, the caller runs the named operation. `YieldDiagnostic`
   suspends the requester once. `CompleteService` resumes at the normal
@@ -58,11 +59,13 @@ Nominal CPU work before `$812B` uses the following intrinsic master clocks.
 | Second list | Same, replacing 278 with 430 for byte-index resumption | 3306 |
 | Worker still busy | 82 scheduler restart + 110 admission + 430 resume + 54 busy branch + 360 wait + 1236 empty tail | 2272 |
 
-The worker charges a decoder step through its next boundary when a display
-edge falls inside that step. This bounds the estimate to task admissions.
-Instruction-level interrupt positions, intermediate remaining-byte samples
-and cycle-exact timing have no equality claim. The work planner assumes
-the normal display mode, clear gates, ordinary OAM and no competing jobs.
+The standalone `X2BootstrapGraphics` worker finishes a decoder checkpoint
+when a display edge falls inside it. This bounds its estimate to task
+admissions. The [connected clock](x2-bootstrap-clock.md#startup-graphics-interrupts)
+instead stops at the instruction that accepts NMI and resumes the remaining
+work after RTI. Neither interface exposes register snapshots during a copy.
+Both assume normal display mode, clear gates, ordinary OAM and no competing
+jobs.
 
 ## Regression scope
 

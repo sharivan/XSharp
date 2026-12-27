@@ -71,8 +71,32 @@ power-on origin and the stated core profile. Phase 34 is inside the
 32 through 42 window for the reviewed first taken branch. A different
 reset phase requires its own calculation. Later polling follows
 the [NMI transition](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/irq.cpp) and last-cycle sampling.
-Worker crossings still use decoder checkpoints. Logical occupancies are
-testable, while intermediate instruction positions remain approximate.
+
+## Startup graphics interrupts
+
+For the two reset requests, the [connected worker](../../XSharp.Gameplay.X2/X2BootstrapListClock.cs)
+uses the [instruction clock](x2-graphics-interrupt-clock.md) from the first
+`$812B` dispatch. If the CPU accepts a display interrupt, `AdvanceField`
+stops at the end of that instruction. `PendingGraphicsInterrupt` reports
+its master clock and whether an implied instruction replaced its idle.
+The next sample starts vector entry. A subsequent `$8186` BIT can observe
+the new post. A BIT that already executed keeps its original result.
+
+The decoder can compute a private cooperative checkpoint ahead of CPU
+time. Its remaining work is charged once after RTI and before another
+signal access. The entry exposes neither the checkpoint's produced bytes
+nor an intermediate CPU register snapshot. A post made before `$8125`
+can be cleared there. A post after the store survives the jump at `$8128`
+and admits the requester immediately. A transition too late for that jump
+is sampled during the stack restart or the following poll.
+
+The [synthetic tests](../../XSharp.Tests/X2BootstrapInterruptTests.cs)
+use literal-only runs and overlapping copies. On the literal-only path
+the four interrupting worker instructions end at H=26, 14, 12 and 30
+on line 225. The second publication ends at 3182000 master clocks and
+the call at `$CE5B` at 7109902. These figures apply to the constructed
+streams only. The retained word at `$7F:D000` remains caller input.
+The reset clear does not reach it.
 
 The [palette service](native-code/x2/x2-service-018011.md) contributes 424
 clocks on entry, 548 per record, 234 per word and 248 on termination. The
@@ -129,10 +153,16 @@ Synthetic immediate responses in the [clock tests](../../XSharp.Tests/X2Bootstra
 still require 30 interrupted NMIs for the three cold uploads at the tested
 entry phase. This is a lower-bound experiment with a synthetic diagnostic
 return. The tests also hold the ready comparison across multiple interrupts
-and leave a command waiting for another field. The planner splits work at
-VBlank and defers controller service completion through the following return
-path. Intermediate instruction addresses and the exact marker store within
-that interval are outside the comparison.
+and leave a command waiting for another field.
+
+Inside [the uploader](../../XSharp.Gameplay.X2/X2PortInterruptClock.cs),
+the CPU finishes the instruction that samples NMI before entering the
+blocked handler. The [cold chain](native-code/x2/x2-shared-0081df.md)
+keeps this interrupt state across the returns and calls at `$824F..8264`.
+The store at `$8257` changes the cold marker before the second call.
+A host inspecting the controller at a display boundary can distinguish
+those events. The surrounding short scheduler paths and the external
+diagnostic still require their own timing assumptions.
 
 ## Outstanding timing dependencies
 

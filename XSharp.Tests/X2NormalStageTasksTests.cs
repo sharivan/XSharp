@@ -12,7 +12,7 @@ public sealed class X2NormalStageTasksTests
     private static ReadOnlySpan<byte> Buttons => [0x40, 0x80, 0x20, 8, 4, 1];
 
     [SourceFact]
-    public void LiveStageTasksAdvanceThroughTheFirstEnemyJumpPreparationFromOneInitialImport()
+    public void LiveStageTasksAdvanceThroughTheFirstDashShotFromOneInitialImport()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         if (image.Length % 0x8000 == 512)
@@ -33,7 +33,7 @@ public sealed class X2NormalStageTasksTests
         var tile = X2LatePlayerWorkPlannerTests.WireStage();
         const int p = X2SceneMemory.PlayerAddress;
         int palettes = 0;
-        for (int i = 0; i < 549; i++)
+        for (int i = 0; i < 553; i++)
         {
             ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : i < 79 ? 0x180 :
                 i < 88 ? 0x8180 : i == 88 ? 0x180 : i < 106 ? 0x100 :
@@ -50,13 +50,13 @@ public sealed class X2NormalStageTasksTests
                 i < 464 ? 0x8200 : i < 471 ? 0x8000 : i < 479 ? 0x8100 :
                 i < 487 ? 0x8000 : i < 489 ? 0 : i < 493 ? 0x8000 : i < 505 ? 0x8100 :
                 i < 507 ? 0x100 : i < 513 ? 0x180 : i < 529 ? 0x8180 : i < 531 ? 0x8100 :
-                i < 533 ? 0x100 : i < 534 ? 0x180 : 0x8180);
+                i < 533 ? 0x100 : i < 534 ? 0x180 : i < 549 ? 0x8180 : 0xC180);
             if (i is 40 or 75 or 81 or 102 or 105 or 118 or 125 or 127 or 133 or 141 or 153 or 157 or 159 or 160
                 or 162 or 169 or 170 or 171 or 186 or 195 or 209 or 231 or 233 or 243 or 255 or 263 or 274 or 287 or 293 or 294
                 or 301 or 302 or 325 or 341 or 363 or 374 or 384 or 393 or 398 or 399 or 400 or 401 or 405 or 413 or 427 or 429 or 436
                 or 446 or 447 or 449 or 450 or 451 or 454 or 460 or 462 or 466 or 471 or 472 or 473 or 478 or 479
                 or 482 or 483 or 484 or 485 or 486 or 487 or 490 or 494 or 497 or 500 or 501 or 503 or 506 or 507 or 514
-                or 515 or 522 or 531 or 534 or 535 or 540 or 548)
+                or 515 or 522 or 531 or 534 or 535 or 540 or 548 or 549 or 550 or 551 or 552)
                 tasks = Restore(tasks);
             int previousTriggers = tasks.Triggers.Length;
             var result = tasks.Advance(image, pad, tile, previousResident: true, commandResident: true);
@@ -120,6 +120,28 @@ public sealed class X2NormalStageTasksTests
             else
                 Assert.Empty(result.Value.PickupCommands);
             Assert.Equal(i < 170 ? 170 - i : 770 - i, tasks.Weather.Timer);
+            Assert.Equal(memory[p + 0x35], game.Player.Shot.Active35);
+            Assert.Equal(memory[0x10D8] != 0, tasks.Buster != null);
+            if (tasks.Buster is X2DashBusterTask buster)
+            {
+                Assert.Equal(memory[p + 0x50], game.Player.Shot.Timer50);
+                Assert.Equal(memory[p + 0x57], game.Player.Shot.Charge57);
+                Assert.Equal(memory[p + 0x58], game.Player.Shot.ChargeMode58);
+                Assert.Equal(memory[p + 0x63], game.Player.Shot.Active35);
+                const int a = 0x10D8;
+                var state = buster.State;
+                Assert.Equal(memory[a + 1], state.Routine);
+                Assert.Equal(memory[a + 10], state.Id);
+                Assert.Equal(memory[a + 0x3C], state.PoseIndex);
+                Assert.Equal(memory[a + 4] | Word(a + 5) << 8, buster.XRaw);
+                Assert.Equal(memory[a + 7] | Word(a + 8) << 8, buster.YRaw);
+                Assert.Equal(memory[a + 17], buster.Flags11);
+                Assert.Equal(memory[a + 19], state.AnimationRemaining);
+                Assert.Equal(Word(a + 20), state.AnimationScript);
+                Assert.Equal(memory[a + 15], state.AnimationFlags);
+                Assert.Equal(memory[a + 23] & 127, state.AnimationFrame);
+                Assert.Equal(memory[a + 0x30] == 0, state.CanDamage);
+            }
             int scrivers = 0;
             for (int slot = 0; slot < 15; slot++)
             {
@@ -188,7 +210,7 @@ public sealed class X2NormalStageTasksTests
             }
         }
         Assert.True(palettes > 0);
-        // The next press requests a shot and a projectile slot.
+        // The next visit moves the Scriver into the projectile hitbox.
         Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0xC180, tile, true, true));
         Assert.True(tasks.Faulted);
         Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));

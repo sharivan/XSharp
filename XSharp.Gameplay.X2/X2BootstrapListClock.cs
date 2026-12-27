@@ -3,6 +3,9 @@ using XSharp.Engine.Parity;
 
 namespace XSharp.Gameplay.X2;
 
+/// <summary>End of the interrupting CPU instruction, before native vector entry.</summary>
+public readonly record struct X2BootstrapInterrupt(long MasterCycles, bool ReplacedIdle);
+
 /// <summary>
 /// Continues the power-on clock through list $20 and list $2C, including the
 /// producer's return, intervening $8100 polls and consumption of the first
@@ -36,13 +39,16 @@ public sealed class X2BootstrapListClock
     private readonly X2OpeningListRequest first;
     private readonly X2OpeningListRequest second;
     private readonly ushort validationWord;
-    private X2BootstrapGraphics? worker;
+    private X2GraphicsDecodeDispatcher? slot;
+    private X2GraphicsDecodeClock? timing;
     private int published;
 
     private SetupPhase setup;
 
     /// <summary>Both lists have been posted. The final upload is consumed by AdvanceSetup.</summary>
     public bool Completed => published == 2;
+    public X2BootstrapInterrupt? PendingGraphicsInterrupt => timing is { AwaitingNmi: true }
+        ? new(reset.Clock.MasterCycles, timing.LastNmiReplacedIdle) : null;
     public bool AtDiagnostic => setup == SetupPhase.Diagnostic;
     public bool PalettePending { get; private set; }
     public byte FixedFillMask { get; private set; }
@@ -66,8 +72,9 @@ public sealed class X2BootstrapListClock
     }
 
     /// <summary>
-    /// One physical input. No captured timings or graphics-completion flags are used.
-    /// The worker's scheduling granularity is a decoder step.
+    /// One physical pad sample. The active decoder can stop at the next
+    /// interrupting instruction. Vector entry and the pad poll then belong
+    /// to the following call, even in the middle of a copy.
     /// </summary>
     public void Advance(Keys sample)
     {
@@ -75,27 +82,71 @@ public sealed class X2BootstrapListClock
             throw new InvalidOperationException("The two startup uploads have already been posted.");
 
         SnesNtscCpuClock clock = reset.Clock;
-        if (boot.SlotState == 1)
-            reset.BeginFirstPass(sample);
+        if (timing is { AwaitingNmi: true })
+        {
+            // Only slot six is running. The previous upload, if any, was
+            // consumed before this list was dispatched.
+            timing.ResumeInterrupt();
+            boot.PostNmi(sample);
+        }
         else
-            ServiceDisplay(sample);
-
-        if (boot.UploadBytes != 0)
         {
-            X2OpeningListWorker.ChargeDispatch(clock, Publish);
-            published++;
-            return;
-        }
+            if (boot.SlotState == 1)
+                reset.BeginFirstPass(sample);
+            else
+                ServiceDisplay(sample);
 
-        if (worker == null)
-        {
+            if (boot.UploadBytes != 0)
+            {
+                PublishUpload(restart: false);
+                return;
+            }
+
             var request = published == 0 ? first : second;
-            if (request.Source != boot.GraphicsSource || request.Resource != boot.GraphicsResource)
+            if (!boot.GraphicsRunning || request.Source != boot.GraphicsSource ||
+                request.Resource != boot.GraphicsResource)
                 throw new InvalidOperationException("Unexpected startup list descriptor.");
-            worker = new X2BootstrapGraphics(boot, request.Compressed.Span, validationWord);
+            slot = new X2GraphicsDecodeDispatcher();
+            slot.Register(request.Source, request.Compressed.Span, validationWord: validationWord);
+            slot.PostDisplaySignal();
+            timing = new X2GraphicsDecodeClock(clock, slot);
+            int admission = published == 0 ? X2OpeningListWorker.AdmitFresh : X2OpeningListWorker.AdmitResume;
+            X2OpeningListWorker.ChargeDispatch(clock, admission + X2OpeningListWorker.Start);
+            timing.Dispatch();
         }
-        if (worker.Advance(clock))
-            worker = null;
+
+        while (!timing.RunToInterrupt())
+        {
+            if (slot!.State == X2GraphicsSlotState.Inactive)
+            {
+                // $8125 consumes a post after the last BIT. A later post,
+                // including one after STZ itself, admits the requester now.
+                boot.CompleteGraphics(boot.GraphicsResource!.Value, slot.DisplaySignalPending);
+                if (slot.DisplaySignalPending)
+                {
+                    if (!boot.TryRunPass() || boot.UploadBytes == 0)
+                        throw new InvalidOperationException("Expected the retired requester to publish.");
+                    PublishUpload(restart: true);
+                }
+                return;
+            }
+
+            if (slot.State != X2GraphicsSlotState.Suspended || !slot.DisplaySignalPending)
+                throw new InvalidOperationException("Expected the slot-six suspension to preserve the post.");
+            boot.YieldGraphics();
+            if (!boot.TryRunPass())
+                throw new InvalidOperationException("Expected an admitted requester after the yield.");
+            X2OpeningListWorker.ChargeDispatch(clock, X2OpeningListWorker.Retry);
+            timing.Dispatch();
+        }
+    }
+
+    private void PublishUpload(bool restart)
+    {
+        X2OpeningListWorker.ChargeDispatch(reset.Clock, (restart ? 82 : 0) + Publish);
+        slot = null;
+        timing = null;
+        published++;
     }
 
     /// <summary>Advance one subsequent display, stopping before the diagnostic at $CE5B.</summary>
@@ -143,9 +194,10 @@ public sealed class X2BootstrapListClock
     private void ServiceDisplay(Keys sample)
     {
         SnesNtscCpuClock clock = reset.Clock;
-        // A continuing worker has already crossed VBlank. A retired one
-        // returned to the poll, as did the preceding upload publication.
-        int afterReturn = worker == null ? WaitForDisplay(clock) : 0;
+        // Preserve any interrupt already in flight at the last $8128 jump.
+        int afterReturn = timing?.WaitAfterRelease() ?? WaitForDisplay(clock);
+        timing = null;
+        slot = null;
         clock.AdvanceCpuWork(62 + 32);
         X2NormalNmiWorkPlanner.Run(clock, boot.UploadBytes == 0 ? [] : [boot.UploadBytes], [],
             fixedFillMask: FixedFillMask, palettePending: PalettePending);
@@ -153,7 +205,7 @@ public sealed class X2BootstrapListClock
         PalettePending = false;
         FixedFillMask = 0;
         boot.PostNmi(sample);
-        if (worker == null && !boot.TryRunPass())
+        if (!boot.TryRunPass())
             throw new InvalidOperationException("Expected slot zero to resume after display service.");
     }
 

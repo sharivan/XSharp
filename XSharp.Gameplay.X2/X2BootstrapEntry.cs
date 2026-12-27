@@ -65,6 +65,9 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     public int FirstClearedAddress => reset.FirstClearedAddress;
     public int? FirstPollPhase => reset.FirstPollPhase;
     public long? FirstNmiEntry => reset.FirstNmiEntry;
+    /// <summary>CPU instruction that accepted the next display while a startup worker was running.</summary>
+    public X2BootstrapInterrupt? PendingGraphicsInterrupt =>
+        Stop == X2BootstrapStop.Field ? lists?.PendingGraphicsInterrupt : null;
     public X2PortComparison? PortComparison =>
         Stop == X2BootstrapStop.PortComparison ? cold!.PortComparison : null;
     public X2PortTransferPoll? PortPoll => Stop == X2BootstrapStop.PortComparison ? cold!.PortPoll : null;

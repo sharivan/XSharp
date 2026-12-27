@@ -23,6 +23,7 @@ public sealed class X2BootstrapColdClockTests
         List<byte[]> tiles = [];
         List<byte> commands = [];
         List<X2BootstrapService> services = [];
+        List<long> interrupted = [];
 
         for (int limit = 40000; limit > 0 && cold.Boundary != X2BootstrapBoundary.Opening; limit--)
         {
@@ -50,10 +51,13 @@ public sealed class X2BootstrapColdClockTests
                     commands.Add(command);
                     ready = true;
                 }
+                long beforeEntry = clock.MasterCycles;
                 cold.AdvanceField(holdStart ? Keys.START : Keys.NONE, ready);
                 interrupts++;
                 if (boot.PassCount != before)
                     admissions++;
+                else
+                    interrupted.Add(beforeEntry);
             }
         }
 
@@ -72,6 +76,12 @@ public sealed class X2BootstrapColdClockTests
         // Under this synthetic immediate-response policy the cold uploads
         // still span 30 display interrupts. No ordinary slot is admitted by them.
         Assert.Equal(30, interrupts - admissions);
+        Assert.Equal(30, interrupted.Count);
+        // Accepted at H=28, 18 and 26 respectively. The last instruction
+        // replaces its implied idle with a slow read of the program counter.
+        Assert.Equal(60701784, interrupted[0]);
+        Assert.Equal(61059138, interrupted[1]);
+        Assert.Equal(71065394, interrupted[^1]);
         if (mismatchCount == 1 && holdStart)
             Assert.Equal(116107042, clock.MasterCycles);
         if (mismatchCount == 32 && !holdStart)

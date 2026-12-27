@@ -71,17 +71,17 @@ public sealed class X2BootstrapClockTests
         }
         Assert.True(lists.Completed);
         Assert.InRange(reset.Clock.MasterCycles - initial, 7L * 357364, 8L * 357368);
-        Assert.Equal(3182038, reset.Clock.MasterCycles); // Literal-only streams above.
+        Assert.Equal(3182000, reset.Clock.MasterCycles); // Literal-only streams above.
         Assert.Throws<InvalidOperationException>(() => lists.Advance(Keys.START));
 
         lists.AdvanceSetup(Keys.NONE);
         Assert.Equal(0, boot.UploadBytes);
-        Assert.Equal(3645728, reset.Clock.MasterCycles);
+        Assert.Equal(3645690, reset.Clock.MasterCycles);
         Assert.True(lists.PalettePending);
         Assert.Equal(7, lists.FixedFillMask);
         Assert.Equal(0, boot.Brightness);
         lists.AdvanceSetup(Keys.NONE);
-        Assert.Equal(4002178, reset.Clock.MasterCycles);
+        Assert.Equal(4002140, reset.Clock.MasterCycles);
         Assert.False(lists.PalettePending);
         Assert.Equal(0, lists.FixedFillMask);
         Assert.Equal(0, boot.Brightness);
@@ -97,7 +97,7 @@ public sealed class X2BootstrapClockTests
 
         lists.AdvanceSetup(Keys.START);
         Assert.True(lists.AtDiagnostic);
-        Assert.Equal(7109878, reset.Clock.MasterCycles);
+        Assert.Equal(7109902, reset.Clock.MasterCycles);
         Assert.Equal(X2BootstrapService.Diagnostic, boot.Service);
         Assert.Equal(19, boot.PassCount);
         Assert.Equal(19, boot.NmiCount);

@@ -40,7 +40,7 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
     private int headerDifferences;
     private byte settingCommand;
     private readonly Queue<byte> commands = new();
-    private X2PortTransferWork? transfer;
+    private X2PortInterruptClock? transfer;
     private Step step;
     private int remaining;
     private bool crossedInTail;
@@ -48,7 +48,7 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
 
     public X2BootstrapBoundary Boundary { get; private set; }
     public X2PortComparison? PortComparison =>
-        Boundary == X2BootstrapBoundary.Port ? transfer!.CompareAt(clock) : null;
+        Boundary == X2BootstrapBoundary.Port ? transfer!.Comparison : null;
     public X2PortTransferPoll? PortPoll => Boundary == X2BootstrapBoundary.Port ? transfer!.Boundary : null;
     public byte? PendingCommand => step == Step.Ordinary && commands.TryPeek(out byte command) ? command : null;
     public bool FixedFillsPending { get; private set; }
@@ -105,7 +105,8 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
     {
         if (Boundary != X2BootstrapBoundary.Port)
             throw new InvalidOperationException("No port comparison is pending.");
-        RunBusy(transfer!.Advance(acknowledged), Step.Compare);
+        transfer!.Advance(acknowledged);
+        RunBusy(0, Step.Compare);
     }
 
     /// <summary>Supply readiness only for an ordinary NMI with a pending command.</summary>
@@ -115,7 +116,10 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
             throw new InvalidOperationException("Expected a display and the requested command status.");
         if (step != Step.Ordinary)
         {
-            X2OpeningWorkClock.BusyNmi(clock);
+            if (transfer is { AwaitingNmi: true })
+                transfer.ResumeInterrupt();
+            else
+                X2OpeningWorkClock.BusyNmi(clock);
             boot.PostNmi(sample);
             RunBusy(remaining, step);
             return;
@@ -179,8 +183,7 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
         }
         else if (boot.Service != X2BootstrapService.None)
         {
-            transfer = X2PortTransferWork.ForBootstrapService(boot.Service);
-            RunBusy(work + transfer.EntryMasterCycles, Step.Compare);
+            RunBusy(work, Step.Compare);
         }
         else
             Charge(work + EmptyTail);
@@ -287,10 +290,7 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
         while (true)
         {
             step = resume;
-            bool done = step == Step.Compare
-                ? transfer!.RunUntilVBlank(clock, ref work)
-                : X2OpeningWorkClock.RunUntilVBlank(clock, ref work);
-            if (!done)
+            if (!X2OpeningWorkClock.RunUntilVBlank(clock, ref work))
             {
                 remaining = work;
                 Boundary = X2BootstrapBoundary.Field;
@@ -299,7 +299,16 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
 
             if (step == Step.Compare)
             {
-                if (transfer!.Boundary != X2PortTransferPoll.Completed)
+                transfer ??= new(clock, X2PortTransferWork.ForBootstrapService(boot.Service), boot);
+                if (transfer.AwaitingNmi)
+                {
+                    // The uploader owns the unexecuted instructions. Resume
+                    // them after the next busy NMI before exposing a new poll.
+                    remaining = 0;
+                    Boundary = X2BootstrapBoundary.Field;
+                    return;
+                }
+                if (transfer.Boundary != X2PortTransferPoll.Completed)
                 {
                     if (transfer.Boundary == X2PortTransferPoll.Shadow)
                         commands.Clear(); // Nonzero $837B entry clears both cursors.
@@ -308,12 +317,12 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
                 }
                 work = boot.Service switch
                 {
-                    X2BootstrapService.Transfer00 => 16 + 40 + 16 + 40 + 16 + 46, // $824F..825D
-                    X2BootstrapService.Transfer01 => 16 + 16 + 46, // $8260..8264
                     X2BootstrapService.Transfer02 => 16 + 40 + 40 + 46 + 22 + 16 + 16 + FallStep + Acknowledge,
                     X2BootstrapService.Selector11 => 16 + Wrapper + CountedWait + Acknowledge,
                     _ => throw new InvalidOperationException("Unexpected port return.")
                 };
+                work -= transfer.CallerWork;
+                transfer = null;
                 resume = Step.Return;
                 continue;
             }
@@ -321,18 +330,12 @@ public sealed class X2BootstrapColdClock : IX2PortTransferOwner
             if (boot.Service == X2BootstrapService.Selector11)
                 commands.Enqueue(0xFE);
             boot.CompleteService(boot.Service);
-            if (boot.Service == X2BootstrapService.None)
-            {
-                transfer = null;
-                step = Step.Ordinary;
-                crossedInTail = clock.AdvanceCpuWork(AfterPost).VBlankEdges != 0;
-                Boundary = X2BootstrapBoundary.Field;
-                return;
-            }
-
-            transfer = X2PortTransferWork.ForBootstrapService(boot.Service);
-            work = transfer.EntryMasterCycles;
-            resume = Step.Compare;
+            if (boot.Service != X2BootstrapService.None)
+                throw new InvalidOperationException("Expected the last request of this cold transfer.");
+            step = Step.Ordinary;
+            crossedInTail = clock.AdvanceCpuWork(AfterPost).VBlankEdges != 0;
+            Boundary = X2BootstrapBoundary.Field;
+            return;
         }
     }
 

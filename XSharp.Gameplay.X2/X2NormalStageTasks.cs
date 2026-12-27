@@ -31,6 +31,8 @@ public sealed partial class X2NormalStageTasks
     private SmallTask[] small;
     private X2GraphicsTrigger[] triggers;
     private X2ScriverTask[] scrivers = [];
+    private bool canStartDashShot;
+    private byte shotFractionX, shotFractionY;
     private ushort occupiedEnemies, dormantLink;
     private byte? initialCompletedSet;
     private byte initialLastResource;
@@ -44,6 +46,7 @@ public sealed partial class X2NormalStageTasks
     public ReadOnlySpan<X2SupportedHealthPickup> Pickups => pickups;
     public ReadOnlySpan<X2GraphicsTrigger> Triggers => triggers;
     public ReadOnlySpan<X2ScriverTask> Scrivers => scrivers;
+    public X2DashBusterTask? Buster { get; private set; }
     public uint SubTanks { get; private set; }
     public byte FloorState => floorState;
     public X2CameraLimits CameraLimits => bounds.Effective;
@@ -103,6 +106,16 @@ public sealed partial class X2NormalStageTasks
             initialCompletedSet = memory[0x1F18];
             initialLastResource = memory[0x98];
         }
+        // $B6E7 requires capacity, an ordinary buster and the first
+        // free $DB02 slot. +57 is stale until $BC19 clears it on press.
+        canStartDashShot = memory[p + 0x33] == 0 && memory[p + 0x35] == 0 &&
+            memory[p + 0x3D] == 0 && memory[p + 0x58] == 0 && memory[p + 0x59] == 0 &&
+            memory[p + 0x5B] == 0 && memory[p + 0x63] == 0 && memory[p + 0x67] != 0 &&
+            memory[p + 0x7C] == 0 && memory[p + 0x7D] == 0 && memory[p + 0x87] == 0 &&
+            (memory[0x1FD0] & 2) == 0 && memory[0x1F1E] == 0 && memory[0x1F45] == 0 &&
+            Word(memory, 0x10D8) == 0 && Word(memory, 0x10DA) == 0;
+        shotFractionX = memory[0x10DC];
+        shotFractionY = memory[0x10DF];
         life = memory[p + 0x27];
         maximumLife = memory[0x1FD1];
         SubTanks = BinaryPrimitives.ReadUInt32LittleEndian(memory[0x1FB6..]);
@@ -209,13 +222,25 @@ public sealed partial class X2NormalStageTasks
 
         long entry = Gameplay.Clock.MasterCycles;
         var before = Gameplay.Player;
-        var control = Gameplay.DispatchPlayer(occupied, readTile);
+        var control = Gameplay.DispatchPlayer(occupied, readTile, canStartDashShot);
         AllocateEffects(before, control);
         var player = control.Player;
         ushort x = (ushort) (player.Motion.XRaw >> 8), y = (ushort) (player.Motion.YRaw >> 8);
         Span<int> items = stackalloc int[pickups.Length];
         Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
         int spriteCount = 0, kept = 0;
+        int shotClocks = 0;
+        if (control.FiredPose.HasValue)
+        {
+            Buster = new(shotFractionX, shotFractionY);
+            canStartDashShot = false;
+        }
+        if (Buster != null)
+        {
+            var shot = Buster.Visit(control, Gameplay.CameraX, Gameplay.CameraY);
+            shotClocks = shot.HandlerMasterCycles;
+            sprites[spriteCount++] = shot.Sprite;
+        }
         List<byte>? commands = null;
         for (int i = 0; i < pickups.Length; i++)
         {
@@ -253,12 +278,13 @@ public sealed partial class X2NormalStageTasks
                 ? X2ScriverGraphics.Resolve(image, Gameplay.Loader, stage, initialCompletedSet, initialLastResource)
                 : default;
             var step = actor.Visit(image.Slice(0x2F * 0x8000, 0x8000), graphics, Gameplay.CameraX, Gameplay.CameraY,
-                x, player.Flags11, player.Descriptor20, readTile, y);
+                x, player.Flags11, player.Descriptor20, readTile, y, Buster);
             enemies[enemyCount++] = step.HandlerMasterCycles;
             enemyLinks[linkCount++] = actor.PlacementAddress;
             if (step.Sprite.HasValue) afterPlayer[afterCount++] = step.Sprite.Value;
         }
         Gameplay.ResolvePlayer(floorState, player.Ladder.Skip64, readTile,
+            pool10D8: shotClocks == 0 ? [] : [shotClocks],
             pool1318: weatherLink ? [X2MainActorWorkPlanner.IdleWeatherLink(true, 0x19, Weather.Mode)] : [],
             pool1518: items, pool0D18: enemies[..enemyCount]);
         player = Gameplay.Player;

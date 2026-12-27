@@ -3,7 +3,7 @@ using XSharp.Engine.Parity;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// X2 USA normal graphics work on the BSNESv115+ NTSC clock. The CPU's
+/// X2 USA graphics and cold upload work on the BSNESv115+ NTSC clock. The CPU's
 /// I flag is set throughout these paths. H/V IRQ cannot vector, even with
 /// NMITIMEN = $B1. Only the VBlank transition can interrupt this work.
 /// Begin outside an outstanding interrupt, with NMI enabled.
@@ -19,6 +19,7 @@ internal sealed class X2GraphicsInterruptTiming
     public SnesNtscCpuClock Clock { get; }
     public long Intrinsic { get; private set; }
     public bool ReplacedIdle { get; private set; }
+    internal bool AwaitingSample => pending || edge.HasValue;
     public long LastEntry { get; private set; }
     public int Count { get; private set; }
     public X2NmiWorkResult LastHandler { get; private set; }
@@ -91,6 +92,15 @@ internal sealed class X2GraphicsInterruptTiming
         strobe = Clock.MasterCycles;
         Tick(4);
         return take;
+    }
+
+    // The decoder may have computed the remainder of a checkpoint before
+    // the next pad was available. Charge that exact suffix once after RTI.
+    internal void CompleteCheckpoint(int cycles)
+    {
+        if (Clock.AdvanceCpuWork(cycles).VBlankEdges != 0)
+            throw new NotSupportedException("A second display interrupt occurred within one decoder checkpoint.");
+        Intrinsic += cycles;
     }
 
     public void Enter()

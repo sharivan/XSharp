@@ -25,8 +25,8 @@ public sealed class X2OpeningListWorker
     private const int Register = 468 + 702;       // LDY / JSR $AFB6 through $B23F
     private const int Wait = 46 + 314;            // $AFD7 / $815F..817E
     private const int EmptyTail = 5 * 228 + 96;  // $8118..812B, slots 1..5 empty
-    private const int Start = Register + Wait + EmptyTail;
-    private const int Retry = 82 + AdmitResume + 54 + Wait + EmptyTail;
+    internal const int Start = Register + Wait + EmptyTail;
+    internal const int Retry = 82 + AdmitResume + 54 + Wait + EmptyTail;
 
     private readonly X2GraphicsDecodeDispatcher slot = new();
 

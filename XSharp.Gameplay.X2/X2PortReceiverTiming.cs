@@ -138,26 +138,35 @@ public sealed partial class X2PortTransferWork
             if (!reached)
                 return false; // Resume this instruction after the owner's display service.
 
-            long stamp = At(clock, 30);
-            if (Boundary == X2PortTransferPoll.Data)
-            {
-                // One 16-bit store. The interrupt cannot split its two bus cycles.
-                writes = new(stamp, At(clock, 36), null, null);
-                nextWrite = -1;
-            }
-            else
-            {
-                writes = nextWrite switch
-                {
-                    3 => writes with { Port3 = stamp },
-                    2 => writes with { Port2 = stamp },
-                    1 => writes with { Port1 = stamp },
-                    _ => writes with { Port0 = stamp }
-                };
-                nextWrite--;
-            }
+            RecordWrite(clock);
         }
         return X2OpeningWorkClock.RunUntilVBlank(clock, ref work);
+    }
+
+    internal bool HasPrefetch => remaining != 0;
+
+    internal void RecordWrite(SnesNtscCpuClock clock)
+    {
+        if (nextWrite < 0)
+            throw new InvalidOperationException("No CPU port write is pending.");
+        long stamp = At(clock, 30);
+        if (Boundary == X2PortTransferPoll.Data)
+        {
+            // One 16-bit store. The interrupt cannot split its two bus cycles.
+            writes = new(stamp, At(clock, 36), null, null);
+            nextWrite = -1;
+        }
+        else
+        {
+            writes = nextWrite switch
+            {
+                3 => writes with { Port3 = stamp },
+                2 => writes with { Port2 = stamp },
+                1 => writes with { Port1 = stamp },
+                _ => writes with { Port0 = stamp }
+            };
+            nextWrite--;
+        }
     }
 
     internal X2PortComparison CompareAt(SnesNtscCpuClock clock)

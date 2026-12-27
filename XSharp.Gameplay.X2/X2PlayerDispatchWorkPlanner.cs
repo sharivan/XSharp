@@ -12,28 +12,33 @@ public readonly record struct X2PlayerDispatchTimers(byte Sequence, byte Sequenc
     byte TapDirection = 0);
 
 [Serializable]
+public readonly record struct X2JumpShotState(byte Timer50, byte Charge57, byte ChargeMode58, byte Active35);
+
+[Serializable]
 public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motion, X2PlayerDispatchTimers Timers,
     X2PlayerAnimationState Animation, byte CachedFrame, byte Mode, byte Substate,
     ushort Descriptor20, byte Flags11, byte Contacts2B, byte Slope2E,
     byte DashBoost55 = 0, byte FallFlags87 = 0, byte SideTile2D = 0, X2PlayerWallState Wall = default,
-    bool AirDashEquipped = false, X2PlayerLadderState Ladder = default);
+    bool AirDashEquipped = false, X2PlayerLadderState Ladder = default, X2JumpShotState Shot = default);
 
 /// <summary>
 /// Live native held and pressed words, incremented $09CC and occupied two-byte
 /// slot headers starting at $1818. Bit zero is the first of 40 small slots.
 /// Seed is the post-admission seed. Only an actual slide particle requires it.
+/// CanStartDashShot certifies the ordinary weapon, charge and vacant-slot gates.
 /// </summary>
 public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed, byte LogicCounter, ulong SmallSlots,
-    ushort? Seed = null);
+    ushort? Seed = null, bool CanStartDashShot = false);
 
 public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2PlayerDispatchState Player,
     ulong SmallSlots, int? DustSlot, int? SparkSlot, IReadOnlyList<X2SpriteTileTransfer> Transfers,
-    X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null);
+    X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null, byte? FiredPose = null);
 
 /// <summary>
 /// Optional X2 USA $00:CEA4 JSL $08:9428 through return to $00:CEA8.
-/// Supports the ordinary dry, healthy, unarmed sprite-00 player with no
-/// status overrides, pending shot, damage, external impulse, or forced DMA.
+/// Supports the ordinary dry, healthy sprite-00 player with no status
+/// overrides, damage, external impulse or forced DMA. A single uncharged
+/// dash shot during a rising jump requires explicit weapon admission.
 /// Includes standing, the first step, flat walking, manual dash, dash jump, free fall,
 /// a supported slide and wall kick, airborne ladder entry, climbing and release.
 /// The caller owns admission, interrupts, refresh and late terrain resolution.
@@ -43,6 +48,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     private const int Right = 0x100;
     private const int Left = 0x200;
     private const int Dash = 0x80;
+    private const int FireButton = 0x4000;
     private const int JumpButton = 0x8000;
 
     /// <summary>
@@ -74,7 +80,17 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = dash && !fresh && input.Pressed == JumpButton;
         bool right = (player.Flags11 & 0x40) != 0;
+        bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
+        bool shooting = fire || player.Shot != default;
+        if (shooting && (!jumping || player.Substate != 2 || player.Motion.VelocityY < 0 ||
+            player.DashBoost55 == 0 || !right || player.Contacts2B != 0 || direction != Right ||
+            (fire && player.Timers.Sequence == 6) || (player.FallFlags87 & 0x40) != 0 ||
+            (input.Held & (FireButton | JumpButton)) != (FireButton | JumpButton) ||
+            (!fire && (input.Pressed != 0 || player.Shot is not
+                { Timer50: > 0 and <= 15, Charge57: < 19, ChargeMode58: 2, Active35: 1 }))))
+            throw new NotSupportedException("Expected a single X2 dash shot during a rising jump.");
         int buttons = Dash | Left | Right;
+        if (shooting) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
         if (launch || jumping || falling || sliding || kicking || ladder ||
@@ -109,7 +125,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
             throw new NotSupportedException("Unexpected X2 dash recovery contact, box or input.");
-        if (!ground && !recovering && !launch && !airKick && !airTap && !seek && !ladder && !lateDash &&
+        if (!ground && !recovering && !launch && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
             !(sliding && input.Pressed == JumpButton) &&
             input.Pressed != (fresh ? Dash : 0))
             throw new NotSupportedException("Unexpected new button while dashing or airborne.");
@@ -189,6 +205,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         X2WallKickFlash? flash = null;
         int? dust = null, spark = null;
         int animationEntry = 212;
+        byte? pose = null;
+        if (shooting)
+            clocks += JumpShot(ref player, animation, fire, out pose);
         if (landing)
         {
             // $98E2..$BA31 starts the landing routine. $9982 sets a
@@ -306,7 +325,42 @@ public static partial class X2PlayerDispatchWorkPlanner
         X2WallSlideParticle? particle = null;
         if (sliding && player.Mode == 0x12)
             clocks += SlideDust(player, input, ref slots, out particle);
-        return new(clocks, player, slots, dust, spark, transfers, flash, particle);
+        return new(clocks, player, slots, dust, spark, transfers, flash, particle, pose);
+    }
+
+    private static int JumpShot(ref X2PlayerDispatchState player, X2PlayerAnimationClock animation,
+        bool fresh, out byte? pose)
+    {
+        // $B930 decrements the active posture even on the shot visit.
+        // The existing $B930 entry already includes the inactive branch.
+        int clocks = 60;
+        if (fresh)
+        {
+            byte phase = (byte) (animation.State.Flags & 15);
+            if (phase > 2 || animation.State.ScriptAddress != 0xA517 + 3 * phase)
+                throw new NotSupportedException("Expected the unarmed X2 rising script.");
+            // $BC19 resets +57. $9847 enters $B6E7 and $DB02 finds
+            // the first vacancy. $B837 selects the boosted buster and
+            // $C4E9 enqueues the ordinary command via $8549.
+            clocks += 70 + 326 + 180 + 708 + 1048;
+            // $B731..B799 includes $C65A. The pose comes from the new
+            // script flags, before restoring the old phase and advancing.
+            clocks += 1388 + 1282;
+            animation.Set((byte) (phase + 1));
+            pose = (byte) (2 * (1 + (animation.State.Flags & 15)));
+            animation.RestorePreviousCountdown();
+            player = player with { Shot = new(15, 0, 2, 1) };
+        }
+        else
+        {
+            // $BECC exits at +35. $BC26 charges while held.
+            clocks += (240 - 694) + (222 - 110);
+            pose = null;
+            var shot = player.Shot;
+            player = player with { Shot = shot with
+                { Timer50 = (byte) (shot.Timer50 - 1), Charge57 = (byte) (shot.Charge57 + 1) } };
+        }
+        return clocks;
     }
 
     private static int Facing(short vx, byte slope, bool right)

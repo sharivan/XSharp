@@ -129,7 +129,8 @@ public sealed class X2NormalGameplayClock
     /// $CE75..CEA8. The returned sprite transfers are already queued. The
     /// host uses newly occupied slots to initialize the corresponding actors.
     /// </summary>
-    public X2PlayerDispatchWork DispatchPlayer(ulong smallSlots, Func<ushort, ushort, byte> readTile)
+    public X2PlayerDispatchWork DispatchPlayer(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+        bool canStartDashShot = false)
     {
         Start(X2NormalGameplayPhase.Player);
         previousX = X;
@@ -137,7 +138,7 @@ public sealed class X2NormalGameplayClock
         Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
         LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
         var work = X2PlayerDispatchWorkPlanner.MeasureNormal(Player,
-            new(Held, Pressed, LogicCounter, smallSlots, Seed), readTile);
+            new(Held, Pressed, LogicCounter, smallSlots, Seed, canStartDashShot), readTile);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;

@@ -79,7 +79,7 @@ public sealed class X2ScriverTask
     /// <summary>Supply the old camera and the player just after $08:9428. The sprite uses list $EB.</summary>
     public X2ScriverWork Visit(ReadOnlySpan<byte> bank2F, X2ScriverGraphics startup,
         ushort cameraX, ushort cameraY, ushort playerX, byte playerFlags, ushort playerBox,
-        Func<ushort, ushort, byte> readTile, ushort? playerY = null)
+        Func<ushort, ushort, byte> readTile, ushort? playerY = null, X2DashBusterTask? buster = null)
     {
         if (playerBox is not (0xA153 or 0xB045))
             throw new NotSupportedException("Expected an ordinary X2 player contact box.");
@@ -188,9 +188,18 @@ public sealed class X2ScriverTask
             clocks += 316;
             FacingClock = 0;
         }
-        // $D79A scans the empty $10D8 pool and $D752 checks the
+        // $D79A scans the $10D8 pool and $D752 checks the
         // previous visible bit. $D859 only then posts the new sprite.
         clocks += 200 + (Visible ? 2124 + 448 + Miss(playerX, playerFlags, false, playerBox, playerY) : 294 + 202);
+        if (Visible && buster != null)
+        {
+            // $D7B6..D7C0 replaces the empty-header branch. $D865
+            // checks the $C16B and $B5DA boxes at their integer origins.
+            int dx = unchecked((short) (X + 2 - (buster.XRaw >> 8)));
+            if (dx <= 16 + 4 || !buster.State.CanDamage)
+                throw new NotSupportedException("Scriver requires a buster overlap or impact handler.");
+            clocks += 132 + 2232;
+        }
         Visible = unchecked((ushort) (Y - cameraY + 16)) < 256;
         clocks += Visible ? 842 : 458;
         X2Cx4SpriteRecord? sprite = Visible

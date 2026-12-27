@@ -61,7 +61,7 @@ public sealed class X2BootstrapEntryTests
         var entry = Diagnostic();
         var boot = entry.Control!;
         long start = entry.Clock.MasterCycles;
-        Assert.Equal(7109878, start); // Literal-only lists and no service work.
+        Assert.Equal(7109902, start); // Literal-only lists and no service work.
         Assert.Equal(19, boot.PassCount);
         Assert.Equal(X2BootstrapService.Diagnostic, boot.Service);
         Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
