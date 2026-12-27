@@ -6,7 +6,14 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    internal void BeginSpeedBurnerAction() => Shooting = false;
+    internal void BeginSpeedBurnerAction()
+    {
+        // $5C/$5E enter the sustained dash directly. A preceding ground
+        // dash can leave a startup cell latched for the whole scripted move.
+        Shooting = false;
+        dashFrameCounter = 0;
+        horizontalDashRequestPose = null;
+    }
 
     internal void ReadExternalActionInput()
     {
@@ -40,6 +47,10 @@ public partial class Player
             return new(Velocity,Vector.NULL_VECTOR,PlayerState.JUMP);
         }
         bool grounded=reason==SpeedBurnerExit.GroundRecovery;
+        // $08:BA72/BA79 request the next action through $C664. The cell
+        // already selected by $5C/$5E survives the last horizontal step.
+        if (grounded || reason == SpeedBurnerExit.AirRecovery)
+            horizontalDashRequestPose = 44;
         // X2 AD8F installs +5C=0475. BA25/BA79 preserve that air-control
         // magnitude. Native56's transient recovery stop is a separate clock.
         // $08:BA72 requests $20/00 without clearing the motion registers.

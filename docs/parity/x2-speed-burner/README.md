@@ -24,6 +24,14 @@ bytes, animation scripts, OAM, upload inheritance, palettes and their addresses.
   before decrementing +52, so the underflow update moves too. The stored
   vertical speed retains its low byte with high byte FF, but the movement
   helper `00:D9E3` integrates X only.
+- On entry discard the previous dash startup counter. The final moving step
+  keeps image $38. The action request at `08:C664` changes only +02/+03.
+  The first recovery visit owns the next image.
+- The charged aura sets +30 via `02:B06D` or `02:B078`. The player folds it
+  into +8A at `08:943C` for the actor contact gate at `08:D752`. The
+  flame's alternating damage check is independent. Immersion at `02:B0FB`
+  clears protection for the rest of the dash. The engine restricts this to
+  incoming enemy contacts and keeps terrain damage separate.
 - In the Moth burner capture the airborne run moves through update 366
   (X 511.4921875, Y 825.234375, timer $FF). `08:BA79` requests $56
   recovery. With forward held, update 367 clears both velocities without

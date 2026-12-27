@@ -136,6 +136,13 @@ indices1/13 are remapped when applying the native player palette.
 
 ## Gameplay and testing
 
+The charged fragments use the receiver's resolved damage before the HP
+debit. A lethal hit on an enemy or a breakable leaves the fragment active.
+Survivors, blocked contacts and reflections still consume it. The parent
+and ordinary wheel keep their own impact handlers. This implements the
+reported behavior. `X2ChargedContactTests` checks travel through two
+successive lethal receivers and a stop at the third, surviving receiver.
+
 ```text
 sv_cheats 1
 player_armor_arms x2

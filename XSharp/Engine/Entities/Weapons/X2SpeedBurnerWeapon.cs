@@ -16,6 +16,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     private X2SpeedBurnerDashControl dash=new();
     private X2SpeedBurnerAuraControl aura=new();
     private long initializedFrame;private bool motionStarted;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool extinguished;
     // $00:CF12..CF1E runs the player terrain pass after the weapon pass.
     // Keep this update's tile contact even if the host resolves motion first.
     [XSharp.Serialization.NotSerializable] private long playerWaterFrame = -1;
@@ -38,6 +39,9 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public override WeaponAttackIdentity AttackIdentity=>new("speed_burner",Charged?"charged":"normal");
     public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
     public bool Burning=>Charged&&dash.Active;
+    // $02:B06D/B078 sets player +$30. $02:B0FB clears it on immersion.
+    // Alternating aura hit checks and the subsequent dry graphics are separate.
+    internal bool ProtectsFromEnemyContact => Burning && !extinguished;
     public byte BurningTimer=>dash.Timer;
     public SpeedBurnerExit BurningExit=>dash.Exit;
     internal int IntegerHorizontalMotion=>Origin.X.Floor()-fire.ChildOrigin.X.Floor();
@@ -58,6 +62,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
             dash.Begin(PlayerOwner.HasFloorContact,Direction==Direction.RIGHT,unchecked((short)-(PlayerOwner.Velocity.Y.RawValue>>8)));
             // $02:B0A7 checks only player +$70. The moving line starts on the next dispatch.
             aura.Begin(PlayerTileWater);
+            extinguished = !aura.Visible;
             motionStarted = false;
         }
         else
@@ -81,7 +86,10 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
             // releases the charged slot on the next weapon pass.
             if (!aura.Alive) { Kill(); return; }
             if (Engine.FrameCounter != initializedFrame)
+            {
                 aura.Step(dash.Active, PlayerTileWater || InDynamicWater(PlayerOwner.Origin), Engine.FrameCounter);
+                if (!aura.Visible) extinguished = true;
+            }
             if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
             if (!aura.Alive)
             {

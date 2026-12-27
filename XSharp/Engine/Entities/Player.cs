@@ -4928,6 +4928,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (TakingDamage || pendingX3ProjectileRecoil.HasValue || Dying ||
             IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
             return false;
+        // $08:D752 suppresses actor contact via +$8A while the charged
+        // burner owns X. This is independent of damage dealt by the aura.
+        if (attacker is Enemies.Enemy &&
+            Engine.GetPlayerControlSource(this) is Weapons.X2SpeedBurnerWeapon { ProtectsFromEnemyContact: true })
+            return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
         byte? hyperCue = null;

@@ -112,7 +112,13 @@ public sealed class X2SpinWheelWeapon : X2SpecialWeapon, INativeWeaponAttack, IX
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
-        base.OnHit(enemy, damage); if (Charged) charge.Hit(); else wheel.Hit();
+        base.OnHit(enemy, damage);
+        if (!Charged)
+            wheel.Hit();
+        // Both enemies and breakables notify before debiting the resolved HP.
+        // A lethal hit lets the moving fragment keep its travel and damage.
+        else if (FragmentNumber == 0 || enemy.Invincible || damage <= 0 || damage < enemy.Health)
+            charge.Hit();
     }
     public override void Reflect() { if (Charged) charge.Hit(); else wheel.Hit(); PlayReflectionSound(); }
     protected override void DoPhysics() { }
