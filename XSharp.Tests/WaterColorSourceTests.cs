@@ -21,6 +21,7 @@ public sealed class WaterColorSourceTests
     [InlineData(0x20A5, 0x3905)]
     [InlineData(0x7900, 0x6522)]
     [InlineData(0x2800, 0x3CA2)] // Opaque dot with the backdrop's RGB, never a transparency key.
+    [InlineData(0x5985, 0x5565)] // Launch Octopus map $14A under the two-shell crossing.
     [InlineData(0x7FFF, 0x6AB2)]
     public void LaunchWaterHalfAddsOpaqueSubscreenSamples(int source, int expected)
     {
