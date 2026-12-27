@@ -92,6 +92,7 @@ public sealed partial class TiledMapImporter
         });
         ReadSettings(project);
         var graphics = new TiledGraphics(tileWidth, tileHeight, atlases);
+        ValidateAnimations(graphics);
         WriteLayers(project, graphics, x, y);
         var objectWarnings = new List<string>();
         var objectReader = new TiledObjects(project, objectWarnings, objectTiles);
@@ -109,6 +110,7 @@ public sealed partial class TiledMapImporter
             Warn("Flipped graphics retain the original collision code. Check directional collisions in the editor.");
         foreach (var layer in project.Layers)
             layer.Tilemap = sheet.Tilemap;
+        AddAnimations(project, sheet.Tilemap);
         var assets = new Dictionary<string, byte[]>(sheet.Assets, StringComparer.Ordinal);
         var definitions = TileDefinitions.FromTilemap(assets, sheet.Tilemap);
         var collisionIds = definitions.Categories.Where(c => c.Name != "Decoration").SelectMany(c => c.Tiles).ToHashSet();

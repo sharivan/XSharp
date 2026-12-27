@@ -99,6 +99,7 @@ public partial class LevelEditorForm
         ProjectTemplate.Create(path, "Camera preview", 64, 32);
         using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "camera-recent.json")));
         form.catalog = EditorCatalog.Load(); form.LoadProject(path);
+        RunMapAnimationSmoke(root, form.catalog);
         var doc = form.document!; var project = doc.Project; var canvas = form.canvas;
         Need(CameraPreview.TriggerBounds(new ProjectEntity { ClassName = "trigger_checkpoint", X = 500, Y = 200 }) == new CameraRegion(500, 88, 128, 224), "Imported checkpoint trigger has no runtime-sized bounds.");
         Need(canvas.TriggerBounds && canvas.ShowConnections && canvas.ShowEntities && canvas.Tool == MapTool.Select, "Default editor presentation changed.");

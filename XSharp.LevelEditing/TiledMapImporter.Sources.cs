@@ -133,8 +133,8 @@ public sealed partial class TiledMapImporter
                 throw new InvalidDataException($"Invalid or duplicate local tile {id} in '{name}'.");
             if (tile.TryGetProperty("image", out _))
                 throw new InvalidDataException($"Tileset '{name}' contains individual tile images.");
-            if (tile.TryGetProperty("animation", out _))
-                Warn($"Animated tiles in '{name}' use the static atlas image.");
+            if (tile.TryGetProperty("animation", out var animation))
+                ReadAnimation(firstGid, id, animation);
             var properties = Properties(tile);
             bool hasCode = properties.Remove("collision", out var code);
             bool hasSolid = properties.Remove("solid", out var solid);
@@ -154,7 +154,7 @@ public sealed partial class TiledMapImporter
             }
             if (collision != 0) result.Add(id, collision);
             // Only placed tile objects inherit class and keyvalues. Painting a tile
-            // in a grid never instantiates an entity.
+            // in a grid never instantiates the tile object class.
             if (properties.Count != 0 || Text(tile, "class").Length != 0 || Text(tile, "type").Length != 0)
             {
                 if (objects.Count != 0 && !objectTiles.TryAdd(firstGid + (uint)id, tile))

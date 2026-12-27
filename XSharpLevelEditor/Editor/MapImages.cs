@@ -13,6 +13,7 @@ internal sealed class MapImages : IDisposable
     private readonly Dictionary<(string, int, bool, bool), Bitmap> images = [];
     private readonly Dictionary<(string Name, int Id, bool Down, bool Up, bool Background), (Bitmap Image, int Banks)> animated = [];
     private PalettePreview? animation;
+    internal MapAnimationPreview? MapAnimation { get; private set; }
     private readonly Dictionary<string, TilemapPreview> previews = [];
     private readonly MapDocument document;
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
@@ -40,10 +41,17 @@ internal sealed class MapImages : IDisposable
             try { previews[name] = new(document.Assets, name); }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); previews[name] = TilemapPreview.Empty(name); }
     }
+    private PalettePreview StartAnimation()
+    {
+        if (animation != null) return animation;
+        var maps = new MapAnimationPreview(document, Preview, report);
+        MapAnimation = maps.HasTracks ? maps : null;
+        return animation = new PalettePreview(document, report);
+    }
+
     internal void MoveTarget(CameraPreview camera, double x, double y)
     {
-        animation ??= new PalettePreview(document, report);
-        animation.MoveTarget(camera, x, y, (state, rows) => SelectResources(state, rows));
+        StartAnimation().MoveTarget(camera, x, y, (state, rows) => SelectResources(state, rows));
     }
 
     internal void SelectResources(LevelResourceState? state, byte? writtenRows = null)
@@ -104,6 +112,7 @@ internal sealed class MapImages : IDisposable
     internal void ResetAnimation(ViewportSurface surface)
     {
         animation = null;
+        MapAnimation = null;
         DropAnimated(surface, -1);
     }
 
@@ -117,14 +126,17 @@ internal sealed class MapImages : IDisposable
         }
     }
 
-    internal bool AdvanceAnimation(CameraPreview camera, ViewportSurface surface, int ticks)
+    internal bool AdvanceAnimation(CameraPreview camera, ViewportSurface surface, int ticks, CameraRegion? viewport = null)
     {
-        animation ??= new PalettePreview(document, report);
+        if (ticks <= 0) return false;
+        var palettes = StartAnimation();
         int dirty = 0;
-        for (int i = 0; i < ticks; i++) dirty |= animation.Advance(camera);
-        if (dirty == 0) return false;
-        DropAnimated(surface, dirty);
-        return true;
+        if (palettes.HasTracks)
+            for (int i = 0; i < ticks; i++) dirty |= palettes.Advance(camera);
+        if (dirty != 0) DropAnimated(surface, dirty);
+        // Changed map IDs simply select other cached bitmaps, including any live palette overrides.
+        bool changed = MapAnimation?.Advance(ticks, viewport) == true;
+        return dirty != 0 || changed;
     }
 
     public Bitmap? Get(string tilemap, int id, bool down = true, bool up = true, bool? background = null)

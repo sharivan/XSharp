@@ -86,6 +86,8 @@ namespace XSharp.Editor
             connectionsItem = new ToolStripMenuItem();
             sceneGridItem = new ToolStripMenuItem();
             cameraPreviewItem = new ToolStripMenuItem();
+            pausePreviewItem = new ToolStripMenuItem();
+            stepPreviewItem = new ToolStripMenuItem();
             gridItem = new ToolStripMenuItem();
             collisionsItem = new ToolStripMenuItem();
             resetPreviewItem = new ToolStripMenuItem();
@@ -473,7 +475,7 @@ namespace XSharp.Editor
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new ToolStripItem[] { triggerBoundsItem, entitiesItem, connectionsItem, sceneGridItem, cameraPreviewItem, gridItem, collisionsItem, resetPreviewItem, centerSpawnItem, documentOutlineItem });
+            viewMenu.DropDownItems.AddRange(new ToolStripItem[] { triggerBoundsItem, entitiesItem, connectionsItem, sceneGridItem, cameraPreviewItem, pausePreviewItem, stepPreviewItem, gridItem, collisionsItem, resetPreviewItem, centerSpawnItem, documentOutlineItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Size = new Size(44, 20);
             viewMenu.Text = "&View";
@@ -518,6 +520,23 @@ namespace XSharp.Editor
             cameraPreviewItem.Name = "cameraPreviewItem";
             cameraPreviewItem.Size = new Size(268, 22);
             cameraPreviewItem.Text = "Camera preview";
+            //
+            // pausePreviewItem
+            //
+            pausePreviewItem.CheckOnClick = true;
+            pausePreviewItem.Enabled = false;
+            pausePreviewItem.Name = "pausePreviewItem";
+            pausePreviewItem.ShortcutKeyDisplayString = "P";
+            pausePreviewItem.Size = new Size(268, 22);
+            pausePreviewItem.Text = "Pause preview";
+            //
+            // stepPreviewItem
+            //
+            stepPreviewItem.Enabled = false;
+            stepPreviewItem.Name = "stepPreviewItem";
+            stepPreviewItem.ShortcutKeyDisplayString = ".";
+            stepPreviewItem.Size = new Size(268, 22);
+            stepPreviewItem.Text = "Step preview one tick";
             //
             // gridItem
             //
@@ -1907,6 +1926,8 @@ namespace XSharp.Editor
         private System.Windows.Forms.ToolStripMenuItem connectionsItem;
         private System.Windows.Forms.ToolStripMenuItem sceneGridItem;
         private System.Windows.Forms.ToolStripMenuItem cameraPreviewItem;
+        private System.Windows.Forms.ToolStripMenuItem pausePreviewItem;
+        private System.Windows.Forms.ToolStripMenuItem stepPreviewItem;
         private System.Windows.Forms.ToolStripMenuItem gridItem;
         private System.Windows.Forms.ToolStripMenuItem collisionsItem;
         private System.Windows.Forms.ToolStripMenuItem resetPreviewItem;

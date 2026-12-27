@@ -122,7 +122,12 @@ public partial class LevelEditorForm : Form
         EditorCatalog.ResolveImportedClasses(project, catalog);
         var loadDiagnostics = new List<ProjectDiagnostic>();
         var next = new MapDocument(project, path, loadDiagnostics.Add);
-        var nextImages = new MapImages(next, loadDiagnostics.Add);
+        var nextImages = new MapImages(next, diagnostic =>
+        {
+            // Playback and resource snapshots validate lazily, after the initial batch is displayed.
+            if (ReferenceEquals(document, next)) ReportDiagnostic(diagnostic);
+            else loadDiagnostics.Add(diagnostic);
+        });
         reportedDiagnostics.Clear(); diagnosticGrid.Rows.Clear(); diagnosticTab.Text = "Output";
         ReportDiagnostic(new(DiagnosticSeverity.Info, path, "Opening project."));
         foreach (var diagnostic in loadDiagnostics) ReportDiagnostic(diagnostic);
