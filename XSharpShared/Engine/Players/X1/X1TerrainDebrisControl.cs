@@ -95,6 +95,24 @@ public sealed class X1TerrainDebrisControl
         InitializeCore(4, variant, slot, origin, velocityX, velocityY);
     }
 
+    // $83:BEC3 selects one row before trying any of its four effects.
+    // Columns allocate in descending order with no additional random draw.
+    public static X1TerrainDebrisEmission CaveFragment(int row, int column, Vector center)
+    {
+        if ((uint)row >= 4) throw new ArgumentOutOfRangeException(nameof(row));
+        if ((uint)column >= 4) throw new ArgumentOutOfRangeException(nameof(column));
+        int index = 4 * row + column;
+        return new(2, (byte)(4 + ((row + column) & 3)), center.RoundToFloor(),
+            X1TerrainDebrisData.CaveVx[index], X1TerrainDebrisData.CaveVy[index]);
+    }
+
+    public void InitializeCave(byte variant, int slot, Vector origin, short velocityX, short velocityY)
+    {
+        if (variant is < 4 or > 7) throw new ArgumentOutOfRangeException(nameof(variant));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
+        InitializeCore(2, variant, slot, origin, velocityX, velocityY);
+    }
+
     public void InitializeMineCart(byte variant, int slot, Vector origin, short velocityX, short velocityY)
     {
         if (variant > 3) throw new ArgumentOutOfRangeException(nameof(variant));
@@ -129,8 +147,8 @@ public sealed class X1TerrainDebrisControl
             Alive = false;
             return;
         }
-        // $87:E225, $87:BFE5 and $88:9B35 supply $40. Armor fragments use $30.
-        bool heavy = Variant is >= 0x36 and <= 0x38 or >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
+        // $83:BEF3, $87:E225, $87:BFE5 and $88:9B35 supply $40. Armor fragments use $30.
+        bool heavy = Variant is >= 4 and <= 7 or >= 0x36 and <= 0x38 or >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
         vy = unchecked((short) (vy - (heavy ? 0x40 : 0x30)));
         x = Wrap(x + vx);
         y = Wrap(y - vy);

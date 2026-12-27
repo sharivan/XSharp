@@ -1,0 +1,20 @@
+<Project>
+  <!-- The object module already imports the shared ReadX1ActorSprites task.
+       X1/02 object set two selects $4D and palette $EE for assembly $4E. -->
+  <PropertyGroup>
+    <X1CaveSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1CaveSource>
+  </PropertyGroup>
+  <Target Name="ExtractX1CaveSprites"
+          Inputs="$(X1CaveSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Cave.4E.bin">
+    <ReadX1ActorSprites Source="$(X1CaveSource)" Group="78" Graphics="77" Palette="238" Count="14"
+                        Digest="A93DB14E9004F4E3D4B87545BEC45DCC7A7A7B19E1FCABF4E9BEA3DC21F2AF8D"
+                        Destination="$(IntermediateOutputPath)X1Cave.4E.bin" />
+  </Target>
+  <Target Name="IncludeX1CaveSprites" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1CaveSprites">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Cave.4E.bin" LogicalName="X1Cave.4E.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Cave.4E.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

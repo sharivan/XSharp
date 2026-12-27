@@ -9,4 +9,5 @@
     <EmbeddedResource Include="Assets/Objects/*" />
   </ItemGroup>
   <Import Project="../build/X1OceanResources.targets" />
+  <Import Project="../build/X1CaveResources.targets" />
 </Project>

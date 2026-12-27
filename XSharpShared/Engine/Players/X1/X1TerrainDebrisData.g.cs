@@ -11,6 +11,10 @@ internal static class X1TerrainDebrisData
         1 => new(70, 67, 5, 2),
         2 => new(70, 67, 6, 2),
         3 => new(70, 67, 7, 2),
+        4 => new(77, 78, 1, 2),
+        5 => new(77, 78, 2, 2),
+        6 => new(77, 78, 3, 2),
+        7 => new(77, 78, 4, 2),
         46 => new(118, 127, 0, 0),
         47 => new(118, 127, 1, 0),
         48 => new(118, 127, 2, 0),
@@ -34,6 +38,10 @@ internal static class X1TerrainDebrisData
         (67, 5) => new(0xC1A4, 2, 128, 10),
         (67, 6) => new(0xC1A9, 2, 128, 11),
         (67, 7) => new(0xC1AE, 2, 128, 12),
+        (78, 1) => new(0xC59C, 4, 128, 10),
+        (78, 2) => new(0xC5A1, 4, 128, 11),
+        (78, 3) => new(0xC5A6, 4, 128, 12),
+        (78, 4) => new(0xC5AB, 4, 128, 13),
         (127, 0) => new(0xD931, 8, 128, 0),
         (127, 1) => new(0xD936, 8, 128, 1),
         (127, 2) => new(0xD93B, 8, 128, 2),
@@ -47,6 +55,8 @@ internal static class X1TerrainDebrisData
         (125, 3) => new(0xD8D0, 4, 128, 5),
         _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))
     };
+    internal static readonly short[] CaveVx = [304, -320, 512, -384, 384, -384, 448, -448, 560, -480, 384, -400, 768, -256, 512, -128];
+    internal static readonly short[] CaveVy = [1057, 819, 384, 544, 886, 1079, 304, 374, 1383, 869, 547, 424, 564, 647, 288, 319];
     internal static readonly byte[] CartVariants = [0, 2, 1, 2, 3, 3, 1, 1];
     internal static readonly short[] CartVx = [256, 768, -256, -512];
     internal static readonly short[] CartVy = [768, 1280, 384, 512];

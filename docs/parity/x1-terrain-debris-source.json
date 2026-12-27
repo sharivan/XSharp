@@ -1,6 +1,43 @@
 {
   "schema": 1,
   "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "caveDigest": "1e10ed63bd89d97ff7d3f5b58da7c49c8ef7b6397c9d46df62a0a8486e532f3c",
+  "caveVx": [
+    304,
+    -320,
+    512,
+    -384,
+    384,
+    -384,
+    448,
+    -448,
+    560,
+    -480,
+    384,
+    -400,
+    768,
+    -256,
+    512,
+    -128
+  ],
+  "caveVy": [
+    1057,
+    819,
+    384,
+    544,
+    886,
+    1079,
+    304,
+    374,
+    1383,
+    869,
+    547,
+    424,
+    564,
+    647,
+    288,
+    319
+  ],
   "cartVariants": [
     0,
     2,
@@ -123,6 +160,34 @@
       "gfx": 70,
       "sheet": 67,
       "selector": 7,
+      "layer": 2
+    },
+    {
+      "variant": 4,
+      "gfx": 77,
+      "sheet": 78,
+      "selector": 1,
+      "layer": 2
+    },
+    {
+      "variant": 5,
+      "gfx": 77,
+      "sheet": 78,
+      "selector": 2,
+      "layer": 2
+    },
+    {
+      "variant": 6,
+      "gfx": 77,
+      "sheet": 78,
+      "selector": 3,
+      "layer": 2
+    },
+    {
+      "variant": 7,
+      "gfx": 77,
+      "sheet": 78,
+      "selector": 4,
       "layer": 2
     },
     {
@@ -263,6 +328,38 @@
       "duration": 2,
       "flags": 128,
       "image": 12
+    },
+    {
+      "sheet": 78,
+      "selector": 1,
+      "address": 11519388,
+      "duration": 4,
+      "flags": 128,
+      "image": 10
+    },
+    {
+      "sheet": 78,
+      "selector": 2,
+      "address": 11519393,
+      "duration": 4,
+      "flags": 128,
+      "image": 11
+    },
+    {
+      "sheet": 78,
+      "selector": 3,
+      "address": 11519398,
+      "duration": 4,
+      "flags": 128,
+      "image": 12
+    },
+    {
+      "sheet": 78,
+      "selector": 4,
+      "address": 11519403,
+      "duration": 4,
+      "flags": 128,
+      "image": 13
     },
     {
       "sheet": 127,

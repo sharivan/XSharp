@@ -7,6 +7,7 @@ public sealed partial class X1ObjectsModule : IGameContentModule
 {
     public string Id => "XSharp.Objects.X1";
     static partial void RegisterOceanControllers(EnemyContentRegistry registry);
+    static partial void RegisterCaveControllers(EnemyContentRegistry registry);
 
     public void Register(EnemyContentRegistry registry)
     {
@@ -35,6 +36,7 @@ public sealed partial class X1ObjectsModule : IGameContentModule
             return cart;
         });
         RegisterAirportControllers(registry);
+        RegisterCaveControllers(registry);
         registry.RegisterX1ActorImporter<BoomerKuwangerElevator>(BoomerKuwangerElevator.TryImport);
         registry.Register(OriginalGame.X1, 0x3D, (engine, subtype, origin) =>
         {
