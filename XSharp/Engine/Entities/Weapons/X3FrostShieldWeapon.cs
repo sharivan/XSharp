@@ -6,7 +6,6 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
-using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -85,7 +84,17 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
 
     private X3FrostShieldControl.Terrain Resolve(Vector requested, Box box)
     {
-        if (Detached)
+        if (!Charged)
+        {
+            // $01:A73A/$01:A801/$01:A888 and the grounded phases all
+            // call $04:C0F7. Probe about the mirrored terrain center so
+            // that center-only slopes and both corners use the same pivot.
+            var center = box.Center;
+            var result = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout,
+                Origin + center, requested - Origin, box - center, normal.TerrainInset);
+            if (!result.NeedsCollider) return new(result.Position - center, result.Flags);
+        }
+        else if (Detached)
         {
             // $01:BCB0 probes after movement.
             var result = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, requested, box, X3FrostShieldData.Charged[23]);
@@ -210,24 +219,31 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         Animating = false;
     }
 
-    protected override Box GetHitbox()
-    {
-        // The controllers already mirror their offsets. Entity.Hitbox applies
-        // facing once more, so return local geometry in the default direction.
-        Box box = Charged ? charge.Hitbox : normal.Hitbox;
-        return Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
-    }
-    protected override Box GetCollisionBox() => GetHitbox();
+    // The controllers already mirror their offsets. Entity applies facing
+    // once more, so return local geometry in the default direction.
+    private Box LocalBox(Box box) => Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
+    protected override Box GetHitbox() => LocalBox(Charged ? charge.Hitbox : normal.Hitbox);
+    protected override Box GetCollisionBox() => Charged ? GetHitbox() : LocalBox(normal.TerrainBox);
     public override bool CanHit(Enemy enemy) => Damage > 0 &&
         !(Charged && !Detached && charge.Phase == 4 && enemy is IEnemyProjectile) &&
-        X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+        X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        if (Charged) charge.Contact(); else normal.Contact();
-        Damage = 0;
+        if (Charged)
+        {
+            charge.Contact();
+            Damage = 0;
+            return;
+        }
+
+        // NotifyHit precedes HP subtraction. $04:D781 records both
+        // integer contact coordinates before the next weapon dispatch.
+        normal.Contact(!enemy.Invincible && damage >= enemy.Health,
+            X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
+        if (!normal.CanDamage) Damage = 0;
     }
     public override void Reflect()
     {

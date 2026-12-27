@@ -116,7 +116,9 @@ public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObser
                 player.Origin += m.PlayerDisplacement;
             Origin = m.Origin;
             Velocity = (0, FixedSingle.FromSubpixels(-m.Upward));
-            Visible = m.Falling;
+            // $82:E79A uses $82:80B4 for submission. Movement and rider
+            // contact continue until the wider $82:806E test below fails.
+            Visible = m.Falling && RoadAttacker.InDisplayWindow(Engine, Origin);
         }
 
         // $82:806E uses the preceding camera before this update's scroll.

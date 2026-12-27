@@ -181,6 +181,48 @@ group $1A selector 2 from the shared X3 weapon effect package. The test
 checks the 40-tick sequence and the loop at tick 20. The alternate
 $1F40 surface remains unverified.
 
+## Ordinary shield against the Catfish Crablaster
+
+In `Frost Shield.bk2` the first ordinary shot enters $10D8 on frame 168.
+The Crablaster in $0D58 initializes at (1952 + 231/256, 1168 + 23/256)
+on 242. Its 48th active update fires the first volley on 290 before
+checking the weapon. The horizontal centers on 289 are 1913 and 1952,
+39 pixels apart. On 290 they are 1917 and 1952. Their half-widths
+are 14 and 23. The inclusive overlap of three pixels places the saved
+contact at (1930, 1163) through [$04:D781](../native-code/x3/x3-service-04d757.md).
+
+Receiver 02 takes 15 damage from column $0D at $06:E55D. The captured
+12 HP are exhausted. [$04:CF5C](../native-code/x3/x3-buster-hit.md)
+selects weapon routine 06 and preserves the open damage gate and phase 02
+for the rest of that pass. A positive remainder at $04:CF44 instead
+selects 08, clears the phase and closes the gate immediately. For actor
+$0D, routines 04 and 06 dispatch to $01:A80E, while 08 requests the
+single stationary impact at $01:A869. On 291 the captured lethal branch
+starts the eight-tick gate, requests four fragments and reverses VX
+from +848 to -212 with native VY +768. A later ordinary shot receives
+its second lethal hit in flight on 2043. The latch at +3B bypasses
+fragment emission and the draw call on 2044. The slot clears on 2045.
+
+[$04:C0F7](../native-code/x3/x3-service-04c0f7.md) reads terrain offsets,
+half-extents and side inset from descriptor bytes +05 through +09.
+The rebound uses $06:B9EA with terrain half-height 5 and damage
+half-height 7. On 342 the requested Y is 1175.75. The four-pixel
+floor extension reaches material $3B at 1184. The snapped Y is 1178.75
+and stored native VY stays at -864. The damage box expands on 417 but
+the support box stays ten pixels wide and ten high. The draw flag
+clears on 502 and the slot on 503.
+
+`OrdinaryFrostShieldReplaysCrablasterAndCatfishFloor` supplies the launch
+pose, retained slot fractions and receiver placement. It uses the exported
+Catfish foreground, evaluates the receiver through its first volley and
+checks the weapon against the 174 existing samples through 341. The
+grounded interval supplies the recorded recovery gate and a fixed in-range
+camera until the last two camera samples. It checks stationary motion,
+phase, timer and visibility, plus animation transitions. Cases with
+15 and 16 starting HP are synthetic boundary checks. Player movement,
+camera tracking, enemy streaming, the other actors and the rest of the
+movie remain outside this regression.
+
 ## Fragment motion and allocation
 
 The ordinary shatter at $01:A93A uses selector 4. Charged $01:BD9E

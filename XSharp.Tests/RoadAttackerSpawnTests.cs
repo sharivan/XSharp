@@ -2382,6 +2382,12 @@ public partial class CommonEnemyIntegrationTests
             var before = actor.Origin.RoundToFloor();
             actor.PreThink();
             Tick();
+            var helper = Assert.Single(engine.Entities.OfType<Zero>());
+            // $88:A5B7 writes VX at the start of the dash. $88:A5FB changes
+            // the pose at the target without clearing the stored speed.
+            Assert.Equal(r[0] == 1303, helper.Spawning);
+            Assert.Equal(r[0] >= 1630, helper.Visible);
+            Assert.Equal(r[0] < 1627 ? Vector.NULL_VECTOR : new Vector(4, 0), helper.Velocity);
             Assert.Equal((byte?)(r[0] == 1547 ? 0 : 4), actor.OriginalObjectPalette);
             if (r[0] == 1547)
             {
@@ -2463,6 +2469,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(closing.Visible);
         Assert.True(player.InputLocked);
         var zero = Assert.Single(engine.Entities.OfType<Zero>());
+        Assert.True(zero.Visible);
+        Assert.Equal(new Vector(4, 0), zero.Velocity);
         int anchor = engine.Camera.Left.Floor() + 192;
         for (int frame = 2201; frame <= 2692; frame++)
         {
@@ -2499,9 +2507,18 @@ public partial class CommonEnemyIntegrationTests
         var ground = zero.Origin;
         for (int frame = 2694; frame <= 2719; frame++)
         {
+            // Moving the camera after the first hidden submission must not
+            // delay handoff. A fresh test at camera top minus 32 would miss it.
+            if (!playWarningInput && frame == 2719)
+                engine.Camera.SetOrigin((engine.Camera.Origin.X, 376), false);
             Tick();
             Assert.True(player.InputLocked);
             Assert.False(carrier.MarkedToRemove);
+            // $88:A6DA arms VY on the last ground pose. $88:A6F5 reads the
+            // preceding submission flag before applying the next vertical step.
+            Assert.Equal(new Vector(4, FixedSingle.FromSubpixels(frame < 2700 ? 0 : -2726)), zero.Velocity);
+            Assert.Equal(ground.X, zero.Origin.X);
+            Assert.Equal(frame < 2718, zero.Visible);
             Assert.Equal(frame == 2719, player.X1VictoryActive);
             int[] starts = [153, 119, 85, 51, 22, 6];
             Assert.Equal(starts[System.Math.Min(frame - 2694, 5)],

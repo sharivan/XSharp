@@ -9,6 +9,7 @@ namespace XSharp.Enemies.X1;
 internal sealed class IntroRescueMotion
 {
     internal Vector Ally, Shot;
+    internal Vector AllyVelocity;
     internal int AllyPhase, AllyStep, DustCount;
     internal bool Recall, Pan, Board, Fired;
     private bool secondCharge;
@@ -189,8 +190,14 @@ internal sealed class IntroRescueMotion
             case 2:
                 if (AllyStep != 4)
                 {
-                    AllyStep = 2;
-                    Ally += (4, 0);
+                    // $88:A5B7 stores VX once. A5D7 applies it only during the
+                    // approach, leaving the word intact through both idle poses.
+                    if (AllyStep == 0)
+                    {
+                        AllyStep = 2;
+                        AllyVelocity = (4, 0);
+                    }
+                    Ally += AllyVelocity;
                     if (Ally.X.Floor() > Player.Position.X.Floor() + 32)
                     {
                         AllyStep = 4;

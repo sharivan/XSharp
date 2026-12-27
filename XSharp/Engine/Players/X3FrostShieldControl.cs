@@ -32,7 +32,9 @@ public sealed class X3FrostShieldControl
         animation.Selector, animation.Address, animation.Remaining);
     public bool Alive { get; private set; }
     public bool Visible { get; private set; }
-    public bool CanDamage => Alive && routine == 2 && disabled == 0;
+    // $04:CF5C does not set +30 on a kill. Other receivers in the same
+    // pass may still see this shot before the next weapon update.
+    public bool CanDamage => Alive && (routine is 2 or 6) && disabled == 0;
     public Vector ReflectionOrigin { get; private set; }
     public bool ReflectionRequested { get; private set; }
     public bool DebrisRequested { get; private set; }
@@ -46,6 +48,19 @@ public sealed class X3FrostShieldControl
     internal ushort HitboxAddress => (ushort)(0xB9EA + shape);
     internal byte? SlotCounter => phase is 2 or 10 or 12 ? timer : null;
     public Box Hitbox => X3WeaponHitboxes.At(HitboxAddress, right);
+
+    // $04:C0F7 reads the second half of each ten-byte descriptor.
+    // The grounded ice grows a damage box but retains a 5x5 half-extent.
+    internal Box TerrainBox
+    {
+        get
+        {
+            int dx = (sbyte)Data(shape + 5), dy = (sbyte)Data(shape + 6);
+            int halfX = Data(shape + 7), halfY = Data(shape + 8);
+            return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
+        }
+    }
+    internal int TerrainInset => Data(shape + 9);
 
     private static byte Data(int offset) => X3FrostShieldData.CollisionAndMotion[offset];
     private static short Word(int offset) => (short)(Data(offset) | Data(offset + 1) << 8);
@@ -68,10 +83,21 @@ public sealed class X3FrostShieldControl
         if (!residentGraphics) GraphicsRequested = 0x66;
     }
 
-    /// <summary>Receiver routines04/06 resolve on the following accepted update.</summary>
-    public void Contact()
+    /// <summary>Queue the ordinary rebound after a destroying hit.</summary>
+    public void Contact() => Contact(true, Origin.RoundToFloor());
+
+    internal void Contact(bool receiverDestroyed, Vector contact)
     {
-        if (CanDamage) routine = 4;
+        if (!CanDamage) return;
+        // $04:CF4C clears the secondary state and inhibits a second hit
+        // on a survivor. $04:CF60 leaves both untouched on a kill.
+        ReflectionOrigin = contact;
+        routine = receiverDestroyed ? (byte)6 : (byte)8;
+        if (!receiverDestroyed)
+        {
+            phase = 0;
+            disabled = 1;
+        }
     }
 
     /// <summary>Latch the receiver contact coordinates for the next actor update.</summary>
@@ -98,11 +124,14 @@ public sealed class X3FrostShieldControl
             routine = 10;
             return;
         }
-        if (routine == 4)
+        if (routine is 4 or 6)
         {
+            // Both entries in $01:A677 point to $01:A80E. A second
+            // impact exits at $01:A877 without drawing or sampling flags.
             disabled = 8;
             Impact();
-            Finish(input);
+            if (routine == 10) Visible = false;
+            else Finish(input);
             return;
         }
         if (upload >= 0)
@@ -187,7 +216,7 @@ public sealed class X3FrostShieldControl
 
     private byte Scan(Func<Vector, Box, Terrain> terrain)
     {
-        var result = terrain(Origin, Hitbox);
+        var result = terrain(Origin, TerrainBox);
         x = result.Origin.X.RawValue >> 8;
         y = result.Origin.Y.RawValue >> 8;
         return result.Flags;

@@ -60,9 +60,10 @@ internal sealed class BeeBladerRotorMotion
     }
 
     // $82:808F. The bounds apply to the origin, not to individual tiles.
-    internal static bool InDrawWindow(Vector position, int cameraX, int cameraY) =>
-        (uint)(position.X.Floor() - cameraX + 96) < 448 &&
-        (uint)(position.Y.Floor() - cameraY + 80) < 384;
+    internal static bool InDrawWindow(Vector position, int cameraX, int cameraY,
+        int width = 256, int height = 224) =>
+        (uint)(position.X.Floor() - cameraX + 96) < (uint)(width + 192) &&
+        (uint)(position.Y.Floor() - cameraY + 80) < (uint)(height + 160);
 }
 
 internal sealed class BeeBladerRotor : Sprite, IX1GravityPoolEffect, IX1HighwayController

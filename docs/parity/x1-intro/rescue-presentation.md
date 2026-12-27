@@ -53,6 +53,41 @@ The two cleanup updates explain the difference from 445 live text samples.
   $88:A6C5 uses images 12 through 17, including the beam silhouettes.
   The NPC, player and portraits all reuse existing project art.
 
+## Rescue NPC motion and submission
+
+The [enemy transitions](6.json) identify the support actor as type
+`$33` in slot `$0EE8`. The [rescue observations](rescue.csv) contain
+714 samples spanning 698 gameplay updates including allocation.
+The dash moves exactly 48 times from 1627 through 1674. At 1734, 1957
+and 2693 the actor is stationary with horizontal speed still `$0400`.
+At 2719 both speed words are present, `$0400` and `$0AA6` upward.
+These are controller values, independent of position changes.
+
+* `$88:A5B7` writes horizontal speed. `$88:A5D7` advances X only during
+  approach. The wait, second charge and farewell retain the speed.
+* `$88:A6DA` sets the upward velocity on the last ground pose.
+  `$88:A6F5` checks the preceding draw flag, then applies only the Y
+  step even when requesting stage exit. The two recorded endpoints differ
+  by 19 vertical steps. In the managed test a second run moves the
+  camera after the first hidden update to distinguish the previous
+  submission from another distance threshold.
+* `$88:A3ED` calls `$82:80B4` after dispatch. At the original viewport
+  size, the horizontal window is [−32,288) and the vertical one is
+  [−16,240) relative to the scroll origin. The actor enters at the
+  inclusive left edge. Invisible actors still move and occupy the pool.
+
+Run `RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer` and
+`python -B -m unittest discover -s tools/parity -p test_x1_intro_zero.py`.
+The [fresh replay check](README.md#continuous-and-segment-replay) requires
+the single NPC's lifetime, both full coordinates, signed speed words and
+submission on all 1,417 occupied records in both `transfers0` and
+`transfers6`. An unexpected actor before allocation or after retirement
+also fails. During the `$26` transfer only the displayed cell and draw
+flag come from the preceding submission. Position and velocity always
+use the current record. The historical `zeroPresentation` count alone
+measures image selection. These checks do not establish the slot address
+owned by the simulated NPC, final pixels or whole-scene equivalence.
+
 ## Captive player, armor and discharge
 
 In US 1.1, assembly $66 uses table $8D:9C47. Image 4 at $90:A1E7
