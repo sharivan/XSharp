@@ -612,8 +612,12 @@ public class Camera : Entity
                 followLeft = null;
             else
             {
-                followLeft = System.Math.Max(min, left - 2 + System.Math.Min(delta, 0));
-                followRight = System.Math.Min(max, left + 2 + System.Math.Max(delta, 0));
+                // Rev 1 $80:E1B5 and $80:E1F5 skip each equal edge
+                // independently. Opening one side cannot drag the other.
+                if (followLeft != min)
+                    followLeft = System.Math.Max(min, left - 2 + System.Math.Min(delta, 0));
+                if (followRight != max)
+                    followRight = System.Math.Min(max, left + 2 + System.Math.Max(delta, 0));
             }
         }
         previousFocusX = bounded;

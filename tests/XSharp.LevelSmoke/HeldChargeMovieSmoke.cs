@@ -364,6 +364,9 @@ internal static class HeldChargeMovieSmoke
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
             if (start.Game == OriginalGame.X3)
             {
+                Check(x.X3TaskCounter == sample[0x9CB] && x.X3LogicCounter == sample[0x9CC], "clocks",
+                    $"{x.X3TaskCounter:X2}/{x.X3LogicCounter:X2} vs {sample[0x9CB]:X2}/{sample[0x9CC]:X2}");
+                LevelAnimationSmoke.CheckCatfishLifts(engine, sample, frame);
                 // +$50 belongs to ordinary firing poses. A stored arm script
                 // has its own clock, so compare from activation through expiry.
                 if (sample[0xA28] != 0xFF || previousGunTimer)

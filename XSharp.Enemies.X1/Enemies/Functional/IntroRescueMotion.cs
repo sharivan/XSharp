@@ -53,6 +53,7 @@ internal sealed class IntroRescueMotion
     }
     // $88:A744 spawns shot $1C. Receiver 3 reads $86:EFD7 + $1C.
     internal const int RescueDamage = 16;
+    internal const int ShotHorizontal = 5;
     internal bool HitThisUpdate => impact == 1;
     internal bool StunActive => impact <= 1;
     internal bool Standing => AllyPhase == 6;
@@ -132,7 +133,7 @@ internal sealed class IntroRescueMotion
             }
             else if (++shotAge > 10)
             {
-                Shot += (5, 0);
+                Shot += (ShotHorizontal, 0);
                 // $82:80B4 hides the shot one update before $81:A705 frees it.
                 // The standalone controller assumes the completed 3/8 pan.
                 int edge = cameraRight ?? Ally.X.Floor() + 256 * 5 / 8;

@@ -169,6 +169,7 @@ public partial class CommonEnemyIntegrationTests
             if (lift.Alive) Assert.Equal(ram[0xD6F] & 127, lift.CurrentAnimation.CurrentFrame);
             Assert.Equal(bounded && i < 603 ? 0xD58 : 0, lift.CameraEventSlotAddress);
             if (i == 603) continue;
+            Assert.Equal((ram[0xD66] & 0x80) != 0, lift.Visible);
             Assert.Equal(i is >= 541 and <= 601, lift.InTransit);
             Assert.False(lift.Returning);
             Assert.Equal(0, lift.Delay);
@@ -183,6 +184,47 @@ public partial class CommonEnemyIntegrationTests
                 Assert.True(lift.MarkedToRemove);
             }
         }
+    }
+
+    [Fact]
+    public void X3LiftSubmitsAfterInitializationAndCanReappearBeforeRetirement()
+    {
+        var lift = PrepareLiftImport(false);
+        var corner = new Vector(engine.Camera.Left.Floor(), engine.Camera.Top.Floor());
+        lift.Spawn();
+        Assert.False(lift.Visible);
+        FinishSpawn(lift);
+        lift.KillOnOffscreen = true;
+        void Check(int y, bool visible)
+        {
+            lift.Origin = corner + (200, y);
+            lift.PreThink();
+            lift.DoFrame();
+            Assert.True(lift.Alive && !lift.MarkedToRemove);
+            Assert.Equal(visible, lift.Visible);
+        }
+        Check(152, false);
+        Check(152, true);
+        Check(255, true);
+        Check(257, false);
+        Check(287, false);
+        Check(255, true);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0x81)]
+    public void X3LiftImportRestoresSubmissionAndRefreshesItOnTheNextDispatch(byte flags)
+    {
+        var lift = PrepareLiftImport(true);
+        var ram = LiftRam();
+        ram[0xD66] = flags;
+        engine.RestoreX3Terrain(ram);
+        Assert.Equal(flags != 0, lift.Visible);
+        lift.Origin = new Vector(engine.Camera.Left.Floor() + 200, engine.Camera.Top.Floor() + 152);
+        lift.PreThink();
+        lift.DoFrame();
+        Assert.True(lift.Visible);
     }
 
     [Fact]

@@ -334,9 +334,7 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3)
             {
                 player.AlignX3TaskClock(ram[0x9CB]);
-                // X3 dispatches the first two teleport tasks with the host
-                // world still held. $00:D970 counts both of them in $09CC.
-                player.AlignX3LogicClock(unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0))));
+                player.AlignX3LogicClock(ram[0x9CC]);
                 SnesObjectPoolController.X3EnemyProjectiles(this)?.Pool.RestoreVacantRecords(ram);
                 SnesObjectPoolController.X3StageObjects(this)?.Pool.RestoreVacantRecords(ram);
             }
@@ -549,7 +547,10 @@ namespace XSharp.Engine
                 }
             }
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+            {
                 RetireDistantImportedTriggers();
+                if (RestoreX2DynamicLines(scene)) restored.Add(typeof(ChangeDynamicPropertyTrigger));
+            }
             // Filter the initial population only. A later camera crossing
             // can still admit a retired enemy or a dormant palette program.
             bool emptyEnemies = EmptyX2EnemyBankAtRestoredCamera(scene);
@@ -573,6 +574,14 @@ namespace XSharp.Engine.Entities
     {
         internal void AdvanceImportedTeleportClock() =>
             x1WallDustPhase = unchecked((byte)(x1WallDustPhase + 1));
+
+        // The world frame is held until descent starts. $00:D970 first
+        // counts gameplay on the two teleport setup dispatches.
+        internal void AdvanceImportedX3Task(bool teleport)
+        {
+            x3TaskPhase = unchecked((byte)(x3TaskPhase + 1));
+            if (teleport) x3LogicPhase = unchecked((byte)(x3LogicPhase + 1));
+        }
 
         // $08:946D tests shoulder edges before dispatching the player.
         // $08:9602 first runs the charge controller in the next update.

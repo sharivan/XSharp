@@ -58,7 +58,11 @@ internal sealed class TiranosMotion
             case TiranosPhase.Patrol:
                 Origin += Velocity;
                 if (InRange(player))
+                {
+                    // $03:C8BD clears the X fraction with the substate word.
+                    Origin = (Origin.X.Floor(), Origin.Y);
                     Phase = TiranosPhase.Stop;
+                }
                 else if (!Support(8, solid) || Wall(solid))
                 {
                     Phase = TiranosPhase.Turn;
@@ -168,8 +172,14 @@ internal sealed class TiranosMotion
 
     private bool Wall(Func<int, int, bool> solid)
     {
-        int x = Origin.X.Floor() + Sign * 12, y = Origin.Y.Floor();
-        return solid(x, y - 10) || solid(x, y) || solid(x, y + 10);
+        // $08:CE4C tries the center and then each inset. $06:D4F9
+        // supplies a radius of 13 and a vertical inset of 8 from 16.
+        int x = Origin.X.Floor() + Sign * 13, y = Origin.Y.Floor();
+        if (!solid(x, y) && !solid(x, y - 8) && !solid(x, y + 8))
+            return false;
+        // $08:CF7D puts the sample just outside a solid 16-pixel tile.
+        Origin += ((Sign < 0 ? 16 : -1) - (x & 15), 0);
+        return true;
     }
 
     private void Fall(Func<int, int, bool> solid)
@@ -179,9 +189,11 @@ internal sealed class TiranosMotion
         downward += 32;
         Origin += Velocity;
         int x = Origin.X.Floor(), foot = Origin.Y.Floor() + 16;
-        if (!solid(x - 12, foot) && !solid(x, foot) && !solid(x + 12, foot))
+        if (!solid(x, foot) && !solid(x - 13, foot) && !solid(x + 13, foot))
             return;
-        Origin = new Vector(x, (foot & ~15) - 13) + (Origin - Origin.RoundToFloor());
+        // $08:CD5E places the bottom probe one pixel above the floor.
+        // Only the integer Y word changes, preserving both slot fractions.
+        Origin = new Vector(x, (foot & ~15) - 17) + (Origin - Origin.RoundToFloor());
         downward = 0;
         if (Phase == TiranosPhase.Drop)
             Phase = TiranosPhase.Resume;

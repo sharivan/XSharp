@@ -469,7 +469,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             }
             if (body.Combat != null)
                 body.AdvanceCombat(this, player, SampleRoad);
-            else
+            else if (!motion.Passenger.Ready)
                 body.Sync(motion.Passenger);
             if (launching)
                 EmitArmorTrail(body, true);
@@ -489,7 +489,10 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         {
             // $83:D6D2 blocks on the upload before $84:A003 releases X.
             if (motion.Passenger?.Ready == true && Engine.RequestX1IntroMusic(this, 0x24))
+            {
+                passenger.Target.SuspendSubmission();
                 return;
+            }
             available = ReleasePlayer(player);
         }
         FinishHandoff(player, previous, available);
@@ -598,8 +601,13 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         if (slots != null)
         {
             if (!slots.TryReserveUntilDeath(body, out var slot))
+            {
+                body.Kill();
                 return false;
+            }
             body.Origin = motion.Passenger.Position = slot.ApplyFractions(motion.Arrival);
+            if (slots.Pool.TryGetOwnedSlot(Index, out var carrierSlot))
+                body.ReserveArrival(motion.Passenger, slots.Pool, slot.Address > carrierSlot.Address);
         }
         return true;
     }

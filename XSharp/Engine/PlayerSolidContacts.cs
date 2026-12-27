@@ -7,6 +7,7 @@ public abstract partial class BaseEngine
     internal PlayerSolidContact GetPlayerSolidContact(Player player, EntitySet<Sprite> resolvedSolids)
     {
         Direction sides = Direction.NONE, wall = Direction.NONE;
+        bool carriesUp = false;
         if (Entities == null) return default;
         foreach (var entity in Entities)
         {
@@ -15,9 +16,10 @@ public abstract partial class BaseEngine
             var contact = source.GetPlayerSolidContact(player);
             source.AddResolvedSolids(player, resolvedSolids);
             sides |= contact.BlockingSides & Direction.BOTH;
+            carriesUp |= contact.CarriesUp && (contact.BlockingSides & Direction.DOWN) != 0;
             if (contact.WallJumpSide is Direction.LEFT or Direction.RIGHT)
                 wall = contact.WallJumpSide;
         }
-        return new(sides, wall);
+        return new(sides, wall) { CarriesUp = carriesUp };
     }
 }

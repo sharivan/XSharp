@@ -34,8 +34,8 @@ X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
 # and LevelAnimationSmoke.RunX2Opening.
 X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
       0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
-# X3 $04:85B8 dispatches landing. Other X2-specific actions stay separate.
-X3 = {**X23, 0x0A: ('LAND',)}
+# X3 $04:85B8 handles landing and $04:861C enters recoil.
+X3 = {**X23, 0x0A: ('LAND',), 0x0E: ('TAKING_DAMAGE',)}
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
           'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
@@ -178,6 +178,11 @@ def managed_pose(actor, game):
                 require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
                         type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255, 'Invalid X1 transition pose')
                 return pose['image'], pose['ticks']
+    if game == 'x3' and x.get('x3Recoil') is not None:
+        pose = x['x3Recoil']
+        require(isinstance(pose, dict) and type(pose.get('image')) is int and 51 <= pose['image'] <= 53 and
+                type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 13, 'Invalid X3 recoil pose')
+        return pose['image'], pose['ticks']
     for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')

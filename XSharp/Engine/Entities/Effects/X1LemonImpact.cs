@@ -34,6 +34,7 @@ public sealed class X1LemonImpact : SpriteEffect, IX1SmallPoolEffect
     protected override void OnCreate()
     {
         base.OnCreate();
+        DefaultDirection = Direction.LEFT; // $81:F00C clears the flip for $09/01.
         SpriteSheetName = "X Weapons";
         SetAnimationNames(Engine.PlayerBuster.Sequence("LemonShotExplode"));
     }

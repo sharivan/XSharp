@@ -42,8 +42,10 @@ public sealed class X1CapsulePortraitHUD : HUD
     }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); control = new(Stage, true);
-        DefaultDirection = Direction = Direction.RIGHT;
+        base.OnSpawn();
+        X1ObjectSlotResources.Initialize(this);
+        control = new(Stage, true);
+        DefaultDirection = Direction = Direction.LEFT;
         Animating = Visible = false; Invincible = true;
         initializedFrame = Engine.FrameCounter; Advance();
     }

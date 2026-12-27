@@ -1,9 +1,19 @@
 using XSharp.Engine.Collision;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // Rev 1 $80:D25B runs the enemy slots before the player's final
+    // $80:D268 map pass. Jamminger's $84:A081 sees the integrated X
+    // and the integer Y already transferred by earlier controllers.
+    internal Vector X1PursuitTarget => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.UpdatePlayerPhysicsBeforeActors && CheckCollisionWithWorld && !NoClip &&
+        ((resolvedWallContact & Direction.LEFT) != 0 && WorldCollider.BlockedLeft ||
+         (resolvedWallContact & Direction.RIGHT) != 0 && WorldCollider.BlockedRight)
+            ? new(RequestedPhysicsOrigin.X, Origin.Y) : Origin;
+
     /// <summary>Run the X1 upper map probe after a controller has lifted
     /// the rider. The ordinary physics sweep ran before this displacement.</summary>
     public void ResolveX1CarriedCeiling()
@@ -28,7 +38,9 @@ public partial class Player
             Origin += (0, 16 - (y & 15));
             WasBlockedUp = true;
             // $84:9590..95C1 admits damage after correcting the position.
-            if (!IsDamageImmune)
+            // $81:8145..8149 snapshots +$30 before $81:8672 sets it
+            // on recoil entry. Protection applies from the next visit.
+            if (!IsDamageImmune && !(TakingDamage && TakingDamageFrameCounter >= 2))
             {
                 if (map.CollisionData == CollisionData.LETHAL_SPIKE)
                     Die();

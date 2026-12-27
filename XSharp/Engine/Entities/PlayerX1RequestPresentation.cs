@@ -72,6 +72,15 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
+        // $08:A624 -> $B9B4 clears the action and substate. The marker's
+        // image and timer remain bound until the next idle dispatch.
+        if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
+            X2LandingPresentation is { Image: 62, Ticks: 255 } terminal)
+        {
+            x1RequestImage = terminal.Image;
+            x2MovementRequestTicks = terminal.Ticks;
+            return;
+        }
         if ((x2GroundRequest ?? ReadX3GroundRequest(next)) is { } held &&
             (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
         {
@@ -288,18 +297,23 @@ public partial class Player
     // $08:9C20 -> $BA47 requests $10/00 after the slide has handled
     // its gun and clock. A direct kick from fall instead keeps the air
     // cell. Write both fields even on a re-kick so an old fall cannot leak.
-    private void RequestX2WallKick()
+    private void RequestX2WallKick(Direction wall)
     {
         var air = Falling ? AirPresentation : null;
-        SetState(PlayerState.WALL_JUMP, 0);
+        bool fromSlide = WallSliding;
+        SetState(PlayerState.WALL_JUMP, wall, 0);
         if (!X2WallKickRequest)
             return;
+        // $08:9BED..9C01 applies the newly selected cell's flip to
+        // +$69. The atlas and the following preparation keep the wall.
+        if (fromSlide)
+            Direction = wallSlideFrameCounter < 5 ? wall : wall.Oposite();
         x1RequestImage = air?.Image;
         x2MovementRequestTicks = air?.Ticks;
     }
 
     internal X1RequestPose? WallSlidePresentation =>
-        UsesOriginalWallPresentation && (WallSliding || wallKickFromSlide && X2WallKickRequest) &&
+        UsesOriginalWallPresentation && (WallSliding || wallKickFromSlide && X2WallKickRequest && x3RepeatedKickAge == 0) &&
         WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 

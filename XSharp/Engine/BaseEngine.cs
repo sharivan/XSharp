@@ -2184,6 +2184,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     RemoveEntity(edit);
             }
         }
+        else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && UseOriginalObjectSlots)
+        {
+            // $01:FD29 checks the newly published scroll before $00:DC59
+            // admits the entering band. Its first claim can reuse this slot.
+            foreach (var entity in participants)
+                if (entity is ChangeDynamicPropertyTrigger { UsesX2EventSlot: true } line &&
+                    line.TryRetireForCamera() && removedEntities.Remove(line))
+                    RemoveEntity(line);
+        }
         foreach (var entity in participants)
             if (entity is ICameraUpdateObserver observer)
                 observer.OnCameraUpdated();
@@ -2374,22 +2383,23 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (Demo.X2Opening is { } second)
         {
-            AdvanceX2OpeningPalettes(second.Remaining);
+            AdvanceX2OpeningEffects(second.Remaining);
             return false;
         }
         if (Demo.X3Opening is { } third)
         {
+            if (third.StartsTask) Player.AdvanceImportedX3Task(teleport: false);
             if (third.DispatchEffects) AdvanceX3OpeningEffects();
             return false;
         }
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
         {
-            if (Demo.ImportingX3Ready) AdvanceX3OpeningEffects();
-            else if (Demo.ImportingX2Ready)
+            if (Demo.ImportingX3Ready)
             {
-                AdvanceX2OpeningClock();
-                AdvanceX2OpeningPalettes(Demo.ReadyRemaining);
+                Player.AdvanceImportedX3Task(teleport: true);
+                AdvanceX3OpeningEffects();
             }
+            else if (Demo.ImportingX2Ready) AdvanceX2OpeningClock();
             else Player.AdvanceImportedTeleportClock();
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
@@ -2397,7 +2407,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             RNG.NextValue();
             if (Demo.ImportingX1Ready) RNG.NextValue();
             Player.BeginImportedTeleport();
-            if (Demo.ImportingX2Ready) Player.AdvanceImportedX2SpawnInput(keys, initializing: true);
+            if (Demo.ImportingX2Ready)
+            {
+                Player.AdvanceImportedX2SpawnInput(keys, initializing: true);
+                AdvanceX2OpeningEffects(Demo.ReadyRemaining);
+            }
             highwayLight?.Control.Advance(Camera.Left.Floor());
             Player.Velocity = Vector.NULL_VECTOR;
             return false;
@@ -2410,6 +2424,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (Demo.ImportingX2Ready)
             {
                 Player.AdvanceImportedX2SpawnInput(keys, initializing: false);
+                AdvanceX2OpeningEffects(Demo.ReadyRemaining);
                 AdvanceX2OpeningScenery();
             }
             return false;
@@ -7126,6 +7141,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 DoDelayedAction(0, Boss.Spawn);
                 return;
             }
+
+            if (TrySuspendPenguinEntry())
+                return;
 
             if (Boss.UsesSigmaBossMusic)
                 PlaySigmaBossIntroOST();

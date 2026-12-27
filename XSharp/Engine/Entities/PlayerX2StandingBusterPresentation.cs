@@ -28,7 +28,10 @@ public partial class Player
 
         // $08:96C6 binds the row after a walk or landing request. The
         // preceding +$50 countdown continues, but the new row starts at zero.
-        if (enteringIdle && X2StandingBuster)
+        // After $08:A62C the neutral row starts at $2F:A4D1 with all
+        // 80 ticks. The atlas already advanced during the end callback.
+        bool teleportEntry = x1RequestImage == 0x3E && UsesX2LandingPresentation && CurrentAnimationName == "Stand";
+        if (teleportEntry || enteringIdle && X2StandingBuster)
             HoldX2StandingCell();
         else if (resume || enteringIdle || x2LadderRequest is { Sequence: "TopLadderClimbing" })
             CurrentAnimation?.Start();

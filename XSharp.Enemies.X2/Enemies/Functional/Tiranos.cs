@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -28,6 +29,23 @@ public sealed class Tiranos : ContentEnemy
     private TiranosMotion motion = null!;
     private readonly List<EntityReference<TiranosProjectile>> shots = [];
     public override int ControllerAge => motion?.Age ?? 0;
+    private enum Defeat { None, Pending, Finished }
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Defeat defeat;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool previouslySubmitted;
+
+    private bool UsesNativeWindow => Engine.CurrentGame == OriginalGame.X2 &&
+        Engine.Camera is { } camera && camera.Width == 256 && camera.Height == 224;
+
+    protected override bool AutomaticallyRetireOffscreen => !UsesNativeWindow;
+
+    // $06:D4F9 separates damage bounds from terrain and artwork bounds.
+    protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-12, -12), (12, 12));
+    protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-13, -16), (13, 16));
+
+    public override bool OwnsWeaponCollisionPass =>
+        Engine.CurrentGame == OriginalGame.X2 && Engine.DispatchPlayerBeforeActors;
 
     [Precache]
     internal static void Precache()
@@ -49,17 +67,76 @@ public sealed class Tiranos : ContentEnemy
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         shots.Clear();
+        defeat = Defeat.None;
+        previouslySubmitted = false;
+        if (UsesNativeWindow)
+            Visible = false;
         motion = new(Origin, StartFacingRight ? Direction.RIGHT : Direction.LEFT);
         Sync();
     }
 
     protected override void UpdateController()
     {
+        if (defeat == Defeat.Pending)
+        {
+            defeat = Defeat.Finished;
+            Break();
+            return;
+        }
+
         Vector? target = Engine.Player?.PixelOrigin;
         bool launch = motion.Advance(target, Solid, ActiveShots());
         Sync();
         if (launch)
             Fire(target ?? Origin);
+
+        // $03:C82F / C873 test the moved body against the last published
+        // scroll. Even an outgoing step changes the slot's saved fractions.
+        bool nativeWindow = UsesNativeWindow;
+        var camera = nativeWindow ? Engine.Camera.EventScroll : Vector.NULL_VECTOR;
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        int left = camera.X.Floor(), top = camera.Y.Floor();
+        if (nativeWindow && KillOnOffscreen && X2ActorCulling.IsOutsideCamera(x, y, left, top))
+        {
+            Visible = false;
+            RetireForProximity();
+            return;
+        }
+
+        // $08:D7A8 checks the previous submission before $00:D859
+        // establishes whether this visit will submit the body.
+        if (OwnsWeaponCollisionPass && (!nativeWindow || previouslySubmitted))
+            CheckOriginalWeapons(stopAfterContact: true);
+        if (nativeWindow)
+            Visible = previouslySubmitted = defeat == Defeat.None && X2ActorCulling.IsInsideDrawWindow(x, y, left, top);
+    }
+
+    protected override bool OnBreak()
+    {
+        // $03:C84B / $03:C88F dispatch state four on the following visit.
+        if (Engine.CurrentGame != OriginalGame.X2 || motion is null || Health > 0 || defeat == Defeat.Finished)
+            return base.OnBreak();
+        defeat = Defeat.Pending;
+        ContactDamage = 0;
+        Visible = false;
+        return false;
+    }
+
+    protected override void OnExplode()
+    {
+        if (defeat == Defeat.Finished)
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
+        else
+            base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        // $03:CAC3 calls $08:E0F0 before the single row-three draw.
+        if (defeat == Defeat.Finished)
+            X2RowThreeDrop.Spawn(Engine, Origin);
+        else
+            base.DropItems();
     }
 
     private bool Solid(int x, int y) =>

@@ -45,7 +45,10 @@ public sealed partial class LadderGapPhysicsTests
         // sixth tick changes the displayed cell and flips the firing side.
         var shot = Assert.Single(shots);
         Assert.Equal((byte)48, shot.Pose);
-        Assert.Equal(left ? Direction.RIGHT : Direction.LEFT, shot.Facing);
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
+        Assert.Equal(wall.Oposite(), shot.Facing);
+        Assert.Equal(shot.Facing, player.Direction);
+        Assert.Equal(wall, player.WallAtlasDirection(player.WallSlidePresentation!.Value));
         Assert.Equal(PlayerState.WALL_JUMP, player.State);
         Assert.Equal(origin, player.Origin);
         Assert.True(player.WallSlidePresentation is { Image: 45 });
@@ -55,6 +58,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.JUMP, true);
         Assert.Equal(PlayerState.WALL_JUMP, player.State);
         Assert.Equal(origin, player.Origin);
+        Assert.Equal(wall, player.Direction);
         Assert.Null(player.WallSlidePresentation);
         Assert.True(player.AirPresentation is { Image: 47, Ticks: 3 });
         CheckX2StandingCell(player, sheet, "ShootWallJumping", 0);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -20,6 +21,9 @@ internal sealed partial class RoadAttackerPassenger : Enemy
     private const int InitialArmorHealth = 127; // $83:CF8B
     internal int PoseImage { get; private set; }
     internal int PoseTicks { get; private set; }
+    private bool nativeArrival, initializeWithCarrier, submissionSuspended;
+    private int arrivalAction, arrivalStep;
+    public override bool InitializeInCurrentUpdate => initializeWithCarrier;
     internal int PilotCell => CurrentAnimation == null ? -1 : GetAnimation(1).CurrentFrame;
     internal bool MuzzleActive => CurrentAnimation != null && GetAnimation(2).Visible;
     internal int PoseRecoil => PoseImage switch { 43 => 1, 44 => 2, _ => 0 };
@@ -212,6 +216,23 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         InitialAnimationName = "Original";
     }
 
+    // $88:9773 allocates in the same enemy sweep as the carrier. A lower
+    // address has already run. Only a later record reaches $83:CF78 now.
+    internal void ReserveArrival(RoadAttackerArrival arrival, ContentObjectSlotPool pool, bool later)
+    {
+        nativeArrival = true;
+        initializeWithCarrier = later;
+        Visible = false;
+        arrival.Image = pool.ReadRetainedByte(Index, 0x17) & 127;
+        arrival.ImageTime = pool.ReadRetainedByte(Index, 0x13);
+        if (!later)
+        {
+            arrival.AwaitingInitialization = true;
+            Velocity = new Vector(FixedSingle.FromSubpixels((short)pool.ReadRetainedWord(Index, 0x1A)),
+                FixedSingle.FromSubpixels(-(short)pool.ReadRetainedWord(Index, 0x1C)));
+        }
+    }
+
     protected override void DoPhysics() { }
 
     protected override void OnSpawn()
@@ -222,12 +243,23 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         ContactDamage = 0;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = Animating = false;
+        // $82:827D clears both speeds. The image and its timer survive
+        // this call and there is no $82:80B4 submission until $83:D064.
+        if (nativeArrival)
+            Visible = false;
         ApplyPose(PoseImage, PoseTicks);
     }
 
     internal void Sync(RoadAttackerArrival arrival)
     {
         Origin = arrival.Position;
+        arrivalAction = arrival.Phase;
+        arrivalStep = arrival.Step;
+        if (nativeArrival && (arrivalAction != 0 || arrivalStep != 0))
+        {
+            Velocity = (0, FixedSingle.FromSubpixels(-arrival.Upward));
+            Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
+        }
         ApplyPose(arrival.Image, arrival.ImageTime);
     }
 
@@ -303,7 +335,7 @@ internal sealed class RoadAttackerArrival(Vector origin)
     internal Vector Position = origin;
     internal int Phase, Step, Image, ImageTime;
     internal short Upward;
-    internal bool Landed, Aborted;
+    internal bool Landed, Aborted, AwaitingInitialization;
     internal bool Ready => Phase == 4;
     private int timer, pose, remaining;
     private byte airborne = 255;
@@ -316,12 +348,18 @@ internal sealed class RoadAttackerArrival(Vector origin)
     {
         if (Ready || Aborted)
             return;
+        if (AwaitingInitialization)
+        {
+            AwaitingInitialization = false;
+            return;
+        }
         switch (Phase)
         {
             case 0: // $83:D064
                 if (Step == 0)
                 {
                     Step = 1;
+                    Image = 0;
                     ImageTime = 8;
                     Upward = -128;
                     timer = 84;

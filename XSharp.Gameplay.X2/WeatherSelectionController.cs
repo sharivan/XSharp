@@ -12,6 +12,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     private X2WeatherTransition transition = new();
     private byte initialCounter;
     private long initialFrame;
+    private bool openingOwner;
     public byte? AppliedWeather => transition.AppliedWeather;
 
     public void AlignLogicClock(byte counter)
@@ -27,7 +28,9 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         // The cached region is independent of both the next PRNG draw and
         // the queue code. Do not draw a candidate while importing a state.
         CandidateDefined = false;
-        Region = CameraEventSlotAddress != 0 && CameraEventSlotAddress == X2WeatherSlots.FindOwner(lowRam)
+        ushort owner = X2WeatherSlots.FindOwner(lowRam);
+        openingOwner = owner != 0 && (!Engine.UseOriginalObjectSlots || CameraEventSlotAddress == owner);
+        Region = CameraEventSlotAddress != 0 && CameraEventSlotAddress == owner
             ? lowRam[CameraEventSlotAddress + 16] : byte.MaxValue;
     }
 
@@ -54,6 +57,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
         transition = new();
+        openingOwner = false;
         initialCounter = 0;
         initialFrame = Engine.FrameCounter;
         Candidate = 0;
@@ -64,6 +68,17 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     protected override void OnThink()
     {
         base.OnThink();
+        SelectWeather();
+    }
+
+    void IX2WeatherSource.AdvanceOpeningWeather()
+    {
+        if (openingOwner)
+            SelectWeather();
+    }
+
+    private void SelectWeather()
+    {
         var player = Engine.Player;
         if (player == null || !player.Alive)
             return;

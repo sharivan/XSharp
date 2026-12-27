@@ -245,6 +245,34 @@ public abstract partial class BaseEngine
         return true;
     }
 
+    // Rev 1 $81:B537 sets +$34 to 60 before the optional $2E call.
+    // $81:B546 decrements it for the first time on return. The host
+    // receives the room handoff at the end of the door's PostThink, while
+    // the placed boss is still dormant. There is no actor pass to resume.
+    private const byte PenguinEntryCue = 0x2E;
+    private static readonly X1TransferBudget PenguinEntryTransfer = new(4, 4);
+
+    private bool CanBeginPenguinEntry =>
+        TimeX1Transfers && CurrentLevel == 8 && BossBattle && BossIntroducing && DelayedAction == null &&
+        Boss is ChillPenguin { Alive: false, Spawning: false, Dead: false, MarkedToRemove: false };
+
+    private bool TrySuspendPenguinEntry()
+    {
+        if (!CanBeginPenguinEntry || pendingMusic != null || PendingX1MainTask || missedDispatches != 0)
+            return false;
+        pendingMusic = new()
+        {
+            Owner = Boss.Index, Command = PenguinEntryCue,
+            Remaining = PenguinEntryTransfer.UploadTicks, Completed = []
+        };
+        NativeMusicRequested?.Invoke(OriginalGame.X1, PenguinEntryCue);
+        return true;
+    }
+
+    private bool CanResumePenguinEntry(MusicCall call) =>
+        CanBeginPenguinEntry && Boss.Index == call.Owner && call.Completed is { Length: 0 } &&
+        call.Later is { Count: 0 } && !call.InitialFreeze && !call.SpritesFrozen && !call.PlayerHeld;
+
     // Rev 1 $80:87A2 saves $81:B61C on the last HP visit.
     // Six interrupts retain this particular caller. The return finishes
     // its actor pass without another skipped stage dispatch.
@@ -337,6 +365,15 @@ public abstract partial class BaseEngine
             return false;
 
         pendingMusic = null;
+        if (call.Command == PenguinEntryCue)
+        {
+            if (CanResumePenguinEntry(call))
+            {
+                PlayBossIntroOST();
+                DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
+            }
+            return false;
+        }
         foreach (int index in call.Completed)
             earlyPostThinkEntities.Add(Entities[index]);
         holdPlayerForCurrentUpdate = call.PlayerHeld;
@@ -391,13 +428,17 @@ public abstract partial class BaseEngine
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
         {
-            var cost = call.Command == ChillPenguin.BattleCue && Boss is ChillPenguin && Boss.Index == call.Owner
-                ? PenguinBattleTransfer : X1TransferBudget.ForIntroMusic(call.Command);
+            var cost = call.Command switch
+            {
+                PenguinEntryCue => PenguinEntryTransfer,
+                ChillPenguin.BattleCue when Boss is ChillPenguin && Boss.Index == call.Owner => PenguinBattleTransfer,
+                _ => X1TransferBudget.ForIntroMusic(call.Command)
+            };
             bool Missing(int i) => (uint)i >= Entities.Items.Count || Entities[i] == null;
             if (call.Remaining < 1 || call.Remaining > cost.UploadTicks ||
                 state.MissedDispatches != cost.HeldTicks - cost.UploadTicks ||
                 Missing(call.Owner) || Entities[call.Owner] is not IX1MusicTransferClient owner ||
-                !owner.CanResumeMusicTransfer(call.Command) ||
+                !(call.Command == PenguinEntryCue ? CanResumePenguinEntry(call) : owner.CanResumeMusicTransfer(call.Command)) ||
                 call.Later == null || call.Completed == null || call.Completed.Any(Missing) ||
                 call.Later.Contains(call.Owner) || call.Later.Any(Missing) ||
                 call.Later.Distinct().Count() != call.Later.Count)

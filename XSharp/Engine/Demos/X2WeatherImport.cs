@@ -1,11 +1,32 @@
 using System;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    internal void AdvanceX2OpeningEffects(int remaining)
+    {
+        AdvanceX2OpeningPalettes(remaining);
+        if (remaining >= StageReadySequence.Allocated || CurrentGame != OriginalGame.X2 || CurrentStage != 2)
+            return;
+
+        // $00:98B9 -> $00:D008 keeps the small pool active during READY.
+        // The weather owner calls $07:FF03 even when the queue is steady.
+        // Enemy, projectile and player updates still use their own admission.
+        IX2WeatherSource owner = null;
+        foreach (var actor in Entities)
+        {
+            if (actor is not IX2WeatherSource weather || !actor.Alive || actor.MarkedToRemove || IsInterfaceEntity(actor))
+                continue;
+            if (owner != null) return;
+            owner = weather;
+        }
+        owner?.AdvanceOpeningWeather();
+    }
+
     internal void RestoreX2WeatherSlots(ReadOnlySpan<byte> ram)
     {
         if (!UseOriginalObjectSlots || CurrentGame != OriginalGame.X2 || CurrentStage != 2 ||

@@ -77,6 +77,20 @@ public class X3VerticalLiftTests
         Assert.Equal((Direction.RIGHT, -6, 0), Contact(-10, 0, 18, false));
     }
 
+    [Theory]
+    [InlineData(-33, 0, false)]
+    [InlineData(0, -33, false)]
+    [InlineData(-32, -32, true)]
+    [InlineData(287, 255, true)]
+    [InlineData(288, 0, false)]
+    [InlineData(0, 256, false)]
+    [InlineData(200, 257, false)]
+    public void TheDrawWindowEndsBeforeTheRetirementWindow(int x, int y, bool draw)
+    {
+        Assert.Equal(draw, CanDraw(x, y));
+        Assert.False(Outside(x, y));
+    }
+
     [Fact]
     public void RetiresOnlyBeyondTheCameraMargin()
     {

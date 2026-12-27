@@ -68,6 +68,12 @@ public sealed partial class RideArmor
 
 public sealed partial class RideArmorDust
 {
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT; // $81:F00C clears the flip for $09/00.
+    }
+
     private static bool InMud(Vector position)
     {
         var layout = Engine.World.ForegroundLayout;
@@ -195,6 +201,15 @@ public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTimi
         {
             Direction = armor.Direction;
             PaletteName = armor.PaletteName;
+            // $83:F9FA loads $49 directly. $82:EDA5 resolves it through
+            // $86:DD4D for the landing trail. Both keep armor facing.
+            if (X1ObjectSlotResources.TryGetVehicleEffect(Engine, out byte tile, out byte flags) &&
+                OwnedRecord(Index) is { } pool && pool.ReadRetainedByte(Index, 1) == 0)
+            {
+                if (Direction == Direction.RIGHT) flags |= 0x40;
+                pool.WriteRetainedByte(Index, 0x11, flags);
+                pool.WriteRetainedByte(Index, 0x18, tile);
+            }
         }
         CurrentAnimation.CurrentFrame = Image;
     }
@@ -233,13 +248,6 @@ public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTimi
                 pool.WriteRetainedWord(Index, 0x0C, 0x0E18);
             if (Alive)
             {
-                // The imported green palette selects the verified $49
-                // stage resources. Other load sets can use different banks.
-                if (PaletteName == RideArmor.Data.Key + ".Green")
-                {
-                    pool.WriteRetainedByte(Index, 0x11, Direction == Direction.RIGHT ? (byte)0x6B : (byte)0x2B);
-                    pool.WriteRetainedByte(Index, 0x18, 0x40);
-                }
                 pool.WriteRetainedByte(Index, 0x12, 0);
                 pool.WriteRetainedByte(Index, 0x13, (byte)Remaining);
                 pool.WriteRetainedWord(Index, 0x14, (ushort)Cursor);

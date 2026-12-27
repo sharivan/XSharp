@@ -24,6 +24,12 @@ WEAPON = CORE + 'Weapons.'
 LIGHT = CORE + 'Logical.HighwayLight'
 EDIT = CORE + 'Logical.X1ForegroundEdit'
 FLASH = EFFECT + 'X1MovementFlash'
+ARMOR_TRAIL = X1 + 'IntroArmorTrail'
+ARMOR_DUST = OBJECT + 'RideArmorDust'
+ARMOR_FLASH = X1 + 'IntroArmorFlash'
+DIALOGUE = CORE + 'HUD.Dialogue'
+WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1, 0],
+                 'WaitForText': [1, 2], 'Closing': [1, 4], 'Cleanup': [1, 6]}
 TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
@@ -77,7 +83,7 @@ SELECTORS = {
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
-        X1 + 'IntroArmorFragment': 0x2B, X1 + 'IntroArmorFlash': 0x2C,
+        X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
         X1 + 'IntroBoardingClamp': 0x2D, EFFECT + 'X1DashDust': 0x31
     },
     'event': {LOCK: 0, CHECKPOINT: 0x0B, LIGHT: 0x11, EDIT: 0x1B}
@@ -99,6 +105,13 @@ def dispatch(pool, actor):
     if pool == 'shot' and name == WEAPON + 'BusterLemon':
         dash = details.get('dashLemon')
         return (6 if dash else 0) if type(dash) is bool else None
+    if pool == 'effect' and name == ARMOR_TRAIL:
+        jump = details.get('jump')
+        return (0x2C if jump else 0x10) if type(jump) is bool else None
+    if pool == 'effect' and name == DIALOGUE:
+        phase = details.get('window')
+        return 0x2A if (isinstance(phase, str) and phase in WINDOW_PHASES and
+                        type(details.get('introFarewell')) is bool) else None
     if pool == 'effect' and name == FLASH:
         kick = details.get('wallKick')
         return (0x10 if kick else 0x0B) if type(kick) is bool else None
@@ -319,6 +332,10 @@ def enemy_fields(actor, slot, details, fields):
     elif code == 0x32:
         # The displayed OBJ may be held during transfers. Only observe the
         # passenger's live controller pose here, never the held presentation.
+        fields['action'] = slot[2], details.get('action')
+        fields['step'] = slot[3], details.get('step')
+        fields['velocity'] = velocity(actor, slot)
+        fields['submitted'] = bool(slot[14] & 128), details.get('submitted')
         fields['image'] = slot[23] & 127, details.get('image')
         fields['imageTimer'] = slot[19], details.get('remaining')
         if slot[1] == 2:
@@ -421,12 +438,12 @@ def child_fields(actor, slot, details, fields):
             fields['fuseStage'] = slot[0x37], details.get('fuseStage')
             fields['fuseRemaining'] = slot[0x38], details.get('fuseRemaining')
     elif code == 0x16:
+        fields['imageTimer'] = slot[19], details.get('remaining')
         # x1_intro_stun: the two host sequences index separate portions
         # of assembly $52, including the attached, hidden contact phase.
         anim = actor.get('animation') or {}
         start = {'Stun': 53, 'Shock': 55}.get(anim.get('sequence'))
         frame = anim.get('frame')
-        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         fields['step'] = slot[2], {53: 0, 55: 2}.get(start)
         fields['image'] = slot[23] & 127, start + frame if start and type(frame) is int else None
 
@@ -465,7 +482,8 @@ def effect_fields(actor, slot, details, fields):
         return
     if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x31):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if name in (FLASH, TORTOISE_LAUNCH, EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
+    if name in (FLASH, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST,
+                EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
                 ENEMY + 'TurnCannon.TurnCannonSmoke'):
         clock(fields, slot, details)
     if code == 2 and slot[11] == 5:
@@ -553,6 +571,15 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'enemy' and code == 0x1A:
         return carrier_fields(actor, slot, details)
+    if pool == 'effect' and code == 0x2A:
+        # $83:F51A..F74A. The small record drives an HDMA task. +1/+2
+        # are a dispatch pair, +6 selects the short window. Positions and
+        # submission bits belong to neither the panel nor its portraits.
+        fields = {'windowPhase': ([slot[1], slot[2]], WINDOW_PHASES.get(details.get('window'))),
+                  'introFarewell': ({0: True, 1: False}.get(slot[6]), details.get('introFarewell'))}
+        if slot[1]:
+            fields['windowExtent'] = [slot[26], slot[27]], [details.get('halfWidth'), details.get('halfHeight')]
+        return fields
 
     if pool == 'child' and code == 9:
         # The Crusher head is already a live sprite during the undrawn
@@ -565,6 +592,24 @@ def measurements(pool, actor, slot):
                 fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         return fields
     fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot)}
+    if pool == 'child' and code == 0x16:
+        # $81:B3E3 replaces the inherited speeds and health on the
+        # hidden aim pass. Attachment keeps the programmed speeds.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+    if pool == 'shot' and code == 0x1C:
+        # $88:A744 stores the shooter's address. +$1A/+1C keep the
+        # previous weapon's words until $81:A5CA, before movement starts.
+        fields['source'] = word(slot, 12), details.get('source')
+        fields['phase'] = slot[1], details.get('phase')
+        fields['step'] = slot[2], details.get('step')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        if slot[1] and not actor['state']['spawning']:
+            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+            fields['imageTimer'] = slot[19], details.get('remaining')
+        return fields
     if (pool == 'item' and code == 8) or (pool == 'child' and code == 0x0D):
         # The ship reserves the deck without touching its coordinates. A
         # child gets integer muzzle coordinates. Both retain HP and speed
@@ -607,7 +652,8 @@ def measurements(pool, actor, slot):
                     ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
-                    X1 + 'IntroArmorFlash': 0x0D, X1 + 'CrusherBurst': 0,
+                    ARMOR_FLASH: 0x0D, ARMOR_TRAIL: 0x0C if code == 0x2C else 0x0B,
+                    ARMOR_DUST: 0, X1 + 'CrusherBurst': 0,
                     TORTOISE_LAUNCH: 0x28}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected
@@ -640,10 +686,7 @@ def measurements(pool, actor, slot):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         if code in (0, 1):
             buster_fields(actor, slot, details, fields)
-        if code != 0x1C:
-            fields['velocity'] = velocity(actor, slot)
-        else:
-            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        fields['velocity'] = velocity(actor, slot)
     elif pool == 'child':
         child_fields(actor, slot, details, fields)
     elif pool == 'effect':

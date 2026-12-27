@@ -27,7 +27,38 @@ public partial class Player
         x1RequestImage = Shooting ? (byte)0x26 : (byte)0x1D;
     }
 
-    internal X1AirPose? X2LandingPresentation => UsesX2LandingPresentation ? LandingCell : null;
+    internal X1AirPose? X2LandingPresentation =>
+        UsesX2LandingPresentation ? X2TeleportCell ?? LandingCell : null;
+
+    private X1AirPose? X2TeleportCell
+    {
+        get
+        {
+            if (state is not (PlayerState.SPAWN or PlayerState.SPAWN_END) ||
+                IsCaptured || EncounterHeld || ScriptedWalking || CurrentAnimation == null)
+                return null;
+
+            if (state == PlayerState.SPAWN)
+                return CurrentAnimationName == "Spawn" && CurrentAnimation.SequenceLength == 1
+                    ? new X1AirPose(60, 255, "Spawn", 0) : null;
+
+            // $08:A61C selects $70 on contact. The supplied SpawnEnd row
+            // starts with a beam cell, then advances once on that same tick.
+            // Keep the source cell visible without delaying the end callback.
+            if (CurrentAnimationName != "SpawnEnd" || CurrentAnimation.SequenceLength != 10)
+                return null;
+            int index = CurrentAnimation.CurrentFrame - 1;
+            return index switch
+            {
+                1 or 2 => new X1AirPose(61, (byte)(3 - index), "SpawnEnd", index),
+                >= 3 and <= 7 => new X1AirPose((byte)(69 - index), 1, "SpawnEnd", index),
+                // $2F:A4B5 terminates on the same image as the previous cell.
+                8 => new X1AirPose(62, 255, "SpawnEnd", index),
+                _ => null
+            };
+        }
+    }
+
     internal X1AirPose? X3LandingPresentation => UsesX3LandingPresentation ? LandingCell : null;
 
     private X1AirPose? LandingCell

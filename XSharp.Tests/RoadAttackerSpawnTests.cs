@@ -2653,7 +2653,7 @@ public partial class CommonEnemyIntegrationTests
             Get<EntitySet<Entity>>("spawnedEntities").Remove(arriving);
             FinishSpawn(arriving);
             Assert.True(arriving.Alive);
-            Assert.True(arriving.Visible);
+            Assert.False(arriving.Visible); // $83:CF78 leaves the first submission for the following dispatch.
             Assert.False(arriving.Animating);
             Assert.Equal(Direction.LEFT, arriving.Direction);
             Assert.Equal(Direction.RIGHT, arriving.DefaultDirection);

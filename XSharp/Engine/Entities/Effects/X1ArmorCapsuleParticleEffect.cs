@@ -62,6 +62,7 @@ public sealed class X1ArmorCapsuleParticleEffect : SpriteEffect, IX1MovingPoolEf
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        X1ObjectSlotResources.InitializeBeam(this);
         sampledX = NativeSlot >= 0 ? Origin.X : Origin.X.Floor();
         Direction = sampledDirection;
         byte fraction = NativeSlot >= 0 ? unchecked((byte)(Origin.Y.RawValue >> 8)) : (byte)0;
@@ -100,7 +101,6 @@ public sealed class X1ArmorCapsuleParticleEffect : SpriteEffect, IX1MovingPoolEf
                 if (control != null)
                 {
                     pool.WriteRetainedWord(Index, 0x0C, control.Snapshot.TargetY);
-                    pool.WriteRetainedByte(Index, 0x11, 0x28);
                     pool.WriteRetainedWord(Index, 0x12, 0x0802);
                     pool.WriteRetainedWord(Index, 0x14, 0xB718);
                     pool.WriteRetainedWord(Index, 0x16, 0x8C26);

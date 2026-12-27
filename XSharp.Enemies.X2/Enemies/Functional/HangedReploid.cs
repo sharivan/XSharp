@@ -193,34 +193,10 @@ public sealed class HangedReploid : ContentEnemy
     private void DropRowZero()
     {
         int kind = SelectRowZeroDrop((byte) Engine.RNG.NextValue());
-        if (kind == 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return;
-        var slots = Engine.UseOriginalObjectSlots
-            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16) : null;
-        if (slots is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return;
-        Item drop = kind switch
-        {
-            1 => Engine.DropSmallHealthRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
-            3 => Engine.DropSmallAmmoRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
-            _ => Engine.DropLifeUp(PixelOrigin, Consts.ITEM_DURATION_FRAMES)
-        };
-        if (slots == null)
-            return;
-        if (slots.TryReserveUntilDeath(drop, out var slot))
-            drop.Origin = slot.ApplyFractions(PixelOrigin);
-        else
-            drop.Kill();
+        X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, kind);
     }
 
-    // $06:B096 row zero, cumulative exclusive bounds BF, E7, E7, FF, FF, 100.
-    internal static int SelectRowZeroDrop(byte value) => value switch
-    {
-        < 0xBF => 0,
-        < 0xE7 => 1,
-        < 0xFF => 3,
-        _ => 5
-    };
+    internal static int SelectRowZeroDrop(byte value) => X2RowZeroDrop.Select(value);
 
     protected override void DropItems()
     {

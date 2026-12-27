@@ -128,7 +128,7 @@ public abstract partial class BaseEngine
             // retiring routine no longer encodes the previous travel phase.
             int image = row[0x17] & 0x7F;
             lift.RestoreTrip(state.Moving, state.Returning, state.Delay, state.SupportingPlayer, state.Retiring,
-                state.Retiring && image < 4 ? image : null);
+                state.Retiring && image < 4 ? image : null, visible: !state.Pending && (row[14] & 0x80) != 0);
         }
     }
 

@@ -47,7 +47,9 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     // The ordinary sprite sweep would end FALL before the elevator dispatch,
     // align the rider to the platform fraction and move both a second time.
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
-        supported && UsesLateContact && player == Engine.Player ? new(Direction.DOWN) : default;
+        supported && UsesLateContact && player == Engine.Player
+            ? new(Direction.DOWN) { CarriesUp = Velocity.Y < 0 }
+            : default;
 
     public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
     {

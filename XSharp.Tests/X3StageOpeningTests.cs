@@ -118,6 +118,10 @@ public sealed class X3StageOpeningTests
             Assert.Equal(frame is >= 75 and < 239, task.HasReady);
             Assert.Equal(frame is >= 109 and < 239, task.Enabled);
             Assert.Equal(frame >= 76, task.DispatchEffects);
+            // The graphics tail and all but the first music transfer visit
+            // finish inside an existing pass of the task scanner.
+            if (frame > 0)
+                Assert.Equal(frame != 28 && (frame <= 38 || frame >= 75), task.StartsTask);
             if (task.HasReady)
             {
                 if (frame > 75)
@@ -132,6 +136,12 @@ public sealed class X3StageOpeningTests
             }
             if (scene == null) continue;
             var row = scene.AsSpan(frame * 8192, 8192);
+            if (frame > 0)
+            {
+                byte previous = scene[(frame - 1) * 8192 + 0x9CB];
+                Assert.Equal(unchecked((byte)(previous + (task.StartsTask ? 1 : 0))), row[0x9CB]);
+                Assert.Equal(scene[0x9CC], row[0x9CC]);
+            }
             Assert.Equal(row[0xD2], task.Phase);
             Assert.Equal(2560 + task.ScrollOffset, BinaryPrimitives.ReadUInt16LittleEndian(row[0x1E60..]));
             Assert.Equal(row[0xB4] & 15, task.Brightness);

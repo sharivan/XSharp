@@ -36,12 +36,11 @@ public partial class Player
     {
         // Strict X1 $0C13 is sampled before decrement. TAScar 636 is
         // protected through actor contact, and recovery at 668 stores 60.
+        // X3 $04:8696 also installs the full 60 on the exit dispatch.
+        if (startedRecoilProtection && Engine.UpdatePlayerPhysicsBeforeActors)
+            return;
         if (Physics is StrictMegaManXPhysicsProfile && Engine.UpdatePlayerPhysicsBeforeActors)
-        {
-            if (startedRecoilProtection)
-                return;
             protectedDuringActorPass = RemainingInvincibilityFrames == 1;
-        }
         base.AdvanceInvincibility();
     }
     protected override bool IgnoreDamage => GodMode || NoClip || Camouflaged;

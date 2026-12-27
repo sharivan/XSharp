@@ -8,6 +8,9 @@ public interface IX2WeatherSource
     byte? AppliedWeather { get; }
     void RestoreWeather(ReadOnlySpan<byte> lowRam, byte logicCounter);
 
+    // During READY the small pool runs without an ordinary world update.
+    void AdvanceOpeningWeather() { }
+
     static byte? Read(Entity consumer)
     {
         var engine = Entity.Engine;

@@ -1,6 +1,8 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -73,6 +75,11 @@ public sealed class CroakerHopper : ContentEnemy
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<CroakerHopperCompanion>();
         Engine.PrecacheEntityAssets<CroakerHopperProjectile>();
+        Engine.PrecacheEntityAssets<X2ActorDispatcher>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
+        Engine.PrecacheEntityAssets<LifeUp>();
     }
 
     protected override void OnCreate()
@@ -399,6 +406,30 @@ public sealed class CroakerHopper : ContentEnemy
     {
         Companion?.Detach();
         linked = null;
+    }
+
+    protected override void OnExplode()
+    {
+        // $07:A6CD requests $08:E0F0 before the drop service.
+        if (Engine.CurrentGame == OriginalGame.X2)
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
+        else
+            base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (Engine.CurrentGame != OriginalGame.X2)
+        {
+            base.DropItems();
+            return;
+        }
+        // $07:A6D1..A6D6 selects row zero, including unsuccessful rolls.
+        int kind = X2RowZeroDrop.Select((byte)Engine.RNG.NextValue());
+        if (kind == 1)
+            Item.DropX2Health(Engine, PixelOrigin, large: false);
+        else
+            X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, kind);
     }
 
     protected override void OnDeath()

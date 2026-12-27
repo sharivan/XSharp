@@ -421,11 +421,12 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     {
         // $84:A793..A9EE flashes for three two-tick pairs. Palette
         // components change by one 5-bit level on each active step.
+        var palette = new X1DefeatPalette(tick);
         int flashStart = x1 ? 120 : 150;
         if (tick >= flashStart && tick < flashStart + 12)
         {
             int frame = tick - flashStart;
-            if (frame % 4 is 0 or 1)
+            if (x1 ? palette.Flash : frame % 4 is 0 or 1)
             {
                 Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
                 Engine.FadingControl.FadingColor = Color.White;
@@ -437,7 +438,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         }
         else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
         {
-            float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
+            float fadingLevel = x1 ? palette.MapLevel / 31f : (tick - 165) / 59f;
 
             var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
 
@@ -450,15 +451,23 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
             FadingControl.FadingColor = Color.Black;
         }
-        else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
+        else if (x1 && tick is >= 283 and <= 313)
         {
-            float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
+            // $84:A925 adds $0421 to every black boss word. Preserve each
+            // pixel's alpha until the separate submission gate closes.
+            int channel = palette.BossRise << 3;
+            FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
+            FadingControl.FadingColor = new Color(channel, channel, channel, 255);
+        }
+        else if (!x1 && tick is >= 355 and < 385)
+        {
+            float fadingLevel = (tick - 355) / 29f;
             FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
             FadingControl.FadingColor = Color.Transparent;
         }
         else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
         {
-            float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
+            float fadingLevel = x1 ? palette.MapLevel / 31f : 1 - (tick - 390) / 31f;
             var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
 
             Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;

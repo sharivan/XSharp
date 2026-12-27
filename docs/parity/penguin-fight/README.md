@@ -74,6 +74,14 @@ later actor, save cursor, one battle music start and input release.
 The six-interrupt cost is specific to this caller. The joined replay
 above still uses its recorded cadence.
 
+The 544-byte [shadow OAM](../x1-intro/README.md) at $0700..091F remains
+byte-identical to sample 539 through 545. The slot already selects idle
+(image $00) during these six interrupts. The shadow changes at 546.
+A device-free test checks two draw calls per input using distinct frame
+handles. The submitted gesture persists until the return while the
+idle cursor stays at zero. The capture has no PPU framebuffer for a
+pixel comparison.
+
 ## Attack selection and recoil
 
 X1 USA Rev 1 $81:B629 calls the current action through $81:B6F3 before
@@ -281,13 +289,25 @@ Total draws including the game tick are seven on 2233, six on
 every fourth tick through 2361 and four every fourth tick from
 2365 through 2545. The replay checks all 79 explosion locations.
 
-Palette samples at $0302 and $0482 show white flashes starting on
-2353, 2357 and 2361. Starting at 2365 the stage brightens and
-the boss darkens every other update until 2425. The boss turns
-white from 2516 through 2546. The map restores from 2586 through
-2646. XSharp uses its normalized fades, existing smoke artwork
-and mixed boss explosion audio. Individual palette colors and the
-original sound mix remain unverified.
+The [defeat palette routine](../native-code/x1/x1-shared-84a76d.md)
+saves 256 words at effect tick zero (2233). It adds seven to red,
+saturating at 31, and skips $0400..047F. On 2353, 2357 and 2361 the
+entire $0300..04FF span becomes $FFFF for two samples. Each flash
+restores the biased words. Starting at 2365, the 128 lower words
+and 48 upper words brighten every other update while the 16 boss
+words at $0480..049F darken. At 2425 these groups reach white and
+black respectively. $84:A925 adds $0421 to each boss word on all 31
+visits from 2516 through 2546. Restoration from 2586 through 2646
+decrements each component until it reaches its original value.
+
+`X1DefeatPalette` tests predict every working word from a single
+snapshot at 2172. They cover the 60 frozen samples, all 443 effect
+samples and the award at 2676. A separate controller check covers
+the global flash, normalized map levels and each boss RGB step from
+black to white with source alpha intact. The earlier boss fade and
+map rendering still interpolate colors. The working-word comparison
+does not measure palette uploads or displayed pixels. The original
+sound mix remains unverified.
 
 ### Retained boss and effect slots
 
@@ -300,8 +320,8 @@ Image $0B and timer $10 stay fixed. Its submission bit at +$0E clears
 at 2546, the final palette step. The hidden body owns the slot for
 another 130 samples. The award at 2676 clears the slot in that visit.
 The audit includes this wait and checks absence through 3147. It
-compares the submission flag during defeat only. The intro hold at
-540..545 still needs an independent presentation comparison.
+compares the submission flag during defeat only. The timed transfer
+test covers the separate shadow OAM hold at 540 through 545.
 
 The [defeat emitter](../native-code/x1/x1-shared-84a76d.md) at
 $84:AAB9 and $84:AACD (USA 1.0) writes integer coordinates.
@@ -346,6 +366,29 @@ are outside the comparison.
 The player physics profile controls the victory walk independently
 of boss explosion timing. Strict X1 waits for ground contact and
 walks to center. Other presets face center in place.
+
+### Victory pose and forehead crystal
+
+The Rev 1 $1A/$0A pose runs the four rows at $AF:A2C5, also present in
+the [capsule script receipt](../x1-capsule-player-source.json) for USA
+1.0. The 58 pose visits start at 3058. The one-tick flag at $AF:A2C8
+appears at 3066. On the next visit $0B72 changes from $00 to $2D and
+the first available small slot receives type $10, descriptor $2D.
+The action previously played the legacy cue on entering the pose.
+
+At 3067 slot $1928 inherits fractions $89/$A5 from an earlier explosion
+and takes X's integer position (7807,431). Initialization at $AF:E738
+is hidden. The eight submissions span 3068 through 3075. On the last
+one $AF:E744 loads the terminal flag and retains image 3. The following
+visit clears the slot. Unused movement fields still hold the old VY
+and gravity.
+
+`PenguinVictoryCrystal` starts with the vacant records and player
+position at 3057. It compares all 31 occupancy bits, crystal coordinates,
+facing, image, timer, flags, cursor, RNG and the whole released 32-byte
+record. The full-pool and missing-atlas cases keep the cue. The test
+uses an empty graphics sheet and observes the request and fallback
+timing. It does not sample the audio device or certify rendered pixels.
 
 ## Reflected dash lemons and lifetime coverage
 

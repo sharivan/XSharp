@@ -81,6 +81,7 @@ public sealed class X1ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        X1ObjectSlotResources.Initialize(this);
         control = new(Stage, IsPortrait);
         // Native sprite bit40 clear means left. Its atlas is already composed
         // in that source orientation; the Arms scene alone toggles the bit.

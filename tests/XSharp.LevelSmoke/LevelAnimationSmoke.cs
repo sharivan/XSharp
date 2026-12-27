@@ -2167,6 +2167,35 @@ internal static class LevelAnimationSmoke
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
     }
 
+    internal static void CheckCatfishLifts(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        var lifts = engine.Entities.OfType<VerticalLift>()
+            .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove).ToList();
+        for (int slot = 0xD18; slot < 0x10D8; slot += 64)
+        {
+            var data = ram.Slice(slot, 64);
+            if (data[0] == 0 || data[10] != 0x26) continue;
+            var origin = new Vector(Coordinate(data[4..]), Coordinate(data[7..]));
+            var lift = lifts.SingleOrDefault(e => e.Origin == origin)
+                ?? throw new InvalidDataException($"Missing lift at {origin} on sample {sample}.");
+            lifts.Remove(lift);
+            if (engine.UseOriginalObjectSlots)
+                Require(engine.Entities.OfType<SnesObjectPoolController>().Any(e =>
+                    e.StartAddress == 0xD18 && e.Pool.TryGetOwnedSlot(lift.Index, out var owner) && owner.Address == slot),
+                    $"Wrong lift slot at {sample}, expected {slot:X4}.");
+            Require(lift.Spawning == (data[1] == 0) && lift.Visible == ((data[14] & 0x80) != 0),
+                $"Lift at {sample} is spawning={lift.Spawning}, visible={lift.Visible}, expected routine {data[1]:X2}, draw {data[14]:X2}.");
+            if (lift.Spawning) continue;
+            Require(lift.CurrentAnimation?.CurrentFrame == (data[23] & 127) &&
+                lift.InTransit == (data[1] == 2 && data[2] is 0 or 2) && lift.Delay == data[0x36],
+                $"Lift at {sample} has pose {lift.CurrentAnimation?.CurrentFrame}, moving={lift.InTransit}, delay={lift.Delay}.");
+        }
+        Require(lifts.Count == 0, $"Unexpected active lift at {sample}.");
+
+        static FixedSingle Coordinate(ReadOnlySpan<byte> field) =>
+            FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
+    }
+
     private static void CheckCatfishSensors(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         var sensors = engine.Entities.OfType<XSharp.Enemies.X3.Trapper>()
@@ -2315,12 +2344,15 @@ internal static class LevelAnimationSmoke
         {
             long before = engine.FrameCounter;
             if (i != 0) BaseEngine.RunSingleFrame();
+            Require(engine.Player.X3TaskCounter == scene[i * 8192 + 0x9CB] &&
+                engine.Player.X3LogicCounter == scene[i * 8192 + 0x9CC],
+                $"Catfish clocks at {i} are {engine.Player.X3TaskCounter:X2}/{engine.Player.X3LogicCounter:X2}, " +
+                $"expected {scene[i * 8192 + 0x9CB]:X2}/{scene[i * 8192 + 0x9CC]:X2}.");
             // Initial teleport setup consumes two dispatches before the first world frame.
             if (compareControllers && i >= 242)
             {
                 bool held = scene[i * 8192 + 0x9CB] == scene[(i - 1) * 8192 + 0x9CB];
-                Require(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1) &&
-                    engine.Player.X3LogicCounter == scene[i * 8192 + 0x9CC],
+                Require(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1),
                     $"Catfish task clock differs at {i}.");
             }
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
@@ -2386,10 +2418,12 @@ internal static class LevelAnimationSmoke
             }
             if (compareControllers)
             {
+                CheckCatfishLifts(engine, ram, i);
                 CheckCatfishSensors(engine, ram, i);
                 CheckCatfishRecovery(engine, ram, i);
                 CheckCatfishProjectiles(engine, ram, i);
-            }            if (i >= 553)
+            }
+            if (i >= 553)
             {
                 var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.X3TornadoFangWeapon>()
                     .SingleOrDefault(e => e.Alive && !e.MarkedToRemove);

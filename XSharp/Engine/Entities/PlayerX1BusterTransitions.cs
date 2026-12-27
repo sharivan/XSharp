@@ -50,25 +50,33 @@ public partial class Player
             int age = TakingDamageFrameCounter;
             if (age == 0)
                 return x1RecoilEntry;
-            if (age is < 1 or > 30)
-                return null;
-            System.ReadOnlySpan<byte> cells =
-            [
-                4, 0x33, 1, 0x34, 1, 0x34, 2, 0x35, 2, 0x34,
-                2, 0x35, 2, 0x34, 2, 0x35, 13, 0x34, 4, 0x33
-            ];
-            int elapsed = age - 1;
-            for (int i = 0; i < cells.Length; i += 2)
-            {
-                if (elapsed < cells[i])
-                {
-                    int index = age == 30 ? 26 : System.Math.Min(age - 1, 25);
-                    return new(cells[i + 1], (byte)(cells[i] - elapsed), "TakingDamage", index);
-                }
-                elapsed -= cells[i];
-            }
-            return null;
+            return RecoilCell(age);
         }
+    }
+
+    // X1 and the unarmored X3 $3F:CFB3..CFCE row use identical
+    // durations. The marker on the first tick of the final cell exits
+    // recoil before any of its remaining three ticks can be consumed.
+    private static X1AirPose? RecoilCell(int age)
+    {
+        if (age is < 1 or > 30)
+            return null;
+        System.ReadOnlySpan<byte> cells =
+        [
+            4, 0x33, 1, 0x34, 1, 0x34, 2, 0x35, 2, 0x34,
+            2, 0x35, 2, 0x34, 2, 0x35, 13, 0x34, 4, 0x33
+        ];
+        int elapsed = age - 1;
+        for (int i = 0; i < cells.Length; i += 2)
+        {
+            if (elapsed < cells[i])
+            {
+                int index = age == 30 ? 26 : System.Math.Min(age - 1, 25);
+                return new(cells[i + 1], (byte)(cells[i] - elapsed), "TakingDamage", index);
+            }
+            elapsed -= cells[i];
+        }
+        return null;
     }
 
     // $81:83AD initializes $31 on entry with the firing selector. A

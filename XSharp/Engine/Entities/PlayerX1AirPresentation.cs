@@ -7,6 +7,8 @@ public partial class Player
     private bool UsesOriginalWallPresentation => Physics is StrictMegaManXPhysicsProfile ||
         Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection;
 
+    // X2 and X3 preserve the same outgoing kick cell. Keep the
+    // original field names for existing named snapshots.
     [XSharp.Serialization.NamedSnapshotOnly] private byte x3RepeatedKickAge;
     [XSharp.Serialization.NamedSnapshotOnly] private bool x3RepeatedKickShooting;
 
@@ -76,9 +78,11 @@ public partial class Player
             else
                 return null;
             // $04:8505 selects the fall row before testing the kick.
-            // Its first image can be displayed with no elapsed ticks.
-            if (age <= 0 && !(Falling && WallJumpAge == 1 && Physics is MegaManX3PhysicsProfile &&
-                Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3))
+            // Airborne recoil recovery also binds this row before its
+            // first advance. Both requests keep the full four ticks.
+            if (age <= 0 && !(Falling && Physics is MegaManX3PhysicsProfile &&
+                Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
+                (WallJumpAge == 1 || startedRecoilProtection && UsesX3RecoilScript)))
                 return null;
 
             int pose = (Falling && !heldRise && !ceilingRequest ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);

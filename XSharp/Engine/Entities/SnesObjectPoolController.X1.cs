@@ -20,6 +20,8 @@ public sealed partial class SnesObjectPoolController
 
         switch (StartAddress, SlotSize, Capacity)
         {
+            case (0x0E68, 64, 15) when actor is X1ArmorCapsuleHologramEffect or HUD.X1CapsulePortraitHUD:
+                return Objects.X1CapsuleSceneSlots.Retain(Pool, actor, slot);
             case (0x0E68, 64, 15) when actor is Jamminger body:
                 RetainJamminger(body);
                 RetainX1Placement(body, 3, 0x36, 0);

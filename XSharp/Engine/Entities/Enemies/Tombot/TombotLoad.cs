@@ -76,7 +76,7 @@ public class TombotTakeoffDust : SpriteEffect, IX1GravityPoolEffect
     byte IX1GravityPoolEffect.StoredGravity => 0x10;
     protected override void OnCreate()
     {
-        base.OnCreate();SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";
+        base.OnCreate();DefaultDirection=Direction.LEFT;SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";
     }
     protected override void DoPhysics() { }
     protected override void OnSpawn()
@@ -86,7 +86,9 @@ public class TombotTakeoffDust : SpriteEffect, IX1GravityPoolEffect
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
-        OriginalControl.Initialize(new(X1TombotEffectKind.TakeoffDust,Origin,false));
+        // $83:E785 copies the body attributes, $82:F90D retains bit 6.
+        Direction = (SourceAttributes & 0x40) == 0 ? Direction.LEFT : Direction.RIGHT;
+        OriginalControl.Initialize(new(X1TombotEffectKind.TakeoffDust,Origin,Direction==Direction.RIGHT));
         Velocity = Vector.NULL_VECTOR;
         Visible = false;
     }

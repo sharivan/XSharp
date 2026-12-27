@@ -55,6 +55,18 @@ class SceneComparisonTests(unittest.TestCase):
         p.update(request=dict(image=1, ticks=4, sequence='Stand', index=80))
         self.assertEqual(scene.managed_pose(actor, 'x3'), (1, 4))
 
+    def test_x3_recoil_needs_the_controller_clock_not_the_animation_index(self):
+        self.assertEqual(('TAKING_DAMAGE',), scene.X3[0x0E])
+        p = {'controllerName': 'TAKING_DAMAGE'}
+        actor = {'state': {'player': p}, 'animation': {'sequence': 'TakingDamage', 'frame': 25, 'timer': 1}}
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (None, None))
+        p.update(x3Recoil=dict(image=52, ticks=13))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (52, 13))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (None, None))
+        p.update(x3Recoil=dict(image=52, ticks=14))
+        with self.assertRaises(ValueError):
+            scene.managed_pose(actor, 'x3')
+
     def test_x3_landing_and_kick_keep_the_raw_family_observation(self):
         self.assertEqual(('LAND',), scene.X3[0x0A])
         self.assertNotIn(0x24, scene.X3)

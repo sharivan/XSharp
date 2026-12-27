@@ -1,5 +1,7 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Games;
@@ -346,7 +348,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         support.Velocity = rescue.AllyVelocity;
         support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (rescue.Fired)
-            blast = IntroRescueShot.Launch(rescue);
+            blast = IntroRescueShot.Launch(rescue, support);
         else if (blast?.Target is { MarkedToRemove: false } projectile)
         {
             if (rescue.ShotActive)
@@ -467,14 +469,27 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
     }
 }
 
-internal sealed class IntroRescueShot : Sprite
+internal sealed class IntroRescueShot : IntroEncounterShot, IMovieActorState
 {
     internal int ShotPhase, ShotStep, ShotImage, ShotTicks;
     private Vector fractions;
+    private ushort? sourceAddress;
+
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        phase = ShotPhase, step = ShotStep, remaining = ShotTicks, source = sourceAddress
+    };
+
+    protected override void OnReserve(ContentObjectSlotPool pool)
+    {
+        pool.WriteRetainedByte(Index, 0x0A, 0x1C);
+        if (sourceAddress.HasValue)
+            pool.WriteRetainedWord(Index, 0x0C, sourceAddress.Value);
+    }
 
     // $88:A744 reserves a player weapon slot through $82:833E and writes
     // only integer coordinates. Keep the previous occupant's fractional bytes.
-    internal static IntroRescueShot Launch(IntroRescueMotion controller)
+    internal static IntroRescueShot Launch(IntroRescueMotion controller, Zero source = null)
     {
         var slots = Engine.UseOriginalObjectSlots
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x1228, 64, 8) : null;
@@ -485,7 +500,10 @@ internal sealed class IntroRescueShot : Sprite
             return null;
         if (slots != null)
         {
-            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            if (source != null && RoadAttackerCarrier.EnemySlots(Engine) is { } actors &&
+                actors.Pool.TryGetOwnedSlot(source.Index, out var parent))
+                shot.sourceAddress = parent.Address;
+            if (!shot.TryReserve(slots, out var slot))
             {
                 shot.Kill();
                 return null;
@@ -526,5 +544,7 @@ internal sealed class IntroRescueShot : Sprite
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = Animating = Visible = false;
         Direction = Direction.RIGHT;
+        // $81:A5CA programs the speed before the ten stationary muzzle ticks.
+        Velocity = (IntroRescueMotion.ShotHorizontal, 0);
     }
 }

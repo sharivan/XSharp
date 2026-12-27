@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed.Geometry;
 
@@ -11,16 +12,16 @@ public abstract partial class BaseEngine
 {
     // X2 US $00:CFA1 dispatches sixteen scenery records. $03:EA56
     // suppresses duplicate type $16 owners before enabling the scroll.
-    private static bool HasX2ScrollActor(ReadOnlySpan<byte> ram)
+    private static ushort X2ScrollSlot(ReadOnlySpan<byte> ram)
     {
-        if (ram.Length < 8192 || ram[0x1FAD] != 8) return false;
-        bool found = false;
-        for (int offset = 0x1518; offset < 0x1818; offset += 48)
+        if (ram.Length < 8192 || ram[0x1FAD] != 8) return 0;
+        ushort found = 0;
+        for (ushort offset = 0x1518; offset < 0x1818; offset += 48)
         {
             var slot = ram.Slice(offset, 48);
             if (slot[0] == 0 || slot[10] != 0x16) continue;
-            if (found || slot[1] is not (0 or 2)) return false;
-            found = true;
+            if (found != 0 || slot[1] is not (0 or 2)) return 0;
+            found = offset;
         }
         return found;
     }
@@ -70,9 +71,23 @@ public abstract partial class BaseEngine
 
     private Vector RestoreX2GatorScenery(ReadOnlySpan<byte> ram)
     {
-        if (CurrentStage != 8 || !HasX2ScrollActor(ram))
-            return Vector.NULL_VECTOR;
+        if (CurrentStage != 8) return Vector.NULL_VECTOR;
+        ushort address = X2ScrollSlot(ram);
+        if (address == 0) return Vector.NULL_VECTOR;
         var (scroll, shake) = X2ScrollControllers();
+
+        // $00:CFA1 shares these sixteen records with pickups. Restore just
+        // the scroll owner, even at READY before the first item dispatch.
+        // The shake controller is the second half of that same record.
+        if (UseOriginalObjectSlots && scroll is { CameraEventSlotAddress: 0 })
+        {
+            var objects = SnesObjectPoolController.GetOrCreate(this, 0x1518, 48, 16);
+            if (objects.Pool.UsesNativeSlots)
+            {
+                objects.Pool.RestoreVacantRecords(ram[..8192]);
+                objects.TryRestoreUntilDeath(scroll, address, ram.Slice(address, objects.SlotSize));
+            }
+        }
 
         // $03:EA6E seeds the integer X from BG2, not the placement. $03:EA95
         // samples camera Y before following the player. The saved Y can thus

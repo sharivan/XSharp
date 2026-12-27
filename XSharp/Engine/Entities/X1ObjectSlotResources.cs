@@ -1,16 +1,18 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.TurnCannon;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Parity;
 
 namespace XSharp.Engine.Entities;
 
-internal static class X1ObjectSlotResources
+public static class X1ObjectSlotResources
 {
     // docs/parity/native-object-programs/x1.json, stages $00..$0C.
-    // Project only the destination word and adjustment for the four keys
+    // Project only the destination word and adjustment for the keys
     // read here. An absent request does not imply a cleared resource cache.
     internal static bool TryResolve(int stage, int group, int key, out byte tile, out byte flags)
     {
@@ -24,6 +26,11 @@ internal static class X1ObjectSlotResources
             (0x06, 5, 0x36) => (0x1700, 0x60),
             (0x07, 7 or 8, 0x36) => (0x1300, 0x70),
             (0x08, 4, 0x36) => (0x0600, 0x70),
+            (0x00, 8, 0x49) => (0x1000, 0x40),
+            (0x02, 5 or 6 or 7, 0x49) => (0x13A0, 0x50),
+            (0x08, 4, 0x49) => (0x1400, 0x50),
+            (0x09, 4, 0x49) => (0x1000, 0x40),
+            (0x0A, 3 or 4, 0x49) => (0x1400, 0x70),
             (0x00, 6, 0x58) => (0x1D00, 0x50),
             (0x02, 6, 0x58) => (0x0400, 0x70),
             (0x06, 6, 0x58) => (0x1700, 0x60),
@@ -38,9 +45,14 @@ internal static class X1ObjectSlotResources
             (0x0A, 4, 0x87) => (0x1100, 0x60),
             (0x0B, 0, 0x87) => (0x1C00, 0x60),
             (0x0B, 8, 0x87) => (0x1000, 0x50),
+            (0x02, 1 or 9, 0x25 or 0x92) => (0x0000, 0x40),
+            (0x04, 1, 0x25 or 0x92) => (0x0000, 0x40),
+            (0x05, 8, 0x25 or 0x92) => (0x0000, 0x40),
+            (0x08, 2, 0x25 or 0x92) => (0x0000, 0x40),
             (0x07, 7 or 8 or 9, 0x93) => (0x1D00, 0x50),
             (0x09, 1 or 2, 0x93) => (0x0400, 0x50),
             (0x0A, 4, 0x93) => (0x1000, 0x60),
+            (0x03, 7, 0x25 or 0x9E) => (0x0000, 0x60),
             _ => (-1, 0)
         };
         tile = flags = 0;
@@ -55,6 +67,15 @@ internal static class X1ObjectSlotResources
         engine.UseOriginalObjectSlots && engine.CurrentGame == OriginalGame.X1 &&
         engine.CurrentLevelPackage is { Game: OriginalGame.X1, NativeControllersEnabled: true } package &&
         package.Stage == engine.CurrentStage;
+
+    /// <summary>Current X1 vehicle effect cache for the optional objects module.
+    /// An absent $49 request leaves any existing fields unchanged.</summary>
+    public static bool TryGetVehicleEffect(BaseEngine engine, out byte tile, out byte flags)
+    {
+        tile = flags = 0;
+        return Enabled(engine) &&
+            TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, 0x49, out tile, out flags);
+    }
 
     private static ContentObjectSlotPool Slot(Entity actor, int start = 0x0E68, int size = 64, int count = 15)
     {
@@ -76,6 +97,8 @@ internal static class X1ObjectSlotResources
             HoverPlatform => (0x93, 0x9C),
             TurnCannon => (0x87, 0x8D),
             HeartTank { NativeTiming: true } => (0x36, 0x38),
+            X1ArmorCapsuleHologramEffect { Stage: 3 } or X1CapsulePortraitHUD { Stage: 3 } => (0x9E, 0xAC),
+            X1ArmorCapsuleHologramEffect or X1CapsulePortraitHUD => (0x92, 0x9A),
             _ => (0, 0)
         };
         if (key == 0 || !TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, key, out var tile, out var flags))
@@ -85,6 +108,16 @@ internal static class X1ObjectSlotResources
         if (pool == null || pool.ReadRetainedByte(owner, 1) != 0) return;
         switch (actor)
         {
+            case X1ArmorCapsuleHologramEffect:
+            case X1CapsulePortraitHUD:
+                // $88:A79E replaces the tile. Only the world form reaches
+                // the stage-four facing toggle at $88:A7D9.
+                tile = 0x20;
+                if (actor is X1ArmorCapsuleHologramEffect { Stage: 4, IsPortrait: false })
+                    flags ^= 0x40;
+                pool.WriteRetainedByte(owner, 0x10, (byte)key);
+                pool.WriteRetainedByte(owner, 0x12, 4);
+                break;
             case Jamminger:
                 pool.WriteRetainedByte(owner, 0x33, (byte)(flags & 0x0E)); // $83:DDBB
                 break;
@@ -110,6 +143,20 @@ internal static class X1ObjectSlotResources
         pool.WriteRetainedByte(owner, 0x11, flags);
         pool.WriteRetainedByte(owner, 0x16, (byte)sheet);
         pool.WriteRetainedByte(owner, 0x18, tile);
+    }
+
+    internal static void InitializeBeam(X1ArmorCapsuleParticleEffect beam)
+    {
+        // $82:FA84 clears +18 and loads only the attribute cache from
+        // $7F:8325. Later resource changes do not recolor a live particle.
+        var engine = Entity.Engine;
+        if (beam.NativeSlot < 0 || !Enabled(engine) ||
+            !TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, 0x25, out _, out var flags))
+            return;
+        var pool = beam.OwnedX1ObjectPool(0x1928, 32, 31);
+        if (pool != null && pool.TryGetOwnedSlot(beam.Index, out var slot) &&
+            slot.Address == 0x1928 + beam.NativeSlot * 32 && pool.ReadRetainedByte(beam.Index, 1) == 0)
+            pool.WriteRetainedByte(beam.Index, 0x11, flags);
     }
 
     private static ContentObjectSlotPool CannonSlot(TurnCannon cannon)

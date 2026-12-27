@@ -16,10 +16,28 @@ public class X2TiranosReviewTests
         var motion = new TiranosMotion((100, 179), Direction.RIGHT);
         Assert.False(motion.Advance(null, Floor, 0));
         Assert.Equal(TiranosPhase.Patrol, motion.Phase);
-        Assert.Equal(new Vector(100, 179), motion.Origin.RoundToFloor());
+        Assert.Equal(new Vector(100, 175.125), motion.Origin);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(384), 0), motion.Velocity);
         Assert.Equal(0, motion.Frame);
         return motion;
+    }
+
+    [Theory]
+    [InlineData(0, 64)]
+    [InlineData(64, 128)]
+    public void PlacementLeavesTheFootAboveTheFloorAndCarriesTheSlotFraction(int initial, int landed)
+    {
+        static bool Ground(int x, int y) => y >= 640;
+        var motion = new TiranosMotion((768, 616 + FixedSingle.FromSubpixels(initial)), Direction.LEFT);
+        for (int i = 0; i < 10; i++)
+        {
+            motion.Advance(null, Ground, 0);
+            Assert.Equal(TiranosPhase.Fall, motion.Phase);
+        }
+        motion.Advance(null, Ground, 0);
+        Assert.Equal(TiranosPhase.Patrol, motion.Phase);
+        Assert.Equal(new Vector(768, 623 + FixedSingle.FromSubpixels(landed)), motion.Origin);
+        Assert.Equal(new Vector(-1.5, 0), motion.Velocity);
     }
 
     [Fact]
@@ -47,9 +65,44 @@ public class X2TiranosReviewTests
     {
         var motion = Land();
         motion.Advance((playerX, 179), Floor, 0);
-        Assert.Equal(101, motion.Origin.X.Floor());
+        Assert.Equal(new Vector(near ? 101 : 101.5, 175.125), motion.Origin);
         Assert.Equal(near ? TiranosPhase.Stop : TiranosPhase.Patrol, motion.Phase);
         Assert.Equal(1, motion.Frame);
+    }
+
+    [Theory]
+    [InlineData(87)]
+    [InlineData(113)]
+    public void PlacementTestsTheCenterThenTheTwoThirteenPixelFeet(int supportedX)
+    {
+        var probes = new List<int>();
+        var motion = new TiranosMotion((100, 176), Direction.RIGHT);
+        motion.Advance(null, (x, y) =>
+        {
+            probes.Add(x);
+            return y == 192 && x == supportedX;
+        }, 0);
+        Assert.Equal(TiranosPhase.Patrol, motion.Phase);
+        Assert.Equal(new Vector(100, 175.125), motion.Origin);
+        Assert.Equal(supportedX == 87 ? new[] { 100, 87 } : new[] { 100, 87, 113 }, probes);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(false, -8)]
+    [InlineData(true, 8)]
+    public void PatrolClipsTheLeadingEdgeAndPreservesBothFractions(bool right, int offset)
+    {
+        // The leftward case follows the Gator Capsule body at Y=735.
+        // $08:CF7D moves the probe out of the wall before the turn begins.
+        int start = right ? 1106 : 1069;
+        var motion = new TiranosMotion((start, 736), right ? Direction.RIGHT : Direction.LEFT);
+        motion.Advance(null, (_, y) => y >= 752, 0);
+        Assert.Equal(TiranosPhase.Patrol, motion.Phase);
+        motion.Advance(null, (x, y) => y >= 752 || y == 735 + offset && (right ? x >= 1120 : x < 1056), 0);
+        Assert.Equal(TiranosPhase.Turn, motion.Phase);
+        Assert.Equal(new Vector(start + 0.5, 735.125), motion.Origin);
+        Assert.Equal(new Vector(right ? 1.5 : -1.5, 0), motion.Velocity);
     }
 
     [Fact]
@@ -82,18 +135,22 @@ public class X2TiranosReviewTests
         Assert.Equal(TiranosPhase.Drop, motion.Phase);
         motion.Advance((132, 179), (_, _) => false, 0);
         Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(32)), motion.Velocity);
-        motion.Advance((132, 179), Floor, 0);
-        Assert.Equal(TiranosPhase.Resume, motion.Phase);
+        for (int visit = 2; visit <= 4; visit++)
+        {
+            motion.Advance((132, 179), Floor, 0);
+            Assert.Equal(visit == 4 ? TiranosPhase.Resume : TiranosPhase.Drop, motion.Phase);
+        }
+        Assert.Equal(new Vector(101, 175.375), motion.Origin);
         motion.Advance((132, 179), Floor, 0);
         Assert.Equal(TiranosPhase.Patrol, motion.Phase);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(384), 0), motion.Velocity);
     }
 
     [Theory]
-    [InlineData(157, false)]
-    [InlineData(158, true)]
-    [InlineData(200, true)]
-    [InlineData(201, false)]
+    [InlineData(153, false)]
+    [InlineData(154, true)]
+    [InlineData(196, true)]
+    [InlineData(197, false)]
     public void StoppedBodyRequiresVerticalSeparationBelowTwentyTwo(int playerY, bool attack)
     {
         var motion = Land();

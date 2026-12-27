@@ -50,7 +50,8 @@ internal static class X1CapsuleSceneSlots
         actor.Origin = position;
         if (pool == null) return true;
 
-        if (!pool.TryAllocate(actor.Index, out var slot))
+        var bank = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
+        if (!bank.TryReserveUntilDeath(actor, out var slot))
             throw new System.InvalidOperationException("Hologram record changed during allocation.");
         actor.CameraEventSlotAddress = slot.Address;
         actor.Origin = slot.ApplyFractions(position);
@@ -58,16 +59,12 @@ internal static class X1CapsuleSceneSlots
         pool.WriteRetainedWord(actor.Index, 5, unchecked((ushort)position.X.Floor()));
         pool.WriteRetainedWord(actor.Index, 8, unchecked((ushort)position.Y.Floor()));
         pool.WriteRetainedWord(actor.Index, 10, actor is X1CapsulePortraitHUD ? (ushort)0x015C : (ushort)0x005C);
-        actor.DeathEvent += Release;
         return true;
     }
 
-    private static void Release(Entity actor)
+    internal static Vector Retain(ContentObjectSlotPool pool, Entity actor, SnesObjectSlot slot)
     {
-        actor.DeathEvent -= Release;
-        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15).Pool;
         int id = actor.Index;
-        if (!pool.TryGetOwnedSlot(id, out var slot)) return;
         var position = slot.ApplyFractions(new Vector(pool.ReadRetainedWord(id, 5), pool.ReadRetainedWord(id, 8)));
         var state = actor switch
         {
@@ -77,8 +74,7 @@ internal static class X1CapsuleSceneSlots
         };
         if (state.HasValue)
             Retain(pool, id, state.Value);
-        actor.CameraEventSlotAddress = 0;
-        pool.Release(id, position);
+        return position;
     }
 
     private static void Retain(ContentObjectSlotPool pool, int owner, X1ArmorCapsuleHologramControl.State state)

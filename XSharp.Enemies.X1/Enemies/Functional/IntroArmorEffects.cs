@@ -246,7 +246,7 @@ internal sealed class IntroArmorFragment : IntroArmorEffect, IX1MovingPoolEffect
 
 // $83:F9F4 and $82:EDA5 share the $AF:C2CE script table. The
 // existing RideArmor atlas contains all of the images used by both.
-internal sealed class IntroArmorTrail : IntroArmorEffect
+internal sealed partial class IntroArmorTrail : IntroArmorEffect
 {
     internal EntityReference<RoadAttackerPassenger> Armor;
     internal bool Jump;
@@ -295,7 +295,7 @@ internal sealed class IntroArmorTrail : IntroArmorEffect
     }
 }
 
-internal sealed class IntroArmorFlash : IntroArmorEffect
+internal sealed partial class IntroArmorFlash : IntroArmorEffect
 {
     internal EntityReference<RoadAttackerPassenger> Armor;
     private NativeSpriteAnimation animation = new();

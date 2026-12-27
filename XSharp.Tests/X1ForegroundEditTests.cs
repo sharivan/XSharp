@@ -73,6 +73,47 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(prior.Address, next.Address);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X1ForegroundEditMakesRoomForAnEnteringColumnOnlyOnItsSecondVisit(bool finishing)
+    {
+        var region = PrepareIntroLocks()[0];
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        engine.spawnedEntities.Remove(scanner);
+        FinishSpawn(scanner);
+        var type = typeof(X1ForegroundEdit);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var pool = CameraEventSpawner.X1EventSlots(engine).Pool;
+        // The highway light owns the first slot. Leave just one for the edit.
+        Assert.Equal(15, pool.FreeCount);
+        for (int i = 0; i < 14; i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
+
+        int left = region.ProximitySpawnOrigin.X.Floor() - 256;
+        engine.Camera.SetOrigin(left - 1 + 128, 256 + 128, false);
+        scanner.OnCameraUpdated();
+        Assert.False(region.Spawning);
+
+        X1ForegroundEdit.Request(1, (left, 320), () => { });
+        var edit = Assert.Single(engine.Entities.OfType<X1ForegroundEdit>());
+        ushort address = edit.CameraEventSlotAddress;
+        engine.spawnedEntities.Remove(edit);
+        FinishSpawn(edit);
+        if (finishing)
+            engine.NotifyCameraUpdated();
+        Assert.True(edit.Alive);
+        Assert.Equal(0, pool.FreeCount);
+
+        // $80:D39B runs before $80:9119, even if the scanner spawned first.
+        engine.Camera.SetOrigin(left + 128, 256 + 128, false);
+        engine.NotifyCameraUpdated();
+        Assert.Equal(finishing, region.Spawning);
+        Assert.Equal(!finishing, edit.Alive);
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(address, finishing ? region.CameraEventSlotAddress : edit.CameraEventSlotAddress);
+    }
+
     [Fact]
     public void X1ForegroundEditDoesNotQueueADeferredRetryWhenThePoolIsFull()
     {

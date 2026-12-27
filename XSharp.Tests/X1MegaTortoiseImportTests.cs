@@ -17,7 +17,71 @@ public partial class CommonEnemyIntegrationTests
         var attack = sheet.AddFrameSquence("Attacking");
         for (int i = 0; i < 137; i++)
             attack.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        foreach (var name in new[] { "BombLaunching", "BombPreFalling", "BombFalling" })
+        {
+            var sequence = sheet.AddFrameSquence(name);
+            for (int i = 0; i < (name == "BombFalling" ? 10 : 1); i++)
+                sequence.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        }
         Get<Dictionary<string, int>>("precachedPalettesByName")["MegaTortoisePalette"] = 0;
+    }
+
+    [Fact]
+    public void X1MegaTortoiseBombSurvivesEffectExhaustionAndSamplesXOnTheNextDispatch()
+    {
+        PrepareEventSpawning();
+        PrepareX1MegaTortoiseSheet();
+        engine.UseOriginalObjectSlots = true;
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        for (int i = 0; i < 31; i++) Assert.True(effects.TryAllocate(500 + i, out _));
+        var ram = X1MegaTortoiseTests.Scene(100, 200);
+        ram[0x1428 + 28] = 0x80;
+        ram[0x1428 + 29] = 0xFE;
+        var shots = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+        shots.RestoreVacantRecords(ram);
+        var slots = SnesObjectPoolController.GetOrCreate(engine, 0xE68, 64, 15);
+        var player = Target();
+        player.Origin = (249, 32);
+        var body = engine.AddMegaTortoise(0x40, (100, 200)).Target;
+        Assert.True(X1MegaTortoiseImport.Restore(engine, slots, ram, SpawnImportedActor));
+        for (int i = 0; i < 38; i++) Tick(body);
+        Assert.Empty(engine.Entities.OfType<X1MegaTortoiseBomb>());
+        Tick(body);
+        Assert.Empty(engine.Entities.OfType<X1MegaTortoiseLaunch>());
+        var shot = Assert.Single(engine.Entities.OfType<X1MegaTortoiseBomb>());
+        Assert.True(shot.Spawning);
+        Assert.False(shot.Visible);
+        Assert.Equal(0x1428, shot.CameraEventSlotAddress);
+        Assert.Equal(new Vector(107.8125, 172.21875), shot.Origin);
+        Assert.Equal(new Vector(0, 1.5), shot.Velocity);
+
+        engine.spawnedEntities.Remove(shot);
+        FinishSpawn(shot);
+        player.Origin = (236, 32);
+        Tick(shot);
+        Assert.Equal(1032, shot.OriginalControl.Horizontal);
+        Assert.Equal(1542, shot.OriginalControl.Upward);
+        Assert.Equal(new Vector(107.8125, 172.21875), shot.Origin);
+        Assert.Equal(new Vector(4.03125, -6.0234375), shot.Velocity);
+        Assert.Equal(Direction.RIGHT, shot.Direction);
+        Assert.True(shot.Visible);
+        Tick(shot);
+        Assert.Equal(new Vector(111.84375, 166.4609375), shot.Origin);
+        shot.Kill();
+        Assert.Equal(8, shots.FreeCount);
+        var vacant = shots.VacantRecord(0);
+        Assert.Equal(216, vacant[4]);
+        Assert.Equal(118, vacant[7]);
+        Assert.Equal(1032, BitConverter.ToInt16(vacant[26..]));
+        Assert.Equal(1474, BitConverter.ToInt16(vacant[28..]));
+
+        void Tick(Sprite sprite)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+            sprite.PreThink();
+            sprite.DoFrame();
+            sprite.PostThink();
+        }
     }
 
     [Fact]
@@ -65,7 +129,7 @@ public partial class CommonEnemyIntegrationTests
         PrepareEventSpawning();
         PrepareSkyClawEffects();
         PrepareX1MegaTortoiseSheet();
-        Target().Origin = (249, 116);
+        Target().Origin = (249, 32);
         engine.UseOriginalObjectSlots = true;
         var body = engine.AddMegaTortoise(0x40, (100, 200)).Target;
         var other = engine.AddMegaTortoise(0, (200, 184)).Target;

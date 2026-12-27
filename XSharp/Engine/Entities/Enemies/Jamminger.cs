@@ -126,7 +126,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
     {
         if (Engine.FrameCounter != initializedFrame)
         {
-            OriginalControl.Advance(Engine.Player?.Origin ?? Origin, pendingContact);
+            OriginalControl.Advance(Engine.Player?.X1PursuitTarget ?? Origin, pendingContact);
             pendingContact = false;
         }
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),

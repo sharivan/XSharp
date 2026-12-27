@@ -1,5 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
@@ -30,8 +32,13 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
     private int captureTicks;
     private byte flashCooldown;
 
+    // $83:D6D2 blocks before the phase change and $82:80B4 submission.
+    // Retain the prior display while the upload is in progress.
+    internal void SuspendSubmission() => submissionSuspended = true;
+
     internal void BeginCombat(RoadAttackerArrival arrival)
     {
+        submissionSuspended = false;
         Combat = new(arrival);
         flashCooldown = 0;
         CheckTouchingEntities = true;
@@ -108,7 +115,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         }
         if (center)
             carrier.CenterOnPlayer();
-        Origin = Combat.Position;
+        SyncArmorMotion();
         Direction = Combat.Right ? Direction.RIGHT : Direction.LEFT;
         // $83:CFAC dispatches movement before $84:9B43 scans the player
         // shots. A newly armed recoil starts moving the body next update.
@@ -156,8 +163,18 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             var remaining = Health - IntroRescueMotion.RescueDamage;
             InitializeHealth(remaining > 0 ? remaining : 0x30);
         }
-        Origin = Combat.Position;
+        SyncArmorMotion();
         ApplyPose(Combat.Image, Combat.ImageTime);
+    }
+
+    private void SyncArmorMotion()
+    {
+        Origin = Combat.Position;
+        // Recoil and the boarding lift can move the armor without writing
+        // these words. Publish the controller speeds, never the displacement.
+        Velocity = new Vector(FixedSingle.FromSubpixels(Combat.Horizontal), FixedSingle.FromSubpixels(-Combat.Upward));
+        if (nativeArrival)
+            Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
     }
 
     private void Fire(Vector origin, bool right)
@@ -176,7 +193,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         shot.Visible = false;
         if (slots != null)
         {
-            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            if (!shot.TryReserve(slots, out var slot))
                 shot.Kill();
             else
                 shot.Origin = slot.ApplyFractions(origin);
@@ -194,13 +211,22 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
     }
 }
 
-internal sealed class IntroStunShot : Sprite
+internal sealed class IntroStunShot : IntroEncounterShot, IMovieActorState
 {
     internal EntityReference<RoadAttackerPassenger> Owner;
     internal bool Right;
     private IntroStunMotion motion;
     internal bool Attached => motion?.Attached == true;
     private int imageTicks;
+
+    object IMovieActorState.DescribeMovieActor() => new { remaining = imageTicks };
+
+    protected override void OnReserve(ContentObjectSlotPool pool)
+    {
+        // $83:D722 stores only the low selector byte.
+        pool.WriteRetainedByte(Index, 0x0A, 0x16);
+        InitializeHealth(pool.ReadRetainedByte(Index, 0x27) & 127);
+    }
 
     // $8D:9533, assembly $52 images 55..57. X/Y are top-left relative to
     // the projectile. The three cells use the same tiles in different poses.
@@ -286,9 +312,12 @@ internal sealed class IntroStunShot : Sprite
         initialized = false;
         Animating = false;
         imageTicks = 2;
+        InitializeHealth(1);
+        ShotRecord?.WriteRetainedByte(Index, 0x27, 1);
         motion = new(Origin);
         if (Engine.Player is { } player)
             motion.Aim(player.Origin, Right, Engine.RNG.NextValue());
+        Velocity = new Vector(FixedSingle.FromSubpixels(motion.Horizontal), FixedSingle.FromSubpixels(-motion.Upward));
     }
 
     protected override void OnThink()

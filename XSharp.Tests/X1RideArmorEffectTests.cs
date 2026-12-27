@@ -5,6 +5,7 @@ using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -72,6 +73,42 @@ public sealed partial class LadderGapPhysicsTests
         control.Step(Keys.NONE, Keys.NONE, false, false, false);
         control.Step(Keys.NONE, Keys.NONE, true, false, false);
         Assert.Equal(RideArmorState.Land, control.State);
+    }
+
+    [Theory]
+    [InlineData(8, 4, false, 0x40, 0x2B)]
+    [InlineData(8, 4, true, 0x40, 0x2B)]
+    [InlineData(2, 5, false, 0x3A, 0x2B)]
+    [InlineData(9, 4, true, 0x00, 0x29)]
+    [InlineData(8, 3, false, null, null)]
+    public void X1ArmorEmissionReadsResource49AtDispatchAndKeepsItAfterASelectorChange(
+        int stage, int group, bool attached, int? tile, int? attributes)
+    {
+        var (_, armor, pool) = PrepareArmorEffects(true);
+        if (attached) armor.Control.TakeDamage(2, -1);
+        else QueueLanding(armor.Control);
+        TickArmorEffect(armor);
+        var effect = Assert.Single(engine.Entities.OfType<RideArmorEffect>());
+        Assert.Equal(attached ? 13 : 11, effect.Selector);
+        pool.WriteRetainedByte(effect.Index, 0x11, 0x97);
+        pool.WriteRetainedByte(effect.Index, 0x18, 0xC5);
+
+        var package = LevelPackage.Read(Path.Combine(NativeLevelAnimationTests.Root,
+            "XSharp.LevelSandbox", "Assets", "Levels", "X1", $"{stage:X2}.xlevel"));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, package);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, package.Stage);
+        var state = typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!;
+        state.SetValue(engine, new LevelResourceState(group, 0, 0));
+        StartArmorEffect(effect);
+        int expected = attributes.HasValue ? attributes.Value | (armor.Direction == Direction.RIGHT ? 0x40 : 0) : 0x97;
+        Assert.Equal(expected, pool.ReadRetainedByte(effect.Index, 0x11));
+        Assert.Equal(tile ?? 0xC5, pool.ReadRetainedByte(effect.Index, 0x18));
+
+        state.SetValue(engine, new LevelResourceState(group == 4 ? 3 : 4, 0, 0));
+        effect.Kill();
+        Assert.True(pool.TryAllocateAt(9999, 0, out _));
+        Assert.Equal(expected, pool.ReadRetainedByte(9999, 0x11));
+        Assert.Equal(tile ?? 0xC5, pool.ReadRetainedByte(9999, 0x18));
     }
 
     [Theory]

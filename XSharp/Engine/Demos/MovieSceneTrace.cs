@@ -240,6 +240,7 @@ public sealed class MovieSceneTrace
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
             x3DashTicks = x.Physics is MegaManX3PhysicsProfile ? dash?.Ticks : null,
+            x3Recoil = x.X3RecoilPresentation,
             request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks ?? x.X3MovementRequestTicks),
             wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks ?? x.X3WallSlideTicks),
             stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation ?? x.X3StandingShotPresentation,

@@ -11,8 +11,9 @@ public partial class Player
     // A dash jump also returns through $04:A74A..A758 before a
     // countdown tick. The next visit dispatches the moving ascent.
     private bool HoldX3GroundFiringTimer => UsesX3GroundPresentation &&
-        (Standing && (x3WalkIdlePending || x3IdleInitializing) ||
-         NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 && horizontalDashRequestPose.HasValue);
+        (TakingDamage && UsesX3RecoilScript || Standing && (x3WalkIdlePending || x3IdleInitializing) ||
+         NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 && horizontalDashRequestPose.HasValue ||
+         X3FiringStartup && CurrentAnimation.CurrentFrame == 4);
 
     // $04:A407 reloads $3F:CF4B on each accepted standing shot. An
     // attached weapon can retain +$50 without restarting the animation.
@@ -25,13 +26,36 @@ public partial class Player
         ? new(49, (byte)(5 - age), "Shooting", 0, 0xCF4B)
         : new(50, (byte)(7 - age), "Shooting", 4, 0xCF4E);
 
-    internal X1StandPose? X3StandingShotPresentation =>
-        Standing && Shooting && x3StandingShotAge is byte age && UsesX3GroundPresentation &&
-        !IsCaptured && !EncounterHeld && !ScriptedWalking && !x1RequestImage.HasValue
-            ? X3StandingShotCell(age) : null;
+    private bool X3FiringStartup =>
+        PreWalking && Shooting && !initializeWalkingAfterTransition && Physics.UseOriginalWalkingStartTiming &&
+        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 1 and <= 4 &&
+        CurrentAnimation.SpriteSheet.GetFrameSequence("PreWalking") is { Count: 5 };
+
+    internal X1StandPose? X3StandingShotPresentation
+    {
+        get
+        {
+            if (!Shooting || !UsesX3GroundPresentation || IsCaptured || EncounterHeld ||
+                ScriptedWalking || x1RequestImage.HasValue)
+                return null;
+            if (Standing && x3StandingShotAge is byte age)
+                return X3StandingShotCell(age);
+            if (!X3FiringStartup)
+                return null;
+            // $04:8395 selector $24 also points to $3F:CF4B. Its four
+            // moving updates count down independently of sustained +$50.
+            // The final $83D8 request leaves one tick on the outgoing row.
+            int elapsed = CurrentAnimation.CurrentFrame;
+            if (shotFrameCounter > 0 || PressedShot && !Engine.HasPlayerFiringPoseSource(this))
+                elapsed = System.Math.Min(elapsed, shotFrameCounter);
+            return X3StandingShotCell((byte)elapsed);
+        }
+    }
 
     private void AdvanceX3StandingPresentation(bool wasShooting)
     {
+        bool neutralExpiry = x3NeutralRecoilExpiry;
+        x3NeutralRecoilExpiry = false;
         if (!UsesX3GroundPresentation)
             return;
         if (!Standing || x3WalkIdlePending || IsCaptured || EncounterHeld || ScriptedWalking ||
@@ -47,7 +71,7 @@ public partial class Player
         }
 
         x3StandingShotAge = null;
-        if (wasShooting && shotFrameCounter > Consts.SHOT_DURATION && CurrentAnimationName == "Stand")
+        if ((neutralExpiry || wasShooting && shotFrameCounter > Consts.SHOT_DURATION) && CurrentAnimationName == "Stand")
         {
             // $04:A61F selects $3F:CEBD on underflow and returns before
             // $B8FB. Do not carry the firing row's index into idle.
@@ -69,6 +93,8 @@ public partial class Player
         // $04:83D8 and $8441 return before advancing the outgoing row.
         if (next == PlayerState.WALK && X3PreWalkTicks is byte ticks)
             return new X1AirPose(81, ticks, "PreWalking", CurrentAnimation.CurrentFrame);
+        if (PreWalking && next == PlayerState.WALK && X3StandingShotPresentation is { } startup)
+            return new X1AirPose(startup.Image, startup.Ticks, startup.Sequence, startup.Index);
         if (WalkingOnly && next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming)
         {
             byte remaining = x1WalkGunRemaining;
@@ -86,7 +112,7 @@ public partial class Player
               WalkingResumeUpdatesRemaining > 0))
             return null;
         if (!Shooting)
-            return IdleRequestCell(advance);
+            return IdleRequestCell(advance && !x3NeutralRecoilExpiry);
         if (X3StandingShotPresentation is not { } shot)
             return null;
         if (advance)

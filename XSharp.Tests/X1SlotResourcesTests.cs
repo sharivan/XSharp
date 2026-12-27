@@ -1,8 +1,10 @@
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.TurnCannon;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.IO;
 using Xunit;
 
@@ -34,7 +36,7 @@ public partial class CommonEnemyIntegrationTests
             int group = 0;
             foreach (var address in stage.GetProperty("selectors").EnumerateArray())
             {
-                foreach (int key in new[] { 0x36, 0x58, 0x87, 0x93 })
+                foreach (int key in new[] { 0x25, 0x36, 0x49, 0x58, 0x87, 0x92, 0x93, 0x9E })
                 {
                     var entry = sets[address.GetString()!].EnumerateArray()
                         .SingleOrDefault(row => row.GetProperty("resource").GetString() == $"{key:X2}");
@@ -75,6 +77,38 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(tile, bank.Pool.ReadRetainedByte(actor.Index, 0x18));
         Assert.Equal(flags, bank.Pool.ReadRetainedByte(actor.Index, 0x11));
         Assert.Equal(saved, bank.Pool.ReadRetainedByte(actor.Index, 0x33));
+    }
+
+    [Theory]
+    [InlineData(2, 1, false, 0x92, 0x9A, 0x28)]
+    [InlineData(3, 7, false, 0x9E, 0xAC, 0x2C)]
+    [InlineData(3, 7, true, 0x9E, 0xAC, 0x2C)]
+    [InlineData(4, 1, false, 0x92, 0x9A, 0x68)]
+    [InlineData(4, 1, true, 0x92, 0x9A, 0x28)]
+    [InlineData(5, 8, false, 0x92, 0x9A, 0x28)]
+    [InlineData(8, 2, true, 0x92, 0x9A, 0x28)]
+    public void X1SlotResourcesUseTheCapsuleHeaderAndOnlyMirrorTheArmsWorldActor(
+        int stage, int group, bool portrait, int key, int sheet, int flags)
+    {
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = true;
+        SelectX1SlotResources(stage, group);
+        Entity actor = portrait
+            ? new X1CapsulePortraitHUD { Index = 71, Stage = stage }
+            : new X1ArmorCapsuleHologramEffect { Index = 71, Stage = stage };
+        var bank = SnesObjectPoolController.GetOrCreate(engine, 0xE68, 64, 15);
+        byte[] record = new byte[64];
+        record[0] = 1;
+        record[10] = 0x5C;
+        record[11] = portrait ? (byte)1 : (byte)0;
+        record[0x11] = 0xF3;
+        Assert.True(bank.TryRestoreUntilDeath(actor, 0xE68, record));
+        X1ObjectSlotResources.Initialize(actor);
+        Assert.Equal(key, bank.Pool.ReadRetainedByte(actor.Index, 0x10));
+        Assert.Equal(flags, bank.Pool.ReadRetainedByte(actor.Index, 0x11));
+        Assert.Equal(4, bank.Pool.ReadRetainedByte(actor.Index, 0x12));
+        Assert.Equal(sheet, bank.Pool.ReadRetainedByte(actor.Index, 0x16));
+        Assert.Equal(0x20, bank.Pool.ReadRetainedByte(actor.Index, 0x18));
     }
 
     [Fact]

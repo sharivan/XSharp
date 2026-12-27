@@ -15,11 +15,7 @@ public interface IX2EnemySlotImporter
 
 public abstract partial class BaseEngine
 {
-    // $00:DC59 and $00:DCA3 only scan bands exposed since the previous
-    // scroll. At a stationary, fully initialized start, zero type-3 headers
-    // prove that none of the in-view enemy placements owns a record. READY
-    // still has pending scans. A partially occupied bank needs its own import.
-    private bool EmptyX2EnemyBankAtRestoredCamera(ReadOnlySpan<byte> ram)
+    private bool HasStationaryX2MovieCamera(ReadOnlySpan<byte> ram)
     {
         if (!UseOriginalObjectSlots || CurrentGame != OriginalGame.X2 || ram.Length != 8192 ||
             ram[0x1FAD] != CurrentStage || ram[0xD1] != 4 || ram[0xD2] != 4 ||
@@ -29,6 +25,16 @@ public abstract partial class BaseEngine
             !ram.Slice(0x1E5D, 2).SequenceEqual(ram.Slice(0x1E7A, 2)) ||
             !ram.Slice(0x1E60, 2).SequenceEqual(ram.Slice(0x1E7C, 2)))
             return false;
+        return true;
+    }
+
+    // $00:DC59 and $00:DCA3 only scan bands exposed since the previous
+    // scroll. At a stationary, fully initialized start, zero type-3 headers
+    // prove that none of the in-view enemy placements owns a record. READY
+    // still has pending scans. A partially occupied bank needs its own import.
+    private bool EmptyX2EnemyBankAtRestoredCamera(ReadOnlySpan<byte> ram)
+    {
+        if (!HasStationaryX2MovieCamera(ram)) return false;
 
         // $00:DAE5 tests the complete header word, leaving stale selectors,
         // links and subpixels untouched in a free record.

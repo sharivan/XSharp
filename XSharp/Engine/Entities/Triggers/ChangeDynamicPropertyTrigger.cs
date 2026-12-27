@@ -34,6 +34,9 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
 
     private bool Streamed => SpawnOnNear && SpawnOnCameraColumn;
 
+    internal bool UsesX2EventSlot => Engine.CurrentGame == Content.OriginalGame.X2 &&
+        Engine.UseOriginalObjectSlots && CameraEventSlotAddress is >= 0x1D18 and < 0x1E18;
+
     protected override bool AutomaticallyRetireOffscreen => !Streamed;
 
     protected override bool ObserveOutsideTouch(Entity entity) => Streamed && entity is Player;
@@ -48,14 +51,24 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
             ObserveSide(player);
 
         // All three games dispatch the side test before testing the camera margin.
-        // X1 performs this test against the *new* scroll in NotifyCameraUpdated.
-        if (Engine.CurrentGame != Content.OriginalGame.X1)
+        // X1 and native X2 lines use the new scroll in NotifyCameraUpdated.
+        if (Engine.CurrentGame != Content.OriginalGame.X1 && !UsesX2EventSlot)
             TryRetireForCamera();
     }
 
     internal bool TryRetireForCamera()
     {
-        if (!Streamed || !Alive || MarkedToRemove || !KillOnOffscreen || IsInLiveArea(VectorKind.ORIGIN))
+        if (!Streamed || !Alive || MarkedToRemove || !KillOnOffscreen)
+            return false;
+        if (UsesX2EventSlot)
+        {
+            // $00:D813 compares biased integer words with fixed live margins.
+            var scroll = Engine.Camera.EventScroll;
+            if (unchecked((ushort)(PixelOrigin.X.Floor() - scroll.X.Floor() + 64)) < 384 &&
+                unchecked((ushort)(PixelOrigin.Y.Floor() - scroll.Y.Floor() + 64)) < 352)
+                return false;
+        }
+        else if (IsInLiveArea(VectorKind.ORIGIN))
             return false;
         RetireForProximity();
         return true;

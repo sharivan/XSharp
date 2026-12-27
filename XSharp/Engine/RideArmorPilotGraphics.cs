@@ -12,7 +12,7 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private readonly Dictionary<(PilotCell, ArmorParts, OriginalGame), SpriteSheet.Frame> rideArmorPilotFrames = new();
+    private readonly Dictionary<(PilotCell, ArmorParts, OriginalGame, bool), SpriteSheet.Frame> rideArmorPilotFrames = new();
 
     private RideArmorPilotPalette? x2PilotPalette;
 
@@ -86,11 +86,19 @@ public abstract partial class BaseEngine
                 Add(ArmorParts.Helmet, game, column, 369);
                 Add(ArmorParts.Arms, game, column, 738);
                 Add(ArmorParts.Body, game, column, 1476);
+                if (cell == PilotCell.Narrow && game == OriginalGame.X3)
+                {
+                    // $6C/$6D images 25 and 46. The three leading columns
+                    // on the arm row belong to the stationary underlay.
+                    Add(ArmorParts.Arms, game, column, 738, shifted: true, trim: 3);
+                    Add(ArmorParts.Body, game, column, 1476, shifted: true);
+                }
             }
 
-            void Add(ArmorParts part, OriginalGame game, int column, int row)
+            void Add(ArmorParts part, OriginalGame game, int column, int row, bool shifted = false, int trim = 0)
             {
-                var crop = new Box(x + pivot + column, 306 + row, x + column, 305 + row, width, 19);
+                var crop = new Box(x + pivot + column + (shifted ? 1 : 0), 306 + row,
+                    x + column + trim, 305 + row, width - trim, 19);
                 var shared = armor.CurrentPalette;
                 try
                 {
@@ -98,20 +106,26 @@ public abstract partial class BaseEngine
                         armor.CurrentPalette = x2PilotPalette.Target;
                     var frame = armor.AddFrame(crop, Box.EMPTY_BOX);
                     frame.SourceBox = crop;
-                    rideArmorPilotFrames[(cell, part, game)] = frame;
+                    rideArmorPilotFrames[(cell, part, game, shifted)] = frame;
                 }
                 finally { armor.CurrentPalette = shared; }
             }
         }
     }
 
-    internal bool TryGetRideArmorPilotLayers(PilotCell cell, ArmorLoadout equipment, out ArmorRenderLayers result)
+    internal bool TryGetRideArmorPilotLayers(PilotCell cell, ArmorLoadout equipment, out ArmorRenderLayers result,
+        bool shiftShoulders = false)
     {
         result = default;
-        if (!rideArmorPilotFrames.TryGetValue((cell, ArmorParts.None, default), out var blue))
+        if (!rideArmorPilotFrames.TryGetValue((cell, ArmorParts.None, default, false), out var blue))
             return false;
-        SpriteSheet.Frame Layer(ArmorParts slot) =>
-            equipment.Get(slot) is { } part ? rideArmorPilotFrames[(cell, slot, part.Game)] : null;
+        SpriteSheet.Frame Layer(ArmorParts slot)
+        {
+            if (equipment.Get(slot) is not { } part) return null;
+            bool shifted = shiftShoulders && cell == PilotCell.Narrow && part.Game == OriginalGame.X3 &&
+                slot is ArmorParts.Arms or ArmorParts.Body;
+            return rideArmorPilotFrames[(cell, slot, part.Game, shifted)];
+        }
         result = new(Layer(ArmorParts.Helmet) ?? blue, Layer(ArmorParts.Arms), null, Layer(ArmorParts.Body));
         return true;
     }

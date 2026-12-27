@@ -109,6 +109,33 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0x0040, pool.ReadRetainedWord(9000, 30));
     }
 
+    [Theory]
+    [InlineData(3, 7, 0x2C)]
+    [InlineData(8, 2, 0x28)]
+    [InlineData(8, 3, 0x57)]
+    public void X1CapsuleBeamSamplesTheObjectAttributesOnceOnItsFirstVisit(int stage, int selector, int expected)
+    {
+        var scene = PrepareCapsuleEmission();
+        SelectX1SlotResources(stage, selector);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        var ram = new byte[8192];
+        ram[0x1928 + 0x11] = 0x57;
+        pool.RestoreVacantRecords(ram);
+        var reserved = new List<X1ArmorCapsuleParticleEffect>();
+        Assert.True(X1CapsuleEffectSlots.TryReserveParticle(scene, reserved));
+        var particle = Assert.Single(reserved);
+        Assert.Equal(0x57, pool.ReadRetainedByte(particle.Index, 0x11));
+        particle.Origin = (120, 100);
+        particle.Spawn();
+        FinishSpawn(particle);
+        Assert.Equal(expected, pool.ReadRetainedByte(particle.Index, 0x11));
+
+        SelectX1SlotResources(8, 2);
+        particle.Kill();
+        Assert.True(pool.TryAllocateAt(9000, 0, out _));
+        Assert.Equal(expected, pool.ReadRetainedByte(9000, 0x11));
+    }
+
     [Fact]
     public void X1BeamRestoresAnInitializedRecordWithItsFractionBeforeTheFirstMove()
     {

@@ -27,6 +27,7 @@ public partial class CommonEnemyIntegrationTests
         var pool = native ? SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15).Pool : null;
         if (native)
         {
+            SelectX1SlotResources(8, 2);
             int body = earlier ? 1 : 0;
             var ram = new byte[8192];
             int child = 0x0E68 + (1 - body) * 64;
@@ -73,6 +74,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(pool.TryAllocate(9001, out var reused));
         Assert.Equal(new Vector(0.06640625, 0.33984375), reused.ApplyFractions(Vector.NULL_VECTOR));
         Assert.Equal(0x005C, pool.ReadRetainedWord(9001, 10));
+        Assert.Equal(0x28, pool.ReadRetainedByte(9001, 0x11));
         Assert.Equal(0xE365, pool.ReadRetainedWord(9001, 20));
         Assert.Equal(0xB307, pool.ReadRetainedWord(9001, 0x31));
     }
@@ -83,6 +85,7 @@ public partial class CommonEnemyIntegrationTests
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
         PrepareFacingSprite<X1ArmorCapsuleHologramEffect>(X1CapsulePresentation.HologramKey, "Original", 11);
+        SelectX1SlotResources(8, 2);
         var portrait = typeof(X1CapsulePortraitHUD);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[portrait.AssemblyQualifiedName!] = new(portrait) { Called = true };
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15).Pool;
@@ -106,11 +109,13 @@ public partial class CommonEnemyIntegrationTests
         engine.spawnedEntities.Remove(face.Target);
         FinishSpawn(face.Target);
         Assert.False(face.Target.Visible);
+        Assert.Equal(Direction.LEFT, face.Target.Direction);
         Assert.Equal(X1ArmorCapsuleHologramControl.Phase.PortraitStart, face.Target.ControlState!.Value.Phase);
         face.Target.Origin = (8, 8);
         face.Target.Kill();
         Assert.True(pool.TryAllocate(9020, out var reused));
         Assert.Equal(0x015C, pool.ReadRetainedWord(9020, 10));
+        Assert.Equal(0x28, pool.ReadRetainedByte(9020, 0x11));
         Assert.Equal(new Vector(0.484375, 0.73828125), reused.ApplyFractions(Vector.NULL_VECTOR));
         Assert.Equal(engine.Camera.Left.Floor() + 192, pool.ReadRetainedWord(9020, 5));
         Assert.Equal(engine.Camera.Top.Floor() + 56, pool.ReadRetainedWord(9020, 8));

@@ -17,6 +17,9 @@ public sealed partial class LadderGapPhysicsTests
         var trace = geometry.RootElement.GetProperty("cases")[caseIndex].GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         var origin = player.Origin;
+        var wall = player.GetWallJumpDir();
+        Assert.NotEqual(Direction.NONE, wall);
+        player.Direction = wall.Oposite();
         for (int age = 1; age <= 2; age++)
         {
             var row = trace[age];
@@ -27,6 +30,8 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(age, player.WallJumpAge);
             Assert.True(player.AirborneForEnemyReaction);
             Assert.Equal(origin, player.Origin);
+            Assert.Equal(age == 1 ? wall.Oposite() : wall, player.Direction);
+            Assert.Equal(wall == Direction.RIGHT ? 0x40 : 0, player.WalkingResumeUpdatesRemaining);
             Assert.Equal(age == 1 ? "Falling" : "WallJumping", player.CurrentAnimationName);
             Assert.True(player.AirPresentation is { Ticks: 3 } pose && pose.Image == (age == 1 ? 25 : 42));
         }

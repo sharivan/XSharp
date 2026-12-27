@@ -40,6 +40,25 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 16)]
+    public void X1ElevatorCeilingReadsTheRecoilGuardBeforeTheCurrentController(int age, int health)
+    {
+        var player = PrepareSpikeContact(PlayerPhysicsProfile.MegaManXStrict, Direction.UP, CollisionData.LETHAL_SPIKE);
+        player.Origin = (200, 176);
+        player.StartRecoil();
+        for (int i = 0; i < age; i++)
+            player.Tick(Keys.NONE);
+        Assert.Equal(age, player.TakingDamageFrameCounter);
+        Assert.False(player.Invincible);
+
+        player.Origin = (136, 129);
+        player.ResolveX1CarriedCeiling();
+        Assert.Equal((FixedSingle)130, player.Origin.Y);
+        Assert.Equal((FixedSingle)health, player.Health);
+    }
+
+    [Theory]
     [InlineData(120, 129, 16)]
     [InlineData(121, 130, 8)]
     [InlineData(136, 130, 8)]
