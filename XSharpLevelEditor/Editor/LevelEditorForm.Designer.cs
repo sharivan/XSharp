@@ -16,8 +16,30 @@ namespace XSharp.Editor
         #region Windows Form Designer generated code
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             editorViewSplit = new SplitContainer();
             outputTabs = new TabControl();
+            allOutputsTab = new TabPage();
+            allOutputsTools = new ToolStrip();
+            allOutputsFind = new ToolStripLabel();
+            allOutputsSearch = new ToolStripTextBox();
+            allOutputsClear = new ToolStripButton();
+            allOutputsSeparator = new ToolStripSeparator();
+            allOutputsSource = new ToolStripButton();
+            allOutputsTarget = new ToolStripButton();
+            allOutputsEdit = new ToolStripButton();
+            allOutputsCount = new ToolStripLabel();
+            allOutputsGrid = new DataGridView();
+            allSourceColumn = new DataGridViewTextBoxColumn();
+            allOutputColumn = new DataGridViewTextBoxColumn();
+            allTargetColumn = new DataGridViewTextBoxColumn();
+            allInputColumn = new DataGridViewTextBoxColumn();
+            allStatusColumn = new DataGridViewTextBoxColumn();
+            allParameterColumn = new DataGridViewTextBoxColumn();
+            allDelayColumn = new DataGridViewTextBoxColumn();
+            allOnceColumn = new DataGridViewCheckBoxColumn();
+            allMaxColumn = new DataGridViewTextBoxColumn();
+            allOverrideColumn = new DataGridViewCheckBoxColumn();
             diagnosticTab = new TabPage();
             diagnosticGrid = new DataGridView();
             severityColumn = new DataGridViewTextBoxColumn();
@@ -29,6 +51,8 @@ namespace XSharp.Editor
             openProjectItem = new ToolStripMenuItem();
             recentProjectsMenu = new ToolStripMenuItem();
             importProjectItem = new ToolStripMenuItem();
+            importTiledMapItem = new ToolStripMenuItem();
+            importAsepriteItem = new ToolStripMenuItem();
             fileSeparator = new ToolStripSeparator();
             saveProjectItem = new ToolStripMenuItem();
             saveProjectAsItem = new ToolStripMenuItem();
@@ -66,8 +90,13 @@ namespace XSharp.Editor
             collisionsItem = new ToolStripMenuItem();
             resetPreviewItem = new ToolStripMenuItem();
             centerSpawnItem = new ToolStripMenuItem();
+            documentOutlineItem = new ToolStripMenuItem();
             tools = new ToolStrip();
             toolSelect = new ToolStripButton();
+            selectionTargetButton = new ToolStripDropDownButton();
+            selectAutomaticItem = new ToolStripMenuItem();
+            selectTilesItem = new ToolStripMenuItem();
+            selectEntitiesItem = new ToolStripMenuItem();
             toolPan = new ToolStripButton();
             toolMove = new ToolStripButton();
             toolPencil = new ToolStripButton();
@@ -114,11 +143,28 @@ namespace XSharp.Editor
             sidebar = new SplitContainer();
             tabs = new TabControl();
             catalogTab = new TabPage();
+            viewToolboxItem = new ToolStripMenuItem();
+            catalogTools = new ToolStrip();
+            catalogPointer = new ToolStripButton();
+            catalogSeparator = new ToolStripSeparator();
+            catalogAll = new ToolStripButton();
+            catalogHint = new Label();
+            catalogTip = new ToolTip(components);
             catalogList = new ListBox();
             catalogSearch = new TextBox();
             catalogCategory = new ComboBox();
             entitiesTab = new TabPage();
             entityList = new ListBox();
+            outlineTab = new TabPage();
+            outlineSearch = new TextBox();
+            outlineImages = new ImageList(components);
+            outlineTree = new TreeView();
+            outlineTools = new ToolStrip();
+            outlineReveal = new ToolStripButton();
+            outlineExpand = new ToolStripButton();
+            outlineCollapse = new ToolStripButton();
+            outlineClear = new ToolStripButton();
+            outlineCount = new ToolStripLabel();
             assetsTab = new TabPage();
             assetList = new ListBox();
             settingsTab = new TabPage();
@@ -183,7 +229,10 @@ namespace XSharp.Editor
             sidebar.SuspendLayout();
             tabs.SuspendLayout();
             catalogTab.SuspendLayout();
+            catalogTools.SuspendLayout();
             entitiesTab.SuspendLayout();
+            outlineTab.SuspendLayout();
+            outlineTools.SuspendLayout();
             assetsTab.SuspendLayout();
             settingsTab.SuspendLayout();
             settingsTools.SuspendLayout();
@@ -204,7 +253,7 @@ namespace XSharp.Editor
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new ToolStripItem[] { newProjectItem, openProjectItem, recentProjectsMenu, importProjectItem, fileSeparator, saveProjectItem, saveProjectAsItem, buildProjectItem, runProjectItem });
+            fileMenu.DropDownItems.AddRange(new ToolStripItem[] { newProjectItem, openProjectItem, recentProjectsMenu, importProjectItem, importTiledMapItem, importAsepriteItem, fileSeparator, saveProjectItem, saveProjectAsItem, buildProjectItem, runProjectItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Size = new Size(37, 20);
             fileMenu.Text = "&File";
@@ -234,6 +283,18 @@ namespace XSharp.Editor
             importProjectItem.Name = "importProjectItem";
             importProjectItem.Size = new Size(223, 22);
             importProjectItem.Text = "&Import runtime level...";
+            //
+            // importTiledMapItem
+            //
+            importTiledMapItem.Name = "importTiledMapItem";
+            importTiledMapItem.Size = new Size(223, 22);
+            importTiledMapItem.Text = "Import &Tiled map...";
+            //
+            // importAsepriteItem
+            //
+            importAsepriteItem.Name = "importAsepriteItem";
+            importAsepriteItem.Size = new Size(223, 22);
+            importAsepriteItem.Text = "Import &Aseprite Animation...";
             //
             // fileSeparator
             //
@@ -412,7 +473,7 @@ namespace XSharp.Editor
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new ToolStripItem[] { triggerBoundsItem, entitiesItem, connectionsItem, sceneGridItem, cameraPreviewItem, gridItem, collisionsItem, resetPreviewItem, centerSpawnItem });
+            viewMenu.DropDownItems.AddRange(new ToolStripItem[] { triggerBoundsItem, entitiesItem, connectionsItem, sceneGridItem, cameraPreviewItem, gridItem, collisionsItem, resetPreviewItem, centerSpawnItem, documentOutlineItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Size = new Size(44, 20);
             viewMenu.Text = "&View";
@@ -487,9 +548,15 @@ namespace XSharp.Editor
             centerSpawnItem.Size = new Size(268, 22);
             centerSpawnItem.Text = "Center on &spawn";
             //
+            // documentOutlineItem
+            //
+            documentOutlineItem.Name = "documentOutlineItem";
+            documentOutlineItem.ShortcutKeys = Keys.Control | Keys.Alt | Keys.T;
+            documentOutlineItem.Text = "Document &Outline";
+            //
             // tools
             //
-            tools.Items.AddRange(new ToolStripItem[] { toolSelect, toolPan, toolMove, toolPencil, toolErase, toolLine, toolRectangle, toolFill, toolTerrain, toolEntity, toolSpawn, toolCameraBounds, toolCheckpointSpawn, toolCheckpointCamera, toolCameraPreview, toolSeparator, zoomOut, zoomIn, cameraLabel, cameraSize });
+            tools.Items.AddRange(new ToolStripItem[] { toolSelect, selectionTargetButton, toolPan, toolMove, toolPencil, toolErase, toolLine, toolRectangle, toolFill, toolTerrain, toolEntity, toolSpawn, toolCameraBounds, toolCheckpointSpawn, toolCheckpointCamera, toolCameraPreview, toolSeparator, zoomOut, zoomIn, cameraLabel, cameraSize });
             tools.Location = new Point(0, 24);
             tools.Name = "tools";
             tools.Size = new Size(1440, 25);
@@ -502,7 +569,36 @@ namespace XSharp.Editor
             toolSelect.Name = "toolSelect";
             toolSelect.Size = new Size(42, 22);
             toolSelect.Text = "Select";
-            toolSelect.ToolTipText = "Select";
+            toolSelect.ToolTipText = "Select using the target chosen in the adjacent menu.";
+            //
+            // selectionTargetButton
+            //
+            selectionTargetButton.AccessibleName = "Selection target";
+            selectionTargetButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            selectionTargetButton.DropDownItems.AddRange(new ToolStripItem[] { selectAutomaticItem, selectTilesItem, selectEntitiesItem });
+            selectionTargetButton.Name = "selectionTargetButton";
+            selectionTargetButton.Text = "Automatic";
+            selectionTargetButton.ToolTipText = "Choose what Select can pick. Use Tiles only to select beneath entities.";
+            //
+            // selectAutomaticItem
+            //
+            selectAutomaticItem.Checked = true;
+            selectAutomaticItem.CheckState = CheckState.Checked;
+            selectAutomaticItem.Name = "selectAutomaticItem";
+            selectAutomaticItem.Text = "Automatic";
+            selectAutomaticItem.ToolTipText = "Pick visible entities first. Click again to cycle overlaps or drag empty space to select tiles.";
+            //
+            // selectTilesItem
+            //
+            selectTilesItem.Name = "selectTilesItem";
+            selectTilesItem.Text = "Tiles only";
+            selectTilesItem.ToolTipText = "Select tiles through sprites, triggers and resize handles.";
+            //
+            // selectEntitiesItem
+            //
+            selectEntitiesItem.Name = "selectEntitiesItem";
+            selectEntitiesItem.Text = "Entities only";
+            selectEntitiesItem.ToolTipText = "Pick visible entities. Clicking empty space clears the selection.";
             //
             // toolPan
             //
@@ -933,10 +1029,12 @@ namespace XSharp.Editor
             levelMenu.DropDownItems.Add(browseResourcesItem);
             tabs.Controls.Add(catalogTab);
             tabs.Controls.Add(entitiesTab);
+            tabs.Controls.Add(outlineTab);
             tabs.Controls.Add(assetsTab);
             tabs.Controls.Add(settingsTab);
             tabs.Dock = DockStyle.Fill;
             tabs.Location = new Point(0, 0);
+            tabs.Multiline = true;
             tabs.Name = "tabs";
             tabs.SelectedIndex = 0;
             tabs.Size = new Size(396, 313);
@@ -945,40 +1043,98 @@ namespace XSharp.Editor
             // catalogTab
             //
             catalogTab.Controls.Add(catalogList);
+            catalogTab.Controls.Add(catalogHint);
             catalogTab.Controls.Add(catalogSearch);
             catalogTab.Controls.Add(catalogCategory);
+            catalogTab.Controls.Add(catalogTools);
             catalogTab.Location = new Point(4, 24);
             catalogTab.Name = "catalogTab";
             catalogTab.Size = new Size(388, 285);
             catalogTab.TabIndex = 0;
-            catalogTab.Text = "Entity catalog";
+            catalogTab.Text = "Toolbox";
             //
-            // catalogList
+            // viewToolboxItem
             //
-            catalogList.Dock = DockStyle.Fill;
-            catalogList.Location = new Point(0, 46);
-            catalogList.Name = "catalogList";
-            catalogList.Size = new Size(388, 239);
-            catalogList.TabIndex = 0;
+            viewToolboxItem.Name = "viewToolboxItem";
+            viewToolboxItem.ShortcutKeys = Keys.Control | Keys.Alt | Keys.X;
+            viewToolboxItem.Text = "Entity &toolbox";
+            viewMenu.DropDownItems.Add(viewToolboxItem);
             //
-            // catalogSearch
+            // catalogTools
             //
-            catalogSearch.Dock = DockStyle.Top;
-            catalogSearch.Location = new Point(0, 23);
-            catalogSearch.Name = "catalogSearch";
-            catalogSearch.PlaceholderText = "Filter entity classes...";
-            catalogSearch.Size = new Size(388, 23);
-            catalogSearch.TabIndex = 1;
+            catalogTools.AccessibleName = "Entity components";
+            catalogTools.Dock = DockStyle.Top;
+            catalogTools.GripStyle = ToolStripGripStyle.Hidden;
+            catalogTools.Items.AddRange(new ToolStripItem[] { catalogPointer, catalogSeparator, catalogAll });
+            catalogTools.Location = new Point(0, 0);
+            catalogTools.Name = "catalogTools";
+            catalogTools.Size = new Size(388, 25);
+            catalogTools.TabIndex = 0;
+            //
+            // catalogPointer
+            //
+            catalogPointer.Checked = true;
+            catalogPointer.DisplayStyle = ToolStripItemDisplayStyle.ImageAndText;
+            catalogPointer.Name = "catalogPointer";
+            catalogPointer.Text = "Select";
+            catalogPointer.ToolTipText = "Select entities and cancel placement (Esc)";
+            //
+            // catalogSeparator
+            //
+            catalogSeparator.Name = "catalogSeparator";
+            //
+            // catalogAll
+            //
+            catalogAll.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            catalogAll.Name = "catalogAll";
+            catalogAll.Text = "All";
+            catalogAll.ToolTipText = "Show all components and clear the search";
             //
             // catalogCategory
             //
             catalogCategory.AccessibleName = "Entity category";
             catalogCategory.Dock = DockStyle.Top;
             catalogCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-            catalogCategory.Location = new Point(0, 0);
+            catalogCategory.Location = new Point(0, 25);
             catalogCategory.Name = "catalogCategory";
             catalogCategory.Size = new Size(388, 23);
-            catalogCategory.TabIndex = 2;
+            catalogCategory.TabIndex = 1;
+            //
+            // catalogSearch
+            //
+            catalogSearch.AccessibleName = "Search entity components";
+            catalogSearch.Dock = DockStyle.Top;
+            catalogSearch.Location = new Point(0, 48);
+            catalogSearch.Name = "catalogSearch";
+            catalogSearch.PlaceholderText = "Search by class or category (Ctrl+Alt+X)";
+            catalogSearch.Size = new Size(388, 23);
+            catalogSearch.TabIndex = 2;
+            //
+            // catalogList
+            //
+            catalogList.AccessibleDescription = "Click a component or press Enter, then click the map to place it.";
+            catalogList.AccessibleName = "Available components";
+            catalogList.Dock = DockStyle.Fill;
+            catalogList.DrawMode = DrawMode.OwnerDrawFixed;
+            catalogList.IntegralHeight = false;
+            catalogList.ItemHeight = 22;
+            catalogList.Location = new Point(0, 71);
+            catalogList.Name = "catalogList";
+            catalogList.Size = new Size(388, 192);
+            catalogList.TabIndex = 3;
+            //
+            // catalogHint
+            //
+            catalogHint.AutoEllipsis = true;
+            catalogHint.Dock = DockStyle.Bottom;
+            catalogHint.Location = new Point(0, 263);
+            catalogHint.Name = "catalogHint";
+            catalogHint.Padding = new Padding(4, 0, 4, 0);
+            catalogHint.Size = new Size(388, 22);
+            catalogHint.TabIndex = 4;
+            catalogHint.Text = "Click a component or press Enter";
+            catalogHint.TextAlign = ContentAlignment.MiddleLeft;
+            catalogHint.UseMnemonic = false;
             //
             // entitiesTab
             //
@@ -996,6 +1152,95 @@ namespace XSharp.Editor
             entityList.Name = "entityList";
             entityList.Size = new Size(388, 285);
             entityList.TabIndex = 0;
+            //
+            // outlineTab
+            //
+            outlineTab.Controls.Add(outlineTree);
+            outlineTab.Controls.Add(outlineSearch);
+            outlineTab.Controls.Add(outlineTools);
+            outlineTab.Location = new Point(4, 44);
+            outlineTab.Name = "outlineTab";
+            outlineTab.Size = new Size(388, 265);
+            outlineTab.TabIndex = 5;
+            outlineTab.Text = "Document Outline";
+            //
+            // outlineSearch
+            //
+            outlineSearch.AccessibleName = "Search document outline";
+            outlineSearch.AccessibleDescription = "Type to filter. F3 selects the next match, Enter reveals it, and Escape clears the search.";
+            outlineSearch.Dock = DockStyle.Top;
+            outlineSearch.Location = new Point(0, 0);
+            outlineSearch.Name = "outlineSearch";
+            outlineSearch.PlaceholderText = "Find by name, class, ID or position...";
+            outlineSearch.Size = new Size(388, 23);
+            outlineSearch.TabIndex = 0;
+            //
+            // outlineImages
+            //
+            outlineImages.ColorDepth = ColorDepth.Depth32Bit;
+            outlineImages.ImageSize = new Size(16, 16);
+            outlineImages.TransparentColor = Color.Transparent;
+            //
+            // outlineTree
+            //
+            outlineTree.AccessibleName = "Map entity hierarchy";
+            outlineTree.AccessibleDescription = "Select to inspect an entity. Double-click or press Enter to reveal it on the map.";
+            outlineTree.Dock = DockStyle.Fill;
+            outlineTree.HideSelection = false;
+            outlineTree.ImageList = outlineImages;
+            outlineTree.Location = new Point(0, 23);
+            outlineTree.Name = "outlineTree";
+            outlineTree.ShowNodeToolTips = true;
+            outlineTree.Size = new Size(388, 217);
+            outlineTree.TabIndex = 1;
+            //
+            // outlineTools
+            //
+            outlineTools.Dock = DockStyle.Bottom;
+            outlineTools.GripStyle = ToolStripGripStyle.Hidden;
+            outlineTools.Items.AddRange(new ToolStripItem[] { outlineReveal, outlineExpand, outlineCollapse, outlineClear, outlineCount });
+            outlineTools.Location = new Point(0, 240);
+            outlineTools.Name = "outlineTools";
+            outlineTools.Size = new Size(388, 25);
+            outlineTools.TabIndex = 2;
+            outlineTools.TabStop = true;
+            outlineTools.Text = "Document outline actions";
+            //
+            // outlineReveal
+            //
+            outlineReveal.Enabled = false;
+            outlineReveal.Name = "outlineReveal";
+            outlineReveal.Text = "Reveal on map";
+            outlineReveal.ToolTipText = "Show the selected entity on the foreground map (Enter)";
+            //
+            // outlineExpand
+            //
+            outlineExpand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            outlineExpand.Enabled = false;
+            outlineExpand.Name = "outlineExpand";
+            outlineExpand.Text = "Expand all";
+            //
+            // outlineCollapse
+            //
+            outlineCollapse.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            outlineCollapse.Enabled = false;
+            outlineCollapse.Name = "outlineCollapse";
+            outlineCollapse.Text = "Collapse all";
+            //
+            // outlineClear
+            //
+            outlineClear.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            outlineClear.Enabled = false;
+            outlineClear.Name = "outlineClear";
+            outlineClear.Text = "Clear search";
+            outlineClear.ToolTipText = "Clear search (Esc)";
+            //
+            // outlineCount
+            //
+            outlineCount.Alignment = ToolStripItemAlignment.Right;
+            outlineCount.Name = "outlineCount";
+            outlineCount.Text = "0 entities";
+            outlineCount.ToolTipText = "All map entities are included, even when hidden. F3 and Shift+F3 cycle through search results.";
             //
             // assetsTab
             //
@@ -1297,6 +1542,9 @@ namespace XSharp.Editor
             ((System.ComponentModel.ISupportInitialize)editorViewSplit).BeginInit();
             editorViewSplit.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)diagnosticGrid).BeginInit();
+            allOutputsTab.SuspendLayout();
+            allOutputsTools.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)allOutputsGrid).BeginInit();
             editorViewSplit.Dock = DockStyle.Fill;
             editorViewSplit.Orientation = Orientation.Horizontal;
             editorViewSplit.Size = new Size(796, 829);
@@ -1309,6 +1557,7 @@ namespace XSharp.Editor
             outputTabs.Dock = DockStyle.Fill;
             outputTabs.Name = "outputTabs";
             outputTabs.Controls.Add(diagnosticTab);
+            outputTabs.Controls.Add(allOutputsTab);
             outputTabs.SelectedIndex = 0;
             diagnosticTab.Text = "Output";
             diagnosticTab.Name = "diagnosticTab";
@@ -1329,6 +1578,128 @@ namespace XSharp.Editor
             messageColumn.HeaderText = "Message";
             messageColumn.FillWeight = 60F;
             ((System.ComponentModel.ISupportInitialize)diagnosticGrid).EndInit();
+            //
+            // allOutputsTab
+            //
+            allOutputsTab.Controls.Add(allOutputsGrid);
+            allOutputsTab.Controls.Add(allOutputsTools);
+            allOutputsTab.Name = "allOutputsTab";
+            allOutputsTab.TabIndex = 1;
+            allOutputsTab.Text = "All Outputs";
+            allOutputsTab.UseVisualStyleBackColor = true;
+            //
+            // allOutputsTools
+            //
+            allOutputsTools.Dock = DockStyle.Top;
+            allOutputsTools.GripStyle = ToolStripGripStyle.Hidden;
+            allOutputsTools.Items.AddRange(new ToolStripItem[] { allOutputsFind, allOutputsSearch, allOutputsClear, allOutputsSeparator, allOutputsSource, allOutputsTarget, allOutputsEdit, allOutputsCount });
+            allOutputsTools.Name = "allOutputsTools";
+            allOutputsTools.TabIndex = 0;
+            allOutputsTools.TabStop = true;
+            allOutputsFind.Name = "allOutputsFind";
+            allOutputsFind.Text = "Find";
+            allOutputsSearch.Name = "allOutputsSearch";
+            allOutputsSearch.AccessibleName = "Search all outputs";
+            allOutputsSearch.AutoSize = false;
+            allOutputsSearch.Size = new Size(205, 25);
+            allOutputsSearch.ToolTipText = "Filter by source, target, class, output, input, parameter, status or ID";
+            allOutputsClear.Name = "allOutputsClear";
+            allOutputsClear.Text = "Clear";
+            allOutputsClear.ToolTipText = "Clear the search (Esc)";
+            allOutputsClear.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            allOutputsClear.Enabled = false;
+            allOutputsSeparator.Name = "allOutputsSeparator";
+            allOutputsSource.Name = "allOutputsSource";
+            allOutputsSource.Text = "Source";
+            allOutputsSource.ToolTipText = "Select and center the source entity";
+            allOutputsSource.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            allOutputsSource.Enabled = false;
+            allOutputsTarget.Name = "allOutputsTarget";
+            allOutputsTarget.Text = "Target";
+            allOutputsTarget.ToolTipText = "Select and center the target entity (Ctrl+Enter)";
+            allOutputsTarget.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            allOutputsTarget.Enabled = false;
+            allOutputsEdit.Name = "allOutputsEdit";
+            allOutputsEdit.Text = "Edit output";
+            allOutputsEdit.ToolTipText = "Edit this connection in the Outputs inspector (Enter)";
+            allOutputsEdit.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            allOutputsEdit.Enabled = false;
+            allOutputsCount.Name = "allOutputsCount";
+            allOutputsCount.Text = "No project";
+            //
+            // allOutputsGrid
+            //
+            allOutputsGrid.AccessibleName = "All entity outputs";
+            allOutputsGrid.AllowUserToAddRows = false;
+            allOutputsGrid.AllowUserToDeleteRows = false;
+            allOutputsGrid.AllowUserToResizeRows = false;
+            allOutputsGrid.BackgroundColor = SystemColors.Window;
+            allOutputsGrid.BorderStyle = BorderStyle.None;
+            allOutputsGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            allOutputsGrid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+            allOutputsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            allOutputsGrid.Columns.AddRange(new DataGridViewColumn[] { allSourceColumn, allOutputColumn, allTargetColumn, allInputColumn, allStatusColumn, allParameterColumn, allDelayColumn, allOnceColumn, allMaxColumn, allOverrideColumn });
+            allOutputsGrid.Dock = DockStyle.Fill;
+            allOutputsGrid.MultiSelect = false;
+            allOutputsGrid.Name = "allOutputsGrid";
+            allOutputsGrid.ReadOnly = true;
+            allOutputsGrid.RowHeadersVisible = false;
+            allOutputsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            allOutputsGrid.TabIndex = 1;
+            allOutputsGrid.VirtualMode = true;
+            allSourceColumn.Name = "allSourceColumn";
+            allSourceColumn.HeaderText = "Source";
+            allSourceColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allSourceColumn.Width = 180;
+            allSourceColumn.ToolTipText = "Authored name or coordinates and entity class. Double-click to inspect.";
+            allOutputColumn.Name = "allOutputColumn";
+            allOutputColumn.HeaderText = "Output";
+            allOutputColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allOutputColumn.Width = 108;
+            allTargetColumn.Name = "allTargetColumn";
+            allTargetColumn.HeaderText = "Target";
+            allTargetColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allTargetColumn.Width = 127;
+            allTargetColumn.ToolTipText = "Double-click to visit each matching placement.";
+            allInputColumn.Name = "allInputColumn";
+            allInputColumn.HeaderText = "Input";
+            allInputColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allInputColumn.Width = 104;
+            allStatusColumn.Name = "allStatusColumn";
+            allStatusColumn.HeaderText = "Status";
+            allStatusColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allStatusColumn.Width = 160;
+            allStatusColumn.ToolTipText = "Initial source state and target matches in the project. Runtime dispatch can differ.";
+            allParameterColumn.Name = "allParameterColumn";
+            allParameterColumn.HeaderText = "Parameter";
+            allParameterColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allParameterColumn.Width = 120;
+            allParameterColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            allParameterColumn.MinimumWidth = 120;
+            allDelayColumn.Name = "allDelayColumn";
+            allDelayColumn.HeaderText = "Delay (s)";
+            allDelayColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allDelayColumn.Width = 82;
+            allOnceColumn.Name = "allOnceColumn";
+            allOnceColumn.HeaderText = "Once";
+            allOnceColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allOnceColumn.Width = 58;
+            allOnceColumn.ToolTipText = "Applies only when Max fires is blank.";
+            allMaxColumn.Name = "allMaxColumn";
+            allMaxColumn.HeaderText = "Max fires";
+            allMaxColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allMaxColumn.Width = 88;
+            allMaxColumn.ToolTipText = "Blank uses Once. -1 means unlimited.";
+            allOverrideColumn.Name = "allOverrideColumn";
+            allOverrideColumn.HeaderText = "Override";
+            allOverrideColumn.SortMode = DataGridViewColumnSortMode.Programmatic;
+            allOverrideColumn.Width = 80;
+            allOverrideColumn.ToolTipText = "Always send the parameter, even if empty.";
+            ((System.ComponentModel.ISupportInitialize)allOutputsGrid).EndInit();
+            allOutputsTools.ResumeLayout(false);
+            allOutputsTools.PerformLayout();
+            allOutputsTab.ResumeLayout(false);
+            allOutputsTab.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)editorViewSplit).EndInit();
             editorViewSplit.ResumeLayout(false);
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -1370,7 +1741,13 @@ namespace XSharp.Editor
             tabs.ResumeLayout(false);
             catalogTab.ResumeLayout(false);
             catalogTab.PerformLayout();
+            catalogTools.ResumeLayout(false);
+            catalogTools.PerformLayout();
             entitiesTab.ResumeLayout(false);
+            outlineTab.ResumeLayout(false);
+            outlineTab.PerformLayout();
+            outlineTools.ResumeLayout(false);
+            outlineTools.PerformLayout();
             assetsTab.ResumeLayout(false);
             settingsTab.ResumeLayout(false);
             settingsTools.ResumeLayout(false);
@@ -1395,6 +1772,27 @@ namespace XSharp.Editor
         private System.Windows.Forms.SplitContainer sidebar;
         private System.Windows.Forms.SplitContainer editorViewSplit;
         private System.Windows.Forms.TabControl outputTabs;
+        private System.Windows.Forms.TabPage allOutputsTab;
+        private System.Windows.Forms.ToolStrip allOutputsTools;
+        private System.Windows.Forms.ToolStripLabel allOutputsFind;
+        private System.Windows.Forms.ToolStripTextBox allOutputsSearch;
+        private System.Windows.Forms.ToolStripButton allOutputsClear;
+        private System.Windows.Forms.ToolStripSeparator allOutputsSeparator;
+        private System.Windows.Forms.ToolStripButton allOutputsSource;
+        private System.Windows.Forms.ToolStripButton allOutputsTarget;
+        private System.Windows.Forms.ToolStripButton allOutputsEdit;
+        private System.Windows.Forms.ToolStripLabel allOutputsCount;
+        private System.Windows.Forms.DataGridView allOutputsGrid;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allSourceColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allOutputColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allTargetColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allInputColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allStatusColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allParameterColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allDelayColumn;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn allOnceColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn allMaxColumn;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn allOverrideColumn;
         private System.Windows.Forms.TabPage diagnosticTab;
         private System.Windows.Forms.DataGridView diagnosticGrid;
         private System.Windows.Forms.DataGridViewTextBoxColumn severityColumn;
@@ -1410,6 +1808,13 @@ namespace XSharp.Editor
         private System.Windows.Forms.NumericUpDown opacity;
         private System.Windows.Forms.ComboBox tilemaps;
         private System.Windows.Forms.ComboBox tileCategory;
+        private System.Windows.Forms.ToolStripMenuItem viewToolboxItem;
+        private System.Windows.Forms.ToolStrip catalogTools;
+        private System.Windows.Forms.ToolStripButton catalogPointer;
+        private System.Windows.Forms.ToolStripSeparator catalogSeparator;
+        private System.Windows.Forms.ToolStripButton catalogAll;
+        private System.Windows.Forms.Label catalogHint;
+        private System.Windows.Forms.ToolTip catalogTip;
         private System.Windows.Forms.ComboBox catalogCategory;
         private System.Windows.Forms.TextBox tileSearch;
         private System.Windows.Forms.ListBox catalogList;
@@ -1430,6 +1835,16 @@ namespace XSharp.Editor
         private System.Windows.Forms.Button editTileButton;
         private System.Windows.Forms.TabPage catalogTab;
         private System.Windows.Forms.TabPage entitiesTab;
+        private System.Windows.Forms.TabPage outlineTab;
+        private System.Windows.Forms.TextBox outlineSearch;
+        private System.Windows.Forms.ImageList outlineImages;
+        private System.Windows.Forms.TreeView outlineTree;
+        private System.Windows.Forms.ToolStrip outlineTools;
+        private System.Windows.Forms.ToolStripButton outlineReveal;
+        private System.Windows.Forms.ToolStripButton outlineExpand;
+        private System.Windows.Forms.ToolStripButton outlineCollapse;
+        private System.Windows.Forms.ToolStripButton outlineClear;
+        private System.Windows.Forms.ToolStripLabel outlineCount;
         private System.Windows.Forms.TabPage assetsTab;
         private System.Windows.Forms.FlowLayoutPanel settingsTools;
         private System.Windows.Forms.TabControl propertyTabs;
@@ -1460,6 +1875,8 @@ namespace XSharp.Editor
         private System.Windows.Forms.ToolStripMenuItem openProjectItem;
         private System.Windows.Forms.ToolStripMenuItem recentProjectsMenu;
         private System.Windows.Forms.ToolStripMenuItem importProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem importTiledMapItem;
+        private System.Windows.Forms.ToolStripMenuItem importAsepriteItem;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;
         private System.Windows.Forms.ToolStripMenuItem saveProjectItem;
         private System.Windows.Forms.ToolStripMenuItem saveProjectAsItem;
@@ -1494,7 +1911,12 @@ namespace XSharp.Editor
         private System.Windows.Forms.ToolStripMenuItem collisionsItem;
         private System.Windows.Forms.ToolStripMenuItem resetPreviewItem;
         private System.Windows.Forms.ToolStripMenuItem centerSpawnItem;
+        private System.Windows.Forms.ToolStripMenuItem documentOutlineItem;
         private System.Windows.Forms.ToolStripButton toolSelect;
+        private System.Windows.Forms.ToolStripDropDownButton selectionTargetButton;
+        private System.Windows.Forms.ToolStripMenuItem selectAutomaticItem;
+        private System.Windows.Forms.ToolStripMenuItem selectTilesItem;
+        private System.Windows.Forms.ToolStripMenuItem selectEntitiesItem;
         private System.Windows.Forms.ToolStripButton toolPan;
         private System.Windows.Forms.ToolStripButton toolMove;
         private System.Windows.Forms.ToolStripButton toolPencil;

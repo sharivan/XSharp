@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Entities.Logical;
 using XSharp.LevelEditing;
 using XSharp.Objects.Common;
 using Box = XSharp.Math.Fixed.Geometry.Box;
@@ -16,7 +17,7 @@ internal sealed class EntitySprites : IDisposable
     internal sealed record Image(Bitmap Bitmap, double PivotX, double PivotY);
     internal bool IsSplitter(ProjectEntity entity, LevelProject project) =>
         EditorCatalog.Resolve(entity, project, catalog)?.Schema?.Type is { } type && typeof(XSharp.Engine.Entities.Triggers.SplitterTrigger).IsAssignableFrom(type);
-    internal IEnumerable<ProjectEntity> ReferenceTargets(ProjectEntity entity, LevelProject project)
+    internal IEnumerable<ProjectEntity> ReferenceTargets(ProjectEntity entity, LevelProject project, ProjectOutputIndex? index = null)
     {
         var schema = EditorCatalog.Resolve(entity, project, catalog)?.Schema;
         if (schema == null) yield break;
@@ -28,15 +29,20 @@ internal sealed class EntitySprites : IDisposable
                 (schema.Type == typeof(XSharp.Engine.Entities.Logical.FilterMulti) && property.Name is "Filter01" or "Filter02" or "Filter03" or "Filter04" or "Filter05");
             if (!marker && !filter && !typeof(XSharp.Engine.Entities.Entity).IsAssignableFrom(property.PropertyType))
                 continue;
-            if (entity.Properties.FirstOrDefault(p => p.Key.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).Value
-                is not System.Text.Json.Nodes.JsonValue value || !value.TryGetValue<string>(out var selector))
-                continue;
-            // During teleport lookup the caller is the actor touching the volume.
-            if (marker && string.Equals(selector, "!caller", StringComparison.OrdinalIgnoreCase)) continue;
-            foreach (var target in CameraPreview.ResolveTarget(project, entity, selector))
+            index ??= new ProjectOutputIndex(project);
+            string? alias = property.Name == nameof(XSharp.Engine.Entities.Entity.Parent) ? "parentname" : null;
+            if (index.Property(entity, property.Name, alias) is not System.Text.Json.Nodes.JsonValue value ||
+                !value.TryGetValue<string>(out var selector)) continue;
+            // Startup property links have no event caller. Teleport's caller is
+            // the actor touching the volume, which is also unknown to the editor.
+            if (string.Equals(selector, "!caller", StringComparison.OrdinalIgnoreCase)) continue;
+            // EntityOutputSystem binds a branch listener's group, but resolves
+            // ordinary entity-valued properties to the first named match.
+            bool group = typeof(LogicalBranchListener).IsAssignableFrom(schema.Type) && property.PropertyType == typeof(LogicalBranch);
+            foreach (var target in index.Resolve(entity, selector, classFallback: group).Matches)
             {
                 yield return target;
-                if (marker || filter) break;
+                if (!group) break;
             }
         }
     }

@@ -13,20 +13,25 @@ public partial class LevelEditorForm
         outputs.KeyDown += OutputKeyDown;
 
         InitializeLayerCommands();
+        Command(selectAutomaticItem, () => ChooseSelectionTarget(SelectionTarget.Automatic));
+        Command(selectTilesItem, () => ChooseSelectionTarget(SelectionTarget.Tiles));
+        Command(selectEntitiesItem, () => ChooseSelectionTarget(SelectionTarget.Entities));
         Command(browseResourcesItem, BrowseResources);
         Command(editTileButton, BrowseResources);
         Command(newProjectItem, () => NewProject());
         Command(openProjectItem, () => OpenProject());
         Command(importProjectItem, () => ImportProject());
+        Command(importTiledMapItem, ImportTiledMap);
         Command(saveProjectItem, () => SaveProject(false));
         Command(saveProjectAsItem, () => SaveProject(true));
         Command(buildProjectItem, () => BuildProject());
         Command(runProjectItem, () => RunProject());
+        Command(importAsepriteItem, ImportAseprite);
         Command(undoItem, () => document?.Undo());
         Command(redoItem, () => document?.Redo());
         Command(copyItem, () => canvas.Copy());
         Command(pasteItem, () => canvas.Paste());
-        Command(cutItem, () => { canvas.Copy(); canvas.EraseSelection(); });
+        Command(cutItem, canvas.Cut);
         Command(duplicateItem, () => DuplicateEntity());
         Command(deleteItem, () => DeleteSelection());
         Command(metadataItem, () => EditMetadata());
@@ -77,8 +82,7 @@ public partial class LevelEditorForm
         tilemaps.SelectedIndexChanged += TilemapChanged; tileCategory.SelectedIndexChanged += (_, _) => FilterTiles(); tileSearch.TextChanged += (_, _) => FilterTiles();
         palette.Render = PalettePaint; palette.MouseDown += PaletteMouseDown;
         viewportTabs.SelectedIndexChanged += (_, _) => ViewportChanged();
-        catalogSearch.TextChanged += (_, _) => FilterCatalog(); catalogCategory.SelectedIndexChanged += (_, _) => FilterCatalog();
-        catalogList.DoubleClick += (_, _) => SelectTool(MapTool.Entity);
+        InitializeToolbox();
         entityList.SelectedIndexChanged += EntityListChanged; entityList.DoubleClick += (_, _) => CenterOnSelection(); assetList.DoubleClick += (_, _) => EditAsset();
         settingsTree.AfterSelect += SettingsSelected;
         tabs.SelectedIndexChanged += (_, _) => { if (document != null) { SyncSettingsCanvas(); RefreshSelection(); canvas.Invalidate(); } };
@@ -88,6 +92,7 @@ public partial class LevelEditorForm
         outputs.DataError += (_, e) => { state.Text = e.Exception?.Message ?? "Invalid output value"; e.ThrowException = false; };
         outputMaxFireCountColumn.ToolTipText = "Blank = use Once; -1 = unlimited; positive = maximum firings per source entity.";
         outputOverrideParameterColumn.ToolTipText = "Checked: always send the parameter, even if empty.";
+        InitializeAllOutputs();
         diagnosticGrid.CellDoubleClick += DiagnosticSelected;
         FormClosing += EditorClosing;
     }

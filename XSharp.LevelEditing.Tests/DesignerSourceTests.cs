@@ -9,11 +9,13 @@ public sealed class DesignerSourceTests
 {
     [Theory]
     [InlineData("LevelEditorForm")]
+    [InlineData("AsepriteImportForm")]
     [InlineData("MusicPickerForm")]
     [InlineData("ResourceEditorForm")]
     [InlineData("ResourceBrowserForm")]
     [InlineData("TerrainEditorForm")]
     [InlineData("TextAssetForm")]
+    [InlineData("TiledMapImportForm")]
     public void FormsHaveDesignerResourcesMetadataAndConventionalInitialization(string name)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);

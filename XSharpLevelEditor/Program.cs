@@ -8,9 +8,22 @@ internal static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--import-aseprite")
+        {
+            Environment.ExitCode = AsepriteImportCommand.Run(args, System.Console.Out, System.Console.Error);
+            return;
+        }
+
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+        if (args.FirstOrDefault() == "--self-test-aseprite")
+        {
+            string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-aseprite-smoke.log");
+            try { File.WriteAllText(log, AsepriteImportForm.RunSmoke()); }
+            catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
+            return;
+        }
         if (args.FirstOrDefault() == "--self-test-sandbox")
         {
             string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-sandbox.log");

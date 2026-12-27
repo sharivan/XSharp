@@ -1,0 +1,131 @@
+# Importing a Tiled map
+
+1. Save an **orthogonal** map in Tiled as `.tmj`, `.json` or `.tmx`. Keep any
+   external `.tsj`, `.json` or `.tsx` tilesets and PNG sheets in the map folder
+   or its subfolders. Each relative path starts at the file containing it.
+   A tileset in `sets/` can use `../art/terrain.png` inside the same map tree.
+2. In XSharp Level Editor, choose **File > Import Tiled map...**, select the
+   game and choose an unused `.xproject` name. Its sibling `.assets` path
+   must also be unused. The editor checks the runtime package before saving.
+3. Review **Output** for conversion warnings. Check the foreground collision,
+   spawn and object placement before playtesting. Save edits in the new project.
+   Keep its `.assets` directory alongside the `.xproject` when moving it.
+
+The conversion is one-way. The original Tiled files stay intact. Each sheet is
+copied into `images/` under the new asset directory. The editable palette,
+8 × 8 tiles and 16 × 16 maps are generated from **placed** tiles, including
+their flips and offsets. Identical pixels with identical collision share a map.
+Unused sheet regions remain available in the PNG. Changes to that PNG do not
+automatically regenerate the indexed resources.
+
+## Grids and artwork
+
+- Use one PNG atlas per tileset and the same tile dimensions as the map grid.
+  Multiple tilesets, margins, spacing, transparent RGB keys and horizontal or
+  vertical flips are supported. Diagonal flips require square source tiles.
+  The importer follows [Tiled's global tile ID conventions](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/).
+- Source pixels keep their size. Smaller or larger tiles are assembled into
+  16 × 16 maps, with transparent padding at partial edges. Partial alpha uses
+  a threshold of 128. Each 8 × 8 tile can use up to 15 opaque colors. An
+  import can use up to 16 palette banks, 1,024 distinct indexed tiles and
+  1,023 distinct maps plus the reserved transparent map.
+- Both [JSON layers](https://doc.mapeditor.org/en/stable/reference/json-map-format/)
+  and [TMX layers](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/)
+  accept arrays or CSV as appropriate, plus base64 data with no compression,
+  zlib or gzip. TMX also accepts individual `tile` elements. Resave zstd
+  layers in a supported encoding.
+- Negative chunk coordinates and gaps are preserved. Infinite grids become
+  finite at the combined tile layer bounds, with up to 15 pixels of extra
+  padding on the left and top to align collision cells. Finite maps expand
+  to retain offset layers and keep the original grid aligned. Objects share
+  the same translation. The original pixel origin and layer names are in
+  `metadata.tiled`. Object placement alone does not enlarge the grid.
+- Layer groups flatten in source order. Visibility, locking, opacity and
+  offsets accumulate down the hierarchy. A tile layer's final offset must
+  land on whole pixels. Object coordinates may be fractional.
+- Image collections, per-tileset drawing offsets and nonorthogonal maps
+  require conversion in Tiled first. Warnings identify skipped image layers,
+  tint, blend modes, parallax and terrain rules. Animated tiles use their
+  static atlas image. The map background color remains in metadata only.
+
+## Choosing collision and drawing order
+
+Name the gameplay layer `ForegroundLayout` or `Foreground`. Name the main
+background `BackgroundLayout` or `Background`. Without a named foreground,
+the importer takes the first eligible tile layer outside the background
+that is below actors. If needed it creates an empty foreground. Layers
+before an explicit foreground normally become background grids. The native
+renderer draws each base layout before its extra grids, with separate
+passes for graphics below and above actors.
+
+The editor opens the foreground tab even when the first Tiled layer is a
+background. In Camera Preview, visible background grids remain visible when
+their base grid is hidden. Imported checkpoints and new checkpoints use
+`scroll` bit `0x02` to keep both layouts aligned as the camera moves. This
+matches [Tiled's default parallax factor of 1](https://doc.mapeditor.org/en/stable/manual/layers/#parallax-scrolling-factor).
+Custom parallax factors produce a warning and use the same default.
+
+| Where | Custom property | Effect |
+| --- | --- | --- |
+| Map | `name` (string) | Overrides the map filename as the level title. |
+| Map | `stageId` (integer) | Sets the native stage ID, from 0 to 65535. Default 8. The game selected during import takes precedence over a `game` property. |
+| Extra layer or group | `parentLayout` (string) | Selects `ForegroundLayout` or `BackgroundLayout`. |
+| Extra layer or group | `aboveActors` (boolean) | Draws an additional grid in the upper pass. |
+| Atlas tile | `solid` (boolean) | True selects solid block collision `0x3B`. |
+| Atlas tile | `collision` (integer) | Selects an explicit native code from 0 to 255. |
+
+Choose one collision property per tile. With neither property, a single
+full-tile collision rectangle becomes a solid block. Other shapes generate
+a warning. Only **ForegroundLayout** supplies gameplay collision. A native
+16 × 16 cell needs one collision code covering the whole cell. Partial or
+conflicting coverage stops the import. Graphic flips keep the authored code,
+so review slope and conveyor orientation.
+
+## Placing objects
+
+Set a Tiled object's class to an editor classname such as `logic_timer` or
+`trigger_once`. The importer checks `xsharp.classname`, `classname`, `class`
+and the legacy `type` in that order. An alias such as `Custom.Clock` can use
+the property `runtimeClass` set to `logic_timer`. The object's name supplies
+`targetname` unless overridden. Use typed custom properties for entity
+keyvalues. Object references can point to other layers.
+
+- `spawn`, `player_spawn` and `info_player_start` set the initial spawn and
+  checkpoint zero. `checkpoint` adds a restart point. Use `checkpointId` or
+  `id` to specify a unique consecutive number from 0 to 255. Otherwise new
+  checkpoints take the next available number in map order.
+- `spawnX`, `spawnY`, `cameraX` and `cameraY` on markers use layer-local
+  pixel coordinates. A marker rectangle supplies camera limits.
+- Rectangular triggers supply a hitbox. A `trigger_camera_lock` rectangle
+  supplies a bounding box and can use `MinimumX`, `MinimumY`, `MaximumX`
+  and `MaximumY`.
+- For an output, set a string property such as `OnTimer` to
+  `console:Print::0.125:1`, or use an `outputs` JSON string such as
+  `[{"output":"OnTimer","target":"!self","input":"Disable","once":true}]`.
+  A numeric target resolves a Tiled object ID. Strings use XSharp selectors.
+
+The importer retains the original object groups in `metadata.tiledObjectLayers`.
+Hidden, untyped, unrecognized, rotated, template, text and unsupported shaped
+objects remain inactive with warnings. Tile objects use their anchor position.
+File properties and templates never load external resources.
+
+## Headless use and limits
+
+```csharp
+using XSharp.LevelEditing;
+
+var result = TiledMapImporter.Import("source/room.tmj", "build/room.xproject", "X2");
+foreach (string warning in result.Warnings)
+    Console.WriteLine(warning);
+ProjectCompiler.Build(result.Project, "build/room.xproject", "build/room.xlevel");
+```
+
+The importer accepts up to 32 MiB per source file and 128 MiB combined.
+It rejects absolute resource paths, URLs, links, junctions and references
+outside the map tree. The total PNG budget is 16,777,216 decoded pixels.
+The map may reference up to 256 tilesets and 256 layers including groups.
+The project permits 4,096 cells per axis and 1,048,576 cells per layer.
+Both the source grids, including chunk gaps, and the assembled project
+grids have separate totals of 4,194,304 cells. Object layer metadata is
+limited to 4 MiB and 16,384 source objects. Runtime limits include 1,788
+entities and 4,096 outputs.

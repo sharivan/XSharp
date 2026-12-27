@@ -4141,6 +4141,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (!spriteSheetNames.Contains(name))
             {
                 spriteSheetsByName.Remove(name);
+                spriteAnimationSources.Remove(name);
                 spriteSheets[index] = null;
                 spriteSheet.Dispose();
             }
@@ -6416,6 +6417,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             spriteSheetsByName.Remove(sheet.Name);
 
         spriteSheetsByName.Add(name, sheet.Index);
+        if (!string.IsNullOrEmpty(sheet.Name) && spriteAnimationSources.Remove(sheet.Name, out var source))
+            spriteAnimationSources[name] = source;
 
         sheet.name = name;
     }
@@ -7234,17 +7237,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void RecallPrecacheActions()
     {
-        foreach (var kv in precacheActions)
-        {
-            var action = kv.Value;
+        // A per-level declaration left inactive by a map change may refer to
+        // files that exist only in the previous package. Snapshot before Reset.
+        var actions = precacheActions.Values.Where(action => action.Called ||
+            action.Method?.GetCustomAttribute<PrecacheAttribute>()?.PerLevel != true).ToArray();
+        foreach (var action in actions)
             action.Reset();
-        }
-
-        foreach (var kv in precacheActions)
-        {
-            var action = kv.Value;
+        foreach (var action in actions)
             action.Call();
-        }
+        RecreateSpriteAnimationAssets();
     }
 
     internal void RegisterEntityClass(string className, Type type)

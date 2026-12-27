@@ -1,0 +1,125 @@
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+public partial class LevelEditorForm
+{
+    private static void RunAllOutputsSmoke(string root)
+    {
+        static void Need(bool condition, string message)
+        {
+            if (!condition) throw new InvalidOperationException(message);
+        }
+
+        string path = Path.Combine(root, "AllOutputs.xproject");
+        ProjectTemplate.Create(path, "All outputs", 32, 16);
+        var project = ProjectStorage.Load(path);
+        var self = new EntityOutput { Output = "OnTimer", Target = "!self", Input = "Enable", Parameter = null, Delay = 10, MaxFireCount = 3 };
+        var group = new EntityOutput { Output = "OnTimer", Target = "gate_*", Input = "Enable", Delay = 2, Once = true, OverrideParameter = true };
+        var source = new ProjectEntity { ClassName = "logic_timer", X = 80, Y = 112,
+            Properties = new() { ["Enabled"] = false }, Outputs = [self, group] };
+        var first = new ProjectEntity { ClassName = "logic_timer", X = 192, Y = 144, Properties = new() { ["targetname"] = "gate_b" } };
+        var second = new ProjectEntity { ClassName = "logic_timer", X = 288, Y = 128, Properties = new() { ["targetname"] = "gate_a" },
+            Outputs = [
+                new() { Output = "Custom", Target = "!activator", Input = "CustomInput", Parameter = "Payload" },
+                new() { Output = "", Target = "", Input = "" },
+                new() { Output = "OnTimer", Target = "missing", Input = "Enable" }
+            ] };
+        project.Entities.AddRange([source, first, second]);
+        ProjectStorage.Save(project, path);
+        using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "outputs-history.json")));
+        form.catalog = EditorCatalog.Load();
+        _ = form.Handle;
+        _ = form.outputTabs.Handle;
+        _ = form.tabs.Handle;
+        _ = form.propertyTabs.Handle;
+        form.LoadProject(path);
+        var document = form.document!;
+        var grid = form.allOutputsGrid;
+        Need(form.outputTabs.SelectedTab == form.diagnosticTab && form.allOutputsTab.Parent == form.outputTabs &&
+            grid.Parent == form.allOutputsTab && grid.RowCount == 0, "All Outputs must be a lazy page beside diagnostics.");
+        form.outputTabs.SelectedTab = form.allOutputsTab;
+        _ = grid.Handle;
+        string Cell(int row, DataGridViewColumn column) => grid[column.Index, row].Value?.ToString() ?? "";
+        Need(grid.ReadOnly && grid.VirtualMode && grid.RowCount == 5, "Overview omitted an authored connection.");
+        Need(Cell(0, form.allSourceColumn).Contains("unnamed") && Cell(0, form.allStatusColumn).Contains("Disabled") &&
+            Cell(0, form.allMaxColumn) == "3", "Disabled or unnamed source metadata was lost.");
+        Need(grid[form.allOnceColumn.Index, 1].Value is true && grid[form.allOverrideColumn.Index, 1].Value is true &&
+            Cell(1, form.allStatusColumn).Contains("2 matches"), "Overview lost output flags or multi-target resolution.");
+        Need(Cell(2, form.allStatusColumn).Contains("Runtime") && Cell(3, form.allStatusColumn).Contains("Incomplete") &&
+            Cell(4, form.allStatusColumn).Contains("No match"), "Unresolved and runtime selectors are indistinguishable.");
+        form.allOutputsSearch.Text = "pAyLoAd";
+        Need(grid.RowCount == 1 && !form.allOutputsTarget.Enabled && Cell(0, form.allInputColumn) == "CustomInput",
+            "Custom I/O or runtime target filtering failed.");
+        form.allOutputsSearch.Text = "absent";
+        Need(grid.RowCount == 0 && !form.allOutputsSource.Enabled && !form.allOutputsEdit.Enabled, "Empty filter left stale action targets.");
+        form.allOutputsSearch.Text = "gate_b OnTimer";
+        Need(grid.RowCount == 1 && Cell(0, form.allTargetColumn) == "gate_*", "Search did not include the resolved wildcard destinations.");
+        form.allOutputsSearch.Text = source.Id.ToString();
+        Need(grid.RowCount == 2, "Searching an unnamed source by ID failed.");
+        grid.CurrentCell = grid[form.allInputColumn.Index, 1];
+        form.SortAllOutputs(form.allDelayColumn.Index);
+        Need(Cell(0, form.allDelayColumn) == "2" && form.CurrentAllOutput?.Output.Id == group.Id, "Delay sort was lexical or lost the selected connection.");
+        form.SortAllOutputs(form.allDelayColumn.Index);
+        Need(Cell(0, form.allDelayColumn) == "10" && form.CurrentAllOutput?.Output.Id == group.Id, "Descending sort lost the selected connection.");
+
+        form.SortAllOutputs(form.allDelayColumn.Index);
+        Need(form.allDelayColumn.HeaderCell.SortGlyphDirection == SortOrder.None && form.CurrentAllOutput?.Output.Id == group.Id,
+            "Third click did not restore project order.");
+        form.OpenSettings(false);
+        form.ChooseSelectionTarget(SelectionTarget.Tiles);
+        form.SelectTool(MapTool.Entity);
+        form.entitiesItem.Checked = false;
+        var key = new KeyEventArgs(Keys.Control | Keys.Enter);
+        typeof(DataGridView).GetMethod("OnKeyDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(grid, [key]);
+        Need(key.SuppressKeyPress && form.Selected?.Id == first.Id && form.tabs.SelectedTab == form.entitiesTab &&
+            form.propertyTabs.SelectedTab == form.propertiesTab && form.canvas.ShowEntities && form.canvas.Tool == MapTool.Select &&
+            form.canvas.SelectionTarget == SelectionTarget.Automatic && form.selectAutomaticItem.Checked &&
+            form.state.Text.StartsWith("Target 1 of 2", StringComparison.Ordinal),
+            "Keyboard target navigation did not reveal the first match or left another tool active.");
+        form.allOutputsTarget.PerformClick();
+        Need(form.Selected?.Id == second.Id, "Repeated navigation did not visit the next wildcard match.");
+        form.allOutputsSource.PerformClick();
+        Need(form.Selected?.Id == source.Id && !document.Dirty, "Source navigation changed authored data.");
+        form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allParameterColumn.Index, 0));
+        Need(form.outputs.IsCurrentCellInEditMode && form.outputs.EndEdit() && !document.Dirty &&
+            document.Project.Entities.Single(e => e.Id == source.Id).Outputs[0].Parameter == null,
+            "Inspecting a null parameter authored a blank value or created an undo entry.");
+        form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allInputColumn.Index, 1));
+        Need(form.propertyTabs.SelectedTab == form.outputsTab && form.outputs.CurrentRow?.Tag is Guid id && id == group.Id &&
+            form.outputs.EditingControl is InputChoiceControl, "Edit did not open the exact output in the target-aware inspector.");
+        ((InputChoiceControl)form.outputs.EditingControl!).Text = "Disable";
+        Need(form.outputs.EndEdit(), "Editing a connection from the overview failed.");
+        Application.DoEvents();
+        Need(document.Dirty && Cell(1, form.allInputColumn) == "Disable" && Cell(0, form.allInputColumn) == "Enable" &&
+            form.CurrentAllOutput?.Output.Id == group.Id && Equals(form.outputs.CurrentRow?.Tag, group.Id) &&
+            form.outputs.CurrentCellAddress.X == form.outputInputColumn.Index, "Deferred refresh edited the wrong connection or lost selection.");
+        document.Undo();
+        Application.DoEvents();
+        Need(!document.Dirty && Cell(1, form.allInputColumn) == "Enable", "Undo did not refresh the overview.");
+        document.Redo();
+        Application.DoEvents();
+        Need(Cell(1, form.allInputColumn) == "Disable", "Redo did not refresh the overview.");
+        var before = form.allOutputRows;
+        document.Paint("ForegroundLayout", 0, 0, 2);
+        Application.DoEvents();
+        Need(ReferenceEquals(before, form.allOutputRows), "Tile-only edits rebuilt all output rows.");
+        form.outputTabs.SelectedTab = form.diagnosticTab;
+        document.UpdateEntity(first.Id, e => e.Properties["targetname"] = "renamed");
+        Application.DoEvents();
+        Need(ReferenceEquals(before, form.allOutputRows), "Hidden overview did unnecessary work.");
+        form.outputTabs.SelectedTab = form.allOutputsTab;
+        Need(Cell(1, form.allStatusColumn).Contains("1 match"), "Reopening the overview did not re-resolve renamed targets.");
+        document.RemoveEntity(source.Id);
+        Application.DoEvents();
+        Need(grid.RowCount == 0 && !form.allOutputsEdit.Enabled, "Deleting a source left stale rows.");
+        document.Undo();
+        Application.DoEvents();
+        Need(grid.RowCount == 2, "Undo did not restore the filtered outputs.");
+        document.Save();
+        form.LoadProject(path);
+        Need(form.allOutputsSearch.Text.Length == 0 && grid.RowCount == 5 && Cell(1, form.allInputColumn) == "Disable",
+            "Reopening retained a stale view or lost the committed output.");
+    }
+}

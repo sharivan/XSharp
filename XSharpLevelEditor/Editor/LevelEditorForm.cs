@@ -43,6 +43,7 @@ public partial class LevelEditorForm : Form
         if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
             return;
         InitializeEditorCommands();
+        InitializeDocumentOutline();
         InitializeWindowState(windowState);
         RefreshRecentProjects();
         canvas.EntitySelected += SelectEntity;
@@ -54,7 +55,7 @@ public partial class LevelEditorForm : Form
         Deactivate += (_, _) => { canvas.ReleaseTemporaryPan(); canvas.ReleaseTemporaryMove(); };
         canvas.PositionChanged += UpdatePositionPresentation;
         canvas.PreviewChanged += () => { palette.Invalidate(); state.Text = images?.PreviewWarning ?? $"Preview: objectTile={canvas.Preview.Resources.ObjectTile}, backgroundTile={canvas.Preview.Resources.BackgroundTile}, palette={canvas.Preview.Resources.Palette}"; };
-        Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level."; });
+        Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level or Tiled map."; });
     }
     private ToolStripMenuItem MenuAction(string text, Keys shortcut, EventHandler action)
     {
@@ -75,11 +76,11 @@ public partial class LevelEditorForm : Form
         state.Text = error.Message;
         ReportDiagnostic(new(DiagnosticSeverity.Error, "Editor", error.Message));
     }
-    private bool ConfirmClose()
+    private bool ConfirmClose(IWin32Window? owner = null)
     {
         if (document?.Dirty != true)
             return true;
-        var answer = MessageBox.Show(this, "Save changes to the current project?", "Unsaved project", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        var answer = MessageBox.Show(owner ?? this, "Save changes to the current project?", "Unsaved project", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         return answer == DialogResult.No || answer == DialogResult.Yes && SaveProject(false);
     }
     private void EditorClosing(object? sender, FormClosingEventArgs e)
@@ -142,7 +143,8 @@ public partial class LevelEditorForm : Form
         layers.Items.Clear();
         foreach (var layer in document.Project.Layers)
             layers.Items.Add(layer.Name);
-        layers.SelectedIndex = 0;
+        // Tiled lists backdrops first. Open the playable grid without reordering the source.
+        layers.SelectedItem = project.Metadata["tiled"] != null ? "ForegroundLayout" : project.Layers[0].Name;
         updating = false;
         LayerChanged(this, EventArgs.Empty);
         RefreshDocument();
@@ -232,6 +234,7 @@ public partial class LevelEditorForm : Form
     }
     private void DocumentChanged()
     {
+        canvas.CancelPendingSelectionGesture();
         if (canvas.PreviewCamera) canvas.ResetAnimation();
         // Defer rebuilding controls until an active PropertyGrid/DataGridView edit has returned.
         if (IsHandleCreated && !IsDisposed && !documentRefreshQueued)
@@ -257,10 +260,11 @@ public partial class LevelEditorForm : Form
             locked.Checked = active.Locked;
             opacity.Value = (decimal) (active.Opacity * 100);
         }
+        var entityIndex = canvas.OutputIndex();
         entityList.BeginUpdate();
         entityList.Items.Clear();
         foreach (var entity in document.Project.Entities)
-            entityList.Items.Add(new EntityChoice(entity.Id, $"{entity.ClassName}  {entity.TargetName}  ({entity.X}, {entity.Y})"));
+            entityList.Items.Add(new EntityChoice(entity.Id, $"{entity.ClassName}  {entityIndex.TargetName(entity)}  ({entity.X}, {entity.Y})"));
         entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == selected);
         entityList.EndUpdate();
         var assetKeys = document.Assets.Keys.OrderBy(k => k).ToArray();
@@ -274,41 +278,38 @@ public partial class LevelEditorForm : Form
         RefreshTileCategories();
         RefreshSettingsTree();
         RefreshLayerTree();
+        RefreshOutline(entityIndex);
         RefreshSelection();
+        RefreshAllOutputs();
         canvas.Invalidate();
         palette.Invalidate();
     }
-    private void FilterCatalog()
-    {
-        if (catalogCategory.Items.Count == 0 && catalog.Count != 0)
-        {
-            catalogCategory.Items.Add("All entities");
-            catalogCategory.Items.AddRange(CategoryPaths(catalog.Select(c => c.Group)).Cast<object>().ToArray());
-            catalogCategory.SelectedIndex = 0;
-        }
-        string category = catalogCategory.SelectedItem?.ToString() ?? "All entities";
-        var selected = catalogList.SelectedItem;
-        catalogList.BeginUpdate();
-        catalogList.Items.Clear();
-        foreach (var item in catalog.Where(c => (category == "All entities" || InCategory(c.Group, category)) && (c.Name.Contains(catalogSearch.Text, StringComparison.OrdinalIgnoreCase) || c.Group.Contains(catalogSearch.Text, StringComparison.OrdinalIgnoreCase))))
-            catalogList.Items.Add(item);
-        if (selected != null && catalogList.Items.Contains(selected))
-            catalogList.SelectedItem = selected;
-        else if (catalogList.Items.Count != 0)
-            catalogList.SelectedIndex = 0;
-        catalogList.EndUpdate();
-    }
     private void ToolClick(object? sender, EventArgs e)
     {
-        if (sender is ToolStripButton { Tag: MapTool tool })
-            SelectTool(tool);
+        if (sender is not ToolStripButton { Tag: MapTool tool }) return;
+        if (tool == MapTool.Entity) Safe(ActivateCatalogItem);
+        else SelectTool(tool);
     }
-    private void SelectTool(MapTool tool)
+    private void ChooseSelectionTarget(SelectionTarget target, bool focusCanvas = true)
+    {
+        canvas.SelectionTarget = target;
+        selectAutomaticItem.Checked = target == SelectionTarget.Automatic;
+        selectTilesItem.Checked = target == SelectionTarget.Tiles;
+        selectEntitiesItem.Checked = target == SelectionTarget.Entities;
+        selectionTargetButton.Text = target switch
+        {
+            SelectionTarget.Tiles => selectTilesItem.Text,
+            SelectionTarget.Entities => selectEntitiesItem.Text,
+            _ => selectAutomaticItem.Text
+        };
+        SelectTool(MapTool.Select, focusCanvas);
+    }
+    private void SelectTool(MapTool tool, bool focusCanvas = true)
     {
         canvas.Tool = tool;
         if (tool == MapTool.CameraPreview) cameraPreviewItem.Checked = true;
         UpdateToolPresentation();
-        canvas.Focus();
+        if (focusCanvas) canvas.Focus();
     }
     private void UpdatePositionPresentation(Point point)
     {
@@ -319,11 +320,15 @@ public partial class LevelEditorForm : Form
     {
         var tool = canvas.ActiveTool;
         UpdatePositionPresentation(canvasPosition);
+        UpdateToolboxPresentation();
         foreach (var button in tools.Items.OfType<ToolStripButton>().Where(b => b.Tag is MapTool))
             button.Checked = (MapTool) button.Tag! == tool;
         state.Text = tool switch
         {
-            MapTool.Entity => "Choose a catalog entry, then click the map to place it.",
+            MapTool.Select when canvas.SelectionTarget == SelectionTarget.Tiles => "Select tiles through entities. Drag inside to move, Shift+drag to reselect. Esc cancels or clears.",
+            MapTool.Select when canvas.SelectionTarget == SelectionTarget.Entities => "Click again to cycle overlapping entities. Click empty space to deselect.",
+            MapTool.Select => "Click again to cycle overlaps. Drag empty space for tiles or choose Tiles only.",
+            MapTool.Entity => $"Click the foreground to place {catalogList.SelectedItem}. Press Esc to cancel.",
             MapTool.CameraBounds => "Drag handles to resize, inside to move, outside to draw. Ctrl: 1 pixel. Esc: cancel.",
             MapTool.Move => "Drag a tile selection to move it. Hold V temporarily. Esc cancels; release the mouse to commit one undo step.",
             MapTool.CameraPreview => "Drag a virtual target in Foreground to preview camera locks and dynamic property crossings. Reset to restart from the selected checkpoint.",
@@ -407,6 +412,8 @@ public partial class LevelEditorForm : Form
     private void SelectEntity(Guid? id)
     {
         canvas.SelectedEntity = id;
+        if (id.HasValue && outlineSearch.TextLength != 0 && !outlineNodes.ContainsKey(id.Value))
+            outlineSearch.Clear();
         if (id.HasValue && SettingsMode)
             tabs.SelectedTab = entitiesTab;
         updating = true;
@@ -424,8 +431,11 @@ public partial class LevelEditorForm : Form
     {
         updating = true;
         var selected = Selected;
+        SyncOutlineSelection(selected?.Id);
         inspector.SelectedObject = SettingsMode && document != null ? new LevelSettingsInspector(document, settingsSelection, cameraPreview: canvas.Preview)
             : selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema, canvas.Preview);
+        Guid? selectedOutput = outputs.CurrentRow?.Tag as Guid?;
+        int selectedColumn = outputs.CurrentCellAddress.X;
         outputs.Rows.Clear();
         if (selected != null && !SettingsMode)
             foreach (var o in selected.Outputs)
@@ -433,6 +443,8 @@ public partial class LevelEditorForm : Form
                 int i = outputs.Rows.Add(o.Output, o.Target, o.Input, o.Parameter, o.Delay.ToString(CultureInfo.InvariantCulture), o.Once,
                     o.MaxFireCount?.ToString(CultureInfo.InvariantCulture) ?? "", o.OverrideParameter);
                 outputs.Rows[i].Tag = o.Id;
+                if (selectedOutput == o.Id && selectedColumn >= 0)
+                    outputs.CurrentCell = outputs.Rows[i].Cells[selectedColumn];
             }
         updating = false;
     }
@@ -455,7 +467,7 @@ public partial class LevelEditorForm : Form
         }
         document.AddEntity(entity, item.Definition);
         SelectEntity(entity.Id);
-        SelectTool(MapTool.Select);
+        RevealSelectedEntity(center: false);
     });
     }
 
@@ -481,6 +493,21 @@ public partial class LevelEditorForm : Form
     {
         if (document?.Project.Metadata["spawn"] is { } p)
             canvas.CenterAt(LevelSettingsEditor.Number(p["x"]), LevelSettingsEditor.Number(p["y"]));
+    }
+    private void RevealSelectedEntity(bool center = true, bool focusCanvas = true)
+    {
+        if (Selected is not { } entity) return;
+        if (canvas.IsBackground) layers.SelectedItem = "ForegroundLayout";
+        entitiesItem.Checked = true;
+        // An explicit reveal or placement transfers editing to this entity. A
+        // previous tile region must not remain the recipient of Delete or Cut.
+        canvas.ClearTileSelection();
+        var target = canvas.SelectionTarget == SelectionTarget.Tiles ? SelectionTarget.Automatic : canvas.SelectionTarget;
+        ChooseSelectionTarget(target, focusCanvas);
+        if (!center) return;
+        if (canvas.TriggerBounds && CameraPreview.TriggerBounds(entity) is { } box)
+            canvas.CenterAt(box.X + box.Width / 2, box.Y + box.Height / 2);
+        else CenterOnSelection();
     }
     private void CenterOnSelection()
     {
@@ -508,6 +535,11 @@ public partial class LevelEditorForm : Form
     }
     private void DeleteSelection()
     {
+        if (canvas.TileSelectionTool)
+        {
+            canvas.EraseSelection();
+            return;
+        }
         if (SettingsMode && settingsSelection.Kind == "checkpoint")
         {
             RemoveCheckpoint();
@@ -557,7 +589,7 @@ public partial class LevelEditorForm : Form
                 o.Output = TextAt(0);
                 o.Target = TextAt(1);
                 o.Input = TextAt(2);
-                if (o.Parameter != null || e.ColumnIndex == 3 || TextAt(3).Length != 0)
+                if (o.Parameter != null || TextAt(3).Length != 0)
                     o.Parameter = TextAt(3);
                 o.Delay = delay;
                 o.Once = row.Cells[5].Value is true;
@@ -579,24 +611,34 @@ public partial class LevelEditorForm : Form
             return catalog.Where(c => c.Schema != null).Select(c => c.Schema!).Append(player).Append(EntitySchema.Describe("entity", typeof(Entity))).DistinctBy(s => s.Type);
         if (EntitySelector.IsProcedural(target))
             return [];
+        var result = canvas.OutputIndex().Resolve(entity, target);
+        if (result.Kind == OutputTargetKind.Matched)
+            return result.Matches.Select(t => Definition(t)?.Schema).OfType<EntityClassSchema>();
+        if (result.Kind != OutputTargetKind.Missing)
+            return [];
         var match = EntitySelector.CreateMatcher(target);
-        var named = document.Project.Entities.Where(t => match(t.TargetName) || t.Id.ToString().Equals(target, StringComparison.OrdinalIgnoreCase) || ("@" + t.Id.ToString("N")).Equals(target, StringComparison.OrdinalIgnoreCase))
-            .Select(t => Definition(t)?.Schema).OfType<EntityClassSchema>().ToArray();
-        if (named.Length != 0)
-            return named;
         return catalog.Where(c => match(c.ClassName) || (c.Schema != null && match(c.Schema.Type.Name))).Select(c => c.Schema).OfType<EntityClassSchema>();
     }
     private void OutputEditingControl(object? sender, DataGridViewEditingControlShowingEventArgs e)
     {
         if (Selected is not { } entity || document == null)
             return;
+        IEnumerable<string> PlacementSelectors()
+        {
+            var index = canvas.OutputIndex();
+            foreach (var placement in document.Project.Entities)
+            {
+                string name = index.TargetName(placement);
+                if (!string.IsNullOrWhiteSpace(name)) yield return name;
+                yield return placement.Id.ToString();
+            }
+        }
         int col = outputs.CurrentCell.ColumnIndex;
         IEnumerable<string> choices = [];
         if (col == 0)
             choices = Definition(entity)?.Schema?.Outputs.Select(o => o.Name) ?? [];
         if (col == 1)
-            choices = document.Project.Entities.SelectMany(t => string.IsNullOrWhiteSpace(t.TargetName) ? new[] { t.Id.ToString() } : new[] { t.TargetName, t.Id.ToString() })
-            .Concat(EntitySelector.ProceduralNames).Concat(catalog.Select(c => c.ClassName));
+            choices = PlacementSelectors().Concat(EntitySelector.ProceduralNames).Concat(catalog.Select(c => c.ClassName));
         if (col == 2 || col == 3)
         {
             string target = Convert.ToString(outputs.CurrentRow.Cells[1].Value) ?? "";
@@ -608,7 +650,7 @@ public partial class LevelEditorForm : Form
                 string input = Convert.ToString(outputs.CurrentRow.Cells[2].Value) ?? "";
                 if (schemas.SelectMany(s => s.Inputs).Any(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase) &&
                     i.Method.GetParameters().Any(p => typeof(Entity).IsAssignableFrom(p.ParameterType))))
-                    choices = EntitySelector.ProceduralNames.Concat(document.Project.Entities.SelectMany(t => string.IsNullOrWhiteSpace(t.TargetName) ? new[] { t.Id.ToString() } : new[] { t.TargetName, t.Id.ToString() }));
+                    choices = EntitySelector.ProceduralNames.Concat(PlacementSelectors());
             }
         }
         if (e.Control is InputChoiceControl combo)

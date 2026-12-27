@@ -40,6 +40,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             if (selectedTool == value) return;
             CancelPointerGesture();
             selectedTool = value;
+            if (value == MapTool.Select && SelectionTarget == SelectionTarget.Entities) ClearTileSelection();
             if (value == MapTool.CameraPreview) PreviewCamera = true;
             UpdateToolPresentation();
         }
@@ -65,10 +66,6 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     }
     public float Zoom { get; private set; } = 2;
     public PointF Offset { get; private set; } = new(24, 24);
-    public Rectangle Selection
-    {
-        get; private set;
-    }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal TileStamp? ClipboardStamp
     {
@@ -82,7 +79,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     private Point start, last, screenStart;
     private PointF initialOffset;
     private bool drawing, panning;
-    private PointF? dragEntity;
+    private Point? entityDragDelta;
     private double oldX, oldY;
     public MapCanvas()
     {
@@ -105,16 +102,19 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     }
     public void CenterAt(double x, double y)
     {
+        ResetEntityPick();
         Offset = new(Width / 2f - (float) x * Zoom, Height / 2f - (float) y * Zoom);
         Invalidate();
     }
     public void ViewAt(double x, double y)
     {
+        ResetEntityPick();
         Offset = new(24 - (float) x * Zoom, 24 - (float) y * Zoom);
         Invalidate();
     }
     public void ZoomAt(Point screen, float factor)
     {
+        ResetEntityPick();
         float next = System.Math.Clamp(Zoom * factor, 0.125f, 16f);
         var w = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
         Zoom = next;
@@ -134,7 +134,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         if (!IsBackground && PreviewCamera) DrawBackgroundPreview(g);
         if (Layer != null) DrawLayoutGrids(g, IsBackground ? "BackgroundLayout" : "ForegroundLayout", top, bottom);
         var size = Layer == null ? (Document.Project.Width, Document.Project.Height) : Document.Size(Layer);
-        DrawTileMove(g);
+        DrawTileMove(g, top, bottom);
         int pw = size.Item1 * 16, ph = size.Item2 * 16;
         using var border = new Pen(Color.LightSlateGray, 1 / Zoom);
         g.DrawRectangle(border, 0, 0, pw, ph);
@@ -148,17 +148,18 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         DrawSceneGrid(g, pw, ph, top, bottom);
         DrawRelationships(g);
+        (ProjectEntity Entity, RectangleF Bounds)? selectedPoint = null;
         foreach (var entity in Document.Project.Entities.Where(_ => !IsBackground && ShowEntities))
         {
             float x = (float) entity.X, y = (float) entity.Y;
-            if (dragEntity.HasValue && SelectedEntity == entity.Id)
+            if (SelectedEntity == entity.Id && EntityDragPreview is PointF preview)
             {
-                x = dragEntity.Value.X;
-                y = dragEntity.Value.Y;
+                x = preview.X;
+                y = preview.Y;
             }
             if (IsSplitter(entity) && TriggerBounds) continue; // The directional line is its editor representation.
             var image = EntitySprites?.Get(entity, Document.Project);
-            var bounds = EntityBounds(entity, image, x, y);
+            var bounds = VisualBounds(entity, image, x, y, out bool point);
             if (bounds.Right < top.X || bounds.Left > bottom.X || bounds.Bottom < top.Y || bounds.Top > bottom.Y)
                 continue;
             if (image != null)
@@ -169,19 +170,29 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 g.DrawImage(image.Bitmap, (float) -image.PivotX, (float) -image.PivotY, image.Bitmap.Width, image.Bitmap.Height);
                 g.Restore(state);
             }
-            using var pen = new Pen(SelectedEntity == entity.Id ? Color.Yellow : Color.Cyan, 1 / Zoom);
-            if (image == null || SelectedEntity == entity.Id)
+            if (point)
             {
+                if (SelectedEntity == entity.Id) selectedPoint = (entity, bounds);
+                else DrawPointIcon(g, entity, bounds, selected: false);
+            }
+            else if (image == null || SelectedEntity == entity.Id)
+            {
+                using var pen = new Pen(SelectedEntity == entity.Id ? Color.Yellow : Color.Cyan, 1 / Zoom);
                 g.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width, bounds.Height);
                 g.DrawLine(pen, x - 6, y, x + 6, y);
                 g.DrawLine(pen, x, y - 6, x, y + 6);
+                if (image == null) DrawTriggerIcon(g, entity, bounds);
             }
             if (Zoom >= 1.5f)
             {
                 using var font = new Font(Font.FontFamily, 8 / Zoom);
-                g.DrawString(entity.ClassName, font, Brushes.White, bounds.Right + 3, bounds.Top);
+                float left = bounds.Right + (point ? 5 / Zoom : 3);
+                if (point) g.DrawString(entity.ClassName, font, Brushes.Black, left + 1 / Zoom, bounds.Top + 1 / Zoom);
+                g.DrawString(entity.ClassName, font, Brushes.White, left, bounds.Top);
             }
         }
+        // Keep the active marker readable when several points share one location.
+        if (selectedPoint is { } active) DrawPointIcon(g, active.Entity, active.Bounds, selected: true);
         if (!IsBackground && Document.Project.Metadata["spawn"] is { } spawn)
         {
             float x = (float) LevelSettingsEditor.Number(spawn["x"]), y = (float) LevelSettingsEditor.Number(spawn["y"]);
@@ -191,10 +202,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         if (!IsBackground) DrawCameraOverlay(g);
         DrawPreviewOverlay(g);
         DrawEntityBounds(g);
-        if (!Selection.IsEmpty)
+        var selected = Selection;
+        if (!selected.IsEmpty)
         {
             using var pen = new Pen(Color.Yellow, 1 / Zoom);
-            g.DrawRectangle(pen, Selection.X * 16, Selection.Y * 16, Selection.Width * 16, Selection.Height * 16);
+            g.DrawRectangle(pen, selected.X * 16, selected.Y * 16, selected.Width * 16, selected.Height * 16);
         }
         if (drawing && Tool is MapTool.Line or MapTool.Rectangle)
         {
@@ -219,6 +231,8 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         Focus();
         if (Document == null)
             return;
+        if (e.Button != MouseButtons.Left || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
+            ResetEntityPick();
         screenStart = e.Location;
         start = last = Cell(e.Location);
         if (e.Button == MouseButtons.Middle || ActiveTool == MapTool.Pan || e.Button == MouseButtons.Left && ModifierKeys == Keys.Alt)
@@ -234,7 +248,12 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             if (!IsBackground) { PreviewCamera = true; MovePreview(World(e.Location)); previewDragging = true; Capture = true; }
             return;
         }
-        if (e.Button == MouseButtons.Left && ActiveTool == MapTool.Move && BeginTileMove(e.Location, allowSelection: true)) return;
+        // A tile-only gesture takes precedence even over the selected entity's resize handles.
+        if (e.Button == MouseButtons.Left && TileSelectionTool)
+        {
+            BeginTileMove(start);
+            return;
+        }
         if (e.Button == MouseButtons.Right)
         {
             if (Layer != null)
@@ -247,7 +266,12 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (e.Button != MouseButtons.Left)
             return;
-        if (BeginBoundsResize(e.Location)) return;
+        if (BeginBoundsResize(e.Location))
+        {
+            // At low zoom the resize handles can cover the entire entity.
+            BeginEntityPick(e.Location);
+            return;
+        }
         if (IsBackground && Tool is MapTool.Entity or MapTool.Spawn or MapTool.CameraBounds or MapTool.CheckpointSpawn or MapTool.CheckpointCamera) return;
         if (BeginCameraEdit(e.Location))
             return;
@@ -263,16 +287,24 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (Tool == MapTool.Select)
         {
-            var world = World(e.Location);
-            var hit = IsBackground || !ShowEntities ? null : Document.Project.Entities.LastOrDefault(t => EntityBounds(t, EntitySprites?.Get(t, Document.Project), (float) t.X, (float) t.Y).Contains(world));
-            if (hit == null && BeginTileMove(e.Location, allowSelection: false)) return;
-            SelectedEntity = hit?.Id;
-            EntitySelected?.Invoke(hit?.Id);
+            var hit = BeginEntityPick(e.Location);
+            if (hit == null && SelectionTarget == SelectionTarget.Automatic)
+            {
+                BeginTileMove(start);
+                return;
+            }
+            ClearTileSelection();
+            if (pendingEntityPick?.ChangesOnRelease != true) PublishEntityPick(hit?.Id);
             if (hit != null)
             {
                 oldX = hit.X;
                 oldY = hit.Y;
-                dragEntity = new((float) hit.X, (float) hit.Y);
+                entityDragDelta = Point.Empty;
+            }
+            else
+            {
+                Invalidate();
+                return;
             }
         }
         if (Layer?.Locked == true && Tool != MapTool.Select)
@@ -303,7 +335,12 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         base.OnMouseMove(e);
         var cell = Cell(e.Location);
         PositionChanged?.Invoke(World(e.Location));
-        if (MoveBoundsResize(e.Location)) return;
+        if (pendingEntityPick != null && !SamePickPoint(screenStart, e.Location)) ResetEntityPick();
+        if (MoveBoundsResize(e.Location))
+        {
+            if (resizedRegion != resizeBounds!.Region) ResetEntityPick();
+            return;
+        }
         if (UpdateTileMove(e.Location)) return;
         if (previewDragging) { MovePreview(World(e.Location)); return; }
         if (MoveCameraEdit(e.Location))
@@ -320,13 +357,12 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             last = cell;
             return;
         }
-        if (dragEntity.HasValue)
+        if (entityDragDelta.HasValue)
         {
-            int snap = ModifierKeys == Keys.Control ? 1 : 8;
-            dragEntity = new((float) (oldX + System.Math.Round((e.X - screenStart.X) / Zoom / snap) * snap), (float) (oldY + System.Math.Round((e.Y - screenStart.Y) / Zoom / snap) * snap));
+            var delta = EntityDragOffset(screenStart, e.Location);
+            entityDragDelta = delta;
+            if (!delta.IsEmpty) ResetEntityPick();
         }
-        else if (Tool == MapTool.Select)
-            Selection = CellRegion(start, cell);
         else if (Tool is MapTool.Pencil or MapTool.Erase or MapTool.Terrain)
             TryEdit(() => PaintAt(last, cell));
         last = cell;
@@ -335,8 +371,14 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        if (EndBoundsResize()) return;
-        if (EndTileMove()) return;
+        // Releasing capture clears gesture state before the click is published.
+        var pick = pendingEntityPick;
+        if (EndBoundsResize())
+        {
+            FinishEntityPick(pick, e);
+            return;
+        }
+        if (EndTileMove(e.Location)) return;
         previewDragging = false;
         if (EndCameraEdit())
             return;
@@ -345,11 +387,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         {
             TryEdit(() =>
             {
-                if (dragEntity.HasValue && SelectedEntity.HasValue)
+                if (entityDragDelta is Point delta && SelectedEntity is Guid id)
                 {
-                    var p = dragEntity.Value;
-                    if (p.X != oldX || p.Y != oldY)
-                        Document.UpdateEntity(SelectedEntity.Value, t => t.MoveTo(p.X, p.Y), "Move entity");
+                    entityDragDelta = null;
+                    if (!delta.IsEmpty)
+                        Document.UpdateEntity(id, t => t.MoveTo(oldX + delta.X, oldY + delta.Y), "Move entity");
                 }
                 else if (Layer != null && Tool == MapTool.Line)
                     Document.Line(Layer.Name, start.X, start.Y, last.X, last.Y, Tile);
@@ -359,8 +401,9 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             });
         }
         drawing = false;
-        dragEntity = null;
+        entityDragDelta = null;
         Capture = false;
+        FinishEntityPick(pick, e);
         UpdateToolPresentation();
         Invalidate();
     }
@@ -387,26 +430,35 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     }
     public void Copy()
     {
-        if (Document != null && Layer != null && !Selection.IsEmpty)
-            ClipboardStamp = Document.Copy(Layer.Name, Selection.X, Selection.Y, Selection.Width, Selection.Height);
+        var region = Selection;
+        if (Document != null && Layer != null && !region.IsEmpty)
+            ClipboardStamp = Document.Copy(Layer.Name, region.X, region.Y, region.Width, region.Height);
     }
     public void Paste()
     {
-        if (Document == null || Layer == null || ClipboardStamp == null) return;
-        var size = Document.Size(Layer);
-        var region = Rectangle.Intersect(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height), new(0, 0, size.Width, size.Height));
-        if (region.IsEmpty) return;
+        if (movingTiles || selectingForMove || Document == null || Layer == null || ClipboardStamp == null) return;
+        if (ClipToLayer(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height)).IsEmpty) return;
         TryEdit(() => {
             movablePaste = Document.PasteMovable(Layer.Name, last.X, last.Y, ClipboardStamp);
-            Selection = region; SelectedEntity = null; EntitySelected?.Invoke(null);
+            DeselectEntity();
             Tool = MapTool.Move;
         });
         Invalidate();
     }
-    public void EraseSelection()
+    public void Cut() => ClearSelectedTiles(cut: true);
+    public void EraseSelection() => ClearSelectedTiles(cut: false);
+
+    private void ClearSelectedTiles(bool cut)
     {
-        if (Document != null && Layer != null && !Selection.IsEmpty)
-            TryEdit(() => Document.Rectangle(Layer.Name, Selection.Left, Selection.Top, Selection.Right - 1, Selection.Bottom - 1, -1));
+        var region = Selection;
+        if (movingTiles || selectingForMove || Document == null || Layer == null || region.IsEmpty) return;
+        TryEdit(() =>
+        {
+            if (Layer.Locked) throw new InvalidOperationException("The selected layer is locked.");
+            var stamp = cut ? Document.Copy(Layer.Name, region.X, region.Y, region.Width, region.Height) : null;
+            Document.Rectangle(Layer.Name, region.Left, region.Top, region.Right - 1, region.Bottom - 1, -1);
+            if (stamp != null) ClipboardStamp = stamp;
+        });
     }
     private object? KeyValue(ProjectEntity entity, string name)
     {
@@ -425,8 +477,9 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         return KeyValue(entity, "upside_down") is bool upsideDown ? upsideDown : entity.Properties.FirstOrDefault(p => p.Key.Equals("Flipped", StringComparison.OrdinalIgnoreCase)).Value?.GetValue<bool>() == true;
     }
 
-    private RectangleF EntityBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y)
+    private RectangleF VisualBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y, out bool point)
     {
+        point = false;
         if (TriggerBounds && IsSplitter(entity))
         {
             var (a, b, _) = SplitterLine(entity);
@@ -434,7 +487,13 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             return RectangleF.FromLTRB(System.Math.Min(a.X, b.X) - tolerance, System.Math.Min(a.Y, b.Y) - tolerance, System.Math.Max(a.X, b.X) + tolerance, System.Math.Max(a.Y, b.Y) + tolerance);
         }
         if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(DragPreview(entity.Id, region));
-        return image == null ? new(x - 8, y - 8, 16, 16) : new(x - (float) (Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
+        if (image == null)
+        {
+            point = true;
+            float side = IconPixels / Zoom;
+            return new(x - side / 2, y - side / 2, side, side);
+        }
+        return new(x - (float) (Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
                 y - (float) (Flipped(entity) ? image.Bitmap.Height - image.PivotY : image.PivotY), image.Bitmap.Width, image.Bitmap.Height);
     }
 }

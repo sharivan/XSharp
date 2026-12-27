@@ -206,13 +206,18 @@ internal sealed partial class MapCanvas
     }
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData == Keys.Escape && resizeBounds != null) { CancelPointerGesture(); return true; }
-        if (keyData == Keys.Escape && (movingTiles || selectingForMove)) { CancelPointerGesture(); return true; }
+        if (keyData == Keys.Escape && CancelPendingSelectionGesture()) return true;
         if (keyData == Keys.Escape && cameraDrag.HasValue)
         {
             cameraDrag = null;
             Capture = false;
             Cursor = Cursors.Default;
+            Invalidate();
+            return true;
+        }
+        if (keyData == Keys.Escape && !drawing && !panning && (ActiveTool is MapTool.Select or MapTool.Move) && !Selection.IsEmpty)
+        {
+            ClearTileSelection();
             Invalidate();
             return true;
         }

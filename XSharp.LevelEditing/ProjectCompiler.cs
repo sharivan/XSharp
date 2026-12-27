@@ -26,6 +26,10 @@ public static class ProjectCompiler
     public static Dictionary<string, byte[]> Compile(LevelProject project, IReadOnlyDictionary<string, byte[]> assets, bool validateForRuntime = true)
     {
         project.Validate();
+        if (validateForRuntime)
+            foreach (var asset in project.Assets)
+                if (!assets.ContainsKey(asset.Entry))
+                    throw new InvalidDataException($"Missing source asset '{asset.Entry}'. Repair the reference before building.");
         foreach (var file in assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)))
         {
             var definitions = TileDefinitions.Read(file.Value);

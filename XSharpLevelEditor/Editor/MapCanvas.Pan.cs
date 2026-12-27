@@ -9,7 +9,13 @@ internal sealed partial class MapCanvas
 
     private void UpdateToolPresentation()
     {
-        Cursor = ActiveTool == MapTool.Pan ? Cursors.Hand : ActiveTool == MapTool.Move ? Cursors.SizeAll : Cursors.Default;
+        Cursor = ActiveTool switch
+        {
+            MapTool.Pan => Cursors.Hand,
+            MapTool.Move => Cursors.SizeAll,
+            MapTool.Entity => Cursors.Cross,
+            _ => Cursors.Default
+        };
         ActiveToolChanged?.Invoke();
     }
 
@@ -21,9 +27,10 @@ internal sealed partial class MapCanvas
         previewDragging = false;
         cameraDrag = null;
         resizeBounds = null;
+        ResetEntityPick();
         Document?.EndStroke();
         drawing = panning = false;
-        dragEntity = null;
+        entityDragDelta = null;
         if (Capture) Capture = false;
         UpdateToolPresentation();
         Invalidate();
@@ -81,8 +88,9 @@ internal sealed partial class MapCanvas
     }
     protected override void OnLostFocus(EventArgs e)
     {
+        ResetEntityPick();
         ReleaseTemporaryPan(); ReleaseTemporaryMove();
-        if (movingTiles || selectingForMove) CancelPointerGesture();
+        CancelPendingSelectionGesture();
         if (panning) CancelPointerGesture();
         base.OnLostFocus(e);
     }

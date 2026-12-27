@@ -35,9 +35,14 @@ public partial class LevelEditorForm
             form.FilterCatalog();
             form.LoadProject(path);
             Need(form.canvas.Tool == MapTool.Select, "Select is not the initial tool.");
+            RunToolboxSmoke(form.catalog, path);
+            AsepriteImportForm.RunSmoke(root);
             RunPanSmoke(form);
+            RunEntityPickSmoke(root, form.catalog);
             RunEntityBoundsSmoke(root);
+            RunOutlineSmoke(root, form.catalog);
             RunSandboxResolverSmoke(root);
+            RunTiledImportSmoke(root, form.catalog);
             var document = form.document!;
             foreach (var data in XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
                 Need(form.catalog.Any(c => c.Schema?.Type == data.ActorType), "Catalog misses " + data.ActorType.Name);
@@ -138,6 +143,7 @@ public partial class LevelEditorForm
             RunWorkflowSmoke(form, root);
             RunCameraPreviewSmoke(root);
             RunDiagnosticsSmoke(root);
+            RunAllOutputsSmoke(root);
             RunMoveSmoke(root);
             RunResourceLayersSmoke(root);
             using var bitmap = new Bitmap(form.Width, form.Height);

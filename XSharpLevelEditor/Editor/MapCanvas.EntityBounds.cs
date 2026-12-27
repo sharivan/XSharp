@@ -10,26 +10,37 @@ internal sealed partial class MapCanvas
     private CameraRegion resizedRegion;
     private int resizeHandle;
     private Point resizeStart;
-    private EditableEntityBounds? SelectedBounds => Document?.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity) is { } entity
+    private EditableEntityBounds? SelectedBounds => SelectionTarget != SelectionTarget.Tiles && SelectedEntity.HasValue &&
+        Document?.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity) is { } entity
         ? EditableEntityBounds.Read(entity, EntitySchema?.Invoke(entity)) : null;
     private int BoundsHandle(Point screen, CameraRegion region)
     {
-        var p = World(screen); double tolerance = 7 / Zoom;
-        foreach (var (point, handle) in Handles(region)) if (System.Math.Abs(p.X - point.X) <= tolerance && System.Math.Abs(p.Y - point.Y) <= tolerance) return handle;
-        return 0;
+        // Measure where handles are drawn. Flooring the pointer in world space
+        // can put a fractional handle entirely out of reach at high zoom.
+        float best = float.PositiveInfinity;
+        int result = 0;
+        foreach (var (point, handle) in Handles(region))
+        {
+            float dx = screen.X - (Offset.X + point.X * Zoom), dy = screen.Y - (Offset.Y + point.Y * Zoom);
+            float distance = dx * dx + dy * dy;
+            if (MathF.Abs(dx) > 7 || MathF.Abs(dy) > 7 || distance >= best) continue;
+            best = distance;
+            result = handle;
+        }
+        return result;
     }
     private bool BeginBoundsResize(Point screen)
     {
         if (ActiveTool != MapTool.Select || IsBackground || !ShowEntities || SelectedBounds is not { } bounds) return false;
         resizeHandle = BoundsHandle(screen, bounds.Region); if (resizeHandle == 0) return false;
-        resizeBounds = bounds; resizedRegion = bounds.Region; resizeStart = World(screen); Capture = true; Invalidate(); return true;
+        resizeBounds = bounds; resizedRegion = bounds.Region; resizeStart = screen; Capture = true; Invalidate(); return true;
     }
     private bool MoveBoundsResize(Point screen)
     {
         if (resizeBounds == null) return false;
-        var p = World(screen); var before = resizeBounds.Region;
-        int snap = ModifierKeys == Keys.Control ? 1 : 8;
-        double dx = System.Math.Round((p.X - resizeStart.X) / (double)snap) * snap, dy = System.Math.Round((p.Y - resizeStart.Y) / (double)snap) * snap;
+        var delta = EntityDragOffset(resizeStart, screen);
+        var before = resizeBounds.Region;
+        double dx = delta.X, dy = delta.Y;
         double left = before.X, right = before.X + before.Width, top = before.Y, bottom = before.Y + before.Height;
         if ((resizeHandle & 1) != 0) left = System.Math.Min(right - 1, left + dx);
         if ((resizeHandle & 2) != 0) right = System.Math.Max(left + 1, right + dx);
@@ -40,7 +51,7 @@ internal sealed partial class MapCanvas
     private void UpdateBoundsCursor(Point screen)
     {
         if (ActiveTool != MapTool.Select) return;
-        int handle = SelectedBounds is { } bounds ? BoundsHandle(screen, bounds.Region) : 0;
+        int handle = !IsBackground && ShowEntities && SelectedBounds is { } bounds ? BoundsHandle(screen, bounds.Region) : 0;
         Cursor = handle switch { 5 or 10 => Cursors.SizeNWSE, 6 or 9 => Cursors.SizeNESW, 1 or 2 => Cursors.SizeWE, 4 or 8 => Cursors.SizeNS, _ => Cursors.Default };
     }
     private bool EndBoundsResize()

@@ -44,5 +44,6 @@ public partial class LevelEditorForm
         var duplicate=form.Selected!; Need(duplicate.Id!=entity.Id&&duplicate.X==224&&duplicate.Y==176&&document.Project.Entities.Single(e=>e.Id==entity.Id).X==400,"Duplicate did not appear selected at the cursor position.");
         document.Undo(); Need(document.Project.Entities.All(e=>e.Id!=duplicate.Id),"Duplicate was not one undoable insertion.");
         document.Save();
+        RunTileSelectionSmoke(form);
     }
 }

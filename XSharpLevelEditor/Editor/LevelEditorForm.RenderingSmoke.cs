@@ -40,6 +40,7 @@ public partial class LevelEditorForm
             string project = Path.Combine(root, "Render.xproject"); ProjectTemplate.Create(project, "Rendering", 32, 16);
             using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "recent.json")), new WindowStateStore(Path.Combine(root, "window.json")));
             form.catalog = EditorCatalog.Load(); form.LoadProject(project); form.RefreshDocument();
+            RunEntityIconsSmoke(project, form.entitySprites!);
             form.canvas.Size = new(640, 400); form.palette.Size = new(220, 360);
             var layer = form.canvas.Layer!;
             form.document!.BeginStroke(); form.document.Rectangle(layer.Name, 0, 0, 20, 12, 2); form.document.EndStroke();
@@ -92,7 +93,7 @@ public partial class LevelEditorForm
             Paint(resource); int resourceUploads = resource.Surface.Uploads; Paint(resource);
             Need(resource.Surface.Uploads == resourceUploads && (!requireHardware || resource.Surface.HardwareFrames == 2), "The resource viewport failed to reuse its GPU image.");
             return $"Rendering smoke passed. Map: {form.canvas.Surface.Backend}; palette: {form.palette.Surface.Backend}; resource: {resource.Surface.Backend}. "
-                + $"Map hardware frames={form.canvas.Surface.HardwareFrames}, uploads={form.canvas.Surface.Uploads}; tile category builds={form.TileCategoryBuilds}. Resize, target recreation, cached re-paint, search, ordinary edits and bitmap printing passed.";
+                + $"Map hardware frames={form.canvas.Surface.HardwareFrames}, uploads={form.canvas.Surface.Uploads}; tile category builds={form.TileCategoryBuilds}. Entity icons, resize, target recreation, cached re-paint, search, ordinary edits and bitmap printing passed.";
         }
         finally { Directory.Delete(root, true); }
     }

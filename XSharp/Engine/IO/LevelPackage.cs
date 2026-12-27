@@ -9,7 +9,7 @@ using System.Text.Json;
 namespace XSharp.Engine.IO;
 
 /// <summary>A validated, graphics-independent snapshot of the JSON level archive.</summary>
-public sealed class LevelPackage
+public sealed partial class LevelPackage
 {
     private const long MaxEntryBytes = 64 * 1024 * 1024;
     private const long MaxArchiveBytes = 256 * 1024 * 1024;
@@ -84,7 +84,8 @@ public sealed class LevelPackage
                 var subset = Entries.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
                 subset["entities/entities.json"] = JsonSerializer.SerializeToElement(new[] { entity });
                 var isolated = new LevelPackage(subset, snapshots, ScriptSources.ToDictionary(p => p.Key, p => p.Value),
-                    DialogueSources.ToDictionary(p => p.Key, p => p.Value), DialogueImages.ToDictionary(p => p.Key, p => p.Value));
+                    DialogueSources.ToDictionary(p => p.Key, p => p.Value), DialogueImages.ToDictionary(p => p.Key, p => p.Value))
+                { AnimationAssets = AnimationAssets };
                 _ = LevelEntityLoader.Prepare(isolated);
             }
             catch (Exception error) when (error is System.IO.InvalidDataException or System.IO.IOException or JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException)
@@ -136,7 +137,7 @@ public sealed class LevelPackage
                 !program.Name.Contains(".."), "Invalid route animation path.");
             entries[program.Name] = program.Value;
         }
-        return new LevelPackage(entries, [], new(ScriptSources), new(DialogueSources), new(DialogueImages));
+        return new LevelPackage(entries, [], new(ScriptSources), new(DialogueSources), new(DialogueImages)) { AnimationAssets = AnimationAssets };
     }
 
     public LevelPackage ForResources(LevelResourceState state)
@@ -288,7 +289,11 @@ public sealed class LevelPackage
 
         try
         {
-            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages) { ResourceRoot = basis };
+            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages)
+            {
+                ResourceRoot = basis,
+                AnimationAssets = ReadSpriteAnimations(archive, basis)
+            };
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {

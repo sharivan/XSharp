@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json.Nodes;
 using XSharp.LevelEditing;
 namespace XSharp.Editor;
 
@@ -16,6 +15,13 @@ internal partial class ResourceBrowserForm : Form
     private record Entry(int Id, string Name, TileComposition? Composition = null) { public override string ToString() => Name; }
     private Entry? Selected => entries.SelectedItem as Entry;
     private string Kind => kind.SelectedItem?.ToString() ?? "Tilemaps";
+    private TileResourceKind ResourceKind => Kind switch
+    {
+        "Palettes" => TileResourceKind.Palette,
+        "Tilesets" => TileResourceKind.Tile,
+        _ => TileResourceKind.Map
+    };
+
     public ResourceBrowserForm()
     {
         InitializeComponent();
@@ -29,7 +35,6 @@ internal partial class ResourceBrowserForm : Form
         if (Compositions.Count == 0) Compositions.AddRange(CompositionLibrary.FromLayers(document.Project));
         Text = "Visual resources - " + tilemap;
         atlas = new(Assets, tilemap);
-        brush.Maximum = System.Math.Max(0, atlas.Count - 1);
         kind.SelectedItem = "Tilemaps";
         if (entries.Items.Count > 0) entries.SelectedIndex = System.Math.Clamp(selected, 0, entries.Items.Count - 1);
     }
@@ -39,23 +44,32 @@ internal partial class ResourceBrowserForm : Form
         entries.SelectedIndexChanged += (_, _) => SelectEntry();
         entries.DrawItem += DrawEntry;
         entries.DoubleClick += (_, _) => EditEntry();
-        accept.Click += (_, _) =>
-        {
-            if (Compositions.Any(c => string.IsNullOrWhiteSpace(c.Name))) { DialogResult = DialogResult.None; MessageBox.Show(this, "Give every block and scene a name before applying."); }
-        };
+        accept.Click += (_, _) => { if (!NamesValid()) DialogResult = DialogResult.None; };
         edit.Click += (_, _) => EditEntry();
         add.Click += (_, _) => NewComposition(false);
         duplicate.Click += (_, _) => NewComposition(true);
         resourceName.TextChanged += (_, _) => { if (!loading && Selected?.Composition is { } c) { c.Name = resourceName.Text; entries.Invalidate(); } };
-        place.Click += (_, _) => { if (Selected is { } e) { Placement = e.Composition?.Stamp() ?? new TileStamp(1, 1, [e.Id]); DialogResult = DialogResult.OK; } };
+        place.Click += (_, _) =>
+        {
+            if (Selected is not { } e || !NamesValid()) return;
+            Placement = e.Composition?.Stamp() ?? new TileStamp(1, 1, [e.Id]);
+            DialogResult = DialogResult.OK;
+        };
         preview.Pixels = () => Selected is { } e ? Pixels(e) : new uint[256];
         preview.EditPixel = PaintComposition;
-        FormClosed += (_, _) => ClearThumbnails();
+        Disposed += (_, _) => ClearThumbnails();
+    }
+    private bool NamesValid()
+    {
+        if (Compositions.All(c => !string.IsNullOrWhiteSpace(c.Name))) return true;
+        MessageBox.Show(this, "Give every block and scene a name before applying.");
+        return false;
     }
     private void ClearThumbnails() { foreach (var image in thumbnails.Values) image.Dispose(); thumbnails.Clear(); }
-    private void RefreshEntries()
+    private void RefreshEntries(int selected = 0)
     {
         if (atlas == null) return;
+        brush.Maximum = System.Math.Max(0, atlas.Count - 1);
         ClearThumbnails(); entries.Items.Clear();
         if (Kind is "Blocks" or "Scenes")
         {
@@ -67,7 +81,8 @@ internal partial class ResourceBrowserForm : Form
             int count = Kind switch { "Palettes" => (atlas.Palette["colors"]!.AsArray().Count + 15) / 16, "Tilesets" => atlas.Tileset["tiles"]!.AsArray().Count, _ => atlas.Count };
             for (int id = 0; id < count; id++) entries.Items.Add(new Entry(id, Kind switch { "Palettes" => "Palette bank " + id, "Tilesets" => "8x8 tile " + id, _ => "16x16 map " + id }));
         }
-        if (entries.Items.Count > 0) entries.SelectedIndex = 0; else SelectEntry();
+        if (entries.Items.Count > 0) entries.SelectedIndex = System.Math.Clamp(selected, 0, entries.Items.Count - 1);
+        else SelectEntry();
     }
     private void SelectEntry()
     {
@@ -78,7 +93,13 @@ internal partial class ResourceBrowserForm : Form
         brush.Visible = composition; place.Enabled = Selected != null && Kind is "Tilemaps" or "Blocks" or "Scenes";
         edit.Enabled = Selected != null;
         int size = Selected?.Composition is { } c ? c.Size * 16 : Kind == "Palettes" ? 4 : Kind == "Tilesets" ? 8 : 16;
-        preview.GridSize = size; preview.PixelSize = System.Math.Max(1, 256 / size); preview.Size = new(size * preview.PixelSize, size * preview.PixelSize);
+        preview.GridStep = composition ? 16 : 1;
+        hint.Text = composition
+            ? "Paint with the map ID beside the name. Middle-click a cell to pick its map. Right-click to erase."
+            : "Double-click to edit. Ctrl+Z and Ctrl+Y undo and redo inside the tile editor.";
+        preview.GridSize = size;
+        int scale = System.Math.Max(1, LogicalToDeviceUnits(256) / size);
+        preview.Size = new(size * scale, size * scale);
         preview.Invalidate(); loading = false;
     }
     private uint[] Pixels(Entry e)
@@ -86,10 +107,11 @@ internal partial class ResourceBrowserForm : Form
         if (e.Composition is { } c)
         {
             int side = c.Size * 16; var result = new uint[side * side];
+            var maps = new Dictionary<int, uint[]>();
             for (int row = 0; row < c.Size; row++) for (int col = 0; col < c.Size; col++)
             {
                 int map = c.Cells[row * c.Size + col]; if (map < 0 || map >= atlas.Count) continue;
-                uint[] pixels = atlas.Pixels(map);
+                if (!maps.TryGetValue(map, out var pixels)) maps.Add(map, pixels = atlas.Pixels(map));
                 for (int y = 0; y < 16; y++) Array.Copy(pixels, y * 16, result, (row * 16 + y) * side + col * 16, 16);
             }
             return result;
@@ -101,7 +123,7 @@ internal partial class ResourceBrowserForm : Form
             uint color = uint.Parse(colors[index]!.ToString().TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             return (color & 0xFF00FF00) | ((color & 255) << 16) | ((color >> 16) & 255);
         }
-        if (Kind == "Palettes") return Enumerable.Range(0, 16).Select(i => ColorAt(e.Id * 16 + i)).ToArray();
+        if (Kind == "Palettes") return Enumerable.Range(0, 16).Select(i => i == 0 ? 0 : ColorAt(e.Id * 16 + i)).ToArray();
         var data = atlas.Tileset["tiles"]![e.Id]!["data"]!;
         return Enumerable.Range(0, 64).Select(i => data[i / 8]![i % 8]!.GetValue<int>()).Select(i => i == 0 ? 0 : ColorAt(i)).ToArray();
     }
@@ -128,45 +150,71 @@ internal partial class ResourceBrowserForm : Form
     private void PaintComposition(int x, int y, MouseButtons button)
     {
         if (Selected?.Composition is not { } c) return;
-        c.Cells[y / 16 * c.Size + x / 16] = button == MouseButtons.Right ? -1 : (int)brush.Value;
-        ClearThumbnails(); entries.Invalidate(); preview.Invalidate();
+        if ((uint)x >= c.Size * 16 || (uint)y >= c.Size * 16) return;
+        int index = y / 16 * c.Size + x / 16;
+        if (button == MouseButtons.Middle)
+        {
+            if (c.Cells[index] >= 0 && c.Cells[index] < atlas.Count) brush.Value = c.Cells[index];
+            return;
+        }
+        int map = button == MouseButtons.Right ? -1 : (int)brush.Value;
+        if (map >= atlas.Count || c.Cells[index] == map) return;
+        c.Cells[index] = map;
+        if (thumbnails.Remove(entries.SelectedIndex, out var image)) image.Dispose();
+        entries.Invalidate();
+        preview.Invalidate();
     }
+
     private void EditEntry()
     {
         if (Selected is not { } entry) return;
-        if (entry.Composition != null) { hint.Text = "Paint the preview using the map ID. Right-click erases. Apply commits all resource edits together."; return; }
-        using var editor = new ResourceEditorForm(Assets, tilemap, Kind == "Tilemaps" ? entry.Id : 0);
-        editor.SelectResource(Kind, entry.Id);
-        if (editor.ShowDialog(this) != DialogResult.OK) return;
-        foreach (var pair in editor.Result) Assets[pair.Key] = pair.Value;
-        atlas = new(Assets, tilemap); RefreshEntries();
+        if (entry.Composition != null)
+        {
+            brush.Focus();
+            return;
+        }
+        using var editor = new ResourceEditorForm(Assets, tilemap, entry.Id, ResourceKind);
+        if (editor.ShowDialog(this) == DialogResult.OK) AcceptResource(editor);
     }
+
+    private void AcceptResource(ResourceEditorForm editor) => RefreshAtlas(editor.Result, editor.Selection);
+
+    private void RefreshAtlas(Dictionary<string, byte[]> changes, TileResourceEditor.Position selection)
+    {
+        foreach (var pair in changes) Assets[pair.Key] = pair.Value;
+        if (changes.Count != 0) atlas = new(Assets, tilemap);
+        int selected = ResourceKind switch
+        {
+            TileResourceKind.Palette => selection.Bank,
+            TileResourceKind.Tile => selection.Tile,
+            _ => selection.Map
+        };
+        RefreshEntries(selected);
+    }
+
     private void NewComposition(bool clone)
     {
         if (Kind is not ("Blocks" or "Scenes"))
         {
-            JsonObject source; JsonArray items; string entry;
-            if (Kind == "Palettes") { source = LevelProject.Clone(atlas.Palette); items = source["colors"]!.AsArray(); entry = atlas.PaletteEntry; }
-            else if (Kind == "Tilesets") { source = LevelProject.Clone(atlas.Tileset); items = source["tiles"]!.AsArray(); entry = atlas.TilesetEntry; }
-            else { source = ProjectStorage.ReadJsonAsset(Assets[atlas.Entry]); items = source["maps"]!.AsArray(); entry = atlas.Entry; }
-            int limit = Kind == "Palettes" ? 256 : 1024;
-            if (items.Count + (Kind == "Palettes" ? 16 : 1) > limit) { MessageBox.Show(this, "This resource has reached the engine's current indexed atlas capacity."); return; }
-            if (Kind == "Palettes")
+            var editor = new TileResourceEditor(Assets, tilemap, ResourceKind, Selected?.Id ?? 0);
+            bool added = ResourceKind switch
             {
-                int start = clone && Selected != null ? Selected.Id * 16 : 0;
-                for (int i = 0; i < 16; i++) items.Add(clone ? items[start + i]!.DeepClone() : JsonValue.Create(i == 0 ? "#00000000" : "#FFFFFFFF"));
-            }
-            else
+                TileResourceKind.Palette => editor.AddBank(clone),
+                TileResourceKind.Tile => editor.AddTile(clone),
+                _ => editor.AddMap(clone)
+            };
+            if (!added)
             {
-                var item = items[clone && Selected != null ? Selected.Id : 0]!.DeepClone(); item["id"] = items.Count; items.Add(item);
+                MessageBox.Show(this, "This resource has reached the engine's current indexed atlas capacity.");
+                return;
             }
-            Assets[entry] = System.Text.Encoding.UTF8.GetBytes(source.ToJsonString(LevelProject.JsonOptions));
-            atlas = new(Assets, tilemap); RefreshEntries(); entries.SelectedIndex = entries.Items.Count - 1; return;
+            RefreshAtlas(editor.Changes(), editor.Selection);
+            return;
         }
         int size = Kind == "Scenes" ? 16 : 2;
         var c = clone && Selected?.Composition is { } template ? LevelProject.Clone(template) : new TileComposition { Size = size, Cells = Enumerable.Repeat(-1, size * size).ToArray(), Tilemap = tilemap };
         c.Id = Guid.NewGuid(); c.Name = (size == 16 ? "Scene " : "Block ") + Compositions.Count;
-        Compositions.Add(c); RefreshEntries(); entries.SelectedIndex = entries.Items.Count - 1;
+        Compositions.Add(c); RefreshEntries(entries.Items.Count);
     }
 }
 
@@ -192,5 +240,20 @@ partial class ResourceBrowserForm
         resourceName.Text = "Smoke block"; Need(Selected.Composition.Name == "Smoke block", "Composition rename failed.");
         typeof(Button).GetMethod("OnClick",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(place,[EventArgs.Empty]); Need(Placement?.Width == 2, "Composition brush was not produced.");
         kind.SelectedItem = "Palettes"; int banks = entries.Items.Count; NewComposition(true); Need(entries.Items.Count == banks + 1, "Palette duplication failed.");
+        ResourceEditorForm.RunSmoke(Assets, tilemap);
+        kind.SelectedItem = "Tilemaps";
+        NewComposition(true);
+        int map = entries.SelectedIndex;
+        Need(map > 0 && brush.Maximum == map, "A cloned map was not available as a composition brush.");
+        using (var editor = new ResourceEditorForm(Assets, tilemap, map))
+            AcceptResource(editor);
+        Need(entries.SelectedIndex == map, "Applying a resource edit lost the browser selection.");
+        kind.SelectedItem = "Scenes";
+        NewComposition(false);
+        brush.Value = map;
+        PaintComposition(16, 32, MouseButtons.Left);
+        brush.Value = 0;
+        PaintComposition(16, 32, MouseButtons.Middle);
+        Need(brush.Value == map && Selected!.Composition!.Cells[33] == map, "Scene sampling overwrote a painted cell.");
     }
 }

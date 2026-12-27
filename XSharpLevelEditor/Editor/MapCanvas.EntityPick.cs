@@ -1,0 +1,95 @@
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+internal sealed partial class MapCanvas
+{
+    // A second press can still be the start of a drag on the item we just picked.
+    // Only advance through the stack when the button is released without dragging.
+    private sealed record EntityPick(Point Anchor, Guid[] Order, int Pressed, int Released)
+    {
+        public bool ChangesOnRelease => Pressed != Released;
+        public Guid Result => Order[Released];
+    }
+
+    private EntityPick? lastEntityPick, pendingEntityPick;
+    private void ResetEntityPick() => lastEntityPick = pendingEntityPick = null;
+
+    private static bool SamePickPoint(Point a, Point b) =>
+        System.Math.Abs(a.X - b.X) <= 3 && System.Math.Abs(a.Y - b.Y) <= 3;
+
+    // Keep the snapped offset separate from the viewport's single-precision preview.
+    // Moving a marker must preserve the authored subpixel part of both coordinates.
+    private PointF? EntityDragPreview => entityDragDelta is Point delta
+        ? new((float)(oldX + delta.X), (float)(oldY + delta.Y)) : null;
+
+    private Point EntityDragOffset(Point origin, Point screen)
+    {
+        int snap = ModifierKeys == Keys.Control ? 1 : 8;
+        int Units(int pixels) => (int)System.Math.Round(pixels / (double)Zoom / snap) * snap;
+        return new(Units(screen.X - origin.X), Units(screen.Y - origin.Y));
+    }
+
+    private ProjectEntity? BeginEntityPick(Point screen)
+    {
+        var previous = lastEntityPick;
+        ResetEntityPick();
+        if (Document == null || IsBackground || !ShowEntities) return null;
+
+        // Flooring world coordinates can shift a fractional hit edge by almost 16 screen pixels.
+        var world = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
+        var project = Document.Project;
+        var hits = new List<ProjectEntity>();
+        int activeMarker = -1;
+        foreach (var entity in project.Entities)
+        {
+            var bounds = VisualBounds(entity, EntitySprites?.Get(entity, project), (float)entity.X, (float)entity.Y, out bool point);
+            if (!bounds.Contains(world)) continue;
+            if (point && entity.Id == SelectedEntity) activeMarker = hits.Count;
+            hits.Add(entity);
+        }
+        if (hits.Count < 2 || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
+            return activeMarker >= 0 && ModifierKeys == Keys.Control ? hits[activeMarker] : hits.LastOrDefault();
+
+        int top = hits.Count - 1;
+        var order = hits.Select(entity => entity.Id).ToArray();
+        if (previous != null && previous.Result == SelectedEntity && SamePickPoint(previous.Anchor, screen)
+            && previous.Order.SequenceEqual(order))
+        {
+            int current = previous.Released;
+            pendingEntityPick = new(previous.Anchor, order, current, current == 0 ? top : current - 1);
+        }
+        else
+        {
+            // The selected handle may belong to an entity behind the front item.
+            int first = resizeBounds != null && SelectedEntity is Guid id ? Array.IndexOf(order, id) : top;
+            if (first < 0) return null;
+            // The selected point is painted last, including after an outline
+            // reveal. Drag that visible icon, but keep normal click order on release.
+            int pressed = resizeBounds == null && activeMarker >= 0 ? activeMarker : first;
+            pendingEntityPick = new(screen, order, pressed, first);
+        }
+
+        return hits[pendingEntityPick.Pressed];
+    }
+
+    private void PublishEntityPick(Guid? id)
+    {
+        SelectedEntity = id;
+        EntitySelected?.Invoke(id);
+    }
+
+    private void FinishEntityPick(EntityPick? pick, MouseEventArgs e)
+    {
+        ResetEntityPick();
+        if (pick == null || e.Button != MouseButtons.Left || ModifierKeys != Keys.None ||
+            ActiveTool != MapTool.Select || IsBackground || !ShowEntities || !SamePickPoint(screenStart, e.Location))
+            return;
+        if (SelectedEntity != pick.Order[pick.Pressed] ||
+            Document?.Project.Entities.Any(entity => entity.Id == pick.Result) != true)
+            return;
+
+        lastEntityPick = pick;
+        if (pick.ChangesOnRelease) PublishEntityPick(pick.Result);
+    }
+}
