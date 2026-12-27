@@ -17,14 +17,37 @@
     "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
     "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
     "XSharp.Tests/X2BusterControlTests.cs",
-    "tools/parity/test_x2_bank01_buster.py"
+    "tools/parity/test_x2_bank01_buster.py",
+    "tools/parity/test_x2_late_effects.py"
   ],
   "gaps": [
     "The two-direction test starts with a half-pixel X fraction. Counting initialization as zero, update eight reaches stored speed magnitude $0600. The next update integrates $0640 and stores $0600 again. A later reflection keeps that stored magnitude, negates it and resets both acceleration bytes. The first upward step occurs one update later. The vertical fraction is retained.",
     "At camera X=162 the rightward test reaches integer X=129 and immediately retires without an animation tick or effect request. Explicit offsets six and eight both call $08:E167 and create type-one ID nine, subtype one, at (107,80) in the free first effect record. They then retire regardless of the allocation result. Pool exhaustion is outside the new fixture.",
-    "X2BusterControl.Step computes displacement before its velocity limit and defers reflected movement. NativeBuster.OnThink separately detects the two contact offsets to spawn an impact. The new probes confirm the CPU distinction and compare timing with NormalReflectionInitializesReversedVelocityThenMovesUpwardWithoutAcceleration. Actual receiver decisions and hardware display results are independent questions."
+    "X2BusterControl.Step computes displacement before its velocity limit and defers reflected movement. NativeBuster.OnThink separately detects the two contact offsets to spawn an impact. The new probes confirm the CPU distinction and compare timing with NormalReflectionInitializesReversedVelocityThenMovesUpwardWithoutAcceleration. Actual receiver decisions and hardware display results are independent questions.",
+    "The bridge at $00:F959 (file $007959) and its $80 mirror both reach 01:85B6. The two-pass test confirms the preceding slot snapshot, both return domains, unchanged D and restored stack depth. From D=$10D8, pose two and player (100,100), the old integer words $1234 and $5678 are copied to +$22 and +$24 before the first dispatch positions the shot at (125,94). The second snapshot is (125,94) and the current position becomes (129,94). This checks which previous position a host collision update must compare with the current one. Neither bridge performs a collision test itself."
   ],
   "blocks": [
+    {
+      "at": "00D104",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "PBR-relative directory at the end of the slot pass.",
+      "notes": {
+        "00D104": "Use the doubled ID in byte X. Offset $00 picks the ordinary Buster entry through $F90D."
+      }
+    },
+    {
+      "at": "00F959",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge, M8/X8, DBR=$06 and D at the dispatched slot.",
+      "notes": {
+        "00F959": "Call the bank-one ordinary Buster action dispatcher without changing D.",
+        "00F95D": "The long return has restored the original program bank. Return near to the slot walker. The two bridge instructions do not restore caller flags."
+      }
+    },
     {
       "at": "0185B6",
       "count": 3,
@@ -144,6 +167,21 @@
     }
   ],
   "pointers": [
+    {
+      "at": "00F90D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F959",
+      "use": "00D104",
+      "meaning": "Table word for ID $00 at twice the ID from $F90D."
+    },
+    {
+      "at": "00F95A",
+      "width": 3,
+      "target": "0185B6",
+      "use": "00F959",
+      "meaning": "Fixed long address for both the low-bank and high-bank bridge."
+    },
     {
       "at": "0185BC",
       "width": 2,

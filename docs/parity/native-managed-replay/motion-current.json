@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 10,
+  "changed": 0,
+  "families": {
+    "turn_cannon_flight": {
+      "cases": 6,
+      "fixtureSha256": "b659a760085c97983aed0784e9c19b0804dbe6bea5dceece3cca68cc26b2382b",
+      "recordedSha256": "7e7f9f65176f2cf4337f179dd54e02c08c4eae40bf601c6cd37dc29f1c0536a4",
+      "measuredSha256": "7e7f9f65176f2cf4337f179dd54e02c08c4eae40bf601c6cd37dc29f1c0536a4",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "chassis_detach": {
+      "cases": 4,
+      "fixtureSha256": "c517f33e82b3ba212eb0ad3ee8d2eae0b4d784e6842d003427ac507ded1cf64d",
+      "recordedSha256": "027c44cd2f54c53643990ae9996e2435865c47c3456026c185e9539377ccf1fa",
+      "measuredSha256": "027c44cd2f54c53643990ae9996e2435865c47c3456026c185e9539377ccf1fa",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

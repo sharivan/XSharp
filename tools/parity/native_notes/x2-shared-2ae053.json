@@ -1,0 +1,112 @@
+{
+  "id": "x2-shared-2ae053",
+  "title": "Neo Sigma emergence, color controls and paired projectile barrier",
+  "game": "X2",
+  "summary": "Entry `$2A:E053` at file offset `$156053` in the unheadered image. Action four at $2A:E042 selects substep zero. $E04D clears the pair ordinal and sets the component index to two. This continuation prepares fixed-color subtraction, starts pose zero and requests one or two external commands. DBR=$06, D on the actor, A8 and X8. The first command is unconditional. A long load of $00:1F39 sets Z immediately before the second decision. The previously mapped $E07E selects substep two on either path. Its next thirteen pair requests and shared down-counter are described by the $2F child listing. These tests supply measured order through the actual scan with all children and controlled capacity failures.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-30.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank29_hologram.py",
+    "tools/parity/test_x2_bank2a_neo.py"
+  ],
+  "gaps": [
+    "The direct controls check $1F39=0,1,$80. The first external call at $00:849D sees A=$63 and the optional $00:8457 sees A=$2D. Both are intercepted at entry. The full introduction reaches this setup on visit 198. The byte shadows $C9..$CD then read $00,$90,$10,$10,$10. No audio data or final color output is inferred from these calls.",
+    "The pair posts on visits 199,219,238,255,271,286,300,314,327,339,351,362 and 373. The two $2F/$0C children occupy $1318 and $1358 with consecutive ordinals. They decrement $1F60 to one and then zero on the same scan at 218,237,254,270,285,299,313,326,338,350,361,372 and 383. The $E0A0 parent check follows both decrements on each of those visits. The subtraction cycles through $CD,$CC,$CB. On the thirteenth decrement $CD goes from zero to $FC, then clears on that same visit. Final $C9..$CD are $00,$10,0,0,0.",
+    "With zero or one free slot the first pair still stores two. After 64 subsequent projectile-then-actor scans the count remains two or one and +$02/+03 is still $04/$04. Two free slots admit the next request after 19 scans. This establishes a bounded stall without any other writer. Check normal capacity and competing writers before diagnosing a possible live lock. NeoSigma lacks this sequence in the audited engine."
+  ],
+  "blocks": [
+    {
+      "at": "2AE053",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shadows and conditionally request a second command",
+      "notes": {
+        "2AE053": "Clear the CGWSEL shadow.",
+        "2AE056": "Select subtraction and the OBJ bit.",
+        "2AE058": "Write the $2131 shadow.",
+        "2AE05B": "Prepare fixed-color component value 16.",
+        "2AE05D": "Store red.",
+        "2AE060": "Store green.",
+        "2AE063": "Store blue.",
+        "2AE066": "Request pose zero.",
+        "2AE068": "Initialize the pose using the actor group.",
+        "2AE06C": "Load command $63.",
+        "2AE06E": "Submit through $00:849D.",
+        "2AE072": "Read the global byte through its long bank-zero address.",
+        "2AE076": "Z set skips the second request.",
+        "2AE078": "Select command $2D.",
+        "2AE07A": "Submit through $00:8457 then continue at $E07E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 1,
+      "meaning": "CGWSEL shadow.",
+      "refs": [
+        "2AE053"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Initial CGADSUB shadow.",
+      "refs": [
+        "2AE058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Red, green and blue starting levels.",
+      "refs": [
+        "2AE05D",
+        "2AE060",
+        "2AE063"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Nonzero enables the second request.",
+      "refs": [
+        "2AE072"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AE069",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE068",
+      "meaning": "Initialize the pose using the actor group."
+    },
+    {
+      "at": "2AE06F",
+      "width": 3,
+      "target": "00849D",
+      "use": "2AE06E",
+      "meaning": "Submit through $00:849D."
+    },
+    {
+      "at": "2AE07B",
+      "width": 3,
+      "target": "008457",
+      "use": "2AE07A",
+      "meaning": "Submit through $00:8457 then continue at $E07E."
+    }
+  ]
+}

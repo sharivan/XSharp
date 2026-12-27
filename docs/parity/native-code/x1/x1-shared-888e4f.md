@@ -1,6 +1,6 @@
 # X1 — Sting Chameleon aerial tongue aim, 32-visit retest and attack markers
 
-X1 USA v1.0, $88:8E4F at headerless file offset $040E4F. Four ordered inclusive overlap probes return the first direction. On pursuit success $88:8AB1 loads $0C, going straight to the 32-visit hold. It bypasses the separate $0A brighten entry in x1-sting-chameleon. A miss at the final retest preserves the previous direction while refreshing facing. Actual tongue contact uses different boxes. The managed pursuit success path waits 64 visits before retesting.
+X1 USA v1.0, $88:8E4F at headerless file offset $040E4F. Four ordered inclusive overlap probes return the first direction. On pursuit success $88:8AB1 loads $0C, going straight to the 32-visit hold. It bypasses the separate $0A brighten entry in x1-sting-chameleon. A miss at the final retest preserves the previous direction while refreshing facing. Actual tongue contact uses different boxes. The managed pursuit success path waits 64 visits before retesting. A separate consumer test enters $88:8BCF (file $040BCF) with both orientations, an explicit direction and an off-target player. Counting selection as call one, ground script seven reads $86:C77B on calls 18 through 21. Air scripts 12 through 15 use the odd marker on calls 9 and 10 and the next even marker on 11 through 14. The descriptor is $86:C77F plus four times the decremented marker. Both orientations reach all four bytes at each of the nine addresses through the actual rectangle comparator. The attack-only counts exclude the selection call in the earlier timing convention.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -553,9 +553,11 @@ Positive ground marker.
 - `XSharp.Bosses.X1/Chameleon.cs`
 - `XSharp.Tests/X1StingChameleonControlTests.cs`
 - `tools/parity/test_x1_banks07_08.py`
+- `tools/parity/test_x1_chameleon_tables.py`
+- `tools/parity/native_x1_chameleon_tables.py`
 
 ## Open questions
 
 - Regression case. With player descriptor $A552, relative (+29, +32) passes multiple aim boxes. Direction one wins. Move to (-90, +90) before the retest. After 32 more visits the action is ten, facing left with direction one retained. Visit 33 selects twelve. Each aerial run lasts 22 ticks after selection, offering contact on 8..9 and 10..13 with successive markers. Ground lasts 56 with contact 17..20. Both stop after three completions.
-- StingChameleonControl.AimTongue and ChameleonContact use the same first-match order and separate contact shapes. Pursuit success instead enters RevealForTongue for 32 and then TongueWait for 32. X1StingChameleonControlTests.PursuitKeepsFirstMatchingTongueDirectionAcrossAnEmptyRetarget advances 64 + 1 before checking selector twelve. The traced native path takes 32 + 1. Review this transition separately from the volley reveal and the unsuccessful pursuit exit.
+- StingChameleonControl.AimTongue and ChameleonContact use the same first-match order and separate contact shapes. In the historical XSharp source pursuit success enters RevealForTongue for 32 and then TongueWait for 32. X1StingChameleonControlTests.PursuitKeepsFirstMatchingTongueDirectionAcrossAnEmptyRetarget advances 64 + 1 before checking selector twelve. The traced native path takes 32 + 1. Review this transition separately from the volley reveal and the unsuccessful pursuit exit. Revision cd6a24c2 removes the extra 32-call wait. The address and marker probes do not measure the revised controller in a running encounter.
 - Probes run the action dispatcher with terrain and damage services substituted. The retest includes both native effect routines. Verify complete frame scheduling and actual hit eligibility in gameplay. The managed adapter can use a mounted vehicle hurtbox. Native aim here indexes $0BA8 directly. This evidence is specific to X1.

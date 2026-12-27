@@ -1,0 +1,680 @@
+{
+  "id": "x3-shared-03b6c8",
+  "game": "X3",
+  "title": "Stage 0D actor $64, fixed mode $12 and the ordinary departure",
+  "summary": "$03:B6C8 (headerless file offset $01B6C8). After the ordinary landing at $03:B6B9, the window-zero request clears $1F53 bit zero. The fixed owner saves animation $50 and waits for the body to set this bit again. Two counts of 30 have separate effects. The first delays motion. The second delays the player request while the owner is already moving. This also records the shared entrance at $03:B570, file $01B570, and the approach to the checkpoint routine.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-30.md",
+    "docs/parity/native-code/x3/x3-actor-64.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-shared-03ba9d.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03afba.md",
+    "docs/parity/native-code/x3/x3-shared-03aef9.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B53D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the fixed-owner dispatch to resolve the entrance and ordinary exit words.",
+      "notes": {
+        "03B53D": "D=$0CC8 and DBR=$06, M8/X8. Mode $12 arrived via $3F:EE05 after stage 0D type-one $30 parameter four.",
+        "03B53F": "PB=$03. Existing x3-shared-03bb11 covers offsets $06 and $08 and the selection of $0A."
+      }
+    },
+    {
+      "at": "03B570",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Offset zero, the first fixed pass after publication by the body.",
+      "notes": {
+        "03B570": "Advance two. The body stored its address at $0CD4, now +$0C.",
+        "03B574": "Clear the secondary substate used later at $B867.",
+        "03B578": "60 visits before opening the approach.",
+        "03B57C": "OR in $30, preserving unrelated bits. The existing $B57F branch delivers command $31 or $22 for $1FB2 bit 6 clear or set."
+      }
+    },
+    {
+      "at": "03B590",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Offset two waits on DEC/Z.",
+      "notes": {
+        "03B590": "Zero on entry would wrap to 255.",
+        "03B592": "The transition occurs on decrement to zero."
+      }
+    },
+    {
+      "at": "03B595",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "On expiration apply program one before the first group of effects.",
+      "notes": {
+        "03B59B": "Use the zero-origin stage map program entry.",
+        "03B5A1": "Set bit zero without clearing other requests.",
+        "03B5A9": "Fixed integer X=2672, independent of body X.",
+        "03B5AE": "Integer Y starts at the foreground top.",
+        "03B5B0": "Clear both 8.8 velocities.",
+        "03B5B7": "Set acceleration to $0040 and fall through into the first burst."
+      }
+    },
+    {
+      "at": "03B5B9",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Set up five work words once, then call the effect helper 16 times.",
+      "notes": {
+        "03B5B9": "M16/X8 both on fall-through and on the long call from offset four.",
+        "03B5BF": "First two words are zero and -16.",
+        "03B5CB": "Next two are 31 and 63. The callee can overwrite work values between calls.",
+        "03B5CE": "Zero mask. Each call reaches the effect request in the isolated scene.",
+        "03B5D1": "Eight-bit count, no loop counter in WRAM.",
+        "03B5D8": "DEY controls the back edge. Count calls separately from allocations.",
+        "03B5DA": "Return directly on the first burst and back to $B5E1 on the second."
+      }
+    },
+    {
+      "at": "03B5DB",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Offset four repeats the burst and tests the current branch bit.",
+      "notes": {
+        "03B5DD": "A second 16 calls on a later visit.",
+        "03B5E6": "The fixed actor rereads bit 6 independently of $3F:EE12 and the command selection.",
+        "03B5EA": "Ordinary path installs family $4A.",
+        "03B5ED": "Install the shared player-shaped descriptor and advance +2 to six.",
+        "03B5F2": "Set facing bit 6.",
+        "03B5F6": "Select $57. The subsequent floor and marker path through $B625 and $B645 is in x3-shared-03bb11."
+      }
+    },
+    {
+      "at": "03B6A5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Offset $0A. The return from the ordinary swing tests the floor after moving.",
+      "notes": {
+        "03B6A5": "Apply the accelerated step before limiting the downward speed this time.",
+        "03B6A9": "Clamp near the native value $FA80. The first drop at $B625 calls the clamp before moving.",
+        "03B6AC": "Update terrain contact.",
+        "03B6B4": "Test Z from BIT #4. Without a floor hit, tick and submit the existing animation."
+      }
+    },
+    {
+      "at": "03B6B9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select offset $0C before posting the dialogue.",
+      "notes": {
+        "03B6B9": "Continue through $B6BD..$B6C5 in x3-shared-03afba. Message zero and a clear of bit zero at $1F53 precede $B6C8."
+      }
+    },
+    {
+      "at": "03B6C8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Remember the pose that follows this window.",
+      "notes": {
+        "03B6CA": "$03:BAEE consumes the saved $50 once the window sign latch clears.",
+        "03B6CE": "Start $87 now. A window factory failure does not roll the state back."
+      }
+    },
+    {
+      "at": "03B6D1",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Offset $0E polls the body signal.",
+      "notes": {
+        "03B6D4": "A zero bit holds. The other branch at $B83B has the opposite polarity.",
+        "03B6D8": "Advance to $10 when bit zero is set by the body.",
+        "03B6DE": "First wait of 30.",
+        "03B6E5": "Velocity +376/256. No integration here.",
+        "03B6E9": "Presentation continues on both paths."
+      }
+    },
+    {
+      "at": "03B6EC",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Offset $10 delays horizontal motion.",
+      "notes": {
+        "03B6EC": "Only the timer and presentation advance."
+      }
+    },
+    {
+      "at": "03B6F3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "On expiry select move state $12 and delay the player request.",
+      "notes": {
+        "03B6F9": "Second wait of 30.",
+        "03B6FD": "Select $5C before the first horizontal step."
+      }
+    },
+    {
+      "at": "03B700",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Offset $12 checks the second wait and integrates X on the same visit.",
+      "notes": {
+        "03B702": "Clear bit 6 from both player bytes on every visit.",
+        "03B70A": "A previously exhausted timer bypasses DEC, so the call cannot repeat.",
+        "03B70E": "Issue the request only on the one-to-zero transition.",
+        "03B715": "Request player X=2672 if permitted. Do not await acceptance.",
+        "03B71B": "Add signed 8.8 speed to the 16.8 position.",
+        "03B722": "16-bit comparison against the new integer X.",
+        "03B724": "N of 2672 minus X modulo 65536. Equality still takes the presentation path.",
+        "03B726": "The callee normalizes widths. Entry here is M16/X8."
+      }
+    },
+    {
+      "at": "03B729",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Clamp only the integer coordinate and select departure.",
+      "notes": {
+        "03B729": "The fractional byte at +4 survives.",
+        "03B72E": "Store native upward speed $0AA6.",
+        "03B738": "Send CPU request $11 before the animation selection.",
+        "03B73E": "Select $7F. Offset $14 then shares the $A9CF marker handler."
+      }
+    },
+    {
+      "at": "03B741",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset $16 checks the player before an upward step.",
+      "notes": {
+        "03B741": "Conditional player request on every such visit.",
+        "03B744": "Shared $A9EE moves first and tests the previous visibility byte before asking for a new one."
+      }
+    },
+    {
+      "at": "03B747",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset $18 checks the player once more then enters the checkpoint dispatch.",
+      "notes": {
+        "03B747": "Reuse the local guard.",
+        "03B74A": "Unlike offset $2C of the alternate route, this jumps directly into $B867."
+      }
+    },
+    {
+      "at": "03B74D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Guard the last player request by both action bytes.",
+      "notes": {
+        "03B74F": "Clear the same two bit-six flags as in $B700, even on rejection.",
+        "03B758": "First require action $66.",
+        "03B75F": "Then require substate eight. A player still approaching the target does not qualify.",
+        "03B765": "Preserve all bits except for setting bit five.",
+        "03B768": "Request $B4 through $04:D2D6. No local one-shot guard besides the player state.",
+        "03B76C": "Short return to either departure path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset within mode $12.",
+      "refs": [
+        "03B53D",
+        "03B570",
+        "03B595",
+        "03B6B9",
+        "03B6D8",
+        "03B6F3",
+        "03B732"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Secondary substate starts at zero.",
+      "refs": [
+        "03B574"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The clamp does not replace +4.",
+      "refs": [
+        "03B5A9",
+        "03B722",
+        "03B729"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y begins at the camera top.",
+      "refs": [
+        "03B5AE"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, signed 8.8.",
+      "refs": [
+        "03B5B0",
+        "03B6E5"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity. Positive values reduce Y.",
+      "refs": [
+        "03B5B2",
+        "03B72E"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration, 64/256.",
+      "refs": [
+        "03B5B7"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bit two marks the second landing.",
+      "refs": [
+        "03B6B0"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "60 on entrance, later 30 twice with different motion policies.",
+      "refs": [
+        "03B578",
+        "03B590",
+        "03B6DE",
+        "03B6EC",
+        "03B6F9",
+        "03B70C"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Next animation for the ordinary text handler.",
+      "refs": [
+        "03B6CA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$0000",
+      "size": 10,
+      "meaning": "Five work words shared across a burst. They are mutable during the loop.",
+      "refs": [
+        "03B5B9",
+        "03B5BF",
+        "03B5C5",
+        "03B5CB",
+        "03B5CE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$09DA",
+      "size": 2,
+      "meaning": "Player action $66 and step eight are both required.",
+      "refs": [
+        "03B755",
+        "03B75C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$0A41",
+      "size": 1,
+      "meaning": "Set $30 on entry and clear $40 on the run and departure.",
+      "refs": [
+        "03B57C",
+        "03B702",
+        "03B74F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F53",
+      "size": 1,
+      "meaning": "Bit zero becomes the release signal from actor $64.",
+      "refs": [
+        "03B6D1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "meaning": "Bit five set only on an accepted player state in this continuation.",
+      "refs": [
+        "03B765"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1FB2",
+      "size": 1,
+      "meaning": "Bit six controls the route. Command suppression uses the separate low bits.",
+      "refs": [
+        "03B5E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B542",
+      "width": 2,
+      "bank": "03",
+      "target": "03B570",
+      "use": "03B53F",
+      "meaning": "Entry."
+    },
+    {
+      "at": "03B544",
+      "width": 2,
+      "bank": "03",
+      "target": "03B590",
+      "use": "03B53F",
+      "meaning": "Shared wait."
+    },
+    {
+      "at": "03B546",
+      "width": 2,
+      "bank": "03",
+      "target": "03B5DB",
+      "use": "03B53F",
+      "meaning": "Second burst and route selection."
+    },
+    {
+      "at": "03B54E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B53F",
+      "meaning": "Ordinary window."
+    },
+    {
+      "at": "03B550",
+      "width": 2,
+      "bank": "03",
+      "target": "03B6D1",
+      "use": "03B53F",
+      "meaning": "Bit zero set."
+    },
+    {
+      "at": "03B552",
+      "width": 2,
+      "bank": "03",
+      "target": "03B6EC",
+      "use": "03B53F",
+      "meaning": "First 30."
+    },
+    {
+      "at": "03B554",
+      "width": 2,
+      "bank": "03",
+      "target": "03B700",
+      "use": "03B53F",
+      "meaning": "Second 30 with motion."
+    },
+    {
+      "at": "03B556",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9CF",
+      "use": "03B53F",
+      "meaning": "Marker wait."
+    },
+    {
+      "at": "03B558",
+      "width": 2,
+      "bank": "03",
+      "target": "03B741",
+      "use": "03B53F",
+      "meaning": "Upward departure."
+    },
+    {
+      "at": "03B55A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B747",
+      "use": "03B53F",
+      "meaning": "Checkpoint handoff."
+    },
+    {
+      "at": "03B59C",
+      "width": 3,
+      "target": "02C400",
+      "use": "03B59B",
+      "meaning": "Stage program."
+    },
+    {
+      "at": "03B5D4",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "03B5D3",
+      "meaning": "Effect attempt."
+    },
+    {
+      "at": "03B5DE",
+      "width": 3,
+      "target": "03B5B9",
+      "use": "03B5DD",
+      "meaning": "Second burst."
+    },
+    {
+      "at": "03B5EB",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B5EA",
+      "meaning": "Assembly family."
+    },
+    {
+      "at": "03B5EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA9D",
+      "use": "03B5ED",
+      "meaning": "Descriptor setup."
+    },
+    {
+      "at": "03B5F7",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B5F6",
+      "meaning": "Initial drop."
+    },
+    {
+      "at": "03B6A6",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03B6A5",
+      "meaning": "Motion."
+    },
+    {
+      "at": "03B6AA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03B6A9",
+      "meaning": "Downward limit."
+    },
+    {
+      "at": "03B6AD",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B6AC",
+      "meaning": "Floor contact."
+    },
+    {
+      "at": "03B6B7",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B6B6",
+      "meaning": "Presentation."
+    },
+    {
+      "at": "03B6CF",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B6CE",
+      "meaning": "Window pose."
+    },
+    {
+      "at": "03B6EA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B6E9",
+      "meaning": "Presentation."
+    },
+    {
+      "at": "03B6F1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B6F0",
+      "meaning": "Presentation."
+    },
+    {
+      "at": "03B6FE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B6FD",
+      "meaning": "Run pose."
+    },
+    {
+      "at": "03B716",
+      "width": 3,
+      "target": "04D24B",
+      "use": "03B715",
+      "meaning": "Player target."
+    },
+    {
+      "at": "03B71C",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "03B71B",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "03B727",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B726",
+      "meaning": "Continue."
+    },
+    {
+      "at": "03B739",
+      "width": 3,
+      "target": "01802B",
+      "use": "03B738",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "03B73F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B73E",
+      "meaning": "Departure pose."
+    },
+    {
+      "at": "03B742",
+      "width": 2,
+      "bank": "03",
+      "target": "03B74D",
+      "use": "03B741",
+      "meaning": "First guard site."
+    },
+    {
+      "at": "03B745",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9EE",
+      "use": "03B744",
+      "meaning": "Upward step."
+    },
+    {
+      "at": "03B748",
+      "width": 2,
+      "bank": "03",
+      "target": "03B74D",
+      "use": "03B747",
+      "meaning": "Second guard site."
+    },
+    {
+      "at": "03B74B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B867",
+      "use": "03B74A",
+      "meaning": "Checkpoint dispatcher."
+    },
+    {
+      "at": "03B769",
+      "width": 3,
+      "target": "04D2D6",
+      "use": "03B768",
+      "meaning": "Player request."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_intervention checks the no-retry branch with all 15 body slots occupied. The short scene admits trigger 19, then supplies the last visit of the actor countdown. Relative to the $3F:EE05 pass, the first and second bursts are 61 and 62, first landing 99, blade 106, six writes clearing bit one 115 through 120, second jump 143 and window-zero request 184 at (2611,1687). The first clear is seen by the body in that same pass.",
+    "In the isolated motion check, initial X is 2611 + 200/256. Starting from first motion, the player target posts at 30 and the clamp at 42 retains fraction 120. Holding $66/$08 without ticking the player gives repeated $B4 requests. The full actor pass below has different player state at the guard.",
+    "Optional --complete measures the longer approach from X=2032 and Y=1695 with horizontal camera limits 1904 and 2560. Bit zero of $1FB2 suppresses command port work. The two text tasks receive mapped bit seven during their grants. The player stops at X=2778 for a target of 2779. Both branches share the same CPU history through 1343. The ordinary route sets the fixed owner on 1344 and posts window zero at 1528. The 599 text grants end at 2226. The body enters its two timers on 2261 and 2441, sets bit zero on 2682 and the earlier fixed pass first sees it on 2683.",
+    "In this longer control the second player request is written and consumed at 2743. The hold guard never sends $B4 before reaching $B867 on 2783 because the player is still walking at $66/$06. The last position before checkpoint work is X=2722. These are CPU visits with supplied task readiness and trigger admission, not measured screen frames.",
+    "XSharp. The stage 13 archive check in test_x3_bank03_successors preserves trigger 19 at (1920,1728) without an entity at the same position. The native type-one branch waits for X=2032 and posts a player request even if the body search fails. The reviewed LevelEntityLoader and enemy roster alone do not reproduce this dependency. Verify the fixed-slot timing separately from the player saber implementation."
+  ]
+}

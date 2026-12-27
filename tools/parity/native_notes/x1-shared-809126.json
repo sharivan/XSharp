@@ -2,7 +2,7 @@
   "id": "x1-shared-809126",
   "game": "X1",
   "title": "Attract gameplay exit priority, post-restore random draw and short return",
-  "summary": "X1 USA v1.0, $80:9126 at headerless file offset $001126. Phase two interprets the next input before checking pause. On the ordinary branch a draw and the stage passes still run after playback restores the original random word. Following display, completed playback or zero raw health selects phase four. $80:9148 (file $001148) returns to the outer task, retaining the distinction between a live update and a phase-four wait. Cancellation on playback completion occurs only on the next phase-four visit.",
+  "summary": "X1 USA v1.0, $80:9126 at headerless file offset $001126. Phase two interprets the next input before checking pause. On the ordinary branch a draw and the stage passes still run after playback restores the original random word. Following display, completed playback or zero raw health selects phase four. $80:9148 (file $001148) returns to the outer task, retaining the distinction between a live update and a phase-four wait. Cancellation on playback completion occurs only on the next phase-four visit. The first demonstration has 8976 reader calls including setup and the completion read. Under the continuous clock control, call 8975 leaves count one, cursor 1816 and logic 32. The next call restores RNG $52EF on the path through $80:E484. The independent draw at $80:9112 advances it to $F8E7 before the actor pass. The completion test chooses phase four at logic 33. The following visit increments to 34 and starts the exit without another input read. The live checkpoint one is retained separately from saved zero.",
   "sources": [
     "docs/parity/native-code/x1/x1-shared-8090c3.md",
     "docs/parity/native-code/x1/x1-shared-809ec3.md",
@@ -14,7 +14,12 @@
     "XSharp/Engine/Demos/DemoSession.cs",
     "XSharp/Engine/Demos/DemoFrame.cs",
     "tools/parity/native_notes/x1-shared-80e3df.json",
-    "tools/parity/test_x1_bank80_returns.py"
+    "tools/parity/test_x1_bank80_returns.py",
+    "tools/parity/test_x1_attract_edges.py",
+    "tools/parity/native_attract_inputs.py",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "docs/parity/native-code/x1/x1-shared-80c2ff.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md"
   ],
   "blocks": [
     {
@@ -34,7 +39,7 @@
       "x": 8,
       "role": "Phase two.",
       "notes": {
-        "809104": "Write one at $1E08.",
+        "809104": "Write one at $1E08. The independent NMI prefix clears it at $80:8177 before the next pass.",
         "809107": "Tick modulo 256.",
         "80910A": "Copy old input, then process playback including possible end and random restoration.",
         "809110": "Any nonzero pause byte leaves the ordinary path. x1-shared-809ec3 distinguishes sign at $915A.",
@@ -80,7 +85,7 @@
       "x": 8,
       "role": "Phase four in x1-shared-808147.",
       "notes": {
-        "80917C": "Increment the tick without another playback call or explicit draw.",
+        "80917C": "Increment the tick without another playback call or explicit draw. The final sample advances 33 to 34 and leaves the pass flag zero.",
         "80917F": "Stage update.",
         "809182": "Camera scan.",
         "809185": "Prepare display.",
@@ -237,6 +242,15 @@
         "809129",
         "809188"
       ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1E08",
+      "size": 1,
+      "meaning": "The phase-two pass sets this byte after the NMI prefix cleared it. The phase-four visit does not set it again.",
+      "refs": [
+        "809104"
+      ]
     }
   ],
   "pointers": [
@@ -363,6 +377,8 @@
   "gaps": [
     "Regression case. Expire playback with saved seed $1234, negative $1F23 and nonzero death completion. The unpaused route advances that seed to $366A before actor processing and still selects phase four. Both tasks remain active until the following visit. Separately use raw health $80 with the active gauge and with the idle gauge to distinguish a consumed dirty bit from an unmasked nonzero value.",
     "DemoSession.TryResolveInput enters Completed on the last input and returns false on a later call. The native outer phase continues with a display and another phase-four stage visit. Compare this sequence and DemoFrame.Rng at a consistent boundary, especially after random restoration and before any actor draws.",
-    "Tests retain real playback, explicit draw, player HUD update, pause admission and cancellation. Stage and camera actors are replaced so they cannot change health, random state or requests. The probe stops before suspension. A paused visit consuming input in this fixture does not prove normal attract playback can enter pause."
+    "finish_trace isolates the last active count. It omits stage and camera callbacks during release and executes the explicit draw, HUD and decisions. A separate NMI prefix stops before $4210. Neither the stage position nor actor-driven random calls are predicted. The pre-existing pause test remains an isolated control. It does not establish pause reachability in the demonstration.",
+    "Regression case. In the first Snes9x sample compare frames 18253..18255 to lastActive, terminal and leaving. The prior live RNG is 60292. The restored value 21231 is an internal intermediate, not the end-of-frame value 63719. The end clears both task words and starts brightness at 14. fade_trace follows 31 task visits, reducing brightness once every two. Frame 18283 has zero, 18285 has forced blank $80. The foreground thread's subsequent menu choice is outside the helper.",
+    "On entry the independent attribute store at $81:8195 combines $22 and the facing mask $40. Starting with the observed new gauges (0,4), the HUD clamps $A0 to $20 at $80:D85C, clears the dirty flag at $80:D8A2 and leaves gauges (2,6). Together these account for the visible differences between the first player boundary and the sample at frame 8668. These publishers are probed independently of the cartridge accesses."
   ]
 }

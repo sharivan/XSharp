@@ -1,0 +1,496 @@
+{
+  "id": "x3-shared-03b3ad",
+  "game": "X3",
+  "title": "Stage 0D first trigger, scripted crossing and release of both holds",
+  "summary": "$03:B3AD (headerless file offset $01B3AD). The fixed $0CC8 record uses mode $10 after stage 0D placement #9, type 1 ID $30 parameter two. $03:C11D supplies X=1600 and $04:D24B requests player X=1664. $04:DC97 publishes the owner. At $03:B38E the owner waits for player action $66 step eight. The palette setup recorded in x3-shared-03ba9d already advanced +$02 by two before this movement setup. DBR $06, binary arithmetic, D=$0CC8, M8/X8 between dispatches.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-30.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03ba9d.md",
+    "docs/parity/native-code/x3/x3-shared-03b23b.md",
+    "docs/parity/native-code/x3/x3-shared-04dcc5.md",
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "tools/parity/test_x3_maoh_exit.py"
+  ],
+  "blocks": [
+    {
+      "at": "03B373",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the dispatch from x3-shared-03bb11 to verify the other table words.",
+      "notes": {
+        "03B373": "Even byte offset. The two runs at offsets two and ten read the same routine.",
+        "03B375": "Program bank $03. Offset $14 is a separate landing handler."
+      }
+    },
+    {
+      "at": "03B3AD",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Enter at the camera edge, 151 pixels below its top.",
+      "notes": {
+        "03B3B2": "Replace integer X only, retaining the fraction at +$04.",
+        "03B3B8": "Word sum with explicit carry clear. Integer Y at +$08.",
+        "03B3C0": "Set velocity +376/256 px per visit.",
+        "03B3C2": "No initial vertical speed.",
+        "03B3C7": "Gravity 64/256 px per visit squared.",
+        "03B3CD": "Select $5C and submit through $BB04. The first integration is a later visit."
+      }
+    },
+    {
+      "at": "03B3D0",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Offsets $02 and $0A compare before moving.",
+      "notes": {
+        "03B3D2": "First target from the marker. Second target comes from $B436.",
+        "03B3D6": "BPL follows bit 15 of target minus X modulo 65536. Equality still moves.",
+        "03B3D8": "After passing the target, restore the integer word. The fractional byte is untouched.",
+        "03B3DC": "Advance to $04 or $0C.",
+        "03B3E2": "Submit selector $50."
+      }
+    },
+    {
+      "at": "03B3E5",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Integrate then resolve the new position.",
+      "notes": {
+        "03B3E5": "Still in M16 from the comparison.",
+        "03B3E7": "Integrate the stored horizontal and vertical words.",
+        "03B3EB": "Refresh stage contacts with the owner descriptor.",
+        "03B3F3": "Immediate BIT tests support. Clear Z continues the current script."
+      }
+    },
+    {
+      "at": "03B3F8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Leave the run on loss of support.",
+      "notes": {
+        "03B3FA": "Record the originating step. The landing writes a constant four regardless of this copy.",
+        "03B3FE": "Enter substep $14.",
+        "03B402": "Select $51."
+      }
+    },
+    {
+      "at": "03B405",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Offset $04 starts dialogue once.",
+      "notes": {
+        "03B407": "Clear bit 6 of player +$69.",
+        "03B40A": "Advance to $06 before attempting the request.",
+        "03B410": "The regular dialogue factory receives $4F. No branch tests allocation success.",
+        "03B416": "$BAD1 waits on $1F3F bit 7. $BAEE advances the step and uses this selector when clear.",
+        "03B41A": "Install $87 during the wait."
+      }
+    },
+    {
+      "at": "03B41D",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Offset $08 sets up the second run.",
+      "notes": {
+        "03B41D": "Advance to $0A, sharing $B3D0.",
+        "03B426": "Restore +376 and clear vertical speed.",
+        "03B432": "Carry clear. Add 200 to current camera left.",
+        "03B436": "Replace the old marker target. $B438 continues in M16, setting +$3C=60 and selector $5C."
+      }
+    },
+    {
+      "at": "03B4B7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $10 checks the previous submission after horizontal movement.",
+      "notes": {
+        "03B4B7": "Velocity is +$0375 after the terminal marker at $B49C.",
+        "03B4BB": "Low byte of the previous submission status.",
+        "03B4BF": "Nonzero refreshes the script and visibility."
+      }
+    },
+    {
+      "at": "03B4C2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No previous submission.",
+      "notes": {
+        "03B4C2": "Even this visit already integrated once. Advance to $12 without another submission."
+      }
+    },
+    {
+      "at": "03B4CA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Offset $12 completes on the pass after the visibility test.",
+      "notes": {
+        "03B4CA": "$B4C7 has decremented $1F45. Remove the companion hold from $1F4F.",
+        "03B4CD": "Refresh the selected weapon palette only when $0A0B is nonzero.",
+        "03B4D0": "The standard path posts $80 at player +$A3 and decrements $1F4F again. A set bit 6 at $0CD3 selects the shared alternate branch.",
+        "03B4D4": "Clear only the activity byte of the fixed record.",
+        "03B4D8": "Set the completed bit without replacing other flags. Z reflects the old bit.",
+        "03B4DB": "Word then byte mode again, without another data access.",
+        "03B4DF": "Return before the same pass reaches the player."
+      }
+    },
+    {
+      "at": "03B4E0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Offset $14 is the airborne detour.",
+      "notes": {
+        "03B4E0": "Apply the shared downward limit before gravity.",
+        "03B4E3": "Integrate with acceleration.",
+        "03B4E7": "Test the new floor in this visit.",
+        "03B4F1": "Without support, update and submit the current script."
+      }
+    },
+    {
+      "at": "03B4F4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Land into the dialogue step.",
+      "notes": {
+        "03B4F6": "Always select four. The earlier saved +$03 is not restored here.",
+        "03B4FD": "Resume horizontal speed and clear the vertical word.",
+        "03B505": "Display $5C before dispatching step four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset at $03:B378. Tested sequence 00,02,14,04,06,08,0A,0C,0E,10,12.",
+      "refs": [
+        "03B373",
+        "03B3DC",
+        "03B3FE",
+        "03B40A",
+        "03B41D",
+        "03B4C2",
+        "03B4F6"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Copy of the phase that lost support.",
+      "refs": [
+        "03B3FA"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer owner X. Initial camera left, then compared before movement.",
+      "refs": [
+        "03B3B2",
+        "03B3D4",
+        "03B3D8"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer owner Y starts below camera top.",
+      "refs": [
+        "03B3BB"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Integer target X. Replaced before the second run.",
+      "refs": [
+        "03B3D2",
+        "03B436"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Cached submission status, tested for zero.",
+      "refs": [
+        "03B4BB"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in subpixels, 256 per pixel.",
+      "refs": [
+        "03B3C0",
+        "03B426",
+        "03B4FD"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed, positive up.",
+      "refs": [
+        "03B3C2",
+        "03B428",
+        "03B4FF"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity word.",
+      "refs": [
+        "03B3C7",
+        "03B42D"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Support in bit 2.",
+      "refs": [
+        "03B3EF",
+        "03B4EB"
+      ]
+    },
+    {
+      "base": "Fixed D",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Selector for dialogue exit.",
+      "refs": [
+        "03B416"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Stacked holds from the player request, fixed actor and dialogue window.",
+      "refs": [
+        "03B4CA",
+        "03B4D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Bit zero routes later trigger calls to the patch before comparing player X.",
+      "refs": [
+        "03B4D8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B37A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B3D0",
+      "use": "03B375",
+      "meaning": "First run."
+    },
+    {
+      "at": "03B37C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B405",
+      "use": "03B375",
+      "meaning": "Start dialogue."
+    },
+    {
+      "at": "03B37E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B375",
+      "meaning": "Wait for dialogue."
+    },
+    {
+      "at": "03B380",
+      "width": 2,
+      "bank": "03",
+      "target": "03B41D",
+      "use": "03B375",
+      "meaning": "Prepare second run."
+    },
+    {
+      "at": "03B382",
+      "width": 2,
+      "bank": "03",
+      "target": "03B3D0",
+      "use": "03B375",
+      "meaning": "Second run."
+    },
+    {
+      "at": "03B38C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4E0",
+      "use": "03B375",
+      "meaning": "Airborne."
+    },
+    {
+      "at": "03B3CE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B3CD",
+      "meaning": "Select entering pose."
+    },
+    {
+      "at": "03B3E3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B3E2",
+      "meaning": "Select arrival pose."
+    },
+    {
+      "at": "03B3E8",
+      "width": 3,
+      "target": "02D78E",
+      "use": "03B3E7",
+      "meaning": "Stored velocity."
+    },
+    {
+      "at": "03B3EC",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B3EB",
+      "meaning": "Resolve contacts."
+    },
+    {
+      "at": "03B3F6",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B3F5",
+      "meaning": "Continue grounded."
+    },
+    {
+      "at": "03B403",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B402",
+      "meaning": "Select falling pose."
+    },
+    {
+      "at": "03B411",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03B410",
+      "meaning": "Request $4F."
+    },
+    {
+      "at": "03B41B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B41A",
+      "meaning": "Dialogue pose."
+    },
+    {
+      "at": "03B4B8",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "03B4B7",
+      "meaning": "Horizontal travel."
+    },
+    {
+      "at": "03B4C0",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B4BF",
+      "meaning": "Continue submitting."
+    },
+    {
+      "at": "03B4CE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB88",
+      "use": "03B4CD",
+      "meaning": "Weapon palette."
+    },
+    {
+      "at": "03B4D1",
+      "width": 3,
+      "target": "04D169",
+      "use": "03B4D0",
+      "meaning": "Release the second hold."
+    },
+    {
+      "at": "03B4E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03B4E0",
+      "meaning": "Limit vertical speed."
+    },
+    {
+      "at": "03B4E4",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03B4E3",
+      "meaning": "Accelerated movement."
+    },
+    {
+      "at": "03B4E8",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B4E7",
+      "meaning": "Resolve contacts."
+    },
+    {
+      "at": "03B4F2",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B4F1",
+      "meaning": "Continue falling."
+    },
+    {
+      "at": "03B506",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B505",
+      "meaning": "Select landing pose."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank03_successors admits #9 by column, fixes the camera at (1536,3584), supplies the player at (1600,3759) and runs the effect pass. Visit 0 is the next $00:D957 pass. The player reaches $66/$08 at X=1663 on t45. The fixed record reacts on t46, falls at t72 and reaches support at t82 at (1588,3751), short of target 1600. Dialogue starts t83. With held bit 7 in the text job only, it receives 165 grants during t175..339. The window clears t390. This measures supplied actor and scheduler visits, without hardware or a route into the room.",
+    "Second run. The target becomes 1736 on t392. Arrival at t494 starts the 60-visit wait. A blade request follows at t561 and $02:C400 at t570. Horizontal exit starts t598. The final move at t625 reaches X=1829. At t626 $1F4F falls from two to one and then zero, the owner clears, $1FE0 bit zero sets and the player consumes its request in the same pass. Separate controls exercise full dialogue capacity, equality, wrapping subtraction and a synthetic stale $0CD3 bit 6.",
+    "Width check. The x3-pool-f527-30 listing labels $03:C130 with X16. The path through $04:DC97 returns with M8/X8 at $03:C130 and $03:C134. The prior-completion and alternate paths arrive at $03:C134 with M8/X16 and M16/X16 respectively. Instruction boundaries at the long call and jump are unchanged. A blocked movement request at $0A7D bit 4 can still create the owner without the player request. Its recovery is unproven.",
+    "XSharp. The reviewed 13.xlevel retains both type-one $30 records in events/native.json. Neither coordinate has an entity in entities/entities.json. The LevelEntityLoader event pass skips type one, and the ROM compatibility path has a separate X2 $3B exception. Preserve the family distinction from the type-three $30 Hell Crusher registration. This checks metadata and source, without running a managed level."
+  ]
+}

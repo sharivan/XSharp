@@ -1,6 +1,6 @@
 # X1 — Respawn marker admission, side test and retirement
 
-X1 USA 1.0, header revision $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The type 2 ID $0B word at $80:F5C6 selects the $80:F62D veneer and the 78-byte handler at $81:FF12. This entry differs from the documented USA Rev 1 address $81:FF22. Checkpoint progression is checked only on the first dispatch of a slot. An admitted marker then tests the player coordinate before the camera margin. The placement comparison matched all 20 records across the 13 base stage streams, their packaged native events and exported markers. Decimal stages 0 through 10 have markers. Stages 11 and 12 have none. Nineteen test player X strictly greater than the marker. The exception is stage 4 at (4192, 544), whose $C1 parameter accepts integer player Y at or below the numeric threshold of 544, including equality.
+X1 USA 1.0, header revision $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The type 2 ID $0B word at $80:F5C6 selects the $80:F62D veneer and the 78-byte handler at $81:FF12. This entry differs from the documented USA Rev 1 address $81:FF22. Checkpoint progression is checked only on the first dispatch of a slot. An admitted marker then tests the player coordinate before the camera margin. The placement comparison matched all 20 records across the 13 base stage streams, their packaged native events and exported markers. Decimal stages 0 through 10 have markers. Stages 11 and 12 have none. Nineteen test player X strictly greater than the marker. The exception is stage 4 at (4192, 544), whose $C1 parameter accepts integer player Y at or below the numeric threshold of 544, including equality. In the first stage 03 demonstration the candidate at $85:8E9F (file $028E9F, index 152) is admitted, retires on a camera retreat and is admitted again. Only the second approach advances checkpoint zero to one. The earlier file record at $85:8D55 is candidate two in a different vertical band.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -15,7 +15,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$08 | 2 | Little-endian marker Y in integer pixels. Both the vertical-side comparison and the camera check use this word. | `80:DD7E`, `80:DD84`, `81:FF3A`, `82:8080` |
 | Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$0A | 1 | Type 2 event ID $0B, doubled to select directory word offset $16. | `80:DD8A`, `80:D3BD`, `80:D3BF`, `80:D3C1` |
 | Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$0B | 1 | Source parameter. Bits 0..5 select the respawn point. Bit 6 selects Y. Bit 7 chooses player <= marker when set and player > marker when clear. Only the axis is separately latched. | `80:DD90`, `81:FF18`, `81:FF1A`, `81:FF29`, `81:FF44`, `81:FF46`, `81:FF4A`, `81:FF4C` |
-| Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$0C | 2 | Little-endian offset of the placement reservation in bank $7E. Zero bypasses external rearming. The link bytes themselves survive slot release. | `80:DDA7`, `82:838B`, `82:838D`, `82:8394` |
+| Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$0C | 2 | Little-endian offset of the placement reservation in bank $7E. Zero bypasses external rearming. The link bytes themselves survive slot release. Index 152 uses $FCFA. The adjacent earlier column records at indices 148 and 151 link through $FCE6 and $FCF5. | `80:DDA7`, `82:838B`, `82:838D`, `82:8394` |
 | Event direct page D = $1D08 + $10 * slot, 0 through 15 | +$0E | 2 | Final pair of bytes cleared on every retirement path. No reads of this pair occur in the marker handler. | `82:839E` |
 | Low WRAM | $1F81 | 1 | Current checkpoint index. First visit rejects points at or below this byte. An already initialized marker can write a lower point if progression changes independently while it waits. | `81:FF1C`, `81:FF1F`, `81:FF21`, `81:FF4E` |
 | Low WRAM | $0BAD | 2 | Player integer X word, read as the right-hand operand of an unsigned comparison. Fractional X is ignored. | `81:FF35` |
@@ -131,7 +131,7 @@ Test the accepted side. SEP and LDA preserve the unsigned comparison carry. This
 81:FF48   8   8   BNE $81:FF55      ; A mismatch goes to camera retention. Bit 7 clear accepts player > marker. Bit 7 set accepts player <= marker.
 81:FF4A   8   8   LDA $0B           ; Reload the current parameter on the accepted side.
 81:FF4C   8   8   AND #$3F          ; Discard both control bits.
-81:FF4E   8   8   STA $1F81         ; Write the respawn index directly. There is no second comparison with $1F81 here.
+81:FF4E   8   8   STA $1F81         ; Write the respawn index directly. There is no second comparison with $1F81 here. The stage 03 demonstration reaches this store with player X=8018, marker X=8016 and current checkpoint zero.
 81:FF51   8   8   JML $828387       ; Release immediately after the write, before any camera test.
 ```
 
@@ -250,10 +250,15 @@ Placement copy after successful allocation. X is the 16-bit slot address, DB is 
 - `tools/parity/test_native_event_handlers.py`
 - `XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel`
+- `tools/parity/test_x1_attract_edges.py`
+- `tools/parity/native_attract_inputs.py`
+- `docs/parity/native-code/x1/x1-shared-80e3df.md`
 
 ## Open questions
 
 - XSharp routes matched markers through LevelEntityLoader and CheckpointTriggerOnce. Its OnThink checks current progression on every update. Native code checks it only when +$01 is zero. A stale marker could theoretically write an older index in the ROM. No recorded instance of that ordering is claimed.
 - All 13 stage streams were read via the bank $85 word directory at $85:82C2. The parameters are $01 nine times, $02 eight times and $03, $04 and $C1 once each. No placed marker in these streams exercises past-Y or at-or-before-X. Their semantics follow from the instructions.
 - The stage 1 records at $85:8697 and $85:869E share X = 4160 and point 1 but have different Y coordinates, 432 and 600. The X-side comparison ignores Y, while activation and retention can distinguish the two. Simultaneous residency was not tested.
-- The placement path uses the first free record at $82:8307 through $82:82AC. Actual camera scans, pool pressure, timing of respawns and reachability during play were not measured. Releasing the linked flag permits a future scan without guaranteeing another activation.
+- The placement path uses the first free record. checkpoint_trace in test_x1_attract_edges.py executes the real column scans for preceding indices 148 and 151 before 152. These occupy slots $1D08 and $1D18, leaving $1D28 for $0B. The test supplies sampled camera and player positions and runs ordinary passes. Other placements and intermediate motion are not reconstructed. The second marker at (4864,2666) is a separate artificial crossing from checkpoint one.
+- Regression case. In the first Snes9x sample the right-edge step 7739 to 7745 at frame 13716 sets $7E:FCFA. The next event pass initializes the slot. At frames 14006 and 14007 camera X falls from 7698 to 7695. The marker passes from +318 to +321, freeing its reservation without a checkpoint write. A separate boundary test retains +319 and releases +320.
+- The next approach from camera 7742 to 7744 at frame 14602 claims the same address, with initialization on the next visit. The observed player coordinates (8014,1359) then (8018,1359) at frames 14677..14678 straddle the strict threshold. The equality control at X=8016 retains the slot. X=8017 writes one and frees it. The playback header retains the original checkpoint zero even after the live checkpoint changes.

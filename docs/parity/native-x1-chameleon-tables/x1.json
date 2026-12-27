@@ -1,0 +1,914 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "ranges": [
+    {
+      "kind": "poseSelector",
+      "fileOffset": "03471F",
+      "address": "86:C71F",
+      "length": 50,
+      "sha256": "d86dfd818ff1b1e45407c69ab232082244c97055d725352c7be1f11f3a005642"
+    },
+    {
+      "kind": "body",
+      "fileOffset": "034751",
+      "address": "86:C751",
+      "length": 32,
+      "sha256": "cff91a03a649954420a679ce38b0919713dbe7c574be270c744b9906a21433fc"
+    },
+    {
+      "kind": "terrain",
+      "fileOffset": "034776",
+      "address": "86:C776",
+      "length": 5,
+      "sha256": "d16a2ed96112847ed4f61216a23e940dcd50e6e79adb818f3176c6900cf8e275"
+    },
+    {
+      "kind": "tongue",
+      "fileOffset": "03477B",
+      "address": "86:C77B",
+      "length": 36,
+      "sha256": "a6067755ecd4ef705afb2740ef35e49f15d98b8e43a51a1dbacb126fc81a1443"
+    }
+  ],
+  "hdmaRanges": [
+    {
+      "kind": "indirectRequest",
+      "fileOffset": "0347AF",
+      "address": "86:C7AF",
+      "length": 126,
+      "sha256": "8dc5910435aae9228bd6a68abf2b1a0afb86d49bda9b42c9704fe814620a7e6c"
+    }
+  ],
+  "cpuBytes": 123,
+  "rooms": [
+    {
+      "stage": "02",
+      "marker": 74,
+      "address": "85:8A03",
+      "fileOffset": "028A03",
+      "x": 8144,
+      "y": 320,
+      "camera": [
+        7936,
+        256
+      ],
+      "player": [
+        7992,
+        399
+      ],
+      "layerY": 512,
+      "changes": [
+        {
+          "visit": 1,
+          "phase": 0,
+          "step": 1,
+          "timer": 59,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 60,
+          "phase": 2,
+          "step": 0,
+          "timer": 30,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 90,
+          "phase": 2,
+          "step": 2,
+          "timer": 60,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 150,
+          "phase": 2,
+          "step": 4,
+          "timer": 90,
+          "y": 350,
+          "hp": 0
+        },
+        {
+          "visit": 240,
+          "phase": 2,
+          "step": 6,
+          "timer": 0,
+          "y": 350,
+          "hp": 0
+        },
+        {
+          "visit": 263,
+          "phase": 2,
+          "step": 8,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 279,
+          "phase": 2,
+          "step": 10,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 451,
+          "phase": 2,
+          "step": 12,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 514,
+          "phase": 2,
+          "step": 14,
+          "timer": 63,
+          "y": 414,
+          "hp": 32
+        },
+        {
+          "visit": 531,
+          "phase": 4,
+          "step": 0,
+          "timer": 29,
+          "y": 414,
+          "hp": 32
+        }
+      ],
+      "firstHP": 452,
+      "lastHP": 514,
+      "firstScan": 532,
+      "updates": 472,
+      "publishedStarts": [
+        "86:C7AF",
+        "86:C7B1",
+        "86:C7B3",
+        "86:C7B5",
+        "86:C7B7",
+        "86:C7B9",
+        "86:C7BB",
+        "86:C7BD",
+        "86:C7BF",
+        "86:C7C1",
+        "86:C7C3",
+        "86:C7C5",
+        "86:C7C7",
+        "86:C7C9",
+        "86:C7CB",
+        "86:C7CD",
+        "86:C7CF",
+        "86:C7D1",
+        "86:C7D3",
+        "86:C7D5",
+        "86:C7D7",
+        "86:C7D9",
+        "86:C7DB",
+        "86:C7DD",
+        "86:C7DF",
+        "86:C7E1",
+        "86:C7E3",
+        "86:C7E5",
+        "86:C7E7",
+        "86:C7E9",
+        "86:C7EB",
+        "86:C7ED"
+      ],
+      "terrainReaders": {
+        "86:C776": [
+          "84:9202",
+          "84:9215",
+          "84:922C",
+          "84:9266",
+          "84:927F",
+          "84:9296",
+          "84:92BB"
+        ],
+        "86:C777": [
+          "84:91F9",
+          "84:925D",
+          "84:92D5",
+          "84:92E1",
+          "84:92F5"
+        ],
+        "86:C778": [
+          "84:9220",
+          "84:9237",
+          "84:928A",
+          "84:92A1",
+          "84:92CA"
+        ],
+        "86:C779": [
+          "84:91FD",
+          "84:9261",
+          "84:92E5",
+          "84:92F9"
+        ],
+        "86:C77A": [
+          "84:92E9",
+          "84:92FD"
+        ]
+      }
+    },
+    {
+      "stage": "0B",
+      "marker": 23,
+      "address": "85:A36D",
+      "fileOffset": "02A36D",
+      "x": 976,
+      "y": 320,
+      "camera": [
+        768,
+        256
+      ],
+      "player": [
+        824,
+        399
+      ],
+      "layerY": 256,
+      "changes": [
+        {
+          "visit": 1,
+          "phase": 0,
+          "step": 1,
+          "timer": 59,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 60,
+          "phase": 2,
+          "step": 0,
+          "timer": 30,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 90,
+          "phase": 2,
+          "step": 2,
+          "timer": 60,
+          "y": 320,
+          "hp": 0
+        },
+        {
+          "visit": 150,
+          "phase": 2,
+          "step": 4,
+          "timer": 90,
+          "y": 350,
+          "hp": 0
+        },
+        {
+          "visit": 240,
+          "phase": 2,
+          "step": 6,
+          "timer": 0,
+          "y": 350,
+          "hp": 0
+        },
+        {
+          "visit": 263,
+          "phase": 2,
+          "step": 8,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 279,
+          "phase": 2,
+          "step": 10,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 451,
+          "phase": 2,
+          "step": 12,
+          "timer": 0,
+          "y": 414,
+          "hp": 0
+        },
+        {
+          "visit": 514,
+          "phase": 2,
+          "step": 14,
+          "timer": 63,
+          "y": 414,
+          "hp": 32
+        },
+        {
+          "visit": 531,
+          "phase": 4,
+          "step": 0,
+          "timer": 29,
+          "y": 414,
+          "hp": 32
+        }
+      ],
+      "firstHP": 452,
+      "lastHP": 514,
+      "firstScan": 532,
+      "updates": 472,
+      "publishedStarts": [
+        "86:C7AF",
+        "86:C7B1",
+        "86:C7B3",
+        "86:C7B5",
+        "86:C7B7",
+        "86:C7B9",
+        "86:C7BB",
+        "86:C7BD",
+        "86:C7BF",
+        "86:C7C1",
+        "86:C7C3",
+        "86:C7C5",
+        "86:C7C7",
+        "86:C7C9",
+        "86:C7CB",
+        "86:C7CD",
+        "86:C7CF",
+        "86:C7D1",
+        "86:C7D3",
+        "86:C7D5",
+        "86:C7D7",
+        "86:C7D9",
+        "86:C7DB",
+        "86:C7DD",
+        "86:C7DF",
+        "86:C7E1",
+        "86:C7E3",
+        "86:C7E5",
+        "86:C7E7",
+        "86:C7E9",
+        "86:C7EB",
+        "86:C7ED"
+      ],
+      "terrainReaders": {
+        "86:C776": [
+          "84:9202",
+          "84:9215",
+          "84:922C",
+          "84:9266",
+          "84:927F",
+          "84:9296",
+          "84:92BB"
+        ],
+        "86:C777": [
+          "84:91F9",
+          "84:925D",
+          "84:92D5",
+          "84:92E1",
+          "84:92F5"
+        ],
+        "86:C778": [
+          "84:9220",
+          "84:9237",
+          "84:928A",
+          "84:92A1",
+          "84:92CA"
+        ],
+        "86:C779": [
+          "84:91FD",
+          "84:9261",
+          "84:92E5",
+          "84:92F9"
+        ],
+        "86:C77A": [
+          "84:92E9",
+          "84:92FD"
+        ]
+      }
+    }
+  ],
+  "poses": [
+    {
+      "pose": 0,
+      "selector": 0,
+      "scriptRow": "AF:B477",
+      "read": "86:C71F",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 1,
+      "selector": 0,
+      "scriptRow": "AF:B47A",
+      "read": "86:C720",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 2,
+      "selector": 0,
+      "scriptRow": "AF:B47D",
+      "read": "86:C721",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 3,
+      "selector": 1,
+      "scriptRow": "AF:B485",
+      "read": "86:C722",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 4,
+      "selector": 2,
+      "scriptRow": "AF:B48D",
+      "read": "86:C723",
+      "descriptor": "86:C755"
+    },
+    {
+      "pose": 5,
+      "selector": 2,
+      "scriptRow": "AF:B490",
+      "read": "86:C724",
+      "descriptor": "86:C755"
+    },
+    {
+      "pose": 6,
+      "selector": 3,
+      "scriptRow": "AF:B49B",
+      "read": "86:C725",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 7,
+      "selector": 3,
+      "scriptRow": "AF:B49E",
+      "read": "86:C726",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 8,
+      "selector": 3,
+      "scriptRow": "AF:B4A1",
+      "read": "86:C727",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 9,
+      "selector": 3,
+      "scriptRow": "AF:B4A4",
+      "read": "86:C728",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 10,
+      "selector": 4,
+      "scriptRow": "AF:B4AF",
+      "read": "86:C729",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 11,
+      "selector": 4,
+      "scriptRow": "AF:B4B2",
+      "read": "86:C72A",
+      "descriptor": "86:C761"
+    },
+    {
+      "pose": 12,
+      "selector": 4,
+      "scriptRow": "AF:B4B5",
+      "read": "86:C72B",
+      "descriptor": "86:C765"
+    },
+    {
+      "pose": 13,
+      "selector": 4,
+      "scriptRow": "AF:B4BE",
+      "read": "86:C72C",
+      "descriptor": "86:C769"
+    },
+    {
+      "pose": 14,
+      "selector": 4,
+      "scriptRow": "AF:B4C1",
+      "read": "86:C72D",
+      "descriptor": "86:C76D"
+    },
+    {
+      "pose": 15,
+      "selector": 5,
+      "scriptRow": "AF:B4D2",
+      "read": "86:C72E",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 16,
+      "selector": 5,
+      "scriptRow": "AF:B4D5",
+      "read": "86:C72F",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 17,
+      "selector": 5,
+      "scriptRow": "AF:B4E1",
+      "read": "86:C730",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 18,
+      "selector": 5,
+      "scriptRow": "AF:B4E7",
+      "read": "86:C731",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 19,
+      "selector": 5,
+      "scriptRow": "AF:B4F0",
+      "read": "86:C732",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 20,
+      "selector": 5,
+      "scriptRow": "AF:B4F3",
+      "read": "86:C733",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 21,
+      "selector": 5,
+      "scriptRow": "AF:B4F6",
+      "read": "86:C734",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 22,
+      "selector": 7,
+      "scriptRow": "AF:B527",
+      "read": "86:C735",
+      "descriptor": "86:C755"
+    },
+    {
+      "pose": 23,
+      "selector": 7,
+      "scriptRow": "AF:B52A",
+      "read": "86:C736",
+      "descriptor": "86:C755"
+    },
+    {
+      "pose": 24,
+      "selector": 8,
+      "scriptRow": "AF:B54D",
+      "read": "86:C737",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 25,
+      "selector": 8,
+      "scriptRow": "AF:B54A",
+      "read": "86:C738",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 26,
+      "selector": 8,
+      "scriptRow": "AF:B553",
+      "read": "86:C739",
+      "descriptor": "86:C759"
+    },
+    {
+      "pose": 27,
+      "selector": 8,
+      "scriptRow": "AF:B556",
+      "read": "86:C73A",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 28,
+      "selector": 8,
+      "scriptRow": "AF:B559",
+      "read": "86:C73B",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 29,
+      "selector": 8,
+      "scriptRow": "AF:B55C",
+      "read": "86:C73C",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 30,
+      "selector": 9,
+      "scriptRow": "AF:B567",
+      "read": "86:C73D",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 31,
+      "selector": 10,
+      "scriptRow": "AF:B56C",
+      "read": "86:C73E",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 32,
+      "selector": 11,
+      "scriptRow": "AF:B571",
+      "read": "86:C73F",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 33,
+      "selector": 12,
+      "scriptRow": "AF:B576",
+      "read": "86:C740",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 34,
+      "selector": 12,
+      "scriptRow": "AF:B579",
+      "read": "86:C741",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 35,
+      "selector": 12,
+      "scriptRow": "AF:B57C",
+      "read": "86:C742",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 36,
+      "selector": 12,
+      "scriptRow": "AF:B57F",
+      "read": "86:C743",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 37,
+      "selector": 12,
+      "scriptRow": "AF:B582",
+      "read": "86:C744",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 38,
+      "selector": 12,
+      "scriptRow": "AF:B585",
+      "read": "86:C745",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 39,
+      "selector": 13,
+      "scriptRow": "AF:B5A5",
+      "read": "86:C746",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 40,
+      "selector": 13,
+      "scriptRow": "AF:B5A8",
+      "read": "86:C747",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 41,
+      "selector": 14,
+      "scriptRow": "AF:B5C8",
+      "read": "86:C748",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 42,
+      "selector": 14,
+      "scriptRow": "AF:B5CB",
+      "read": "86:C749",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 43,
+      "selector": 15,
+      "scriptRow": "AF:B5E8",
+      "read": "86:C74A",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 44,
+      "selector": 15,
+      "scriptRow": "AF:B5EB",
+      "read": "86:C74B",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 45,
+      "selector": 15,
+      "scriptRow": "AF:B5EE",
+      "read": "86:C74C",
+      "descriptor": "86:C75D"
+    },
+    {
+      "pose": 46,
+      "selector": 16,
+      "scriptRow": "AF:B602",
+      "read": "86:C74D",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 47,
+      "selector": 17,
+      "scriptRow": "AF:B60D",
+      "read": "86:C74E",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 48,
+      "selector": 19,
+      "scriptRow": "AF:B623",
+      "read": "86:C74F",
+      "descriptor": "86:C751"
+    },
+    {
+      "pose": 49,
+      "selector": 20,
+      "scriptRow": "AF:B628",
+      "read": "86:C750",
+      "descriptor": "86:C751"
+    }
+  ],
+  "tongue": [
+    {
+      "aim": 0,
+      "selector": 7,
+      "rows": [
+        {
+          "visit": 18,
+          "marker": 1,
+          "descriptor": "86:C77B"
+        },
+        {
+          "visit": 19,
+          "marker": 1,
+          "descriptor": "86:C77B"
+        },
+        {
+          "visit": 20,
+          "marker": 1,
+          "descriptor": "86:C77B"
+        },
+        {
+          "visit": 21,
+          "marker": 1,
+          "descriptor": "86:C77B"
+        }
+      ]
+    },
+    {
+      "aim": 1,
+      "selector": 12,
+      "rows": [
+        {
+          "visit": 9,
+          "marker": 1,
+          "descriptor": "86:C77F"
+        },
+        {
+          "visit": 10,
+          "marker": 1,
+          "descriptor": "86:C77F"
+        },
+        {
+          "visit": 11,
+          "marker": 2,
+          "descriptor": "86:C783"
+        },
+        {
+          "visit": 12,
+          "marker": 2,
+          "descriptor": "86:C783"
+        },
+        {
+          "visit": 13,
+          "marker": 2,
+          "descriptor": "86:C783"
+        },
+        {
+          "visit": 14,
+          "marker": 2,
+          "descriptor": "86:C783"
+        }
+      ]
+    },
+    {
+      "aim": 2,
+      "selector": 13,
+      "rows": [
+        {
+          "visit": 9,
+          "marker": 3,
+          "descriptor": "86:C787"
+        },
+        {
+          "visit": 10,
+          "marker": 3,
+          "descriptor": "86:C787"
+        },
+        {
+          "visit": 11,
+          "marker": 4,
+          "descriptor": "86:C78B"
+        },
+        {
+          "visit": 12,
+          "marker": 4,
+          "descriptor": "86:C78B"
+        },
+        {
+          "visit": 13,
+          "marker": 4,
+          "descriptor": "86:C78B"
+        },
+        {
+          "visit": 14,
+          "marker": 4,
+          "descriptor": "86:C78B"
+        }
+      ]
+    },
+    {
+      "aim": 3,
+      "selector": 14,
+      "rows": [
+        {
+          "visit": 9,
+          "marker": 5,
+          "descriptor": "86:C78F"
+        },
+        {
+          "visit": 10,
+          "marker": 5,
+          "descriptor": "86:C78F"
+        },
+        {
+          "visit": 11,
+          "marker": 6,
+          "descriptor": "86:C793"
+        },
+        {
+          "visit": 12,
+          "marker": 6,
+          "descriptor": "86:C793"
+        },
+        {
+          "visit": 13,
+          "marker": 6,
+          "descriptor": "86:C793"
+        },
+        {
+          "visit": 14,
+          "marker": 6,
+          "descriptor": "86:C793"
+        }
+      ]
+    },
+    {
+      "aim": 4,
+      "selector": 15,
+      "rows": [
+        {
+          "visit": 9,
+          "marker": 7,
+          "descriptor": "86:C797"
+        },
+        {
+          "visit": 10,
+          "marker": 7,
+          "descriptor": "86:C797"
+        },
+        {
+          "visit": 11,
+          "marker": 8,
+          "descriptor": "86:C79B"
+        },
+        {
+          "visit": 12,
+          "marker": 8,
+          "descriptor": "86:C79B"
+        },
+        {
+          "visit": 13,
+          "marker": 8,
+          "descriptor": "86:C79B"
+        },
+        {
+          "visit": 14,
+          "marker": 8,
+          "descriptor": "86:C79B"
+        }
+      ]
+    }
+  ]
+}

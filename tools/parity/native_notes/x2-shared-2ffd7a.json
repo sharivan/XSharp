@@ -1,0 +1,197 @@
+{
+  "id": "x2-shared-2ffd7a",
+  "title": "Type $6B palette lookup and shared descending word copy",
+  "game": "X2",
+  "summary": "Entry `$2F:FD7A` at file offset `$17FD7A` in the unheadered image. All three role-eight expiry paths call $2F:FD7A with D on the actor, DBR=$06, A8 and X8. Group g and frame f select one byte at $06:DCB0 + 8g + f for the duration. The source offset comes from the word at $06:DCA8 + 2g, plus 32f, in bank five. The copy begins at $FDB1 in word A with byte indices. PHD and PLD temporarily select D=0, allowing the absolute scratch pointer at $0010 to be used by long indirect indexed addressing. Each word writes its low byte first. X and Y then decrease by two before the sign test. PLD restores actor D and SEP restores byte A. Assigning one to $00A1 publishes the update with N/Z clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-00a409.md",
+    "docs/parity/native-code/x2/x2-shared-2ffb34.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_banks15_29.py",
+    "tools/parity/test_x2_late_successors.py"
+  ],
+  "gaps": [
+    "Normal groups zero through two consume eight consecutive delay bytes each. The final group reads only four, so the receipt stops after 28. All four base words are checked separately. With X=$9E and Y=$1E the 16 descending words span $0380..$039F, X ends at $7E and Y at $FE. The companion $FB24 call enters only $FDB1 with X=$50 and Y=$0E. It performs eight transfers, ending with X=$40 and Y=$FE. Regressions compare ordered writes against private reads for both entry contracts.",
+    "The initial frame range is established by the actor substeps, with no bounds check in the common copy. No generic engine animation is assumed to reproduce the overlapping destinations, reverse word order or dirty-byte assignment. Check concurrent updates and interrupt consumption separately. The data receipts here cover the duration bytes and address words only."
+  ],
+  "blocks": [
+    {
+      "at": "2FFD7A",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Load the hold duration and select the 32-byte source",
+      "notes": {
+        "2FFD7A": "Read the current group.",
+        "2FFD7C": "Multiply by two.",
+        "2FFD7D": "Multiply by four.",
+        "2FFD7E": "Multiply by eight.",
+        "2FFD7F": "Exclude shift carry.",
+        "2FFD80": "Add the current frame.",
+        "2FFD82": "Index the duration bytes.",
+        "2FFD83": "Read the duration.",
+        "2FFD86": "Reload the actor timer.",
+        "2FFD88": "Select source bank five.",
+        "2FFD8A": "Store it via the absolute scratch mirror.",
+        "2FFD8D": "Use 16-bit A, keeping byte indices.",
+        "2FFD8F": "Load the group and following byte.",
+        "2FFD91": "Keep the group alone.",
+        "2FFD94": "Double for word offsets.",
+        "2FFD95": "Transfer low byte to X.",
+        "2FFD96": "Read the group base.",
+        "2FFD99": "Set pointer low and high bytes.",
+        "2FFD9C": "Read the frame and following byte.",
+        "2FFD9E": "Mask off the neighbor.",
+        "2FFDA1": "Multiply by two.",
+        "2FFDA2": "Multiply by four.",
+        "2FFDA3": "Multiply by eight.",
+        "2FFDA4": "Multiply by sixteen.",
+        "2FFDA5": "Multiply by 32.",
+        "2FFDA6": "Clear carry.",
+        "2FFDA7": "Add the base as a 16-bit word.",
+        "2FFDAA": "Store the resulting source offset.",
+        "2FFDAD": "Highest destination word starts at $039E.",
+        "2FFDAF": "Highest source word starts at offset 30."
+      }
+    },
+    {
+      "at": "2FFDB1",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Copy descending words with D temporarily zero",
+      "notes": {
+        "2FFDB1": "Save actor D.",
+        "2FFDB2": "Push page zero.",
+        "2FFDB5": "Set D to zero.",
+        "2FFDB6": "Read a word through the long scratch pointer at offset Y.",
+        "2FFDB8": "Store a word in low WRAM at $0300 plus X.",
+        "2FFDBB": "Decrease X once.",
+        "2FFDBC": "Decrease X again.",
+        "2FFDBD": "Decrease Y once.",
+        "2FFDBE": "Decrease Y again and set N on underflow.",
+        "2FFDBF": "Continue while the byte is nonnegative.",
+        "2FFDC1": "Restore actor D.",
+        "2FFDC2": "Resume byte A.",
+        "2FFDC4": "Load one.",
+        "2FFDC6": "Set the palette request flag directly.",
+        "2FFDC9": "Return short with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown reloaded before the transfer.",
+      "refs": [
+        "2FFD86"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Group index for both lookups.",
+      "refs": [
+        "2FFD7A",
+        "2FFD8F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Frame for timing and address selection.",
+      "refs": [
+        "2FFD80",
+        "2FFD9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Long source pointer shared with role ten.",
+      "refs": [
+        "2FFD8A",
+        "2FFD99",
+        "2FFDA7",
+        "2FFDAA",
+        "2FFDB6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "First page of palette staging. Only two subranges are touched by these callers.",
+      "refs": [
+        "2FFDB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Publication request.",
+      "refs": [
+        "2FFDC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06DCA8",
+      "width": 2,
+      "bank": "05",
+      "target": "05FDB8",
+      "use": "2FFD96",
+      "meaning": "Group 0 source base in bank five."
+    },
+    {
+      "at": "06DCAA",
+      "width": 2,
+      "bank": "05",
+      "target": "05F7E2",
+      "use": "2FFD96",
+      "meaning": "Group 1 source base in bank five."
+    },
+    {
+      "at": "06DCAC",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8E2",
+      "use": "2FFD96",
+      "meaning": "Group 2 source base in bank five."
+    },
+    {
+      "at": "06DCAE",
+      "width": 2,
+      "bank": "05",
+      "target": "05F9E2",
+      "use": "2FFD96",
+      "meaning": "Group 3 source base in bank five."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DCA8",
+      "use": "2FFD96",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four base words, one per group."
+    },
+    {
+      "at": "06DCB0",
+      "use": "2FFD83",
+      "count": 28,
+      "stride": 1,
+      "meaning": "Three full duration groups and four reached entries of the last group."
+    }
+  ]
+}

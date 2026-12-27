@@ -6,9 +6,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | Game | Unknown bytes | Uniform runs | Bytes in runs | Runs with targets | Other intervals | Other bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 86,270 | 50 | 70,473 | 0 | 832 | 15,797 |
-| X2 | 92,161 | 80 | 65,537 | 0 | 666 | 26,624 |
-| X3 | 164,984 | 118 | 122,987 | 0 | 1,001 | 41,997 |
+| X1 | 85,986 | 50 | 70,473 | 0 | 836 | 15,513 |
+| X2 | 90,644 | 80 | 65,537 | 0 | 658 | 25,107 |
+| X3 | 163,612 | 118 | 122,987 | 0 | 983 | 40,625 |
 
 ## X1
 
@@ -24,7 +24,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `86:D6B9` | `0356B9` | 223 |  |
 | `86:BBBF` | `033BBF` | 216 |  |
 | `86:F08B` | `03708B` | 210 |  |
-| `86:CA3F` | `034A3F` | 209 |  |
 | `85:81F6` | `0281F6` | 204 |  |
 | `86:C2DA` | `0342DA` | 200 |  |
 | `86:D57D` | `03557D` | 198 |  |
@@ -36,6 +35,7 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `81:923F` | `00923F` | 170 |  |
 | `86:CD7A` | `034D7A` | 156 |  |
 | `86:C43B` | `03443B` | 154 |  |
+| `86:D024` | `035024` | 154 |  |
 
 ### Repeated bytes by value
 
@@ -54,11 +54,10 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `85:EC18` | `02EC18` | 704 |  |
 | `85:F7E2` | `02F7E2` | 640 |  |
 | `86:99A0` | `0319A0` | 508 |  |
-| `84:8994` | `020994` | 430 |  |
 | `87:DC95` | `03DC95` | 417 |  |
 | `86:A153` | `032153` | 397 |  |
 | `85:FDB8` | `02FDB8` | 384 |  |
-| `81:C489` | `00C489` | 361 |  |
+| `81:C48F` | `00C48F` | 355 |  |
 | `86:D390` | `035390` | 353 |  |
 | `86:C9E6` | `0349E6` | 336 |  |
 | `86:C069` | `034069` | 334 |  |
@@ -67,9 +66,10 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `86:D164` | `035164` | 311 |  |
 | `86:D7E3` | `0357E3` | 300 |  |
 | `80:F163` | `007163` | 282 |  |
-| `86:E165` | `036165` | 265 |  |
 | `86:ED34` | `036D34` | 260 |  |
 | `85:BE00` | `02BE00` | 256 |  |
+| `85:C780` | `02C780` | 256 |  |
+| `85:FBAE` | `02FBAE` | 256 |  |
 
 ### Repeated bytes by value
 

@@ -30,6 +30,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 
 | Storage | Little-endian bytes | Bank | Target | Used at | Interpretation |
 | --- | --- | --- | --- | --- | --- |
+| `00:FC0A` | `90 FD` | `00` | `00:FD90` | `00:D225` | Table word for ID $3E at twice the ID from $FB8E. |
+| `00:FD91` | `9A CA 01` | encoded | `01:CA9A` | `00:FD90` | Fixed long address for both the low-bank and high-bank bridge. |
 | `01:CA9F` | `A5 CA` | `01` | `01:CAA5` | `01:CA9C` | Wait or prepare. |
 | `01:CAA1` | `15 CB` | `01` | `01:CB15` | `01:CA9C` | Run both contacts and the active action. |
 | `01:CAA3` | `0C CD` | `01` | `01:CD0C` | `01:CA9C` | Final cleanup. |
@@ -61,6 +63,25 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
+
+### 00:D225
+
+PBR-relative directory at the end of the slot pass.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D225   8   8   JMP ($FB8E,X)     ; Use the doubled ID in byte X. Offset $7C picks the Overdrive Rocket entry through $FB8E.
+```
+
+### 00:FD90
+
+Program-bank bridge, M8/X8, DBR=$06 and D at the dispatched slot.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:FD90   8   8   JSL $01CA9A       ; Call the bank-one Overdrive Rocket action dispatcher without changing D.
+00:FD94   8   8   RTS               ; The long return has restored the original program bank. Return near to the slot walker. The two bridge instructions do not restore caller flags.
+```
 
 ### 01:CA9A
 
@@ -363,6 +384,7 @@ Player request at rocket launch via $01:CBBB.
 - `docs/parity/native-code/x2/x2-shared-08df21.md`
 - `docs/parity/native-code/x2/x2-shared-08dd15.md`
 - `tools/parity/test_x2_bank01_pickups.py`
+- `tools/parity/test_x2_late_effects.py`
 
 ## Open questions
 
@@ -372,3 +394,4 @@ Player request at rocket launch via $01:CBBB.
 - The launch request at $08:DD43 (file $045D43) runs after $01:CBB7 but before velocity setup. At $00:CE73 the ordinary player pass precedes the enemy pass, so the player sees the request on the following visit. It replaces action $1E with $40 and starts at substep zero, independent of any stale step byte at $0A7E. See x2-player-states, x2-shared-08df21 and x2-service-08b79a for the player dispatcher, stock reset and two timers.
 - rocket_player_samples admits only this actor, uses stage 7 foreground, camera limits $1E66=$1E68=7680 and $1E6C=4864, and sets the player to (7784,4995) with descriptor $E647 and 16 HP at boarding. Then 331 complete calls of $00:CE73 run with zero player input words, initially empty weapon slots and cleared display and command counts between calls. Visit 120 queues $C0. Visit 121 enters action $40 substep two with timer 10. Visit 131 installs substep four and timer 200. Visits 132 through 330 call $08:B79A without any shot edge, 199 calls. Visit 331 clears $1F45 and $1F4F and returns to action $1E.
 - At $08:B7EA this controlled run admits 91 slots. The first four groups of three start at visits 132, 162, 192 and 222. From 252 to 330 the fixture admits one each visit. $00:CE8F clears $1F1E for each pass. The first shot reaches the weapon pass as ID zero and initializes at (7800,4987) on 132. Weapon retirement depends on camera and terrain, so the count is specific to this controlled setup. OverdriveRocketControl.Advance publishes Launch and the host sets static invincibility and input lock at boarding. OverdriveRocket.OnThink has no equivalent consumption of Launch for the two timers and automatic weapon requests. Confirm these in full gameplay with camera events, other actors and player controls.
+- The bridge at $00:FD90 (file $007D90) and its $80 mirror both reach 01:CA9A. The two-pass test confirms the preceding slot snapshot, both return domains, unchanged D and restored stack depth. From D=$0D18, camera (7680,4864) and player (7784,4972), the first pair at +$22 and +$24 preserves the placement (7424,5040), while +$05 and +$08 become (7808,4992). Both pairs read (7808,4992) after the second visit. This checks which previous position a host collision update must compare with the current one. Neither bridge performs a collision test itself.

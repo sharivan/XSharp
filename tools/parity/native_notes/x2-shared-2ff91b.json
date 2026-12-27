@@ -1,0 +1,267 @@
+{
+  "id": "x2-shared-2ff91b",
+  "title": "Stage 05/7 role zero, three flashes per exit poll",
+  "game": "X2",
+  "summary": "Entry `$2F:F91B` at file offset `$17F91B` in the unheadered image. Type $6B role zero reaches this tail after the $2F:F917 decrement expires. Actor D is $0D18 in the fixture, DBR=$06, accumulator and indices byte-wide. The caller at $F8C3 uses the even action byte as an offset into $F8C7. After switching to action eight the next invocation reaches $F926. Its four steps repeat a pair of color-math settings three times, then keep the restored base for 90 visits. Only the expiry of that final hold samples the sign of $1F54. The handlers return short to $F8C6, which restores the outer long call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "docs/parity/native-code/x2/x2-shared-2ff991.md",
+    "docs/parity/native-code/x2/x2-shared-2ffb34.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x2_bank00_services.py",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "tools/parity/test_x2_late_successors.py"
+  ],
+  "gaps": [
+    "Count one actor visit after the $00:A28F setup. The regression runs the real stage-five checkpoint-seven phase handler before each isolated role-zero and role-six dispatch. Publication occurs on 38 and the next 120 decrements complete on 158. The $CA shadow becomes $A0 on 159 with three fixed-color components 31. After eight decrements it changes to $23, followed by three more counts. First pulses begin on 159,171,183. The final zero restores $A0 and starts the long hold. Exit polls occur on 284 and 410 while $1F54 is positive.",
+    "The scene writes $FF to $1F54 before the actor on 517, when 19 counts still remain after the update. Its earlier role-six companion already selects release on that visit. Supplying additional role-zero visits after the scene change gives the next negative poll on 536 and the release call on 537. This final extension isolates the actor and does not establish those visits occur during the next scene load.",
+    "The engine's X2 enemy registry does not supply this camera-scene role. Preserve the difference between selecting release and actually clearing the header. The tests check CPU shadows. PPU color output, interrupt timing, simultaneous role-two effects and the next scene's slot reset remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "2FF91B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the 120-count delay from $F917",
+      "notes": {
+        "2FF91B": "Prepare three pulses.",
+        "2FF91D": "Set the repeat counter.",
+        "2FF91F": "Select action offset eight.",
+        "2FF921": "Install it.",
+        "2FF923": "Reset the secondary offset.",
+        "2FF925": "Also return here while the earlier delay is nonzero."
+      }
+    },
+    {
+      "at": "2FF926",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the current even offset as a table index",
+      "notes": {
+        "2FF926": "Read the current substep.",
+        "2FF928": "Jump through the four-word table without adding another return address."
+      }
+    },
+    {
+      "at": "2FF933",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the first interval",
+      "notes": {
+        "2FF933": "Prepare eight counts.",
+        "2FF935": "Set the interval timer.",
+        "2FF937": "Select the base color-math value.",
+        "2FF939": "Store the $2131 shadow.",
+        "2FF93C": "Use full five-bit component values.",
+        "2FF93E": "Set red.",
+        "2FF941": "Set green.",
+        "2FF944": "Set blue.",
+        "2FF947": "Select the next substep.",
+        "2FF949": "Store offset two.",
+        "2FF94B": "Return before decrementing."
+      }
+    },
+    {
+      "at": "2FF94C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the three-count interval",
+      "notes": {
+        "2FF94C": "Consume one count.",
+        "2FF94E": "Skip the transition while nonzero.",
+        "2FF950": "Choose the alternate mask.",
+        "2FF952": "Store $23 in the math shadow.",
+        "2FF955": "Prepare three.",
+        "2FF957": "Reload the timer.",
+        "2FF959": "Select the repeat test.",
+        "2FF95B": "Store offset four.",
+        "2FF95D": "Return to the outer handler."
+      }
+    },
+    {
+      "at": "2FF95E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the repeat counter and start the long hold",
+      "notes": {
+        "2FF95E": "Decrement the interval.",
+        "2FF960": "Nonzero skips to the return at $F97A.",
+        "2FF962": "Consume one of the three pulses.",
+        "2FF964": "A remaining pulse requests a fresh setup on the next visit.",
+        "2FF966": "Choose the original mask.",
+        "2FF968": "Restore $A0 immediately.",
+        "2FF96B": "Reset the group size to three.",
+        "2FF96D": "Store the repeat count.",
+        "2FF96F": "Prepare 90.",
+        "2FF971": "Arm the long hold.",
+        "2FF973": "Select the exit-polling substep.",
+        "2FF975": "Write offset six.",
+        "2FF977": "Return."
+      }
+    },
+    {
+      "at": "2FF978",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare another pulse",
+      "notes": {
+        "2FF978": "Reset to offset zero.",
+        "2FF97A": "Return without installing a timer yet."
+      }
+    },
+    {
+      "at": "2FF97B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared sign only at hold expiry",
+      "notes": {
+        "2FF97B": "Consume one long-hold count.",
+        "2FF97D": "Nonzero bypasses the shared byte entirely.",
+        "2FF97F": "Load the shared signal.",
+        "2FF982": "Nonnegative restarts another group.",
+        "2FF984": "Select mode four on negative.",
+        "2FF986": "Request cleanup through $F98D on a following dispatch.",
+        "2FF988": "Reset the main action on retirement.",
+        "2FF98A": "Reset the substep on either completed hold.",
+        "2FF98C": "Return short."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer cleanup selector.",
+      "refs": [
+        "2FF986"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main action byte used by $F8C3.",
+      "refs": [
+        "2FF921",
+        "2FF988"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Repeated pulse substep.",
+      "refs": [
+        "2FF923",
+        "2FF926",
+        "2FF949",
+        "2FF95B",
+        "2FF975",
+        "2FF978",
+        "2FF98A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Duration in admitted visits.",
+      "refs": [
+        "2FF935",
+        "2FF94C",
+        "2FF957",
+        "2FF95E",
+        "2FF971",
+        "2FF97B"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining pulses in the group.",
+      "refs": [
+        "2FF91D",
+        "2FF962",
+        "2FF96D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "CGADSUB shadow.",
+      "refs": [
+        "2FF939",
+        "2FF952",
+        "2FF968"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed-color components for the base interval.",
+      "refs": [
+        "2FF93E",
+        "2FF941",
+        "2FF944"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Negative exit signal, sampled at long-hold expiry only.",
+      "refs": [
+        "2FF97F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FF92B",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF933",
+      "use": "2FF928",
+      "meaning": "Start one pulse"
+    },
+    {
+      "at": "2FF92D",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF94C",
+      "use": "2FF928",
+      "meaning": "Select the short setting"
+    },
+    {
+      "at": "2FF92F",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF95E",
+      "use": "2FF928",
+      "meaning": "Retest the pulse count"
+    },
+    {
+      "at": "2FF931",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF97B",
+      "use": "2FF928",
+      "meaning": "Wait before the exit poll"
+    }
+  ]
+}

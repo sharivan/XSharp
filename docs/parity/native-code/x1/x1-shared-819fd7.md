@@ -1,6 +1,6 @@
 # X1 — Fire Wave hold timer, synthetic Shot presses and an aliased decrement
 
-X1 USA v1.0, $81:9FD7 at headerless file offset $009FD7. Player initialization seeds four. Each eligible Fire Wave visit subtracts one and emits a Shot edge at zero, then reloads two. Releasing Shot, changing selector, nonzero charged ownership or level one suspends this local clock. Admission is separate. A temporary weapon path at $84:9DE0 can decrement the same byte for actor column eight. That column and equipped offset eight are different domains.
+X1 USA v1.0, $81:9FD7 at headerless file offset $009FD7. Player initialization seeds four. Each eligible Fire Wave visit subtracts one and emits a Shot edge at zero, then reloads two. Releasing Shot, changing selector, nonzero charged ownership or level one suspends this local clock. Admission is separate. A temporary weapon path at $84:9DE0 can decrement the same byte for actor column eight. That column and equipped offset eight are different domains. The first stage 03 demonstration provides a second test at the actual input site. In a 202-visit segment the raw playback reader and the post-player edge word differ exactly 93 times. All differences set $4000. The repeat timer continues through damage and a recovery hold. The hold pauses the separate charge timer, changing the last injected edge.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -13,7 +13,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | D = $0BA8 | +$3B | 1 | Press high byte. Set bit six on expiry. | `81:9FF7`, `81:832B` |
 | D = $0BA8 | +$78 | 1 | Repeat countdown shared with the absolute byte at $0C20. | `81:81B9`, `81:9FED`, `81:9FF3`, `84:9DE0` |
 | D = $0BA8 | +$7D | 1 | Charged ownership. | `81:9FE3`, `81:944E` |
-| D = $0BA8 | +$5B | 1 | Charge level sampled before the running player controller. | `81:9FE7` |
+| D = $0BA8 | +$5B | 1 | Charge level sampled before the running player controller. The player pass reads this before charge progression. On the final synthetic edge, level two enters and level one leaves. | `81:9FE7` |
 | D = $0BA8 | +$35 | 1 | Active count. | `81:943D`, `81:9476` |
 | D = $0BA8 | +$67 | 1 | Local active limit. | `81:943F` |
 | D = $0BA8 | +$3D | 1 | Local activation gate. | `81:9472` |
@@ -130,7 +130,7 @@ Repeat test under D = $0BA8 and M8/X8.
 81:9FF1   8   8   LDA #$02
 81:9FF3   8   8   STA $78           ; Reload two independently of the later allocation result.
 81:9FF5   8   8   LDA #$40
-81:9FF7   8   8   TSB $3B           ; OR in Shot while preserving every other edge. TSB sets Z exactly when Shot was previously clear.
+81:9FF7   8   8   TSB $3B           ; OR in Shot while preserving every other edge. TSB sets Z exactly when Shot was previously clear. The 93 observed changes all set bit six on previously clear input edges.
 81:9FF9   8   8   RTS               ; On expiry A = $40, N clear, V set from the successful BIT and C from the level compare. No B, index, width, direct-page or bank changes.
 ```
 
@@ -239,6 +239,11 @@ A different writer to the timer address in x1-pool-f6a5-05, using a receiver dir
 - `XSharpShared/Engine/Players/X1/X1BusterChargeControl.cs`
 - `XSharp/Engine/Players/X2BubbleProgram.cs`
 - `tools/parity/test_x1_control_transfers.py`
+- `tools/parity/test_x1_attract_edges.py`
+- `tools/parity/native_attract_inputs.py`
+- `docs/parity/native-code/x1/x1-shared-80e3df.md`
+- `docs/parity/native-code/x1/x1-buster-charge.md`
+- `docs/parity/native-code/x1/x1-sub-tanks.md`
 
 ## Open questions
 
@@ -246,3 +251,6 @@ A different writer to the timer address in x1-pool-f6a5-05, using a receiver dir
 - PlayerSpecialWeaponCharge passes PressedShot directly to X1BusterChargeControl.StepSpecial on the X1 branch. Its X2 Bubble Splash branch separately synthesizes repeated input. The X1 call site does not supply this Fire Wave countdown or the temporary-hit decrement. Correlate higher-level forced input and weapon availability before claiming a gameplay mismatch.
 - X2 $08:C452 tests equipped offset four and otherwise shares these local repeat gates. The X2BubbleProgram managed helper initializes zero to four, while the native decrement wraps a literal zero. Do not apply that host initialization rule to a restored X1 counter without checking its origin.
 - The absolute alias and the synthetic edge are verified independently. Whether a live column-eight temporary hit precedes Fire Wave selection with no timer initialization in between requires an input trace. The press alone does not imply a shot.
+- Regression case. rapid_trace starts with the pair at byte cursor 824 already selected, remaining five, logic 72, HP30 of 32, $1F99=$FF from setup, $33=8, $0E=1 and repeat four from $81:81B9. For each sample, $80:9074 reaches the playback read, $81:8151 calls the repeater and $81:97C8 runs charge. In the first Snes9x sample frames 12184..12385 include a hold from 12188. The extra presses are frames 12191..12375 inclusive, every two. The first real button edge is never counted as an injected one.
+- After the charge step at frame 12275, the isolated ID $02 pass at $82:E33B reaches $82:E4CE and saves action four in $0C16 via $84:9F8F. $81:9831 skips charge progression on the following nine visits while the repeater runs. HP reaches 31 at 12279 and 32 at 12283. Restore clears $0C16 at $84:9FB3 after the player visit at 12284. The item probe stops before $84:9FBF. The charge level becomes three at 12218, two at 12297 and one at 12375. The next visit fails the repeat gate.
+- Controls. With no pickup or with saved action zero, level one arrives at 12366 and only 88 extra edges are emitted. Active projectile count three leaves the input changes intact. Both pickup sizes yield the same two HP increases and delay. The fixture does not identify the item origin, measure projectile allocation or run a full player simulation. Match host input before and after the equivalent player update separately.

@@ -1,0 +1,330 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "ranges": [
+    {
+      "role": "falling body",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80"
+      ],
+      "fileOffset": "034A9C",
+      "address": "86:CA9C",
+      "length": 4,
+      "sha256": "3e437bcf99a954331ef5814356bc0b5a853c53ea3db797064ec0f25a8d06e090"
+    },
+    {
+      "role": "vertical terrain",
+      "readers": [
+        "84:91F9",
+        "84:91FD",
+        "84:9202",
+        "84:9215",
+        "84:9220",
+        "84:922C",
+        "84:9237",
+        "84:925D",
+        "84:9261",
+        "84:9266",
+        "84:927F",
+        "84:928A",
+        "84:9296",
+        "84:92A1"
+      ],
+      "fileOffset": "034AA1",
+      "address": "86:CAA1",
+      "length": 4,
+      "sha256": "93321724060b485f9547047746f0e05b89f845d46a63a2e3347ca22625abc0c3"
+    },
+    {
+      "role": "weapon grid",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80",
+        "84:9CCE",
+        "84:A56A",
+        "84:A588",
+        "84:A59B",
+        "84:A5B7"
+      ],
+      "fileOffset": "034AA6",
+      "address": "86:CAA6",
+      "length": 4,
+      "sha256": "968dd7ad5ce71a152c7a640895992363d414a93e80d24f8fa04b3b16eaeab427"
+    }
+  ],
+  "sequence": [
+    {
+      "visit": 1,
+      "selected": "60",
+      "timer": 29,
+      "seed": "366A",
+      "phase": 0,
+      "x": 0,
+      "y": 0,
+      "up": 0,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0287",
+        "collision": "00"
+      }
+    },
+    {
+      "visit": 30,
+      "selected": "00",
+      "timer": 30,
+      "seed": "A30D",
+      "phase": 2,
+      "x": 1672,
+      "y": 616,
+      "up": 0,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0287",
+        "collision": "00"
+      }
+    },
+    {
+      "visit": 46,
+      "selected": "00",
+      "timer": 14,
+      "seed": "A30D",
+      "phase": 4,
+      "x": 1672,
+      "y": 616,
+      "up": -512,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0287",
+        "collision": "00"
+      }
+    },
+    {
+      "visit": 60,
+      "selected": "F0",
+      "timer": 30,
+      "seed": "E9F6",
+      "phase": 4,
+      "x": 1672,
+      "y": 670,
+      "up": -1408,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0287",
+        "collision": "00"
+      }
+    },
+    {
+      "visit": 69,
+      "selected": "F0",
+      "timer": 21,
+      "seed": "E9F6",
+      "phase": 4,
+      "x": 1672,
+      "y": 728,
+      "up": 496,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0287",
+        "collision": "00"
+      }
+    },
+    {
+      "visit": 82,
+      "selected": "F0",
+      "timer": 8,
+      "seed": "E9F6",
+      "phase": 0,
+      "x": 1672,
+      "y": 728,
+      "up": -336,
+      "written": [
+        "7E63B0"
+      ],
+      "queue": [
+        "5350",
+        "5370"
+      ],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0227",
+        "collision": "34"
+      }
+    },
+    {
+      "visit": 90,
+      "selected": "B0",
+      "timer": 30,
+      "seed": "BDB3",
+      "phase": 2,
+      "x": 1592,
+      "y": 616,
+      "up": 0,
+      "written": [],
+      "queue": [],
+      "left": {
+        "index": "0286",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0227",
+        "collision": "34"
+      }
+    },
+    {
+      "visit": 112,
+      "selected": "B0",
+      "timer": 8,
+      "seed": "BDB3",
+      "phase": 4,
+      "x": 1592,
+      "y": 633,
+      "up": -896,
+      "written": [
+        "7E63AE"
+      ],
+      "queue": [
+        "534E",
+        "536E"
+      ],
+      "left": {
+        "index": "0227",
+        "collision": "34"
+      },
+      "right": {
+        "index": "0227",
+        "collision": "34"
+      }
+    }
+  ],
+  "contacts": [
+    {
+      "x": 1663,
+      "probes": 9,
+      "overlaps": 2,
+      "written": [
+        "7E63B0",
+        "7E63AE"
+      ],
+      "weaponPhase": 6,
+      "finalImpact": [
+        1663,
+        728
+      ],
+      "requests": 8,
+      "fragments": 8,
+      "queue": [
+        "5350",
+        "5370",
+        "534E",
+        "536E"
+      ],
+      "burstX": [
+        1666,
+        1663
+      ],
+      "left": {
+        "index": "0226",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0226",
+        "collision": "00"
+      }
+    },
+    {
+      "x": 1664,
+      "probes": 9,
+      "overlaps": 2,
+      "written": [
+        "7E63B0"
+      ],
+      "weaponPhase": 6,
+      "finalImpact": [
+        1664,
+        728
+      ],
+      "requests": 4,
+      "fragments": 4,
+      "queue": [
+        "5350",
+        "5370"
+      ],
+      "burstX": [
+        1664
+      ],
+      "left": {
+        "index": "0227",
+        "collision": "34"
+      },
+      "right": {
+        "index": "0226",
+        "collision": "00"
+      }
+    },
+    {
+      "x": 1665,
+      "probes": 9,
+      "overlaps": 2,
+      "written": [
+        "7E63B0",
+        "7E63AE"
+      ],
+      "weaponPhase": 6,
+      "finalImpact": [
+        1662,
+        728
+      ],
+      "requests": 8,
+      "fragments": 8,
+      "queue": [
+        "5350",
+        "5370",
+        "534E",
+        "536E"
+      ],
+      "burstX": [
+        1665,
+        1662
+      ],
+      "left": {
+        "index": "0226",
+        "collision": "00"
+      },
+      "right": {
+        "index": "0226",
+        "collision": "00"
+      }
+    }
+  ]
+}

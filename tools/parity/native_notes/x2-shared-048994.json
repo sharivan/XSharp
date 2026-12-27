@@ -1,0 +1,253 @@
+{
+  "id": "x2-shared-048994",
+  "title": "Pararoid chassis fall posts the body request before 128 more motion updates",
+  "game": "X2",
+  "summary": "Entry `$04:8994` at file offset `$020994` in the unheadered image. X2 USA. The shared chassis dispatcher $04:895C reaches this action through offset six. D is the type-three ID $14 chassis at $0D58 in the regression. DBR=$06, M8/X8, binary arithmetic. The second dispatch is by the even byte +$03. It sets horizontal speed to zero, upward speed to −128/256 pixel and the first countdown to 40. The first decrement is immediate. The 40th call posts action $0E to the linked body before moving down half a pixel. A further 128 updates reach the header clear, which still falls through to motion and animation. The two timers share +$18. RTS returns with byte registers. No result flag is consumed by the chassis wrapper.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-048516.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "tests/XSharp.LevelSmoke/PararoidS38Smoke.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "tools/parity/test_x2_pararoid_release.py"
+  ],
+  "gaps": [
+    "The earlier release gate $04:85D6 compares +$39 to three after the current chassis action. The armor posts bit zero. An accepting action contributes bit one on that visit. The comparison needs exact equality and the common path consumes bit one even on a mismatch. Call the accepting visit G. The existing component routines receive requests at G+1, G+60 and G+90. They can decline individual releases. At G+90 the chassis selects action six with substep zero. The first downward step is G+91, the final step with the original timer is G+130 and the body runs $01:C918 at G+131.",
+    "The second timer expires at G+258. On this visit $00:DB5C clears +$00 through +$03 and +$0E through +$0F. It leaves +$1A and +$1C, so $00:D9AF and $08:C673 still execute. In the test the chassis moves down 168 half steps from the accepted position through the final visit. Header expiry, loss of support by the armor overlay, and a free body action are three different observations.",
+    "Restore the first combat coordinates in the tracked fixture at frame 2799, camera (2816,256), chassis (3024,406 + 128/256), player (2890,432). Use the original foreground, a stationary camera and a single ID $02 contact at (2996,406) one enemy pass after the action draw. With armor HP ten the short jump, long jump and wait yield G=122, 138 and 1 respectively. The resulting body updates are 253, 269 and 132 relative to the hit at zero. With HP eleven the same wait leaves one and there is no release through visit 285. These controlled inputs do not reproduce a continuous shot from player input.",
+    "PararoidS38Armor.OnBreak sets a fixed 225 updates. Advance ignores the destruction frame and detaches the body on the last decrement. The historical smoke test checks that countdown in its own scene. The conditional CPU gate and surviving chassis need separate checks when porting this sequence. The corresponding managed study is native-chassis-detach. No counterpart in X1 or X3 has been established."
+  ],
+  "blocks": [
+    {
+      "at": "048994",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six under lifecycle four. Byte displacement in the local table.",
+      "notes": {
+        "048994": "Read substep zero, two or four.",
+        "048996": "Jump through a near pointer without pushing another return."
+      }
+    },
+    {
+      "at": "04899F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start the fall and count the first visit immediately.",
+      "notes": {
+        "04899F": "Use word A for motion fields.",
+        "0489A1": "Zero the horizontal speed.",
+        "0489A3": "Signed upward speed −128 in units of 1/256 pixel.",
+        "0489A6": "Store the speed that $00:D9AF subtracts from Y.",
+        "0489A8": "Restore byte A.",
+        "0489AA": "Prepare 40 updates.",
+        "0489AC": "Store the shared countdown.",
+        "0489AE": "Next substep is two.",
+        "0489B0": "Save it and fall through.",
+        "0489B2": "Decrement on entry as well as on subsequent visits.",
+        "0489B4": "While nonzero, skip the body writes but keep both updates."
+      }
+    },
+    {
+      "at": "0489B6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry at update 40. The link is trusted without a header or ID check.",
+      "notes": {
+        "0489B6": "Widen indexes only.",
+        "0489B8": "Fetch the linked body slot as a 16-bit X.",
+        "0489BA": "Request action $0E.",
+        "0489BC": "Write its action in the DBR low-memory mirror.",
+        "0489BF": "Initialize its substate to zero.",
+        "0489C2": "Reset the body's attached controller phase.",
+        "0489C5": "Narrow indexes.",
+        "0489C7": "Prepare the follow-up 128 visits.",
+        "0489C9": "Reload the same byte used by the first countdown.",
+        "0489CB": "Select the final substep.",
+        "0489CD": "Commit before this visit's motion."
+      }
+    },
+    {
+      "at": "0489CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared tail for all 40 initial visits.",
+      "notes": {
+        "0489CF": "Integrate both signed velocity words, preserving the caller status.",
+        "0489D3": "Advance the chassis animation.",
+        "0489D7": "Return to the ID $14 wrapper."
+      }
+    },
+    {
+      "at": "0489D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Last 128 visits. Header clear is a returning call.",
+      "notes": {
+        "0489D8": "Decrement the countdown.",
+        "0489DA": "Remain active for a nonzero remainder.",
+        "0489DC": "Clear the chassis header and return to the next opcode.",
+        "0489E0": "Apply the final half-pixel step even when the header has just been cleared.",
+        "0489E4": "Advance the animation also on that last visit.",
+        "0489E8": "Return near."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte offset in the action-six subtable.",
+      "refs": [
+        "048994",
+        "0489B0",
+        "0489CD"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Forty visits including setup, then 128 more.",
+      "refs": [
+        "0489AC",
+        "0489B2",
+        "0489C9",
+        "0489D8"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed fixed at zero.",
+      "refs": [
+        "0489A1",
+        "0489CF",
+        "0489E0"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed fixed at $FF80.",
+      "refs": [
+        "0489A6",
+        "0489CF",
+        "0489E0"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Raw body pointer in low WRAM.",
+      "refs": [
+        "0489B8"
+      ]
+    },
+    {
+      "base": "Linked body at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Request $0E after this body's earlier turn in the pass.",
+      "refs": [
+        "0489BC"
+      ]
+    },
+    {
+      "base": "Linked body at X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reset action substep.",
+      "refs": [
+        "0489BF"
+      ]
+    },
+    {
+      "base": "Linked body at X",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Reset the attachment phase.",
+      "refs": [
+        "0489C2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048999",
+      "width": 2,
+      "bank": "04",
+      "target": "04899F",
+      "use": "048996",
+      "meaning": "Start the downward motion."
+    },
+    {
+      "at": "04899B",
+      "width": 2,
+      "bank": "04",
+      "target": "0489B2",
+      "use": "048996",
+      "meaning": "Count until the body request."
+    },
+    {
+      "at": "04899D",
+      "width": 2,
+      "bank": "04",
+      "target": "0489D8",
+      "use": "048996",
+      "meaning": "Count until the chassis header clears."
+    },
+    {
+      "at": "0489D0",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "0489CF",
+      "meaning": "Integrate both signed velocity words, preserving the caller status."
+    },
+    {
+      "at": "0489D4",
+      "width": 3,
+      "target": "08C673",
+      "use": "0489D3",
+      "meaning": "Advance the chassis animation."
+    },
+    {
+      "at": "0489DD",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "0489DC",
+      "meaning": "Clear the chassis header and return to the next opcode."
+    },
+    {
+      "at": "0489E1",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "0489E0",
+      "meaning": "Apply the final half-pixel step even when the header has just been cleared."
+    },
+    {
+      "at": "0489E5",
+      "width": 3,
+      "target": "08C673",
+      "use": "0489E4",
+      "meaning": "Advance the animation also on that last visit."
+    }
+  ]
+}

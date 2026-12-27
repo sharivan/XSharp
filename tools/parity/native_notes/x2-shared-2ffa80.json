@@ -1,0 +1,286 @@
+{
+  "id": "x2-shared-2ffa80",
+  "title": "Stage 03/5 role eight, timer groups and a repeating palette sweep",
+  "game": "X2",
+  "summary": "Entry `$2F:FA80` at file offset `$17FA80` in the unheadered image. During the stage 03 checkpoint-five scene the odd-clock collapse at $00:A472 posts two $6B actors through $A6C6. The first uses parameter eight, reaching this table through $2F:F887. The second uses ten and shares only the initializer and the inner word copy with this sequence. D addresses the actor, DBR=$06, M8 and X8 at dispatch. The active role-eight handler tests the sign of $1F54 before any timer update. Each expiry calls $FD7A with an unchanged group and frame, then updates those coordinates for a later call. Three groups cover frames 0..7 each. Group three alternates ascending and descending substeps.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-00a409.md",
+    "docs/parity/native-code/x2/x2-shared-2ffb34.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_banks15_29.py",
+    "tools/parity/test_x2_late_successors.py"
+  ],
+  "gaps": [
+    "The regression reserves $0D18 with an occupied header and runs $00:A250 with $D2/$D3/$D4/$D5 = 2/2/2/8, $09CC=1 and $7F:E20D=$E1. The two successful requests use $0D58 and $0D98. Count each actor dispatch from one. Role eight first copies on visit two. Groups zero and one hold each frame 79 visits. Group two uses 79 for frames zero through three and 15 for four through seven. In group three the observed frames are 0,1,2,3,2,1,0,0,1,2,3. Delays are 79 for zero and 15 otherwise. The negative frame after the decreasing zero is reset to zero, so the next ascending run copies that endpoint again.",
+    "A negative shared signal at entry still allows initialization. The next active visit selects release before the first copy. Another dispatch clears the header. The companion role ten ignores the same negative signal. The probe admits these roles separately to test timing without interference from other scene actors. XSharp's generic palette animation does not establish this repeated endpoint or the early stop. Verify actual concurrent staging and the captured video result separately."
+  ],
+  "blocks": [
+    {
+      "at": "2FFA80",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three modes of role eight",
+      "notes": {
+        "2FFA80": "Read the mode byte.",
+        "2FFA82": "Jump through the local three-word table."
+      }
+    },
+    {
+      "at": "2FFA8B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initializer for roles eight and ten",
+      "notes": {
+        "2FFA8B": "Load one.",
+        "2FFA8D": "Make the first active visit expire immediately.",
+        "2FFA8F": "Reset group.",
+        "2FFA91": "Reset frame.",
+        "2FFA93": "Choose active mode.",
+        "2FFA95": "Store two.",
+        "2FFA97": "Select the initial sweep.",
+        "2FFA99": "Return without any copy yet."
+      }
+    },
+    {
+      "at": "2FFA9A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll before selecting the current sweep",
+      "notes": {
+        "2FFA9A": "Read the shared scene signal.",
+        "2FFA9D": "Negative selects cleanup before any decrement.",
+        "2FFA9F": "Select the active substate.",
+        "2FFAA1": "Jump through three substep words."
+      }
+    },
+    {
+      "at": "2FFAA4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm release",
+      "notes": {
+        "2FFAA4": "Choose mode four.",
+        "2FFAA6": "Write the cleanup selector.",
+        "2FFAA8": "Leave clearing to a following update."
+      }
+    },
+    {
+      "at": "2FFAAF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through all eight frames of each initial group",
+      "notes": {
+        "2FFAAF": "Count down before testing.",
+        "2FFAB1": "Keep the current frame if nonzero.",
+        "2FFAB3": "Transfer the current band and set its duration.",
+        "2FFAB6": "Read the current frame.",
+        "2FFAB8": "Add one.",
+        "2FFAB9": "Wrap modulo eight.",
+        "2FFABB": "Commit the next frame.",
+        "2FFABD": "Nonzero leaves the group unchanged.",
+        "2FFABF": "Advance the group only on wrap.",
+        "2FFAC1": "Read the new group.",
+        "2FFAC3": "Compare to three.",
+        "2FFAC5": "Repeat another full sweep unless equal.",
+        "2FFAC7": "Choose the ascending tail.",
+        "2FFAC9": "Store offset two.",
+        "2FFACB": "Return long."
+      }
+    },
+    {
+      "at": "2FFACC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Send group-three frames zero through three",
+      "notes": {
+        "2FFACC": "Consume a count.",
+        "2FFACE": "Return while nonzero.",
+        "2FFAD0": "Transfer and reload.",
+        "2FFAD3": "Increment the frame.",
+        "2FFAD5": "Read it.",
+        "2FFAD7": "Test for four.",
+        "2FFAD9": "Continue ascending until equality.",
+        "2FFADB": "Start the descent at two.",
+        "2FFADD": "Avoid a repeated three.",
+        "2FFADF": "Choose the descending substep.",
+        "2FFAE1": "Store offset four.",
+        "2FFAE3": "Return."
+      }
+    },
+    {
+      "at": "2FFAE4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Send frames two through zero and repeat zero on the next pass",
+      "notes": {
+        "2FFAE4": "Decrement the timer.",
+        "2FFAE6": "Continue the hold if needed.",
+        "2FFAE8": "Transfer and reload.",
+        "2FFAEB": "Decrease the frame.",
+        "2FFAED": "Remain descending while nonnegative.",
+        "2FFAEF": "Replace the underflow value with zero.",
+        "2FFAF1": "Choose the ascending substep.",
+        "2FFAF3": "Store offset two.",
+        "2FFAF5": "Return long."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode selector.",
+      "refs": [
+        "2FFA80",
+        "2FFA95",
+        "2FFAA6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial sweep zero, short ascent two, descent four.",
+      "refs": [
+        "2FFA97",
+        "2FFA9F",
+        "2FFAC9",
+        "2FFAE1",
+        "2FFAF3"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "One on initialization, then the selected frame duration.",
+      "refs": [
+        "2FFA8D",
+        "2FFAAF",
+        "2FFACC",
+        "2FFAE4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Group 0..3.",
+      "refs": [
+        "2FFA8F",
+        "2FFABF",
+        "2FFAC1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Frame, adjusted only after staging the visible choice.",
+      "refs": [
+        "2FFA91",
+        "2FFAB6",
+        "2FFABB",
+        "2FFAD3",
+        "2FFAD5",
+        "2FFADD",
+        "2FFAEB",
+        "2FFAEF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Exit signal checked before the active timer.",
+      "refs": [
+        "2FFA9A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFA85",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFA8B",
+      "use": "2FFA82",
+      "meaning": "Initialize either palette role"
+    },
+    {
+      "at": "2FFA87",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFA9A",
+      "use": "2FFA82",
+      "meaning": "Group and frame updates"
+    },
+    {
+      "at": "2FFA89",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF98D",
+      "use": "2FFA82",
+      "meaning": "Common cleanup"
+    },
+    {
+      "at": "2FFAA9",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFAAF",
+      "use": "2FFAA1",
+      "meaning": "Three complete sweeps"
+    },
+    {
+      "at": "2FFAAB",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFACC",
+      "use": "2FFAA1",
+      "meaning": "Ascending tail"
+    },
+    {
+      "at": "2FFAAD",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFAE4",
+      "use": "2FFAA1",
+      "meaning": "Descending tail"
+    },
+    {
+      "at": "2FFAB4",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFD7A",
+      "use": "2FFAB3",
+      "meaning": "Transfer the current band and set its duration."
+    },
+    {
+      "at": "2FFAD1",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFD7A",
+      "use": "2FFAD0",
+      "meaning": "Transfer and reload."
+    },
+    {
+      "at": "2FFAE9",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFD7A",
+      "use": "2FFAE8",
+      "meaning": "Transfer and reload."
+    }
+  ]
+}

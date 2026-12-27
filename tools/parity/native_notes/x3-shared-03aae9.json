@@ -1,0 +1,620 @@
+{
+  "id": "x3-shared-03aae9",
+  "game": "X3",
+  "title": "Intro actor $62, paired effects and release of the parent",
+  "summary": "$03:AAE9 (headerless file offset $01AAE9). Stage 00 placement 37 reaches mode two at D=$0CC8 through actor $62 and its $1C projectile. After overlap, the first effect alternates during a 120-visit delay and a text wait. A second effect approaches from the upper right. The owner waits 60 then 120, rises and leaves to the right with both effects attached. Losing visibility advances the parent and arms a separate 180-count delay before the ceiling request. This extends the collision and ceiling notes between their existing listings.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-04c8e4.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Logical/X3IntroPulse.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/test_x3_maoh_exit.py"
+  ],
+  "blocks": [
+    {
+      "at": "03AA02",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the mode-two dispatch for the seven intermediate words and the pre-constructor wait.",
+      "notes": {
+        "03AA02": "D=$0CC8, DBR=$06, M=X=8. Load an even byte offset.",
+        "03AA04": "PB=$03 supplies both pointer and target bank. Offsets zero and two already belong to x3-pool-f8d8-1c."
+      }
+    },
+    {
+      "at": "03AAE9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $04. A shared delay after the first contact.",
+      "notes": {
+        "03AAE9": "Blink the first effect before the test.",
+        "03AAEC": "Initial $78 comes from $03:AA98. Z after DEC controls the transition.",
+        "03AAF6": "Request window $31 once on expiration.",
+        "03AAFA": "Tail to animation and visibility on both paths."
+      }
+    },
+    {
+      "at": "03AAFD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset $06. Poll the window sign latch before attempting a new effect.",
+      "notes": {
+        "03AAFD": "The blink continues even if the window stays open.",
+        "03AB03": "Only bit 7 holds. The branch bypasses the allocator.",
+        "03AB05": "Advance before checking capacity.",
+        "03AB09": "Scan 40 status words at $1818 + 32*i. Returns M8/X16 and Z set for a free slot."
+      }
+    },
+    {
+      "at": "03AB0D",
+      "m": 8,
+      "x": 16,
+      "count": 30,
+      "role": "On success X is the second effect address. Failure skips all stores through $AB52.",
+      "notes": {
+        "03AB0D": "Z clear means the address at +$41 is not refreshed.",
+        "03AB0F": "Claim the slot with a byte increment.",
+        "03AB14": "ID $10. State and secondary selector both receive $1E.",
+        "03AB21": "Parameter $1A is replaced after the approach.",
+        "03AB26": "Fixed attribute $21.",
+        "03AB32": "Integer X = camera left + 256 modulo 65536.",
+        "03AB3C": "Integer Y = camera top + 64.",
+        "03AB42": "Signed 8.8 speed -4 pixels on X.",
+        "03AB48": "Subtracting -1 advances screen Y downward.",
+        "03AB4E": "Little-endian payload $0D06. Compare $0D05 for the first effect.",
+        "03AB52": "Save the address only after a successful allocation.",
+        "03AB54": "Normalize M and index widths without repairing a missed request."
+      }
+    },
+    {
+      "at": "03AB59",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Offset $08. Move the second effect using its own direct page.",
+      "notes": {
+        "03AB5E": "Preserve the fixed owner on the hardware stack.",
+        "03AB61": "Unconditional TCD. No active-word check for a stale +$41.",
+        "03AB62": "Integrate the 16.8 positions with horizontal addition and vertical subtraction.",
+        "03AB66": "Absolute comparison against owner integer X, while D points at the effect.",
+        "03AB6B": "BMI uses N of (owner X minus effect X) modulo $10000.",
+        "03AB6D": "Stop at or past the target without snapping X. For 4640 toward 4415 this leaves 4412.",
+        "03AB74": "Hold below 1679 in the tested range. BPL includes equality.",
+        "03AB76": "Pop D on every early return."
+      }
+    },
+    {
+      "at": "03AB7A",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Clip the effect on landing and arm the next delay on the owner.",
+      "notes": {
+        "03AB7D": "Overwrite integer Y only.",
+        "03AB7F": "Restore D=$0CC8 before touching the substate.",
+        "03AB88": "60 visits at offset $0A."
+      }
+    },
+    {
+      "at": "03AB8D",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Offset $0A. On expiry change the effect and prime motion on the owner.",
+      "notes": {
+        "03AB90": "DEC/BNE counts through one. Zero on entry would wrap.",
+        "03AB96": "Publish four before advancing.",
+        "03AB9D": "Clear the owner latch between the two counters.",
+        "03ABA5": "Change the second effect parameter from $1A to $80.",
+        "03ABAA": "120 visits at offset $0C.",
+        "03ABB1": "Owner speed +3 on X. This visit performs no integration.",
+        "03ABB6": "Native +2 is upward on screen.",
+        "03ABB8": "Also reached in M8/X8 on an early BNE. Absolute JMP is width independent. The target starts SEP #$30."
+      }
+    },
+    {
+      "at": "03ABBB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $0C. Blink and wait 120 visits before changing animation.",
+      "notes": {
+        "03ABC0": "No motion during the delay.",
+        "03ABC2": "Hold and update the presentation."
+      }
+    },
+    {
+      "at": "03ABC5",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Publish offset $0E and animation $7B.",
+      "notes": {
+        "03ABC9": "Reset the animation inputs.",
+        "03ABCE": "Jump through the animation initializer."
+      }
+    },
+    {
+      "at": "03ABDA",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Offset $0E. Compare Y before the last upward step.",
+      "notes": {
+        "03ABDA": "Last state to call the blink helper.",
+        "03ABE4": "BPL keeps $0E for Y at or above numerical 1664. Check N of the 16-bit difference.",
+        "03ABE8": "If Y=1663 in the scenario, advance to $10 first.",
+        "03ABEC": "Always integrate Y. Entry M16/X16 on BPL and M8/X16 after advancing. The callee establishes M16 internally.",
+        "03ABF0": "The test at 1663 therefore publishes 1661."
+      }
+    },
+    {
+      "at": "03ABF2",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Offset $10 integrates only X. Both axes then share the two attachments.",
+      "notes": {
+        "03ABF2": "No further blink or upward integration in offset $10.",
+        "03ABF6": "Normalize all incoming widths, including the branch from $ABF0.",
+        "03ABF8": "First effect address.",
+        "03ABFA": "Second effect address.",
+        "03AC01": "Both integer X fields follow the owner.",
+        "03AC06": "First effect uses unadjusted Y.",
+        "03AC0A": "The second is 32 pixels above, wrapping at 16 bits.",
+        "03AC10": "The shared presentation path establishes byte widths before returning."
+      }
+    },
+    {
+      "at": "03AC14",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "After the shared visibility step advance the parent on exit.",
+      "notes": {
+        "03AC18": "Any nonzero visibility byte returns with M8/X16.",
+        "03AC1A": "Advance the current state by two. The ordinary exit is $10 to $12.",
+        "03AC1E": "Drop the remaining owner latch.",
+        "03AC22": "The incoming 180 is consumed by $03:ABD1 on subsequent visits.",
+        "03AC24": "Parent actor address. No occupancy or ID guard here.",
+        "03AC26": "Two byte increments on parent +2. The parent can run again later in the same game pass."
+      }
+    },
+    {
+      "at": "03ACF8",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Pulse one effect bit every third visit.",
+      "notes": {
+        "03ACFA": "The overlap proxy set this byte to three. Decrement is modulo 256.",
+        "03AD00": "Reload before following the first effect address.",
+        "03AD07": "XOR changes bit zero only, preserving the other seven.",
+        "03AD0C": "Index width back to eight on both paths. RTS to a local JSR."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate, shifted by two on transitions.",
+      "refs": [
+        "03AA02",
+        "03AAF0",
+        "03AB05",
+        "03AB82",
+        "03AB99",
+        "03ABC5",
+        "03ABE8",
+        "03AC1A"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner X, compared by absolute address with D borrowed.",
+      "refs": [
+        "03AB66",
+        "03ABFC"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner Y, tested before the final subtraction.",
+      "refs": [
+        "03ABDF",
+        "03AC04"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation result. A zero releases the parent.",
+      "refs": [
+        "03AC16"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "X velocity in signed 8.8.",
+      "refs": [
+        "03ABB1"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y velocity in signed 8.8. Positive rises.",
+      "refs": [
+        "03ABB6"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Parent address. The scenario uses $0D18.",
+      "refs": [
+        "03AC24",
+        "03AC26",
+        "03AC29"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Shared wait byte. The bridge consumes 120, 60 and 120 then writes 180.",
+      "refs": [
+        "03AAEC",
+        "03AB88",
+        "03AB90",
+        "03ABAA",
+        "03ABBE",
+        "03AC22"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "First latch cleared before the second long wait.",
+      "refs": [
+        "03AB9D"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Second latch cleared only at the exit.",
+      "refs": [
+        "03AC1E"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3F",
+      "size": 2,
+      "meaning": "Earlier effect pointer used for blinking and attachment.",
+      "refs": [
+        "03ABF8",
+        "03AD02"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$41",
+      "size": 2,
+      "meaning": "Second effect pointer. No fallback when capacity is exhausted.",
+      "refs": [
+        "03AB52",
+        "03AB5F",
+        "03ABA1",
+        "03ABFA"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Three-visit divider before this byte becomes the saved route.",
+      "refs": [
+        "03ACFA",
+        "03AD00"
+      ]
+    },
+    {
+      "base": "Effects at $1818 + 32*i",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Bit zero toggles on the first effect. The second starts at $1E.",
+      "refs": [
+        "03AD04",
+        "03AD09",
+        "03AB1C"
+      ]
+    },
+    {
+      "base": "Second effect",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10, parameter $1A then $80.",
+      "refs": [
+        "03AB14",
+        "03AB21",
+        "03ABA5"
+      ]
+    },
+    {
+      "base": "Second effect",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed velocity pair. X can stop while Y continues.",
+      "refs": [
+        "03AB42",
+        "03AB48",
+        "03AB6D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F3F",
+      "size": 1,
+      "meaning": "Window sign latch. Only bit 7 controls the wait.",
+      "refs": [
+        "03AB00"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F22",
+      "size": 1,
+      "meaning": "Set to four here and cleared during the identity change.",
+      "refs": [
+        "03AB96"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AA0B",
+      "width": 2,
+      "bank": "03",
+      "target": "03AAE9",
+      "use": "03AA04",
+      "meaning": "After contact."
+    },
+    {
+      "at": "03AA0D",
+      "width": 2,
+      "bank": "03",
+      "target": "03AAFD",
+      "use": "03AA04",
+      "meaning": "Window and allocation."
+    },
+    {
+      "at": "03AA0F",
+      "width": 2,
+      "bank": "03",
+      "target": "03AB59",
+      "use": "03AA04",
+      "meaning": "Approach."
+    },
+    {
+      "at": "03AA11",
+      "width": 2,
+      "bank": "03",
+      "target": "03AB8D",
+      "use": "03AA04",
+      "meaning": "Short wait."
+    },
+    {
+      "at": "03AA13",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABBB",
+      "use": "03AA04",
+      "meaning": "Long wait."
+    },
+    {
+      "at": "03AA15",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABDA",
+      "use": "03AA04",
+      "meaning": "Vertical departure."
+    },
+    {
+      "at": "03AA17",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABF2",
+      "use": "03AA04",
+      "meaning": "Horizontal departure."
+    },
+    {
+      "at": "03AA19",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABD1",
+      "use": "03AA04",
+      "meaning": "Countdown before the constructor in x3-actor-20."
+    },
+    {
+      "at": "03AAEA",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03AAE9",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03AAFE",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03AAFD",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03AB5A",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03AB59",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03AB8E",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03AB8D",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03ABBC",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03ABBB",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03ABDB",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF8",
+      "use": "03ABDA",
+      "meaning": "First effect blink."
+    },
+    {
+      "at": "03AAFB",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03AAFA",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03AB57",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03AB56",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03AB78",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03AB77",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03AB8B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03AB8A",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03ABB9",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03ABB8",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03ABC3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03ABC2",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03AC11",
+      "width": 3,
+      "target": "03BB11",
+      "use": "03AC10",
+      "meaning": "Shared animation and visibility."
+    },
+    {
+      "at": "03AAF7",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03AAF6",
+      "meaning": "Window $31."
+    },
+    {
+      "at": "03AB0A",
+      "width": 3,
+      "target": "02D859",
+      "use": "03AB09",
+      "meaning": "Try the effect pool once."
+    },
+    {
+      "at": "03AB63",
+      "width": 3,
+      "target": "02D78E",
+      "use": "03AB62",
+      "meaning": "Both axes on the effect."
+    },
+    {
+      "at": "03ABCA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB66",
+      "use": "03ABC9",
+      "meaning": "Animation setup."
+    },
+    {
+      "at": "03ABCF",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03ABCE",
+      "meaning": "Animation initialization."
+    },
+    {
+      "at": "03ABED",
+      "width": 3,
+      "target": "02D812",
+      "use": "03ABEC",
+      "meaning": "Owner Y only."
+    },
+    {
+      "at": "03ABF3",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "03ABF2",
+      "meaning": "Owner X only."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_intro_identity starts a synthetic post-contact owner with one live effect and releases a held window after five extra ticks. Relative to tick zero, text posts at 119, effect two appears at 125, landing is 204 and parent release 495. Occupying all 40 effects proves a stale +$41 reaches TCD. The probe stops before integrating through that supplied address. No natural exhaustion is inferred.",
+    "Optional --complete starts with stage 00 placement 37 in the column reader. Camera, player and prior inventory are fixtures. With text grants and no reader interruption, fixed record admission is 398, contact 418, second effect 956, parent advance 1326 and the subtype-one ceiling request 1507. The parent advances again later in the same pass. This clock is local to the supplied route.",
+    "XSharp. The roster and the distinct type-two intro signal and pulse code do not establish this type-three $62 owner and two-effect sequence. Compare owner ordering and conditional publication independently of the visible pulse. X1 and X2 are outside this stage-specific proof."
+  ]
+}

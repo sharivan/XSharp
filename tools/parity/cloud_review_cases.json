@@ -13,7 +13,7 @@
   "X1 80:89BD": {
     "decision": "reuse",
     "contract": "READY takes the same tail jump with either value of $1F7F. SEP #$30 builds B:A=$89C9 and X=$40, then $80:813B installs the callback at D+$72 and control $0101 at D+$70. With D=0 this replaces the slot even when occupied. RTS leaves B:A=$0101, N set, Z clear and C/V unchanged. No brightness write occurs here.",
-    "followUp": "Check the slot and $B4 on successive scheduler passes. The X3 installer at $00:8669 selects $8675. The X3 rising worker at $00:861F is a different entry from either installer.",
+    "followUp": "Check slot $70 and X1 brightness at $B3 on successive scheduler passes. The X1 word at $B4 is BG1 horizontal scroll. The X3 installer at $00:8669 selects $8675. The X3 rising worker at $00:861F is a different entry from either installer.",
     "review": "x1-shared-80891b"
   },
   "X1 83:CBB2": {

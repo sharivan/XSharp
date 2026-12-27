@@ -1,6 +1,6 @@
 # X1 — Sting Chameleon cloak, reveal gates and scanline transfer
 
-X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Combat dispatch updates the action before testing +$37. Cloaking masks combat immediately, waits 32 updates, darkens on 32 odd ticks and spends 60 updates hidden before travel. Three reveal routes share a 32-step palette routine. When an exit clears +$37 the combat wrapper explicitly zeroes +$30 before the weapon helper reads it. A previous hidden value alone cannot delay this scan. This conflicts with the wasHidden guard in StingChameleonControl.Step and the test Column1BWaitsUntilTheUpdateAfterReveal. Independent gates still apply. The distortion path uses seven 32-line indirect HDMA entries, a copied table and a repeated 32-word displacement period. Entry M/X are 8/8 from the byte-sized state dispatch, table strides and adjacent immediate loads. Explicit REP, SEP and status saves delimit wider operations. Hardware service snippets assume D = 0 and the low WRAM and I/O mirrors. This is a static review.
+X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Combat dispatch updates the action before testing +$37. Cloaking masks combat immediately, waits 32 updates, darkens on 32 odd ticks and spends 60 updates hidden before travel. Three reveal routes share a 32-step palette routine. When an exit clears +$37 the combat wrapper explicitly zeroes +$30 before the weapon helper reads it. A previous hidden value alone cannot delay this scan. Independent gates still apply. The distortion path uses seven 32-line indirect HDMA entries, a copied table and a repeated 32-word displacement period. Entry M/X are 8/8 from the byte-sized state dispatch, table strides and adjacent immediate loads. Explicit REP, SEP and status saves delimit wider operations. Hardware service snippets assume D = 0 and the low WRAM and I/O mirrors. The placement scanner admits type 3 ID $0A at $85:8A03 (file $028A03, stage $02) and $85:A36D (file $02A36D, stage $0B). The actor dispatcher at $80:F907 calls $88:853E (file $04053E) from $80:F9F9 with D=$0E68 and DBR=$86 in these runs. The admission and entrance use the same +$02 byte in different main states. The first visit consumes one count of 60. At visit 60 the main state becomes two and the scroll phase advances to one. Descent starts after 30 more calls and moves down 30 pixels in 60 visits. The appearance lasts another 90. Both original maps yield a landing at Y=414 on visit 263, animation changes on 279 and 451, 32 health additions on 452..514 every other call, a negative marker on 530 and a player release request on 531. The first weapon scan is on 532. The fixed camera, left edge plus 56 player X, player Y=399, $1F26=0 and one-based low-byte clock are test inputs. No player movement or PPU is simulated.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -36,6 +36,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Low WRAM mirror | $0B9C | 1 | Global parity source. Bit 0 is shifted into carry. A clear carry bypasses the palette operation. | `88:863D`, `88:8640`, `88:8641`, `88:8932`, `88:8935`, `88:8936` |
 | Low WRAM mirror | $0BCF | 1 | Player status byte. A zero low-seven-bit result skips the weapon helper even when the boss has just released suppression. | `88:873D`, `88:8740`, `88:8742` |
 | Indirect data bank $86 | $C7AF | 128 | Two identical runs of 32 signed little-endian words, each ranging from -2 through +2. The second copy lets a 32-line read begin at any phase up to 31 without an intra-run wrap branch. Each header restarts at the same address. | `88:8D54`, `88:8D5B`, `88:8D5E`, `88:8DA5` |
+| Sting Chameleon direct page | +$0F | 1 | Animation marker. Landing waits for bit seven. The pose waits for any nonzero value. After the fill a newly negative marker arms the short-lived countdown. | `88:8698`, `88:86AB`, `88:86D5`, `88:86DD` |
+| Sting Chameleon direct page | +$17 | 1 | Body pose index in bits zero through six. Bit seven does not affect the body selector but is consumed separately by the rain producer. | `88:871A`, `88:871C`, `88:871F` |
+| Sting Chameleon direct page | +$1C | 2 | Up-positive vertical velocity in units of 1/256 pixel. $FF80 produces half a pixel downward per descent call. | `88:861D`, `88:8622`, `88:8653` |
+| Sting Chameleon direct page | +$1E | 1 | Vertical acceleration. The fall starts with velocity zero and magnitude $40. | `88:8660`, `88:8669` |
+| Sting Chameleon direct page | +$2B | 1 | Terrain result. The entrance needs bit two. Hidden diagonal travel ends on any nonzero result when the probe runs. | `88:8675`, `88:8677`, `88:8A31` |
+| Sting Chameleon direct page | +$2F | 1 | Set to $FF before descent and cleared on landing. A later nonzero value selects airborne tongue contact. | `88:8565`, `88:8685` |
+| Sting Chameleon direct page | +$3B | 1 | Saved byte from $1E89 before the stage layer change. | `88:8567`, `88:856A` |
+| Low WRAM mirror | $1E90 | 2 | Layer word $0200 for stage $02 or $0100 for the stage $0B rematch. The stage threshold is nine. | `88:8581`, `88:8583`, `88:8585`, `88:8588` |
+| Low WRAM mirror | $1F0E | 2 | Current boss slot address from D. Both controlled entries publish $0E68. | `88:8689`, `88:868A` |
 
 ## Pointers
 
@@ -81,6 +90,31 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:8ACB` | `4F 8E` | `88` | `88:8E4F` | `88:8ACA` | Retest attack direction. |
 | `84:9B65` | `0E 9C 84` | encoded | `84:9C0E` | `84:9B64` | Actor and candidate rectangle overlap test. |
 | `80:8405` | `E3 81` | `80` | `80:81E3` | `80:8404` | Program display state and HDMA descriptors. |
+| `88:85FC` | `0C 86` | `88` | `88:860C` | `88:85F5` | Entrance offset $00. Hover countdown. |
+| `88:85FE` | `22 86` | `88` | `88:8622` | `88:85F5` | Entrance offset $02. Fixed descent. |
+| `88:8602` | `69 86` | `88` | `88:8669` | `88:85F5` | Entrance offset $06. Gravity and floor. |
+| `88:8604` | `94 86` | `88` | `88:8694` | `88:85F5` | Entrance offset $08. Landing script. |
+| `88:8606` | `A7 86` | `88` | `88:86A7` | `88:85F5` | Entrance offset $0A. Pose marker. |
+| `88:8608` | `B4 86` | `88` | `88:86B4` | `88:85F5` | Entrance offset $0C. Health increments. |
+| `88:860A` | `D5 86` | `88` | `88:86D5` | `88:85F5` | Entrance offset $0E. Resume animation and release. |
+| `88:8658` | `71 C7` | `86` | `86:C771` | `88:865A` | Entrance terrain descriptor. Only the suffix beginning at +5 has an observed read in the controlled fall. |
+| `88:8A23` | `71 C7` | `86` | `86:C771` | `88:8A25` | Hidden travel uses the terrain descriptor even on timeout when the collision call is skipped. |
+| `88:872B` | `51 C7` | `86` | `86:C751` | `88:872D` | Eight body records with signed center offsets and unsigned extents. The code scales the selected index by four. |
+| `88:8D5C` | `AF C7` | `86` | `86:C7AF` | `88:8D5E` | Low word of the displacement base. A doubled phase is added before the indirect list is filled. |
+| `88:8550` | `D3 AA 84` | encoded | `84:AAD3` | `88:854F` | Check completion before admission. |
+| `88:8556` | `98 83 82` | encoded | `82:8398` | `88:8555` | Release the skipped boss. |
+| `88:855A` | `E6 9F 84` | encoded | `84:9FE6` | `88:8559` | Request player lock. |
+| `88:8672` | `BE 91 84` | encoded | `84:91BE` | `88:8671` | Floor and wall flags after gravity. |
+| `88:8700` | `FE 9F 84` | encoded | `84:9FFE` | `88:86FF` | Release request. |
+| `88:8A2E` | `BE 91 84` | encoded | `84:91BE` | `88:8A2D` | Same terrain reader on a live diagonal timer. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C71F` | `03471F` | `88:871F` | 50 | 1 | 1 | 50 | One byte per pose in the 22 scripts of animation group $23. All 50 lower-seven-bit values were also consumed at $88:871F with controlled body contacts. |
 
 ## Annotated 65C816 instructions
 
@@ -94,6 +128,73 @@ Main state table in the program bank.
 ; Source    M   X   Instruction       Interpretation
 88:853E   8   8   LDX $01           ; Load the even state offset from the actor direct page.
 88:8540   8   8   JMP ($8543,X)     ; Four little-endian addresses follow the jump. No index bounds check here.
+```
+
+### 88:854B
+
+Check the current stage only on the first admission visit.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:854B   8   8   LDA $02           ; Before main state two this byte doubles as the one-time latch.
+88:854D   8   8   BNE $88:859C      ; Nonzero resumes the running countdown without checking clear status again.
+88:854F   8   8   JSL $84AAD3       ; For stages below nine, test bit six of $1F86 + twice the stage. Higher stages return zero.
+88:8553   8   8   BEQ $88:8559      ; Z set admits both a fresh stage $02 and the stage $0B rematch.
+88:8555   8   8   JML $828398       ; On a completed stage $02 the helper increments $1F23 first. Tail-call slot release.
+```
+
+### 88:8559
+
+Latch the player request and layer selection before the first countdown.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:8559   8   8   JSL $849FE6       ; Write $1E to $0BAA and $0C16 and clear $0BAB.
+88:855D   8   8   INC $02           ; Suppress re-entry into this setup.
+88:855F   8   8   LDA #$3C
+88:8561   8   8   STA $34           ; Seed 60 and fall through to the decrement.
+88:8563   8   8   LDA #$FF
+88:8565   8   8   STA $2F           ; Keep the airborne byte set until the floor bit arrives.
+88:8567   8   8   LDA $1E89
+88:856A   8   8   STA $3B           ; Preserve the incoming layer control byte.
+88:856C   8   8   LDA #$0C
+88:856E   8   8   STA $1E89         ; Replace it with $0C.
+88:8571   8   8   LDA #$15
+88:8573   8   8   STA $00C0         ; Main screen mask $15.
+88:8576   8   8   REP #$20          ; Widen A. X stays eight bits for the stage comparison.
+88:8578  16   8   STZ $1E8D         ; Clear the word at $1E8D.
+88:857B  16   8   LDA #$0200
+88:857E  16   8   LDX $1F7A
+88:8581  16   8   CPX #$09
+88:8583  16   8   BCC $88:8588      ; Carry clear retains $0200. The rematch substitutes $0100.
+88:8585  16   8   LDA #$0100
+88:8588  16   8   STA $1E90         ; Store the selected layer word before returning to byte mode.
+88:858B  16   8   SEP #$20
+88:858D   8   8   JSL $80E02E       ; Submit the layer request through the common long wrapper.
+88:8591   8   8   LDA $1F26
+88:8594   8   8   BEQ $88:859C      ; With $1F26 zero the probe reaches the countdown directly.
+88:8596   8   8   LDA #$2E
+88:8598   8   8   JSL $8087A2       ; The nonzero control stops at this command boundary.
+88:859C   8   8   DEC $34           ; Visit one already ends at 59. Zero on visit 60 enters initialization.
+88:859E   8   8   BEQ $88:85A1
+88:85A0   8   8   RTL               ; Return to the actor dispatcher without the ordinary combat tail.
+```
+
+### 88:85A1
+
+Enter main state two and prepare the palette initializer.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:85A1   8   8   JSL $82827D       ; Initialize the actor record from its ID. The common routine sets main state two.
+88:85A5   8   8   STZ $02           ; The admission latch now serves as entrance table offset zero.
+88:85A7   8   8   LDA #$04
+88:85A9   8   8   STA $26           ; Set the local contact parameter to four.
+88:85AB   8   8   STZ $33           ; No pending damage recovery.
+88:85AD   8   8   LDA #$2B
+88:85AF   8   8   STA $11           ; Install orientation and attributes $2B.
+88:85B1   8   8   AND #$0E
+88:85B3   8   8   STA $3A           ; Save the masked value $0A before clearing the working palette.
 ```
 
 ### 88:85B5
@@ -140,6 +241,44 @@ Refresh distortion before every entrance substate.
 88:85F8   8   8   JML $8280B4       ; Hand off to the common actor service.
 ```
 
+### 88:860C
+
+Hold for 30 entrance visits and seed the vertical word.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:860C   8   8   DEC $34           ; The initial 30 first decrements on visit 61.
+88:860E   8   8   BNE $88:8621
+88:8610   8   8   LDA #$02
+88:8612   8   8   STA $02           ; Entrance offset two starts movement next visit.
+88:8614   8   8   LDA #$3C
+88:8616   8   8   STA $34           ; 60 displacements follow.
+88:8618   8   8   REP #$20
+88:861A  16   8   LDA #$FF80
+88:861D  16   8   STA $1C           ; Up-positive $FF80 moves the actor down half a pixel per call.
+88:861F  16   8   SEP #$20
+88:8621   8   8   RTS               ; Return to $88:85F8 via the indirect JSR.
+```
+
+### 88:8622
+
+Descend with the current script before starting appearance.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:8622   8   8   JSL $82825D       ; Integrate the vertical word at fixed speed.
+88:8626   8   8   JSL $848EEA       ; Advance animation each visit.
+88:862A   8   8   DEC $34           ; The final displacement occurs before the zero test.
+88:862C   8   8   BNE $88:863C
+88:862E   8   8   LDA #$04
+88:8630   8   8   STA $02           ; Select offset four for the brightening loop.
+88:8632   8   8   LDA #$5A
+88:8634   8   8   STA $34           ; Y=350 when the 90-visit hold begins.
+88:8636   8   8   LDA #$76
+88:8638   8   8   JSL $8088A2       ; Submit command $76 once at this transition.
+88:863C   8   8   RTS
+```
+
 ### 88:863D
 
 Initial appearance advances color on odd ticks but consumes time every update.
@@ -166,6 +305,126 @@ Initial appearance advances color on odd ticks but consumes time every update.
 88:8662   8   8   LDA #$11
 88:8664   8   8   JSL $848F07       ; Select fall script $11.
 88:8668   8   8   RTS
+```
+
+### 88:8669
+
+Apply gravity and wait specifically for the floor flag.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:8669   8   8   JSL $8281E8       ; Move under acceleration +$1E.
+88:866D   8   8   JSL $848EEA       ; Advance the fall script.
+88:8671   8   8   JSL $8491BE       ; Use the terrain descriptor installed at $88:865A.
+88:8675   8   8   LDA $2B
+88:8677   8   8   AND #$04          ; Only bit two accepts landing here.
+88:8679   8   8   BEQ $88:8693      ; Z set leaves the actor airborne.
+88:867B   8   8   LDA #$08
+88:867D   8   8   STA $02           ; Enter the landing animation branch.
+88:867F   8   8   LDA #$06
+88:8681   8   8   JSL $848F07       ; Select script six on the contact visit.
+88:8685   8   8   STZ $2F           ; Clear the airborne selector.
+88:8687   8   8   REP #$20
+88:8689  16   8   TDC               ; Transfer the full direct page register into A.
+88:868A  16   8   STA $1F0E         ; Publish the low WRAM actor address as the active boss.
+88:868D  16   8   SEP #$20
+88:868F   8   8   LDA #$80
+88:8691   8   8   STA $27           ; Start with no low-seven-bit HP and the high bit set.
+88:8693   8   8   RTS
+```
+
+### 88:8694
+
+Wait for a negative landing marker before selecting script five.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:8694   8   8   JSL $848EEA       ; Read the updated marker after stepping the animation.
+88:8698   8   8   LDA $0F
+88:869A   8   8   BPL $88:86A6      ; Markers with bit seven clear continue waiting.
+88:869C   8   8   LDA #$0A
+88:869E   8   8   STA $02           ; Set offset $0A.
+88:86A0   8   8   LDA #$05
+88:86A2   8   8   JSL $848F07       ; Start script five on visit 279 in the two room controls.
+88:86A6   8   8   RTS
+```
+
+### 88:86A7
+
+Freeze the pose on its first nonzero marker.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:86A7   8   8   JSL $848EEA       ; This branch advances script five.
+88:86AB   8   8   LDA $0F
+88:86AD   8   8   BEQ $88:86B3      ; Test Z rather than the sign used by the preceding branch.
+88:86AF   8   8   LDA #$0C
+88:86B1   8   8   STA $02           ; Select health fill for the next call. The old timer is zero.
+88:86B3   8   8   RTS
+```
+
+### 88:86B4
+
+Fill the low seven health bits on odd local counts.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:86B4   8   8   INC $34           ; Increment a private counter before testing parity.
+88:86B6   8   8   LDA $34
+88:86B8   8   8   LSR A             ; Shift the local low bit into carry.
+88:86B9   8   8   BCC $88:86D0      ; Even counts skip the increment but still set the high bit.
+88:86BB   8   8   LDA #$0C
+88:86BD   8   8   JSL $8088CD       ; Queue command $0C on an increment visit.
+88:86C1   8   8   LDA $27
+88:86C3   8   8   AND #$7F          ; Remove bit seven before adding one.
+88:86C5   8   8   INC A
+88:86C6   8   8   STA $27
+88:86C8   8   8   CMP #$20
+88:86CA   8   8   BCC $88:86D0      ; Unsigned HP below 32 stays in the fill.
+88:86CC   8   8   LDA #$0E
+88:86CE   8   8   STA $02           ; Local count 63 enters the resumption branch.
+88:86D0   8   8   LDA #$80
+88:86D2   8   8   TSB $27           ; Restore bit seven on both paths.
+88:86D4   8   8   RTS
+```
+
+### 88:86D5
+
+Distinguish a new negative marker from one present at entry.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:86D5   8   8   LDA $0F
+88:86D7   8   8   BMI $88:86F1      ; A pre-existing negative marker bypasses the animation call.
+88:86D9   8   8   JSL $848EEA       ; Resume the script after the health fill.
+88:86DD   8   8   LDA $0F
+88:86DF   8   8   BPL $88:86F0      ; A still nonnegative marker returns without arming the timer.
+88:86E1   8   8   LDA #$1E
+88:86E3   8   8   STA $34           ; A newly negative marker writes 30 on visit 530.
+88:86E5   8   8   LDA $1F26
+88:86E8   8   8   BEQ $88:86F0      ; Zero suppresses the optional request.
+88:86EA   8   8   LDA #$1E
+88:86EC   8   8   JSL $8087A2       ; Command boundary for the nonzero mode.
+88:86F0   8   8   RTS
+```
+
+### 88:86F1
+
+Release the player on a nonzero post-decrement.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:86F1   8   8   DEC $34           ; The first post-marker visit decrements 30 to 29.
+88:86F3   8   8   BEQ $88:8709      ; Z set would return without changing phase. The traced nonzero path continues immediately.
+88:86F5   8   8   LDA #$04
+88:86F7   8   8   STA $01           ; Enter combat on visit 531. The first combat call is 532.
+88:86F9   8   8   STZ $02           ; Reset the outer action offset.
+88:86FB   8   8   STZ $03           ; Reset the nested action offset.
+88:86FD   8   8   STZ $37           ; Allow combat checks.
+88:86FF   8   8   JSL $849FFE       ; Submit the player release request.
+88:8703   8   8   LDA #$00
+88:8705   8   8   JSL $848F07       ; Select script zero before the entrance tail returns.
+88:8709   8   8   RTS
 ```
 
 ### 88:870A
@@ -265,49 +524,6 @@ Handle recovery, possible contact and the end-of-update suppression mirror.
 88:87B9   8   8   JML $8280B4       ; End through the common actor service.
 ```
 
-### 84:9B43
-
-Shared weapon scan reached directly from the boss. The direct page is unchanged.
-
-```asm
-; Source    M   X   Instruction       Interpretation
-84:9B43   8   8   REP #$10          ; Widen X and Y for full object addresses.
-84:9B45   8  16   LDA $27
-84:9B47   8  16   AND #$7F          ; Mask off the high HP bit.
-84:9B49   8  16   STA $27           ; Store the masked HP before checking for zero.
-84:9B4B   8  16   BEQ $84:9B79      ; Zero HP skips the scan.
-84:9B4D   8  16   LDA $30           ; Read the actor field explicitly zeroed at $88:873B.
-84:9B4F   8  16   BNE $84:9B79      ; Only a nonzero value would reject this actor here.
-84:9B51   8  16   LDA $0E
-84:9B53   8  16   BEQ $84:9B79      ; A zero actor +$0E also rejects the scan.
-84:9B55   8  16   LDX #$1228        ; First candidate object base.
-84:9B58   8  16   SEP #$20          ; The loop normalizes A to eight bits each pass.
-84:9B5A   8  16   LDA $0000,X
-84:9B5D   8  16   BEQ $84:9B6D      ; Skip an inactive candidate.
-84:9B5F   8  16   LDA $0030,X       ; This is the weapon slot suppression flag, distinct from the actor direct page.
-84:9B62   8  16   BNE $84:9B6D      ; Skip a suppressed candidate.
-84:9B64   8  16   JSL $849C0E       ; Test the two rectangles.
-84:9B68   8  16   BCC $84:9B6D      ; No overlap advances to the next slot.
-84:9B6A   8  16   JMP $9E10         ; Transfer a successful pair to the damage handler.
-```
-
-### 84:9B6D
-
-Iterate eight $40-byte weapon slots and return zero on failure.
-
-```asm
-; Source    M   X   Instruction       Interpretation
-84:9B6D   8  16   REP #$21          ; Widen A and clear carry. X remains 16-bit from the scan entry.
-84:9B6F  16  16   TXA
-84:9B70  16  16   ADC #$0040        ; Advance by one candidate stride.
-84:9B73  16  16   TAX
-84:9B74  16  16   CMP #$1428
-84:9B77  16  16   BCC $84:9B58      ; Repeat below exclusive address $1428.
-84:9B79  16  16   SEP #$30          ; Restore eight-bit accumulator and index registers for the caller.
-84:9B7B   8   8   LDA #$00          ; Return no hit.
-84:9B7D   8   8   RTL
-```
-
 ### 88:88FF
 
 Cloak action wrapper.
@@ -395,6 +611,32 @@ Dispatch travel and shared reveal paths.
 ; Source    M   X   Instruction       Interpretation
 88:8959   8   8   LDX $03           ; The travel substate is already a byte displacement.
 88:895B   8   8   JMP ($895E,X)     ; The three entries at offsets $04, $0A and $0E alias the same handler.
+```
+
+### 88:8A18
+
+Hidden diagonal travel checks the terrain only before timeout.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+88:8A18   8   8   JSL $82820A       ; Integrate both velocity words even on the terminal visit.
+88:8A1C   8   8   JSL $848EEA       ; Advance animation before selecting the movement geometry.
+88:8A20   8   8   REP #$20
+88:8A22  16   8   LDA #$C771
+88:8A25  16   8   STA $20           ; Use the same $86:C771 base as the entrance fall.
+88:8A27  16   8   SEP #$20
+88:8A29   8   8   DEC $34           ; Decrement after motion and before terrain.
+88:8A2B   8   8   BEQ $88:8A35      ; A starting timer of one skips correction. At Y=413 and velocity $FE00 this ends at Y=415.
+88:8A2D   8   8   JSL $8491BE       ; With timer two the same movement is corrected to Y=414 and flags four.
+88:8A31   8   8   LDA $2B
+88:8A33   8   8   BEQ $88:8A43      ; Any nonzero flag ends travel. No contact and a live timer keep moving.
+88:8A35   8   8   LDA #$04
+88:8A37   8   8   STA $03           ; Enter nested step four while +$37 still masks contact.
+88:8A39   8   8   LDA #$20
+88:8A3B   8   8   STA $34           ; Wait 32 calls.
+88:8A3D   8   8   LDA #$76
+88:8A3F   8   8   JSL $8088A2       ; Submit command $76 for timeout or impact.
+88:8A43   8   8   RTS
 ```
 
 ### 88:8A44
@@ -792,6 +1034,49 @@ Commit the main and subscreen masks.
 80:8457   8   8   RTS
 ```
 
+### 84:9B43
+
+Shared weapon scan reached directly from the boss. The direct page is unchanged.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9B43   8   8   REP #$10          ; Widen X and Y for full object addresses.
+84:9B45   8  16   LDA $27
+84:9B47   8  16   AND #$7F          ; Mask off the high HP bit.
+84:9B49   8  16   STA $27           ; Store the masked HP before checking for zero.
+84:9B4B   8  16   BEQ $84:9B79      ; Zero HP skips the scan.
+84:9B4D   8  16   LDA $30           ; Read the actor field explicitly zeroed at $88:873B.
+84:9B4F   8  16   BNE $84:9B79      ; Only a nonzero value would reject this actor here.
+84:9B51   8  16   LDA $0E
+84:9B53   8  16   BEQ $84:9B79      ; A zero actor +$0E also rejects the scan.
+84:9B55   8  16   LDX #$1228        ; First candidate object base.
+84:9B58   8  16   SEP #$20          ; The loop normalizes A to eight bits each pass.
+84:9B5A   8  16   LDA $0000,X
+84:9B5D   8  16   BEQ $84:9B6D      ; Skip an inactive candidate.
+84:9B5F   8  16   LDA $0030,X       ; This is the weapon slot suppression flag, distinct from the actor direct page.
+84:9B62   8  16   BNE $84:9B6D      ; Skip a suppressed candidate.
+84:9B64   8  16   JSL $849C0E       ; Test the two rectangles.
+84:9B68   8  16   BCC $84:9B6D      ; No overlap advances to the next slot.
+84:9B6A   8  16   JMP $9E10         ; Transfer a successful pair to the damage handler.
+```
+
+### 84:9B6D
+
+Iterate eight $40-byte weapon slots and return zero on failure.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9B6D   8  16   REP #$21          ; Widen A and clear carry. X remains 16-bit from the scan entry.
+84:9B6F  16  16   TXA
+84:9B70  16  16   ADC #$0040        ; Advance by one candidate stride.
+84:9B73  16  16   TAX
+84:9B74  16  16   CMP #$1428
+84:9B77  16  16   BCC $84:9B58      ; Repeat below exclusive address $1428.
+84:9B79  16  16   SEP #$30          ; Restore eight-bit accumulator and index registers for the caller.
+84:9B7B   8   8   LDA #$00          ; Return no hit.
+84:9B7D   8   8   RTL
+```
+
 ## Sources
 
 - `docs/bosses/review/X1-StingChameleon.md`
@@ -800,10 +1085,17 @@ Commit the main and subscreen masks.
 - `XSharp.Bosses.X1/Controllers/StingChameleonControl.cs`
 - `XSharp.Bosses.X1/Chameleon.cs`
 - `XSharp.Tests/X1StingChameleonControlTests.cs`
+- `tools/parity/test_x1_chameleon_tables.py`
+- `tools/parity/native_x1_chameleon_tables.py`
+- `tools/parity/test_x1_boss_victory.py`
+- `tools/parity/test_x1_bank80_successors.py`
+- `XSharp.Bosses.X1/Controllers/ChameleonContact.cs`
+- `XSharp.Tests/X1ChameleonAtlasTests.cs`
 
 ## Open questions
 
-- A consecutive-frame trace must test a live overlapping weapon on each reveal exit, including column $1B. Static control flow proves scan eligibility, not a hit, damage or the update on which an external weapon becomes active.
-- The source review and existing test describe a one-update delay. Compare candidate availability, +$0E, +$27, +$30, +$37 and the actual calls to $84:9B43 and $84:9B03 before changing an existing gameplay regression. The hit-timer path can separately skip body contact.
-- The mapping from the working HDMA list to the registers is static. Actual PPU timing, rendering, channel contention, a depleted descriptor list, layer composition and the two rooms have not been measured. No emulator or full-scene comparison was run.
-- Hidden travel motion, damage resolution after an overlap, the full animation scripts and external code that may change palette or layer state are outside these blocks.
+- Regression case. Seed a visible ID 0 pellet at (8144,320) with descriptor $BE1D and player life 16. From action $04 and steps $06, $0C or $10 the exits at $88:8A67, $88:8ADA and $88:8AE4 each reach $88:873B and $84:9B43 on the same call. HP becomes $9F and recovery ends the call at 59. The timed exits also have a preceding hidden control with no scan. The injected action and pellet do not establish the live positioning of a column $1B weapon.
+- StingChameleonControl.Step in the historical XSharp tree uses wasHidden and the old column test delays eligibility. Revision cd6a24c2 tests the updated Hidden alone and gates BodyContact on the low two hit-timer bits. That source change agrees with the native gate order. Test actual weapon and player scheduling independently. Move(input, false, Timer != 1) matches the timeout branch at $88:8A2B.
+- The CPU fills and copies seven indirect 32-line headers. Channel 7 publishes mode $42 to $210F with source $00:0AD2 and bank $86. The first 32 publications span all phases. Phase 24 persists across visits 531 and 532. Only the first 63 words starting at $86:C7AF fall inside these requests. Their 126 bytes are separate from CPU reads in native_x1_chameleon_tables. The final nominal word, actual HDMA fetches, scanline timing and pixel composition remain unverified.
+- With seven descriptors forced busy the allocation uses $0AD2 as a temporary eighth entry. The publisher overwrites that record and the expected configuration is absent from the seven published channels. Natural exhaustion is unproven. A nonzero $1F26 control stops at the call boundary $80:87A2.
+- The group $23 test takes each of 50 distinct poses through the visible body tail with both facing bits and both +$17 marker states. All eight four-byte bodies are read. This does not establish that every pose is normally vulnerable. The terrain pointer $C771 yields CPU reads at $86:C776..C77A only. No match for the complete 50-byte selector, 32-byte body, 36-byte tongue or projected 126-byte displacement range occurs in either reviewed X2 or X3 image. No cross-title behavioral identity is implied.

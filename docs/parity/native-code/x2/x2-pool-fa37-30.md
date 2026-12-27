@@ -108,6 +108,19 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:E523` | `A2 E5` | `2A` | `2A:E5A2` | `2A:E522` | Five parameter-4 fan attempts. |
 | `2F:A1BC` | `22 F5 2F` | encoded | `2F:F522` | `08:C6A5` | Group $94 control base. $08:C6AD reads the bank byte. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:DC67` | `035C67` | `2A:E1ED`, `2A:E1F3`, `2A:E1F9` | 1 | 3 | 1 + 1 + 1 | 3 | HP at least 16, position region 0. Three independent byte thresholds. The fourth byte is skipped. |
+| `06:DC6B` | `035C6B` | `2A:E1ED`, `2A:E1F3`, `2A:E1F9` | 1 | 3 | 1 + 1 + 1 | 3 | Operand `06:DC67`, first byte index 4. HP at least 16, position region 1. Three independent byte thresholds. The fourth byte is skipped. |
+| `06:DC6F` | `035C6F` | `2A:E1ED`, `2A:E1F3`, `2A:E1F9` | 1 | 3 | 1 + 1 + 1 | 3 | Operand `06:DC67`, first byte index 8. HP at least 16, position region 2. Three independent byte thresholds. The fourth byte is skipped. |
+| `06:DC73` | `035C73` | `2A:E206`, `2A:E20C`, `2A:E212` | 1 | 3 | 1 + 1 + 1 | 3 | HP below 16, position region 0. Three independent byte thresholds. The fourth byte is skipped. |
+| `06:DC77` | `035C77` | `2A:E206`, `2A:E20C`, `2A:E212` | 1 | 3 | 1 + 1 + 1 | 3 | Operand `06:DC73`, first byte index 4. HP below 16, position region 1. Three independent byte thresholds. The fourth byte is skipped. |
+| `06:DC7B` | `035C7B` | `2A:E206`, `2A:E20C`, `2A:E212` | 1 | 3 | 1 + 1 + 1 | 3 | Operand `06:DC73`, first byte index 8. HP below 16, position region 2. Three independent byte thresholds. The fourth byte is skipped. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1679,8 +1692,12 @@ Return to the body or shot.
 - `docs/parity/native-code/x2/x2-boot-scheduler.md`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel`
+- `tools/parity/test_x2_bank2a_neo_combat.py`
+- `XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs`
 
 ## Open questions
 
 - Static analysis of control fields only. Timing assumes the inherited group $94, normal dispatch and no outside writers. Damage, slot clearing, changed $1F60 or a restricted pass may interrupt the waits. The partial fan allocation hazard does not prove a gameplay lock.
 - The inventory and original tuple establish identity. Final-route admission remains unresolved. The core NeoSigma subclass is empty. I did not test progression, arena activation or live contact behavior.
+- The CPU probe tests all 16 low nibbles in six positions and five raw HP states. For player Y at least 3456 the position region is zero. Above that line, X below 3632 or at least 3792 selects one, otherwise two. Each set of three unsigned thresholds selects offsets 2, 8, 10 then 6 by successive failures of the less-than tests. Actor HP $81 still uses the high group. Each receipt covers three bytes at X=0,4,8. The unused byte after each triple remains unclaimed.
+- Use stage 05 event 50, actor (3776,3487), grounded player (3751,3493) facing right, seed 0, 2, 4 or 8 and HP one or two. Place the buster for an ordinary first-slot launch. Freeze player physics for the shooting scan. All eight post-launch centers coincide with the actor. Before checking damage, the decision loop installs action 2, 8, 10 or 6 respectively. Only action two bypasses the player check here. All four still check the weapon. Action six first clears +$28 at $2A:E311, preserving HP. The other three enter the defeat state at HP one, or set HP=$81, row five and timer 59 from HP two. The historical NeoSigma class has no equivalent policy. Capture live overlap frequency and movement in a full input route separately.

@@ -1,0 +1,182 @@
+{
+  "frames": 9719,
+  "pairs": 12360,
+  "overlap": {
+    "first": 12070,
+    "last": 14710,
+    "frames": 2641,
+    "fields": 150537
+  },
+  "playback": {
+    "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "cx4Sha1": null,
+    "core": "Snes9x",
+    "coreFileSha256": "C8E290526BFB9AB48303B736E40871BC6D706F2E8B1AE8ECB0BAADFF24CB7529",
+    "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "modes": [
+      "normal",
+      "paused"
+    ],
+    "domains": [
+      "WRAM:131072",
+      "VRAM:65536"
+    ],
+    "frames": 9719,
+    "callbacks": 0,
+    "start": 8577,
+    "reset": 8604,
+    "loader": 8658,
+    "armed": 8667,
+    "setupSamples": 13,
+    "setupFields": 426,
+    "lightVisits": 29,
+    "lightFields": 58,
+    "lightEnd": 8695,
+    "first": 8668,
+    "last": 18254,
+    "elapsed": 9587,
+    "inferredCalls": 8976,
+    "equalDurations": 64,
+    "endFields": 80784,
+    "heldFields": 5499,
+    "firstAdded": 12191,
+    "lastAdded": 12375,
+    "added": 93,
+    "holds": 611,
+    "holdRuns": 399,
+    "longestHold": [
+      16514,
+      16549
+    ],
+    "terminalFields": 42,
+    "restoredSeed": 21231,
+    "nextSeed": 63719,
+    "fadeVisits": 31,
+    "fadeFields": 62,
+    "forcedBlank": 18285,
+    "titleReturn": 18287,
+    "hashes": {
+      "states.csv": "1C42BBC2114809912F215C2BDE11962BB1DEA63536EF21495DC9C3382A25A9EE",
+      "domains.csv": "401ED6173D4EB11FBD02ED6F8685F81048E6335127DEC57728BF8299A89D6793",
+      "progress.csv": "AEA6E92475C662399765FDDE9D719CFEB79B31CDBD7C9DF3E032234C29776E32"
+    },
+    "pngListSha256": "39e65532c82a14c133ad86ba4788a6888087cabeebe6f6ef3fabaf4cf9592edc",
+    "rgbaListSha256": "f9defbdef31a1da3adbc853fec65f773b4feffd521df3322930c228fda5ce4e0",
+    "warnings": {
+      "normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "paused": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      }
+    }
+  },
+  "detail": {
+    "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "cx4Sha1": null,
+    "core": "Snes9x",
+    "coreFileSha256": "C8E290526BFB9AB48303B736E40871BC6D706F2E8B1AE8ECB0BAADFF24CB7529",
+    "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "modes": [
+      "normal",
+      "paused"
+    ],
+    "domains": [
+      "WRAM:131072",
+      "VRAM:65536"
+    ],
+    "frames": 2641,
+    "callbacks": 0,
+    "fire": {
+      "visits": 202,
+      "fields": 3030,
+      "extra": 93,
+      "charge": [
+        [
+          12184,
+          0
+        ],
+        [
+          12218,
+          3
+        ],
+        [
+          12297,
+          2
+        ],
+        [
+          12375,
+          1
+        ]
+      ],
+      "hp": [
+        [
+          12184,
+          30
+        ],
+        [
+          12279,
+          31
+        ],
+        [
+          12283,
+          32
+        ]
+      ],
+      "recovery": [
+        12275,
+        12283
+      ],
+      "noRecoveryEnd": 12366,
+      "noRecoveryPulses": 88
+    },
+    "checkpoint": {
+      "markerChanges": [
+        [
+          12070,
+          0
+        ],
+        [
+          13716,
+          1
+        ],
+        [
+          14007,
+          0
+        ],
+        [
+          14602,
+          1
+        ],
+        [
+          14678,
+          0
+        ]
+      ],
+      "slot": 7464,
+      "reservedFrames": 367,
+      "samples": 8,
+      "fields": 40,
+      "checkpointFrame": 14678
+    },
+    "hashes": {
+      "states.csv": "8CB52084FCE453E172FE1651318FCED1709EC42C62FD55C15679D90279E44B5D",
+      "domains.csv": "0C6466272DC60248E6BCCB6713D8D95723FC9D2C9C099B312C86116B8F0CC87B",
+      "progress.csv": "B10AE6D5906F3A8E4D9954AC9E58083EEE8BBB83ED7E07B5CD03732E507A40B2"
+    },
+    "pngListSha256": "346832355a36ad3ad0413c963d2785e9f3d1916e8dd83a02993dfe1cf20af1f3",
+    "rgbaListSha256": "b8eda93085cbe1def71497994d8bf47f22c36e7aae7763ce919db17331593df5",
+    "warnings": {
+      "normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "paused": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      }
+    }
+  }
+}

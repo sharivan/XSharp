@@ -1,0 +1,602 @@
+{
+  "id": "x2-shared-0489e9",
+  "title": "Pararoid center armor, lethal signal and one-visit pose delay",
+  "game": "X2",
+  "summary": "Entry `$04:89E9` at file offset `$0209E9` in the unheadered image. X2 USA. Type-three ID $14 subtype four reaches this near routine through $04:8334. The first room's chassis owns a separate center at $0E58, linked back to $0D58 by +$33. D is the center, DBR=$06, M8/X8 and binary arithmetic. Byte +$01 selects initialization, attachment or clear. The center copies the current integers directly. Several ID $15 parts instead use delayed position samples. After weapon and contact checks, +$02 consumes a previously posted pose or compares the chassis pose bytes. The wrapper calls both $08:C9B8 and $00:D859 even after a clear. RTS normally leaves D unchanged and byte widths. Submission to the display path is independent of a successful hit and does not prove visible pixels.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-048516.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "tests/XSharp.LevelSmoke/PararoidS38Smoke.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Tests/PararoidS38ComponentTests.cs",
+    "tools/parity/test_x2_pararoid_release.py"
+  ],
+  "gaps": [
+    "With parent facing byte $40, supplied local flags $1F at +$35 and retained fractions (127,64), the parent copy at $04:8A54 wins even on the initializing visit. The initial damage row is five. It becomes three through the chassis signal at $04:8525. A stale high header byte prevents the center from seeing a missing chassis. A zero parent word sets lifecycle four and action zero, then still copies coordinates and calls both interaction services. The next turn clears the center. If inside the display window it can leave +$0E=$81 although the header is already zero.",
+    "The pose regression posts offsets 2, 4, 6, 8 and 10 on distinct visits. They bind selectors 4, 1, 2, no replacement, and 3 on the following turn. In the tested sequence the script pointers after that second tick are $2F:B56D, B549, B554, B554 and B559, with counters 15, 7, 3, 1 and 1. PararoidS38ComponentMotion.Advance has the same delay and mapping for its $84 adapter tag. This action is separate from the body pose and from decorative ID $15 subtype four.",
+    "Use the stage-one combat fixture at (3024,406 + 128/256) and an ID $02 shot at (2996,406), descriptor $06:B5EA. The body is visited first. In the controlled $00:D1C1 scan the live center with ten HP receives the hit, posts the destruction effect then sets bit zero at chassis +$39. With eleven HP it retains one and never posts that bit. The attacker changes to action six or eight respectively. The body HP stays 36. The effect is independent of the timing of the later $0E request. At t0 the chassis has already taken its turn so it first sees the new bit at t1.",
+    "PararoidS38Armor.OnBreak suppresses contact and starts a timer. PararoidS38Components uses armor health to control visibility of its separate center visual. The native receiver continues dispatching through $00:D859 while attached after lethal contact and through the header clear. Compare actual list consumption and priority before inferring a visible discrepancy. The native-chassis-detach comparison addresses the controller transition only. Check additional weapons, reversed slot orders, room two and the other games independently."
+  ],
+  "blocks": [
+    {
+      "at": "0489E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle dispatch. Presentation is outside the lifecycle call.",
+      "notes": {
+        "0489E9": "Load the byte lifecycle offset.",
+        "0489EB": "Call the corresponding near routine through the bank-four table.",
+        "0489EE": "Resolve any pending dynamic sprite update.",
+        "0489F2": "Try the normal camera-window submission, including on a clear visit.",
+        "0489F6": "Return to the ID $14 wrapper."
+      }
+    },
+    {
+      "at": "0489FD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the independent damage receiver and fall into attachment.",
+      "notes": {
+        "0489FD": "Apply shared ID defaults and set lifecycle two.",
+        "048A01": "Initial response class five.",
+        "048A03": "Store it until chassis activation replaces it with three.",
+        "048A05": "Select word A.",
+        "048A07": "Load the dynamic resource offset.",
+        "048A0A": "Store $A523 for the bank-five dynamic lookup.",
+        "048A0C": "Load the collision descriptor offset.",
+        "048A0F": "Store $C3C5 for DBR=$06.",
+        "048A11": "Restore byte A.",
+        "048A13": "Prepare decimal 30.",
+        "048A15": "Set independent armor HP.",
+        "048A17": "Load two.",
+        "048A19": "Set contact damage.",
+        "048A1B": "Prepare flag mask one.",
+        "048A1D": "Clear bit zero of the inherited attributes.",
+        "048A1F": "Load group four.",
+        "048A21": "Set the display group.",
+        "048A23": "Clear the local byte at +$18.",
+        "048A25": "Select dynamic key $1F.",
+        "048A27": "Publish the key.",
+        "048A29": "Select sheet $23.",
+        "048A2B": "Bind the sheet for subsequent poses.",
+        "048A2D": "Start at selector four.",
+        "048A2F": "Install the first record. The shared tail also advances it this visit."
+      }
+    },
+    {
+      "at": "048A33",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Trust the slot pointer and test its leading word before copying the current coordinates.",
+      "notes": {
+        "048A33": "Read the local attribute mask.",
+        "048A35": "Merge it temporarily. The parent byte replaces it below.",
+        "048A37": "Use word accumulator and indexes.",
+        "048A39": "Load the chassis pointer in X.",
+        "048A3B": "Read both header bytes at once.",
+        "048A3E": "Any nonzero word skips the retirement request.",
+        "048A40": "Schedule lifecycle four with a zero action.",
+        "048A43": "Write +$01 and +$02 as one word.",
+        "048A45": "Load chassis integer X even on the retirement path.",
+        "048A48": "Retain the center's own fraction at +$04.",
+        "048A4A": "Load chassis integer Y.",
+        "048A4D": "Retain the center's own fraction at +$07.",
+        "048A4F": "Narrow only A.",
+        "048A51": "Fetch the entire parent attribute byte.",
+        "048A54": "Replace local attributes.",
+        "048A56": "Return indexes to byte width."
+      }
+    },
+    {
+      "at": "048A58",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon check and lethal notification. The branch at $8A5C consumes Z from the helper.",
+      "notes": {
+        "048A58": "Scan live player weapon records.",
+        "048A5C": "Z set skips the hit handling.",
+        "048A5E": "Mask the three palette bits.",
+        "048A60": "Clear those bits on a reported hit.",
+        "048A62": "Load the returned health byte.",
+        "048A64": "Ignore the high hit marker.",
+        "048A66": "Positive low HP skips destruction.",
+        "048A68": "Call the common destruction effect and its command request.",
+        "048A6C": "Prepare command $24.",
+        "048A6E": "Enqueue the command before posting the chassis signal.",
+        "048A72": "Widen X and Y.",
+        "048A74": "Re-read the linked chassis pointer.",
+        "048A76": "Fetch the current signal byte.",
+        "048A79": "Set bit zero without clearing other bits.",
+        "048A7B": "Post the lethal signal to the earlier chassis slot.",
+        "048A7E": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "048A80",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common contact and pose tail.",
+      "notes": {
+        "048A80": "Call the contact service even on a lethal visit.",
+        "048A84": "Fetch the local pending pose displacement.",
+        "048A86": "Dispatch through the six-word pose table.",
+        "048A89": "Tick the animation on every active return.",
+        "048A8D": "Return near for the dynamic and display calls."
+      }
+    },
+    {
+      "at": "048A9A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero samples the parent once.",
+      "notes": {
+        "048A9A": "Widen indexes while keeping byte A.",
+        "048A9C": "Fetch the parent slot.",
+        "048A9E": "Load its current pose.",
+        "048AA1": "Compare with its previous pose.",
+        "048AA4": "Restore byte indexes without changing Z.",
+        "048AA6": "Equality leaves the local displacement zero.",
+        "048AA8": "On a difference post the current pose for the next visit.",
+        "048AAA": "Return to the common tick."
+      }
+    },
+    {
+      "at": "048AAB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pending idle.",
+      "notes": {
+        "048AAB": "Load selector 4.",
+        "048AAD": "Install the selected animation.",
+        "048AB1": "Return the pending pose to zero.",
+        "048AB3": "Return to the common tick."
+      }
+    },
+    {
+      "at": "048AB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pending first movement pose.",
+      "notes": {
+        "048AB4": "Load selector 1.",
+        "048AB6": "Install the selected animation.",
+        "048ABA": "Return the pending pose to zero.",
+        "048ABC": "Return to the common tick."
+      }
+    },
+    {
+      "at": "048ABD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pending second movement pose.",
+      "notes": {
+        "048ABD": "Load selector 2.",
+        "048ABF": "Install the selected animation.",
+        "048AC3": "Return the pending pose to zero.",
+        "048AC5": "Return to the common tick."
+      }
+    },
+    {
+      "at": "048AC9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pending third movement pose.",
+      "notes": {
+        "048AC9": "Load selector 3.",
+        "048ACB": "Install the selected animation.",
+        "048ACF": "Return the pending pose to zero.",
+        "048AD1": "Return to the common tick."
+      }
+    },
+    {
+      "at": "048AC6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight consumes the request without changing the script.",
+      "notes": {
+        "048AC6": "Reset the pending pose only.",
+        "048AC8": "Return for a normal animation tick."
+      }
+    },
+    {
+      "at": "048AD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle four leaves both wrapper calls in place.",
+      "notes": {
+        "048AD2": "Clear the three header words through the returning helper.",
+        "048AD6": "Return to the dynamic request and camera submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle zero, two or four.",
+      "refs": [
+        "0489E9",
+        "048A43"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pending pose as a byte offset. Offset eight skips selector replacement.",
+      "refs": [
+        "048A43",
+        "048A84",
+        "048AA8",
+        "048AC6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X taken from the live chassis.",
+      "refs": [
+        "048A48"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y taken from the live chassis.",
+      "refs": [
+        "048A4D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Dynamic key $1F.",
+      "refs": [
+        "048A27",
+        "0489EE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes at attachment, then palette mask on hit.",
+      "refs": [
+        "048A1D",
+        "048A35",
+        "048A54",
+        "048A60"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display group four.",
+      "refs": [
+        "048A21",
+        "0489F2"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet $23.",
+      "refs": [
+        "048A2B",
+        "048A2F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record offset under DBR=$06.",
+      "refs": [
+        "048A0F",
+        "048A58",
+        "048A80"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "048A19",
+        "048A80"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Thirty HP at initialization. Bits 0..6 represent the remaining health after a hit.",
+      "refs": [
+        "048A15",
+        "048A62"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response class five before the separate activation signal.",
+      "refs": [
+        "048A03",
+        "048A58"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Offset into the dynamic resource directory.",
+      "refs": [
+        "048A0A",
+        "0489EE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Pointer to ID $14 chassis in mirrored low WRAM.",
+      "refs": [
+        "048A39",
+        "048A74",
+        "048A9C"
+      ]
+    },
+    {
+      "base": "Chassis at X",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Current pose stored by $04:8B42.",
+      "refs": [
+        "048A9E"
+      ]
+    },
+    {
+      "base": "Chassis at X",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Previous pose, compared as a byte.",
+      "refs": [
+        "048AA1"
+      ]
+    },
+    {
+      "base": "Chassis at X",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Bit zero records lethal armor contact.",
+      "refs": [
+        "048A76",
+        "048A7B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0489F7",
+      "width": 2,
+      "bank": "04",
+      "target": "0489FD",
+      "use": "0489EB",
+      "meaning": "Initialize center armor."
+    },
+    {
+      "at": "0489F9",
+      "width": 2,
+      "bank": "04",
+      "target": "048A33",
+      "use": "0489EB",
+      "meaning": "Follow chassis and check damage."
+    },
+    {
+      "at": "0489FB",
+      "width": 2,
+      "bank": "04",
+      "target": "048AD2",
+      "use": "0489EB",
+      "meaning": "Clear center header."
+    },
+    {
+      "at": "048A8E",
+      "width": 2,
+      "bank": "04",
+      "target": "048A9A",
+      "use": "048A86",
+      "meaning": "Sample chassis pose."
+    },
+    {
+      "at": "048A90",
+      "width": 2,
+      "bank": "04",
+      "target": "048AAB",
+      "use": "048A86",
+      "meaning": "Select four."
+    },
+    {
+      "at": "048A92",
+      "width": 2,
+      "bank": "04",
+      "target": "048AB4",
+      "use": "048A86",
+      "meaning": "Select one."
+    },
+    {
+      "at": "048A94",
+      "width": 2,
+      "bank": "04",
+      "target": "048ABD",
+      "use": "048A86",
+      "meaning": "Select two."
+    },
+    {
+      "at": "048A96",
+      "width": 2,
+      "bank": "04",
+      "target": "048AC6",
+      "use": "048A86",
+      "meaning": "Keep the current script."
+    },
+    {
+      "at": "048A98",
+      "width": 2,
+      "bank": "04",
+      "target": "048AC9",
+      "use": "048A86",
+      "meaning": "Select three."
+    },
+    {
+      "at": "048A08",
+      "width": 2,
+      "bank": "05",
+      "target": "05A523",
+      "use": "048A07",
+      "meaning": "Bank-five dynamic resource offset stored at +$31."
+    },
+    {
+      "at": "048A0D",
+      "width": 2,
+      "bank": "06",
+      "target": "06C3C5",
+      "use": "048A0C",
+      "meaning": "Center descriptor used for weapon and player contact."
+    },
+    {
+      "at": "0489EF",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "0489EE",
+      "meaning": "Resolve any pending dynamic sprite update."
+    },
+    {
+      "at": "0489F3",
+      "width": 3,
+      "target": "00D859",
+      "use": "0489F2",
+      "meaning": "Try the normal camera-window submission, including on a clear visit."
+    },
+    {
+      "at": "0489FE",
+      "width": 3,
+      "target": "00DA22",
+      "use": "0489FD",
+      "meaning": "Apply shared ID defaults and set lifecycle two."
+    },
+    {
+      "at": "048A30",
+      "width": 3,
+      "target": "08C690",
+      "use": "048A2F",
+      "meaning": "Install the first record. The shared tail also advances it this visit."
+    },
+    {
+      "at": "048A59",
+      "width": 3,
+      "target": "08D79A",
+      "use": "048A58",
+      "meaning": "Scan live player weapon records."
+    },
+    {
+      "at": "048A69",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "048A68",
+      "meaning": "Call the common destruction effect and its command request."
+    },
+    {
+      "at": "048A6F",
+      "width": 3,
+      "target": "00851E",
+      "use": "048A6E",
+      "meaning": "Enqueue the command before posting the chassis signal."
+    },
+    {
+      "at": "048A81",
+      "width": 3,
+      "target": "08D752",
+      "use": "048A80",
+      "meaning": "Call the contact service even on a lethal visit."
+    },
+    {
+      "at": "048A8A",
+      "width": 3,
+      "target": "08C673",
+      "use": "048A89",
+      "meaning": "Tick the animation on every active return."
+    },
+    {
+      "at": "048AAE",
+      "width": 3,
+      "target": "08C690",
+      "use": "048AAD",
+      "meaning": "Install the selected animation."
+    },
+    {
+      "at": "048AB7",
+      "width": 3,
+      "target": "08C690",
+      "use": "048AB6",
+      "meaning": "Install the selected animation."
+    },
+    {
+      "at": "048AC0",
+      "width": 3,
+      "target": "08C690",
+      "use": "048ABF",
+      "meaning": "Install the selected animation."
+    },
+    {
+      "at": "048ACC",
+      "width": 3,
+      "target": "08C690",
+      "use": "048ACB",
+      "meaning": "Install the selected animation."
+    },
+    {
+      "at": "048AD3",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "048AD2",
+      "meaning": "Clear the three header words through the returning helper."
+    }
+  ]
+}

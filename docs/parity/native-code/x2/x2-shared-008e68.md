@@ -93,9 +93,19 @@ Completed camera sweep, after the target is restored to both Y fields.
 - `XSharp/Engine/Levels/CameraEventScanner.cs`
 - `XSharp/Engine/Demos/BizHawkStart.cs`
 - `tools/parity/test_x2_bank00_playback.py`
+- `tools/parity/test_x2_demo_route.py`
+- `tools/parity/test_x2_crab_rematch.py`
+- `tools/parity/native_attract_inputs.py`
+- `docs/parity/native-attract-inputs/x2.md`
+- `docs/parity/native-code/x2/x2-shared-008ef9.md`
+- `docs/parity/native-code/x2/x2-additional-checkpoints-06.md`
 
 ## Open questions
 
 - The first regression loads the real Cx4 wrappers, exercises both VRAM clears and intercepts lists and waits. A marker value three and old seed $FA00 survive to list $20. List $2A sees zero and $634B. The second regression supplies camera targets including $0000, $FFF0 and $8000, stops before each scanner tail and checks all eight arrivals plus the ninth visit. The real checkpoint table yields different player positions for two stage-one points.
 - CameraEventScanner.Step on its initial call requests ten columns of height 288 at Y−32. These setup calls move current Y from target minus 256 through eight steps of 32 before setting the checkpoint fields. The existing proximity review derives the covered bands. Reconcile scanner initialization separately from checkpoint selection before drawing conclusions about placement differences.
 - BizHawkStart extracts 8 KiB of low WRAM for X2. The active $09D6 seed is included, but the original $7F:8406 source lies outside it. Confirm timing of the demo metadata copy, scanner side effects, list completion and any competing seed writer in a full scene.
+- The integrated regression numbers visits to $00:8E21 from zero. Visit zero includes PHB at $00:8C2C (file $000C2C), selector zero, 1,024 MVN iterations, then stage zero and checkpoint two. It inherits $09CC=228 and $09D6=3835. The first loader visit (1) installs seed $8EEE, clears the previous $D6 word, sets $1F18=1 and places the camera at (7168,−256). The incoming $1FB5=0 allows the 512 descending word clears at $00:DB7F from $7E:FE00 to $7E:FA02 before $00:9D67. Both 1 and $80 bypass these writes.
+- Visits 2–9 advance camera Y in steps of 32 to zero. Visit 10 reaches $00:E65B with player position (7304,0) on return. Visit 11 sets HP=16 and admits the READY actor at $1CF8. Its 164 visits to $01:EABF end at visit 175 with $3B=4 and $1F39=1. The inherited $7F:8401 count and $7F:8402 saved seed retain their supplied values until the first input-reader call on visit 176. That visit runs $00:E28B, $08:CB42, $00:CE73, $00:DC50, $00:9F3E and $00:D25A in order. It ends with logic clock 94, saved seed $8EEE and live seed $AC9A. At visit 201 the clock is 119, the live seed is $9DF7 and the player and camera are at (7304,192) and (7168,64).
+- A separate terminal control loads the same stream, initializes its reader once and supplies a final cursor with one count left. Phase four restores $8EEE and the subsequent RNG step leaves $AC9A. With clock $FF before this visit, the actor pass leaves zero. Playback state four takes priority over both $1F36 bit 7 and zero HP at $00:8FBC. Phase six advances the clock twice, resets $39–$3C, clears the two task heads through $00:81B6 and reaches $00:8619. The control retains both actor passes with empty pools and omits the player, event scan, $00:9F3E and final OAM submission. It does not claim a continuous CPU run from visit 201 to the terminal cursor.
+- The setup test supplies the decoded stage map and a ready device, abstracts queued presentation, timing waits and command submission, and slices the loader around its task boundary. These are dispatch counts. Compare live $09CB and $09CC separately when aligning BizHawkStart data because the loader suspends and does not advance one logical visit per video frame.

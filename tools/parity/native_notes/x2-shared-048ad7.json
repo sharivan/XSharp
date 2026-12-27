@@ -1,0 +1,312 @@
+{
+  "id": "x2-shared-048ad7",
+  "title": "Pararoid subtype six follows the chassis then plays a separate one-shot animation",
+  "game": "X2",
+  "summary": "Entry `$04:8AD7` at file offset `$020AD7` in the unheadered image. X2 USA. The ID $14 subtype dispatch at $04:8334 selects this routine with byte offset six. D points to the $0F58 child in the fixture. DBR=$06, M8/X8, binary arithmetic. This part waits on the parent display byte, then advances its own marker-based sequence. The initial wait phase checks only the low header byte. Once animation starts it keeps following the parent position but no longer repeats the liveness test. A cleanup call still returns to $00:D859. On the wait return path the caller may see wide indexes when the camera gate rejects the slot.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-048516.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "tests/XSharp.LevelSmoke/PararoidS38Smoke.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "tools/parity/test_x2_pararoid_release.py"
+  ],
+  "gaps": [
+    "With $0D58 as the parent and its +$0E zero, the test starts at script $2F:B572, duration five and offset zero. A nonzero parent +$0E selects offset two without consuming a count. Remove the parent header after this signal and continue moving its coordinate words. The child still copies all 18 samples. Its 17th active call installs $2F:B57B with negative marker, the 18th selects lifecycle four and still ticks. The 19th clears the header. The unchanged camera position permits a submission on that final visit, leaving +$0E=$81 despite a zero leading word.",
+    "Before the signal, clearing only the parent's low byte posts lifecycle four even when the next header byte remains two. At camera X=2816 and parent X=3022 the display path sets M8/X8. With parent X=1000 it exits M8/X16 through the early cull. The active enemy walker later forces byte indexes for the next slot. Treat the width at $04:8ADC as path dependent.",
+    "PararoidS38Components.Advance sends attached parts their delayed coordinates and drives the center visual from a pose and an active flag. Its center motion corresponds to $14/04. No separate $14/06 display-gated lifetime was identified in those two classes. A distinct managed presentation path or artist-combined sequence is possible. Check which submitted records actually reach OAM before assigning a visible difference. The other titles were not measured."
+  ],
+  "blocks": [
+    {
+      "at": "048AD7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by lifecycle and always invoke the camera check. The display call accepts X8 or X16.",
+      "notes": {
+        "048AD7": "Load lifecycle zero, two or four.",
+        "048AD9": "Call the selected near handler.",
+        "048ADC": "Submit after the handler even if it just cleared the leading words."
+      }
+    },
+    {
+      "at": "048AE0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The visible branch returns X8. A culled waiting child can retain X16.",
+      "notes": {
+        "048AE0": "Return near to the shared subtype wrapper."
+      }
+    },
+    {
+      "at": "048AE7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle zero prepares selector five and falls into attachment.",
+      "notes": {
+        "048AE7": "Use ID $14 defaults, including lifecycle two and sheet $23.",
+        "048AEB": "Choose display group two.",
+        "048AED": "Publish the group.",
+        "048AEF": "Select animation five.",
+        "048AF1": "Install its first record.",
+        "048AF5": "Reset the action before following the parent."
+      }
+    },
+    {
+      "at": "048AF7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle two. Copy integer positions on both actions.",
+      "notes": {
+        "048AF7": "Widen accumulator and indexes.",
+        "048AF9": "Read the parent slot pointer.",
+        "048AFB": "Fetch parent X.",
+        "048AFE": "Copy the integer word, preserving +$04.",
+        "048B00": "Fetch parent Y.",
+        "048B03": "Copy the integer word, preserving +$07.",
+        "048B05": "Select byte A.",
+        "048B07": "Read the parent attribute byte.",
+        "048B0A": "Set the child's attributes.",
+        "048B0C": "Restore byte indexes.",
+        "048B0E": "Read the action offset.",
+        "048B10": "Tail dispatch through the two-entry bank-four table."
+      }
+    },
+    {
+      "at": "048B17",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Action zero waits for the presentation signal and then checks the low header.",
+      "notes": {
+        "048B17": "Select wide indexes.",
+        "048B19": "Re-read the parent pointer.",
+        "048B1B": "Load the parent presentation byte.",
+        "048B1E": "Zero keeps the action unchanged.",
+        "048B20": "Select action two.",
+        "048B22": "Store it for a later visit without advancing the animation yet.",
+        "048B24": "Check only the parent's low header byte.",
+        "048B27": "Nonzero leaves lifecycle two.",
+        "048B29": "Otherwise request lifecycle four.",
+        "048B2B": "Store the request without clearing the pending action.",
+        "048B2D": "REP leaves the index registers wide on this path.",
+        "048B2F": "Return to $04:8ADC with M8/X16."
+      }
+    },
+    {
+      "at": "048B30",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action two uses the marker from the previous record.",
+      "notes": {
+        "048B30": "Read the current animation flags.",
+        "048B32": "A nonnegative byte permits an ordinary tick.",
+        "048B34": "Otherwise select lifecycle four.",
+        "048B36": "Post the clear for the next dispatch.",
+        "048B38": "Tick even after posting the clear.",
+        "048B3C": "Return to the display call."
+      }
+    },
+    {
+      "at": "048B3D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle four, independent of the parent.",
+      "notes": {
+        "048B3D": "Clear the three header words.",
+        "048B41": "Return to the unconditional display call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset.",
+      "refs": [
+        "048AD7",
+        "048B2B",
+        "048B36"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Wait at zero or advance at two.",
+      "refs": [
+        "048AF5",
+        "048B0E",
+        "048B22"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer parent X.",
+      "refs": [
+        "048AFE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer parent Y.",
+      "refs": [
+        "048B03"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative on the final record.",
+      "refs": [
+        "048B30"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes copied from the chassis.",
+      "refs": [
+        "048B0A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display group two.",
+      "refs": [
+        "048AED"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Low-memory pointer to the chassis.",
+      "refs": [
+        "048AF9",
+        "048B19"
+      ]
+    },
+    {
+      "base": "Chassis at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low header byte, tested only while waiting.",
+      "refs": [
+        "048B24"
+      ]
+    },
+    {
+      "base": "Chassis at X",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation signal. Any nonzero byte starts the next phase.",
+      "refs": [
+        "048B1B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048AE1",
+      "width": 2,
+      "bank": "04",
+      "target": "048AE7",
+      "use": "048AD9",
+      "meaning": "Initialize sheet and selector."
+    },
+    {
+      "at": "048AE3",
+      "width": 2,
+      "bank": "04",
+      "target": "048AF7",
+      "use": "048AD9",
+      "meaning": "Copy coordinates and dispatch."
+    },
+    {
+      "at": "048AE5",
+      "width": 2,
+      "bank": "04",
+      "target": "048B3D",
+      "use": "048AD9",
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "048B13",
+      "width": 2,
+      "bank": "04",
+      "target": "048B17",
+      "use": "048B10",
+      "meaning": "Action zero waits for the parent."
+    },
+    {
+      "at": "048B15",
+      "width": 2,
+      "bank": "04",
+      "target": "048B30",
+      "use": "048B10",
+      "meaning": "Action two runs through the final marker."
+    },
+    {
+      "at": "048ADD",
+      "width": 3,
+      "target": "00D859",
+      "use": "048ADC",
+      "meaning": "Submit after the handler even if it just cleared the leading words."
+    },
+    {
+      "at": "048AE8",
+      "width": 3,
+      "target": "00DA22",
+      "use": "048AE7",
+      "meaning": "Use ID $14 defaults, including lifecycle two and sheet $23."
+    },
+    {
+      "at": "048AF2",
+      "width": 3,
+      "target": "08C690",
+      "use": "048AF1",
+      "meaning": "Install its first record."
+    },
+    {
+      "at": "048B39",
+      "width": 3,
+      "target": "08C673",
+      "use": "048B38",
+      "meaning": "Tick even after posting the clear."
+    },
+    {
+      "at": "048B3E",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "048B3D",
+      "meaning": "Clear the three header words."
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "pairs": 2336,
+  "distinctFrames": 2176,
+  "referenceFrames": 2152,
+  "overlap": {
+    "jobs": {
+      "first": 16236,
+      "last": 16274,
+      "frames": 39,
+      "fields": 624
+    },
+    "drop": {
+      "first": 16238,
+      "last": 16336,
+      "frames": 99,
+      "fields": 5049
+    },
+    "fade": {
+      "first": 18340,
+      "last": 18361,
+      "frames": 22,
+      "fields": 1122
+    }
+  },
+  "windows": {
+    "meter": {
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+      "core": "BSNESv115+",
+      "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+      "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+      "modes": [
+        "normal",
+        "paused"
+      ],
+      "domains": [
+        "WRAM:131072",
+        "VRAM:65536",
+        "CGRAM:512",
+        "OAM:544",
+        "APURAM:65536"
+      ],
+      "frames": 2152,
+      "callbacks": 23419,
+      "writes": 6951,
+      "writeLogSha256": "4336DE0706C1893F94D18EFDDFBC7CCFBCDDA56A1E16D99D859C9D3C41FDFF90",
+      "switchWrites": 12,
+      "flaggedCycles": 2106,
+      "changes": {
+        "meter": [
+          [
+            16210,
+            4
+          ],
+          [
+            16242,
+            0
+          ]
+        ],
+        "hp": [
+          [
+            16210,
+            16
+          ],
+          [
+            16242,
+            28
+          ]
+        ],
+        "capacity": [
+          [
+            16210,
+            16
+          ],
+          [
+            16242,
+            28
+          ]
+        ],
+        "identity": [
+          [
+            16210,
+            0
+          ],
+          [
+            16242,
+            2
+          ]
+        ],
+        "route": [
+          [
+            16210,
+            2
+          ],
+          [
+            16243,
+            15
+          ],
+          [
+            16324,
+            2
+          ],
+          [
+            16455,
+            3
+          ],
+          [
+            17295,
+            4
+          ]
+        ],
+        "grant": [
+          [
+            16210,
+            1
+          ],
+          [
+            18349,
+            0
+          ]
+        ],
+        "otherMeter": [
+          [
+            16210,
+            4
+          ]
+        ]
+      },
+      "splitFrames": [
+        [
+          17666,
+          17667
+        ],
+        [
+          17984,
+          17985
+        ]
+      ],
+      "hashes": {
+        "states.csv": "B72186420A73D4B7C1BA4B0CD3C509AC21492A4828545CBBC660886D74F29738",
+        "domains.csv": "ACF7FB42AFE07A122C12EA6F4C98E5C82D1CC6AACE9253E4B41BE58951A2D29B",
+        "progress.csv": "B3FA3B50EA084EE38897715388411C2C5D36B7B6E28C90DABF447F0864D1C5F1"
+      },
+      "pngListSha256": "c1c5d7394fb4264638dc7fef64f6a1ddd71a07267e47946e8e1100f424b97774",
+      "rgbaListSha256": "8fd1c97ca6fd9e1b91147412fb16511203e8a87d358433831648f47e6db32ca7",
+      "warnings": {
+        "normal": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        },
+        "paused": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        }
+      }
+    },
+    "jobs": {
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+      "core": "BSNESv115+",
+      "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+      "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+      "modes": [
+        "normal",
+        "paused"
+      ],
+      "domains": [
+        "WRAM:131072",
+        "VRAM:65536",
+        "CGRAM:512",
+        "OAM:544",
+        "APURAM:65536"
+      ],
+      "frames": 39,
+      "callbacks": 85959,
+      "polls": 1567,
+      "grants": 20,
+      "counts": [
+        392,
+        1175,
+        17
+      ],
+      "checkpoints": [
+        [
+          16244,
+          80,
+          6130
+        ],
+        [
+          16245,
+          170,
+          5727
+        ],
+        [
+          16246,
+          264,
+          5352
+        ],
+        [
+          16247,
+          362,
+          5000
+        ],
+        [
+          16248,
+          449,
+          4599
+        ],
+        [
+          16249,
+          539,
+          4169
+        ],
+        [
+          16250,
+          626,
+          3718
+        ],
+        [
+          16251,
+          720,
+          3347
+        ],
+        [
+          16252,
+          815,
+          3029
+        ],
+        [
+          16253,
+          910,
+          2631
+        ],
+        [
+          16254,
+          1005,
+          2256
+        ],
+        [
+          16255,
+          1102,
+          1911
+        ],
+        [
+          16256,
+          1197,
+          1566
+        ],
+        [
+          16257,
+          1290,
+          1149
+        ],
+        [
+          16258,
+          1382,
+          767
+        ],
+        [
+          16259,
+          1479,
+          422
+        ],
+        [
+          16260,
+          1567,
+          10
+        ]
+      ],
+      "hashes": {
+        "states.csv": "78D8D6081F13A10A8F1A1716149119A6A36073548BF8389001E3C91B087E417D",
+        "domains.csv": "5348ADB819994F5C91D3F40CCBD6BAC20051D908F1A46E20527282C78C676CDA",
+        "progress.csv": "01E84570E7E2F92AF2C0604C32E9FB4037EE766929D60E908F4ACA67ED89194A"
+      },
+      "pngListSha256": "0eca816e1cca91286805a187c0dd657ce7a3147d43cff56b9695bdf2471110e5",
+      "rgbaListSha256": "e1e2e2261334cf9342f4fbef3415ad14534743dc2b2c2092be8b89bb6d99c0e0",
+      "warnings": {
+        "normal": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        },
+        "paused": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        }
+      }
+    },
+    "drop": {
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+      "core": "BSNESv115+",
+      "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+      "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+      "modes": [
+        "normal",
+        "paused"
+      ],
+      "domains": [
+        "WRAM:131072",
+        "VRAM:65536",
+        "CGRAM:512",
+        "OAM:544",
+        "APURAM:65536"
+      ],
+      "frames": 99,
+      "callbacks": 1415,
+      "start": 16242,
+      "end": 16324,
+      "actorVisits": 83,
+      "actorFields": 996,
+      "fraction": 194,
+      "maximumY": 1536,
+      "landingY": 1703,
+      "hashes": {
+        "states.csv": "7A0198A35304CC25A4F55926987B61E82F7DF7C9C535AE149EDEF32BFE022F09",
+        "domains.csv": "C161D00E1DA9CF868F6F6067D301ADE339B867F3E6F775310317089008EA32FE",
+        "progress.csv": "DECA141204BD7175F4A6DC7A70B856F998C1495A7B0A0D9FB39BAB9791208D17"
+      },
+      "pngListSha256": "38ed0ac8cf7a6641df6e779d5db856b4445b831927965b314f42f377c84a395d",
+      "rgbaListSha256": "b8815dbe02b9c16b2be8aa7f67ca79a8ef8b5a51fee450c52d0c7fbaa9f96abc",
+      "warnings": {
+        "normal": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        },
+        "paused": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        }
+      }
+    },
+    "fade": {
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+      "core": "BSNESv115+",
+      "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+      "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+      "modes": [
+        "normal",
+        "paused"
+      ],
+      "domains": [
+        "WRAM:131072",
+        "VRAM:65536",
+        "CGRAM:512",
+        "OAM:544",
+        "APURAM:65536"
+      ],
+      "frames": 46,
+      "callbacks": 143,
+      "grants": 31,
+      "grantFields": 217,
+      "blankFrame": 18379,
+      "playerClear": 18381,
+      "phase": 2,
+      "heartMask": 0,
+      "hashes": {
+        "states.csv": "78698B4348FFB28E206ED7C95BFFB6FDBF34B0D99F463E3CA1DEF51DA16437D3",
+        "domains.csv": "AE90BE4EBF8F95B75878B665EDA677DB4432251D1CB1239A2679DEA7A4E8FD05",
+        "progress.csv": "C5A576E050E28923D50213495F9572DA8017F8B176F583901E626496D9F1AC38"
+      },
+      "pngListSha256": "9c46448db6e92a3b064a72c484556d94847e2fb1cdfafc9a7398f48a3d08a4b0",
+      "rgbaListSha256": "db3dc0da2818be70d76cd145326866e036495cbeed2fe4b873b774ddf602271a",
+      "warnings": {
+        "normal": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        },
+        "paused": {
+          "waterboxHashMismatch": 0,
+          "x11BadMatch": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "x2-shared-00df1b",
+  "title": "First background dispatch defers half tracking",
+  "game": "X2",
+  "summary": "Entry `$00:DF1B` at file offset `$005F1B` in the unheadered image. The first word at $00:DF09 selects this near routine while the background mode byte is zero. The caller $00:DEDC saves P and D, enters A16/X8 with D=$1E98 and DBR=$06, and unless +$12 inhibits it, copies the old X and Y words to +$22 and +$24. A zero mode writes byte two but does not reach $00:DF24 until the next dispatch. Neither coordinate changes in this handler. RTS leaves A.low=2 with the old high byte, M16/X8, N=Z=0 and unchanged carry and overflow. The caller still considers +$00 for the optional $00:B3B7 work, publishes the scroll words to $B9 and $BB and restores D and P.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-0c.md",
+    "docs/parity/native-code/x2/x2-shared-00b3a9.md",
+    "docs/parity/native-code/x2/x2-shared-00e05f.md",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "tools/parity/test_x2_bank00_checkpoint.py",
+    "tools/parity/test_x2_demo_route.py"
+  ],
+  "gaps": [
+    "With +$00=0, initial position (0,0), offsets zero and camera (64,16), mode zero publishes (0,0) then (16,8). Starting directly at mode two publishes (16,8) then (32,8). The caller test separately checks both copy gates and a nonzero byte at +$02. The phase-four terminal control reaches zero mode with empty actor pools. This control does not identify the starting mode of every demo or checkpoint.",
+    "BackgroundFollow.Reset chooses Half when no checkpoint mode overrides the default. OnThink calls Advance directly for ordinary tracking. The CPU control distinguishes two possible first publications. Compare the first enabled managed dispatch and its initial camera and offsets before assigning a one-update discrepancy to a stage. The routine does not establish visible scrolling on its own."
+  ],
+  "blocks": [
+    {
+      "at": "00DEF0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Shared dispatch with D=$1E98 after the optional position snapshot.",
+      "notes": {
+        "00DEF0": "Read the byte offset from +$01 with byte indexes.",
+        "00DEF2": "Call the selected routine in PBR=$00. Offset zero reads the word at $00:DF09."
+      }
+    },
+    {
+      "at": "00DF1B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Mode zero. The last RTS is shared with the direct return mode.",
+      "notes": {
+        "00DF1B": "Set M and keep X8.",
+        "00DF1D": "Load the next even displacement. Preserve the hidden accumulator byte.",
+        "00DF1F": "Change only the mode at $1E99. Leave the neighboring control byte intact.",
+        "00DF21": "Restore word A without changing N or Z.",
+        "00DF23": "Return to $00:DEF5 for the optional background call and normal publication."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement in the background table. Zero advances to two without a second lookup.",
+      "refs": [
+        "00DEF0",
+        "00DF1F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DF09",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF1B",
+      "use": "00DEF2",
+      "meaning": "Offset zero. Prepare half tracking for the next dispatch."
+    }
+  ]
+}

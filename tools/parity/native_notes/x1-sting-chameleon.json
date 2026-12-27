@@ -2,14 +2,20 @@
   "id": "x1-sting-chameleon",
   "game": "X1",
   "title": "Sting Chameleon cloak, reveal gates and scanline transfer",
-  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Combat dispatch updates the action before testing +$37. Cloaking masks combat immediately, waits 32 updates, darkens on 32 odd ticks and spends 60 updates hidden before travel. Three reveal routes share a 32-step palette routine. When an exit clears +$37 the combat wrapper explicitly zeroes +$30 before the weapon helper reads it. A previous hidden value alone cannot delay this scan. This conflicts with the wasHidden guard in StingChameleonControl.Step and the test Column1BWaitsUntilTheUpdateAfterReveal. Independent gates still apply. The distortion path uses seven 32-line indirect HDMA entries, a copied table and a repeated 32-word displacement period. Entry M/X are 8/8 from the byte-sized state dispatch, table strides and adjacent immediate loads. Explicit REP, SEP and status saves delimit wider operations. Hardware service snippets assume D = 0 and the low WRAM and I/O mirrors. This is a static review.",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Combat dispatch updates the action before testing +$37. Cloaking masks combat immediately, waits 32 updates, darkens on 32 odd ticks and spends 60 updates hidden before travel. Three reveal routes share a 32-step palette routine. When an exit clears +$37 the combat wrapper explicitly zeroes +$30 before the weapon helper reads it. A previous hidden value alone cannot delay this scan. Independent gates still apply. The distortion path uses seven 32-line indirect HDMA entries, a copied table and a repeated 32-word displacement period. Entry M/X are 8/8 from the byte-sized state dispatch, table strides and adjacent immediate loads. Explicit REP, SEP and status saves delimit wider operations. Hardware service snippets assume D = 0 and the low WRAM and I/O mirrors. The placement scanner admits type 3 ID $0A at $85:8A03 (file $028A03, stage $02) and $85:A36D (file $02A36D, stage $0B). The actor dispatcher at $80:F907 calls $88:853E (file $04053E) from $80:F9F9 with D=$0E68 and DBR=$86 in these runs. The admission and entrance use the same +$02 byte in different main states. The first visit consumes one count of 60. At visit 60 the main state becomes two and the scroll phase advances to one. Descent starts after 30 more calls and moves down 30 pixels in 60 visits. The appearance lasts another 90. Both original maps yield a landing at Y=414 on visit 263, animation changes on 279 and 451, 32 health additions on 452..514 every other call, a negative marker on 530 and a player release request on 531. The first weapon scan is on 532. The fixed camera, left edge plus 56 player X, player Y=399, $1F26=0 and one-based low-byte clock are test inputs. No player movement or PPU is simulated.",
   "sources": [
     "docs/bosses/review/X1-StingChameleon.md",
     "docs/bosses/encounters/X1-StingChameleon.md",
     "MegaEDXCore/Research/mmx1-sting-chameleon.json",
     "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
     "XSharp.Bosses.X1/Chameleon.cs",
-    "XSharp.Tests/X1StingChameleonControlTests.cs"
+    "XSharp.Tests/X1StingChameleonControlTests.cs",
+    "tools/parity/test_x1_chameleon_tables.py",
+    "tools/parity/native_x1_chameleon_tables.py",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank80_successors.py",
+    "XSharp.Bosses.X1/Controllers/ChameleonContact.cs",
+    "XSharp.Tests/X1ChameleonAtlasTests.cs"
   ],
   "blocks": [
     {
@@ -21,6 +27,60 @@
       "notes": {
         "88853E": "Load the even state offset from the actor direct page.",
         "888540": "Four little-endian addresses follow the jump. No index bounds check here."
+      }
+    },
+    {
+      "at": "88854B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the current stage only on the first admission visit.",
+      "notes": {
+        "88854B": "Before main state two this byte doubles as the one-time latch.",
+        "88854D": "Nonzero resumes the running countdown without checking clear status again.",
+        "88854F": "For stages below nine, test bit six of $1F86 + twice the stage. Higher stages return zero.",
+        "888553": "Z set admits both a fresh stage $02 and the stage $0B rematch.",
+        "888555": "On a completed stage $02 the helper increments $1F23 first. Tail-call slot release."
+      }
+    },
+    {
+      "at": "888559",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the player request and layer selection before the first countdown.",
+      "notes": {
+        "888559": "Write $1E to $0BAA and $0C16 and clear $0BAB.",
+        "88855D": "Suppress re-entry into this setup.",
+        "888561": "Seed 60 and fall through to the decrement.",
+        "888565": "Keep the airborne byte set until the floor bit arrives.",
+        "88856A": "Preserve the incoming layer control byte.",
+        "88856E": "Replace it with $0C.",
+        "888573": "Main screen mask $15.",
+        "888576": "Widen A. X stays eight bits for the stage comparison.",
+        "888578": "Clear the word at $1E8D.",
+        "888583": "Carry clear retains $0200. The rematch substitutes $0100.",
+        "888588": "Store the selected layer word before returning to byte mode.",
+        "88858D": "Submit the layer request through the common long wrapper.",
+        "888594": "With $1F26 zero the probe reaches the countdown directly.",
+        "888598": "The nonzero control stops at this command boundary.",
+        "88859C": "Visit one already ends at 59. Zero on visit 60 enters initialization.",
+        "8885A0": "Return to the actor dispatcher without the ordinary combat tail."
+      }
+    },
+    {
+      "at": "8885A1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter main state two and prepare the palette initializer.",
+      "notes": {
+        "8885A1": "Initialize the actor record from its ID. The common routine sets main state two.",
+        "8885A5": "The admission latch now serves as entrance table offset zero.",
+        "8885A9": "Set the local contact parameter to four.",
+        "8885AB": "No pending damage recovery.",
+        "8885AF": "Install orientation and attributes $2B.",
+        "8885B3": "Save the masked value $0A before clearing the working palette."
       }
     },
     {
@@ -62,6 +122,35 @@
       }
     },
     {
+      "at": "88860C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for 30 entrance visits and seed the vertical word.",
+      "notes": {
+        "88860C": "The initial 30 first decrements on visit 61.",
+        "888612": "Entrance offset two starts movement next visit.",
+        "888616": "60 displacements follow.",
+        "88861D": "Up-positive $FF80 moves the actor down half a pixel per call.",
+        "888621": "Return to $88:85F8 via the indirect JSR."
+      }
+    },
+    {
+      "at": "888622",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Descend with the current script before starting appearance.",
+      "notes": {
+        "888622": "Integrate the vertical word at fixed speed.",
+        "888626": "Advance animation each visit.",
+        "88862A": "The final displacement occurs before the zero test.",
+        "888630": "Select offset four for the brightening loop.",
+        "888634": "Y=350 when the 90-visit hold begins.",
+        "888638": "Submit command $76 once at this transition."
+      }
+    },
+    {
       "at": "88863D",
       "count": 20,
       "m": 8,
@@ -81,6 +170,100 @@
         "88865C": "Restore byte operations.",
         "888660": "Set the acceleration byte.",
         "888664": "Select fall script $11."
+      }
+    },
+    {
+      "at": "888669",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity and wait specifically for the floor flag.",
+      "notes": {
+        "888669": "Move under acceleration +$1E.",
+        "88866D": "Advance the fall script.",
+        "888671": "Use the terrain descriptor installed at $88:865A.",
+        "888677": "Only bit two accepts landing here.",
+        "888679": "Z set leaves the actor airborne.",
+        "88867D": "Enter the landing animation branch.",
+        "888681": "Select script six on the contact visit.",
+        "888685": "Clear the airborne selector.",
+        "888689": "Transfer the full direct page register into A.",
+        "88868A": "Publish the low WRAM actor address as the active boss.",
+        "888691": "Start with no low-seven-bit HP and the high bit set."
+      }
+    },
+    {
+      "at": "888694",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a negative landing marker before selecting script five.",
+      "notes": {
+        "888694": "Read the updated marker after stepping the animation.",
+        "88869A": "Markers with bit seven clear continue waiting.",
+        "88869E": "Set offset $0A.",
+        "8886A2": "Start script five on visit 279 in the two room controls."
+      }
+    },
+    {
+      "at": "8886A7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze the pose on its first nonzero marker.",
+      "notes": {
+        "8886A7": "This branch advances script five.",
+        "8886AD": "Test Z rather than the sign used by the preceding branch.",
+        "8886B1": "Select health fill for the next call. The old timer is zero."
+      }
+    },
+    {
+      "at": "8886B4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the low seven health bits on odd local counts.",
+      "notes": {
+        "8886B4": "Increment a private counter before testing parity.",
+        "8886B8": "Shift the local low bit into carry.",
+        "8886B9": "Even counts skip the increment but still set the high bit.",
+        "8886BD": "Queue command $0C on an increment visit.",
+        "8886C3": "Remove bit seven before adding one.",
+        "8886CA": "Unsigned HP below 32 stays in the fill.",
+        "8886CE": "Local count 63 enters the resumption branch.",
+        "8886D2": "Restore bit seven on both paths."
+      }
+    },
+    {
+      "at": "8886D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a new negative marker from one present at entry.",
+      "notes": {
+        "8886D7": "A pre-existing negative marker bypasses the animation call.",
+        "8886D9": "Resume the script after the health fill.",
+        "8886DF": "A still nonnegative marker returns without arming the timer.",
+        "8886E3": "A newly negative marker writes 30 on visit 530.",
+        "8886E8": "Zero suppresses the optional request.",
+        "8886EC": "Command boundary for the nonzero mode."
+      }
+    },
+    {
+      "at": "8886F1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Release the player on a nonzero post-decrement.",
+      "notes": {
+        "8886F1": "The first post-marker visit decrements 30 to 29.",
+        "8886F3": "Z set would return without changing phase. The traced nonzero path continues immediately.",
+        "8886F7": "Enter combat on visit 531. The first combat call is 532.",
+        "8886F9": "Reset the outer action offset.",
+        "8886FB": "Reset the nested action offset.",
+        "8886FD": "Allow combat checks.",
+        "8886FF": "Submit the player release request.",
+        "888705": "Select script zero before the entrance tail returns."
       }
     },
     {
@@ -160,44 +343,6 @@
       }
     },
     {
-      "at": "849B43",
-      "count": 18,
-      "m": 8,
-      "x": 8,
-      "role": "Shared weapon scan reached directly from the boss. The direct page is unchanged.",
-      "notes": {
-        "849B43": "Widen X and Y for full object addresses.",
-        "849B47": "Mask off the high HP bit.",
-        "849B49": "Store the masked HP before checking for zero.",
-        "849B4B": "Zero HP skips the scan.",
-        "849B4D": "Read the actor field explicitly zeroed at $88:873B.",
-        "849B4F": "Only a nonzero value would reject this actor here.",
-        "849B53": "A zero actor +$0E also rejects the scan.",
-        "849B55": "First candidate object base.",
-        "849B58": "The loop normalizes A to eight bits each pass.",
-        "849B5D": "Skip an inactive candidate.",
-        "849B5F": "This is the weapon slot suppression flag, distinct from the actor direct page.",
-        "849B62": "Skip a suppressed candidate.",
-        "849B64": "Test the two rectangles.",
-        "849B68": "No overlap advances to the next slot.",
-        "849B6A": "Transfer a successful pair to the damage handler."
-      }
-    },
-    {
-      "at": "849B6D",
-      "count": 9,
-      "m": 8,
-      "x": 16,
-      "role": "Iterate eight $40-byte weapon slots and return zero on failure.",
-      "notes": {
-        "849B6D": "Widen A and clear carry. X remains 16-bit from the scan entry.",
-        "849B70": "Advance by one candidate stride.",
-        "849B77": "Repeat below exclusive address $1428.",
-        "849B79": "Restore eight-bit accumulator and index registers for the caller.",
-        "849B7B": "Return no hit."
-      }
-    },
-    {
       "at": "8888FF",
       "count": 3,
       "m": 8,
@@ -274,6 +419,25 @@
       "notes": {
         "888959": "The travel substate is already a byte displacement.",
         "88895B": "The three entries at offsets $04, $0A and $0E alias the same handler."
+      }
+    },
+    {
+      "at": "888A18",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden diagonal travel checks the terrain only before timeout.",
+      "notes": {
+        "888A18": "Integrate both velocity words even on the terminal visit.",
+        "888A1C": "Advance animation before selecting the movement geometry.",
+        "888A25": "Use the same $86:C771 base as the entrance fall.",
+        "888A29": "Decrement after motion and before terrain.",
+        "888A2B": "A starting timer of one skips correction. At Y=413 and velocity $FE00 this ends at Y=415.",
+        "888A2D": "With timer two the same movement is corrected to Y=414 and flags four.",
+        "888A33": "Any nonzero flag ends travel. No contact and a live timer keep moving.",
+        "888A37": "Enter nested step four while +$37 still masks contact.",
+        "888A3B": "Wait 32 calls.",
+        "888A3F": "Submit command $76 for timeout or impact."
       }
     },
     {
@@ -589,6 +753,44 @@
         "80844F": "Main-screen bits go to TM.",
         "808452": "Read the mask switched between $02 and $00 by the boss.",
         "808454": "Write TS. This is separate from descriptor allocation and release."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon scan reached directly from the boss. The direct page is unchanged.",
+      "notes": {
+        "849B43": "Widen X and Y for full object addresses.",
+        "849B47": "Mask off the high HP bit.",
+        "849B49": "Store the masked HP before checking for zero.",
+        "849B4B": "Zero HP skips the scan.",
+        "849B4D": "Read the actor field explicitly zeroed at $88:873B.",
+        "849B4F": "Only a nonzero value would reject this actor here.",
+        "849B53": "A zero actor +$0E also rejects the scan.",
+        "849B55": "First candidate object base.",
+        "849B58": "The loop normalizes A to eight bits each pass.",
+        "849B5D": "Skip an inactive candidate.",
+        "849B5F": "This is the weapon slot suppression flag, distinct from the actor direct page.",
+        "849B62": "Skip a suppressed candidate.",
+        "849B64": "Test the two rectangles.",
+        "849B68": "No overlap advances to the next slot.",
+        "849B6A": "Transfer a successful pair to the damage handler."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Iterate eight $40-byte weapon slots and return zero on failure.",
+      "notes": {
+        "849B6D": "Widen A and clear carry. X remains 16-bit from the scan entry.",
+        "849B70": "Advance by one candidate stride.",
+        "849B77": "Repeat below exclusive address $1428.",
+        "849B79": "Restore eight-bit accumulator and index registers for the caller.",
+        "849B7B": "Return no hit."
       }
     }
   ],
@@ -960,6 +1162,103 @@
         "888D5E",
         "888DA5"
       ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Landing waits for bit seven. The pose waits for any nonzero value. After the fill a newly negative marker arms the short-lived countdown.",
+      "refs": [
+        "888698",
+        "8886AB",
+        "8886D5",
+        "8886DD"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Body pose index in bits zero through six. Bit seven does not affect the body selector but is consumed separately by the rain producer.",
+      "refs": [
+        "88871A",
+        "88871C",
+        "88871F"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Up-positive vertical velocity in units of 1/256 pixel. $FF80 produces half a pixel downward per descent call.",
+      "refs": [
+        "88861D",
+        "888622",
+        "888653"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration. The fall starts with velocity zero and magnitude $40.",
+      "refs": [
+        "888660",
+        "888669"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. The entrance needs bit two. Hidden diagonal travel ends on any nonzero result when the probe runs.",
+      "refs": [
+        "888675",
+        "888677",
+        "888A31"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to $FF before descent and cleared on landing. A later nonzero value selects airborne tongue contact.",
+      "refs": [
+        "888565",
+        "888685"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Saved byte from $1E89 before the stage layer change.",
+      "refs": [
+        "888567",
+        "88856A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "Layer word $0200 for stage $02 or $0100 for the stage $0B rematch. The stage threshold is nine.",
+      "refs": [
+        "888581",
+        "888583",
+        "888585",
+        "888588"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Current boss slot address from D. Both controlled entries publish $0E68.",
+      "refs": [
+        "888689",
+        "88868A"
+      ]
     }
   ],
   "pointers": [
@@ -1279,12 +1578,152 @@
       "use": "808404",
       "meaning": "Program display state and HDMA descriptors.",
       "bank": "80"
+    },
+    {
+      "at": "8885FC",
+      "width": 2,
+      "target": "88860C",
+      "use": "8885F5",
+      "meaning": "Entrance offset $00. Hover countdown.",
+      "bank": "88"
+    },
+    {
+      "at": "8885FE",
+      "width": 2,
+      "target": "888622",
+      "use": "8885F5",
+      "meaning": "Entrance offset $02. Fixed descent.",
+      "bank": "88"
+    },
+    {
+      "at": "888602",
+      "width": 2,
+      "target": "888669",
+      "use": "8885F5",
+      "meaning": "Entrance offset $06. Gravity and floor.",
+      "bank": "88"
+    },
+    {
+      "at": "888604",
+      "width": 2,
+      "target": "888694",
+      "use": "8885F5",
+      "meaning": "Entrance offset $08. Landing script.",
+      "bank": "88"
+    },
+    {
+      "at": "888606",
+      "width": 2,
+      "target": "8886A7",
+      "use": "8885F5",
+      "meaning": "Entrance offset $0A. Pose marker.",
+      "bank": "88"
+    },
+    {
+      "at": "888608",
+      "width": 2,
+      "target": "8886B4",
+      "use": "8885F5",
+      "meaning": "Entrance offset $0C. Health increments.",
+      "bank": "88"
+    },
+    {
+      "at": "88860A",
+      "width": 2,
+      "target": "8886D5",
+      "use": "8885F5",
+      "meaning": "Entrance offset $0E. Resume animation and release.",
+      "bank": "88"
+    },
+    {
+      "at": "888658",
+      "width": 2,
+      "target": "86C771",
+      "use": "88865A",
+      "meaning": "Entrance terrain descriptor. Only the suffix beginning at +5 has an observed read in the controlled fall.",
+      "bank": "86"
+    },
+    {
+      "at": "888A23",
+      "width": 2,
+      "target": "86C771",
+      "use": "888A25",
+      "meaning": "Hidden travel uses the terrain descriptor even on timeout when the collision call is skipped.",
+      "bank": "86"
+    },
+    {
+      "at": "88872B",
+      "width": 2,
+      "target": "86C751",
+      "use": "88872D",
+      "meaning": "Eight body records with signed center offsets and unsigned extents. The code scales the selected index by four.",
+      "bank": "86"
+    },
+    {
+      "at": "888D5C",
+      "width": 2,
+      "target": "86C7AF",
+      "use": "888D5E",
+      "meaning": "Low word of the displacement base. A doubled phase is added before the indirect list is filled.",
+      "bank": "86"
+    },
+    {
+      "at": "888550",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "88854F",
+      "meaning": "Check completion before admission."
+    },
+    {
+      "at": "888556",
+      "width": 3,
+      "target": "828398",
+      "use": "888555",
+      "meaning": "Release the skipped boss."
+    },
+    {
+      "at": "88855A",
+      "width": 3,
+      "target": "849FE6",
+      "use": "888559",
+      "meaning": "Request player lock."
+    },
+    {
+      "at": "888672",
+      "width": 3,
+      "target": "8491BE",
+      "use": "888671",
+      "meaning": "Floor and wall flags after gravity."
+    },
+    {
+      "at": "888700",
+      "width": 3,
+      "target": "849FFE",
+      "use": "8886FF",
+      "meaning": "Release request."
+    },
+    {
+      "at": "888A2E",
+      "width": 3,
+      "target": "8491BE",
+      "use": "888A2D",
+      "meaning": "Same terrain reader on a live diagonal timer."
     }
   ],
   "gaps": [
-    "A consecutive-frame trace must test a live overlapping weapon on each reveal exit, including column $1B. Static control flow proves scan eligibility, not a hit, damage or the update on which an external weapon becomes active.",
-    "The source review and existing test describe a one-update delay. Compare candidate availability, +$0E, +$27, +$30, +$37 and the actual calls to $84:9B43 and $84:9B03 before changing an existing gameplay regression. The hit-timer path can separately skip body contact.",
-    "The mapping from the working HDMA list to the registers is static. Actual PPU timing, rendering, channel contention, a depleted descriptor list, layer composition and the two rooms have not been measured. No emulator or full-scene comparison was run.",
-    "Hidden travel motion, damage resolution after an overlap, the full animation scripts and external code that may change palette or layer state are outside these blocks."
+    "Regression case. Seed a visible ID 0 pellet at (8144,320) with descriptor $BE1D and player life 16. From action $04 and steps $06, $0C or $10 the exits at $88:8A67, $88:8ADA and $88:8AE4 each reach $88:873B and $84:9B43 on the same call. HP becomes $9F and recovery ends the call at 59. The timed exits also have a preceding hidden control with no scan. The injected action and pellet do not establish the live positioning of a column $1B weapon.",
+    "StingChameleonControl.Step in the historical XSharp tree uses wasHidden and the old column test delays eligibility. Revision cd6a24c2 tests the updated Hidden alone and gates BodyContact on the low two hit-timer bits. That source change agrees with the native gate order. Test actual weapon and player scheduling independently. Move(input, false, Timer != 1) matches the timeout branch at $88:8A2B.",
+    "The CPU fills and copies seven indirect 32-line headers. Channel 7 publishes mode $42 to $210F with source $00:0AD2 and bank $86. The first 32 publications span all phases. Phase 24 persists across visits 531 and 532. Only the first 63 words starting at $86:C7AF fall inside these requests. Their 126 bytes are separate from CPU reads in native_x1_chameleon_tables. The final nominal word, actual HDMA fetches, scanline timing and pixel composition remain unverified.",
+    "With seven descriptors forced busy the allocation uses $0AD2 as a temporary eighth entry. The publisher overwrites that record and the expected configuration is absent from the seven published channels. Natural exhaustion is unproven. A nonzero $1F26 control stops at the call boundary $80:87A2.",
+    "The group $23 test takes each of 50 distinct poses through the visible body tail with both facing bits and both +$17 marker states. All eight four-byte bodies are read. This does not establish that every pose is normally vulnerable. The terrain pointer $C771 yields CPU reads at $86:C776..C77A only. No match for the complete 50-byte selector, 32-byte body, 36-byte tongue or projected 126-byte displacement range occurs in either reviewed X2 or X3 image. No cross-title behavioral identity is implied."
+  ],
+  "dataReads": [
+    {
+      "at": "86C71F",
+      "count": 50,
+      "stride": 1,
+      "meaning": "One byte per pose in the 22 scripts of animation group $23. All 50 lower-seven-bit values were also consumed at $88:871F with controlled body contacts.",
+      "use": "88871F"
+    }
   ]
 }

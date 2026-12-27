@@ -8,7 +8,9 @@
     "docs/parity/native-code/x2/x2-service-00d98d.md",
     "docs/parity/native-code/x2/x2-service-08c690.md",
     "docs/parity/native-code/x2/x2-proximity.md",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "tools/parity/test_x2_bank2a_neo_combat.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs"
   ],
   "blocks": [
     {
@@ -2369,10 +2371,28 @@
   "gaps": [
     "Static analysis of the supplied USA image. Counts refer to admitted object updates. Gates, allocation order and outside writes can alter elapsed time and completion. No runtime observation establishes that a missed request actually stalls play.",
     "Parent evidence follows only the specific producers. The scan covers all twelve literal JSR $E5A2 sites in bank $2A. Other indirect producers are not excluded. No specific visual identity is assigned.",
-    "The waiting paths use an unowned global byte. Writes from outside this phase, interrupted lifetimes and slot reuse were not traced. Child positions inherit integer words. The allocator does not explicitly initialize coordinate fractions."
+    "The waiting paths use an unowned global byte. Writes from outside this phase, interrupted lifetimes and slot reuse were not traced. Child positions inherit integer words. The allocator does not explicitly initialize coordinate fractions.",
+    "CPU probes extend the static analysis. At $2A:EC05 the thirteen words give speed magnitudes 1280..2816 in steps of 128. All 26 ordinals reach that read. Even ordinals start at X=3680 with positive speed, odd at X=3872 with negative speed. The stage 05 scan in test_x2_bank2a_neo checks paired arrival and the shared countdown in projectile-then-parent order. The first pair posts on visit 199 and both decrements arrive on 218. With one slot available the same wait still has one remaining after 64 admitted scans. With no slots there are still two remaining. The measured controls do not establish a natural stall.",
+    "For $2A:E446, low nibbles 0..15 each select a delay of 60,70,90,120,80,60,100 or 150 visits by their low three bits. The initial Y=3000 is copied to a $2F/$06 slot before the parent Y becomes 2744. In the complete action-eight control, the parent resumes the later plunge at shared value two on visit 141. The direct equality check rejects one, three and four. These clocks have no implemented counterpart in the NeoSigma class here."
   ],
   "id": "x2-pool-fa37-2f",
   "game": "X2",
   "title": "Projectile $2F from stage 05 actor $67, paired spawners and completion signals",
-  "summary": "X2 USA maps $80:FA37 ID $2F to seven subtypes through $2A:EA40. The verified external parent is stage $05 placement 50, type 3 ID $67. Its intro sends 13 pairs toward X $0EC0 using a shared down-counter. A later pattern can generate four inward movers, each adding one to the same byte after 16 movement visits. The parent tests equality with two. Neither the parent nor the paired spawners check how many allocations succeeded. The projectile pool itself has no direct stage family."
+  "summary": "X2 USA maps $80:FA37 ID $2F to seven subtypes through $2A:EA40. The verified external parent is stage $05 placement 50, type 3 ID $67. Its intro sends 13 pairs toward X $0EC0 using a shared down-counter. A later pattern can generate four inward movers, each adding one to the same byte after 16 movement visits. The parent tests equality with two. Neither the parent nor the paired spawners check how many allocations succeeded. The projectile pool itself has no direct stage family.",
+  "dataReads": [
+    {
+      "at": "06E254",
+      "use": "2AEC05",
+      "count": 13,
+      "stride": 2,
+      "meaning": "Each pair uses one 16-bit speed. Odd ordinals negate it."
+    },
+    {
+      "at": "06DC5F",
+      "use": "2AE446",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Delay after the outgoing subtype-six copy. The index is a draw masked with seven."
+    }
+  ]
 }

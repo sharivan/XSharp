@@ -1,0 +1,177 @@
+{
+  "id": "x2-shared-2ae0de",
+  "title": "Neo Sigma window return, health publication and exact fill condition",
+  "game": "X2",
+  "summary": "Entry `$2A:E0DE` at file offset `$1560DE` in the unheadered image. The completed thirteenth pair advances the opening to action six. D addresses $0D18 in the probe, DBR=$06, byte widths. $E0E0 calls a selected short-return worker before tail-jumping to $00:D859. The first step requests pose $11 and message selector $35. The existing $E0FE consumer waits for the window lock to clear before starting pose one and a 60-visit wait. Its expiry writes D as the word at $1F1F. Action eight uses a second call table at $E142, retaining the same submission tail. It requests pose two and eventually a single $2F child with parameter zero. Any nonzero response at $1F60 permits the HP fill. The $2F child note lists the $E174 continuation and the $E19E release.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-30.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "tools/parity/test_x2_bank29_hologram.py",
+    "tools/parity/test_x2_bank2a_neo.py"
+  ],
+  "gaps": [
+    "Count visits from the first regular scan of the original stage 05 event. The parent requests the message on 384. The small window actor starts the worker on 475. With Start held for the text worker, $0060 stays two through 558, clears on 559 and $1F3F bit seven remains set through 608. On visit 609 the small scan clears the lock after the parent has checked it. The next parent scan on 610 arms the delay, which expires on 670. No message data or asset is exported. Status and task bytes are replayed from a separate ROM worker after each small-object scan.",
+    "Pose two starts on 671. Its negative marker on 679 admits a $2F request and clears $1F60. The child signals one on 688 before the parent runs. The first 30-count wait ends on 718. Every second visit through 780 increments masked health and sets its high bit. Only the following expiry on 782 sees 32, posts player command $80, sets $1F60=$FF and enters mode two with zeroed action and substep. On 783 the player consumes the command before the first combat decision. The earlier scan order and the extra equality test both affect the observed release.",
+    "Direct controls accept responses 1,2,$FF, leave zero waiting and compare HP after masking with $7F. Raw 32 and $A0 release without any increment. Raw 33 instead increments to $A2. This last input is a boundary probe only. Verify natural text latency, interrupted schedules and capacity during the single request separately. NeoSigma has no matching controller in this engine snapshot. Compare the word at $1F1F and the final high-bit HP write separately from mode two."
+  ],
+  "blocks": [
+    {
+      "at": "2AE0DE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run a message step and tail-submit",
+      "notes": {
+        "2AE0DE": "Read the even step selector.",
+        "2AE0E0": "Call the corresponding near worker.",
+        "2AE0E3": "Submit the actor after its return."
+      }
+    },
+    {
+      "at": "2AE0ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial talking pose before $E0F3",
+      "notes": {
+        "2AE0ED": "Select pose $11.",
+        "2AE0EF": "Initialize it before the small-window request."
+      }
+    },
+    {
+      "at": "2AE122",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the pose before testing delay expiry",
+      "notes": {
+        "2AE122": "Advance pose one.",
+        "2AE126": "Decrement the 60-visit count.",
+        "2AE128": "Continue waiting on nonzero.",
+        "2AE12A": "Temporarily widen A for D.",
+        "2AE12C": "Read the owner address.",
+        "2AE12D": "Store the full word in the shared boss field.",
+        "2AE130": "Resume byte A.",
+        "2AE132": "Choose action eight.",
+        "2AE134": "Store the action offset.",
+        "2AE136": "Enter its first substep.",
+        "2AE138": "Resume at $E0E3."
+      }
+    },
+    {
+      "at": "2AE14A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the pre-fill animation",
+      "notes": {
+        "2AE14A": "Choose pose two.",
+        "2AE14C": "Initialize this pose.",
+        "2AE150": "Load the marker wait offset.",
+        "2AE152": "Store substep two.",
+        "2AE154": "Resume at $E13E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main action six advances to eight.",
+      "refs": [
+        "2AE134"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Secondary selector, reset on each main transition.",
+      "refs": [
+        "2AE0DE",
+        "2AE136",
+        "2AE152"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Post-message countdown, then shared with the fill controller documented in the $2F listing.",
+      "refs": [
+        "2AE126"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Actor word published before HP fill.",
+      "refs": [
+        "2AE12D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AE0E7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE0ED",
+      "use": "2AE0E0",
+      "meaning": "Message setup"
+    },
+    {
+      "at": "2AE0E9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE0FE",
+      "use": "2AE0E0",
+      "meaning": "Wait for close"
+    },
+    {
+      "at": "2AE0EB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE122",
+      "use": "2AE0E0",
+      "meaning": "Post-message delay"
+    },
+    {
+      "at": "2AE0E4",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AE0E3",
+      "meaning": "Submit the actor after its return."
+    },
+    {
+      "at": "2AE0F0",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE0EF",
+      "meaning": "Initialize it before the small-window request."
+    },
+    {
+      "at": "2AE123",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AE122",
+      "meaning": "Advance pose one."
+    },
+    {
+      "at": "2AE14D",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE14C",
+      "meaning": "Initialize this pose."
+    }
+  ]
+}

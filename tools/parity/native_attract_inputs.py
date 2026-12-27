@@ -295,7 +295,11 @@ def documents(reports):
         "(../native-code/x3/x3-shared-008c65.md) explains the sweep and READY transition.", "",
         "A [longer opening trace](intro.md) identifies the high byte left in camera scratch. "
         "The [first natural exit](exit.md) follows all 6,417 X3 calls across 6,419 video frames. "
-        "The two other games still have isolated reader counts here.", "",
+        "The [switch to Zero](zero.md) measures both Y stores, the interrupted reader and forced blank.", "",
+        "The [X2 demonstration](x2-playback.md) has 5,833 reader entries on 5,877 active video frames. "
+        "The [X1 demonstration](x1-playback.md) has 8,976 inferred reads on 9,587 active frames. "
+        "The X1 frame samples include 93 extra Fire Wave edges after the reader and two admissions of "
+        "the first checkpoint marker.", "",
         "XSharp's `DemoController` consumes external recordings through `BaseEngine`. That API alone "
         "does not establish the title reader's first-word rule or admission gates. Compare actual input "
         "words immediately before and after the first accepted call and the final active pass in a title trace.",

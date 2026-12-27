@@ -1,0 +1,382 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "runs": [
+    {
+      "stage": "07",
+      "marker": 39,
+      "address": "85:98DC",
+      "fileOffset": "0298DC",
+      "parameter": "81",
+      "cannon": "80",
+      "set": 8,
+      "origin": [
+        1388,
+        545
+      ],
+      "changes": [
+        {
+          "visit": 1,
+          "x": 1388,
+          "fraction": 0,
+          "velocity": -384,
+          "pause": 0
+        },
+        {
+          "visit": 33,
+          "x": 1340,
+          "fraction": 0,
+          "velocity": 384,
+          "pause": 0
+        },
+        {
+          "visit": 51,
+          "x": 1367,
+          "fraction": 0,
+          "velocity": 384,
+          "pause": 1
+        },
+        {
+          "visit": 119,
+          "x": 1367,
+          "fraction": 0,
+          "velocity": 384,
+          "pause": 0
+        },
+        {
+          "visit": 159,
+          "x": 1427,
+          "fraction": 0,
+          "velocity": 384,
+          "pause": 1
+        }
+      ],
+      "visits": 191,
+      "fixture": "turn-cannon-original-80.csv",
+      "sha256Fixture": "b4521a94659060d9c7f58e29bd118e3a94176fdf81d451aa2f444d974987e2be",
+      "bursts": [
+        {
+          "visit": 82,
+          "marker": 1,
+          "shotID": "27",
+          "shots": [
+            [
+              -9,
+              -8
+            ],
+            [
+              9,
+              -8
+            ]
+          ],
+          "smoke": [
+            [
+              -12,
+              -11
+            ],
+            [
+              12,
+              -11
+            ]
+          ],
+          "sourceReads": [
+            "86:CA6C",
+            "86:CA6D",
+            "86:CA6E",
+            "86:CA6F",
+            "86:CA8C",
+            "86:CA8D",
+            "86:CA8E",
+            "86:CA8F",
+            "86:CA70",
+            "86:CA71",
+            "86:CA72",
+            "86:CA73",
+            "86:CA90",
+            "86:CA91",
+            "86:CA92",
+            "86:CA93"
+          ]
+        },
+        {
+          "visit": 191,
+          "marker": 2,
+          "shotID": "13",
+          "shots": [
+            [
+              -16,
+              0
+            ],
+            [
+              16,
+              0
+            ]
+          ],
+          "smoke": [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              0
+            ]
+          ],
+          "sourceReads": [
+            "86:CA5C",
+            "86:CA5D",
+            "86:CA5E",
+            "86:CA5F",
+            "86:CA7C",
+            "86:CA7D",
+            "86:CA7E",
+            "86:CA7F",
+            "86:CA60",
+            "86:CA61",
+            "86:CA62",
+            "86:CA63",
+            "86:CA80",
+            "86:CA81",
+            "86:CA82",
+            "86:CA83"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "06",
+      "marker": 50,
+      "address": "85:9658",
+      "fileOffset": "029658",
+      "parameter": "01",
+      "cannon": "01",
+      "set": 4,
+      "origin": [
+        4127,
+        873
+      ],
+      "changes": [],
+      "visits": 191,
+      "fixture": "turn-cannon-original-01.csv",
+      "sha256Fixture": "14a97ee13ccf359be4f4a536002c79e76364945d57afd3a14a61df307d38d4b5",
+      "bursts": [
+        {
+          "visit": 82,
+          "marker": 1,
+          "shotID": "27",
+          "shots": [
+            [
+              -9,
+              8
+            ],
+            [
+              9,
+              8
+            ]
+          ],
+          "smoke": [
+            [
+              -12,
+              11
+            ],
+            [
+              12,
+              11
+            ]
+          ],
+          "sourceReads": [
+            "86:CA74",
+            "86:CA75",
+            "86:CA76",
+            "86:CA77",
+            "86:CA94",
+            "86:CA95",
+            "86:CA96",
+            "86:CA97",
+            "86:CA78",
+            "86:CA79",
+            "86:CA7A",
+            "86:CA7B",
+            "86:CA98",
+            "86:CA99",
+            "86:CA9A",
+            "86:CA9B"
+          ]
+        },
+        {
+          "visit": 191,
+          "marker": 2,
+          "shotID": "13",
+          "shots": [
+            [
+              -16,
+              0
+            ],
+            [
+              16,
+              0
+            ]
+          ],
+          "smoke": [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              0
+            ]
+          ],
+          "sourceReads": [
+            "86:CA5C",
+            "86:CA5D",
+            "86:CA5E",
+            "86:CA5F",
+            "86:CA84",
+            "86:CA85",
+            "86:CA86",
+            "86:CA87",
+            "86:CA60",
+            "86:CA61",
+            "86:CA62",
+            "86:CA63",
+            "86:CA88",
+            "86:CA89",
+            "86:CA8A",
+            "86:CA8B"
+          ]
+        }
+      ]
+    }
+  ],
+  "cpuBytes": 77,
+  "ranges": [
+    {
+      "role": "platform rider",
+      "fileOffset": "034A3F",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80"
+      ],
+      "address": "86:CA3F",
+      "length": 4,
+      "sha256": "c797c80d48205f717dc77d02d8eba4822da9e8be2f3943fa0be58bcdb34a5e2e"
+    },
+    {
+      "role": "platform terrain",
+      "fileOffset": "034A44",
+      "readers": [
+        "84:925D",
+        "84:9261",
+        "84:9266",
+        "84:927F",
+        "84:928A",
+        "84:9296",
+        "84:92A1",
+        "84:92BB",
+        "84:92CA",
+        "84:92D0",
+        "84:92D5",
+        "84:92E1",
+        "84:92E5",
+        "84:92E9",
+        "84:92F5",
+        "84:92F9",
+        "84:92FD"
+      ],
+      "address": "86:CA44",
+      "length": 5,
+      "sha256": "884ef4d3e551ab5f783cf9005f020416192bbea8dce0bb97238ec482958f2d9f"
+    },
+    {
+      "role": "secondary rider test",
+      "fileOffset": "034A49",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80"
+      ],
+      "address": "86:CA49",
+      "length": 4,
+      "sha256": "4b60533db37a933df47ef1081c7054f82336a3f06b5cd8d7543c0a30ca99df3d"
+    },
+    {
+      "role": "cannon body",
+      "fileOffset": "034A4D",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80",
+        "84:9CCE"
+      ],
+      "address": "86:CA4D",
+      "length": 4,
+      "sha256": "56f2d25ca4dc417e8e24a684aa78c2ab5c1875c7a7f9c7d047fa17483b6f241d"
+    },
+    {
+      "role": "shot contact",
+      "fileOffset": "034A57",
+      "readers": [
+        "84:9C4E",
+        "84:9C59",
+        "84:9C80",
+        "84:9CCE"
+      ],
+      "address": "86:CA57",
+      "length": 4,
+      "sha256": "b9aa0ba2f190c7534154a104f51b4670c82be1422bf624046b1d76e30bc574e0"
+    },
+    {
+      "role": "horizontal shot origins",
+      "fileOffset": "034A5C",
+      "readers": [
+        "87:9ABE",
+        "87:9AC9"
+      ],
+      "address": "86:CA5C",
+      "length": 8,
+      "sha256": "9528e62a82f3706b0f7d52feb3b6c66c57a707b6511b11a979f0348a03981824"
+    },
+    {
+      "role": "diagonal shot origins",
+      "fileOffset": "034A6C",
+      "readers": [
+        "87:9B1D",
+        "87:9B28"
+      ],
+      "address": "86:CA6C",
+      "length": 16,
+      "sha256": "55235f365f821827b693f12960157bb38db29a8380ae83bcaf0bd4a6052c82dc"
+    },
+    {
+      "role": "smoke origins",
+      "fileOffset": "034A7C",
+      "readers": [
+        "87:9B59",
+        "87:9B64"
+      ],
+      "address": "86:CA7C",
+      "length": 32,
+      "sha256": "88cd2859ccdeee655cc8ce8006b129dee3dff832948d86310da5be21044ab1db"
+    }
+  ],
+  "artificialHorizontalY": [
+    {
+      "y": 8,
+      "offset": [
+        -16,
+        0
+      ],
+      "vx": 512
+    },
+    {
+      "y": 12,
+      "offset": [
+        16,
+        0
+      ],
+      "vx": 512
+    }
+  ]
+}

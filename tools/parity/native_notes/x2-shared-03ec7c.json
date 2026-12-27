@@ -1,0 +1,162 @@
+{
+  "id": "x2-shared-03ec7c",
+  "title": "Type $10 action $1C checks lifetime before moving and display afterwards",
+  "game": "X2",
+  "summary": "Entry `$03:EC7C` at file offset `$01EC7C` in the unheadered image. X2 USA. The initialized type-one effect receiver at $03:EB05 dispatches through the word at $03:EB24 for offset $1C. D is the 32-byte slot, DBR=$06, A8/X8, decimal clear. This adjacent action does not share the pad's marker check. It tests the original integer position, clears on C=1 or updates duration, position and display on C=0. Both paths return long through helpers. A table entry and dispatch controls establish conditional behavior only. No ordinary producer for $1C has been confirmed.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-03ec25.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/NativeX2CapsuleOverlayMachine.cs",
+    "tools/parity/test_x2_late_effects.py"
+  ],
+  "gaps": [
+    "The fixture gives $1818 ID $10 with +$01=1, +$02=$1C, +$0F=$80 and duration seven. Camera-relative half-open bounds are [−64,320) and [−64,288) before movement. All four last accepted and first rejected integers are checked. A rejection clears three header words before animation can consume a count. A surviving slot reaches duration six even with the marker high. At X=319 and rightward speed $0180 the effect remains live but does not display. The next call retires it without another decrement.",
+    "Speed words are signed in 1/256 pixels. X adds +$1A and Y subtracts +$1C. Each position wraps at 24 bits. Tests cross zero in both directions and include $8000 in each velocity. Display tests the new integer coordinates in [−32,288) by [−16,240). An old position (−33,240) with the test fractions ($90,$10) and both velocities $0180 becomes (−31,238) and reaches display on that same visit.",
+    "SnesObjectPoolController.RetainedVelocity uses signed words at offsets 26 and 28 with the same Y inversion. Its IX1MovingPoolEffect restoration branch does not identify an X2 actor for this action. The capsule fixture's Draw flag records reaching $00:D859. Such a call alone does not prove display admission. Confirm an ordinary writer or stage record before assigning this behavior to any XSharp entity."
+  ],
+  "blocks": [
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialized receiver with X8. Offset $1C is supplied by the dispatch test.",
+      "notes": {
+        "03EB03": "Fetch the action byte.",
+        "03EB05": "Use that byte as the displacement in the word table."
+      }
+    },
+    {
+      "at": "03EC7C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime check at the original position.",
+      "notes": {
+        "03EC7C": "Test the larger camera window at the old integer coordinates.",
+        "03EC80": "Carry clear keeps the slot for this visit.",
+        "03EC82": "Carry set releases it, omitting animation, motion and display."
+      }
+    },
+    {
+      "at": "03EC86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional motion and display, independent of +$0F at the gate.",
+      "notes": {
+        "03EC86": "Decrement duration and resolve a new pose if due.",
+        "03EC8A": "Integrate both signed velocity words without acceleration.",
+        "03EC8E": "Use the smaller window at the new coordinates and return long."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte displacement $1C of the conditional entry.",
+      "refs": [
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X including the fraction at +$04.",
+      "refs": [
+        "03EC7C",
+        "03EC8A",
+        "03EC8E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian Y including the fraction at +$07.",
+      "refs": [
+        "03EC7C",
+        "03EC8A",
+        "03EC8E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in 1/256 pixel units.",
+      "refs": [
+        "03EC8A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-upward speed in 1/256 pixel units.",
+      "refs": [
+        "03EC8A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Pose duration. Consumed only if the larger gate accepts.",
+      "refs": [
+        "03EC86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB24",
+      "width": 2,
+      "bank": "03",
+      "target": "03EC7C",
+      "use": "03EB05",
+      "meaning": "Offset $1C selects the motion receiver."
+    },
+    {
+      "at": "03EC7D",
+      "width": 3,
+      "target": "00D813",
+      "use": "03EC7C",
+      "meaning": "Test the larger camera window at the old integer coordinates."
+    },
+    {
+      "at": "03EC83",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EC82",
+      "meaning": "Carry set releases it, omitting animation, motion and display."
+    },
+    {
+      "at": "03EC87",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EC86",
+      "meaning": "Decrement duration and resolve a new pose if due."
+    },
+    {
+      "at": "03EC8B",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "03EC8A",
+      "meaning": "Integrate both signed velocity words without acceleration."
+    },
+    {
+      "at": "03EC8F",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EC8E",
+      "meaning": "Use the smaller window at the new coordinates and return long."
+    }
+  ]
+}

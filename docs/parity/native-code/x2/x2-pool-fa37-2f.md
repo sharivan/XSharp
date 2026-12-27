@@ -175,6 +175,15 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:E498` | `1E 85 00` | encoded | `00:851E` | `2A:E497` | Queue a control request. |
 | `2A:E4B3` | `90 C6 08` | encoded | `08:C690` | `2A:E4B2` | Reset the control selector. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:E254` | `036254` | `2A:EC05` | 13 | 2 | 2 | 26 | Each pair uses one 16-bit speed. Odd ordinals negate it. |
+| `06:DC5F` | `035C5F` | `2A:E446` | 8 | 1 | 1 | 8 | Delay after the outgoing subtype-six copy. The index is a draw masked with seven. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1305,9 +1314,13 @@ Test equality with two, without consuming the count.
 - `docs/parity/native-code/x2/x2-service-08c690.md`
 - `docs/parity/native-code/x2/x2-proximity.md`
 - `EnemyExtractor/Cpu65816.cs`
+- `tools/parity/test_x2_bank2a_neo_combat.py`
+- `XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs`
 
 ## Open questions
 
 - Static analysis of the supplied USA image. Counts refer to admitted object updates. Gates, allocation order and outside writes can alter elapsed time and completion. No runtime observation establishes that a missed request actually stalls play.
 - Parent evidence follows only the specific producers. The scan covers all twelve literal JSR $E5A2 sites in bank $2A. Other indirect producers are not excluded. No specific visual identity is assigned.
 - The waiting paths use an unowned global byte. Writes from outside this phase, interrupted lifetimes and slot reuse were not traced. Child positions inherit integer words. The allocator does not explicitly initialize coordinate fractions.
+- CPU probes extend the static analysis. At $2A:EC05 the thirteen words give speed magnitudes 1280..2816 in steps of 128. All 26 ordinals reach that read. Even ordinals start at X=3680 with positive speed, odd at X=3872 with negative speed. The stage 05 scan in test_x2_bank2a_neo checks paired arrival and the shared countdown in projectile-then-parent order. The first pair posts on visit 199 and both decrements arrive on 218. With one slot available the same wait still has one remaining after 64 admitted scans. With no slots there are still two remaining. The measured controls do not establish a natural stall.
+- For $2A:E446, low nibbles 0..15 each select a delay of 60,70,90,120,80,60,100 or 150 visits by their low three bits. The initial Y=3000 is copied to a $2F/$06 slot before the parent Y becomes 2744. In the complete action-eight control, the parent resumes the later plunge at shared value two on visit 141. The direct equality check rejects one, three and four. These clocks have no implemented counterpart in the NeoSigma class here.
