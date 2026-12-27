@@ -17,6 +17,10 @@ public sealed class X1FullCharge : BusterCharged
 
     public byte GunPose { get; set; }
 
+    // Assembly $9E uses four parts for flight images $02 and $03,
+    // six for the muzzle, the wide flight cell and the impact.
+    internal int X1TransferParts => Hitting || boxIndex != 2 ? 6 : 4;
+
     // $85:AB9A and $AF:E4FA. A repeated image only costs an upload
     // when the animation script actually starts its next entry.
     internal int X1TransferTiles => Firing ? (FrameCounter == 2 ? 12 : 0)

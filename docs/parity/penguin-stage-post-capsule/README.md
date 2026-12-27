@@ -12,21 +12,31 @@ python tools/parity/audit_x1_penguin_post_capsule.py "$OUT/join" "$OUT/engine"
 python tools/parity/audit_x1_penguin_post_capsule.py "$OUT/join" "$OUT/assisted"
 ```
 
+The transfer-timed comparison uses the same joined inputs without
+cadence assistance. For this audit, both a two-segment chain and a
+three-segment chain continuing into Ride Armor are accepted. The
+post-capsule checks end at joined input 2341 in either case.
+
+```powershell
+& $player "$OUT/join/inputs.bk2" "$OUT/join" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/scheduled" --initial-camera-bounds --trace-actors --transfer-timing
+python -B tools/parity/audit_x1_penguin_post_capsule.py "$OUT/join" "$OUT/scheduled" --scheduled
+```
+
 Local frame 26 fires on the last pre-walk update. X enters walk without
 displacement and retains VX 256/256. Resetting to stand cleared VX and
 changed the muzzle from (2709,668) to (2711,668). The manual ground dash
 at 27..50 starts on flat ground. The capsule leaves the pool at 35.
-The logic counter repeats at 76, 197 and 549. Independent motion matches
-through 75. The assisted diagnostic holds those updates. Its initial
-baseline matched motion through 222 and mapped actor events through 186.
-After restoring Flammingle collisions the assisted motion prefix reached
-652 of 732. Correcting boarding and the camera extended exact assisted
-motion and camera to all 732 inputs. The unassisted prefix still ends at 75.
-The audit writes post-capsule-lifetimes.json for the entire second movie.
+The logic counter repeats at 76, 197 and 549. Without transfer timing
+or assistance the exact prefix ends at 75. The [object queues](../penguin-stage-cave/graphics.md)
+account for 76 and 549. The [main pass](main-task.md) accounts for 197.
+With transfer timing and zero assisted holds the comparison covers all
+732 inputs. The audit checks player and actor updates in 45 transitions
+around these waits, verifies the clock source in the report, and writes
+post-capsule-lifetimes.json for the entire second movie.
 
 ## Flammingle collision and lifetime
 
-Local frames use the second movie's input numbers. In the assisted run the
+Local frames use the second movie's input numbers. In both complete checks the
 first body occupies enemy slot $0EE8 at 182. HP (+$27, low seven bits) is
 8 at 183, 4 at 198, 2 at 207 and 0 at 215. The slot clears at 216.
 On frame 207 shot $1268 enters routine 08. On 215 shot $1228 (type 06)
@@ -71,10 +81,10 @@ one-update delay produces 2582 at 383 and reconverges at 384.
 The separate $82:833E weapon bank starts with $C0 in $1228 +04 and
 horizontal speed 1536. The capsule's first full-charge muzzle at 85
 retains both values. At post-capsule 26 the pellet starts at 2709.75,
-then moves by 4.25 to 2714. The assisted audit checks these shot samples,
+then moves by 4.25 to 2714. Both complete checks cover these shot samples,
 all 267 occupied records across six pursuits including controller and
 animation clocks, the lethal boundary and the next Flammingle at 389.
-The independent audit checks muzzle samples before its first logic hold.
+The baseline without timing checks muzzle samples through the first 75 inputs.
 
 ## Upper camera lock and neutral vehicle
 
