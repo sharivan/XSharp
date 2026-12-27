@@ -21,6 +21,10 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     public X2CameraLimits EffectiveBounds => control.Effective;
     public X2CameraLimits RequestedBounds => control.Requested;
 
+    /// <summary>Latest destination in world coordinates, including a queued
+    /// request that has not reached the camera update yet.</summary>
+    public Box? RequestedSceneBounds => TraceRequestedBounds;
+
     // A trigger may have queued the next request while regular follow is suspended.
     internal Box? TraceRequestedBounds => hasPendingRequest ? pendingRequest :
         initialized ? ToWorldBox(control.Requested, Engine.Camera) : null;

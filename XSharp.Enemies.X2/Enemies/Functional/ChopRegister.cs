@@ -12,7 +12,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Event 08. The moving pivot drives the hub and blade, with no separate shot.</summary>
-public sealed class ChopRegister : ContentEnemy
+public sealed partial class ChopRegister : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(ChopRegister),
         new(EnemyMotion.Stationary, Health: 32, Damage: 2), nativeAnimation: true);
@@ -26,6 +26,7 @@ public sealed class ChopRegister : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        ChopWireframe.Prepare();
     }
 
     protected override void OnCreate()
@@ -41,6 +42,7 @@ public sealed class ChopRegister : ContentEnemy
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         HitResponse = HitResponse.IGNORE;
+        feedbackTicks = 0;
         Motion = new(Origin);
         Sync();
     }
@@ -53,6 +55,7 @@ public sealed class ChopRegister : ContentEnemy
 
     protected override void UpdateController()
     {
+        if (feedbackTicks != 0) feedbackTicks--;
         int counter = unchecked((int) Engine.FrameCounter);
         Vector player = Engine.Player?.PixelOrigin ?? Vector.NULL_VECTOR;
         if (Motion.Advance(player, counter, Engine.RNG.NextValue))
@@ -66,7 +69,10 @@ public sealed class ChopRegister : ContentEnemy
         {
             HitResponse = HitResponse.ACCEPT;
             KillOnOffscreen = false;
+            EnterRoom();
         }
+        else if (Motion.Phase == ChopPhase.Resting)
+            ReleaseInput();
         Sync();
     }
 
@@ -147,6 +153,7 @@ public sealed class ChopRegister : ContentEnemy
         if (Motion.Phase == ChopPhase.Dying)
             return Motion.Timer == 0;
         Motion.StartDeath();
+        feedbackTicks = 0;
         Velocity = Vector.NULL_VECTOR;
         if (Health > 0)
             InitializeHealth(0);

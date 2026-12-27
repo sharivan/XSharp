@@ -25,6 +25,8 @@ internal sealed class ChopRegisterMotion
     internal int SpinSpeed { get; private set; }
     internal int TurnTicks { get; private set; }
     internal int Angle => (baseAngle + (spin >> 8)) & 127;
+    internal int Pitch => 32 + tilt;
+    internal int Yaw => roll >> 8;
     internal Vector Anchor { get; private set; }
     internal Vector Center => Anchor + Sample(2);
     internal Vector Velocity { get; private set; }
@@ -294,8 +296,8 @@ internal sealed class ChopRegisterMotion
     private void Project()
     {
         // Floating-point adapter for command 2D, with the pivot at local Z=-128.
-        double pitch = (32 + tilt) / 64.0;
-        double yaw = (roll >> 8) / 64.0;
+        double pitch = Pitch / 64.0;
+        double yaw = Yaw / 64.0;
         double angle = Angle / 64.0;
         double x = -double.CosPi(pitch) * double.SinPi(yaw);
         double y = double.SinPi(pitch);

@@ -15,4 +15,8 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/X2/Pararoid S-38 &amp; Old Robot.png"
                       Link="Assets/Sprites/Enemies/X2/pararoid-debris.png" />
   </ItemGroup>
+  <ItemGroup>
+    <StageEffectGame Include="ChopRegisterGeometry" />
+  </ItemGroup>
+  <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

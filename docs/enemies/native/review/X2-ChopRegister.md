@@ -18,18 +18,29 @@ places event 47 at (3704, 392). The arena uses absolute coordinates.
   2. The active body starts with 32 HP. $29:83A1 and $08:E10B drive the
   255-tick death sequence, with sound and visual gates every 16 and 8 ticks.
 
-The renderer uses the supplied diagnostic palette and three atlas poses.
-The floating-point projection of Cx4 command 2D and the use of the engine
-frame counter for the two native counters need live calibration. The pivot
-is the engine origin. It retains native fractional motion, while the seven
-projected collision samples use integer offsets. Shared engine effects and
-hit feedback approximate native allocation and palette flashes. The room
-lock, player lock, stage completion and already-cleared event substitution
-remain outside this actor. A direct break before activation uses ordinary
-engine cleanup.
+## Projection and room ownership
+
+The diagnostic atlas repeated the grip across the blade. $29:8534 requests
+Cx4 command 08 instead. The build validates the 73 records and 45 vertices
+from $28:E000 against the [reviewed geometry](../../../parity/native-cx4-inputs/x2.json)
+and writes their normalized representation under `obj`. The renderer rotates,
+scales and projects the segments into two bitplanes using a 96×96 surface.
+$29:85CE anchors it at the transformed Z = −128 reference. The normal and
+hit palettes follow $06:C13F and $06:C147. The atlas remains available to
+the editor and builds that lack the optional source.
+
+$29:8041..8067 requests the viewport at (3584, 280) after the entry gate.
+The encounter preserves any pending destination and holds input through the
+opening. $29:8160..816C releases input. Victory releases both Y bounds and
+the far X bound at $29:83DF..83EE after all 255 destruction visits. An
+abandoned encounter restores the approach unless a later owner replaced it.
 
 `X2ChopRegisterReviewTests` checks entry, adjacent opening transitions,
 collision regions, weapon responses, all three attacks and RNG consumption.
 `ChopRegisterControlsOwnPoseDamageAndDelayedRemoval` checks the actor bridge,
-pose, effect count, absence of shots and delayed removal. These are focused
-regressions. No live scene or frame parity was measured.
+pose, effect count, absence of shots and delayed removal. `X2ChopRegisterRoomTests` compares four
+projected poses against the independent CPU model, checks the runtime color
+runs and exercises both room-control paths. The collision samples still use
+the existing floating-point projection. Native object allocation, layer
+priority, exact hit feedback and event substitution after a clear require
+further comparison. No live scene or frame parity was measured.
