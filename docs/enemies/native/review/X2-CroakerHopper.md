@@ -48,11 +48,28 @@ update. The isolated test covers all 25 observations from initialization
 to the terminal marker using a digest of integer X and Y, timer, flags,
 masked image and script pointer from slot $1818.
 
+### Camera and projectile slot checks
+
+Basic Movements records placement $17 in $0D18 at update 1041. The
+initialization at 1042 returns before the link request. At 1043 the
+higher slot $0D58 already contains an initialized $18. When the left
+camera coordinate reaches 112, the body at X=432 is exactly 320 pixels
+to the right. The unsigned $00:D813 lifetime check sends the body into
+removal at 1105. It frees its slot at 1106. The companion enters removal
+at 1106 and frees its own slot at 1107.
+
+At update 1934 the weather actor occupies $1318 and the three projectile
+requests occupy $1358, $1398 and $13D8. Each stays at (656,874) during
+initialization at 1935. Movement starts at 1936. The
+`CroakerCameraProjectilesWaitOnInitializationThenMoveAndBlinkOnTheLogicClock`
+test checks a digest of 216 position and velocity records through 2005.
+Separate headless checks exercise zero through three available records,
+inherited subpixels, the final blink against $09CC and retirement after
+96 movements. These checks do not imply whole-movie equivalence.
+
 The focused CroakerHopperReview tests cover activation, placement conversion,
 proximity boundaries, body and animation timing, both spread directions,
-projectile expiry and companion release. They are headless regressions.
-The recorded volley window covers selected states. Collision uses engine sweeps and a local
-rejoin check. Projectile pool arbitration, exact culling and blink phase,
-detached companion damage responses, damage tables, ordering between
-simultaneous departures and global RNG order remain unverified. Full native
-parity is open.
+projectile expiry and companion release. Collision uses engine sweeps and
+a local rejoin check. Other culling paths, detached companion damage,
+damage tables, simultaneous departures and global RNG ordering remain
+open.

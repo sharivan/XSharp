@@ -483,6 +483,10 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     // submission stops. The terminal return retires without a pose tick.
     internal void AdvanceX1DefeatBody(bool holding)
     {
+        // $84:A6C6 saves the player action on the first restricted
+        // visit, after the hit that selected the defeat controller.
+        if (holding && LockPlayerOnDefeat && UseX1DefeatSequence)
+            Engine.Player?.BeginX1BossHold();
         bool submit = holding || ExplodingFrameCounter < 313;
         OnX1DefeatBody(holding, submit);
         Visible = submit;
@@ -648,6 +652,8 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             if (LockPlayerOnDefeat)
             {
                 var player = Engine.Player;
+                if (UseX1DefeatSequence)
+                    player.EndX1BossHold();
                 player.Invincible = true;
                 player.InputLocked = true;
                 player.Blinking = false;

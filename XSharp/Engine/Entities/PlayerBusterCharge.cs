@@ -72,6 +72,15 @@ public partial class Player
         armorAirDashMotionPrepared = false;
     }
 
+    private bool UsesNativeX3SpecialCharge => HasX3ArmUpgrade &&
+        Engine.SelectedSpecialWeapon is { SourceGame: OriginalGame.X3, ChargeGame: OriginalGame.X3 };
+
+    // $04:ABAA holds the charge while +$A3 requests $0E. Once the
+    // request has been consumed, recoil no longer blocks the clock.
+    private bool AdvancesX3RecoilCharge => TakingDamage && TakingDamageFrameCounter > 1 &&
+        UsesX3RecoilScript && UsesNativeCharge && NativeChargeGame == OriginalGame.X3 &&
+        (Engine.SelectedSpecialWeapon == null || UsesNativeX3SpecialCharge);
+
     private void UpdateNativeBusterInput()
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including
@@ -87,17 +96,18 @@ public partial class Player
         // action. $18 cannot start a shot. A released arm still consumes
         // its first stock ($04:ACF3/$04:AD60), preserving the second.
         bool restoring = Engine.ResumingX3HeartTank && NativeChargeGame == OriginalGame.X3;
+        bool recoil = AdvancesX3RecoilCharge;
         bool stored = NativeBusterChargeState.Phase is 8 or 10;
         bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || TakingDamage || InputLocked,
+            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
             canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
         AdmitX2ChargeParticle(previousPhase);
-        if (restoring && stored && result.StopSound)
+        if ((restoring || recoil) && stored && result.StopSound)
             NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;

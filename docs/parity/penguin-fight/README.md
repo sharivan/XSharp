@@ -66,6 +66,29 @@ Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.
 
+### Owners of the held player action
+
+The two doors, heart pickup and defeat routine share Rev 1 $84:9F8A.
+It saves the previous action in +$6A and +$6E and puts $18 in +$02.
+The six dispatcher bytes alone cannot distinguish those callers.
+The opening $07 in the item bank has activity $FF and phase $04.
+The defeated Penguin has activity $FF, phase $06 and substate $02.
+The diagnostic reads these records independently of the managed owner
+and compares the saved action separately.
+
+The outer door saves fall at ending 556 and restores it on the first
+crossing visit at 608. The inner door saves dash on Fight 84 and restores
+it at 136. On both, $81:E798 calls $84:9FB2 before $84:9FCE takes
+control. The latter writes action $1C and the previous action to +$6D.
+
+The lethal hit at 2172 still has landing in +$02. The next visit calls
+$81:BB57, then $84:A696. The low seven health bits gate the save at
+$84:A6C6. The player holds the landing through 2232. The first explosion
+at 2233 restores it via $84:A762 and immediately requests $1E via
+$84:A76D. The managed test isolates these saves and releases. It does
+not certify the outgoing firing cell, the crossing controller or the
+first contact in a continuous replay.
+
 ### Charge during the two doors
 
 USA Rev 1 $81:8295 calls $81:97D2 before dispatching the player action.

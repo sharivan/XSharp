@@ -59,7 +59,8 @@ class MothProgressTests(unittest.TestCase):
                 check()
 
     def test_recomputed_scores_cannot_be_replaced_by_a_green_receipt(self):
-        self.assertEqual(len(set(gate.FIELDS)), 24)
+        self.assertEqual(len(set(gate.FIELDS)), 28)
+        self.assertTrue({'chargePhase', 'chargeClock', 'chargePaletteTimer', 'selectedWeaponOffset'} <= set(gate.FIELDS))
         self.assertIn('rawStateFamily', gate.FIELDS)
         self.assertIn('controllerFamily', gate.FIELDS)
         gate.compare_receipt(self.receipt, deepcopy(self.receipt))
@@ -187,6 +188,23 @@ class MothProgressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.ActorProgress()(row)
 
+    def test_projectile_owner_and_conditional_fields_cannot_be_silently_changed(self):
+        fields = dict(position=[10, 0], routine=2, owner=0xD18, assembly=8, drawRequested=True, facingRight=True)
+        row = dict(frame=137, address=0x1318, pool='projectile', outcome='matched', nativeSelector=0x20,
+                   managedSelector=0x20, type='XSharp.Enemies.X2.DiskBoyProjectile',
+                   fields={k: dict(status='equal', native=v, managed=v) for k, v in fields.items()})
+        gate.ActorProgress()(row)
+        for field in ('owner', 'position'):
+            sample = deepcopy(row)
+            del sample['fields'][field]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.ActorProgress()(sample)
+        row['fields']['wait'] = dict(status='equal', native=1, managed=0)
+        with self.assertRaises(ValueError):
+            gate.ActorProgress()(row)
+        with self.assertRaises(ValueError):
+            gate.ActorProgress()({**row, 'pool': 'stage', 'address': 0x1518})
+
 
 @unittest.skipUnless(os.environ.get('XSHARP_X2_MOTH_RUN'), 'Set XSHARP_X2_MOTH_RUN to check private traces')
 class LocalMothProgressTests(unittest.TestCase):
@@ -196,7 +214,9 @@ class LocalMothProgressTests(unittest.TestCase):
         self.assertFalse(result['wholeSceneParity'])
         self.assertEqual(result['states'], 569)
         self.assertEqual(len(result['equalAnimationFields']), 7)
-        self.assertEqual(result['actorSamples'], {'pool0AE8': 1707, 'pool0B48': 807, 'effect': 1387})
+        self.assertEqual(result['actorSamples'], {'pool0AE8': 1707, 'pool0B48': 807, 'effect': 1387,
+            'enemy': 677, 'weapon': 71, 'projectile': 101, 'event': 1017})
+        self.assertEqual(result['actorComparisons'], 53078)
         self.assertGreaterEqual(result['activePaletteClocks'], 888)
 
 

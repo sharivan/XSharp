@@ -379,6 +379,8 @@ namespace XSharp.Engine
             {
                 if (X1FlammingleImport.Restore(this, enemies, ram, SpawnImportedActor))
                     restored.Add(typeof(Flammingle));
+                if (X1IglooImport.Restore(this, enemies, ram, SpawnImportedActor))
+                    restored.Add(typeof(Igloo));
                 if (X1MegaTortoiseImport.Restore(this, enemies, ram, SpawnImportedActor))
                     restored.Add(typeof(MegaTortoise));
                 if (RestoreX1Jammingers(enemies, ram))
@@ -570,10 +572,12 @@ namespace XSharp.Engine
             }
             // Filter the initial population only. A later camera crossing
             // can still admit a retired enemy or a dormant palette program.
+            bool emptyX1Enemies = RestoreEmptyX1EnemyBankAtCamera(scene);
             bool emptyEnemies = EmptyX2EnemyBankAtRestoredCamera(scene);
             bool emptyPalettes = EmptyX2ReadyPaletteBank(scene);
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
-                spawner.RestartScan(restored.Count == 0 && !emptyEnemies && !emptyPalettes ? null : entity =>
+                spawner.RestartScan(restored.Count == 0 && !emptyX1Enemies && !emptyEnemies && !emptyPalettes ? null : entity =>
+                    !(emptyX1Enemies && IsX1CameraEnemy(entity)) &&
                     !(emptyEnemies && entity.UseX2CameraEventSlot) &&
                     !(emptyPalettes && IsX2SmallPalettePlacement(entity)) && !restored.Contains(entity.GetType()));
         }

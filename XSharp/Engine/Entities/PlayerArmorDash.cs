@@ -12,7 +12,10 @@ public partial class Player
     private bool nativeArmDashReleaseContext;
     [XSharp.Serialization.NotSerializable]
     private bool armorAirDashEntryUpward;
-    private bool NativeFiringFromUpwardDash=>nativeArmDashReleaseContext?armorAirDashEntryUpward:ArmorAirDashState.Upward;
+    // The inactive snapshot retains the last dash axis for presentation.
+    // Only a live request can transfer that axis to a new arm or saber action.
+    private bool NativeFiringFromUpwardDash => nativeArmDashReleaseContext ? armorAirDashEntryUpward :
+        armorAirDashControl is { Active: true, Upward: true };
     [XSharp.Serialization.NotSerializable]
     private XSharp.Math.Fixed.Geometry.Vector armorAirDashEntryVelocity;
     private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();

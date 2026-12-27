@@ -451,6 +451,7 @@ internal static class HeldChargeMovieSmoke
                 Check(x.X3TaskCounter == sample[0x9CB] && x.X3LogicCounter == sample[0x9CC], "clocks",
                     $"{x.X3TaskCounter:X2}/{x.X3LogicCounter:X2} vs {sample[0x9CB]:X2}/{sample[0x9CC]:X2}");
                 LevelAnimationSmoke.CheckCatfishDashDust(engine, sample, frame);
+                LevelAnimationSmoke.CheckCatfishGroundSpark(engine, sample, frame);
                 LevelAnimationSmoke.CheckCatfishWallKickFlash(engine, sample, frame);
                 LevelAnimationSmoke.CheckCatfishMovementDust(engine, sample, frame);
                 LevelAnimationSmoke.CheckCatfishLifts(engine, sample, frame);

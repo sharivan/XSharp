@@ -53,6 +53,18 @@ public partial class Player
         nativeArmMotionPrepared = false;
     }
 
+    private bool CanRequestNativeDashShot => !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
+        Engine.SelectedSpecialWeapon == null && !shootingCharged && !Engine.SaberWeaponsActive &&
+        shots < Engine.PlayerBuster.MaximumShots && Engine.CanEmitPlayerWeaponFamily(this, "buster");
+
+    // $08:9602 / $04:8207 dispatch charge before the movement controller.
+    // The arm's own jump test ($08:A7E1 / $04:942C) precedes its support
+    // check, even when a newly accepted dash would also accept Jump.
+    private bool NativeDashJumpRelease => NativeBusterChargeState.Phase is 8 or 10 &&
+        Engine.PlayerProfile.SourceGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
+        !PressingShot && !PressedShot && PressedJump &&
+        !PressedLWeaponSwitch && !PressedRWeaponSwitch && CanRequestNativeDashShot;
+
     private bool UpdateNativeArmFiringControl()
     {
         DispatchX3InterruptedArm();
@@ -62,13 +74,15 @@ public partial class Player
         // X2 $08:BDDF (stored shot) and $08:BD21 (release) both use
         // $08:BD9A before support loss replaces the incoming dash with FALL.
         // A held button must not consume the second stock.
-        bool dashShot = !wasActive && !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
-            Engine.SelectedSpecialWeapon == null && (Dashing || PostDashing) && !Landed &&
-            !shootingCharged && !Engine.SaberWeaponsActive && shots < Engine.PlayerBuster.MaximumShots &&
+        bool groundDash = Dashing || PostDashing;
+        bool releaseBeforeJump = !wasActive && NativeDashJumpRelease &&
+            (groundDash || (Standing || Walking || Landing) && PressedUnblockedDash ||
+             (AirDashing || RecoveringAirDash) && Landed);
+        bool dashShot = releaseBeforeJump || !wasActive && groundDash && !Landed &&
             ((!PressingShot && NativeBusterChargeState.Phase is 8 or 10) ||
              (NativeChargeGame == Content.OriginalGame.X2 && PressedShot &&
               NativeBusterChargeState is { FirstStored: 0, SecondStored: > 0 })) &&
-            Engine.CanEmitPlayerWeaponFamily(this, "buster");
+            CanRequestNativeDashShot;
         if (!wasActive && !dashShot)
             return false;
         if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
@@ -78,6 +92,9 @@ public partial class Player
         }
         if (Engine.Paused)
             return false;
+        // Consuming the charge here bypasses UpdateArmorAirDash on landing.
+        if (releaseBeforeJump && Landed)
+            armorAirDashControl?.ResetUsage();
         UpdateNativeBusterInput();
         UpdateNativeChargeEffects();
         if (PressedStart)

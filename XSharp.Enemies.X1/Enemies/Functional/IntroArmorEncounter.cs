@@ -31,6 +31,30 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
     private EntityReference<Player> captive;
     private int captureTicks;
     private byte flashCooldown;
+    internal int FlashCooldown => flashCooldown;
+
+    private void SetFlashCooldown(byte value)
+    {
+        flashCooldown = value;
+        if (nativeArrival && OwnedX1EnemyPool() is { UsesNativeSlots: true } pool)
+            pool.WriteRetainedByte(Index, 0x3C, value);
+    }
+
+    // $83:D002..D00C gates both ordinary and rescue hits. A full effect
+    // pool consumes the interval even when the allocation fails.
+    private bool ArmFlash()
+    {
+        if (flashCooldown != 0)
+            return false;
+        SetFlashCooldown(5);
+        return true;
+    }
+
+    private void AdvanceFlashCooldown()
+    {
+        if (flashCooldown != 0)
+            SetFlashCooldown((byte)(flashCooldown - 1));
+    }
 
     // $83:D6D2 blocks before the phase change and $82:80B4 submission.
     // Retain the prior display while the upload is in progress.
@@ -40,7 +64,6 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
     {
         submissionSuspended = false;
         Combat = new(arrival);
-        flashCooldown = 0;
         CheckTouchingEntities = true;
         ContactDamage = 2;
     }
@@ -54,13 +77,8 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         if (attacker != null && damage > 0 && Combat != null)
         {
             Combat.Hit(damage.Ceil(), attacker.Origin.X < Origin.X);
-            // $83:D002..D00C gates the armor flash independently of recoil.
-            // A full effect pool still consumes this five-update interval.
-            if (flashCooldown == 0)
-            {
-                flashCooldown = 5;
+            if (ArmFlash())
                 RoadAttackerCarrier.EmitArmorFlash(this);
-            }
         }
         base.OnDamaged(attacker, damage);
     }
@@ -122,8 +140,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         if (OwnsWeaponCollisionPass)
             CheckOriginalWeapons();
         // $83:D01D consumes the first tick on the impact update itself.
-        if (flashCooldown != 0)
-            flashCooldown--;
+        AdvanceFlashCooldown();
         if (Combat.Sound != 0)
             PlayNativeSound((byte)Combat.Sound, Combat.Sound == 0x3B ? "Armored dash" : "Armored footstep");
         if (Combat.Fist >= 0 && capture == null)
@@ -150,8 +167,9 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
 
     internal bool StunActive { get; private set; } = true;
 
-    internal void SyncEscape(IntroRescueMotion rescue)
+    internal bool SyncEscape(IntroRescueMotion rescue)
     {
+        bool flash = false;
         StunActive = rescue.StunActive;
         if (rescue.HitThisUpdate)
         {
@@ -162,9 +180,12 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             StartHitFlash();
             var remaining = Health - IntroRescueMotion.RescueDamage;
             InitializeHealth(remaining > 0 ? remaining : 0x30);
+            flash = ArmFlash();
         }
+        AdvanceFlashCooldown();
         SyncArmorMotion();
         ApplyPose(Combat.Image, Combat.ImageTime);
+        return flash;
     }
 
     private void SyncArmorMotion()

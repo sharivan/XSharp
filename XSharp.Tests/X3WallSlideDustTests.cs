@@ -26,7 +26,8 @@ public sealed partial class LadderGapPhysicsTests
         engine.Camera.SetOrigin((256, 256), false);
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!;
         var actions = Field<Dictionary<string, PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(X3WallSlideDust), typeof(X3DashDust), typeof(X3WallKickFlash) })
+        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(X3WallSlideDust), typeof(X3DashDust),
+            typeof(X3WallKickFlash), typeof(X3GroundDashSpark) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         if (display)
         {

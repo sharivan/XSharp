@@ -325,11 +325,11 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         if (actor.Combat.Phase == 0x1C && player.X1LogicPhase == 0)
             EmitRecoilDust(actor.Combat);
         rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor(), ActiveClamp);
-        actor.SyncEscape(rescue);
+        bool flash = actor.SyncEscape(rescue);
         if (rescue.HitThisUpdate)
         {
             rescuePlayer.Request(IntroPlayerControl.Phase.Stun);
-            EmitImpact(actor);
+            EmitImpact(actor, flash);
         }
         else if (rescue.Player.Started && rescuePlayer.Mode == IntroPlayerControl.Phase.Stun)
             rescuePlayer.AdvanceCapture(rescue.Player.Ready);

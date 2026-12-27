@@ -187,8 +187,7 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     }
     private void CreateOverlay(ArmorParts part, bool outbound)
     {
-        if (Engine.Entities.TryCreate<X2ArmorCapsuleOverlayEffect>(out var child,
-            new { PlayerOwner, CapsuleOwner, Part = part, Outbound = outbound }))
+        if (X2CapsuleOverlaySlots.TryCreate(PlayerOwner, CapsuleOwner, part, outbound, out var child))
         { overlay = child; child.Target.Spawn(); }
     }
     public bool ControlsPlayer(Player player) => owned && ReferenceEquals(player, owner?.Target) &&

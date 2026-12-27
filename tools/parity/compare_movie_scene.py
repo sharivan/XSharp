@@ -11,6 +11,7 @@ import zipfile
 import zlib
 
 from movie_identity import inspect_movie
+from movie_scene_actors import claims
 import movie_scene_globals
 from movie_scene_x1_password import PasswordComparison
 from x1_password_screen import intro_password
@@ -254,11 +255,27 @@ def x1_saved_controller(controller):
     if 'savedControllerName' in x1:
         return x1['savedControllerName']
     raw = controller.get('controllerName')
-    return None if raw == 'HEART_HOLD' else raw
+    return None if raw in ('HEART_HOLD', 'DOOR_HOLD', 'BOSS_HOLD') else raw
 
 
-def x1_controller_fields(state, substate, controller, dispatch=None, saved=None):
-    """X1 $84:9F85 saves the current action while the tank suspends the six pools."""
+def x1_suspended_owner(data):
+    """Identify the caller of $84:9F8A from running records, independently of Player.State."""
+    # $81:E725 enters the opening routine. A second door may be in view
+    # already, but it has neither negative activity nor phase four.
+    for base in range(0x1628, 0x1928, 48):
+        if data[base] == 0xFF and data[base+1] == 4 and data[base+10] == 7:
+            return 'DOOR_HOLD'
+    # $81:BB57 -> $84:A696. Only the initial $02 substate of the
+    # defeated Penguin owns the lock, before the first explosion.
+    for base in range(0x0E68, 0x1228, 64):
+        if (data[base] == 0xFF and data[base+1] == 6 and data[base+3] == 2
+                and data[base+10] == 2):
+            return 'BOSS_HOLD'
+    return None
+
+
+def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None):
+    """X1 $84:9F8A saves the current action before a caller suspends the six pools."""
     family = X1.get(state)
     x1 = controller.get('x1') or {}
     hold = x1.get('heartHold')
@@ -266,7 +283,10 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None)
     # $81:EAD3 and $81:EB62. $18 alone also occurs outside pickups.
     # An older trace without the independent engine flag cannot identify this hold.
     suspended = state == 0x18 and substate == 2 and dispatch == bytes([1]) * 6
-    if suspended and hold is not None:
+    owner = x1_suspended_owner(data) if suspended and data is not None else None
+    if owner is not None:
+        family = (owner,)
+    elif suspended and hold is not None:
         family = ('HEART_HOLD',)
     observed = controller_fields(family, controller, hold)
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
@@ -296,7 +316,9 @@ def controller_fields(family, controller, hold=False):
     age = controller.get('wallJumpAge', 0)
     require(type(age) is int and age >= 0, 'Invalid wall jump age')
     raw = controller.get('controllerName')
-    active = 'HEART_HOLD' if hold else 'WALL_JUMP' if age in (1, 2) else raw
+    active = 'HEART_HOLD' if hold else raw
+    if active not in ('HEART_HOLD', 'DOOR_HOLD', 'BOSS_HOLD') and age in (1, 2):
+        active = 'WALL_JUMP'
     return {'controllerFamily': (family, active), 'rawStateFamily': (family, raw)}
 
 
@@ -336,7 +358,7 @@ def measurements(game, data, row):
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
         if first:
-            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A]))
+            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A], data))
             observed.update(x1_timer_fields(data[slot:slot+0x80], x))
         elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
@@ -383,10 +405,16 @@ def inventory(actors, data, game, observations):
             logical += 1
         elif actor['visible'] is False:
             hidden += 1
-        if actor['state']['spawning']:
+        state = actor['state']
+        if state['spawning']:
             pending += 1
-        if data and actor['slot'] and (actor['state']['alive'] or actor['state']['spawning']):
-            links.setdefault(actor['slot'], []).append(actor)
+        if data and (state['alive'] or state['spawning']) and not state.get('removing', False):
+            # A slot can be recorded on the entity, its allocation metadata,
+            # or both. Retain ambiguous addresses for the empty-slot census,
+            # but never compare their positions or infer a selector.
+            addresses = claims(actor)
+            for address in addresses:
+                links[address] = actor if len(addresses) == 1 and address not in links else None
     # Update the shared counters once per populated frame. Preserve zero counts
     # when actors exist and omit these keys when the entire movie has none.
     if actors:
@@ -398,16 +426,16 @@ def inventory(actors, data, game, observations):
         return
     start, end = {'x1': (0xE68, 0x1228), 'x2': (0xD18, 0x10D8), 'x3': (0xD58, 0x10D8)}[game]
     for address in range(start, end, 64):
-        candidates = links.get(address, [])
+        candidate = links.get(address)
         if data[address]:
             observations['occupiedEnemySlots'] += 1
-            if len(candidates) != 1:
+            if candidate is None:
                 observations['noUniqueManagedLink'] += 1
-            elif candidates[0]['position'] == raw_position(data, address):
+            elif candidate['position'] == raw_position(data, address):
                 observations['linkedPositionsEqual'] += 1
             else:
                 observations['linkedPositionsDifferent'] += 1
-        elif candidates:
+        elif address in links:
             observations['linksToEmptySlots'] += 1
 
 

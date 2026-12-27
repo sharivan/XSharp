@@ -98,12 +98,32 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
             new(0x62, 232, 1016, 865, [45, 13])]
     ];
 
+    // Stage 07 object requests with measured decoder and upload windows.
+    // $86:ACEE resolves the keys. The final poll and transfer lists can be
+    // reproduced by audit_x1_arrival_decode.queue(rom, 7, group).
+    private static readonly Descriptor Tile08 = new(0x08, 92, 456, 288, [23]);
+    private static readonly Descriptor Tile58 = new(0x58, 64, 338, 179, [16]);
+    private static readonly Descriptor Tile6C = new(0x6C, 312, 1358, 1326, [62]);
+    private static readonly Descriptor[][] KuwangerPages =
+    [
+        [],
+        [Tile09, new(0x00, 424, 1955, 1821, [32, 0, 32, 0, 32, 0, 16]), Tile08,
+            new(0x67, 112, 141, 109, [12]), new(0x68, 172, 484, 452, [27])],
+        [], [],
+        [Tile58, new(0x72, 176, 637, 546, [38, 6]), Tile08, Tile6C],
+        [Tile58, new(0x63, 92, 383, 285, [23]), Tile08, Tile6C],
+        [], [],
+        [Tile09, new(0x19, 44, 236, 69, [11]), new(0x36, 48, 263, 101, [12]),
+            new(0x93, 40, 193, 44, [10]), new(0x87, 120, 503, 378, [30])]
+    ];
+
     // Older transfer snapshots belong to the highway, stage zero.
     public int Stage { get; init; }
 
     private static Descriptor[] Queue(int stage, int group) => stage switch
     {
         0 when group > 0 && group < Pages.Length => Pages[group],
+        7 when group > 0 && group < KuwangerPages.Length => KuwangerPages[group],
         8 when group > 0 && group < PenguinPages.Length => PenguinPages[group],
         _ => []
     };

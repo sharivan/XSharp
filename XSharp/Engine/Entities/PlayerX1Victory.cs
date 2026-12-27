@@ -68,6 +68,15 @@ public partial class Player
         // The native wait retains the landing impulse for the exit controller.
         // Never feed that impulse back into regular motion during the freeze.
         defeatControllerSpeed = nativeExit && supported ? Velocity : null;
+        // The physical stop is immediate. The first restricted boss
+        // visit must still see the action that completed this update.
+        if (nativeExit && UsesX1ActionHolds && Health > 0)
+        {
+            WallJumping = false;
+            jumping = false;
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
         StopMoving();
         if (supported) SetStandState();
     }

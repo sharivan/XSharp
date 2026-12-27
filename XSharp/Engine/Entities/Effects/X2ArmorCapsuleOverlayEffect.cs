@@ -41,7 +41,17 @@ public sealed class X2ArmorCapsuleOverlayEffect : SpriteEffect
     }
     public bool Outbound { get; set; }
     public X2ArmorCapsuleOverlayControl.State? ControlState => control?.Snapshot;
-    public override bool InitializeInCurrentUpdate => true;
+    // $00:D1C1 will reach a higher slot later in this pass. An earlier
+    // recycled slot first samples the player on the next enemy pass.
+    public override bool InitializeInCurrentUpdate => CameraEventSlotAddress == 0 ||
+        CameraEventSlotAddress > (CapsuleOwner?.CameraEventSlotAddress ?? 0);
+    public override int ControllerPriority => CameraEventSlotAddress == 0 ? base.ControllerPriority :
+        100 + (CameraEventSlotAddress - 0x0D18) / 64;
+    protected override void OnDeath()
+    {
+        base.OnDeath();
+        CameraEventSlotAddress = 0;
+    }
     private bool clearPalette;
     public override Palette Palette { get => clearPalette ? Engine.GetPaletteByName(X2CapsulePalettes.Key(0x80, 0xE4)) :
         PlayerOwner?.Palette ?? base.Palette; set => base.Palette = value; }
@@ -87,6 +97,8 @@ public sealed class X2ArmorCapsuleOverlayEffect : SpriteEffect
         if (step.InitializePresentation)
         {
             sampledOrigin = player.Origin.RoundToFloor() + new Vector(0, -64);
+            if (CameraEventSlotAddress != 0)
+                sampledOrigin += Origin - Origin.RoundToFloor();
             sampledDirection = player.Direction; Layer = player.Layer;
         }
         Origin = sampledOrigin; Direction = sampledDirection;

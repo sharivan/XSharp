@@ -47,6 +47,7 @@ public sealed partial class ArmorCapsule
     public X2CapsuleDialogueHUD X2Dialogue => x2Dialogue;
     private void SpawnX2()
     {
+        ApplyX2BodyPosition();
         Visible = Animating = false; Invincible = true;
         if (!PlayerMeetsPresenceRequirement) { Kill(); return; }
         x2Owner = Engine.Entities.GetReferenceTo(Engine.Player);

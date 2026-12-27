@@ -6,6 +6,28 @@ public partial class Player
         Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.UsesLegacyVisualProjection;
 
+    // Keep the saved field name. Both recoil and checkpoint arrival
+    // leave +$50 at zero. The first $04:8376 -> $A617 visit can
+    // therefore reload even the neutral row without consuming a tick.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x3NeutralRecoilExpiry;
+
+    private void InitializeX3IdleAfterRequest()
+    {
+        // $04:82D0..82F7 restores motion and binds the row before
+        // accepting steering. The teleport end callback already ran
+        // the atlas once behind the outgoing marker.
+        if (CurrentAnimationName == "Stand")
+            CurrentAnimation.Start(0);
+        Velocity = XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
+        baseHSpeed = Physics.WalkingSpeed;
+        skipIdleTransitionMotion = true;
+        bool wasShooting = Shooting;
+        UpdateWeaponInput();
+        AdvanceX3StandingPresentation(wasShooting);
+        UpdateBusterChargeEffects();
+        x3NeutralRecoilExpiry = !Shooting;
+    }
+
     // $04:85F6, $8441 and $8B60 request idle, then $82F4 installs
     // the new row. Neither dispatch reaches $A5E0 or $A61B.
     // A dash jump also returns through $04:A74A..A758 before a

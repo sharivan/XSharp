@@ -51,7 +51,7 @@ internal sealed partial class RoadAttackerPassenger : IMovieActorState
     // animation's frame index does not identify the native image.
     object IMovieActorState.DescribeMovieActor() => new
     {
-        image = PoseImage, remaining = PoseTicks,
+        image = PoseImage, remaining = PoseTicks, flashCooldown, recoil = Combat?.Recoil,
         action = Combat?.Phase ?? arrivalAction, step = Combat?.Step ?? arrivalStep,
         submitted = Visible && !submissionSuspended
     };

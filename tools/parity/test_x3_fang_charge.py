@@ -45,6 +45,18 @@ class X3FangCharge(unittest.TestCase):
                     self.assertEqual(0 if full else 0x17, p.byte(0x10E2))
                     self.assertEqual((0, 2, 0, 0, selector, 0, 0), charge(p))
 
+    def test_release_on_the_deployment_visit_does_not_cancel_the_attempt(self):
+        for full in (False, True):
+            for previous in (0, 64):
+                with self.subTest(full=full, previous=previous):
+                    p = equipped(self.image, full=full)
+                    p.put(D+0x37, 0)
+                    p.put(D+0x39, previous)
+                    visit(p, 4)
+                    self.assertLess(p.trace.index(0x04B821), p.trace.index(0x04AB61))
+                    self.assertEqual(0 if full else 0x17, p.byte(0x10E2))
+                    self.assertEqual((0, 0, 0, 0, 12, 0, 0), charge(p))
+
     def test_sustained_and_cleanup_visits_are_gated_by_the_previous_projectile_pass(self):
         for held in (False, True):
             with self.subTest(held=held):

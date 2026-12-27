@@ -60,7 +60,7 @@ public sealed partial class RoadAttackerCarrier
 
     // $83:CFE5. Each allocation can fail independently. The centered
     // explosion is visual only and does not play the enemy death sound.
-    private void EmitImpact(RoadAttackerPassenger actor)
+    private void EmitImpact(RoadAttackerPassenger actor, bool flash)
     {
         var origin = actor.Combat.Position.RoundToFloor();
         if (NextEffectSlot() is int arm)
@@ -73,7 +73,8 @@ public sealed partial class RoadAttackerCarrier
         }
 
         Engine.SpawnX1ImpactExplosion(origin + (-19, -12));
-        EmitArmorFlash(actor);
+        if (flash)
+            EmitArmorFlash(actor);
     }
 
     // $83:CD18 reserves the first free record before the pellet retires.

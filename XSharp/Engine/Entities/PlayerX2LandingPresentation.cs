@@ -28,9 +28,9 @@ public partial class Player
     }
 
     internal X1AirPose? X2LandingPresentation =>
-        UsesX2LandingPresentation ? X2TeleportCell ?? LandingCell : null;
+        UsesX2LandingPresentation ? TeleportCell ?? LandingCell : null;
 
-    private X1AirPose? X2TeleportCell
+    private X1AirPose? TeleportCell
     {
         get
         {
@@ -42,7 +42,7 @@ public partial class Player
                 return CurrentAnimationName == "Spawn" && CurrentAnimation.SequenceLength == 1
                     ? new X1AirPose(60, 255, "Spawn", 0) : null;
 
-            // $08:A61C selects $70 on contact. The supplied SpawnEnd row
+            // X2 $08:A61C selects $70 and X3 $04:9228 selects $7E. The row
             // starts with a beam cell, then advances once on that same tick.
             // Keep the source cell visible without delaying the end callback.
             if (CurrentAnimationName != "SpawnEnd" || CurrentAnimation.SequenceLength != 10)
@@ -52,14 +52,17 @@ public partial class Player
             {
                 1 or 2 => new X1AirPose(61, (byte)(3 - index), "SpawnEnd", index),
                 >= 3 and <= 7 => new X1AirPose((byte)(69 - index), 1, "SpawnEnd", index),
-                // $2F:A4B5 terminates on the same image as the previous cell.
+                // X3 $3F:CEA1 is already standing before the $00 request.
+                8 when UsesX3LandingPresentation => new X1AirPose(0, 255, "Stand", 0),
+                // X2 $2F:A4B5 repeats the preceding image instead.
                 8 => new X1AirPose(62, 255, "SpawnEnd", index),
                 _ => null
             };
         }
     }
 
-    internal X1AirPose? X3LandingPresentation => UsesX3LandingPresentation ? LandingCell : null;
+    internal X1AirPose? X3LandingPresentation =>
+        UsesX3LandingPresentation ? (LatchTeleportContact ? TeleportCell : null) ?? LandingCell : null;
 
     private X1AirPose? LandingCell
     {

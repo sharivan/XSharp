@@ -5335,6 +5335,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             var flash = X1MovementFlash.Emit(player, wallKick: false);
             return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
         }
+        if (player.UsesX3MovementFlashes)
+        {
+            var spark = X3GroundDashSpark.Emit(player);
+            return spark == null ? null : Entities.GetReferenceTo<SpriteEffect>(spark);
+        }
         DashSparkEffect effect = Entities.Create<DashSparkEffect>(new
         {
             Parent = player,
@@ -5407,7 +5412,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             var flash = X1MovementFlash.Emit(player, wallKick: true);
             return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
         }
-        if (player.UsesX3WallKickFlash)
+        if (player.UsesX3MovementFlashes)
         {
             var flash = X3WallKickFlash.Emit(player);
             return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);

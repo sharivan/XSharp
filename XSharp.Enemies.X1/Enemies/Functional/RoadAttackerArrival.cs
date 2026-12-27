@@ -220,6 +220,8 @@ internal sealed partial class RoadAttackerPassenger : Enemy
     // address has already run. Only a later record reaches $83:CF78 now.
     internal void ReserveArrival(RoadAttackerArrival arrival, ContentObjectSlotPool pool, bool later)
     {
+        // $83:CF78 initializes HP and recoil but leaves the previous +$3C.
+        flashCooldown = pool.ReadRetainedByte(Index, 0x3C);
         nativeArrival = true;
         initializeWithCarrier = later;
         Visible = false;
@@ -257,6 +259,9 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         arrivalStep = arrival.Step;
         if (nativeArrival && (arrivalAction != 0 || arrivalStep != 0))
         {
+            // A reservation and the hidden initialization visit both return
+            // before $83:D01A. The countdown starts with the first motion.
+            AdvanceFlashCooldown();
             Velocity = (0, FixedSingle.FromSubpixels(-arrival.Upward));
             Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
         }

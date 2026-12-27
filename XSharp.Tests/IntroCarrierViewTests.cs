@@ -73,6 +73,38 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void IntroCarrierCannotReclaimAnExpiredStationaryPinWhenTheMapReturnsToTheSameEdges()
+    {
+        var ram = CarrierRam(true);
+        var carrier = PrepareCarrierImport(true);
+        var slots = RoadAttackerCarrier.EnemySlots(engine);
+        engine.Player.AlignX1LogicClock(ram[0xB9C]);
+        Assert.True(RoadAttackerCarrier.TryImportCarrier(engine, slots, ram, SpawnImportedActor));
+        for (int tick = 0; tick < 38; tick++)
+            AdvanceImportedCarrier(carrier);
+
+        Box? Requested() => MovieSceneTrace.X1CameraRequest([carrier], engine.CameraConstraintsBox, engine.Camera);
+        var pinned = new Box(7286, 256, 256, 224);
+        var external = new Box(7168, 256, 512, 224);
+        Assert.Equal(pinned, Requested());
+        engine.CameraConstraintsBox = external;
+        Assert.Null(Requested());
+        engine.CameraConstraintsBox = pinned;
+        Assert.Equal(pinned, Requested()); // A diagnostic read does not relinquish the lock.
+
+        engine.CameraConstraintsBox = external;
+        carrier.OnCameraUpdated();
+        engine.CameraConstraintsBox = pinned;
+        Assert.Null(Requested());
+        carrier.Motion.Step = 14;
+        carrier.CenterOnPlayer();
+        carrier.OnCameraUpdated();
+        Assert.Equal(pinned, engine.CameraConstraintsBox);
+        carrier.Kill();
+        Assert.Equal(pinned, engine.CameraConstraintsBox);
+    }
+
+    [Fact]
     public void IntroCarrierPreviousScrollConsumesThePrecedingArrivalPulseOnce()
     {
         var ram = CarrierRam(false);

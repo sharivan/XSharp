@@ -122,7 +122,11 @@ public sealed partial class LadderGapPhysicsTests
         for (int age = 1; age <= 25; age++)
         {
             step(Keys.NONE, true);
-            Assert.Equal(landed, armor.Origin);
+            // $03:9D74 still applies gravity to the empty slot. Correct the
+            // integer floor without throwing away its subpixel Y advance.
+            var next = landed + ExitMotion(0, 64 * age);
+            Assert.Equal(landed.RoundToFloor() + (next - next.RoundToFloor()), armor.Origin);
+            Assert.Equal(ExitMotion(0, 64), armor.Velocity);
             Assert.Equal(age < 25 ? ChimeraState.Opening : ChimeraState.Empty, armor.Phase);
             Assert.Equal(age switch { < 8 => 0, < 16 => 3, < 24 => 2, _ => 1 }, armor.CurrentAnimation.CurrentFrame);
         }

@@ -16,6 +16,8 @@ internal sealed partial class RoadAttackerMotion
     internal NativeSpriteAnimation Wheels = new(), Body = new();
     private bool nextRight, entered, accelerating;
     private int timer, inhibit, hurt, previousPhase;
+    internal int ShakeRemaining => hurt;
+    internal int? ShakeReturnPhase => previousPhase == 0 ? null : previousPhase;
     private int compression, target, springClock, impulse;
     private bool passenger;
     internal bool CarryingPlayer => passenger;
@@ -104,7 +106,18 @@ internal sealed partial class RoadAttackerMotion
     internal void Hit(int remaining)
     {
         HP = remaining;
-        if (HP <= 0 || Phase >= 8 && Phase != 10)
+        if (HP <= 0)
+        {
+            // $81:D57C restores the interrupted phase before the shell
+            // checks contact. Its normal zero-HP transition runs next.
+            if (hurt != 0)
+            {
+                Phase = previousPhase;
+                hurt = 0;
+            }
+            return;
+        }
+        if (Phase >= 8 && Phase != 10)
             return;
         if (Phase != 10)
             previousPhase = Phase;

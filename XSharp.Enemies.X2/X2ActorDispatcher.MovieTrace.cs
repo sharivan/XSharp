@@ -3,7 +3,9 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Parity;
 
 namespace XSharp.Enemies.X2;
@@ -27,6 +29,28 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
         string pool = null;
         switch (actor)
         {
+            case ArmorCapsule { Game: OriginalGame.X2 } capsule when ownedSlots != null:
+                pool = "enemy";
+                dispatch = 0x4D;
+                if (capsule.X2ControlState is { } state)
+                    controller = new
+                    {
+                        phase = state.Phase.ToString(), state.Animation, state.Entry, state.AnimationRemaining,
+                        acquisition = state.Acquisition?.Phase.ToString(), remaining = state.Acquisition?.Remaining,
+                        walkoutEntry = state.Acquisition?.WalkoutEntry,
+                        walkoutRemaining = state.Acquisition?.WalkoutRemaining
+                    };
+                break;
+            case X2ArmorCapsuleOverlayEffect overlay when ownedSlots != null:
+                pool = "enemy";
+                dispatch = 0x4E;
+                if (overlay.ControlState is { } reward)
+                    controller = new
+                    {
+                        part = reward.Part.ToString(), reward.Outbound, phase = reward.Phase.ToString(),
+                        reward.Entry, reward.Remaining
+                    };
+                break;
             case Scriver { UseOriginalControl: true } scriver:
                 controller = scriver.OriginalState;
                 break;
@@ -142,6 +166,15 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
 
         switch (actor)
         {
+            case GasPipe pipe:
+                return new
+                {
+                    action = pipe.ActionName, pipe.Remaining, pipe.Presented, pipe.Releasing,
+                    animationRemaining = pipe.PipeAnimation.Remaining,
+                    animationFlags = pipe.PipeAnimation.Flags,
+                    animationFrame = pipe.PipeAnimation.Frame,
+                    animationScript = pipe.PipeAnimation.ScriptAddress
+                };
             case SeaCanthller when FindLinked<SeaCanthllerEncounter>(e =>
                 ReferenceEquals(e.Body?.Target, actor))?.Route is { } route:
                 return new { route.Cursor, route.Attack, route.AttackCooldown };

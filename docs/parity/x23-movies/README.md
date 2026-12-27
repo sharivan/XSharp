@@ -639,7 +639,7 @@ and +$5E contains the side and support bits. Selected X3 US paths follow.
 04:8A81  LDA $5E
 04:8A83  BIT #$04
 04:8A85  BNE $8A8D
-04:8A87  JSR $B645        ; retire the dash effect on loss of support
+04:8A87  JSR $B645        ; restore the standing collision descriptor
 04:8A8A  JMP $A75B        ; request fall after charge already advanced
 ~~~
 
@@ -1109,7 +1109,7 @@ video refresh rate. Frame zero is the initial WRAM snapshot.
 | 346–360 | The column reserves the Crablaster slot at 346. Routine 00 at $07:B6A1 initializes action 04 and timer 48 at 347 and returns at $07:B6DE. Routine 02 at $07:B714 scans weapons at $07:B72D. The hits reduce HP from 12 to 7 at 348 and to 2 at 349. The shell breaks at 350. The impact retires at 359 and $04:AB6A permits the charge counter to resume at 360. |
 | 401, 502 | $04:8A99 tests continuation and $04:A7A8 requests post-dash without moving. $04:8B30..8B74 retains horizontal speed on the walk request. Walking starts on the next tick. |
 | 444 | $04:A95B checks boots at $1FD1 bit $08. At speed $0375, $04:A97E requires the leg chip at $1FD7 bit $80 and an extra dash credit in +$C2. The high nibble of $1FD1 holds sub-tanks. All four Catfish starts and both weapon starts have $1FD1 = DA, $1FD6 = 2D, $1FD7 = 00. Arms and boots are installed without chips. |
-| 530–532 | $04:8A6F checks jump before testing ground support. $04:8A81 drops the dash effect and requests fall without motion on loss of support. The first fall step at 531 retains horizontal speed $0375. |
+| 530–532 | $04:8A6F checks jump before testing ground support. $04:8A81 restores the standing collision descriptor and requests fall without motion on loss of support. The first fall step at 531 retains horizontal speed $0375. |
 
 During loading, $09CB advances independently of the held world. The
 graphics transfer started at 27 finishes at 28. The bank and sequence
@@ -1730,6 +1730,36 @@ from walking. The level checks use integer launch coordinates, speed,
 facing, visibility and animation cell. X3DashDustTests isolates retained
 fractions and the allocation budget. Other users of the shared effect
 pool can still change slot selection.
+
+#### Ground dash spark
+
+$04:8AA8 tests the $40 animation marker after movement. The fourth
+ground dash visit calls $04:B497 with selector 1. The small effect
+$0B/01 at $01:F5BC captures the final integer coordinates, leaving
+the slot fractions intact. It starts hidden on sheet $60 at $DA26.
+$01:F613 checks for action $14 before drawing and advancing. On a
+sustained dash, $DA38 submits image $0B once before removal. Jump,
+loss of support, dash stop or a scene request can end it earlier.
+
+There are 20 births and 252 occupied records across the four Catfish
+routes. Fourteen face right and six left. The opening's left-facing
+spark at 1028 stays at (1655, 2159) while X moves away. In Neons a
+jump at 26 leaves the dash before the marker. The sparks at 251 and
+295 clear on the jump requests at 265 and 303. The paired checks cover
+integer origin, facing, script cursor, timer, image and visibility.
+X3GroundDashSparkTests also checks retained slot fractions, the
+fourth-visit boundary, full capacity and the generic fallback. The
+separate horizontal and upward air effects use selectors 2 and 3.
+
+The [offline movement checks](../../../tools/parity/test_x3_movement_flashes.py)
+use the preceding player action and marker or saved wall probe to
+identify requests across all six X3 captures. They reconstruct the
+first available slot, accounting for 12 earlier dust reservations on
+the same update, and test retained fractions and stationary script
+timing. They cover 66 ground sparks (25 facing left) and 35 wall kicks,
+including the two held ground spark samples. These checks use the
+captured task clock and slot occupancy. The managed checks above
+compare integer positions because other pool owners can still differ.
 
 #### Head Gunner exhaust and stationary wall dust
 

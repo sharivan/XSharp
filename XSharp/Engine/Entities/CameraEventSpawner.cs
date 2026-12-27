@@ -178,7 +178,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             (e.SpawnOnCameraColumn && e.SpawnOnNear || e is ChillPenguin { CanReserveDoorSlot: true }) &&
             !Engine.IsInterfaceEntity(e) && (include == null || include(e)));
         foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
-            ((ushort) e.ProximitySpawnOrigin.X.Floor(), (ushort) e.ProximitySpawnOrigin.Y.Floor())))
+        {
+            var marker = e is ArmorCapsule body ? body.X2CameraMarker : e.ProximitySpawnOrigin;
+            return ((ushort) marker.X.Floor(), (ushort) marker.Y.Floor());
+        }))
         {
             // Re-entering a column is the rearm condition. The touch-mode
             // cooldown would miss a quick reversal until the next crossing.

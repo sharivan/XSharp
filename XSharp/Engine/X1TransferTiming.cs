@@ -84,8 +84,11 @@ public abstract partial class BaseEngine
     // and state restore also write ObjectTile, but do not start task $10.
     internal void QueueX1ObjectGraphics(int group)
     {
-        if (TimeX1Transfers)
-            highwayGraphics = X1HighwayGraphics.Start(CurrentLevel, group);
+        if (!TimeX1Transfers)
+            return;
+        highwayGraphics = X1HighwayGraphics.Start(CurrentLevel, group);
+        if (highwayGraphics.Stage == 7)
+            highwayGraphics = highwayGraphics with { PreviousTiles = priorHighwayTiles };
     }
 
     private void FinishX1HighwayGraphics()
@@ -97,7 +100,13 @@ public abstract partial class BaseEngine
         {
             priorFinalExplosions = 0;
             priorDeckPlayerX = null;
-            if (TimeX1Transfers && CurrentLevel == 8 && Player != null && Camera != null)
+            if (TimeX1Transfers && CurrentLevel == 7 && Player != null && Camera != null)
+            {
+                if (highwayGraphics.Stage != CurrentLevel)
+                    highwayGraphics = default;
+                FinishX1KuwangerGraphics();
+            }
+            else if (TimeX1Transfers && CurrentLevel == 8 && Player != null && Camera != null)
             {
                 // A late main pass can span two video samples while both
                 // graphics tasks are idle. Retain the prior tile demand.

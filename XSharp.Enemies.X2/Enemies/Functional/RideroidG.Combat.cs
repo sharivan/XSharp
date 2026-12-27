@@ -80,6 +80,11 @@ public sealed partial class RideroidG
         if (motion?.Mounted == true && Health > 0 && damage > 0 &&
             attacker is INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 })
             resistanceThrough = FrameCounter + 5;
+
+        // $03:985E exits on lethal damage. Surviving hits still reach
+        // $03:98B7 and check the independent hull contact this visit.
+        if (motion != null && Health > 0 && attacker is RabbitRideArmor { PunchActive: true } armor)
+            armor.ResolveBodyContact(this);
     }
 
     // $08:DAB9 selects $06:F4C8 (row 3) or $06:F430 (row 5).

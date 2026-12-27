@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -29,6 +30,31 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
     [field: NamedSnapshotOnly]
     public bool FlippedVertically { get; set; }
     private byte mode, timer;
+    [NamedSnapshotOnly] private bool releasing;
+    [NamedSnapshotOnly] private bool presented;
+
+    internal bool Releasing => releasing;
+    internal bool Presented => presented;
+    internal byte Remaining => timer;
+    internal string ActionName => mode switch
+    {
+        0 => "Waiting",
+        2 => "Emitting",
+        4 => "Igniting",
+        6 => "Burning",
+        8 => "Closing",
+        _ => throw new InvalidOperationException("Unexpected gas pipe action.")
+    };
+    internal NativeSpriteAnimation PipeAnimation => OriginalAnimation;
+
+    private X2ActorDispatcher? CameraDispatcher => SpawnOnNear && SpawnOnCameraColumn &&
+        Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2
+        ? Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault(d =>
+            d.Alive && !d.MarkedToRemove && d.LinkedEnemyPriority(this) != 0)
+        : null;
+
+    protected override bool AutomaticallyRetireOffscreen => CameraDispatcher == null;
+
     [Precache]
     internal static void Precache()
     {
@@ -39,6 +65,7 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
     {
         mode = 0;
         timer = 30;
+        releasing = presented = false;
         Invincible = true;
         ContactDamage = 0;
         Visible = false;
@@ -56,6 +83,30 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
     }
     protected override void ThinkOriginalControl()
     {
+        var dispatcher = CameraDispatcher;
+        if (dispatcher != null)
+        {
+            // $02:CB3A returns after setup. $02:CB51 can select release
+            // without running the action, even if the camera moves back.
+            if (FrameCounter == 0)
+                return;
+            if (releasing)
+            {
+                RetireForProximity();
+                return;
+            }
+            var scroll = Engine.Camera.EventScroll;
+            if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                    scroll.X.Floor(), scroll.Y.Floor()))
+            {
+                releasing = true;
+                Visible = false;
+                ContactDamage = 0;
+                return;
+            }
+        }
+
+        bool fire = mode is 4 or 6 or 8;
         switch (mode)
         {
             case 0:
@@ -76,9 +127,12 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
                     Visible = false;
                     return;
                 }
-                if (Engine.Entities.OfType<Morgun>().Any(m => m.HasFlameContact(Hitbox)))
+                // $08:D7E3 tests the prior presentation, including on hidden updates.
+                if ((dispatcher == null || presented) && Engine.Entities.OfType<Morgun>().Any(m => m.HasFlameContact(Hitbox)))
                     Ignite();
-                Visible = (Engine.FrameCounter & 3) == 0;
+                // $02:CBA7 advances on phase zero even outside the draw window.
+                long counter = dispatcher == null ? Engine.FrameCounter : dispatcher.CurrentLogicCounter;
+                Visible = (counter & 3) == 0;
                 if (Visible)
                     AdvanceOriginalAnimation();
                 break;
@@ -109,6 +163,15 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
                     Visible = false;
                 }
                 break;
+        }
+
+        // $02:CBC2 requests presentation even on the terminal closing
+        // update. Only $00:D859 rewrites the retained low bit of +$0E.
+        if (dispatcher != null && (fire || Visible))
+        {
+            var scroll = Engine.Camera.EventScroll;
+            Visible = presented = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+                scroll.X.Floor(), scroll.Y.Floor());
         }
     }
     protected override Box GetHitbox()

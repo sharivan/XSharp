@@ -903,6 +903,28 @@ public sealed partial class LadderGapPhysicsTests
     [Theory]
     [InlineData(false, 12)]
     [InlineData(true, 14)]
+    public void ChargedFangAttemptsDeploymentBeforeSamplingRelease(bool full, byte selector)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        var pool = engine.X3WeaponPool().Pool;
+        if (full)
+            for (int i = 0; i < 9; i++)
+                Assert.True(pool.TryAllocate(1000 + i, out _));
+        player.RestoreNativeBusterCharge(new(140, 8, 1, 1, selector, 1, 1));
+        player.PushKeys(Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.NONE);
+
+        if (full)
+            Assert.Empty(FangShots());
+        else
+            Assert.True(Assert.Single(FangShots()).Charged);
+        Assert.Equal(new SnesBusterChargeControl.State(0, 0, 0, 0, selector), player.NativeBusterChargeState);
+    }
+
+    [Theory]
+    [InlineData(false, 12)]
+    [InlineData(true, 14)]
     public void ChargedFangGatesTheRearmedClockThroughCleanup(bool dry, byte selector)
     {
         var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);

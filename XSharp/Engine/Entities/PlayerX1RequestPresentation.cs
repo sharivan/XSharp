@@ -72,6 +72,16 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
+        // X3 $04:9230 tests the terminal marker before $9248. The
+        // checkpoint path at $9241 leaves that cell on the idle request.
+        if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
+            X3LandingPresentation is { Image: 0, Ticks: 255 } idle)
+        {
+            x1RequestImage = idle.Image;
+            x2MovementRequestTicks = idle.Ticks;
+            x3WalkIdlePending = true;
+            return;
+        }
         // $08:A624 -> $B9B4 clears the action and substate. The marker's
         // image and timer remain bound until the next idle dispatch.
         if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
@@ -329,13 +339,13 @@ public partial class Player
         >= 0x0D and <= 0x16 => new(image, "ShootWalking", WalkAtlasFrames[image - 0x0D]),
         0x19 => new(image, "GoingUp", 0),
         0x1A or 0x1B => new(image, "Falling", image == 0x1A ? 0 : 4),
-        0x1D => new(image, "Landing", 2),
+        0x1C or 0x1D => new(image, "Landing", image == 0x1C ? 0 : 2),
         // X[small] stores the two tired cells in reverse image order.
         0x1E => new(image, "Tired", 20),
         0x1F => new(image, "Tired", 0),
         0x22 => new(image, "ShootGoingUp", 0),
         0x23 or 0x24 => new(image, "ShootFalling", image == 0x23 ? 0 : 4),
-        0x26 => new(image, "ShootLanding", 2),
+        0x25 or 0x26 => new(image, "ShootLanding", image == 0x25 ? 0 : 2),
         >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),

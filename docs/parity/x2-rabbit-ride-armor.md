@@ -28,6 +28,42 @@ script running. A charged release from a dash promotes the existing weapon
 from `$19` to `$1A` on the extended frames. Damage values 16 and 32 correspond
 to receiver row 3. Other receivers can use their own response row.
 
+## Player dispatch, terrain and contact
+
+The [vehicle host](../../XSharp.Objects.X2/RabbitRideArmor.Motion.cs) uses
+the existing player update observer. With X2 physics, the singleton consumes
+input, resolves terrain and mirrors its integer coordinates before player
+control. This matches the order at `$00:CE92..CEA8`. The normal actor pass
+keeps the remaining animation, effects and collision work. A host that steps
+the actor separately can still supply input through `ReadRiderInput`.
+The singleton samples held fire even while empty. A sustained press during
+settling and boarding can finish charging before standing control opens.
+
+A voluntary exit runs on the visit after the chord. The player immediately
+consumes command `$86` on that exit visit. Holding Jump produces a first
+vertical step of `-$0513` with ordinary gravity. Releasing it produces
+`+$0040`. Steering on either path uses the saved speed class. The hidden
+player keeps both fractional coordinates through the last mirror. On a
+forced exit, the player starts from the vehicle’s last completed move.
+
+The [terrain probes](native-code/x2/x2-terrain-slopes.md) include the right
+endpoint at +17 for the open body and +15 while occupied. In stage 8 this
+puts the last supported X at 815 and 817 respectively on the shelf starting
+at 832. Leaving the shelf clears support before the next action decides to
+fall. During free fall the adjacent flat floor becomes a contact only after
+a correcting sweep. The stage 6 hover and stage 8 wall samples also separate
+a correcting sweep from mere adjacency. Solid sprite and lift support remain
+independent.
+
+The [fist](native-code/x2/x2-pool-f90d-19.md) follows orientation changes
+through a sustained charge. A dash punch copies the resolved vehicle
+coordinates on live visits and keeps its own fractional bytes. The release
+visit retains the last live position. [Rideroid G](native-code/x2/x2-actor-rideroid-g.md)
+checks the weapon before its body contact. A lethal hit bypasses the second
+check. A surviving hit can still damage the vehicle on the same visit.
+The [impact checks](../../tools/parity/test_x2_rabbit_impact.py) separately
+cover the one-visit inhibit for subsequent receivers.
+
 ## Breakup and late explosions
 
 At the end of the warning period, the player vehicle first launches any rider.
@@ -74,12 +110,16 @@ when `XSHARP_TEST_ROM_X2` is set.
 
 ```powershell
 dotnet test XSharp.Tests --filter FullyQualifiedName~X2Rabbit
-python -B -m unittest discover -s tools/parity -p "test_x2_bank03_rabbit*.py"
+python -B -m unittest discover -s tools/parity -p "test_x2*rabbit*.py"
 ```
 
 The original [singleton](../../tools/parity/test_x2_bank03_rabbit.py) and
 [attack](../../tools/parity/test_x2_bank03_rabbit_attacks.py) probes use
 controlled placements, contacts and inputs. Weapon children are held pending
-in the attack samples. These checks leave room for differences in terrain
-sweeps, player update order, effect allocation, rendering and receiver-specific
-damage. They establish no whole-scene movie result.
+in the attack samples. The [dispatch probes](../../tools/parity/test_x2_rabbit_dispatch.py)
+also run the player, weapon or receiver pass relevant to each check. The
+[managed tests](../../XSharp.Tests/X2RabbitFrameOrderTests.cs) exercise
+the matching frame boundaries, two level packages and synthetic contact
+edges. These controlled checks leave slope transitions, competing weapon
+updates, additional receiver-specific damage rows, rendering and full-scene
+movie parity open.

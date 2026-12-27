@@ -125,9 +125,11 @@ public partial class Player
         // request walking before the $81:956A pose timer.
         // $81:95D6 (idle), $81:95EC (prepared jump) and $81:9662
         // (lost support) also return without decrementing +$50.
-        // Charge and fire still run.
+        // $81:8806 also returns on the last kick update, before
+        // $882B can dispatch the timer. Charge and fire still run.
         if (Shooting && UsesStrictX1BusterControl &&
-            (!advanceFiringPose || Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
+            (!advanceFiringPose || UsesX1WallKickDispatch && WallJumpAge == Physics.WallJumpDuration + 1 ||
+             Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
              WalkingOnly && initializeWalkingAfterTransition && x1RequestImage.HasValue ||
              NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
              PreWalking && CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1))

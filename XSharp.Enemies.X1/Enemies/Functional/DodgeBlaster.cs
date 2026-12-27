@@ -3,6 +3,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Timing;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -10,8 +11,11 @@ namespace XSharp.Enemies.X1;
 
 /// <summary>Direct adaptation of X1 USA $82:99D8..9B7C. Native wall attachment,
 /// approach gate, vertical tracking/dodge and shot preparation; projectile/combat are engine services.</summary>
-public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement
+public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX1KuwangerGraphicsController
 {
+    void IX1KuwangerGraphicsController.Measure(ref X1KuwangerGraphicsWork work, int screenX, int screenY) =>
+        work.DodgeBlaster();
+
     public static EnemyDefinition Data { get; } = new(typeof(DodgeBlaster), new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 0, ShotSpeed: 2), nativeAnimation: true)
     {
         PlacementParameters = (source, origin) => new { Origin = origin, StartFacingRight = (source & 0x40) != 0 }

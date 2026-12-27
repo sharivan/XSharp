@@ -679,6 +679,17 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             return;
         if (startup == 1)
             initialBackground = HullScroll(Engine.Camera.LeftTop, Origin);
+        if (!arrivalRequested && !closingBounds && !approaching && lockedLeft < 0)
+            return;
+
+        // A completed pin still owns the view during the encounter. Once
+        // replaced, a later pan or death must not reclaim matching edges.
+        if (!HasPublishedBounds())
+        {
+            arrivalRequested = closingBounds = approaching = false;
+            publishedLeft = publishedRight = -1;
+            return;
+        }
         if (arrivalRequested)
         {
             arrivalRequested = false;
@@ -689,13 +700,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             return;
 
         // The camera consumes the previous effective bounds before $1E56/58
-        // close toward the $1E5E/60 request. Leave a newer map lock alone.
-        if (!HasPublishedBounds())
-        {
-            closingBounds = approaching = false;
-            publishedLeft = publishedRight = -1;
-            return;
-        }
+        // close toward the $1E5E/60 request.
         var camera = Engine.Camera;
         int left = camera.Left.Floor();
         int width = camera.Width.Floor();

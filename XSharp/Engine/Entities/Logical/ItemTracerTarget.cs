@@ -10,6 +10,13 @@ public sealed class ItemTracerTarget : Entity, IEnableDisable
     [Property] public bool Enabled { get; set; } = true;
     protected override bool ContactsEnabledByDefault => false;
 
+    // $00:DD69..DD86 writes the integer words only. Camera admission
+    // already restored the small slot's two retained fractional bytes.
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(name == nameof(Origin) && CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
+            Engine.CurrentGame == Content.OriginalGame.X2 && Engine.UseOriginalObjectSlots) &&
+        base.RestorePropertyOnSpawn(name);
+
     protected override Box GetHitbox()
     {
         return new(-1, -1, 2, 2);

@@ -20,7 +20,8 @@ EXTERNAL = {'capturedHolds', 'capturedScriptedInputs', 'scriptedInputs', 'extern
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint',
           'controllerFamily', 'rawStateFamily', 'image', 'imageTimer', 'bounds', 'requestedBounds',
           'motionCameraHealthRng', 'logicCounter', 'brightness', 'invincibilityTimer', 'healthCapacity',
-          'lives', 'heartTankCount', 'armorMask', 'subTanks', 'weaponMask', 'weaponEnergy')
+          'lives', 'heartTankCount', 'armorMask', 'subTanks', 'weaponMask', 'weaponEnergy',
+          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'selectedWeaponOffset')
 ANIMATION_FIELDS = ('image', 'frameFlags', 'timer', 'flags', 'scriptAddress', 'cachedFrame', 'dispatch')
 # Managed PlayerState values through the last action visited by this recording.
 ACTIONS = ('SPAWN', 'SPAWN_END', 'STAND', 'PRE_WALK', 'WALK', 'JUMP', 'GOING_UP', 'FALL',
@@ -92,23 +93,46 @@ class Timeline:
         self.previous = keys
 
 
-# Required comparisons per occupied slot. Each count includes every native
-# sample of that selector. Other pools and other fields remain diagnostic.
-VISUAL = 'position drawRequested facingRight animationRemaining animationFlags animationFrame animationScript'
+def actor(count, kind, always, *conditional):
+    """Pin the number of comparisons per selector, including fields only valid in some phases."""
+    groups = ((count, always), *conditional)
+    return count, kind, {field: n for n, names in groups for field in names.split()}
+
+
+ANIMATION = 'animationRemaining animationFlags animationFrame animationScript'
+VISUAL = 'position drawRequested facingRight ' + ANIMATION
+ENEMY = 'health step velocity facingRight ' + ANIMATION
+HOOK = (VISUAL + ' routine pose displayedFrame phase velocity referenceX referenceY contact launchFacingRight '
+        'carrying slotAddress carriedSlot')
 CLOCKS = ('paletteInstruction', 'paletteRemaining')
 ACTORS = {
-    ('pool0AE8', 0): (1707, x2.armor.FOLLOWER, 'activation initialization ordinal drawGate baseSheet attributes '
-                      'sheet scratch18 field19 position image pending submitted'),
-    ('pool0B48', 1): (330, x2.CHARGE_PARTICLE, 'initialized position facingRight particleStage particleImage'),
-    ('pool0B48', 3): (477, x2.LINK, VISUAL + ' initialized segmentIndex charged displayedFrame slotAddress hookOwner'),
-    ('effect', 0x33): (933, x2.PALETTE, 'position paletteProgram palettePhase'),
-    ('effect', 0x31): (325, x2.GAMEPLAY + 'NativeDashDust', VISUAL + ' velocity'),
-    ('effect', 0x10): (12, x2.GAMEPLAY + 'NativeWallKickDust', VISUAL),
-    ('effect', 0x0F): (87, x2.SUPPORT, VISUAL + ' anchorY verticalStep supportRemaining'),
-    ('effect', 0x0B): (30, x2.GAMEPLAY + 'NativeDashSpark', VISUAL),
+    ('pool0AE8', 0): actor(1707, x2.armor.FOLLOWER, 'activation initialization ordinal drawGate baseSheet attributes '
+                           'sheet scratch18 field19 position image pending submitted'),
+    ('pool0B48', 1): actor(330, x2.CHARGE_PARTICLE, 'initialized position facingRight particleStage particleImage'),
+    ('pool0B48', 3): actor(477, x2.LINK, VISUAL + ' initialized segmentIndex charged displayedFrame '
+                           'slotAddress hookOwner'),
+    ('enemy', 0x49): actor(180, x2.DISK_BOY, 'position',
+                          (178, ENEMY + ' action proximityBand shieldCondition shieldEnabled diskOutstanding'),
+                          (118, 'timer')),
+    ('enemy', 0x4A): actor(179, x2.SHIELD, 'position', (178, ENEMY + ' action owner')),
+    ('enemy', 0x11): actor(224, x2.HANGING, 'position routine', (220, ENEMY + ' action'), (218, 'support')),
+    ('enemy', 0x16): actor(94, x2.ROBOT, 'position routine', (92, ENEMY + ' layer flicker')),
+    ('weapon', 0x0C): actor(32, x2.HOOK, HOOK, (30, 'ropeGunX'), (28, 'timer'), (13, 'material')),
+    ('weapon', 0x15): actor(39, x2.HOOK, HOOK + ' savedPhase', (38, 'ropeGunX'), (28, 'timer'), (13, 'material')),
+    ('projectile', 0x20): actor(101, x2.DISK, 'position routine owner assembly drawRequested facingRight',
+                              (100, 'health action reference lifetime gravity brake contactDamage hitbox '
+                                    'displayedFrame velocity ' + ANIMATION), (43, 'wait')),
+    ('effect', 0x33): actor(933, x2.PALETTE, 'position paletteProgram palettePhase', (888, ' '.join(CLOCKS))),
+    ('effect', 0x31): actor(325, x2.GAMEPLAY + 'NativeDashDust', VISUAL + ' velocity'),
+    ('effect', 0x10): actor(12, x2.GAMEPLAY + 'NativeWallKickDust', VISUAL),
+    ('effect', 0x0F): actor(87, x2.SUPPORT, VISUAL + ' anchorY verticalStep supportRemaining'),
+    ('effect', 0x0B): actor(30, x2.GAMEPLAY + 'NativeDashSpark', VISUAL),
+    ('event', 0x00): actor(755, x2.LOCK, 'marker phase'),
+    ('event', 0x0B): actor(35, x2.CHECKPOINT, 'marker phase activation target'),
+    ('event', 0x15): actor(126, x2.CROSSING, 'marker phase forward backward side'),
+    ('event', 0x17): actor(101, x2.CROSSING, 'marker phase forward backward side'),
 }
-SLOTS = {pool: range(start, end, stride) for pool, start, end, stride in x2.POOLS
-         if pool in ('pool0AE8', 'pool0B48', 'effect')}
+SLOTS = {pool: range(start, end, stride) for pool, start, end, stride in x2.POOLS}
 
 
 class ActorProgress:
@@ -120,52 +144,60 @@ class ActorProgress:
 
     def __call__(self, row):
         pool = row['pool']
-        if pool not in SLOTS:
-            return
+        require(pool in SLOTS, f'Unknown native pool {pool}')
         frame, address, selector = row['frame'], row['address'], row['nativeSelector']
         where = f'{pool} frame {frame} slot {address}'
         require(type(frame) is int and 0 <= frame < STATES and type(address) is int and address in SLOTS[pool]
                 and (frame, address) not in self.seen and type(selector) is int and (pool, selector) in ACTORS,
                 f'Unexpected actor at {where}')
-        _, kind, required = ACTORS[pool, selector]
+        count, kind, required = ACTORS[pool, selector]
         require(matches(row, dict(outcome='matched', managedSelector=selector, type=kind)),
                 f'Incorrect actor match at {where}')
         fields = row['fields']
-        names = required.split()
         if kind == x2.PALETTE:
             phase = fields.get('palettePhase', {}).get('native')
             require(type(phase) is int and phase in (0, 2, 4), f'Unknown palette phase at {where}')
             self.palette_phases[phase] += 1
-            if phase == 4:
-                names.extend(CLOCKS)
-            else:
-                # Before initialization +$13..15 belong to the previous slot owner.
-                require(all(k not in fields for k in CLOCKS), f'Inactive palette clock at {where}')
-        for name in names:
+            # Before initialization +$13..15 belong to the previous slot owner.
+            require(all((k in fields) == (phase == 4) for k in CLOCKS), f'Wrong palette clock at {where}')
+        for name, samples in required.items():
+            if samples < count and name not in fields:
+                continue
             item = fields.get(name, {})
             require(item.get('status') == 'equal' and exact(item['native'], item['managed']),
                     f'Incorrect {name} at {where}')
-            self.totals[pool, name] += 1
+            self.totals[pool, selector, name] += 1
         self.seen.add((frame, address))
         self.counts[pool, selector] += 1
 
     def report(self, receipt, result):
         require(self.counts == {key: spec[0] for key, spec in ACTORS.items()}, 'Incomplete actor samples')
         require(self.palette_phases == {0: 3, 2: 42, 4: 888}, 'Unexpected palette activity')
-        counts = Counter()
-        for (pool, _), samples in self.counts.items():
-            counts[pool] += samples
+        counts, totals = Counter(), Counter()
+        for (pool, selector), (count, _, required) in ACTORS.items():
+            counts[pool] += count
+            for name, samples in required.items():
+                require(self.totals[pool, selector, name] == samples, f'Incomplete {pool} {selector:#x} {name}')
+                totals[pool, name] += samples
         for source in (receipt, result):
             actors = source['actorComparison']
             require(matches(actors, dict(states=STATES, wholeSceneParity=False)), 'Invalid actor receipt')
-            for pool, count in counts.items():
+            managed = actors['managed']
+            eligible, unassigned = managed['eligible'], managed['withoutSlot']
+            require(type(eligible) is int and type(unassigned) is int and unassigned >= 0 and
+                    eligible - unassigned == len(self.seen) and
+                    all(exact(0, managed.get(k, 0)) for k in ('outsidePoolLinks', 'conflictingSlots')),
+                    'Managed slot claims do not match occupied slots')
+            for pool in SLOTS:
+                count = counts[pool]
                 require(matches(actors['pools'][pool], dict(matched=count, occupied=count, emptyLinked=0,
                         ambiguous=0, unlinked=0, selectorMismatch=0, unmappedSelector=0)), f'Incomplete {pool}')
-            for (pool, field), total in self.totals.items():
+            for (pool, field), total in totals.items():
                 score = actors['pools'][pool]['metrics'].get(field)
                 require(matches(score, dict(equal=total, different=0, unavailable=0)),
                         f'Changed {pool} {field} scores')
-        return dict(actorSamples=dict(counts), activePaletteClocks=self.palette_phases[4])
+        return dict(actorSamples=dict(counts), actorComparisons=sum(totals.values()),
+                    activePaletteClocks=self.palette_phases[4])
 
 
 def compare_receipt(receipt, result):

@@ -1,5 +1,6 @@
 """X2 USA. Reviewed projections from X2SceneMemory and the three XSharp.MovieParity audits."""
 from movie_scene_actor_fields import palette, position, velocity
+import movie_scene_capsule_x2 as capsule
 from movie_scene_strike_chain_x2 import (HOOK, LINK, hook_selector, strike_chain,
                                          related_measurements as strike_chain_measurements)
 from movie_scene_event_links_x2 import lock_marker
@@ -50,6 +51,8 @@ LIGHTNING = X2 + 'X2RightodLightning'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
+GAS_PIPE = X2 + 'GasPipe'
+GAS_ACTION = {(0, 0): 'Waiting', (0, 2): 'Emitting', (2, 0): 'Igniting', (2, 2): 'Burning', (2, 4): 'Closing'}
 SEA_BODY = X2 + 'SeaCanthller'
 SEA_PART = X2 + 'SeaCanthllerPart'
 BUSTER = GAMEPLAY + 'NativeBuster'
@@ -240,6 +243,27 @@ def measurements(pool, actor, slot):
         return armor.measurements(actor, slot)
     if pool == 'event':
         return event(actor, slot, details)
+    if pool == 'enemy' and kind in (capsule.BODY, capsule.OVERLAY):
+        return capsule.measurements(actor, slot, control)
+    if pool == 'enemy' and kind == GAS_PIPE:
+        # $02:CB51 can select deferred release before the timer or draw request.
+        state = actor['state']
+        phase = 0 if state['spawning'] and not state['alive'] else None
+        if state['alive'] and not state['spawning'] and type(control.get('releasing')) is bool:
+            phase = 4 if control['releasing'] else 2
+        fields = dict(position=position(actor, slot), phase=(slot[1], phase))
+        if slot[1]:
+            action = GAS_ACTION.get((slot[51], slot[2]))
+            fields.update(gasAction=(action, control.get('action')), gasTimer=(slot[52], control.get('remaining')),
+                          health=((slot[39] & 127) << 16, actor.get('health')),
+                          facingRight=(bool(slot[17] & 64), details.get('facingRight')),
+                          presented=(bool(slot[14] & 1), control.get('presented')),
+                          drawRequested=(bool(slot[14] & 128), actor['visible']))
+            # $02:CB78 selects the gas script on wait expiry. Waiting
+            # slots can still contain script bytes from an older occupant.
+            if action in ('Emitting', 'Igniting', 'Burning', 'Closing'):
+                fields.update(animation(slot, control))
+        return fields
     if pool == 'enemy' and kind == SEA_BODY:
         # $07:D7AD initializes the six-loss budget at +3F. The ordinary
         # body HP byte is a different field. Gate commands clear +3B.

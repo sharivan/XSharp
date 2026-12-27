@@ -85,6 +85,35 @@ class X1GlobalTests(unittest.TestCase):
         self.row['player'] = dict(state=dict(alive=True, player=dict(x1Charge=charge)))
         return charge
 
+    def test_x1_live_selector_is_independent_of_completed_graphics_during_upload_and_exit(self):
+        self.charge()
+        self.data[0xD2:0xD4] = bytes((4, 4))
+        self.data[0x1F08:0x1F0B] = bytes((8, 1, 3))
+        actual = self.row['other']['globals']['resourceKey'] = [7, 1, 3]
+        for busy in (0x40, 0x50, 0x90, 0xF4):
+            self.data[busy] = 2
+            result = self.observe()
+            self.assertEqual(([8, 1, 3], [7, 1, 3]), result['x1ResourceRequest'])
+            self.assertNotIn('resourceKey', result)
+            self.data[busy] = 0
+        actual[0] = 8
+        result = self.observe()
+        self.assertEqual(([8, 1, 3], [8, 1, 3]), result['x1ResourceRequest'])
+        self.assertEqual(result['x1ResourceRequest'], result['resourceKey'])
+
+        for state in (8, 10):
+            self.data[0xD3] = state
+            result = self.observe()
+            self.assertEqual(([8, 1, 3], [8, 1, 3]), result['x1ResourceRequest'])
+            self.assertNotIn('resourceKey', result)
+        for address, value in ((0xD2, 0), (0xD3, 2), (0x1F7A, 1), (0xBA9, 0)):
+            old = self.data[address]
+            self.data[address] = value
+            self.assertNotIn('x1ResourceRequest', self.observe())
+            self.data[address] = old
+        self.row['player']['state']['alive'] = False
+        self.assertNotIn('x1ResourceRequest', self.observe())
+
     def test_charge_level_next_palette_and_cue_use_separate_bytes(self):
         charge = self.charge()
         result = self.observe()

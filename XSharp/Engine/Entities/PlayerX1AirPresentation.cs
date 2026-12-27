@@ -35,6 +35,13 @@ public partial class Player
     {
         get
         {
+            // Rev 1 $81:8B70 selects $28. $81:8B99 moves without
+            // advancing its animation, including on the floor snap.
+            if (CrossingBossDoor && doorLanding && doorLandingInitialized && Falling && UsesX1ActionHolds)
+            {
+                var cell = Players.X1CapsulePlayerData.Air[0];
+                return new X1AirPose(cell.Image, cell.Duration, "Falling", 4);
+            }
             if (!UsesOriginalAscentExit || armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
                 return null;
             if (WallJumping)
@@ -59,7 +66,8 @@ public partial class Player
             // ConsumeCeilingContact returns before either air clock advances.
             // The next update clears the request and starts the falling row.
             bool heldRise = false;
-            if (Physics is MegaManX2PhysicsProfile && Falling && !initializeFallAfterTransition &&
+            if (Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) &&
+                Falling && !initializeFallAfterTransition &&
                 x1FallGunAge == 0 && Velocity.Y < 0 && x1RequestImage is byte held)
             {
                 if (held is 0x2A or 0x2B or 0x2F or 0x30)

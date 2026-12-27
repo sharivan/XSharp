@@ -38,7 +38,9 @@ public enum PlayerState
     VICTORY = 20,
     PRE_TELEPORTING = 21,
     TELEPORTING = 22,
-    HEART_HOLD = 23
+    HEART_HOLD = 23,
+    DOOR_HOLD = 24,
+    BOSS_HOLD = 25
 }
 
 // TODO : This class needs a huge refactor
@@ -400,9 +402,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private readonly Keys[] keyBuffer = new Keys[KEY_BUFFER_COUNT];
     protected bool death;
 
-    // NONE has no row. HEART_HOLD uses the previously spare index so
-    // the serialized animation matrix keeps its original dimensions.
-    private readonly AnimationReference[,] animations = new AnimationReference[Enum.GetNames<PlayerState>().Length - 1, 3];
+    // Action holds reuse the outgoing row. Keep the original animation
+    // matrix, including its spare index, for existing snapshots.
+    private readonly AnimationReference[,] animations = new AnimationReference[(int)PlayerState.HEART_HOLD + 1, 3];
 
     private long frameCounter = 0;
 
@@ -432,7 +434,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     internal bool UsesX1MovementEffects => Physics is StrictMegaManXPhysicsProfile &&
         Engine.CurrentGame == Content.OriginalGame.X1 && Engine.UseOriginalObjectSlots;
 
-    internal bool UsesX3WallKickFlash => Engine.UseOriginalObjectSlots && X3WallSlideDust.Supports(this);
+    internal bool UsesX3MovementFlashes => Engine.UseOriginalObjectSlots && X3WallSlideDust.Supports(this);
 
     // Keep the original field name for X1 snapshots. Both controllers latch
     // the supporting probe before the boots can break the contacted tile.
@@ -659,7 +661,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     // State is the active action. Movement predicates also describe
-    // the pose retained while the native heart controller owns X.
+    // the pose retained while a native action hold owns X.
     public bool Dashing => MovementState is PlayerState.PRE_DASH or PlayerState.DASH;
 
     public bool DashingOnly => MovementState == PlayerState.DASH;
@@ -1182,9 +1184,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (WallJumping || state != PlayerState.FALL)
         {
             RefreshX2ChainOnCeilingRequest();
+            // X1 $81:8295 advances charge before the movement dispatch.
+            // $81:84BE (rise) and $81:87A6 (kick) fire before testing the
+            // ceiling, but the $9662 fall request skips the +$50 tail.
+            bool x1Air = Physics is StrictMegaManXPhysicsProfile && (WallJumping || NormalJumping || GoingUp);
+            if (x1Air && UsesStrictX1BusterControl)
+            {
+                x1ControllerGunPose = GetX1ControllerGunPose();
+                UpdateX1BusterInput(advanceFiringPose: false);
+                x1ControllerGunPose = null;
+                UpdateX1ChargeEffects();
+            }
             // X2 $08:9856 and $9B26 take the +$5E:08 branch to $BA25.
             // The $08/00 request keeps the outgoing script, position and speeds.
-            byte? heldImage = Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection
+            byte? heldImage = x1Air || Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection
                 ? AirPresentation?.Image : null;
             // X3 $04:848E..8494 reads +$5E before steering. $A75B requests
             // $08/00 without ticking the rise pose or changing either speed.
@@ -1266,7 +1279,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected void SetState(PlayerState state, Direction direction, int startAnimationIndex = -1)
     {
-        if (state is PlayerState.NONE or PlayerState.HEART_HOLD || this.state == PlayerState.HEART_HOLD ||
+        if (state == PlayerState.NONE || IsX1ActionHold(state) || IsX1ActionHold(this.state) ||
             ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
@@ -1337,7 +1350,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // X1 Rev 1 $81:9691 and X2 $08:BA54 write the kick action
         // before changing the outgoing row on the next dispatch.
-        if (state == PlayerState.HEART_HOLD ||
+        if (IsX1ActionHold(state) ||
             state == PlayerState.WALL_JUMP && (X1WallKickRequest || X2WallKickRequest))
             return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
@@ -1631,7 +1644,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
-        EndX1HeartHold();
+        RestoreX1Action();
         bubbleRepeat = 0;
         supportMomentumX = 0;
         carriedBySupport = false;
@@ -1998,8 +2011,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
-        bool initializeX3RecoilIdle = !Engine.Paused && Standing && x1RequestImage == 0x33 &&
-            x3WalkIdlePending && UsesX3RecoilScript;
+        bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
+            (x1RequestImage == 0x33 && UsesX3RecoilScript ||
+             x1RequestImage == 0 && x2MovementRequestTicks == 255 && UsesX3LandingPresentation);
         if (!Engine.Paused)
         {
             BeginX2StandingPresentation();
@@ -2048,9 +2062,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (CrossingBossDoor || HoldDoorLanding)
             AdvanceX1DoorCharge();
+        if (state == PlayerState.DOOR_HOLD)
+        {
+            // The outgoing action is saved, so its controller and dust
+            // requests cannot run while the opening panel owns X.
+            base.OnThink();
+            UpdateBusterChargeEffects();
+            return;
+        }
         if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
-            if (EncounterHeld)
+            if (EncounterHeld || HoldDoorLanding && UsesX1ActionHolds)
                 AdvanceX1StandPresentation();
             base.OnThink();
             return;
@@ -2172,7 +2194,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UpdateOriginalTopLadderClimb())
             return;
         UpdateOriginalTopLadderDescent();
-        if ((TakingDamage || initializeX3RecoilIdle) && AdvanceX3RecoilTransition(initializeX3RecoilIdle))
+        if (initializeX3Idle && Standing)
+        {
+            InitializeX3IdleAfterRequest();
+            return;
+        }
+        if (TakingDamage && AdvanceX3RecoilTransition())
             return;
         // $81:86A3 exits recoil before the floor response at $86ED.
         // Keep both incoming speeds until the first idle controller update.
@@ -2199,6 +2226,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             return;
         }
+        // $81:8568 samples the fall gun before $856B tests the previous
+        // floor contact. The first landing visit can then jump or walk.
+        byte? x1FallGun = Falling ? GetX1ControllerGunPose() : null;
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
@@ -2353,7 +2383,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
-            var controllerGunPose = GetX1ControllerGunPose();
+            var x1Landing = X1LandingPresentation;
+            var controllerGunPose = (Landing ? x1FallGun : null) ?? GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
             var dashPose = ReadHorizontalDashPose();
@@ -2957,7 +2988,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // A re-kick through $08:BA47 also retains +$2F.
                                 if (!UsesX2WallKickDispatch || x3RepeatedKickAge == 0)
                                     wallKickFromSlide = WallSliding;
-                                if (UsesX1MovementEffects || UsesX3WallKickFlash)
+                                if (UsesX1MovementEffects || UsesX3MovementFlashes)
                                     x1WallKickOffset = WallProbeOffset(wallJumpDir);
                                 WallJumping = true;
                                 BreakArmorBootTerrain(wallJumpDir);
@@ -3076,7 +3107,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (Dashing && !jumping)
                     {
-                        if (dashFrameCounter == (UsesX1MovementEffects ? 3 : 0))
+                        // X3 $04:8AA8 tests the third cell's $40 marker
+                        // after the fourth movement, before advancing the pose.
+                        if (dashFrameCounter == (UsesX1MovementEffects || UsesX3MovementFlashes ? 3 : 0))
                             dashSparkEffect = Engine.StartDashSparkEffect(this);
 
                         dashFrameCounter++;
@@ -3149,7 +3182,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (wallJumpFrameCounter == 2 && Physics is StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
                                     Direction = (WalkingResumeUpdatesRemaining & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
                                 // X3 $04:8873 also issues the effect on this visit.
-                                if (wallJumpFrameCounter == 2 && (UsesX1MovementEffects || UsesX3WallKickFlash))
+                                if (wallJumpFrameCounter == 2 && (UsesX1MovementEffects || UsesX3MovementFlashes))
                                     Engine.StartWallKickEffect(this);
                                 bool earlyKick = UsesX1WallKickDispatch || UsesX2WallKickDispatch;
                                 if (wallJumpFrameCounter == 2 && earlyKick ||
@@ -3163,7 +3196,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 {
                                     if (!Engine.TryPlayPlayerJumpSound(wallJump: true))
                                         PlaySound("X Jump");
-                                    if (!UsesX1MovementEffects && !UsesX3WallKickFlash)
+                                    if (!UsesX1MovementEffects && !UsesX3MovementFlashes)
                                         Engine.StartWallKickEffect(this);
                                 }
 
@@ -3354,6 +3387,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerContact = x2Contact;
             bool wasShooting = Shooting;
             UpdateWeaponInput();
+            // $81:8647 requests jump before advancing the landing script.
+            // A fresh shot already selected the corresponding firing cell.
+            if (x1Landing is { } landing && NormalJumping && jumping && jumpingFrames == 1 &&
+                !immediateWalkingJump && !dashPreemptsWalkingJump)
+            {
+                x1RequestImage = (byte)((Shooting ? 0x25 : 0x1C) + (landing.Index == 0 ? 0 : 1));
+                x1MovementRequestTicks = landing.Ticks;
+            }
             if (dashPose == 46 && UsesGroundDashClock && Physics.UseOriginalDashStopTiming)
                 AdvanceDashStopClock(wasShooting, dashFrameCounter == 1, PostDashing);
             x2ControllerContact = null;
@@ -4382,6 +4423,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (doorLanding)
             {
                 AdvanceDoorLanding();
+                // The floor probe can snap X while $1E/02 still owns the
+                // air cell. $81:8B8C loads idle on the next grounded visit.
+                if (doorFloorReached && Standing && UsesX1ActionHolds)
+                    AdvanceX1StandPresentation();
                 // X1 $81:8B4D waits while the independent floor pass at
                 // $84:98FA still carries X, starting on the landing tick.
                 if (doorFloorReached && Engine.CurrentGame == Content.OriginalGame.X1)
@@ -4873,6 +4918,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void BeginDoorLanding()
     {
+        EndX1DoorHold();
         EndFiringPose();
         armorAirDashControl?.Cancel();
         dashSparkEffect?.Target?.KillOnNextFrame();
@@ -4934,6 +4980,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StartBossDoorCrossing(bool holdCameraTriggers = false)
     {
+        if (UsesX1ActionHolds)
+            BeginX1ActionHold(PlayerState.DOOR_HOLD);
         DoorHoldsCameraTriggers = holdCameraTriggers;
         doorFloorReached = doorLanding = false;
         CrossingBossDoor = true;
@@ -4962,6 +5010,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StopBossDoorCrossing()
     {
+        EndX1DoorHold();
         DoorHoldsCameraTriggers = false;
         doorLanding = false;
         CrossingBossDoor = false;
@@ -5028,11 +5077,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     /// <summary>Release from a vehicle that dispatches ahead of this player's input pass.</summary>
-    public void DismountVehicleBeforeUpdate(Vector launchVelocity)
+    public void DismountVehicleBeforeUpdate(Vector launchVelocity) =>
+        DismountVehicleBeforeUpdate(launchVelocity, launchVelocity.X.Abs);
+
+    /// <summary>Apply the vehicle's separate steering limit on the same player visit.</summary>
+    public void DismountVehicleBeforeUpdate(Vector launchVelocity, FixedSingle airSpeed)
     {
         if (MountedVehicle == null)
             return;
-        DismountVehicle(launchVelocity);
+        DismountVehicle(launchVelocity, airSpeed);
         // X1 $80:D229 and $83:8670 precede the ordinary player handler.
         // The launch already consumed the first tick of $AF:A3BE.
         vehicleLaunchBeforeInput = jumping;

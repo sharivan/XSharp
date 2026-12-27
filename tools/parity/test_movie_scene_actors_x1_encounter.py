@@ -34,6 +34,26 @@ class EncounterMovieSceneTests(unittest.TestCase):
         for name in ('submitted', 'step', 'action', 'velocity'):
             self.assertEqual(1, fields[name]['different'], name)
 
+    def test_passenger_flash_is_live_when_hidden_and_recoil_is_a_separate_signed_speed(self):
+        actor = entity(PASSENGER, details=dict(image=31, remaining=4, action=0, step=0,
+                                               submitted=False, flashCooldown=6))
+        slot = record(0x32)
+        slot[0x3C] = 6
+        fields = observe(0xEA8, slot, actor)['pools']['enemy']['metrics']
+        self.assertEqual(1, fields['flashCooldown']['equal'])
+        self.assertNotIn('armorRecoil', fields)
+
+        slot[2], slot[0x3C] = 0x1C, 4
+        slot[0x36:0x38] = (-192).to_bytes(2, 'little', signed=True)
+        actor['nativeActor'].update(action=0x1C, recoil=-192)
+        fields = observe(0xEA8, slot, actor)['pools']['enemy']['metrics']
+        self.assertEqual(1, fields['flashCooldown']['different'])
+        self.assertEqual(1, fields['armorRecoil']['equal'])
+        actor['nativeActor'].update(flashCooldown=4, recoil=192)
+        fields = observe(0xEA8, slot, actor)['pools']['enemy']['metrics']
+        self.assertEqual(1, fields['flashCooldown']['equal'])
+        self.assertEqual(1, fields['armorRecoil']['different'])
+
     def test_shared_trail_type_requires_the_controller_variant(self):
         for details in (None, {}, {'jump': 0}, {'jump': 1}, {'jump': 'true'}):
             self.assertIsNone(dispatch('effect', entity(TRAIL, details=details)))

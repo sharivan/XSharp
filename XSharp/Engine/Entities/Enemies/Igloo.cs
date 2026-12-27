@@ -34,7 +34,7 @@ public class Igloo : Enemy
     public override bool OwnsWeaponCollisionPass => UseX1CameraEventSlot && Engine.UpdatePlayerPhysicsBeforeActors;
 
     private long initializedFrame;
-    public X1IglooSpawnerControl OriginalSpawner { get; } = new();
+    public X1IglooSpawnerControl OriginalSpawner { get; private set; } = new();
     private bool destructionPending;
     private long destructionFrame;
 
@@ -75,6 +75,12 @@ public class Igloo : Enemy
         base.OnPostSpawn();
         OriginalSpawner.Initialize();
         initializedFrame = Engine.FrameCounter;
+    }
+
+    internal void RestoreHiddenSpawner(X1IglooSpawnerControl state)
+    {
+        OriginalSpawner = state;
+        Visible = false;
     }
 
     protected override void OnThink()

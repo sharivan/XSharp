@@ -33,6 +33,35 @@ public partial class CommonEnemyIntegrationTests
         return actor;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IntroArmorRescueImpactConsumesTheFirstFlashTickAndSharesTheDamageGate(bool alreadyFlashing)
+    {
+        var body = PrepareIntroArmorTarget();
+        body.Combat.Position = new Vector(170, 414);
+        body.Combat.Phase = 26;
+        var rescue = new IntroRescueMotion(body.Combat, (130, 417), 3, Vector.NULL_VECTOR);
+        for (int tick = 0; tick < 243; ++tick)
+            rescue.Advance(body.Combat, _ => 0);
+        if (alreadyFlashing)
+            engine.Player.Hurt(body, 1);
+        int health = body.Health.Floor();
+        rescue.Advance(body.Combat, _ => 0);
+        Assert.True(rescue.HitThisUpdate);
+        Assert.Equal(!alreadyFlashing, body.SyncEscape(rescue));
+        Assert.Equal(health - IntroRescueMotion.RescueDamage, body.Health.Floor());
+        Assert.Equal(4, body.FlashCooldown);
+        Assert.Equal(7 * 256, body.Combat.Recoil);
+        for (int tick = 1; tick <= 5; tick++)
+        {
+            rescue.Advance(body.Combat, _ => 0);
+            Assert.False(body.SyncEscape(rescue));
+            Assert.Equal(System.Math.Max(0, 4 - tick), body.FlashCooldown);
+            Assert.Equal(7 * 256 - 64 * tick, body.Combat.Recoil);
+        }
+    }
+
     [Fact]
     public void VileHitReservesTheFlashBeforeThePelletAndFollowsTheArmorForTwentyUpdates()
     {

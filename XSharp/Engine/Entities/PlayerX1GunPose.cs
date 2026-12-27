@@ -21,6 +21,10 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return null;
+        // $81:875F / $81:87A4 read the kick flags before the next
+        // movement decision, including the stationary exit at $8806.
+        if (UsesX1WallKickDispatch && WallJumpAge > 0 && WallJumpAge <= Physics.WallJumpDuration)
+            return X1ArmBusterControl.GunPose(0x1A, (byte)(WallJumpAge < 5 ? 0 : 1));
         // $81:84BE fires before jump release and before $81:8516 ticks
         // the animation. $AF:A3BE and $AF:A46F both use four updates per
         // flag (0, 1, then 2 repeating). Launch consumes the first update.
@@ -35,6 +39,8 @@ public partial class Player
         // four updates apiece and repeat their last frame.
         if (Falling)
             return X1ArmBusterControl.GunPose(4, (byte)(x1FallGunAge / 4));
+        if (X1LandingPresentation is { } landing)
+            return X1ArmBusterControl.GunPose(7, (byte)(landing.Index == 0 ? 0 : 1));
         if (WalkingOnly)
             return X1ArmBusterControl.GunPose(9, x1WalkGunFrame);
         if (PreWalking)

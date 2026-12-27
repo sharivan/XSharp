@@ -174,6 +174,7 @@ internal static class LevelEntityLoader
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
+        var x2CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
         Vector? legacyBlend = null;
         int blendOrder = -1;
@@ -188,6 +189,12 @@ internal static class LevelEntityLoader
                     record.GetProperty("id").GetInt32() == 2 && record.GetProperty("subtype").GetByte() == 4)
                 {
                     volcanoTransfers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                    continue;
+                }
+                if (type == 3 && package.Game == Content.OriginalGame.X2 && package.Stage is 1 or 6 or 7 or 8 &&
+                    record.GetProperty("id").GetInt32() == 0x4D && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    x2CapsuleMarkers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
                     continue;
                 }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
@@ -624,6 +631,8 @@ internal static class LevelEntityLoader
                     Entity instance = engine.Entities.Create(schema.Type, null);
                     if (mapClass != name) instance.MapClassName = mapClass;
                     instance.ApplyLevelProperties(values);
+                    if (instance is Entities.Objects.ArmorCapsule capsule && x2CapsuleMarkers.Count == 1)
+                        capsule.BindX2CameraMarker(package.Stage, x2CapsuleMarkers[0]);
                     if (editorTarget != null)
                         instance.TargetName = editorTarget;
                     if (outputIdentity.HasValue)

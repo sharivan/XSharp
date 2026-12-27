@@ -6,6 +6,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Timing;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.Common;
@@ -14,8 +15,11 @@ namespace XSharp.Objects.X1;
 
 /// <summary>X1 USA $87:ADD8..AF5C. Stage elevator formerly represented by the empty
 /// core BKElevator class. Native floor pivot, boarding delay and altitude-dependent speed.</summary>
-public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorState, IPlayerSolidContactSource, ICameraShakeSource
+public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorState, IPlayerSolidContactSource, ICameraShakeSource, IX1KuwangerGraphicsController
 {
+    void IX1KuwangerGraphicsController.Measure(ref X1KuwangerGraphicsWork work, int screenX, int screenY) =>
+        work.Elevator(screenX, screenY);
+
     object IMovieActorState.DescribeMovieActor() => new
     {
         phase, delay, motorDelay, motorInterval,
@@ -99,7 +103,7 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
             // presentation window is wider and does not restart the motor.
             int x = Origin.X.Floor() - camera.Left.Floor();
             int y = Origin.Y.Floor() - camera.Top.Floor();
-            if (x is < -64 or >= 320 || y is < -64 or >= 288)
+            if (!X1KuwangerGraphicsWork.DispatchElevator(x, y))
             {
                 supported = false;
                 AdvanceShake(shake.Offset);

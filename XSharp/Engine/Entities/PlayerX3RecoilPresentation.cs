@@ -8,39 +8,25 @@ public partial class Player
         Engine.PlayerArmorEquipment.Body == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         !X3VictoryActive;
 
-    // Recoil sets +$50 to zero even when the idle row is neutral.
-    // Its first active idle visit therefore reloads the full cell.
-    [XSharp.Serialization.NamedSnapshotOnly] private bool x3NeutralRecoilExpiry;
-
     internal X1AirPose? X3RecoilPresentation => TakingDamage && UsesX3RecoilScript
         ? RecoilCell(TakingDamageFrameCounter) : null;
 
-    private bool AdvanceX3RecoilTransition(bool initializeIdle)
+    private bool AdvanceX3RecoilTransition()
     {
-        if (Engine.Paused || !UsesX3RecoilScript)
-            return false;
-
-        if (initializeIdle)
-        {
-            // $04:82D0..82F7 installs $00 + $6F before accepting steering.
-            // The idle request itself preserved the last recoil speed.
-            Velocity = XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
-            baseHSpeed = Physics.WalkingSpeed;
-            skipIdleTransitionMotion = true;
-            bool wasShooting = Shooting;
-            UpdateWeaponInput();
-            AdvanceX3StandingPresentation(wasShooting);
-            UpdateBusterChargeEffects();
-            x3NeutralRecoilExpiry = !Shooting;
-            return true;
-        }
-
-        if (!TakingDamage)
+        if (Engine.Paused || !UsesX3RecoilScript || !TakingDamage)
             return false;
         if (TakingDamageFrameCounter == 0)
             shotFrameCounter = Consts.SHOT_DURATION; // $04:865F clears +$50, retaining +$6F.
         if (TakingDamageFrameCounter != 30)
             return false;
+
+        // $04:8207 runs before the recovery request. Keep shot admission
+        // disabled until the next visit, even when the charge is released.
+        if (AdvancesX3RecoilCharge)
+        {
+            UpdateWeaponInput();
+            UpdateBusterChargeEffects();
+        }
 
         // $04:868D tests the final animation marker before $86CD can
         // clear grounded speed. $8696 installs sixty protected updates.

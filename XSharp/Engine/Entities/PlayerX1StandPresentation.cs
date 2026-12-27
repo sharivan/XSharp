@@ -33,13 +33,20 @@ public partial class Player
     private byte x1StandRemaining;
     private bool x1StandHeld;
     private byte? x1StandResumeTimer;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x1StandDuringDoorClose;
+
+    // $84:9FEB requests the same wait action again when a boss intro
+    // takes over. $84:A003 requests idle. Both retain the outgoing cell
+    // until the next player visit, including any intervening video holds.
+    private bool X1DoorStandHeld => doorFloorReached && UsesX1ActionHolds &&
+        (CrossingBossDoor && doorLanding || HoldDoorLanding || resumeDoorIdle);
 
     public X1StandPose? X1StandPresentation
     {
         get
         {
             if (Physics is not StrictMegaManXPhysicsProfile || !Standing || IsCaptured || X1VictoryActive || ScriptedWalking ||
-                x1StandScript == StandScript.None || x1StandHeld != EncounterHeld || x1RequestImage.HasValue)
+                x1StandScript == StandScript.None || x1StandHeld != (EncounterHeld || X1DoorStandHeld) || x1RequestImage.HasValue)
                 return null;
 
             byte image = StandCells(x1StandScript)[2 * x1StandEntry + 1];
@@ -60,6 +67,7 @@ public partial class Player
     internal void RestoreX1StandPresentation(ReadOnlySpan<byte> slot)
     {
         x1StandScript = StandScript.None;
+        x1StandDuringDoorClose = false;
         x1StandResumeTimer = null;
         if (Physics is not StrictMegaManXPhysicsProfile || slot.Length <= 0x50 || slot[1] != 2)
             return;
@@ -104,7 +112,9 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile || Engine.Paused)
             return;
-        bool held = EncounterHeld;
+        bool door = X1DoorStandHeld;
+        bool held = EncounterHeld || door;
+        bool closing = door && CrossingBossDoor;
         // The owner can replace locomotion with its own presentation, as
         // during Vile's post-capture conversation. Do not run two scripts.
         // Rev 1 $81:89E0 requests idle from post-dash through $81:95D6.
@@ -113,7 +123,7 @@ public partial class Player
             held && encounterHoldOwner?.Target is IPlayerPoseEffect provider && provider.GetPlayerPose(this).HasValue)
         {
             x1StandScript = StandScript.None;
-            x1StandHeld = false;
+            x1StandHeld = x1StandDuringDoorClose = false;
             x1StandResumeTimer = null;
             return;
         }
@@ -130,10 +140,14 @@ public partial class Player
             else if (x1StandResumeTimer.HasValue)
                 x1StandResumeTimer--;
         }
-        if (script != x1StandScript || x1StandHeld != held || expired || !held && Shooting && shotFrameCounter == 1)
+        if (script != x1StandScript || x1StandHeld != held || x1StandDuringDoorClose != closing ||
+            expired || !held && Shooting && shotFrameCounter == 1)
         {
             x1StandScript = script;
             x1StandHeld = held;
+            x1StandDuringDoorClose = closing;
+            if (door)
+                x1StandResumeTimer = null;
             x1StandEntry = 0;
             x1StandRemaining = cells[0];
             // $81:9572 selects the idle script after the animation tick.

@@ -173,26 +173,27 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     private Direction LiftContact => !NoClip && CheckCollisionWithSolidSprites
         ? lift?.Target?.GetVehicleContact(this) ?? Direction.NONE : Direction.NONE;
 
-    public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN || base.Landed;
-    public override bool BlockedUp => LiftContact == Direction.UP || base.BlockedUp;
-    public override bool BlockedLeft => LiftContact == Direction.LEFT || base.BlockedLeft;
-    public override bool BlockedRight => LiftContact == Direction.RIGHT || base.BlockedRight;
-
     // $03:8070 tests the singleton before dispatching its action. $03:8AB1
     // retains it 64 pixels beyond the narrower type-three camera window.
     private bool UsesRabbitCameraWindow => OffsetFromApproach && Engine.CurrentGame == OriginalGame.X2;
     protected override bool AutomaticallyRetireOffscreen => !UsesRabbitCameraWindow;
 
-    protected override void OnFrame()
+    private bool RetireOutsideWindow()
     {
         if (UsesRabbitCameraWindow && KillOnOffscreen &&
             (unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 128)) >= 512 ||
              unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 128)) >= 480))
         {
             RetireForProximity();
-            return;
+            return true;
         }
-        base.OnFrame();
+        return false;
+    }
+
+    protected override void OnFrame()
+    {
+        if (advancedBeforePlayer || !RetireOutsideWindow())
+            base.OnFrame();
     }
 
     public bool TryMount(Player player)
@@ -216,7 +217,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
 
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
-        if (Rider != player) return;
+        if (Rider != player || advancedBeforePlayer) return;
         held = input;
         pressed = edge;
     }
@@ -249,7 +250,12 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     protected override void OnThink()
     {
         base.OnThink();
-        if (Engine.Paused || MarkedToRemove) return;
+        if (!advancedBeforePlayer && !Engine.Paused && !MarkedToRemove)
+            AdvanceControl(beforePlayer: false);
+    }
+
+    private void AdvanceControl(bool beforePlayer)
+    {
         Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight, (int) SimulationFrame);
         pressed = Keys.NONE;
         Direction = Control.Facing == -1 ? Direction.LEFT : Direction.RIGHT;
@@ -259,12 +265,10 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
             landingShake.Begin(10, 2, 1);
         landingShake.Advance();
 
-        if (Control.EjectThisFrame && Rider is { } player)
+        if (Control.EjectThisFrame && !Control.OccupiedAtBreakup && Rider != null)
         {
             SynchronizeRider();
-            // $03:87E0..87FE stores zero X velocity and an independent air speed.
-            player.DismountVehicle((0, -FixedSingle.FromSubpixels(RabbitRideArmorControl.JumpSpeed)),
-                FixedSingle.FromSubpixels(Control.ExitHorizontalSpeed));
+            LaunchRider(beforePlayer);
         }
         if (Control.Destroyed)
         {
@@ -288,7 +292,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
 
     protected override void DoPhysics()
     {
-        if (Control.MoveThisFrame)
+        if (Control.MoveThisFrame && !advancedBeforePlayer)
             base.DoPhysics();
     }
 
@@ -296,7 +300,9 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     {
         base.OnPostThink();
         if (!Alive || MarkedToRemove || Engine.Paused) return;
-        SynchronizeRider();
+        if (!advancedBeforePlayer)
+            CompleteVehicleMotion(beforePlayer: false);
+        advancedBeforePlayer = false;
         if (Phase == RabbitRideArmorState.Exploding)
             AdvanceDestruction();
         RefreshVisuals();
@@ -350,6 +356,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         if (punchPhase == PunchPhase.Pending)
         {
             punchPhase = PunchPhase.Active;
+            record?.WriteRetainedByte(Index, 0x0E, 1);
             record?.WriteRetainedWord(Index, 0x1A, 0);
         }
         // $01:A906 promotes the existing weapon. $01:A90A clears the
@@ -357,6 +364,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         if (NativeWeaponIndex == 0x1A)
             record?.WriteRetainedByte(Index, 0x0A, 0x1A);
         record?.WriteRetainedByte(Index, 0x30, 0);
+        // $01:A90C mirrors the current source orientation on every visit.
+        record?.WriteRetainedByte(Index, 0x11, (byte) (Control.Facing > 0 ? 0x40 : 0));
         record?.WriteRetainedWord(Index, 0x20, (ushort) (0xBA3D + 4 * Control.PunchStage));
     }
 
@@ -366,7 +375,11 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         {
             pool.Pool.WriteRetainedByte(Index, 0x30, (byte) punchPhase);
             pool.Pool.WriteRetainedWord(Index, 0x2C, 0);
-            pool.Pool.Release(Index, slot.ApplyFractions(Origin));
+            // $01:A8FD releases before copying the source position. An
+            // interrupted stroke keeps the last active visit's integers.
+            var last = new Vector(unchecked((short) pool.Pool.ReadRetainedWord(Index, 5)),
+                unchecked((short) pool.Pool.ReadRetainedWord(Index, 8)));
+            pool.Pool.Release(Index, slot.ApplyFractions(last));
         }
         fistPool = null;
         punchPhase = PunchPhase.Pending;
@@ -421,11 +434,19 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
                 if (damaged)
                     continue;
             }
-            if (!Invincible && !enemy.OwnsPlayerCollisionPass && enemy.ContactDamage > 0 && TouchesPart(body, enemy))
-                enemy.Hurt(this, enemy.ContactDamage);
+            ResolveBodyContact(enemy, body);
             if (Invincible && !attacking)
                 break;
         }
+    }
+
+    /// <summary>Some receivers check the hull again after a nonlethal punch.</summary>
+    public void ResolveBodyContact(Enemy enemy) => ResolveBodyContact(enemy, Hitbox.RoundOriginToFloor());
+
+    private void ResolveBodyContact(Enemy enemy, Box body)
+    {
+        if (!Invincible && !enemy.OwnsPlayerCollisionPass && enemy.ContactDamage > 0 && TouchesPart(body, enemy))
+            enemy.Hurt(this, enemy.ContactDamage);
     }
 
     private static bool TouchesPart(Box source, Entity target)

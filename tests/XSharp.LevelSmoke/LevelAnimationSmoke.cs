@@ -2201,6 +2201,29 @@ internal static class LevelAnimationSmoke
         Require(particles.Count == 0, $"Unexpected active dash dust at {sample}.");
     }
 
+    internal static void CheckCatfishGroundSpark(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        var spark = engine.Entities.OfType<X3GroundDashSpark>().SingleOrDefault(e => e.Alive && !e.MarkedToRemove);
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var data = ram.Slice(slot, 32);
+            if (data[0] == 0 || data[10] != 0x0B || data[11] != 1) continue;
+            if (spark == null) throw new InvalidDataException($"Missing ground dash spark at {sample} in {slot:X4}.");
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(data[5..]);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(data[8..]);
+            int image = data[23] & 127;
+            int age = (image == 5 ? 4 : (image - 3) * 2) - data[19];
+            Require(spark.PixelOrigin == new Vector(x, y) && spark.Direction == ((data[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT) &&
+                spark.Visible == ((data[14] & 128) != 0) && spark.Image == image && spark.Remaining == data[19] &&
+                spark.Cursor == BinaryPrimitives.ReadUInt16LittleEndian(data[20..]) &&
+                spark.CurrentAnimation?.CurrentFrame == (age == 0 ? 0 : age - 1),
+                $"Ground dash spark at {sample} in {slot:X4} has origin={spark.PixelOrigin}, facing={spark.Direction}, " +
+                $"visible={spark.Visible}, cursor={spark.Cursor:X4}/{spark.Remaining}, frame={spark.CurrentAnimation?.CurrentFrame}.");
+            spark = null;
+        }
+        Require(spark == null, $"Unexpected active ground dash spark at {sample}.");
+    }
+
     internal static void CheckCatfishWallKickFlash(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         // Emission overwrites integer words only. Earlier users of the same
@@ -2551,6 +2574,7 @@ internal static class LevelAnimationSmoke
             if (compareControllers)
             {
                 CheckCatfishDashDust(engine, ram, i);
+                CheckCatfishGroundSpark(engine, ram, i);
                 CheckCatfishWallKickFlash(engine, ram, i);
                 CheckCatfishMovementDust(engine, ram, i);
                 CheckCatfishLifts(engine, ram, i);

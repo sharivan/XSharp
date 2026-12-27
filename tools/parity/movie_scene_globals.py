@@ -6,7 +6,7 @@ from x1_password_screen import intro_password
 
 
 FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invincibilityTimer',
-          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'x2BaseCharging', 'resourceKey',
+          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'x2BaseCharging', 'resourceKey', 'x1ResourceRequest',
           'healthCapacity', 'lives', 'heartTankCount',
           'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset',
           'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue',
@@ -288,10 +288,16 @@ def measurements(game, data, row):
         observed['taskCounter'] = (data[0xB9B if game == 'x1' else 0x9CB], values['taskCounter'])
     if not other['timing'].get('paused'):
         observed['brightness'] = (data[intensity] & 15, values['brightness'])
-    # BizHawkStart.X1Resources excludes pending object, background and palette transfers.
-    if (game == 'x1' and live and data[0x1F7A] == other['level']['stage'] and data[0xD2] == data[0xD3] == 4
-            and not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4))):
-        observed['resourceKey'] = (list(data[0x1F08:0x1F0B]), values.get('resourceKey'))
+    # $88:9614 writes $1F08 before the decoder starts. Compare the raw
+    # selector during play and the two exit phases while the stage owns X.
+    # A requested key says nothing about completed graphics transfers.
+    if (game == 'x1' and live and data[0x1F7A] == other['level']['stage'] and
+            data[0xD2] == 4 and data[0xD3] in (4, 8, 10)):
+        request = list(data[0x1F08:0x1F0B]), values.get('resourceKey')
+        observed['x1ResourceRequest'] = request
+        # Preserve BizHawkStart.X1Resources' stricter completed-state test.
+        if data[0xD3] == 4 and not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4)):
+            observed['resourceKey'] = request
     observed['healthCapacity'] = (data[equipment+1] << 16, values['healthCapacity'])
     inv = values['inventory']
     if inv is None:

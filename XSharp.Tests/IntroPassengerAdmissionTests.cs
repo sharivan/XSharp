@@ -25,6 +25,7 @@ public partial class CommonEnemyIntegrationTests
         ram[passengerAddress + 0x17] = (byte)(image | 128);
         ram[passengerAddress + 0x1B] = 1;
         ram[passengerAddress + 0x1D] = 2;
+        ram[passengerAddress + 0x3C] = 6;
         var carrier = PrepareCarrierImport(true);
         PreparePassenger();
         PrepareSupport();
@@ -39,6 +40,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(slots.Pool.TryGetOwnedSlot(body.Index, out var slot));
         Assert.Equal(passengerAddress, slot.Address);
         Assert.Equal(0, body.CameraEventSlotAddress);
+        Assert.Equal(6, body.FlashCooldown);
         Assert.Equal(passengerAddress > carrierAddress, body.InitializeInCurrentUpdate);
         Assert.False(body.Visible);
         if (passengerAddress < carrierAddress)
@@ -58,6 +60,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
         Assert.Equal(image, body.PoseImage);
         Assert.Equal(timer, body.PoseTicks);
+        Assert.Equal(6, body.FlashCooldown);
 
         AdvanceImportedCarrier(carrier);
         Assert.True(body.Visible);
@@ -65,5 +68,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(0, 0.5), body.Velocity);
         Assert.Equal(0, body.PoseImage);
         Assert.Equal(8, body.PoseTicks);
+        Assert.Equal(5, body.FlashCooldown);
+        for (int step = 4; step >= 0; step--)
+        {
+            AdvanceImportedCarrier(carrier);
+            Assert.Equal(step, body.FlashCooldown);
+            Assert.Equal(step, slots.Pool.ReadRetainedByte(body.Index, 0x3C));
+        }
     }
 }

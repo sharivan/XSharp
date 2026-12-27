@@ -32,28 +32,52 @@ public partial class Player
             }
             : null;
 
-    // $81:EAE3 calls $84:9F8A after the player pass. Only the action
-    // changes to $18. The saved movement at +$6A still owns its substate,
-    // velocity, facing, script and clocks throughout the suspension.
+    // Rev 1 $81:EAE3, $81:E725 and $84:A6C6 all call $84:9F8A.
+    // Only the action changes to $18. Retain the movement and its script
+    // separately from the caller that currently owns the suspension.
     [field: XSharp.Serialization.NamedSnapshotOnly]
     internal PlayerState? X1SavedController { get; private set; }
 
     private PlayerState MovementState => X1SavedController ?? state;
 
-    internal void BeginX1HeartHold()
+    private static bool IsX1ActionHold(PlayerState action) =>
+        action is PlayerState.HEART_HOLD or PlayerState.DOOR_HOLD or PlayerState.BOSS_HOLD;
+
+    private void BeginX1ActionHold(PlayerState owner)
     {
-        if (state == PlayerState.HEART_HOLD)
+        if (IsX1ActionHold(state))
             return;
         X1SavedController = state;
-        state = PlayerState.HEART_HOLD;
+        state = owner;
     }
 
-    internal void EndX1HeartHold()
+    private void RestoreX1Action()
     {
-        // $84:9FB2 restores +$02 directly. Calling SetState would start
-        // a new movement script on the last frozen update.
-        if (state == PlayerState.HEART_HOLD && X1SavedController is { } saved)
+        // $84:9FB2 restores +$02 directly. SetState would restart the
+        // movement script on the last frozen update.
+        if (IsX1ActionHold(state) && X1SavedController is { } saved)
             state = saved;
         X1SavedController = null;
     }
+
+    private void EndX1ActionHold(PlayerState owner)
+    {
+        if (state == owner)
+            RestoreX1Action();
+    }
+
+    internal void BeginX1HeartHold() => BeginX1ActionHold(PlayerState.HEART_HOLD);
+    internal void EndX1HeartHold() => EndX1ActionHold(PlayerState.HEART_HOLD);
+    internal void EndX1DoorHold() => EndX1ActionHold(PlayerState.DOOR_HOLD);
+
+    private bool UsesX1ActionHolds => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.CurrentGame == Content.OriginalGame.X1;
+
+    internal void BeginX1BossHold()
+    {
+        if (UsesX1ActionHolds && Health > 0)
+            BeginX1ActionHold(PlayerState.BOSS_HOLD);
+    }
+
+    internal void EndX1BossHold() => EndX1ActionHold(PlayerState.BOSS_HOLD);
 }

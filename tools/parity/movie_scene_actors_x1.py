@@ -340,6 +340,11 @@ def enemy_fields(actor, slot, details, fields):
         fields['imageTimer'] = slot[19], details.get('remaining')
         if slot[1] == 2:
             fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+            # $83:CF78 inherits +$3C. $83:D01A subsequently consumes it
+            # even during the descent. +$36 is separate from stored VX.
+            fields['flashCooldown'] = slot[0x3C], details.get('flashCooldown')
+            if slot[2] not in (0, 2, 0x24):
+                fields['armorRecoil'] = word(slot, 0x36, True), details.get('recoil')
     elif code == 0x33:
         # $88:A39C clears the image during the initialized, hidden visit.
         # $88:A65D can change it before the next $82:80B4 submission.
