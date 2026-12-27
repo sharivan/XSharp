@@ -96,7 +96,7 @@ internal static class SlidameTerrain
             && string.Equals(revision.GetString(), SourceRevision, StringComparison.OrdinalIgnoreCase);
     }
 
-    internal static void PlaceColumn(BaseEngine engine, int type, Vector origin)
+    internal static void PlaceColumn(BaseEngine engine, int type, Vector origin, bool repeated)
     {
         var layout = engine.World.ForegroundLayout;
         var column = Columns[type];
@@ -107,7 +107,13 @@ internal static class SlidameTerrain
         foreach (int id in column)
         {
             if (y >= 0 && y < layout.MapRowCount * 16)
-                layout.SetMapLocal((x, y), engine.ResolveLevelMap("ForegroundTilemap", id));
+            {
+                var map = engine.ResolveLevelMap("ForegroundTilemap", id);
+                // The first write claims the cell even if its template already
+                // matches. Half-pixel motion can request it twice in succession.
+                if (!repeated || !ReferenceEquals(layout.GetMapFrom((x, y)), map))
+                    layout.SetMapLocal((x, y), map);
+            }
             y += 16;
         }
     }

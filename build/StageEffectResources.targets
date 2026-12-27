@@ -412,6 +412,46 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "SlidamePalette" || Game == "SlidameIntro" || Game == "SlidameFortress")
+            {
+                // Group 02 already has indexed sheets. Group 04 and 95 are
+                // the two banks of moving fronts over the changed FG cells.
+                var (row, key, selector, group, count, columns) = Game switch
+                {
+                    "SlidamePalette" => (0x2AB4C4, 0, 4, 2, 0, 0),
+                    "SlidameIntro" => (0x2AB4CA, 2, 8, 4, 3, 14),
+                    "SlidameFortress" => (0x2ABC9A, 0x9C, 0x158, 0x95, 16, 6),
+                    _ => throw new InvalidDataException("Unknown Slidame resource.")
+                };
+                if (rom[offset(row)] != key || word(row + 3) != selector)
+                    throw new InvalidDataException("Unexpected Slidame stage load set.");
+                int colors = 0x060000 | word(0x06817A + selector);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                if (count != 0)
+                {
+                    int entry = 0x06FA01 + 5 * key;
+                    var tiles = new byte[word(entry + 3)];
+                    decompress(offset(pointer(entry)), tiles);
+                    // Only the two transfers of this object belong to its atlas.
+                    int upload = 0x2AFB02 + word(0x2AFB02 + 2 * key);
+                    if (word(upload) != 0x6000 + 2 * columns || word(upload + 2) != 0xE100 + 2 * columns)
+                        throw new InvalidDataException("Unexpected Slidame OBJ row transfer.");
+                    data.Write(tiles, 0, columns * 32);
+                    data.Write(new byte[(16 - columns) * 32], 0, (16 - columns) * 32);
+                    data.Write(tiles, columns * 32, columns * 32);
+                    int table = pointer(0x0D8000 + 3 * group);
+                    int scripts = pointer(0x2FA000 + 3 * group);
+                    for (int i = 0; i < count; i++)
+                    {
+                        // Each field selector is a single pose looping every 16 visits.
+                        int script = scripts + word(scripts + 2 * i);
+                        if (word(script) != 0x8010 || (rom[offset(script + 2)] & 127) != i)
+                            throw new InvalidDataException("Unexpected Slidame field animation.");
+                        int pose = offset(pointer(table + 3 * i));
+                        data.Write(rom, pose, 1 + 4 * rom[pose]);
+                    }
+                }
+            }
             else if (Game == "CrystalBlock" || Game == "MagnaQuartz" ||
                      Game == "IceBlock" || Game == "WheelGatorBarrier")
             {
@@ -621,6 +661,9 @@
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
+                : Game == "SlidamePalette" ? "2B0AA04C92E5E1A5DDCAB0EC4FCF22BCF1C1CAB135F76F23BD5DF9DD82C5C0C7"
+                : Game == "SlidameIntro" ? "682BC0DB5F06E50C06E104B11AF6B0C62E4FA99FCD0C9183E67C7DD16B3EFBE1"
+                : Game == "SlidameFortress" ? "C8359908DA2D582295A78D39FDC8A0267929A3D3D73661AA28AF3EDB96D48813"
                 : Game == "CrystalBlock" ? "FAA341FD65E4E6AD5D2E85960B2C3E69874ABA6C22C64A6655E7A3CC5AA085C1"
                 : Game == "MagnaQuartz" ? "6D83EB3AD534EAD08CC26A75978CF9BA9DD138EAEFA0F493240ECABDFC6327D0"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
@@ -662,6 +705,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />

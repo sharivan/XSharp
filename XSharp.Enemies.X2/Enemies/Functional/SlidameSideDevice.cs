@@ -63,6 +63,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     {
         get; private set;
     }
+    internal bool StopSignaled => allocationStopped || FieldStopped;
     internal short ReturnSpeed => (short) (Right ? -0x80 : 0x80);
 
     [Precache]
@@ -72,6 +73,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        SlidameArt.UsePalette(this);
         phase = Phase.Outward;
         timer = TrailInterval - 1;
         Generation = 0;
@@ -85,6 +87,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         ContactDamage = 0;
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = false;
         KillOnOffscreen = false;
         Direction = Right ? Direction.RIGHT : Direction.LEFT;
         SetOriginalAnimation(5);
@@ -339,7 +342,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     internal void ClearFieldStop()
     {
-        FieldStopped = false;
+        FieldStopped = allocationStopped = false;
     }
 
     internal void RemoveFields()
@@ -374,6 +377,7 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        SlidameArt.UsePalette(this);
         waiting = returning = breaking = false;
         ContactDamage = 0;
         Invincible = true;
@@ -460,7 +464,7 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
 
 /// <summary>Large effect 03. Crosses the stage a half tile at a time, updating
 /// placed terrain and reporting an arrival at its stopping line.</summary>
-internal sealed class SlidameField : Entity
+internal sealed class SlidameField : Sprite, IPlayerSolidContactSource
 {
     public EntityReference<SlidameSideDevice> Owner
     {
@@ -482,6 +486,12 @@ internal sealed class SlidameField : Entity
     private bool stopped;
     private bool usesOriginalMaps;
     private bool contactVisible;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction blocking, wall;
+    [XSharp.Serialization.NamedSnapshotOnly] private int lastColumnX = int.MinValue;
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        Owner?.Target is { Alive: true, MarkedToRemove: false } ? new(blocking, wall) : default;
+
     internal bool IsNearDeviceTarget
     {
         get
@@ -490,6 +500,32 @@ internal sealed class SlidameField : Entity
             int distance = unchecked((short) (deviceTarget - PixelOrigin.X.Floor()));
             return System.Math.Abs(distance) < 24;
         }
+    }
+
+    [Precache]
+    internal static void Precache()
+    {
+    }
+
+    protected override void OnCreateResources()
+    {
+        // The factory assigns FieldType after OnCreate. Choose the bank once
+        // the release record is available and before building the animation.
+        string name = SlidameArt.Sheet(FieldType);
+        if (!ResourcesCreated && Engine.GetSpriteSheetByName(name)?.GetFrameSequence("Original") != null)
+        {
+            DefaultDirection = Direction.LEFT;
+            SpriteSheetName = name;
+            PaletteName = name;
+            SetAnimationNames("Original");
+            InitialAnimationName = "Original";
+        }
+        base.OnCreateResources();
+    }
+
+    protected override void DoPhysics()
+    {
+        // The large effect scan owns the half-pixel integration in Step.
     }
 
     protected override Box GetHitbox()
@@ -501,6 +537,12 @@ internal sealed class SlidameField : Entity
     {
         base.OnSpawn();
         KillOnOffscreen = CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CollisionData = CollisionData.NONE;
+        Direction = StartOffset < 0 ? Direction.RIGHT : Direction.LEFT;
+        if (CurrentAnimation != null)
+            SetCurrentAnimationByName("Original", SlidameArt.Pose(FieldType));
+        Animating = Visible = false;
         usesOriginalMaps = SlidameTerrain.UsesOriginalMaps(Engine, FieldType);
     }
 
@@ -519,9 +561,11 @@ internal sealed class SlidameField : Entity
             initialized = true;
         }
         // $01:D780 tests the previous draw request, then resolves contact before motion.
+        blocking = wall = Direction.NONE;
         if (usesOriginalMaps && contactVisible && player != null && player.Health > 0)
         {
-            contacts |= SlidameFieldContact.Resolve(FieldType, StartOffset > 0, Origin, player.Origin, player.Hitbox, out var offset);
+            contacts |= SlidameFieldContact.Resolve(FieldType, StartOffset > 0, Origin, player.Origin, player.Hitbox,
+                out var offset, out blocking, out wall);
             if (offset != Vector.NULL_VECTOR)
                 player.Origin += offset;
         }
@@ -537,13 +581,17 @@ internal sealed class SlidameField : Entity
             Vector relative = PixelOrigin - camera.LeftTop.RoundToFloor();
             contactVisible = relative.X >= -96 && relative.X < 352 && relative.Y >= -80 && relative.Y < 304;
         }
+        Visible = contactVisible && CurrentAnimation != null;
         return stopped;
     }
 
     private void PlaceTerrain()
     {
-        if (usesOriginalMaps)
-            SlidameTerrain.PlaceColumn(Engine, FieldType, PixelOrigin);
+        if (!usesOriginalMaps)
+            return;
+        int x = PixelOrigin.X.Floor();
+        SlidameTerrain.PlaceColumn(Engine, FieldType, PixelOrigin, lastColumnX == x);
+        lastColumnX = x;
     }
 
     protected override void OnDeath()

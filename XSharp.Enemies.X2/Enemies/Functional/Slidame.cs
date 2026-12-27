@@ -1,4 +1,5 @@
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
@@ -45,6 +46,7 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
 
     private Phase phase;
     private int controllerAge;
+    [NamedSnapshotOnly] private NativeSpriteAnimation bodyAnimation = new();
     private FixedSingle anchorY;
     private FixedSingle anchorX;
     // Holds the departure update in phase 08 and the reset cursor in phase 0C.
@@ -70,6 +72,7 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
     // never select the Intro terrain reset, even at the original coordinates.
     private bool HasNativeLayout => (int) EncounterLayout < RiseDistance.Length;
     internal int Variant => HasNativeLayout ? (int) EncounterLayout : 0;
+    internal bool DrawArmMount => phase is Phase.Rising or Phase.Departing;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
     internal bool RestoringTerrain => phase == Phase.Restoring;
     internal bool Fractured => !MarkedToRemove &&
@@ -83,7 +86,7 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         get;
     } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
-            Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true),
+            Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1),
         nativeAnimation: true)
     {
         PlacementParameters = (source, origin) => new
@@ -100,6 +103,9 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        SlidameArt.Precache();
+        Engine.PrecacheEntityAssets<SlidameAttachment>();
+        Engine.PrecacheEntityAssets<SlidameField>();
         Engine.PrecacheEntityAssets<SlidameSideDevice>();
         Engine.PrecacheEntityAssets<SlidameTrail>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
@@ -109,9 +115,19 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-29");
     }
 
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        SlidameArt.UsePalette(this);
+        Animating = false;
+        bodyAnimation = new();
+        SelectBodyScript(1);
         Origin = PixelOrigin;
         Velocity = Vector.NULL_VECTOR;
         phase = Phase.Waiting;
@@ -124,9 +140,46 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         restoreOffscreenCull = false;
     }
 
+    private void SelectBodyScript(int selector)
+    {
+        var script = Data.Art.OriginalAnimation;
+        bodyAnimation.Set(script.Table, selector, script.Read);
+    }
+
+    // Keep the logical Idle/Move names for the editor and existing saves.
+    // The body clock continues through the anchor and the return of the arms.
+    internal int BodyPose => bodyAnimation.Frame;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        Animation original = GetAnimationByName("Original");
+        if (Engine.Editing || original == null)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+        original.Visible = animation.Visible;
+        original.CurrentFrame = BodyPose;
+        original.Render(target);
+    }
+
     protected override void UpdateController()
     {
-        controllerAge++;
+        if (controllerAge++ == 0 && !SlidameAttachment.SpawnPair(this))
+        {
+            Kill();
+            return;
+        }
+        UpdateBody();
+        if (Visible && !MarkedToRemove)
+        {
+            var script = Data.Art.OriginalAnimation;
+            bodyAnimation.Advance(script.Table & 0xFF0000, script.Read);
+        }
+    }
+
+    private void UpdateBody()
+    {
         if (phase == Phase.Rising)
         {
             Velocity = (0, -RiseSpeed);
@@ -144,6 +197,15 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         {
             AdvanceFracturedEncounter();
             return;
+        }
+        // $01:D7EC still runs both contact passes on the stopped fields
+        // while the linked body departs or waits for the reset threshold.
+        if (KeepsFinishedSides)
+        {
+            var contactPlayer = ContactPlayer();
+            Direction unused = Direction.NONE;
+            left?.Target?.AdvanceFields(contactPlayer, ref unused);
+            right?.Target?.AdvanceFields(contactPlayer, ref unused);
         }
         if (phase == Phase.Departing)
         {
@@ -181,6 +243,7 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         if (delta.X.Abs >= 96 || delta.Y.Abs >= 64)
             return;
         phase = Phase.Rising;
+        SelectBodyScript(2);
         // The encounter can rise above the ordinary sprite culling area.
         restoreOffscreenCull = KillOnOffscreen;
         KillOnOffscreen = false;
@@ -288,7 +351,9 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         if (leftSignaled && rightSignaled)
             PlayNativeSound(0x5D, "Slidame field closure");
 
-        if (a.FieldStopped != b.FieldStopped)
+        // $01:AFAC..AFC9 clears a one-sided stop even when it originated
+        // from a failed trail reservation at $01:B252.
+        if (a.StopSignaled != b.StopSignaled)
         {
             a.ClearFieldStop();
             b.ClearFieldStop();
