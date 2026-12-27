@@ -182,7 +182,7 @@ def validate_resource_index(identity, metadata, index, checkpoints, entities, na
             raise ValueError(f"{label} is missing state {key} (objectTile, backgroundTile, palette)")
 
 
-def validate_background_transitions(native, entities, game, stage):
+def validate_background_transitions(native, entities, game, stage, checkpoints=()):
     label = f"{game}/{stage:02}"
     if label == "X1/05":
         name, page_x, page_y, modes = "airport_background", 1024, 0, "HalfX,Hold"
@@ -200,6 +200,14 @@ def validate_background_transitions(native, entities, game, stage):
         settings = {12: dict(MinimumX=1728, FirstX=2128, SecondX=2704, MaximumX=3008, MaximumY=1024)}
     else:
         name, page_x, page_y, modes = "desert_background", 0, 256, "Half,Half,Hold"
+        if len(checkpoints) > 3:
+            # Only the room controller's fourth record is playable. Its
+            # scroll program $06:A4BF writes Hold even on a direct restart.
+            if (len(checkpoints) != 4 or checkpoints[3].get("id") != 3 or
+                    checkpoints[3].get("scroll") != 0x10 or not any(
+                        e["type"] == 3 and e["id"] == 0x35 and e["subtype"] == 0 for e in native)):
+                raise ValueError(f"{label} invalid arena checkpoint")
+            modes += ",Hold"
         rows = [(14, 1536, 4784, 0), (14, 1696, 5312, 0), (15, 6112, 384, 0)]
         settings = {14: dict(BandMode="Horizontal", MinimumY=1152, FirstX=1600, SecondX=5936),
                     15: dict(BandMode="Vertical", MinimumY=256)}
@@ -231,7 +239,7 @@ def validate_background_transitions(native, entities, game, stage):
                 raise ValueError(f"{label} background transition {key} mismatch")
 
 
-def validate_marker_order(native, entities, game, stage):
+def validate_marker_order(native, entities, game, stage, checkpoints=()):
     if game == "X3" and stage in (11, 14):
         validate_doppler_ii(native, entities, stage)
     # The scanner reserves type 2 slots in row order, even at identical coordinates.
@@ -243,7 +251,7 @@ def validate_marker_order(native, entities, game, stage):
     elif game == "X2":
         classes.update(dict.fromkeys((28, 29), "trigger_player_crossing"))
         if stage in (2, 7):
-            validate_background_transitions(native, entities, game, stage)
+            validate_background_transitions(native, entities, game, stage, checkpoints)
             classes.update(dict.fromkeys((12,) if stage == 2 else (14, 15), "env_background_transition"))
     if game == "X1":
         # The highway and fortress streams use the same source order. Earlier
@@ -493,7 +501,7 @@ def validate_event_placements(game, stage, native, entities, checkpoints, image,
     if expected_splitters != actual_splitters:
         raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
                          f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
-    validate_marker_order(native, entities, game, stage)
+    validate_marker_order(native, entities, game, stage, checkpoints)
     if game == "X3":
         validate_x3_background(stage, native, entities, checkpoints, image)
     expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
@@ -926,7 +934,8 @@ def main():
                     raise ValueError(f"Music changed during editable round trip for {identity}")
                 if "events/native.json" in entries:
                     validate_marker_order(json.loads(entries["events/native.json"]),
-                                          json.loads(compiled.read("entities/entities.json")), game, stage)
+                                          json.loads(compiled.read("entities/entities.json")), game, stage,
+                                          json.loads(entries.get("checkpoints/checkpoints.json", "[]")))
                 if (game, stage) in FOREGROUND_VARIANTS:
                     path = "layouts/variants.json"
                     validate_foreground_variants({path: compiled.read(path)} if path in compiled.namelist() else {}, game, stage)

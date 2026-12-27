@@ -218,6 +218,15 @@ internal sealed partial class JsonLevelLoader
                 (6800, 0), (6672, 0), (768, 0), (0, 0), 16, 18));
             checkpointResources.Add(AirportBoardingResources);
         }
+        else if (checkpoints.Count == 3 && HasLegacyOstrichArena(root) &&
+            root.AvailableResourceStates.Contains(OstrichArenaResources))
+        {
+            // $08:E74E..E77C selects $06:AA16 only after room admission.
+            // The following record belongs to a separate bank $00 sequence.
+            checkpoints.Add(engine => engine.AddCheckpoint(3, new Box(6056, 792, 1880, 224),
+                (6120, 792), (6056, 792), (0, 256), (0, 0), 0x10, 8));
+            checkpointResources.Add(OstrichArenaResources);
+        }
         entities = LevelEntityLoader.Prepare(package);
         _ = Spawn;
         _ = Camera;
@@ -387,6 +396,19 @@ internal sealed partial class JsonLevelLoader
         return number;
     }
 
+    private static readonly LevelResourceState OstrichArenaResources = new(0, 0, 2);
+
+    internal static bool HasLegacyOstrichArena(LevelPackage root) =>
+        root.Game == Content.OriginalGame.X2 && root.Stage == 7 && root.NativeControllersEnabled &&
+        root.Entries.TryGetValue("level.json", out var level) &&
+        level.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() == "X2/07" &&
+        level.TryGetProperty("sourceSha1", out var sha) && sha.ValueKind == JsonValueKind.String &&
+        StagePaletteWriteMasks.IsSupported(root.Game, sha.GetString()) &&
+        root.Entries.TryGetValue("checkpoints/checkpoints.json", out var points) && points.GetArrayLength() == 3 &&
+        root.Entries.TryGetValue("resources/index.json", out var states) &&
+        !states.EnumerateArray().Any(state => NumberIs(state, "objectTile", 0)) &&
+        HasPlacedBody(root, 0x35);
+
     private static readonly LevelResourceState AirportBoardingResources = new(7, 0, 1);
 
     internal static bool HasLegacyAirportBoarding(LevelPackage root)
@@ -398,19 +420,26 @@ internal sealed partial class JsonLevelLoader
             sha.GetString() != X1StageBackdropData.SourceSha1 ||
             !root.Entries.TryGetValue("checkpoints/checkpoints.json", out var points) || points.GetArrayLength() != 2 ||
             !root.Entries.TryGetValue("resources/index.json", out var states) ||
-            states.EnumerateArray().Any(state => NumberIs(state, "objectTile", 7)) ||
-            !root.Entries.TryGetValue("events/native.json", out var events) ||
+            states.EnumerateArray().Any(state => NumberIs(state, "objectTile", 7)))
+            return false;
+
+        return HasPlacedBody(root, 0x48);
+    }
+
+    private static bool NumberIs(JsonElement item, string name, int value) =>
+        item.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.Number &&
+        field.TryGetInt32(out var actual) && actual == value;
+
+    private static bool HasPlacedBody(LevelPackage root, int id)
+    {
+        if (!root.Entries.TryGetValue("events/native.json", out var events) ||
             !root.Entries.TryGetValue("entities/entities.json", out var entities))
             return false;
 
-        static bool NumberIs(JsonElement item, string name, int value) =>
-            item.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.Number &&
-            field.TryGetInt32(out var actual) && actual == value;
-
         return entities.EnumerateArray().Any(e => e.GetProperty("ClassName").GetString() == "original_object" &&
-            e.TryGetProperty("Properties", out var props) && NumberIs(props, "id", 0x48) && NumberIs(props, "subid", 0) &&
+            e.TryGetProperty("Properties", out var props) && NumberIs(props, "id", id) && NumberIs(props, "subid", 0) &&
             props.TryGetProperty("origin", out var origin) &&
-            events.EnumerateArray().Any(m => NumberIs(m, "type", 3) && NumberIs(m, "id", 0x48) && NumberIs(m, "subtype", 0) &&
+            events.EnumerateArray().Any(m => NumberIs(m, "type", 3) && NumberIs(m, "id", id) && NumberIs(m, "subtype", 0) &&
                 m.TryGetProperty("x", out var x) && x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out int left) &&
                 m.TryGetProperty("y", out var y) && y.ValueKind == JsonValueKind.Number && y.TryGetInt32(out int top) &&
                 Position(origin) == new Vector(left, top)));

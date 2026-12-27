@@ -48,6 +48,15 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
         Offset = checkpoint?.ForceBackground ?? default;
         int point = checkpoint?.Point ?? 0;
         var modes = CheckpointModes?.Split(',') ?? [];
+        // Earlier exports end before the controller-selected arena point.
+        // X2 $00:E64E reads selector $10, whose $06:A4BF program sets
+        // $1E99 to $0C. An authored mode still takes precedence.
+        if (point >= modes.Length && checkpoint?.Scroll == 0x10 &&
+            Engine.CurrentGame == Content.OriginalGame.X2 && Engine.CurrentLevelPackage?.NativeControllersEnabled != false)
+        {
+            Mode = BackgroundFollowMode.Hold;
+            return;
+        }
         Mode = point < modes.Length && Enum.TryParse<BackgroundFollowMode>(modes[point], true, out var mode)
             && Enum.IsDefined(mode) && mode != BackgroundFollowMode.Unchanged ? mode : BackgroundFollowMode.Half;
     }

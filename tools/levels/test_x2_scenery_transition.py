@@ -71,6 +71,7 @@ class WireSpongeTransitionTests(unittest.TestCase):
 class OverdriveTransitionTests(unittest.TestCase):
     def setUp(self):
         package = tool.stage_events(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel")
+        self.programs = package
         self.native = json.loads(package["events/native.json"])
         self.rows = json.loads(package["entities/entities.json"])
         self.markers = [r for r in self.rows if r["ClassName"] == "env_background_transition"]
@@ -79,6 +80,24 @@ class OverdriveTransitionTests(unittest.TestCase):
 
     def validate(self):
         tool.validate_marker_order(self.native, self.rows, "X2", 7)
+
+    def test_arena_checkpoint_needs_its_own_held_background(self):
+        driver, = [r for r in self.rows if r["ClassName"] == "env_background_follow"]
+        points = [{"id": i} for i in range(3)]
+        arena = dict(id=3, scroll=0x10)
+
+        def check(records):
+            tool.validate_event_placements("X2", 7, self.native, self.rows, records, None, self.programs)
+
+        check(points)
+        with patch.dict(driver["Properties"], CheckpointModes="Half,Half,Hold,Hold"):
+            check(points + [arena])
+            with self.assertRaisesRegex(ValueError, "checkpoint mode"):
+                check(points)
+            with self.assertRaisesRegex(ValueError, "checkpoint"):
+                check(points + [dict(id=3, scroll=0)])
+        with self.assertRaisesRegex(ValueError, "checkpoint mode"):
+            check(points + [arena])
 
     def test_both_axes_share_one_background_and_keep_their_admission_order(self):
         driver, = [r for r in self.rows if r["ClassName"] == "env_background_follow"]

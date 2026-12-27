@@ -48,6 +48,40 @@ and requests track 2C. The stage 07 boss uses the game manager victory route.
 - [Terrain](X2-OverdriveTerrain.md) covers the arena collision probes.
 - [Presentation](X2-OverdriveAtlas.md) identifies the existing sheet and limitations.
 
+### Arena restart
+
+The [stage 07 selector review](../../parity/native-code/x2/x2-additional-checkpoints-07.md)
+identifies a fourth playable checkpoint. The body writes 3 on the
+`LoadIntro` request after the room admits the encounter. Boarding, flight,
+the first player lock and the stage 12 rematch leave the previous point
+intact. Recording the point leaves the live camera and resources alone.
+The ordinary life reload selects record 3 at $06:AA16. The separate
+bank $00 sequence selects record 4 and is outside this route.
+
+| Reload field | Value |
+| --- | --- |
+| X and camera | (6120,792) and (6056,792) |
+| Camera bounds | X from 6056 through 7680, Y fixed at 792 |
+| Background | (0,256), no force, selector $10 writes Hold through $06:A4BF |
+| Graphics selectors and teleport collision delay | (0,0,2) and 8 |
+
+The exporter counts the type 3, ID $35, subtype 0 body. The type 1
+Ride Chaser shares the ID. Older exports lack the fourth record and
+OBJ 0. The loader requires the supported revision, the original event
+paired with a body at the same origin and matching palette-2 maps for
+OBJ 1 and 9. It keeps authored records and resource sets intact.
+The scenery validator requires the fourth Hold mode on a new export
+and retains the three explicit modes in the original archive.
+
+`X2OstrichArrivalTests.cs` reproduced the missing record in the exporter
+and package, the unchanged point after admission and the incorrect
+Half mode on restart. It checks the selectors, bounds, spawn fields,
+admission and several edited packages. The full death, life decrement,
+fresh encounter and first actionable frame still need a muted Windows
+run alongside the rematch and the pre-admission death.
+
+### Combat
+
 The body receives contacts in its controller update, after movement. The
 previous visibility test admits the body at screen X from -32 through 287
 and Y from -16 through 239 inclusive. The regression checks all 38 entries

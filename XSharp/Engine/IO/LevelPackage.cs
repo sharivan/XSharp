@@ -208,6 +208,14 @@ public sealed partial class LevelPackage
             !resourceIndex.Keys.Any(state => state.ObjectTile == 7) &&
             JsonLevelLoader.HasLegacyAirportBoarding(this))
             resourceIndex.Add(new(7, 0, 1), airportMap);
+
+        // X2/07's arena selects OBJ 0. The original stage export includes
+        // the same palette-2 map at the entry and pre-launch OBJ selectors.
+        if (resourceIndex.TryGetValue(new(1, 0, 2), out var arenaMap) &&
+            resourceIndex.TryGetValue(new(9, 0, 2), out var launchMap) && arenaMap == launchMap &&
+            !resourceIndex.Keys.Any(state => state.ObjectTile == 0) &&
+            JsonLevelLoader.HasLegacyOstrichArena(this))
+            resourceIndex.Add(new(0, 0, 2), arenaMap);
     }
 
     public static LevelPackage Read(string path)

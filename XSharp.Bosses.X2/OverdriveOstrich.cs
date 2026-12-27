@@ -128,6 +128,13 @@ public sealed class OverdriveOstrich : Boss
                 player.Invincible = true;
                 player.StopMoving();
                 break;
+            case Body.Request.LoadIntro:
+                // $08:E74E..E77C waits for the room and checks prior completion
+                // before choosing the arena restart. Keep the live camera and tiles.
+                if (!Rematch && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 7 &&
+                    Engine.Checkpoints.Count > 3)
+                    Engine.RecordRespawnCheckpoint(Engine.Checkpoints[3]);
+                break;
             case Body.Request.FinishStage:
                 EndPlacedIntroduction();
                 NotifyDefeated();
