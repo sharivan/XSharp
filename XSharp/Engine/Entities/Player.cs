@@ -1487,7 +1487,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (PressingLeft && TakingDamageFrameCounter >= 4)
+            if (!UsesX1RecoilScript && PressingLeft && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X < 0)
@@ -1521,7 +1521,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (PressingRight && TakingDamageFrameCounter >= 4)
+            if (!UsesX1RecoilScript && PressingRight && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X > 0)
@@ -2553,7 +2553,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (TakingDamage)
                 {
                     TakingDamageFrameCounter++;
-                    if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter))
+                    if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
+                        X1RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
                 }
                 else
@@ -4548,6 +4549,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
+        Direction recoilWall = X1RecoilWallSide;
         Direction wall = Physics.UseOriginalWallSlideTiming
             ? PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ? Direction.LEFT :
                 PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
@@ -4599,6 +4601,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
         ResolveWorldCeilingPenetration();
+        if (recoilWall != Direction.NONE && TakingDamage)
+        {
+            FinishX1RecoilAtWall(recoilWall);
+            return;
+        }
         if (Physics.UseOriginalWallSlideTiming && WallSliding)
             ResolveWallSlideFloorSnap();
         RememberGodRecoveryGround();

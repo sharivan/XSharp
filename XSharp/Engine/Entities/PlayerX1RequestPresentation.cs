@@ -166,6 +166,20 @@ public partial class Player
             x1RequestImage = air?.Image;
             x1MovementRequestTicks = air?.Ticks;
         }
+        else if (TakingDamage && next == PlayerState.WALL_SLIDE && X1RecoilPresentation is { } recoil)
+        {
+            // $81:86CB advances the recoil script before the slide request.
+            x1RecoilEntry = recoil;
+            x1RequestImage = recoil.Image;
+            x1MovementRequestTicks = recoil.Ticks;
+        }
+        else if (WallSliding && next == PlayerState.FALL)
+        {
+            // $81:88D3 requests fall after advancing the wall script.
+            int age = wallSlideFrameCounter + 1;
+            x1RequestImage = WallSlideCell(age).Image;
+            x1MovementRequestTicks = WallSlideTicks(age);
+        }
         else if (TakingDamage && next == PlayerState.STAND && startedRecoilProtection && UsesX1RecoilScript)
         {
             // $81:86A3 exits on the first tick of the terminal cell.
@@ -271,6 +285,8 @@ public partial class Player
             if (Shooting && image is 0 or 1 or 2 or 0x1E or 0x1F or 0x51)
                 image = shotFrameCounter < 3 ? (byte)0x31 : (byte)0x32;
 
+            if (WallSliding && image is >= 0x33 and <= 0x35 && x1RecoilEntry is { } recoil)
+                return new(image, recoil.Sequence, recoil.Index);
             return RequestPose(image);
         }
     }

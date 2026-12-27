@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -141,6 +142,17 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
         probe = (Direction == Direction.RIGHT ? -x : x, y);
         SetOriginalAnimation(Kind);
     }
+    // $83:ACCB calls $84:9B03 before the terrain probe and movement,
+    // including the first overlap. Enemy.OnTouching handles later visits.
+    protected override void OnStartTouch(Entity entity)
+    {
+        if (Engine.UpdatePlayerPhysicsBeforeActors && Visible && ContactDamage > 0 &&
+            entity is Player { Physics: StrictMegaManXPhysicsProfile, MountedVehicle: null,
+                NoClip: false, PlayerSpawning: false } player)
+            OnContactDamage(player);
+        base.OnStartTouch(entity);
+    }
+
     protected override void ThinkOriginalControl()
     {
         if (impact)
