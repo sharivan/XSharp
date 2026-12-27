@@ -213,14 +213,20 @@ public sealed class PaletteAnimation : LogicalEntity
             return;
         }
         var player = Engine.Player;
-        var point = GateByCamera ? Engine.Camera.LeftTop : player?.Origin ?? Vector.NULL_VECTOR;
-        if (HorizontalOnly && clock.Started && RequireLivingPlayer && (player is not { Alive: true } || player.Health <= 0))
+        // The original $33 gate sees a living checkpoint record before X's
+        // first dispatch. Sandbox creates X early but positions him at teleport.
+        bool waitingForSpawn = SpawnOnCameraColumn && !UseControllerSlot &&
+            player is { Alive: false, Dead: false } && Engine.ReadyHUD is { Alive: true };
+        bool lifeGate = !RequireLivingPlayer || waitingForSpawn || player is { Alive: true } && player.Health > 0;
+        var point = GateByCamera ? Engine.Camera.LeftTop :
+            waitingForSpawn ? Engine.PlayerSpawnOrigin : player?.Origin ?? Vector.NULL_VECTOR;
+        if (HorizontalOnly && clock.Started && !lifeGate)
             return;
         var retirementLeft = PresenceBounds != Box.EMPTY_BOX ? PresenceBounds.Left : ActivationBounds.Left;
         if (clock.Started && RetireBeforeLeftBoundary && point.X < retirementLeft) { RetireForProximity(); return; }
         bool inside = point.X >= ActivationBounds.Left && point.X < ActivationBounds.Right &&
             (GateByCamera || HorizontalOnly || point.Y >= ActivationBounds.Top && point.Y < ActivationBounds.Bottom);
-        bool running = inside && (!RequireLivingPlayer || player is { Alive: true } && player.Health > 0);
+        bool running = inside && lifeGate;
         bool initializing = !clock.Started;
         bool changed = clock.Advance(data, initializing && InitializeImmediately || running);
         if (initializing && clock.Started && AdvanceOnInitialization && running)

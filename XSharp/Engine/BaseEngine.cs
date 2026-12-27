@@ -2385,11 +2385,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Demo.AdvanceX3PauseReturn(Player, keys))
             return false;
 
-        // READY holds the world. The two teleport dispatches advance X1's
-        // logic phase even though ordinary controllers have not started yet.
+        // READY holds ordinary controllers. Small effects already run.
         if (Demo.Opening is { } opening)
         {
             highwayLight?.AdvanceOpening(opening);
+            AdvanceX1OpeningPalettes(opening.Remaining);
             return false;
         }
         if (Demo.X2Opening is { } second)
@@ -2411,7 +2411,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 AdvanceX3OpeningEffects();
             }
             else if (Demo.ImportingX2Ready) AdvanceX2OpeningClock();
-            else Player.AdvanceImportedTeleportClock();
+            else
+            {
+                Player.AdvanceImportedTeleportClock();
+                AdvanceX1OpeningPalettes(Demo.ReadyRemaining);
+            }
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
         {
@@ -2771,23 +2775,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             throw new InvalidOperationException("Configure a game manager or XSHARP_LEVEL_PACKAGE with an imported level asset.");
     }
 
+    internal Vector PlayerSpawnOrigin => romLoaded ? mmx.CharacterPos :
+        CurrentCheckpoint?.CharacterPos ?? customLevel?.Spawn ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
+
     public void SpawnPlayer()
     {
-        Vector spawnPos;
-        Vector cameraPos;
-
-        if (romLoaded)
-        {
-            spawnPos = mmx.CharacterPos;
-            cameraPos = mmx.CameraPos;
-        }
-        else
-        {
-            spawnPos = CurrentCheckpoint?.CharacterPos ?? customLevel?.Spawn ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
-            cameraPos = CurrentCheckpoint?.CameraPos ?? customLevel?.Camera ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
-        }
-
-        Camera.LeftTop = cameraPos;
+        var spawnPos = PlayerSpawnOrigin;
+        Camera.LeftTop = romLoaded ? mmx.CameraPos :
+            CurrentCheckpoint?.CameraPos ?? customLevel?.Camera ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
 
         // All three native games use checkpoint telDwn to pass through overhead terrain.
         // X2 $08:A60A/$08:C31D and X3 $04:9216/$04:B58A test the +64 countdown.

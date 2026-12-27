@@ -24,6 +24,13 @@ public abstract partial class BaseEngine
         }
     }
 
+    internal void AdvanceX1OpeningPalettes(int remaining)
+    {
+        // $80:9A53 dispatches $82:FA44 starting one visit after allocation.
+        if (remaining < StageReadySequence.Allocated)
+            AdvanceOpeningPalettes(includeControllers: false);
+    }
+
     private void AdvanceOpeningPalettes(bool includeControllers = true)
     {
         foreach (var actor in Entities.OfType<PaletteAnimation>())

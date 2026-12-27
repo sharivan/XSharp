@@ -80,6 +80,10 @@ public class X2VolcanoAnimation : Entity
     protected override void OnThink()
     {
         base.OnThink();
+        // $00:98B7 only dispatches the small effects. This tile transfer
+        // belongs to the enemy pass at $00:98FF, even without slot limits.
+        if (Engine.Player is { Alive: false, Dead: false, State: PlayerState.NONE })
+            return;
         if (Phase == TransferPhase.Pending)
         {
             // $01:ACC4 compares the full identity, including pending and
