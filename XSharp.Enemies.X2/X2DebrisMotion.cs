@@ -150,6 +150,35 @@ internal sealed class X2DebrisMotion
         Animation.Set((byte) (20 + subtype - 0x38));
     }
 
+    // Effect $37 uses the second directory, $06:ED48..ED6B. The same
+    // subtype numbers in the first directory select unrelated graphics.
+    internal void InitializeCrystal(Vector origin, byte subtype, Func<ushort> draw)
+    {
+        if (subtype is < 0x85 or > 0x8D) throw new ArgumentOutOfRangeException(nameof(subtype));
+        Origin = origin;
+        Counter = 0;
+        VelocityX = Horizontal[(draw() & 14) >> 1];
+        VelocityY = Vertical[(draw() & 14) >> 1];
+        Animation = subtype <= 0x88 ? new CrystalDebrisAnimation() : new QuartzAnimation();
+        Animation.Set((byte)(subtype - (subtype <= 0x88 ? 0x84 : 0x83)));
+    }
+
+    [Serializable]
+    private sealed class CrystalDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Parts = Enumerable.Range(1, 4)
+            .Select(i => new X2AnimationScript((ushort)(0xF3B2 + 5 * i), [new(1, 0x80, (byte)i)], 0)).ToArray();
+        protected override X2AnimationScript Script(byte id) => Parts[id - 1];
+    }
+
+    internal bool ReflectFromFloor(ushort floor)
+    {
+        if (floor == 0 || floor >= (ushort)Origin.Y.Floor()) return false;
+        Origin += (0, floor - Origin.Y.Floor());
+        VelocityY = (short)(unchecked((ushort)-VelocityY) >> 1);
+        return true;
+    }
+
     internal void InitializeSeaCanthller(Vector origin, byte subtype, Vector parentVelocity)
     {
         if (subtype is < 0x64 or > 0x66)

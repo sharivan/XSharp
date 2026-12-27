@@ -246,6 +246,7 @@
     <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
+    <StageEffectGame Include="CrystalBlock;MagnaQuartz" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />

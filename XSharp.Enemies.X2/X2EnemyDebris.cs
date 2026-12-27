@@ -24,6 +24,15 @@ public sealed class X2EnemyDebris : Sprite
         nativeSlot = slot;
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool fromQuartz;
+    internal void ConfigureQuartz(byte subtype)
+    {
+        // $37/$8B..8D overlap other actors' selectors in the first directory.
+        fromQuartz = true;
+        fragmentSubtype = subtype;
+        SpriteSheetName = PaletteName = subtype < 0x8C ? MagnaQuartz.SheetName : MagnaQuartz.Chips;
+    }
+
     private byte fragmentSubtype;
     public override byte? OriginalObjectPalette => fragmentSubtype is >= 0x60 and <= 0x63 ? (byte)6 : base.OriginalObjectPalette;
     public byte FragmentSubtype
@@ -39,6 +48,7 @@ public sealed class X2EnemyDebris : Sprite
                 >= 0x38 and <= 0x40 => (RideroidG.Data.Key, RideroidG.Data.Key),
                 >= 0x60 and <= 0x63 => (X2LavaVent.Sheet, null),
                 >= 0x64 and <= 0x66 => (SeaCanthller.Data.Key, SeaCanthller.Data.Key),
+                >= 0x85 and <= 0x88 => (CrystalBlock.SheetName, CrystalBlock.SheetName),
                 >= 0x94 and <= 0x99 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
@@ -80,6 +90,8 @@ public sealed class X2EnemyDebris : Sprite
         DefaultDirection = Direction.LEFT;
         if (FragmentSubtype is >= 0x60 and <= 0x63)
             motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
+        if (fromQuartz || FragmentSubtype is >= 0x85 and <= 0x88)
+            motion.InitializeCrystal(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         SyncMotion();
     }
 
@@ -98,6 +110,12 @@ public sealed class X2EnemyDebris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
+        if (FragmentSubtype is >= 0x85 and <= 0x88 && nativeSlot.Address != 0)
+        {
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+            if (motion.ReflectFromFloor(pool.ReadRetainedWord(Index, 0x0C)))
+                pool.WriteRetainedWord(Index, 0x0C, 0);
+        }
         int gravity = FragmentSubtype is >= 0x64 and <= 0x66 ? 8 : 48;
         if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity))
         {

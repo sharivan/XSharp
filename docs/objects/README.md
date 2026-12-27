@@ -161,7 +161,7 @@ assistance for the opening. Neither establishes an unassisted traversal.
   The enemy tests cover Rideroid G. A playable Rabbit is still pending.
 - X2 `1C` drives the [Wire Sponge background and five moving supports](../levels/x2-event-review.md#moving-background-and-platforms-type-3-actor-1c).
   The optional enemy module handles the six invisible actors. The map supplies the art.
-- Ice Block `40` and Crystal Block `51` need their own controllers.
+- Ice Block `40` needs its own controller. [Crystal Block `51`](../enemies/native/review/X2-CrystalBlock.md) handles the four falling and sliding routes.
   The [breakable block review](../parity/x2-spin-wheel/drillable-blocks.md#family-audit)
   distinguishes them from the drilling targets `64` and `66`.
 

@@ -357,6 +357,30 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "CrystalBlock" || Game == "MagnaQuartz")
+            {
+                // Stage 06 set 04. Both scatter programs write contiguous
+                // pages. The second Quartz palette colors the smaller fragments.
+                bool block = Game == "CrystalBlock";
+                int row = block ? 0x2AB9EB : 0x2AB9F7;
+                int key = rom[offset(row)];
+                int entry = 0x06FA01 + 5 * key;
+                int selector = word(row + 3);
+                if (key != (block ? 0x92 : 0x70) || word(row + 1) != (block ? 0x0500 : 0x1B00) ||
+                    selector != (block ? 0x14C : 0x11A) || word(entry + 3) != (block ? 1504 : 2112))
+                    throw new InvalidDataException("Unexpected Crystal Snail object transfer.");
+                int colors = 0x060000 | word(0x06817A + selector);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), block ? 32 : 64);
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * (block ? 0x8B : 0x63));
+                for (int i = 0; i < (block ? 5 : 25); i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
             else if (Game == "ChopRegisterGeometry")
             {
                 // Cx4 command 08, directory entry zero. Match the normalized
@@ -524,6 +548,8 @@
                 : Game == "RaiderWave" ? "C67FD4646EFB10FAFC6E1275CBCE7EE7419A28551EC471B18723DF72003A46F0"
                 : Game == "RaiderKiller" ? "F312043B8D27C51D6437D86946057183FADA69DD5AE20C1250B60BE0A4900952"
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
+                : Game == "CrystalBlock" ? "FAA341FD65E4E6AD5D2E85960B2C3E69874ABA6C22C64A6655E7A3CC5AA085C1"
+                : Game == "MagnaQuartz" ? "6D83EB3AD534EAD08CC26A75978CF9BA9DD138EAEFA0F493240ECABDFC6327D0"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
                 : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
@@ -560,6 +586,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CrystalBlock;MagnaQuartz" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />

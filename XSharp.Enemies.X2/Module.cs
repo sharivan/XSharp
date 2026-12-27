@@ -19,6 +19,8 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.RegisterSubtype(OriginalGame.X2, 0x1C, 0, GreenhousePlatform.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x2E, 0, X2LavaRise.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x58, 1, Tubamail.PlaceDescending);
+        registry.Register(OriginalGame.X2, 0x51, CrystalBlock.Create, typeof(CrystalBlock));
+        registry.Register(OriginalGame.X2, 0x53, MagnaQuartz.Create, typeof(MagnaQuartz));
         registry.Register(OriginalGame.X2, 0x54, BleckerFloor.Create, typeof(BleckerFloor));
         registry.Register(OriginalGame.X2, 0x55, BleckerSpotlight.Create, typeof(BleckerSpotlight));
         registry.RegisterCameraEnemyAdmission(OriginalGame.X2, X2ActorDispatcher.AdmitCameraEnemy,
