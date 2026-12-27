@@ -14,6 +14,7 @@ namespace XSharp.Engine.Entities.Logical;
 /// just RTS at $80:F364 (USA) or $80:F34E (Rev 1). No pickup, collision,
 /// offscreen release or event rearm follows the common slot update.
 /// </summary>
+[Entity]
 internal sealed class X1StageSlotMarker : Entity, IX1StageObject
 {
     public X1StageSlotMarker() { }

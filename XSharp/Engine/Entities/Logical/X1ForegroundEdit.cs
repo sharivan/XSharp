@@ -7,6 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Logical;
 
 /// <summary>A relative foreground edit owns a type-2 slot for two controller visits.</summary>
+[Entity]
 public sealed class X1ForegroundEdit : LogicalEntity, IMovieActorState
 {
     [XSharp.Serialization.Serializable]
