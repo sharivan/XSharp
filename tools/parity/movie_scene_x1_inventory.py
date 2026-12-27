@@ -18,10 +18,13 @@ BANKS = (
 GATE = {'shot': 0x1F13, 'auxiliary': 0x1F13, 'child': 0x1F14,
         'enemy': 0x1F15, 'vehicle': 0x1F15, 'item': 0x1F16,
         'effect': 0x1F17, 'event': 0x1F18}
-ENEMIES = {0x16: 'HoverPlatform', 0x17: 'TurnCannon', 0x3D: 'BoomerKuwangerElevator'}
+ENEMIES = {0x16: 'HoverPlatform', 0x17: 'TurnCannon', 0x36: 'Jamminger', 0x3D: 'BoomerKuwangerElevator'}
+BUSTERS = {0: 'BusterLemon', 1: 'BusterSemiCharged'}
+AMMO = ('BigAmmoRecover', 'SmallAmmoRecover')
 EFFECTS = {(0x31, 0): 'X1DashDust', (0x0B, 1): 'DashFlash',
-           (0x10, 14): 'WallKickFlash', (9, 0): 'SmallSmoke'}
-SPATIAL = set(ENEMIES.values()) | set(EFFECTS.values()) | {'HeartTank', 'DiagonalShot'}
+           (0x10, 14): 'WallKickFlash', (9, 0): 'SmallSmoke',
+           (2, 5): 'X1SmallExplosionEffect', (9, 1): 'X1LemonImpact'}
+SPATIAL = {*ENEMIES.values(), *EFFECTS.values(), *BUSTERS.values(), *AMMO, 'HeartTank', 'DiagonalShot'}
 
 
 def _position(slot):
@@ -37,6 +40,12 @@ def _family(pool, code, parameter):
     # smoke can also be created by other owners, including Lift Cannon.
     if pool == 'enemy':
         return ENEMIES.get(code)
+    if pool == 'shot' and parameter == 0:
+        return BUSTERS.get(code)
+    if pool == 'auxiliary' and code == 1:
+        return 'ChargingEffect'
+    if pool == 'item' and code == 1:
+        return 'SmallAmmoRecover' if parameter & 127 else 'BigAmmoRecover'
     if pool == 'item' and code == 0x0B:
         return 'HeartTank'
     if pool == 'child' and code == 0x27:
@@ -46,6 +55,8 @@ def _family(pool, code, parameter):
     if pool == 'event':
         if code == 0:
             return 'CameraLock'
+        if code == 0x11:
+            return 'HighwayLight'
         if 0x15 <= code <= 0x1A:
             return 'ResourceSplitter'
     return None
@@ -101,11 +112,29 @@ def _actor(memory, address, pool, slot):
     if not kind:
         return row
 
+    if kind == 'HighwayLight':
+        # x1-event-11. Phase zero is ordinary play, phase one the death
+        # fade. $82:FD4D..FD83 use scratch words in place of coordinates.
+        row.update(pending=False, level=slot[4], left=word(slot, 5), gap=word(slot, 7), wait=slot[9])
+        return row
+    if kind == 'ChargingEffect':
+        # $81:A209 copies the player pixel words before terrain pushout.
+        # Preserve the unused fraction bytes as storage, never as position.
+        if phase == 1:
+            row.update(position=[word(slot, k, True) << 16 for k in (5, 8)],
+                       fractions=[slot[4], slot[7]], drawBit=bool(slot[14] & 128),
+                       direction=4 if slot[17] & 64 else 1, stage=slot[22]-0x6E if 0x6F <= slot[22] <= 0x71 else None)
+        elif phase != 0:
+            row.update(pending=None, sleeping=None)
+            return row
     if kind in SPATIAL:
         row.update(position=_position(slot), drawBit=bool(slot[14] & 128))
     # $80:DD8F writes a placement pointer only during camera admission.
     # Mounted guns, projectiles and effects reuse slots without that store.
-    if pool in ('item', 'event', 'enemy') and not (kind == 'TurnCannon' and parameter & 128):
+    # x1-pool-f336-01. A dropped item may still contain an aligned
+    # placement pointer left over from a previously admitted collectible.
+    if (pool in ('item', 'event', 'enemy') and not (kind == 'TurnCannon' and parameter & 128)
+            and not (kind in AMMO and not parameter & 128)):
         pointer = word(slot, 12)
         row.update(placementPointer=pointer, placementIndex=_placement_index(pointer))
 
@@ -124,11 +153,34 @@ def _actor(memory, address, pool, slot):
 
     # The platform, projectile and heart admissions retain motion before
     # initialization. See run_x1_validated_replay and x1-actor-16/17.
-    if kind in ('HoverPlatform', 'DiagonalShot', 'HeartTank'):
+    if kind in ('HoverPlatform', 'DiagonalShot', 'HeartTank', *AMMO):
         row['velocity'] = _velocity(slot)
     if not phase:
         return row
-    if kind == 'BoomerKuwangerElevator':
+    if kind == 'Jamminger':
+        # x1-actor-36, $83:DD67..DF7E. Slowdown reads the axis bytes in
+        # reverse order. The contact latch belongs to the following update.
+        row.update(subphase=action, velocity=_velocity(slot), health=(slot[39] & 127) << 16,
+                   counter=slot[52], pendingContact=bool(slot[53]), homeX=word(slot, 55))
+        if phase == 4:
+            row.update(quadrant=slot[54], slowdownHorizontal=slot[31], slowdownUpward=slot[30])
+    elif kind in BUSTERS.values():
+        # x1-pool-f6a5-00/01. The +3C offset is already in bytes.
+        row.update(velocity=_velocity(slot), direction=4 if slot[17] & 64 else 1,
+                   scanExclusion=slot[48], gunPose=slot[60])
+        if code == 1:
+            row.update(action=action, step=step)
+    elif kind in AMMO:
+        row.update(action=action, step=step, placed=bool(parameter & 128), timer=slot[38], contact=slot[43])
+        if action == 6:
+            row['remainingPoints'] = slot[39]
+        elif action == 4:
+            row['blinkCounter'] = slot[39]
+    elif kind == 'X1LemonImpact':
+        # $84:A53F writes this just before releasing the shot. The old
+        # address cannot prove the identity of any current occupant.
+        row['sourceShot'] = word(slot, 26)
+    elif kind == 'BoomerKuwangerElevator':
         # $87:ADFE -> $82:806E. The gate performs unsigned 16-bit arithmetic.
         # A sleeping elevator keeps its contact scratch and draw history.
         dx = (word(slot, 5) - word(memory, 0x1E4D) + 64) & 65535
@@ -162,7 +214,8 @@ def _actor(memory, address, pool, slot):
             row.update(interval=slot[38], grants=slot[39])
     elif kind == 'X1DashDust':
         row['verticalVelocity'] = _velocity(slot)[1]
-    if kind in EFFECTS.values() or kind in ('HeartTank', 'TurnCannon'):
+    if (kind in EFFECTS.values() or kind in BUSTERS.values()
+            or kind in ('HeartTank', 'TurnCannon', 'Jamminger', 'ChargingEffect', *AMMO)):
         row.update(image=slot[23] & 127, imageTimer=slot[19], animationCursor=word(slot, 20),
                    animationTable=slot[22], animationFlags=slot[15])
     return row

@@ -34,23 +34,24 @@ public partial class Player
     // The following controller initializes its own image on the next update.
     private byte? horizontalDashRequestPose;
 
+    // Keep the original names in named snapshots of the X2 controller.
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2HeldDashTicks;
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2PostDashAge;
 
-    // $2F:A614/A62A advance through durations 2,1,1 and repeat the
+    // X1 $AF:A4BB/A4D1 and X2 $2F:A614/A62A advance 2,1,1 and repeat the
     // final two-tick cell. $08:B76F and $B93F retain +$13 on row changes.
-    private byte? X2ActiveDashTicks => Physics is MegaManX2PhysicsProfile && Dashing &&
+    private byte? ActiveDashTicks => Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && Dashing &&
         dashFrameCounter > 0 ? (byte)(dashFrameCounter >= 4 && (dashFrameCounter & 1) == 0 ? 2 : 1) : null;
 
-    private byte? X2GroundDashTicks(byte pose)
+    private byte? GroundDashTicks(byte pose)
     {
-        if (Physics is not MegaManX2PhysicsProfile || !Physics.UseOriginalDashStopTiming ||
+        if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) || !Physics.UseOriginalDashStopTiming ||
             armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
             return null;
         if (pose != 46)
-            return horizontalDashRequestPose.HasValue ? x2HeldDashTicks : X2ActiveDashTicks;
+            return horizontalDashRequestPose.HasValue ? x2HeldDashTicks : ActiveDashTicks;
 
-        // $2F:A622/A638 hold the same image for two then six ticks.
+        // $AF:A4C9 and $2F:A622/A638 hold the same image for two then six ticks.
         return x2PostDashAge switch
         {
             0 => 2,
@@ -60,8 +61,15 @@ public partial class Player
         };
     }
 
-    private void AdvanceX2DashStopClock(bool wasShooting)
+    private void AdvanceDashStopClock(bool wasShooting)
     {
+        // X1 $81:89E0 keeps the outgoing stop cell. Its firing rebind
+        // has not been verified, so leave that countdown unavailable.
+        if (Physics is StrictMegaManXPhysicsProfile && (wasShooting || Shooting))
+        {
+            x2PostDashAge = null;
+            return;
+        }
         // $08:9D9B binds the stop row. $B79A restarts it on accepted fire.
         // $9DB8, $9DC1 and $9DCA request a new action before $B957.
         if (dashFrameCounter == 1 || Shooting && shotFrameCounter <= 1)
@@ -98,7 +106,7 @@ public partial class Player
                 44 => Shooting ? "ShootDashing" : "Dashing",
                 _ => Shooting ? "ShootPreDashing" : "PreDashing"
             };
-            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, X2GroundDashTicks(pose.Value));
+            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, GroundDashTicks(pose.Value));
         }
     }
 

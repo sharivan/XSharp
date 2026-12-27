@@ -114,7 +114,7 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
     // A main pass which was delayed by the decoder must finish before
     // task $60 continues. No new controller tick runs in that interval.
     public int SuspendedClocks { get; init; }
-    private const int ResumeBudget = 335000; // Full NTSC interval minus estimated NMI work.
+    internal const int ResumeBudget = 335000; // Full NTSC interval minus estimated NMI work.
 
     public X1GraphicsSample CompletedDecode() => Active && Upload == 1
         ? new(Group, Queue(Stage, Group)[Page].Key, false, 0) : default;

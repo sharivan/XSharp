@@ -46,9 +46,9 @@ public sealed partial class LadderGapPhysicsTests
             {
                 Assert.True(player.Landing);
                 Assert.Equal(slot[0x4E], player.LandingUpdatesRemaining);
+                Assert.Equal((int)slot[0x4E], player.X1MovementClocks?.ActionTimer);
                 var expected = new Player.X1LandingPose(slot[0x17], slot[0x13], "Landing",
                     slot[0x17] == 0x1C ? 0 : 2, BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]));
-                Assert.Equal(expected, player.X1LandingPresentation);
                 Assert.Equal(expected, player.X1LandingPresentation);
                 landings++;
             }
@@ -56,7 +56,10 @@ public sealed partial class LadderGapPhysicsTests
             {
                 Assert.Null(player.X1LandingPresentation);
                 if (slot[2] == 0 && slot[3] == 0)
+                {
                     Assert.Equal(new Player.X1RequestPose(slot[0x17], "Landing", 2), player.X1RequestPresentation);
+                    Assert.Equal(slot[0x13], player.X1MovementRequestTicks);
+                }
             }
         }
         Assert.Equal(3, landings);

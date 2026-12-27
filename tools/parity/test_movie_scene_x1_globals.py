@@ -114,3 +114,72 @@ class X1GlobalTests(unittest.TestCase):
         observed = self.observe()
         self.assertIn('chargeClock', observed)
         self.assertFalse(any(name.startswith('x1Charge') for name in observed))
+
+    def test_x1_facing_uses_the_applied_bit_and_shooting_is_independent_of_charged_ownership(self):
+        self.charge()
+        state = self.row['player']['state']
+        state['direction'] = 4
+        state['player'].update(shooting=True, chargedBusterActive=False)
+        self.data[0xBA8+2] = 4
+        self.data[0xBA8+0x11] = 0x62
+        self.data[0xBA8+0x69] = 0
+        self.data[0xBA8+0x50] = 0
+        self.data[0xBA8+0x6F] = 0
+        self.data[0xBA8+0x7D] = 0
+        result = self.observe()
+        self.assertEqual(result['x1Facing'], (4, 4))
+        self.assertEqual(result['x1BusterShooting'], (True, True))
+        self.assertEqual(result['x1ChargedBusterActive'], (False, False))
+        self.data[0xBA8+0x11] ^= 0x40
+        self.data[0xBA8+0x6F] = 0x22
+        self.data[0xBA8+0x7D] = 2
+        result = self.observe()
+        self.assertEqual(result['x1Facing'], (1, 4))
+        self.assertEqual(result['x1BusterShooting'], (False, True))
+        self.assertEqual(result['x1ChargedBusterActive'], (True, False))
+
+    def test_x1_firing_observations_require_a_known_row_and_supported_weapon(self):
+        self.charge()
+        state = self.row['player']['state']
+        state['direction'] = 1
+        state['player'].update(shooting=False, chargedBusterActive=True)
+        self.data[0xBA8+0x6F] = 1
+        self.assertNotIn('x1BusterShooting', self.observe())
+        self.data[0xBA8+0x6F] = 0
+        self.data[0xBA8+0x33] = 2
+        result = self.observe()
+        self.assertIn('x1Facing', result)
+        self.assertNotIn('x1BusterShooting', result)
+        self.assertNotIn('x1ChargedBusterActive', result)
+        self.data[0xBA8+0x33] = 0
+        self.data[0xBA8+2] = 0x2C
+        result = self.observe()
+        self.assertNotIn('x1Facing', result)
+        self.assertNotIn('x1BusterShooting', result)
+        self.data[0xBA8+2] = 0
+        state['player']['shooting'] = 1
+        with self.assertRaises(ValueError):
+            self.observe()
+        state['player']['shooting'] = True
+        state['direction'] = False
+        with self.assertRaises(ValueError):
+            self.observe()
+
+    def test_x1_task_clock_uses_its_own_byte_and_never_derives_a_phase_from_input(self):
+        self.row['other']['globals'] = dict(logicCounter=68, taskCounter=255, brightness=15,
+                                             healthCapacity=0, inventory=None, chargeMapped=False)
+        self.data[0xB9B], self.data[0xB9C] = 255, 68
+        self.data[0x9CB] = 77
+        self.assertEqual(self.observe()['taskCounter'], (255, 255))
+        self.data[0xB9B] = 0
+        self.assertEqual(self.observe()['taskCounter'], (0, 255))
+        self.row['other']['globals']['taskCounter'] = 0
+        result = self.observe()
+        self.assertEqual(result['taskCounter'], (0, 0))
+        self.assertEqual(result['logicCounter'], (68, 68))
+        self.row['other']['level']['game'] = 'X2'
+        with self.assertRaises(ValueError):
+            self.observe('x2')
+        self.row['other']['level']['game'] = 'X1'
+        self.row['other']['globals']['taskCounter'] = None
+        self.assertIsNone(self.observe().get('taskCounter', (None, None))[1])

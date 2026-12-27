@@ -2326,6 +2326,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // gameplay clock and RNG only advance at the next full stage update.
         if (PendingX1MainTask || pendingMusic != null || missedDispatches != 0)
             return AdvanceX1Transfer();
+        // A new X1 task scan precedes READY and gameplay admission.
+        Demo.AdvanceX1TaskClock();
         AdvanceNativePauseMusic();
 
         // READY holds the world. The two teleport dispatches advance X1's

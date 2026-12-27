@@ -66,10 +66,12 @@ public partial class Player
         // A checkpoint can begin after the teleport has requested idle
         // but before the idle script replaces its terminal landing cell.
         x1RequestImage = null;
+        x1MovementRequestTicks = null;
         if (slot[2] == 0 && slot[3] == 0 && slot[0x13] == 0xFF && slot[0x17] == 0x3E &&
             BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]) == 0xA35C)
         {
             x1RequestImage = slot[0x17];
+            x1MovementRequestTicks = slot[0x13];
             return;
         }
         bool held = slot[2] == 0x1E && slot[3] == 4;

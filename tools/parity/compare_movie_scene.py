@@ -23,9 +23,12 @@ BUTTONS = dict(zip(('Left', 'Up', 'Right', 'Down', 'Y', 'B', 'A', 'X', 'L', 'R',
 DEFAULT_KEY = 'LogKey:#Reset|Power|#P1 Up|P1 Down|P1 Left|P1 Right|P1 Select|P1 Start|P1 Y|P1 B|P1 X|P1 A|P1 L|P1 R|'
 # Reviewed controller families only. Substates and actor-specific transitions are separate domains.
 FAMILIES = {0: ('STAND',), 2: ('PRE_WALK',), 4: ('WALK',), 6: ('JUMP', 'GOING_UP'), 8: ('FALL',)}
-X1 = {**FAMILIES, 10: ('LAND',), 14: ('TAKING_DAMAGE',)}
 X23 = {**FAMILIES, 0x10: ('WALL_JUMP',), 0x12: ('WALL_SLIDE',),
        0x14: ('PRE_DASH', 'DASH'), 0x20: ('POST_DASH',)}
+# The X1 wall and dash records share these states. Only the reviewed
+# climbing and moving ladder actions are projected from X1.
+X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
+      0x26: ('TOP_LADDER_CLIMB',), 0x2A: ('LADDER',)}
 # X2-specific landing, ladder and teleport families are also used by the
 # CSV-only reader. See physics-ladders.md, physics-top-ladder-descent.md
 # and LevelAnimationSmoke.RunX2Opening.
@@ -125,7 +128,7 @@ def open_binary(path):
 # Player.cs builds these atlas rows. Each entry holds the exclusive frame
 # limit, atlas cell and X2 sprite-00 image ($2F:A464/A46C/A477/A482).
 # Require both the sequence and its actual cell to identify the reviewed sheet.
-X2_LADDER_ROWS = {
+LADDER_ROWS = {
     'PreLadderClimbing': ((8, 89, 67),),
     'LadderMoving': ((8, 90, 71), (11, 91, 70), (14, 92, 69), (22, 93, 68), (25, 94, 69), (28, 95, 70)),
     'TopLadderClimbing': ((4, 97, 72), (8, 98, 73)),
@@ -133,12 +136,12 @@ X2_LADDER_ROWS = {
 }
 
 
-def x2_ladder_pose(animation, player):
+def ladder_pose(animation, player):
     sequence = animation['sequence']
     frame = animation.get('frame')
     if type(frame) is not int or frame < 0 or type(animation.get('cell')) is not int:
         return None, None
-    for end, cell, image in X2_LADDER_ROWS[sequence]:
+    for end, cell, image in LADDER_ROWS[sequence]:
         if frame >= end:
             continue
         if animation.get('cell') != cell:
@@ -160,23 +163,26 @@ def x2_ladder_pose(animation, player):
 def managed_pose(actor, game):
     """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
     x = actor['state']['player']
+    clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
     if x.get('armorImage') is not None:
         arm = x.get('arm', {})
         return x['armorImage'], arm.get('remaining') if arm.get('active') else None
     if x.get('dashImage') is not None:
-        return x['dashImage'], x.get('dashTicks') if game == 'x2' else None
+        return x['dashImage'], clocks.get('dashTicks')
     for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
     animation = actor.get('animation') or {}
     sequence = animation.get('sequence')
-    if game == 'x2' and sequence in X2_LADDER_ROWS:
-        return x2_ladder_pose(animation, x)
+    # X1 $AF:A329 and $AF:A313 use the same atlas rows and durations.
+    if game == 'x2' and sequence in LADDER_ROWS or (
+            game == 'x1' and 'ladderTicks' in clocks and sequence in ('LadderMoving', 'TopLadderClimbing')):
+        return ladder_pose(animation, clocks)
     walk = (0, 1, 3, 6, 9, 12, 14, 16, 19, 22)
     if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
         return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
     if sequence == 'PreWalking':
-        return 0x51, x.get('preWalkTicks') if game == 'x2' else None
+        return 0x51, clocks.get('preWalkTicks')
     # X2 $2F:A4D1..A4F2 and X3 $3F:CEBD use twelve idle cells.
     # The final X2 loop marker follows the twelfth entry at $2F:A4F5.
     if sequence == 'Stand' and game in ('x2', 'x3'):
@@ -203,11 +209,51 @@ def raw_position(data, address):
     return [int.from_bytes(data[address+k:address+k+3], 'little') << 8 for k in (4, 7)]
 
 
+X1_TIMERS = {'actionTimer': 0x4E, 'walkingResume': 0x4F, 'dashTimer': 0x52, 'slideTimer': 0x77}
+
+
+def x1_timer_fields(slot, controller):
+    """Compare the managed controller clocks directly with their saved bytes."""
+    timers = (controller.get('x1') or {}).get('timers')
+    if timers is None:
+        return {}
+    require(isinstance(timers, dict), 'Invalid X1 movement timers')
+    observed = {}
+    for name, offset in X1_TIMERS.items():
+        value = timers.get(name)
+        if value is None:
+            continue
+        require(type(value) is int and 0 <= value <= 255, f'Invalid X1 movement timer {name}')
+        observed['x1' + name[0].upper() + name[1:]] = (slot[offset], value)
+    return observed
+
+
+def x1_controller_fields(state, substate, controller, dispatch=None, saved=None):
+    """X1 $84:9F85 saves the current action while the tank suspends the six pools."""
+    family = X1.get(state)
+    hold = (controller.get('x1') or {}).get('heartHold')
+    require(hold is None or type(hold) is bool, 'Invalid heart tank hold')
+    # $81:EAD3 and $81:EB62. $18 alone also occurs outside pickups.
+    # An older trace without the independent engine flag cannot identify this hold.
+    suspended = state == 0x18 and substate == 2 and dispatch == bytes([1]) * 6
+    if suspended and hold is not None:
+        family = ('HEART_HOLD',)
+    observed = controller_fields(family, controller, hold)
+    # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
+    if suspended and saved in X1:
+        observed['x1SavedControllerFamily'] = (X1[saved], controller.get('controllerName'))
+    return observed
+
+
 def x2_controller_fields(state, substate, controller):
-    """Compare the active dispatcher and the retained Player.State separately."""
     family = X2.get(state)
     if state == 0x22 and substate in (0, 2, 4):
         family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
+    return controller_fields(family, controller)
+
+
+def controller_fields(family, controller, hold=False):
+    """Compare the active dispatcher and the retained Player.State separately."""
     if not family:
         return {}
     # Player.WallJumpAge is zero outside a live kick. On updates one and
@@ -216,7 +262,7 @@ def x2_controller_fields(state, substate, controller):
     age = controller.get('wallJumpAge', 0)
     require(type(age) is int and age >= 0, 'Invalid wall jump age')
     raw = controller.get('controllerName')
-    active = 'WALL_JUMP' if age in (1, 2) else raw
+    active = 'HEART_HOLD' if hold else 'WALL_JUMP' if age in (1, 2) else raw
     return {'controllerFamily': (family, active), 'rawStateFamily': (family, raw)}
 
 
@@ -253,10 +299,13 @@ def measurements(game, data, row):
         observed['velocity'] = ([word(slot+26, True) << 8, -word(slot+28, True) << 8],
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
-        if game == 'x2':
+        if first:
+            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A]))
+            observed.update(x1_timer_fields(data[slot:slot+0x80], x))
+        elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
         else:
-            family = (X1 if first else X23).get(data[slot+2])
+            family = X23.get(data[slot+2])
             if family:
                 observed['controllerFamily'] = (family, x.get('controllerName'))
         image, timer = managed_pose(player, game)
@@ -277,7 +326,7 @@ def score(metrics, frame, observed):
         if actual is None:
             record['unavailable'] += 1
             record.setdefault('firstUnavailable', frame)
-        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily')
+        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily', 'x1SavedControllerFamily')
               else type(actual) is type(expected) and actual == expected):
             record['equal'] += 1
         else:
@@ -365,8 +414,12 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
-    if identity['game'] == 'x2':
+    if identity['game'] in ('x1', 'x2'):
         metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    if identity['game'] == 'x1':
+        metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
+        for name in X1_TIMERS:
+            metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
     animation = None
     observations = Counter()
     digest = hashlib.sha256()

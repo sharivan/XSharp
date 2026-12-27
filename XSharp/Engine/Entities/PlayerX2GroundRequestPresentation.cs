@@ -4,11 +4,15 @@ public partial class Player
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X1AirPose? x2GroundRequest;
 
-    // $08:975A starts a five-update controller. $2F:A5E9 is a separate
+    // X1 $AF:A490 and X2 $2F:A5E9 use the same durations. The
+    // five-update controller ($08:975A on X2) has a separate
     // eight-tick cell, advanced only on the four moving updates. The
     // five-frame atlas supplies the age used to read the script clock.
-    internal byte? X2PreWalkTicks =>
-        Physics is MegaManX2PhysicsProfile { UseOriginalWalkingStartTiming: true } &&
+    internal byte? X1PreWalkTicks => Physics is StrictMegaManXPhysicsProfile ? PreWalkScriptTicks : null;
+    internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile ? PreWalkScriptTicks : null;
+
+    private byte? PreWalkScriptTicks =>
+        Physics.UseOriginalWalkingStartTiming &&
         Engine.PlayerProfile.UsesLegacyVisualProjection && PreWalking && !Shooting &&
         !initializeWalkingAfterTransition && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 1 and <= 4 &&

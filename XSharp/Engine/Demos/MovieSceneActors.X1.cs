@@ -26,6 +26,10 @@ internal static partial class MovieSceneActors
         image = animation.Frame, animation.Remaining, cursor = animation.ScriptAddress, animation.Flags
     };
 
+    // $84:9ED3/9ED9 persist only the integer contact words for the next dispatch.
+    private static int[] X1ImpactPoint(XSharp.Math.Fixed.Geometry.Vector? point) =>
+        point is { } p ? new[] { p.X.Floor(), p.Y.Floor() } : null;
+
     private static object X1(Entity actor) => actor switch
     {
         // See X1IntroCameraLocks. An active camera lock no longer stores its
@@ -43,7 +47,22 @@ internal static partial class MovieSceneActors
         {
             light.Phase, light.Level, light.Left, light.Gap, light.Wait, light.Parameter
         },
-        BusterLemon lemon => new { lemon.DashLemon },
+        ChargingEffect charge => new
+        {
+            charger = charge.Charger?.Index, stage = charge.NativeParticleStage, image = charge.NativeParticleImage
+        },
+        BusterLemon lemon => new
+        {
+            lemon.DashLemon, shooter = ((Weapon) lemon).Shooter?.Index, gunPose = lemon.InitialX1GunPose,
+            pendingImpact = X1ImpactPoint(lemon.PendingX1Impact)
+        },
+        BusterSemiCharged semi => new
+        {
+            shooter = ((Weapon) semi).Shooter?.Index, gunPose = semi.InitialX1GunPose,
+            pendingImpact = X1ImpactPoint(semi.PendingX1Impact), impactTicks = semi.X1ImpactTicks
+        },
+        BigAmmoRecover big => new { big.Collected },
+        SmallAmmoRecover small => new { small.Collected },
         HeartTank heart => new { heart.Collected },
         SmallHealthRecover small => new { small.Collected },
         BigHealthRecover big => new { big.Collected },
@@ -54,9 +73,11 @@ internal static partial class MovieSceneActors
 
         // X1 enemies have distinct phase and timer layouts. Export their
         // values directly, including controllers whose sprite is hidden.
-        Jamminger { OriginalControl: var body } => new
+        Jamminger { OriginalControl: var body } jamminger => new
         {
-            body.Phase, body.Subphase, body.Counter, script = X1Script(body.Animation)
+            body.Phase, body.Subphase, body.Counter, body.HomeX, body.Quadrant,
+            body.SlowdownHorizontal, body.SlowdownUpward, jamminger.PendingContact,
+            script = X1Script(body.Animation)
         },
         Spiky { OriginalControl: var wheel } => new
         {

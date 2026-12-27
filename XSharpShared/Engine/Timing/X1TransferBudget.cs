@@ -34,28 +34,54 @@ public readonly record struct X1TransferBudget(int UploadTicks, int HeldTicks)
     // $80:9976, $9D9E. The checkpoint load resumes at $9DFD in the
     // blank-screen decoder. This costs more than an instantaneous asset
     // lookup even though XSharp already owns the decoded stage data.
-    public static int IntroGraphicsTicks { get; } = CountIntroGraphicsTicks();
+    private static readonly (int Ticks, ulong Continuations) IntroGraphics = CountIntroGraphicsTicks();
+    public static int IntroGraphicsTicks => IntroGraphics.Ticks;
+    public static bool IntroGraphicsContinuesTask(int elapsed) =>
+        (uint)elapsed < IntroGraphicsTicks && (IntroGraphics.Continuations & (1UL << elapsed)) != 0;
 
-    private static int CountIntroGraphicsTicks()
+    private static (int, ulong) CountIntroGraphicsTicks()
     {
-        // $80:B2EB. During forced blank the decoder can use the OBJ and
-        // scroll portion of the active stage's budget as well.
-        static int Decode(int groups, int literals) =>
-            Periods(5000 + 1804 * groups + 40 * literals + 328 * (groups / 32), 320000);
-
-        int ticks = 2 + Decode(512, 2200) + 1; // $9DFD, $9E00, key $0A, $9E45
-        // $80:B091, group 0. Decode then DMA each graphics page in order.
-        ticks += Decode(188, 753) + 1;  // $39
-        ticks += Decode(256, 879) + 3;  // $3A
-        ticks += Decode(272, 1075) + 3; // $3B
-        ticks += Decode(304, 1522) + 3; // $1F
+        // $80:B2EB, then $80:B091 group 0. The common page submits two
+        // $0800-byte transfers before the first object page starts.
+        ReadOnlySpan<Page> pages =
+        [
+            new(512, 2200, 2085, 1, 128), // $0A, then the $9E45 yield
+            new(188, 753, 658, 1, 47),    // $39
+            new(256, 879, 770, 3, 10),    // $3A
+            new(272, 1075, 958, 3, 4),    // $3B
+            new(304, 1522, 1369, 3, 12)   // $1F
+        ];
+        int ticks = 2, dma = 0; // $9DFD and $9E00
+        ulong continuations = 0;
+        foreach (var page in pages)
+        {
+            // Forced blank has no active stage pass. The caller waits for
+            // the complete decode, including the last non-yielding slice.
+            var (prefix, total) = page.PeriodCounts(dma, X1HighwayGraphics.ResumeBudget);
+            if (total > prefix)
+                continuations |= 1UL << (ticks + prefix);
+            ticks += total + page.Upload;
+            dma = page.DmaTiles;
+        }
         ticks++; // group terminator
-        return ticks + Periods(0x3600, 0x400) + 1; // $80:B436 stage data and terminator
+        return (ticks + Periods(0x3600, 0x400) + 1, continuations); // $80:B436 stage data and terminator
     }
 
-    // $86:B6D9, group 8. Number of 8-byte groups, set flag bits in the
-    // whole stream / through the last yield check, upload ticks, final DMA tiles.
-    private readonly record struct Page(int Groups, int Literals, int PrefixLiterals, int Upload, int DmaTiles);
+    // Number of 8-byte groups, set flag bits in the whole stream and
+    // through the last yield check, upload ticks and final DMA tiles.
+    private readonly record struct Page(int Groups, int Literals, int PrefixLiterals, int Upload, int DmaTiles)
+    {
+        internal (int Prefix, int Total) PeriodCounts(int dma, int budget)
+        {
+            // $80:B2C6 tests before decrementing. The final 31 groups cannot yield.
+            int fixedCost = 5000 + 256 * dma + 328 * (Groups / 32);
+            int prefix = Periods(fixedCost + 1804 * (Groups - 31) + 40 * PrefixLiterals, budget);
+            int total = Periods(fixedCost + 1804 * Groups + 40 * Literals, budget);
+            return (prefix, total);
+        }
+    }
+
+    // $86:B6D9, group 8.
     private static readonly Page[] ArrivalPages =
     [
         new(84, 480, 303, 1, 0),       // $6F
@@ -82,9 +108,7 @@ public readonly record struct X1TransferBudget(int UploadTicks, int HeldTicks)
         ulong tails = 0;
         foreach (var page in ArrivalPages)
         {
-            int fixedCost = 5000 + 256 * dma + 328 * (page.Groups / 32);
-            int prefix = Periods(fixedCost + 1804 * (page.Groups - 31) + 40 * page.PrefixLiterals, budget);
-            int total = Periods(fixedCost + 1804 * page.Groups + 40 * page.Literals, budget);
+            var (prefix, total) = page.PeriodCounts(dma, budget);
             updates += prefix;
             if (total > prefix)
                 tails |= 1UL << (updates - 1);

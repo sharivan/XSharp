@@ -35,8 +35,12 @@ interval history uses four-digit hexadecimal addresses and inclusive frame
 numbers. An interval groups consecutive samples with the same recorded
 metadata. It cannot establish that an allocation survived between samples.
 
-To run the offline regressions, use
-`python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_inventory.py`.
+The two offline suites run without a managed build.
+
+```powershell
+python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_inventory.py
+python -B -m unittest discover -s tools/parity -p test_x1_jamminger_diagnostics.py
+```
 
 ## Reading the results
 
@@ -71,6 +75,39 @@ To run the offline regressions, use
   and slot fields without a managed row. Use it for investigation only.
   This inventory leaves high WRAM admission flags, native generation IDs,
   unreviewed script state, draw ordering and final pixels open.
+
+## Intro actor checks
+
+- [Highway light](native-code/x1/x1-event-11.md) event $11 stays active
+  at phase zero. Its level, left anchor, right gap, wait and working
+  parameter remain observable without a sprite or a placement claim.
+  [Jamminger](native-code/x1/x1-actor-36.md) stores home X at +$37 and the
+  previous contact at +$35. During slowdown, +$1F adjusts horizontal speed
+  and +$1E adjusts upward speed. `X1JammingerSnapshotTests` resumes both
+  axes against the existing Intro fixture through the following pause.
+- [Lemon](native-code/x1/x1-pool-f6a5-00.md) and
+  [semi-charge](native-code/x1/x1-pool-f6a5-01.md) samples compare
+  the managed shooter against the active player's index only after a
+  unique projectile link. The +$3C gun offset is already doubled.
+  [Semi-charge cells](x1-intro/semicharged.md) depend on script and
+  simulation age during muzzle and flight, then the impact countdown.
+  A hidden exit differs from a pending hit. The impact effect's source
+  address survives the shot and cannot establish a live parent.
+- A dropped [ammo pickup](native-code/x1/x1-pool-f336-01.md) can retain
+  an earlier placement pointer. Its launch update can also withhold
+  submission while the managed sprite's visibility flag stays true.
+  The big pickup check combines that flag with `hiddenNext` and decodes
+  all four script commands, including the two with the same image.
+- `ChargingEffect` has no managed pool claim. The charge probe checks
+  all twelve auxiliary entries. A single initialized $01 particle, an
+  active [player charge](native-code/x1/x1-buster-charge.md), and a unique
+  managed effect with that player's parent ID allow a separate
+  `sample.chargeRole` comparison. It checks integer coordinates before
+  terrain correction, direction, draw bit, sheet stage, image and the
+  simulation-age clock. Conflicting claims or duplicate candidates
+  leave the role unavailable. The auxiliary entry remains
+  `unsupportedPool` in the address census. Older traces can lack explicit
+  shooter, charger, particle stage and controller fields.
 
 ## Review trail
 

@@ -1204,6 +1204,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (state is PlayerState.FALL or PlayerState.LAND or PlayerState.STAND or PlayerState.SPAWN or PlayerState.JUMP)
             wallKickFromSlide = false;
         var previousAnimation = CurrentAnimation;
+        int? ladderFrame = enteringTopClimb && Physics is StrictMegaManXPhysicsProfile && OnLadderOnly &&
+            CurrentAnimationName == "LadderMoving" ? previousAnimation.CurrentFrame : null;
         this.state = state;
         stateDirection = direction;
 
@@ -1231,6 +1233,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             topLadderClimbPhase = TopLadderClimbPhase.INITIALIZE;
             CurrentAnimation = previousAnimation ?? CurrentAnimation;
+            if (ladderFrame is int frame)
+                CurrentAnimation.CurrentFrame = frame;
             CurrentAnimation?.Stop();
             skipLadderMountMotion = true;
         }
@@ -1872,6 +1876,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             BeginX2StandingPresentation();
             BeginX2LadderPresentation();
             x1RequestImage = null;
+            x1MovementRequestTicks = null;
             x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
             x2HeldDashTicks = null;
@@ -2101,7 +2106,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (Dashing)
             {
                 horizontalDashRequestPose = ReadHorizontalDashPose();
-                x2HeldDashTicks = X2ActiveDashTicks;
+                x2HeldDashTicks = ActiveDashTicks;
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
                 SpriteEffect spark = dashSparkEffect;
                 spark?.KillOnNextFrame();
@@ -2191,7 +2196,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
             var dashPose = ReadHorizontalDashPose();
-            var dashTicks = X2ActiveDashTicks;
+            var dashTicks = ActiveDashTicks;
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X1 Rev 1 $81:9793 accepts dash before the idle dispatcher.
@@ -3099,8 +3104,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerContact = x2Contact;
             bool wasShooting = Shooting;
             UpdateWeaponInput();
-            if (dashPose == 46 && Physics is MegaManX2PhysicsProfile && Physics.UseOriginalDashStopTiming)
-                AdvanceX2DashStopClock(wasShooting);
+            if (dashPose == 46 && Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && Physics.UseOriginalDashStopTiming)
+                AdvanceDashStopClock(wasShooting);
             x2ControllerContact = null;
             x2ControllerDashPose = null;
             x2ControllerGroundPose = null;

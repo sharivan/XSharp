@@ -90,10 +90,24 @@ counter at $FA drops through 352, 189, 19 and 0 on the common page.
 | $1F | 304 | 1522 | 2 | 64, 0, 12 |
 
 [X1TransferBudget](../../../XSharpShared/Engine/Timing/X1TransferBudget.cs)
-uses a calibrated 320,000 master clocks per decode period during forced
-blank. The first interrupts leave 40, 96, 109 and 142 groups on the four
-object pages, consistent with 148–163 groups of work. The stage task waits
-for completion even when the interrupt falls in the final decoder tail.
+uses the existing 335,000-clock estimate for work after NMI during
+forced blank. It subtracts the preceding DMA cost before counting groups.
+The earlier 320,000-clock estimate predicts the same total duration for
+each page, but misses which tasks continue without a scheduler scan.
+
+The [decoder check](arrival-decode.md) through the last poll occurs after
+2,085 literals of page $0A. The estimated cost is 961,372 clocks through
+the poll and 1,021,896 through completion. Three full worker intervals
+allow 1,005,000 clocks. The interrupt therefore falls in the final
+non-yielding section. In the capture $FA drops from 19 to zero and $0B9B
+does not advance. The common page queues two $0800-byte uploads, equivalent
+to 128 tiles. With this DMA debit the first object page reaches its last
+poll at 348,956 clocks, after its first interval. The first interrupts
+leave 40, 96, 109 and 142 groups on the four object pages. None interrupts
+the final non-yielding section.
+
+The stage task waits for completion even when the interrupt falls in the
+final decoder tail.
 The data descriptor at $86:A220 supplies $3600 bytes. $80:B479 subtracts
 $400 per wakeup, giving 14 transfers and a final terminator. The combined
 graphics schedule occupies 41 samples from the observed interruption.
@@ -111,6 +125,12 @@ $80:9A0A reads cue $11 from $86:88B0 for stage zero. The
 The resulting hold is 19 video periods. The task is running on 50–67
 ($30 = 3, $0B9D = $FF). On 68 it has already returned to the scheduler
 ($30 = 2, $0B9D = 0), one sample before READY allocation.
+
+The scheduler advances $0B9B at $80:80A6 when starting a scan, including
+the scan that initiates the upload. Its remaining 18 intervals continue
+the same task. Together with the common decoder tail this accounts for
+19 intervals with a held task counter before the player starts. The
+gameplay clock remains independent.
 
 $80:9A30 allocates type $0A in the last small-effect slot at $1CE8.
 $80:8973 advances the brightness every two ticks. $80:D345 dispatches

@@ -20,7 +20,7 @@ public sealed partial class LadderGapPhysicsTests
         var rows = fixture.RootElement.GetProperty("frames").EnumerateArray().ToArray();
         using var scene = OpenWallScene();
         var ram = new byte[8192];
-        int idle = 0, requests = 0, dashExits = 0;
+        int idle = 0, requests = 0, dashExits = 0, dash = 0, preWalk = 0, walkRequests = 0;
         bool wasIdle = false, wasStopping = false;
         for (int f = 0; f < rows.Length; f++)
         {
@@ -31,6 +31,31 @@ public sealed partial class LadderGapPhysicsTests
             else
                 player.Tick((Keys)rows[f].GetProperty("input").GetInt32(), animate: true);
 
+            var timers = player.X1MovementClocks;
+            Assert.Equal((int)slot[0x4F], timers?.WalkingResume);
+            Assert.Equal(slot[2] == 0x14 && slot[3] == 2 ? (int?)slot[0x52] : null, timers?.DashTimer);
+            bool activeCountdown = slot[2] == 2 && slot[3] == 2 || slot[2] == 0x20 && slot[3] == 1;
+            Assert.Equal(activeCountdown ? (int?)slot[0x4E] : null, timers?.ActionTimer);
+            int cursor = BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]);
+            if (cursor is >= 0xA4BB and <= 0xA4CC)
+            {
+                var pose = player.HorizontalDashPresentation;
+                Assert.True(pose?.Image == slot[0x17] && pose?.Ticks == slot[0x13],
+                    $"Wall {f}: expected dash {slot[0x17]:X2}/{slot[0x13]}, saw {pose}.");
+                dash++;
+            }
+            if (slot[2] == 2 && slot[3] == 2)
+            {
+                Assert.Equal(slot[0x13], player.X1PreWalkTicks);
+                preWalk++;
+            }
+            if (slot[3] == 0 && slot[0x17] is 0x51 or >= 3 and <= 0x16)
+            {
+                Assert.True(player.X1RequestPresentation?.Image == slot[0x17] &&
+                    player.X1MovementRequestTicks == slot[0x13],
+                    $"Wall {f}: expected walk request {slot[0x17]:X2}/{slot[0x13]}, saw {player.X1RequestPresentation}/{player.X1MovementRequestTicks}.");
+                walkRequests++;
+            }
             if (slot[2] == 0 && slot[3] == 2)
             {
                 var pose = player.X1StandPresentation;
@@ -51,6 +76,7 @@ public sealed partial class LadderGapPhysicsTests
                 var pose = player.X1RequestPresentation;
                 Assert.True(pose?.Image == slot[0x17],
                     $"Wall {f}: expected outgoing idle image {slot[0x17]:X2}, saw {pose}.");
+                Assert.Equal(slot[0x13], player.X1MovementRequestTicks);
                 Assert.Equal("Stand", pose.Value.Sequence);
                 Assert.Equal(slot[0x17] switch { 0 => 0, 1 => 80, _ => 84 }, pose.Value.Index);
                 requests++;
@@ -61,6 +87,9 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(563, idle);
         Assert.Equal(10, requests);
         Assert.Equal(2, dashExits);
+        Assert.Equal(43, dash);
+        Assert.Equal(32, preWalk);
+        Assert.Equal(17, walkRequests);
     }
 
     [Theory]
@@ -92,7 +121,7 @@ public sealed partial class LadderGapPhysicsTests
     public void X1KuwangerClimbKeepsItsLastCellUntilIdleInitializes()
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(
-            AppContext.BaseDirectory, "Fixtures/X1/iceless-ladder.json")));
+            AppContext.BaseDirectory, "Fixtures/X1/iceless-walking.json")));
         using var scene = new GZipStream(File.OpenRead(Path.Combine(NativeLevelAnimationTests.Root,
             "docs/parity/iceless/native/scene.bin.gz")), CompressionMode.Decompress);
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
@@ -113,11 +142,22 @@ public sealed partial class LadderGapPhysicsTests
             if (f > 0)
                 player.Tick((Keys)rows[f].GetProperty("input").GetInt32(), animate: true);
             var slot = ram.AsSpan(0xBA8, 0x80);
-            if (slot[2] == 0x26 && slot[3] == 1)
+            if (f == 0)
+                player.RestoreX1LadderPresentation(slot);
+            if (slot[2] == 0x2A || slot[2] == 0x26 && slot[3] == 0)
+            {
+                Assert.Equal("LadderMoving", player.CurrentAnimationName);
+                Assert.False(player.CurrentAnimation.Animating);
+                Assert.Equal(8 - slot[0x13], player.CurrentAnimation.CurrentFrame);
+                Assert.Null(player.X1LadderClockOverride);
+            }
+            else if (slot[2] == 0x26 && slot[3] == 1)
             {
                 Assert.True(player.TopLadderClimbing);
+                Assert.Equal((int)slot[0x4E], player.X1MovementClocks?.ActionTimer);
                 Assert.Equal("TopLadderClimbing", player.CurrentAnimationName);
                 Assert.Equal(slot[0x17] == 0x48, player.CurrentAnimation.CurrentFrame < 4);
+                Assert.Equal((int)slot[0x13], player.X1LadderClockOverride ?? 4 - player.CurrentAnimation.CurrentFrame % 4);
             }
             else if (slot[2] == 0 && slot[3] == 0)
             {
@@ -127,8 +167,18 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(0xFF, slot[0x13]);
                 Assert.Equal(new Player.X1RequestPose(slot[0x17], "TopLadderClimbing", 4), player.X1RequestPresentation);
                 Assert.Null(player.X1StandPresentation);
+                Assert.Equal(slot[0x13], player.X1MovementRequestTicks);
                 checkedRequest = true;
             }
+            else if (slot[3] == 0)
+            {
+                Assert.Equal(slot[0x17], player.X1RequestPresentation?.Image);
+                Assert.Equal(slot[0x13], player.X1MovementRequestTicks);
+            }
+            else if (slot[2] == 2)
+                Assert.Equal(slot[0x13], player.X1PreWalkTicks);
+            else if (slot[2] == 4)
+                Assert.Equal(slot[0x13], player.WalkingPresentationTicks);
             else if (checkedRequest)
             {
                 Assert.Null(player.X1RequestPresentation);
@@ -137,5 +187,66 @@ public sealed partial class LadderGapPhysicsTests
             }
         }
         Assert.True(checkedRequest);
+    }
+
+    [Fact]
+    public void X1KuwangerWalkingReleaseAndDirectResumeReturnBeforeTheOutgoingCellTicks()
+    {
+        // $AF:A3A7 -> $81:95D6 retains walking. Direct walk after six
+        // idle updates exits with the full remaining $AF:A378 countdown.
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict, Keys.RIGHT);
+        player.Walk(Direction.RIGHT);
+        var slot = StandSlot(false);
+        slot[2] = 4;
+        slot[0x0F] = 3;
+        slot[0x13] = 2;
+        slot[0x6F] = 0x22;
+        player.RestoreWalkingPresentation(slot);
+        player.Tick(Keys.NONE, animate: true);
+        Assert.Equal(new Player.X1RequestPose(6, "Walking", 6), player.X1RequestPresentation);
+        Assert.Equal((byte)2, player.X1MovementRequestTicks);
+        for (int i = 0; i < 6; i++)
+            player.Tick(Keys.NONE, animate: true);
+        Assert.Equal((byte)74, player.X1StandPresentation?.Ticks);
+        player.WalkingResumeUpdates = 3;
+        player.Tick(Keys.RIGHT, animate: true);
+        Assert.True(player.WalkingOnly);
+        Assert.Equal(new Player.X1RequestPose(0, "Stand", 0), player.X1RequestPresentation);
+        Assert.Equal((byte)74, player.X1MovementRequestTicks);
+        player.Tick(Keys.RIGHT, animate: true);
+        Assert.Null(player.X1MovementRequestTicks);
+    }
+
+    [Theory]
+    [InlineData(0xA329, 0x47, 6, 2)]
+    [InlineData(0xA32C, 0x46, 3, 8)]
+    [InlineData(0xA32F, 0x45, 1, 13)]
+    [InlineData(0xA332, 0x44, 8, 14)]
+    [InlineData(0xA335, 0x45, 1, 24)]
+    [InlineData(0xA338, 0x46, 1, 27)]
+    [InlineData(0xA329, 0x46, 6, -1)]
+    [InlineData(0xA329, 0x47, 9, -1)]
+    [InlineData(0xA32A, 0x47, 7, -1)]
+    [InlineData(0xA338, 0x46, 0, -1)]
+    public void X1KuwangerSavedLadderBindsOnlyAValidScriptCell(ushort cursor, byte image, byte ticks, int expected)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.ClingToLadder();
+        var slot = new byte[128];
+        slot[1] = 2;
+        slot[2] = 0x2A;
+        slot[3] = 1;
+        slot[0x13] = ticks;
+        BinaryPrimitives.WriteUInt16LittleEndian(slot.AsSpan(0x14), cursor);
+        slot[0x17] = image;
+        slot[0x6F] = 0x22;
+
+        Assert.Equal(expected, Player.X1LadderFrame(slot));
+        // The test sheet contains only four ladder frames.
+        if (expected >= 4)
+            return;
+        player.RestoreX1LadderPresentation(slot);
+        Assert.Equal(expected < 0, player.CurrentAnimation.Animating);
+        Assert.Equal(System.Math.Max(0, expected), player.CurrentAnimation.CurrentFrame);
     }
 }

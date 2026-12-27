@@ -25,10 +25,10 @@ class LaunchTests(unittest.TestCase):
         flags.start()
         self.addCleanup(flags.stop)
 
-    def run_one(self, game='x1', animation=False, transfers=False):
+    def run_one(self, game='x1', animation=False, transfers=False, ground=False):
         return host.launch(self.movie, {'game': game, 'movieSha256': host.digest(self.movie)}, self.root,
                            ['dotnet', 'host.dll'], self.root / 'levels', self.root / 'content', 300,
-                           trace_x2_animation=animation, trace_x1_transfers=transfers)
+                           trace_x2_animation=animation, trace_x1_transfers=transfers, original_ground_jumps=ground)
 
     def test_routes_each_game_by_managed_stage_without_captures_and_isolates_overrides(self):
         for game in ('x1', 'x2', 'x3'):
@@ -42,6 +42,7 @@ class LaunchTests(unittest.TestCase):
                     self.assertIn('--original-object-slots', args)
                     self.assertNotIn('--trace-x2-animation', args)
                     self.assertNotIn('--trace-x1-transfers', args)
+                    self.assertNotIn('--original-ground-jumps', args)
                     self.assertIn('--trace-movie=' + str(self.movie), args)
                     self.assertEqual('--native-camera-bounds' in args, game == 'x2')
                     self.assertEqual(len([a for a in args if a.startswith('--asset-package=')]), 3)
@@ -99,6 +100,29 @@ class LaunchTests(unittest.TestCase):
                 else:
                     self.assertEqual(run['exitCode'], 0)
                     self.assertEqual(run['x1TransferTiming'], ack)
+                (self.root / 'Test with spaces.jsonl.gz').unlink()
+
+    def test_ground_jump_extension_is_explicit_and_requires_a_confirmed_x3_profile(self):
+        for game, ack in (('x1', False), ('x2', False), ('x3', True), ('x3', False)):
+            with self.subTest(game=game, ack=ack):
+                def invoke(command, **kwargs):
+                    self.assertEqual('--original-ground-jumps' in command, game == 'x3')
+                    trace = next(a.split('=', 1)[1] for a in command if a.startswith('--trace-output='))
+                    Path(trace).write_bytes(b'mock')
+                    log = f'MovieStart=CoreState\nMovieStage={game.upper()}/08\nMovieCheckpoint=0\n'
+                    if ack:
+                        log += 'OriginalGroundJumps=1\n'
+                    return subprocess.CompletedProcess(command, 0, log.encode())
+
+                with patch.object(host.subprocess, 'run', side_effect=invoke):
+                    run = self.run_one(game, ground=True)
+                if game == 'x3' and not ack:
+                    self.assertNotEqual(run['exitCode'], 0)
+                    self.assertIn('ground', run['reason'].lower())
+                    (self.root / 'Test with spaces.failure.json').unlink()
+                else:
+                    self.assertEqual(run['exitCode'], 0)
+                    self.assertEqual(run['originalGroundJumps'], ack)
                 (self.root / 'Test with spaces.jsonl.gz').unlink()
 
     def test_optional_x2_animation_observes_the_standard_controller_only(self):

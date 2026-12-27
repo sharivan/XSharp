@@ -173,6 +173,7 @@ internal static class LevelEntityLoader
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
+        var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         Vector? legacyBlend = null;
         int blendOrder = -1;
         var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
@@ -182,6 +183,15 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
+                {
+                    // $01:DF54 excludes exactly $87 from retirement. Keep the
+                    // decoded policy with its matching exported placement.
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    byte subtype = record.GetProperty("subtype").GetByte();
+                    x2Doors.TryAdd((position, (subtype & 0x80) != 0), subtype == 0x87);
+                    continue;
+                }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
                     record.GetProperty("id").GetInt32() == 0x10)
                 {
@@ -428,7 +438,13 @@ internal static class LevelEntityLoader
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position), properties, editorTarget, outputIdentity, mapClass));
+                bool nativeDoor = x2Doors.Remove((position, second), out bool keepsSlotOffscreen);
+                result.Add(engine =>
+                {
+                    var door = engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position).Target;
+                    ApplyMetadata(door, properties, editorTarget, outputIdentity, mapClass);
+                    if (nativeDoor) door.BindX2StageDoor(keepsSlotOffscreen);
+                });
             }
             else if (name == "trigger_change_dynamic_property")
             {

@@ -20,6 +20,8 @@ ACLANDA = ENTITIES + 'Enemies.Aclanda'
 SHOT = ENTITIES + 'Enemies.AclandaProjectile'
 BIG_HEALTH = ENTITIES + 'Items.BigHealthRecover'
 SMALL_HEALTH = ENTITIES + 'Items.SmallHealthRecover'
+VERTICAL_DOOR = ENTITIES + 'Objects.X2VerticalDoor'
+DOOR_PHASES = {0: 'Pending', 2: 'Contact', 4: 'Opening', 6: 'Crossing', 8: 'Closing', 12: 'Inactive'}
 PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 TARGET = ENTITIES + 'Logical.ItemTracerTarget'
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
@@ -46,7 +48,7 @@ STATIC = {
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16,
               LIGHTNING: 0x2B},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4, WIND: 0x19},
-    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2},
+    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, VERTICAL_DOOR: 7},
     'effect': {PALETTE: 0x33, TARGET: 0x3B, WEATHER: 0x19, OBSERVER: 0x21,
                'XSharp.Enemies.X2.X2EnemyExplosion': 2,
                GAMEPLAY+'NativeWallSlideDust': 0x10, GAMEPLAY+'NativeWallKickDust': 0x10,
@@ -193,6 +195,13 @@ def measurements(pool, actor, slot):
         return palette(actor, slot)
     fields = dict(position=position(actor, slot))
     if kind == TARGET:
+        return fields
+    if pool == 'stage' and kind == VERTICAL_DOOR:
+        # $01:DFB6 stores the original integer X in +1A. The next word
+        # belongs to the previous occupant. Neither describes velocity.
+        fields.update(phase=(DOOR_PHASES.get(slot[1], slot[1]), details.get('phase')),
+                      startsBossBattle=(bool(slot[11] & 128), details.get('startsBossBattle')),
+                      keepsSlotOffscreen=(slot[11] == 0x87, details.get('keepsSlotOffscreen')))
         return fields
     if pool == 'stage' and kind in (BIG_HEALTH, SMALL_HEALTH):
         # $01:D452 and D5A4 mask the placement bit. The slot retains its

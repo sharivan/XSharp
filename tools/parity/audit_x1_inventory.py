@@ -10,7 +10,7 @@ import compare_movie_scene as scene
 import movie_scene_globals
 from movie_identity import GAMES_BY_SHA1
 from movie_scene_actors import ActorComparison, claims, exact
-from movie_scene_x1_inventory import snapshot
+from movie_scene_x1_inventory import BUSTERS, snapshot
 from verified_movies import require, unique_fields
 
 
@@ -21,13 +21,14 @@ ACTIONS = {**scene.X1, 0x10: ('WALL_JUMP',), 0x12: ('WALL_SLIDE',), 0x14: ('PRE_
 
 def _active(actor):
     state = actor['state']
-    return state['spawning'] or state['alive'] and not state.get('removing', False)
+    return not state.get('removing', False) and (state['spawning'] or state['alive'])
 
 
 def _player(row):
     actor = row.get('player')
     if (actor and actor.get('type') == 'XSharp.Engine.Entities.Player' and actor['state']['alive'] is True
             and not actor['state'].get('removing') and not actor['state'].get('spawning')
+            and isinstance(actor['state'].get('player'), dict)
             and type(actor.get('index')) is int and actor['index'] >= 0):
         return actor
     return {}
@@ -144,6 +145,61 @@ class Inventory:
             if not claims(actor):
                 self.no_slot[actor['type']] += 1
 
+    def _charge_role(self, raw, row, memory, owner):
+        # ChargingEffect does not own a managed slot. $81:A1D8..A209 and
+        # ChargingEffect.OnSpawn establish a single player role, never an
+        # address claim. Keep its evidence outside ActorComparison.links.
+        native = [slot for slot in raw['slots'].values() if slot['family'] == 'ChargingEffect']
+        active = [(key, a) for key, a in row['entities'].items() if _active(a)]
+        managed = [(k, a) for k, a in active if a['type'] == 'XSharp.Engine.Entities.Effects.ChargingEffect']
+        self._measure('ChargingEffect.occupancy', len(native), len(managed))
+        if not native and not managed:
+            return None
+
+        slot = native[0] if len(native) == 1 else {}
+        key, actor = managed[0] if len(managed) == 1 else (None, {})
+        address = slot.get('address')
+        state = actor.get('state', {})
+        details = actor.get('nativeActor') or {}
+        parent = state.get('parent')
+        charger = details.get('charger')
+        charge = owner.get('state', {}).get('player', {}).get('x1Charge')
+        phase = charge.get('phase') if isinstance(charge, dict) else None
+        valid = (slot.get('status') == 0xFF and slot.get('phase') == 1 and memory[0xC00] == 4
+                 and type(phase) is int and phase == 4 and state.get('alive') is True and not state.get('spawning')
+                 and not claims(actor) and not any(address in claims(a) for _, a in active))
+        expected = owner.get('index') if valid else None
+        self._measure('ChargingEffect.parentIndex', expected, parent if type(parent) is int else None, address)
+        self._measure('ChargingEffect.chargerIndex', expected, charger if type(charger) is int else None, address)
+
+        # charge_particle_probe scans every auxiliary slot. Reject an
+        # ambiguous or uninitialized record, missing phase, mistyped ID,
+        # disagreement with an explicit charger, or conflicting slot claim.
+        linked = (type(parent) is int and parent == expected
+                  and ('charger' not in details or exact(parent, charger)))
+        if not linked:
+            actor = state = details = {}
+        age = (actor.get('timers') or {}).get('age')
+        # NativeChargeParticles.Image is based on simulation age, independent
+        # of the host animation tick. The 22-entry $AF:D20D loop lasts one
+        # update per command. The direct image field is checked separately.
+        clock = None
+        if type(age) is int and age >= 0:
+            image = (age + 1) % 22
+            clock = [image, 0xD20D + 3 * image, 1, 128 if image == 21 else 0]
+        script = None
+        if 'image' in slot:
+            script = [slot[k] for k in ('image', 'animationCursor', 'imageTimer', 'animationFlags')]
+        for name, original, observed in (
+                ('position', slot.get('position'), actor.get('position')),
+                ('direction', slot.get('direction'), state.get('direction')),
+                ('visible', slot.get('drawBit'), actor.get('visible')),
+                ('image', slot.get('image'), details.get('image')),
+                ('stage', slot.get('stage'), details.get('stage')),
+                ('scriptFromAge', script, clock)):
+            self._measure('ChargingEffect.' + name, original, observed, address)
+        return dict(address=address, key=key, playerIndex=expected) if linked else None
+
     def _remember(self, slot, link, key):
         if not self.details or not (slot['occupied'] or slot.get('retained') or link == 'emptyLinked'):
             return
@@ -157,7 +213,7 @@ class Inventory:
         else:
             runs.append(dict(start=self.states, end=self.states, record=fields))
 
-    def _census(self, slot, by_address, row):
+    def _census(self, slot, by_address, row, player_index):
         address = slot['address']
         if slot['pool'] not in self.pools:
             self.pools[slot['pool']] = Counter(occupied=0, vacant=0, retained=0)
@@ -197,6 +253,12 @@ class Inventory:
 
         # Player, placement, managed ID and parent slot are separate namespaces.
         # Never substitute an apparent match by location or an old slot pointer.
+        if family in BUSTERS.values():
+            # The native player-shot bank is owned by X. Compare the host
+            # shooter's ID only for a uniquely linked, matching projectile.
+            shot = row['entities'][event['key']] if outcome == 'matched' else {}
+            shooter = (shot.get('nativeActor') or {}).get('shooter')
+            self._measure(family + '.shooterIndex', player_index, shooter if type(shooter) is int else None, address)
         if family == 'TurnCannon' and slot['parameter'] & 128:
             gun = row['entities'][event['key']] if outcome == 'matched' else {}
             parent = by_address.get(slot['parentSlot'], {})
@@ -220,13 +282,15 @@ class Inventory:
         raw = snapshot(data)
         self._managed(row)
         self._global(raw, row, data)
+        player = _player(row) if raw['player']['phase'] == 2 else {}
+        charge = self._charge_role(raw, row, data, player)
         self.events.clear()
         self.comparison.observe(frame, row['entities'], data)
         by_address = {event['address']: event for event in self.events}
         if frame == self.requested:
-            self.sample = dict(frame=frame, native=raw, links=by_address)
+            self.sample = dict(frame=frame, native=raw, links=by_address, chargeRole=charge)
         for slot in raw['slots'].values():
-            self._census(slot, by_address, row)
+            self._census(slot, by_address, row, player.get('index'))
         self.states += 1
 
     def report(self):
@@ -235,6 +299,7 @@ class Inventory:
                       holdPatterns=self.holds, actorComparison=self.comparison.report(),
                       scope='Low WRAM scheduler snapshots and selected exact managed fields. Draw bits are not '
                             'pixels. Sleeping and pending may overlap. A placement index is a pointer decoding. '
+                            'The charge role verifies a player relationship, not slot ownership. '
                             'Slot generations, high-WRAM placement flags and inactive managed storage are unverified.')
         if self.details:
             result['intervals'] = self.history

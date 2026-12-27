@@ -53,6 +53,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     }
 
     private Vector? pendingImpact;
+    internal Vector? PendingX1Impact => pendingImpact;
 
     public bool DashLemon
     {

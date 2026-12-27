@@ -8,7 +8,8 @@ FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invinc
           'chargePhase', 'chargeClock', 'chargePaletteTimer', 'x2BaseCharging', 'resourceKey',
           'healthCapacity', 'lives', 'heartTankCount',
           'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset',
-          'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue')
+          'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue',
+          'x1Facing', 'x1BusterShooting', 'x1ChargedBusterActive')
 
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
 # BizHawkImport and the StageOpening tests. The weapon address is the flag
@@ -48,7 +49,7 @@ def validate(other, player, frame):
     game = other['level']['game'].lower()
     require(isinstance(values, dict) and {'logicCounter', 'taskCounter', 'inventory'} <= values.keys() and
             all(values[k] is None or _integer(values[k]) for k in ('logicCounter', 'taskCounter')) and
-            (game == 'x3' or values['taskCounter'] is None) and _integer(values.get('brightness'), 0, 15) and
+            (game in ('x1', 'x3') or values['taskCounter'] is None) and _integer(values.get('brightness'), 0, 15) and
             type(values.get('healthCapacity')) is int and type(values.get('chargeMapped')) is bool, message)
     resource = values.get('resourceKey')
     require(resource is None or (game == 'x1' and isinstance(resource, list) and len(resource) == 3 and
@@ -165,6 +166,29 @@ def _x1_camera(data, camera):
     return result
 
 
+def _x1_player(data, slot, player, mapped):
+    state = player['state']
+    controller = state['player']
+    require(('direction' not in state or _integer(state['direction'], 0, 15)) and
+            all(k not in controller or type(controller[k]) is bool for k in ('shooting', 'chargedBusterActive')),
+            'Invalid X1 facing or firing state')
+    result = {}
+    # Only the ordinary stand, start, walk, rise and fall rows were
+    # reviewed. Read the applied flip bit, not the pending +$69 latch.
+    ordinary = data[slot+2] in (0, 2, 4, 6, 8)
+    if ordinary and 'direction' in state:
+        result['x1Facing'] = (4 if data[slot+0x11] & 64 else 1, state['direction'])
+    if mapped and data[slot+0x33] == 0:
+        # $81:9536 and $81:9560 switch back to row +$22 on underflow.
+        # The charge freeze reads a separate ownership count at +$7D.
+        selector = data[slot+0x6F]
+        if ordinary and selector in (0, 0x22) and 'shooting' in controller:
+            result['x1BusterShooting'] = (selector == 0, controller['shooting'])
+        if 'chargedBusterActive' in controller:
+            result['x1ChargedBusterActive'] = (data[slot+0x7D] != 0, controller['chargedBusterActive'])
+    return result
+
+
 def measurements(game, data, row):
     logic, intensity, lives, equipment, tanks, flags, slot, ready, cursor = _LAYOUT[game]
     other, player = row['other'], row['player']
@@ -175,6 +199,8 @@ def measurements(game, data, row):
         observed['readyRemaining'] = (remaining, other['timing'].get('ready'))
     live = data[slot+1] == 2 and player and player['state']['alive']
     if live:
+        if game == 'x1':
+            observed.update(_x1_player(data, slot, player, values.get('chargeMapped')))
         # X1 recoil, X2 intro-door and X3 player-state probes identify +$6B.
         # MakeInvincible(0) has no finite native countdown counterpart.
         timer = player.get('timers', {}).get('invincibility')
@@ -212,8 +238,8 @@ def measurements(game, data, row):
     if not values:
         return observed
     observed['logicCounter'] = (data[logic], values['logicCounter'])
-    if game == 'x3':
-        observed['taskCounter'] = (data[0x9CB], values['taskCounter'])
+    if game in ('x1', 'x3'):
+        observed['taskCounter'] = (data[0xB9B if game == 'x1' else 0x9CB], values['taskCounter'])
     if not other['timing'].get('paused'):
         observed['brightness'] = (data[intensity] & 15, values['brightness'])
     # BizHawkStart.X1Resources excludes pending object, background and palette transfers.

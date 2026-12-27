@@ -194,7 +194,7 @@ observations remain unavailable, including when rechecking older traces.
 | Metric | X1 | X2 | X3 |
 | --- | --- | --- | --- |
 | `logicCounter` | `$0B9C` | `$09CC` | `$09CC` |
-| `taskCounter` | — | — | `$09CB` |
+| `taskCounter` | `$0B9B` | — | `$09CB` |
 | `brightness` | `$B3` | `$B4` | `$B4` |
 | `readyRemaining` slot | `$1CE8` | `$1CF8` | `$1CF8` |
 | `resourceKey` | `$1F08..0A` | — | — |
@@ -205,6 +205,12 @@ observations remain unavailable, including when rechecking older traces.
 | `chipMask` and `rideArmorMask` | — | — | `$1FD7` high and low nibbles |
 | `subTanks` start | `$1F83` | `$1FB6` | `$1FB7` |
 | `weaponMask` first flag | `$1F88` | `$1FBB` | `$1FBC` |
+
+On X1 the scheduler at `$80:80A1` waits for the NMI signal and increments
+`$0B9B` at `$80:80A6` before the task scan. Partial playback seeds this
+byte at import. The host counts new scans after transfer and continuation
+checks, including READY while the gameplay clock is held. This exposes any
+unmodeled stalls. Input-only playback and older traces lack the phase.
 
 X2 needs a unique active gameplay clock source in the player layout.
 The brightness comparison uses the low four intensity bits on unpaused
@@ -250,6 +256,15 @@ idle countdown and palette offset survive a release. On the next hold,
 the first update resets the countdown and the transition into phase 4
 resets the palette offset. The importer retains valid dormant values for
 initialized players with an idle level and timer.
+
+For the X1 idle, start, walk, rise and fall handlers, `x1Facing` compares
+the applied `+$11` bit 6 with the managed horizontal direction (1 left,
+4 right). With the buster selected on both sides, `x1BusterShooting`
+compares the firing selector at `+$6F` (zero for firing, `$22` for the
+ordinary row) and `x1ChargedBusterActive` compares nonzero charged
+ownership at `+$7D`. Ownership can outlast the firing pose. This last
+comparison is independent of locomotion and does not identify a projectile
+or count normal shots.
 
 ## Managed entities
 

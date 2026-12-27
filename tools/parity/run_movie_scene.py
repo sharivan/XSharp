@@ -32,10 +32,11 @@ def save(path, data):
 
 
 def launch(movie, identity, output, executable, levels, content, timeout, *,
-           trace_x2_animation=False, trace_x1_transfers=False):
+           trace_x2_animation=False, trace_x1_transfers=False, original_ground_jumps=False):
     game = identity['game']
     profile = 'x1-strict' if game == 'x1' else game
     transfers = game == 'x1' and trace_x1_transfers
+    ground = game == 'x3' and original_ground_jumps
     trace = output / (movie.stem + '.jsonl.gz')
     failed = output / (movie.stem + '.failure.json')
     if trace.exists() or failed.exists():
@@ -49,6 +50,7 @@ def launch(movie, identity, output, executable, levels, content, timeout, *,
                *(f'--asset-package={content / name}' for name in ASSETS), '--original-object-slots',
                *(['--native-camera-bounds'] if game == 'x2' else []),
                *(['--trace-x1-transfers'] if transfers else []),
+               *(['--original-ground-jumps'] if ground else []),
                *(['--trace-x2-animation'] if game == 'x2' and trace_x2_animation else []),
                f'--trace-movie={movie}', f'--trace-output={trace}']
     # D3D9 needs access to the session display. The trace host creates only
@@ -84,6 +86,8 @@ def launch(movie, identity, output, executable, levels, content, timeout, *,
                            f'LevelSmoke exited with code {code}'))[:500]
     elif not code and starts and starts != ['CoreState']:
         code, reason = 1, 'Host reported an incompatible movie start for a stage trace'
+    elif not code and ground != ('OriginalGroundJumps=1' in lines):
+        code, reason = 1, 'Host did not confirm the requested ground jump profile'
     elif not code and transfers != ('X1TransferTiming=1' in lines):
         code, reason = 1, 'Host did not confirm the requested X1 transfer timing'
     elif not code and (not trace.is_file() or not stage or not stage.startswith(game.upper() + '/') or checkpoint is None):
@@ -92,7 +96,8 @@ def launch(movie, identity, output, executable, levels, content, timeout, *,
         code, reason = 1, 'BK2 changed during playback'
         starts.clear()
     receipt = dict(movie=movie.name, movieSha256=identity['movieSha256'], profile=profile,
-                   stage=stage, checkpoint=checkpoint, exitCode=code, x1TransferTiming='X1TransferTiming=1' in lines)
+                   stage=stage, checkpoint=checkpoint, exitCode=code, x1TransferTiming='X1TransferTiming=1' in lines,
+                   originalGroundJumps='OriginalGroundJumps=1' in lines)
     if len(starts) == 1 and starts[0] in comparison.MOVIE_STARTS:
         receipt['movieStart'] = starts[0]
     if reason:
@@ -113,6 +118,8 @@ def main():
     parser.add_argument('--captures', type=Path, action='append', default=[])
     parser.add_argument('--trace-x1-transfers', action='store_true',
                         help='Use the engine transfer scheduler under strict X1 without supplying captured hold frames')
+    parser.add_argument('--original-ground-jumps', action='store_true',
+                        help='Disable the optional held-Dash ground jump extension on X3 comparison profiles')
     parser.add_argument('--trace-x2-animation', action='store_true',
                         help='Observe the X2 sprite-00 player script and tile requests independently of drawing')
     parser.add_argument('--inventory', type=Path, default=ROOT / 'docs/parity/movie-coverage.json')
@@ -147,7 +154,8 @@ def main():
         try:
             identity = inspect_movie(movie)
             launch_result = launch(movie, identity, output, executable, levels, content, args.timeout,
-                                   trace_x2_animation=args.trace_x2_animation, trace_x1_transfers=args.trace_x1_transfers)
+                                   trace_x2_animation=args.trace_x2_animation, trace_x1_transfers=args.trace_x1_transfers,
+                                   original_ground_jumps=args.original_ground_jumps)
         except comparison.ERRORS as error:
             launch_result = dict(movie=movie.name, stage=None, exitCode=1, reason=str(error))
             save(output / (movie.stem + '.failure.json'), launch_result)

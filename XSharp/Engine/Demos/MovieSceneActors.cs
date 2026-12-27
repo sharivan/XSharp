@@ -143,6 +143,10 @@ internal static partial class MovieSceneActors
                 animationScript = spark.OriginalAnimation.Address
             }
         },
+        Entities.Objects.X2VerticalDoor door => new
+        {
+            door.StartsBossBattle, door.KeepsSlotOffscreen, phase = door.Phase.ToString()
+        },
         ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),
         // $04:DDB0. The cursor advances past the current write. Negative
         // Remaining is the initial delay, positive values include this tick.

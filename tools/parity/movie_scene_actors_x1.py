@@ -288,6 +288,13 @@ def enemy_fields(actor, slot, details, fields):
         fields['image'] = slot[23], (actor.get('animation') or {}).get('frame')
     elif code == 0x36:
         fields['counter'] = slot[0x34], details.get('counter')
+        fields['homeX'] = word(slot, 0x37), details.get('homeX')
+        fields['pendingContact'] = bool(slot[0x35]), details.get('pendingContact')
+        if slot[1] == 4:
+            # $83:DE30/DE43. These bytes are live only during slowdown.
+            fields['quadrant'] = slot[0x36], details.get('quadrant')
+            fields['slowdownHorizontal'] = slot[0x1F], details.get('slowdownHorizontal')
+            fields['slowdownUpward'] = slot[0x1E], details.get('slowdownUpward')
     elif code == 0x53:
         fields['counter'] = slot[0x33], details.get('counter')
     elif code == 0x54:
@@ -308,8 +315,23 @@ def item_fields(actor, slot, details, fields):
     code = slot[10]
     if code in (1, 2):
         fields['small'] = bool(slot[11] & 127), actor['type'] in (ITEM + 'SmallHealthRecover', ITEM + 'SmallAmmoRecover')
-        if code == 2:
-            fields['collected'] = slot[1] == 4 and slot[2] == 6, details.get('collected')
+        # Ammo enters action 6 on pickup. $81:E05D can hold this action
+        # during timed credit before the retirement phase is selected.
+        collected = slot[2] == 6 and (code == 1 or slot[1] == 4)
+        fields['collected'] = collected, details.get('collected')
+        if code == 1 and not (slot[11] & 127) and actor['type'] == ITEM + 'BigAmmoRecover':
+            # $AF:A819 repeats image 2. Both cursor and timer select the
+            # host frame. $81:DF11..DF2E skips submission during launch even
+            # though Item.Visible remains true (see Item.OnPostRender).
+            index, extra = divmod(word(slot, 20) - 0xA819, 3)
+            tick = None
+            if (not extra and 0 <= index < 4 and slot[19] in (1, 2) and slot[22] == 7
+                    and slot[23] & 127 == (1, 2, 3, 2)[index] and slot[15] == (128 if index == 3 else 0)):
+                tick = index * 2 + 2 - slot[19]
+            fields['animationFrame'] = tick, (actor.get('animation') or {}).get('frame')
+            visible, hidden = actor.get('visible'), actor['state'].get('hiddenNext')
+            enabled = visible and not hidden if type(visible) is bool and type(hidden) is bool else None
+            fields['drawEnabled'] = bool(slot[14] & 128), enabled
     elif code == 9:
         fields['mode'] = slot[1], details.get('mode')
         fields['delay'] = slot[47], details.get('delay')
@@ -399,6 +421,57 @@ def effect_fields(actor, slot, details, fields):
         fields['impactAge'] = age, (actor.get('timers') or {}).get('age')
 
 
+def semi_fields(actor, slot, details, fields):
+    # x1-intro/semicharged.md and BusterSemiCharged.RenderAnimation.
+    # Contact can change +01 to 8 before the old script is replaced.
+    cursor, image = word(slot, 20), slot[23] & 127
+    native = cell = None
+    if slot[22] == 14:
+        if cursor in range(0xAB41, 0xAB50, 3) and image <= 3:
+            native, cell = 0, image
+        elif cursor in range(0xAB52, 0xAB5E, 3) and 4 <= image <= 6:
+            native, cell = 1, image
+        elif cursor in range(0xAB60, 0xAB6C, 3) and image <= 1:
+            native, cell = 2, image + 7
+
+    state = actor['state'].get('id')
+    age = (actor.get('timers') or {}).get('age')
+    ticks = details.get('impactTicks')
+    pose = script = None
+    if type(state) is int:
+        if state == 0 and type(age) is int and 1 <= age <= 10:
+            index, elapsed = divmod(age - 1, 2)
+            pose = min(index, 3)
+            script = [0xAB41 + 3 * index, 2 - elapsed, (0, 4, 8, 12, 140)[index]]
+        elif state == 1 and type(age) is int and age > 10:
+            # $81:A377 consumes the first flight tick on entry.
+            tick = (age - 10) % 6
+            pose = (4, 4, 5, 6, 6, 5)[tick]
+            index = (0, 0, 1, 2, 2, 3)[tick]
+            script = [0xAB52 + 3 * index, 2 if tick in (0, 3) else 1, 128 if tick == 5 else 0]
+        elif state == 2 and type(ticks) is int and 1 <= ticks <= 10:
+            pose = 8 if 5 <= ticks <= 8 else 7
+    fields['semiState'] = native, state
+    fields['semiCell'] = cell, pose
+    if native in (0, 1):
+        fields['semiClock'] = [cursor, slot[19], slot[15]], script
+
+
+def buster_fields(actor, slot, details, fields):
+    # $81:941E stores an already doubled byte offset, as in X1ArmBusterControl.GunPose.
+    fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+    fields['gunPose'] = slot[0x3C], details.get('gunPose')
+    if slot[10] == 0:
+        fields['lemonState'] = {2: 0, 4: 0, 6: 1, 8: 1}.get(slot[1]), actor['state'].get('id')
+        pending = slot[1] in (6, 8)
+    else:
+        semi_fields(actor, slot, details, fields)
+        # $81:A3C4. The immediate offscreen release (8, 4) has no contact.
+        pending = slot[1] == 8 and slot[2] == 0
+    if pending:
+        fields['pendingImpact'] = [word(slot, k, True) for k in (0x33, 0x35)], details.get('pendingImpact')
+
+
 def measurements(pool, actor, slot):
     """Return native and managed pairs only after the common selector check."""
     details = actor.get('nativeActor') or {}
@@ -432,7 +505,8 @@ def measurements(pool, actor, slot):
         fields['horizontalVelocity'] = horizontal(actor, slot)
     if pool == 'effect':
         # Some effects share dispatchers but use incompatible scratch layouts.
-        expected = {EFFECT + 'X1LemonImpact': 1, ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
+        expected = {EFFECT + 'X1SmallExplosionEffect': 5, EFFECT + 'X1LemonImpact': 1,
+                    ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
                     X1 + 'IntroArmorFlash': 0x0D, X1 + 'CrusherBurst': 0}.get(name)
@@ -458,6 +532,8 @@ def measurements(pool, actor, slot):
         item_fields(actor, slot, details, fields)
     elif pool == 'shot':
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        if code in (0, 1):
+            buster_fields(actor, slot, details, fields)
         if code != 0x1C:
             fields['velocity'] = velocity(actor, slot)
         else:

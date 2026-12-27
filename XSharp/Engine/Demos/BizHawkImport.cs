@@ -367,7 +367,14 @@ namespace XSharp.Engine
                     NativeCameraBoundsController.FindX2(this)?.RestoreMovie(ram);
                     RestoreOpenX2Capsule(ram);
                     if (!start.LoadingCheckpoint)
+                    {
                         X2HealthImport.Restore(this, ram, SpawnImportedActor);
+                        if (UseOriginalObjectSlots)
+                        {
+                            X2VerticalDoorImport.Restore(this, ram, SpawnImportedActor);
+                            restored.Add(typeof(X2VerticalDoor));
+                        }
+                    }
                 }
             }
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
@@ -575,8 +582,12 @@ namespace XSharp.Engine.Entities
                     return;
                 }
                 RestoreX1StandPresentation(slot);
+                RestoreX1LadderPresentation(slot);
                 if (Physics is StrictMegaManXPhysicsProfile && slot[2] == 0 && slot[3] == 0 && slot[0x17] is >= 3 and <= 0x16)
+                {
                     x1RequestImage = slot[0x17];
+                    x1MovementRequestTicks = slot[0x13];
+                }
                 if (WalkingOnly && Physics is StrictMegaManXPhysicsProfile && slot[3] == 2 &&
                     (slot[0x0F] & 15) < X1WalkingDurations.Length)
                 {

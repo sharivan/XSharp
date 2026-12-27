@@ -28,6 +28,11 @@ public sealed class MovieSceneActorsX1Tests
         var first = Read(body);
         Assert.Equal(4, first.GetProperty("phase").GetInt32());
         Assert.Equal(32, first.GetProperty("counter").GetInt32());
+        Assert.Equal(100, first.GetProperty("homeX").GetInt32());
+        Assert.Equal(control.Quadrant, first.GetProperty("quadrant").GetByte());
+        Assert.Equal(control.SlowdownHorizontal, first.GetProperty("slowdownHorizontal").GetByte());
+        Assert.Equal(control.SlowdownUpward, first.GetProperty("slowdownUpward").GetByte());
+        Assert.False(first.GetProperty("pendingContact").GetBoolean());
         var script = first.GetProperty("script");
         Assert.Equal(control.Animation.ScriptAddress, script.GetProperty("cursor").GetUInt16());
         Assert.Equal(control.Animation.Remaining, script.GetProperty("remaining").GetByte());
@@ -66,6 +71,26 @@ public sealed class MovieSceneActorsX1Tests
         Assert.Equal(1, state.GetProperty("level").GetInt32());
         Assert.Equal(3, state.GetProperty("parameter").GetInt32());
         Assert.Equal(state.GetRawText(), Read(light).GetRawText());
+    }
+
+    [Fact]
+    public void ShotMetadataUsesTheStoredPairOffsetAndNeverInventsAnOwner()
+    {
+        var lemon = Read(new BusterLemon { InitialX1GunPose = 12 });
+        Assert.Equal(12, lemon.GetProperty("gunPose").GetInt32());
+        Assert.Equal(JsonValueKind.Null, lemon.GetProperty("shooter").ValueKind);
+        Assert.Equal(JsonValueKind.Null, lemon.GetProperty("pendingImpact").ValueKind);
+        var semi = Read(new BusterSemiCharged { InitialX1GunPose = 6 });
+        Assert.Equal(6, semi.GetProperty("gunPose").GetInt32());
+        Assert.Equal(0, semi.GetProperty("impactTicks").GetInt32());
+        Assert.Equal(JsonValueKind.Null, semi.GetProperty("shooter").ValueKind);
+        using var host = new LadderGapPhysicsTests();
+        var charge = new ChargingEffect { Level = 2 };
+        var particle = Read(charge);
+        Assert.Equal(JsonValueKind.Null, particle.GetProperty("charger").ValueKind);
+        Assert.Equal(2, particle.GetProperty("stage").GetInt32());
+        Assert.Equal(charge.NativeParticleImage, particle.GetProperty("image").GetByte());
+        Assert.Equal(particle.GetRawText(), Read(charge).GetRawText());
     }
 
     [Fact]

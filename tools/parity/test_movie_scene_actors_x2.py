@@ -29,6 +29,28 @@ class X2ActorsTests(unittest.TestCase):
         slot[10] = selector
         return slot
 
+    def test_vertical_door_checks_real_owner_phase_parameter_and_subpixels(self):
+        slot = self.slot(7, routine=0, length=48)
+        slot[11] = 0x87
+        slot[7:10] = bytes((71, 135, 0))
+        struct.pack_into('<hh', slot, 26, 288, 317)
+        actor = entity('XSharp.Engine.Entities.Objects.X2VerticalDoor',
+                       startsBossBattle=True, keepsSlotOffscreen=True, phase='Pending')
+        actor.update(position=[0, (135 * 256 + 71) << 8], velocity=None)
+        actor['state'].update(alive=False, spawning=True)
+        pending = self.compare('stage', 0x1518, slot, actor)
+        self.assertEqual(pending['matchedPending'], 1)
+        self.assertEqual(set(pending['metrics']), {'position', 'phase', 'startsBossBattle', 'keepsSlotOffscreen'})
+        for field in pending['metrics'].values():
+            self.assertEqual(field['equal'], 1)
+        slot[1] = 2
+        slot[11] = 7
+        actor['position'][1] += 1
+        for field in self.compare('stage', 0x1518, slot, actor)['metrics'].values():
+            self.assertEqual(field['different'], 1)
+        slot[10] = 0x11
+        self.assertEqual(self.compare('stage', 0x1518, slot, actor)['selectorMismatch'], 1)
+
     def test_stage_health_uses_selector_size_and_exact_fractional_motion_only(self):
         for name, parameter in (('BigHealthRecover', 128), ('SmallHealthRecover', 2), ('SmallHealthRecover', 130)):
             with self.subTest(parameter=parameter):

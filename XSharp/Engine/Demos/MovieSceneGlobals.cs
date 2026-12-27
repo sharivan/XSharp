@@ -26,7 +26,12 @@ public abstract partial class BaseEngine
                 OriginalGame.X3 => x?.X3LogicCounter,
                 _ => null
             },
-            taskCounter = game == OriginalGame.X3 ? x?.X3TaskCounter : null,
+            taskCounter = game switch
+            {
+                OriginalGame.X1 => Demo.X1TaskCounter,
+                OriginalGame.X3 => x?.X3TaskCounter,
+                _ => null
+            },
             // Compare the logic update, before the one-update presentation delay.
             brightness = opening.HasValue ? System.Math.Min(SceneBrightness, opening.Value) : GameplayBrightness,
             healthCapacity = HealthCapacity.RawValue,

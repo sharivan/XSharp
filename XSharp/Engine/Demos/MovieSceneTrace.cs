@@ -217,7 +217,7 @@ public sealed class MovieSceneTrace
     private static object MovementPose(Player.X1RequestPose? pose, byte? ticks) =>
         pose is { } p ? new { p.Image, p.Sequence, p.Index, ticks } : null;
 
-    private static object PlayerControllerState(Player x)
+    private object PlayerControllerState(Player x)
     {
         var dash = x.HorizontalDashPresentation;
         return new
@@ -229,11 +229,18 @@ public sealed class MovieSceneTrace
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
             armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
-            dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence, dashTicks = dash?.Ticks,
-            request = MovementPose(x.MovementRequestPresentation, x.X2MovementRequestTicks),
-            wall = MovementPose(x.WallSlidePresentation, x.X2WallSlideTicks),
+            x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
+            {
+                heartHold = engine.AcquiringX1HeartTank, timers = x.X1MovementClocks,
+                ladderTicks = x.X1LadderClockOverride,
+                preWalkTicks = x.X1PreWalkTicks, dashTicks = dash?.Ticks
+            } : null,
+            dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
+            dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
+            request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks),
+            wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks),
             stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
-            air = x.AirPresentation, landing = x.X2LandingPresentation,
+            air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             groundRequest = x.X2GroundRequestPresentation,
             preWalkTicks = x.X2PreWalkTicks, walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks

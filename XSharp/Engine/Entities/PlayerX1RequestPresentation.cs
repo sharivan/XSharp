@@ -5,6 +5,7 @@ public partial class Player
     public readonly record struct X1RequestPose(byte Image, string Sequence, int Index);
 
     private byte? x1RequestImage;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x1MovementRequestTicks;
     private int x1TiredStart;
 
     // Keep the saved field name for old demos. The three controllers
@@ -28,17 +29,23 @@ public partial class Player
     // the same controller age as WallSlideCell, including the kick request.
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2MovementRequestTicks;
 
+    internal byte? X1MovementRequestTicks => X1RequestPresentation is { } pose && pose.Image == x1RequestImage
+        ? x1MovementRequestTicks : null;
+
     internal byte? X2MovementRequestTicks =>
         Physics is MegaManX2PhysicsProfile && MovementRequestPresentation.HasValue
             ? x2MovementRequestTicks : null;
 
-    internal byte? X2WallSlideTicks => WallSlidePresentation.HasValue
-        ? X2WallTicks(wallSlideFrameCounter + WallJumpAge) : null;
+    internal byte? X1WallSlideTicks => X1WallSlidePresentation.HasValue
+        ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
 
-    // $2F:A5F6/A609 are three six-tick cells, looping the last one.
+    internal byte? X2WallSlideTicks => Physics is MegaManX2PhysicsProfile && WallSlidePresentation.HasValue
+        ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
+
+    // X1 $AF:A49D/A4B0 and X2 $2F:A5F6/A609 have three six-tick cells, looping the last one.
     // $08:9BEA advances the script before testing jump or wall release.
-    private byte? X2WallTicks(int age) =>
-        Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true } && age > 0
+    private byte? WallSlideTicks(int age) =>
+        Physics.UseOriginalWallSlideTiming && age > 0
             ? (byte)(6 - age % 6) : null;
 
     private void CaptureMovementRequestImage(PlayerState next)
@@ -65,7 +72,7 @@ public partial class Player
         {
             int age = wallSlideFrameCounter + 1;
             x1RequestImage = WallSlideCell(age).Image;
-            x2MovementRequestTicks = X2WallTicks(age);
+            x2MovementRequestTicks = Physics is MegaManX2PhysicsProfile ? WallSlideTicks(age) : null;
             return;
         }
         // X2/X3: the last pre-walk tick keeps $51 or its firing
@@ -93,25 +100,50 @@ public partial class Player
     // still available, including on the last PRE_WALK animation callback.
     private void CaptureX1RequestImage(PlayerState next)
     {
+        x1MovementRequestTicks = null;
         if (next == PlayerState.STAND)
             x1TiredStart = 0;
         // X1 $81:85B4 requests $12/00 after the falling cell advances.
         // $81:883D selects the slide script on the following update.
         if (Falling && next == PlayerState.WALL_SLIDE)
-            x1RequestImage = AirPresentation?.Image;
+        {
+            var air = AirPresentation;
+            x1RequestImage = air?.Image;
+            x1MovementRequestTicks = air?.Ticks;
+        }
         else if (state == PlayerState.SPAWN_END && next == PlayerState.STAND)
+        {
             // $AF:A35C retains the last landing image on the idle request.
             x1RequestImage = 0x3E;
+            x1MovementRequestTicks = 0xFF;
+        }
         else if (WalkingOnly && next is PlayerState.STAND or PlayerState.FALL)
+        {
             x1RequestImage = (byte)((Shooting ? 0x0D : 3) + x1WalkGunFrame);
+            // An immediate release initializes the first walk cell but
+            // returns before the first decrement at $81:954F.
+            x1MovementRequestTicks = x1WalkGunRemaining != 0 ? x1WalkGunRemaining :
+                (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[x1WalkGunFrame];
+        }
         else if (PreWalking && next is PlayerState.STAND or PlayerState.WALK or PlayerState.JUMP or PlayerState.FALL)
+        {
             x1RequestImage = 0x51;
+            x1MovementRequestTicks = X1PreWalkTicks;
+        }
         else if (Landing && next == PlayerState.STAND)
+        {
             x1RequestImage = Shooting ? (byte)0x26 : (byte)0x1D;
+            // $81:8609 returns before advancing the second three-tick cell.
+            if (Physics.LandingDuration == 4 && landingFramesRemaining == 0)
+                x1MovementRequestTicks = 3;
+        }
         else if (TopLadderClimbing && topLadderClimbPhase == TopLadderClimbPhase.FINISH && next == PlayerState.STAND)
+        {
             // $81:8DAA (Rev 1) requests idle before another animation tick.
             // The terminal $AF:A319 record still shows the second climb cell.
             x1RequestImage = 0x49;
+            x1MovementRequestTicks = 0xFF;
+        }
         else if (Standing && next is PlayerState.WALK or PlayerState.PRE_WALK or PlayerState.JUMP or PlayerState.FALL)
         {
             if (!Shooting && !x1StandHeld && x1StandScript is StandScript.Idle or StandScript.Tired)
@@ -121,8 +153,13 @@ public partial class Player
                 // Read the outgoing script before the new state clears it.
                 var cells = StandCells(x1StandScript);
                 int entry = x1StandEntry;
-                if (next == PlayerState.PRE_WALK && x1StandRemaining == 1)
+                byte ticks = x1StandRemaining;
+                if (next == PlayerState.PRE_WALK && --ticks == 0)
+                {
                     entry = (entry + 1) % (cells.Length / 2);
+                    ticks = cells[2 * entry];
+                }
+                x1MovementRequestTicks = ticks;
                 x1RequestImage = cells[2 * entry + 1];
                 return;
             }
