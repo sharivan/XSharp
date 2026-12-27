@@ -17,7 +17,7 @@ public partial class Player
          WallSliding && wallSlideFrameCounter == 0 || Falling && initializeFallAfterTransition)
             // $08:9BEA already serviced the slide. Weapon input can
             // still replace its row before the managed update completes.
-            ? X2SlideIdleRequest ? WallSlideCell(wallSlideFrameCounter + 1) : RequestPose(image)
+            ? X2SlideIdleRequest ? WallSlideCell(wallSlideFrameCounter + 1) : OutgoingPose(image)
             : X1RequestPresentation;
 
     private bool X2SlideIdleRequest => Standing && UsesX2SlideFacing &&
@@ -77,6 +77,13 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
+        if (next == PlayerState.WALL_SLIDE && NativeRecoilPresentation is { } recoil)
+        {
+            x1RecoilEntry = recoil;
+            x1RequestImage = recoil.Image;
+            x2MovementRequestTicks = recoil.Ticks;
+            return;
+        }
         // X3 $04:9230 tests the terminal marker before $9248. The
         // checkpoint path at $9241 leaves that cell on the idle request.
         if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
@@ -193,7 +200,7 @@ public partial class Player
         else if (TakingDamage && next == PlayerState.STAND && startedRecoilProtection && UsesX1RecoilScript)
         {
             // $81:86A3 exits on the first tick of the terminal cell.
-            x1RequestImage = 0x33;
+            x1RequestImage = RecoilInitialImage;
             x1MovementRequestTicks = 4;
         }
         else if (state == PlayerState.SPAWN_END && next == PlayerState.STAND)
@@ -301,11 +308,14 @@ public partial class Player
             if (Shooting && image is 0 or 1 or 2 or 0x1E or 0x1F or 0x51)
                 image = shotFrameCounter < 3 ? (byte)0x31 : (byte)0x32;
 
-            if (WallSliding && image is >= 0x33 and <= 0x35 && x1RecoilEntry is { } recoil)
-                return new(image, recoil.Sequence, recoil.Index);
-            return RequestPose(image);
+            return OutgoingPose(image);
         }
     }
+
+    private X1RequestPose? OutgoingPose(byte image) =>
+        WallSliding && (image is >= 0x33 and <= 0x35 or >= 0x4D and <= 0x4F) &&
+        x1RecoilEntry is { Sequence: "TakingDamage" } recoil && recoil.Image == image
+            ? new(image, recoil.Sequence, recoil.Index) : RequestPose(image);
 
     // X[small] already draws the second and last cells facing away
     // from the wall. Mirror the entire row by the side of contact.
@@ -387,7 +397,7 @@ public partial class Player
         >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),
-        0x33 => new(image, "TakingDamage", 26),
+        0x33 or 0x4D => new(image, "TakingDamage", 26),
         0x3E => new(image, "SpawnEnd", 7),
         0x49 => new(image, "TopLadderClimbing", 4),
         0x51 => new(image, "PreWalking", 0),

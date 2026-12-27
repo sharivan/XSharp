@@ -81,7 +81,7 @@ public partial class Player
     // $04:ABAA holds the charge while +$A3 requests $0E. Once the
     // request has been consumed, recoil no longer blocks the clock.
     private bool AdvancesX3RecoilCharge => TakingDamage && TakingDamageFrameCounter > 1 &&
-        UsesX3RecoilScript && UsesNativeCharge && NativeChargeGame == OriginalGame.X3 &&
+        UsesX3RecoilClock && UsesNativeCharge && NativeChargeGame == OriginalGame.X3 &&
         (Engine.SelectedSpecialWeapon == null || UsesNativeX3SpecialCharge);
 
     private void UpdateNativeBusterInput()

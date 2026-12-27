@@ -91,7 +91,7 @@ public partial class Player
             // first advance. Both requests keep the full four ticks.
             if (age <= 0 && !(Falling && Physics is MegaManX3PhysicsProfile &&
                 Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
-                (WallJumpAge == 1 || startedRecoilProtection && UsesX3RecoilScript)))
+                (WallJumpAge == 1 || startedRecoilProtection && UsesX3RecoilClock)))
                 return null;
 
             int pose = (Falling && !heldRise && !ceilingRequest ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);

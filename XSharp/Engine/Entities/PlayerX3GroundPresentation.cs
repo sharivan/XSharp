@@ -37,7 +37,7 @@ public partial class Player
     // A dash jump also returns through $04:A74A..A758 before a
     // countdown tick. The next visit dispatches the moving ascent.
     private bool HoldX3GroundFiringTimer => UsesX3GroundPresentation &&
-        (TakingDamage && UsesX3RecoilScript || X3WalkOffEdge || Standing && (x3WalkIdlePending || x3IdleInitializing) ||
+        (TakingDamage && UsesX3RecoilClock || X3WalkOffEdge || Standing && (x3WalkIdlePending || x3IdleInitializing) ||
          NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 && horizontalDashRequestPose.HasValue ||
          X3FiringStartup && CurrentAnimation.CurrentFrame == 4);
 

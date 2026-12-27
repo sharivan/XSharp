@@ -13,8 +13,24 @@ public partial class Player
         ? Consts.SHOT_DURATION - shotFrameCounter : null;
 
     private bool UsesX1RecoilScript => Physics is StrictMegaManXPhysicsProfile &&
-        Engine.PlayerArmorEquipment.Body?.Game != Content.OriginalGame.X1 &&
         !IsCaptured && !EncounterHeld && !X1VictoryActive;
+
+    private bool UsesNativeRecoil => UsesX1RecoilScript || UsesX23RecoilClock;
+    private bool UsesBodyRecoil => Engine.PlayerArmorEquipment.Body?.Game switch
+    {
+        Content.OriginalGame.X1 => Physics is StrictMegaManXPhysicsProfile,
+        Content.OriginalGame.X2 => Physics is MegaManX2PhysicsProfile,
+        Content.OriginalGame.X3 => Physics is MegaManX3PhysicsProfile,
+        _ => false
+    };
+
+    // $AF:A2D3 holds the penultimate cell for twelve ticks. $2F:A42C
+    // and $3F:CE18 hold it for four. All three ordinary rows hold thirteen.
+    private int RecoilTerminalAge => !UsesBodyRecoil ? 30 : Physics is StrictMegaManXPhysicsProfile ? 29 : 21;
+    private byte RecoilInitialImage => UsesBodyRecoil ? (byte)0x4D : (byte)0x33;
+
+    internal X1AirPose? NativeRecoilPresentation => X1RecoilPresentation ??
+        (TakingDamage && UsesX23RecoilClock ? RecoilCell(TakingDamageFrameCounter) : null);
 
     // An actor hit selects $0E/00 after the player has already submitted
     // the current cell. The first recoil dispatch loads its own script.
@@ -55,29 +71,25 @@ public partial class Player
         }
     }
 
-    // X1 and the unarmored X3 $3F:CFB3..CFCE row use identical
-    // durations. The marker on the first tick of the final cell exits
-    // recoil before any of its remaining three ticks can be consumed.
-    private static X1AirPose? RecoilCell(int age)
+    // The first tick of the terminal cell posts the exit marker.
+    // Use the corresponding pose from the existing atlas even for the
+    // short row, whose terminal tick arrives before the atlas ends.
+    private X1AirPose? RecoilCell(int age)
     {
-        if (age is < 1 or > 30)
+        int terminal = RecoilTerminalAge;
+        if (age < 1 || age > terminal)
             return null;
-        System.ReadOnlySpan<byte> cells =
-        [
-            4, 0x33, 1, 0x34, 1, 0x34, 2, 0x35, 2, 0x34,
-            2, 0x35, 2, 0x34, 2, 0x35, 13, 0x34, 4, 0x33
-        ];
-        int elapsed = age - 1;
-        for (int i = 0; i < cells.Length; i += 2)
+        int first = RecoilInitialImage;
+        (int offset, int ticks) = age switch
         {
-            if (elapsed < cells[i])
-            {
-                int index = age == 30 ? 26 : System.Math.Min(age - 1, 25);
-                return new(cells[i + 1], (byte)(cells[i] - elapsed), "TakingDamage", index);
-            }
-            elapsed -= cells[i];
-        }
-        return null;
+            <= 4 => (0, 5 - age),
+            <= 6 => (1, 1),
+            <= 16 => ((age - 7) % 4 < 2 ? 2 : 1, 1 + age % 2),
+            _ when age == terminal => (0, 4),
+            _ => (1, terminal - age)
+        };
+        int index = age == terminal ? 26 : System.Math.Min(age - 1, 25);
+        return new((byte)(first + offset), (byte)ticks, "TakingDamage", index);
     }
 
     // $81:83AD initializes $31 on entry with the firing selector. A

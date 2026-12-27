@@ -4,20 +4,25 @@ public partial class Player
 {
     // X3 $04:8664 selects $7A. With the body upgrade $866D halves
     // the impulse and chooses the separate $83 script instead.
-    private bool UsesX3RecoilScript => UsesX3GroundPresentation && Engine.UpdatePlayerPhysicsBeforeActors &&
-        Engine.PlayerArmorEquipment.Body == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
-        !X3VictoryActive;
+    private bool UsesX23RecoilClock => Engine.UpdatePlayerPhysicsBeforeActors &&
+        !IsCaptured && !EncounterHeld && !ScriptedWalking &&
+        (UsesX3GroundPresentation && !X3VictoryActive ||
+         Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X2 &&
+         Engine.PlayerProfile.UsesLegacyVisualProjection && !X2VictoryActive);
 
-    internal X1AirPose? X3RecoilPresentation => TakingDamage && UsesX3RecoilScript
+    private bool UsesX3RecoilClock => UsesX23RecoilClock && Physics is MegaManX3PhysicsProfile;
+
+    // The unarmored script has a separate trace field.
+    internal X1AirPose? X3RecoilPresentation => TakingDamage && UsesX3RecoilClock && !UsesBodyRecoil
         ? RecoilCell(TakingDamageFrameCounter) : null;
 
-    private bool AdvanceX3RecoilTransition()
+    private bool AdvanceX23RecoilTransition()
     {
-        if (Engine.Paused || !UsesX3RecoilScript || !TakingDamage)
+        if (Engine.Paused || !UsesX23RecoilClock || !TakingDamage)
             return false;
         if (TakingDamageFrameCounter == 0)
             shotFrameCounter = Consts.SHOT_DURATION; // $04:865F clears +$50, retaining +$6F.
-        if (TakingDamageFrameCounter != 30)
+        if (TakingDamageFrameCounter != RecoilTerminalAge)
             return false;
 
         // $04:8207 runs before the recovery request. Keep shot admission
@@ -37,8 +42,8 @@ public partial class Player
         {
             SetStandState(0, false);
             skipIdleTransitionMotion = true;
-            x3WalkIdlePending = true;
-            x1RequestImage = 0x33;
+            x3WalkIdlePending = Physics is MegaManX3PhysicsProfile;
+            x1RequestImage = RecoilInitialImage;
             x2MovementRequestTicks = 4;
         }
         else

@@ -117,8 +117,13 @@ public partial class Player
         jumping = false;
         if (knockback)
         {
-            Velocity = (Direction == Direction.RIGHT ? Physics.RecoilSpeedX : -Physics.RecoilSpeedX, Physics.RecoilSpeedY);
+            var up = UsesNativeRecoil && UsesBodyRecoil ? Physics.RecoilSpeedY / 2 : Physics.RecoilSpeedY;
+            Velocity = (Direction == Direction.RIGHT ? Physics.RecoilSpeedX : -Physics.RecoilSpeedX, up);
             SetState(PlayerState.TAKING_DAMAGE, 0);
+            // The initializer only loads the impulse. Collision and gravity
+            // start on the first visit to substate $02.
+            if (TakingDamage && UsesNativeRecoil && Engine.UpdatePlayerPhysicsBeforeActors)
+                pendingFrozenRecoil = Velocity;
         }
     }
 }

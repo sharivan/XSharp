@@ -178,6 +178,41 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3BodyRecoilKeepsTheTerminalCellUntilIdleInitializes(bool firing)
+    {
+        using var sheet = X2LadderSheet();
+        engine.PlayerProfile = PlayerProfile.X3;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var manager = new DemoGameManager("recoil", new LevelDefinition("stage", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X3));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX3, Keys.NONE);
+        if (firing) SetX3FiringTimer(player, 14);
+        player.StartRecoil();
+        for (int age = 1; age <= 21; age++)
+        {
+            player.Tick(Keys.NONE, animate: true);
+            Assert.True(player.TakingDamage);
+            if (age == 7) CheckX2StandingCell(player, sheet, "TakingDamage", 6);
+        }
+        var last = player.Origin;
+        player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.Standing);
+        Assert.Equal(last, player.Origin);
+        Assert.True(player.MovementRequestPresentation is { Image: 0x4D });
+        Assert.Equal((byte)4, player.X3MovementRequestTicks);
+        CheckX2StandingCell(player, sheet, "TakingDamage", 26);
+        player.Tick(Keys.NONE, animate: true);
+        Assert.Null(player.MovementRequestPresentation);
+        Assert.Equal(last, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Equal(firing ? "Shooting" : "Stand", player.CurrentAnimationName);
+        Assert.Equal(0, player.CurrentAnimation.CurrentFrame);
+    }
+
+    [Theory]
     [InlineData("x1", false)]
     [InlineData("x2", false)]
     [InlineData("x3", true)]

@@ -1509,7 +1509,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (!UsesX1RecoilScript && PressingLeft && TakingDamageFrameCounter >= 4)
+            if (!UsesNativeRecoil && PressingLeft && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X < 0)
@@ -1543,7 +1543,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         if (TakingDamage)
         {
-            if (!UsesX1RecoilScript && PressingRight && TakingDamageFrameCounter >= 4)
+            if (!UsesNativeRecoil && PressingRight && TakingDamageFrameCounter >= 4)
                 OnKnockbackEnd();
         }
         else if (Velocity.X > 0)
@@ -2044,7 +2044,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // A side stop retains the walking row and clears +$4F. $04:82D0
         // sets up idle before $82F8 can test support on the next visit.
         bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
-            (x1RequestImage == 0x33 && UsesX3RecoilScript ||
+            (x1RequestImage == RecoilInitialImage && UsesX3RecoilClock ||
              x1RequestImage == 0 && x2MovementRequestTicks == 255 && UsesX3LandingPresentation ||
              x1RequestImage is >= 3 and <= 0x16 && WalkingResumeUpdatesRemaining == 0 && UsesX3GroundPresentation);
         bool holdWaitRequest = x1DefeatWaitRequested && X1ForcedWait && Standing;
@@ -2261,12 +2261,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             InitializeX3IdleAfterRequest();
             return;
         }
-        if (TakingDamage && AdvanceX3RecoilTransition())
+        if (TakingDamage && AdvanceX23RecoilTransition())
             return;
         // $81:86A3 exits recoil before the floor response at $86ED.
         // Keep both incoming speeds until the first idle controller update.
         if (!Engine.Paused && TakingDamage && Physics is StrictMegaManXPhysicsProfile &&
-            TakingDamageFrameCounter == 30)
+            TakingDamageFrameCounter == RecoilTerminalAge)
         {
             RecoverBodyBarrier();
             MakeInvincible(60, true);
@@ -2604,7 +2604,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 {
                     TakingDamageFrameCounter++;
                     if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
-                        X1RecoilWallSide == Direction.NONE)
+                        RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
                 }
                 else
@@ -4119,7 +4119,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TAKING_DAMAGE, animation, false))
         {
-            if (Physics is not StrictMegaManXPhysicsProfile && !UsesX3RecoilScript)
+            if (Physics is not StrictMegaManXPhysicsProfile && !UsesX23RecoilClock)
                 OnKnockbackEnd();
         }
         else if (ContainsAnimation(PlayerState.DYING, animation, false))
@@ -4603,7 +4603,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
-        Direction recoilWall = X1RecoilWallSide;
+        Direction recoilWall = RecoilWallSide;
         Direction wall = Physics.UseOriginalWallSlideTiming
             ? PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ? Direction.LEFT :
                 PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
@@ -4657,7 +4657,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ResolveWorldCeilingPenetration();
         if (recoilWall != Direction.NONE && TakingDamage)
         {
-            FinishX1RecoilAtWall(recoilWall);
+            FinishRecoilAtWall(recoilWall);
             return;
         }
         if (Physics.UseOriginalWallSlideTiming && WallSliding)
@@ -4802,7 +4802,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // The X1 shell can reacquire the feet during upward recoil. Its
         // contact bit survives to the next damage update (TAScar 639..640).
         // X3 $04:86CD..86D9 likewise clears grounded VY before gravity.
-        if (TakingDamage && (Physics is StrictMegaManXPhysicsProfile || UsesX3RecoilScript) &&
+        if (TakingDamage && (Physics is StrictMegaManXPhysicsProfile || UsesX23RecoilClock) &&
             (landed && Velocity.Y >= 0 || HasSolidContact(Direction.DOWN)))
         {
             Velocity = (Velocity.X, Gravity);
