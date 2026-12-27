@@ -13,8 +13,14 @@ public enum X2BootstrapService : byte
 /// The host supplies normal NMI entries, slot-six checkpoints, external service
 /// returns and the high-WRAM header comparison. No elapsed display time is inferred.
 /// </summary>
-public sealed class X2BootstrapControl(bool headerMatches)
+public sealed class X2BootstrapControl
 {
+    private bool? headerMatches;
+
+    public X2BootstrapControl(bool headerMatches) => this.headerMatches = headerMatches;
+
+    internal X2BootstrapControl() { } // The connected clock waits for the actual header decision.
+
     internal enum Resume : byte
     {
         FirstList, FirstWorker, SecondList, SecondWorker, PrepareDisplay, RefreshWait,
@@ -28,8 +34,8 @@ public sealed class X2BootstrapControl(bool headerMatches)
     private static ReadOnlySpan<byte> CopyWaits => [1, 5, 2, 4, 2, 5];
 
     // $06:FA01 + 5 * command. The single upload in each list covers its whole resource.
-    private static readonly X2CompressedGraphicsResource FirstSource = new(0x1CC180, 0xA00);
-    private static readonly X2CompressedGraphicsResource SecondSource = new(0x1EBD79, 0x480);
+    internal static readonly X2CompressedGraphicsResource FirstSource = new(0x1CC180, 0xA00);
+    internal static readonly X2CompressedGraphicsResource SecondSource = new(0x1EBD79, 0x480);
 
     private readonly X2OpeningBrightness brightness = new(0x80);
     private Resume next;
@@ -39,7 +45,15 @@ public sealed class X2BootstrapControl(bool headerMatches)
     // The optional scheduler observes the same continuation as the controller.
     internal Resume Continuation => next;
     internal bool BrightnessActive => brightness.Active;
-    internal bool HeaderMatches => headerMatches;
+    public bool HeaderKnown => headerMatches.HasValue;
+    public bool HeaderMatches => headerMatches ?? throw new InvalidOperationException("The retained header has not been compared.");
+
+    internal void SetHeaderDecision(bool matches)
+    {
+        if (HeaderKnown && HeaderMatches != matches)
+            throw new ArgumentException("The mismatch count disagrees with the host decision.", nameof(matches));
+        headerMatches = matches;
+    }
 
     public X2OpeningPad Pad { get; private set; }
     public byte NmiCount { get; private set; }
@@ -243,7 +257,7 @@ public sealed class X2BootstrapControl(bool headerMatches)
                 brightness.Reset();
                 Wait(Resume.CheckHeader); // $8286 refresh
                 break;
-            case Resume.CheckHeader when !headerMatches:
+            case Resume.CheckHeader when !HeaderMatches:
                 Wait(Resume.QueueSetting, 30); // $82B6
                 break;
             case Resume.CheckHeader:

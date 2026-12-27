@@ -6,6 +6,33 @@ stops with the caller's display post still pending. The following service
 requires a separate host. These classes have no dependency on a capture,
 movie index, renderer, audio device or emulator process.
 
+## Connected entry and explicit stops
+
+Construct [X2BootstrapEntry](../../XSharp.Gameplay.X2/X2BootstrapEntry.cs)
+at master clock zero. Inspect `Stop` after every call. The entry owns a single
+NTSC clock and controller. Only the external diagnostic may advance them
+directly before the handoff. Missing input leaves the entry at that boundary.
+
+| Stop | Host action |
+| --- | --- |
+| ResetDisplay | Call AdvanceReset once per display edge. Neither reset edge polls the controller. |
+| StartupLists | Supply the two full requests or the opening list reader and the retained validation word. The reader receives selectors $20 and $2C. |
+| Field | Call AdvanceField with one pad sample. A poll during a synchronous transfer keeps the current pass. |
+| Diagnostic | Account for the service, its elapsed time, any actual polls and any yields on the current clock and controller. Call ResumeDiagnostic only on a normal external return at $CE63 in an admitted pass. |
+| ReadMarker, RecheckMarker | Supply the live marker before the visits reaching $822D and $8246 respectively. The intervening hold consumes no speculative marker read. |
+| Header | Supply the count of unequal bytes in the 32-byte comparison and the resulting setting command. HeaderKnown is false until this decision. |
+| CommandReady | Supply a controller sample and the readiness result for PendingCommand together. A negative response preserves the queue head. |
+| PortComparison | Supply the outcome at PortPoll with AdvancePort. No controller sample is consumed by a comparison. |
+| Opening | Call TakeOpening once. The pass entering $8815 already has its post and polled pad. PendingCommands preserves every unsent command in order. |
+| Transferred | The opening owns the clock. The bootstrap cannot run again. |
+| UnsupportedMarker, ClockChanged | Stop. The alternate marker route or an external clock change outside the diagnostic is outside this model. |
+
+The [connected tests](../../XSharp.Tests/X2BootstrapEntryTests.cs) first
+run the reset and literal-only lists with the retained header still unknown.
+They then use an explicitly synthetic return phase and comparison results
+to exercise ownership through the jump. They neither determine the external
+service duration nor establish independent playback.
+
 ## Running the pre-diagnostic path
 
 1. Construct [X2BootstrapReset](../../XSharp.Gameplay.X2/X2BootstrapReset.cs)
@@ -36,7 +63,13 @@ The [startup loops](native-code/x2/x2-boot-scheduler.md) give these counts.
 
 At line 225 the clock has admitted 297900 intrinsic clocks and 1468 word
 stores. The predicted first cleared byte is `$1466`. At the following display
-edge the registered slot is waiting in the branch. Later polling follows
+edge the CPU has admitted 644788 intrinsic clocks. Subtracting 530490
+and taking the remainder modulo 54 puts the registered slot 34 clocks into
+the poll. The remaining 20 branch clocks, 62 vector clocks and 32 jump
+clocks put the first handler at 664382. These values follow from the
+power-on origin and the stated core profile. Phase 34 is inside the
+32 through 42 window for the reviewed first taken branch. A different
+reset phase requires its own calculation. Later polling follows
 the [NMI transition](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/irq.cpp) and last-cycle sampling.
 Worker crossings still use decoder checkpoints. Logical occupancies are
 testable, while intermediate instruction positions remain approximate.

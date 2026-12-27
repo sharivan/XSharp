@@ -52,6 +52,19 @@ public sealed class X2OpeningScheduler
     public ReadOnlySpan<ushort> PendingUploads => uploads;
     public bool PalettePending => palette;
 
+    internal X2OpeningInterrupt Interrupt => task switch
+    {
+        TaskStep.DirectStores => X2OpeningInterrupt.Masked,
+        TaskStep.Reset or TaskStep.ClearMenu or TaskStep.ChoiceReset or
+            TaskStep.GridReset or TaskStep.PortTransfer => X2OpeningInterrupt.Gated,
+        TaskStep.PointLoader when loader!.BusyNmi => X2OpeningInterrupt.Gated,
+        _ => X2OpeningInterrupt.Ordinary
+    };
+
+    internal bool PortStarted => port != null;
+    internal byte? PostedCommand { get; private set; }
+    internal bool SceneSignalRequired => task == TaskStep.Foreground && Opening.Scene == 4;
+
     /// <summary>
     /// Apply the initial grid portion of the header decision at $82A5.
     /// The mismatch copy of $06:F1F9..F213 to $7E:FFC0..FFDA contains
@@ -94,15 +107,16 @@ public sealed class X2OpeningScheduler
     /// Own one display edge and work to the next edge or external handoff.
     /// Supply the scene signal after actor execution when scene four runs.
     /// </summary>
-    public void AdvanceField(Keys sample, byte sceneSignal = 0, bool bypass = false)
+    public void AdvanceField(Keys sample, byte sceneSignal = 0, bool bypass = false) =>
+        AdvanceField(sample, sceneSignal, bypass, default);
+
+    internal void AdvanceField(Keys sample, byte sceneSignal, bool bypass, X2NmiAudioState audio)
     {
         Require(X2OpeningBoundary.Field);
-        if (task != TaskStep.DirectStores)
+        PostedCommand = null;
+        if (Interrupt != X2OpeningInterrupt.Masked)
         {
-            bool busy = task is TaskStep.Reset or TaskStep.ClearMenu or TaskStep.ChoiceReset or
-                TaskStep.GridReset or TaskStep.PortTransfer ||
-                (task == TaskStep.PointLoader && loader!.BusyNmi);
-            if (busy)
+            if (Interrupt == X2OpeningInterrupt.Gated)
             {
                 if (busyPolls is int polls)
                     X2OpeningWorkClock.BusyNmi(clock, polls);
@@ -111,7 +125,7 @@ public sealed class X2OpeningScheduler
             }
             else
             {
-                X2OpeningWorkClock.NormalNmi(clock, uploads, tiles, palette, fixedFills);
+                X2OpeningWorkClock.NormalNmi(clock, uploads, tiles, palette, fixedFills, audio);
                 uploads = [];
                 tiles = [];
                 palette = fixedFills = false;
@@ -172,10 +186,13 @@ public sealed class X2OpeningScheduler
     /// the actor request or at $EE28. The owner still supplies every reply.
     /// At completion the original command boundary resumes on this clock.
     /// </summary>
-    public void StartPortRequest()
+    public void StartPortRequest() => StartPortRequest(Pad);
+
+    internal void StartPortRequest(X2OpeningPad latestPad)
     {
         if (port != null || Boundary is not (X2OpeningBoundary.PointCommand or X2OpeningBoundary.GridCommand))
             throw new InvalidOperationException("Expected a fresh point or grid command.");
+        Pad = latestPad;
         port = new X2OpeningPortRequest(Boundary);
         Boundary = X2OpeningBoundary.Field;
         StartBlock(TaskStep.PortTransfer, port.EntryMasterCycles);
@@ -251,7 +268,12 @@ public sealed class X2OpeningScheduler
             return;
         }
 
+        byte oldMode = Opening.Mode;
         Opening.Advance(Pad, signal);
+        if (oldMode == 0 && Opening.Mode == 2)
+            PostedCommand = 0xF1; // $8883, first Start interruption
+        else if (Opening.PendingWork == X2OpeningWork.ResetMenu)
+            PostedCommand = 0xF6; // $905E before the display reset
         if (Opening.NeedsNextScene)
         {
             Boundary = X2OpeningBoundary.NextScene;

@@ -33,6 +33,9 @@ public sealed partial class X2NormalStageTasks
     public X2NormalGameplayClock Gameplay { get; private set; }
     public X2SteadyWeatherState Weather { get; private set; }
     public ReadOnlySpan<X2SupportedHealthPickup> Pickups => pickups;
+    public byte FloorState => floorState;
+    public X2CameraLimits CameraLimits => bounds.Effective;
+    public X2CameraLimits RequestedCameraLimits => bounds.Requested;
     public bool Faulted { get; private set; }
 
     /// <summary>
@@ -79,6 +82,8 @@ public sealed partial class X2NormalStageTasks
         }
         Gameplay = X2NormalGameplayClock.FromInitialState(clock, loader, new(), memory, bindings);
         bounds.ImportInitialState(memory);
+        if (bounds.TransitionStep != 2)
+            throw new NotSupportedException("Expected the normal X2 camera transition step.");
         stage = memory[0x1FAD];
         life = memory[p + 0x27];
         maximumLife = memory[0x1FD1];
@@ -187,9 +192,16 @@ public sealed partial class X2NormalStageTasks
             sprites[i] = item.Sprite;
             pickups[i] = item.State;
         }
+        if (player.Mode == 6 && player.Substate == 0)
+            floorState = 8; // $B9CC. This persists through the subsequent fall.
         Gameplay.ResolvePlayer(floorState, 0, readTile,
             pool1318: weatherLink ? [X2MainActorWorkPlanner.IdleWeatherLink(true, 0x19, Weather.Mode)] : [],
             pool1518: items, pool0D18: dormant ? [X2MainActorWorkPlanner.DormantObject2B(x)] : []);
+        player = Gameplay.Player;
+        if ((player.Contacts2B & 4) != 0)
+            floorState = 0; // $D265.
+        x = (ushort) (player.Motion.XRaw >> 8);
+        y = (ushort) (player.Motion.YRaw >> 8);
         Gameplay.TrackCamera(bounds);
 
         Span<int> handlers = stackalloc int[40];
@@ -221,8 +233,11 @@ public sealed partial class X2NormalStageTasks
         for (int i = 0; i < triggers.Length; i++)
         {
             var visit = result.Triggers[i];
-            if (visit.Retired || visit.BoundWrites != 0)
-                throw new NotSupportedException("X2 trigger retirement or a camera request changed the steady scene.");
+            if (visit.Retired)
+                throw new NotSupportedException("X2 trigger retirement changed the steady scene.");
+            if (visit.BoundWrites != 0)
+                bounds.Request(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(triggers[i], stage,
+                    image.Slice(2 * 0x8000, 0x8000), bounds.Requested));
             if (triggers[i].Id != 0)
                 triggers[i] = triggers[i] with { Side = visit.Side };
         }

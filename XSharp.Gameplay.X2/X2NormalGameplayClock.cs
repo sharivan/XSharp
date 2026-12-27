@@ -19,8 +19,8 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
 /// The host advances other actors only for a non-null BeginDisplay result.
 /// Supply their live handler work and sprite records, never a display count.
 /// The ordinary planners' preconditions apply, including inactive slots
-/// two through five, fixed tracking mode, empty event scans and stable
-/// contact. An unsupported path invalidates this run instead of estimating.
+/// two through five, fixed tracking mode, empty event scans and supported
+/// dry terrain contacts. An unsupported path invalidates this run instead of estimating.
 /// </summary>
 [Serializable]
 public sealed class X2NormalGameplayClock
@@ -91,7 +91,7 @@ public sealed class X2NormalGameplayClock
                 p[30], Signed(p, 0x79)),
             new(p[0x7F], p[0x80], p[0x54], p[0x51], p[0x52], p[0x75], p[0x4E], p[0x4F], p[0x53]),
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
-            p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E]);
+            p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D]);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
     }
@@ -144,8 +144,8 @@ public sealed class X2NormalGameplayClock
     }
 
     /// <summary>
-    /// $CEA8..CF26, including the five active-handler scans. A correction
-    /// needs more player state than the normal no-transition path carries.
+    /// $CEA8..CF26, including the five active-handler scans. Handles
+    /// flat floor landings and ordinary side contact while rising.
     /// </summary>
     public X2LatePlayerWork ResolvePlayer(byte floorState2F, byte skip64, Func<ushort, ushort, byte> readTile,
         ReadOnlySpan<int> pool10D8 = default, ReadOnlySpan<int> pool0B48 = default, ReadOnlySpan<int> pool1318 = default,
@@ -153,10 +153,37 @@ public sealed class X2NormalGameplayClock
     {
         Start(X2NormalGameplayPhase.Terrain);
         Charge(X2MainActorWorkPlanner.BetweenPlayerCalls(pool10D8, pool0B48, pool1318, pool1518, pool0D18));
+        // $CEC0, $D01F and $D15D store the most recent collision byte
+        // for each axis. These offsets are the two supported $CD5E boxes.
+        ArgumentNullException.ThrowIfNull(readTile);
+        byte slope = Player.Slope2E, sideTile = Player.SideTile2D;
+        byte Sample(ushort x, ushort y)
+        {
+            byte tile = readTile(x, y);
+            if (unchecked((short) (y - Y)) is -1 or -10 or 8)
+                sideTile = tile;
+            else
+                slope = tile;
+            return tile;
+        }
+        bool launch = Player.Mode == 6 && Player.Substate == 0;
         var work = X2LatePlayerWorkPlanner.Measure(previousX, previousY, X, Y, Player.Motion.VelocityY,
-            Player.Flags11, floorState2F, skip64, Player.Descriptor20, readTile);
-        if (work.X != X || work.Y != Y || (work.Contacts2B ?? Player.Contacts2B) != Player.Contacts2B)
-            throw new NotSupportedException("The X2 player changed support or hit a surface.");
+            Player.Flags11, launch ? (byte) 8 : floorState2F, skip64, Player.Descriptor20, Sample);
+        byte contacts = work.Contacts2B ?? Player.Contacts2B;
+        bool landing = Player.Mode == 8 && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
+        bool rising = Player.Mode == 6 && !launch && Player.Motion.VelocityY > 0 &&
+            (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
+        if ((work.X != X && !rising) || (work.Y != Y && !landing) ||
+            (!landing && !rising && contacts != (launch ? 0 : Player.Contacts2B)))
+            throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
+
+        // $CF7D and $D242 write the integer words only. The downward
+        // velocity remains live through landing. $D5A9 clears drift.
+        var motion = Player.Motion;
+        motion = motion with { XRaw = (work.X << 8) | (motion.XRaw & 255),
+            YRaw = (work.Y << 8) | (motion.YRaw & 255),
+            SurfaceDrift = (contacts & 4) != 0 ? (short) 0 : motion.SurfaceDrift };
+        Player = Player with { Motion = motion, Contacts2B = contacts, SideTile2D = sideTile, Slope2E = slope };
         Charge(work.IntrinsicMasterCycles);
         Charge(X2MainActorWorkPlanner.AfterLatePlayerMasterCycles);
         Phase = X2NormalGameplayPhase.Camera;

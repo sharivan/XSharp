@@ -8,8 +8,13 @@ namespace XSharp.Gameplay.X2;
 /// Tracks the descending clear and first task admission without materializing
 /// uninitialized memory. The host supplies the high-WRAM header comparison.
 /// </summary>
-public sealed class X2BootstrapReset(bool headerMatches)
+public sealed class X2BootstrapReset
 {
+    private readonly bool? headerMatches;
+
+    public X2BootstrapReset(bool headerMatches) => this.headerMatches = headerMatches;
+    internal X2BootstrapReset() { }
+
     // Intrinsic master clocks. Each backwards loop has a six-clock saving on
     // its final untaken branch. DRAM refresh is charged by the shared clock.
     private const int ResetEntry = 22 * 6 + 54; // BizHawk 2.11 reset and emulation-mode vector
@@ -32,6 +37,12 @@ public sealed class X2BootstrapReset(bool headerMatches)
     public SnesNtscCpuClock Clock { get; } = new();
     public X2BootstrapControl? Control { get; private set; }
 
+    /// <summary>Intrinsic clocks into the 54-clock $8100 poll at the first enabled display edge.</summary>
+    public int? FirstPollPhase => Control == null ? null : (intrinsic - PollStart) % Poll;
+
+    /// <summary>Absolute clock after interrupt entry and the relocated JML, before the first handler.</summary>
+    public long? FirstNmiEntry { get; private set; }
+
     /// <summary>Lowest cleared byte, or $1FDE before any word store has finished.</summary>
     public int FirstClearedAddress => ClearEnd - 2 * System.Math.Clamp(
         (intrinsic - ClearStart + ClearLoop - 38) / ClearLoop, 0, ClearEnd / 2);
@@ -53,7 +64,7 @@ public sealed class X2BootstrapReset(bool headerMatches)
         while (step.VBlankEdges == 0);
 
         if (intrinsic >= PollStart)
-            Control = new X2BootstrapControl(headerMatches);
+            Control = headerMatches is bool known ? new X2BootstrapControl(known) : new X2BootstrapControl();
     }
 
     /// <summary>
@@ -65,12 +76,13 @@ public sealed class X2BootstrapReset(bool headerMatches)
         if (Control is not { SlotState: 1, DisplaySignalPending: false } boot)
             throw new InvalidOperationException("The registered task must be waiting for its first interrupt.");
 
-        int phase = (intrinsic - PollStart) % Poll;
+        int phase = FirstPollPhase!.Value;
         // NMI becomes pending during the taken BEQ, before its final idle cycle.
         // The already-taken branch resumes at $8100 following RTI.
         if (phase < 32 || phase > Poll - 6 - 6)
             throw new InvalidOperationException("Unexpected first interrupt position in the startup poll.");
         Clock.AdvanceCpuWork(Poll - phase + 62 + 32); // branch remainder, vector and JML
+        FirstNmiEntry = Clock.MasterCycles;
         X2NormalNmiWorkPlanner.Run(Clock, [], []);
         Clock.AdvanceCpuWork(X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles);
         boot.PostNmi(sample);

@@ -20,7 +20,7 @@ public sealed class X2ContinuationStageScheduler
     private readonly Func<byte, X2OpeningListRequest> readList;
     private readonly SnesNtscCpuClock clock;
     private readonly ushort validationWord;
-    private readonly int busyPolls;
+    private readonly int? busyPolls;
     private int remaining = X2ContinuationStageWork.OpenGate;
     private X2OpeningListWorker? worker;
 
@@ -36,6 +36,19 @@ public sealed class X2ContinuationStageScheduler
     /// </summary>
     public X2ContinuationStageScheduler(X2StageSelectControl selector, Func<byte, X2OpeningListRequest> readList,
         SnesNtscCpuClock clock, X2OpeningPad pad, ushort validationWord, int busyPolls)
+        : this(selector, readList, clock, pad, validationWord, (int?) busyPolls)
+    {
+    }
+
+    /// <summary>Use the live absolute clock for controller readiness at a blocked NMI.</summary>
+    public X2ContinuationStageScheduler(X2StageSelectControl selector, Func<byte, X2OpeningListRequest> readList,
+        SnesNtscCpuClock clock, X2OpeningPad pad, ushort validationWord)
+        : this(selector, readList, clock, pad, validationWord, null)
+    {
+    }
+
+    private X2ContinuationStageScheduler(X2StageSelectControl selector, Func<byte, X2OpeningListRequest> readList,
+        SnesNtscCpuClock clock, X2OpeningPad pad, ushort validationWord, int? busyPolls)
     {
         ArgumentNullException.ThrowIfNull(selector);
         ArgumentNullException.ThrowIfNull(readList);
@@ -55,17 +68,24 @@ public sealed class X2ContinuationStageScheduler
     }
 
     /// <summary>Service one field and run until the next edge or the external setup command.</summary>
-    public void AdvanceField(Keys sample, bool bypass = false)
+    public void AdvanceField(Keys sample, bool bypass = false) => AdvanceField(sample, bypass, default);
+
+    internal void AdvanceField(Keys sample, bool bypass, X2NmiAudioState audio)
     {
         if (Step == X2ContinuationStageStep.SetupCommand)
             throw new InvalidOperationException("The setup command belongs to the selector host.");
 
         if (Step == X2ContinuationStageStep.Gate)
-            X2OpeningWorkClock.BusyNmi(clock, busyPolls);
+        {
+            if (busyPolls is int polls)
+                X2OpeningWorkClock.BusyNmi(clock, polls);
+            else
+                X2OpeningWorkClock.BusyNmi(clock);
+        }
         else if (Step == X2ContinuationStageStep.ListWait)
-            X2OpeningWorkClock.NormalNmi(clock, [worker!.UploadBytes], []);
+            X2OpeningWorkClock.NormalNmi(clock, [worker!.UploadBytes], [], audio: audio);
         else
-            X2OpeningWorkClock.NormalNmi(clock, [], []);
+            X2OpeningWorkClock.NormalNmi(clock, [], [], audio: audio);
         Pad = Pad.Poll(sample, bypass);
         Nmis++;
 

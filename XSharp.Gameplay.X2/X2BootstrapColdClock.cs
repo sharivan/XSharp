@@ -37,8 +37,8 @@ public sealed class X2BootstrapColdClock
 
     private readonly X2BootstrapControl boot;
     private readonly SnesNtscCpuClock clock;
-    private readonly int headerDifferences;
-    private readonly byte settingCommand;
+    private int headerDifferences;
+    private byte settingCommand;
     private readonly Queue<byte> commands = new();
     private X2PortTransferWork? transfer;
     private Step step;
@@ -53,13 +53,23 @@ public sealed class X2BootstrapColdClock
     public bool PalettePending { get; private set; }
     public ReadOnlySpan<byte> PendingTiles => tiles;
 
+    internal bool WillResume(Resume continuation) => Boundary == X2BootstrapBoundary.Field &&
+        step == Step.Ordinary && !boot.BrightnessActive && boot.Delay == 1 && boot.Continuation == continuation;
+
+    internal byte[] SnapshotCommands() => commands.ToArray();
+
     /// <summary>
     /// Supply the absolute clock at the normal diagnostic return, the number
     /// of unequal bytes in the retained 32-byte header, and the resulting
     /// setting used at $82B9. This path assumes an initially clear cold marker.
     /// </summary>
     public X2BootstrapColdClock(X2BootstrapControl boot, SnesNtscCpuClock clock, int headerDifferences,
-        byte settingCommand)
+        byte settingCommand) : this(boot, clock, (headerDifferences, settingCommand))
+    {
+    }
+
+    internal X2BootstrapColdClock(X2BootstrapControl boot, SnesNtscCpuClock clock,
+        (int Differences, byte Command)? header)
     {
         ArgumentNullException.ThrowIfNull(boot);
         ArgumentNullException.ThrowIfNull(clock);
@@ -68,17 +78,24 @@ public sealed class X2BootstrapColdClock
             throw new ArgumentException("Expected an aligned power-relative NTSC clock.", nameof(clock));
         if (boot.Service != X2BootstrapService.Diagnostic || boot.ColdMarker != 0)
             throw new InvalidOperationException("Expected the cold return to $CE63.");
-        if (headerDifferences is < 0 or > 32)
-            throw new ArgumentOutOfRangeException(nameof(headerDifferences));
-        if (boot.HeaderMatches != (headerDifferences == 0))
-            throw new ArgumentException("The mismatch count disagrees with the host decision.", nameof(headerDifferences));
         this.boot = boot;
         this.clock = clock;
-        this.headerDifferences = headerDifferences;
-        this.settingCommand = settingCommand;
+        if (header is { } known)
+            SupplyHeader(known.Differences, known.Command);
+        else if (boot.HeaderKnown)
+            throw new ArgumentException("Supply the difference count and command for the known header.", nameof(header));
         // $CE63 LDX #1, TXY and JSR $861F. The last display post still
         // belongs to this pass until the first fade step has suspended.
         RunBusy(16 + 14 + 46 + FallStep + Acknowledge, Step.Return);
+    }
+
+    internal void SupplyHeader(int headerDifferences, byte settingCommand)
+    {
+        if (headerDifferences is < 0 or > 32)
+            throw new ArgumentOutOfRangeException(nameof(headerDifferences));
+        boot.SetHeaderDecision(headerDifferences == 0);
+        this.headerDifferences = headerDifferences;
+        this.settingCommand = settingCommand;
     }
 
     /// <summary>Supply the result of the pending port comparison exactly once.</summary>
@@ -102,8 +119,10 @@ public sealed class X2BootstrapColdClock
             return;
         }
 
-        if (boot.ColdMarker != 0 && boot.Continuation is Resume.ReadMarker or Resume.CheckTransfers)
+        if (boot.ColdMarker != 0 && (WillResume(Resume.ReadMarker) || WillResume(Resume.CheckTransfers)))
             throw new InvalidOperationException("A changed cold marker requires the alternate startup path.");
+        if (!boot.HeaderKnown && WillResume(Resume.CheckHeader))
+            throw new InvalidOperationException("The next admission needs the retained header comparison.");
 
         int residual = crossedInTail ? 0 : X2BootstrapListClock.WaitForDisplay(clock);
         crossedInTail = false;

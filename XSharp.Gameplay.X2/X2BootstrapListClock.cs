@@ -54,6 +54,8 @@ public sealed class X2BootstrapListClock
         if (reset.Control is not { SlotState: 1, DisplaySignalPending: false } registered)
             throw new InvalidOperationException("Begin with the registered startup slot before its first NMI.");
         if (first.Resource != 0x0F || second.Resource != 0x24 ||
+            first.Source != X2BootstrapControl.FirstSource || second.Source != X2BootstrapControl.SecondSource ||
+            first.Compressed.IsEmpty || second.Compressed.IsEmpty ||
             first.UploadBytes != first.Source.OutputSize || second.UploadBytes != second.Source.OutputSize)
             throw new ArgumentException("Expected the two full-resource startup transfers.");
         this.reset = reset;

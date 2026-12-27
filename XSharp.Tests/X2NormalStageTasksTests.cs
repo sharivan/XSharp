@@ -12,7 +12,7 @@ public sealed class X2NormalStageTasksTests
     private static ReadOnlySpan<byte> Buttons => [0x40, 0x80, 0x20, 8, 4, 1];
 
     [SourceFact]
-    public void LiveStageTasksAdvanceStandingAndWalkingFromOneInitialImport()
+    public void LiveStageTasksAdvanceThroughLandingAndWallContactFromOneInitialImport()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         if (image.Length % 0x8000 == 512)
@@ -33,10 +33,12 @@ public sealed class X2NormalStageTasksTests
         var tile = X2LatePlayerWorkPlannerTests.WireStage();
         const int p = X2SceneMemory.PlayerAddress;
         int palettes = 0;
-        for (int i = 0; i < 79; i++)
+        for (int i = 0; i < 121; i++)
         {
-            ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : 0x180);
-            if (i is 40 or 75)
+            ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : i < 79 ? 0x180 :
+                i < 88 ? 0x8180 : i == 88 ? 0x180 : i < 106 ? 0x100 :
+                i < 114 ? 0x180 : i == 114 ? 0x8180 : 0x8100);
+            if (i is 40 or 75 or 81 or 102 or 105 or 118)
                 tasks = Restore(tasks);
             var result = tasks.Advance(image, pad, tile, previousResident: true, commandResident: true);
             Assert.NotNull(result);
@@ -51,8 +53,17 @@ public sealed class X2NormalStageTasksTests
             Assert.Equal(memory[p + 4] | Word(p + 5) << 8, game.Player.Motion.XRaw);
             Assert.Equal(memory[p + 7] | Word(p + 8) << 8, game.Player.Motion.YRaw);
             Assert.Equal(Word(p + 20), game.Player.Animation.ScriptAddress);
+            Assert.Equal(unchecked((short) Word(p + 28)), game.Player.Motion.VelocityY);
+            Assert.Equal(memory[p + 0x2B], game.Player.Contacts2B);
+            Assert.Equal(memory[p + 0x2D], game.Player.SideTile2D);
+            Assert.Equal(memory[p + 0x2F], tasks.FloorState);
+            Assert.Equal(memory[p + 0x2E], game.Player.Slope2E);
+            Assert.Equal(memory[p + 0x55], game.Player.DashBoost55);
+            Assert.Equal((memory[p + 2], memory[p + 3]), (game.Player.Mode, game.Player.Substate));
             Assert.Equal(Word(0x1E5D), game.CameraX);
             Assert.Equal(Word(0x1E60), game.CameraY);
+            Assert.Equal(X2SceneMemory.DecodeCameraLimits(memory), tasks.CameraLimits);
+            Assert.Equal(X2SceneMemory.DecodeRequestedCameraLimits(memory), tasks.RequestedCameraLimits);
             Assert.Equal(Word(0x1E9D), game.BackgroundX);
             Assert.Equal(Word(0x1EA0), game.BackgroundY);
             Assert.Equal(Word(0xA6), game.Tiles.QueueBytes);
@@ -85,8 +96,8 @@ public sealed class X2NormalStageTasksTests
             }
         }
         Assert.True(palettes > 0);
-        // The first empty column was scanned. The next input starts a jump.
-        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x8180, tile, true, true));
+        // Releasing jump while in contact with a wall enters the wall-slide path.
+        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x100, tile, true, true));
         Assert.True(tasks.Faulted);
         Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));
     }

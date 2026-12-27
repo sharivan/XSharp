@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using XSharp.Engine.Parity;
 
 namespace XSharp.Gameplay.X2;
 
@@ -107,8 +108,7 @@ public static class X2GraphicsTriggerWorkPlanner
     {
         // $02:EB1C. The static gate is cached by the actor on initialization.
         // Re-read its metadata without charging initialization on later visits.
-        int list = Word(bank, 0x6BE9 + 2 * view.Stage) - 0x8000;
-        int gate = Word(bank, list + 2 * actor.Packed) - 0x8000;
+        int gate = Gate(actor, view.Stage, bank);
         int right = Word(bank, gate), left = Word(bank, gate + 2);
         int bottom = Word(bank, gate + 4), top = Word(bank, gate + 6);
         int clocks = 298 + (actor.Routine == 0 ? 474 : 0);
@@ -119,9 +119,7 @@ public static class X2GraphicsTriggerWorkPlanner
         else if (view.PlayerY < top) clocks += 458;
         else
         {
-            writes = bank[(gate + 8)..].IndexOf((byte) 0);
-            if (writes < 0)
-                throw new InvalidDataException("Unterminated X2 camera lock.");
+            writes = Commands(bank, gate).Length;
             clocks += 598 + 432 * writes; // $EB77..EB94.
         }
 
@@ -135,6 +133,52 @@ public static class X2GraphicsTriggerWorkPlanner
         }
         clocks += retired ? 126 + Clear(actor.Linked) : 64;
         return new(clocks, retired, BoundWrites: writes);
+    }
+
+    private static int Gate(X2GraphicsTrigger actor, byte stage, ReadOnlySpan<byte> bank)
+    {
+        int list = Word(bank, 0x6BE9 + 2 * stage) - 0x8000;
+        int gate = Word(bank, list + 2 * actor.Packed) - 0x8000;
+        if ((uint) gate > bank.Length - 9)
+            throw new InvalidDataException("Invalid X2 camera lock.");
+        return gate;
+    }
+
+    private static ReadOnlySpan<byte> Commands(ReadOnlySpan<byte> bank, int gate)
+    {
+        ReadOnlySpan<byte> commands = bank[(gate + 8)..];
+        int length = commands.IndexOf((byte) 0);
+        if (length < 0)
+            throw new InvalidDataException("Unterminated X2 camera lock.");
+        return commands[..length];
+    }
+
+    /// <summary>
+    /// Apply a lock's $02:EB77 command list to the pending limits, after
+    /// tracking this visit. Only use for an active gate. Visit already
+    /// counted the work. $EB71 also sets the normal transition step to two.
+    /// </summary>
+    public static X2CameraLimits ReadCameraRequest(X2GraphicsTrigger actor, byte stage, ReadOnlySpan<byte> bank02,
+        X2CameraLimits previous)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        if (actor.Id != 0)
+            throw new ArgumentException("Expected an X2 camera lock.", nameof(actor));
+        var limits = previous;
+        foreach (byte command in Commands(bank02, Gate(actor, stage, bank02)))
+        {
+            int entry = 0x7AE4 + 4 * (command - 1);
+            int value = Word(bank02, entry + 2);
+            limits = Word(bank02, entry) switch
+            {
+                0x1E6E => limits with { MinX = value },
+                0x1E70 => limits with { MaxX = value },
+                0x1E78 => limits with { MinY = value },
+                0x1E7E => limits with { MaxY = value },
+                _ => throw new NotSupportedException("The X2 camera lock changed a non-limit field.")
+            };
+        }
+        return limits;
     }
 
     private static bool Outside(int camera, int low, int high, ref int clocks)
