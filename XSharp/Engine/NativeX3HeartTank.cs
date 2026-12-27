@@ -1,6 +1,3 @@
-using XSharp.Engine.Content;
-using XSharp.Serialization;
-
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
@@ -17,10 +14,6 @@ public abstract partial class BaseEngine
     internal bool DispatchingX3HeartTank => OnFreezeComplete == ReleaseX3HeartTank &&
         (Freezing ? FreezingFrameCounter > 1 : IsPlayerUpdateHeld(Player));
 
-    [NotSerializable]
-    private bool resumingX3HeartTank;
-    internal bool ResumingX3HeartTank => resumingX3HeartTank;
-
     private void StartNativeX3HeartTankAcquiring()
     {
         // $01:E968..E97F checks capacity after the item has committed ownership.
@@ -32,24 +25,6 @@ public abstract partial class BaseEngine
 
     private void AdvanceX3HeartTankClock()
     {
-        resumingX3HeartTank = false;
-        if (OnFreezeComplete == null || OnFreezeComplete != ReleaseX3HeartTank) return;
-        if (!Freezing)
-        {
-            // $04:D130 queues the saved action after the player pass.
-            // Consume the request once, on the next player update.
-            OnFreezeComplete = null;
-            if (PlayerProfile.SourceGame == OriginalGame.X3)
-            {
-                resumingX3HeartTank = true;
-                Player?.ResumeX3HeartTankMotion();
-            }
-            return;
-        }
-
-        // Action $18 holds the pose and motion, but $04:8207 still services
-        // the charge palette, including on the last held player update.
-        Player?.AdvanceX3HeartTankPalette();
         int visit = FreezingFrameCounter;
         if (visit <= X3HeartWait || visit >= FreezingFrames) return;
 

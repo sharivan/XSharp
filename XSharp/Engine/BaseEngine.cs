@@ -1969,7 +1969,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             DyingEffectFrameCounter++;
         }
 
-        AdvanceX3HeartTankClock();
+        AdvanceX3PickupClock();
         if (Freezing)
         {
             // X1 $81:EAC6 and X3 $01:E940 keep the submitted pose on contact. The first
@@ -6884,24 +6884,28 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3)
         {
             x3RecoveryStarted = true;
-            FreezeForUpdates(4, () => X3RecoveryTick(amount));
+            FreezeForUpdates(4, [X3HealthAward(initial: true)] () => X3RecoveryTick(amount));
             return;
         }
         Freeze(4, () => HealthRecoveringStep(amount));
     }
 
-    // X3 $01:D8C7. The item releases the gate one tick after the last HP.
+    // $01:D8D6..D8FB clamps even if capacity was reached during the wait.
+    // The notification precedes the budget decrement and the release visit.
     private void X3RecoveryTick(int amount)
     {
-        if (Player.Health < HealthCapacity)
+        if (Player != null && Player.Health > 0)
         {
-            Player.Health++;
+            Player.Health = FixedSingle.Min(Player.Health + 1, HealthCapacity);
+            bool atCapacity = Player.Health >= HealthCapacity;
             PlayHealthRecoveryTick();
+            if (amount > 1 && !atCapacity)
+            {
+                FreezeForUpdates(4, [X3HealthAward] () => X3RecoveryTick(amount - 1));
+                return;
+            }
         }
-        if (amount > 1 && Player.Health < HealthCapacity)
-            FreezeForUpdates(4, () => X3RecoveryTick(amount - 1));
-        else
-            FreezeForUpdates(1, FinishX3Recovery);
+        FreezeForUpdates(1, FinishX3Recovery);
     }
 
     private void FinishX3Recovery()

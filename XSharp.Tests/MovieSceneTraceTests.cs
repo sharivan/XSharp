@@ -437,6 +437,56 @@ public sealed class MovieSceneTraceTests : IDisposable
             Assert.Equal(upward, dispatch.GetProperty("upward").GetBoolean());
             Assert.Equal("X3", dispatch.GetProperty("dashGame").GetString());
             Assert.False(dispatch.GetProperty("heartHold").GetBoolean());
+            Assert.False(dispatch.GetProperty("healthHold").GetBoolean());
+        }
+    }
+
+    [Theory]
+    [InlineData(8, 2, 0)]  // Contact after the player update.
+    [InlineData(8, 2, 7)]  // Next visit spends the last point.
+    [InlineData(15, 8, 3)] // Next visit reaches capacity.
+    public void X3TraceDistinguishesHealthContactFinalAwardAndQueuedRelease(int initial, int amount, int elapsed)
+    {
+        var runtime = new Mock<IRomLevelRuntime>();
+        runtime.SetupGet(x => x.Type).Returns((byte)OriginalGame.X3);
+        SetField("mmx", runtime.Object);
+        var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
+        var fading = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!;
+        if (fading.GetValue(Engine) == null) fading.SetValue(Engine, Activator.CreateInstance(fading.PropertyType));
+        var screen = typeof(BaseEngine).GetMethod("HandleScreenEffects", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        void Tick()
+        {
+            Engine.BeginEntityUpdateFrame();
+            screen.Invoke(Engine, null);
+        }
+
+        Engine.PlayerProfile = PlayerProfile.X3;
+        Engine.HealthCapacity = 16;
+        player.Health = initial;
+        player.Heal(amount);
+        for (int visit = 0; visit < elapsed; visit++) Tick();
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            Tick();
+            return result;
+        });
+
+        Assert.Equal(4, Write());
+        var rows = Rows();
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var timing = rows[i].GetProperty("other").GetProperty("timing");
+            var actor = rows[i].GetProperty("player");
+            var dispatch = actor.GetProperty("state").GetProperty("player").GetProperty("x3Dispatch");
+            Assert.Equal(elapsed == 0 ? i != 0 : i < 3, dispatch.GetProperty("healthHold").GetBoolean());
+            Assert.False(dispatch.GetProperty("heartHold").GetBoolean());
+            Assert.Equal(elapsed == 0 || i < 2, timing.GetProperty("freeze").GetBoolean());
+            Assert.Equal(elapsed == 0 ? i + 1 : i == 0 ? 4 : 1, timing.GetProperty("freezeClock").GetInt32());
+            Assert.Equal(elapsed == 0 || i == 0 ? 4 : 1, timing.GetProperty("freezeFrames").GetInt32());
+            Assert.Equal((initial + (elapsed + i) / 4) << 16, actor.GetProperty("health").GetInt32());
         }
     }
 

@@ -15,34 +15,49 @@ DASH_PHASES = {
 }
 
 
-def heart_owner(data):
-    """$18 also serves doors and other pickups. Require the actual Heart Tank."""
+def pickup_owner(data):
+    """$18 also serves doors. Require one item in the corresponding hold or release phase."""
     if data is None:
-        return False
-    # $01:E980..E9F9. The acquiring item alone keeps header bit 7
-    # through the wait, capacity awards and queued release.
+        return None
+    # $01:D88B..D920 (HP) and $01:E980..EA17 (Heart Tank) call the same
+    # player helpers. Contact queues $98 after dispatch. The first held
+    # player update consumes that request and the last queues restoration.
     gates = data[0x1F25:0x1F2C]
-    held = (gates == bytes([1]) * 7 and data[0x1F4F] == 6 and data[0x0A46] == 1
+    held = (gates == bytes([1]) * 7 and data[0x1F4F] in (6, 0x7F) and data[0x0A46] == 1
             and data[0x0A7B] == 0)
-    # $01:E9FA..EA17 and $04:D130. Restoration is pending for one
-    # update. The item has released the gates, but X is still in $18.
     saved = data[0x0A42] & 0x7F  # $04:D10A can retain the request bit.
     restoring = (gates == bytes(7) and data[0x1F4F] == data[0x0A46] == 0
                  and saved in range(0, 0x7C, 2) and data[0x0A7B] == (saved | 0x80))
     if not (held or restoring):
-        return False
+        return None
+    # Ammo also uses $7F. A second possible owner leaves the sample unclassified.
     items = [a for a in range(0x1518, 0x1818, 0x30)
-             if data[a] and data[a+10] == 0x0B and data[a+2] == 6]
+             if data[a] and data[a+10] in (1, 2, 0x0B) and data[a+2] == 6]
     if len(items) != 1:
-        return False
+        return None
     base = items[0]
-    mask = data[base+11]
-    if not mask or data[0x1FD4] & mask != mask:
-        return False
-    header, routine, step = data[base], data[base+1], data[base+3]
-    if held:
-        return (header, routine) == (0x81, 2) and step in (2, 4, 6)
-    return (header, routine, step) == (1, 4, 6)
+    if (data[base], data[base+1]) != ((0x81, 2) if held else (1, 4)):
+        return None
+    kind, parameter, step = data[base+10], data[base+11], data[base+3]
+    if kind == 0x0B and parameter and data[0x1FD4] & parameter == parameter:
+        if (held and data[0x1F4F] == 6 and step in (2, 4, 6)) or (restoring and step == 6):
+            return 'HEART_HOLD'
+    if kind == 2 and (not held or data[0x1F4F] == 0x7F):
+        # $01:D8B2..D8F9. HP uses four visits per point. At the cap
+        # (or on death) step 4 can still carry an unspent item budget.
+        ticks, remaining = data[base+0x26], data[base+0x27]
+        hp, capacity = data[0x09FF] & 0x7F, data[0x1FD2]
+        budget = 2 if parameter & 0x7F else 8
+        if not 1 <= ticks <= 4 or remaining > budget:
+            return None
+        if held and step == 2 and remaining and hp:
+            return 'HEALTH_HOLD'
+        if step == 4:
+            aborted = not hp and remaining
+            awarded = ticks == 4 and remaining < budget and 0 < hp <= capacity and (not remaining or hp == capacity)
+            if aborted or awarded:
+                return 'HEALTH_HOLD'
+    return None
 
 
 def native_family(state, step, data):
@@ -50,8 +65,8 @@ def native_family(state, step, data):
         return DASHES[state]
     if state in SHOTS and step in (0, 2):
         return SHOTS[state]
-    if (state, step) == (0x18, 0) and heart_owner(data):
-        return 'HEART_HOLD'
+    if (state, step) == (0x18, 0):
+        return pickup_owner(data)
     return None
 
 
@@ -63,6 +78,8 @@ def dispatch(state, step, data, controller, movement):
     observed = controller.get('x3Dispatch')
     if observed is not None:
         require(isinstance(observed, dict) and type(observed.get('heartHold')) is bool
+                and type(observed.get('healthHold', False)) is bool
+                and not (observed['heartHold'] and observed.get('healthHold'))
                 and type(observed.get('upward')) is bool and isinstance(observed.get('dashGame'), str)
                 and observed.get('dashPhase') in ('Inactive', 'Dash', 'Recovery'), 'Invalid X3 dispatcher')
     arm = controller.get('arm')
@@ -75,13 +92,15 @@ def dispatch(state, step, data, controller, movement):
     # or the specific freeze callback. A generic freeze cannot prove either.
     if expected is not None:
         signal = arm if expected in SHOTS.values() else observed
-        if signal is None:
+        if signal is None or (expected == 'HEALTH_HOLD' and 'healthHold' not in signal):
             return (expected,), None
 
     # The screen hold suspends actions. Player.OnThink services an arm
     # action before an air dash. An inactive dash can retain its old axis.
     if observed and observed['heartHold']:
         active = 'HEART_HOLD'
+    elif observed and observed.get('healthHold'):
+        active = 'HEALTH_HOLD'
     elif arm and arm['active']:
         # Ground shots also take precedence over a retained dash. Their
         # controller families are outside this airborne observation.

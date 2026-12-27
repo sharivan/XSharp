@@ -1,0 +1,142 @@
+# X3 Frost Shield task return and HP holds
+
+## What the existing samples show
+
+The [December 27 measurement](handoff-2026-12-27/metrics.csv) has 5,516
+observations including frame zero. Position, camera, RNG, the logic and
+task counters, the image timer, the charge clock and the charge palette
+timer first differ at 734. The image changes at 736, charge phase at 743,
+HP at 765 and velocity at 795. Controller family first lacks an observation
+at 350 and first differs at 793. These are the original measurements.
+
+The [task receipt](x23-movies/task-boundaries.csv) names the earlier
+sample. The next task counter independently identifies the hold.
+
+| Earlier sample | Work in progress | Next observation |
+| --- | --- | --- |
+| Frost 733 and 789 | Command zero, return word $8DEF in bank $03 | Hold |
+| Frost 827 and Catfish opening 832 | Task zero saved | Advance |
+| Frost 2910 and 4011 | Task zero saved | Hold |
+| Catfish opening 537 | List return $8DE2/$8F22, slot $0D58 | Hold |
+| Catfish opening 877 and climb 154 and 160 | Command zero | Hold |
+
+The [ordinary shot](x23-movies/projectiles.csv) launched at 583 in slot 1
+has X values 491552, 492592, 492592 and 493632 in 1/256 pixels at 732–735.
+Its stored horizontal speed remains 1024. The image is 20, 21, 21, 21.
+The [charged shield](x23-movies/charged-shield.csv) launched at 2760 has
+timer 255, 254, 254, 253 at 2909–2912. The repeated visits leave the
+weapon state in place. Adjusting projectile speed would affect both moving
+neighbors.
+
+Across [six movies](x23-movies/clock-summary.csv), 36 of the 73 repeated
+tasks follow player dispatch. The 38 pending posts after dispatch contain
+11 command calls, 23 other sprite visits and four saved tasks. The last
+group splits evenly between holds and advances. The [work checks](../../tools/parity/test_x3_frame_work.py)
+also distinguish 722 from 733 despite two columns, a $110 transfer cursor,
+14 candidates in the same type order, speed 376 and the same buttons.
+The hold following 789 needs no map transfer.
+
+## Where the interrupt lands
+
+At 733 the [sprite builder](native-code/x3/x3-shared-00dd55.md) has
+called the [CX4 wrapper](native-code/x3/x3-service-7e26a0.md).
+The successful $7E:26E5 poll, mask, untaken branch, shadow reload and
+$4200 restore cost 142 CPU master clocks. NMI is disabled through the
+store. An edge already pending at restoration can be accepted on the
+44-clock RTL. The [following stack observation](../../tools/parity/test_x3_nmi_context.py)
+supports **inferred** PC $03:8DF0, S=$0134, A=$00B1, X=1, Y=0 and P=$B5.
+The JSL to the [empty consumer](native-code/x3/x3-shared-05a216.md)
+reused the PC bytes with $03:8DF3. Returning from that consumer would
+instead leave A low zero and Z set.
+
+At 2911 and 4012 the saved PC itself is $00:817F, with A=S=$0138. The
+[scheduler](native-code/x3/x3-boot-scheduler.md) has stored the descriptor
+and stack but has yet to clear the pending byte. $09CE still inhibits both
+transfer paths of the [ordinary NMI](native-code/x3/x3-interrupts.md).
+The handler increments $09CF, posts $FF and polls both controllers.
+The later STZ at $00:812E clears that post before another pass can use it.
+If the interrupt is accepted **on** the STZ, the write finishes before
+vectoring and the normal transfer path sees the cleared byte.
+
+[The bounded clock](../../XSharpShared/Engine/Parity/X3TaskReturnClock.cs)
+starts with an independently supplied CPU phase at the successful final
+poll or at $00:998C with the caller's current stack pointer. It takes
+1,046 intrinsic clocks from the poll to $00:998C on the empty-consumer,
+no-copy, no-extra-command, [active return](native-code/x3/x3-additional-checkpoints-12.md).
+From $00:998C it takes 316 clocks through the stack write and 1,628 through
+the acknowledgement with five inactive intervening descriptors. Counts
+exclude DRAM refresh, vectoring, handler work and implied-cycle replacement.
+The scan stops before starting or resuming another task. The final
+descriptor is read only after acknowledgement.
+
+The synthetic BSNES NTSC controls sweep even horizontal phases. From
+line 224 H1192 the successful command poll reaches the RTL interrupt.
+At H1190 the JSL is already complete at acceptance. From $00:998C at
+line 224 H1062–1096 the return PC is $00:817F. A start on line 223 H1104
+takes the interrupt before the STZ and H1102 takes it on the STZ. These
+phases are synthetic. No capture provides the absolute command completion
+time. The clock assumes IRQ masked and no HDMA, models the blocked NMI
+including both pad histories and RTI, and stops before a normal transfer
+handler. It neither reads later observations nor controls playback.
+
+## Earlier controller gap
+
+[HP samples](x23-movies/health-recovery.csv) show contact at 349 with
+19 HP, awards at 353 and 357, release after the player visit at 358 and
+the first free visit at 359. The five windows starting at 349, 763, 3962,
+4035 and 4363 contain 37 candidate held visits including releases.
+The published controller metric has 53 unavailable observations. The
+overlap requires a new native and managed comparison.
+
+[The item routine](native-code/x3/x3-sub-tanks.md) checks zero HP before
+each countdown, selects release for the next item visit on abort and
+clamps a due award to capacity before notifying and spending one point.
+The [CPU probe](../../tools/parity/test_x3_health_command.py) covers HP at
+and above capacity. Before the fix a zero injected on the due visit could
+revive X, an early abort waited for the next award, and 17 HP with capacity
+16 remained 17. These injection controls isolate the native rule.
+
+Ordinary HP and [Heart Tank](native-code/x3/x3-life-cycle.md) use
+[$04:D0E8 and $04:D130](native-code/x3/x3-boss-door.md). The
+[player service](native-code/x3/x3-player-states.md) calls the
+[charge palette clock](native-code/x3/x3-service-04b6d6.md) before action
+admission. A visible charge must still advance during $18. Release queues
+the saved action. An interrupted fall resumes at $08/00. Before the fix
+the ordinary HP control retained palette timer 2 instead of 1 and resumed
+with Y velocity 5.25 instead of 0.25. The existing Heart Tank controls
+exercise both held and released shot input.
+
+The trace adds an optional healthHold observation specific to the refill
+callbacks. Saved callbacks keep the captured amount and the same timer
+fields. The first timer at one belongs to contact. Later timers at one
+can follow a due award. The native comparison requires a unique HP item,
+matching gates, latch, countdown and release request. Ammo, unrelated
+freezes and an old trace without this signal cannot establish ownership.
+
+## Reproduction and remaining checks
+
+Run with XSHARP_MUTE_AUDIO=1. The [return tests](../../XSharp.Tests/X3TaskReturnClockTests.cs)
+cover both sides of the saved stack and acknowledgement, intervening
+descriptors, controller gating, invalid pad words and rejected contexts.
+The [HP tests](../../XSharp.Tests/X3RecoveryTimingTests.cs),
+[wake tests](../../XSharp.Tests/X3HeartTankWakeTests.cs) and
+[trace tests](../../XSharp.Tests/MovieSceneTraceTests.cs) check both
+weapon orders, callback and countdown round trips, early cap, abort,
+release, pose, motion and profile isolation.
+
+```sh
+export XSHARP_MUTE_AUDIO=1
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
+(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work)
+```
+
+The cloud checks use published tables and synthetic inputs. With the
+private data on Windows, set XSHARP_TEST_X3_CAPTURES and XSHARP_TEST_ROM_X3,
+rerun the conditional checks and capture all six scenes unpaced and muted.
+Check every missing $18 owner, obtain the entrance phase, CX4 busy polls,
+cache and HDMA activity independently, then compare 722–735, 789, 827–828,
+2910–2912, 4011–4012 and both Catfish controls. The 23 other sprite
+interruptions and the full normal transfer handler need their own work
+paths. Neither the first disagreement nor complete scene parity is
+certified. Full parity still requires frame zero and every input, all
+player, camera and entity states including invisible and logical actors.

@@ -307,6 +307,7 @@ public sealed class MovieSceneTrace
             x3Dispatch = engine.CurrentGame == OriginalGame.X3 ? new
             {
                 heartHold = engine.DispatchingX3HeartTank,
+                healthHold = engine.DispatchingX3HealthRecovery,
                 dashPhase = airDash.Phase.ToString(), dashGame = airDash.Game.ToString(), airDash.Upward
             } : null,
             x3Recoil = x.X3RecoilPresentation,

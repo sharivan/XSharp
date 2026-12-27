@@ -1,8 +1,25 @@
 """X3 controller ownership from native actions and independently observed dispatchers."""
+import csv
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 import compare_movie_scene as scene
+
+
+FIXTURES = Path(__file__).resolve().parents[2] / 'docs/parity/x23-movies'
+
+
+def health_visits():
+    with (FIXTURES / 'health-recovery.csv').open(encoding='utf-8') as source:
+        previous = 0
+        for row in csv.DictReader(source):
+            if previous:
+                yield {k: int(v) for k, v in row.items()}
+            previous = int(row['gate'])
 
 
 def player(phase='Inactive', upward=False, hold=False):
@@ -30,7 +47,119 @@ def heart(release=False, slot=0x1518):
     return data
 
 
+def recovery(slot=0x1518, *, step=2, remaining=2, hp=19, release=False):
+    data = bytearray(scene.SIZE)
+    data[0x0A42] = 4
+    data[0x09FF], data[0x1FD2] = hp | 0x80, 22
+    data[slot+10:slot+12] = bytes([2, 1])  # $00:F4D7, small HP
+    data[slot+38:slot+40] = bytes([4, remaining])
+    if release:
+        data[slot:slot+4] = bytes([1, 4, 6, 4])
+        data[0x0A7B] = 0x84
+    else:
+        data[slot:slot+4] = bytes([0x81, 2, 6, step])
+        data[0x1F25:0x1F2C] = bytes([1]) * 7
+        data[0x1F4F] = 0x7F
+        data[0x0A46] = 1
+    return data
+
+
 class X3DispatchTests(unittest.TestCase):
+    def test_health_contact_wait_award_and_queued_release_require_the_health_dispatcher(self):
+        actor = player()
+        actor['x3Dispatch']['healthHold'] = False
+        contact = recovery()
+        contact[0x0A7B] = 0x98
+        self.assertEqual(compare(8, 2, actor, contact), (('FALL',), 'FALL'))
+        self.assertIsNone(compare(0x18, 0, actor, contact))
+        actor['x3Dispatch']['healthHold'] = True
+        for slot in (0x1518, 0x17E8):
+            for data in (recovery(slot), recovery(slot, remaining=1, hp=20),
+                         recovery(slot, step=4, remaining=0, hp=21),
+                         recovery(slot, step=4, remaining=1, hp=0),
+                         recovery(slot, remaining=0, hp=21, release=True)):
+                self.assertEqual(compare(0x18, 0, actor, data), (('HEALTH_HOLD',), 'HEALTH_HOLD'))
+                self.assertIsNone(compare(0x18, 2, actor, data))
+            large = recovery(slot, step=4, remaining=7, hp=22)
+            large[slot+11] = 0x80  # Placed large recovery, early HP cap.
+            self.assertEqual(compare(0x18, 0, actor, large), (('HEALTH_HOLD',), 'HEALTH_HOLD'))
+        self.assertEqual(compare(8, 2, actor), (('FALL',), 'HEALTH_HOLD'))
+        self.assertEqual(compare(0x18, 0, actor, heart()), (('HEART_HOLD',), 'HEALTH_HOLD'))
+        actor['x3Dispatch']['healthHold'] = False
+        self.assertEqual(compare(0x18, 0, actor, recovery()), (('HEALTH_HOLD',), 'FALL'))
+        self.assertEqual(compare(0x18, 0, player(), recovery()), (('HEALTH_HOLD',), None))
+        old = dict(controllerName='HEALTH_HOLD', freezed=True)
+        self.assertEqual(compare(0x18, 0, old, recovery()), (('HEALTH_HOLD',), None))
+
+    def test_health_owner_rejects_ammo_stale_and_conflicting_items_and_invalid_timing(self):
+        for release, corruptions in (
+                (False, ((0x1518, 1), (0x1519, 4), (0x151A, 4), (0x151B, 6),
+                         (0x1522, 1), (0x153E, 0), (0x153E, 5), (0x153F, 3), (0x153F, 0),
+                         (0x1F4F, 6), (0x1F2B, 0), (0x0A46, 0), (0x0A7B, 0x98))),
+                (True, ((0x1518, 0x81), (0x1519, 2), (0x151B, 2), (0x1522, 1),
+                        (0x0A7B, 0), (0x0A42, 6), (0x0A46, 1), (0x1F25, 1), (0x1F4F, 0x7F)))):
+            base = recovery(release=release, remaining=0 if release else 2)
+            for offset, value in corruptions:
+                damaged = base.copy()
+                damaged[offset] = value
+                with self.subTest(release=release, offset=hex(offset), value=value):
+                    self.assertIsNone(compare(0x18, 0, player(), damaged))
+            base[0x1548:0x1578] = base[0x1518:0x1548]
+            self.assertIsNone(compare(0x18, 0, player(), base))
+        ambiguous = recovery()
+        ambiguous[0x1548:0x1578] = ambiguous[0x1518:0x1548]
+        ambiguous[0x1548+10] = 1  # The ammo handler also uses latch $7F.
+        self.assertIsNone(compare(0x18, 0, player(), ambiguous))
+        for value in (None, 0, 'True', True):
+            actor = player(hold=True)
+            actor['x3Dispatch']['healthHold'] = value
+            with self.assertRaises(ValueError):
+                compare(0x18, 0, actor, recovery())
+
+    def test_health_owner_requires_a_possible_countdown_and_budget(self):
+        # Zero HP selects step 4 before any decrement. A due award
+        # resets the interval and spends at least one point of the budget.
+        for invalid in (recovery(hp=0), recovery(step=4, hp=22), recovery(step=4, hp=20, remaining=1)):
+            self.assertIsNone(compare(0x18, 0, player(), invalid))
+        for hp, remaining in ((21, 0), (22, 1)):
+            invalid = recovery(step=4, hp=hp, remaining=remaining)
+            invalid[0x153E] = 3
+            self.assertIsNone(compare(0x18, 0, player(), invalid))
+        death = recovery(step=4, hp=0)
+        death[0x153E] = 1
+        self.assertEqual(compare(0x18, 0, player(), death), (('HEALTH_HOLD',), None))
+
+    def test_synthetic_owner_covers_the_five_published_hp_windows(self):
+        visits = list(health_visits())
+        self.assertEqual(37, len(visits))
+        self.assertEqual({349, 763, 3962, 4035, 4363}, {r['start'] for r in visits})
+        actor = player('Dash', upward=True)
+        actor['arm'].update(active=True, air=True)
+        actor['x3Dispatch']['healthHold'] = True
+        for row in visits:
+            with self.subTest(frame=row['frame']):
+                remaining, hp = row['remaining'], row['hp']
+                due = not remaining or hp == row['capacity']
+                data = recovery(step=4 if due else 2, remaining=remaining, hp=hp, release=not row['gate'])
+                data[0x1523] = int(remaining <= 2)
+                data[0x153E] = 4 if due else 4 - ((row['frame'] - row['start']) % 4)
+                self.assertEqual(compare(0x18, 0, actor, data), (('HEALTH_HOLD',), 'HEALTH_HOLD'))
+
+    @unittest.skipUnless(os.environ.get('XSHARP_TEST_X3_CAPTURES'), 'private X3 captures')
+    def test_original_health_owner_across_the_five_published_hp_windows(self):
+        name = 'Frost Shield'
+        manifest = json.loads((FIXTURES / 'movies.json').read_text(encoding='utf-8'))
+        entry = next(m for m in manifest if m['movie'] == name + '.bk2')
+        data = memoryview((Path(os.environ['XSHARP_TEST_X3_CAPTURES']) / name / 'scene-memory.bin').read_bytes())
+        self.assertEqual(entry['scene_sha256'], sha256(data).hexdigest().upper())
+        self.assertEqual((entry['inputs'] + 1) * scene.SIZE, len(data))
+        for row in health_visits():
+            frame = row['frame']
+            ram = data[frame * scene.SIZE:(frame + 1) * scene.SIZE]
+            with self.subTest(frame=frame):
+                self.assertEqual((row['hp'], row['remaining'], row['gate']), (ram[0x9FF] & 127, ram[0x153F], ram[0x1F25]))
+                self.assertEqual(compare(ram[0x9DA], ram[0x9DB], player(), ram), (('HEALTH_HOLD',), None))
+
     def test_full_x3_measurement_path_adds_only_the_effective_action(self):
         data = bytearray(scene.SIZE)
         data[0x9D9:0x9DC] = bytes([2, 0x54, 1])

@@ -56,6 +56,35 @@ class X3ClockTests(unittest.TestCase):
         self.assertEqual(2, sum(row[3] == "yielded" and row[2] == "0" for row in rows))
         self.assertIn(["Catfish Stage (begin)", "537", "1", "list", "8DE2", "8F22", "0D58", "26"], rows)
 
+    def test_command_returns_and_yields_against_the_two_weapon_clocks(self):
+        with (ROOT / "task-boundaries.csv").open() as stream:
+            rows = {(r["movie"], int(r["sample"])): r for r in csv.DictReader(stream)}
+        frost, opening, climb = "Frost Shield", "Catfish Stage (begin)", "Catfish Stage (climbing to body armor)"
+        self.assertEqual(38, len(rows))
+        for key in ((frost, 733), (frost, 789), (opening, 877), (climb, 154), (climb, 160)):
+            row = rows[key]
+            self.assertEqual(("wram", "8DEF", "1"), (row["path"], row["callerReturn"], row["nextHeld"]))
+        yielded = {key: int(r["nextHeld"]) for key, r in rows.items() if r["path"] == "yielded"}
+        self.assertEqual({(opening, 832): 0, (frost, 827): 0, (frost, 2910): 1, (frost, 4011): 1}, yielded)
+
+        with (ROOT / "projectiles.csv").open() as stream:
+            shot = [r for r in csv.DictReader(stream) if r["start"] == "583" and r["slot"] == "1"
+                    and 732 <= int(r["frame"]) <= 735]
+        self.assertEqual([732, 733, 734, 735], [int(r["frame"]) for r in shot])
+        self.assertEqual([0, 0, 1, 0], [int(r["held"]) for r in shot])
+        for field in ("actor", "routine", "image", "phase", "x", "y", "vx", "vy", "visible"):
+            self.assertEqual(shot[1][field], shot[2][field], field)
+        self.assertLess(int(shot[0]["x"]), int(shot[1]["x"]))
+        self.assertLess(int(shot[2]["x"]), int(shot[3]["x"]))
+
+        with (ROOT / "charged-shield.csv").open() as stream:
+            shield = [r for r in csv.DictReader(stream) if r["start"] == "2760" and 2909 <= int(r["frame"]) <= 2912]
+        self.assertEqual([2909, 2910, 2911, 2912], [int(r["frame"]) for r in shield])
+        self.assertEqual([1, 1, 0, 1], [int(r["tick"]) for r in shield])
+        self.assertEqual([255, 254, 254, 253], [int(r["timer"]) for r in shield])
+        for field in ("image", "phase", "actorX", "actorY", "requestedX", "requestedY", "visible", "shards"):
+            self.assertEqual(shield[1][field], shield[2][field], field)
+
     def test_pinned_x3_measurements(self):
         manifest = json.loads((ROOT / "movies.json").read_text(encoding="utf-8"))
         with (ROOT / "clock-summary.csv").open() as stream:

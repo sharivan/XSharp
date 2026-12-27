@@ -39,7 +39,8 @@ def context(before, after, sp, path, slot):
                 and (x, y, p, bank, pc) == (1, 0, 0xB5, 3, 0x8DF3), "Unexpected command return")
         return "command"
     if sp == 0x138:
-        require(path == "yielded" and before[0xA0] == 0 and before[0x34:0x36] == sp.to_bytes(2, "little")
+        require(path == "yielded" and before[0xA0] == 0 and before[0x30:0x32] == bytes((2, 1))
+                and before[0x34:0x36] == sp.to_bytes(2, "little") and before[0x13C:0x13E] == bytes.fromhex("8E 99")
                 and (x, y, a, p, bank, pc) == (0, 0, sp, 0x14, 0, 0x817F), "Unexpected yield PC")
         return "saved"
     require(path in ("list", "fixed"), "No sprite call")
@@ -83,9 +84,17 @@ class X3InterruptTests(unittest.TestCase):
 
     def test_saved_task_retains_the_actual_return_pc(self):
         before, after = bytearray(SIZE), bytearray(SIZE)
+        before[0x30:0x32] = bytes((2, 1))
+        before[0x13C:0x13E] = bytes.fromhex("8E 99")
         struct.pack_into("<H", before, 0x34, 0x138)
         FRAME.pack_into(after, 0x12A, 0x203C, 6, 0, 0, 0, 0x138, 0x14, 0x817F, 0)
         self.assertEqual("saved", context(before, after, 0x138, "yielded", ""))
+        # The identical SP/PC bytes cannot validate a stale saved descriptor.
+        for field in (0x30, 0x31, 0x34, 0xA0, 0x13C, 0x13D):
+            damaged = before.copy()
+            damaged[field] ^= 1
+            with self.subTest(field=hex(field)), self.assertRaisesRegex(ValueError, "yield"):
+                context(damaged, after, 0x138, "yielded", "")
         after[0x136] = 0x81
         with self.assertRaisesRegex(ValueError, "yield"):
             context(before, after, 0x138, "yielded", "")

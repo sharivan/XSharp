@@ -15,6 +15,15 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(false)]
     [InlineData(true)]
     public void X3HeartTankReentersFallBeforeAcceptingAnotherShot(bool held)
+        => CheckPickupWake(held, heart: true);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3HealthRecoveryReentersFallBeforeAcceptingAnotherShot(bool held)
+        => CheckPickupWake(held, heart: false);
+
+    private void CheckPickupWake(bool held, bool heart)
     {
         var player = PrepareEquippedX3Arms();
         engine.PlayerProfile = PlayerProfile.X3;
@@ -40,21 +49,31 @@ public sealed partial class LadderGapPhysicsTests
         player.PushKeys(Keys.SHOT);
         var input = Keys.RIGHT | (held ? Keys.SHOT : Keys.NONE);
         var origin = player.Origin;
-        engine.StartHeartTankAcquiring();
-        for (int visit = 1; visit <= 90; visit++)
+        if (heart) engine.StartHeartTankAcquiring();
+        else
+        {
+            player.Health = 18;
+            player.Heal(2);
+        }
+        int release = heart ? 89 : 9;
+        for (int visit = 1; visit <= release + 1; visit++)
         {
             engine.BeginEntityUpdateFrame();
             screen.Invoke(engine, null);
-            if (visit <= 89)
+            if (visit <= release)
             {
                 player.PushKeys(input);
                 Assert.True(engine.Freezing || engine.IsPlayerUpdateHeld(player));
+                Assert.False(engine.ResumingX3Pickup);
+                Assert.Equal(heart, engine.DispatchingX3HeartTank);
+                Assert.Equal(!heart, engine.DispatchingX3HealthRecovery);
                 Assert.Equal(origin, player.Origin);
                 Assert.Equal(new Vector(0, 5), player.Velocity);
             }
             else
             {
                 Assert.False(engine.Freezing || engine.IsPlayerUpdateHeld(player));
+                Assert.True(engine.ResumingX3Pickup);
                 player.Tick(input);
             }
         }
@@ -68,7 +87,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Empty(engine.Entities.OfType<BusterWeapon>());
         engine.BeginEntityUpdateFrame();
         screen.Invoke(engine, null);
-        Assert.False(engine.ResumingX3HeartTank);
+        Assert.False(engine.ResumingX3Pickup);
         player.Tick(held ? Keys.RIGHT : Keys.RIGHT | Keys.SHOT);
         Assert.True(player.NativeArmFiringState.Active);
         Assert.Equal(!held, player.NativeArmFiringState.Second);
