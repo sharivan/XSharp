@@ -16,7 +16,7 @@ public abstract partial class BaseEngine
     private void FinishX1StageGraphics()
     {
         var work = new X1StageGraphicsWork();
-        var (parts, tiles) = Player.X1HighwayPose();
+        var (parts, tiles) = Player.X1StageGraphicsPose();
         int left = Camera.Left.Floor();
         foreach (var entity in aliveEntities)
         {
