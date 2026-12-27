@@ -19,6 +19,7 @@ internal sealed class CrashRoaderFragment : Sprite
     private Direction facing;
     private int age;
     public override bool InitializeInCurrentUpdate => true;
+    public override byte? OriginalObjectPalette => CrashRoader.DriveBank;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
 
@@ -71,6 +72,7 @@ internal sealed class CrashRoaderFragment : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = CrashRoader.DrivePalette;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         KillOnOffscreen = false;
         age = 0;

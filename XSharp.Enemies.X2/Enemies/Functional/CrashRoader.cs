@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -19,11 +20,34 @@ public sealed class CrashRoader : ContentEnemy
     public override bool UsesGenericController => false;
     public override bool CanBeCrystallized => true; // $2A:DD47 selects row 1, $06:F411 = 01.
     public override int ControllerAge => Control?.Motion.Age ?? 0;
+    public override byte? OriginalObjectPalette => DriveBank;
+
+    // The same $9F resource occurs in three OBJ banks. Set 08 in
+    // Ostrich uses the original $013C row, the others request $016E.
+    private const string Outdoor = "X2 Crash Roader Outdoor";
+    internal static byte? DriveBank => Engine.CurrentGame == OriginalGame.X2
+        ? (Engine.CurrentStage, Engine.ObjectTile) switch
+        {
+            (7, 1 or 2 or 3 or 4 or 9) or (9, 5 or 6 or 7) => 5,
+            (7, 8) => 7,
+            (9, 3 or 4) => 4,
+            _ => null
+        }
+        : null;
+    internal static string DrivePalette =>
+        DriveBank is 4 or 5 && Engine.GetPaletteByName(Outdoor) != null ? Outdoor : Data.Key;
+
+    internal static void PrecacheDrivePalette()
+    {
+        const string path = "Objects/X2/CrashRoaderPalette.bin";
+        if (Engine.AssetExistsForPrecache(path)) Engine.PrecacheObjectPalette(Outdoor, path);
+    }
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        PrecacheDrivePalette();
         Engine.PrecacheEntityAssets<CrashRoaderControl>();
         Engine.PrecacheEntityAssets<CrashRoaderFragment>();
     }
@@ -54,6 +78,7 @@ public sealed class CrashRoader : ContentEnemy
     {
         control = null;
         base.OnSpawn();
+        PaletteName = DrivePalette;
         KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Sync(EnsureMotion());

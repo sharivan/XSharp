@@ -9,4 +9,30 @@ Event $65, packet `x2/65-roader`, USA SHA-1 `637079014421563283CDED6AEAA0604597B
 
 `X2CrashRoaderReviewTests` covers both drive directions through speed saturation, wall and floor priority, the jump arc, apex, ceiling, landing markers, slope sampling, center destruction and fragment requests. These are source-based regressions, with no captured gameplay comparison.
 
-The initial direction uses the engine's default left-facing placement. Stage graphics flags, special terrain and moving platforms remain unverified. Wheel dust is omitted. The existing engine handles weapons, explosion and drops, with Crystal Hunter enabled for row one. The burst is requested at break time rather than on a later native death dispatch. Original death scheduling, slot contention, visuals and whole-scene parity remain open.
+## Stage palette
+
+The [actor header](../../../parity/native-actor-headers/x2.json) selects group
+$9B and resource $9F. The existing indexed image matches the 15 opaque colors
+of program $013C at $05:C360. The stage also loads the same object with
+[program $016E](../../../parity/native-object-programs/x2.json), whose first
+opaque color at $05:F4C2 is RGB (232, 72, 24) instead of (24, 32, 24).
+Keep the source palette while indexing the sheet. Select the resident row
+for the body and the four fragments when they spawn.
+
+| Stage | Object sets | OBJ bank | Program |
+| --- | --- | --- | --- |
+| 07 | 01, 02, 03, 04, 09 | 5 | $016E |
+| 07 | 08 | 7 | $013C |
+| 09 | 03, 04 | 4 | $016E |
+| 09 | 05, 06, 07 | 5 | $016E |
+
+`X2CrashRoaderPaletteTests` checks all eleven bindings, two unbound
+controls, the separate 32-byte row, a damage flash and the return to
+the selected colors. The build derives the row under the intermediate
+output folder. The source sheet and its metadata remain unchanged.
+
+The initial direction uses the engine's default left-facing placement.
+Special terrain, moving platforms, wheel dust, the exact death tick and
+slot contention remain open. The engine handles weapons, explosions and
+drops with Crystal Hunter enabled for row one. The burst occurs at break
+time. Final CGRAM composition and whole-scene parity need live comparison.

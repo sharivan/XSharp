@@ -26,6 +26,7 @@
     <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
     <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
+    <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />

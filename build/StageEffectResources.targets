@@ -88,6 +88,16 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
+            else if (Game == "CrashRoaderPalette")
+            {
+                // Program $016E. The separate $013C row already indexes
+                // the existing Roader sheet during its scripted arrival.
+                int program = 0x060000 | word(0x06817A + 0x016E);
+                if (rom[offset(program)] != 16 || rom[offset(program + 3)] != 0x80 ||
+                    rom[offset(program + 4)] != 0)
+                    throw new InvalidDataException("Unexpected Crash Roader palette program.");
+                data.Write(rom, offset(0x050000 | word(program + 1)), 32);
+            }
             else if (Game == "OstrichPilot")
             {
                 // $03:F446 loads group $78 with resource $7A. The two
@@ -540,6 +550,7 @@
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
+                : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
                 : Game == "StagVent" ? "594BA06D2AA8DB6A3F58E6D8BAEE87BBA41C07D3CE3078625AE6FC296961647C"
                 : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
                 : Game == "StagLavaSurface" ? "4B5CCD61B690272ECC1974A2340A3A85A0F1C402048F0416B31660C5B67053A3"
@@ -597,6 +608,7 @@
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />

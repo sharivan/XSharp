@@ -57,6 +57,16 @@ public abstract partial class BaseEngine
         UploadObjectGroup(target, new("Original", frames));
     }
 
+    /// <summary>Read a standalone CGRAM row for an existing indexed sheet.</summary>
+    public Graphics.Palette PrecacheObjectPalette(string name, string path)
+    {
+        using var reader = new BinaryReader(OpenAssetForPrecache(path));
+        var colors = NativeObjectArt.ReadColors(reader);
+        if (reader.BaseStream.ReadByte() != -1)
+            throw new InvalidDataException($"Unexpected OBJ palette size in {path}.");
+        return PrecacheObjectPalette(name, colors);
+    }
+
     private Graphics.Palette PrecacheObjectPalette(string name, int[] palette)
     {
         var colors = Array.ConvertAll(palette, color => XSharp.Graphics.Color.FromBgra(unchecked((uint)color)));
