@@ -38,6 +38,7 @@ public sealed class X2BootstrapInterruptTests
 
     [Theory]
     [InlineData(0, 1021666, 1379032, 2451116, false)]
+    [InlineData(0xFFFF, 1021666, 1379032, 2451116, false)]
     [InlineData(0xA00, 1021674, 1379042, 2451112, true)]
     [InlineData(0x480, 1021666, 1379032, 2451120, false)]
     public void MatchingOnlyOneRetainedWordCanMoveAnInterruptOntoAnImpliedInstruction(

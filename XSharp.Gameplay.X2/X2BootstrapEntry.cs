@@ -8,7 +8,8 @@ namespace XSharp.Gameplay.X2;
 public enum X2BootstrapStop : byte
 {
     ResetDisplay, StartupLists, Field, Diagnostic, ReadMarker, RecheckMarker,
-    Header, CommandReady, PortComparison, Opening, Transferred, UnsupportedMarker, ClockChanged
+    Header, CommandReady, PortComparison, Opening, Transferred, UnsupportedMarker, ClockChanged,
+    ListRequest
 }
 
 /// <summary>
@@ -54,7 +55,6 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     private readonly X2BootstrapReset reset = new();
     private X2BootstrapListClock? lists;
     private X2BootstrapColdClock? cold;
-    private ushort validationWord;
     private long expectedClock;
     private bool markerSupplied;
     private bool unsupportedMarker;
@@ -65,6 +65,8 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     public int FirstClearedAddress => reset.FirstClearedAddress;
     public int? FirstPollPhase => reset.FirstPollPhase;
     public long? FirstNmiEntry => reset.FirstNmiEntry;
+    /// <summary>List selector at the pending $812B dispatch. Control describes the resource.</summary>
+    public byte? PendingList => Stop == X2BootstrapStop.ListRequest ? lists!.PendingList : null;
     /// <summary>CPU instruction that accepted the next display while a startup worker was running.</summary>
     public X2BootstrapInterrupt? PendingGraphicsInterrupt =>
         Stop == X2BootstrapStop.Field ? lists?.PendingGraphicsInterrupt : null;
@@ -89,6 +91,8 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
                 return X2BootstrapStop.ResetDisplay;
             if (lists == null)
                 return X2BootstrapStop.StartupLists;
+            if (lists.PendingList.HasValue)
+                return X2BootstrapStop.ListRequest;
             if (cold == null)
                 return X2BootstrapStop.Field;
             if (cold.Boundary == X2BootstrapBoundary.Opening)
@@ -118,7 +122,8 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     {
         Require(X2BootstrapStop.StartupLists);
         ArgumentNullException.ThrowIfNull(readList);
-        SupplyLists(readList(0x20), readList(0x2C), validationWord);
+        SupplyLists(readList(X2BootstrapListClock.FirstSelector), readList(X2BootstrapListClock.SecondSelector),
+            validationWord);
     }
 
     /// <summary>Bind $20 and $2C together, including the retained $7F:D000 word.</summary>
@@ -126,7 +131,29 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     {
         Require(X2BootstrapStop.StartupLists);
         lists = new X2BootstrapListClock(reset, first, second, validationWord);
-        this.validationWord = validationWord;
+    }
+
+    /// <summary>
+    /// Start with deferred list bodies. Consume the first normal NMI and
+    /// pad poll, then stop at $812B for PendingList.
+    /// </summary>
+    public void BeginLists(Keys sample)
+    {
+        Require(X2BootstrapStop.StartupLists);
+        lists = new X2BootstrapListClock(reset);
+        lists.Advance(sample);
+        expectedClock = Clock.MasterCycles;
+    }
+
+    /// <summary>
+    /// Continue the pending dispatch with no further poll. Both requests
+    /// must use the same retained $7F:D000 word.
+    /// </summary>
+    public void SupplyList(X2OpeningListRequest request, ushort validationWord)
+    {
+        Require(X2BootstrapStop.ListRequest);
+        lists!.SupplyList(request, validationWord);
+        expectedClock = Clock.MasterCycles;
     }
 
     /// <summary>
@@ -197,7 +224,7 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
         Require(X2BootstrapStop.Opening);
         if (cold!.PalettePending || cold.FixedFillsPending || !cold.PendingTiles.IsEmpty)
             throw new InvalidOperationException("Unexpected outstanding display work at the opening jump.");
-        var handoff = new X2BootstrapOpening(Clock, Control!, validationWord, cold.SnapshotCommands());
+        var handoff = new X2BootstrapOpening(Clock, Control!, lists!.ValidationWord, cold.SnapshotCommands());
         transferred = true;
         return handoff;
     }

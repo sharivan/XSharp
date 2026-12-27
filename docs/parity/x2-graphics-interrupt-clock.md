@@ -52,6 +52,98 @@ these handler entries, durations and outcomes without supplying a particular
 interrupted instruction. [Synthetic tests](../../XSharp.Tests/X2GraphicsDecodeClockTests.cs)
 move the transition across a final store and across the SEP before BIT.
 
+## A display interrupt during record preparation
+
+The [normal gameplay clock](../../XSharp.Gameplay.X2/X2NormalGameplayClock.cs)
+charges the event scan and HUD up to `$00:D36D` once. The
+[preparation clock](../../XSharp.Gameplay.X2/X2SpritePreparationClock.cs)
+then steps the six [priority queues](native-code/x2/x2-service-00d834.md),
+the three empty fixed slots, the optional player and the call to `$7E:2680`.
+Each queue has a 130-clock empty path. An occupied slot adds 280 loop
+clocks and 1,716 clocks for [packing](native-code/x2/x2-service-00d25a.md).
+An interrupt can land on a different instruction for the same total
+record count. Pass `priorityCounts` in `$E8..ED` order, excluding the player.
+Without these counts an edge during a nonempty three-queue scan remains
+unsupported. A late edge on JSL survives into the command's opening BRL.
+
+The Basic Movements scheduler probe on BSNESv115+ covered inputs
+1993 through 2008. The first delayed display has these landmarks.
+
+| Master clock | Observed operation |
+| ---: | --- |
+| 3300580622 | Fourth `$E9` slot, X = `$18D8`, enters `$D42A` at line 224 H=74. |
+| 3300581912 | Display 2006 begins with `$09CE=FF` and `$09CC=68`. |
+| 3300581918 | `$D484` TAY starts after 1,256 CPU clocks and one 40-clock refresh. |
+| 3300582028 | NMI handler entry after a 16-clock TAY, vector and relocated jump. The stacked return address is `$00:D485`. |
+| 3300587406 | RTI after the blocked handler, including 43 automatic port retries. |
+| 3300587458 | The same slot resumes at `$D485`. The next 404 CPU clocks lead to RTS at `$D49B`. |
+| 3300611908 | `$812B` clears `$09CE` before a new pass can use it. |
+
+The display advances the NMI count once. The passes, player logic and
+seed stay at 18, 104 and 7650. No transfer queue drains. The clock finishes
+the interrupted pass, then `BeginDisplay` returns null once without another
+clock advance or controller sample. The next pass and player dispatch
+occur on display 2007. In the earlier control, the camera also crosses a
+column on 1994 but the post is cleared before 1995. A camera crossing
+alone cannot select a skipped update.
+
+The [record tests](../../XSharp.Tests/X2SpritePreparationTests.cs) isolate
+the interrupted instruction. Two uninterrupted Gap controls start at the
+earlier `$D36D` boundary. Synthetic cases vary the absolute phase, queue
+membership, player visibility and the JSL handoff.
+
+### Weather HDMA during the queue scans
+
+[PrepareLists](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs) starts
+at the observed `$D36D` entry. Supply the six live queue lengths and
+the low WRAM containing the [published weather channels](native-code/x2/x2-service-07fe93.md).
+At `$7E:2316`, `$C4` supplies the active mask. The next request bytes at
+`$08DF` and `$08E6` can already differ. On 2007 those requests are zero
+while mask `$30` still selects both channels. On 2008 the mask is zero.
+The pair uses indirect mode two and the two published tables at `$0916`
+and `$0936`. Each has seven `$A0` runs of 32 repeated words followed by
+zero. The pending tables at `$0966` and `$0986` are for a later publication.
+
+The [bus calculation](../../XSharp.Gameplay.X2/X2SpriteHdma.cs) requests
+HDMA at H=1104, allows one more CPU cycle to arm it, then uses the
+following cycle's length for [resume alignment](../../XSharpShared/Engine/Parity/SnesDmaTiming.cs).
+Each line spends eight clocks on startup, sixteen for two channel counters
+and thirty-two for two words. A shared reload reads four more address
+bytes. At the terminator the final channel reads only one address byte,
+giving three extra bytes in total. The divider and halted CPU cycle
+determine the remaining delay.
+
+| Line | Halt H | CPU cycle | Synchronize | Bus | Resume | Extra clocks |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 219 | 1116 | 6 | 4 | 56 | 6 | 66 |
+| 220 | 1114 | 8 | 2 | 56 | 6 | 64 |
+| 221 | 1118 | 8 | 2 | 56 | 6 | 64 |
+| 222 | 1116 | 8 | 8 | 56 | 8 | 72 |
+| 223 | 1116 | 8 | 4 | 80 | 4 | 88 |
+
+For the delayed pass, the observed entry is 3300573706 at line 218 H=1342.
+The first 6,362 intrinsic clocks, 200 refresh clocks and 354 HDMA clocks
+reach the fourth record at 3300580622. The blocked interrupt then returns
+to the original list and the call to `$7E:2680` begins at 3300601424.
+With the same inputs and an inactive mask, the handler starts 26 clocks
+later and the command starts 356 clocks early.
+
+The [HDMA tests](../../XSharp.Tests/X2SpriteHdmaTests.cs) check the end
+of all 15 complete list intervals in this probe and the blocked service.
+They also vary the table lengths and the phase of the preceding JSR.
+The [source receipt](../../XSharp.Tests/Fixtures/X2/basic-weather-source.json)
+identifies the matching scene memory. This component covers synchronized
+indirect runs with both channels active or a zero mask. It assumes stable
+descriptor layouts, the current field's setup and no simultaneous general DMA.
+The caller still owns timing before `$D36D` and after `$7E:2680`.
+Normal gameplay admission and aggregate main work remain limited to the
+no-HDMA profile. These checks do not predict the full scene from frame zero.
+
+The private scheduler CSV has SHA-256
+`603977EBA54E7548FDCCF22F764D6FFE40F50DE659D2E09AE08AD8F4E3F91FC8`.
+The companion frame CSV has SHA-256
+`D049965BB1892FB84EA3B8571DC6F0E4512E796F4711C6A94A2253F24E224872`.
+
 ## Measuring command zero
 
 [The work calculation](../../XSharp.Gameplay.X2/X2Cx4SpriteWork.cs) follows

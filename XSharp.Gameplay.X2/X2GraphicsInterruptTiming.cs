@@ -94,12 +94,13 @@ internal sealed class X2GraphicsInterruptTiming
         return take;
     }
 
-    // The decoder may have computed the remainder of a checkpoint before
-    // the next pad was available. Charge that exact suffix once after RTI.
-    internal void CompleteCheckpoint(int cycles)
+    // Use aggregate work only when no interrupt needs an exact instruction
+    // sample. This also covers the decoder's deferred suffix after RTI.
+    internal void CompleteCheckpoint(int cycles,
+        string unsupported = "A second display interrupt occurred within one decoder checkpoint.")
     {
-        if (Clock.AdvanceCpuWork(cycles).VBlankEdges != 0)
-            throw new NotSupportedException("A second display interrupt occurred within one decoder checkpoint.");
+        if (AwaitingSample || Clock.AdvanceCpuWork(cycles).VBlankEdges != 0)
+            throw new NotSupportedException(unsupported);
         Intrinsic += cycles;
     }
 
