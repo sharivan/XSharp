@@ -55,7 +55,7 @@ public partial class LevelEditorForm : Form
         Deactivate += (_, _) => { canvas.ReleaseTemporaryPan(); canvas.ReleaseTemporaryMove(); };
         canvas.PositionChanged += UpdatePositionPresentation;
         canvas.PreviewChanged += () => { palette.Invalidate(); state.Text = images?.PreviewWarning ?? $"Preview: objectTile={canvas.Preview.Resources.ObjectTile}, backgroundTile={canvas.Preview.Resources.BackgroundTile}, palette={canvas.Preview.Resources.Palette}"; };
-        Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level."; });
+        Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level or Tiled map."; });
     }
     private ToolStripMenuItem MenuAction(string text, Keys shortcut, EventHandler action)
     {
@@ -76,11 +76,11 @@ public partial class LevelEditorForm : Form
         state.Text = error.Message;
         ReportDiagnostic(new(DiagnosticSeverity.Error, "Editor", error.Message));
     }
-    private bool ConfirmClose()
+    private bool ConfirmClose(IWin32Window? owner = null)
     {
         if (document?.Dirty != true)
             return true;
-        var answer = MessageBox.Show(this, "Save changes to the current project?", "Unsaved project", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        var answer = MessageBox.Show(owner ?? this, "Save changes to the current project?", "Unsaved project", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         return answer == DialogResult.No || answer == DialogResult.Yes && SaveProject(false);
     }
     private void EditorClosing(object? sender, FormClosingEventArgs e)

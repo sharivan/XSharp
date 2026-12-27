@@ -16,6 +16,14 @@ Use **File > New project** to start a playable map, or **File > Import runtime
 level** to edit an existing engine package. The two Chill Penguin examples are
 available under `Examples/ChillPenguin`.
 
+Use **File > Import Tiled map...** to open an orthogonal `.tmj`, `.json` or
+`.tmx` map as a new source project. Choose X1, X2 or X3 and an unused
+`.xproject` name. The editor keeps your Tiled files intact and refuses to
+replace an existing project or its `.assets` folder. Review conversion warnings
+in **Output**. Reopen the resulting project from **File > Recent projects**.
+See [Tiled map import](../docs/levels/tiled-map-import.md) for supported
+tilesets, layer mapping and object properties.
+
 - Paint with Pencil, Line, Rectangle, Fill or Terrain. Right-click picks a tile;
   the wheel zooms and middle drag pans. Ctrl+Z/Y undo and redo document edits.
 - Use the menu beside **Select** to choose a target. **Automatic** picks visible

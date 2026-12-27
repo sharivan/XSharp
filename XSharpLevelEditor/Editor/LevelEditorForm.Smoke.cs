@@ -41,6 +41,7 @@ public partial class LevelEditorForm
             RunEntityBoundsSmoke(root);
             RunOutlineSmoke(root, form.catalog);
             RunSandboxResolverSmoke(root);
+            RunTiledImportSmoke(root, form.catalog);
             var document = form.document!;
             foreach (var data in XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
                 Need(form.catalog.Any(c => c.Schema?.Type == data.ActorType), "Catalog misses " + data.ActorType.Name);

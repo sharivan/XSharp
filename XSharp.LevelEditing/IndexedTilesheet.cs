@@ -9,8 +9,15 @@ public static class IndexedTilesheet
 {
     public static TilesheetImport Import(uint[] pixels, int width, int height, string name)
     {
+        return Import(pixels, width, height, name, null);
+    }
+
+    internal static TilesheetImport Import(uint[] pixels, int width, int height, string name, IReadOnlyList<int>? collisions)
+    {
         if (width < 16 || height < 16 || width % 16 != 0 || height % 16 != 0 || (long) width * height != pixels.Length || (long) width * height > 262144)
             throw new InvalidDataException("A tilesheet must have dimensions divisible by 16 and contain at most 1024 maps.");
+        if (collisions != null && (collisions.Count != pixels.Length / 256 || collisions.Any(c => c is < 0 or > 255)))
+            throw new InvalidDataException("Each 16x16 map needs one native collision byte.");
         if (string.IsNullOrWhiteSpace(name) || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_'))
             throw new ArgumentException("Use an ASCII letters/digits/underscore resource name.");
         var banks = new List<List<uint>>();
@@ -65,7 +72,7 @@ public static class IndexedTilesheet
                         cells.Add(new JsonObject { ["tile"] = tile, ["palette"] = bank, ["flipped"] = false, ["mirrored"] = false, ["upLayer"] = false });
                     }
                 }
-                maps.Add(new JsonObject { ["id"] = maps.Count, ["cells"] = rows, ["collision"] = 0 });
+                maps.Add(new JsonObject { ["id"] = maps.Count, ["cells"] = rows, ["collision"] = collisions?[maps.Count] ?? 0 });
             }
         var palette = new JsonArray();
         foreach (var bank in banks)

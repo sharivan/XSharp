@@ -14,6 +14,7 @@ public sealed class DesignerSourceTests
     [InlineData("ResourceBrowserForm")]
     [InlineData("TerrainEditorForm")]
     [InlineData("TextAssetForm")]
+    [InlineData("TiledMapImportForm")]
     public void FormsHaveDesignerResourcesMetadataAndConventionalInitialization(string name)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);

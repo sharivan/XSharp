@@ -21,6 +21,7 @@ public partial class LevelEditorForm
         Command(newProjectItem, () => NewProject());
         Command(openProjectItem, () => OpenProject());
         Command(importProjectItem, () => ImportProject());
+        Command(importTiledMapItem, ImportTiledMap);
         Command(saveProjectItem, () => SaveProject(false));
         Command(saveProjectAsItem, () => SaveProject(true));
         Command(buildProjectItem, () => BuildProject());
