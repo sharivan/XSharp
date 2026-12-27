@@ -1,3 +1,5 @@
+using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
@@ -21,6 +23,58 @@ public sealed partial class PlayerWeaponController
 
     public void StopMovieAnimationTrace() => movieAnimation = null;
 
+    /// <summary>Follow the gameplay observer across a death and a level reload during a single replay.</summary>
+    public static IDisposable ObserveMovieAnimation(BaseEngine engine, ReadOnlySpan<byte> lowRam) =>
+        new MovieAnimationSession(engine, lowRam);
+
+    private sealed class MovieAnimationSession : IDisposable
+    {
+        private readonly BaseEngine engine;
+        private PlayerWeaponController owner;
+        private bool dead;
+        private bool disposed;
+
+        internal MovieAnimationSession(BaseEngine engine, ReadOnlySpan<byte> lowRam)
+        {
+            this.engine = engine;
+            owner = engine.Entities.OfType<PlayerWeaponController>().Single();
+            owner.StartMovieAnimationTrace(lowRam);
+            // Install before the trace writer so its first snapshot of a new
+            // controller records the reset, including the READY interval.
+            engine.DemoFrameCompleted += OnFrame;
+        }
+
+        private void OnFrame(DemoFrame frame)
+        {
+            var player = engine.Player;
+            var current = engine.Entities.OfType<PlayerWeaponController>().Single();
+            if (!ReferenceEquals(owner, current))
+            {
+                owner.TransferMovieAnimationTrace(current, dead,
+                    player is { Alive: false, Dead: false, State: PlayerState.NONE });
+                owner = current;
+            }
+            dead = player is { Dead: true, State: PlayerState.DYING };
+        }
+
+        public void Dispose()
+        {
+            if (disposed)
+                return;
+            disposed = true;
+            engine.DemoFrameCompleted -= OnFrame;
+            owner.StopMovieAnimationTrace();
+        }
+    }
+
+    internal void TransferMovieAnimationTrace(PlayerWeaponController current, bool afterDeath, bool waitingForSpawn)
+    {
+        if (!afterDeath || !waitingForSpawn || movieAnimation == null || current.movieAnimation != null)
+            throw new InvalidOperationException("X2 animation observer replaced outside a death and respawn.");
+        current.movieAnimation = new MovieAnimation(movieAnimation);
+        movieAnimation = null;
+    }
+
     private sealed class MovieAnimation
     {
         private readonly X2PlayerAnimationControl? control;
@@ -30,6 +84,21 @@ public sealed partial class PlayerWeaponController
         private FixedSingle speed;
         private bool blocked;
         private int updates;
+        private readonly int restarts;
+        private bool awaitingSpawn;
+
+        internal MovieAnimation(MovieAnimation previous)
+        {
+            updates = previous.updates;
+            restarts = previous.restarts + 1;
+            if (previous.control != null)
+            {
+                // Never read the initial save again. The shot queue, transfer
+                // cache and script cursor belong to the player that died.
+                control = new X2PlayerAnimationControl();
+                awaitingSpawn = true;
+            }
+        }
 
         internal MovieAnimation(ReadOnlySpan<byte> memory)
         {
@@ -63,7 +132,9 @@ public sealed partial class PlayerWeaponController
 
         internal void AfterMotion(Player player, IEnumerable<Entity> entities)
         {
-            if (control == null) return;
+            if (control == null || (awaitingSpawn && (!player.Alive || player.State == PlayerState.NONE)))
+                return;
+            awaitingSpawn = false;
             shots.Clear();
             // The player has allocated this update's busters. Their pool pass
             // follows these observers. Read the pose sampled by SpawnBasicShot
@@ -83,11 +154,14 @@ public sealed partial class PlayerWeaponController
         internal object Observe()
         {
             if (control == null)
-                return new { supported = false, reason = "Expected idle X2 sprite 00 on the default graphics page." };
+                return new { supported = false, restarts, reason = "Expected idle X2 sprite 00 on the default graphics page." };
+            if (awaitingSpawn)
+                return new { supported = true, updates, restarts, awaitingSpawn, shots = Array.Empty<int>(),
+                    transfers = Array.Empty<X2SpriteTileTransfer>() };
             var state = control.State;
             return new
             {
-                supported = true, updates, state.FrameFlags, state.Flags, state.ScriptAddress,
+                supported = true, updates, restarts, awaitingSpawn, state.FrameFlags, state.Flags, state.ScriptAddress,
                 timer = state.Remaining, control.CachedFrame, shots = shots.ToArray(), transfers = control.LastTransfers
             };
         }

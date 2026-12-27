@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X1;
 
 [X1SmallEffects(0x22, 0x24, 0x25)]
-public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.BeeBlader, ICameraUpdateObserver, IX1HighwayController
+public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.BeeBlader, ICameraUpdateObserver, IHorizontalCameraPin, IX1HighwayController
 {
     internal static readonly EnemyDefinition Data = new(typeof(BeeBlader),
         new(EnemyMotion.Fly, Health: 32, Damage: 4), nativeAnimation: true);
@@ -303,10 +303,17 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
             SetBounds(nextLeft, nextRight);
     }
 
-    private bool OwnsBounds()
+    // $82:B94A..B953 requests one fixed origin. The box published by
+    // OnCameraUpdated holds the different, effective pair for the next move.
+    FixedSingle? IHorizontalCameraPin.RequestedCameraLeft =>
+        Motion is { Active: true } && HasPublishedBounds() ? (FixedSingle)Motion.LockLeft : null;
+
+    private bool OwnsBounds() => ownsLock = HasPublishedBounds();
+
+    private bool HasPublishedBounds()
     {
         var box = Engine.CameraConstraintsBox;
-        return ownsLock = ownsLock && box.Left == publishedLeft && box.Right == publishedRight;
+        return ownsLock && box.Left == publishedLeft && box.Right == publishedRight;
     }
 
     private void SetBounds(FixedSingle left, FixedSingle right)

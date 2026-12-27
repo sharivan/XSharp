@@ -2996,6 +2996,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     vy = Velocity.Y;
                                 }
 
+                                // X1 Rev 1 $81:8806 leaves the handoff stationary.
+                                // On the next update $81:84E4 calls $9982/$9580
+                                // to set both the held direction and horizontal speed.
+                                if (Physics is StrictMegaManXPhysicsProfile { UseOriginalWallJumpTiming: true } &&
+                                    (PressingLeft || PressingRight))
+                                    Direction = PressingLeft ? Direction.LEFT : Direction.RIGHT;
+
                                 Velocity = new Vector(PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, vy);
                                 SetState(PlayerState.GOING_UP, 0);
                             }

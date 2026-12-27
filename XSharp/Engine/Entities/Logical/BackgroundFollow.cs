@@ -81,6 +81,37 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             BackgroundCameraPosition = Engine.Camera.LeftTop.RoundToFloor() + offset;
     }
 
+    // $80:DF1E. X1 modes $02, $04, $0C and $0E are the checkpoint and
+    // ordinary tracking modes. Mode $06 also needs the page-rise program.
+    internal void RestoreX1Tracking(byte sourceMode, Vector position, Vector offset)
+    {
+        if (!Enabled || Rising || interruptedRise) return;
+        var mode = sourceMode switch
+        {
+            0x02 => BackgroundFollowMode.Half,
+            0x04 => BackgroundFollowMode.Full,
+            0x0C => BackgroundFollowMode.Hold,
+            0x0E => BackgroundFollowMode.HalfX,
+            _ => BackgroundFollowMode.Unchanged
+        };
+        if (mode == BackgroundFollowMode.Unchanged) return;
+        Mode = mode;
+        Offset = offset;
+        BackgroundCameraPosition = position;
+    }
+
+    // The acquisition pass can still consume camera motion while the
+    // entity dispatcher is held. Leave transition clocks alone.
+    internal void ApplyX1TankCamera()
+    {
+        if (Enabled && !Rising && !interruptedRise && Engine.Camera != null &&
+            Mode is BackgroundFollowMode.Half or BackgroundFollowMode.Full or BackgroundFollowMode.HalfX)
+            TrackCamera();
+    }
+
+    private void TrackCamera() =>
+        BackgroundCameraPosition = Advance(BackgroundCameraPosition, Engine.Camera.LeftTop, Offset, Mode);
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -92,7 +123,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             BackgroundCameraPosition -= new Vector(0, dy);
             return;
         }
-        BackgroundCameraPosition = Advance(BackgroundCameraPosition, Engine.Camera.LeftTop, Offset, Mode);
+        TrackCamera();
     }
 
     internal static Vector Advance(Vector previous, Vector camera, Vector offset, BackgroundFollowMode mode)

@@ -53,7 +53,8 @@ def _mobile_pose(animation):
 class Inventory:
     """The native census is independent. Unique owner checks use the common actor observer."""
 
-    def __init__(self, *, details=False, frame=None):
+    def __init__(self, *, details=False, frame=None, observer=None):
+        self.observer = observer
         self.requested = frame
         self.sample = None
         self.states = 0
@@ -291,6 +292,8 @@ class Inventory:
             self.sample = dict(frame=frame, native=raw, links=by_address, chargeRole=charge)
         for slot in raw['slots'].values():
             self._census(slot, by_address, row, player.get('index'))
+        if self.observer is not None:
+            self.observer(frame, row, data, raw, by_address, charge, player)
         self.states += 1
 
     def report(self):
@@ -314,7 +317,7 @@ def _read(line):
                       parse_constant=scene.reject_fraction)
 
 
-def audit(trace, scene_path, receipt, *, details=False, frame=None):
+def audit(trace, scene_path, receipt, *, details=False, frame=None, coverage=False):
     """Recheck a historical report's two digests. No input reconstruction or emulator."""
     count = receipt['inputs']
     require(receipt['game'] == 'x1' and GAMES_BY_SHA1.get(receipt['romSha1']) == 'x1' and
@@ -324,7 +327,11 @@ def audit(trace, scene_path, receipt, *, details=False, frame=None):
                 for key in ('observedStates', 'comparedStates')),
             'Expected a complete diagnostic X1 pair')
     require(frame is None or type(frame) is int and 0 <= frame <= count, 'Requested frame was outside the movie')
-    inventory = Inventory(details=details, frame=frame)
+    review = None
+    if coverage:
+        from movie_scene_x1_coverage import Coverage
+        review = Coverage(details=details, frame=frame)
+    inventory = Inventory(details=details, frame=frame, observer=review.observe if review else None)
     managed_digest, original_digest = sha256(), sha256()
     with scene.open_binary(trace) as managed, scene.open_binary(scene_path) as native:
         for frame in range(count + 1):
@@ -340,14 +347,18 @@ def audit(trace, scene_path, receipt, *, details=False, frame=None):
         require(not native.read(1) and not managed.read(1), 'Trailing states')
     require(managed_digest.hexdigest() == receipt['traceSha256'] and
             original_digest.hexdigest() == receipt['sceneSha256'], 'Wrong managed or native digest')
-    return dict(inventory.report(), **{k: receipt[k] for k in ('movieSha256', 'romSha1', 'core', 'inputs',
-                                                              'traceSha256', 'sceneSha256')})
+    result = inventory.report()
+    if review is not None:
+        result['coverage'] = review.report(result['actorComparison'])
+    return dict(result, **{k: receipt[k] for k in ('movieSha256', 'romSha1', 'core', 'inputs',
+                                                  'traceSha256', 'sceneSha256')})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('report', 'trace', 'scene'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--coverage', action='store_true', help='Account for managed registrations and vacant storage')
     parser.add_argument('--details', action='store_true', help='Include occupied and retained slot intervals')
     parser.add_argument('--frame', type=int, help='Include one native snapshot and exact link diagnostics')
     args = parser.parse_args()
@@ -355,7 +366,8 @@ def main():
         movie_hash = _read(stream.readline())['movieSha256']
     rows = [r for r in scene.document(args.report)['movies'] if r.get('movieSha256') == movie_hash]
     require(len(rows) == 1, 'Expected a single matching movie receipt')
-    print(json.dumps(audit(args.trace, args.scene, rows[0], details=args.details, frame=args.frame), indent=2))
+    print(json.dumps(audit(args.trace, args.scene, rows[0], details=args.details, frame=args.frame,
+                           coverage=args.coverage), indent=2))
 
 
 if __name__ == '__main__':

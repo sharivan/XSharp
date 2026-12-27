@@ -8,7 +8,8 @@ public partial class Player
     // five-update controller ($08:975A on X2) has a separate
     // eight-tick cell, advanced only on the four moving updates. The
     // five-frame atlas supplies the age used to read the script clock.
-    internal byte? X1PreWalkTicks => Physics is StrictMegaManXPhysicsProfile ? PreWalkScriptTicks : null;
+    internal byte? X1PreWalkTicks => Physics is StrictMegaManXPhysicsProfile && PreWalkScriptTicks is byte ticks
+        ? (byte)(ticks + x1PreWalkRestartOffset) : null;
     internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile ? PreWalkScriptTicks : null;
 
     private byte? PreWalkScriptTicks =>

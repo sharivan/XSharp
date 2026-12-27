@@ -68,6 +68,8 @@ def number(value, maximum=255):
 class Animation:
     def __init__(self, root, identity, owner, initial):
         self.owner = owner
+        self.dead = False
+        self.restarts = 0
         self.previous = None
         self.counter = None
         self.shots = self.transfers = self.transfer_bytes = 0
@@ -83,24 +85,51 @@ class Animation:
         if self.queue is not None:
             self.metrics['transferQueue'] = dict(equal=0, different=0, unavailable=0)
 
-    def observe(self, frame, actors, data, score):
-        record = sample(actors.get(self.owner))
+    def observe(self, frame, actors, data, score, player):
+        # A registry index is not an identity: the level reload after death
+        # replaces the entire actor pool. Never accept a missing projection
+        # or continue with two observers on the same sample.
+        owners = [key for key, actor in actors.items() if sample(actor) is not None]
+        require(len(owners) == 1, f'X2 animation observer count at frame {frame}')
+        owner = owners[0]
+        record = sample(actors[owner])
         require(isinstance(record, dict) and record.get('supported') is self.supported,
                 f'X2 animation observer changed at frame {frame}')
+        state = player['state']
+        name = state['player']['controllerName']
+        replaced = owner != self.owner
+        if replaced:
+            require(self.dead and state['alive'] is False and state.get('dead') is False and name == 'NONE',
+                    f'X2 animation unexpected controller replacement at frame {frame}')
+            self.owner = owner
+            self.restarts += 1
+        self.dead = state.get('dead') is True and name == 'DYING'
+        restarts = record.get('restarts', 0)
+        require(number(restarts, frame) and restarts == self.restarts,
+                f'X2 animation restart count at frame {frame}')
         if not self.supported:
-            require(record == {'supported': False, 'reason': self.reason}, 'X2 animation support changed')
+            require(set(record) <= {'reason', 'supported', 'restarts'} and record.get('reason') == self.reason,
+                    'X2 animation support changed')
             return
         updates = record.get('updates')
         shots, requests = record.get('shots'), record.get('transfers')
-        require(number(updates, frame) and number(record.get('scriptAddress'), 65535) and
-                all(number(record.get(k)) for k in ('timer', 'flags', 'frameFlags', 'cachedFrame')) and
-                isinstance(shots, list) and all(number(p) and p % 2 == 0 for p in shots) and
-                isinstance(requests, list) and all(isinstance(t, dict) and
-                all(number(t.get(k), limit) for k, limit in zip(TRANSFER, (255, 65535, 0xFFFFFF, 65535))) and
-                t['byteCount'] > 0 for t in requests), f'X2 animation malformed at frame {frame}')
+        waiting = record.get('awaitingSpawn', False)
+        require(number(updates, frame) and type(waiting) is bool and (not replaced or waiting),
+                f'X2 animation malformed update or restart at frame {frame}')
         tick = updates - (self.previous['updates'] if self.previous is not None else 0)
-        require(tick in (0, 1) and (tick or (not frame and not shots and not requests) or record == self.previous),
-                f'X2 animation changed without one update at frame {frame}')
+        if waiting:
+            require(self.previous is not None and not tick and (replaced or record == self.previous) and
+                    set(record) == {'supported', 'updates', 'restarts', 'awaitingSpawn', 'shots', 'transfers'} and
+                    shots == [] and requests == [], f'X2 animation changed during respawn at frame {frame}')
+        else:
+            require(number(record.get('scriptAddress'), 65535) and
+                    all(number(record.get(k)) for k in ('timer', 'flags', 'frameFlags', 'cachedFrame')) and
+                    isinstance(shots, list) and all(number(p) and p % 2 == 0 for p in shots) and
+                    isinstance(requests, list) and all(isinstance(t, dict) and
+                    all(number(t.get(k), limit) for k, limit in zip(TRANSFER, (255, 65535, 0xFFFFFF, 65535))) and
+                    t['byteCount'] > 0 for t in requests), f'X2 animation malformed at frame {frame}')
+            require(tick in (0, 1) and (tick or (not frame and not shots and not requests) or record == self.previous),
+                    f'X2 animation changed without one update at frame {frame}')
         self.previous = record
         transfers = [[t[k] for k in TRANSFER] for t in requests] if tick else []
         self.shots += len(shots) if tick else 0
@@ -113,7 +142,7 @@ class Animation:
             dispatch = int(frame != 0 and current != self.counter)
             self.counter = current
             observed['dispatch'] = (dispatch, tick)
-            if data[x + 1] == 2:
+            if not waiting and data[x + 1] == 2:
                 for key, offset in [('timer', 0x13), ('flags', 0x0F), ('frameFlags', 0x17), ('cachedFrame', 0xA4)]:
                     observed[key] = (data[x + offset], record[key])
                 observed['scriptAddress'] = (int.from_bytes(data[x + 0x14:x + 0x16], 'little'), record['scriptAddress'])
@@ -128,5 +157,5 @@ class Animation:
         if not self.supported:
             return dict(status='unsupported', reason=self.reason)
         status = 'compared' if self.counter is not None else ('queue-only' if self.queue is not None else 'managed-only')
-        return dict(status=status, updates=self.previous['updates'], shots=self.shots, transfers=self.transfers,
+        return dict(status=status, restarts=self.restarts, updates=self.previous['updates'], shots=self.shots, transfers=self.transfers,
                     transferBytes=self.transfer_bytes, queueSha256=self.digest, metrics=self.metrics)

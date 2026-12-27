@@ -16,11 +16,21 @@ public class PlayerHealthHUD : HealthHUD
         Image = HUDImage.X;
     }
 
-    protected override void OnPostThink()
+    private void ReadPlayerHealth()
     {
         Capacity = Engine.HealthCapacity;
         Value = Engine.Player != null ? Engine.Player.Health : 0;
+    }
 
+    internal void RefreshPlayerHealth()
+    {
+        ReadPlayerHealth();
+        RefreshMeterWithoutTick();
+    }
+
+    protected override void OnPostThink()
+    {
+        ReadPlayerHealth();
         base.OnPostThink();
     }
 }

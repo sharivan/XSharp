@@ -232,8 +232,10 @@ public sealed class MovieSceneTrace
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
                 heartHold = engine.AcquiringX1HeartTank, timers = x.X1MovementClocks,
+                wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,
                 ladderTicks = x.X1LadderClockOverride,
-                preWalkTicks = x.X1PreWalkTicks, dashTicks = dash?.Ticks
+                preWalkTicks = x.X1PreWalkTicks, preWalkFiring = x.X1PreWalkFiringPresentation,
+                recoil = x.X1RecoilPresentation, recoilFacing = (int?)x.X1RecoilFacing, dashTicks = dash?.Ticks
             } : null,
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
@@ -279,12 +281,30 @@ public sealed class MovieSceneTrace
         };
     }
 
+    internal static Box? X1CameraRequest(IEnumerable<Entity> entities, Box published, Camera camera)
+    {
+        XSharp.Math.Fixed.FixedSingle? left = null;
+        foreach (var entity in entities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove ||
+                entity is not IHorizontalCameraPin { RequestedCameraLeft: { } target })
+                continue;
+            if (left.HasValue && left.Value != target)
+                throw new InvalidDataException("Multiple active controllers claim different horizontal camera pins.");
+            left = target;
+        }
+        // The region controllers still own both vertical edges.
+        return left is { } x ? new Box(x, published.Top, camera.Width, published.Height) : null;
+    }
+
     private object CameraState(Camera camera)
     {
         if (camera == null) return null;
         var limits = engine.Entities.OfType<NativeCameraBoundsController>()
             .FirstOrDefault(c => c.Alive && !c.MarkedToRemove);
         Box? requested = limits?.TraceRequestedBounds;
+        if (engine.CurrentGame == OriginalGame.X1)
+            requested ??= X1CameraRequest(engine.Entities, engine.CameraConstraintsBox, camera);
         var follow = camera.FollowSnapshot;
         return new
         {

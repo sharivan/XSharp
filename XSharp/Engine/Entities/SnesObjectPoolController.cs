@@ -14,7 +14,7 @@ public interface IX2ProjectileSlotSource
 }
 
 /// <summary>Shares an optionally bounded original object pool between optional content modules without dependencies between them.</summary>
-public sealed class SnesObjectPoolController : Entity
+public sealed partial class SnesObjectPoolController : Entity
 {
     // The same WRAM range can serve unrelated roles in different games.
     private OriginalGame? addressSpace;
@@ -60,6 +60,9 @@ public sealed class SnesObjectPoolController : Entity
         if (!Pool.TryAllocateAt(actor.Index, index, out var slot))
             throw new InvalidOperationException("Small-effect slot already occupied.");
         actor.Origin = slot.ApplyFractions(actor.Origin);
+        if (Pool.UsesNativeSlots && StartAddress == 0x1928 && SlotSize == 32 && Capacity == 31 &&
+            Engine.CurrentGame == OriginalGame.X1 && BelongsToGame(OriginalGame.X1))
+            RetainX1EffectFacing(actor);
         if (actor is Sprite sprite and IX1MovingPoolEffect)
         {
             // Until the small-effect dispatcher initializes this record,
@@ -117,11 +120,21 @@ public sealed class SnesObjectPoolController : Entity
                 addressSpace == null && StartAddress == 0x1518 && actor is Items.Item { X2HealthRecovery: true } ||
                 addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3PlacedPickup: true }))
         {
+            // The X2 stage allocator leaves vertical contact flags for
+            // the next pickup's rising and falling terrain probes.
+            if (actor is Items.Item { X2HealthRecovery: true } health)
+            {
+                byte flags = Pool.ReadRetainedByte(actor.Index, 0x2B);
+                int contact = (health.X2HealthFloorContact ? 4 : 0) | (health.X2HealthCeilingContact ? 8 : 0);
+                Pool.WriteRetainedByte(actor.Index, 0x2B, (byte)((flags & ~12) | contact));
+            }
             if (actor is IX1GravityPoolEffect effect)
                 Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);
             Pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(sprite.Velocity.X.RawValue >> 8)));
             Pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-sprite.Velocity.Y.RawValue >> 8)));
         }
+        if (Pool.UsesNativeSlots && Engine.CurrentGame == OriginalGame.X1 && BelongsToGame(OriginalGame.X1))
+            origin = RetainX1Record(actor, origin);
         Pool.Release(actor.Index, origin);
     }
 

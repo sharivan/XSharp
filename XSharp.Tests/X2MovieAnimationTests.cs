@@ -79,6 +79,46 @@ public sealed partial class LadderGapPhysicsTests
         engine.Demo.StopPlayback();
     }
 
+    [Fact]
+    public void X2MovieAnimationLeavesTheDeadOwnerAndWaitsForNewMotionWithoutReusingRam()
+    {
+        var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId);
+        player.SetStandState();
+        PlayerWeaponController first = engine.Entities.Create<PlayerWeaponController>();
+        PlayerWeaponController second = engine.Entities.Create<PlayerWeaponController>();
+        object? Snapshot(PlayerWeaponController owner) => ((IMovieActorSource)owner).DescribeMovieActor(owner);
+        JsonElement Animation() => JsonSerializer.SerializeToElement(Snapshot(second),
+            JsonSerializerOptions.Web).GetProperty("x2PlayerAnimation");
+        first.StartMovieAnimationTrace(IdleX2MovieAnimation());
+        engine.Demo.StartInputPlayback(new DemoMovie([Keys.NONE, Keys.NONE]));
+        first.BeforePlayerUpdate(player);
+        first.AfterPlayerMotion(player);
+        Assert.Throws<InvalidOperationException>(() => first.TransferMovieAnimationTrace(second, false, true));
+        Assert.Throws<InvalidOperationException>(() => first.TransferMovieAnimationTrace(second, true, false));
+        Assert.Throws<InvalidOperationException>(() => first.TransferMovieAnimationTrace(first, true, true));
+        Assert.Null(Snapshot(second));
+        first.TransferMovieAnimationTrace(second, true, true);
+        Assert.Null(Snapshot(first));
+        var pending = Animation();
+        Assert.Equal(1, pending.GetProperty("updates").GetInt32());
+        Assert.Equal(1, pending.GetProperty("restarts").GetInt32());
+        Assert.True(pending.GetProperty("awaitingSpawn").GetBoolean());
+        Assert.False(pending.TryGetProperty("frameFlags", out _));
+        Assert.Empty(pending.GetProperty("transfers").EnumerateArray());
+        second.BeforePlayerUpdate(player);
+        second.AfterPlayerMotion(player);
+        var active = Animation();
+        Assert.False(active.GetProperty("awaitingSpawn").GetBoolean());
+        Assert.Equal(2, active.GetProperty("updates").GetInt32());
+        Assert.Equal(1, active.GetProperty("restarts").GetInt32());
+        var clean = new X2PlayerAnimationControl();
+        clean.Step(new(PlayerState.STAND, PlayerState.STAND, 0, 0, false, true, false, 0, false));
+        Assert.Equal(clean.State.Remaining, active.GetProperty("timer").GetByte());
+        Assert.Equal(clean.State.FrameFlags, active.GetProperty("frameFlags").GetByte());
+        second.StopMovieAnimationTrace();
+        engine.Demo.StopPlayback();
+    }
+
     [Theory]
     [InlineData(1, 0)]
     [InlineData(2, 0x22)]

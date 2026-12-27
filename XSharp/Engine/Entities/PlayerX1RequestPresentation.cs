@@ -29,8 +29,20 @@ public partial class Player
     // the same controller age as WallSlideCell, including the kick request.
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2MovementRequestTicks;
 
-    internal byte? X1MovementRequestTicks => X1RequestPresentation is { } pose && pose.Image == x1RequestImage
-        ? x1MovementRequestTicks : null;
+    internal byte? X1MovementRequestTicks
+    {
+        get
+        {
+            if (X1RequestPresentation is not { } pose)
+                return null;
+            if (pose.Image == x1RequestImage)
+                return x1MovementRequestTicks;
+            // A fresh shot can replace the outgoing neutral cell on the
+            // request itself. Only the advancing tail consumes one tick.
+            return pose.Image == 0x31 && Shooting && shotFrameCounter is 0 or 1
+                ? (byte)(3 - shotFrameCounter) : null;
+        }
+    }
 
     internal byte? X2MovementRequestTicks =>
         Physics is MegaManX2PhysicsProfile && MovementRequestPresentation.HasValue
@@ -95,12 +107,25 @@ public partial class Player
             x1RequestImage = null;
     }
 
+    // A newly initialized idle controller and a same-update firing
+    // change both start at the first script cell. Direct movement and
+    // pose underflow skip the ordinary decrement at $81:957B.
+    private void StartX1StandingRequest(PlayerState next)
+    {
+        var script = Shooting ? StandScript.Firing : Tired ? StandScript.Tired : StandScript.Idle;
+        var cells = StandCells(script);
+        x1RequestImage = cells[1];
+        x1MovementRequestTicks = (byte)(cells[0] - (Shooting && next == PlayerState.PRE_WALK ? 1 : 0));
+    }
+
     // $81:95D6, $81:95EC and $81:9662 update the controller before
     // initializing its new script. Save the outgoing cell while it is
     // still available, including on the last PRE_WALK animation callback.
     private void CaptureX1RequestImage(PlayerState next)
     {
         x1MovementRequestTicks = null;
+        if (next == PlayerState.PRE_WALK)
+            x1PreWalkRestartOffset = 0;
         if (next == PlayerState.STAND)
             x1TiredStart = 0;
         // X1 $81:85B4 requests $12/00 after the falling cell advances.
@@ -111,11 +136,18 @@ public partial class Player
             x1RequestImage = air?.Image;
             x1MovementRequestTicks = air?.Ticks;
         }
+        else if (TakingDamage && next == PlayerState.STAND && startedRecoilProtection && UsesX1RecoilScript)
+        {
+            // $81:86A3 exits on the first tick of the terminal cell.
+            x1RequestImage = 0x33;
+            x1MovementRequestTicks = 4;
+        }
         else if (state == PlayerState.SPAWN_END && next == PlayerState.STAND)
         {
             // $AF:A35C retains the last landing image on the idle request.
             x1RequestImage = 0x3E;
             x1MovementRequestTicks = 0xFF;
+            x1StandResumeTimer = 0;
         }
         else if (WalkingOnly && next is PlayerState.STAND or PlayerState.FALL)
         {
@@ -127,8 +159,9 @@ public partial class Player
         }
         else if (PreWalking && next is PlayerState.STAND or PlayerState.WALK or PlayerState.JUMP or PlayerState.FALL)
         {
-            x1RequestImage = 0x51;
-            x1MovementRequestTicks = X1PreWalkTicks;
+            var firing = X1PreWalkFiringPresentation;
+            x1RequestImage = firing?.Image ?? 0x51;
+            x1MovementRequestTicks = firing?.Ticks ?? X1PreWalkTicks;
         }
         else if (Landing && next == PlayerState.STAND)
         {
@@ -146,7 +179,8 @@ public partial class Player
         }
         else if (Standing && next is PlayerState.WALK or PlayerState.PRE_WALK or PlayerState.JUMP or PlayerState.FALL)
         {
-            if (!Shooting && !x1StandHeld && x1StandScript is StandScript.Idle or StandScript.Tired)
+            if (!x1StandHeld && x1StandScript != StandScript.None &&
+                Shooting == (x1StandScript == StandScript.Firing))
             {
                 // Rev 1 $81:8366 continues into the idle animation tail for
                 // pre-walk. Direct walk, jump and support loss exit early.
@@ -157,10 +191,20 @@ public partial class Player
                 if (next == PlayerState.PRE_WALK && --ticks == 0)
                 {
                     entry = (entry + 1) % (cells.Length / 2);
+                    if (entry == 0 && x1StandScript == StandScript.Firing)
+                        entry = 1;
                     ticks = cells[2 * entry];
                 }
                 x1MovementRequestTicks = ticks;
                 x1RequestImage = cells[2 * entry + 1];
+                return;
+            }
+
+            if (!x1StandHeld && x1StandScript == StandScript.None &&
+                (next is PlayerState.WALK or PlayerState.JUMP ||
+                 next == PlayerState.PRE_WALK && (Shooting || x1StandResumeTimer == 0)))
+            {
+                StartX1StandingRequest(next);
                 return;
             }
 
@@ -206,6 +250,13 @@ public partial class Player
     internal Direction? WallAtlasDirection(X1RequestPose pose) =>
         pose.Sequence is "WallSliding" or "ShootWallSliding" ? stateDirection : null;
 
+    // X1 USA $81:8887 applies the cell flip to the saved contact side.
+    // +$11 changes on the second cell, while +$4F and the atlas retain
+    // the side of the wall through the kick request.
+    internal Direction? X1WallFacing =>
+        X1WallSlidePresentation is { } pose && WallAtlasDirection(pose) is { } side
+            ? (pose.Index == 0 ? side : side.Oposite()) : null;
+
     private X1RequestPose WallSlideCell(int age) =>
         WallSlideCell((byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2)));
 
@@ -238,6 +289,7 @@ public partial class Player
         >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),
+        0x33 => new(image, "TakingDamage", 26),
         0x3E => new(image, "SpawnEnd", 7),
         0x49 => new(image, "TopLadderClimbing", 4),
         0x51 => new(image, "PreWalking", 0),

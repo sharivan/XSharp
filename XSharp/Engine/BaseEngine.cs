@@ -2144,6 +2144,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 RemoveEntity(entity);
     }
 
+    private void CompleteX1TankCamera()
+    {
+        // $80:D285..D290 checks the camera/background gate separately
+        // from the six held actor banks. Finish tracking before the scan.
+        foreach (var background in aliveEntities.OfType<Entities.Logical.BackgroundFollow>())
+            if (!background.MarkedToRemove && CanUpdateGameplayEntity(background))
+                background.ApplyX1TankCamera();
+        foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
+            scanner.OnCameraUpdated();
+    }
+
     internal void NotifyCameraUpdated()
     {
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
@@ -3453,8 +3464,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // A tank starts its hold after the player has already moved.
             // Admit this last band now. Its actors must wait for dispatch.
             if (!Paused && !loadingLevel && AcquiringX1PlacedTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
-                foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
-                    scanner.OnCameraUpdated();
+                CompleteX1TankCamera();
 
             if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
             {

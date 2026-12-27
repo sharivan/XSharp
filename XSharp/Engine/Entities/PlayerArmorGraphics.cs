@@ -177,7 +177,11 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation) is { } held &&
+            if (X1RecoilPresentation is { } recoil &&
+                RenderX1Cell(animation, target, recoil.Sequence, recoil.Index, X1RecoilFacing))
+                return;
+            if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation ??
+                X1PreWalkFiringPresentation) is { } held &&
                 RenderX1Cell(animation, target, held.Sequence, held.Index))
                 return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&

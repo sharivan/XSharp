@@ -9,7 +9,7 @@ FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invinc
           'healthCapacity', 'lives', 'heartTankCount',
           'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset',
           'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue',
-          'x1Facing', 'x1BusterShooting', 'x1ChargedBusterActive')
+          'x1Facing', 'x1WallSide', 'x1BusterShooting', 'x1ChargedBusterActive')
 
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
 # BizHawkImport and the StageOpening tests. The weapon address is the flag
@@ -143,9 +143,13 @@ def _x1_camera(data, camera):
                 'Invalid X1 previous camera scroll')
         result['x1PreviousScroll'] = ([word(0x1E6A) << 16, word(0x1E6C) << 16], previous)
 
-    # Engine.CameraConstraintsBox holds the live request. FollowSnapshot
-    # holds the effective vertical edges and any temporary horizontal pin.
-    requested = camera.get('bounds')
+    # An actor can hold a single requested X while it publishes two
+    # intermediate edges in CameraConstraintsBox. The player's follow
+    # state supplies the vertical edges and any active horizontal release.
+    published = camera.get('bounds')
+    requested = camera.get('requestedBounds')
+    if requested is None:
+        requested = published
     limits('requestedBounds', (0x1E5E, 0x1E60, 0x1E68, 0x1E6E), requested)
     follow = camera.get('transition')
     if not isinstance(follow, dict) or not {'left', 'right', 'top', 'bottom'} <= follow.keys():
@@ -155,8 +159,8 @@ def _x1_camera(data, camera):
             'Invalid X1 camera follow limits')
     if top is None or bottom is None:
         return result
-    if left is None and right is None and requested is not None:
-        left, right = requested[0], requested[2]
+    if left is None and right is None and published is not None:
+        left, right = published[0], published[2]
     elif left is not None and right is not None:
         # Only the horizontal pair is in origin coordinates.
         right += 256 << 16
@@ -177,12 +181,37 @@ def _x1_player(data, slot, player, mapped):
     # before $81:89A0 initializes $20/01. Both dash rows select the
     # buster set via +$6F. +$11 contains the applied flip, +$69 a request.
     action, phase = data[slot+2], data[slot+3]
-    reviewed = action in (0, 2, 4, 6, 8) or (action, phase) in ((0x14, 2), (0x20, 0), (0x20, 1))
-    if reviewed and 'direction' in state:
-        result['x1Facing'] = (4 if data[slot+0x11] & 64 else 1, state['direction'])
+    # $18/02 covers several holds. Only the heart acquisition freezes
+    # this controller with all six locks set and the old action in +$6A.
+    heart = ((action, phase) == (0x18, 2) and data[0x1F13:0x1F19] == bytes([1]) * 6 and
+             data[slot+0x6A] in (0, 2, 4, 6, 8))
+    recoil = action == 0x0E and phase in (0, 2)
+    reviewed = heart or recoil or action in (0, 2, 4, 6, 8) or (action, phase) in (
+        (0x0A, 2), (0x10, 0), (0x10, 2), (0x10, 4), (0x12, 0), (0x12, 2),
+        (0x14, 2), (0x20, 0), (0x20, 1), (0x26, 0), (0x26, 1), (0x2A, 1))
+    direction = state.get('direction')
+    if recoil:
+        # The initial hit retains the submitted flip. Controller direction
+        # already points toward the attacker on that sample.
+        direction = (controller.get('x1') or {}).get('recoilFacing')
+        require(direction is None or _integer(direction, 0, 15), 'Invalid X1 recoil direction')
+    elif controller.get('wall') is not None:
+        # X1 USA $81:8887 applies the slide cell flip to the saved wall
+        # side. The kick request retains that side in +$4F. +$4E then
+        # becomes a countdown, so never use it after the slide.
+        wall = controller.get('x1') or {}
+        direction = wall.get('wallFacing')
+        side = wall.get('wallSide')
+        require(all(v is None or _integer(v, 0, 15) for v in (direction, side)), 'Invalid X1 wall direction')
+        offset = {(0x12, 2): 0x4E, (0x10, 0): 0x4F}.get((action, phase))
+        if offset is not None and side is not None:
+            result['x1WallSide'] = (4 if data[slot+offset] & 64 else 1, side)
+    if reviewed and direction is not None:
+        result['x1Facing'] = (4 if data[slot+0x11] & 64 else 1, direction)
     if mapped and data[slot+0x33] == 0:
         # $81:9536 and $81:9560 switch back to row +$22 on underflow.
-        # The charge freeze reads a separate ownership count at +$7D.
+        # +$6F selects the controller set even on climbs that use a fixed
+        # image. Charge freeze reads a separate ownership count at +$7D.
         selector = data[slot+0x6F]
         if reviewed and selector in (0, 0x22) and 'shooting' in controller:
             result['x1BusterShooting'] = (selector == 0, controller['shooting'])

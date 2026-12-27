@@ -219,6 +219,50 @@ class SceneComparisonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'X2 animation'):
                     self.compare()
 
+    def x2_animation_reload(self):
+        probes = self.x2_animation_trace()
+        before, now = self.rows[1:3]
+        before['player']['state'].update(alive=False, dead=True)
+        before['player']['state']['player']['controllerName'] = 'DYING'
+        now['player']['state'].update(alive=False, dead=False)
+        now['player']['state']['player']['controllerName'] = 'NONE'
+        now['entities']['entity:2:2'] = now['entities'].pop('entity:2:1')
+        probes[2].clear()
+        probes[2].update(supported=True, updates=1, restarts=1, awaitingSpawn=True, shots=[], transfers=[])
+        return probes
+
+    def test_x2_animation_distinguishes_reload_from_observer_loss(self):
+        self.x2_animation_reload()
+        self.write()
+        report = self.compare()['x2PlayerAnimation']
+        self.assertEqual(report['restarts'], 1)
+        self.assertEqual(report['updates'], 1)
+        self.assertEqual(report['metrics']['image']['unavailable'], 1)
+        self.assertEqual(report['metrics']['dispatch']['different'], 1)
+
+    def test_x2_animation_rejects_unverified_restarts_and_extra_observers(self):
+        for fault in ('alive', 'wrong-state', 'wrong-generation', 'advance', 'shot', 'duplicate', 'same'):
+            with self.subTest(fault=fault):
+                probes = self.x2_animation_reload()
+                last = self.rows[2]
+                if fault == 'alive':
+                    self.rows[1]['player']['state']['dead'] = False
+                elif fault == 'wrong-state':
+                    last['player']['state']['player']['controllerName'] = 'WALK'
+                elif fault == 'wrong-generation':
+                    probes[2]['restarts'] = 3
+                elif fault == 'advance':
+                    probes[2]['updates'] = 2
+                elif fault == 'shot':
+                    probes[2]['shots'] = [0]
+                elif fault == 'duplicate':
+                    self.rows[1]['entities']['entity:7:1'] = self.rows[1]['entities']['entity:2:1']
+                elif fault == 'same':
+                    last['entities']['entity:2:1'] = last['entities'].pop('entity:2:2')
+                self.write()
+                with self.assertRaisesRegex(ValueError, 'X2 animation'):
+                    self.compare()
+
     def test_x2_animation_unsupported_start_is_explicit(self):
         for probe in self.x2_animation_trace():
             probe.clear()

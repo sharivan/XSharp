@@ -174,6 +174,53 @@ class X1GlobalTests(unittest.TestCase):
         self.data[0xBA8+0x6F] = 1
         self.assertNotIn('x1BusterShooting', self.observe())
 
+    def test_slide_cells_keep_the_contact_side_separate_from_the_displayed_flip(self):
+        self.charge()
+        state = self.row['player']['state']
+        state['direction'] = 1
+        player = state['player']
+        player.update(shooting=False, wall=dict(image=0x28), x1=dict(wallSide=1, wallFacing=4))
+        self.data[0xBA8+0x11] = 0x62
+        self.data[0xBA8+0x6F] = 0x22
+        for action, phase, side in ((0x12, 2, 0x4E), (0x10, 0, 0x4F)):
+            self.data[0xBAA:0xBAC] = bytes((action, phase))
+            self.data[0xBA8+side] = 0
+            observed = self.observe()
+            self.assertEqual(observed['x1Facing'], (4, 4))
+            self.assertEqual(observed['x1WallSide'], (1, 1))
+            self.assertEqual(observed['x1BusterShooting'], (False, False))
+            self.data[0xBA8+side] = 0x40
+            self.data[0xBA8+0x11] ^= 0x40
+            observed = self.observe()
+            self.assertEqual(observed['x1Facing'], (1, 4))
+            self.assertEqual(observed['x1WallSide'], (4, 1))
+            self.data[0xBA8+0x11] ^= 0x40
+        del player['x1']
+        self.assertNotIn('x1Facing', self.observe())
+        self.assertNotIn('x1WallSide', self.observe())
+
+    def test_ladder_climb_kick_landing_and_saved_air_controls_use_their_own_state(self):
+        self.charge()
+        state = self.row['player']['state']
+        state['direction'] = 4
+        state['player'].update(shooting=False, x1=dict(heartHold=False))
+        self.data[0xBA8+0x6F] = 0x22
+        for action, phase in ((0x2A, 1), (0x26, 0), (0x26, 1), (0x10, 0),
+                              (0x10, 2), (0x10, 4), (0x12, 0), (0x0A, 2)):
+            self.data[0xBAA:0xBAC] = bytes((action, phase))
+            observed = self.observe()
+            self.assertEqual(observed['x1Facing'], (1, 4))
+            self.assertEqual(observed['x1BusterShooting'], (False, False))
+            self.assertNotIn('x1WallSide', observed)
+        self.data[0xBAA:0xBAC] = bytes((0x18, 2))
+        self.data[0xBA8+0x6A] = 6
+        self.assertNotIn('x1Facing', self.observe())
+        self.data[0x1F13:0x1F19] = bytes([1]) * 6
+        self.assertEqual(self.observe()['x1Facing'], (1, 4))
+        self.assertEqual(self.observe()['x1BusterShooting'], (False, False))
+        self.data[0xBA8+0x6A] = 0x2C
+        self.assertNotIn('x1BusterShooting', self.observe())
+
     def test_x1_firing_observations_require_a_known_row_and_supported_weapon(self):
         self.charge()
         state = self.row['player']['state']

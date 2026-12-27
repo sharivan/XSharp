@@ -35,7 +35,11 @@ interval history uses four-digit hexadecimal addresses and inclusive frame
 numbers. An interval groups consecutive samples with the same recorded
 metadata. It cannot establish that an allocation survived between samples.
 
-The two offline suites run without a managed build.
+Add `--coverage` for the [registration and retained-storage audit](x1-registration-coverage.md).
+It accounts for every registered entity and measures available vacant records
+alongside these native observations.
+
+The offline suites run without a managed build.
 
 ```powershell
 python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_inventory.py

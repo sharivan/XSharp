@@ -72,6 +72,8 @@ public partial class Player
         {
             x1RequestImage = slot[0x17];
             x1MovementRequestTicks = slot[0x13];
+            if (slot[0x50] <= Consts.SHOT_DURATION)
+                x1StandResumeTimer = slot[0x50];
             return;
         }
         bool held = slot[2] == 0x1E && slot[3] == 4;

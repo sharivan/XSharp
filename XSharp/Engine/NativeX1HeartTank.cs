@@ -39,6 +39,10 @@ public abstract partial class BaseEngine
         {
             HealthCapacity++;
             Player.Health++;
+            // The heart dispatcher changes both values while normal HUD
+            // updates are frozen. Rebuild the live meter without a HUD tick.
+            if (HP is { Alive: true, MarkedToRemove: false } meter && !IsInterfaceEntity(meter))
+                meter.RefreshPlayerHealth();
             PlayHealthRecoveryTick();
             remaining--;
         }

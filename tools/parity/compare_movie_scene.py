@@ -169,6 +169,13 @@ def managed_pose(actor, game):
         return x['armorImage'], arm.get('remaining') if arm.get('active') else None
     if x.get('dashImage') is not None:
         return x['dashImage'], clocks.get('dashTicks')
+    if game == 'x1':
+        for name in ('recoil', 'preWalkFiring'):
+            pose = clocks.get(name)
+            if pose is not None:
+                require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
+                        type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255, 'Invalid X1 transition pose')
+                return pose['image'], pose['ticks']
     for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
@@ -454,7 +461,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                 import movie_x2_animation
                 animation = movie_x2_animation.begin(root, identity, row['entities'])
             if animation is not None:
-                animation.observe(frame, row['entities'], data, score)
+                animation.observe(frame, row['entities'], data, score, row['player'])
             if native:
                 actor_comparison.observe(frame, row['entities'], data)
             if observer is not None:

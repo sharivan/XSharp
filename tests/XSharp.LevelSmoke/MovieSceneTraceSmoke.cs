@@ -115,12 +115,8 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
             {
                 using var gzip = Output.EndsWith(".gz", StringComparison.OrdinalIgnoreCase)
                     ? new GZipStream(file, CompressionLevel.Fastest, leaveOpen: true) : null;
-                PlayerWeaponController? observer = null;
-                if (animationStart != null)
-                {
-                    observer = engine.Entities.OfType<PlayerWeaponController>().Single();
-                    observer.StartMovieAnimationTrace(animationStart.LowRam.Span);
-                }
+                using var observer = animationStart == null ? null :
+                    PlayerWeaponController.ObserveMovieAnimation(engine, animationStart.LowRam.Span);
                 bool priorTransfers = engine.UseX1TransferTiming;
                 try
                 {
@@ -132,7 +128,6 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
                 finally
                 {
                     engine.UseX1TransferTiming = priorTransfers;
-                    observer?.StopMovieAnimationTrace();
                 }
             }
             CheckIsolation(engine);

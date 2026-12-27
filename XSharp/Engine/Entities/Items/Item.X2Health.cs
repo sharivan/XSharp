@@ -8,6 +8,15 @@ public abstract partial class Item
 {
     private bool x2LaunchedHealth;
 
+    internal bool X2HealthFloorContact { get; private set; }
+    internal bool X2HealthCeilingContact { get; private set; }
+
+    private void ReadX2HealthContact(byte flags)
+    {
+        X2HealthFloorContact = (flags & 4) != 0;
+        X2HealthCeilingContact = (flags & 8) != 0;
+    }
+
     internal bool X2PlacedHealth => this is (SmallHealthRecover or BigHealthRecover) &&
         SpawnOnNear && DurationFrames == 0 && !UseX1RecoveryMotion && Engine.CurrentGame == OriginalGame.X2;
 
@@ -43,6 +52,7 @@ public abstract partial class Item
         CameraEventSlotAddress = slot.Address;
         Origin = slot.ApplyFractions(position);
         Velocity = objects.RetainedVelocity(this);
+        ReadX2HealthContact(objects.Pool.ReadRetainedByte(Index, 0x2B));
         return true;
     }
 
@@ -53,6 +63,7 @@ public abstract partial class Item
     internal void ResumeSupportedX2Health(Vector velocity)
     {
         Velocity = velocity;
+        ReadX2HealthContact(4);
         DurationFrameCounter = 3;
         if (this is BigHealthRecover big)
             big.State = BigHealthRecoverState.IDLE;
@@ -90,17 +101,30 @@ public abstract partial class Item
 
         Vector previous = Origin;
         bool supported = DurationFrameCounter >= 2;
+        bool rising = !supported && (Velocity.Y < 0 || (!x2LaunchedHealth && FrameCounter == 2));
+        if (rising && X2HealthCeilingContact)
+        {
+            // $01:D497 skips integration, submission and collection on a
+            // previous ceiling hit. The following visit starts falling.
+            Velocity = Vector.NULL_VECTOR;
+            Visible = false;
+            return;
+        }
         if (!supported)
         {
-            bool rising = Velocity.Y < 0;
             Velocity += new Vector(0, FixedSingle.FromSubpixels(0x37));
             Origin += Velocity;
             Visible = InsideX2HealthDrawWindow();
             // The apex visit retains its final fraction, clears the speed
             // and returns before contact. Placed items start at this visit.
-            if ((rising || (!x2LaunchedHealth && FrameCounter == 2)) && Velocity.Y >= 0)
+            if (rising && Velocity.Y >= 0)
             {
                 Velocity = Vector.NULL_VECTOR;
+                // $01:D439..D4E3 leaves the old slot's floor bit intact
+                // through setup and apex. A placement skips the rising
+                // probes that normally replace it before $01:D4E4.
+                if (!x2LaunchedHealth && CameraEventSlotAddress != 0 && X2HealthFloorContact)
+                    DurationFrameCounter = 1;
                 return;
             }
             if (Velocity.Y > 5)
@@ -110,9 +134,12 @@ public abstract partial class Item
         // The previous support bit selects one last integration and a
         // wider terrain probe. Supported items keep both stored speed bytes.
         var terrain = ProbeRecoveryTerrain(previous, DurationFrameCounter != 0);
-        if ((terrain.Contact & 8) != 0)
+        ReadX2HealthContact(terrain.Contact);
+        if (!rising && X2HealthCeilingContact)
             Velocity = Vector.NULL_VECTOR;
-        if ((terrain.Contact & 4) == 0)
+        // $01:D4E4 selects the support pass from the old floor flag. Even
+        // over empty space, that pass rechecks terrain before moving again.
+        if (!X2HealthFloorContact && DurationFrameCounter != 1)
         {
             DurationFrameCounter = 0;
             if (supported)

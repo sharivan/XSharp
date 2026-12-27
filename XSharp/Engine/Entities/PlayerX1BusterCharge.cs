@@ -106,6 +106,15 @@ public partial class Player
                     break;
             }
         }
+        // The recoil setup clears +$50 while retaining the selector at
+        // +$6F. The first ordinary controller tail spends the zero tick.
+        // Charge input above remains active throughout recoil.
+        if (TakingDamage && Shooting && UsesStrictX1BusterControl)
+        {
+            shotFrameCounter = Consts.SHOT_DURATION;
+            return;
+        }
+
         // $81:83F4 requests walking before the $81:956A pose timer.
         // $81:95D6 (idle), $81:95EC (prepared jump) and $81:9662
         // (lost support) also return without decrementing +$50.
@@ -121,6 +130,11 @@ public partial class Player
             // rows and preserves +$13, even on the first tick after landing.
             if (UsesStrictX1BusterControl && WalkingOnly && !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
                 x1WalkGunRemaining = X1FiringWalkDurations[x1WalkGunFrame];
+            // $81:9572 starts $AF:A490 without advancing its first cell.
+            // The atlas still advances one movement update on this tick.
+            if (UsesStrictX1BusterControl && PreWalking && !initializeWalkingAfterTransition &&
+                CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 0 and < 4)
+                x1PreWalkRestartOffset = (byte)(CurrentAnimation.CurrentFrame + 1);
             Shooting = false;
             RefreshAnimation();
             // $81:9572 restarts the idle script. The shared animation
@@ -128,6 +142,13 @@ public partial class Player
             if (UsesStrictX1BusterControl && Standing && Tired)
                 x1TiredStart = CurrentAnimation?.CurrentFrame ?? 0;
         }
+
+        // $81:9496 can restart firing during the request, and $81:9572
+        // can replace a firing row captured earlier in this same update.
+        if (UsesStrictX1BusterControl && PreWalking && initializeWalkingAfterTransition &&
+            x1RequestImage.HasValue && (Shooting && shotFrameCounter == 1 ||
+            !Shooting && x1RequestImage is 0x31 or 0x32))
+            StartX1StandingRequest(PlayerState.PRE_WALK);
     }
 
     private void UpdateX1ChargeEffects()

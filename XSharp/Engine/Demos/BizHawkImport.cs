@@ -157,6 +157,20 @@ namespace XSharp.Engine
                     BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6C..]))
                 : null;
             Camera.RestoreX1Follow(opening, right, focusX, previousScroll, vertical);
+            if (follow && ram[0xBA9] == 2)
+            {
+                // $80:DEF9 snapshots the live BG position before computing
+                // the next step. The checkpoint coordinates may be pages away.
+                var backgrounds = Entities.OfType<Entities.Logical.BackgroundFollow>()
+                    .Where(e => e.Alive && !e.MarkedToRemove && e.Enabled && !IsInterfaceEntity(e))
+                    .Take(2).ToArray();
+                if (backgrounds.Length == 1)
+                    backgrounds[0].RestoreX1Tracking(ram[0x1E89],
+                        new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E8D..]),
+                            BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E90..])),
+                        new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E92..]),
+                            BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E94..])));
+            }
             return y;
         }
 
@@ -258,9 +272,17 @@ namespace XSharp.Engine
                 SnesObjectPoolController.GetOrCreate(this, 0x1628, 48, 16).Pool.RestoreVacantRecords(ram);
                 // Enemy projectiles use a third pool ($82:8358).
                 SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
+                // The $80:D39B event bank has its own X1 address space. Only
+                // copy free records here. RestoreX1CameraLocks identifies live
+                // owners before it copies their records and starts dispatch.
+                RestoreVacantX1Events(ram);
             }
             return enemies;
         }
+
+        private void RestoreVacantX1Events(ReadOnlySpan<byte> ram) =>
+            SnesObjectPoolController.GetOrCreate(this, 0x1D08, 16, 16, OriginalGame.X1)
+                .Pool.RestoreVacantRecords(ram);
 
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
@@ -346,7 +368,6 @@ namespace XSharp.Engine
                 if (entityCameraShakeOffset != Vector.NULL_VECTOR)
                     Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
-                RestoreX1CameraLocks(ram);
             }
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
             {
@@ -388,7 +409,7 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestoreX1EnemyPlacements(start);
-            RestartImportedCameraEvents(restored);
+            RestartImportedCameraEvents(restored, enemies != null && start.PlayerInitialized ? ram : default);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
@@ -401,8 +422,13 @@ namespace XSharp.Engine
         internal void RefreshImportedHudOrigins()
         {
             foreach (var hud in Entities.OfType<Entities.HUD.HUD>())
-                if (hud.Alive && !hud.MarkedToRemove && !IsInterfaceEntity(hud))
+            {
+                if (!hud.Alive || hud.MarkedToRemove || IsInterfaceEntity(hud)) continue;
+                if (CurrentGame == OriginalGame.X1 && hud is Entities.HUD.PlayerHealthHUD meter)
+                    meter.RefreshPlayerHealth();
+                else
                     hud.RefreshScreenOrigin();
+            }
         }
 
         internal void RestoreX1DynamicLines(ReadOnlySpan<byte> ram)
@@ -484,12 +510,23 @@ namespace XSharp.Engine
             }
         }
 
-        internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored)
+        internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored,
+            ReadOnlySpan<byte> x1Scene = default)
         {
             // The restored viewport replaces the checkpoint before sample zero.
             // Retire the old lines without advancing any gameplay callbacks.
             if (CurrentGame == OriginalGame.X1)
+            {
                 RetireX1Splitters(CameraParticipants());
+                // The first pass could not touch a checkpoint-owned slot.
+                // Restore newly free storage and any proven saved owners
+                // before scanning the imported camera's first column.
+                if (UseOriginalObjectSlots && !x1Scene.IsEmpty)
+                {
+                    RestoreVacantX1Events(x1Scene);
+                    RestoreX1CameraLocks(x1Scene);
+                }
+            }
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
                 RetireDistantImportedTriggers();
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())

@@ -31,6 +31,7 @@ public class Camera : Entity
     private int previousFocusX;
     private int? previousFocusY;
     private Vector previousX1Impact;
+    private (FixedSingle Previous, FixedSingle Requested)? x1RegionBottom;
 
     // Preserve both limits while X1 moves the effective edge toward a request.
     internal (FixedSingle? RequestedTop, FixedSingle? RequestedBottom, FixedSingle? Top, FixedSingle? Bottom,
@@ -502,6 +503,7 @@ public class Camera : Entity
         followRight = right;
         previousFocusX = focusX;
         previousFocusY = vertical?.FocusY;
+        x1RegionBottom = null;
         previousVerticalPulse = 0;
         previousX1Impact = Engine.HeadImpactShakeOffset;
         if (previousScroll is Vector saved)
@@ -513,6 +515,18 @@ public class Camera : Entity
             followTop = limits.Top;
             followBottom = limits.Bottom + Height;
         }
+    }
+
+    // Rev 1 $80:D274 scrolls before $80:D294 dispatches type-2 regions.
+    // Contacts can run earlier in the engine. Keep the request in force
+    // before the first such write, including overlapping regions.
+    internal void RecordX1RegionBottom(FixedSingle previous, FixedSingle requested)
+    {
+        if (previous == requested)
+            return;
+        if (x1RegionBottom is { } prior && prior.Requested == previous)
+            previous = prior.Previous;
+        x1RegionBottom = (previous, requested);
     }
 
     private void FollowX1HorizontalBounds(Player player)
@@ -571,6 +585,8 @@ public class Camera : Entity
     protected override void OnPostThink()
     {
         base.OnPostThink();
+        var regionBottom = x1RegionBottom;
+        x1RegionBottom = null;
 
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
             || NoConstraints || Engine.NoCameraConstraints || FocusBounds != null)
@@ -595,14 +611,16 @@ public class Camera : Entity
         if (followTop == null || topChanged && followTop > Top)
             followTop = top;
         requestedTop = top;
-        var bottom = Engine.MaxCameraPos.Y;
+        var request = Engine.MaxCameraPos.Y;
         bool followX1 = UsesX1HorizontalFollow(player);
+        var bottom = followX1 && Height == 224 && regionBottom is { } region && region.Requested == request
+            ? region.Previous : request;
         bool opening = followX1 && Height == 224 && followBottom is { } oldBottom &&
             oldBottom < bottom && Top + Height <= oldBottom;
         bool tightening = requestedBottom is { } previous && bottom < previous && bottom < Top + Height;
         if (!opening && (requestedBottom == null || bottom > requestedBottom.Value || Top + Height <= bottom))
             followBottom = bottom;
-        requestedBottom = bottom;
+        requestedBottom = request;
         if (followX1)
             FollowX1HorizontalBounds(player);
         else
