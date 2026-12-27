@@ -11,6 +11,7 @@ namespace XSharp.Editor;
 
 internal sealed record CatalogItem(string Name, string ClassName, string Group, EntityClassSchema? Schema, JsonObject Defaults)
 {
+    public string ToolboxLabel => ClassName == "prop_sprite" ? "prop_sprite (Aseprite animation, .xanim)" : Name;
     public EntityClassDefinition? Definition
     {
         get; init;

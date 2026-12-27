@@ -67,7 +67,7 @@ public sealed partial class TiledMapImporter
     private TiledMapImportResult Create(string projectPath, string game)
     {
         ReadLayers(map.GetProperty("layers"), new LayerState());
-        var atlases = ReadAtlases();
+        var (atlases, graphics) = ReadAtlases();
         var (x, y, width, height) = Bounds(atlases);
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(mapPath), Width = width, Height = height };
         source["tileWidth"] = tileWidth;
@@ -91,11 +91,10 @@ public sealed partial class TiledMapImporter
             }
         });
         ReadSettings(project);
-        var graphics = new TiledGraphics(tileWidth, tileHeight, atlases);
         ValidateAnimations(graphics);
         WriteLayers(project, graphics, x, y);
         var objectWarnings = new List<string>();
-        var objectReader = new TiledObjects(project, objectWarnings, objectTiles);
+        var objectReader = new TiledObjects(project, objectWarnings, objectTiles, graphics);
         foreach (var (layer, state) in objects)
             objectReader.Import(layer, state.X - x, state.Y - y, state.Visible);
         objectReader.Finish();
@@ -125,8 +124,16 @@ public sealed partial class TiledMapImporter
                 Warn("The foreground contains invisible collision tiles. Check visibility before playtesting.");
         }
         foreach (var atlas in atlases)
-            assets.Add(ImageEntry(atlas), atlas.Png);
-        if (atlases.Count == 1)
+        {
+            if (atlas.Images is { } images)
+            {
+                foreach (var (id, image) in images)
+                    assets.Add(CollectionEntry(atlas.FirstGid, id), image.Png);
+            }
+            else
+                assets.Add(ImageEntry(atlas), atlas.Png);
+        }
+        if (atlases.Count == 1 && atlases[0].Images == null)
             definitions.SourceImage = ImageEntry(atlases[0]);
         assets.Add("authoring/tiles/Tiled" + TileDefinitions.Extension, definitions.Bytes());
 

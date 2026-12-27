@@ -121,10 +121,20 @@ Use **PNG override** if the JSON sheet is elsewhere. Choose **Preview**,
 select a **Tag** and try **Previous** and **Next** with **Show pivot** enabled.
 
 Under **Save as**, choose a fresh `.xanim` name. With a project open, check
-**Add both files to ... as project assets** before **Import** to attach the
-manifest and sibling PNG. Save the project. Undo removes the references
-and leaves both exports. A sprite or level callback must
-[display the animation](../development/aseprite-import.md).
+**Add both files to ... as project assets** to attach the manifest and PNG.
+To put the animation on the map, also check **Place sprite** and choose
+**Import**. The editor selects a new `prop_sprite` near the center of the
+visible foreground. In **Properties > Animation**, check **AnimationAsset**
+and **AnimationTag**. The sprite uses the selected preview tag, or the first
+tag when the preview is absent or the selected tag is no longer available.
+
+Turn on **View > Camera preview** to see it animate. To add another sprite
+with the same sheet, press **Ctrl+Alt+X**, search for `prop_sprite`, press
+**Enter**, click the foreground and choose the asset and tag in **Properties**.
+Save with **Ctrl+S**. One undo of the import removes both references and the
+optional sprite, leaving the exported files on disk. See the
+[Aseprite import guide](../development/aseprite-import.md) for batch conversion
+and custom sprite code.
 
 ### Check animated foreground tiles
 

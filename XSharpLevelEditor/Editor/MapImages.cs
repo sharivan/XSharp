@@ -14,6 +14,7 @@ internal sealed class MapImages : IDisposable
     private readonly Dictionary<(string Name, int Id, bool Down, bool Up, bool Background), (Bitmap Image, int Banks)> animated = [];
     private PalettePreview? animation;
     internal MapAnimationPreview? MapAnimation { get; private set; }
+    internal PropSpriteImages SpriteProps { get; }
     private readonly Dictionary<string, TilemapPreview> previews = [];
     private readonly MapDocument document;
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
@@ -40,6 +41,7 @@ internal sealed class MapImages : IDisposable
         foreach (string name in names)
             try { previews[name] = new(document.Assets, name); }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); previews[name] = TilemapPreview.Empty(name); }
+        SpriteProps = new(document, report);
     }
     private PalettePreview StartAnimation()
     {
@@ -178,6 +180,7 @@ internal sealed class MapImages : IDisposable
     }
     public void Dispose()
     {
+        SpriteProps.Dispose();
         foreach (var entry in animated.Values) entry.Image.Dispose();
         animated.Clear();
         foreach (var image in images.Values)

@@ -31,6 +31,7 @@ internal sealed class ViewportGraphics
     }
     internal void TranslateTransform(float x, float y) { software?.TranslateTransform(x, y); transform.Translate(x, y); ApplyTransform(); }
     internal void ScaleTransform(float x, float y) { software?.ScaleTransform(x, y); transform.Scale(x, y); ApplyTransform(); }
+    internal void RotateTransform(float degrees) { software?.RotateTransform(degrees); transform.Rotate(degrees); ApplyTransform(); }
     internal void SetClip(RectangleF rect, CombineMode mode)
     {
         if (mode != CombineMode.Intersect) throw new NotSupportedException("Viewport clips must intersect.");

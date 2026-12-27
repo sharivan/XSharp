@@ -20,6 +20,15 @@ public sealed partial class LevelPackage
     /// <summary>Authored .xanim files keyed by package path. No rendering device is required.</summary>
     public IReadOnlyDictionary<string, SpriteAnimationManifest> SpriteAnimations => AnimationAssets.Manifests;
 
+    /// <summary>Validate a map's reference without opening the image or allocating rendering resources.</summary>
+    public SpriteAnimationManifest GetSpriteAnimation(string manifestPath)
+    {
+        if (!SpriteAnimationManifest.IsEntryName(manifestPath))
+            throw new InvalidDataException($"Invalid animation asset '{manifestPath}'. Expected animations/name.xanim.");
+        return SpriteAnimations.TryGetValue(manifestPath, out var manifest)
+            ? manifest : throw new InvalidDataException($"Missing level animation asset '{manifestPath}'.");
+    }
+
     public Stream OpenSpriteAnimationImage(string manifestPath)
     {
         if (!SpriteAnimations.TryGetValue(manifestPath, out var manifest))
@@ -43,7 +52,8 @@ public sealed partial class LevelPackage
             foreach (string part in parts)
                 if (part is "" or "." or ".." || part.Contains('\\') || part.Contains(':') || part.Contains('\0'))
                     throw new InvalidDataException($"Invalid sprite animation asset path '{path}'.");
-            if (!SpriteAnimationManifest.IsFileName(parts[^1], isManifest ? ".xanim" : ".png") || !sources.TryAdd(path, entry))
+            bool valid = isManifest ? SpriteAnimationManifest.IsEntryName(path) : SpriteAnimationManifest.IsFileName(parts[^1], ".png");
+            if (!valid || !sources.TryAdd(path, entry))
                 throw new InvalidDataException($"Invalid or duplicate sprite animation asset '{path}'.");
         }
 

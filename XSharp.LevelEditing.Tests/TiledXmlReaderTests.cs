@@ -60,6 +60,17 @@ public sealed class TiledXmlReaderTests : IDisposable
     }
 
     [Fact]
+    public void XmlTilesetKeepsTheUnsupportedTerrainMarkersForImportWarnings()
+    {
+        var source = Map("""
+            <map><tileset firstgid="1"><terraintypes/><wangsets/></tileset></map>
+            """);
+        var set = source.GetProperty("tilesets")[0];
+        Assert.True(set.TryGetProperty("terrains", out _));
+        Assert.True(set.TryGetProperty("wangsets", out _));
+    }
+
+    [Fact]
     public void RawAndCsvLayersKeepUnsignedGidsAndCellOrder()
     {
         var map = Map("""
@@ -197,6 +208,8 @@ public sealed class TiledXmlReaderTests : IDisposable
     [InlineData("<map><layer><data encoding='custom'>1</data></layer></map>")]
     [InlineData("<map><objectgroup><object><polyline points='1,2 bad'/></object></objectgroup></map>")]
     [InlineData("<map><tileset><image><data encoding='base64'>AAAA</data></image></tileset></map>")]
+    [InlineData("<map><tileset><tile id='0'><image source='../other.png'/><image source='good.png'/></tile></tileset></map>")]
+    [InlineData("<map><tileset><image source='one.png'/><image source='two.png'/></tileset></map>")]
     [InlineData("<map><layer><data><tile gid='1'/></data><data/></layer></map>")]
     [InlineData("<map><properties><property type='int' name='score' value='abc'/></properties></map>")]
     public void InvalidOrUnsafeXmlIsRejected(string xml) =>

@@ -26,6 +26,9 @@ public static class ProjectDiagnostics
                 catch (Exception error) when (Recoverable(error)) { result.Add(new(DiagnosticSeverity.Error, "Runtime validation", error.Message)); }
         }
         catch (Exception error) when (Recoverable(error)) { result.Add(new(DiagnosticSeverity.Error, "Runtime validation", error.Message)); }
+        // Missing or malformed animation pairs can stop package loading before InspectEntities runs.
+        var reported = result.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.EntityId).ToHashSet();
+        result.AddRange(SpriteAnimationLibrary.Inspect(document.Project, document.Assets).Where(d => !reported.Contains(d.EntityId)));
         return result.Distinct().ToArray();
     }
 }

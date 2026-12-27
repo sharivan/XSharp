@@ -5,24 +5,30 @@ using System.IO;
 using System.Linq;
 using XSharp.Assets;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private readonly Dictionary<string, (string Path, bool Level)> spriteAnimationSources = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Path, LevelPackage Level)> spriteAnimationSources = new(StringComparer.Ordinal);
 
     /// <summary>Precache a .xanim and its sibling PNG from the mounted asset assemblies.</summary>
     public SpriteSheet PrecacheSpriteAnimation(string name, string manifestPath) =>
-        PrecacheSpriteAnimationAsset(name, manifestPath, level: false);
+        PrecacheSpriteAnimationAsset(name, manifestPath, level: null);
 
     /// <summary>Load an attached sheet in [Precache(PerLevel = true)] or a level loading callback.
     /// The sheet belongs to the current level and is released when it unloads.</summary>
     public SpriteSheet PrecacheLevelSpriteAnimation(string name, string manifestPath) =>
-        PrecacheSpriteAnimationAsset(name, manifestPath, level: true);
+        PrecacheLevelSpriteAnimation(name, manifestPath, CurrentLevelPackage);
 
-    private SpriteSheet PrecacheSpriteAnimationAsset(string name, string manifestPath, bool level)
+    // Checkpoint graphics can come from a merged package. Retain the same validated
+    // view for device recreation, even when CurrentLevelPackage is the root archive.
+    internal SpriteSheet PrecacheLevelSpriteAnimation(string name, string manifestPath, LevelPackage package) =>
+        PrecacheSpriteAnimationAsset(name, manifestPath, package ?? throw new InvalidOperationException("No level package is loaded."));
+
+    private SpriteSheet PrecacheSpriteAnimationAsset(string name, string manifestPath, LevelPackage level)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         RequireAssetPrecache(name);
@@ -36,12 +42,11 @@ public abstract partial class BaseEngine
         }
 
         SpriteSheet sheet;
-        if (level)
+        if (level != null)
         {
-            var package = CurrentLevelPackage ?? throw new InvalidOperationException("No level package is loaded.");
-            if (!package.SpriteAnimations.TryGetValue(path, out var data))
+            if (!level.SpriteAnimations.TryGetValue(path, out var data))
                 throw new FileNotFoundException("Missing level sprite animation.", path);
-            using var png = package.OpenSpriteAnimationImage(path);
+            using var png = level.OpenSpriteAnimationImage(path);
             sheet = PrecacheSpriteAnimation(name, data, png);
         }
         else
@@ -143,7 +148,7 @@ public abstract partial class BaseEngine
             return;
         foreach (var (name, source) in spriteAnimationSources.ToArray())
         {
-            if (!source.Level)
+            if (source.Level == null)
                 continue;
             spriteAnimationSources.Remove(name);
             if (spriteSheetsByName.Remove(name, out int index))

@@ -6,11 +6,13 @@ namespace XSharp.Editor;
 internal partial class AsepriteImportForm : Form
 {
     private readonly MapDocument? document;
+    private readonly Point spritePosition;
     private string suggested = "";
     private bool busy;
 
     internal AsepriteImportResult? Result { get; private set; }
     internal bool Attached => attach.Checked;
+    internal Guid? PlacedEntityId { get; private set; }
 
     public AsepriteImportForm()
     {
@@ -26,7 +28,15 @@ internal partial class AsepriteImportForm : Form
             SuggestDestination();
             ResetPreview();
         };
-        attach.CheckedChanged += (_, _) => SuggestDestination();
+        attach.CheckedChanged += (_, _) =>
+        {
+            placeSprite.Enabled = document != null && attach.Checked;
+            if (!placeSprite.Enabled) placeSprite.Checked = false;
+            SuggestDestination();
+        };
+        placeSprite.CheckedChanged += (_, _) => status.Text = placeSprite.Checked
+            ? $"Place the sprite at ({spritePosition.X}, {spritePosition.Y}) using the selected or first tag."
+            : "Import creates a new .xanim and PNG.";
         customPivot.CheckedChanged += (_, _) =>
         {
             pivotX.Enabled = pivotY.Enabled = customPivot.Checked;
@@ -45,12 +55,29 @@ internal partial class AsepriteImportForm : Form
         ResetPreview();
     }
 
-    internal AsepriteImportForm(MapDocument? document) : this()
+    internal AsepriteImportForm(MapDocument? document, RectangleF? visibleMap = null) : this()
     {
         this.document = document;
         if (document == null) return;
+        spritePosition = PlacementPoint(document, visibleMap);
         attach.Enabled = true;
         attach.Text = "Add both files to " + Path.GetFileName(document.FilePath) + " as project assets";
+    }
+
+    private static Point PlacementPoint(MapDocument document, RectangleF? visibleMap)
+    {
+        // Clip each axis to the gameplay layout before applying the editor's eight-pixel entity snap.
+        static int Center(float start, float end, int extent)
+        {
+            float first = System.Math.Clamp(start, 0, extent), last = System.Math.Clamp(end, 0, extent);
+            int middle = (int)((first + last) / 2);
+            return System.Math.Min(middle / 8 * 8, extent - 8);
+        }
+
+        var foreground = document.Project.Layers.Single(layer => layer.Name == "ForegroundLayout");
+        var (width, height) = document.Size(foreground);
+        var area = visibleMap is { Width: > 0, Height: > 0 } view ? view : new RectangleF(0, 0, width * 16, height * 16);
+        return new Point(Center(area.Left, area.Right, width * 16), Center(area.Top, area.Bottom, height * 16));
     }
 
     private static string? DroppedSource(DragEventArgs e) =>
@@ -113,7 +140,9 @@ internal partial class AsepriteImportForm : Form
     {
         if (string.IsNullOrWhiteSpace(outputPath.Text)) throw new ArgumentException("Choose a new output file ending in .xanim.");
         string file = Path.GetFullPath(outputPath.Text.Trim());
-        if (document != null) SpriteAnimationAssets.CheckTarget(document, file, attach.Checked);
+        if (placeSprite.Checked && document?.Project.EntityClasses.Any(c => c.Name == "prop_sprite" && c.RuntimeClass != "prop_sprite") == true)
+            throw new InvalidDataException("This project maps prop_sprite to another runtime class. Turn off Place sprite to import the animation without a placement.");
+        if (document != null) SpriteAnimationAssets.CheckTarget(document, file, attach.Checked, placeSprite.Checked);
         foreach (string target in new[] { file, Path.ChangeExtension(file, ".png") })
             if (File.Exists(target) || Directory.Exists(target))
                 throw new IOException($"'{target}' already exists. Choose a new name for the animation and its PNG sheet.");
@@ -161,11 +190,33 @@ internal partial class AsepriteImportForm : Form
         if (Result != null) DialogResult = DialogResult.OK;
     }
 
+    internal static string AssetEntry(AsepriteImportResult result) => "animations/" + Path.GetFileName(result.ManifestPath);
+
     private void FinishImport(AsepriteImportResult result)
     {
         if (document != null && attach.Checked)
         {
-            try { SpriteAnimationAssets.Attach(document, result.ManifestPath); }
+            try
+            {
+                ProjectEntity? entity = null;
+                if (placeSprite.Checked)
+                {
+                    entity = new ProjectEntity { ClassName = "prop_sprite", X = spritePosition.X, Y = spritePosition.Y };
+                    string? selectedTag = null;
+                    // Import rereads the source. A tag can be renamed or removed after the preview.
+                    if (tagList.SelectedItem is string tag)
+                    {
+                        if (result.TagNames.Contains(tag, StringComparer.Ordinal))
+                            selectedTag = tag;
+                        else
+                            result = result with { Warnings = [.. result.Warnings,
+                                $"Preview tag '{tag}' is missing from the imported source. The sprite will use the first tag."] };
+                    }
+                    SpriteAnimationField.BindImport(document.Project, entity, AssetEntry(result), selectedTag);
+                }
+                SpriteAnimationAssets.Attach(document, result.ManifestPath, entity);
+                PlacedEntityId = entity?.Id;
+            }
             catch (Exception error)
             {
                 throw new IOException($"Exported '{result.ManifestPath}' and '{result.SheetPath}'. " +

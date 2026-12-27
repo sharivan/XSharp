@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using XSharp.LevelEditing;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Editor;
 
@@ -164,15 +165,24 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 y = preview.Y;
             }
             if (IsSplitter(entity) && TriggerBounds) continue; // The directional line is its editor representation.
-            var image = EntitySprites?.Get(entity, Document.Project);
-            var bounds = VisualBounds(entity, image, x, y, out bool point);
+            var sprite = EntityVisual(entity);
+            var bounds = VisualBounds(entity, sprite, x, y, out bool point);
             if (bounds.Right < top.X || bounds.Left > bottom.X || bounds.Bottom < top.Y || bounds.Top > bottom.Y)
                 continue;
+            // Materialize a GDI crop only once the current pose intersects the viewport.
+            var image = sprite.Clip is { } clip ? Images.SpriteProps.Frame(clip, SpriteTick, Surface) : sprite.Native;
             if (image != null)
             {
                 var state = g.Save();
                 g.TranslateTransform(x, y);
-                g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
+                if (sprite.Clip is { Placement: var pose })
+                {
+                    // ViewportGraphics prepends each matrix, so reflect before rotating.
+                    if (pose.Rotation != NinetyRotation.ANGLE_0) g.RotateTransform(pose.Rotation.ToDegrees());
+                    g.ScaleTransform(pose.Mirrored ? -1 : 1, pose.Flipped ? -1 : 1);
+                }
+                else
+                    g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
                 g.DrawImage(image.Bitmap, (float) -image.PivotX, (float) -image.PivotY, image.Bitmap.Width, image.Bitmap.Height);
                 g.Restore(state);
             }
@@ -491,7 +501,39 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         return KeyValue(entity, "upside_down") is bool upsideDown ? upsideDown : entity.Properties.FirstOrDefault(p => p.Key.Equals("Flipped", StringComparison.OrdinalIgnoreCase)).Value?.GetValue<bool>() == true;
     }
 
-    private RectangleF VisualBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y, out bool point)
+    // Painting, hit tests and connection endpoints must all use the same crop and pivot.
+    private readonly record struct ViewSprite(EntitySprites.Image? Native, SpriteAnimationClip? Clip)
+    {
+        public bool HasImage => Native != null || Clip != null;
+    }
+
+    private long SpriteTick => PreviewCamera ? PreviewTick : 0;
+
+    private ViewSprite EntityVisual(ProjectEntity entity)
+    {
+        if (Images != null && Images.SpriteProps.TryGetClip(entity, Surface, out var clip))
+            return new(null, PreviewCamera && clip?.Placement.Hidden == true ? null : clip);
+        return new(EntitySprites?.Get(entity, Document!.Project), null);
+    }
+
+    private RectangleF SpriteBounds(ProjectEntity entity, float x, float y, CameraRegion local) =>
+        new(x + (float)(Mirrored(entity) ? -local.X - local.Width : local.X),
+            y + (float)(Flipped(entity) ? -local.Y - local.Height : local.Y), (float)local.Width, (float)local.Height);
+
+    // The clip has already projected the rectangle around its own pivot.
+    private static RectangleF PropBounds(float x, float y, CameraRegion local) =>
+        new(x + (float)local.X, y + (float)local.Y, (float)local.Width, (float)local.Height);
+
+    private bool FrameVisible(ProjectEntity entity, CameraRegion frame)
+    {
+        var origin = SelectedEntity == entity.Id && EntityDragPreview is PointF preview
+            ? preview : new PointF((float)entity.X, (float)entity.Y);
+        var bounds = PropBounds(origin.X, origin.Y, frame);
+        return bounds.Right * Zoom + Offset.X > 0 && bounds.Left * Zoom + Offset.X < Width &&
+            bounds.Bottom * Zoom + Offset.Y > 0 && bounds.Top * Zoom + Offset.Y < Height;
+    }
+
+    private RectangleF VisualBounds(ProjectEntity entity, ViewSprite sprite, float x, float y, out bool point)
     {
         point = false;
         if (TriggerBounds && IsSplitter(entity))
@@ -501,13 +543,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             return RectangleF.FromLTRB(System.Math.Min(a.X, b.X) - tolerance, System.Math.Min(a.Y, b.Y) - tolerance, System.Math.Max(a.X, b.X) + tolerance, System.Math.Max(a.Y, b.Y) + tolerance);
         }
         if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(DragPreview(entity.Id, region));
-        if (image == null)
-        {
-            point = true;
-            float side = IconPixels / Zoom;
-            return new(x - side / 2, y - side / 2, side, side);
-        }
-        return new(x - (float) (Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
-                y - (float) (Flipped(entity) ? image.Bitmap.Height - image.PivotY : image.PivotY), image.Bitmap.Width, image.Bitmap.Height);
+        if (sprite.Clip is { } clip) return PropBounds(x, y, clip.BoundsAtTick(SpriteTick));
+        if (sprite.Native is { } image)
+            return SpriteBounds(entity, x, y, new(-image.PivotX, -image.PivotY, image.Bitmap.Width, image.Bitmap.Height));
+        point = true;
+        float side = IconPixels / Zoom;
+        return new(x - side / 2, y - side / 2, side, side);
     }
 }

@@ -73,7 +73,7 @@ public partial class LevelEditorForm
                     menu.DropDownItems.Add(new ToolStripSeparator());
                     foreach (var item in group)
                     {
-                        var command = new ToolStripMenuItem(item.Name, EntityIcons.Get(item.ClassName)) { Tag = item };
+                        var command = new ToolStripMenuItem(item.ToolboxLabel, EntityIcons.Get(item.ClassName)) { Tag = item };
                         Command(command, () =>
                         {
                             ShowCatalogCategory(item.Group);
@@ -111,7 +111,7 @@ public partial class LevelEditorForm
         string category = catalogCategory.SelectedItem as string ?? AllEntities;
         var words = catalogSearch.Text.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries);
         bool Matches(CatalogItem item) => (category == AllEntities || InCategory(item.Group, category)) &&
-            words.All(word => item.Name.Contains(word, StringComparison.OrdinalIgnoreCase)
+            words.All(word => item.ToolboxLabel.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || item.ClassName.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || item.Group.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || item.Schema?.Type.Name.Contains(word, StringComparison.OrdinalIgnoreCase) == true);
@@ -206,7 +206,7 @@ public partial class LevelEditorForm
         const TextFormatFlags flags = measure | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
         var font = catalogList.Font;
         int Measure(string text) => TextRenderer.MeasureText(e.Graphics, text, font, new Size(int.MaxValue, int.MaxValue), measure).Width;
-        int groupWidth = Measure(item.Group), nameWidth = Measure(item.Name);
+        int groupWidth = Measure(item.Group), nameWidth = Measure(item.ToolboxLabel);
         if (right - left >= nameWidth + groupWidth + 3 * pad)
         {
             var color = (e.State & DrawItemState.Selected) != 0 || SystemInformation.HighContrast ? e.ForeColor : SystemColors.GrayText;
@@ -215,7 +215,7 @@ public partial class LevelEditorForm
             right -= groupWidth + pad;
         }
         if (right > left)
-            TextRenderer.DrawText(e.Graphics, item.Name, font, new Rectangle(left, e.Bounds.Top, right - left, e.Bounds.Height), e.ForeColor, flags);
+            TextRenderer.DrawText(e.Graphics, item.ToolboxLabel, font, new Rectangle(left, e.Bounds.Top, right - left, e.Bounds.Height), e.ForeColor, flags);
         e.DrawFocusRectangle();
     }
 }

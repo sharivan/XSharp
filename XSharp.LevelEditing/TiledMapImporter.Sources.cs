@@ -55,10 +55,91 @@ public sealed partial class TiledMapImporter
 
     private static string ImageEntry(TiledAtlas atlas) => $"images/tiled-{atlas.FirstGid:D4}.png";
 
-    private List<TiledAtlas> ReadAtlases()
+    // Tiled collection IDs may be sparse. Keep only authored records and
+    // copy each original image directly into the portable project.
+    private int imagesRemaining = 4096;
+
+    private static string CollectionEntry(uint first, int id) => $"images/tiled-{first:D4}-{id:D4}.png";
+
+    // JsonElement.TryGetProperty resolves repeated names to the last value.
+    // Treat resource declarations like the XML reader and reject ambiguity.
+    private static bool TryResource(JsonElement owner, string field, out JsonElement value)
+    {
+        value = default;
+        foreach (var property in owner.EnumerateObject())
+        {
+            if (!property.NameEquals(field)) continue;
+            if (value.ValueKind != JsonValueKind.Undefined)
+                throw new InvalidDataException($"Duplicate Tiled resource field '{field}'.");
+            value = property.Value;
+        }
+        return value.ValueKind != JsonValueKind.Undefined;
+    }
+
+    private byte[] ReadPng(string owner, JsonElement image, string name)
+    {
+        if (--imagesRemaining < 0)
+            throw new InvalidDataException("A map can reference at most 4096 Tiled images.");
+        string path = ResourcePath(owner, image.GetString() ?? "");
+        if (!Path.GetExtension(path).Equals(".png", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Tileset '{name}' requires PNG images.");
+        CheckFileSize(path);
+        return File.ReadAllBytes(path);
+    }
+
+    private static uint? TransparentColor(JsonElement record, string name)
+    {
+        if (!record.TryGetProperty("transparentcolor", out var color)) return null;
+        string rgb = color.GetString() ?? "";
+        if (rgb.StartsWith('#')) rgb = rgb[1..];
+        if (rgb.Length != 6 || !uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint value))
+            throw new InvalidDataException($"Invalid transparent color in tileset '{name}'. Expected #RRGGBB.");
+        return value;
+    }
+
+    private TiledAtlas Collection(JsonElement set, string owner, string name, uint first, JsonArray descriptions)
+    {
+        if (!set.TryGetProperty("tiles", out var entries) || entries.GetArrayLength() == 0)
+            throw new InvalidDataException($"Tileset '{name}' has no PNG images.");
+        if (entries.GetArrayLength() > imagesRemaining)
+            throw new InvalidDataException("A map can reference at most 4096 Tiled images.");
+        var images = new Dictionary<int, TiledImage>();
+        var entriesById = new JsonObject();
+        var key = TransparentColor(set, name);
+        foreach (var tile in entries.EnumerateArray())
+        {
+            int id = Integer(tile, "id");
+            if (id < 0 || id > TiledGraphics.GidMask - first || images.ContainsKey(id))
+                throw new InvalidDataException($"Invalid or duplicate local tile {id} in '{name}'.");
+            if (!TryResource(tile, "image", out var image))
+                throw new InvalidDataException($"Tile {id} in '{name}' is missing its PNG.");
+            int Dimension(string axis)
+            {
+                int declared = Integer(tile, "image" + axis, 0);
+                int extent = Integer(tile, axis, declared);
+                if (declared < 0 || extent < 0 || declared != 0 && declared != extent ||
+                    extent == 0 && tile.TryGetProperty(axis, out _))
+                    throw new InvalidDataException($"Tile {id} in '{name}' must use a whole image.");
+                // If imagewidth/imageheight are absent, compare the explicit
+                // tile rectangle with the decoded PNG instead.
+                return extent;
+            }
+            int w = Dimension("width"), h = Dimension("height");
+            if (Integer(tile, "x", 0) != 0 || Integer(tile, "y", 0) != 0)
+                throw new InvalidDataException($"Tile {id} in '{name}' must use a whole image.");
+            images.Add(id, new(ReadPng(owner, image, name), w, h, TransparentColor(tile, name) ?? key));
+            entriesById[id.ToString(CultureInfo.InvariantCulture)] = CollectionEntry(first, id);
+        }
+        descriptions.Add(new JsonObject { ["name"] = name, ["firstGid"] = first, ["images"] = entriesById });
+        return new(first, name, [], tileWidth, tileHeight, Images: images);
+    }
+
+    private (List<TiledAtlas> Atlases, TiledGraphics Graphics) ReadAtlases()
     {
         var result = new List<TiledAtlas>();
-        if (!map.TryGetProperty("tilesets", out var tilesets)) return result;
+        var declarations = new List<(JsonElement Set, TiledAtlas Atlas, Dictionary<int, int> Codes)>();
+        if (!map.TryGetProperty("tilesets", out var tilesets))
+            return (result, new TiledGraphics(tileWidth, tileHeight, result));
         if (tilesets.GetArrayLength() > 256)
             throw new InvalidDataException("Tiled maps may reference at most 256 tilesets.");
         var descriptions = new JsonArray();
@@ -70,22 +151,32 @@ public sealed partial class TiledMapImporter
                 throw new InvalidDataException($"Invalid or duplicate tileset firstgid {first}.");
             string owner = mapPath;
             var tileset = reference;
-            if (reference.TryGetProperty("source", out var external))
+            if (TryResource(reference, "source", out var external))
             {
                 owner = ResourcePath(mapPath, external.GetString() ?? "");
                 tileset = ReadDocument(owner, false);
             }
             string name = Text(tileset, "name", $"Tileset {first}");
-            if (Text(tileset, "type", "tileset") != "tileset" || !tileset.TryGetProperty("image", out var image))
-                throw new InvalidDataException($"Tileset '{name}' must use a single PNG sheet. Image collections are unsupported.");
-            if (Integer(tileset, "tilewidth") != tileWidth || Integer(tileset, "tileheight") != tileHeight)
-                throw new InvalidDataException($"Tileset '{name}' must match the map grid of {tileWidth} × {tileHeight} pixels.");
+            if (Text(tileset, "type", "tileset") != "tileset")
+                throw new InvalidDataException($"Invalid tileset '{name}'.");
+            bool sheet = TryResource(tileset, "image", out var image);
+            bool scale = Text(tileset, "tilerendersize", "tile") switch
+            {
+                "tile" => false,
+                "grid" => true,
+                _ => throw new InvalidDataException($"Invalid tilerendersize in tileset '{name}'.")
+            };
+            bool fit = Text(tileset, "fillmode", "stretch") switch
+            {
+                "stretch" => false,
+                "preserve-aspect-fit" => true,
+                _ => throw new InvalidDataException($"Invalid fillmode in tileset '{name}'.")
+            };
+            int w = Integer(tileset, "tilewidth"), h = Integer(tileset, "tileheight");
+            if (w is < 1 or > 65_536 || h is < 1 or > 65_536)
+                throw new InvalidDataException($"Invalid tile dimensions in tileset '{name}'.");
             if (tileset.TryGetProperty("tileoffset", out var offset) && (Number(offset, "x") != 0 || Number(offset, "y") != 0))
                 throw new InvalidDataException($"Tileset '{name}' has a drawing offset. Use layer offsets instead.");
-            string png = ResourcePath(owner, image.GetString() ?? "");
-            if (!Path.GetExtension(png).Equals(".png", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException($"Tileset '{name}' requires a PNG sheet.");
-            CheckFileSize(png);
             int count = Integer(tileset, "tilecount", 0);
             int columns = Integer(tileset, "columns", 0);
             int margin = Integer(tileset, "margin", 0);
@@ -94,44 +185,51 @@ public sealed partial class TiledMapImporter
             int imageHeight = Integer(tileset, "imageheight", 0);
             if (count < 0 || columns < 0 || margin < 0 || spacing < 0 || imageWidth < 0 || imageHeight < 0)
                 throw new InvalidDataException($"Invalid dimensions in tileset '{name}'.");
-            uint? key = null;
-            if (tileset.TryGetProperty("transparentcolor", out var color))
+            TiledAtlas atlas;
+            if (!sheet)
+                atlas = Collection(tileset, owner, name, first, descriptions);
+            else
             {
-                string rgb = color.GetString() ?? "";
-                if (rgb.StartsWith('#')) rgb = rgb[1..];
-                if (rgb.Length != 6 || !uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint value))
-                    throw new InvalidDataException($"Invalid transparent color in tileset '{name}'. Expected #RRGGBB.");
-                key = value;
+                atlas = new TiledAtlas(first, name, ReadPng(owner, image, name), w, h, columns, count, margin,
+                    spacing, TransparentColor(tileset, name), ImageWidth: imageWidth, ImageHeight: imageHeight);
+                descriptions.Add(new JsonObject
+                {
+                    ["name"] = name, ["firstGid"] = first, ["image"] = ImageEntry(atlas),
+                    ["margin"] = margin, ["spacing"] = spacing
+                });
             }
-            var atlas = new TiledAtlas(first, name, File.ReadAllBytes(png), tileWidth, tileHeight, columns,
-                count, margin, spacing, key, ReadCollisions(tileset, name, count, first), imageWidth, imageHeight);
+            var collisions = new Dictionary<int, int>();
+            atlas = atlas with { Collisions = collisions, ScaleToGrid = scale, PreserveAspectFit = fit };
             result.Add(atlas);
-            descriptions.Add(new JsonObject
-            {
-                ["name"] = name, ["firstGid"] = first, ["image"] = ImageEntry(atlas),
-                ["margin"] = margin, ["spacing"] = spacing
-            });
+            declarations.Add((tileset, atlas, collisions));
         }
         result.Sort((left, right) => left.FirstGid.CompareTo(right.FirstGid));
-        return result;
+
+        // Resolve IDs and full-tile rectangles against the decoded dimensions.
+        // The sheet's tilecount and a collection image's dimensions can be omitted.
+        var graphics = new TiledGraphics(tileWidth, tileHeight, result);
+        foreach (var (tileset, atlas, codes) in declarations)
+            ReadTileDefinitions(tileset, atlas, codes, graphics);
+        return (result, graphics);
     }
 
-    private Dictionary<int, int> ReadCollisions(JsonElement tileset, string name, int count, uint firstGid)
+    private void ReadTileDefinitions(JsonElement tileset, TiledAtlas atlas, Dictionary<int, int> result, TiledGraphics graphics)
     {
-        var result = new Dictionary<int, int>();
+        string name = atlas.Name;
+        uint firstGid = atlas.FirstGid;
         WarnProperties($"Tileset '{name}'", Properties(tileset));
         if (tileset.TryGetProperty("terrains", out _) || tileset.TryGetProperty("wangsets", out _))
             Warn($"Tileset '{name}' terrain and Wang rules were not imported.");
         if (tileset.TryGetProperty("tileproperties", out _))
             Warn($"Tileset '{name}' uses legacy tile properties. Resave in a recent Tiled version to import collision properties.");
-        if (!tileset.TryGetProperty("tiles", out var tiles)) return result;
+        if (!tileset.TryGetProperty("tiles", out var tiles)) return;
         var seen = new HashSet<int>();
         foreach (var tile in tiles.EnumerateArray())
         {
             int id = Integer(tile, "id");
-            if (id < 0 || count > 0 && id >= count || !seen.Add(id))
+            if (id < 0 || !graphics.HasTile(firstGid, id) || !seen.Add(id))
                 throw new InvalidDataException($"Invalid or duplicate local tile {id} in '{name}'.");
-            if (tile.TryGetProperty("image", out _))
+            if (atlas.Images == null && tile.TryGetProperty("image", out _))
                 throw new InvalidDataException($"Tileset '{name}' contains individual tile images.");
             if (tile.TryGetProperty("animation", out var animation))
                 ReadAnimation(firstGid, id, animation);
@@ -144,7 +242,7 @@ public sealed partial class TiledMapImporter
             if (tile.TryGetProperty("objectgroup", out var group))
             {
                 var shapes = group.GetProperty("objects");
-                if (!hasCode && !hasSolid && shapes.GetArrayLength() == 1 && IsFullTile(shapes[0]))
+                if (!hasCode && !hasSolid && shapes.GetArrayLength() == 1 && IsFullTile(shapes[0], atlas, id, graphics))
                 {
                     collision = 0x3B;
                     Warn($"Full tile collision rectangles in '{name}' became solid blocks.");
@@ -162,14 +260,22 @@ public sealed partial class TiledMapImporter
                 Warn($"Tile classes and custom properties in '{name}' apply to tile objects. Use collision or solid for the grid.");
             }
         }
-        return result;
     }
 
-    private bool IsFullTile(JsonElement shape) =>
-        Number(shape, "x") == 0 && Number(shape, "y") == 0 && Number(shape, "rotation") == 0
-        && Number(shape, "width") == tileWidth && Number(shape, "height") == tileHeight
-        && !Flag(shape, "ellipse") && !Flag(shape, "capsule") && !Flag(shape, "point")
-        && !shape.TryGetProperty("template", out _)
-        && !shape.TryGetProperty("polygon", out _) && !shape.TryGetProperty("polyline", out _)
-        && !shape.TryGetProperty("gid", out _) && !shape.TryGetProperty("text", out _);
+    private bool IsFullTile(JsonElement shape, TiledAtlas atlas, int id, TiledGraphics graphics)
+    {
+        if (Number(shape, "x") != 0 || Number(shape, "rotation") != 0 ||
+            Flag(shape, "ellipse") || Flag(shape, "capsule") || Flag(shape, "point") ||
+            shape.TryGetProperty("template", out _) || shape.TryGetProperty("polygon", out _) ||
+            shape.TryGetProperty("polyline", out _) || shape.TryGetProperty("gid", out _) ||
+            shape.TryGetProperty("text", out _))
+            return false;
+
+        var size = graphics.TileSize(atlas.FirstGid + (uint)id);
+        double y = Number(shape, "y"), width = Number(shape, "width"), height = Number(shape, "height");
+        if (!atlas.ScaleToGrid)
+            return y == size.Height - tileHeight && width == tileWidth && height == tileHeight;
+        return y == 0 && width == size.Width && height == size.Height &&
+            (!atlas.PreserveAspectFit || (long)size.Width * tileHeight == (long)size.Height * tileWidth);
+    }
 }
