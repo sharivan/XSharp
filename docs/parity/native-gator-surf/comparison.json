@@ -1,0 +1,128 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs": "4b27e2a09d16c709b4a1b39c83dc302a2912259fad8415388f95e5603f5495fb",
+    "XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs": "8ebe02e153c5fd1126050a9bbf3afacf6fb13deb15a93e6e7c67c49a3a4c59e7",
+    "XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs": "d020812348768fb1822a402f18f81b61940f2e9f0900cd8cfb307f0f36bc35ce",
+    "XSharp.Bosses.X2/WheelGator.cs": "60e7c432bb62dfb5f9c4b597e16a8820ebcfcfffe60a48bc514dec168a1a7a1c",
+    "XSharp.Bosses.X2/WheelGatorShot.cs": "1b7dd42d1dde777b2e40c1040f513292cf9e0171d422fdb9feb31fc83c7e9a25",
+    "XSharp.Tests/X2WheelGatorProjectileTests.cs": "d0ce4c0caf07d31b11fd40c65738ff1ea2948a2a9c2f5a3474be9ff4cc7a334a",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank07_snail_entry.py": "6b92d275de60474426871e6987b5434dec3e2f2b15359f03a285d8cbab5dde64",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_gator_wave.py": "d4a926223b2e395805b1e3b7ec06000050be66593bb5a357e94febff9cd0be92",
+    "tools/parity/test_x2_gator_surf.py": "4c8760caf3aa8cdda3b600538646c4c43a9a90fac40be7e2318734d432c7df95",
+    "tools/parity/test_x2_gator_capture.py": "e9f72833451cb954aced7608a2ce6e04ff8c03dab2971d2d986193b1788213c2",
+    "tools/parity/native_gator_surf.py": "9f34b338998667199ef6daf551bc6c3b9f1212e105febb88fae6f8064179ee33",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "gator2-surf-before": {
+      "count": 194,
+      "changedRows": 194,
+      "first": 787,
+      "changedLiveCenters": 130,
+      "different": {
+        "t": 0,
+        "phase": 2,
+        "x256": 80,
+        "y256": 181,
+        "horizontal": 1,
+        "upward": 51,
+        "timer": 0,
+        "delay": 12,
+        "holds": 0
+      }
+    },
+    "gator2-surf-after": {
+      "count": 194,
+      "changedRows": 194,
+      "first": 787,
+      "changedLiveCenters": 167,
+      "different": {
+        "t": 0,
+        "phase": 2,
+        "x256": 80,
+        "y256": 191,
+        "horizontal": 1,
+        "upward": 51,
+        "timer": 0,
+        "delay": 12,
+        "holds": 0
+      }
+    },
+    "gator2-surf-retain": {
+      "count": 194,
+      "changedRows": 0,
+      "first": null,
+      "changedLiveCenters": 0,
+      "different": {
+        "t": 0,
+        "phase": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0,
+        "timer": 0,
+        "delay": 0,
+        "holds": 0
+      }
+    },
+    "gator2-surf-lure": {
+      "count": 3,
+      "changedRows": 0,
+      "first": null,
+      "changedLiveCenters": 0,
+      "different": {
+        "t": 0,
+        "phase": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0,
+        "timer": 0,
+        "delay": 0,
+        "holds": 0
+      }
+    },
+    "gator2-surf-blocked": {
+      "count": 3,
+      "changedRows": 3,
+      "first": 1134,
+      "changedLiveCenters": 0,
+      "different": {
+        "t": 0,
+        "phase": 3,
+        "x256": 3,
+        "y256": 3,
+        "horizontal": 0,
+        "upward": 3,
+        "timer": 3,
+        "delay": 3,
+        "holds": 3
+      }
+    },
+    "gator2-surf-cursor": {
+      "count": 3,
+      "changedRows": 3,
+      "first": 1134,
+      "changedLiveCenters": 0,
+      "different": {
+        "t": 0,
+        "phase": 3,
+        "x256": 2,
+        "y256": 2,
+        "horizontal": 0,
+        "upward": 2,
+        "timer": 2,
+        "delay": 2,
+        "holds": 3
+      }
+    }
+  }
+}

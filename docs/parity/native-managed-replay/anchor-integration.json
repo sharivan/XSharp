@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "542ac3befab1d4d475a4b30b1e444d3f1a87f7a68f831bcbe1ac6ff503ca2806"
+  },
+  "cases": 2,
+  "changed": 0,
+  "families": {
+    "slimer_anchor": {
+      "cases": 2,
+      "fixtureSha256": "092a66e464644986c1c39c11a542ac750c561da80e123130260499fbb91a38a9",
+      "recordedSha256": "c508ed4399cf9683ec5a8daf981bed8399084975d9d704bd2e8128f77b51ea71",
+      "measuredSha256": "c508ed4399cf9683ec5a8daf981bed8399084975d9d704bd2e8128f77b51ea71",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

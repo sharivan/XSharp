@@ -1,0 +1,850 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "tests": 6,
+  "hashes": {
+    "annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "native_checkpoints.py": "07e27e1763e8be62e004f9e4248bd44ea9d4395ef563eed97d870a099036b937",
+    "native_contact_watch.py": "5ca834479f0131742b1db677cada8fe871c4c7c3d5c6a561fba8efae70d2f792",
+    "native_object_programs.py": "4ad54db2bc91299c52d68a374ae61e525ada8a60026c9ddbb34eac7076d2a3f2",
+    "native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "test_x1_bank83_riders.py": "67a5cf2929de3770570288beff1cd14766a58b29f500bc2bf73b2abbbbed8420",
+    "test_x1_bank83_weapons.py": "f7a3c23ab811f0ae6fc4c65d144a2e726610741c52413d66840f53797e787a9e",
+    "test_x1_bee_capacity.py": "2fda7064bc0e429aa7ab2d798cf2068b6fecb7e91cad3273b4c04849fbd7412a",
+    "test_x1_bomb_slot_order.py": "b46406de32cf6307e90665bdfad75d28cd782391e80afa8bd08b6d441d4fe246",
+    "test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "test_x1_bosspider.py": "d474e7b48dffe9740a89596ccd6d4f53fe70cf87404d81eef5e455c490e8067b",
+    "test_x1_carrier_readers.py": "87fb2afa87efc798bcb37f9b5c1d022c21d0a8ff71f33191eaa68966f7a649f7",
+    "test_x1_mandrill_rush.py": "361388722e2a5952458a0065a5b455d4465543f0952dcc0d2be5f413cbefb4be",
+    "test_x1_plant_pages.py": "c408c16332fd569fa4bc5f173ed1bcef684a24a521e648e1d223e8b7d33ec337",
+    "test_x1_pool_transfers.py": "81e2da29848038a2138dd3c1036f7fc04121259415a448c3aaeabf4d137ef3ff",
+    "test_x1_slimer_anchor.py": "8d82e430034caafb70bba2a1122dc3424df4e9208ecb15e9b632732b2f7e665f",
+    "test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
+    "test_x1_terrain_rounds.py": "c310c05b7fbe117ff25b5df895d2916dab9b27cc22e8b38af4b0a2ebd83f4c8e",
+    "native_x1_terrain_boxes.py": "33897053841ac4636f5f52d0b654331026fde98ea9da8808234b72e7aeb89bdb"
+  },
+  "reader": "x1-pool-f793-28",
+  "distinctBytes": 42,
+  "descriptorCount": 9,
+  "controls": [
+    11
+  ],
+  "ranges": [
+    {
+      "address": "86:C116",
+      "length": 5,
+      "sha256": "28237f0a74c39dc9177f102870c8fe6be7e4f1259a42bc51e745f1e502552688",
+      "fileOffset": "034116",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:C146",
+      "length": 5,
+      "sha256": "a80e80d6f49e3be2fe9484afe235c4a3d64b6ed5d5ccc203a46710d68f109a4a",
+      "fileOffset": "034146",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "8492CA",
+        "849261",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:C3DC",
+      "length": 5,
+      "sha256": "dfaf3a38550377700c4ff4c51f8d324ba29920947d58a1574e8cc03c607ec944",
+      "fileOffset": "0343DC",
+      "kind": "terrainBox",
+      "uses": [
+        "849202",
+        "8491F9",
+        "849220",
+        "8491FD",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:C4D0",
+      "length": 5,
+      "sha256": "30afff36dbc9f3ad99ea6aa2a2a244a41656e4674fa7146cac84b5e5a9a14f74",
+      "fileOffset": "0344D0",
+      "kind": "terrainBox",
+      "uses": [
+        "849202",
+        "8491F9",
+        "849220",
+        "8491FD",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:CC1D",
+      "length": 4,
+      "sha256": "3592074869999e787fb55feba647f4a822b0d1aa3407e18da61560b0bcbc5f19",
+      "fileOffset": "034C1D",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ]
+    },
+    {
+      "address": "86:CC27",
+      "length": 5,
+      "sha256": "5bf671ddd86ce28b6cd020094523cc9c84961142125641805a3f133934d536b2",
+      "fileOffset": "034C27",
+      "kind": "terrainBox",
+      "uses": [
+        "849202",
+        "8491F9",
+        "849220",
+        "8491FD",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:CFBD",
+      "length": 4,
+      "sha256": "d024a06a0d0039bea30bc96ebc126d7a52ade65eeb8731d953d325338fa6c73e",
+      "fileOffset": "034FBD",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ]
+    },
+    {
+      "address": "86:CFD6",
+      "length": 5,
+      "sha256": "2ced530ddf3d29dfc681148491dddb7f97e8c22440ef2b3fccfab769f690584d",
+      "fileOffset": "034FD6",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261",
+        "8492E9"
+      ]
+    },
+    {
+      "address": "86:DA2C",
+      "length": 4,
+      "sha256": "069f3c6ceacd26a185dd1bc58686196e92dca4efb107d97d5985f89b3b44a2b3",
+      "fileOffset": "035A2C",
+      "kind": "terrainBox",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ]
+    }
+  ],
+  "boxes": [
+    {
+      "base": "86C111",
+      "role": "Bomb Been",
+      "owner": "x1-actor-19",
+      "store": "828C8D",
+      "witnesses": [
+        7,
+        8
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        121,
+        120,
+        120
+      ],
+      "side": [
+        110,
+        108,
+        108
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 7
+    },
+    {
+      "base": "86C141",
+      "role": "Bee Blader round",
+      "owner": "x1-pool-f793-0d",
+      "store": "828EAA",
+      "witnesses": [
+        13,
+        14
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        5,
+        1,
+        1
+      ],
+      "side": [
+        5,
+        4,
+        4
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 13
+    },
+    {
+      "base": "86C3D7",
+      "role": "Bosspider child",
+      "owner": "x1-bosspider",
+      "store": "8881BC",
+      "witnesses": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "ceiling": [
+        36,
+        36,
+        36
+      ],
+      "floor": [
+        162,
+        158,
+        158
+      ],
+      "side": [
+        123,
+        121,
+        120
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 3
+    },
+    {
+      "base": "86C4CB",
+      "role": "Thunder Slimer",
+      "owner": "x1-actor-03",
+      "store": "84AEF3",
+      "witnesses": [
+        12
+      ],
+      "ceiling": [
+        4,
+        4,
+        4
+      ],
+      "floor": [
+        274,
+        274,
+        274
+      ],
+      "side": [
+        17,
+        17,
+        17
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 12
+    },
+    {
+      "base": "86CC18",
+      "role": "Bee Blader approach",
+      "owner": "x1-shared-82bbd1",
+      "store": "82B92D",
+      "witnesses": [
+        0
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        18,
+        17,
+        17
+      ],
+      "side": [
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "example": 0
+    },
+    {
+      "base": "86CC22",
+      "role": "Bee Blader wreck",
+      "owner": "x1-shared-82bbd1",
+      "store": "82BAAF",
+      "witnesses": [
+        1
+      ],
+      "ceiling": [
+        32,
+        32,
+        32
+      ],
+      "floor": [
+        184,
+        178,
+        178
+      ],
+      "side": [
+        32,
+        32,
+        32
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 1
+    },
+    {
+      "base": "86CFB8",
+      "role": "Spark Mandrill landing",
+      "owner": "x1-shared-889bee",
+      "store": "889C41",
+      "witnesses": [
+        9
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        27,
+        26,
+        26
+      ],
+      "side": [
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "example": 9
+    },
+    {
+      "base": "86CFD1",
+      "role": "Spark Mandrill dash",
+      "owner": "x1-shared-88a068",
+      "store": "88A0DF",
+      "witnesses": [
+        10
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        37,
+        37,
+        37
+      ],
+      "side": [
+        37,
+        36,
+        36
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "example": 10
+    },
+    {
+      "base": "86DA27",
+      "role": "Deck",
+      "owner": "x1-event-1b",
+      "store": "82E60F",
+      "witnesses": [
+        2
+      ],
+      "ceiling": [
+        0,
+        0,
+        0
+      ],
+      "floor": [
+        56,
+        56,
+        55
+      ],
+      "side": [
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "example": 2
+    }
+  ],
+  "witnesses": [
+    {
+      "test": "test_x1_bee_capacity.BeeCapacity.test_reserved_slots_change_the_floor_hit_before_retirement",
+      "slot": "0E68",
+      "at": "86CC18",
+      "origin": "immediate",
+      "source": "82B92A",
+      "store": "82B92D",
+      "reads": {
+        "84925D": 18,
+        "849261": 18,
+        "849266": 18,
+        "84927F": 17,
+        "84928A": 17,
+        "849296": 17,
+        "8492A1": 17
+      }
+    },
+    {
+      "test": "test_x1_bee_capacity.BeeCapacity.test_reserved_slots_change_the_floor_hit_before_retirement",
+      "slot": "0E68",
+      "at": "86CC22",
+      "origin": "immediate",
+      "source": "82BAAC",
+      "store": "82BAAF",
+      "reads": {
+        "8491F9": 32,
+        "8491FD": 32,
+        "849202": 32,
+        "849215": 32,
+        "849220": 32,
+        "84922C": 32,
+        "849237": 32,
+        "84925D": 184,
+        "849261": 184,
+        "849266": 184,
+        "84927F": 178,
+        "84928A": 178,
+        "849296": 178,
+        "8492A1": 178,
+        "8492BB": 32,
+        "8492CA": 32,
+        "8492D5": 32,
+        "8492E1": 32,
+        "8492E5": 32,
+        "8492E9": 32,
+        "8492F5": 32,
+        "8492F9": 32,
+        "8492FD": 32
+      }
+    },
+    {
+      "test": "test_x1_bee_capacity.BeeCapacity.test_reserved_slots_change_the_floor_hit_before_retirement",
+      "slot": "1628",
+      "at": "86DA27",
+      "origin": "immediate",
+      "source": "82E60C",
+      "store": "82E60F",
+      "reads": {
+        "84925D": 56,
+        "849261": 56,
+        "849266": 56,
+        "84927F": 56,
+        "84928A": 56,
+        "849296": 55,
+        "8492A1": 55
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "slot": "1428",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "8491F9": 7,
+        "8491FD": 7,
+        "849202": 7,
+        "849215": 7,
+        "849220": 7,
+        "84922C": 7,
+        "849237": 7,
+        "84925D": 40,
+        "849261": 40,
+        "849266": 40,
+        "84927F": 39,
+        "84928A": 39,
+        "849296": 39,
+        "8492A1": 39,
+        "8492BB": 47,
+        "8492CA": 47,
+        "8492D5": 47,
+        "8492E1": 47,
+        "8492E5": 47,
+        "8492E9": 47,
+        "8492F5": 46,
+        "8492F9": 46,
+        "8492FD": 46
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "slot": "1468",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "8491F9": 7,
+        "8491FD": 7,
+        "849202": 7,
+        "849215": 7,
+        "849220": 7,
+        "84922C": 7,
+        "849237": 7,
+        "84925D": 40,
+        "849261": 40,
+        "849266": 40,
+        "84927F": 39,
+        "84928A": 39,
+        "849296": 39,
+        "8492A1": 39,
+        "8492BB": 18,
+        "8492D0": 18,
+        "8492D5": 18,
+        "8492E1": 17,
+        "8492E5": 17,
+        "8492E9": 17,
+        "8492F5": 17,
+        "8492F9": 17,
+        "8492FD": 17
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "slot": "14A8",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "8491F9": 11,
+        "8491FD": 11,
+        "849202": 11,
+        "849215": 11,
+        "849220": 11,
+        "84922C": 11,
+        "849237": 11,
+        "84925D": 41,
+        "849261": 41,
+        "849266": 41,
+        "84927F": 40,
+        "84928A": 40,
+        "849296": 40,
+        "8492A1": 40,
+        "8492BB": 52,
+        "8492CA": 52,
+        "8492D5": 52,
+        "8492E1": 52,
+        "8492E5": 52,
+        "8492E9": 52,
+        "8492F5": 52,
+        "8492F9": 52,
+        "8492FD": 52
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "slot": "14E8",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "8491F9": 11,
+        "8491FD": 11,
+        "849202": 11,
+        "849215": 11,
+        "849220": 11,
+        "84922C": 11,
+        "849237": 11,
+        "84925D": 41,
+        "849261": 41,
+        "849266": 41,
+        "84927F": 40,
+        "84928A": 40,
+        "849296": 40,
+        "8492A1": 40,
+        "8492BB": 6,
+        "8492D0": 6,
+        "8492D5": 6,
+        "8492E1": 5,
+        "8492E5": 5,
+        "8492E9": 5,
+        "8492F5": 5,
+        "8492F9": 5,
+        "8492FD": 5
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_salvo_reads_projectile_speed_terrain_offsets_and_both_fuse_paths",
+      "slot": "1428",
+      "at": "86C111",
+      "origin": "immediate",
+      "source": "828C8A",
+      "store": "828C8D",
+      "reads": {
+        "84925D": 22,
+        "849261": 22,
+        "849266": 22,
+        "84927F": 21,
+        "84928A": 21,
+        "849296": 21,
+        "8492A1": 21,
+        "8492BB": 11,
+        "8492CA": 11,
+        "8492D5": 11,
+        "8492E1": 11,
+        "8492E5": 11,
+        "8492E9": 11,
+        "8492F5": 11,
+        "8492F9": 11,
+        "8492FD": 11
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_salvo_reads_projectile_speed_terrain_offsets_and_both_fuse_paths",
+      "slot": "1468",
+      "at": "86C111",
+      "origin": "immediate",
+      "source": "828C8A",
+      "store": "828C8D",
+      "reads": {
+        "84925D": 99,
+        "849261": 99,
+        "849266": 99,
+        "84927F": 99,
+        "84928A": 99,
+        "849296": 99,
+        "8492A1": 99,
+        "8492BB": 99,
+        "8492CA": 99,
+        "8492D5": 99,
+        "8492E1": 97,
+        "8492E5": 97,
+        "8492E9": 97,
+        "8492F5": 97,
+        "8492F9": 97,
+        "8492FD": 97
+      }
+    },
+    {
+      "test": "test_x1_mandrill_rush.RunningPunch.test_natural_room_first_punch_and_same_x_stationary_control",
+      "slot": "0E68",
+      "at": "86CFB8",
+      "origin": "immediate",
+      "source": "889C3E",
+      "store": "889C41",
+      "reads": {
+        "84925D": 27,
+        "849261": 27,
+        "849266": 27,
+        "84927F": 26,
+        "84928A": 26,
+        "849296": 26,
+        "8492A1": 26
+      }
+    },
+    {
+      "test": "test_x1_mandrill_rush.RunningPunch.test_natural_room_first_punch_and_same_x_stationary_control",
+      "slot": "0E68",
+      "at": "86CFD1",
+      "origin": "immediate",
+      "source": "88A0DC",
+      "store": "88A0DF",
+      "reads": {
+        "84925D": 37,
+        "849261": 37,
+        "849266": 37,
+        "84927F": 37,
+        "84928A": 37,
+        "849296": 37,
+        "8492A1": 37,
+        "8492BB": 37,
+        "8492CA": 37,
+        "8492D5": 37,
+        "8492E1": 36,
+        "8492E5": 36,
+        "8492E9": 36,
+        "8492F5": 36,
+        "8492F9": 36,
+        "8492FD": 36
+      }
+    },
+    {
+      "test": "test_x1_slimer_anchor.SlimerAnchor.test_actor_store_and_anchor_after_background_transition",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "immediate",
+      "source": "8182FD",
+      "store": "818300",
+      "reads": {
+        "84925D": 300,
+        "849261": 300,
+        "849266": 300,
+        "8492BB": 223,
+        "8492D0": 223,
+        "8492D5": 223,
+        "8492E1": 223,
+        "8492E5": 223,
+        "8492E9": 223,
+        "8492F5": 223,
+        "8492F9": 223,
+        "8492FD": 223
+      }
+    },
+    {
+      "test": "test_x1_slimer_anchor.SlimerAnchor.test_actor_store_and_anchor_after_background_transition",
+      "slot": "0E68",
+      "at": "86C4CB",
+      "origin": "immediate",
+      "source": "84AEF0",
+      "store": "84AEF3",
+      "reads": {
+        "8491F9": 4,
+        "8491FD": 4,
+        "849202": 4,
+        "849215": 4,
+        "849220": 4,
+        "84922C": 4,
+        "849237": 4,
+        "84925D": 274,
+        "849261": 274,
+        "849266": 274,
+        "84927F": 274,
+        "84928A": 274,
+        "849296": 274,
+        "8492A1": 274,
+        "8492BB": 17,
+        "8492D0": 17,
+        "8492D5": 17,
+        "8492E1": 17,
+        "8492E5": 17,
+        "8492E9": 17,
+        "8492F5": 17,
+        "8492F9": 17,
+        "8492FD": 17
+      }
+    },
+    {
+      "test": "test_x1_terrain_rounds.BeeRounds.test_burst_word_to_terrain_on_the_first_movement_pass",
+      "slot": "1428",
+      "at": "86C141",
+      "origin": "immediate",
+      "source": "828EA7",
+      "store": "828EAA",
+      "reads": {
+        "84925D": 2,
+        "849261": 2,
+        "849266": 2,
+        "8492BB": 2,
+        "8492CA": 2,
+        "8492D5": 2,
+        "8492E1": 2,
+        "8492E5": 2,
+        "8492E9": 2,
+        "8492F5": 2,
+        "8492F9": 2,
+        "8492FD": 2
+      }
+    },
+    {
+      "test": "test_x1_terrain_rounds.BeeRounds.test_burst_word_to_terrain_on_the_first_movement_pass",
+      "slot": "1468",
+      "at": "86C141",
+      "origin": "immediate",
+      "source": "828EA7",
+      "store": "828EAA",
+      "reads": {
+        "84925D": 3,
+        "849261": 3,
+        "849266": 3,
+        "84927F": 1,
+        "84928A": 1,
+        "849296": 1,
+        "8492A1": 1,
+        "8492BB": 3,
+        "8492CA": 3,
+        "8492D5": 3,
+        "8492E1": 2,
+        "8492E5": 2,
+        "8492E9": 2,
+        "8492F5": 2,
+        "8492F9": 2,
+        "8492FD": 2
+      }
+    }
+  ]
+}

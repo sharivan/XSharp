@@ -1,0 +1,159 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs": "a1f6e2c2436b91bfafef455ec0ed40dd4e76d7d2dd0473284c206d8eabb5902d",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs": "da665da3d393d47d1377294cd2c2867f6bf93af883461c894332ba1dff7548eb",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs": "7ee08abc47a64f799462e058dbc4bd0e722cded3af971140f2d7485d0d7f66aa",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs": "1899846c7d9d0a1afe73ece041de4c30f32a9e391d8a61815405ff759221aa86",
+    "XSharp.Tests/PararoidS38FreeMotionTests.cs": "8b468d7137a461353fdbccf8ccb0133ee0cb1739083f57157f6c2be904147db3",
+    "docs/enemies/native/captures/pararoid-s38-components.csv": "4dee54f91c65749bdc79c3e0f9fbf47c89716ffa1f11f4e12a520d4c519f9bd7",
+    "docs/enemies/native/captures/pararoid-s38-free-body.csv": "d51d7d7af80b5515eeffeedfd82e0b120e7707b6aae9c0f4d22ff537f0d743be",
+    "docs/enemies/native/captures/pararoid-s38-free-body-rng.csv": "b4455bfeca3b981c4260a009315a332db921a2c30c8b7f9e6a5725442df015db",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank04_pararoid.py": "e2c7683cbcc436290bdd9ecc995e35bac2f4b3b65feff7d1d7071b174710af28",
+    "tools/parity/test_x2_pararoid_free.py": "c66477d2f1c29d4d505ea63c2bb108a918222a556fe6cd9b4d5c341c1fc8f74a",
+    "tools/parity/native_pararoid_choice.py": "22be58b5075e361dc066d36de7d75ff6e1a9620559d9b00591a556204d96887e",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "s38-choice-stored": {
+      "count": 148,
+      "changedRows": 148,
+      "first": 19041,
+      "firstAction": null,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 148,
+        "draw": 1,
+        "action": 0,
+        "step": 0,
+        "gate": 0,
+        "script": 0,
+        "cursor": 0,
+        "right": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0
+      }
+    },
+    "s38-choice-accumulator": {
+      "count": 148,
+      "changedRows": 148,
+      "first": 19041,
+      "firstAction": 19124,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 148,
+        "draw": 1,
+        "action": 65,
+        "step": 17,
+        "gate": 32,
+        "script": 65,
+        "cursor": 0,
+        "right": 0,
+        "x256": 27,
+        "y256": 54,
+        "horizontal": 0,
+        "upward": 64
+      }
+    },
+    "s38-choice-emissions": {
+      "count": 148,
+      "changedRows": 1,
+      "first": 19124,
+      "firstAction": null,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 0,
+        "draw": 1,
+        "action": 0,
+        "step": 0,
+        "gate": 0,
+        "script": 0,
+        "cursor": 0,
+        "right": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0
+      }
+    },
+    "s38-choice-combined": {
+      "count": 148,
+      "changedRows": 0,
+      "first": null,
+      "firstAction": null,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 0,
+        "draw": 0,
+        "action": 0,
+        "step": 0,
+        "gate": 0,
+        "script": 0,
+        "cursor": 0,
+        "right": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0
+      }
+    },
+    "s38-choice-second-stored": {
+      "count": 11,
+      "changedRows": 11,
+      "first": 19342,
+      "firstAction": 19342,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 0,
+        "draw": 1,
+        "action": 11,
+        "step": 0,
+        "gate": 0,
+        "script": 11,
+        "cursor": 0,
+        "right": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 10
+      }
+    },
+    "s38-choice-second-accumulator": {
+      "count": 11,
+      "changedRows": 0,
+      "first": null,
+      "firstAction": null,
+      "different": {
+        "frame": 0,
+        "tick": 0,
+        "seed": 0,
+        "draw": 0,
+        "action": 0,
+        "step": 0,
+        "gate": 0,
+        "script": 0,
+        "cursor": 0,
+        "right": 0,
+        "x256": 0,
+        "y256": 0,
+        "horizontal": 0,
+        "upward": 0
+      }
+    }
+  }
+}

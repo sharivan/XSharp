@@ -1,0 +1,187 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs": "b554111315d85a3f898d2d172538e6e7d87723ff43f4253e21a42e8394e30c4b",
+    "XSharp/Engine/IO/LevelPackage.cs": "ea812076b1bceda5a04488d814ff9a9f9a3d0b99d936a9cfce26520e430de76f",
+    "XSharp/Engine/IO/JsonLevelLoader.cs": "023dfbbb9a7941f2fe3245945d8d590bcefbdab8140053d8ee57526b78ad6bfe",
+    "XSharp/Engine/IO/LevelEntityLoader.cs": "4bd60523cd83543c707ca16b354da5d66767b19c467ad6637379c14d9bb516fa",
+    "XSharp/Engine/StageProgress.cs": "c85bbce6ed134d6748537374d437a92aca744c4823dcfc0967da5f9f2dc16791",
+    "XSharp/Engine/Entities/NativeCameraBoundsController.cs": "2b2edbcf2f8ae7b8b97bb631af6e248820f3b09bbdf7512dd7813ba9ad702ca4",
+    "XSharp/Engine/Graphics/PrecacheAction.cs": "c03ba8fdc3ddfabbefc70b3473e2550e6a50b5c1333fbe40ba3c373b6bd079b2",
+    "XSharp/Engine/Entities/EntityFactory.cs": "9a1462f326376a06b676a6b3d4ec1fa25a7e87e9975822ef717aaa6362196a9b",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp/Engine/Entities/Enemies/Bosses/BossHealthHUD.cs": "5734763c6caa812476398b0272ae9dd0e8536ae244969293020ca9cf11d25bf3",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp.Enemies.X3/Module.cs": "c44106f1d75acb92daa56a96f8160bbd1a5000c96c44ec141cb9f340fb2d5c23",
+    "XSharp.Bosses.X3/Module.cs": "d86b59c95ad80b03fe6593ee91c0271c049fa0fa789fdb6b9660442a3249fc71",
+    "XSharp.Bosses.X3/BlastHornet.cs": "7f9bedf23c0370fe08774843830888ab200016701226417b3d533958ecea89c9",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs": "2370b27cf98a40940188f9c241a1535ee290885efcd18ecf0b1f79de6958e1ce",
+    "XSharp.Bosses.X3/ToxicSeahorse.cs": "170eb60162db632196e29ac09cce1931b45ad8450776ecceee0776971c67c152",
+    "XSharp.Bosses.X3/NeonTiger.cs": "545c0747468bd89bc1ea777f1c922722d8a89de6c3703a9b631bd659b8ba3bd5",
+    "XSharp.Bosses.X3/VoltCatfish.cs": "cc7bb6be25d429fdd3e67de4cdd880696366d0424f39f1ff22c38192358667c9",
+    "XSharp.Bosses.X3/GravityBeetle.cs": "a39d5bfde8a9e3191e8961c810b54944b1fc58db30ceca2aadd206db0aa0f08a",
+    "XSharp.Bosses.X3/TunnelRhino.cs": "6c07ebe5d3373957d93dac353c1cf6b3d21a336e48fff8d346f92b43135d10b0",
+    "XSharp.Bosses.X3/CrushCrawfish.cs": "629caa7432ad8731d02cf6c8c620cb3438bf0b5fab1d40e371e55997d0c6eb70",
+    "XSharp.Tests/LevelPackageTests.cs": "189a092c2c13b44b76981ca7a40d853527abeab39fdcc7884eac2d7410c2dc5c",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel": "e827832f46cf60bec0c9223be3e7e819b6f6a82ab4e018f9a91fb238f4622fab",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel": "5973de0ed08889b0120e616c025ca99ed10a50946110fc4aba966703bfcbabe3",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel": "6feae0c436d076df2438af264c8d98060f787ba59df5782f6242e3b74318fd84",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel": "cedbd83579428dae16420ccf039702658478ac61715dc24a853078de245617bf",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel": "c821644efb846c4ab49637bd4ecc305c219ffc236b62c76a6c598d2127d239f2",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel": "17af90eda8c62230b636627dc77c90a1be44d962df6bb0307d349e77ae842120",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel": "6c11b50908d730c1f39990f835a10df09fa20291cff4a053eafd6471f3b5e716",
+    "XSharp.LevelSandbox/Assets/Levels/X3/08.xlevel": "827be38f8575c873cb1af2b475332f54a8022f531ef12b442653b3309f92f5af",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel": "63b81f8460c2be596007cf1f314d8d6f254e829ced8ea5f8ea6ee660ca44b289",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/test_x3_boss_defeat.py": "0ed994a4a9112f9642d25b5063ff7551e0bb1000c757c7b6a31c3dc685b1e945",
+    "tools/parity/test_x3_hornet_tracker.py": "7d98c6c0f482ae92de82579e4e324d81085e9117a37f50c1184cf7efe297e11d",
+    "tools/parity/test_x3_gauntlet.py": "921837c68446502e58a795cadd60ebf03ceb5cc061f3aaf90aa0a8f7fb47a71d",
+    "tools/parity/test_x3_gauntlet_rooms.py": "9460303b4c807f9b97dabf1c793e34cb52c60e12a0b5876904bd1c97ba6840ce",
+    "tools/parity/native_x3_gauntlet.py": "b469e59b4b69a26900178831e4c06f5c93ddf4ff03ad6c9e9afad8c3dfef41ba",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "pad_1": {
+      "actor": 83,
+      "home": 1,
+      "checkpoint": 3,
+      "selector": 4,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_2": {
+      "actor": 82,
+      "home": 2,
+      "checkpoint": 4,
+      "selector": 5,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_3": {
+      "actor": 87,
+      "home": 4,
+      "checkpoint": 6,
+      "selector": 7,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_4": {
+      "actor": 86,
+      "home": 8,
+      "checkpoint": 6,
+      "selector": 11,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_5": {
+      "actor": 88,
+      "home": 5,
+      "checkpoint": 5,
+      "selector": 8,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_6": {
+      "actor": 89,
+      "home": 3,
+      "checkpoint": 6,
+      "selector": 6,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_7": {
+      "actor": 85,
+      "home": 7,
+      "checkpoint": 8,
+      "selector": 10,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    },
+    "pad_8": {
+      "actor": 84,
+      "home": 6,
+      "checkpoint": 6,
+      "selector": 9,
+      "native": [
+        1,
+        1
+      ],
+      "managed": [
+        1,
+        0
+      ],
+      "mismatches": [
+        12
+      ]
+    }
+  }
+}

@@ -19,11 +19,14 @@
     "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
     "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs",
     "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
-    "tools/parity/test_x2_pararoid_release.py"
+    "tools/parity/test_x2_pararoid_release.py",
+    "tools/parity/test_x2_pararoid_free.py",
+    "tools/parity/native_pararoid_choice.py"
   ],
   "gaps": [
     "In the controlled first-room regression the armor reaches zero while the body retains 36 HP. The supplied saved byte is also 36. The listing establishes the source of the copy. No test in this module varies the saved byte independently. The call preceding the chassis request still uses the attached body path. The next scan observes the $0E request, executes $01:C918 exactly once and leaves +$02=4. In the wait scenario the chassis posts $0E on visit 131. On 132 the body still has integer Y=426. The earlier slot no longer follows the chassis when it moves through Y=427 on that visit.",
-    "Seeds 301, 305 and 308 are supplied before the choice at logic tick 190. The armor receives the same ID $02 weapon-pool contact on the following pass. For the three lethal cases the first free body visit is 253, 269 or 132. PararoidS38.DetachArmor clears invincibility and starts a separate free controller. In the native-chassis-detach study this managed handoff always follows 225 updates. The study isolates the armor timer and compares handoff timing. It does not establish the rest of the free controller trajectory or a full room replay."
+    "Seeds 301, 305 and 308 are supplied before the choice at logic tick 190. The armor receives the same ID $02 weapon-pool contact on the following pass. For the three lethal cases the first free body visit is 253, 269 or 132. PararoidS38.DetachArmor clears invincibility and starts a separate free controller. In the native-chassis-detach study this managed handoff always follows 225 updates. The study isolates the armor timer and compares handoff timing. It does not establish the rest of the free controller trajectory or a full room replay.",
+    "test_x2_pararoid_free.py separately starts from the stage 1 second-room request at archived frame 19040. The pending action $0E selects $01:C918, preserving script base seven. x2-shared-01c48f follows the subsequent choice. The eight dispatch words here include the seven other actions for context. Body sampling uses the captured player coordinates, without replaying the damage that produced the original request."
   ],
   "blocks": [
     {
@@ -163,6 +166,62 @@
     }
   ],
   "pointers": [
+    {
+      "at": "01C47F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C48F",
+      "use": "01C477",
+      "meaning": "Action offset $00. Choose a script."
+    },
+    {
+      "at": "01C481",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4B8",
+      "use": "01C477",
+      "meaning": "Action offset $02. Short jump."
+    },
+    {
+      "at": "01C483",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4EF",
+      "use": "01C477",
+      "meaning": "Action offset $04. High jump after release."
+    },
+    {
+      "at": "01C485",
+      "width": 2,
+      "bank": "01",
+      "target": "01C526",
+      "use": "01C477",
+      "meaning": "Action offset $06. Jump and exit flight."
+    },
+    {
+      "at": "01C487",
+      "width": 2,
+      "bank": "01",
+      "target": "01C5F2",
+      "use": "01C477",
+      "meaning": "Action offset $08. Descend and rebuild."
+    },
+    {
+      "at": "01C489",
+      "width": 2,
+      "bank": "01",
+      "target": "01C726",
+      "use": "01C477",
+      "meaning": "Action offset $0A. Wait."
+    },
+    {
+      "at": "01C48B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C823",
+      "use": "01C477",
+      "meaning": "Action offset $0C. Opening sequence."
+    },
     {
       "at": "01C48D",
       "width": 2,

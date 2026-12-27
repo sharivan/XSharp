@@ -267,6 +267,60 @@ def tide_controls(series):
     return unchanged_controls(series, "tide", "Arena timing and the first Sea Attacker damage request", names, 17)
 
 
+def dawn_controls(series):
+    names = {
+        "x3_gauntlet": "X3 rematch boss admission",
+        "gator_surf": "X2 Wheel Gator projectile surface and lure",
+        "sunset_clock": "X2 delayed sunset frame selection",
+    }
+    return unchanged_controls(series, "dawn", "Rematch admission, projectile movement and sunset timing", names, 18)
+
+
+def brook_controls(series):
+    names = {
+        "pararoid_choice": "X2 Pararoid random choices",
+        "x3_barrier_order": "X3 barrier and weapon scan order",
+    }
+    return unchanged_controls(series, "brook", "Pararoid choices and barrier order", names, 16)
+
+
+def anchor_controls(series):
+    """Only compare builds with the vertical background transition contract."""
+    study = replay.load("slimer_anchor")
+    comparison = replay.compare([study], study.recorded)
+    if comparison["changed"] or comparison["cases"] != 2:
+        raise ValueError("Review the Slimer control outputs")
+    integration = dict(files=3525, sha256="542ac3befab1d4d475a4b30b1e444d3f1a87f7a68f831bcbe1ac6ff503ca2806")
+    for tag, inputs in (("current", series["current"]["inputs"]), ("integration", integration)):
+        if read("anchor-"+tag) != dict(inputs=inputs, **comparison):
+            raise ValueError(f"Changed Slimer evidence for {tag}")
+    return ["", "## Thunder Slimer and the vertical background transition", "",
+            "The [two X1 controls](../native-slimer-anchor/README.md) require "
+            "`BackgroundTransition.BandMode` and `MinimumY`. The historical revision "
+            "`62966228` lacks both members and `X1BackgroundTransitionTests.cs`. "
+            "The fixture cannot compile there, so that build contributes no sample. "
+            "Use the matching report with `--check` when selecting a subset for an older build.", "",
+            "The [cd6a24c2](anchor-current.json) and [3f93d11e](anchor-integration.json) "
+            "reports have distinct source fingerprints. They reproduce both measurements with "
+            "the same fixture. These two controls are separate from the historical pairs."]
+
+
+def vale_controls(series):
+    names = {
+        "mandrill_dash": "X1 Mandrill terrain fields and wall impact",
+        "slidame_pressure": "X2 Slidame field count after trail exhaustion",
+    }
+    return unchanged_controls(series, "vale", "Mandrill wall impact and Slidame field admission", names, 12)
+
+
+def glen_controls(series):
+    names = {
+        "mandrill_climb": "X1 Mandrill ceiling stride, release and landing",
+        "slidame_exit": "X2 Slidame closure and restoration order",
+    }
+    return unchanged_controls(series, "glen", "Mandrill ceiling checks and Slidame terrain restoration", names, 23)
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -416,6 +470,11 @@ def guide():
     lines.extend(glide_controls(series))
     lines.extend(shore_controls(series))
     lines.extend(tide_controls(series))
+    lines.extend(dawn_controls(series))
+    lines.extend(brook_controls(series))
+    lines.extend(vale_controls(series))
+    lines.extend(glen_controls(series))
+    lines.extend(anchor_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "

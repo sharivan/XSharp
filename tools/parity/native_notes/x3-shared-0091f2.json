@@ -1,0 +1,1648 @@
+{
+  "id": "x3-shared-0091f2",
+  "game": "X3",
+  "title": "Stage 00 script after checkpoint six, panel waits and effect slot pressure",
+  "summary": "USA X3 at $00:9115 (file $001115), inner tables at $00:91F7, $00:936E and $00:9405. The earlier checkpoint review establishes the outer dispatcher. This extension follows offsets $08 through $16 and two independent task tails. Entry uses D=0, DBR=$06, M8/X8, native mode and binary arithmetic. The main wrapper expects a long return. Its inner arms return by RTS or jump into a service with the same caller. Short table addresses use the program bank. The unsigned displacement byte is already doubled. An ordinary step returns with byte widths. The raw coordinate helpers in bank seven are different. Their open gate returns M8 and the closed gate M16. The next REP or SEP normalizes both cases.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-shared-009571.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-shared-009619.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-shared-009043.md",
+    "tools/parity/test_x3_scripted_windows.py",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009115",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Use the outer script and return to its long caller.",
+      "notes": {
+        "009115": "Read the byte displacement in $3A. Do not scale it again.",
+        "009117": "Call the word selected in bank zero and push a short return.",
+        "00911A": "The selected step returned by RTS or a tail with the same convention."
+      }
+    },
+    {
+      "at": "0091D2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The same delay worker is used three times.",
+      "notes": {
+        "0091D2": "Decrement a byte. From zero this takes 256 visits to reach zero again.",
+        "0091D4": "Branch on the new value. The state of $3B never affects this wait.",
+        "0091D6": "Advance the outer byte displacement by two."
+      }
+    },
+    {
+      "at": "0091F2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch checkpoint six using the unchanged substep.",
+      "notes": {
+        "0091F2": "Dispatch checkpoint six using the unchanged substep.",
+        "0091F4": "Indirect short jump in the program bank. Preserve the caller's short return."
+      }
+    },
+    {
+      "at": "009205",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Prepare the scrolling panel and chain into the paired channel setup.",
+      "notes": {
+        "009205": "Switch only the index registers to words.",
+        "009207": "Use selectors $01C4 then $011C with the long service.",
+        "009215": "Restore byte Y before the group offsets.",
+        "009219": "Merge bit zero into the pending byte.",
+        "00921C": "Yield once before the first group.",
+        "00921F": "Group $50. Each group call below has a separate yield.",
+        "009227": "Group $38.",
+        "00922F": "Group $C8.",
+        "009237": "Store full coordinates.",
+        "00923C": "Seed horizontal coordinate $0100.",
+        "009241": "Seed the companion value 24.",
+        "009246": "Set the other word to −32.",
+        "00924A": "Reset the scene actor field and write four after the long call.",
+        "00924D": "Advance immediately before issuing the channel setup.",
+        "009251": "The routines at $9571 and $95BD execute in that order."
+      }
+    },
+    {
+      "at": "00926B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Run the 48-visit wait, then attempt the eight allocations.",
+      "notes": {
+        "00926B": "The preceding step wrote $30 and posted the transition.",
+        "00926D": "Nothing else changes in this body on the first 47 admitted calls.",
+        "009271": "Replace the elapsed timer with four.",
+        "009275": "Install 128 for the later fade.",
+        "009279": "External request. Its effects are held outside the timing probe.",
+        "009280": "Increment the flag whose address is passed to the new slots.",
+        "009283": "Return after all eight attempts, including failed admissions.",
+        "009287": "Advance even on complete allocation failure."
+      }
+    },
+    {
+      "at": "00928C",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Stage three channel values and sample the external signal after the optional motion.",
+      "notes": {
+        "00928C": "Stage three channel values and sample the external signal after the optional motion.",
+        "00928F": "Only multiples of eight pass this clock test.",
+        "009295": "The first channel protects the whole decrement.",
+        "00929D": "The increment applies to words, with natural wrap.",
+        "0092A1": "Advance the second vertical word in lockstep.",
+        "0092A4": "Restore byte width even on either bypass.",
+        "0092A9": "A zero signal still runs the two common services.",
+        "0092AF": "Reset all three channels to 31, replacing any decrement earlier on this visit.",
+        "0092B7": "Advance to the independent parity gate.",
+        "0092BE": "Tail into $DD59. The isolated tests stop at its boundary."
+      }
+    },
+    {
+      "at": "0092C1",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Wait for the same signal and use only even ticks.",
+      "notes": {
+        "0092C1": "Wait for the same signal and use only even ticks.",
+        "0092C4": "With no signal the horizontal high byte survives.",
+        "0092C6": "Clear the high byte before the clock test, even on an odd tick.",
+        "0092CF": "Decrement each channel independently in byte width.",
+        "0092D5": "Only the third result determines whether to advance."
+      }
+    },
+    {
+      "at": "0092DC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Clear this gate only when the task at $0060 is idle.",
+      "notes": {
+        "0092DC": "Clear this gate only when the task at $0060 is idle.",
+        "0092DF": "The task posted to $0070 may still be active."
+      }
+    },
+    {
+      "at": "0092E6",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Count down from 128 through the falling request to the next delay.",
+      "notes": {
+        "0092E6": "Count down from 128 through the falling request to the next delay.",
+        "0092E8": "Test the incoming count, before the decrement.",
+        "0092EC": "Post $8687 to task offset $40 once per downward crossing of 32.",
+        "0092F1": "Keep the old state and substep while any ticks remain.",
+        "0092F5": "The shared wait starts at 96.",
+        "0092F9": "Set bit seven by replacing the whole byte.",
+        "0092FC": "Advance the state by two.",
+        "009300": "Clear only the substep."
+      }
+    },
+    {
+      "at": "00931A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Complete the three-group panel after the first two yields.",
+      "notes": {
+        "00931A": "The prior offsets were $B8 and $B4. The final one is $B6.",
+        "00931F": "There is a separate third yield before the index width changes.",
+        "009324": "The first selector here is $0174, unlike $01C4 at $9207.",
+        "00932B": "Both panels share $011C as the second selector.",
+        "009332": "Return to byte indices before $9334."
+      }
+    },
+    {
+      "at": "00935B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Move the horizontal shadow even while a substep waits.",
+      "notes": {
+        "00935B": "Move the horizontal shadow even while a substep waits.",
+        "00935D": "Read the full horizontal word.",
+        "009360": "Start subtraction without borrow.",
+        "009361": "Subtract eight with 16-bit wrap.",
+        "009367": "Use byte dispatch state again.",
+        "00936B": "Select a same-bank tail."
+      }
+    },
+    {
+      "at": "009374",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Start a request on the last of 48 visits.",
+      "notes": {
+        "009374": "Start a request on the last of 48 visits.",
+        "009376": "Use the new timer value.",
+        "00937A": "Keep the external request outside the test.",
+        "009380": "Select substep two."
+      }
+    },
+    {
+      "at": "009383",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Poll the independent task after moving.",
+      "notes": {
+        "009383": "Poll the independent task after moving.",
+        "009386": "Leave both the substep and timer alone while busy.",
+        "00938A": "Set 192 only on the idle observation."
+      }
+    },
+    {
+      "at": "009391",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Post the falling task at 32 and give the next delay 32 ticks.",
+      "notes": {
+        "009391": "Post the falling task at 32 and give the next delay 32 ticks.",
+        "009395": "A nonmatching count still decrements.",
+        "009397": "The same task request as at $92EC.",
+        "00939C": "Only zero can change the outer state.",
+        "0093A0": "Reload for offset $10.",
+        "0093A6": "Make the next subdispatch start at zero."
+      }
+    },
+    {
+      "at": "0093BD",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Write the display request before the checkpoint-one load.",
+      "notes": {
+        "0093BD": "Write the display request before the checkpoint-one load.",
+        "0093BF": "First control is one.",
+        "0093C4": "Second control is $A0.",
+        "0093C9": "Request sixteen in each component before the later setup overwrites these bytes.",
+        "0093D4": "Put $FF into the scratch byte.",
+        "0093D8": "Eight precedes the call at $93DA."
+      }
+    },
+    {
+      "at": "0093EA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Return to the caller after the long scene setup.",
+      "notes": {
+        "0093EA": "Return to the caller after the long scene setup.",
+        "0093EE": "Clear the scene actor field and reissue the request.",
+        "0093F1": "Increment the independent byte as it stands.",
+        "0093F4": "Make Y wide for $011C only.",
+        "0093FD": "Restore the index width."
+      }
+    },
+    {
+      "at": "009400",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the last panel using byte offsets.",
+      "notes": {
+        "009400": "Dispatch the last panel using byte offsets.",
+        "009402": "Select one of eight words in bank zero."
+      }
+    },
+    {
+      "at": "009427",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Branch around setup while the independent task is still active.",
+      "notes": {
+        "009427": "Branch around setup while the independent task is still active.",
+        "00942A": "A busy slot still runs the common processing at $9477.",
+        "00942E": "Merge bit two without clearing other bits.",
+        "009433": "Yield for eight by the scheduler interface.",
+        "009438": "Seed the timer pair $FF40. Both bytes get cleared later at $949C and $949E.",
+        "00943E": "Select the expansion state.",
+        "009444": "Set the request index before the call.",
+        "009447": "The following $944A block sets vertical position $0480 and bounds 112 and 113."
+      }
+    },
+    {
+      "at": "009477",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Process the busy and the admitted path through the same service.",
+      "notes": {
+        "009477": "Process the busy and the admitted path through the same service.",
+        "00947A": "Return before the first expanding visit."
+      }
+    },
+    {
+      "at": "0094A6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "The cleared counter gives exactly 256 admissions, including the change of phase.",
+      "notes": {
+        "0094A6": "Check the flash divider before any coordinate draws.",
+        "0094A9": "Generate the first coordinate pair. The closed gate can return M16.",
+        "0094AD": "Reassert word A before the second pair, regardless of the caller width.",
+        "0094B1": "Normalize to byte A and indices, then test the eight-tick request.",
+        "0094B5": "The first admitted visit wraps zero to $FF.",
+        "0094B7": "Skip both the phase change and flag clear while nonzero.",
+        "0094BD": "Release the flag on the visit that reaches zero.",
+        "0094C0": "Run the same end services on both paths."
+      }
+    },
+    {
+      "at": "0094C2",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Subtract four while the sign bit of the comparison is clear.",
+      "notes": {
+        "0094C2": "Subtract four while the sign bit of the comparison is clear.",
+        "0094C5": "Only the second coordinate generator runs in this phase.",
+        "0094C9": "Also call the eight-tick generator.",
+        "0094D2": "Compare the old coordinate with 320.",
+        "0094D5": "Test N alone. The synthetic $813F and $8140 probes distinguish this from an unsigned limit.",
+        "0094D8": "Equality still subtracts four, leaving 316 on the aligned route.",
+        "0094DE": "End this visit with a word accumulator."
+      }
+    },
+    {
+      "at": "0094E0",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Advance on a negative result.",
+      "notes": {
+        "0094E0": "On the next admitted visit the negative result selects the next phase."
+      }
+    },
+    {
+      "at": "0094E6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Normalize the accumulator for common processing.",
+      "notes": {
+        "0094E6": "Normalize the accumulator for common processing.",
+        "0094E8": "Process before the tail call.",
+        "0094EB": "The tests stop before the object service, with no pending short call in the inner dispatch."
+      }
+    },
+    {
+      "at": "0094EE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Begin contraction with the same flash logic. The actor requests at $94F1 and $94F5 follow.",
+      "notes": {
+        "0094EE": "Begin contraction with the same flash logic. The actor requests at $94F1 and $94F5 follow."
+      }
+    },
+    {
+      "at": "009517",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the flash logic before the two requests and final poll.",
+      "notes": {
+        "009517": "Run the flash logic before the two requests and final poll."
+      }
+    },
+    {
+      "at": "009522",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Poll the independent task after both requests.",
+      "notes": {
+        "009522": "Poll the independent task after both requests.",
+        "009525": "A busy slot returns through the common path. The idle arm seeds 240 and posts $8687."
+      }
+    },
+    {
+      "at": "009532",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Retire the panel after 240 more admissions.",
+      "notes": {
+        "009532": "Retire the panel after 240 more admissions.",
+        "009534": "The decrement happens before the test.",
+        "009536": "Advance the main table by two.",
+        "00953A": "Clear the substep on the last admission."
+      }
+    },
+    {
+      "at": "00954C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Clear both controls and the channel triple on exit.",
+      "notes": {
+        "00954C": "Clear both controls and the channel triple on exit.",
+        "00955B": "Set the parent phase to four.",
+        "00955F": "Clear the outer script index.",
+        "009561": "Continue with the common reset. The isolated test stops at its entry."
+      }
+    },
+    {
+      "at": "009564",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Use the same scene helper before two different panels.",
+      "notes": {
+        "009564": "Clear a byte in the fixed actor area.",
+        "00956B": "The value four is written after the long call."
+      }
+    },
+    {
+      "at": "0095ED",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Decrement the flash channels without consuming the delay or a draw.",
+      "notes": {
+        "0095ED": "Decrement the flash channels without consuming the delay or a draw.",
+        "0095EF": "Only an already idle first component can visit the delay.",
+        "0095F3": "The second component protects both remaining decrements.",
+        "0095F9": "The third can wrap when the second was nonzero."
+      }
+    },
+    {
+      "at": "0095FC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Select a new delay when the entry byte is zero.",
+      "notes": {
+        "0095FC": "Select a new delay when the entry byte is zero.",
+        "0095FE": "Count down only when the delay was already present.",
+        "009600": "Advance the same generator used by the following effects.",
+        "009604": "Select the low five bits.",
+        "009608": "A zero draw is retried on a later visit, with no immediate flash."
+      }
+    },
+    {
+      "at": "00960A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Publish the flash only when the stored nonzero delay expires.",
+      "notes": {
+        "00960A": "Publish the flash only when the stored nonzero delay expires.",
+        "00960C": "The first decrement that reaches zero reloads all three bytes.",
+        "009610": "Ten long ticks.",
+        "009614": "Two short ticks in both remaining components."
+      }
+    },
+    {
+      "at": "009668",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "An independent posted task ramps up three bytes together.",
+      "notes": {
+        "009668": "An independent posted task ramps up three bytes together.",
+        "00966A": "Issue the selector before the first suspension.",
+        "00966E": "The task resumes here before the channel reset.",
+        "009673": "Clear all three components.",
+        "00967E": "Write the control pair $3F00 in two separate byte stores.",
+        "009684": "Increment all three bytes before each yield.",
+        "00968D": "Wait with values one through 31 inclusive.",
+        "009690": "Check the first component after returning.",
+        "009699": "After this call the $904C worker at $969D adds another yield before the 31-count delay."
+      }
+    },
+    {
+      "at": "0096AB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Resume after the explicit wait and ramp down to zero.",
+      "notes": {
+        "0096AB": "Use three byte decrements.",
+        "0096B4": "Suspend at 30 through zero inclusive.",
+        "0096BA": "Only the first channel controls the loop.",
+        "0096BC": "Retire this task through the scheduler."
+      }
+    },
+    {
+      "at": "0096D1",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "A separate worker samples a word and checks the saved copy after suspension.",
+      "notes": {
+        "0096D1": "A separate worker samples a word and checks the saved copy after suspension.",
+        "0096D3": "Read the current word at $B5.",
+        "0096D6": "Publish the comparison sample before yielding.",
+        "0096DB": "The source can change while this task is suspended.",
+        "0096E1": "A nonzero low byte always forces another visit.",
+        "0096E8": "Only index eight uses $0F00. All other tested values require $0300.",
+        "0096EE": "Compare high bytes only after the low-byte gate passed.",
+        "0096F3": "Retire on equality, even if the source now differs."
+      }
+    },
+    {
+      "at": "07FC50",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Attempt all eight template records even when the first slot search fails.",
+      "notes": {
+        "07FC50": "Save P for the short-count caller in bank zero.",
+        "07FC53": "Widen the two index registers.",
+        "07FC58": "Probe the same 40-slot pool for every record.",
+        "07FC5B": "Advance by three independently of the return flags.",
+        "07FC5E": "Stop after offsets $00 through $15.",
+        "07FC63": "Restore caller status."
+      }
+    },
+    {
+      "at": "07FC64",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the script with the saved status.",
+      "notes": {
+        "07FC64": "Return to the script with the saved status."
+      }
+    },
+    {
+      "at": "07FC65",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Create an effect only when the occupancy word was zero.",
+      "notes": {
+        "07FC65": "$02:D859 scans $1818 through $1CF8 at stride $20. A nonzero high byte suffices to reject.",
+        "07FC69": "On failure normalize M and return without writing a slot.",
+        "07FC6B": "Mark occupancy in the low byte.",
+        "07FC70": "Write effect kind $10.",
+        "07FC73": "Read the third byte in DBR $06.",
+        "07FC7B": "Write $1E to offset two.",
+        "07FC7E": "Increment the next byte. The test uses initially clear work fields.",
+        "07FC83": "Write $3F to offset $11.",
+        "07FC88": "Word read of horizontal and vertical bytes. Retain only the first.",
+        "07FC8F": "Add with carry cleared, modulo 65536.",
+        "07FC95": "The next word overlaps the variant byte. Mask before the sum.",
+        "07FC9C": "Add the unsigned vertical displacement.",
+        "07FCA5": "Copy the address of $1F55 into the slot.",
+        "07FCA8": "Return with a byte accumulator and word indices."
+      }
+    },
+    {
+      "at": "07FCAB",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Generate a lower strip position before testing the request clock.",
+      "notes": {
+        "07FCAB": "Generate a lower strip position before testing the request clock.",
+        "07FCAD": "First draw supplies an unsigned horizontal offset.",
+        "07FCB8": "Store the horizontal word in scratch.",
+        "07FCBB": "Second draw contributes the low four bits to Y.",
+        "07FCC7": "Add 192 independently, with carry cleared.",
+        "07FCCD": "Use the common request test."
+      }
+    },
+    {
+      "at": "07FCCF",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Generate the side position and enter the shared clock test.",
+      "notes": {
+        "07FCCF": "Force word A even when $FCAB returned with M8.",
+        "07FCD5": "Retain six random bits.",
+        "07FCDD": "Add 176 after the horizontal base.",
+        "07FCE7": "The second draw contributes a full unsigned byte to Y.",
+        "07FCF1": "Also entered directly from $FCCD after the other two draws.",
+        "07FCF4": "Use only bits 0 through 3 of the tick word.",
+        "07FCF9": "The closed gate returns with a word accumulator."
+      }
+    },
+    {
+      "at": "07FCFA",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Issue a coordinate request every sixteenth tick.",
+      "notes": {
+        "07FCFA": "Issue a coordinate request every sixteenth tick.",
+        "07FCFD": "Supply parameter word $0508.",
+        "07FD00": "The admitted return uses a byte accumulator.",
+        "07FD02": "The called service can consume a slot before $FD0D.",
+        "07FD08": "Forward the separate request after the attempt."
+      }
+    },
+    {
+      "at": "07FD0D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Use the eight-tick test after normalizing both widths.",
+      "notes": {
+        "07FD0D": "Both exits from the preceding coordinate routine can enter here.",
+        "07FD14": "No draw by this service with a nonzero remainder.",
+        "07FD16": "Advance once before testing capacity.",
+        "07FD1C": "The slot helper advances once more only when its search succeeds."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0039",
+      "size": 1,
+      "meaning": "Parent phase. The last step restores four before resetting.",
+      "refs": [
+        "00955B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$003A",
+      "size": 1,
+      "meaning": "Outer byte displacement in the twelve-word dispatcher. Only the first four entries were needed for the preceding checkpoint-five study.",
+      "refs": [
+        "009115",
+        "0091D6",
+        "0092FC",
+        "0093A2",
+        "009536",
+        "00955F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$003B",
+      "size": 1,
+      "meaning": "Inner byte displacement. The three tables in this note contain seven, three and eight words.",
+      "refs": [
+        "0091F2",
+        "009369",
+        "009400",
+        "00953A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Sampled task status. An active descriptor at $0070 does not force this byte busy.",
+      "refs": [
+        "0092DC",
+        "009383",
+        "009427",
+        "009522"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0070",
+      "size": 4,
+      "meaning": "Transition descriptor. $867B writes $8687 to $0072 and $0101 to $0070 through $81A3.",
+      "refs": [
+        "0092EC",
+        "009397"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Horizontal word. $92C6 clears only its high half. Another task copies both bytes.",
+      "refs": [
+        "00923C",
+        "0092C6",
+        "0096D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "Horizontal shadow. Each step $0E visit subtracts eight before checking either timer or the separate task.",
+      "refs": [
+        "00935D",
+        "009364"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "Companion scroll word. Seed −32 and increment when the first channel is active and tick modulo eight is zero.",
+      "refs": [
+        "009246",
+        "00929F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "Saved word. Test the low byte for zero and high byte for $0F or $03 only after suspension.",
+      "refs": [
+        "0096D6",
+        "0096DE",
+        "0096EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Display controls. Later setup calls overwrite the initial pair. Both are cleared on exit.",
+      "refs": [
+        "0093BF",
+        "0093C4",
+        "00954C",
+        "00954F",
+        "00967E",
+        "009681"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three component bytes. The selected driver tests the first, second or last value before a group of writes. They can diverge under asymmetric inputs.",
+      "refs": [
+        "009293",
+        "0092D3",
+        "0095ED",
+        "0095F3",
+        "0095F9",
+        "009684",
+        "0096AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D8",
+      "size": 1,
+      "meaning": "Delay byte. The 48-tick panel timers and the random five-bit wait share this location across distinct phases.",
+      "refs": [
+        "00926B",
+        "009374",
+        "009438",
+        "0095FC",
+        "009606",
+        "00960A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D9",
+      "size": 1,
+      "meaning": "Outer delay, falling request timer or phase length. Zero entering $94B5 means 256 decrements.",
+      "refs": [
+        "0091D2",
+        "009275",
+        "0092EF",
+        "0093A0",
+        "0094B5",
+        "009532"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Tick input. These gates consume periods 2, 8 and 16. The word load also reads $09CC, discarded by the mask.",
+      "refs": [
+        "00928C",
+        "0092C8",
+        "07FCF1",
+        "07FD0F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Fixed actor vertical coordinate, initialized to $0480 in the last panel and reduced in steps of four.",
+      "refs": [
+        "0094CF",
+        "0094DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal origin for template positions and generated pairs.",
+      "refs": [
+        "07FC8F",
+        "07FCB5",
+        "07FCD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical origin. The earlier panel increments this with the companion scroll word.",
+      "refs": [
+        "0092A1",
+        "07FC9C",
+        "07FCC3",
+        "07FCEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "The first fade replaces this with $80 on expiry. The second keeps it unchanged.",
+      "refs": [
+        "0092F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "External signal. A live nonzero value changes the first gate and allows the later two-tick test.",
+      "refs": [
+        "0092A6",
+        "0092C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Address installed in eight attempted records. The final panel clears the byte at the 256th admission.",
+      "refs": [
+        "009280",
+        "07FCA2",
+        "07FCA5",
+        "0094BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage selector for the independent sample task. Eight uses a different upper target byte.",
+      "refs": [
+        "0096E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 6,
+      "meaning": "Two generated coordinate words and optional request $0508. The second pair replaces the first even on a tick with neither request.",
+      "refs": [
+        "07FCB8",
+        "07FCCA",
+        "07FCE0",
+        "07FCEE",
+        "07FCFD"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy word at stride $20. The search accepts only zero. The initializer then increments its low byte.",
+      "refs": [
+        "07FC65",
+        "07FC6B"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Set the first byte to $1E and increment the second.",
+      "refs": [
+        "07FC7B",
+        "07FC7E"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal origin plus unsigned byte zero of the template, wrapping at word width.",
+      "refs": [
+        "07FC92"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical origin plus unsigned byte one of the template.",
+      "refs": [
+        "07FC9F"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Kind $10 followed by variant byte two.",
+      "refs": [
+        "07FC70",
+        "07FC76"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Near pointer $1F55, independent of the value stored there.",
+      "refs": [
+        "07FCA5"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed byte $3F on success.",
+      "refs": [
+        "07FC83"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00911B",
+      "width": 2,
+      "bank": "00",
+      "target": "009133",
+      "use": "009117",
+      "meaning": "Offset $00. Start the earlier checkpoint-five panel."
+    },
+    {
+      "at": "00911D",
+      "width": 2,
+      "bank": "00",
+      "target": "009163",
+      "use": "009117",
+      "meaning": "Offset $02. Initial subdispatch at $9168."
+    },
+    {
+      "at": "00911F",
+      "width": 2,
+      "bank": "00",
+      "target": "0091D2",
+      "use": "009117",
+      "meaning": "Offset $04. Delay shared with $0A and $10."
+    },
+    {
+      "at": "009121",
+      "width": 2,
+      "bank": "00",
+      "target": "0091DB",
+      "use": "009117",
+      "meaning": "Offset $06. Load checkpoint six."
+    },
+    {
+      "at": "009123",
+      "width": 2,
+      "bank": "00",
+      "target": "0091F2",
+      "use": "009117",
+      "meaning": "Offset $08. Run the seven-part display sequence."
+    },
+    {
+      "at": "009125",
+      "width": 2,
+      "bank": "00",
+      "target": "0091D2",
+      "use": "009117",
+      "meaning": "Offset $0A. Delay for 96 visits from $92F3."
+    },
+    {
+      "at": "009127",
+      "width": 2,
+      "bank": "00",
+      "target": "009303",
+      "use": "009117",
+      "meaning": "Offset $0C. Stage three lists and two selectors."
+    },
+    {
+      "at": "009129",
+      "width": 2,
+      "bank": "00",
+      "target": "00935B",
+      "use": "009117",
+      "meaning": "Offset $0E. Subtract eight before each subdispatch."
+    },
+    {
+      "at": "00912B",
+      "width": 2,
+      "bank": "00",
+      "target": "0091D2",
+      "use": "009117",
+      "meaning": "Offset $10. Delay for 32 visits from $939E."
+    },
+    {
+      "at": "00912D",
+      "width": 2,
+      "bank": "00",
+      "target": "0093A9",
+      "use": "009117",
+      "meaning": "Offset $12. Request checkpoint one and establish the last scene."
+    },
+    {
+      "at": "00912F",
+      "width": 2,
+      "bank": "00",
+      "target": "009400",
+      "use": "009117",
+      "meaning": "Offset $14. Run the eight window phases."
+    },
+    {
+      "at": "009131",
+      "width": 2,
+      "bank": "00",
+      "target": "00953D",
+      "use": "009117",
+      "meaning": "Offset $16. Clear display components and reset."
+    },
+    {
+      "at": "0091F7",
+      "width": 2,
+      "bank": "00",
+      "target": "009205",
+      "use": "0091F4",
+      "meaning": "Offset $00. Seed selectors and queue groups."
+    },
+    {
+      "at": "0091F9",
+      "width": 2,
+      "bank": "00",
+      "target": "009254",
+      "use": "0091F4",
+      "meaning": "Offset $02. Set a 48-visit timer and start the rising task."
+    },
+    {
+      "at": "0091FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00926B",
+      "use": "0091F4",
+      "meaning": "Offset $04. Request eight slots on expiry."
+    },
+    {
+      "at": "0091FD",
+      "width": 2,
+      "bank": "00",
+      "target": "00928C",
+      "use": "0091F4",
+      "meaning": "Offset $06. Eight-tick channel gate and external signal."
+    },
+    {
+      "at": "0091FF",
+      "width": 2,
+      "bank": "00",
+      "target": "0092C1",
+      "use": "0091F4",
+      "meaning": "Offset $08. Independent two-tick gate."
+    },
+    {
+      "at": "009201",
+      "width": 2,
+      "bank": "00",
+      "target": "0092DC",
+      "use": "0091F4",
+      "meaning": "Offset $0A. Wait for the separate task slot."
+    },
+    {
+      "at": "009203",
+      "width": 2,
+      "bank": "00",
+      "target": "0092E6",
+      "use": "0091F4",
+      "meaning": "Offset $0C. Post the falling task and exit."
+    },
+    {
+      "at": "00936E",
+      "width": 2,
+      "bank": "00",
+      "target": "009374",
+      "use": "00936B",
+      "meaning": "Offset $00. Wait for the timer seeded from $9339."
+    },
+    {
+      "at": "009370",
+      "width": 2,
+      "bank": "00",
+      "target": "009383",
+      "use": "00936B",
+      "meaning": "Offset $02. Wait for $0060 to clear."
+    },
+    {
+      "at": "009372",
+      "width": 2,
+      "bank": "00",
+      "target": "009391",
+      "use": "00936B",
+      "meaning": "Offset $04. Countdown with a 32-visit follow-up."
+    },
+    {
+      "at": "009405",
+      "width": 2,
+      "bank": "00",
+      "target": "009415",
+      "use": "009402",
+      "meaning": "Offset $00. Post the rising task."
+    },
+    {
+      "at": "009407",
+      "width": 2,
+      "bank": "00",
+      "target": "009427",
+      "use": "009402",
+      "meaning": "Offset $02. Wait for the separate task and set up the strip."
+    },
+    {
+      "at": "009409",
+      "width": 2,
+      "bank": "00",
+      "target": "00947B",
+      "use": "009402",
+      "meaning": "Offset $04. Expand the strip."
+    },
+    {
+      "at": "00940B",
+      "width": 2,
+      "bank": "00",
+      "target": "0094A6",
+      "use": "009402",
+      "meaning": "Offset $06. Use the full byte countdown."
+    },
+    {
+      "at": "00940D",
+      "width": 2,
+      "bank": "00",
+      "target": "0094C2",
+      "use": "009402",
+      "meaning": "Offset $08. Move the vertical coordinate."
+    },
+    {
+      "at": "00940F",
+      "width": 2,
+      "bank": "00",
+      "target": "0094EE",
+      "use": "009402",
+      "meaning": "Offset $0A. Contract the lower bound."
+    },
+    {
+      "at": "009411",
+      "width": 2,
+      "bank": "00",
+      "target": "009517",
+      "use": "009402",
+      "meaning": "Offset $0C. Poll $0060 before posting the fall."
+    },
+    {
+      "at": "009413",
+      "width": 2,
+      "bank": "00",
+      "target": "009532",
+      "use": "009402",
+      "meaning": "Offset $0E. Wait 240 visits."
+    },
+    {
+      "at": "00920B",
+      "width": 3,
+      "target": "01805B",
+      "use": "00920A",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "009212",
+      "width": 3,
+      "target": "01805B",
+      "use": "009211",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "00921D",
+      "width": 2,
+      "target": "008162",
+      "use": "00921C",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009222",
+      "width": 2,
+      "target": "00B47A",
+      "use": "009221",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009225",
+      "width": 2,
+      "target": "008162",
+      "use": "009224",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00922A",
+      "width": 2,
+      "target": "00B47A",
+      "use": "009229",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00922D",
+      "width": 2,
+      "target": "008162",
+      "use": "00922C",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009232",
+      "width": 2,
+      "target": "00B47A",
+      "use": "009231",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009235",
+      "width": 2,
+      "target": "008162",
+      "use": "009234",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00924B",
+      "width": 2,
+      "target": "009564",
+      "use": "00924A",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009252",
+      "width": 2,
+      "target": "00915C",
+      "use": "009251",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00927A",
+      "width": 3,
+      "target": "00E97B",
+      "use": "009279",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "009284",
+      "width": 3,
+      "target": "07FC50",
+      "use": "009283",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0092BC",
+      "width": 2,
+      "target": "00D957",
+      "use": "0092BB",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0092BF",
+      "width": 2,
+      "target": "00DD59",
+      "use": "0092BE",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0092ED",
+      "width": 2,
+      "target": "00867B",
+      "use": "0092EC",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00931D",
+      "width": 2,
+      "target": "00B47A",
+      "use": "00931C",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009320",
+      "width": 2,
+      "target": "008162",
+      "use": "00931F",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009328",
+      "width": 3,
+      "target": "01805B",
+      "use": "009327",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "00932F",
+      "width": 3,
+      "target": "01805B",
+      "use": "00932E",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "00937B",
+      "width": 3,
+      "target": "00E97B",
+      "use": "00937A",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "009398",
+      "width": 2,
+      "target": "00867B",
+      "use": "009397",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0093EB",
+      "width": 3,
+      "target": "048000",
+      "use": "0093EA",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0093EF",
+      "width": 2,
+      "target": "009564",
+      "use": "0093EE",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0093FA",
+      "width": 3,
+      "target": "01805B",
+      "use": "0093F9",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "009434",
+      "width": 2,
+      "target": "00816E",
+      "use": "009433",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009448",
+      "width": 2,
+      "target": "00B1E0",
+      "use": "009447",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009478",
+      "width": 2,
+      "target": "00D957",
+      "use": "009477",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0094A7",
+      "width": 2,
+      "target": "0095ED",
+      "use": "0094A6",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0094AA",
+      "width": 3,
+      "target": "07FCAB",
+      "use": "0094A9",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0094AE",
+      "width": 3,
+      "target": "07FCCF",
+      "use": "0094AD",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0094B2",
+      "width": 3,
+      "target": "07FD0D",
+      "use": "0094B1",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0094C3",
+      "width": 2,
+      "target": "0095ED",
+      "use": "0094C2",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0094C6",
+      "width": 3,
+      "target": "07FCCF",
+      "use": "0094C5",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0094CA",
+      "width": 3,
+      "target": "07FD0D",
+      "use": "0094C9",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0094E9",
+      "width": 2,
+      "target": "00D957",
+      "use": "0094E8",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0094EC",
+      "width": 2,
+      "target": "00DD59",
+      "use": "0094EB",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0094EF",
+      "width": 2,
+      "target": "0095ED",
+      "use": "0094EE",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009518",
+      "width": 2,
+      "target": "0095ED",
+      "use": "009517",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009562",
+      "width": 2,
+      "target": "00A52B",
+      "use": "009561",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "009568",
+      "width": 3,
+      "target": "04D034",
+      "use": "009567",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "009601",
+      "width": 3,
+      "target": "04BE35",
+      "use": "009600",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "00966B",
+      "width": 3,
+      "target": "018000",
+      "use": "00966A",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "00966F",
+      "width": 2,
+      "target": "008162",
+      "use": "00966E",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00968E",
+      "width": 2,
+      "target": "008162",
+      "use": "00968D",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "00969A",
+      "width": 3,
+      "target": "00868D",
+      "use": "009699",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "0096B5",
+      "width": 2,
+      "target": "008162",
+      "use": "0096B4",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0096BD",
+      "width": 2,
+      "target": "00815A",
+      "use": "0096BC",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0096DC",
+      "width": 2,
+      "target": "008162",
+      "use": "0096DB",
+      "meaning": "JSR to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "0096F4",
+      "width": 2,
+      "target": "00815A",
+      "use": "0096F3",
+      "meaning": "JMP to the listed service.",
+      "bank": "00"
+    },
+    {
+      "at": "07FC59",
+      "width": 2,
+      "target": "07FC65",
+      "use": "07FC58",
+      "meaning": "JSR to the listed service.",
+      "bank": "07"
+    },
+    {
+      "at": "07FC66",
+      "width": 3,
+      "target": "02D859",
+      "use": "07FC65",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FCAE",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FCAD",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FCBC",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FCBB",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FCD2",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FCD1",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FCE4",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FCE3",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FD03",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "07FD02",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FD09",
+      "width": 3,
+      "target": "018000",
+      "use": "07FD08",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FD17",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FD16",
+      "meaning": "JSL to the listed service."
+    },
+    {
+      "at": "07FD1D",
+      "width": 2,
+      "target": "07FD61",
+      "use": "07FD1C",
+      "meaning": "JSR to the listed service.",
+      "bank": "07"
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D0BC",
+      "uses": [
+        "07FC88",
+        "07FC73"
+      ],
+      "count": 8,
+      "stride": 3,
+      "meaning": "DBR $06. A word covers displacement bytes zero and one. The earlier byte load reads the variant. $07:FC95 also reads bytes one and two, discarding the upper half. The two-word union ends at the same byte as the variant. Y takes the eight offsets 0, 3, …, 21."
+    }
+  ],
+  "gaps": [
+    "For a bounded timing test start at offset $12 with a clean low WRAM mirror and observe the checkpoint request. Count the first offset $14 visit as zero. Keep $0060 and the external tick zero and stop each processing tail before $00:DD59. The transitions occur on visits 0, 1, 46, 302, 512, 555, 556 and 796. The two vertical stopping rules differ. A coordinate equal to 320 still moves down numerically to 316. The lower window edge reaches 159 on 554, then changes phase on 555 without another rebuild. The final 240 visits start after the falling request. A busy descriptor at $0060 delays the initial setup or the falling request. This is a count of visits, independent of wall time and scheduler latency.",
+    "For a second control enter substep six with a delay of six at $D8 and generator word $1234. Tick 16 always uses four coordinate draws and one selection draw. The first two slot requests can use all remaining space before the last helper. Two free slots leave $39EC after five draws. Three free slots leave $AD99 after six. Tick eight skips the first two requests yet keeps their draws. Tick seven uses just the four coordinate draws. The eight-template producer at $07:FC50 (file $03FC50) is independent of that gate. All 14 test methods on the pinned image reach the 391 instruction starts in this note collectively.",
+    "Use python -B tools/parity/test_x3_scripted_windows.py --complete for all common $D957 visits on the final route. The short run retains one real pass per admitted substep and samples the same transition counts. Calls to $E97B, scheduler waits, map requests and selected setup services are external boundaries in these tests. The program does not advance interrupt time or render a scene.",
+    "The earlier $08 path uses supplied signal changes at $1F50. The channel and status probes are independent states. A capture through all panels would be needed to place the pauses, ordinary tick sequence and object pressure on one timeline.",
+    "X3StageOpening in XSharp models the READY overlay from a remaining count. Its phase values alone cannot identify this outer script, the separate task at $0060 or the allocator sequence. A divergence of the full engine on these panels has not been measured.",
+    "The selectors, coordinates and descriptors here are for the X3 USA image only. No corresponding X1 or X2 scheduler entry was used as a timing oracle."
+  ]
+}

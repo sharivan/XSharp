@@ -61,6 +61,29 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `3F:E1D5` | `09 E2` | `3F` | `3F:E209` | `3F:E1D0` | Byte offset $02 in the program-bank table at $E1D3. Intermediate sequence. |
 | `3F:E1D7` | `68 E2` | `3F` | `3F:E268` | `3F:E1D0` | Byte offset $04 in the program-bank table at $E1D3. Final countdown. |
 | `80:C12D` | `56 81 01` | encoded | `01:8156` | `80:C12C` | Alternate owner requests linked effect. |
+| `06:9BCD` | `DD F0` | `05` | `05:F0DD` | `80:C0E1` | Stage 2, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF. |
+| `06:9BD1` | `4E F3` | `05` | `05:F34E` | `80:C0E1` | Stage 4, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF. |
+| `06:9BD3` | `B0 F5` | `05` | `05:F5B0` | `80:C0E1` | Stage 5, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF. |
+| `06:9BD5` | `28 F1` | `05` | `05:F128` | `80:C0E1` | Stage 6, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF. |
+| `06:9BD9` | `3C F2` | `05` | `05:F23C` | `80:C0E1` | Stage 8, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF. |
+| `06:9BE3` | `F3 9B` | `06` | `06:9BF3` | `80:C0E6` | Stage 1 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BE5` | `F5 9B` | `06` | `06:9BF5` | `80:C0E6` | Stage 2 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BE7` | `F7 9B` | `06` | `06:9BF7` | `80:C0E6` | Stage 3 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BE9` | `F9 9B` | `06` | `06:9BF9` | `80:C0E6` | Stage 4 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BEB` | `FC 9B` | `06` | `06:9BFC` | `80:C0E6` | Stage 5 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BED` | `FE 9B` | `06` | `06:9BFE` | `80:C0E6` | Stage 6 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BEF` | `00 9C` | `06` | `06:9C00` | `80:C0E6` | Stage 7 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+| `06:9BF1` | `02 9C` | `06` | `06:9C02` | `80:C0E6` | Stage 8 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:9BCB` | `031BCB` | `80:C0E1` | 8 | 2 | 2 | 16 | Optional presentation, DBR=$06. Twice $1F18 selects a word at byte indices 0,2,...,14. A zero word bypasses the $04:BCA2 request. |
+| `06:9BDB` | `031BDB` | `80:C0D5` | 8 | 1 | 1 | 8 | One byte per stage minus one. X=0..7 selects the owner descriptor at +$16. |
+| `06:9BE3` | `031BE3` | `80:C0E6` | 8 | 2 | 2 | 16 | All eight even indices select a nonzero script address in bank $06. The first byte is read through +$0C. |
 
 ## Annotated 65C816 instructions
 
@@ -813,6 +836,8 @@ Alternate request gate
 - `XSharp.Bosses.X3/Module.cs`
 - `XSharp.Bosses.X3/BlastHornet.cs`
 - `XSharp.Bosses.X3/Controllers/BlastHornetControl.cs`
+- `docs/parity/native-code/x3/x3-stage-route.md`
+- `docs/parity/native-code/x3/x3-service-04bca2.md`
 
 ## Open questions
 
@@ -821,3 +846,4 @@ Alternate request gate
 - Static analysis only. The copied link has no local occupancy or parent identity guard. No actual update ordering across all game modes, reuse of a freed parent, or rendered results were measured.
 - Family 3 $53/00 has default placements in $01 (index 123, 8096,2208) and $0C (index 83, 3968,1152). Module.cs excludes stage 12 in the standard factory. The $80:C12C caller instead initializes a separate owner at (128,112) and tests $1F18 for zero. Its exact scene and visibility were not established.
 - BlastHornetControl.Loading emits SpawnEntryEffect once based on EffectSlotFree. BlastHornet.cs supplies Engine.Entities.Count < Consts.MAX_ENTITIES, then tracks wings with a local Boolean and age, suppressing drawing by phase and current body pose. Exhaustion of the native forty-slot pool and restricted-update persistence are distinct conditions to replay. The separate native child does not consult body pose before dispatch.
+- Optional --complete in test_x3_stage_preview.py verifies the $00:C0C7 mirror of this alternate owner for stages 1..8. At $00:C0FB the observed +$31, +$16 and +$0C match the three table reads for each $1F18. Only stage 1 selects the $01:8156 request at $00:C12C by testing the zero-based selector. This is a presentation controller with D=$0D18. It does not establish available effect slots in a live Blast Hornet encounter. The $05 pointers are conditional table bases, not a claim that every row is dereferenced.

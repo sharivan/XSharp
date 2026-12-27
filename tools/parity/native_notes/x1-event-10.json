@@ -2,14 +2,17 @@
   "id": "x1-event-10",
   "game": "X1",
   "title": "Spark Mandrill BG3 vertical scroll clamp",
-  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only type 2 ID $10 placements in the thirteen X1 package streams are Spark Mandrill stage 06 rows 56 (4541, 1034, flags $04) and 58 (4631, 1002, flags $00), both subtype $00 and match zero. The handler never reads those coordinates or the subtype. It computes the 16-bit difference camera Y minus the word starting at $1F2D minus 176, clamps its signed result to 0..256 pixels and writes $00BE for BG3 vertical scroll. Only the low byte at $1F2D is initialized here. The unconditional branch at $82:FCE4 bypasses a candidate table animation, including its timer decrement, on every normal visit. There is also a separate producer in the $1928 pool. Selector $19 can allocate a positive-activity event $10, run it immediately, and retire the producer. The later ordinary type 2 pass can update this new slot again in the same scheduler path. A negative-only pass skips it. This is static control flow, without a claim that a particular placement or producer was active in a recorded frame.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only type 2 ID $10 placements in the thirteen X1 package streams are Spark Mandrill stage 06 rows 56 (4541, 1034, flags $04) and 58 (4631, 1002, flags $00), both subtype $00 and match zero. The handler never reads those coordinates or the subtype. It computes the 16-bit difference camera Y minus the word starting at $1F2D minus 176, clamps its signed result to 0..256 pixels and writes $00BE for BG3 vertical scroll. Only the low byte at $1F2D is initialized here. The unconditional branch at $82:FCE4 bypasses a candidate table animation, including its timer decrement, on every normal visit. There is also a separate producer in the $1928 pool. Selector $19 can allocate a positive-activity event $10, run it immediately, and retire the producer. The later ordinary type 2 pass can update this new slot again in the same scheduler path. A negative-only pass skips it. The controlled stage 06 scan admits both direct markers. In the ordinary event pass they coexist and write the same BG3 scroll. For the separate stage 01 setup and its layer controls see native_x1_stage_composition and test_x1_stage_admission.",
   "sources": [
     "docs/levels/native-event-handlers-source.json",
     "docs/levels/type2-runtime-coverage.md",
     "docs/levels/x1-power-plant.md",
     "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
-    "docs/parity/native-code/x1/x1-interrupts.md"
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "tools/parity/test_x1_plant_pages.py",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/native_x1_stage_composition.py"
   ],
   "blocks": [
     {
@@ -724,9 +727,27 @@
     }
   ],
   "gaps": [
-    "The X1 event switch in ROMExporter/MegaEDX/MMXCoreLoader.cs exports power plant $1F and $21 and has no dedicated case for $10. The runtime coverage inventory still lists $10 as open. This review establishes neither an existing equivalent stage-wide effect nor the absence of all other BG3 writers.",
-    "The two packaged placements are offline data. Their activation and removal windows, the origin of the separate $19 producer, and the significance of $1F7A beyond this branch remain unresolved. No emulator, rendered output or simultaneous event trace was used.",
-    "The normal handler never enters $82:FCE6. No independent caller of this adjacent code was established. The table layout alone is insufficient to treat it as a running animation. Data reads assume the normal DBR=$86 setup. Camera and scratch globals can be changed outside this path.",
-    "The clamp reads a word at $1F2D, including the low byte of the $1F2E reference. An earlier optional camera step can clear that reference. The high subtraction byte and last writer of $00BE were not sampled at runtime."
+    "The stage 06 events/native.json metadata retains indices 56 and 58. The inspected entities/entities.json has no origin matching either. MMXCoreLoader exports separate power plant events $0D, $1F and $21 without a dedicated case here for $10. The two active slots do not themselves install water layer controls or enable a visible overlay. Other BG3 writers and actual rendered impact require a scene trace.",
+    "The scanner runs on a stage 06 directory with camera Y 864. Column 141 at camera X 4256 admits marker 56 ($85:9688) into $1D08. The first ordinary pass initializes it. Column 144 at X 4352 then admits 58 ($85:9698) into $1D18 beside marker 59 in the actor pool. The test runs only the event pass. Both direct IDs remain active over 49 more passes. Each initializes +$06 to zero and +$07 to 48 using $82:FCB3 and $82:FCB9 in byte mode, DBR $86. Neither timer decreases and the display pass writes 0 then 1 to $2112. These are controlled camera samples, without continuous play or assumed lifetime beyond the sample.",
+    "The ordinary handler always branches at $82:FCE4. The raw direct edge scan against all thirteen internal instruction starts finds only $82:FCF1 to $82:FCF8 in bank $82. It checks relative branches, direct JSR and JMP, plus all JSL and JML encodings to these starts in banks $02 and $82. No in-bank literal $FCE6 or $FCE5 was found. Computed targets, indirect calls and synthetic returns remain possible. No independent normal caller was established.",
+    "In a separate artificial entry at $82:FCE6 the original delay of 48 counts down before selecting offset 2. The thirty adjustment pairs cycle in 316 direct calls. The byte at $86:E4BB makes the routine wrap to zero. Only $86:E47F..E480 (file $03647F..036480) from normal dispatch count toward reviewed table coverage. The rest of the isolated walk is a control without proven gameplay activation.",
+    "The camera reference word at $1F2E overlaps the high byte of the adjustment word read by $82:FCC4. With an artificial reference $0E68 and $1F19=1, the resulting $6800 adjustment clamps scroll to zero. With the same reference but a call through $80:D55D, $80:D57F clears the reference before the scroll read and the result clamps to 256. No live simultaneous producer is asserted. See x1-actor-03 for a different location where the reference is used by BG2."
+  ],
+  "dataReads": [
+    {
+      "at": "86E47F",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Initial adjustment, X zero in normal activation.",
+      "use": "82FCB3"
+    },
+    {
+      "at": "86E480",
+      "use": "82FCB9",
+      "dbr": "86",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Initial delay 48. The adjacent table animation is bypassed in the normal path."
+    }
   ]
 }

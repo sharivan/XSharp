@@ -212,9 +212,30 @@ def indexed_width(op, start, count, step, first=0):
     return (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
 
 
+def fixed_width(op, row, start):
+    """Validate one non-indexed absolute read at an explicitly reviewed DBR."""
+    dbr = row.get("dbr")
+    if (not isinstance(dbr, str) or not re.fullmatch(r"[0-9a-fA-F]{2}", dbr)
+            or int(dbr, 16) != start >> 16):
+        raise ValueError(f"Missing or conflicting data bank at {label(op.bus)}")
+    mnemonic, mode = OPCODES[op.raw[0]]
+    if (mode != "w" or len(op.raw) != 3 or mnemonic != op.mnemonic
+            or mnemonic not in ("LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT",
+                                "CMP", "CPX", "CPY")
+            or int.from_bytes(op.raw[1:], "little") != start & 0xFFFF):
+        raise ValueError(f"Wrong absolute reader or operand at {label(op.bus)}")
+    bits = op.x if mnemonic in ("LDX", "LDY", "CPX", "CPY") else op.m
+    if (type(bits) is not int or bits not in (8, 16)
+            or row["count"] != 1 or row["stride"] != bits // 8
+            or set(row) - {"at", "use", "dbr", "count", "stride", "meaning"}):
+        raise ValueError(f"Expected a single fixed read of the decoded width at {label(op.bus)}")
+    return bits // 8
+
+
 def data_read(image, row, instructions):
     """Verify a contiguous table footprint, including any overlapping word loads.
 
+    A fixed read requires the data bank at the instruction.
     For indexed loads the caller supplies the bank of a short operand and a
     reviewed index range. For a block move require an immediately preceding
     LDX/LDY/LDA setup with word immediates. Neither form guesses a table end.
@@ -224,7 +245,9 @@ def data_read(image, row, instructions):
     if any(type(v) is not int or v < 1 for v in (count, step)) or use not in instructions:
         raise ValueError("Expected a data read with a reviewed use, positive count and byte stride")
     op = instructions[use]
-    if op.mnemonic == "MVN":
+    if "dbr" in row or OPCODES[op.raw[0]][1] == "w":
+        width = fixed_width(op, row, start)
+    elif op.mnemonic == "MVN":
         if "firstIndex" in row:
             raise ValueError("A block move takes its starting index from the verified setup")
         init = [instructions.get(use - k) for k in (9, 6, 3)]
@@ -249,21 +272,68 @@ def data_read(image, row, instructions):
     return start, use, width, span
 
 
+def advancing_record(image, instructions, start, count, step, first, uses, end):
+    """Check one straight-line record where each LDA uses the same operand and a moving Y."""
+    pc = uses[0]
+    if pc > end or pc >> 16 != end >> 16 or pc not in instructions:
+        raise ValueError("Expected one bank-local record starting at the first read")
+    m, x = instructions[pc].m, instructions[pc].x
+    if (m not in (8, 16) or x not in (8, 16) or type(first) is not int or first < 0
+            or first + count * step >= (1 << x)
+            or (start & 0xFFFF) + first + count * step > 0x10000):
+        raise ValueError("Record would wrap the cursor or cross the source bank")
+    readers = []
+    consumed = advance = 0
+    while pc <= end:
+        op = instructions.get(pc)
+        if op is None or (op.m, op.x) != (m, x) or decode(image, pc, m, x)[:6] != op[:6]:
+            raise ValueError(f"Missing or inconsistent cursor instruction at {label(pc)}")
+        if pc in uses:
+            if (op.mnemonic != "LDA" or OPCODES[op.raw[0]][1] != "wy"
+                    or uses[len(readers)] != pc or advance != consumed):
+                raise ValueError(f"Expected the next adjacent Y read at {label(pc)}")
+            width = indexed_width(op, start, count, step, first + advance)
+            readers.append((pc, width))
+            consumed += width
+        elif op.mnemonic == "INY":
+            advance += 1
+            if advance > consumed:
+                raise ValueError(f"Unverified byte before {label(pc)}")
+        elif op.mnemonic in ("REP", "SEP"):
+            if op.raw[1] & ~0x21:
+                raise ValueError(f"Unexpected status mask at {label(pc)}")
+            if op.raw[1] & 0x20:
+                m = 16 if op.mnemonic == "REP" else 8
+        elif op.mnemonic not in ("STA", "ADC", "ORA", "CLC"):
+            raise ValueError(f"Unsupported instruction in advancing record at {label(pc)}")
+        if pc == end and op.mnemonic == "INY":
+            break
+        pc += len(op.raw)
+    if pc != end or consumed != step or advance != step or len(readers) != len(uses):
+        raise ValueError("Expected one complete stride including the final INY")
+    return start + first, readers, receipt(image, start + first, count * step)
+
+
 def table_footprint(image, row, instructions):
     """Resolve a single reader or ordered fields covering exactly one full stride.
 
     For a group, use the same index register and width for every operand.
     The review and its tests establish which indices reach the listed sites.
     """
+    if "advanceThrough" in row and "uses" not in row:
+        raise ValueError("An advancing record needs grouped readers")
     if "uses" not in row:
         start, use, width, span = data_read(image, row, instructions)
         return start, [(use, width)], span
     start, count, step = address(row["at"]), row["count"], row["stride"]
     first = row.get("firstIndex", 0)
     uses = [address(pc) for pc in nonempty(row["uses"])]
-    if ("use" in row or len(set(uses)) != len(uses) or len(uses) < 2
+    if ("use" in row or "dbr" in row or len(set(uses)) != len(uses) or len(uses) < 2
             or any(type(v) is not int or v < 1 for v in (count, step))):
         raise ValueError("Expected distinct table readers with a positive count and stride")
+    if "advanceThrough" in row:
+        return advancing_record(image, instructions, start, count, step, first, uses,
+                                address(row["advanceThrough"]))
     readers, index, size = [], None, 0
     for use in uses:
         op = instructions.get(use)
@@ -502,6 +572,10 @@ def render_note(note, image, revision, review=None):
             widths = " + ".join(str(width) for _, width in readers)
             base = (f"Operand `{label(address(row['at']))}`, first byte index {row['firstIndex']}. "
                     if row.get("firstIndex") else "")
+            if "advanceThrough" in row:
+                base += f"Y advances through `{label(address(row['advanceThrough']))}`. "
+            if "dbr" in row:
+                base = f"Fixed read with reviewed DBR `${row['dbr'].upper()}`. "
             data.append(f"| `{label(start)}` | `{offset(start):06X}` | {sites} | "
                         f"{row['count']} | {row['stride']} | {widths} | {span['length']} | {base}{cell(row['meaning'])} |")
             ranges.append(span)
@@ -613,11 +687,19 @@ def compile_notes(paths, images, *, reviews=None):
         "The local ROM verifies the instructions and pointer values. Field names and branch meanings are "
         "reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.", "",
         "For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and "
-        "`meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record "
+        "`meaning`. A single `use` names a reviewed indexed read, a fixed absolute read or a checked MVN. "
+        "For a fixed absolute operand, provide the observed two-digit `dbr` at that instruction, "
+        "set `count` to one and use the decoded byte width as `stride`. Omit `firstIndex`. "
+        "The loader checks this declaration against the exact bank in `at`. It does not infer DBR "
+        "across calls or bank changes. Cite the independent evidence for that bank. For a record "
         "read in several pieces, list `uses` in field order. Their indexed operands must cover one "
         "complete stride without gaps or overlaps, using the same index register and index width. "
         "An optional `firstIndex` is a byte displacement for indexed reads. The operand remains "
         "`at` and the verified span begins at `at + firstIndex`. "
+        "When all fields share one absolute operand indexed by Y, add `advanceThrough` with the "
+        "address of the last INY. The checker walks the decoded body from the first LDA, checks "
+        "accumulator widths and requires one increment per consumed byte, including the last field. "
+        "This form requires a straight path with no call, jump or index wrap. "
         "Document the data bank and index bounds separately. The operand checks alone cannot prove "
         "all iterations run.", "",
         "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "

@@ -1,6 +1,6 @@
 # X1 — Spark Mandrill running punch, stationary fallback and impact gates
 
-X1 USA v1.0, $88:A068 at headerless file offset $042068. Type 3 actor $31 enters combat action offset $04 through $88:9D78 and the $88:9E30 table word. The shared $88:A059 dispatch reaches the four substates here. The fifth, recovery at $88:A15E, and the outer post-action damage interrupts remain in x1-spark-mandrill. Execute in byte A and byte indices with D at the boss record ($0E68 in the tests), DBR=$86. The paired stage 06 probes use the real event 94 entrance and map, a fixed camera and player invulnerability. They follow the actor through the first choice request, independently of defeat.
+X1 USA v1.0, $88:A068 at headerless file offset $042068. Type 3 actor $31 enters combat action offset $04 through $88:9D78 and the $88:9E30 table word. The shared $88:A059 dispatch reaches the four substates here. The fifth, recovery at $88:A15E, and the outer post-action damage interrupts remain in x1-spark-mandrill. Execute in byte A and byte indices with D at the boss record ($0E68 in the tests), DBR=$86. The paired stage 06 probes use the real event 94 entrance and map, a fixed camera and player invulnerability. They follow the actor through the first choice request, independently of defeat. The temporary pointer and the actual geometry start five bytes apart. Direct observation of the side and floor operands corrects the earlier interpretation of the literal at $88:A0DD. See native_mandrill_dash for the measured wall timing in both directions.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -47,7 +47,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:A130` | `EA 8E 84` | encoded | `84:8EEA` | `88:A12F` | Advance the current animation. |
 | `88:A13E` | `07 8F 84` | encoded | `84:8F07` | `88:A13D` | Start sequence zero. |
 | `88:A15A` | `08 A0 84` | encoded | `84:A008` | `88:A159` | Write $20 to $0C2D and select player state $36, substate zero. |
-| `88:A0DD` | `D1 CF` | `86` | `86:CFD1` | `88:A0DC` | Terrain center left offset -29, vertical offset -28, horizontal and vertical half extents 12 and 15. The X offset mirrors with facing. |
+| `88:A0DD` | `D1 CF` | `86` | `86:CFD1` | `88:A0DC` | The absolute Y operands read +5..9 at $86:CFD6..CFDA, file $034FD6..034FDA. Center (−24,−4), half-extents (24,7), corner inset 3. The three possible wall Y offsets are −4, −8 and 0. Bit 6 of +$11 mirrors the horizontal center. |
 | `88:A102` | `D6 CF` | `86` | `86:CFD6` | `88:A101` | Fist center left offset -24, vertical offset -4. Half extents 24 and 7. A right-facing test mirrors the center. |
 | `88:A125` | `D6 CF` | `86` | `86:CFD6` | `88:A124` | Fist center left offset -24, vertical offset -4. Half extents 24 and 7. A right-facing test mirrors the center. |
 
@@ -147,11 +147,11 @@ Substate 2. Advance first. A negative marker permits a four-pixel stride.
 88:A0D6   8   8   JSL $82823E       ; Add the velocity to the 24-bit horizontal coordinate.
 88:A0DA   8   8   REP #$20          ; Use a word for the temporary terrain descriptor.
 88:A0DC  16   8   LDA #$CFD1
-88:A0DF  16   8   STA $20           ; Install $86:CFD1 before the terrain pass.
+88:A0DF  16   8   STA $20           ; M16. Install $CFD1 at +$20. It is a base pointer. The terrain fields begin at +5 within this record.
 88:A0E1  16   8   SEP #$20
-88:A0E3   8   8   JSL $8491BE       ; Resolve terrain including side correction.
+88:A0E3   8   8   JSL $8491BE       ; $84:91BE selects D=0 and X=the caller slot. With DBR $86, M8/X16 and Y=$CFD1, $84:92BB reads $86:CFD6. The mirrored horizontal center and width give side offset −48 or +48. The primary Y offset is −4.
 88:A0E7   8   8   LDA $2B
-88:A0E9   8   8   AND #$03          ; Only low contact bits 0 and 1 indicate a wall.
+88:A0E9   8   8   AND #$03          ; Only low contact bits 0 and 1 indicate a wall. The real leftward dash sets bit 1 on visit 470. X changes from 7488 to 7484 and back before this mask.
 88:A0EB   8   8   BEQ $88:A0FF      ; No wall skips the impact setup.
 88:A0ED   8   8   LDA #$0B
 88:A0EF   8   8   JSL $848F07       ; Select impact sequence $0B.
@@ -170,7 +170,7 @@ Moving punch contact, before the outer body test.
 ; Source    M   X   Instruction       Interpretation
 88:A0FF   8   8   REP #$20
 88:A101  16   8   LDA #$CFD6
-88:A104  16   8   STA $20           ; Replace the terrain descriptor with $86:CFD6.
+88:A104  16   8   STA $20           ; Replace the descriptor base with $86:CFD6. The first four bytes shared with the terrain shape are now the fist rectangle. Its fifth byte matters only in the preceding terrain pass here.
 88:A106  16   8   SEP #$20
 88:A108   8   8   JSL $849B03       ; Submit the fist. The outer action caller will restore a pose-specific body descriptor.
 88:A10C   8   8   RTS
@@ -249,9 +249,16 @@ Only non-final impact visits can request a 32-visit player state.
 - `XSharp.Tests/X1SparkMandrillControlTests.cs`
 - `XSharpShared/Engine/Players/X2/X2BusterControl.cs`
 - `tools/parity/test_x1_mandrill_rush.py`
+- `tools/parity/test_x1_mandrill_shape.py`
+- `tools/parity/native_mandrill_dash.py`
+- `XSharp.Tests/X1MandrillAtlasTests.cs`
+- `XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs`
 
 ## Open questions
 
 - Regression case. Visit 430 at (7632,930) with player X=7576 accepts all three samples. The first movement is visit 434. Visit 469 ends at X=7488, then visit 470 attempts one more stride and resolves the side hit at the same X. Shake starts at 470, recovery at 500, and the next choice at 532. A tie at X=7632 faces the other way and fails the first probe. This version stays in place with impact at 460, recovery at 490 and choice at 522.
 - The isolated fist test with player descriptor $A552 and boss (128,128) accepts player X within 30 pixels of 104 or 152 depending on facing and Y within 21 of 125, both inclusive. Tests stop at the hit branch before damage. They do not establish every potential victim or the result of simultaneous body and weapon contacts.
 - SparkMandrillControl tests the same raw thresholds and distinguishes marker sign from nonzero. MandrillContact provides the same mirrored rectangles and the managed Intersects predicate includes both edges. The engine samples all three materials up front and additionally requires CanBeCapturedBy and TryCapture for stagger. No independent runtime result for occupied capture ownership or repeated player requests is inferred.
+- The previous annotation read the five bytes at the literal base, as does X1MandrillAtlasTests.ContactAndWeaponRowsMatchTheSource. MandrillContact.Collider(DashRun) returns (−29,−28,12,15,0). The original Y-indexed loads select (−24,−4,24,7,3) instead. The two first side samples on visit 434 are (7580,926) in the native path and (7587,902) in the .NET path.
+- The original entrance with fixed target X 7576 hits the left wall at visit 470, X 7488. The .NET controller and production terrain methods reach X 7481 on visit 471. A relocated rightward control from X 7504 toward 7560 hits at 461 and X 7615, against 463 and X 7622 in .NET. The stationary tie remains at X 7632 and starts the shake on 460 in both cases.
+- Substituting only the five observed fields in the isolated Resolve call aligns all 147 recorded controller visits across these three cases. Both sides retain the original action and animation logic. The .NET fixture supplies the first dash state, target X and the 85 checked map cells. Neither setup tests the full room scheduler, damage or final camera display.

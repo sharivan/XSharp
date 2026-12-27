@@ -1,6 +1,6 @@
 # X3 — Body armor damage, chip requests and the barrier effect
 
-Static review of the revision pinned by romlab and the X3 armor fixture. The contact path filters incoming +$26 to $01..$7F, credits eligible Hyper energy from the raw value, then calls the same protection helper as the player damage path at $04:D08C. Only X with body armor halves damage, rounding down. A complete normal pair in $1FFF takes one more point off and clears its request. A complete enhanced pair takes two off and leaves the flags intact. Any other combination only requests protection, and the adjusted damage has a minimum of one. Recovery can allocate a new effect or clear request bits on a duplicate, independently of the remaining effect lifetime. Preserve this distinction in XSharp. The contact caller enters the helper with M8/X16 and the alternate caller with M8/X8. No instruction in the shared helper depends on index width. Absolute low RAM accesses assume the game's normal WRAM mirror.
+Static review and bounded CPU tests of the revision pinned by romlab and the X3 armor fixture. The contact path filters incoming +$26 to $01..$7F, credits eligible Hyper energy from the raw value, then calls the same protection helper as the player damage path at $04:D08C. Only X with body armor halves damage, rounding down. A complete normal pair in $1FFF takes one more point off and clears its request. A complete enhanced pair takes two off and leaves the flags intact. Any other combination only requests protection, and the adjusted damage has a minimum of one. Recovery can allocate a new effect or clear request bits on a duplicate, independently of the remaining effect lifetime. Preserve this distinction in XSharp. The contact caller enters the helper with M8/X16 and the alternate caller with M8/X8. No instruction in the shared helper depends on index width. Absolute low RAM accesses assume the game's normal WRAM mirror. The barrier follows the weapon pass. $00:D98F (file $00598F) admits the early pair with $1F35 zero. $00:D9D8 ($0059D8) admits the late pair with it nonzero. The first charged Frost Shield visit increments that byte in the early pair. At this transition $00:DC06 ($005C06) visits the same barrier twice within one actor update. The observed timer and flicker changes are per controller visit.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -26,7 +26,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Absolute low WRAM | $0A7D | 1 | Bit 7 is cleared on both contact HP outcomes and on alternate depletion. | `04:CE12`, `04:CE21`, `04:D0A9` |
 | Player direct page ($09D8) | +$0F | 1 | Sign marker tested before recovery callbacks and cleared after one alternate transition. | `04:868D`, `04:86CB`, `04:876D` |
 | Player direct page ($09D8) | +$6B | 1 | Timer loaded with $3C after either reviewed recovery call in the $04:86xx handler. | `04:8696`, `04:86C9` |
-| Small effect direct page ($0B48 + $20 * slot) | +$00 | 1 | Status. The pool checks this byte and +$01 together for zero, then allocation decrements +$00 to $FF. A negative byte selects the type dispatch. | `02:D878`, `04:8826`, `00:DC2B`, `02:D92A` |
+| Small effect direct page ($0B48 + $20 * slot) | +$00 | 1 | Status. The pool checks this byte and +$01 together for zero, then allocation decrements +$00 to $FF. A negative byte selects the type dispatch. Normal scan accepts any nonzero status. The gated path still dispatches $FF, but a positive status can only resubmit. | `02:D878`, `04:8826`, `00:DC2B`, `02:D92A`, `00:DC0E` |
 | Small effect direct page ($0B48 + $20 * slot) | +$01 | 1 | Initialization latch. Nonzero bypasses setup until the release routine clears the status word. | `01:8671`, `01:8675`, `02:D92A` |
 | Small effect direct page ($0B48 + $20 * slot) | +$02 | 1 | Byte offset into the handler table, $00 for formation, $02 normal, $04 enhanced. | `01:8677`, `01:86C5`, `01:86DB`, `01:86DD`, `01:86E9`, `02:D92C` |
 | Small effect direct page ($0B48 + $20 * slot) | +$05 | 2 | Integer X copied from $09DD before animation advance. | `01:872E`, `01:8731` |
@@ -36,8 +36,13 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Small effect direct page ($0B48 + $20 * slot) | +$10 | 1 | Previous animation byte used to avoid queuing the same value twice. | `01:86A3`, `01:8744`, `01:8746` |
 | Small effect direct page ($0B48 + $20 * slot) | +$16 | 1 | Animation family $65, common to formation and both active variants. | `01:8699` |
 | Small effect direct page ($0B48 + $20 * slot) | +$17 | 1 | Bit 7 gates the comparison against the previous animation byte. | `01:873E` |
-| Small effect direct page ($0B48 + $20 * slot) | +$1A | 2 | Lifetime of $012C (300) active phase updates. Formation and its transition update do not decrement this word. Decrement to zero removes the slot before display. | `01:8693`, `01:86FA`, `01:8719` |
+| Small effect direct page ($0B48 + $20 * slot) | +$1A | 2 | Lifetime of $012C (300) active phase updates. Formation and its transition update do not decrement this word. Decrement to zero removes the slot before display. Counts visits, including an extra late pass on the first charged Frost Shield update. | `01:8693`, `01:86FA`, `01:8719` |
 | Small effect direct page ($0B48 + $20 * slot) | +$1C | 1 | Intermittent display counter. Starts at three and reloads to three after each active-phase submission. | `01:8683`, `01:870A`, `01:8711` |
+| WRAM mirror | $1F25 | 1 | Weapon/auxiliary mode. Gated scans for nonzero, independently reread before each walker. | `00:D997`, `00:D9A4`, `00:D9DD`, `00:D9EA` |
+| WRAM mirror | $1F35 | 1 | Ordering counter. Zero selects early and nonzero selects late. The tests are separated in time. | `00:D992`, `00:D9D8`, `01:BAEA`, `01:BD3C` |
+| WRAM mirror | $0A55 | 1 | Arm occupancy. The charged Frost Shield changes this even when its order count is about to change separately. | `01:BAE7`, `01:BD39` |
+| WRAM mirror | $0A0D | 1 | Shot count decremented on retirement. | `01:BD36` |
+| Small effect direct page ($0B48 + $20 * slot) | +$0E | 1 | Bit 7 records submission eligibility. Full dispatch clears only that bit before the controller. A gated positive record with the previous bit set goes through camera tests without the phase clock. | `00:DC36`, `00:DC50` |
 
 ## Pointers
 
@@ -64,6 +69,28 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `01:8729` | `28 D9 02` | encoded | `02:D928` | `01:8728` | Tail transfer for slot cleanup. |
 | `01:86F5` | `36 D6 02` | encoded | `02:D636` | `01:86F4` | Formation display submission. |
 | `01:8714` | `36 D6 02` | encoded | `02:D636` | `01:8713` | Intermittent active display submission. |
+| `00:D98C` | `00 80 04` | encoded | `04:8000` | `00:D98B` | Player logic. |
+| `00:D99D` | `C1 DB` | `00` | `00:DBC1` | `00:D99C` | Early gated weapons. |
+| `00:D9A2` | `9F DB` | `00` | `00:DB9F` | `00:D9A1` | Early weapons. |
+| `00:D9AA` | `23 DC` | `00` | `00:DC23` | `00:D9A9` | Early gated auxiliary records. |
+| `00:D9AF` | `06 DC` | `00` | `00:DC06` | `00:D9AE` | Early auxiliary records. |
+| `00:D9E3` | `C1 DB` | `00` | `00:DBC1` | `00:D9E2` | Late gated weapons. |
+| `00:D9E8` | `9F DB` | `00` | `00:DB9F` | `00:D9E7` | Late weapons. |
+| `00:D9F0` | `23 DC` | `00` | `00:DC23` | `00:D9EF` | Late gated auxiliary records. |
+| `00:D9F5` | `06 DC` | `00` | `00:DC06` | `00:D9F4` | Late auxiliary records. |
+| `00:DC13` | `4C DC` | `00` | `00:DC4C` | `00:DC12` | Current auxiliary ID. |
+| `01:BD40` | `33 D9 02` | encoded | `02:D933` | `01:BD3F` | Clear weapon. |
+| `00:DC3B` | `36 D6 02` | encoded | `02:D636` | `00:DC3A` | Gated re-presentation of a positive record. |
+| `00:F8A4` | `BA F8` | `00` | `00:F8BA` | `00:DC56` | Index 0, verified up to the call into $01:83A0. The selector alone does not establish a live auxiliary producer. |
+| `00:F8A6` | `BF F8` | `00` | `00:F8BF` | `00:DC56` | Index 1, verified up to the call into $01:84C1. The selector alone does not establish a live auxiliary producer. |
+| `00:F8A8` | `C4 F8` | `00` | `00:F8C4` | `00:DC56` | Index 2, verified up to the call into $01:85FC. The selector alone does not establish a live auxiliary producer. |
+| `00:F8AA` | `C4 F8` | `00` | `00:F8C4` | `00:DC56` | Index 3, verified up to the call into $01:85FC. The selector alone does not establish a live auxiliary producer. |
+| `00:F8AE` | `CE F8` | `00` | `00:F8CE` | `00:DC56` | Index 5, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer. |
+| `00:F8B0` | `CE F8` | `00` | `00:F8CE` | `00:DC56` | Index 6, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer. |
+| `00:F8B2` | `CE F8` | `00` | `00:F8CE` | `00:DC56` | Index 7, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer. |
+| `00:F8B4` | `D3 F8` | `00` | `00:F8D3` | `00:DC56` | Index 8, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer. |
+| `00:F8B6` | `D3 F8` | `00` | `00:F8D3` | `00:DC56` | Index 9, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer. |
+| `00:F8B8` | `D3 F8` | `00` | `00:F8D3` | `00:DC56` | Index 10, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer. |
 
 ## Annotated 65C816 instructions
 
@@ -609,7 +636,7 @@ Normal active phase and shared intermittent display.
 01:8703   8   8   BIT #$80
 01:8705   8   8   BEQ $01:8721      ; A consumed normal request also expires it. Enhanced phase bypasses this test.
 01:8707   8   8   JSR $872C         ; Follow the player and advance animation even when the effect will not be submitted.
-01:870A   8   8   DEC $1C           ; Count down one active update.
+01:870A   8   8   DEC $1C           ; Count down one active controller visit. There can be two per actor update.
 01:870C   8   8   BEQ $01:870F      ; Submit only when the display counter reaches zero.
 01:870E   8   8   RTL               ; Return without display.
 ```
@@ -692,6 +719,125 @@ Effect release resets the two-byte free test while leaving the prior timer stora
 02:D932   8   8   RTL
 ```
 
+### 00:D98B
+
+Player update and possible early gated weapon scan.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D98B   8   8   JSL $048000       ; DBR $06, M8/X8 in these controls. On the last supplied hurt update X recovers and requests the effect before any actor scan.
+00:D98F   8   8   STZ $0A04         ; Clear the player byte at +$2C.
+00:D992   8   8   LDA $1F35         ; First read of the order counter.
+00:D995   8   8   BNE $00:D9B1      ; A nonzero value bypasses both early pools, regardless of sign.
+00:D997   8   8   LDA $1F25         ; Choose gated weapons for any nonzero value.
+00:D99A   8   8   BEQ $00:D9A1
+00:D99C   8   8   JSR $DBC1         ; Nine weapon slots from $10D8 through $12D8.
+00:D99F   8   8   BRA $00:D9A4      ; Re-read the scan gate after the weapons.
+```
+
+### 00:D9A1
+
+Early normal weapon scan and independent auxiliary gate.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D9A1   8   8   JSR $DB9F         ; A charged Frost Shield can change $1F35 at $01:BAEA before this call returns.
+00:D9A4   8   8   LDA $1F25         ; Recheck $1F25 only. No second $1F35 test yet.
+00:D9A7   8   8   BEQ $00:D9AE
+00:D9A9   8   8   JSR $DC23         ; Gated auxiliary pass still accepts the negative barrier header.
+00:D9AC   8   8   BRA $00:D9B1      ; Continue with the projectile pool.
+```
+
+### 00:D9AE
+
+Early normal auxiliary call and intervening work.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D9AE   8   8   JSR $DC06         ; On the first charged release this runs with $1F35 already one.
+00:D9B1   8   8   LDA $1F26         ; Default gates visit $DC59, $DAA0 and $DCC0 in order before the second test at $D9D8.
+```
+
+### 00:D9D8
+
+Late pair admitted from a fresh read, not the earlier branch result.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D9D8   8   8   LDA $1F35         ; On first release the zero-to-one change admits both passes. The next two updates admit only this pair.
+00:D9DB   8   8   BEQ $00:D9F7      ; Zero goes directly to $D9F7.
+00:D9DD   8   8   LDA $1F25         ; Read the gate before the late weapon pass.
+00:D9E0   8   8   BEQ $00:D9E7
+00:D9E2   8   8   JSR $DBC1         ; Use the alternate weapon walker.
+00:D9E5   8   8   BRA $00:D9EA      ; Join the gate for the last auxiliary pass.
+```
+
+### 00:D9E7
+
+The final auxiliary test is independent of any weapon retirement.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D9E7   8   8   JSR $DB9F         ; A last Frost Shield retiring via $01:BD3C can change $1F35 back to zero here.
+00:D9EA   8   8   LDA $1F25         ; Only $1F25 is read again.
+00:D9ED   8   8   BEQ $00:D9F4
+00:D9EF   8   8   JSR $DC23         ; Gated auxiliary scan.
+00:D9F2   8   8   BRA $00:D9F7      ; Continue to the collision gate.
+```
+
+### 00:D9F4
+
+Late normal auxiliary call.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:D9F4   8   8   JSR $DC06         ; Use the same actor records and current state. There is no per-frame barrier lock.
+```
+
+### 00:DC06
+
+Normal auxiliary scan as observed from program bank $00. The $80 mirror is in x3-pool-f8a4-00.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:DC06   8   8   REP #$20          ; Word A loads $0B48 and transfers it to D. The caller does not restore the incoming D at this boundary.
+00:DC08  16   8   LDA #$0B48
+00:DC0B  16   8   TCD
+00:DC0C  16   8   SEP #$30          ; Force byte registers at every slot.
+00:DC0E   8   8   LDA $00           ; Only the low status byte selects work. The allocator tests a full word.
+00:DC10   8   8   BEQ $00:DC15
+00:DC12   8   8   JSR $DC4C         ; Dispatch each nonzero slot with D at its base.
+00:DC15   8   8   REP #$21          ; Word A, clear carry, step by $20.
+00:DC17  16   8   TDC
+00:DC18  16   8   ADC #$0020
+00:DC1B  16   8   CMP #$0CC8        ; Compare the computed next address with exclusive end $0CC8.
+00:DC1E  16   8   BCC $00:DC0B
+00:DC20  16   8   SEP #$30          ; Last slot $0CA8 remains in D. A=$0CC8, C=Z=1, N=V=0, both widths return to eight.
+00:DC22   8   8   RTS
+```
+
+### 01:BAE7
+
+First charged Frost Shield pass. This is a weapon direct page, distinct from the barrier.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:BAE7   8   8   INC $0A55         ; Increment arm occupancy.
+01:BAEA   8   8   INC $1F35         ; Increment the ordering count before the early auxiliary call.
+```
+
+### 01:BD36
+
+Control with a single retiring weapon in the late pair.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:BD36   8   8   DEC $0A0D         ; Outer $0A and nonzero inner byte select the removal edge. Decrement the shot count.
+01:BD39   8   8   DEC $0A55         ; Release one arm count.
+01:BD3C   8   8   DEC $1F35         ; A one-to-zero change does not cancel the late auxiliary call.
+01:BD3F   8   8   JML $02D933       ; Tail to the common weapon clear.
+```
+
 ## Sources
 
 - `docs/parity/player-armor-source.json`
@@ -699,9 +845,22 @@ Effect release resets the two-byte free test while leaving the prior timer stora
 - `XSharp.Tests/X3BodyBarrierTests.cs`
 - `XSharp.Tests/Fixtures/Armor/x3-body-barrier-capture.json`
 - `XSharp.Tests/Fixtures/Armor/x3-body-barrier.csv`
+- `docs/parity/native-code/x3/x3-pool-f8a4-00.md`
+- `docs/parity/native-code/x3/x3-shared-01bad9.md`
+- `docs/parity/native-code/x3/x3-shared-01befe.md`
+- `XSharp/Engine/BaseEngine.cs`
+- `XSharp/Engine/X1TransferTiming.cs`
+- `XSharp/Engine/Entities/PlayerBodyBarrier.cs`
+- `XSharp/Engine/Entities/Effects/X3BodyBarrierEffect.cs`
+- `XSharp.Tests/PlayerBodyBarrierIntegrationTests.cs`
+- `XSharp.Tests/FrostShieldIntegrationTests.cs`
 
 ## Open questions
 
 - The existing controlled fixture has 1,524 rows and matches its capture-manifest digest. Its four cases enter the slot at step 21 and leave formation at step 29 with lifetime 300. Normal consumption at step 80 was forced by clearing a request bit. Other cases expire at step 329. This evidence does not reproduce natural hit acceptance or prove damage arithmetic dynamically.
-- Both paths through the shared damage helper and pool-exhaustion handling are static findings. No new emulator run was performed. The alternate caller does not reject high-bit input here, and its attainable input range remains unverified.
+- The earlier fixture did not sample either damage caller. New standalone CPU tests exercise $04:CE3C with damage eight and with X wearing body armor, and exercise the recovery path and both pass orders. They supply action $0E/00 instead of running a contact. The alternate caller does not reject high-bit input here. Its attainable input range remains unverified.
 - The reviewed recovery sites do not establish every possible caller or the meaning of all player transition flags. Unknown low bits of $1FFF are outside the barrier model. Display submission is distinct from proving final pixels or visibility.
+- Regression. test_x3_secondary_scan.py uses X3/01 flat terrain, $1FD1=6, $1FD7=0 or $40, damage eight and supplied hurt action $0E/00. The real recovery calls $04:87FA on update 21 and allocates $0B48 before the early scan. Relative t0 starts formation there, t8 selects phase 2 or 4, and t9 reaches lifetime 299 with flicker 2. Supplying charged release at t10, with the first or last weapon slot free, reaches 297 with flicker 3 and +$0E bit 7 set. No request and all nine slots reserved both give 298 with flicker 1 and bit 7 clear. The reservation controls set only high header bytes. Starting the same release at synthetic lifetime two clears the slot and flags inside the second pass.
+- Held control. Supply only mapped Shot held with no new edge on t1..147, then release at t148. Charge reaches counter 146 and phase eight. In both armor variants the weapon enters $10D8 and the barrier drops from 161 through 160 to 159 in this single update. This excludes a supplied charged request as a prerequisite. The player, foreground, charged weapon selection and damage setup remain controlled. No controller mapper, scene timing or final pixels are claimed.
+- The two bank aliases resolve all eleven tested indices to the same long callees with M8/X8, X=A low=twice the ID, C=N=0, Z set for zero, V unchanged. Synthetic positive gated records with previous submission pass for relative X from -32 through 287 and Y from -32 through 255. The next pixel on each side clears +$0E. Prior bit 7 clear skips the camera call.
+- XSharp comparison at 62966228. The real X3BodyBarrierEffect advances on spawn and on later Think calls. BaseEngine.AdvanceEntityControllers and DispatchRemainingActors visit it once even when the new charged weapon requests the late pass. In controlled tests with the actual effect, weapon and controller scheduler, the first differing lifetime is 298 versus native 297 on t10, or 160 versus 159 on held release t148. The no-request and full-weapon controls agree. This does not compare renderer output, complete input mapping, or the managed limit for auxiliary effects.

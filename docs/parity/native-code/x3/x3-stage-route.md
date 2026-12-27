@@ -1,6 +1,6 @@
 # X3 — Stage completion, Stage Select confirmation and the next stage
 
-Static review of X3 USA header revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The stage-clear actor can open Stage Select, mark a weapon or set final progress. The later completion dispatcher handles the two-weapon and eight-weapon milestones before returning to main mode zero. The selection cursor is a nine-byte record offset, independent of the selected stage and its progression variant. Main mode handling uses byte registers and direct page zero. The selector temporarily installs $1E58. Reset code at $00:8038 loads DBR $06, consistent with the checked record bytes. The intervening screen accepts $00A9 masked by $D0 or $00A8 masked by $C0. Stage Select instead tests $00AD masked by $D0 before direction. Its all-eight zero-latch branch commits a map endpoint without selecting a stage. Map initialization can already set the latch before input, so a mandatory second confirmation cannot be inferred. Once a stage is committed, the exit requires one setup dispatch, sixteen alternating dispatches and thirty divider visits. The handoff then uses mode two to choose optional entry or direct preparation before mode four.
+Control flow review and bounded CPU tests on X3 USA header revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The stage-clear actor can open Stage Select, mark a weapon or set final progress. The later completion dispatcher handles the two-weapon and eight-weapon milestones before returning to main mode zero. The selection cursor is a nine-byte record offset, independent of the selected stage and its progression variant. Main mode handling uses byte registers and direct page zero. The selector temporarily installs $1E58. Reset code at $00:8038 loads DBR $06, consistent with the checked record bytes. The intervening screen accepts $00A9 masked by $D0 or $00A8 masked by $C0. Stage Select instead tests $00AD masked by $D0 before direction. Its all-eight zero-latch branch commits a map endpoint without selecting a stage. Map initialization can already set the latch before input, so a mandatory second confirmation cannot be inferred. Once a stage is committed, the exit requires one setup dispatch, sixteen alternating dispatches and thirty divider visits. The handoff then uses mode two to choose optional entry or direct preparation before mode four. The Stage Select setup at $00:C236 (file $004236) also produces both retained source intervals used by the optional stage 6 presentation. This is a statement about the measured access order for the reviewed menu path.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -41,6 +41,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Data bank $06 | $9C04 | 9 | Ten consecutive records. Four little-endian words hold primary X, primary Y, secondary X and secondary Y. The ninth byte gives 1, 2, $80, 3, 4 on the top row and 5, 6, $FF, 7, 8 on the lower row. | `03:80F6`, `03:80FB`, `03:8145`, `03:814A`, `03:813C`, `00:C4AF` |
 | Data bank $06 | $891D | 1 | Eligibility byte indexed by the selected stage. The fifteen checked entries cover IDs zero through $0E. Only IDs one to eight have value one. | `00:9A5D` |
 | Data bank $06 | $892C | 1 | Stage mask lookup indexed by stage ID. IDs one through eight use $02, $40, $20, $01, $04, $08, $80 and $10 respectively. | `00:9A68` |
+| Low WRAM | $00B5 | 2 | The full-inventory setup writes the word $0100. A lower count leaves both bytes intact at this decision. | `00:C25D` |
 
 ## Pointers
 
@@ -133,6 +134,30 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `00:BEDE` | `07 DB` | `00` | `00:DB07` | `00:BEDD` | Secondary record pass. |
 | `00:9A9E` | `41 88` | `00` | `00:8841` | `00:9A9D` | Clear work records before stage setup. |
 | `00:9ACB` | `7A B4` | `00` | `00:B47A` | `00:9ACA` | Request group based on adjusted stage ID. |
+| `00:C269` | `7A B4` | `00` | `00:B47A` | `00:C268` | Run the stage directory reader. |
+| `00:C26C` | `62 81` | `00` | `00:8162` | `00:C26B` | Release the task between groups. |
+| `00:C271` | `7A B4` | `00` | `00:B47A` | `00:C270` | Run the stage directory reader. |
+| `00:C274` | `62 81` | `00` | `00:8162` | `00:C273` | Release the task between groups. |
+| `00:C279` | `7A B4` | `00` | `00:B47A` | `00:C278` | Run the stage directory reader. |
+| `00:C27C` | `62 81` | `00` | `00:8162` | `00:C27B` | Release the task between groups. |
+| `00:C281` | `7A B4` | `00` | `00:B47A` | `00:C280` | Run the stage directory reader. |
+| `00:C284` | `62 81` | `00` | `00:8162` | `00:C283` | Release the task between groups. |
+| `00:C290` | `4A 80 01` | encoded | `01:804A` | `00:C28F` | Use the palette entry with the supplied X destination. |
+| `00:C297` | `5B 80 01` | encoded | `01:805B` | `00:C296` | Use the auxiliary palette entry. |
+| `00:C2A1` | `4A 80 01` | encoded | `01:804A` | `00:C2A0` | Use the palette entry with the supplied X destination. |
+| `00:C2AB` | `4A 80 01` | encoded | `01:804A` | `00:C2AA` | Use the palette entry with the supplied X destination. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:9C0D` | `031C0D` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 9. Position words at cursor byte offset $09. The selected-stage byte lies beyond this span. |
+| `06:9C3A` | `031C3A` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 54. Position words at cursor byte offset $36. The selected-stage byte lies beyond this span. |
+| `06:9C43` | `031C43` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 63. Position words at cursor byte offset $3F. The selected-stage byte lies beyond this span. |
+| `06:9C42` | `031C42` | `00:C4AF` | 1 | 1 | 1 | 1 | Operand `06:9C0C`, first byte index 54. Record selector for stage six. |
+| `06:9C4B` | `031C4B` | `00:C4AF` | 1 | 1 | 1 | 1 | Operand `06:9C0C`, first byte index 63. Record selector for the lower center. |
 
 ## Annotated 65C816 instructions
 
@@ -824,6 +849,59 @@ First count under direct page zero.
 00:C252   8   8   LDA $2C
 00:C254   8   8   CMP #$08
 00:C256   8   8   BCC $00:C266      ; Choose a setup branch based on the temporary count. The selector counts again later.
+```
+
+### 00:C258
+
+Use the alternate group for eight owned weapons.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:C258   8   8   REP #$20          ; Carry was set at $00:C254. Widen A only. The real count from $03:8063 is at most eight.
+00:C25A  16   8   LDA #$0100
+00:C25D  16   8   STA $00B5         ; Store $0100 at absolute $00B5, spanning both bytes even though Y will remain 8-bit.
+00:C260  16   8   SEP #$20          ; Restore byte A.
+00:C262   8   8   LDY #$E0          ; Directory displacement $E0, not the resource number.
+00:C264   8   8   BRA $00:C268      ; Bypass the default selector without waiting.
+```
+
+### 00:C266
+
+Choose the default otherwise. Both paths load the same three subsequent groups.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:C266   8   8   LDY #$40          ; Carry clear at the earlier comparison. Leave the $00B5 word alone and take displacement $40.
+00:C268   8   8   JSR $B47A         ; Y=$40 gives $06:F403 to $06:F52F and $3E. Y=$E0 gives $06:F4A3 to $06:F72C and $C4.
+00:C26B   8   8   JSR $8162         ; Yield after this group. Each call to the loader may itself yield before returning.
+00:C26E   8   8   LDY #$00          ; Zero is a directory index here, selecting $06:F4A5 and resource $0A.
+00:C270   8   8   JSR $B47A
+00:C273   8   8   JSR $8162
+00:C276   8   8   LDY #$20          ; $06:F3E3 to $06:F505 and resource $0F.
+00:C278   8   8   JSR $B47A
+00:C27B   8   8   JSR $8162
+00:C27E   8   8   LDY #$7A          ; $06:F43D to $06:F605 and resource $5B.
+00:C280   8   8   JSR $B47A
+00:C283   8   8   JSR $8162         ; The next PLD at $00:C286 restores the selector record page.
+```
+
+### 00:C289
+
+Use word indices for the four ordered palette requests.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:C289   8  16   LDX #$0020        ; After PLD and REP at $00:C286 enter with D=$1E58, M=8, X=16 and DBR=$06.
+00:C28C   8  16   LDY #$001C        ; X=$20, Y=$1C. The table at $06:819C points to $06:8385.
+00:C28F   8  16   JSL $01804A       ; $01:804A takes the low X byte and doubles it for the destination index.
+00:C293   8  16   LDY #$0018        ; Y=$18 uses $06:8198 to $06:83C6.
+00:C296   8  16   JSL $01805B       ; $01:805B supplies a zero destination, independent of X left by the previous call.
+00:C29A   8  16   LDX #$0040        ; Reestablish X=$40.
+00:C29D   8  16   LDY #$00F6        ; Y=$F6 uses $06:8276 to $06:8592.
+00:C2A0   8  16   JSL $01804A
+00:C2A4   8  16   LDX #$0060        ; Reestablish X=$60.
+00:C2A7   8  16   LDY #$0002        ; Y=2 uses $06:8182 to $06:838F.
+00:C2AA   8  16   JSL $01804A       ; The following SEP narrows the indices before the later ownership count in the selector record.
 ```
 
 ### 00:C2C7
@@ -2051,10 +2129,20 @@ Prepare the selected stage and enter main mode four.
 - `XSharp.Tests/NativeStageExitTests.cs`
 - `XSharp/Engine/Games/GameManager.cs`
 - `docs/parity/native-code/x3/x3-doppler-route.md`
+- `docs/parity/native-code/x3/x3-shared-03807d.md`
+- `docs/parity/native-code/x3/x3-service-00b1dc.md`
+- `docs/parity/native-code/x3/x3-resource-worker.md`
+- `docs/parity/native-code/x3/x3-boot-scheduler.md`
+- `docs/parity/native-code/x3/x3-actor-69.md`
 
 ## Open questions
 
-- Static control flow only. No emulator timing or XSharp runtime comparison. Object creation conditions, the intervening player rise and all alternate scene branches were not traced here. The increment of $1F36 alone does not guarantee that bit 7 becomes set.
+- The arrival at Stage Select and the earlier stage clear remain static in this review. No emulator timing or XSharp runtime comparison. Object creation conditions, the intervening player rise and all alternate scene branches were not traced here. The increment of $1F36 alone does not guarantee that bit 7 becomes set.
 - All counts refer to visits to a state under uninterrupted dispatch. The 47 exit visits and the optional 341 phase-six visits do not establish video-frame counts. The source and repeat behavior of $00AD and the reachability of every zero-latch case are unverified.
 - The X3 permutation in NativeStageExitRules matches the one-based slots derived from both ownership tables. CampaignGameManager.CompleteStage records a completed level, while OnNativePauseMenuExit loads a configured selection level. Those methods alone do not establish equivalence to the ROM selector, optional sequences or timers.
-- Only the gate and final step of the optional stage-entry sequence are covered. The setup branches between $00:C256 and $00:C2C7, display resource contents, scene scripts and all interrupt interactions remain outside this static review.
+- The optional presentation has separate reviews in x3-actor-69 and x3-shared-00bf32. These tests start in the menu mode with admission supplied. They do not establish a path through every preceding screen or model physical display timing and interrupts.
+- Regression. test_x3_select_history.py starts the main task at $00:9987 with $D0=2, $D1=0, $1FD3=1, D=0 and DBR=$06. This selects the menu without simulating the earlier clear. Supply one scheduler grant g at each $00:8106, run the copied transfer list consumers between grants, omit decompression interruptions, supply CX4 port storage and intercept $00:83D5/$00:84CA. These are counts within the CPU model. $00AD edges are supplied at $00:C44A after cursor, map and dependent updates. $00A9 is supplied separately at the later skip check.
+- With no weapons and saved cursor zero, the six groups begin at g2,4,6,8,10,12. Y=$2E,$72,$40,$00,$20,$7A gives $37,$61,$3E,$0A,$0F,$5B. At g6 D=0 and $002C holds the count. The $00:C256 decision leaves $00B5 alone below eight, or installs $0100 and selects Y=$E0 at eight. A separate count test supplies the opposite value in $1E84. At g14 D=$1E58 for the four palette calls with Y=$001C,$0018,$00F6,$0002. The later $03:8063 count now updates $1E84.
+- Using $00AD=$01,$04,$10 on g48,49,50 moves the cursor from 0 to 9 to 54 and confirms stage six. The first visit of $03:80C8 initializes the cursor record. Its position reader first sees 9 at g49 and then 54 at g50, before the confirmation. The key at $06:9C42 equals 6. $1FD6 receives the offset 54. $00:C522 visits substate 0 at g51, eight pairs of 2/4 at g52..67 and thirty 6s at g68..97. The presentation load at g110 selects $0F/$05 via $00:BF6D. Inject $00A9=$10 at the first allowed post-dispatch check, g156. The stage ID is back to 6 at g188, before stage setup.
+- Source provenance. Y=$2E at $00:C244 sends $06:F3F1 to $06:F529. Resource $37 uses $06:F845 to $20:B70D for $5CE0 bytes. At g2, $00:B7AC and $00:B7EB respectively write 40 and 24 bytes in $7F:14E0..151F, and 186 and 326 in $7F:2100..22FF. SHA-256 values are checked immediately after this group and at each later use. At g116 the last $5F request uses the first 64 retained bytes. At g117 resource $D2 replaces them. At g121 the last $D2 request uses the other 512 retained bytes. Both intervals are identified by producer and access order, without choosing filler values or storing graphics.
+- Two optional --complete controls start with saved cursor 54. Supply $1FB2=$21 to exclude the separate all-eight presentation. With only the stage-six slot owned, the first confirmation at g49 still selects 6 and preparation resumes at g97. With all eight, the alternative group at g6 uses $C4. The cursor becomes 63, the map latch $1EBF already reads 1 before confirmation at g56, $06:9C4B selects the lower center and $1FAF=0 gives stage 10 at g104. A single confirmation suffices here. Both controls bypass the later presentation, leave the menu histories intact and set $1FD5=1.

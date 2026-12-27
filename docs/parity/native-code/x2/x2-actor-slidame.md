@@ -1,6 +1,6 @@
 # X2 — Slidame body ownership and the two attachment paths
 
-X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.
+X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Body $01:AD40 starts at headerless file 0x00AD40. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -105,6 +105,52 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `01:E97F` | `0D EA` | `01` | `01:EA0D` | `01:E942` | Inward travel. |
 | `01:E981` | `83 E9` | `01` | `01:E983` | `01:E942` | Breaking phase. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:BB59` | `033B59` | `01:AFE7`, `01:AFEC`, `01:AFF1`, `01:AFF6` | 16 | 4 | 1 + 1 + 1 + 1 | 64 | Sixteen drift choices. Each row holds little-endian right and upward velocities in units of 1/256 pixel. |
+| `06:BB99` | `033B99` | `01:B060` | 5 | 2 | 2 | 10 | Each variant adds its byte cursor to a directory-relative offset in DBR $06. |
+| `06:BBA3` | `033BA3` | `01:B066`, `01:B06F`, `01:B075` | 16 | 5 | 1 + 2 + 2 | 80 | Operand `06:BB99`, first byte index 10. Variant 0 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D. |
+| `06:BBF3` | `033BF3` | `01:B066` | 1 | 1 | 1 | 1 | Operand `06:BB99`, first byte index 90. Variant 0 terminator. The $FF branch skips both coordinate loads. |
+| `06:BBF4` | `033BF4` | `01:B066`, `01:B06F`, `01:B075` | 33 | 5 | 1 + 2 + 2 | 165 | Operand `06:BB99`, first byte index 91. Variant 1 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D. |
+| `06:BC99` | `033C99` | `01:B066` | 1 | 1 | 1 | 1 | Operand `06:BB99`, first byte index 256. Variant 1 terminator. The $FF branch skips both coordinate loads. |
+| `06:BC9A` | `033C9A` | `01:B066`, `01:B06F`, `01:B075` | 40 | 5 | 1 + 2 + 2 | 200 | Operand `06:BB99`, first byte index 257. Variant 2 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D. |
+| `06:BD62` | `033D62` | `01:B066` | 1 | 1 | 1 | 1 | Operand `06:BB99`, first byte index 457. Variant 2 terminator. The $FF branch skips both coordinate loads. |
+| `06:BD63` | `033D63` | `01:B066`, `01:B06F`, `01:B075` | 40 | 5 | 1 + 2 + 2 | 200 | Operand `06:BB99`, first byte index 458. Variant 3 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D. |
+| `06:BE2B` | `033E2B` | `01:B066` | 1 | 1 | 1 | 1 | Operand `06:BB99`, first byte index 658. Variant 3 terminator. The $FF branch skips both coordinate loads. |
+| `06:BE2C` | `033E2C` | `01:B066`, `01:B06F`, `01:B075` | 40 | 5 | 1 + 2 + 2 | 200 | Operand `06:BB99`, first byte index 659. Variant 4 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D. |
+| `06:BEF4` | `033EF4` | `01:B066` | 1 | 1 | 1 | 1 | Operand `06:BB99`, first byte index 859. Variant 4 terminator. The $FF branch skips both coordinate loads. |
+| `06:BEF5` | `033EF5` | `01:AE60`, `01:AE68` | 5 | 4 | 2 + 2 | 20 | Five absolute X/Y anchor pairs. Each word loses bit zero before storage. |
+| `06:BF09` | `033F09` | `01:B110` | 5 | 2 | 2 | 10 | Vertical margins V in the camera and player admission test. |
+| `06:BF1D` | `033F1D` | `01:B211` | 2 | 2 | 2 | 4 | Left and right outward X velocities in 1/256 pixel units. |
+| `06:BF21` | `033F21` | `01:B2EC`, `01:B2F1` | 2 | 2 | 1 + 1 | 4 | Return X velocities assembled from low and high bytes, +128 and -128. |
+| `06:BF25` | `033F25` | `01:B200` | 10 | 2 | 2 | 20 | Signed endpoint adjustment by body subtype then left or right. |
+| `06:BF39` | `033F39` | `01:B2A8` | 2 | 2 | 2 | 4 | Trail X offsets +8 and -6 before the side moves. |
+| `06:BF3D` | `033F3D` | `01:B3B4` | 10 | 2 | 2 | 20 | Ten list starts in byte offsets relative to $06:BF3D, ordered by body variant then left/right. |
+| `06:BF51` | `033F51` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 20. Variant 0, left count 3. |
+| `06:BF64` | `033F64` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 39. Variant 0, right count 3. |
+| `06:BF77` | `033F77` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 58. Variant 1, left count 4. |
+| `06:BF90` | `033F90` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 83. Variant 1, right count 4. |
+| `06:BFA9` | `033FA9` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 108. Variant 2, left count 5. |
+| `06:BFC8` | `033FC8` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 139. Variant 2, right count 5. |
+| `06:BFE7` | `033FE7` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 170. Variant 3, left count 5. |
+| `06:C006` | `034006` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 201. Variant 3, right count 5. |
+| `06:C025` | `034025` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 232. Variant 4, left count 5. |
+| `06:C044` | `034044` | `01:B3B9` | 1 | 1 | 1 | 1 | Operand `06:BF3D`, first byte index 263. Variant 4, right count 6. |
+| `06:BF52` | `033F52` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 3 | 6 | 1 + 1 + 2 + 2 | 18 | Operand `06:BF3D`, first byte index 21. Y advances through `01:B3FE`. Variant 0, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BF65` | `033F65` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 3 | 6 | 1 + 1 + 2 + 2 | 18 | Operand `06:BF3D`, first byte index 40. Y advances through `01:B3FE`. Variant 0, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BF78` | `033F78` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 4 | 6 | 1 + 1 + 2 + 2 | 24 | Operand `06:BF3D`, first byte index 59. Y advances through `01:B3FE`. Variant 1, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BF91` | `033F91` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 4 | 6 | 1 + 1 + 2 + 2 | 24 | Operand `06:BF3D`, first byte index 84. Y advances through `01:B3FE`. Variant 1, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BFAA` | `033FAA` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 5 | 6 | 1 + 1 + 2 + 2 | 30 | Operand `06:BF3D`, first byte index 109. Y advances through `01:B3FE`. Variant 2, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BFC9` | `033FC9` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 5 | 6 | 1 + 1 + 2 + 2 | 30 | Operand `06:BF3D`, first byte index 140. Y advances through `01:B3FE`. Variant 2, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:BFE8` | `033FE8` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 5 | 6 | 1 + 1 + 2 + 2 | 30 | Operand `06:BF3D`, first byte index 171. Y advances through `01:B3FE`. Variant 3, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:C007` | `034007` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 5 | 6 | 1 + 1 + 2 + 2 | 30 | Operand `06:BF3D`, first byte index 202. Y advances through `01:B3FE`. Variant 3, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:C026` | `034026` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 5 | 6 | 1 + 1 + 2 + 2 | 30 | Operand `06:BF3D`, first byte index 233. Y advances through `01:B3FE`. Variant 4, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+| `06:C045` | `034045` | `01:B3D6`, `01:B3DD`, `01:B3EA`, `01:B3F4` | 6 | 6 | 1 + 1 + 2 + 2 | 36 | Operand `06:BF3D`, first byte index 264. Y advances through `01:B3FE`. Variant 4, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -115,13 +161,21 @@ Body dispatch with an even phase byte.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:AD40   8   8   LDA $1F
+01:AD40   8   8   LDA $1F           ; DBR=$06 with M8/X8 at the outer type 3 scan. The test uses D=$0D18 for the body and $0D58/$0D98 for the two devices.
 01:AD42   8   8   TSB $11           ; Restore the saved flag subset.
 01:AD44   8   8   LDX $01
 01:AD46   8   8   JSR ($AE16,X)     ; The index is already a byte offset. Recheck activity after dispatch.
 01:AD49   8   8   LDA $00
 01:AD4B   8   8   BNE $01:AD4E
-01:AD4D   8   8   RTL
+```
+
+### 01:AD4D
+
+Inactive return after the entry dispatcher.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:AD4D   8  16   RTL               ; On duplicate and reservation failure $00:DB4B leaves X16. The preceding activity test at $01:AD49 can therefore run with either index width.
 ```
 
 ### 01:AE26
@@ -133,7 +187,15 @@ Reject a second body.
 01:AE26   8   8   LDA $1F5E
 01:AE29   8   8   BEQ $01:AE30      ; Only a zero stage byte reaches the claim. A duplicate takes the general slot release and never clears the existing claim.
 01:AE2B   8   8   JSL $00DB4B
-01:AE2F   8   8   RTS
+```
+
+### 01:AE2F
+
+Duplicate owner return.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:AE2F   8  16   RTS               ; $00:DB4B normalizes M8 and leaves X16 for RTS and the inactive body check.
 ```
 
 ### 01:AE30
@@ -239,8 +301,16 @@ Handle small allocation failure.
 01:AEED   8  16   SEP #$10
 01:AEEF   8   8   INC $1F5D         ; Both failures increment the transition byte, release the body and clear the claim.
 01:AEF2   8   8   JSL $00DB4B
-01:AEF6   8   8   STZ $1F5E
-01:AEF9   8   8   RTS
+```
+
+### 01:AEF6
+
+Release the failed reservation claim.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:AEF6   8  16   STZ $1F5E         ; $00:DB4B has already cleared the header and left the index width at 16 bits.
+01:AEF9   8  16   RTS
 ```
 
 ### 00:DA97
@@ -441,7 +511,7 @@ Wait continuation.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:AF38  16   8   SEP #$20
+01:AF38  16   8   SEP #$20          ; Activation can fall through with M8 after the phase store. A failed proximity test branches here with M16. Both continue with byte A.
 01:AF3A   8   8   JSL $08C673
 01:AF3E   8   8   JMP $B01B         ; Check the encounter window even on the activation tick.
 ```
@@ -556,7 +626,7 @@ Moving away.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:B002   8   8   JSL $00D813
-01:B006   8   8   BCS $01:B013      ; When carry is set, take the release signal path.
+01:B006   8   8   BCS $01:B013      ; When carry is set, take the release signal path. When the Intro camera moves to X=6143 at visit 315 the screen test parks the owner first. $01:B01B sees the wider gate only on 316. Moving the camera on 314 takes the gate immediately.
 01:B008   8   8   JSL $00D9AF
 01:B00C   8   8   JSL $08C673
 01:B010   8   8   JMP $B01B
@@ -593,9 +663,17 @@ Release the claim.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:B0AD   8   8   JSL $00DB4B
-01:B0B1   8   8   STZ $1F5E         ; Clear the stage latch after the slot release.
-01:B0B4   8   8   RTS
+01:B0AD   8   8   JSL $00DB4B       ; Release the owner record. The callee returns with M8/X16.
+```
+
+### 01:B0B1
+
+Return the stage claim after disposal.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:B0B1   8  16   STZ $1F5E         ; Clear $1F5E after the slot release. The reset request in $1F5D is still one.
+01:B0B4   8  16   RTS
 ```
 
 ### 01:ADF3
@@ -604,7 +682,7 @@ Body tail.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:ADF3   8   8   SEP #$10
+01:ADF3   8  16   SEP #$10          ; The ordinary Intro tail arrives with X16. SEP normalizes X8 for the following checks.
 01:ADF5   8   8   LDA $01
 01:ADF7   8   8   BEQ $01:AE0E
 01:ADF9   8   8   LDA $27
@@ -635,7 +713,7 @@ The side reads its own owner link.
 01:B158   8   8   LDA $39
 01:B15A   8   8   STA $11
 01:B15C   8   8   LDX $01
-01:B15E   8   8   JSR ($B1D0,X)     ; Dispatch the side phase before owner checks.
+01:B15E   8   8   JSR ($B1D0,X)     ; Dispatch the side phase before owner checks. At the visit-221 exit both sides move before starting dismantling. The two movement requests are still present when $09CC=16.
 01:B161   8   8   LDA $00
 01:B163   8   8   BEQ $01:B1CF
 01:B165   8   8   LDA $01
@@ -788,7 +866,23 @@ Small $05 handles release after dispatch.
 01:E817   8   8   LDA $1F5E
 01:E81A   8   8   CMP #$02
 01:E81C   8   8   BNE $01:E821
-01:E81E   8   8   JSR $E938         ; Test the stage signal after the state handler.
+```
+
+### 01:E81E
+
+Consume the parked owner's release signal.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:E81E   8  16   JSR $E938         ; Test the stage signal after the state handler. After following a phase-$0A parked body, this cleanup executes with X16. $01:E938 normalizes X8 before releasing the current record.
+```
+
+### 01:E821
+
+Check the attachment after cleanup.
+
+```asm
+; Source    M   X   Instruction       Interpretation
 01:E821   8   8   LDA $00
 01:E823   8   8   BEQ $01:E843
 01:E825   8   8   REP #$10
@@ -961,7 +1055,7 @@ Latch the one-time side request.
 01:E8D1   8  16   SEP #$10
 01:E8D3   8   8   LDA #$04
 01:E8D5   8   8   STA $01           ; Move to phase four before calling the enemy allocator.
-01:E8D7   8   8   JSL $00DAE5
+01:E8D7   8   8   JSL $00DAE5       ; With one free enemy slot only the first call returns a valid address. With no free enemy slots both return X=$10D8 and A=1, Z clear. Both constructor paths still run.
 ```
 
 ### 01:E8DB
@@ -970,7 +1064,7 @@ Create the left side.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:E8DB   8  16   INC $0000,X       ; Increment the returned header without testing Z here.
+01:E8DB   8  16   INC $0000,X       ; Increment the returned header without testing Z here. The increment can therefore reach the next pool. Two failures put 2 in $10D8, the last type/subtype is $06/02 and both body links equal $10D8.
 01:E8DE   8  16   LDA #$06
 01:E8E0   8  16   STA $000A,X
 01:E8E3   8  16   STZ $000B,X
@@ -1040,7 +1134,7 @@ Anchored body combines side bytes.
 01:AF88   8   8   CMP #$C0
 01:AF8A   8   8   BNE $01:AF94
 01:AF8C   8   8   LDA #$5D
-01:AF8E   8   8   JSL $00851E
+01:AF8E   8   8   JSL $00851E       ; The ID $03 fields renew both bits on consecutive visits even after movement stops. At marker 3 there are 40 calls, against eight for each other marker.
 01:AF92   8   8   STZ $1E
 01:AF94   8   8   REP #$10
 01:AF96   8  16   LDX $39
@@ -1050,7 +1144,7 @@ Anchored body combines side bytes.
 01:AFA0   8  16   SEP #$10
 01:AFA2   8   8   CMP #$04          ; Increment +$3E when the bitwise AND of both side phases equals four.
 01:AFA4   8   8   BNE $01:AFA8
-01:AFA6   8   8   INC $3E
+01:AFA6   8   8   INC $3E           ; The two phase-four devices begin with 40 each. On the standard Intro path +$3E increments from zero to 40 on t140 through t179, before the side updates. Its nonzero test opens both countdowns on t140.
 01:AFA8   8   8   REP #$10
 01:AFAA   8  16   LDX $39
 01:AFAC   8  16   LDA $0037,X
@@ -1065,7 +1159,7 @@ Anchored body combines side bytes.
 01:AFC2   8  16   LDX $3B
 01:AFC4   8  16   LDA $0037,X
 01:AFC7   8  16   AND #$FE
-01:AFC9   8  16   STA $0037,X
+01:AFC9   8  16   STA $0037,X       ; The single failed request at t138 with 17 free trail slots loses its stop bit here on t139. A second failure in the same pass would preserve both flags.
 01:AFCC   8  16   LDX $39
 01:AFCE   8  16   LDA $0001,X
 01:AFD1   8  16   LDX $3B
@@ -1076,7 +1170,7 @@ Anchored body combines side bytes.
 01:AFDC   8   8   LDA #$08
 01:AFDE   8   8   STA $01           ; Advance to phase eight and choose a departing vector.
 01:AFE0   8   8   JSL $08CB42
-01:AFE4   8   8   AND #$3C
+01:AFE4   8   8   AND #$3C          ; With the prepared seeds 0, 4, ... 60 the low RNG result selects each of the 16 four-byte drift rows exactly once.
 01:AFE6   8   8   TAX
 01:AFE7   8   8   LDA $BB59,X
 01:AFEA   8   8   STA $1A
@@ -1102,7 +1196,7 @@ Reset decision before the spawner can see the final body phase.
 01:B026   8   8   INC $1F5D
 01:B029   8   8   LDA $1B
 01:B02B   8   8   ORA $1D
-01:B02D   8   8   BNE $01:B050      ; Any nonzero high byte keeps the existing vector.
+01:B02D   8   8   BNE $01:B050      ; Any nonzero high byte keeps the existing vector. Each positive subpixel component from 0 through 255 has a zero high byte. The tests distinguish 255 from 256 and from -1 in each component.
 01:B02F   8   8   LDA #$02
 01:B031   8   8   JSL $08C690
 01:B035   8   8   JSL $08CB42
@@ -1274,7 +1368,7 @@ Consume one terrain command per reset step.
 01:B07B  16  16   SEP #$20
 01:B07D   8  16   LDA $BB99,X
 01:B080   8  16   SEP #$10
-01:B082   8   8   JSL $2AA811       ; Call with a byte and two little-endian coordinate words, then add five to the cursor.
+01:B082   8   8   JSL $2AA811       ; Call with a byte and two little-endian coordinate words, then add five to the cursor. The command directory at file 0x033B99 precedes 169 ordered records and five one-byte terminators. All 2,200 resulting map stores across the five resets agree with the archived group-order hashes.
 01:B086   8   8   INC $3D
 01:B088   8   8   INC $3D
 01:B08A   8   8   INC $3D
@@ -1292,7 +1386,7 @@ End the reset list.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:B099   8  16   LDA #$0E
-01:B09B   8  16   STA $01           ; Switch to phase $0E.
+01:B09B   8  16   STA $01           ; Switch to phase $0E. The terminator changes phase without applying another drift step. Removal on the next visit still depends on $00:D813.
 01:B09D   8  16   RTS
 ```
 
@@ -1319,7 +1413,7 @@ The side initializes from its owner.
 01:B1FA  16  16   ADC $0B
 01:B1FC  16  16   AND #$00FF
 01:B1FF  16  16   TAY
-01:B200  16  16   LDA $BF25,Y
+01:B200  16  16   LDA $BF25,Y       ; At body parameter two the left endpoint has a +16 adjustment. At parameter four the right endpoint has a -32 adjustment. The five marker runs all use the unadjusted origin on the other sides.
 01:B203  16  16   ADC $0005,X       ; Add the body X word to the offset. This ADC also uses carry from the earlier index addition.
 01:B206  16  16   STA $3D
 01:B208  16  16   SEP #$10
@@ -1360,7 +1454,7 @@ Small-slot shortage stops outward motion early.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:B252   8  16   INC $37           ; Increment +$37 on trail shortage. A starting zero becomes one. The body can clear this bit on its next anchored update.
+01:B252   8  16   INC $37           ; Increment +$37 on trail shortage. A starting zero becomes one. The body can clear this bit on its next anchored update. The failed timer is four. Both sides then take the same wait path as a collision. The retained intermediate is five on failure and one on each of the measured terrain stops.
 ```
 
 ### 01:B254
@@ -1444,7 +1538,7 @@ Wait until the pair is ready.
 01:B2F8   8   8   ASL A
 01:B2F9   8   8   ASL A
 01:B2FA   8   8   STA $02
-01:B2FC   8   8   INC $02           ; The initial return interval is four times the saved partial count plus one.
+01:B2FC   8   8   INC $02           ; The initial return interval is four times the saved partial count plus one. This yields a 21-visit initial wait on allocation failure against five on the standard return.
 01:B2FE   8   8   JSR $B39B         ; Invoke the field helper. The tail can enter with either index width.
 01:B301   8   8   JSL $08C673
 01:B305   8   8   RTS
@@ -1676,7 +1770,7 @@ Start the independent field records.
 01:B3B0   8  16   REP #$20
 01:B3B2  16  16   ASL A
 01:B3B3  16  16   TAX
-01:B3B4  16  16   LDY $BF3D,X       ; Load a relative word at $06BF3D indexed by twice the sum of double the body subtype and half the side subtype.
+01:B3B4  16  16   LDY $BF3D,X       ; Load a relative word at $06BF3D indexed by twice the sum of double the body subtype and half the side subtype. The table starts at file 0x033F3D. The five marker replays cover ten distinct word indices and all 45 six-byte entries. Y stays 16-bit while A changes width.
 01:B3B7  16  16   SEP #$20
 01:B3B9   8  16   LDA $BF3D,Y
 01:B3BC   8  16   STA $3C           ; The first list byte initializes the record count.
@@ -1684,12 +1778,12 @@ Start the independent field records.
 01:B3BF   8  16   LDA $37
 01:B3C1   8  16   BNE $01:B41C      ; The current whole flag controls creation. A previously cleared shortage bit no longer blocks the loop.
 01:B3C3   8  16   JSL $00DA7D
-01:B3C7   8  16   INC $0000,X       ; The normal path increments the header immediately after the allocator. No failure test is visible here.
+01:B3C7   8  16   INC $0000,X       ; The normal path increments the header immediately after the allocator. No failure test is visible here. If X=$1818 on failure the first small record receives this INC. The six attempts still decrement +$3C six times across the two Intro sides.
 01:B3CA   8  16   LDA #$03
 01:B3CC   8  16   STA $000A,X       ; This type $03 uses a different pool from the small $03 follower.
 01:B3CF   8  16   LDA $7F8202
 01:B3D3   8  16   STA $0018,X
-01:B3D6   8  16   LDA $BF3D,Y
+01:B3D6   8  16   LDA $BF3D,Y       ; From Y immediately after the count, read subtype at displacement 0 and attributes at 1 as bytes, then signed X and Y offsets at 2 and 4 as words.
 01:B3D9   8  16   STA $000B,X
 01:B3DC   8  16   INY
 01:B3DD   8  16   LDA $BF3D,Y
@@ -1711,7 +1805,7 @@ Start the independent field records.
 01:B3FF  16  16   TDC
 01:B400  16  16   STA $001E,X       ; Store the side address, followed by the separate body address at +$29.
 01:B403  16  16   LDA $33
-01:B405  16  16   STA $0029,X
+01:B405  16  16   STA $0029,X       ; With only five field slots available the final owner write is $0D18 into $1841..42, across the Y high byte and ID of the second small record.
 01:B408  16  16   JSR $B41D
 01:B40B  16  16   LDA $1A
 01:B40D  16  16   STA $001A,X
@@ -1823,7 +1917,7 @@ The small $07 trail tracks its own ordinal.
 01:E957   8  16   BNE $01:E96B
 01:E959   8  16   SEP #$10
 01:E95B   8   8   LDA #$23
-01:E95D   8   8   JSL $00851E
+01:E95D   8   8   JSL $00851E       ; During the visit-221 exit this request is reached twice per visit on offsets 3 through 26. The visit-299 exit reduces the interval to offsets 1 through 4.
 01:E961   8   8   LDA #$0C
 01:E963   8   8   JSL $08C690
 ```
@@ -1881,7 +1975,7 @@ Trail tail.
 ; Source    M   X   Instruction       Interpretation
 01:E967   8   8   LDA #$0A
 01:E969   8   8   STA $01           ; Matching the dismantling ordinal selects phase $0A.
-01:E96B   8   8   SEP #$10
+01:E96B   8   8   SEP #$10          ; The unequal ordinal branch arrives with X16 and the fallthrough arrives with X8. Both continue to the same submitter in byte index mode.
 01:E96D   8   8   JML $00D859
 ```
 
@@ -2021,7 +2115,7 @@ Begin dismantling a side.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-01:B194   8   8   INC $38           ; The first owner rejection can arrive with wide X. This entry uses no index operand.
+01:B194   8   8   INC $38           ; The first owner rejection can arrive with wide X. This entry uses no index operand. For a camera exit at 221 the two counters continue for nine visits after the owner slot is freed. At 299 the first reset pass reaches the near-target branch and shortens the delay.
 01:B196   8   8   LDA #$0A
 01:B198   8   8   STA $01
 01:B19A   8   8   LDA $38
@@ -2211,14 +2305,26 @@ Release a consumed trail.
 - `XSharp.Enemies.X2/Enemies/Functional/Slidame.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs`
 - `XSharp.Tests/X2SlidameReviewTests.cs`
+- `XSharp.Tests/SlidameControlTests.cs`
+- `XSharp/Engine/Entities/SnesObjectPoolController.cs`
+- `tools/parity/test_x2_slidame_pressure.py`
+- `tools/parity/native_slidame_pressure.py`
+- `tools/parity/test_x2_slidame_exit.py`
+- `tools/parity/native_slidame_exit.py`
+- `XSharp.Tests/SlidameExitMapsTests.cs`
+- `MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs`
 
 ## Open questions
 
-- A discriminating test would leave one free small slot before simultaneous trail requests. With one failure, side flags (0,1) become (0,0) at the next anchored body update. If no later flag is set, both sides can reach the field allocator. In SlidameSideDevice.cs the failure sets allocationStopped and ClearFieldStop changes only FieldStopped. The failed side would skip ReleaseFields. This conditional difference has no live confirmation.
+- test_x2_slidame_pressure.py starts at the actual type 3 ID $04 events with the original foreground and fixed player position (X-64,Y-32). t0 is proximity acceptance. The CPU schedule takes the field and enemy passes followed by the small-object scan. It drains presentation cursors and supplies the low logic counter. Player movement, camera following, damage and hardware scheduling are outside this experiment. The complementary test_x2_slidame_exit.py covers motion, interrupted release and terrain reset. It holds the unspawned player at (X-73,Y) and moves camera X from X-128 to X-385.
+- The five regular schedules and five Intro exit branches agree on 1,049 visits with matching clocks in native_slidame_exit.py. The comparisons include phase, body and side positions, side and field counts, movement and closure requests and the cumulative terrain digest. An intentionally late dispatcher in the managed test initializes its clock one visit before gate 221, reads 1 instead of 16 and suppresses the two movement requests without changing geometry. Neither clock is inferred from a full stage load.
+- The unmodified Intro and stage 09 positions for variants 0 through 4 reach phase six on visits 105, 154, 175, 175 and 212. Both sides first move on the following visit, stop on material $3B at arrival+34 and launch at arrival+74. The left and right trail generations are 9/9 in all five rooms. Field counts are 3/3, 4/4, 5/5, 5/5 and 5/6. The tests compare Y indices, effective read addresses, attributes, slot order, grid rounding, velocities and both owner pointers for all 45 fields.
 - The existing forced-position Intro trace records activation at 1877, arrival at 1982 and 105 moves. Both sides start at phase zero on 1982 at (6512,415) and (6542,415), enter phase two on 1983, wait on 2016, return on 2056 and finish on 2195. The six field slots match the 3/3 lists. No new live run was performed.
-- Slidame.cs uses relative placement distances, a vertical rise and a Y arrival test. The ROM reads absolute anchors and checks both axes. The supplied placements share X with their anchors. Off-axis movement and additional stage 09 runs need separate evidence.
-- Slidame.cs creates the pair directly after the exit test and checks entity capacity. This controller does not expose the two small attachments or the shared claim. A second body or one free small slot would distinguish the native rejection and rollback paths.
-- The native side and field constructors do not branch on allocator failure at the call sites, while SlidameSideDevice.cs guards field capacity. Whether those shortages occur during normal play is unresolved. Side phase AND and OR tests agree with the C# waiting and finished checks on the archived trace only.
+- With 17 free trail slots beyond the two attachments, only the right request fails at t138. The body clears bit zero at t139. Both devices start their wait with 40, then launch six fields on t179. With only one slot the right fails at t106, the left at t110. Both failures clear on the following body visits and six fields launch on t150. Simultaneous failures with zero or 16 slots leave both flags set and suppress the fields.
+- native_slidame_pressure.py measures the same six availability budgets in the real managed controllers on a translated Intro fixture with original slot limits. SlidameSideDevice keeps allocationStopped independently from FieldStopped. The one-slot case yields zero managed fields and the 17-slot case yields three. With 0, 16, 18 or 38 free slots the counts agree. The managed sides are already initialized on t105, one pass earlier, and first move on t106 in both runs.
+- The CPU rejects a duplicate owner without clearing $1F5E. One free attachment slot causes a 0 to 1 to 0 rollback of its header before the body relinquishes the claim. Slidame.cs creates the devices directly and has no equivalent pair of attachment records. An artificial +24 X displacement yields a late direction change and snaps to the original absolute anchor on t107. All five placed actors instead share X with their anchor. Slidame.cs uses a relative distance and vertical motion.
+- The side and field constructors use the end cursor even when the respective allocator returns failure. The tests stop before dispatching the affected adjacent pool. ReleaseFields in SlidameSideDevice.cs stops on an exhausted field pool. The constrained cases model occupied headers only. No ordinary stage replay establishes these shortages or the consequences of the subsequent dispatch.
 - No stage-wide initialization of the shared byte is assumed. The selected paths do not resolve all field behavior or ownership after slot reuse.
 - Existing controlled damage evidence used a synthetic overlap. The rising hit has three subtype-six and two subtype-seven fragments at frame 1899. The anchored hit has three subtype-six fragments on 2071 and one subtype-seven per side on 2106. These observations do not test a full pool.
 - All 33 existing source-span hashes match the pinned image. The seven bytes immediately before the dispatch table at $01AE16 could clear the stage claim and jump to the body-release service. No covered edge reaches $01AE0F, so the fragment is excluded from the executable paths above.

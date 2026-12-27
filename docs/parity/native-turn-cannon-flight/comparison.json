@@ -25,7 +25,7 @@
     "XSharp.Tests/X1HoverPlatformTests.cs": "3b0c7489a70ae210185bf3ef068557886ca36d75904786661fb3aad6a54835fc",
     "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
     "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
-    "tools/parity/annotated_routines.py": "9d9383027c4eded8146f59b717ad64e41c3459355b7e7e1d7b2de98418b11a0b",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
     "tools/parity/native_camera_preload.py": "238efe07634bfa3bc112f8bb31670b6b9a3870f750924abd26606f5a61d8e793",
     "tools/parity/native_object_programs.py": "4ad54db2bc91299c52d68a374ae61e525ada8a60026c9ddbb34eac7076d2a3f2",
     "tools/parity/test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
@@ -36,7 +36,7 @@
     "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
     "tools/parity/native_x1_platform_tables.py": "c17fb57dd63da6fae1a5e047075b7222933e9632a0042c7973faebeceb64853f",
     "tools/parity/native_turn_cannon_flight.py": "58d41d21320006638a64ef91ba3faff963e25445ccaadec193b42a51aeaf07e2",
-    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
     "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
   },
   "outcomes": {

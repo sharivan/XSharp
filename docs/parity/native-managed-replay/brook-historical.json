@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 16,
+  "changed": 0,
+  "families": {
+    "pararoid_choice": {
+      "cases": 6,
+      "fixtureSha256": "2d38ae188ff98e48905eb1143d307724ec001de0fb0154a6ff83dffe3e175dfc",
+      "recordedSha256": "098f6a829e522a38b333996da3f39d6b65bed3c6bddd454eb97313394d1adba3",
+      "measuredSha256": "098f6a829e522a38b333996da3f39d6b65bed3c6bddd454eb97313394d1adba3",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_barrier_order": {
+      "cases": 10,
+      "fixtureSha256": "2561531e88d73e5f3deedbcb9c5ef06a3ceadf08d2c671e9435aca87ade2f5f2",
+      "recordedSha256": "6a8d26f1d7de74bf0430f25c8c41889e11cd0bd43fa2d7a8d229f60e39f0a1e5",
+      "measuredSha256": "6a8d26f1d7de74bf0430f25c8c41889e11cd0bd43fa2d7a8d229f60e39f0a1e5",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

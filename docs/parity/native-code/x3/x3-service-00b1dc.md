@@ -1,6 +1,6 @@
 # X3 — Deferred object loads and scatter transfers at boss transitions
 
-On the X3 USA revision, Toxic Seahorse uses a long call and Vile uses a long tail transfer to $00:B1DC. Both install $00:B1FC in scheduler slot $10 and return before that task consumes stage and selector. The task traverses two relative directories, waits for the slot $60 worker, queues remapped transfers, invokes the palette service and yields between six-byte records. Stage $0C selector 7 resolves to one $99 record, seven transfers and six mandatory separator waits. Stage 9 selector 3 resolves to $4F, $5D and $16. The first requests $0580 bytes against a descriptor size of $0560. Keep the worker size and transfer spans separate. These routines execute at their ROM addresses. WRAM holds the scheduler pointer, staging data and queue, with no relocation of the reviewed code.
+On the X3 USA revision, Toxic Seahorse uses a long call and Vile uses a long tail transfer to $00:B1DC. Both install $00:B1FC in scheduler slot $10 and return before that task consumes stage and selector. The task traverses two relative directories, waits for the slot $60 worker, queues remapped transfers, invokes the palette service and yields between six-byte records. Stage $0C selector 7 resolves to one $99 record, seven transfers and six mandatory separator waits. Stage 9 selector 3 resolves to $4F, $5D and $16. The first requests $0580 bytes against a descriptor size of $0560. Keep the worker size and transfer spans separate. These routines execute at their ROM addresses. WRAM holds the scheduler pointer, staging data and queue, with no relocation of the reviewed code. The bridge at $00:B1DC (file $0031DC) also leads to the Crush Crawfish transfer. The four directories selecting $5F leave the last 64 source bytes intact until the final transfer, even when the next worker replaces them one grant later. The stage $0C approach to pad 8 from either checkpoint 0 or 1 identifies an earlier producer for this interval.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -67,6 +67,52 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `06:8296` | `E1 85` | `06` | `06:85E1` | `01:806B` | Fortress $5D selector $0116. The adjacent high byte is read at $01:8070. |
 | `06:8200` | `BD 84` | `06` | `06:84BD` | `01:806B` | Fortress $16 selector $0080. The adjacent high byte is read at $01:8070. |
 | `06:818C` | `A8 83` | `06` | `06:83A8` | `01:806B` | Staged $55 selector $000C has a zero first count. The adjacent high byte is read at $01:8070. |
+| `06:827E` | `AA 85` | `06` | `06:85AA` | `01:806B` | $5F selector $00FE. The adjacent high byte is read at $01:8070. |
+| `06:81B4` | `04 84` | `06` | `06:8404` | `01:806B` | $19 selector $0034. The adjacent high byte is read at $01:8070. |
+| `06:8376` | `DB 87` | `06` | `06:87DB` | `01:806B` | $D2 selector $01F6. The adjacent high byte is read at $01:8070. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `08:8623` | `040623` | `00:B21D` | 1 | 2 | 2 | 2 | Stage $00 adds $0024 to the shared directory base. |
+| `08:8677` | `040677` | `00:B224` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 84. Stage $00 selector $18 adds $0A45 to the same base for $08:9068. |
+| `08:862F` | `04062F` | `00:B21D` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 12. Stage $06 adds $0128 to the shared directory base. |
+| `08:875F` | `04075F` | `00:B224` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 316. Stage $06 selector $0A adds $06D4 to the same base for $08:8CF7. |
+| `08:863B` | `04063B` | `00:B21D` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 24. Stage $0C adds $01E8 to the shared directory base. |
+| `08:881D` | `04081D` | `00:B224` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 506. Stage $0C selector $09 adds $0A45 to the same base for $08:9068. |
+| `08:8641` | `040641` | `00:B21D` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 30. Stage $0F adds $022E to the shared directory base. |
+| `08:885B` | `04085B` | `00:B224` | 1 | 2 | 2 | 2 | Operand `08:8623`, first byte index 568. Stage $0F selector $05 adds $0B7F to the same base for $08:91A2. |
+| `08:9068` | `041068` | `00:B22A`, `00:B23D`, `00:B242`, `00:B24E`, `00:B24A`, `00:B253` | 1 | 6 | 1 + 1 + 1 + 1 + 1 + 1 | 6 | Operand `08:8623`, first byte index 2629. $00/$18 and $0C/$09 share a single $5F job. |
+| `08:906E` | `04106E` | `00:B22A` | 1 | 1 | 1 | 1 | Operand `08:8623`, first byte index 2635. Terminating resource ID. No further fields read. |
+| `08:8CF7` | `040CF7` | `00:B22A`, `00:B23D`, `00:B242`, `00:B24E`, `00:B24A`, `00:B253` | 2 | 6 | 1 + 1 + 1 + 1 + 1 + 1 | 12 | Operand `08:8623`, first byte index 1748. $06/$0A follows $5F with $19 at offset $1F00, palette $0034, adjustment $70. |
+| `08:8D03` | `040D03` | `00:B22A` | 1 | 1 | 1 | 1 | Operand `08:8623`, first byte index 1760. Terminating resource ID. No further fields read. |
+| `08:91A2` | `0411A2` | `00:B22A`, `00:B23D`, `00:B242`, `00:B24E`, `00:B24A`, `00:B253` | 2 | 6 | 1 + 1 + 1 + 1 + 1 + 1 | 12 | Operand `08:8623`, first byte index 2943. $0F/$05 follows $5F with $D2 at offset zero, palette $01F6, adjustment $50. |
+| `08:91AE` | `0411AE` | `00:B22A` | 1 | 1 | 1 | 1 | Operand `08:8623`, first byte index 2955. Terminating resource ID. No further fields read. |
+| `08:D887` | `045887` | `00:B2FB` | 1 | 2 | 2 | 2 | Operand `08:D7C9`, first byte index 190. Resource $5F points to $08:DB88 after adding $D7C9. |
+| `08:DB88` | `045B88` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56200. Resource $5F row 1 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DB8A` | `045B8A` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56202. Yield before row 2 of $5F. |
+| `08:DB8B` | `045B8B` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56203. Resource $5F row 2 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DB8D` | `045B8D` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56205. Yield before row 3 of $5F. |
+| `08:DB8E` | `045B8E` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56206. Resource $5F row 3 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DB90` | `045B90` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56208. Yield before row 4 of $5F. |
+| `08:DB91` | `045B91` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56209. Resource $5F row 4 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DB93` | `045B93` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56211. Yield before row 5 of $5F. |
+| `08:DB94` | `045B94` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56212. Resource $5F row 5 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DB96` | `045B96` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56214. Yield before row 6 of $5F. |
+| `08:DB97` | `045B97` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56215. Resource $5F row 6 of 6. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:D7FB` | `0457FB` | `00:B2FB` | 1 | 2 | 2 | 2 | Operand `08:D7C9`, first byte index 50. Resource $19 points to $08:D9F4 after adding $D7C9. |
+| `08:D9F4` | `0459F4` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 55796. Resource $19 row 1 of 1. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:D96D` | `04596D` | `00:B2FB` | 1 | 2 | 2 | 2 | Operand `08:D7C9`, first byte index 420. Resource $D2 points to $08:DDE3 after adding $D7C9. |
+| `08:DDE3` | `045DE3` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56803. Resource $D2 row 1 of 4. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DDE5` | `045DE5` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56805. Yield before row 2 of $D2. |
+| `08:DDE6` | `045DE6` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56806. Resource $D2 row 2 of 4. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DDE8` | `045DE8` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56808. Yield before row 3 of $D2. |
+| `08:DDE9` | `045DE9` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56809. Resource $D2 row 3 of 4. Length in units of 16 bytes and destination page with final flag in bit 7. |
+| `08:DDEB` | `045DEB` | `00:B327` | 1 | 1 | 1 | 1 | Operand `08:0000`, first byte index 56811. Yield before row 4 of $D2. |
+| `08:DDEC` | `045DEC` | `00:B34F`, `00:B37B` | 1 | 2 | 1 + 1 | 2 | Operand `08:0000`, first byte index 56812. Resource $D2 row 4 of 4. Length in units of 16 bytes and destination page with final flag in bit 7. |
 
 ## Annotated 65C816 instructions
 
@@ -609,10 +655,23 @@ Return to the object-task bank restoration.
 - `docs/parity/armor-capsules.md`
 - `EnemyExtractor/X3StageSpriteUploads.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
+- `docs/parity/native-code/x3/x3-resource-worker.md`
+- `docs/parity/native-code/x3/x3-shared-00fca6.md`
+- `docs/parity/native-code/x3/x3-additional-checkpoints-12.md`
+- `docs/parity/native-code/x3/x3-actor-54.md`
+- `docs/parity/native-object-programs/x3.md`
+- `docs/bosses/review/crush-crawfish/Art.md`
+- `EnemyExtractor/X3DynamicSpriteTiles.cs`
 
 ## Open questions
 
-- Static only. A yield is a scheduler request. Neither a video-frame count nor the time or result of a hardware transfer follows from the queue writes. The external consumer, actual contents of staging RAM and competing tasks are outside this review.
+- The $99 and $4F cases below are static. A yield is a scheduler request. CPU samples for $5F use a fixed grant schedule and run the copied list consumers. They give neither wall-clock timing nor a capture of physical DMA or displayed pixels.
 - At stage 9 selector 3, $08:8E91 selects $4F. With worker high selector byte $99 zero, $06:F8C0 declares $0560 bytes. $08:DB25 requests $0400 plus $0180 bytes. The extra $20 bytes are outside that declared span. The next record selects $5D, but the intervening yield prevents concluding that its data occupies those bytes when read. No runtime corruption or visible defect is inferred.
 - X3StageSpriteUploads.Read enumerates static rows, skips $FF without waiting, returns on any zero length and rejects $8000 as a base. Here zero is tested at the head only, $FF forces a yield, and $8000 takes a special publication path. MMXCore.LoadX3StagedTiles handles selected staging cases separately. These are scope differences. Neither extractor alone models the scheduler.
-- The stage and selector bytes are read after registration. Admission, caller-side serialization and any mutation of those bytes before dispatch were not traced. No general safe bounds for malformed directories or queue cursors follow from these examples.
+- In a control, register $06/$0A at $00:B1DC and change $1FAE/$1F18 to $0C/$09 before dispatch. The task takes only $08:9068, including the shorter lifetime. This verifies the lookup time under an injected change. No naturally overlapping registrations or safe bounds for malformed directories and cursors follow from it.
+- Regression. test_x3_gauntlet_history.py runs four injected stage/selector combinations through the real $00:B1DC registration and a fifth control with the post-registration change. The catalogue search finds $5F at the head of exactly these four lists. At $00:B1FC the task fixes D=0 and DBR=$08 with M=X=16, masks each key to one byte, adds their doubled indices separately, then narrows M for record reads. A terminal resource ID $FF consumes no additional fields. The directory root $08:8623 is at file $040623. $08:9068, $08:8CF7 and $08:91A2 are at $041068, $040CF7 and $0411A2.
+- Use scheduler grants g, with $09CE supplied as ready, no decompression interrupts and copied list drains before the next grant. Register at g0. At g1 slot $10 queues $5F, and slot $60 produces $14E0 bytes from $06:F90D (file $03790D) pointing to $22:E10E. The worker ends with $0040=$0102 and $F9=$14E0. The task then publishes five $0400-byte transfers at g2..6 to VRAM words $7400..$7C00 stepping $0200. The five $FF separators yield. At g7 $00:B365 receives A=$1400, Y=$DB97, DBR=$08, D=0, M=X=16 and $00=$0120. The negative page byte ends the script. Channel 0 reads from $7F:1400 for $0120 bytes to VRAM word $7E00. The last $40 bytes map to $7E70..$7E8F and remain unchanged from before registration at publication.
+- At $00/$18 and $0C/$09 the job retires at g8. At $06/$0A, $19 replaces those 64 WRAM bytes during g8 (42 writes at $00:B7AC and 22 at $00:B7EB), queues $0160 bytes to word $7F00 at g9 and retires at g10. At $0F/$05, $D2 replaces them at g8 (22 and 42 respectively), instead publishing from $7F:14E0 to word $6000 at g9. $06:FB4C points to $2A:DA50 for $0C20 bytes. Three $0400-byte rows and a $0220-byte row request $0E20. At g12 the row from $7F:20E0 to word $6600 still includes the pre-seeded $7F:2100..22FF at words $6610..$670F. It retires at g13 with $F9=$2100. At every sampled retirement, $0040=0 and the scheduler reaches $00:815A with S=$017F, D=0, DBR=$06, M=8, X=16.
+- Optional --complete in test_x3_gauntlet_history.py selects stage $0C in the shared loader, supplies held controller bits at $00:9C28 and starts with checkpoint 0 or overrides it to 1 at $00:9ABC. The two command calls $00:83D5/$00:84CA are intercepted. The CPU runs the scene, pad, short reload, boss and workers. Both paths first populate the 64 bytes at g5 via the $00:9ACA stage request, Y=$1C, $06:F3DF to $06:F4F9 and resource $7B. The descriptor at $06:F999 (file $037999) points to $25:C547 for $48C0 bytes. Within this interval there are 59 writes at $00:B7AC and 5 at $00:B7EB. Its SHA-256 at drain is 4aa6225243db0bc772ce9b6bf3dc83f524fb98da3a6c41a4f4032fddac41f60c. No later write reaches the interval before the final $5F publication.
+- For checkpoint 0 and checkpoint 1 respectively, t0 is the first $00:9C28 at g218 and g215. Pad 8 locks the player at (1112,1298) on t894 and t132. After 58 more grants $1FB5/$1FE0 become 6/9. The short reload enters $00:9F26 on the next grant. At g1308 and g543 the selected boss D=$0D98 tail-calls $00:B1DC via $03:D0CF. $5F starts within that grant and publishes its final row at g1314 and g549. These are CPU observations with fixed draining and supplied device status. Earlier room visits may change the outcome. Stage $0C selectors 4, 5, 6, 7, 8, 10 and 11 each have a record whose declared output spans the interval. Their actual order on a return visit is a separate question.
+- EnemyExtractor/X3DynamicSpriteTiles.cs deliberately clips the final $5F row to $E0 bytes. The reviewed Crush Crawfish pose set in Art.md uses neither $E7 nor $E8. The CPU does request the remaining bytes from retained WRAM. The sample does not imply a visible discrepancy, supply universal tile values or justify padding. The other three directory selections are injected job controls here. Caller reachability, video timing and displayed output require independent evidence.

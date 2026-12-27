@@ -1,0 +1,254 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp.Bosses.X1/Mandrill.cs": "c8ed26c773f4cba270b3db3b6212aaa0ec2b7a4a698cca8003516f1dc3b4d716",
+    "XSharp.Bosses.X1/MandrillAtlas.cs": "7689b4b691fd8a6b7740b7d98228f38b7ab4480c204d88f7aca8289a6e49ec22",
+    "XSharp.Bosses.X1/Controllers/MandrillArt.g.cs": "9b631e4c33749c6d8b04639657ec9227d07e29563f300a1c6b1a3368443a21e6",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs": "c8aff0bd7caef74f6a10d9a40a08dc78ed34fa8bd68d211299cc95b0bf21bd75",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs": "1b16d83d422cd49665e1b080200760668e00c04db60cc30d43a8534fea9f71f4",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs": "7e457a82a63de2441aa7e50cddc5064e678b66ed48416c865dc68f5a8745f0d6",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs": "0f48d86720da8180f375613290e1f857c6a87e913b3a7d1f578df501ee023c81",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/X1MandrillAtlasTests.cs": "1115bdf8a49f97f53aeb5b0cade4bc12013bf30db9d09a3c97a052e2882be5b6",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs": "b5d1d76d061fb297200eea4e6cdec016df98a77a41fc6d7a323e8fe76a021ee2",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "tools/parity/test_x1_mandrill_rush.py": "361388722e2a5952458a0065a5b455d4465543f0952dcc0d2be5f413cbefb4be",
+    "tools/parity/test_x1_bee_capacity.py": "2fda7064bc0e429aa7ab2d798cf2068b6fecb7e91cad3273b4c04849fbd7412a",
+    "tools/parity/test_x1_mandrill_shape.py": "3aeea87af9e8906cec0a80ebc5a3b308a4d50f1c58eee91d423645a689572f72",
+    "tools/parity/native_mandrill_dash.py": "d8d522f471f2c3d727685f2694866e2aef7e98cd719638bb23b7074da0531f67",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "dash_left_live": {
+      "rows": 49,
+      "native": {
+        "impact": 470,
+        "x": 1916928,
+        "first": 434,
+        "probe": [
+          7580,
+          926
+        ]
+      },
+      "managed": {
+        "impact": 471,
+        "x": 1915136,
+        "first": 434,
+        "probe": [
+          7587,
+          902
+        ]
+      },
+      "firstDifference": 434,
+      "firstPosition": 470,
+      "differences": 45,
+      "fields": {
+        "visit": 0,
+        "x": 9,
+        "y": 0,
+        "substate": 1,
+        "marker": 0,
+        "timer": 9,
+        "stride": 1,
+        "wall": 2,
+        "shake": 2,
+        "fist": 0,
+        "firstProbeX": 38,
+        "firstProbeY": 38,
+        "samples": 2
+      }
+    },
+    "dash_left_fields": {
+      "rows": 49,
+      "native": {
+        "impact": 470,
+        "x": 1916928,
+        "first": 434,
+        "probe": [
+          7580,
+          926
+        ]
+      },
+      "managed": {
+        "impact": 470,
+        "x": 1916928,
+        "first": 434,
+        "probe": [
+          7580,
+          926
+        ]
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "substate": 0,
+        "marker": 0,
+        "timer": 0,
+        "stride": 0,
+        "wall": 0,
+        "shake": 0,
+        "fist": 0,
+        "firstProbeX": 0,
+        "firstProbeY": 0,
+        "samples": 0
+      }
+    },
+    "dash_right_live": {
+      "rows": 49,
+      "native": {
+        "impact": 461,
+        "x": 1949440,
+        "first": 434,
+        "probe": [
+          7556,
+          926
+        ]
+      },
+      "managed": {
+        "impact": 463,
+        "x": 1951232,
+        "first": 434,
+        "probe": [
+          7549,
+          902
+        ]
+      },
+      "firstDifference": 434,
+      "firstPosition": 461,
+      "differences": 45,
+      "fields": {
+        "visit": 0,
+        "x": 18,
+        "y": 0,
+        "substate": 2,
+        "marker": 0,
+        "timer": 18,
+        "stride": 2,
+        "wall": 2,
+        "shake": 2,
+        "fist": 0,
+        "firstProbeX": 30,
+        "firstProbeY": 30,
+        "samples": 3
+      }
+    },
+    "dash_right_fields": {
+      "rows": 49,
+      "native": {
+        "impact": 461,
+        "x": 1949440,
+        "first": 434,
+        "probe": [
+          7556,
+          926
+        ]
+      },
+      "managed": {
+        "impact": 461,
+        "x": 1949440,
+        "first": 434,
+        "probe": [
+          7556,
+          926
+        ]
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "substate": 0,
+        "marker": 0,
+        "timer": 0,
+        "stride": 0,
+        "wall": 0,
+        "shake": 0,
+        "fist": 0,
+        "firstProbeX": 0,
+        "firstProbeY": 0,
+        "samples": 0
+      }
+    },
+    "dash_tie_live": {
+      "rows": 49,
+      "native": {
+        "impact": 460,
+        "x": 1953792,
+        "first": null,
+        "probe": null
+      },
+      "managed": {
+        "impact": 460,
+        "x": 1953792,
+        "first": null,
+        "probe": null
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "substate": 0,
+        "marker": 0,
+        "timer": 0,
+        "stride": 0,
+        "wall": 0,
+        "shake": 0,
+        "fist": 0,
+        "firstProbeX": 0,
+        "firstProbeY": 0,
+        "samples": 0
+      }
+    },
+    "dash_tie_fields": {
+      "rows": 49,
+      "native": {
+        "impact": 460,
+        "x": 1953792,
+        "first": null,
+        "probe": null
+      },
+      "managed": {
+        "impact": 460,
+        "x": 1953792,
+        "first": null,
+        "probe": null
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "substate": 0,
+        "marker": 0,
+        "timer": 0,
+        "stride": 0,
+        "wall": 0,
+        "shake": 0,
+        "fist": 0,
+        "firstProbeX": 0,
+        "firstProbeY": 0,
+        "samples": 0
+      }
+    }
+  }
+}

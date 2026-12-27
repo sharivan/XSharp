@@ -2,7 +2,7 @@
   "id": "x1-event-0d",
   "game": "X1",
   "title": "Power-plant background bands and two-page transition",
-  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 06 has one type 2 selector $0D. Zero-based event 40 at $85:960B in column $5E places it at (3008,640), parameter $00. After camera admission the slot compares player X, rearming below 2816 and retiring without rearming at 3104 or above. Within [2816,3104), the first Y sample and every crossing at 768 select half-speed following for Y below 768 or a two-page sequence otherwise. The first request seeds (0,1024) and hides BG2 from the main screen. The second changes only X to 256. Both wait on $1F27. On normal completion the event sets the BG2 bit and selects hold. The Y comparison precedes the wait checks, so changing bands can replace an unfinished action. The earlier background pass and the later event pass have separate gates.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 06 has one type 2 selector $0D. Zero-based event 40 at $85:960B in column $5E places it at (3008,640), parameter $00. After camera admission the slot compares player X, rearming below 2816 and retiring without rearming at 3104 or above. Within [2816,3104), the first Y sample and every crossing at 768 select half-speed following for Y below 768 or a two-page sequence otherwise. The first request seeds (0,1024) and hides BG2 from the main screen. The second changes only X to 256. Both wait on $1F27. On normal completion the event sets the BG2 bit and selects hold. The Y comparison precedes the wait checks, so changing bands can replace an unfinished action. The earlier background pass and the later event pass have separate gates. The real scanner in test_x1_plant_pages admits the marker at camera (2752,625). The two rises issue a total of 136 BG2 transfer requests. The current X1 package includes the vertical background transition.",
   "sources": [
     "docs/levels/native-event-handlers-source.json",
     "docs/levels/type2-runtime-coverage.md",
@@ -13,7 +13,12 @@
     "docs/parity/event-activation-source.json",
     "docs/parity/native-code/x1/x1-proximity.md",
     "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
-    "ROMExporter/MegaEDX/MMXCoreLoader.cs"
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "tools/parity/test_x1_plant_pages.py",
+    "tools/parity/test_x1_pool_transfers.py",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Tests/X1BackgroundTransitionTests.cs"
   ],
   "blocks": [
     {
@@ -1306,10 +1311,19 @@
     }
   ],
   "gaps": [
-    "Static analysis of USA 1.0 only. No emulator, rendering, XSharp replay or Rev 1 comparison was performed. $86:E479 assumes the ordinary data bank. The event code does not reload DB itself.",
-    "The normal camera scanner evaluates the placement in column 94 against the active strip and the free-slot pool. The exact first admission, any subsequent re-entry scan and possible pass suppression depend on camera and scheduling history.",
-    "With uninterrupted mode $06 execution, $80:DFF9 adds 256 to the saved starting Y and $80:E008 subtracts 16 on each subsequent background dispatch until equal, giving one setup and 16 advances per page. This counts background calls, not displayed frames. Another writer or a skipped pass can change that sequence.",
-    "A Y reversal while waiting switches to mode $02 without directly restoring bit 1 of $00C0 or clearing $1F27. Either X exit also retires without restoring them. Which interruption paths occur in play, and whether another service repairs the shared state, remain unverified.",
-    "Stage 06 events/native.json retains row 40. No matched controller appears in its entities/entities.json. The exporter's explicit $0D branch is guarded by Type == 2 and Level == 0 for X3. The X1 light and discharge entities are separate. This evidence does not rule out other unreviewed host behavior."
+    "The CPU test runs the stage 06 map loader and directory scanner. It supplies camera (2752,625), player (2880,768), TM $17, BG2 already tracking at half the camera plus (0,384), and no earlier occupancy. The right edge claims $1D08 with rearm reference $7E:FACA. In M16/X8, X=0, DBR=$86, $88:EC8C reads 768 from $86:E479 (file $036479) as a word. Only the established player X window reaches the comparison. The selected poses are controlled inputs without a movie or continuous player route.",
+    "Number the first request t0. At the post-event boundary +$02/$03 are 2/2 and the pending background position is (0,1024), yet $00B8/$00BA still show (1376,696). TM has changed to $15. A separate display pass consumes these shadows. At t1 the BG2 step puts Y at 1280. Further steps subtract 16. At t17 the background clears both bytes starting at $1F27 and publishes (0,1024). The event then requests (256,1024), reloads the busy byte to 6 and sets +$03 to 4. At t18 the second page reaches 1280. At t34 the shadow is (256,1024), TM is $17 and the controller selects hold. See x1-event-03 for the shared $80:DFF9 and $80:E008 blocks.",
+    "Across t1..34 the native consumer $80:BA09 receives 34 queues of 160 bytes. Each contains four DMA requests of 64,64,8,8 bytes with VMAIN $80. At t1 their word addresses are $5B80,$5BA0,$5F80,$5FA0. At t18 the two pages exchange roles. At t35 there is no additional row. This counts CPU requests, excluding transfer timing and rendered frames.",
+    "At either X 2816 or 3103, player Y 767 selects tracking, 768 starts the hidden rise and 767 on the next visit switches back before the busy test. The first rise step already changed Y to 1280. The mask stays hidden and the busy byte remains 6. A fresh 768 crossing restarts the rise. Moving to X 2815 or 3104 while waiting releases the slot without restoring TM. A new right-edge scan admits the marker again only after the left exit. Whether such interruptions occur on a particular input route remains unverified.",
+    "The current MMXCoreLoader switch explicitly exports X1 level 6 type 2 ID $0D as env_background_transition. The package metadata identifies power_plant_background, X [2816,3104), Y 768, offset retained in the receiver, mode Half, vertical rising below the threshold on screen, pages (0,1024) and (256,1024), distance 256 and step 16. The metadata test compares these values with the ROM operands. X1PowerPlantBackgroundSwitchesOnFirstSampleAndKeepsTheMaskWhenInterrupted and X1PowerPlantBackgroundOnlyRearmsAtTheLeftExit exercise related managed states. The transfer queue and within-visit shadow vs pending distinction have no direct managed comparison here."
+  ],
+  "dataReads": [
+    {
+      "at": "86E479",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 06 vertical split at world player Y 768. X is the zero byte index.",
+      "use": "88EC8C"
+    }
   ]
 }

@@ -2,13 +2,18 @@
   "id": "x3-stage-route",
   "game": "X3",
   "title": "Stage completion, Stage Select confirmation and the next stage",
-  "summary": "Static review of X3 USA header revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The stage-clear actor can open Stage Select, mark a weapon or set final progress. The later completion dispatcher handles the two-weapon and eight-weapon milestones before returning to main mode zero. The selection cursor is a nine-byte record offset, independent of the selected stage and its progression variant. Main mode handling uses byte registers and direct page zero. The selector temporarily installs $1E58. Reset code at $00:8038 loads DBR $06, consistent with the checked record bytes. The intervening screen accepts $00A9 masked by $D0 or $00A8 masked by $C0. Stage Select instead tests $00AD masked by $D0 before direction. Its all-eight zero-latch branch commits a map endpoint without selecting a stage. Map initialization can already set the latch before input, so a mandatory second confirmation cannot be inferred. Once a stage is committed, the exit requires one setup dispatch, sixteen alternating dispatches and thirty divider visits. The handoff then uses mode two to choose optional entry or direct preparation before mode four.",
+  "summary": "Control flow review and bounded CPU tests on X3 USA header revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The stage-clear actor can open Stage Select, mark a weapon or set final progress. The later completion dispatcher handles the two-weapon and eight-weapon milestones before returning to main mode zero. The selection cursor is a nine-byte record offset, independent of the selected stage and its progression variant. Main mode handling uses byte registers and direct page zero. The selector temporarily installs $1E58. Reset code at $00:8038 loads DBR $06, consistent with the checked record bytes. The intervening screen accepts $00A9 masked by $D0 or $00A8 masked by $C0. Stage Select instead tests $00AD masked by $D0 before direction. Its all-eight zero-latch branch commits a map endpoint without selecting a stage. Map initialization can already set the latch before input, so a mandatory second confirmation cannot be inferred. Once a stage is committed, the exit requires one setup dispatch, sixteen alternating dispatches and thirty divider visits. The handoff then uses mode two to choose optional entry or direct preparation before mode four. The Stage Select setup at $00:C236 (file $004236) also produces both retained source intervals used by the optional stage 6 presentation. This is a statement about the measured access order for the reviewed menu path.",
   "sources": [
     "docs/levels/native-stage-variants.md",
     "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
     "XSharp.Tests/NativeStageExitTests.cs",
     "XSharp/Engine/Games/GameManager.cs",
-    "docs/parity/native-code/x3/x3-doppler-route.md"
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-resource-worker.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-69.md"
   ],
   "blocks": [
     {
@@ -563,6 +568,55 @@
         "00C24C": "Request the next group.",
         "00C24F": "Synchronize.",
         "00C256": "Choose a setup branch based on the temporary count. The selector counts again later."
+      }
+    },
+    {
+      "at": "00C258",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Use the alternate group for eight owned weapons.",
+      "notes": {
+        "00C258": "Carry was set at $00:C254. Widen A only. The real count from $03:8063 is at most eight.",
+        "00C25D": "Store $0100 at absolute $00B5, spanning both bytes even though Y will remain 8-bit.",
+        "00C260": "Restore byte A.",
+        "00C262": "Directory displacement $E0, not the resource number.",
+        "00C264": "Bypass the default selector without waiting."
+      }
+    },
+    {
+      "at": "00C266",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Choose the default otherwise. Both paths load the same three subsequent groups.",
+      "notes": {
+        "00C266": "Carry clear at the earlier comparison. Leave the $00B5 word alone and take displacement $40.",
+        "00C268": "Y=$40 gives $06:F403 to $06:F52F and $3E. Y=$E0 gives $06:F4A3 to $06:F72C and $C4.",
+        "00C26B": "Yield after this group. Each call to the loader may itself yield before returning.",
+        "00C26E": "Zero is a directory index here, selecting $06:F4A5 and resource $0A.",
+        "00C276": "$06:F3E3 to $06:F505 and resource $0F.",
+        "00C27E": "$06:F43D to $06:F605 and resource $5B.",
+        "00C283": "The next PLD at $00:C286 restores the selector record page."
+      }
+    },
+    {
+      "at": "00C289",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Use word indices for the four ordered palette requests.",
+      "notes": {
+        "00C289": "After PLD and REP at $00:C286 enter with D=$1E58, M=8, X=16 and DBR=$06.",
+        "00C28C": "X=$20, Y=$1C. The table at $06:819C points to $06:8385.",
+        "00C28F": "$01:804A takes the low X byte and doubles it for the destination index.",
+        "00C293": "Y=$18 uses $06:8198 to $06:83C6.",
+        "00C296": "$01:805B supplies a zero destination, independent of X left by the previous call.",
+        "00C29A": "Reestablish X=$40.",
+        "00C29D": "Y=$F6 uses $06:8276 to $06:8592.",
+        "00C2A4": "Reestablish X=$60.",
+        "00C2A7": "Y=2 uses $06:8182 to $06:838F.",
+        "00C2AA": "The following SEP narrows the indices before the later ownership count in the selector record."
       }
     },
     {
@@ -1920,6 +1974,15 @@
       "refs": [
         "009A68"
       ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "The full-inventory setup writes the word $0100. A lower count leaves both bytes intact at this decision.",
+      "refs": [
+        "00C25D"
+      ]
     }
   ],
   "pointers": [
@@ -2618,12 +2681,160 @@
       "target": "00B47A",
       "use": "009ACA",
       "meaning": "Request group based on adjusted stage ID."
+    },
+    {
+      "at": "00C269",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00C268",
+      "meaning": "Run the stage directory reader."
+    },
+    {
+      "at": "00C26C",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00C26B",
+      "meaning": "Release the task between groups."
+    },
+    {
+      "at": "00C271",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00C270",
+      "meaning": "Run the stage directory reader."
+    },
+    {
+      "at": "00C274",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00C273",
+      "meaning": "Release the task between groups."
+    },
+    {
+      "at": "00C279",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00C278",
+      "meaning": "Run the stage directory reader."
+    },
+    {
+      "at": "00C27C",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00C27B",
+      "meaning": "Release the task between groups."
+    },
+    {
+      "at": "00C281",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00C280",
+      "meaning": "Run the stage directory reader."
+    },
+    {
+      "at": "00C284",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00C283",
+      "meaning": "Release the task between groups."
+    },
+    {
+      "at": "00C290",
+      "width": 3,
+      "target": "01804A",
+      "use": "00C28F",
+      "meaning": "Use the palette entry with the supplied X destination."
+    },
+    {
+      "at": "00C297",
+      "width": 3,
+      "target": "01805B",
+      "use": "00C296",
+      "meaning": "Use the auxiliary palette entry."
+    },
+    {
+      "at": "00C2A1",
+      "width": 3,
+      "target": "01804A",
+      "use": "00C2A0",
+      "meaning": "Use the palette entry with the supplied X destination."
+    },
+    {
+      "at": "00C2AB",
+      "width": 3,
+      "target": "01804A",
+      "use": "00C2AA",
+      "meaning": "Use the palette entry with the supplied X destination."
     }
   ],
   "gaps": [
-    "Static control flow only. No emulator timing or XSharp runtime comparison. Object creation conditions, the intervening player rise and all alternate scene branches were not traced here. The increment of $1F36 alone does not guarantee that bit 7 becomes set.",
+    "The arrival at Stage Select and the earlier stage clear remain static in this review. No emulator timing or XSharp runtime comparison. Object creation conditions, the intervening player rise and all alternate scene branches were not traced here. The increment of $1F36 alone does not guarantee that bit 7 becomes set.",
     "All counts refer to visits to a state under uninterrupted dispatch. The 47 exit visits and the optional 341 phase-six visits do not establish video-frame counts. The source and repeat behavior of $00AD and the reachability of every zero-latch case are unverified.",
     "The X3 permutation in NativeStageExitRules matches the one-based slots derived from both ownership tables. CampaignGameManager.CompleteStage records a completed level, while OnNativePauseMenuExit loads a configured selection level. Those methods alone do not establish equivalence to the ROM selector, optional sequences or timers.",
-    "Only the gate and final step of the optional stage-entry sequence are covered. The setup branches between $00:C256 and $00:C2C7, display resource contents, scene scripts and all interrupt interactions remain outside this static review."
+    "The optional presentation has separate reviews in x3-actor-69 and x3-shared-00bf32. These tests start in the menu mode with admission supplied. They do not establish a path through every preceding screen or model physical display timing and interrupts.",
+    "Regression. test_x3_select_history.py starts the main task at $00:9987 with $D0=2, $D1=0, $1FD3=1, D=0 and DBR=$06. This selects the menu without simulating the earlier clear. Supply one scheduler grant g at each $00:8106, run the copied transfer list consumers between grants, omit decompression interruptions, supply CX4 port storage and intercept $00:83D5/$00:84CA. These are counts within the CPU model. $00AD edges are supplied at $00:C44A after cursor, map and dependent updates. $00A9 is supplied separately at the later skip check.",
+    "With no weapons and saved cursor zero, the six groups begin at g2,4,6,8,10,12. Y=$2E,$72,$40,$00,$20,$7A gives $37,$61,$3E,$0A,$0F,$5B. At g6 D=0 and $002C holds the count. The $00:C256 decision leaves $00B5 alone below eight, or installs $0100 and selects Y=$E0 at eight. A separate count test supplies the opposite value in $1E84. At g14 D=$1E58 for the four palette calls with Y=$001C,$0018,$00F6,$0002. The later $03:8063 count now updates $1E84.",
+    "Using $00AD=$01,$04,$10 on g48,49,50 moves the cursor from 0 to 9 to 54 and confirms stage six. The first visit of $03:80C8 initializes the cursor record. Its position reader first sees 9 at g49 and then 54 at g50, before the confirmation. The key at $06:9C42 equals 6. $1FD6 receives the offset 54. $00:C522 visits substate 0 at g51, eight pairs of 2/4 at g52..67 and thirty 6s at g68..97. The presentation load at g110 selects $0F/$05 via $00:BF6D. Inject $00A9=$10 at the first allowed post-dispatch check, g156. The stage ID is back to 6 at g188, before stage setup.",
+    "Source provenance. Y=$2E at $00:C244 sends $06:F3F1 to $06:F529. Resource $37 uses $06:F845 to $20:B70D for $5CE0 bytes. At g2, $00:B7AC and $00:B7EB respectively write 40 and 24 bytes in $7F:14E0..151F, and 186 and 326 in $7F:2100..22FF. SHA-256 values are checked immediately after this group and at each later use. At g116 the last $5F request uses the first 64 retained bytes. At g117 resource $D2 replaces them. At g121 the last $D2 request uses the other 512 retained bytes. Both intervals are identified by producer and access order, without choosing filler values or storing graphics.",
+    "Two optional --complete controls start with saved cursor 54. Supply $1FB2=$21 to exclude the separate all-eight presentation. With only the stage-six slot owned, the first confirmation at g49 still selects 6 and preparation resumes at g97. With all eight, the alternative group at g6 uses $C4. The cursor becomes 63, the map latch $1EBF already reads 1 before confirmation at g56, $06:9C4B selects the lower center and $1FAF=0 gives stage 10 at g104. A single confirmation suffices here. Both controls bypass the later presentation, leave the menu histories intact and set $1FD5=1."
+  ],
+  "dataReads": [
+    {
+      "at": "069C04",
+      "uses": [
+        "0380F6",
+        "0380FB"
+      ],
+      "firstIndex": 9,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Position words at cursor byte offset $09. The selected-stage byte lies beyond this span."
+    },
+    {
+      "at": "069C04",
+      "uses": [
+        "0380F6",
+        "0380FB"
+      ],
+      "firstIndex": 54,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Position words at cursor byte offset $36. The selected-stage byte lies beyond this span."
+    },
+    {
+      "at": "069C04",
+      "uses": [
+        "0380F6",
+        "0380FB"
+      ],
+      "firstIndex": 63,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Position words at cursor byte offset $3F. The selected-stage byte lies beyond this span."
+    },
+    {
+      "at": "069C0C",
+      "use": "00C4AF",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Record selector for stage six.",
+      "firstIndex": 54
+    },
+    {
+      "at": "069C0C",
+      "use": "00C4AF",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Record selector for the lower center.",
+      "firstIndex": 63
+    }
   ]
 }

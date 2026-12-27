@@ -1,0 +1,130 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs": "f61fe6a6ae702ef5710f7c5e87a8db61ddb7cbadd6b004ff853e29604dfa2e6b",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs": "00f0ed29dd25b811c623daada6aabc4b0890045f99aa544863b4a5264c563d4b",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs": "b2e7b7ecf1524a659f96ea9248476a4e1f36fd4e7ffb5646793eac712cf6d1e5",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs": "bb9c90925e29910bf4abd7436419390671f451f5d5f648890fd91f59dc8ba769",
+    "XSharp/Engine/World/World.cs": "64a796accad92b530d0f6cf58b1111956d0ed2d1556087769820f4168d8efd8a",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp/Engine/World/LayoutMapChanges.cs": "788b0346c30529876a0cb76a4e59e41134e2d5a00abb68903478c15e17e81ff6",
+    "XSharp/Engine/BaseEngine.cs": "8202fefcf58bf0a258a20d72ffd0136f99aa9b323a474dc4d19e1223e9b5f61a",
+    "XSharp/Engine/NativeThunderSlimer.cs": "4aeb9f24bd2f18589361f8e3a5bfb3b1dbdf71d09247cc60f494969e2e9fe3b6",
+    "XSharp/Engine/StageProgress.cs": "21f44f6056e496dc66765b1d98664af8b7a92126a8ca5f2180852ae642b940e8",
+    "XSharp/Engine/Entities/Entity.cs": "ca2f9ccb630b2d17aa7f8a72ecfabb5166efc436d5beed421f9617d9612dd85d",
+    "XSharp/Engine/Entities/Sprite.cs": "18771c77ff6a89b7c8463acb360dc35fd2a49d39bf59b2222f7df9a5e2961647",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Camera.cs": "173b5388726bf5652c67c7a5f9a8932e95c9bdbb6b7d7dc1771697624e882b39",
+    "XSharp/Engine/Entities/Player.cs": "1ecc3b2e0cdc5a7fd0996a5f2c30263aea68cb0e3a86676eb132a7c533b482b9",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/StageEffectsTests.cs": "1de742dafda446e96a9eb64d9d00a368d5df95a5c0d19ff6c52589b54261918e",
+    "XSharp.Tests/ImportedFacingTests.cs": "ef73d9254418fd6f4858d90b038a89240ca9027a3fbd549d91ccc7c10ab348e2",
+    "XSharp.Tests/LocalMapChangesTests.cs": "d0801705836af9dd2a6569651c95c89e9bab5e2acc6621c1f7ba22154477353a",
+    "XSharp.Tests/X1BackgroundTransitionTests.cs": "50570008b9b5fa077a139b2a23954a1a8ecaa8727fb6dad7a1e454e8232578ce",
+    "XSharp.Tests/X2BackgroundTransitionTests.cs": "bc1edd07f5dbe567a7f3dfb5c9aa5f93ea286416281c00b649acb298caca3333",
+    "XSharp.Tests/VolumeControllerTests.cs": "b5a446b8fd6aabc05e648d0d479c0eac889b1bce3e69d51f1df2e23594848b9b",
+    "XSharp.Tests/ThunderSlimerTests.cs": "7359381e526d3c0c97c13004554bf7da033dba9917599f58aa3c16f0f207ae39",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_camera_preload.py": "238efe07634bfa3bc112f8bb31670b6b9a3870f750924abd26606f5a61d8e793",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_object_programs.py": "4ad54db2bc91299c52d68a374ae61e525ada8a60026c9ddbb34eac7076d2a3f2",
+    "tools/parity/test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
+    "tools/parity/native_x1_stage_composition.py": "25f3bcecc41be28a2cc6a7ba40e15e54539218c8608fbaab8ac8d0de5b242c5e",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_bank81_successors.py": "e671e4030e7a8dea795a94e087a7c36da0fc9260fa334b3679f8b101beb3c166",
+    "tools/parity/test_x1_bee_capacity.py": "2fda7064bc0e429aa7ab2d798cf2068b6fecb7e91cad3273b4c04849fbd7412a",
+    "tools/parity/test_x1_carrier_readers.py": "87fb2afa87efc798bcb37f9b5c1d022c21d0a8ff71f33191eaa68966f7a649f7",
+    "tools/parity/native_checkpoints.py": "07e27e1763e8be62e004f9e4248bd44ea9d4395ef563eed97d870a099036b937",
+    "tools/parity/native_x1_flooded_pools.py": "139fca42db8ff524d640a49e86e157c8aaa30b96e8d5ebc9a6635ec409f924d3",
+    "tools/parity/test_x1_bomb_slot_order.py": "b46406de32cf6307e90665bdfad75d28cd782391e80afa8bd08b6d441d4fe246",
+    "tools/parity/test_x1_pool_transfers.py": "81e2da29848038a2138dd3c1036f7fc04121259415a448c3aaeabf4d137ef3ff",
+    "tools/parity/test_x1_plant_pages.py": "c408c16332fd569fa4bc5f173ed1bcef684a24a521e648e1d223e8b7d33ec337",
+    "tools/parity/test_x1_slimer_anchor.py": "8d82e430034caafb70bba2a1122dc3424df4e9208ecb15e9b632732b2f7e665f",
+    "tools/parity/native_slimer_anchor.py": "e78f67b3ca165463aaf833ef1eba7fc614b10ddfd8d200d204523214f0c5b3d6",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "slimer_live": {
+      "rows": 300,
+      "body": {
+        "count": 1,
+        "first": 25,
+        "last": 25
+      },
+      "background": {
+        "count": 275,
+        "first": 26,
+        "last": 300
+      },
+      "contact": {
+        "count": 138,
+        "first": 26,
+        "last": 163
+      },
+      "any": {
+        "count": 276,
+        "first": 25,
+        "last": 300
+      },
+      "fields": {
+        "visit": 0,
+        "playerX": 0,
+        "cameraBefore": 0,
+        "cameraAfter": 0,
+        "topBefore": 0,
+        "topAfter": 0,
+        "bodyX": 1,
+        "bodyY": 1,
+        "bgX": 275,
+        "bgY": 275,
+        "bgVisible": 0,
+        "contactEnabled": 138
+      }
+    },
+    "slimer_anchor": {
+      "rows": 300,
+      "body": {
+        "count": 1,
+        "first": 25,
+        "last": 25
+      },
+      "background": {
+        "count": 0,
+        "first": null,
+        "last": null
+      },
+      "contact": {
+        "count": 138,
+        "first": 26,
+        "last": 163
+      },
+      "any": {
+        "count": 139,
+        "first": 25,
+        "last": 163
+      },
+      "fields": {
+        "visit": 0,
+        "playerX": 0,
+        "cameraBefore": 0,
+        "cameraAfter": 0,
+        "topBefore": 0,
+        "topAfter": 0,
+        "bodyX": 1,
+        "bodyY": 1,
+        "bgX": 0,
+        "bgY": 0,
+        "bgVisible": 0,
+        "contactEnabled": 138
+      }
+    }
+  }
+}

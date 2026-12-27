@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2604 additional test methods exercise the 4625 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2675 additional test methods exercise the 5016 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -6048,5 +6048,476 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`7E:2096`](../native-code/x2/x2-service-7e2043.md) | `08:8096` | `040096` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
 | X2 | [`7E:20A0`](../native-code/x2/x2-service-7e2043.md) | `08:80A0` | `0400A0` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
 | X2 | [`7E:20B6`](../native-code/x2/x2-service-7e2043.md) | `08:80B6` | `0400B6` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
+
+## X1 Spark Mandrill background page timing, dual BG3 markers and isolated counter control
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F637`](../native-code/x1/x1-event-0d.md) | `80:F637` | `007637` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EBE7`](../native-code/x1/x1-event-0d.md) | `88:EBE7` | `046BE7` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EBFF`](../native-code/x1/x1-event-0d.md) | `88:EBFF` | `046BFF` | 16/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC03`](../native-code/x1/x1-event-0d.md) | `88:EC03` | `046C03` | 16/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC08`](../native-code/x1/x1-event-0d.md) | `88:EC08` | `046C08` | 16/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC0C`](../native-code/x1/x1-event-0d.md) | `88:EC0C` | `046C0C` | 16/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC12`](../native-code/x1/x1-event-0d.md) | `88:EC12` | `046C12` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC17`](../native-code/x1/x1-event-0d.md) | `88:EC17` | `046C17` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC21`](../native-code/x1/x1-event-0d.md) | `88:EC21` | `046C21` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC31`](../native-code/x1/x1-event-0d.md) | `88:EC31` | `046C31` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC3C`](../native-code/x1/x1-event-0d.md) | `88:EC3C` | `046C3C` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC55`](../native-code/x1/x1-event-0d.md) | `88:EC55` | `046C55` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC5A`](../native-code/x1/x1-event-0d.md) | `88:EC5A` | `046C5A` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC6D`](../native-code/x1/x1-event-0d.md) | `88:EC6D` | `046C6D` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC72`](../native-code/x1/x1-event-0d.md) | `88:EC72` | `046C72` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC80`](../native-code/x1/x1-event-0d.md) | `88:EC80` | `046C80` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC85`](../native-code/x1/x1-event-0d.md) | `88:EC85` | `046C85` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC8C`](../native-code/x1/x1-event-0d.md) | `88:EC8C` | `046C8C` | 16/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`88:EC95`](../native-code/x1/x1-event-0d.md) | `88:EC95` | `046C95` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`80:DF39`](../native-code/x1/x1-event-0d.md) | `80:DF39` | `005F39` | 16/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`80:E01E`](../native-code/x1/x1-event-0d.md) | `80:E01E` | `00601E` | 8/8 | 1 | — | Power-plant background bands and two-page transition |
+| X1 | [`80:E02E`](../native-code/x1/x1-event-0d.md) | `80:E02E` | `00602E` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`80:E047`](../native-code/x1/x1-event-0d.md) | `80:E047` | `006047` | 8/8 | 2 | — | Power-plant background bands and two-page transition |
+| X1 | [`80:F646`](../native-code/x1/x1-event-10.md) | `80:F646` | `007646` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCB3`](../native-code/x1/x1-event-10.md) | `82:FCB3` | `017CB3` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCB9`](../native-code/x1/x1-event-10.md) | `82:FCB9` | `017CB9` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCBE`](../native-code/x1/x1-event-10.md) | `82:FCBE` | `017CBE` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCC4`](../native-code/x1/x1-event-10.md) | `82:FCC4` | `017CC4` | 16/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCDB`](../native-code/x1/x1-event-10.md) | `82:FCDB` | `017CDB` | 16/8 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCDD`](../native-code/x1/x1-event-10.md) | `82:FCDD` | `017CDD` | 16/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCDF`](../native-code/x1/x1-event-10.md) | `82:FCDF` | `017CDF` | 16/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCE4`](../native-code/x1/x1-event-10.md) | `82:FCE4` | `017CE4` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCE6`](../native-code/x1/x1-event-10.md) | `82:FCE6` | `017CE6` | 8/8 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCEE`](../native-code/x1/x1-event-10.md) | `82:FCEE` | `017CEE` | 8/8 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCF5`](../native-code/x1/x1-event-10.md) | `82:FCF5` | `017CF5` | 8/8 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCFB`](../native-code/x1/x1-event-10.md) | `82:FCFB` | `017CFB` | 8/8 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FD02`](../native-code/x1/x1-event-10.md) | `82:FD02` | `017D02` | 8/8 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`80:D55F`](../native-code/x1/x1-event-10.md) | `80:D55F` | `00555F` | 16/16 | 3 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`80:D57F`](../native-code/x1/x1-event-10.md) | `80:D57F` | `00557F` | 16/16 | 1 | — | Spark Mandrill BG3 vertical scroll clamp |
+
+## X1 unplaced event 08, controlled window projection and HDMA publication
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F61E`](../native-code/x1/x1-event-08.md) | `80:F61E` | `00761E` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8A0`](../native-code/x1/x1-event-08.md) | `87:F8A0` | `03F8A0` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8A9`](../native-code/x1/x1-event-08.md) | `87:F8A9` | `03F8A9` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8B1`](../native-code/x1/x1-event-08.md) | `87:F8B1` | `03F8B1` | 8/8 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8B7`](../native-code/x1/x1-event-08.md) | `87:F8B7` | `03F8B7` | 8/8 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8E4`](../native-code/x1/x1-event-08.md) | `87:F8E4` | `03F8E4` | 8/8 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8EB`](../native-code/x1/x1-event-08.md) | `87:F8EB` | `03F8EB` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8EC`](../native-code/x1/x1-event-08.md) | `87:F8EC` | `03F8EC` | 8/8 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F8F4`](../native-code/x1/x1-event-08.md) | `87:F8F4` | `03F8F4` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F952`](../native-code/x1/x1-event-08.md) | `87:F952` | `03F952` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F977`](../native-code/x1/x1-event-08.md) | `87:F977` | `03F977` | 16/8 | 2 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F991`](../native-code/x1/x1-event-08.md) | `87:F991` | `03F991` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F993`](../native-code/x1/x1-event-08.md) | `87:F993` | `03F993` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9B1`](../native-code/x1/x1-event-08.md) | `87:F9B1` | `03F9B1` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9C2`](../native-code/x1/x1-event-08.md) | `87:F9C2` | `03F9C2` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9CF`](../native-code/x1/x1-event-08.md) | `87:F9CF` | `03F9CF` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9DF`](../native-code/x1/x1-event-08.md) | `87:F9DF` | `03F9DF` | 16/8 | 2 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9E8`](../native-code/x1/x1-event-08.md) | `87:F9E8` | `03F9E8` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:F9F2`](../native-code/x1/x1-event-08.md) | `87:F9F2` | `03F9F2` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA02`](../native-code/x1/x1-event-08.md) | `87:FA02` | `03FA02` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA16`](../native-code/x1/x1-event-08.md) | `87:FA16` | `03FA16` | 16/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA32`](../native-code/x1/x1-event-08.md) | `87:FA32` | `03FA32` | 8/8 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA48`](../native-code/x1/x1-event-08.md) | `87:FA48` | `03FA48` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA58`](../native-code/x1/x1-event-08.md) | `87:FA58` | `03FA58` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA75`](../native-code/x1/x1-event-08.md) | `87:FA75` | `03FA75` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA96`](../native-code/x1/x1-event-08.md) | `87:FA96` | `03FA96` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FA9A`](../native-code/x1/x1-event-08.md) | `87:FA9A` | `03FA9A` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FAA4`](../native-code/x1/x1-event-08.md) | `87:FAA4` | `03FAA4` | 16/16 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FAA9`](../native-code/x1/x1-event-08.md) | `87:FAA9` | `03FAA9` | 16/16 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FABE`](../native-code/x1/x1-event-08.md) | `87:FABE` | `03FABE` | 16/16 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FAC3`](../native-code/x1/x1-event-08.md) | `87:FAC3` | `03FAC3` | 16/16 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FAD3`](../native-code/x1/x1-event-08.md) | `87:FAD3` | `03FAD3` | 16/16 | 1 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FAD6`](../native-code/x1/x1-event-08.md) | `87:FAD6` | `03FAD6` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FB15`](../native-code/x1/x1-event-08.md) | `87:FB15` | `03FB15` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+| X1 | [`87:FB3C`](../native-code/x1/x1-event-08.md) | `87:FB3C` | `03FB3C` | 8/8 | 3 | — | Camera-relative BG3 window with indirect HDMA |
+
+## Wheel Gator projectile height, wall contact and ceiling timing
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:E2C2`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E2C2` | `01E2C2` | 8/8 | 4 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E332`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E332` | `01E332` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E357`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E357` | `01E357` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E364`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E364` | `01E364` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E3AF`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E3AF` | `01E3AF` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E3F7`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E3F7` | `01E3F7` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E40E`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E40E` | `01E40E` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E42B`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E42B` | `01E42B` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E640`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E640` | `01E640` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E665`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E665` | `01E665` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E698`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E698` | `01E698` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E6D0`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E6D0` | `01E6D0` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E6EF`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E6EF` | `01E6EF` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E725`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E725` | `01E725` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:E742`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E742` | `01E742` | 8/8 | 4 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+| X2 | [`03:C0D0`](../native-code/x2/x2-pool-fa37-1f.md) | `03:C0D0` | `01C0D0` | 8/8 | 3 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+
+## Wheel Gator capture, bite timing and first lure publication
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:B9B4`](../native-code/x2/x2-actor-3c.md) | `03:B9B4` | `01B9B4` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B9C0`](../native-code/x2/x2-actor-3c.md) | `03:B9C0` | `01B9C0` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B9DE`](../native-code/x2/x2-actor-3c.md) | `03:B9DE` | `01B9DE` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B9F9`](../native-code/x2/x2-actor-3c.md) | `03:B9F9` | `01B9F9` | 16/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA03`](../native-code/x2/x2-actor-3c.md) | `03:BA03` | `01BA03` | 16/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA0C`](../native-code/x2/x2-actor-3c.md) | `03:BA0C` | `01BA0C` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA1F`](../native-code/x2/x2-actor-3c.md) | `03:BA1F` | `01BA1F` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA4B`](../native-code/x2/x2-actor-3c.md) | `03:BA4B` | `01BA4B` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA67`](../native-code/x2/x2-actor-3c.md) | `03:BA67` | `01BA67` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA81`](../native-code/x2/x2-actor-3c.md) | `03:BA81` | `01BA81` | 8/16 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BA92`](../native-code/x2/x2-actor-3c.md) | `03:BA92` | `01BA92` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BAB6`](../native-code/x2/x2-actor-3c.md) | `03:BAB6` | `01BAB6` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BAC3`](../native-code/x2/x2-actor-3c.md) | `03:BAC3` | `01BAC3` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BB43`](../native-code/x2/x2-actor-3c.md) | `03:BB43` | `01BB43` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BB67`](../native-code/x2/x2-actor-3c.md) | `03:BB67` | `01BB67` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BB91`](../native-code/x2/x2-actor-3c.md) | `03:BB91` | `01BB91` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BBAC`](../native-code/x2/x2-actor-3c.md) | `03:BBAC` | `01BBAC` | 16/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BBB6`](../native-code/x2/x2-actor-3c.md) | `03:BBB6` | `01BBB6` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BBC5`](../native-code/x2/x2-actor-3c.md) | `03:BBC5` | `01BBC5` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BBEB`](../native-code/x2/x2-actor-3c.md) | `03:BBEB` | `01BBEB` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BC2A`](../native-code/x2/x2-actor-3c.md) | `03:BC2A` | `01BC2A` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BC33`](../native-code/x2/x2-actor-3c.md) | `03:BC33` | `01BC33` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:BC4E`](../native-code/x2/x2-actor-3c.md) | `03:BC4E` | `01BC4E` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:C0A5`](../native-code/x2/x2-actor-3c.md) | `03:C0A5` | `01C0A5` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:C1CC`](../native-code/x2/x2-actor-3c.md) | `03:C1CC` | `01C1CC` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:E341`](../native-code/x2/x2-pool-fa37-1f.md) | `03:E341` | `01E341` | 8/8 | 1 | — | Wheel Gator projectile modes, ricochet and surface tracking |
+
+## X1 Thunder Slimer admission, player contact and the held background after camera motion
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F9D6`](../native-code/x1/x1-actor-03.md) | `80:F9D6` | `0079D6` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE3D`](../native-code/x1/x1-actor-03.md) | `84:AE3D` | `022E3D` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE48`](../native-code/x1/x1-actor-03.md) | `84:AE48` | `022E48` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE53`](../native-code/x1/x1-actor-03.md) | `84:AE53` | `022E53` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE65`](../native-code/x1/x1-actor-03.md) | `84:AE65` | `022E65` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE7F`](../native-code/x1/x1-actor-03.md) | `84:AE7F` | `022E7F` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE84`](../native-code/x1/x1-actor-03.md) | `84:AE84` | `022E84` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AF12`](../native-code/x1/x1-actor-03.md) | `84:AF12` | `022F12` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B1EA`](../native-code/x1/x1-actor-03.md) | `84:B1EA` | `0231EA` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B1F5`](../native-code/x1/x1-actor-03.md) | `84:B1F5` | `0231F5` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B21E`](../native-code/x1/x1-actor-03.md) | `84:B21E` | `02321E` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B23B`](../native-code/x1/x1-actor-03.md) | `84:B23B` | `02323B` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B25C`](../native-code/x1/x1-actor-03.md) | `84:B25C` | `02325C` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B07F`](../native-code/x1/x1-actor-03.md) | `84:B07F` | `02307F` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B094`](../native-code/x1/x1-actor-03.md) | `84:B094` | `023094` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B0AB`](../native-code/x1/x1-actor-03.md) | `84:B0AB` | `0230AB` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B0C3`](../native-code/x1/x1-actor-03.md) | `84:B0C3` | `0230C3` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B0DA`](../native-code/x1/x1-actor-03.md) | `84:B0DA` | `0230DA` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B110`](../native-code/x1/x1-actor-03.md) | `84:B110` | `023110` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B127`](../native-code/x1/x1-actor-03.md) | `84:B127` | `023127` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B128`](../native-code/x1/x1-actor-03.md) | `84:B128` | `023128` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B135`](../native-code/x1/x1-actor-03.md) | `84:B135` | `023135` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B136`](../native-code/x1/x1-actor-03.md) | `84:B136` | `023136` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B152`](../native-code/x1/x1-actor-03.md) | `84:B152` | `023152` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B772`](../native-code/x1/x1-actor-03.md) | `84:B772` | `023772` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B3F3`](../native-code/x1/x1-actor-03.md) | `84:B3F3` | `0233F3` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B414`](../native-code/x1/x1-actor-03.md) | `84:B414` | `023414` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B418`](../native-code/x1/x1-actor-03.md) | `84:B418` | `023418` | 8/16 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B43C`](../native-code/x1/x1-actor-03.md) | `84:B43C` | `02343C` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B5D0`](../native-code/x1/x1-actor-03.md) | `84:B5D0` | `0235D0` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B5D7`](../native-code/x1/x1-actor-03.md) | `84:B5D7` | `0235D7` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B629`](../native-code/x1/x1-actor-03.md) | `84:B629` | `023629` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B89B`](../native-code/x1/x1-actor-03.md) | `84:B89B` | `02389B` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AE77`](../native-code/x1/x1-actor-03.md) | `84:AE77` | `022E77` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AEF3`](../native-code/x1/x1-actor-03.md) | `84:AEF3` | `022EF3` | 16/16 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AF04`](../native-code/x1/x1-actor-03.md) | `84:AF04` | `022F04` | 16/16 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AF1A`](../native-code/x1/x1-actor-03.md) | `84:AF1A` | `022F1A` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:AF51`](../native-code/x1/x1-actor-03.md) | `84:AF51` | `022F51` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B217`](../native-code/x1/x1-actor-03.md) | `84:B217` | `023217` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B223`](../native-code/x1/x1-actor-03.md) | `84:B223` | `023223` | 16/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B24B`](../native-code/x1/x1-actor-03.md) | `84:B24B` | `02324B` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B253`](../native-code/x1/x1-actor-03.md) | `84:B253` | `023253` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B3F6`](../native-code/x1/x1-actor-03.md) | `84:B3F6` | `0233F6` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B3FD`](../native-code/x1/x1-actor-03.md) | `84:B3FD` | `0233FD` | 8/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+| X1 | [`84:B40E`](../native-code/x1/x1-actor-03.md) | `84:B40E` | `02340E` | 16/8 | 1 | — | Thunder Slimer admission, held background, motion and slime burst conditions |
+
+## Pararoid local choices, component state and missing external draws
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:C48F`](../native-code/x2/x2-shared-01c48f.md) | `01:C48F` | `00C48F` | 8/8 | 3 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C4B8`](../native-code/x2/x2-shared-01c48f.md) | `01:C4B8` | `00C4B8` | 8/8 | 2 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C4C5`](../native-code/x2/x2-shared-01c48f.md) | `01:C4C5` | `00C4C5` | 8/8 | 2 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C4EF`](../native-code/x2/x2-shared-01c48f.md) | `01:C4EF` | `00C4EF` | 8/8 | 4 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C4FC`](../native-code/x2/x2-shared-01c48f.md) | `01:C4FC` | `00C4FC` | 8/8 | 2 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C526`](../native-code/x2/x2-shared-01c48f.md) | `01:C526` | `00C526` | 8/8 | 3 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C531`](../native-code/x2/x2-shared-01c48f.md) | `01:C531` | `00C531` | 8/8 | 2 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C726`](../native-code/x2/x2-shared-01c48f.md) | `01:C726` | `00C726` | 8/8 | 1 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C72F`](../native-code/x2/x2-shared-01c48f.md) | `01:C72F` | `00C72F` | 8/8 | 1 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:C96F`](../native-code/x2/x2-shared-01c48f.md) | `01:C96F` | `00C96F` | 8/8 | 4 | — | Detached Pararoid script selection, jump launch and wait |
+| X2 | [`01:B8E2`](../native-code/x2/x2-shared-01c745.md) | `01:B8E2` | `00B8E2` | 8/8 | 3 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C745`](../native-code/x2/x2-shared-01c745.md) | `01:C745` | `00C745` | 8/8 | 3 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C789`](../native-code/x2/x2-shared-01c745.md) | `01:C789` | `00C789` | 8/8 | 2 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C7B5`](../native-code/x2/x2-shared-01c745.md) | `01:C7B5` | `00C7B5` | 8/8 | 3 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C7C0`](../native-code/x2/x2-shared-01c745.md) | `01:C7C0` | `00C7C0` | 8/8 | 3 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C7E0`](../native-code/x2/x2-shared-01c745.md) | `01:C7E0` | `00C7E0` | 8/8 | 3 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C7F8`](../native-code/x2/x2-shared-01c745.md) | `01:C7F8` | `00C7F8` | 8/8 | 2 | — | Pararoid marker-gated ascent, landing direction and animation clocks |
+| X2 | [`01:C55B`](../native-code/x2/x2-shared-01c55b.md) | `01:C55B` | `00C55B` | 8/8 | 3 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C566`](../native-code/x2/x2-shared-01c55b.md) | `01:C566` | `00C566` | 8/8 | 2 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C57D`](../native-code/x2/x2-shared-01c55b.md) | `01:C57D` | `00C57D` | 8/8 | 3 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C5DB`](../native-code/x2/x2-shared-01c55b.md) | `01:C5DB` | `00C5DB` | 8/8 | 2 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C944`](../native-code/x2/x2-shared-01c55b.md) | `01:C944` | `00C944` | 8/8 | 4 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C95C`](../native-code/x2/x2-shared-01c55b.md) | `01:C95C` | `00C95C` | 16/16 | 4 | — | Pararoid exit flight, two range checks and retry timing |
+| X2 | [`01:C475`](../native-code/x2/x2-shared-01c918.md) | `01:C475` | `00C475` | 8/8 | 7 | — | Pararoid body reacquires its own hitbox and saved HP on action $0E |
+| X2 | [`04:9072`](../native-code/x2/x2-pool-f653-16.md) | `04:9072` | `021072` | 8/8 | 2 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:9091`](../native-code/x2/x2-pool-f653-16.md) | `04:9091` | `021091` | 8/8 | 2 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:9096`](../native-code/x2/x2-pool-f653-16.md) | `04:9096` | `021096` | 8/8 | 2 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:90B0`](../native-code/x2/x2-pool-f653-16.md) | `04:90B0` | `0210B0` | 8/16 | 2 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:D829`](../native-code/x2/x2-pool-f653-16.md) | `04:D829` | `025829` | 8/8 | 1 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:D840`](../native-code/x2/x2-pool-f653-16.md) | `04:D840` | `025840` | 8/8 | 1 | — | Pararoid S-38 paired emitters and transient type $16 |
+| X2 | [`04:D848`](../native-code/x2/x2-pool-f653-16.md) | `04:D848` | `025848` | 8/8 | 1 | — | Pararoid S-38 paired emitters and transient type $16 |
+
+## X3 armor barrier across early and late weapon scans
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:D9A4`](../native-code/x3/x3-armor-shield.md) | `00:D9A4` | `0059A4` | 8/8 | 4 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:D9D8`](../native-code/x3/x3-armor-shield.md) | `00:D9D8` | `0059D8` | 8/8 | 4 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:D9EA`](../native-code/x3/x3-armor-shield.md) | `00:D9EA` | `0059EA` | 8/8 | 4 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:DC06`](../native-code/x3/x3-armor-shield.md) | `00:DC06` | `005C06` | 8/8 | 4 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:DC23`](../native-code/x3/x3-armor-shield.md) | `00:DC23` | `005C23` | 8/8 | 2 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:DC4C`](../native-code/x3/x3-armor-shield.md) | `00:DC4C` | `005C4C` | 8/8 | 6 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`00:F8C9`](../native-code/x3/x3-armor-shield.md) | `00:F8C9` | `0078C9` | 8/8 | 6 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`01:8671`](../native-code/x3/x3-armor-shield.md) | `01:8671` | `008671` | 8/8 | 5 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`01:BAEA`](../native-code/x3/x3-armor-shield.md) | `01:BAEA` | `00BAEA` | 8/8 | 2 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`01:BD3C`](../native-code/x3/x3-armor-shield.md) | `01:BD3C` | `00BD3C` | 8/8 | 1 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`04:868B`](../native-code/x3/x3-armor-shield.md) | `04:868B` | `02068B` | 16/8 | 2 | — | Body armor damage, chip requests and the barrier effect |
+| X3 | [`04:CE3C`](../native-code/x3/x3-armor-shield.md) | `04:CE3C` | `024E3C` | 8/16 | 2 | — | Body armor damage, chip requests and the barrier effect |
+
+## X3 checkpoint-six script, window waits and capacity-dependent draws
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:9115`](../native-code/x3/x3-shared-0091f2.md) | `00:9115` | `001115` | 8/8 | 7 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:91D2`](../native-code/x3/x3-shared-0091f2.md) | `00:91D2` | `0011D2` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:91F2`](../native-code/x3/x3-shared-0091f2.md) | `00:91F2` | `0011F2` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9205`](../native-code/x3/x3-shared-0091f2.md) | `00:9205` | `001205` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:926B`](../native-code/x3/x3-shared-0091f2.md) | `00:926B` | `00126B` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:928C`](../native-code/x3/x3-shared-0091f2.md) | `00:928C` | `00128C` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:92C1`](../native-code/x3/x3-shared-0091f2.md) | `00:92C1` | `0012C1` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:92D5`](../native-code/x3/x3-shared-0091f2.md) | `00:92D5` | `0012D5` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:92DC`](../native-code/x3/x3-shared-0091f2.md) | `00:92DC` | `0012DC` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:92E6`](../native-code/x3/x3-shared-0091f2.md) | `00:92E6` | `0012E6` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:92F3`](../native-code/x3/x3-shared-0091f2.md) | `00:92F3` | `0012F3` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9302`](../native-code/x3/x3-shared-0091f2.md) | `00:9302` | `001302` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:931A`](../native-code/x3/x3-shared-0091f2.md) | `00:931A` | `00131A` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:935B`](../native-code/x3/x3-shared-0091f2.md) | `00:935B` | `00135B` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9374`](../native-code/x3/x3-shared-0091f2.md) | `00:9374` | `001374` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9383`](../native-code/x3/x3-shared-0091f2.md) | `00:9383` | `001383` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9391`](../native-code/x3/x3-shared-0091f2.md) | `00:9391` | `001391` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:939E`](../native-code/x3/x3-shared-0091f2.md) | `00:939E` | `00139E` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:93A8`](../native-code/x3/x3-shared-0091f2.md) | `00:93A8` | `0013A8` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:93BD`](../native-code/x3/x3-shared-0091f2.md) | `00:93BD` | `0013BD` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:93EA`](../native-code/x3/x3-shared-0091f2.md) | `00:93EA` | `0013EA` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9400`](../native-code/x3/x3-shared-0091f2.md) | `00:9400` | `001400` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9427`](../native-code/x3/x3-shared-0091f2.md) | `00:9427` | `001427` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9477`](../native-code/x3/x3-shared-0091f2.md) | `00:9477` | `001477` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94A6`](../native-code/x3/x3-shared-0091f2.md) | `00:94A6` | `0014A6` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94B5`](../native-code/x3/x3-shared-0091f2.md) | `00:94B5` | `0014B5` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94C2`](../native-code/x3/x3-shared-0091f2.md) | `00:94C2` | `0014C2` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94D5`](../native-code/x3/x3-shared-0091f2.md) | `00:94D5` | `0014D5` | 16/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94DE`](../native-code/x3/x3-shared-0091f2.md) | `00:94DE` | `0014DE` | 16/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94E0`](../native-code/x3/x3-shared-0091f2.md) | `00:94E0` | `0014E0` | 16/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94E6`](../native-code/x3/x3-shared-0091f2.md) | `00:94E6` | `0014E6` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:94EE`](../native-code/x3/x3-shared-0091f2.md) | `00:94EE` | `0014EE` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9517`](../native-code/x3/x3-shared-0091f2.md) | `00:9517` | `001517` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9522`](../native-code/x3/x3-shared-0091f2.md) | `00:9522` | `001522` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9532`](../native-code/x3/x3-shared-0091f2.md) | `00:9532` | `001532` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:954C`](../native-code/x3/x3-shared-0091f2.md) | `00:954C` | `00154C` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9564`](../native-code/x3/x3-shared-0091f2.md) | `00:9564` | `001564` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:95ED`](../native-code/x3/x3-shared-0091f2.md) | `00:95ED` | `0015ED` | 8/8 | 5 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:95F3`](../native-code/x3/x3-shared-0091f2.md) | `00:95F3` | `0015F3` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:95FC`](../native-code/x3/x3-shared-0091f2.md) | `00:95FC` | `0015FC` | 8/8 | 5 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9606`](../native-code/x3/x3-shared-0091f2.md) | `00:9606` | `001606` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:960A`](../native-code/x3/x3-shared-0091f2.md) | `00:960A` | `00160A` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9610`](../native-code/x3/x3-shared-0091f2.md) | `00:9610` | `001610` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:9668`](../native-code/x3/x3-shared-0091f2.md) | `00:9668` | `001668` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:96AB`](../native-code/x3/x3-shared-0091f2.md) | `00:96AB` | `0016AB` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:96D1`](../native-code/x3/x3-shared-0091f2.md) | `00:96D1` | `0016D1` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`00:96DE`](../native-code/x3/x3-shared-0091f2.md) | `00:96DE` | `0016DE` | 8/8 | 1 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FC50`](../native-code/x3/x3-shared-0091f2.md) | `07:FC50` | `03FC50` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FC64`](../native-code/x3/x3-shared-0091f2.md) | `07:FC64` | `03FC64` | 8/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FC65`](../native-code/x3/x3-shared-0091f2.md) | `07:FC65` | `03FC65` | 8/16 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FC73`](../native-code/x3/x3-shared-0091f2.md) | `07:FC73` | `03FC73` | 8/16 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FC88`](../native-code/x3/x3-shared-0091f2.md) | `07:FC88` | `03FC88` | 16/16 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FCAB`](../native-code/x3/x3-shared-0091f2.md) | `07:FCAB` | `03FCAB` | 8/8 | 3 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FCCF`](../native-code/x3/x3-shared-0091f2.md) | `07:FCCF` | `03FCCF` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FCF1`](../native-code/x3/x3-shared-0091f2.md) | `07:FCF1` | `03FCF1` | 16/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FCF9`](../native-code/x3/x3-shared-0091f2.md) | `07:FCF9` | `03FCF9` | 16/8 | 2 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FCFA`](../native-code/x3/x3-shared-0091f2.md) | `07:FCFA` | `03FCFA` | 16/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+| X3 | [`07:FD0D`](../native-code/x3/x3-shared-0091f2.md) | `07:FD0D` | `03FD0D` | 8/8 | 4 | — | Stage 00 script after checkpoint six, panel waits and effect slot pressure |
+
+## X1 Bee Blader first burst, contact before terrain and missile control
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F835`](../native-code/x1/x1-pool-f793-0d.md) | `80:F835` | `007835` | 8/8 | 3 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9A5`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9A5` | `0139A5` | 8/8 | 3 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9C1`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9C1` | `0139C1` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9DD`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9DD` | `0139DD` | 8/16 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:BA00`](../native-code/x1/x1-pool-f793-0d.md) | `82:BA00` | `013A00` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:BA16`](../native-code/x1/x1-pool-f793-0d.md) | `82:BA16` | `013A16` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8E72`](../native-code/x1/x1-pool-f793-0d.md) | `82:8E72` | `010E72` | 8/8 | 3 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8E85`](../native-code/x1/x1-pool-f793-0d.md) | `82:8E85` | `010E85` | 8/8 | 3 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8E9D`](../native-code/x1/x1-pool-f793-0d.md) | `82:8E9D` | `010E9D` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8EC8`](../native-code/x1/x1-pool-f793-0d.md) | `82:8EC8` | `010EC8` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8EFA`](../native-code/x1/x1-pool-f793-0d.md) | `82:8EFA` | `010EFA` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F16`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F16` | `010F16` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F22`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F22` | `010F22` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F26`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F26` | `010F26` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F4B`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F4B` | `010F4B` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8FDC`](../native-code/x1/x1-pool-f793-0d.md) | `82:8FDC` | `010FDC` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:9002`](../native-code/x1/x1-pool-f793-0d.md) | `82:9002` | `011002` | 8/16 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:901F`](../native-code/x1/x1-pool-f793-0d.md) | `82:901F` | `01101F` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8EAA`](../native-code/x1/x1-pool-f793-0d.md) | `82:8EAA` | `010EAA` | 16/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8ED7`](../native-code/x1/x1-pool-f793-0d.md) | `82:8ED7` | `010ED7` | 16/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8EFE`](../native-code/x1/x1-pool-f793-0d.md) | `82:8EFE` | `010EFE` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F02`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F02` | `010F02` | 8/8 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:8F4F`](../native-code/x1/x1-pool-f793-0d.md) | `82:8F4F` | `010F4F` | 8/8 | 1 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9E4`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9E4` | `0139E4` | 8/16 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9F2`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9F2` | `0139F2` | 16/16 | 2 | — | Bee Blader burst rounds and turning missiles |
+| X1 | [`82:B9B0`](../native-code/x1/x1-pool-f793-0d.md) | `82:B9B0` | `0139B0` | 8/8 | 3 | — | Bee Blader burst rounds and turning missiles |
+
+## X1 Mandrill dash, terrain geometry and wall correction across both directions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`88:A05B`](../native-code/x1/x1-shared-88a068.md) | `88:A05B` | `04205B` | 8/8 | 2 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0A6`](../native-code/x1/x1-shared-88a068.md) | `88:A0A6` | `0420A6` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0CE`](../native-code/x1/x1-shared-88a068.md) | `88:A0CE` | `0420CE` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0FF`](../native-code/x1/x1-shared-88a068.md) | `88:A0FF` | `0420FF` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A10D`](../native-code/x1/x1-shared-88a068.md) | `88:A10D` | `04210D` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A122`](../native-code/x1/x1-shared-88a068.md) | `88:A122` | `042122` | 8/8 | 2 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A146`](../native-code/x1/x1-shared-88a068.md) | `88:A146` | `042146` | 8/8 | 2 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0D6`](../native-code/x1/x1-shared-88a068.md) | `88:A0D6` | `0420D6` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0DF`](../native-code/x1/x1-shared-88a068.md) | `88:A0DF` | `0420DF` | 16/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0E3`](../native-code/x1/x1-shared-88a068.md) | `88:A0E3` | `0420E3` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0E9`](../native-code/x1/x1-shared-88a068.md) | `88:A0E9` | `0420E9` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A0FB`](../native-code/x1/x1-shared-88a068.md) | `88:A0FB` | `0420FB` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A104`](../native-code/x1/x1-shared-88a068.md) | `88:A104` | `042104` | 16/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+| X1 | [`88:A108`](../native-code/x1/x1-shared-88a068.md) | `88:A108` | `042108` | 8/8 | 1 | — | Spark Mandrill running punch, stationary fallback and impact gates |
+
+## Slidame attachment rollback, trail pressure and field list admission
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:AD40`](../native-code/x2/x2-actor-slidame.md) | `01:AD40` | `00AD40` | 8/8 | 4 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AE26`](../native-code/x2/x2-actor-slidame.md) | `01:AE26` | `00AE26` | 8/8 | 4 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AEEA`](../native-code/x2/x2-actor-slidame.md) | `01:AEEA` | `00AEEA` | 8/16 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AEFA`](../native-code/x2/x2-actor-slidame.md) | `01:AEFA` | `00AEFA` | 8/8 | 4 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AF5B`](../native-code/x2/x2-actor-slidame.md) | `01:AF5B` | `00AF5B` | 8/8 | 3 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AF86`](../native-code/x2/x2-actor-slidame.md) | `01:AF86` | `00AF86` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B0D5`](../native-code/x2/x2-actor-slidame.md) | `01:B0D5` | `00B0D5` | 8/8 | 3 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B0F8`](../native-code/x2/x2-actor-slidame.md) | `01:B0F8` | `00B0F8` | 8/8 | 5 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B158`](../native-code/x2/x2-actor-slidame.md) | `01:B158` | `00B158` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B248`](../native-code/x2/x2-actor-slidame.md) | `01:B248` | `00B248` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B252`](../native-code/x2/x2-actor-slidame.md) | `01:B252` | `00B252` | 8/16 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B2D0`](../native-code/x2/x2-actor-slidame.md) | `01:B2D0` | `00B2D0` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B39B`](../native-code/x2/x2-actor-slidame.md) | `01:B39B` | `00B39B` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B41D`](../native-code/x2/x2-actor-slidame.md) | `01:B41D` | `00B41D` | 16/16 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:E812`](../native-code/x2/x2-actor-slidame.md) | `01:E812` | `00E812` | 8/8 | 3 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:E8D7`](../native-code/x2/x2-actor-slidame.md) | `01:E8D7` | `00E8D7` | 8/8 | 3 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:E90A`](../native-code/x2/x2-actor-slidame.md) | `01:E90A` | `00E90A` | 8/16 | 3 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:E955`](../native-code/x2/x2-actor-slidame.md) | `01:E955` | `00E955` | 8/16 | 2 | — | Slidame body ownership and the two attachment paths |
+
+## X3 rematch scheduler, retained source intervals and staged transfers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:B1DC`](../native-code/x3/x3-service-00b1dc.md) | `00:B1DC` | `0031DC` | 8/8 | 1 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B231`](../native-code/x3/x3-service-00b1dc.md) | `00:B231` | `003231` | 8/16 | 1 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B27B`](../native-code/x3/x3-service-00b1dc.md) | `00:B27B` | `00327B` | 8/16 | 1 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B280`](../native-code/x3/x3-service-00b1dc.md) | `00:B280` | `003280` | 8/16 | 1 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B365`](../native-code/x3/x3-service-00b1dc.md) | `00:B365` | `003365` | 16/16 | 1 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B7AC`](../native-code/x3/x3-resource-worker.md) | `00:B7AC` | `0037AC` | 8/16 | 1 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:B7EB`](../native-code/x3/x3-resource-worker.md) | `00:B7EB` | `0037EB` | 8/16 | 1 | — | Staging worker, history copies and scheduling checkpoints |
+
+## X1 Mandrill ceiling stride, biased wall checks and vertical drop
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`88:9F37`](../native-code/x1/x1-shared-889f37.md) | `88:9F37` | `041F37` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9F59`](../native-code/x1/x1-shared-889f37.md) | `88:9F59` | `041F59` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9F7A`](../native-code/x1/x1-shared-889f37.md) | `88:9F7A` | `041F7A` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9F8D`](../native-code/x1/x1-shared-889f37.md) | `88:9F8D` | `041F8D` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FA6`](../native-code/x1/x1-shared-889f37.md) | `88:9FA6` | `041FA6` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FCB`](../native-code/x1/x1-shared-889f37.md) | `88:9FCB` | `041FCB` | 16/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FCD`](../native-code/x1/x1-shared-889f37.md) | `88:9FCD` | `041FCD` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FEB`](../native-code/x1/x1-shared-889f37.md) | `88:9FEB` | `041FEB` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A002`](../native-code/x1/x1-shared-889f37.md) | `88:A002` | `042002` | 8/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A032`](../native-code/x1/x1-shared-889f37.md) | `88:A032` | `042032` | 8/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9F61`](../native-code/x1/x1-shared-889f37.md) | `88:9F61` | `041F61` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9F6B`](../native-code/x1/x1-shared-889f37.md) | `88:9F6B` | `041F6B` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FA2`](../native-code/x1/x1-shared-889f37.md) | `88:9FA2` | `041FA2` | 16/8 | 1 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FBF`](../native-code/x1/x1-shared-889f37.md) | `88:9FBF` | `041FBF` | 16/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FC7`](../native-code/x1/x1-shared-889f37.md) | `88:9FC7` | `041FC7` | 16/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FCF`](../native-code/x1/x1-shared-889f37.md) | `88:9FCF` | `041FCF` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FDF`](../native-code/x1/x1-shared-889f37.md) | `88:9FDF` | `041FDF` | 16/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:9FE9`](../native-code/x1/x1-shared-889f37.md) | `88:9FE9` | `041FE9` | 8/8 | 3 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A00B`](../native-code/x1/x1-shared-889f37.md) | `88:A00B` | `04200B` | 16/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A01B`](../native-code/x1/x1-shared-889f37.md) | `88:A01B` | `04201B` | 8/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A02D`](../native-code/x1/x1-shared-889f37.md) | `88:A02D` | `04202D` | 8/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+| X1 | [`88:A046`](../native-code/x1/x1-shared-889f37.md) | `88:A046` | `042046` | 8/8 | 2 | — | Spark Mandrill ceiling grab, marker-indexed traverse and release |
+
+## Slidame field closure and ordered terrain restoration
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:AF8E`](../native-code/x2/x2-actor-slidame.md) | `01:AF8E` | `00AF8E` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:AFE0`](../native-code/x2/x2-actor-slidame.md) | `01:AFE0` | `00AFE0` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B002`](../native-code/x2/x2-actor-slidame.md) | `01:B002` | `00B002` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B013`](../native-code/x2/x2-actor-slidame.md) | `01:B013` | `00B013` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B020`](../native-code/x2/x2-actor-slidame.md) | `01:B020` | `00B020` | 8/8 | 2 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B035`](../native-code/x2/x2-actor-slidame.md) | `01:B035` | `00B035` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B051`](../native-code/x2/x2-actor-slidame.md) | `01:B051` | `00B051` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B082`](../native-code/x2/x2-actor-slidame.md) | `01:B082` | `00B082` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B099`](../native-code/x2/x2-actor-slidame.md) | `01:B099` | `00B099` | 8/16 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B09E`](../native-code/x2/x2-actor-slidame.md) | `01:B09E` | `00B09E` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B0AD`](../native-code/x2/x2-actor-slidame.md) | `01:B0AD` | `00B0AD` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B194`](../native-code/x2/x2-actor-slidame.md) | `01:B194` | `00B194` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B1AA`](../native-code/x2/x2-actor-slidame.md) | `01:B1AA` | `00B1AA` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B31A`](../native-code/x2/x2-actor-slidame.md) | `01:B31A` | `00B31A` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B322`](../native-code/x2/x2-actor-slidame.md) | `01:B322` | `00B322` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:B370`](../native-code/x2/x2-actor-slidame.md) | `01:B370` | `00B370` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:E95D`](../native-code/x2/x2-actor-slidame.md) | `01:E95D` | `00E95D` | 8/8 | 1 | — | Slidame body ownership and the two attachment paths |
+| X2 | [`01:D696`](../native-code/x2/x2-pool-f59a-03.md) | `01:D696` | `00D696` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D6A4`](../native-code/x2/x2-pool-f59a-03.md) | `01:D6A4` | `00D6A4` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D6AC`](../native-code/x2/x2-pool-f59a-03.md) | `01:D6AC` | `00D6AC` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D718`](../native-code/x2/x2-pool-f59a-03.md) | `01:D718` | `00D718` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D772`](../native-code/x2/x2-pool-f59a-03.md) | `01:D772` | `00D772` | 8/16 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D7D8`](../native-code/x2/x2-pool-f59a-03.md) | `01:D7D8` | `00D7D8` | 16/16 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D7EC`](../native-code/x2/x2-pool-f59a-03.md) | `01:D7EC` | `00D7EC` | 8/16 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D7FA`](../native-code/x2/x2-pool-f59a-03.md) | `01:D7FA` | `00D7FA` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+| X2 | [`01:D8EA`](../native-code/x2/x2-pool-f59a-03.md) | `01:D8EA` | `00D8EA` | 8/8 | 1 | — | Slidame moving field contacts and side handshakes |
+
+## X3 stage selection, eight preview scripts and return grants
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:BF32`](../native-code/x3/x3-shared-00bf32.md) | `00:BF32` | `003F32` | 8/8 | 1 | — | Optional stage entry, temporary object directory and return to play |
+| X3 | [`00:BF6D`](../native-code/x3/x3-shared-00bf32.md) | `00:BF6D` | `003F6D` | 8/8 | 1 | — | Optional stage entry, temporary object directory and return to play |
+| X3 | [`00:BF78`](../native-code/x3/x3-shared-00bf32.md) | `00:BF78` | `003F78` | 8/8 | 1 | — | Optional stage entry, temporary object directory and return to play |
+| X3 | [`00:BF96`](../native-code/x3/x3-shared-00bf32.md) | `00:BF96` | `003F96` | 8/8 | 1 | — | Optional stage entry, temporary object directory and return to play |
+| X3 | [`00:BF9A`](../native-code/x3/x3-shared-00bf32.md) | `00:BF9A` | `003F9A` | 8/8 | 1 | — | Optional stage entry, temporary object directory and return to play |
+
+## X3 stage selection with all weapons and the retained page latch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:C236`](../native-code/x3/x3-stage-route.md) | `00:C236` | `004236` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C244`](../native-code/x3/x3-stage-route.md) | `00:C244` | `004244` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C258`](../native-code/x3/x3-stage-route.md) | `00:C258` | `004258` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C266`](../native-code/x3/x3-stage-route.md) | `00:C266` | `004266` | 8/8 | 2 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C268`](../native-code/x3/x3-stage-route.md) | `00:C268` | `004268` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C289`](../native-code/x3/x3-stage-route.md) | `00:C289` | `004289` | 8/16 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C2AA`](../native-code/x3/x3-stage-route.md) | `00:C2AA` | `0042AA` | 8/16 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C44A`](../native-code/x3/x3-stage-route.md) | `00:C44A` | `00444A` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C4AF`](../native-code/x3/x3-stage-route.md) | `00:C4AF` | `0044AF` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`00:C522`](../native-code/x3/x3-stage-route.md) | `00:C522` | `004522` | 8/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
+| X3 | [`03:80F6`](../native-code/x3/x3-stage-route.md) | `03:80F6` | `0180F6` | 16/8 | 1 | — | Stage completion, Stage Select confirmation and the next stage |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

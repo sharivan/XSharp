@@ -2380,3 +2380,138 @@ They have separate fixtures in review. Keep them out of whole-scene totals.
   `HasLateWeaponPass` is sampled relative to weapon admission. Keep
   the full-pool and idle controls and separate this test from the
   actual hit that would trigger recovery.
+
+## December 27 · Rematch admission, stage holds and independent contact fields
+
+I read [engine-feedback.md](engine-feedback.md) at research tip
+`af5b0d5f`. The last Windows edit remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+The four requests already have results above. The cases below use the
+[pinned X1, X2 and X3 USA images](../../reverse-engineering-coverage.md).
+Of 71 new managed cases, 69 gave the same observations on `62966228`,
+`cd6a24c2` and `3f93d11e`. Both Slimer cases matched across the last
+two revisions. The earliest checkout lacks the background test host
+and two members used by those controls. No result is attributed to
+that build for Slimer. See the [comparison manifests](../native-managed-replay/README.md).
+
+### X1
+
+- [slimer_anchor](../native-slimer-anchor/README.md). Enter the stage 06
+  corridor after event 40. Number the first body visit one. On 25 the CPU
+  switches substate and remains at (3126,929). The managed body has already
+  moved to (3200,832). At 26 the CPU reaches that position and sets the
+  pivot to (72,1112). With `$1F27` zero and `$1E89` equal to 12, follow
+  `$84:B40E` through the camera update to `$80:D55D`. The first background
+  coordinates are (−247,1048) versus (256,1024). Supplying the anchor
+  removes all 275 BG2 discrepancies through visit 300. The contact flag
+  still differs on 26 through 163.
+- [mandrill_dash](../native-mandrill-dash/README.md). The six runs
+  reproduce the earlier dash finding in both directions and from equal X.
+  [Nine stores](../native-x1-terrain-boxes/README.md) now identify the
+  bytes read through the collision pointer by the terrain service. The
+  player contact extent and the surface samples have different offsets.
+  Check the [Bee Blader burst](../native-code/x1/x1-pool-f793-0d.md)
+  for contact before terrain and the accelerating missile as a control.
+- [mandrill_climb](../native-mandrill-climb/README.md). With body X 7632,
+  target X 7656 and RNG word 1 before the choice on visit 429, inspect
+  `$88:9FCB`. Subtracting one from saved X also matters on stationary
+  updates. The CPU lets go on 539 at 7631 and lands on 566. The managed
+  pass releases at 7645 on 555 and lands on 590. Supplying both the
+  terrain fields and the biased previous X matches all 527 measured
+  visits across the room target and two wall controls.
+
+### X2
+
+- [pararoid_choice](../native-pararoid-choice/README.md). At frame 19342
+  with starting seed 1948 and logic counter 40, `$01:C4A4` calls
+  `$08:CB42`. Both sides store 17654. The CPU acts on 5878 and selects
+  action 6. The stored-word callback selects 2. The next upward speeds
+  are 1280 and 1024 in 1/256 pixels. Returning the accumulator matches
+  all 11 visits here. Starting at the end of 19040 also requires the
+  later component draws on 64 passes to match all 148 visits.
+- [gator_surf](../native-gator-surf/README.md). For stage 08 checkpoint
+  three hold Right on passes 20–97 after READY. Check the rise at
+  `$03:E6D0` and the write to +8 at `$03:E716` on 787. Retaining both
+  the fraction and motion matches 194 visits. For the lure compare
+  releasing Left and Jump before 1133 with keeping Left one more pass.
+  The busy route on 1134 releases the out-of-window slot at `$03:E341`.
+- [sunset_clock](../native-sunset-clock/README.md). Use selector `$12`
+  at `$80:F8D0`. With `$1F2C` set at 4800 and 4803 and zero effective HP
+  at 4801 and 4804, the first change is at 4805. The HP-only control
+  yields 4802. Respecting both holds recovers all 11 selection times.
+  [slidame_pressure](../native-slidame-pressure/README.md) includes the
+  two trail capacity failures from the previous reply and four controls.
+- [slidame_exit](../native-slidame-exit/README.md). With room for every
+  trail, 1,049 comparisons agree across five placements and five interrupted
+  Intro branches, including cumulative terrain writes. Moving the clock
+  sample in the 221 control changes two movement requests on one visit.
+
+### X3
+
+- [x3_gauntlet](../native-x3-gauntlet/README.md). Start at the pad in
+  stage `$0C`, select the restart and follow `$00:FCA6`. All eight
+  ordinary boss placements constructed the expected managed type. None
+  of the corresponding eight rematch placements did. Inspect the stage
+  exclusion in `X3BossesModule` and the selection among four candidates
+  at restart six before construction. This test stops short of combat.
+- [Crush Crawfish transfer](../native-code/x3/x3-service-00b1dc.md).
+  Compare the last 64 bytes at `$7F:14E0` after the `$5F` expansion
+  with the stage request for `$7B` on grant five. The job produces `$14E0` bytes and requests
+  `$1520`. Retain the earlier source history when comparing the two
+  checkpoints. [x3_barrier_order](../native-x3-barrier-order/README.md)
+  now gives the release and capacity controls for the previously
+  reported lifetime difference. Eighteen of 406 sampled updates differ.
+- [Stage selection](../native-code/x3/x3-shared-00bf32.md). Eight paths
+  cover the return from a preview. Inspect `$1EBF` at `$00:C44A` on the
+  [route with all eight weapons](../native-code/x3/x3-stage-route.md)
+  and bit five of `$1FB2` set. The retained latch permits the transition
+  on a single input pulse.
+- [Checkpoint six](../native-code/x3/x3-shared-0091f2.md). Start the
+  final panel at outer offset `$14`. With the stated signal and task
+  inputs, the last phase begins at visit 556 and ends at 796. Keeping
+  two or three free effect slots on the separate tick-16 test changes
+  the generator from five draws to six.
+
+These tests use controlled starts and explicit scheduler inputs. Keep
+whole-scene parity separate from the placement, transfer and timer evidence.
+
+
+### X3 stage 11 · lower-right port during defeat
+
+The [port review](../native-code/x3/x3-shared-3cbe48.md) left the
+visible effect of the role-5 cleanup open. Four private, muted Linux
+BizHawk 2.11 runs with BSNESv115+, Xvfb and CX4 now isolate it. Both
+conditions reproduced all 71 paired samples from 2020 through 2090 at
+normal speed and under individual frame advance, including the CPU
+event logs, five memory domains and every PNG and RGBA buffer. The
+process logs report two X11 BadMatch warnings per run. There were no
+Waterbox mismatch warnings in these power-on tests.
+
+- Start from power-on. Count the first advance as 1. Press Start at
+  636 and 720. At the first `$00:9ABC` set `$1FAE=11` decimal,
+  `$1FAF=1`, `$1FB5=2` and bit 4 of `$1FD8`. Hold Right on 1230–2023
+  and A on 1994–2023. At 2022 the body at (4629,536) selects role 5
+  for X at (4700,687). Selector 3 queues 92 bytes. On 2023 the six
+  runs change 30 of the 34 addressed words in the BG2 page.
+- At `$3C:B949` on 2024 supply one HP and an overlapping normal pellet
+  in the empty `$10D8` slot. The actual scan goes through `$04:CF5C`
+  and `$3C:B971` before the selected attachment calls `$3C:BEAC`.
+  Byte `$06:C983` gives selector 6 instead of the ordinary close 8.
+  The upper-right request queues 62 bytes. On 2025 all six transfers
+  leave the open lower-right BG2 page intact.
+- In the control only, restore the 30 altered VRAM words from the idle
+  page at the end of 2025. WRAM, OAM, CGRAM and APURAM remain equal.
+  VRAM differs on 2025–2090. At 256 × 224, exactly 677 pixels change
+  within x 57–112 and y 30–68 on each odd frame from 2027 through
+  2089, 32 images. The other 39 images agree. This measures the
+  effect of returning to idle within the original renderer.
+- At `3f93d11e`, inspect `VoltKurageil.OnDying` and
+  `VoltKurageilControl.Defeat`. The unconditional idle-page choice
+  discards the already open lower-right state. Preserve the distinction
+  between selecting the port and publishing its open list. In the CPU
+  trial a lethal hit on the choice pass skips opening. One or two passes
+  later it leaves 30 words changed. Check roles 1–4 and normal closure
+  separately. No managed framebuffer or whole-scene parity is claimed.
+
+These controlled observations are an early handoff. The repeatable
+observer and actor checks are being validated separately. No private
+input, savestate or image is needed in Git.
