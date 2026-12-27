@@ -4,7 +4,8 @@ The [startup controller](x2-bootstrap-control.md) can use a continuous
 nominal clock from power-on through the first call at `$CE5B`. The driver
 stops with the caller's display post still pending. The ordinary diagnostic
 can continue through the first three checks under the direct readback
-assumption below. These classes have no dependency on a capture,
+assumption below. Further progress requires host-supplied status reads
+and comparison outcomes. These classes have no dependency on a capture,
 movie index, renderer, audio device or emulator process.
 
 ## Connected entry and explicit stops
@@ -22,7 +23,8 @@ directly before the handoff. Missing input leaves the entry at that boundary.
 | Field | Call AdvanceField with one pad sample. A poll during a synchronous transfer keeps the current pass. |
 | Diagnostic | Supply the complete service externally or call BeginDiagnosticReadback with the current second-controller B state. The latter requires the ordinary route and faithful local write readback. |
 | MaskedDisplay | Consume the physical input row. Call AdvanceMaskedDisplay once, without a pad poll or a new task admission. |
-| DiagnosticCommand | The first Cx4 command, its reply and the remainder of the diagnostic are external. Call ResumeDiagnostic only on a normal external return at $CE63 in an admitted pass. |
+| DiagnosticCommand | Call TryAdvanceDiagnosticCheck with the command, status reads and comparison result, or handle the remainder externally. |
+| DiagnosticRegisters | Supply the repeated comparison result with a null command and no status reads, or handle the remainder externally. |
 | ReadMarker, RecheckMarker | Supply the live marker before the visits reaching $822D and $8246 respectively. The intervening hold consumes no speculative marker read. |
 | Header | Supply the count of unequal bytes in the 32-byte comparison and the resulting setting command. HeaderKnown is false until this decision. |
 | CommandReady | Supply a controller sample and the readiness result for PendingCommand together. A negative response preserves the queue head. |
@@ -184,9 +186,46 @@ next read admits check six, which stops at `$13:F9FD` before the call for
 is 21,762,558 for the synthetic streams. No busy duration or matching
 response is inferred. The private low-WRAM comparison checks the mask and
 status bytes through observation 61. Observation 62 has advanced past the
-call, so only the shared admission, pad and check selection are compared.
+call, so only the shared admission, pad and check selection are compared
+to that stop. A separate passive check follows the recorded suspensions
+through observation 66 with each clock still stopped before the call.
 
-## Continuing after a host return
+## Host-supplied command checks
+
+At `DiagnosticCommand`, `TryAdvanceDiagnosticCheck` requires the command
+in `DiagnosticClock.PendingCommand`, the complete sequence of status bytes
+read at `$00:7F5E` and the outcome of the following comparison. The CPU
+uses bit six in each byte. Three clear readings end the initial, page and
+command loops of [the shared wrapper](native-code/x2/x2-service-00d25a.md).
+The [instruction planner](../../XSharp.Gameplay.X2/X2SpriteCommandWorkPlanner.cs)
+charges 708 intrinsic clocks for the wrapper plus 78 per busy retry.
+The calling JSL costs another 62 clocks. The wrapper restores the already
+masked shadow. The outer gate re-enables NMI after the comparison.
+
+| Stop | Positive comparison | Intrinsic work after the wrapper |
+| --- | --- | ---: |
+| `DiagnosticCommand` for `$5C` at `$13:F9FD` | 48 matching bytes | 5,866 |
+| `DiagnosticCommand` for `$89` at `$13:FA2D` | Three matching bytes | 198 |
+| `DiagnosticRegisters` at `$13:F8BF` | Ten matching register rows and terminator | 2,398 without a wrapper |
+
+Supply a null command and an empty status sequence for the repeated
+register pass. Each successful call also charges the 658-clock suffix and
+1,798-clock wait. An incomplete or extra read, a wrong command, an unknown
+or failed comparison, or a crossing of the next VBlank before the scheduler
+can enter its display poll leaves the clock and pass unchanged. The host
+may take over the remainder and call `ResumeDiagnostic` at `$CE63`.
+
+Two ordinary admissions follow successful checks. After the 262-clock
+resume and dispatch, the [terminal scan](native-code/x2/x2-shared-13f800.md)
+costs 900 clocks through both returns, sets `$D6` positive and takes the
+mandatory 1,798-clock wait. On the next admission, 366 clocks include
+the return from the wait, positive branch, cleanup and return to `$CE63`.
+The first descending step uses that same pass. The [command tests](../../XSharp.Tests/X2BootstrapCommandTests.cs)
+use synthetic responses to verify these transitions and the display
+boundary. Low WRAM shows the resulting state changes and counters but
+does not establish any command's poll count or return phase.
+
+## Continuing after the diagnostic
 
 The [cold continuation](../../XSharp.Gameplay.X2/X2BootstrapColdClock.cs)
 starts at `$CE63`. Pass the same controller, the absolute clock on return,
@@ -230,9 +269,10 @@ diagnostic still require their own timing assumptions.
 
 ## Outstanding timing dependencies
 
-After the direct readback checks, Cx4 command timing, results, later
-yields and the return are external. The detailed route and faulty device
-readback also require an external service.
+Cx4 status reads and comparison results remain external. A command spanning
+an additional display, detailed output and faulty device readback also
+require an external service.
+
 The [port transfer work](../../XSharp.Gameplay.X2/X2PortTransferWork.cs)
 tracks [CPU comparisons](native-code/x2/x2-service-008457.md), byte counts
 and bank crossings from the [reviewed framing](native-port-transfers/x2.md).

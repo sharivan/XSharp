@@ -249,9 +249,11 @@ public sealed class X2BootstrapListClock
             throw new InvalidOperationException("Expected slot zero to resume after display service.");
     }
 
+    internal const int DisplayPollSetup = 82; // $80F8..80FE
+
     internal static int WaitForDisplay(SnesNtscCpuClock clock)
     {
-        X2OpeningListWorker.ChargeDispatch(clock, 82); // $80F8..80FE
+        X2OpeningListWorker.ChargeDispatch(clock, DisplayPollSetup);
         // Stop at the edge and recover the poll phase from intrinsic work.
         // This skips whole iterations without counting refresh as CPU time.
         int field = clock.LinesPerField * 1364;

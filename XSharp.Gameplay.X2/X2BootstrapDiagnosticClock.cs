@@ -6,7 +6,8 @@ namespace XSharp.Gameplay.X2;
 /// <summary>
 /// Ordinary X2 USA diagnostic with direct, stall-free readback of register,
 /// triplet and RAM writes. Detailed labels and faulty devices are outside
-/// this profile. The host must handle $13:F9FD and later work.
+/// this profile. Command status reads and successful comparisons after
+/// $13:F9FD require explicit host input.
 /// </summary>
 public sealed class X2BootstrapDiagnosticClock
 {
@@ -35,6 +36,14 @@ public sealed class X2BootstrapDiagnosticClock
     private const int Pattern = 32 + 38 + 38 + 32 + 22 + 32 + 14 + 16 + 14 + 22;
     private const int Ram = 22 + 24 + 0xC00 * (16 + 24 + 16 * Pattern - 6 + 14 + 22) - 6 + 22;
 
+    // $FA01..FA11 and $FA31..FA44, all comparisons equal.
+    private const int CommandTable = 16 + 48 * (32 + 32 + 22 + 14 + 22) - 6;
+    private const int CommandSignature = 2 * (32 + 16 + 16) + 32 + 16 + 22;
+    // $F89B..F8B6 and $F88C. All eight result bytes are still clear.
+    private const int Results = 24 + 22 + 16 + 24 + 16 + 8 * (32 + 22 + 14 + 22) - 6 + 2 * 42;
+    // $8183 RTL, positive $D6 at $F817 and $F835..F847 through RTL.
+    private const int Cleanup = 44 + 24 + 16 + 22 + 9 * 24 + 44;
+
     private readonly SnesNtscCpuClock clock;
     private readonly X2BootstrapControl boot;
     private int remaining;
@@ -42,7 +51,10 @@ public sealed class X2BootstrapDiagnosticClock
     /// <summary>Current $D1 and $D8. Initialization leaves both bytes clear.</summary>
     public byte SecondaryOffset { get; private set; }
     public byte Check { get; private set; }
+    /// <summary>$D6 stays positive for the mandatory final wait before cleanup.</summary>
+    public byte Completion { get; private set; }
     public int RemainingRamCycles => remaining;
+    internal bool PendingRegisters { get; private set; }
     public byte? PendingCommand { get; private set; }
     internal bool Masked { get; private set; }
 
@@ -56,7 +68,8 @@ public sealed class X2BootstrapDiagnosticClock
         boot.YieldDiagnostic();
     }
 
-    internal void AdvanceField(Keys sample)
+    // True on return to $CE63 with the current post and pass still live.
+    internal bool AdvanceField(Keys sample)
     {
         if (boot is not { SlotState: 2, Delay: 1, DisplaySignalPending: false })
             throw new InvalidOperationException("The diagnostic must own the suspended task.");
@@ -65,7 +78,21 @@ public sealed class X2BootstrapDiagnosticClock
         boot.PostNmi(sample);
         if (!boot.TryRunPass() || boot.Service != X2BootstrapService.Diagnostic)
             throw new InvalidOperationException("Expected a diagnostic admission.");
-        Charge(afterReturn + X2OpeningListWorker.AdmitResume + Resume + Prefix);
+        int admission = afterReturn + X2OpeningListWorker.AdmitResume;
+        if (Completion != 0)
+        {
+            Charge(admission + Cleanup);
+            SecondaryOffset = Check = Completion = 0;
+            return true;
+        }
+        if (SecondaryOffset == 12)
+        {
+            Charge(admission + Resume + Results + Yield);
+            Completion = 1;
+            boot.YieldDiagnostic();
+            return false;
+        }
+        Charge(admission + Resume + Prefix);
         switch (SecondaryOffset)
         {
             case 0:
@@ -84,13 +111,68 @@ public sealed class X2BootstrapDiagnosticClock
                 AdvanceRam();
                 break;
             case 6:
-                Check = 6;
-                Charge(3 * 16); // $F9F7..F9FB. Stop before JSL $7E2680.
-                PendingCommand = 0x5C;
+            case 8:
+                Check = (byte) (SecondaryOffset == 6 ? 6 : 7);
+                Charge(3 * 16); // $F9F7 or $FA27 through LDX, before JSL $7E2680.
+                PendingCommand = (byte) (Check == 6 ? 0x5C : 0x89);
+                break;
+            case 10:
+                Check = 0;
+                PendingRegisters = true; // $F8BF, after both commands.
                 break;
             default:
                 throw new InvalidOperationException("Unsupported diagnostic offset.");
         }
+        return false;
+    }
+
+    internal bool TryAdvanceCheck(byte? command, ReadOnlySpan<byte> statusReads, bool? matched)
+    {
+        if (command != PendingCommand || matched != true || (!command.HasValue && !PendingRegisters))
+            return false;
+
+        int work = Registers;
+        if (command.HasValue)
+        {
+            // $7E:2680 uses the same instructions for different X and Y.
+            // The diagnostic has already masked NMI. Its shadow remains
+            // masked on return from the inner $4200 restore.
+            work = 62 + (Check == 6 ? CommandTable : CommandSignature);
+            var boundary = X2SpriteCommandBoundary.Entry;
+            while (boundary != X2SpriteCommandBoundary.Complete)
+            {
+                byte? value = null;
+                if (boundary is X2SpriteCommandBoundary.IdleRead or X2SpriteCommandBoundary.PageRead
+                    or X2SpriteCommandBoundary.CommandRead)
+                {
+                    if (statusReads.IsEmpty)
+                        return false;
+                    value = statusReads[0];
+                    statusReads = statusReads[1..];
+                }
+                var step = X2SpriteCommandWorkPlanner.Advance(boundary, value);
+                boundary = step.Next;
+                work += step.IntrinsicMasterCycles;
+                if (work >= clock.LinesPerField * 1364)
+                    return false;
+            }
+        }
+        if (!statusReads.IsEmpty)
+            return false;
+
+        // Validate the whole interval through entry to the display poll.
+        // A late reply needs its own interrupt path. Leave the host at the
+        // original instruction with the same post and clock in that case.
+        var preview = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles,
+            clock.Scanline, clock.OddField);
+        if (preview.AdvanceCpuWork(work + Suffix + Yield + X2BootstrapListClock.DisplayPollSetup).VBlankEdges != 0)
+            return false;
+
+        Charge(work);
+        PendingCommand = null;
+        PendingRegisters = false;
+        FinishCheck();
+        return true;
     }
 
     internal void AdvanceRam()

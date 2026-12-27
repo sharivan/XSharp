@@ -193,6 +193,31 @@ public sealed class X2BootstrapCaptureTests
             Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Previous), capture.Word(0xAA));
             Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Pressed), capture.Word(0xAC));
         }
+
+        // Passive evidence only. Every clock stays at its first command.
+        // Low WRAM shows the suspensions, never the individual $7F5E reads.
+        var admitted = paths[0].Control!;
+        (byte Primary, byte Offset, byte Check, byte Completion)[] tail =
+        [
+            (4, 8, 6, 0), (4, 10, 7, 0), (4, 12, 0, 0), (4, 12, 0, 1), (0, 0, 0, 0)
+        ];
+        for (int i = 0; i < tail.Length; i++)
+        {
+            if (i != 0)
+                Assert.True(capture.ReadNext());
+            var ram = capture.Ram;
+            Assert.Equal(tail[i], (ram[0xD0], ram[0xD1], ram[0xD8], ram[0xD6]));
+            Assert.Equal(admitted.PassCount + i, ram[0x09CB]);
+            Assert.Equal(admitted.NmiCount + i, ram[0x09CF]);
+            Assert.Equal(0, ram[0x09CE]);
+            Assert.Equal(2, ram[0x30]);
+            Assert.Equal(1, ram[0x31]);
+            Assert.Equal(0xB1, ram[0xC3]);
+            Assert.Equal(0, ram[0xDA]);
+            Assert.Equal(-1, ram.AsSpan(0x1F53, 9).IndexOfAnyExcept((byte) 0));
+            Assert.Equal(tail[i].Primary == 0 ? 14 : 15, ram[0xB4]);
+        }
+        Assert.Equal(0xCE68, capture.Word(0x013C)); // First descending step after $CE63.
     }
 
     private sealed class SourceCaptureFactAttribute : FactAttribute
