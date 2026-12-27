@@ -1,0 +1,583 @@
+committed_at,repository,commit,kind,subject
+2026-12-24T05:53:32-03:00,XSharp,000320de6ea746bc5ab595fb79d7c01e8b350211,commit,"Implement X2 Bubble Splash repeat fire, water lift and orbiting shield"
+2026-12-24T11:17:22-03:00,XSharp,9e903824323a48108f5dcb7df95999d7159b2d9c,commit,Correct X1 Intro long dash timing and pre-movement punch contact
+2026-12-24T11:17:26-03:00,HunterBaseStudio,37942d7403ad5af91bd7465822ad70d16c23554e,commit,Registrar os ciclos do dash longo e o alcance do soco na Intro do X1
+2026-12-24T11:30:20-03:00,XSharp,21742e5107f487bea7ccd7442af4282f8eb7e9a9,commit,Match captive X helmet colors and verify Intro grip layers against recorded displays
+2026-12-24T11:30:41-03:00,HunterBaseStudio,2e7509aab74f9fb2e825f1664b0be868350a1711,commit,Registrar a composição da captura de X na Intro e a validação dos 560 quadros
+2026-12-24T11:33:48-03:00,HunterBaseStudio,98e637bd5cea48831a38c98ae4ca882dd296cda4,commit,Atualizar as pendências da Intro do X1 após as correções do dash e da captura
+2026-12-24T11:33:48-03:00,XSharp,7bbe5a75ee7577fe81e7862d3078608dc65f30d6,commit,Update the X1 Intro handoff after the long dash and grip fixes
+2026-12-24T11:53:46-03:00,HunterBaseStudio,a736ecec46ef03632bc35bf157933cffe6fb02d6,commit,"Registrar a paleta de dano, a explosão e o braço solto no resgate da Intro do X1"
+2026-12-24T11:53:46-03:00,XSharp,22e1ca381b790e01e0d2a15e8843fdc4f1196dfe,commit,"Fix X1 rescue hit shading, explosion timing and detached arm placement"
+2026-12-24T12:05:31-03:00,XSharp,5fdeceffce1b1f5becffeb0d186196d9474763c6,commit,Match X1 capture and release poses and switch palettes during recoil
+2026-12-24T12:05:57-03:00,HunterBaseStudio,b94851ec1b136bcbc376376e7665681a915d753b,commit,Registrar as poses e as trocas de paleta de X durante o resgate na Intro
+2026-12-24T12:15:15-03:00,HunterBaseStudio,b168d96d1231f4788cc8b540edb4d13126f640bd,commit,Documentar a paleta do impacto e o recuo da armadura de Vile na Intro do X1
+2026-12-24T12:25:32-03:00,XSharp,d29a84388df602d174fdbedf37fa86739079bc68,commit,Use the X1 Intro palette for armor impact flashes and verify recoil layers
+2026-12-24T12:34:01-03:00,XSharp,3f6a28cbb66951e6c8837ead9c7e6585699987d1,commit,Delay X2 palette previews until the admission check has finished
+2026-12-24T12:34:40-03:00,XSharp,ae6aa753e2004d87aa80824bb53a3fd2ff8e2676,commit,Require an independent entity inventory and per-frame coverage for verified movies
+2026-12-24T12:35:33-03:00,XSharp,9a294469c8beb17e579b8784b5556f7d8d597528,commit,Validate native event order and controller flags when rebuilding levels
+2026-12-24T12:35:39-03:00,XSharp,28e0199a48d4554a3cd70e78649d9c83a720bd9d,commit,Reject unused loose audio and hidden tracks throughout the demo release
+2026-12-24T12:39:25-03:00,XSharp,8291fa846a18e080f2d32b68bc45215d64e782ef,commit,Preserve output order on rebind and retire isolated runtime actions
+2026-12-24T12:40:25-03:00,XSharp,a13f028ecc5686d2731dd5b6a17d62fb9a0d17d5,commit,Check X3 scenery planes and their controller wiring in both level formats
+2026-12-24T12:51:06-03:00,XSharp,d3ed42157bbd7b4756cf4ad2f283b5bf88716e6a,commit,Respect X1 assembly anchors and overlapping armor layers at the viewport edge
+2026-12-24T12:53:14-03:00,XSharp,da7a821d74f4bfcae985dd95cdb71670574e8315,commit,Restore the saved player bundle armor rules without overriding independent host settings
+2026-12-24T12:53:34-03:00,XSharp,770591b9fe400b709bda4fc9b6b5faf1e3c59d13,commit,Preserve queued commands on failed playback and resume frozen native movies
+2026-12-24T12:54:06-03:00,XSharp,95aa03311d2dbb9725713690757d11584555f648,commit,Release offscreen transient entities while retaining streamed placements
+2026-12-24T13:00:04-03:00,XSharp,c63e91eac648c057bf3c9f2530ec3235935e99f4,commit,Verify all entity properties and resource snapshots after editable map compilation
+2026-12-24T13:01:32-03:00,XSharp,69ffa2c0fd5ea4f58a1702335f6ddda697eeac50,commit,Restore scrolling scenery and snowfall resources on graphics device reset
+2026-12-24T13:05:08-03:00,XSharp,df304f3e3df141d2fff0f469e565d5b587d5c785,commit,Preserve startup equipment when the host launches with cheats disabled
+2026-12-24T13:05:12-03:00,XSharp,b18ec5445b642a94259c0b3e79a55896e6bc447b,commit,Validate alternate event streams and checkpoint resource bindings before loading
+2026-12-24T13:06:01-03:00,XSharp,9c5a3444711af03156bc798f246db7e97558f3c0,commit,Isolate level loads and saved gameplay actions from the invoking menu context
+2026-12-24T13:09:52-03:00,XSharp,fd7583602a9f6e450410afefbe950cb2e6bbf0b0,commit,Resolve inherited checkpoint selectors against the owning resource index
+2026-12-24T13:13:42-03:00,XSharp,99f724cd43a5d2b4257ffb708934a284caf22dfc,commit,Keep visible level colors and pending animation writes across saves and device resets
+2026-12-24T13:17:14-03:00,XSharp,aab68eae9eeb2d40e874d544ccbc5721c7d35c3e,commit,Separate X3 camera palette initialization from the first gated write
+2026-12-24T13:24:30-03:00,XSharp,3be11fd6124cda3ac4c999538e8d18707334fa2a,commit,Reserve the correct event bank for camera-driven palette programs
+2026-12-24T13:36:28-03:00,XSharp,b4e71c5d7f8a17db17b789d1b70050dd843fa860,commit,Keep live level colors through a failed graphics device restart
+2026-12-24T13:36:32-03:00,XSharp,71b0518f6dedfbb82e3675fc56245f74c2645528,commit,Restore the visible palette pair when inventory changes precede a graphics update
+2026-12-24T13:38:00-03:00,XSharp,09b196a16f28bf391baa4e0de4d9d9f3f0b017c1,commit,Preserve live caller and activator identities across layout transfers
+2026-12-24T13:38:03-03:00,XSharp,cb1ac90409d3b30ad4c3ba9427f1138615d6177f,commit,Release transferred X3 terrain slots on the gameplay clock
+2026-12-24T13:39:17-03:00,XSharp,dadf03557c2afafcafc7ae1753a70818c2523315,commit,Check background triggers and inventory both Doppler II event streams
+2026-12-24T13:39:48-03:00,XSharp,1b77c8133f3cd4750b74c2d2f0a0298e8a1de4b4,commit,Resolve local X2 and X3 movies before managed tests and schedule each replay once
+2026-12-24T13:53:00-03:00,XSharp,5d8a0a59bb01a8c7c5c820aedeb515055ae20f88,commit,Reject stale entity operations after level changes and factory rewinds
+2026-12-24T13:58:05-03:00,XSharp,b1d675963bbc081300794a8c75fe56e3c0f716b3,commit,Keep saved armor identities and ability energy during console restoration
+2026-12-24T13:58:21-03:00,XSharp,bc82878d492601168f42c71d71b8f4b04ab59436,commit,Respect layout moves and nested contact changes during entity callbacks
+2026-12-24T13:58:36-03:00,XSharp,7672b20f28c8439bfeaeacf9009dbd283ed66dcf,commit,Validate split trigger resources per route and preflight camera lock properties
+2026-12-24T14:03:22-03:00,XSharp,222c7c579b986662e22703025a33a2c1cadece64,commit,Validate BK2 starting states on import and export and handle rejected shortcuts
+2026-12-24T14:07:21-03:00,XSharp,34a1221e8cdb799b20d470addfca2dbe7288d303,commit,Reuse paired Intro captures in presentation and frame advance checks
+2026-12-24T14:08:14-03:00,XSharp,721ea7bbed436c9c8bb6f617e1791f09e913f186,commit,"Record lifecycle, replay and level resource validation boundaries"
+2026-12-24T14:09:48-03:00,HunterBaseStudio,07b8243dac2dcbb514ec1a033bb76669c42202cf,commit,"Sincroniza a pesquisa de eventos, restauração de partidas e validação dos mapas do XSharp"
+2026-12-24T14:16:02-03:00,XSharp,b225001a697e9bfc11eb1f3ac3e63fab1012f3c6,commit,Keep mixed and custom buster damage on X1 targets
+2026-12-24T14:22:36-03:00,XSharp,dbb5b40d074b6c3c9c3589108ad3ace69412a68b,commit,Release attached attacks at teleport startup without clearing launched shots
+2026-12-24T14:24:55-03:00,XSharp,3c707ea647143751dd41bc06a742e18325290534,commit,Check unarmored recoil cells and flash palettes during Intro rescue
+2026-12-24T14:27:11-03:00,XSharp,1fa3631a0be08f4cbdb073b2e9a46c4c91943808,commit,Keep movement triggers and door callbacks from interrupting stage exits
+2026-12-24T14:28:54-03:00,XSharp,32464424f1c86486cd009de193a585cacacb7c9d,commit,Exercise the first Penguin cave Batton with a real strict X1 lemon
+2026-12-24T14:29:54-03:00,XSharp,b69d58e353d025146eed2bd78275147e514b927e,commit,Reject missing X2 stage 07 palette programs even when the controller exists
+2026-12-24T14:42:18-03:00,XSharp,f282953fde5aa67252947e41bfb3adae8553112d,commit,Run muted GunVolt and Aclanda reentry checks with both slot policies
+2026-12-24T14:42:25-03:00,XSharp,f5d00663965296526cdb475a34fa53c25cc12854,commit,Refresh historical regression links and distinguish retired video policy
+2026-12-24T14:55:01-03:00,XSharp,cf288c4d129f2598966f201bb5fa44f258d9746d,commit,Restore named snapshot fields through registered content aliases
+2026-12-24T14:55:25-03:00,XSharp,f8bde7838a76f61e1d8f08f4de8a0db41da6dfa9,commit,Resolve authored X1 carts and elevators through installed object modules
+2026-12-24T15:00:31-03:00,XSharp,84f2b7a14f976f1d1ebe6941ce68345b97c308ad,commit,Validate palette timing and scenery data before applying level entities
+2026-12-24T15:03:14-03:00,XSharp,84abeaad93c0b9cb4484b2ce0a13bb48205092e8,commit,Route legacy X1 actor names through their own game and gate fortress rematches
+2026-12-24T15:03:44-03:00,XSharp,679826c788f5b6cab53bba42f29a4e556627120f,commit,Preserve authored boss door panel orientation and visibility through spawn
+2026-12-24T15:04:00-03:00,XSharp,717106193f0d6743525823eb4b8244af50f812d5,commit,Check the placed side before allocating X2 enemy slots in both scan modes
+2026-12-24T15:21:18-03:00,XSharp,d2517030b9d6873305a1dd66d3a19bd2851851b8,commit,Navigate the X1 stage grid through cells that retain the previous stage ID
+2026-12-24T15:22:07-03:00,XSharp,452d4b3e75ef9767ddf32a0ee96a2867e44050d6,commit,Reject malformed armor settings without re-equipping legacy armor masks
+2026-12-24T15:33:43-03:00,XSharp,2d01cf846bc6ab4320bd24e94d7399ed027a3110,commit,Load legacy X3 stations at their activation columns and relocate decks on spawn
+2026-12-24T15:39:04-03:00,XSharp,231550dfd1b32c59bb736326a1fc95e85545c847,commit,Restore custom Sandbox profiles after switching player bundles
+2026-12-24T15:45:21-03:00,XSharp,1cfaa8b3db759b423a7d32e61d60ae0bb42e9ca0,commit,Keep the X1 entrance wait on the conveyor and track the Mammoth camera focus
+2026-12-24T15:46:07-03:00,XSharp,26298abc9a9b344278425d84c26177d6ff55398d,commit,Keep gameplay output bindings and delayed inputs scoped to gameplay
+2026-12-24T15:46:59-03:00,XSharp,ec7c59561e7cceb9590251245af5a23257df1e42,commit,Limit loose demo audio to declared X1 effects and Penguin tracks
+2026-12-24T15:47:46-03:00,XSharp,62f8255826fcfd42956c75aa8169fab90d15c72d,commit,Use the current weapon socket when repositioning with NoClip
+2026-12-24T15:51:15-03:00,XSharp,3cee93301c4058d5bb607e346fac013dfed57e76,commit,Restore the saved Doppler II event stream before loading checkpoint resources
+2026-12-24T15:54:04-03:00,XSharp,9f3645238beab519c550412a23a2b90e8ccf730a,commit,Run Hornet level checks once and guard against overwritten regression logs
+2026-12-24T15:55:14-03:00,XSharp,75375329eb047befce32b5f4a92fe21f156e76c6,commit,Verify exact sequence boundaries for packaged stage and capsule loops
+2026-12-24T16:06:19-03:00,XSharp,3f7ff9cbfb40607d8b17a65b23d7759927e8a4b2,commit,Route Hyper Charge through the shared arm firing and air dash transition
+2026-12-24T16:06:45-03:00,XSharp,e022f38a2d640c753a1f90b53b73c93b56454f82,commit,Clear the wall dash reservation when the active profile loses dash access
+2026-12-24T16:06:49-03:00,XSharp,03b19ae40c24f3e543a35097590ecfd9a13d3f0c,commit,Stop camera and split trigger actions when a rewind replaces either participant
+2026-12-24T16:15:15-03:00,XSharp,8b9f3ec7dd337454c778af4f9e143a50c99624ff,commit,Reject stale controller inputs after restoring a save inside a relay output
+2026-12-24T16:15:35-03:00,XSharp,063f50e13ac3cbac4e0f3a577926ce1cda85ff4a,commit,Protect Sandbox files during demo builds and reject nested foreign game assemblies
+2026-12-24T16:17:24-03:00,XSharp,64eca5abf29c4f7f1a13e1f7e17e012859f2c78c,commit,Restore active Flame Mammoth terrain separately from pending inventory changes
+2026-12-24T16:17:35-03:00,XSharp,6d68149c4b2ef78f4dd7f92dc14753c83bc97f7a,commit,Count indented movie inputs and reject empty actor evidence
+2026-12-24T16:21:17-03:00,XSharp,2159ad74dbe73b75105de8b47957a311afe2965a,commit,Verify palette activation positions and program ownership in both Doppler II routes
+2026-12-24T16:27:51-03:00,XSharp,04f5ea7a0a89eb50dc270e410d6ade98926221e1,commit,Release stale background bindings before taking foreground-only level snapshots
+2026-12-24T16:33:16-03:00,XSharp,292eeabf9cfa9377f76c2d3b1177fa85f3e40007,commit,Preserve mixed-case entity origins when importing and recompiling maps
+2026-12-24T16:35:06-03:00,XSharp,241331b19634497229b8a261c4a86ef01fb44e81,commit,Parse nullable trigger destinations before applying runtime keyvalues
+2026-12-24T16:39:06-03:00,XSharp,e5f3e50f7a58372a85eaec2159da9fda718f575f,commit,Release an unavailable weapon before restoring its charge and keep saved ammo
+2026-12-24T16:41:50-03:00,XSharp,971a1449aca9054e8a852933d6e6cc2e66a6a787,commit,"Check both X1 crossing callbacks, positions and the fortress camera hook on regeneration"
+2026-12-24T16:43:23-03:00,XSharp,61f96bc666867f4834f9bbc0fb24ca8c62d57a6d,commit,Keep live AddOutput settings through saves without changing proximity respawn defaults
+2026-12-24T16:43:27-03:00,XSharp,da496655324dcf80d97c8c9576fa0fcfab727bdd,commit,Respect the camera unlock setting during engine initialization
+2026-12-24T16:43:31-03:00,XSharp,1400434f319930d952a4c5857428b59083a012a8,commit,Keep the blink phase and check saber resources when transferring a full charge
+2026-12-24T16:47:04-03:00,XSharp,3918e84dc551461f2b8f279db94593b4ee756eff,commit,Discover local BK2 and paired captures for managed tests and restore supplied paths
+2026-12-24T16:47:44-03:00,XSharp,f781ecf04698feb735b730ce92dfe7a9d64bbe0a,commit,"Record the current object review, stage and controller fixes and fixture coverage"
+2026-12-24T16:47:59-03:00,HunterBaseStudio,c0503cbd9f81ca612847a939fe77c8be16f9151b,commit,"Sincroniza as pesquisas de fases, objetos e testes de regressão do XSharp"
+2026-12-24T16:54:33-03:00,XSharp,085312e9f1c15b414dc5e7ec7fe08aa9cd8c781e,commit,Keep animated colors while another layer still uses the palette bank
+2026-12-24T16:54:38-03:00,XSharp,8d1288aa4e05484bf4c0ea9750ffa799a5f4d6ca,commit,Only attach the Carry Arm arena automatically on its X3 stage
+2026-12-24T16:54:43-03:00,XSharp,b86861f338dd1343fc23a5c035e382cc0242b142,commit,Classify the stored X2 arm shot before a ground dash loses support
+2026-12-24T16:54:53-03:00,XSharp,3ac1f4a9bb25c80892106035957306c13e7be767,commit,Keep required dynamic trigger fields in runtime maps after inspector resets
+2026-12-24T16:55:56-03:00,XSharp,2e914a69a7c98e9ad751feb921c4e4085ab829e6,commit,Document stored X2 arm input ordering and shared palette regression coverage
+2026-12-24T16:56:06-03:00,HunterBaseStudio,bef84871199997b0af52a294529b79a0ae0757a0,commit,Registra a ordem do segundo disparo no X2 e o uso de paletas compartilhadas
+2026-12-24T17:03:41-03:00,XSharp,8a9813be8ce39d2e4e3fb80372cb2c581b583ef3,commit,Honor camera unlock permissions and report the correct constraint state on legacy M
+2026-12-24T17:05:48-03:00,XSharp,aaf21a7e056308f5d51f3148e2921dd9aaf81a9f,commit,Release arm-bound emitters when vehicles or encounters take control
+2026-12-24T17:08:22-03:00,XSharp,68b4303f97928cbc2d21526536f3328815a50601,commit,Preserve private menu palette banks and held animation colors across restores
+2026-12-24T17:11:32-03:00,XSharp,5802f12941ca9eceb0b19e33a6baa99f60768b23,commit,Discover relevant BizHawk inputs in shared folders and preserve strict corpus validation
+2026-12-24T17:20:01-03:00,XSharp,38298d5b44dc83cab4d32700dacc1c12288243fb,commit,End held weapon phases on control transfer and keep independent shots alive
+2026-12-24T17:27:39-03:00,XSharp,fca42636da01c0f0a277f41e998d152a364ba4b9,commit,Read initialized X1 Snes9x movie starts from validated Waterbox pages
+2026-12-24T17:31:02-03:00,XSharp,54e2d6e0fba02e00d8a7547b2ecad29533f15dd8,commit,Record weapon control transfers and Snes9x state coverage
+2026-12-24T17:31:48-03:00,HunterBaseStudio,e54a1b94f1f73b5b692c57f2a1f148a44339e1c3,commit,Documenta a leitura de estados do Snes9x e as trocas de controle das armas
+2026-12-24T17:38:27-03:00,XSharp,35f7cab664d06e432b68ba95f51fedae9671ef59,commit,Cancel pending relay actions on every stage clock after a transfer
+2026-12-24T17:39:02-03:00,XSharp,6a56decd2234579ccc55dfdb462b67ddbcd275b3,commit,Release foreground overlays when sprites and doors move to menus
+2026-12-24T17:39:24-03:00,XSharp,989870ada78bd8d655c45689e7c90225f8cdfe62,commit,Validate referenced palette indices in every level resource variant
+2026-12-24T17:44:43-03:00,HunterBaseStudio,839680ae82f0a640f779728cf5b8124015f7c6b3,commit,Documenta o cancelamento entre layouts e a validação dos índices de paleta
+2026-12-24T18:04:47-03:00,XSharp,6229a82e5d83fce660681f386cd9af779d0efadd,commit,Preserve native scenery order and fortress palette and resource events
+2026-12-24T18:05:11-03:00,HunterBaseStudio,9394f0f37a0fedf0fdeb59ef220da934a42651ff,commit,"Documenta os eventos de cenário, paletas e recursos das fortalezas"
+2026-12-24T18:30:44-03:00,XSharp,345597c4bc2c9e2ff026dcdc636cad2b4d1b8a09,commit,Retire the old menu output queue when restoring a stage mid-dispatch
+2026-12-24T18:34:16-03:00,XSharp,91e8dc77fcd00ce4dcfbcb87fff5e8e9b57a228e,commit,Stop admitting stale trigger contacts after the volume changes layouts
+2026-12-24T18:34:30-03:00,XSharp,b378a4ec45214447ea5d6ad06c009d5075e13132,commit,Release capsule ownership when the console toggles an armor part off
+2026-12-24T18:36:19-03:00,XSharp,0ec040768cd4f7b1f6329e4b8b02dcafe684ddf0,commit,Distinguish an explicit Buster choice from closing on an unmapped weapon
+2026-12-24T18:38:04-03:00,XSharp,8c47d1e723258196436bd28fe66dce7361a1f353,commit,Protect the scheduled victory wait from movement triggers and boss doors
+2026-12-24T18:40:38-03:00,XSharp,a33d848fb4d2f1dd2933ba37a5602fc855574dce,commit,Share X1 controller slots across streamed crossings and palette selectors
+2026-12-24T18:41:24-03:00,XSharp,7e0987a61a7c418a86be644cd5655a9f05d02b3b,commit,Exercise the compact soundtrack checks in the release workflow
+2026-12-24T18:42:06-03:00,XSharp,14438460c6bfe13d2924acee893b81f97166dbc3,commit,Honor X1 idle requests and preserve the native dash images at walls and jumps
+2026-12-24T18:50:23-03:00,XSharp,135039dd716e1566fabd48e3223ee72134c083bc,commit,Export and run the two Wire Sponge background transitions in camera order
+2026-12-24T18:51:07-03:00,HunterBaseStudio,803c2a74f29e322669a8e992e64669d7e97c7d1b,commit,Registra o controle de fundo de Wire Sponge e os testes de dash do X1
+2026-12-24T18:52:27-03:00,XSharp,3cecbc683b97a722462c0268b75586ad50da52c5,commit,Check palette timing across save and pause and inventory the new regressions
+2026-12-24T19:11:44-03:00,XSharp,9f85931f7cccbcd6ca67e0425b5ff0b8f6c1736c,commit,Reserve shared X1 projectile slots for Axe Max logs before bomb admission
+2026-12-24T19:12:15-03:00,XSharp,69d3024d686a7cdf5336247da341aa8788be71e8,commit,Restore spent X1 enemy placements and occupied lifts in console movie playback
+2026-12-24T19:44:26-03:00,XSharp,ddeed0a9d83e3763efd54ed3a6b6491898375b02,commit,Report verified XSharp ROM ranges without external symbol catalogs
+2026-12-24T20:05:27-03:00,XSharp,4c81040c4c01da6b8119b9c0f78fac0a13ec19fa,commit,Include legacy receipts and reviewed C# assertions in XSharp ROM coverage
+2026-12-24T20:12:27-03:00,XSharp,ab4d4178526f8c1764ed49fbcebf429a5bb45f57,commit,Connect the X3 intro camera signal to the foreground and background pulse
+2026-12-24T20:14:21-03:00,XSharp,09a8b17a339a75b4a86abdb6302841da2c8eb38c,commit,Run the Wire Sponge moving supports in actor slot order and track BG2 crossings
+2026-12-24T20:29:31-03:00,XSharp,880fcd55e243fb294ba327cf67d252c66ef45549,commit,Verify local research catalogs and distinguish map event routes from scene parity
+2026-12-24T20:32:17-03:00,XSharp,771cd74d56fe86f2d585ee2faadf660c9301fa65,commit,Keep X1 object slots through heart acquisition and restore the platform carry and effects
+2026-12-24T20:32:26-03:00,XSharp,81ac33b8fdbe35b6f98b80e4ff6a9b8d995ae010,commit,Check the unassisted Iceless replay from the saved state through all 418 inputs
+2026-12-24T20:33:28-03:00,XSharp,6c8c77d66655b0358aadaa66e890936540345b28,commit,Index the new controller tests and refresh the reviewed playback contracts
+2026-12-24T20:33:58-03:00,HunterBaseStudio,db90c6812d517369a7171397696b2e27d50caa70,commit,Sincroniza a cobertura de pesquisa e as verificações de eventos e gravações do XSharp
+2026-12-24T20:46:55-03:00,XSharp,ad91334e812098651c8ead23edd2c8682ba67801,commit,Document armor and boss coverage and verify outstanding X1 to X3 event paths
+2026-12-24T20:47:55-03:00,XSharp,e897aa77eda4c97d1f8866bb99435e5679e80802,commit,Validate Iceless splitter lifecycle and report saved object tileset differences
+2026-12-24T20:48:33-03:00,XSharp,f31ed2fc9bf59a3f02b28514fffd978dae16ad8f,commit,"Include armor, boss and event coverage notes in Studio research checks"
+2026-12-24T20:48:46-03:00,HunterBaseStudio,486c9c752df5934786f6a26a472458943f02fce8,commit,"Sincroniza as auditorias de armaduras, chefes, eventos e do gatilho da gravação Iceless"
+2026-12-24T21:02:42-03:00,XSharp,9cd4c4a90c26efed0b479a73b51444bbb4b7f956,commit,"Restore settled X1 object, background and palette selectors from BizHawk saves"
+2026-12-24T21:15:21-03:00,XSharp,52c6a3acb7221595ea5c81c95bfb3a501f381462,commit,Start the strict X1 rising pose on wall release and verify Iceless pose timing
+2026-12-24T21:15:35-03:00,XSharp,2a5de5d527e64be59fc380ef59245d2921b838c5,commit,"Check Neon Jump settings across Sandbox map switches, profiles and demo playback"
+2026-12-24T21:15:45-03:00,HunterBaseStudio,e3d619fbd3be1c9066606d27c9ec3915f5117a39,commit,Sincroniza as verificações de recursos e poses do X1 e das opções de Neon Jump
+2026-12-24T21:38:03-03:00,HunterBaseStudio,1b6b2422b95d59fee68f5b0a78dd4efc90664e1f,commit,Preserva o estudo da Bubble Splash e as instruções de teste do X2
+2026-12-24T21:40:41-03:00,HunterBaseStudio,95e40c1bb48c7faa15dbf923ed80606e3738fc09,commit,Preserva as alocações e o estado do gerador aleatório dos dois encontros com Bee Blader
+2026-12-24T21:40:57-03:00,XSharp,f8ba65b58d8186a91fb7065669c0eb53a6ca7f19,commit,Recover both Bee Blader allocation frames and verify every recorded RNG transition
+2026-12-25T02:06:09-03:00,XSharp,2178e2c909b86516074a1abd9dc0fe151a227a2c,merge,Merge Bubble Splash with compatible saves and shield cleanup on departure
+2026-12-25T02:06:19-03:00,HunterBaseStudio,b09b645938a20e86b05f70a1185005a56678ffca,merge,Integra o estudo recuperado da Bubble Splash e as verificações de salvamento e teleporte
+2026-12-25T02:11:20-03:00,XSharp,a2d95d05657286761161d0451ae9e14bb953a21e,commit,Respect entity I/O scope and removal when resolving numeric checkpoints
+2026-12-25T02:18:45-03:00,XSharp,d7ebd1d7c9833b390af4159551e64c2113f7bd73,commit,Retire consumed named X1 encounters when importing a saved BizHawk movie
+2026-12-25T02:18:49-03:00,HunterBaseStudio,a59ba7e6c2879c6bebca383508d21489bce49a64,commit,Documenta o retorno a encontros concluídos nas gravações da introdução do X1
+2026-12-25T02:31:34-03:00,XSharp,7df51f89741ba4cbfe9d187cd2d0145e88cf8279,commit,Isolate invalid player launch overrides and preserve armor and host defaults
+2026-12-25T02:31:38-03:00,HunterBaseStudio,a7c25276e1c5f6053be05119b2540fdcef9337fa,commit,Registra a precedência dos perfis e o tratamento de opções de armadura na inicialização
+2026-12-25T02:49:42-03:00,XSharp,5c567b8b70c30b42ab78357c96b4c833f6596258,commit,Emit native X2 vapor on early Bubble Splash impacts and reserve room for optional effects
+2026-12-25T02:50:02-03:00,HunterBaseStudio,c8445e9c2e8c70055f0eac6acb2b965d17cffe90,commit,Documenta a emissão de vapor da Bubble Splash e a validação com a Speed Burner
+2026-12-25T03:01:45-03:00,XSharp,707e3e0df00b381cb4647f3e2987aa0d9e95e914,commit,Preserve issued Item Tracer scans on helmet loss and run armor scenarios in regression checks
+2026-12-25T03:01:57-03:00,HunterBaseStudio,1be858677b75723d4f3663e8bd182e6137dd2261,commit,Registra o ciclo do Item Tracer e as verificações de armadura em mapas
+2026-12-25T03:08:31-03:00,XSharp,3c24235ec3ae5bd28e33e71b3970fd892625d760,commit,Safely retire restored Sea Canthller parts and exercise both slot modes
+2026-12-25T03:08:36-03:00,HunterBaseStudio,e614d426dc3901e84e1cc4cb9c5e632da4196e10,commit,Documentar a restauração do Sea Canthller e as verificações dos stashes
+2026-12-25T03:17:56-03:00,XSharp,08becaa40bc0b2004b7fef0c3fea077dd60c4c63,commit,Separate X2 Bubble Splash contact from the first orbit draw
+2026-12-25T03:18:00-03:00,HunterBaseStudio,10d2f3d95849276269a87c99c5095fb59ffbb283,commit,Registrar o contato e o primeiro quadro da órbita de Bubble Splash
+2026-12-25T05:38:13-03:00,XSharp,516d9641b08abc3e73a90a37f825f1c13cd64a3f,commit,"Document verified X1, X2 and X3 routines and checkpoint layouts"
+2026-12-25T05:38:48-03:00,HunterBaseStudio,3c49d48c395e0518c10ab31dfaef7bc0304d74de,commit,"Documentar rotinas e registros de checkpoints de X1, X2 e X3"
+2026-12-25T05:44:50-03:00,XSharp,cf9bd230a31222799fa70b2753dd6488a6764bde,commit,"Resolve event handlers, shared services and camera records across the three games"
+2026-12-25T05:46:48-03:00,HunterBaseStudio,64a39c54a5904de1043d1bfbb44c0fe6bf2733e5,commit,Mapear as rotinas de eventos e os limites de câmera nos três jogos
+2026-12-25T06:11:30-03:00,XSharp,a7961d19a93640d38142d935f698ff4053e66725,commit,Annotate enemy and child controller branches in all three games
+2026-12-25T06:11:52-03:00,HunterBaseStudio,4e61778e664af9dbd267ddb85843857ef80a0a61,commit,Registrar as rotinas de inimigos e seus objetos auxiliares nos três jogos
+2026-12-26T00:15:15-03:00,XSharp,11f11c41f057fdc129d803609c591a1317e02481,commit,Enable X1 weapons in the Spark Mandrill sandbox launch profile
+2026-12-26T00:16:39-03:00,XSharp,570e625786fadcb2bbf352921da958b4b7f415e7,commit,Delay Wild Tank movement until its charge timer expires
+2026-12-26T00:23:17-03:00,XSharp,0cae598f243721dc388edf9999ec7714e6da9ea3,commit,Publish 560 reviewed controller and service analyses with the cloud investigation queue
+2026-12-26T00:25:29-03:00,HunterBaseStudio,8c0e51650c93a1e2a9ef62fb5f9f6e9f194fed62,commit,Registrar 560 análises de rotinas e a lista de revisões pendentes
+2026-12-26T00:34:07-03:00,XSharp,0c1ab981c95705420594b6aee6fe49d15d9a92f7,commit,Compare consecutive SDL readbacks across scaled stage targets
+2026-12-26T00:36:42-03:00,HunterBaseStudio,e438a835e50bce3748154b8190f5c7e4cff188a1,commit,Documentar marcadores de câmera e eventos dos três jogos
+2026-12-26T00:41:24-03:00,XSharp,6296622899fcf110fd7c283d3690fdb74bfbf6eb,commit,Preserve native stage markers and restore camera locks by region and placement
+2026-12-26T02:05:15-03:00,XSharp,3bf68ea783a499e9cbdab74cda6d8fdb2e1f7b16,commit,Add bounded native 65C816 probes for ROM contract tests
+2026-12-26T02:31:45-03:00,XSharp,e828bf4f1322e5c882145c17acf381fdac9d2f6f,commit,Reconcile all 41 December assignments with native listings and CPU probes
+2026-12-26T02:31:46-03:00,HunterBaseStudio,379b8acea8780ba3777bcc1baa5fe7e13454f174,commit,Mirror the December routine reviews and independent coverage measures
+2026-12-26T02:41:07-03:00,XSharp,039a0e237df8e5e1bffa9479013c0d1a44bc67a4,commit,"Trace relocated Cx4 calls, IRQ targets and DMA through the X2 and X3 boot copies"
+2026-12-26T02:41:08-03:00,HunterBaseStudio,aa1f2d5de52e34e7521f80e90e90b22b474e609a,commit,Refresh WRAM listings and call indexes for both cartridge service copies
+2026-12-26T02:50:11-03:00,XSharp,d0723521f2ff737e0d3118d01cb5c0ca58f299d9,commit,Verify 23 additional native services and account for indexed table reads
+2026-12-26T02:50:12-03:00,HunterBaseStudio,4267a614ca074dd66f723e3a73556c58a9eec5e0,commit,Mirror shared scene and actor services with verified table footprints
+2026-12-26T02:50:54-03:00,XSharp,2024509c6096712424bb22dab3aa60459a0bedbb,commit,Keep X3 buster trails independent when their projectile retires before spawn
+2026-12-26T02:52:18-03:00,XSharp,7c4711524a770b6d2de60fa1db1b7b914aa096b7,commit,Check that the Penguin demo includes every declared X1 sound effect
+2026-12-26T02:54:14-03:00,XSharp,b8d121d04d4e93bd4544aad8c74f25e6ee95b1b3,commit,Honor controller autoconfiguration and manual binds for every layout spelling
+2026-12-26T02:57:34-03:00,XSharp,49985417e49339e8bf3d7f4dbb0981bbbdc35193,commit,Resolve recipient names during entity input delivery and isolate selector failures
+2026-12-26T02:58:03-03:00,XSharp,100e4c383d895d2a2ba0e74a0e01d0b28c12e1d0,commit,Map verified bytes by LoROM bank and track outstanding transfers and probes
+2026-12-26T02:58:04-03:00,HunterBaseStudio,516f0d0902a74eed13ee82658c15d1c9e0e6e51a,commit,Link bank gaps and follow-up evidence to the XSharp research mirror
+2026-12-26T02:58:41-03:00,XSharp,4fdc3ab29c63ab908a7947142b44a819b00fc3cb,commit,Defer Gun Volt approach checks until the first bounded X1 object update
+2026-12-26T03:00:13-03:00,XSharp,9f45ae23bba17f386f68c0da54fba918d558bdd5,commit,"Restore spent placements, trigger slots and X3 stage variants before the first movie input"
+2026-12-26T03:03:33-03:00,XSharp,573c887af6b63da681d18762214bf69493e9e54d,commit,Verify cartridge headers and trace reset through installed vectors and task setup
+2026-12-26T03:03:34-03:00,HunterBaseStudio,8667829fcbddc04139753b1984e1d762bbd39455,commit,Synchronize cartridge metadata and reset vector evidence
+2026-12-26T03:09:00-03:00,XSharp,3a4092801498389be4e5016e19d3bf8839f1a455,commit,Preserve loaded buster charges and exercise armor abilities through startup and movie playback
+2026-12-26T03:12:01-03:00,XSharp,68700af385fa7504c3b6ae875b97be3ef6abc572,commit,"Document 21 scene, transfer and inventory routines across the trilogy"
+2026-12-26T03:12:02-03:00,HunterBaseStudio,d5fb6a9672d87cdd48c60ea19e9f3cbc21329354,commit,Mirror SNES scene and inventory research and probe references
+2026-12-26T03:18:09-03:00,XSharp,88b62c84563df2ebaf6ede5a35a6968d3978b11f,commit,Audit layout streams and compare every stage map position with its native expansion
+2026-12-26T03:18:10-03:00,HunterBaseStudio,ccfefe643945d92036b144866caff99bd9dbfa9d,commit,Mirror stage layout receipts and per-position export exceptions
+2026-12-26T03:21:52-03:00,XSharp,8c3d709f7729c8150237ce8b76573e712f8a48ce,commit,Drive Overdrive Ostrich background changes from both camera event axes
+2026-12-26T03:29:32-03:00,XSharp,32b72b7fac3e65085615301509b56761662c1004,commit,Track branch direction and exact instruction widths in bounded CPU probes
+2026-12-26T03:29:37-03:00,XSharp,4886a35a3b1fc0e0ea8e417c9a48e3d7431cf48d,commit,"Measure execution coverage and review X1 and X3 HUD, carrier and transfer paths"
+2026-12-26T03:29:38-03:00,HunterBaseStudio,41aab6f083b6d569bc31ce5186a965aef0c25fae,commit,Mirror instruction coverage and the latest X1 and X3 service reviews
+2026-12-26T03:33:14-03:00,XSharp,6dd811ed308d5370db2bbd865e6cc160e1c20ad0,commit,Restore airport and power plant background crossings through shared camera controllers
+2026-12-26T03:39:38-03:00,XSharp,545d51b47b70f5fbd37c156704f80e7eedd09860,commit,"Verify material samplers, X2 scene services and per-field source lookups"
+2026-12-26T03:39:39-03:00,HunterBaseStudio,048b8d428062364064f61d982cf089d957518b2b,commit,"Mirror floor probes, X2 scene services and refreshed ROM coverage"
+2026-12-26T03:47:20-03:00,XSharp,f5f16e7a4c5f9768bc1f0fa9b06bd55f3a1667e6,commit,"Restore Slide Cannon camera placements, child lifetimes and laser contact in X1"
+2026-12-26T03:54:43-03:00,XSharp,26c013baa1002cfb487f1f12094154eb346f18d0,commit,"Verify the three staging directories, native workers and X3 display services"
+2026-12-26T03:54:44-03:00,HunterBaseStudio,1c0d12e378704e338856ecadaff6bce3a4051deb,commit,"Mirror staging bounds, worker probes and X3 display research"
+2026-12-26T04:04:59-03:00,XSharp,066f7cb172d0acd41daf85c7bf66318a3cae6f66,commit,Verify all assembly selectors and trace X1 and X2 actor transitions
+2026-12-26T04:05:00-03:00,HunterBaseStudio,fe952299731cf6c5c09d275a374c28acb4c6beba,commit,Mirror assembly directory evidence and X1 and X2 control reviews
+2026-12-26T04:11:52-03:00,XSharp,a365b3f2b647aad0e4df6813eccc355fd83040d3,commit,"Restore held charge, shot stock and idle animation at X2 and X3 movie starts"
+2026-12-26T04:18:45-03:00,HunterBaseStudio,17143a0c8932a11b470ffffd48e67c3fefb6325f,commit,Mirror object programs and index the latest research for the editor
+2026-12-26T04:18:45-03:00,XSharp,e1fb1389c371a1c2a4dff3f5158dc95c5a495ebb,commit,"Verify object load sets, scatter scripts and palette transfers"
+2026-12-26T04:30:27-03:00,XSharp,a84a9b8a150f7dfb003ff4beafea5cf232226f1c,commit,"Match X3 walking requests, preserve outgoing poses and advance charge on ledge exits"
+2026-12-26T04:30:55-03:00,XSharp,deefdeff7a72bde8f6c2a0166c1e0ed865335a3e,commit,"Check port transfer boundaries, X2 encounters and X3 screen routines"
+2026-12-26T04:30:56-03:00,HunterBaseStudio,8194d23e44e4910cd13afacf3834501f226156a5,commit,Mirror transfer metadata and X2 and X3 routine tests
+2026-12-26T04:38:30-03:00,XSharp,30099967e7a9bd5fb1ee264a2ddd3cb030034d04,commit,Preserve held special charge markers and switch the X3 blink on selection
+2026-12-26T04:39:29-03:00,XSharp,a31713260a3d951b9ff36053c23a29755cb031f1,commit,"Trace pose queues, X1 movement and X2 weapon pickup selection"
+2026-12-26T04:39:30-03:00,HunterBaseStudio,b65c596686fe55b5b73ad82182f961d3e67ec64f,commit,Index pose queues and correct the Sea Canthller pickup evidence
+2026-12-26T04:46:30-03:00,XSharp,c668fd90a3d9ac858f919af74f0c7e7ce329ae9d,commit,"Validate screen request boundaries, aliases and queue outputs"
+2026-12-26T04:46:31-03:00,HunterBaseStudio,1837c32451fa85c874288d9d261caadfceba98cd,commit,Mirror screen request directories and opaque source bounds
+2026-12-26T04:48:28-03:00,XSharp,f3dfe2f56139aee7f9a9e75ee795fcd2cc7d3a6c,commit,Validate paired X2 movie timing and support explicit playback prefixes
+2026-12-26T04:52:55-03:00,XSharp,a3a69c28769415510c287c785f389bf208c8a9cf,commit,Apply X2 fall-entry gravity before the magnetic field resumes
+2026-12-26T05:00:13-03:00,XSharp,50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c,commit,Trace all timed actor scripts and verify X2 and X3 scene and vehicle controllers
+2026-12-26T05:00:14-03:00,HunterBaseStudio,b1e64a4c7f2f68c03a82002544837660bef135b9,commit,"Mirror timed actor paths, scene services and vehicle timing evidence"
+2026-12-26T05:03:55-03:00,XSharp,db33ec973e9822a018c582624e40715ba96b9e62,commit,Restore free X2 and X3 weapon slot fractions on movie import and verify the Spin Wheel burst
+2026-12-26T05:11:57-03:00,XSharp,2c93aabe22c08418450bf5f0280015e6c9dc503b,commit,Publish reproducible engine comparisons and close the X1 direct transfer list
+2026-12-26T05:11:58-03:00,HunterBaseStudio,6eeaea24bbef0fce5c8f5719f0ee5b6cb9d74e4f,commit,Index controller differences and unexplained intervals with X1 and X2 reviews
+2026-12-26T05:21:04-03:00,XSharp,b7bd69a5984c4082e24cb638fe5bdb851f56ae1d,commit,"Align X3 arm shot dispatch, lethal hit handling and X2/X3 aerial recovery"
+2026-12-26T05:25:27-03:00,XSharp,abf5edeed859a8ca7f54629f3a1334b857e658d7,commit,"Verify dynamic tile jobs, reveal damage and X2 object services"
+2026-12-26T05:25:28-03:00,HunterBaseStudio,005322c4a91b9b4ea38de0191cdd97ea1df07077,commit,"Mirror dynamic tile queues, checkpoint tests and additional controller comparisons"
+2026-12-26T05:27:56-03:00,XSharp,5d187fff879d5346f7b092da149eea0e94ef0179,commit,Use current X3 air input and preserve X2/X3 wall and dash transition frames
+2026-12-26T05:36:02-03:00,XSharp,83cf92a9386912329b1e1d160c0edf64718323a1,commit,Correct the Chameleon pursuit delay and Sea Canthller weapon drops
+2026-12-26T05:37:14-03:00,XSharp,31262fae8ec0b4bca41503a36aab62046cd2d5a1,commit,Preserve Chimera warning intervals before ejection and vehicle removal
+2026-12-26T05:42:13-03:00,XSharp,e6b6396b1b54de5b1bb69ca71e2e4f7292054d4d,commit,Compare stage transfers and verify 95 more native entry points
+2026-12-26T05:42:14-03:00,HunterBaseStudio,6caa004a30982efa4b7fd9acbd42634cbae4487f,commit,"Mirror staging lengths, controller findings and 95 native follow-ups"
+2026-12-26T05:42:29-03:00,XSharp,5ceb0824958e18e84c26bf3c5c9403d18fbf8b64,commit,Latch the Giga Crush center for the entire horizontal expansion
+2026-12-26T05:56:05-03:00,XSharp,dabb927a5022169b4613f3a7a0053c7bf3cc315e,commit,Verify title reader timing and add 53 native follow-ups across the trilogy
+2026-12-26T05:56:06-03:00,HunterBaseStudio,f3e60f49918bcc03b1f84fa49d98176f19e40a9a,commit,Mirror attract input timing and Vile controller evidence
+2026-12-26T05:57:29-03:00,XSharp,479bf8912f0df9f4a95e3399c23fee5c166473d1,commit,Keep the applied charge palette separate from the next refresh request
+2026-12-26T06:00:05-03:00,XSharp,be1c96e8126dc5ccd04bcdd6bfa314e9eb517346,commit,Bound animation selectors by their directories and keep pose offsets within the source bank
+2026-12-26T06:09:23-03:00,HunterBaseStudio,e1cc99d059d16c25d4e057ce35a80c5202febfeb,commit,Publish paired wall kick measurements and dialogue program boundaries
+2026-12-26T06:09:23-03:00,XSharp,97c19bfa135ac6982607e4441ea5ae6ae3c09304,commit,Trace all dialogue waits and isolate the held wall dash difference
+2026-12-26T06:10:55-03:00,XSharp,3165e515b2dac4defc7596d6414c0f0fa1046e68,commit,Scan weapons on the Chameleon reveal update and gate contact by recovery
+2026-12-26T06:16:11-03:00,XSharp,029ab6e4f7f485ce3b1543c1dc0f1050e3279d20,commit,Consume admitted Tornado Fang charges even when all weapon slots are occupied
+2026-12-26T06:21:33-03:00,XSharp,5728d8559c619ae888f367a5084e6751a8a09728,commit,Decode stage and font streams to their directory lengths before transfer
+2026-12-26T06:27:43-03:00,XSharp,16144e4acd734e25c915d5d3dbfee97ccea49a55,commit,Preserve out-of-range scene words without aliasing playable maps
+2026-12-26T06:28:09-03:00,XSharp,ff029ee7129f2f07f224e92f0ba24be501475447,commit,"Verify linked CF-0 role tables and extend actor, title and return-width probes"
+2026-12-26T06:28:11-03:00,HunterBaseStudio,e0dfe1b670806ca6ed322a495809f74598e581a5,commit,Mirror linked role tables and the expanded native transition inventory
+2026-12-26T06:31:24-03:00,XSharp,b2eef45fded19f8fcc251d865c3732994e33f96e,commit,Expire held dash reservations at the strict X1 wall-kick impulse
+2026-12-26T06:34:46-03:00,XSharp,3c59e88eada3b334c1ca0948c74b44301769aa61,commit,"Open the X3 fortress passage in command, effect and map order"
+2026-12-26T06:36:45-03:00,XSharp,3710007cc4fb12248caebb9c3bc5400f0b60f97f,commit,"Trace RT-55J, X2 defeat and X3 actor gates with five managed comparisons"
+2026-12-26T06:36:46-03:00,HunterBaseStudio,1d0fdf30eb54467bf2bef76b393ccc688315028b,commit,Refresh native actor findings and reproducible controller comparisons
+2026-12-26T06:36:50-03:00,XSharp,e6238495897d5865b19056ea9b41a55a52d0c372,commit,Sample the X3 fortress tens digit and tint in enemy slot order
+2026-12-26T06:43:37-03:00,XSharp,6e76f50053a016f1dcfeb8ab877a11306a1dc9cc,commit,"Drive Vile armor bursts, shield and palette completion from their X3 clocks"
+2026-12-26T06:44:14-03:00,XSharp,1d31bf030c20fa061eea187d9f765ee9606536f7,commit,Recheck fourteen test mappings and record new engine regressions
+2026-12-26T06:50:59-03:00,HunterBaseStudio,caf50ef4e9e86b546b9d7d2a842881481fefe2f9,commit,Publish CX4 and item references with controller comparisons
+2026-12-26T06:50:59-03:00,XSharp,186d20e10271cc57d536bb962af0314450f77855,commit,"Trace CX4 input selectors, placed pickups and capsule controller boundaries"
+2026-12-26T06:58:49-03:00,XSharp,41d047780717ff442a9fed9ec480329c41fb7b97,commit,Follow the stored arm muzzle and retain its image on wall entry
+2026-12-26T07:04:17-03:00,XSharp,b0ba76e9912dc259e34b0a18cc6077eb43b913c5,commit,"Compare armor lookup, highway releases and room defeat against native visits"
+2026-12-26T07:04:18-03:00,HunterBaseStudio,0188f8266a698bb50073b754c628d0648e642c8c,commit,Publish inventory and gameplay timing evidence for all three revisions
+2026-12-26T07:09:44-03:00,XSharp,59bacaee790572b603f4de132782a243bf0a4810,commit,Preserve X1 capture fractions and include stun round edge contacts
+2026-12-26T07:09:59-03:00,XSharp,25ace44fc3e2c4d242ecced6a939f7549a80f9f1,commit,Wait for Hornet tracker signals and stop Snow Rider at raised terrain
+2026-12-26T07:19:58-03:00,XSharp,b90c78c3c070e50f9333995721c1ffd0f3fb7d58,commit,Drive X2 boss defeat palettes from the task clock and restore saved colors
+2026-12-26T07:27:24-03:00,XSharp,b28901b0841fb2671caf8d58591096eb4c8ad29b,commit,Trace map commands through DMA and compare X1 weapons and Hell Crusher attacks
+2026-12-26T07:27:26-03:00,HunterBaseStudio,fdd3c46282e22bd32666ebea1af4415ad3f69d92,commit,"Publish map, weapon timing and attack evidence across the trilogy"
+2026-12-26T07:35:16-03:00,XSharp,4a768c4819d086eabbfed7ecf161a52c8fc4295c,commit,"Match X2 and X3 wall jump poses, pre-gravity contact and offscreen shot visibility"
+2026-12-26T07:38:33-03:00,XSharp,3c5e774b1adbd6e437db27748641f2f69792cb8f,commit,Map equipped slots to the captured pause armor mask in each profile
+2026-12-26T07:43:58-03:00,XSharp,2bace909943ded26f8edc014afeee14d5460918a,commit,Derive both X3 hologram flips and face the player on dialogue entry
+2026-12-26T07:48:42-03:00,XSharp,7c6e79d757f5f124ec4db79f260b663259cc4c4a,commit,"Compare Armadillo impacts, X2 weapon contacts and Kangaroo drill release"
+2026-12-26T07:48:43-03:00,HunterBaseStudio,8b4de4434440ac287c92dab5f6359836aeb4a279,commit,"Record impact, weapon contact and drill timing comparisons"
+2026-12-26T07:49:23-03:00,XSharp,673941977f89eff77235bd1d949754817f2f3661,commit,Gate X3 press requests on the active target and advance room bursts before flashes
+2026-12-26T07:49:51-03:00,XSharp,12cad20ce2a4e59cc04a344f74aefc1c238fe7a1,commit,Claim X1 single slab support on the first falling update after release
+2026-12-26T07:59:45-03:00,XSharp,b34964e52a13bdfca9fcfc60789cf3477f2d4ad7,commit,Defer strict X1 sub-tank credit until the next admitted placement update
+2026-12-26T08:06:48-03:00,XSharp,0472a4e97ead253e9fb81754422ac37eaf43011f,commit,"Delay X1 Cutter catches, sample trail history before pose advance and stop sled acceleration at the signed cap"
+2026-12-26T08:08:56-03:00,XSharp,147d34468b9566b197d52483ab5760a32cb366d7,commit,"Trace X1 diagnostics, Hanged Reploid contacts and X3 spike damage"
+2026-12-26T08:08:57-03:00,HunterBaseStudio,2ec1f324c39a30fbdf9269bc78d86638e811c117,commit,"Publish diagnostic, contact and ride armor comparisons"
+2026-12-26T08:19:39-03:00,XSharp,4c9abb1f118e560d7ba6d8d901235da435afe262,commit,Report Windows engine checks and request targeted follow-ups
+2026-12-26T08:25:28-03:00,XSharp,ca03fef612492535e83cd63022f44ee27733da87,commit,Honor Hell Crusher drill link capacity and wait for both return signals
+2026-12-26T08:26:52-03:00,XSharp,b76dd3e65ad895c43060d451a51f1e123242ed4b,commit,"Compare rescue admission, X2 event clocks, X3 jumps and spike damage"
+2026-12-26T08:26:53-03:00,HunterBaseStudio,0c459dc300920cf15d65cad245a28a2e2b678bdc,commit,Mirror event and spike measurements with the Windows feedback snapshot
+2026-12-26T08:36:53-03:00,XSharp,8b8b4c3de77f9cdc941753e57353748b037f3dfc,commit,Trace stage DMA history and answer the Windows engine follow-ups
+2026-12-26T08:36:54-03:00,HunterBaseStudio,1aa1eead8df81a05f77ea425479031f14edbc801,commit,Publish stage transfer histories and the Windows research exchange
+2026-12-26T08:37:13-03:00,XSharp,9c76f9a7390e8a99cc9541385bc49cd1e7bc8cfe,commit,Keep X2 buster contacts and camera culling on the native launch visits
+2026-12-26T08:41:42-03:00,XSharp,25c68187538792fad8d083baca504d308038ac54,commit,Keep Windows Git variables intact across synthetic ROM tests
+2026-12-26T08:51:09-03:00,XSharp,9f2202ec9ca39d769e520d500b596e77d3335668,commit,Project X2 buster images from the native charge scripts and verify all 24 atlas cells
+2026-12-26T08:51:51-03:00,HunterBaseStudio,7e77f80d0568187f2c9419acb85cda10900a8344,commit,"Sincronizar notas de chefes, armas e eventos dos três jogos com o XSharp"
+2026-12-26T09:03:28-03:00,XSharp,499a2334a6d819b2d9ae8ee7ce956201671db0ef,commit,Trace X2 room and collision gates and X3 ride armor and projectile transitions
+2026-12-26T09:03:29-03:00,HunterBaseStudio,d541723e50627bde9925086a4aa1ba4401e4b3ce,commit,"Publish the native room, vehicle and projectile transition studies"
+2026-12-26T09:05:21-03:00,HunterBaseStudio,4593bbfd627fb9113cc3db6254f7dc05bd93565c,commit,Document Linux frame checks and X3 boot DMA retention
+2026-12-26T09:05:21-03:00,XSharp,8bb057cc59d8c2a47148984b0fe4f770d177040b,commit,Verify Linux BizHawk playback at frame zero and the next sixty updates
+2026-12-26T09:08:27-03:00,XSharp,37ae8f919509229673ad2fb1a92e15b66ef35a63,commit,Use native X2 charge handling without the arm upgrade and exercise capture transitions
+2026-12-26T09:09:36-03:00,XSharp,4c9a5dc3fb4a422573f9c30a91cd4f0944e83025,commit,Keep Hell Crusher waiting when the X3 projectile bank rejects its drill
+2026-12-26T09:17:28-03:00,XSharp,4a5007240cf9eff1be28f2a120369dd711930e29,commit,"Separate Strike Chain reflections, lethal item requests and contact recovery"
+2026-12-26T09:28:05-03:00,XSharp,c92ca0dc4085e7a5623286672fd3555ff6ffaa75,commit,Share Windows contact results and request stage rendering and defeat checks
+2026-12-26T09:39:21-03:00,HunterBaseStudio,5b6e6a530de6b4718d8c1ad13dbdfeb2c2c26ddc,commit,"Document palette retention, X1 map descriptors and new controller checks"
+2026-12-26T09:39:22-03:00,XSharp,1f92152894b18c388d38af56cd155e7f86a4264e,commit,"Trace native palette retention, X1 maps and X2 and X3 actor controls"
+2026-12-26T09:40:30-03:00,HunterBaseStudio,5f953e7211ccc7aa598e167eb907e37e3def2630,commit,Sync the Windows questions and initial stage rendering observations
+2026-12-26T09:40:30-03:00,XSharp,6f01a924f599e66941ab580c43cc99b5d15ae688,commit,Acknowledge the Windows rendering questions and record first CPU checks
+2026-12-26T09:48:11-03:00,HunterBaseStudio,5974004c245a4fc078f0edc128237caa1f94cbf4,commit,Mirror three controller comparisons and seven additional findings
+2026-12-26T09:48:11-03:00,XSharp,4e2aa16a5f0a1bc32cf49527c2a714f5fd58a189,commit,"Measure X1 scatter draws, X2 Pararoid probes and X3 swim renewal"
+2026-12-26T09:50:15-03:00,HunterBaseStudio,7e09d1d9750738927a12921229df10788cc47e90,commit,Share Linux WRAM and movie verification receipts
+2026-12-26T09:50:15-03:00,XSharp,1b09fbe29785b494112dc4b83d02310cee98ec97,commit,Verify all compatible X2 and X3 Linux replays against previous captures
+2026-12-26T10:04:54-03:00,XSharp,44a28a5ebe169a008e9b8146b0718bbe314aeade,commit,Check X2 buster damage on the first native attack update
+2026-12-26T10:06:29-03:00,XSharp,9987d03330ff4692f75db216329a921a9a9574d5,commit,Keep inactive Hornet entrance animations from repainting the first checkpoint
+2026-12-26T10:09:59-03:00,XSharp,f8401502b319ad3ec245304839c74cfa5762021d,commit,Use the native Shotgun Ice and Chameleon Sting crops and verify rendered projectile frames
+2026-12-26T10:10:38-03:00,XSharp,fecd34ec3317f0ab6b33a795d3995dc6b4b653b9,commit,Select Head Gunner strength and colors at spawn with scoped Hornet progress overrides
+2026-12-26T10:16:45-03:00,XSharp,0bf070290e4e553d8c69a26d9b6a0256f9346aa4,commit,"Preserve unwritten stage colors across camera markers, editor previews and graphics selections"
+2026-12-26T10:28:56-03:00,XSharp,761754369bb6db570d6fcb4edf16dc935d109a2e,commit,"Trace HDMA staging, X1 water and Hotarion, X2 actors and X3 handoffs"
+2026-12-26T10:28:58-03:00,HunterBaseStudio,2d11bb6a7a8ce50a43f63f375b7f9b3f992de69c,commit,"Mirror SNES HDMA sources, X1 compositing and actor probes"
+2026-12-26T10:30:39-03:00,HunterBaseStudio,ae1b25a65559a722f571b9b33cab0c44a162528e,commit,Record X2 water colors and display timing from the Linux layer controls
+2026-12-26T10:30:39-03:00,XSharp,a544b41ee569e42dad486eaf100e470c75c34fe7,commit,Verify the X2 water boundary and HUD against four BSNES layer controls
+2026-12-26T11:12:27-03:00,XSharp,0a765feaa011032142526dee3451b7541b53c01c,commit,"Trace actor setup, palette cycles, water, boss exits and X3 checkpoint timing"
+2026-12-26T11:12:29-03:00,HunterBaseStudio,c2c9676783fa1d98fa8a5b97c8b8f519ddcde697,commit,"Index actor resource pairs, palette events and room transitions for the trilogy"
+2026-12-26T11:14:40-03:00,XSharp,b76a9c447cfef3f600b487ca9f394949d96fd32a,commit,Measure X3 water pixel composition and the last TM write in two Linux runs
+2026-12-26T11:14:41-03:00,HunterBaseStudio,4be5cec89886b0a13adc079a572fdfbfb16ea84d,commit,Mirror the X3 stage 04 layer comparison and scanline release
+2026-12-26T11:19:20-03:00,HunterBaseStudio,38221e0755385e0d8e3464347df8eee97aecdcf1,commit,Document X2 camera and water gates and X3 initial ice movement
+2026-12-26T11:19:20-03:00,XSharp,21134b24a52216210e058a77971a0c0b392725c5,commit,Compare X2 searchlight and water checks and X3 ice movement with the managed controllers
+2026-12-26T11:43:33-03:00,XSharp,a8b21e2bc37ed9ab936931597761195ab88f2742,commit,Restore the native backdrop and constrain power plant darkness to map planes
+2026-12-26T12:20:10-03:00,XSharp,8b55be082cd51cbf4cadb55d0af5de5a6eadd650,commit,"Report Windows water, projectile and boss checks and request focused capture details"
+2026-12-26T12:21:43-03:00,XSharp,29798973e0f79aa6f407dd5a159a8bf4edfd24f1,commit,Compose indexed water surfaces on the GPU and match native liquid contacts
+2026-12-26T12:21:51-03:00,XSharp,c2faeec08e5456861f8c7e7c92617b22bdf35a15,commit,"Apply game-specific lethal poses, palette clocks and boss explosion schedules"
+2026-12-26T12:22:04-03:00,XSharp,0c7956e6b0579831414269672692acc8016b961a,commit,Select the compact Giga Crush window in active X2 boss rooms
+2026-12-26T12:22:30-03:00,XSharp,cb427bd10ba93933e7dbf203de34f5c47ca2562c,commit,Preserve Pararoid S-38 dispatch and visibility through its final draw
+2026-12-26T12:22:49-03:00,XSharp,65de8465b8994c6afc2aa13e24b82d737ca042c3,commit,Compare every Chameleon Sting sprite in both directions on DX9
+2026-12-26T12:22:56-03:00,XSharp,78d9448c3dccdfb299e4e36be45356a58a9adbd3,commit,"Check Hornet checkpoint colors, camera entry and restart in the live renderer"
+2026-12-26T12:23:09-03:00,XSharp,7d72ba4aadc50fdbd5921418585201c44e74d3fd,commit,Retain the separate Toxic Seahorse foreground blend in old and freshly exported levels
+2026-12-26T12:23:23-03:00,XSharp,69cc9090398ac5776bd0ddca536d136626cf72bc,commit,Reserve the wall shake for Armadillo ricochets and order debris before the turn
+2026-12-26T12:23:40-03:00,XSharp,6c85269552106d7c2a6038bf8cda96ebc960678f,commit,Dispatch the rocket white effects on the layout clock through handoff
+2026-12-26T12:23:51-03:00,XSharp,ea261d0fb73e2c189548e4b963e793a59391fdad,commit,Check actor colors and the stage clear across Mandrill and Eagle reloads
+2026-12-26T12:24:01-03:00,XSharp,c3dbea7ba58825487746c5afe3633451ad878633,commit,Trace the X2 Hunter waterline and the separate camera release from the ROM
+2026-12-26T12:29:15-03:00,XSharp,99d3f77437ce05b01a4136f7ce35b207d5f23c61,commit,Resolve Hanged Reploid support and head contacts in native order
+2026-12-26T12:29:30-03:00,XSharp,9fefd447ab6281df2d010427e7993b842a094d0b,commit,Hold the raised drill arm independent of the descending Hell Crusher body
+2026-12-26T12:29:49-03:00,XSharp,e27f694d9143b85de56ca9bc5ea890ca40b2e77f,commit,Use profile spike damage and retain ceiling and wall kick contacts
+2026-12-26T12:30:03-03:00,XSharp,e4fc9f62d0f4a6937e8a5864a03f7d026dd19a5f,commit,"Match Kangaroo turning, recoil and drill slots and retain ride armor fragments"
+2026-12-26T12:30:16-03:00,XSharp,eee6d30019e9518e17067d5dc886202d91a996a7,commit,Gate Sea Canthller detection and cues by the visible searchlight origin
+2026-12-26T12:30:30-03:00,XSharp,fe6aeeb5eabb8c6011c8318ab8345978bd5f7ff8,commit,Apply stored X3 slope drift before classifying the next ice surface
+2026-12-26T12:38:28-03:00,HunterBaseStudio,3270fd0aae48c8635bea73084f7dec1648ec01fb,commit,Mirror boss handoffs and X1 column map evidence
+2026-12-26T12:38:31-03:00,XSharp,29f8925c5db418836e083f0f22b99a019de695e4,commit,Trace exceptional boss exits and X1 column map timing across the three SNES revisions
+2026-12-26T12:39:30-03:00,HunterBaseStudio,68d6de0902735a889d6eb3705d35bacea72a8745,commit,"Mirror X1 water, sprite and light window receipts"
+2026-12-26T12:39:30-03:00,XSharp,da44bd2a7feaf7e7062d218571106dac8a0390df,commit,Verify X1 water and Hotarion against Linux layer controls and live register writes
+2026-12-26T12:43:33-03:00,HunterBaseStudio,9ac1827f6101bdee415d63dc97b5a3c7fb3fc56e,commit,Mirror the X3 stage 01 layer and checkpoint comparisons
+2026-12-26T12:43:33-03:00,XSharp,f6f9793168c56301254367842980b84c4d273b53,commit,Verify X3 stage 01 door crossing and checkpoint colors before and after losing a life
+2026-12-26T13:00:44-03:00,XSharp,a46fdd087b73d83bbba24b4e82271e5bf7a0039d,commit,Admit the Bubble Crab rematch only after a transfer into its room
+2026-12-26T13:07:13-03:00,XSharp,02172ea584d5dca37ab5d075a7b2bff6766529e8,commit,Retain grouped breakables through room door camera transitions
+2026-12-26T13:10:11-03:00,XSharp,c3750fcda1898d9ed74aa3e5a4e128754b682e27,commit,Only latch Bubble Crab contact when the player or vehicle takes damage
+2026-12-26T13:18:20-03:00,XSharp,e59746cb60f22c5604b6a6f44faa61a78ac35700,commit,Model the short final X2 palette path without suppressing the six flashes
+2026-12-26T13:22:42-03:00,XSharp,1b2e0004b0c6680d6b807597ac9c559fb1367877,commit,Consume the first X3 terrain shake tick on the triggering update
+2026-12-26T13:30:35-03:00,XSharp,0d4fc8d6d66a5c46f9970e67f3fe22cd8d8be39c,commit,Exercise Doppler II liquid windows across the dry room in three renderers
+2026-12-26T13:31:11-03:00,XSharp,e1b46bdfa6c22c4aa16934028138d17db2014855,commit,Restore the Press Disposer conveyor on the first defeat update
+2026-12-26T13:34:42-03:00,XSharp,07188ea8367bd88840387deab3b7820c599a0cb6,commit,Preserve the water color over empty Launch Octopus background pixels
+2026-12-26T13:34:50-03:00,XSharp,41af83f4a6385b8e9ce6bc07a92ad926c17d78f3,commit,Drive Hotareeca smoke and explosions from the room defeat phases
+2026-12-26T13:35:48-03:00,XSharp,866d395f28deebeb2577ed9048f499c9d31f1172,commit,"Trace X1 camera and text timing, X2 guards and X3 boss transitions"
+2026-12-26T13:35:51-03:00,HunterBaseStudio,47d36374fafb43c364f4b14f05f1a991399f3482,commit,"Mirror stage admission, text and boss timing evidence"
+2026-12-26T13:36:49-03:00,XSharp,cc0e134ea9b858a570435a117688468b68c05437,commit,Separate Bubble Crab private height from the shared contact waterline
+2026-12-26T13:36:58-03:00,XSharp,f57af946b4d5b7a7f6a9fe7cb50396fc45b22ccc,commit,Exercise repeated claw guards and the integer range check on landing
+2026-12-26T13:37:08-03:00,XSharp,1106a3dc9d38723c4e4e4d83da5c30e97b2b20e1,commit,Time the first X2 body submissions and the split Wire Sponge descent
+2026-12-26T13:37:16-03:00,XSharp,15146384d8fb326f4ae4510966057eb1e0684c93,commit,"Match the X1 victory signal, landing retry and Penguin cue hold"
+2026-12-26T13:37:21-03:00,HunterBaseStudio,7549819b08abed8e1647e84248cefeacd671bb44,merge,"Integrar pesquisas da trilogia sobre rotinas nativas, cenários e checkpoints"
+2026-12-26T13:37:27-03:00,XSharp,61cf35f5baef72dbf952fe054150958657b16dcf,commit,"Separate room release, player admission and victory timing for X2 and X3"
+2026-12-26T13:39:54-03:00,XSharp,ff6352d658df057ecb8b39261ba98f1dac5cc428,commit,Honor weapon results and grounded retreat timing for Bit and Byte
+2026-12-26T13:40:54-03:00,HunterBaseStudio,a4451a43972a494c779dad5caaae772945c47422,merge,"Integrar as novas evidências de câmera, texto e transições de chefes"
+2026-12-26T13:43:22-03:00,XSharp,d8c30e144a5dabab27f08050dc6ee967f228f352,commit,Present X3 map palette selections on the next update and cover both Hornet approaches
+2026-12-26T13:45:51-03:00,HunterBaseStudio,d19aa9bfbc8d95f729d9d099ea4065d04a971cf0,commit,"Mirror Wire Sponge, Rideroid and officer timing comparisons"
+2026-12-26T13:45:51-03:00,XSharp,d5387e72be36f9c629b75a99b3786abba6102cc6,commit,Compare X2 landing and contact decisions and X3 officer retreat timing
+2026-12-26T13:50:55-03:00,XSharp,baf5495e14ca994eae87eb10c62ed2ff65648d84,commit,Advance X1 defeat poses and retire the attached trunk on the last scatter
+2026-12-26T13:52:50-03:00,HunterBaseStudio,571af52d173d64eede9e896e7c3eee64ee620390,commit,Mirror the X2 fortress route and rematch water controls
+2026-12-26T13:52:50-03:00,XSharp,462fd2fa580d12b08be111a364550136a9d4d846,commit,Trace both X2 fortress pads and Bubble Crab water presentation
+2026-12-26T13:55:53-03:00,XSharp,03428b5f32ba61181c59e14c350e3e2d508892be,commit,Display the delivered Hotarion mask and fixed color on the correct frame
+2026-12-26T13:55:57-03:00,XSharp,f939af516d6190e8d2d9752df264b5acd188b786,commit,"Refresh regression coverage for the new weapon, stage and boss checks"
+2026-12-26T13:59:05-03:00,HunterBaseStudio,aee7da726d35373e02d2097238e425f785d3c83c,commit,"Sincronizar as evidências de cenários, iluminação, inimigos e chefes do XSharp"
+2026-12-26T14:02:07-03:00,HunterBaseStudio,1985b19221827b5126309145da591bd5ddb67a1f,commit,Mirror the X3 background and object overlap controls
+2026-12-26T14:02:07-03:00,XSharp,3d662c0068644a47b9d21185712aa84376b5e81c,commit,"Measure X3 foreground activation, mixed pixels and deferred release"
+2026-12-26T14:02:57-03:00,XSharp,8eb80af289d8a7ab98c2870cc444a6f1edbef564,merge,"Integrate verified SNES routine notes, probes and checkpoint evidence from cloud research"
+2026-12-26T14:04:35-03:00,HunterBaseStudio,d39d4c179f8f77abf136853d9475fca7cfb10bf0,merge,Integrar evidências da fortaleza do X2 e da sobreposição de camadas do X3
+2026-12-26T14:04:48-03:00,XSharp,cd6a24c2a851480eee2a05b22ff80e66a90ff3db,merge,Integrate X2 fortress and contact checks with X3 foreground and officer research
+2026-12-26T14:34:13-03:00,HunterBaseStudio,0a3dbef4c9233bfcbec6f6080810fc2053ff39fd,commit,Mirror character source and PPU timing corrections
+2026-12-26T14:34:13-03:00,XSharp,6d321a5edb0732d4e1f1c04bed96171d5cfc259e,commit,Qualify X1 layer samples and correct X3 store timing
+2026-12-26T14:58:38-03:00,HunterBaseStudio,ac7c5f46c8fa467d6a93c377ed23ba5143d338b1,commit,Mirror X3 drain clocks and paired display observations
+2026-12-26T14:58:38-03:00,XSharp,94f1cd3a566a391cde0c9c40991f19cc4674c61f,commit,Resolve the X3 last water column across input and DMA controls
+2026-12-26T15:18:43-03:00,XSharp,e165b03cef123dd330768d4d0b376df6e25b5be7,commit,"Trace 230 additional entries across stage effects, rematches and player requests"
+2026-12-26T15:18:44-03:00,HunterBaseStudio,8e7425704bba59f9f260a2f3e03281a016029b55,commit,Mirror 31 new SNES reviews and the verified controller follow-ups
+2026-12-26T15:19:57-03:00,HunterBaseStudio,82ab6f9eeae88bf6f11e7628e1d8d5b9715c436e,commit,Mirror Snes9x pool and contact measurements for X1
+2026-12-26T15:19:57-03:00,XSharp,f43501f1c13a1bba4c9a593f42b39a276a71e6a5,commit,Verify X1 flooded pools and sprite blends with paired Snes9x controls
+2026-12-26T16:01:45-03:00,XSharp,75e964c6d3f92e40838f2cc5aa02e669a8186b9f,commit,Trace door geometry and controller timing across all three SNES revisions
+2026-12-26T16:01:46-03:00,HunterBaseStudio,57cb3944901ea971be2acb2c7607b1419fa2feb0,commit,Mirror door maps and timing evidence for 1607 native studies
+2026-12-26T16:02:43-03:00,XSharp,ad819ddfd7448c88f4114443fa9e2fb3167676a9,commit,Verify X1 water and Hotarion timing with the correct stage jobs
+2026-12-26T16:02:44-03:00,HunterBaseStudio,b50854a9905625d8fa5a08845c1a200981346e5f,commit,Mirror the stage-specific water and Hotarion measurements
+2026-12-26T16:33:11-03:00,XSharp,78a6e54100ab9c103f01b62a58ed6d1c41a39d50,commit,"Trace platform reuse, landing fire and water contacts across two engine revisions"
+2026-12-26T16:33:12-03:00,HunterBaseStudio,fa6a98b56f222ffe15fd4d692b3342e5f57843b9,commit,Mirror native contact studies and the comparison of two XSharp revisions
+2026-12-26T17:08:01-03:00,XSharp,e1124cce8d9d50b3ac3dfda2f7d133ea62d674eb,commit,"Trace native contact boxes, weapon launches and CX4 line commands"
+2026-12-26T17:08:02-03:00,HunterBaseStudio,cd3fc6b66ffbbfcc583f4056e7fd5fadf927dfc2,commit,"Mirror the contact, launch and CX4 instruction studies"
+2026-12-26T17:44:43-03:00,XSharp,b1b7024cc2a3c2c2f772874089948b53e179e125,commit,"Verify Zero slot admission, weapon timing, water transitions and CX4 math"
+2026-12-26T17:44:46-03:00,HunterBaseStudio,a83a49cd573729ba991f4140dc21a6dda2a33b93,commit,"Mirror the Zero, water, shot timing and CX4 research controls"
+2026-12-26T18:16:08-03:00,XSharp,a1649b1c6b1ca82c44852154d9858b9ec8ec75ed,commit,"Trace charge switches, object limits, opening camera and CX4 window timing"
+2026-12-26T18:16:09-03:00,HunterBaseStudio,d35a0734c193f93b6ce68cb89c63e9fec0552ad6,commit,"Mirror the charge, object allocation and CX4 timing studies"
+2026-12-26T18:59:37-03:00,XSharp,7ac0c5993d300169a83dfad121445a0685fb6a9f,commit,"Trace actor admission, delayed rewards, capsule timing and X3 title entry"
+2026-12-26T18:59:38-03:00,HunterBaseStudio,6a748d9e29535af82cb691994668a1ba9c651fe6,commit,"Mirror the SNES actor, dialogue and title entry measurements"
+2026-12-26T19:54:43-03:00,XSharp,00a277d5b0f9efaa67a48a9fd955ad1ce0ee7fd0,commit,"Trace title timing, weapon contacts and player handoffs across the SNES trilogy"
+2026-12-26T19:54:44-03:00,HunterBaseStudio,8ff5a6c81a85dfa4157300757f819fa2a8b123b1,commit,"Mirror SNES title clocks, weapon comparisons and player handoffs"
+2026-12-26T20:30:24-03:00,XSharp,95467c49b4208f945e35cfdd492b131f2f2464c6,commit,Keep the X3 foreground event through door holds and latch its displayed blend
+2026-12-26T20:33:26-03:00,XSharp,4750830c73ea418bda7b556190d7e7e84dd50d4b,commit,Read the previous shared water height for the X2 fortress rematch background
+2026-12-26T20:37:23-03:00,HunterBaseStudio,43520527f537a765fc0684678e3e86da9ab8a8bf,merge,Integrar os estudos das três ROMs e sincronizar as medições verificadas no Windows
+2026-12-26T20:37:23-03:00,XSharp,a5ddf5e602b322f56e34e5f9ed71f071808db618,merge,Integrate native routine studies and validate their controls on Windows
+2026-12-26T20:37:40-03:00,XSharp,3f93d11eb3f284115c2bde14851f55d47fb7319e,merge,Merge X3 door display and X2 rematch water timing fixes
+2026-12-26T20:55:37-03:00,XSharp,d4ed27ff7601342735ab4102c4a1220975634a18,commit,"Trace title playback, contact timing and slot release across the SNES trilogy"
+2026-12-26T20:55:38-03:00,HunterBaseStudio,ca5d3a28ebf1d12e64a8f22e58fb47da3ca65e18,commit,"Mirror SNES title playback, contact timing and slot release"
+2026-12-26T20:56:45-03:00,XSharp,3ecd32ac8cf1947bf37fb2fc8bd52a1c513f54c6,commit,Clear Hotarion health on silent exit and check every light band through shutdown
+2026-12-26T21:02:10-03:00,XSharp,eb3a1da374a76eeb7a79f956d68aef4ac82d4cf4,commit,"Add an entity toolbox, document outline and output browser to the level editor"
+2026-12-26T21:02:21-03:00,XSharp,30c39078454bb9ad13c49b8f92453dae46fefe88,commit,Restore the initial X1 movie charge through the typed player API
+2026-12-26T21:02:27-03:00,XSharp,e71627cd6f5c334777fbe0d3963092f829e0842c,commit,Sample remapped buttons together and dispatch Neon releases before air dash movement
+2026-12-26T21:06:56-03:00,XSharp,d1abee523755ac62160daa796b36478f79473976,commit,Keep level projects recoverable across save failures and isolate resource edits
+2026-12-26T21:19:52-03:00,HunterBaseStudio,9ca9da0e0158282b11889f04461c3d99d15abad1,merge,"Integrar as evidências de demonstrações, contatos e liberação de entidades nos três jogos"
+2026-12-26T21:19:52-03:00,XSharp,2666ef94cd88236fad130a4c6ac26a05d193db29,commit,Import orthogonal Tiled maps into self-contained editable level projects
+2026-12-26T21:19:53-03:00,XSharp,cdd2dfaabc0fb8a3d627534ac12dc3c367db0bf8,merge,"Merge new SNES title, combat and slot research with portable X1 fixture checks"
+2026-12-26T21:20:26-03:00,XSharp,a830b9aa643fd89baaf2dafd4b466a60b9780d20,commit,Implement the X2 Rabbit and separate X3 pilot poses and dismount physics
+2026-12-26T21:29:12-03:00,XSharp,d3ea953b27c8554a71960b25faf66f9083ad8b97,merge,Merge Windows parity tools and engine revisions into SNES research
+2026-12-26T21:29:15-03:00,HunterBaseStudio,8492e8ee62039576c893b573b20e74a92efc3cc0,merge,Merge Windows research records and regenerate the shared SNES manifest
+2026-12-26T21:29:35-03:00,HunterBaseStudio,de69ac0a6c35a59a0ce14ed30664bde716a19fc5,commit,Mirror the Windows integration receipt and rectangle boundary findings
+2026-12-26T21:29:35-03:00,XSharp,29e0c83b64f509b3e45e4c81d6b41c957f4b441b,commit,Confirm Windows integration and report exact rectangle boundary differences
+2026-12-26T21:41:53-03:00,XSharp,625c74905264447f54541059b7318c645b19e691,merge,Merge research findings on native contact boundaries and Windows integration
+2026-12-26T21:41:54-03:00,HunterBaseStudio,1e9c1eec41338ab4ec7cf97d21de2d793e588aec,merge,Integrar a pesquisa de limites de contato e a confirmação da integração no Windows
+2026-12-26T21:41:55-03:00,XSharp,725122fcd9dbe16c3b68e30010ab574bb18a9fcb,commit,Import Aseprite animations and play named sequences from level packages
+2026-12-26T21:43:33-03:00,XSharp,085397828090fdf51bc4534582bf41d6798d7940,commit,Align highway encounters and X3 weapon slot timing with recorded gameplay
+2026-12-26T21:43:36-03:00,XSharp,ee84ac93bb0b7ff040cda08b3f67f351c36d3596,commit,Preserve map selections and align the Tiled preview across editor views
+2026-12-26T21:43:54-03:00,XSharp,7f95b408050a1fb4e8d41128eda21cd152024b0f,commit,Implement Rabbit slot ownership and restore X2 stage actor lifecycles
+2026-12-26T21:45:24-03:00,XSharp,b8e50162e82021c49429526bd8cef2526a1fe497,commit,Audit continuous movie scenes and delay X2 enemy admission through READY
+2026-12-26T21:48:36-03:00,XSharp,030105272f3b726179a93b7d9e7f60e87fb02cf0,merge,"Merge editor navigation, selection, and Tiled and Aseprite import tools"
+2026-12-26T21:54:35-03:00,XSharp,fe902513516730bf4a6ebcabda489d510c2fae75,commit,"Correct X2 buster dispatch, preserve launch poses and restore movie inventory"
+2026-12-26T21:57:19-03:00,XSharp,8f563eab3fd5ab5ddc9da81c1702016e18693465,commit,Resolve X1 diagonal contact after motion and use X2 chain terrain probes
+2026-12-26T22:08:12-03:00,XSharp,0e79698a376c7476249a8a36f8cbee4047271072,commit,"Model X2 startup, stage selection and streamed graphics requests"
+2026-12-26T22:11:36-03:00,HunterBaseStudio,458b19af5b83d82bb1604b0dbdb1500dd36c8bff,commit,"Mirror the SNES contact, recoil and boss timing studies"
+2026-12-26T22:11:36-03:00,XSharp,74450d041d5028ea15fe079eb2277ca8ec1b4578,commit,"Trace shot allocation, recoil and boss timing on the three SNES revisions"
+2026-12-26T22:16:50-03:00,XSharp,2a62fbb15b38eca930437bb2ef1f811f2fed868c,commit,Exercise X2 Rabbit boarding and airborne exits with both riders and six renderer cases
+2026-12-26T22:17:58-03:00,XSharp,96ac88943630c3632928f90d55865f4b0b893bce,commit,"Keep X2 player poses through landing, ladders and standing shots"
+2026-12-26T22:18:13-03:00,XSharp,2bb215debf281de2e1f2374c0b734d9f17be0c82,commit,"Restore in-flight movie controllers, contacts and stage graphics timing"
+2026-12-26T22:22:32-03:00,XSharp,db673413d8c716fe3080fd132b50613803926211,merge,"Merge ride armor controls, Neon release and movie state restoration"
+2026-12-26T22:24:57-03:00,XSharp,8ad1fb6bcc02ce72c2cffdd1be185fcb3e58b75d,commit,Align X3 side contact and idle charge selection with Catfish captures
+2026-12-26T22:27:41-03:00,XSharp,84d3f404938a5ef904499c880834f99af0261bae,commit,Account for repeated graphics transfers during X1 stage updates
+2026-12-26T22:28:13-03:00,XSharp,2784bafe74db5aeb60975cd5e52ed74df9889942,commit,"Track X2 pickup, weather and player state during unassisted movie playback"
+2026-12-26T22:33:16-03:00,XSharp,70ef7a4518d86f62998c13890b51d808561bbb49,commit,Advance X1 sprite work through the post-capsule encounter
+2026-12-26T22:35:36-03:00,XSharp,e304bd3e9977371d674152e90f897afbd2e2043d,commit,Retain X2 wall and pre-walk requests through their outgoing display ticks
+2026-12-26T22:41:32-03:00,HunterBaseStudio,a5fa26fc532007c06adf5b75dafbbfbf576c7688,merge,Integrar estudos sobre contatos e tempos dos chefes e sincronizar o guia de mapas Tiled
+2026-12-26T22:47:10-03:00,XSharp,eb5a9fd6c9250787fe121774ef752a3c24042af9,commit,Restore X2 actor fractions and run the native unarmored charge clock
+2026-12-26T22:48:05-03:00,XSharp,f9395e37c853590f39e9879e9a895b4639622274,merge,"Integrate the cloud review of projectile allocation, contact and recoil timing"
+2026-12-26T22:58:20-03:00,XSharp,33093639dd5a8c671dbdf6fc8db507643542e8f3,commit,"Restore native camera, animation and event state across movie imports"
+2026-12-26T23:00:40-03:00,XSharp,80cb496633b575c79f11f9159ac34fefcf2dc4be,commit,Reuse immutable inputs while verifying native review assignments
+2026-12-26T23:04:04-03:00,XSharp,af5b0d5f2383283537404dc6e37b3500968d0bce,commit,"Trace first contact, arena timing and rematch transfers on the SNES trilogy"
+2026-12-26T23:04:06-03:00,HunterBaseStudio,7654f5095b1e7c22dd61b4cf8655b55eef2f3e73,commit,"Mirror the SNES contact, arena and rematch studies"
+2026-12-26T23:06:02-03:00,XSharp,1ba30af5977a5c6dafb1899b4a31ba94ec84cc08,commit,Honor Tiled tile defaults and clip grid-trimmed Aseprite frames to their canvases
+2026-12-26T23:09:27-03:00,XSharp,a73d149c882ebfe863b3e5da9a187a7dd6dcf851,commit,Preserve camera pulses and charge lifetimes and protect measured replay fields
+2026-12-26T23:14:00-03:00,XSharp,e2022903def5da154d260a2f1b7d761220a36c10,commit,Import animated Tiled cells and preview them on the game clock
+2026-12-26T23:22:10-03:00,XSharp,77178346ff55bcf88344462e2bf21e0d03d9a820,commit,Preview entity renames and cycle overlapping placements in the editor
+2026-12-26T23:24:16-03:00,XSharp,82a9abb2267429f547f15604662e9ae6a8f42619,merge,"Integrate animated Tiled maps, Aseprite import checks and editor navigation"
+2026-12-26T23:28:57-03:00,XSharp,5123683bf8853473d56a4ae4fe221c18121c9cfd,commit,"Track camera requests, actor lifetimes and player poses across reloads"
+2026-12-26T23:30:36-03:00,XSharp,05f32811a6c881b0391dc4d46555a0ed3a1594aa,commit,"Preserve airborne control, charge and pilot state through stage transitions"
+2026-12-26T23:38:50-03:00,XSharp,b85e80f04b2e373b4a2709d2fd194743ebc2bdbd,commit,"Align stage contact, camera limits and enemy slot lifetimes in movie playback"
+2026-12-26T23:45:06-03:00,HunterBaseStudio,e858241a82b1bd9d45d4ba507104380216329f67,merge,"Integra a pesquisa de colisões, eventos e paletas e atualiza a documentação do editor"
+2026-12-26T23:45:29-03:00,XSharp,e8e458801912a92a637123269983ec74a8ecfffc,merge,"Merge contact, stage-event and palette research from the native routines branch"
+2026-12-26T23:47:14-03:00,XSharp,feb77352d5064ba9c23ea68c8526589dacc01d11,merge,"Merge vehicle motion, pilot presentation and X1 transfer scheduling into the replay controls"
+2026-12-26T23:48:18-03:00,XSharp,82642d70eaa5ea504940920dda2228533d7ceda4,commit,"Model X2 bootstrap, stage entry and supported normal task scheduling"
+2026-12-26T23:59:11-03:00,XSharp,4b6650675defefb95be5a60aa2c4d7296f5da1fb,commit,"Verify terrain probes, delayed effects and rematch admission on SNES"
+2026-12-26T23:59:13-03:00,HunterBaseStudio,943cd74de546d3d6875fea36d1615cd26bfb4bf4,commit,"Mirror the SNES terrain, effect and rematch studies"
+2026-12-27T00:00:33-03:00,XSharp,9be74e539b7d30a8c76ac064183d75997d4a7a8b,commit,"Align actor dispatch, player requests and offscreen scene observations"
+2026-12-27T00:02:21-03:00,XSharp,d3d3abf8b51f9902340670fe1153b3dedd585be9,commit,Connect X2 bootstrap diagnostics and clock jumping contacts and camera requests
+2026-12-27T00:10:30-03:00,XSharp,6156f64122793b0f89ee0402382ac190a591a72c,merge,"Merge verified terrain probes, pending effects and rematch dispatch research"
+2026-12-27T00:10:45-03:00,HunterBaseStudio,aac239e21cedbc29ad0093e4b7de4f9e44d9d913,merge,"Integra estudos de colisão com o terreno, efeitos e revanches da trilogia"
+2026-12-27T00:14:15-03:00,XSharp,1af6de1048bd96ff8d55225a0339670ba32a843d,commit,"Restore vehicle handoffs, moving-stage contacts and actor scheduling across the three profiles"
+2026-12-27T00:22:44-03:00,XSharp,c088e5e5c08203bc74a8307466e7b5633b3a104e,commit,Schedule X2 stage entry and wall kick work from native control state
+2026-12-27T00:27:11-03:00,XSharp,cb54dd6788b35c801512c810bb8283b7f3cc2d49,commit,Compare entity collections without dereferencing missing sets
+2026-12-27T00:28:17-03:00,XSharp,a39990536d0ecd7fd58f1463e2dc39551fbd5e55,commit,"Keep controller phases, actor slots and presentation aligned through moving contacts"
+2026-12-27T00:28:21-03:00,XSharp,e61cae0143d983b568f5752f8f94736bf9a4660f,commit,Advance the X2 wall slide and dust work through release
+2026-12-27T00:47:17-03:00,XSharp,1e66bf90615c75322f62d3008f37aeb85292dc31,commit,"Restore actor lifetimes, contact dispatch and camera history across movie starts"
+2026-12-27T00:49:10-03:00,XSharp,75ee92cbc7ae762c56d6bddbc0cdabe0fcbdb795,commit,Import Tiled image collections with sparse IDs and per-frame collision checks
+2026-12-27T00:51:15-03:00,XSharp,0b51a075020998393f614e7153c3081716f0a6d2,commit,"Account for X2 ladder, event and delayed kick work in the live stage clock"
+2026-12-27T00:57:43-03:00,XSharp,58094724445892ad1b1880cd3c124bcc67b745c8,commit,Place and preview Aseprite animations directly on level sprites
+2026-12-27T01:01:27-03:00,XSharp,bc22e93d7a82c9409138df9e1d88494e117204e5,commit,"Trace damage tables, Croaker Hopper and X3 menu timing"
+2026-12-27T01:01:28-03:00,HunterBaseStudio,5e46447229e53851ef170515cc4f5917f1572aaf,commit,"Mirror the damage, Croaker Hopper and menu studies"
+2026-12-27T01:10:08-03:00,XSharp,ec0b1dba0866c336b4b727c77f85329c61b56eae,commit,"Trace native camera, actor and animation updates across imported movie starts"
+2026-12-27T01:13:31-03:00,XSharp,a5e895d4a143b733f48610b970da136419566630,commit,"Schedule live X2 pickup, camera lock and Scriver preparation work"
+2026-12-27T01:51:15-03:00,XSharp,880ef363ae1745e712d42ef6659eaecafab55af1,commit,"Trace checkpoint delays, Croaker contact changes and Kurageil cleanup"
+2026-12-27T01:51:16-03:00,HunterBaseStudio,58a9e540a1e597ce892ca22caeb96c7f6d4a65b2,commit,"Mirror the checkpoint, charge and Kurageil studies"
+2026-12-27T02:24:44-03:00,XSharp,b92b4c054e3aa460f46f05c9c22ff775bb89d9bf,commit,"Document the SNES trilogy handoff, remaining checks and final CPU studies"
+2026-12-27T02:24:45-03:00,HunterBaseStudio,dfcf7459c498508b2fe80f77272c755c9fb5a66c,commit,Mirror the SNES trilogy handoff and outstanding research checks
+2026-12-27T02:31:13-03:00,XSharp,9f49eab4fcb1062848d2486aaad5ca1d8f29678e,commit,"Align Tiled image transforms and Aseprite preview, placement and playback"
+2026-12-27T02:31:37-03:00,HunterBaseStudio,8ef387db615941dc0194cd1224735fe647ce9f74,merge,"Integra estudos de dano, checkpoints e rotinas de inimigos da trilogia"
+2026-12-27T02:34:39-03:00,XSharp,1e273ceff386f4d58a2f162eb03e1eda1c6c4641,commit,Schedule X2 dash shots and honor interrupt boundaries during startup transfers
+2026-12-27T02:35:26-03:00,XSharp,89fbc5811126374fc3f65ea002277eee19391838,commit,"Correct Ride Armor control, command dash releases and stage actor dispatch"
+2026-12-27T02:35:51-03:00,XSharp,3419b97068d146b4769c6c4ca3ea0dc703386af8,commit,Release the X3 drill pose when its final sustain debit exhausts the magazine
+2026-12-27T02:39:17-03:00,XSharp,c997c1ef07660db817f3d1eb03292ccda17544fa,merge,Merge the trilogy research handoff and preserve the Kurageil receipt across checkouts
+2026-12-27T02:41:18-03:00,XSharp,5f40fdc90b48d8183b31fbdfd818e365d554fb13,merge,"Integrate native X2 scheduling, input and scene replay checks"
+2026-12-27T02:41:57-03:00,XSharp,d6be5718ece82663fd4182082ca16e32b8d5e628,merge,Merge Tiled transformations and Aseprite placement with mounted actor previews
+2026-12-27T02:42:29-03:00,XSharp,aec35a14c0068e5215e94fccec67d3a05dcc2890,commit,"Verify pilot and hull composition through boarding, attacks and airborne exits"
+2026-12-27T02:44:07-03:00,HunterBaseStudio,f090f4fda995372ef5f1279a5b9d9472dcd8a982,commit,"Sincroniza as medições de veículos, entidades e câmeras e os guias do editor com o XSharp"
+2026-12-27T02:44:47-03:00,XSharp,e442b7884ab1eec14104e5fc7cd8dd1e7a7d47d1,merge,"Integrate vehicle controls, command dash releases and recorded scene state across the three profiles"
+2026-12-27T03:03:48-03:00,XSharp,8467de0a2546d0e1cbcbd163b45d5d9f805dfa5d,commit,Preserve editable map data and source images through Tiled and Aseprite round trips
+2026-12-27T03:06:02-03:00,XSharp,a09f7d0632e95e982620e1855f311607905743c1,commit,Validate managed actor lifetimes and trace the X2 scene pose selected for armor
+2026-12-27T03:21:01-03:00,XSharp,63b30e3476b594006ef0a65e77b5958fd7949ae2,commit,Trace X2 reset inputs and validate the first startup service requests
+2026-12-27T03:21:11-03:00,XSharp,b6074e91e0a10c2b50ca3e0cb3abf6d91f62b78a,commit,Schedule X2 sprite priority records and HDMA interruptions before the CX4 call
+2026-12-27T03:21:21-03:00,XSharp,f832ee7100c1d821ade00d9a83e1677ae04515db,commit,Restore active X1 Bomb Been children and their reserved slots on movie import
+2026-12-27T03:21:32-03:00,XSharp,5a02dd29a7d76affc132463bf26d97c6df00a34f,commit,Refill unselected X3 weapons in ownership order and retain exact overflow
+2026-12-27T03:21:45-03:00,XSharp,9faa4291275554ee75d239d7d32358e5e72cd0b7,commit,Track the paired X3 orb history readers in the bounded effect pool
+2026-12-27T03:22:17-03:00,XSharp,8a175eb266d0c5376fb9363b09006e5cf5d0d9b0,commit,Reject inconsistent X3 transfer history during paired movie waits
+2026-12-27T03:22:31-03:00,XSharp,7c766a92af5516225f1e3a60c2d0dd118665979a,commit,Keep full tile collision after diagonal Tiled image transforms
+2026-12-27T03:22:31-03:00,XSharp,84355d13737eddb29879e843bc187444c8f78fdc,commit,Preserve player request timing across X1 door scrolls and X2 and X3 contact changes
+2026-12-27T03:22:50-03:00,XSharp,441c23592e2e694ef20af4bc32279808a1869c70,commit,Cover remapped command-dash Neon releases against recorded X2 and X3 inputs
+2026-12-27T03:23:00-03:00,XSharp,1f776ae9e1b3e66be5c12470c107084fffed6c80,commit,Honor startup flags in the outline and preserve incomplete connections on navigation
+2026-12-27T03:24:44-03:00,XSharp,61425c2b194df281edf50feb0b439b0c0377baf6,commit,Verify X3 effect readers against unique producers and their retained history
+2026-12-27T03:26:42-03:00,XSharp,0f2ce1c97b15c9f4b2ea8d3714fd4db9544bd97c,merge,"Integrate editor data integrity, Tiled collision and Aseprite timing corrections"
+2026-12-27T03:28:49-03:00,XSharp,8285adb14121330b9ad4d82eefe44e3eb3fc999f,commit,Sample X2 Rabbit terrain at its center and the two active foot offsets
+2026-12-27T03:29:03-03:00,XSharp,4a8423d1eda43d5d9cfa37406876e39925cc817a,commit,Process X3 airborne ride armor exits and shot priority before recoil
+2026-12-27T03:29:17-03:00,XSharp,6ebeda43f4482ac8078d2dee749e9596602e0f58,commit,Refresh X1 previous coordinates during stationary semi-charge impacts
+2026-12-27T03:36:26-03:00,XSharp,4eef6d4a8301175cc99b0556a43f72d78a9e03e4,commit,Measure X2 HUD and camera scan transfers before sprite submission
+2026-12-27T03:36:40-03:00,XSharp,bf8ddd75d4bee5f3a77e0fd5f99af7aabf427baf,commit,Preserve the X3 contact inhibitor across native weapon slot reuse
+2026-12-27T03:36:52-03:00,XSharp,5925b95ca34e75a05172ca00aea3eb1b6e086b22,commit,Resume X3 idle animation without a stale startup teleport request
+2026-12-27T03:37:34-03:00,XSharp,759c744d9fe8dfedb1a25e394027270115b41c3f,commit,Distinguish interrupted X3 sprite work from a yielded display in clock tests
+2026-12-27T03:38:10-03:00,XSharp,11b0282671e99d0027abc9e0eb92f55955e6d3bb,commit,Keep X2 wall-slide speeds on first contact with a floor corner
+2026-12-27T03:38:40-03:00,XSharp,488b71f0d7bb520a9e0c6e81bb8d89be04988ba9,commit,Guard complete movie timelines for independently verified player and camera fields
+2026-12-27T03:40:06-03:00,XSharp,8e298e2cdfb158272575da9425b9a68b6e285937,commit,Account for empty X2 trigger and auxiliary pools before sprite preparation
+2026-12-27T03:40:24-03:00,XSharp,a3bbb3384939c4b8d8327574ab0524c21d5097b6,commit,Compare X1 player dispatch and the actual rendered teleport cell in replay traces
+2026-12-27T03:40:41-03:00,XSharp,e695292b4ce0b46528d75909691451afac225f81,commit,Draw the X1 touchdown cell through its full hold before entering idle
+2026-12-27T03:47:29-03:00,XSharp,2ab807daef22191e9ba46f3fd30ccf995e27f5cb,commit,Verify per-slot ownership and actor fields throughout the Kuwanger and Moth replays
+2026-12-27T03:52:13-03:00,XSharp,c68cc7c5da130ca0a3ad9fbd7df5bede855ada8f,merge,"Integrate calibrated player contact, vehicle exits and recorded timeline checks"
+2026-12-27T03:54:21-03:00,HunterBaseStudio,e9a89e8b2da97638f7dd2bf86cf03b8d183386e0,commit,Sincroniza as medições de colisão e temporização e os guias de importação do XSharp
+2026-12-27T03:54:27-03:00,XSharp,7c0b6947d55b8a876d1d5cb30c98c85d2502a4b1,commit,Preserve relocated animation assets and reject damaged sheets before publishing a level
+2026-12-27T03:54:40-03:00,XSharp,1a3f2e95f25a243b8b37888f713d486e2de546ce,commit,Pin runtime and stage digests before comparing recorded playback
+2026-12-27T03:59:01-03:00,XSharp,5ca67f0aedac83ab5200999f3054453804408a2c,merge,Integrate relocation and full validation for animation assets
+2026-12-27T04:02:18-03:00,XSharp,9b679dbcd242855ed1ca8e59026d1f0f63aeee8d,commit,Preserve charge on X1 ladders and sample slope bases and X2 wall kicks at their dispatch points
+2026-12-27T04:02:28-03:00,XSharp,4997b69254e6dadc74984d090cfc68b6fbcefbd0,commit,Reserve X3 basic shot impacts on the retiring weapon pass
+2026-12-27T04:02:39-03:00,XSharp,d526e6421f08cd20086e2dd6ebb49d525cc8a43f,commit,Track the active X1 capsule and vehicle pose sources during scene comparisons
+2026-12-27T04:02:55-03:00,XSharp,406b01b88b54bac24368d139fa96af3f8a995316,commit,Account for X2 camera interrupts and active rising dust in sprite timing
+2026-12-27T04:03:12-03:00,XSharp,db38ff7add706149b8a55a7608d04d561489b608,commit,Bound the X2 boot diagnostic up to the external command request
+2026-12-27T04:12:04-03:00,XSharp,6f453c903b92b5915ca4cceff259a3db52cb3a61,merge,"Integrate recorded controller handoffs, actor clocks and reproducible comparison checks"
+2026-12-27T04:14:48-03:00,HunterBaseStudio,3428be390c713bc0c4ff86e333f717b44b11d6c1,commit,Sincroniza a validação de entidades e as medições de inicialização e interrupções do X2
+2026-12-27T04:16:36-03:00,XSharp,66e65f85ee2ea9fc6a1e9f85639b16978854a449,commit,Resolve pointer coordinates after panning and cancel uncommitted drags on undo
+2026-12-27T04:17:03-03:00,XSharp,3537dcb4b015e0c0c78fe033ad8308a1ce356786,commit,"Keep editor output links, class aliases and compiled target names in sync"
+2026-12-27T04:23:25-03:00,XSharp,5aebe2280a33e9ddf23f29cf1cf80b5bf3013de0,commit,Edit overlapping entity selections together with one undo step
+2026-12-27T04:25:42-03:00,XSharp,4517803ea4e70c28064d48b683e0d5b3027a1eb0,commit,Respect the first laser touch and the last X1 recoil step at a wall
+2026-12-27T04:25:54-03:00,XSharp,9185722cbd66f4c2d6ffbb8ed5aefdced8da6de2,commit,Activate X1 pilots on contact and restart repeated boarding and falling poses
+2026-12-27T04:26:06-03:00,XSharp,db058d23e0d975da66f9295d06281c5bf7fede0a,commit,Recognize X2 HUD completion without accepting changes to paused actor state
+2026-12-27T04:26:16-03:00,XSharp,670ab34f6dfa496f2a3d59377011d83bb43641fe,commit,Separate Morgun initialization from the first action draw
+2026-12-27T04:26:26-03:00,XSharp,6f602935c4353774d88738e828d47196c2a5abbc,commit,Carry X2 weather and earlier small objects into the sprite preparation clock
+2026-12-27T04:26:41-03:00,XSharp,5dd1fa277b003725d9abf93cf5a9272351ecc6a6,commit,Follow the X3 command Neon release through the next independent dash
+2026-12-27T04:27:06-03:00,XSharp,43aa86d9685331e92b8314330a589b04b640f9ac,commit,Keep the previous X3 buster slot velocity until full shot launch
+2026-12-27T04:29:44-03:00,XSharp,39fdaa289e6a4a4eae4d8cf8dcbd34da0f6ddb0c,commit,Resolve Rabbit floor height at the new center after horizontal movement
+2026-12-27T04:30:20-03:00,XSharp,ecec82e123e1b2d3043e8da885c9fda31e38b6ca,commit,Order Rabbit fist and buster contact by the occupied weapon slots
+2026-12-27T04:31:43-03:00,XSharp,6158e2585a58439fbcf7e1b5805da16df6e68cbc,commit,Retain eligible X2 shots across lethal contacts in the same receiver scan
+2026-12-27T04:32:52-03:00,XSharp,21990a38f3b252abc74528b8441c199a9a7bccc1,commit,Guard occupied actor records in six more unassisted movie traces
+2026-12-27T04:33:54-03:00,XSharp,5ab3fbefd40a616e8535177010b598bd758fd0de,commit,Delay X1 full-charge contact registration until the muzzle opens
+2026-12-27T04:34:36-03:00,XSharp,e6004c6df2aa5570b3ca43650b0bbdea4374f248,commit,Rebind typed links in copied groups and clear hidden picks on outline activation
+2026-12-27T04:37:07-03:00,XSharp,b24fd4d648f2512ac34e7ae1bc4975356b5392ac,commit,Check strict X1 Ladder Yadder contacts after the moving body advances
+2026-12-27T04:38:06-03:00,XSharp,53d6a1a152bc41921b32cf8b2df5d8c1e29e43ed,commit,Keep the X1 Ride Armor event dormant until the first open pose
+2026-12-27T04:38:37-03:00,XSharp,752a26df6faecfd01e0fec0d293c4638767e53a3,commit,Reuse parsed actor IDs across movie states without retaining actor data
+2026-12-27T04:40:08-03:00,XSharp,94777cf31d45fc8b5471f30e160efce8022287c6,commit,Sample both X2 upper edges when rising into a terrain corner
+2026-12-27T04:40:33-03:00,XSharp,5edeb1b013b49105f90c8c92d533c0691efcb6ee,merge,"Integrate grouped editor gestures, typed links and reliable outline and output navigation"
+2026-12-27T04:40:47-03:00,XSharp,22ff51f2f6dc3e745ad3995f974e645604972ad3,commit,Trace X2 player input admission independently of the power-on prefix
+2026-12-27T04:44:18-03:00,XSharp,8f24059869a3cdd703cb8a83103ff4315553e711,commit,Track the X3 Caterkiller tread in its own small object slot
+2026-12-27T04:45:29-03:00,XSharp,499a238c88b8dccda906befdcab7cbefff540d9b,commit,Reserve the actual X2 arm records and carry their launch state
+2026-12-27T04:45:53-03:00,XSharp,193255e1f93d7b209a9295f633f8e72cb956f81a,commit,Protect editor saves against replaced assets and truncated staged files
+2026-12-27T04:46:07-03:00,XSharp,2340aa38320ef102441057789a76de86bc7728d8,commit,Derive the X2 weather command queue from observed controller transitions
+2026-12-27T04:51:57-03:00,XSharp,06efd8d51ec8935f76f913764fc0101c8398e2df,merge,Protect multi-file editor saves against concurrent edits
+2026-12-27T04:52:49-03:00,XSharp,94607be88a696cd5040adc88b0db51e027cd91c3,commit,Preserve the X3 Frost Shield slot timer through muzzle preparation
+2026-12-27T05:04:27-03:00,XSharp,dba0ac9cf9d45fe9ba9b46c63f0cdf1148cc536a,merge,"Integrate actor dispatch timing, vehicle terrain and verified X2 and X3 weapon slots"
+2026-12-27T05:06:27-03:00,XSharp,ba0bee0ac26e4f2bd6dddbb5903960ed9490edb2,commit,Keep the severed X2 Hanged Reploid body active until the next visit
+2026-12-27T05:07:37-03:00,XSharp,fff28b22a600525207ca7e7d9c92de859e752e98,commit,Restore the X2 BG3 controller reservation before small object allocation
+2026-12-27T05:08:40-03:00,HunterBaseStudio,98ce555bea101e92f82d1e93fc229d2d6ef9e674,commit,"Sincroniza a validação das entidades, os tempos gráficos do X2 e o guia do editor"
+2026-12-27T05:08:46-03:00,XSharp,6896db54179e26b84be2c69921f1cefcf1928e6a,commit,Check X3 fragment retirement at the current camera boundary
+2026-12-27T05:10:06-03:00,XSharp,c29d2f185b1129fb931cbd5d1d1dc71701a83c93,commit,Preserve X1 step starts and X2 wall facing and outgoing ground requests
+2026-12-27T05:11:24-03:00,XSharp,c54675f991cff4ea79275a37098bb2d04b003e7f,commit,Lock full player and camera timelines on three more captured recordings
+2026-12-27T05:22:03-03:00,XSharp,7a3763efa4f78a726c3816b602470b970d8d749d,commit,Bound X2 startup diagnostics by observed command responses
+2026-12-27T05:23:07-03:00,XSharp,fae7b5f77a95e9b6dd8f60737b13c51b3b7e7280,commit,Keep the X2 charged shot active after depleting a hanging support
+2026-12-27T05:24:45-03:00,XSharp,e02a38be71bf409f45264bc11075dd0ae58589c0,commit,Preserve X2 firing cells through the walking startup
+2026-12-27T05:27:16-03:00,XSharp,4a0e0ffd037625c4ee1c9d58fdfcb3da476d674e,commit,Account for X1 snowball dust in the shared object pool
+2026-12-27T05:29:08-03:00,XSharp,56d5d1cf70d76b1bc082ff8125ac12c0a19d3921,commit,Keep the outgoing X1 firing pose until the encounter controller runs
+2026-12-27T05:30:57-03:00,XSharp,b070e34c6af9bfce740d30d9214e703f82ef86d4,commit,Expose X3 dash phases and heart tank timing in scene traces
+2026-12-27T05:32:48-03:00,XSharp,b890a8656ae3d5622ee8b99b26cdb8cfe4b1680e,commit,Match X1 projectile contact and pursuit to the prior object pass
+2026-12-27T05:33:18-03:00,XSharp,e1196be8dc5044e05b220745677d10019d693b8c,commit,Verify complete world state fields across all saved-start recordings
+2026-12-27T05:37:17-03:00,XSharp,5cfe45cdb6422502e65b4a28e44039205585deb1,commit,Classify fresh X3 task interruptions independently of gameplay clocks
+2026-12-27T05:38:10-03:00,XSharp,c27d9c28eb70ec8403d2b0b364023baef5dbfaa8,commit,Compare shared movie timelines and world fields in a single pass
+2026-12-27T05:38:45-03:00,XSharp,da99536ae583ae96e8ab475928994751604f770f,commit,Derive X2 boot admissions from bounded transfer work
+2026-12-27T05:39:02-03:00,XSharp,09439331d5ceed0790926646df2ad5db4fe92de5,commit,Count actual X1 semi-charge impact pieces and tile reloads
+2026-12-27T05:39:20-03:00,XSharp,9d4671b7e03f06d47b98e95e315adfc7fcdd1575,commit,Handle X2 video interrupts inside column loads and task returns
+2026-12-27T05:43:09-03:00,XSharp,2b16b4645ca47323b15e8b14590dd24465699abe,commit,Keep regular X3 firing separate from airborne arm gestures
+2026-12-27T05:43:33-03:00,XSharp,b7eb94566366f20c985c870719f1cb4c3ebf05ff,commit,Keep the previous X1 camera pulse available in headless actor updates
+2026-12-27T05:43:42-03:00,XSharp,ce5e90f4ca05c274dbd73053568806723418bea1,commit,"Preserve X1 and X2 action cells across landing, pause and victory transitions"
+2026-12-27T05:44:01-03:00,XSharp,d3ac06b8d534aad156f69d75aae8aca7113f52af,commit,"Track X1 actor visibility, X3 input phases and fourteen complete player timelines"
+2026-12-27T05:51:59-03:00,XSharp,71be14d9ec86814a54f5195a388a67cb99f2cca6,merge,"Integrate timing corrections and protect player, camera and world recordings"

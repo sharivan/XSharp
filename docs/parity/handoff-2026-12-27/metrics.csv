@@ -1,0 +1,1849 @@
+movie,stage,checkpoint,states,field,equal,different,unavailable,first_difference,first_unavailable
+Basic Movements.bk2,X2/02,0,6843,position,2265,4435,143,2006,0
+Basic Movements.bk2,X2/02,0,6843,velocity,6208,492,143,2166,0
+Basic Movements.bk2,X2/02,0,6843,health,3811,2889,143,2825,0
+Basic Movements.bk2,X2/02,0,6843,camera,4618,2225,0,2006,
+Basic Movements.bk2,X2/02,0,6843,rng,2006,4837,0,2006,
+Basic Movements.bk2,X2/02,0,6843,stage,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,checkpoint,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,controllerFamily,6201,410,232,2165,0
+Basic Movements.bk2,X2/02,0,6843,image,5969,671,203,2007,0
+Basic Movements.bk2,X2/02,0,6843,imageTimer,5916,722,205,2006,0
+Basic Movements.bk2,X2/02,0,6843,bounds,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,requestedBounds,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,motionCameraHealthRng,1863,4837,143,2006,0
+Basic Movements.bk2,X2/02,0,6843,logicCounter,2006,4837,0,2006,
+Basic Movements.bk2,X2/02,0,6843,taskCounter,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,brightness,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,readyRemaining,142,0,6701,,142
+Basic Movements.bk2,X2/02,0,6843,invincibilityTimer,6576,124,143,2853,0
+Basic Movements.bk2,X2/02,0,6843,chargePhase,6683,17,143,2006,0
+Basic Movements.bk2,X2/02,0,6843,chargeClock,5490,1210,143,2578,0
+Basic Movements.bk2,X2/02,0,6843,chargePaletteTimer,6460,240,143,2598,0
+Basic Movements.bk2,X2/02,0,6843,x2BaseCharging,6694,6,143,2006,0
+Basic Movements.bk2,X2/02,0,6843,resourceKey,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1ResourceRequest,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,healthCapacity,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,lives,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,heartTankCount,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,armorMask,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,chipMask,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,rideArmorMask,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,subTanks,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,weaponMask,6843,0,0,,
+Basic Movements.bk2,X2/02,0,6843,weaponEnergy,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,selectedWeaponOffset,6700,0,143,,0
+Basic Movements.bk2,X2/02,0,6843,x1PreviousScroll,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1ChargePaletteLevel,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1ChargePaletteIndex,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1ChargeCue,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1Facing,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1WallSide,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1BusterShooting,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1BusterTimer,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,x1ChargedBusterActive,0,0,6843,,0
+Basic Movements.bk2,X2/02,0,6843,rawStateFamily,6201,410,232,2165,0
+Catfish Stage (begin).bk2,X3/05,0,1355,position,298,817,240,538,0
+Catfish Stage (begin).bk2,X3/05,0,1355,velocity,1061,54,240,538,0
+Catfish Stage (begin).bk2,X3/05,0,1355,health,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,camera,925,430,0,538,
+Catfish Stage (begin).bk2,X3/05,0,1355,rng,538,817,0,538,
+Catfish Stage (begin).bk2,X3/05,0,1355,stage,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,checkpoint,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,controllerFamily,1070,15,270,541,0
+Catfish Stage (begin).bk2,X3/05,0,1355,image,1085,30,240,538,0
+Catfish Stage (begin).bk2,X3/05,0,1355,imageTimer,1059,56,240,538,0
+Catfish Stage (begin).bk2,X3/05,0,1355,bounds,1328,27,0,538,
+Catfish Stage (begin).bk2,X3/05,0,1355,requestedBounds,1354,1,0,1198,
+Catfish Stage (begin).bk2,X3/05,0,1355,motionCameraHealthRng,298,817,240,538,0
+Catfish Stage (begin).bk2,X3/05,0,1355,logicCounter,538,817,0,538,
+Catfish Stage (begin).bk2,X3/05,0,1355,taskCounter,538,817,0,538,
+Catfish Stage (begin).bk2,X3/05,0,1355,brightness,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,readyRemaining,164,0,1191,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,invincibilityTimer,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,chargePhase,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,chargeClock,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,chargePaletteTimer,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x2BaseCharging,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,resourceKey,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1ResourceRequest,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,healthCapacity,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,lives,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,heartTankCount,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,armorMask,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,chipMask,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,rideArmorMask,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,subTanks,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,weaponMask,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,weaponEnergy,1355,0,0,,
+Catfish Stage (begin).bk2,X3/05,0,1355,selectedWeaponOffset,1115,0,240,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1PreviousScroll,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1ChargePaletteLevel,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1ChargePaletteIndex,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1ChargeCue,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1Facing,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1WallSide,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1BusterShooting,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1BusterTimer,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,x1ChargedBusterActive,0,0,1355,,0
+Catfish Stage (begin).bk2,X3/05,0,1355,rawStateFamily,1048,37,270,541,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,position,155,1209,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,velocity,389,975,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,health,584,780,0,495,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,camera,177,1187,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,rng,156,1208,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,stage,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,checkpoint,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,controllerFamily,501,470,393,173,921
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,image,763,587,14,163,319
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,imageTimer,432,918,14,155,319
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,bounds,427,937,0,427,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,requestedBounds,426,938,0,426,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,motionCameraHealthRng,155,1209,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,logicCounter,157,1207,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,taskCounter,157,1207,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,brightness,1060,0,304,,1060
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,readyRemaining,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,invincibilityTimer,1124,240,0,535,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,chargePhase,1345,19,0,244,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,chargeClock,1160,204,0,245,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,chargePaletteTimer,465,899,0,155,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x2BaseCharging,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,resourceKey,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1ResourceRequest,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,healthCapacity,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,lives,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,heartTankCount,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,armorMask,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,chipMask,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,rideArmorMask,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,subTanks,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,weaponMask,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,weaponEnergy,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,selectedWeaponOffset,1364,0,0,,
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1PreviousScroll,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1ChargePaletteLevel,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1ChargePaletteIndex,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1ChargeCue,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1Facing,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1WallSide,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1BusterShooting,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1BusterTimer,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,x1ChargedBusterActive,0,0,1364,,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,rawStateFamily,417,424,523,173,100
+Catfish Stage (heart tank).bk2,X3/05,0,482,position,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,velocity,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,health,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,camera,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,rng,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,stage,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,checkpoint,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,controllerFamily,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,image,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,imageTimer,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,bounds,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,requestedBounds,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,motionCameraHealthRng,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,logicCounter,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,taskCounter,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,brightness,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,readyRemaining,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,invincibilityTimer,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,chargePhase,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,chargeClock,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,chargePaletteTimer,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,x2BaseCharging,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,resourceKey,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1ResourceRequest,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,healthCapacity,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,lives,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,heartTankCount,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,armorMask,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,chipMask,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,rideArmorMask,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,subTanks,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,weaponMask,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,weaponEnergy,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,selectedWeaponOffset,482,0,0,,
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1PreviousScroll,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1ChargePaletteLevel,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1ChargePaletteIndex,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1ChargeCue,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1Facing,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1WallSide,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1BusterShooting,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1BusterTimer,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,x1ChargedBusterActive,0,0,482,,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,rawStateFamily,359,4,119,209,82
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,position,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,velocity,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,health,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,camera,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,rng,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,stage,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,checkpoint,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,controllerFamily,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,image,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,imageTimer,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,bounds,461,241,0,461,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,requestedBounds,460,242,0,460,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,motionCameraHealthRng,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,logicCounter,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,taskCounter,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,brightness,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,readyRemaining,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,invincibilityTimer,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,chargePhase,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,chargeClock,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,chargePaletteTimer,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x2BaseCharging,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,resourceKey,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1ResourceRequest,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,healthCapacity,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,lives,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,heartTankCount,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,armorMask,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,chipMask,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,rideArmorMask,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,subTanks,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,weaponMask,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,weaponEnergy,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,selectedWeaponOffset,702,0,0,,
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1PreviousScroll,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1ChargePaletteLevel,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1ChargePaletteIndex,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1ChargeCue,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1Facing,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1WallSide,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1BusterShooting,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1BusterTimer,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,x1ChargedBusterActive,0,0,702,,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,rawStateFamily,504,12,186,49,190
+Frost Shield.bk2,X3/05,0,5516,position,734,4782,0,734,
+Frost Shield.bk2,X3/05,0,5516,velocity,5218,298,0,795,
+Frost Shield.bk2,X3/05,0,5516,health,4285,1231,0,765,
+Frost Shield.bk2,X3/05,0,5516,camera,759,4757,0,734,
+Frost Shield.bk2,X3/05,0,5516,rng,734,4782,0,734,
+Frost Shield.bk2,X3/05,0,5516,stage,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,checkpoint,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,controllerFamily,5262,201,53,793,350
+Frost Shield.bk2,X3/05,0,5516,image,4849,664,3,736,3170
+Frost Shield.bk2,X3/05,0,5516,imageTimer,4627,886,3,734,3170
+Frost Shield.bk2,X3/05,0,5516,bounds,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,requestedBounds,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,motionCameraHealthRng,734,4782,0,734,
+Frost Shield.bk2,X3/05,0,5516,logicCounter,734,4782,0,734,
+Frost Shield.bk2,X3/05,0,5516,taskCounter,734,4782,0,734,
+Frost Shield.bk2,X3/05,0,5516,brightness,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,readyRemaining,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,invincibilityTimer,5344,172,0,3165,
+Frost Shield.bk2,X3/05,0,5516,chargePhase,5136,380,0,743,
+Frost Shield.bk2,X3/05,0,5516,chargeClock,4044,1472,0,734,
+Frost Shield.bk2,X3/05,0,5516,chargePaletteTimer,5052,464,0,734,
+Frost Shield.bk2,X3/05,0,5516,x2BaseCharging,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,resourceKey,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1ResourceRequest,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,healthCapacity,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,lives,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,heartTankCount,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,armorMask,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,chipMask,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,rideArmorMask,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,subTanks,1403,4113,0,837,
+Frost Shield.bk2,X3/05,0,5516,weaponMask,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,weaponEnergy,2305,3211,0,2305,
+Frost Shield.bk2,X3/05,0,5516,selectedWeaponOffset,5516,0,0,,
+Frost Shield.bk2,X3/05,0,5516,x1PreviousScroll,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1ChargePaletteLevel,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1ChargePaletteIndex,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1ChargeCue,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1Facing,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1WallSide,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1BusterShooting,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1BusterTimer,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,x1ChargedBusterActive,0,0,5516,,0
+Frost Shield.bk2,X3/05,0,5516,rawStateFamily,5221,201,94,793,350
+Gap Jumps.bk2,X2/02,1,4187,position,2185,2002,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,velocity,3496,691,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,health,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,camera,3127,1060,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,rng,2185,2002,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,stage,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,checkpoint,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,controllerFamily,3521,666,0,2192,
+Gap Jumps.bk2,X2/02,1,4187,image,3447,740,0,2192,
+Gap Jumps.bk2,X2/02,1,4187,imageTimer,3440,747,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,bounds,2887,1300,0,2231,
+Gap Jumps.bk2,X2/02,1,4187,requestedBounds,3718,469,0,2230,
+Gap Jumps.bk2,X2/02,1,4187,motionCameraHealthRng,2185,2002,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,logicCounter,2185,2002,0,2185,
+Gap Jumps.bk2,X2/02,1,4187,taskCounter,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,brightness,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,readyRemaining,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,invincibilityTimer,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,chargePhase,4169,18,0,2644,
+Gap Jumps.bk2,X2/02,1,4187,chargeClock,2644,1543,0,2644,
+Gap Jumps.bk2,X2/02,1,4187,chargePaletteTimer,4173,14,0,2664,
+Gap Jumps.bk2,X2/02,1,4187,x2BaseCharging,4178,9,0,2644,
+Gap Jumps.bk2,X2/02,1,4187,resourceKey,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1ResourceRequest,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,healthCapacity,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,lives,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,heartTankCount,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,armorMask,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,chipMask,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,rideArmorMask,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,subTanks,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,weaponMask,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,weaponEnergy,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,selectedWeaponOffset,4187,0,0,,
+Gap Jumps.bk2,X2/02,1,4187,x1PreviousScroll,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1ChargePaletteLevel,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1ChargePaletteIndex,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1ChargeCue,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1Facing,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1WallSide,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1BusterShooting,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1BusterTimer,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,x1ChargedBusterActive,0,0,4187,,0
+Gap Jumps.bk2,X2/02,1,4187,rawStateFamily,3521,666,0,2192,
+Gator Capsule.bk2,X2/08,0,7396,position,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,velocity,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,health,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,camera,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,rng,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,stage,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,checkpoint,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,controllerFamily,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,image,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,imageTimer,7251,0,145,,0
+Gator Capsule.bk2,X2/08,0,7396,bounds,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,requestedBounds,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,motionCameraHealthRng,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,logicCounter,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,taskCounter,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,brightness,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,readyRemaining,142,0,7254,,142
+Gator Capsule.bk2,X2/08,0,7396,invincibilityTimer,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,chargePhase,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,chargeClock,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,chargePaletteTimer,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,x2BaseCharging,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,resourceKey,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1ResourceRequest,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,healthCapacity,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,lives,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,heartTankCount,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,armorMask,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,chipMask,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,rideArmorMask,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,subTanks,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,weaponMask,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,weaponEnergy,7396,0,0,,
+Gator Capsule.bk2,X2/08,0,7396,selectedWeaponOffset,7253,0,143,,0
+Gator Capsule.bk2,X2/08,0,7396,x1PreviousScroll,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1ChargePaletteLevel,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1ChargePaletteIndex,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1ChargeCue,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1Facing,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1WallSide,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1BusterShooting,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1BusterTimer,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,x1ChargedBusterActive,0,0,7396,,0
+Gator Capsule.bk2,X2/08,0,7396,rawStateFamily,7253,0,143,,0
+Iceless.bk2,X1/07,1,419,position,419,0,0,,
+Iceless.bk2,X1/07,1,419,velocity,419,0,0,,
+Iceless.bk2,X1/07,1,419,health,419,0,0,,
+Iceless.bk2,X1/07,1,419,camera,419,0,0,,
+Iceless.bk2,X1/07,1,419,rng,419,0,0,,
+Iceless.bk2,X1/07,1,419,stage,419,0,0,,
+Iceless.bk2,X1/07,1,419,checkpoint,419,0,0,,
+Iceless.bk2,X1/07,1,419,controllerFamily,419,0,0,,
+Iceless.bk2,X1/07,1,419,image,419,0,0,,
+Iceless.bk2,X1/07,1,419,imageTimer,419,0,0,,
+Iceless.bk2,X1/07,1,419,bounds,419,0,0,,
+Iceless.bk2,X1/07,1,419,requestedBounds,419,0,0,,
+Iceless.bk2,X1/07,1,419,motionCameraHealthRng,419,0,0,,
+Iceless.bk2,X1/07,1,419,logicCounter,419,0,0,,
+Iceless.bk2,X1/07,1,419,taskCounter,419,0,0,,
+Iceless.bk2,X1/07,1,419,brightness,419,0,0,,
+Iceless.bk2,X1/07,1,419,readyRemaining,0,0,419,,0
+Iceless.bk2,X1/07,1,419,invincibilityTimer,419,0,0,,
+Iceless.bk2,X1/07,1,419,chargePhase,419,0,0,,
+Iceless.bk2,X1/07,1,419,chargeClock,419,0,0,,
+Iceless.bk2,X1/07,1,419,chargePaletteTimer,419,0,0,,
+Iceless.bk2,X1/07,1,419,x2BaseCharging,0,0,419,,0
+Iceless.bk2,X1/07,1,419,resourceKey,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1ResourceRequest,419,0,0,,
+Iceless.bk2,X1/07,1,419,healthCapacity,419,0,0,,
+Iceless.bk2,X1/07,1,419,lives,419,0,0,,
+Iceless.bk2,X1/07,1,419,heartTankCount,419,0,0,,
+Iceless.bk2,X1/07,1,419,armorMask,419,0,0,,
+Iceless.bk2,X1/07,1,419,chipMask,0,0,419,,0
+Iceless.bk2,X1/07,1,419,rideArmorMask,0,0,419,,0
+Iceless.bk2,X1/07,1,419,subTanks,419,0,0,,
+Iceless.bk2,X1/07,1,419,weaponMask,419,0,0,,
+Iceless.bk2,X1/07,1,419,weaponEnergy,419,0,0,,
+Iceless.bk2,X1/07,1,419,selectedWeaponOffset,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1PreviousScroll,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1ChargePaletteLevel,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1ChargePaletteIndex,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1ChargeCue,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1Facing,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1WallSide,6,0,413,,0
+Iceless.bk2,X1/07,1,419,x1BusterShooting,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1BusterTimer,0,0,419,,0
+Iceless.bk2,X1/07,1,419,x1ChargedBusterActive,419,0,0,,
+Iceless.bk2,X1/07,1,419,rawStateFamily,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1PlayerActive,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1RideArmorCursor,0,0,419,,0
+Iceless.bk2,X1/07,1,419,x1SavedControllerFamily,89,0,330,,0
+Iceless.bk2,X1/07,1,419,x1WallKickSubstate,52,0,367,,0
+Iceless.bk2,X1/07,1,419,x1ActionTimer,68,0,351,,0
+Iceless.bk2,X1/07,1,419,x1WalkingResume,419,0,0,,
+Iceless.bk2,X1/07,1,419,x1DashTimer,31,0,388,,0
+Iceless.bk2,X1/07,1,419,x1SlideTimer,5,0,414,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,position,213,1197,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,velocity,631,779,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,health,365,1045,0,365,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,camera,220,1190,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,rng,213,1197,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,stage,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,checkpoint,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,controllerFamily,764,619,27,267,669
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,image,734,673,3,214,1007
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,imageTimer,652,754,4,213,913
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,bounds,1039,371,0,284,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,requestedBounds,1038,372,0,283,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,motionCameraHealthRng,213,1197,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,logicCounter,213,1197,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,taskCounter,213,1197,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,brightness,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,readyRemaining,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,invincibilityTimer,1170,240,0,396,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,chargePhase,1231,179,0,232,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,chargeClock,500,910,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,chargePaletteTimer,1155,255,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x2BaseCharging,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,resourceKey,717,629,64,638,184
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ResourceRequest,752,658,0,625,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,healthCapacity,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,lives,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,heartTankCount,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,armorMask,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,chipMask,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,rideArmorMask,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,subTanks,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,weaponMask,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,weaponEnergy,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,selectedWeaponOffset,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1PreviousScroll,220,1190,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ChargePaletteLevel,1193,217,0,262,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ChargePaletteIndex,841,569,0,213,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ChargeCue,1311,99,0,262,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1Facing,1180,139,91,279,469
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1WallSide,41,0,1369,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1BusterShooting,1314,67,29,242,669
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1BusterTimer,71,95,1244,232,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ChargedBusterActive,1307,103,0,231,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,rawStateFamily,764,619,27,267,669
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1PlayerActive,1410,0,0,,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1RideArmorCursor,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1SavedControllerFamily,0,0,1410,,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1WallKickSubstate,125,5,1280,867,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1ActionTimer,117,60,1233,265,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1WalkingResume,1202,208,0,281,
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1DashTimer,23,2,1385,279,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,x1SlideTimer,29,51,1330,316,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,position,441,901,0,441,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,velocity,915,427,0,452,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,health,1095,247,0,1095,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,camera,739,603,0,482,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,rng,658,684,0,658,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,stage,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,checkpoint,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,controllerFamily,1002,268,72,469,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,image,946,333,63,469,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,imageTimer,774,501,67,469,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,bounds,1211,131,0,754,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,requestedBounds,1224,118,0,753,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,motionCameraHealthRng,441,901,0,441,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,logicCounter,658,684,0,658,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,taskCounter,658,684,0,658,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,brightness,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,readyRemaining,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,invincibilityTimer,1282,60,0,1126,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,chargePhase,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,chargeClock,793,549,0,658,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,chargePaletteTimer,1296,46,0,658,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x2BaseCharging,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,resourceKey,1102,188,52,1154,69
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ResourceRequest,1154,188,0,1154,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,healthCapacity,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,lives,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,heartTankCount,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,armorMask,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,chipMask,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,rideArmorMask,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,subTanks,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,weaponMask,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,weaponEnergy,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,selectedWeaponOffset,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1PreviousScroll,738,604,0,483,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ChargePaletteLevel,1336,6,0,855,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ChargePaletteIndex,819,523,0,659,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ChargeCue,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1Facing,1213,48,81,812,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1WallSide,25,0,1317,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1BusterShooting,1258,3,81,945,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1BusterTimer,36,0,1306,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ChargedBusterActive,1340,2,0,962,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,rawStateFamily,1002,268,72,469,99
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1PlayerActive,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1RideArmorCursor,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1SavedControllerFamily,0,0,1342,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1WallKickSubstate,141,1,1200,881,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1ActionTimer,217,35,1090,673,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1WalkingResume,1342,0,0,,
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1DashTimer,121,0,1221,,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,x1SlideTimer,13,14,1315,866,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,position,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,velocity,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,health,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,camera,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,rng,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,stage,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,checkpoint,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,controllerFamily,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,image,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,imageTimer,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,bounds,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,requestedBounds,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,motionCameraHealthRng,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,logicCounter,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,taskCounter,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,brightness,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,readyRemaining,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,invincibilityTimer,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,chargePhase,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,chargeClock,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,chargePaletteTimer,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x2BaseCharging,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,resourceKey,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ResourceRequest,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,healthCapacity,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,lives,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,heartTankCount,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,armorMask,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,chipMask,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,rideArmorMask,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,subTanks,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,weaponMask,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,weaponEnergy,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,selectedWeaponOffset,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1PreviousScroll,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ChargePaletteLevel,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ChargePaletteIndex,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ChargeCue,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1Facing,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1WallSide,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1BusterShooting,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1BusterTimer,190,0,1384,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ChargedBusterActive,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,rawStateFamily,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1PlayerActive,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1RideArmorCursor,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1SavedControllerFamily,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1WallKickSubstate,0,0,1574,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1ActionTimer,40,0,1534,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1WalkingResume,1574,0,0,,
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1DashTimer,43,0,1531,,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,x1SlideTimer,0,0,1574,,0
+Kuwanger Stage.bk2,X1/07,0,1685,position,902,783,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,velocity,1231,454,0,919,
+Kuwanger Stage.bk2,X1/07,0,1685,health,933,752,0,933,
+Kuwanger Stage.bk2,X1/07,0,1685,camera,913,772,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,rng,783,902,0,359,
+Kuwanger Stage.bk2,X1/07,0,1685,stage,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,checkpoint,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,controllerFamily,1211,402,72,918,49
+Kuwanger Stage.bk2,X1/07,0,1685,image,1193,465,27,919,49
+Kuwanger Stage.bk2,X1/07,0,1685,imageTimer,1229,428,28,902,49
+Kuwanger Stage.bk2,X1/07,0,1685,bounds,946,739,0,946,
+Kuwanger Stage.bk2,X1/07,0,1685,requestedBounds,1087,598,0,945,
+Kuwanger Stage.bk2,X1/07,0,1685,motionCameraHealthRng,359,1326,0,359,
+Kuwanger Stage.bk2,X1/07,0,1685,logicCounter,902,783,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,taskCounter,902,783,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,brightness,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,readyRemaining,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,invincibilityTimer,1537,148,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,chargePhase,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,chargeClock,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,chargePaletteTimer,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x2BaseCharging,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,resourceKey,1283,329,73,1356,612
+Kuwanger Stage.bk2,X1/07,0,1685,x1ResourceRequest,1333,352,0,1333,
+Kuwanger Stage.bk2,X1/07,0,1685,healthCapacity,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,lives,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,heartTankCount,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,armorMask,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,chipMask,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,rideArmorMask,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,subTanks,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,weaponMask,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,weaponEnergy,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,selectedWeaponOffset,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x1PreviousScroll,913,772,0,902,
+Kuwanger Stage.bk2,X1/07,0,1685,x1ChargePaletteLevel,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x1ChargePaletteIndex,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x1ChargeCue,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x1Facing,1514,85,86,933,49
+Kuwanger Stage.bk2,X1/07,0,1685,x1WallSide,18,0,1667,,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1BusterShooting,1604,0,81,,49
+Kuwanger Stage.bk2,X1/07,0,1685,x1BusterTimer,50,0,1635,,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1ChargedBusterActive,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,rawStateFamily,1211,402,72,918,49
+Kuwanger Stage.bk2,X1/07,0,1685,x1PlayerActive,1685,0,0,,
+Kuwanger Stage.bk2,X1/07,0,1685,x1RideArmorCursor,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1SavedControllerFamily,0,0,1685,,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1WallKickSubstate,95,0,1590,,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1ActionTimer,137,35,1513,1028,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1WalkingResume,1125,560,0,965,
+Kuwanger Stage.bk2,X1/07,0,1685,x1DashTimer,151,18,1516,902,0
+Kuwanger Stage.bk2,X1/07,0,1685,x1SlideTimer,12,1,1672,1412,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,position,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,velocity,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,health,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,camera,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,rng,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,stage,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,checkpoint,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,controllerFamily,463,0,335,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,image,485,124,189,341,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,imageTimer,480,111,207,345,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,bounds,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,requestedBounds,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,motionCameraHealthRng,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,logicCounter,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,taskCounter,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,brightness,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,readyRemaining,164,0,634,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,invincibilityTimer,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,chargePhase,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,chargeClock,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,chargePaletteTimer,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x2BaseCharging,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,resourceKey,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1ResourceRequest,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,healthCapacity,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,lives,797,1,0,552,
+Moth Stage (begin with burner).bk2,X2/01,0,798,heartTankCount,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,armorMask,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,chipMask,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,rideArmorMask,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,subTanks,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,weaponMask,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,weaponEnergy,798,0,0,,
+Moth Stage (begin with burner).bk2,X2/01,0,798,selectedWeaponOffset,609,0,189,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1PreviousScroll,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1ChargePaletteLevel,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1ChargePaletteIndex,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1ChargeCue,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1Facing,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1WallSide,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1BusterShooting,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1BusterTimer,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,x1ChargedBusterActive,0,0,798,,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,rawStateFamily,463,0,335,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,position,295,434,189,484,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,velocity,679,50,189,484,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,health,729,0,189,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,camera,779,139,0,484,
+Moth Stage (begin with neons).bk2,X2/01,0,918,rng,484,434,0,484,
+Moth Stage (begin with neons).bk2,X2/01,0,918,stage,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,checkpoint,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,controllerFamily,550,5,363,535,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,image,718,11,189,484,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,imageTimer,617,69,232,484,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,bounds,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,requestedBounds,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,motionCameraHealthRng,295,434,189,484,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,logicCounter,484,434,0,484,
+Moth Stage (begin with neons).bk2,X2/01,0,918,taskCounter,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,brightness,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,readyRemaining,164,0,754,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,invincibilityTimer,729,0,189,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,chargePhase,604,125,189,564,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,chargeClock,441,288,189,554,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,chargePaletteTimer,422,307,189,564,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x2BaseCharging,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,resourceKey,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1ResourceRequest,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,healthCapacity,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,lives,917,1,0,612,
+Moth Stage (begin with neons).bk2,X2/01,0,918,heartTankCount,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,armorMask,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,chipMask,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,rideArmorMask,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,subTanks,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,weaponMask,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,weaponEnergy,918,0,0,,
+Moth Stage (begin with neons).bk2,X2/01,0,918,selectedWeaponOffset,729,0,189,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1PreviousScroll,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1ChargePaletteLevel,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1ChargePaletteIndex,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1ChargeCue,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1Facing,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1WallSide,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1BusterShooting,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1BusterTimer,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,x1ChargedBusterActive,0,0,918,,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,rawStateFamily,550,5,363,535,0
+Moth Stage (capsule).bk2,X2/01,0,1469,position,1109,360,0,934,
+Moth Stage (capsule).bk2,X2/01,0,1469,velocity,1290,179,0,934,
+Moth Stage (capsule).bk2,X2/01,0,1469,health,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,camera,1126,343,0,1126,
+Moth Stage (capsule).bk2,X2/01,0,1469,rng,747,722,0,737,
+Moth Stage (capsule).bk2,X2/01,0,1469,stage,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,checkpoint,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,controllerFamily,542,124,803,945,82
+Moth Stage (capsule).bk2,X2/01,0,1469,image,1261,207,1,604,933
+Moth Stage (capsule).bk2,X2/01,0,1469,imageTimer,1075,387,7,604,933
+Moth Stage (capsule).bk2,X2/01,0,1469,bounds,1171,298,0,1171,
+Moth Stage (capsule).bk2,X2/01,0,1469,requestedBounds,1170,299,0,1170,
+Moth Stage (capsule).bk2,X2/01,0,1469,motionCameraHealthRng,737,732,0,737,
+Moth Stage (capsule).bk2,X2/01,0,1469,logicCounter,737,732,0,737,
+Moth Stage (capsule).bk2,X2/01,0,1469,taskCounter,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,brightness,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,readyRemaining,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,invincibilityTimer,709,0,760,,81
+Moth Stage (capsule).bk2,X2/01,0,1469,chargePhase,1438,31,0,842,
+Moth Stage (capsule).bk2,X2/01,0,1469,chargeClock,1159,310,0,843,
+Moth Stage (capsule).bk2,X2/01,0,1469,chargePaletteTimer,1241,228,0,862,
+Moth Stage (capsule).bk2,X2/01,0,1469,x2BaseCharging,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,resourceKey,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1ResourceRequest,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,healthCapacity,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,lives,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,heartTankCount,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,armorMask,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,chipMask,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,rideArmorMask,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,subTanks,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,weaponMask,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,weaponEnergy,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,selectedWeaponOffset,1469,0,0,,
+Moth Stage (capsule).bk2,X2/01,0,1469,x1PreviousScroll,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1ChargePaletteLevel,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1ChargePaletteIndex,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1ChargeCue,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1Facing,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1WallSide,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1BusterShooting,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1BusterTimer,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,x1ChargedBusterActive,0,0,1469,,0
+Moth Stage (capsule).bk2,X2/01,0,1469,rawStateFamily,542,124,803,945,82
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,position,105,863,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,velocity,284,684,0,116,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,health,669,299,0,669,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,camera,105,863,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,rng,106,862,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,stage,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,checkpoint,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,controllerFamily,343,227,398,116,449
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,image,458,211,299,116,669
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,imageTimer,305,364,299,105,669
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,bounds,326,642,0,107,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,requestedBounds,326,642,0,106,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,motionCameraHealthRng,105,863,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,logicCounter,106,862,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,taskCounter,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,brightness,676,0,292,,676
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,readyRemaining,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,invincibilityTimer,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,chargePhase,577,391,0,121,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,chargeClock,431,537,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,chargePaletteTimer,958,10,0,105,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x2BaseCharging,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,resourceKey,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1ResourceRequest,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,healthCapacity,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,lives,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,heartTankCount,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,armorMask,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,chipMask,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,rideArmorMask,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,subTanks,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,weaponMask,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,weaponEnergy,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,selectedWeaponOffset,968,0,0,,
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1PreviousScroll,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1ChargePaletteLevel,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1ChargePaletteIndex,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1ChargeCue,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1Facing,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1WallSide,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1BusterShooting,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1BusterTimer,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,x1ChargedBusterActive,0,0,968,,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,rawStateFamily,343,227,398,116,449
+Moth Stage (slope jumps).bk2,X2/01,0,569,position,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,velocity,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,health,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,camera,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,rng,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,stage,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,checkpoint,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,controllerFamily,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,image,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,imageTimer,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,bounds,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,requestedBounds,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,motionCameraHealthRng,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,logicCounter,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,taskCounter,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,brightness,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,readyRemaining,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,invincibilityTimer,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,chargePhase,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,chargeClock,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,chargePaletteTimer,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,x2BaseCharging,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,resourceKey,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1ResourceRequest,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,healthCapacity,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,lives,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,heartTankCount,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,armorMask,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,chipMask,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,rideArmorMask,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,subTanks,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,weaponMask,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,weaponEnergy,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,selectedWeaponOffset,569,0,0,,
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1PreviousScroll,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1ChargePaletteLevel,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1ChargePaletteIndex,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1ChargeCue,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1Facing,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1WallSide,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1BusterShooting,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1BusterTimer,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,x1ChargedBusterActive,0,0,569,,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,rawStateFamily,569,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,position,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,velocity,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,health,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,camera,3239,15,0,3239,
+Penguin Fight.bk2,X1/08,2,3254,rng,3240,14,0,3240,
+Penguin Fight.bk2,X1/08,2,3254,stage,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,checkpoint,3239,15,0,3239,
+Penguin Fight.bk2,X1/08,2,3254,controllerFamily,1703,0,1551,,136
+Penguin Fight.bk2,X1/08,2,3254,image,3147,0,107,,3147
+Penguin Fight.bk2,X1/08,2,3254,imageTimer,3147,0,107,,3147
+Penguin Fight.bk2,X1/08,2,3254,bounds,3187,0,67,,84
+Penguin Fight.bk2,X1/08,2,3254,requestedBounds,3187,0,67,,84
+Penguin Fight.bk2,X1/08,2,3254,motionCameraHealthRng,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,logicCounter,2679,575,0,2677,
+Penguin Fight.bk2,X1/08,2,3254,taskCounter,2683,571,0,2683,
+Penguin Fight.bk2,X1/08,2,3254,brightness,3208,46,0,3208,
+Penguin Fight.bk2,X1/08,2,3254,readyRemaining,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,invincibilityTimer,1979,0,1275,,84
+Penguin Fight.bk2,X1/08,2,3254,chargePhase,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,chargeClock,2172,1067,15,2172,3239
+Penguin Fight.bk2,X1/08,2,3254,chargePaletteTimer,3140,99,15,1857,3239
+Penguin Fight.bk2,X1/08,2,3254,x2BaseCharging,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,resourceKey,2654,0,600,,342
+Penguin Fight.bk2,X1/08,2,3254,x1ResourceRequest,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,healthCapacity,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,lives,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,heartTankCount,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,armorMask,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,chipMask,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,rideArmorMask,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,subTanks,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,weaponMask,2676,578,0,2676,
+Penguin Fight.bk2,X1/08,2,3254,weaponEnergy,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,selectedWeaponOffset,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,x1PreviousScroll,3187,0,67,,84
+Penguin Fight.bk2,X1/08,2,3254,x1ChargePaletteLevel,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,x1ChargePaletteIndex,3104,135,15,1858,3239
+Penguin Fight.bk2,X1/08,2,3254,x1ChargeCue,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,x1Facing,1591,0,1663,,84
+Penguin Fight.bk2,X1/08,2,3254,x1WallSide,87,0,3167,,0
+Penguin Fight.bk2,X1/08,2,3254,x1BusterShooting,1591,0,1663,,84
+Penguin Fight.bk2,X1/08,2,3254,x1BusterTimer,294,0,2960,,0
+Penguin Fight.bk2,X1/08,2,3254,x1ChargedBusterActive,3239,0,15,,3239
+Penguin Fight.bk2,X1/08,2,3254,rawStateFamily,1703,0,1551,,136
+Penguin Fight.bk2,X1/08,2,3254,x1PlayerActive,3254,0,0,,
+Penguin Fight.bk2,X1/08,2,3254,x1RideArmorCursor,0,0,3254,,0
+Penguin Fight.bk2,X1/08,2,3254,x1SavedControllerFamily,112,0,3142,,0
+Penguin Fight.bk2,X1/08,2,3254,x1WallKickSubstate,130,0,3124,,0
+Penguin Fight.bk2,X1/08,2,3254,x1ActionTimer,254,0,3000,,0
+Penguin Fight.bk2,X1/08,2,3254,x1WalkingResume,2676,0,578,,2676
+Penguin Fight.bk2,X1/08,2,3254,x1DashTimer,266,0,2988,,0
+Penguin Fight.bk2,X1/08,2,3254,x1SlideTimer,79,0,3175,,0
+Penguin Stage (begin).bk2,X1/08,0,992,position,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,velocity,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,health,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,camera,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,rng,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,stage,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,checkpoint,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,controllerFamily,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,image,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,imageTimer,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,bounds,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,requestedBounds,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,motionCameraHealthRng,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,logicCounter,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,taskCounter,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,brightness,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,readyRemaining,127,0,865,,127
+Penguin Stage (begin).bk2,X1/08,0,992,invincibilityTimer,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,chargePhase,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,chargeClock,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,chargePaletteTimer,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x2BaseCharging,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,resourceKey,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ResourceRequest,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,healthCapacity,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,lives,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,heartTankCount,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,armorMask,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,chipMask,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,rideArmorMask,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,subTanks,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,weaponMask,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,weaponEnergy,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,selectedWeaponOffset,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1PreviousScroll,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ChargePaletteLevel,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ChargePaletteIndex,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ChargeCue,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1Facing,834,0,158,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1WallSide,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1BusterShooting,834,0,158,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1BusterTimer,224,0,768,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ChargedBusterActive,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,rawStateFamily,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1PlayerActive,992,0,0,,
+Penguin Stage (begin).bk2,X1/08,0,992,x1RideArmorCursor,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1SavedControllerFamily,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1WallKickSubstate,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1ActionTimer,4,0,988,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1WalkingResume,864,0,128,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1DashTimer,0,0,992,,0
+Penguin Stage (begin).bk2,X1/08,0,992,x1SlideTimer,0,0,992,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,position,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,velocity,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,health,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,camera,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,rng,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,stage,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,checkpoint,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,controllerFamily,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,image,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,imageTimer,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,bounds,766,46,798,98,99
+Penguin Stage (capsule).bk2,X1/08,0,1610,requestedBounds,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,motionCameraHealthRng,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,logicCounter,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,taskCounter,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,brightness,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,readyRemaining,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,invincibilityTimer,151,0,1459,,99
+Penguin Stage (capsule).bk2,X1/08,0,1610,chargePhase,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,chargeClock,947,663,0,947,
+Penguin Stage (capsule).bk2,X1/08,0,1610,chargePaletteTimer,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x2BaseCharging,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,resourceKey,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ResourceRequest,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,healthCapacity,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,lives,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,heartTankCount,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,armorMask,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,chipMask,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,rideArmorMask,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,subTanks,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,weaponMask,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,weaponEnergy,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,selectedWeaponOffset,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1PreviousScroll,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ChargePaletteLevel,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ChargePaletteIndex,119,1491,0,99,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ChargeCue,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1Facing,290,0,1320,,98
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1WallSide,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1BusterShooting,290,0,1320,,98
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1BusterTimer,30,0,1580,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ChargedBusterActive,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,rawStateFamily,290,1320,0,98,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1PlayerActive,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1RideArmorCursor,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1SavedControllerFamily,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1WallKickSubstate,0,0,1610,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1ActionTimer,16,0,1594,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1WalkingResume,1610,0,0,,
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1DashTimer,32,0,1578,,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,x1SlideTimer,0,0,1610,,0
+Penguin Stage (ending).bk2,X1/08,1,839,position,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,velocity,376,463,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,health,538,301,0,425,
+Penguin Stage (ending).bk2,X1/08,1,839,camera,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,rng,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,stage,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,checkpoint,810,29,0,810,
+Penguin Stage (ending).bk2,X1/08,1,839,controllerFamily,471,166,202,291,608
+Penguin Stage (ending).bk2,X1/08,1,839,image,505,333,1,291,456
+Penguin Stage (ending).bk2,X1/08,1,839,imageTimer,429,408,2,286,456
+Penguin Stage (ending).bk2,X1/08,1,839,bounds,528,311,0,528,
+Penguin Stage (ending).bk2,X1/08,1,839,requestedBounds,526,313,0,526,
+Penguin Stage (ending).bk2,X1/08,1,839,motionCameraHealthRng,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,logicCounter,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,taskCounter,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,brightness,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,readyRemaining,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,invincibilityTimer,705,134,0,456,
+Penguin Stage (ending).bk2,X1/08,1,839,chargePhase,824,15,0,293,
+Penguin Stage (ending).bk2,X1/08,1,839,chargeClock,432,407,0,293,
+Penguin Stage (ending).bk2,X1/08,1,839,chargePaletteTimer,744,95,0,371,
+Penguin Stage (ending).bk2,X1/08,1,839,x2BaseCharging,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,resourceKey,825,0,14,,70
+Penguin Stage (ending).bk2,X1/08,1,839,x1ResourceRequest,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,healthCapacity,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,lives,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,heartTankCount,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,armorMask,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,chipMask,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,rideArmorMask,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,subTanks,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,weaponMask,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,weaponEnergy,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,selectedWeaponOffset,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,x1PreviousScroll,286,553,0,286,
+Penguin Stage (ending).bk2,X1/08,1,839,x1ChargePaletteLevel,596,243,0,526,
+Penguin Stage (ending).bk2,X1/08,1,839,x1ChargePaletteIndex,496,343,0,372,
+Penguin Stage (ending).bk2,X1/08,1,839,x1ChargeCue,825,14,0,526,
+Penguin Stage (ending).bk2,X1/08,1,839,x1Facing,630,7,202,810,608
+Penguin Stage (ending).bk2,X1/08,1,839,x1WallSide,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1BusterShooting,597,40,202,304,608
+Penguin Stage (ending).bk2,X1/08,1,839,x1BusterTimer,131,47,661,286,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1ChargedBusterActive,832,7,0,292,
+Penguin Stage (ending).bk2,X1/08,1,839,rawStateFamily,471,166,202,291,608
+Penguin Stage (ending).bk2,X1/08,1,839,x1PlayerActive,839,0,0,,
+Penguin Stage (ending).bk2,X1/08,1,839,x1RideArmorCursor,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1SavedControllerFamily,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1WallKickSubstate,0,0,839,,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1ActionTimer,2,6,831,572,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1WalkingResume,835,4,0,400,
+Penguin Stage (ending).bk2,X1/08,1,839,x1DashTimer,49,11,779,560,0
+Penguin Stage (ending).bk2,X1/08,1,839,x1SlideTimer,0,0,839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,position,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,velocity,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,health,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,camera,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,rng,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,stage,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,checkpoint,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,controllerFamily,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,image,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,imageTimer,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,bounds,1879,59,901,1848,1849
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,requestedBounds,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,motionCameraHealthRng,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,logicCounter,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,taskCounter,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,brightness,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,readyRemaining,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,invincibilityTimer,1939,0,900,,1849
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,chargePhase,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,chargeClock,1849,990,0,1849,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,chargePaletteTimer,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x2BaseCharging,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,resourceKey,2812,0,27,,156
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ResourceRequest,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,healthCapacity,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,lives,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,heartTankCount,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,armorMask,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,chipMask,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,rideArmorMask,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,subTanks,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,weaponMask,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,weaponEnergy,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,selectedWeaponOffset,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1PreviousScroll,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ChargePaletteLevel,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ChargePaletteIndex,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ChargeCue,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1Facing,1938,0,901,,1848
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1WallSide,10,0,2829,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1BusterShooting,1938,0,901,,1848
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1BusterTimer,340,0,2499,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ChargedBusterActive,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,rawStateFamily,1938,901,0,1848,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1PlayerActive,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1RideArmorCursor,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1SavedControllerFamily,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1WallKickSubstate,78,0,2761,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1ActionTimer,76,0,2763,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1WalkingResume,2839,0,0,,
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1DashTimer,0,0,2839,,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,x1SlideTimer,5,0,2834,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,position,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,velocity,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,health,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,camera,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,rng,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,stage,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,checkpoint,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,controllerFamily,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,image,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,imageTimer,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,bounds,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,requestedBounds,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,motionCameraHealthRng,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,logicCounter,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,taskCounter,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,brightness,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,readyRemaining,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,invincibilityTimer,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,chargePhase,701,1,0,208,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,chargeClock,694,8,0,208,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,chargePaletteTimer,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x2BaseCharging,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,resourceKey,658,0,44,,69
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ResourceRequest,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,healthCapacity,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,lives,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,heartTankCount,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,armorMask,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,chipMask,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,rideArmorMask,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,subTanks,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,weaponMask,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,weaponEnergy,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,selectedWeaponOffset,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1PreviousScroll,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ChargePaletteLevel,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ChargePaletteIndex,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ChargeCue,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1Facing,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1WallSide,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1BusterShooting,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1BusterTimer,80,0,622,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ChargedBusterActive,701,1,0,207,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,rawStateFamily,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1PlayerActive,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1RideArmorCursor,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1SavedControllerFamily,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1WallKickSubstate,0,0,702,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1ActionTimer,11,0,691,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1WalkingResume,702,0,0,,
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1DashTimer,158,0,544,,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,x1SlideTimer,0,0,702,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,position,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,velocity,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,health,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,camera,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,rng,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,stage,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,checkpoint,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,controllerFamily,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,image,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,imageTimer,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,bounds,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,requestedBounds,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,motionCameraHealthRng,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,logicCounter,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,taskCounter,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,brightness,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,readyRemaining,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,invincibilityTimer,663,0,70,,663
+Penguin Stage (post capsule).bk2,X1/08,0,733,chargePhase,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,chargeClock,663,70,0,663,
+Penguin Stage (post capsule).bk2,X1/08,0,733,chargePaletteTimer,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x2BaseCharging,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,resourceKey,695,0,38,,68
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ResourceRequest,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,healthCapacity,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,lives,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,heartTankCount,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,armorMask,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,chipMask,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,rideArmorMask,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,subTanks,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,weaponMask,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,weaponEnergy,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,selectedWeaponOffset,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1PreviousScroll,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ChargePaletteLevel,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ChargePaletteIndex,663,70,0,663,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ChargeCue,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1Facing,663,0,70,,663
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1WallSide,3,0,730,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1BusterShooting,663,0,70,,663
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1BusterTimer,101,0,632,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ChargedBusterActive,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,rawStateFamily,663,70,0,663,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1PlayerActive,733,0,0,,
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1RideArmorCursor,70,0,663,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1SavedControllerFamily,0,0,733,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1WallKickSubstate,13,0,720,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1ActionTimer,19,0,714,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1WalkingResume,663,0,70,,663
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1DashTimer,181,0,552,,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,x1SlideTimer,2,0,731,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,position,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,velocity,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,health,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,camera,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,rng,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,stage,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,checkpoint,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,controllerFamily,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,image,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,imageTimer,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,bounds,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,requestedBounds,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,motionCameraHealthRng,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,logicCounter,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,taskCounter,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,brightness,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,readyRemaining,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,invincibilityTimer,396,68,141,141,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,chargePhase,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,chargeClock,461,144,0,0,
+Penguin Stage (ride armor).bk2,X1/08,1,605,chargePaletteTimer,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x2BaseCharging,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,resourceKey,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ResourceRequest,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,healthCapacity,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,lives,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,heartTankCount,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,armorMask,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,chipMask,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,rideArmorMask,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,subTanks,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,weaponMask,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,weaponEnergy,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,selectedWeaponOffset,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1PreviousScroll,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ChargePaletteLevel,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ChargePaletteIndex,339,266,0,0,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ChargeCue,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1Facing,464,0,141,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1WallSide,4,0,601,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1BusterShooting,464,0,141,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1BusterTimer,73,0,532,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ChargedBusterActive,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,rawStateFamily,464,141,0,0,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1PlayerActive,605,0,0,,
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1RideArmorCursor,141,0,464,,141
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1SavedControllerFamily,0,0,605,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1WallKickSubstate,14,0,591,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1ActionTimer,13,0,592,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1WalkingResume,464,0,141,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1DashTimer,55,0,550,,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,x1SlideTimer,3,0,602,,0
+Penguin Stage.bk2,X1/08,0,2745,position,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,velocity,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,health,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,camera,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,rng,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,stage,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,checkpoint,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,controllerFamily,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,image,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,imageTimer,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,bounds,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,requestedBounds,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,motionCameraHealthRng,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,logicCounter,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,taskCounter,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,brightness,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,readyRemaining,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,invincibilityTimer,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,chargePhase,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,chargeClock,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,chargePaletteTimer,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x2BaseCharging,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,resourceKey,2716,0,29,,903
+Penguin Stage.bk2,X1/08,0,2745,x1ResourceRequest,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,healthCapacity,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,lives,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,heartTankCount,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,armorMask,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,chipMask,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,rideArmorMask,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,subTanks,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,weaponMask,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,weaponEnergy,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,selectedWeaponOffset,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1PreviousScroll,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1ChargePaletteLevel,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1ChargePaletteIndex,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1ChargeCue,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1Facing,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1WallSide,12,0,2733,,0
+Penguin Stage.bk2,X1/08,0,2745,x1BusterShooting,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1BusterTimer,595,0,2150,,0
+Penguin Stage.bk2,X1/08,0,2745,x1ChargedBusterActive,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,rawStateFamily,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1PlayerActive,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1RideArmorCursor,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,x1SavedControllerFamily,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,x1WallKickSubstate,78,0,2667,,0
+Penguin Stage.bk2,X1/08,0,2745,x1ActionTimer,79,0,2666,,0
+Penguin Stage.bk2,X1/08,0,2745,x1WalkingResume,2745,0,0,,
+Penguin Stage.bk2,X1/08,0,2745,x1DashTimer,0,0,2745,,0
+Penguin Stage.bk2,X1/08,0,2745,x1SlideTimer,7,0,2738,,0
+Sea Canthller.bk2,X2/03,0,6087,position,475,5169,443,249,2618
+Sea Canthller.bk2,X2/03,0,6087,velocity,1752,3892,443,249,2618
+Sea Canthller.bk2,X2/03,0,6087,health,2055,3589,443,881,2618
+Sea Canthller.bk2,X2/03,0,6087,camera,600,5487,0,249,
+Sea Canthller.bk2,X2/03,0,6087,rng,249,5838,0,249,
+Sea Canthller.bk2,X2/03,0,6087,stage,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,checkpoint,6081,6,0,673,
+Sea Canthller.bk2,X2/03,0,6087,controllerFamily,2823,2488,776,547,239
+Sea Canthller.bk2,X2/03,0,6087,image,2248,3075,764,281,881
+Sea Canthller.bk2,X2/03,0,6087,imageTimer,1523,3793,771,239,881
+Sea Canthller.bk2,X2/03,0,6087,bounds,1925,4162,0,681,
+Sea Canthller.bk2,X2/03,0,6087,requestedBounds,2580,3233,274,680,2779
+Sea Canthller.bk2,X2/03,0,6087,motionCameraHealthRng,249,5395,443,249,2618
+Sea Canthller.bk2,X2/03,0,6087,logicCounter,339,5748,0,249,
+Sea Canthller.bk2,X2/03,0,6087,taskCounter,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,brightness,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,readyRemaining,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,invincibilityTimer,4890,694,503,909,2588
+Sea Canthller.bk2,X2/03,0,6087,chargePhase,4664,980,443,567,2618
+Sea Canthller.bk2,X2/03,0,6087,chargeClock,1756,3888,443,563,2618
+Sea Canthller.bk2,X2/03,0,6087,chargePaletteTimer,4709,935,443,1530,2618
+Sea Canthller.bk2,X2/03,0,6087,x2BaseCharging,5247,397,443,567,2618
+Sea Canthller.bk2,X2/03,0,6087,resourceKey,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1ResourceRequest,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,healthCapacity,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,lives,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,heartTankCount,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,armorMask,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,chipMask,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,rideArmorMask,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,subTanks,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,weaponMask,6087,0,0,,
+Sea Canthller.bk2,X2/03,0,6087,weaponEnergy,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,selectedWeaponOffset,5644,0,443,,2618
+Sea Canthller.bk2,X2/03,0,6087,x1PreviousScroll,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1ChargePaletteLevel,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1ChargePaletteIndex,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1ChargeCue,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1Facing,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1WallSide,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1BusterShooting,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1BusterTimer,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,x1ChargedBusterActive,0,0,6087,,0
+Sea Canthller.bk2,X2/03,0,6087,rawStateFamily,2823,2488,776,547,239
+Stag Final Climb.bk2,X2/04,1,3488,position,216,3272,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,velocity,1959,1529,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,health,499,2989,0,499,
+Stag Final Climb.bk2,X2/04,1,3488,camera,691,2797,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,rng,235,3253,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,stage,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,checkpoint,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,controllerFamily,2223,1265,0,364,
+Stag Final Climb.bk2,X2/04,1,3488,image,2089,1151,248,219,499
+Stag Final Climb.bk2,X2/04,1,3488,imageTimer,1554,1677,257,216,499
+Stag Final Climb.bk2,X2/04,1,3488,bounds,2830,658,0,769,
+Stag Final Climb.bk2,X2/04,1,3488,requestedBounds,2922,566,0,767,
+Stag Final Climb.bk2,X2/04,1,3488,motionCameraHealthRng,216,3272,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,logicCounter,216,3272,0,216,
+Stag Final Climb.bk2,X2/04,1,3488,taskCounter,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,brightness,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,readyRemaining,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,invincibilityTimer,2948,540,0,527,
+Stag Final Climb.bk2,X2/04,1,3488,chargePhase,3358,130,0,765,
+Stag Final Climb.bk2,X2/04,1,3488,chargeClock,1795,1693,0,763,
+Stag Final Climb.bk2,X2/04,1,3488,chargePaletteTimer,3246,242,0,763,
+Stag Final Climb.bk2,X2/04,1,3488,x2BaseCharging,3453,35,0,1935,
+Stag Final Climb.bk2,X2/04,1,3488,resourceKey,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1ResourceRequest,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,healthCapacity,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,lives,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,heartTankCount,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,armorMask,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,chipMask,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,rideArmorMask,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,subTanks,1675,1813,0,1675,
+Stag Final Climb.bk2,X2/04,1,3488,weaponMask,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,weaponEnergy,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,selectedWeaponOffset,3488,0,0,,
+Stag Final Climb.bk2,X2/04,1,3488,x1PreviousScroll,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1ChargePaletteLevel,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1ChargePaletteIndex,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1ChargeCue,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1Facing,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1WallSide,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1BusterShooting,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1BusterTimer,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,x1ChargedBusterActive,0,0,3488,,0
+Stag Final Climb.bk2,X2/04,1,3488,rawStateFamily,2223,1265,0,364,
+Tornado Fang.bk2,X3/05,0,2036,position,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,velocity,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,health,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,camera,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,rng,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,stage,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,checkpoint,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,controllerFamily,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,image,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,imageTimer,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,bounds,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,requestedBounds,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,motionCameraHealthRng,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,logicCounter,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,taskCounter,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,brightness,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,readyRemaining,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,invincibilityTimer,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,chargePhase,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,chargeClock,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,chargePaletteTimer,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,x2BaseCharging,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,resourceKey,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1ResourceRequest,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,healthCapacity,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,lives,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,heartTankCount,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,armorMask,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,chipMask,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,rideArmorMask,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,subTanks,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,weaponMask,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,weaponEnergy,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,selectedWeaponOffset,2036,0,0,,
+Tornado Fang.bk2,X3/05,0,2036,x1PreviousScroll,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1ChargePaletteLevel,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1ChargePaletteIndex,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1ChargeCue,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1Facing,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1WallSide,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1BusterShooting,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1BusterTimer,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,x1ChargedBusterActive,0,0,2036,,0
+Tornado Fang.bk2,X3/05,0,2036,rawStateFamily,2034,2,0,869,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,position,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,velocity,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,health,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,camera,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,rng,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,stage,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,checkpoint,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,controllerFamily,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,image,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,imageTimer,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,bounds,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,requestedBounds,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,motionCameraHealthRng,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,logicCounter,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,taskCounter,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,brightness,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,readyRemaining,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,invincibilityTimer,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,chargePhase,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,chargeClock,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,chargePaletteTimer,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x2BaseCharging,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,resourceKey,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ResourceRequest,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,healthCapacity,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,lives,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,heartTankCount,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,armorMask,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,chipMask,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,rideArmorMask,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,subTanks,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,weaponMask,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,weaponEnergy,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,selectedWeaponOffset,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1PreviousScroll,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ChargePaletteLevel,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ChargePaletteIndex,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ChargeCue,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1Facing,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1WallSide,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1BusterShooting,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1BusterTimer,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ChargedBusterActive,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,rawStateFamily,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1PlayerActive,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1RideArmorCursor,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1SavedControllerFamily,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1WallKickSubstate,0,0,1150,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1ActionTimer,46,0,1104,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1WalkingResume,1150,0,0,,
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1DashTimer,22,0,1128,,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,x1SlideTimer,0,0,1150,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,position,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,velocity,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,health,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,camera,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,rng,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,stage,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,checkpoint,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,controllerFamily,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,image,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,imageTimer,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,bounds,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,requestedBounds,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,motionCameraHealthRng,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,logicCounter,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,taskCounter,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,brightness,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,readyRemaining,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,invincibilityTimer,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,chargePhase,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,chargeClock,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,chargePaletteTimer,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x2BaseCharging,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,resourceKey,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ResourceRequest,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,healthCapacity,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,lives,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,heartTankCount,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,armorMask,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,chipMask,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,rideArmorMask,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,subTanks,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,weaponMask,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,weaponEnergy,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,selectedWeaponOffset,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1PreviousScroll,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ChargePaletteLevel,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ChargePaletteIndex,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ChargeCue,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1Facing,478,0,12,,478
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1WallSide,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1BusterShooting,478,0,12,,478
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1BusterTimer,167,0,323,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ChargedBusterActive,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,rawStateFamily,478,12,0,478,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1PlayerActive,490,0,0,,
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1RideArmorCursor,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1SavedControllerFamily,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1WallKickSubstate,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1ActionTimer,23,0,467,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1WalkingResume,478,0,12,,478
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1DashTimer,0,0,490,,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,x1SlideTimer,0,0,490,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,position,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,velocity,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,health,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,camera,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,rng,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,stage,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,checkpoint,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,controllerFamily,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,image,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,imageTimer,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,bounds,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,requestedBounds,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,motionCameraHealthRng,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,logicCounter,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,taskCounter,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,brightness,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,readyRemaining,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,invincibilityTimer,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,chargePhase,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,chargeClock,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,chargePaletteTimer,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x2BaseCharging,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,resourceKey,1055,0,54,,61
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ResourceRequest,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,healthCapacity,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,lives,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,heartTankCount,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,armorMask,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,chipMask,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,rideArmorMask,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,subTanks,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,weaponMask,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,weaponEnergy,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,selectedWeaponOffset,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1PreviousScroll,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ChargePaletteLevel,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ChargePaletteIndex,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ChargeCue,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1Facing,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1WallSide,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1BusterShooting,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1BusterTimer,172,0,937,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ChargedBusterActive,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,rawStateFamily,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1PlayerActive,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1RideArmorCursor,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1SavedControllerFamily,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1WallKickSubstate,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1ActionTimer,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1WalkingResume,1109,0,0,,
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1DashTimer,0,0,1109,,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,x1SlideTimer,0,0,1109,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,position,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,velocity,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,health,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,camera,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,rng,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,stage,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,checkpoint,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,controllerFamily,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,image,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,imageTimer,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,bounds,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,requestedBounds,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,motionCameraHealthRng,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,logicCounter,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,taskCounter,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,brightness,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,readyRemaining,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,invincibilityTimer,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,chargePhase,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,chargeClock,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,chargePaletteTimer,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x2BaseCharging,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,resourceKey,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ResourceRequest,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,healthCapacity,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,lives,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,heartTankCount,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,armorMask,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,chipMask,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,rideArmorMask,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,subTanks,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,weaponMask,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,weaponEnergy,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,selectedWeaponOffset,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1PreviousScroll,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ChargePaletteLevel,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ChargePaletteIndex,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ChargeCue,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1Facing,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1WallSide,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1BusterShooting,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1BusterTimer,74,0,276,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ChargedBusterActive,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,rawStateFamily,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1PlayerActive,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1RideArmorCursor,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1SavedControllerFamily,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1WallKickSubstate,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1ActionTimer,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1WalkingResume,350,0,0,,
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1DashTimer,0,0,350,,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,x1SlideTimer,0,0,350,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,position,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,velocity,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,health,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,camera,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,rng,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,stage,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,checkpoint,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,controllerFamily,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,image,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,imageTimer,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,bounds,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,requestedBounds,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,motionCameraHealthRng,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,logicCounter,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,taskCounter,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,brightness,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,readyRemaining,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,invincibilityTimer,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,chargePhase,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,chargeClock,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,chargePaletteTimer,1141,30,0,845,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x2BaseCharging,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,resourceKey,1143,0,28,,701
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ResourceRequest,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,healthCapacity,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,lives,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,heartTankCount,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,armorMask,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,chipMask,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,rideArmorMask,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,subTanks,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,weaponMask,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,weaponEnergy,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,selectedWeaponOffset,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1PreviousScroll,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ChargePaletteLevel,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ChargePaletteIndex,874,297,0,846,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ChargeCue,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1Facing,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1WallSide,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1BusterShooting,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1BusterTimer,127,0,1044,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ChargedBusterActive,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,rawStateFamily,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1PlayerActive,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1RideArmorCursor,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1SavedControllerFamily,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1WallKickSubstate,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1ActionTimer,12,0,1159,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1WalkingResume,1171,0,0,,
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1DashTimer,0,0,1171,,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,x1SlideTimer,0,0,1171,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,position,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,velocity,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,health,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,camera,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,rng,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,stage,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,checkpoint,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,controllerFamily,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,image,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,imageTimer,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,bounds,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,requestedBounds,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,motionCameraHealthRng,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,logicCounter,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,taskCounter,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,brightness,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,readyRemaining,164,0,2252,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,invincibilityTimer,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,chargePhase,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,chargeClock,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,chargePaletteTimer,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x2BaseCharging,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,resourceKey,2122,0,294,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ResourceRequest,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,healthCapacity,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,lives,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,heartTankCount,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,armorMask,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,chipMask,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,rideArmorMask,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,subTanks,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,weaponMask,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,weaponEnergy,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,selectedWeaponOffset,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1PreviousScroll,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ChargePaletteLevel,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ChargePaletteIndex,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ChargeCue,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1Facing,2158,0,258,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1WallSide,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1BusterShooting,2158,0,258,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1BusterTimer,687,0,1729,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ChargedBusterActive,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,rawStateFamily,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1PlayerActive,2416,0,0,,
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1RideArmorCursor,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1SavedControllerFamily,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1WallKickSubstate,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1ActionTimer,19,0,2397,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1WalkingResume,2182,0,234,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1DashTimer,0,0,2416,,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,x1SlideTimer,0,0,2416,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,position,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,velocity,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,health,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,camera,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,rng,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,stage,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,checkpoint,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,controllerFamily,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,image,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,imageTimer,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,bounds,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,requestedBounds,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,motionCameraHealthRng,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,logicCounter,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,taskCounter,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,brightness,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,readyRemaining,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,invincibilityTimer,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,chargePhase,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,chargeClock,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,chargePaletteTimer,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x2BaseCharging,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,resourceKey,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ResourceRequest,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,healthCapacity,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,lives,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,heartTankCount,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,armorMask,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,chipMask,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,rideArmorMask,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,subTanks,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,weaponMask,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,weaponEnergy,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,selectedWeaponOffset,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1PreviousScroll,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ChargePaletteLevel,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ChargePaletteIndex,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ChargeCue,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1Facing,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1WallSide,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1BusterShooting,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1BusterTimer,317,0,387,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ChargedBusterActive,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,rawStateFamily,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1PlayerActive,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1RideArmorCursor,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1SavedControllerFamily,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1WallKickSubstate,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1ActionTimer,9,0,695,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1WalkingResume,704,0,0,,
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1DashTimer,0,0,704,,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,x1SlideTimer,0,0,704,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,position,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,velocity,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,health,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,camera,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,rng,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,stage,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,checkpoint,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,controllerFamily,781,0,2327,,781
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,image,779,0,2329,,637
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,imageTimer,779,0,2329,,637
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,bounds,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,requestedBounds,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,motionCameraHealthRng,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,logicCounter,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,taskCounter,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,brightness,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,readyRemaining,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,invincibilityTimer,2719,0,389,,2719
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,chargePhase,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,chargeClock,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,chargePaletteTimer,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x2BaseCharging,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,resourceKey,2686,0,422,,177
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ResourceRequest,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,healthCapacity,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,lives,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,heartTankCount,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,armorMask,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,chipMask,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,rideArmorMask,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,subTanks,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,weaponMask,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,weaponEnergy,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,selectedWeaponOffset,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1PreviousScroll,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ChargePaletteLevel,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ChargePaletteIndex,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ChargeCue,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1Facing,144,0,2964,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1WallSide,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1BusterShooting,144,0,2964,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1BusterTimer,26,0,3082,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ChargedBusterActive,2922,0,186,,2922
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,rawStateFamily,144,637,2327,0,781
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1PlayerActive,3108,0,0,,
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1RideArmorCursor,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1SavedControllerFamily,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1WallKickSubstate,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1ActionTimer,4,0,3104,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1WalkingResume,144,0,2964,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1DashTimer,0,0,3108,,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,x1SlideTimer,0,0,3108,,0

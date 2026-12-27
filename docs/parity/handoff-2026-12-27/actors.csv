@@ -1,0 +1,277 @@
+movie,stage,checkpoint,states,pool,occupied,matched,matchedHidden,matchedLogical,matchedPending,unlinked,ambiguous,unmappedSelector,selectorMismatch,emptyLinked
+Basic Movements.bk2,X2/02,0,6843,pool0AE8,0,0,0,0,0,0,0,0,0,0
+Basic Movements.bk2,X2/02,0,6843,pool0B48,805,803,0,0,0,2,0,0,0,4
+Basic Movements.bk2,X2/02,0,6843,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Basic Movements.bk2,X2/02,0,6843,enemy,3137,1881,814,0,6,766,0,0,490,870
+Basic Movements.bk2,X2/02,0,6843,weapon,2443,2335,16,0,0,81,0,0,27,152
+Basic Movements.bk2,X2/02,0,6843,projectile,7691,7673,130,6843,9,18,0,0,0,301
+Basic Movements.bk2,X2/02,0,6843,stage,2051,1958,223,0,5,93,0,0,0,34
+Basic Movements.bk2,X2/02,0,6843,effect,25468,19998,439,15071,8,3831,0,0,1639,3936
+Basic Movements.bk2,X2/02,0,6843,event,5564,5561,0,5561,1,3,0,0,0,0
+Catfish Stage (begin).bk2,X3/05,0,1355,pool0AE8,2230,0,0,0,0,2230,0,0,0,0
+Catfish Stage (begin).bk2,X3/05,0,1355,pool0B48,22,0,0,0,0,22,0,0,0,0
+Catfish Stage (begin).bk2,X3/05,0,1355,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (begin).bk2,X3/05,0,1355,enemy,2121,2110,52,0,9,11,0,0,0,32
+Catfish Stage (begin).bk2,X3/05,0,1355,weapon,420,355,5,0,0,65,0,0,0,65
+Catfish Stage (begin).bk2,X3/05,0,1355,projectile,660,609,132,0,8,50,0,0,1,37
+Catfish Stage (begin).bk2,X3/05,0,1355,stage,362,359,49,0,2,3,0,0,0,0
+Catfish Stage (begin).bk2,X3/05,0,1355,effect,6679,4691,567,2644,0,527,0,1421,40,377
+Catfish Stage (begin).bk2,X3/05,0,1355,event,1582,1579,0,1579,4,3,0,0,0,28
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,pool0AE8,2728,0,0,0,0,2728,0,0,0,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,pool0B48,283,0,0,0,0,283,0,0,0,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,enemy,2367,601,5,0,5,481,0,0,1285,1085
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,weapon,789,734,2,0,0,55,0,0,0,5
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,projectile,423,238,25,0,1,185,0,0,0,455
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,stage,0,0,0,0,0,0,0,0,0,39
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,effect,5856,4049,275,3459,0,993,0,632,182,1405
+Catfish Stage (climbing to body armor).bk2,X3/05,0,1364,event,3005,201,0,201,2,2705,0,0,99,53
+Catfish Stage (heart tank).bk2,X3/05,0,482,pool0AE8,964,0,0,0,0,964,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,pool0B48,383,0,0,0,0,383,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,enemy,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,weapon,18,18,2,0,0,0,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,projectile,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,stage,159,0,0,0,0,0,0,159,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,effect,1395,964,0,964,0,95,0,336,0,0
+Catfish Stage (heart tank).bk2,X3/05,0,482,event,2201,399,0,399,2,1172,0,0,630,824
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,pool0AE8,1404,0,0,0,0,1404,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,pool0B48,244,0,0,0,0,244,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,enemy,303,303,12,0,2,0,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,weapon,371,371,2,0,0,0,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,projectile,102,102,6,0,2,0,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,stage,12,12,3,0,1,0,0,0,0,0
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,effect,2713,2017,144,1765,0,291,0,288,117,168
+Catfish Stage (neons to heart tank).bk2,X3/05,0,702,event,3087,2592,0,2592,17,324,0,0,171,9
+Frost Shield.bk2,X3/05,0,5516,pool0AE8,11032,0,0,0,0,11032,0,0,0,0
+Frost Shield.bk2,X3/05,0,5516,pool0B48,1627,0,0,0,0,1627,0,0,0,0
+Frost Shield.bk2,X3/05,0,5516,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Frost Shield.bk2,X3/05,0,5516,enemy,11160,4635,18,0,13,965,0,5516,44,1445
+Frost Shield.bk2,X3/05,0,5516,weapon,5163,4789,420,0,0,363,0,0,11,378
+Frost Shield.bk2,X3/05,0,5516,projectile,7981,4983,425,0,143,2373,0,0,625,3678
+Frost Shield.bk2,X3/05,0,5516,stage,817,464,72,0,5,353,0,0,0,253
+Frost Shield.bk2,X3/05,0,5516,effect,26929,17081,3088,11329,0,4977,0,4243,628,2937
+Frost Shield.bk2,X3/05,0,5516,event,3174,2310,0,2310,3,638,0,0,226,359
+Gap Jumps.bk2,X2/02,1,4187,pool0AE8,0,0,0,0,0,0,0,0,0,0
+Gap Jumps.bk2,X2/02,1,4187,pool0B48,512,512,0,0,0,0,0,0,0,9
+Gap Jumps.bk2,X2/02,1,4187,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Gap Jumps.bk2,X2/02,1,4187,enemy,5750,5582,0,4187,5,168,0,0,0,1
+Gap Jumps.bk2,X2/02,1,4187,weapon,412,391,10,0,0,21,0,0,0,39
+Gap Jumps.bk2,X2/02,1,4187,projectile,4337,4337,30,4187,2,0,0,0,0,0
+Gap Jumps.bk2,X2/02,1,4187,stage,1403,1233,4,771,2,170,0,0,0,0
+Gap Jumps.bk2,X2/02,1,4187,effect,26239,25243,1217,20935,0,977,0,0,19,76
+Gap Jumps.bk2,X2/02,1,4187,event,14691,12398,0,12398,23,2293,0,0,0,708
+Gator Capsule.bk2,X2/08,0,7396,pool0AE8,0,0,0,0,0,0,0,0,0,0
+Gator Capsule.bk2,X2/08,0,7396,pool0B48,418,418,0,0,0,0,0,0,0,0
+Gator Capsule.bk2,X2/08,0,7396,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Gator Capsule.bk2,X2/08,0,7396,enemy,6746,6661,1654,0,17,85,0,0,0,0
+Gator Capsule.bk2,X2/08,0,7396,weapon,713,711,14,0,0,2,0,0,0,1
+Gator Capsule.bk2,X2/08,0,7396,projectile,177,177,24,0,3,0,0,0,0,0
+Gator Capsule.bk2,X2/08,0,7396,stage,7450,0,0,0,0,0,0,7450,0,0
+Gator Capsule.bk2,X2/08,0,7396,effect,24258,23027,196,20390,106,974,0,0,257,159
+Gator Capsule.bk2,X2/08,0,7396,event,14389,14389,0,14389,16,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,enemy,710,710,0,0,89,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,shot,0,0,0,0,0,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,child,20,20,0,0,2,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,item,160,160,92,0,1,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,effect,217,217,51,0,0,0,0,0,0,0
+Iceless.bk2,X1/07,1,419,event,297,297,0,297,1,0,0,0,0,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,enemy,6441,2789,0,0,4,1866,0,0,1786,1688
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,shot,200,136,6,0,0,36,0,0,28,147
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,child,2682,868,0,0,16,1309,0,0,505,1194
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,item,474,0,0,0,0,474,0,0,0,0
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,effect,1506,267,20,0,0,1095,0,0,144,776
+Kuwanger Stage (after Iceless).bk2,X1/07,1,1410,event,2839,1613,0,1613,2,458,0,0,768,678
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,enemy,5269,4855,29,0,17,230,0,0,184,1172
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,shot,143,116,8,0,0,27,0,0,0,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,child,289,0,0,0,0,65,0,224,0,356
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,item,0,0,0,0,0,0,0,0,0,0
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,effect,2950,951,44,0,0,187,0,1812,0,386
+Kuwanger Stage (before Iceless).bk2,X1/07,1,1342,event,4200,1508,0,1508,4,461,0,1545,686,1191
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,enemy,2673,2673,277,0,6,0,0,0,0,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,shot,387,387,0,0,0,0,0,0,0,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,child,68,68,2,0,2,0,0,0,0,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,item,0,0,0,0,0,0,0,0,0,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,effect,393,393,17,0,0,0,0,0,0,0
+Kuwanger Stage (elevator).bk2,X1/07,0,1574,event,1073,1073,0,1073,3,0,0,0,0,0
+Kuwanger Stage.bk2,X1/07,0,1685,enemy,4574,2156,0,0,13,1606,0,0,812,950
+Kuwanger Stage.bk2,X1/07,0,1685,shot,44,44,2,0,0,0,0,0,0,2
+Kuwanger Stage.bk2,X1/07,0,1685,child,983,0,0,0,0,983,0,0,0,0
+Kuwanger Stage.bk2,X1/07,0,1685,item,352,0,0,0,0,352,0,0,0,0
+Kuwanger Stage.bk2,X1/07,0,1685,effect,2041,1170,50,0,0,852,0,0,19,114
+Kuwanger Stage.bk2,X1/07,0,1685,event,2678,1958,0,1958,5,260,0,0,460,728
+Moth Stage (begin with burner).bk2,X2/01,0,798,pool0AE8,1218,1218,0,1218,0,0,0,0,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,pool0B48,359,293,0,0,0,66,0,0,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,enemy,678,538,4,0,4,120,0,0,20,91
+Moth Stage (begin with burner).bk2,X2/01,0,798,weapon,225,0,0,0,0,0,0,225,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,projectile,0,0,0,0,0,0,0,0,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,stage,235,47,1,0,1,188,0,0,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,effect,2094,1513,40,990,3,175,0,406,0,0
+Moth Stage (begin with burner).bk2,X2/01,0,798,event,1571,1571,0,1571,5,0,0,0,0,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,pool0AE8,1458,1458,0,1458,0,0,0,0,0,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,pool0B48,812,563,0,0,0,249,0,0,0,9
+Moth Stage (begin with neons).bk2,X2/01,0,918,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,enemy,840,824,87,0,5,16,0,0,0,61
+Moth Stage (begin with neons).bk2,X2/01,0,918,weapon,209,26,2,0,0,14,0,169,0,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,projectile,0,0,0,0,0,0,0,0,0,3
+Moth Stage (begin with neons).bk2,X2/01,0,918,stage,285,62,1,0,1,223,0,0,0,0
+Moth Stage (begin with neons).bk2,X2/01,0,918,effect,2277,1963,219,1144,2,285,0,28,1,447
+Moth Stage (begin with neons).bk2,X2/01,0,918,event,1809,1808,0,1808,5,1,0,0,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,pool0AE8,4007,4007,0,4007,0,0,0,0,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,pool0B48,1016,310,0,0,0,131,0,573,2,71
+Moth Stage (capsule).bk2,X2/01,0,1469,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,enemy,1867,1114,2,0,0,752,0,0,1,0
+Moth Stage (capsule).bk2,X2/01,0,1469,weapon,287,0,0,0,0,263,0,24,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,projectile,71,0,0,0,0,71,0,0,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,stage,0,0,0,0,0,0,0,0,0,0
+Moth Stage (capsule).bk2,X2/01,0,1469,effect,7029,1861,5,1791,2,4633,0,0,535,95
+Moth Stage (capsule).bk2,X2/01,0,1469,event,5535,5138,0,5138,1,167,0,0,230,683
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,pool0AE8,1936,1936,0,1936,0,0,0,0,0,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,pool0B48,271,267,0,0,0,3,0,1,0,123
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,enemy,2633,496,46,0,4,1519,0,0,618,2
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,weapon,852,0,0,0,0,359,0,493,0,24
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,projectile,259,99,15,0,0,23,0,137,0,1195
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,stage,0,0,0,0,0,0,0,0,0,0
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,effect,7910,1767,34,1354,1,3512,0,2119,512,4850
+Moth Stage (reaching the capsule).bk2,X2/01,0,968,event,3523,1653,0,1653,0,1352,0,0,518,589
+Moth Stage (slope jumps).bk2,X2/01,0,569,pool0AE8,1707,1707,0,1707,0,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,pool0B48,807,807,0,0,0,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,enemy,677,677,65,0,4,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,weapon,71,71,0,0,0,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,projectile,101,101,16,0,1,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,stage,0,0,0,0,0,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,effect,1387,1387,64,933,3,0,0,0,0,0
+Moth Stage (slope jumps).bk2,X2/01,0,569,event,1017,1017,0,1017,5,0,0,0,0,0
+Penguin Fight.bk2,X1/08,2,3254,enemy,2455,2455,312,0,181,0,0,0,0,0
+Penguin Fight.bk2,X1/08,2,3254,shot,555,555,9,0,0,0,0,0,0,0
+Penguin Fight.bk2,X1/08,2,3254,child,2369,0,0,0,0,2369,0,0,0,0
+Penguin Fight.bk2,X1/08,2,3254,item,2126,0,0,0,0,2126,0,0,0,0
+Penguin Fight.bk2,X1/08,2,3254,effect,5572,4509,90,0,0,1020,0,9,34,22
+Penguin Fight.bk2,X1/08,2,3254,event,3239,0,0,0,0,3239,0,0,0,3239
+Penguin Stage (begin).bk2,X1/08,0,992,enemy,1153,1153,135,0,11,0,0,0,0,0
+Penguin Stage (begin).bk2,X1/08,0,992,shot,378,378,6,0,0,0,0,0,0,0
+Penguin Stage (begin).bk2,X1/08,0,992,child,1844,1844,608,0,17,0,0,0,0,0
+Penguin Stage (begin).bk2,X1/08,0,992,item,386,386,0,0,5,0,0,0,0,0
+Penguin Stage (begin).bk2,X1/08,0,992,effect,489,362,0,0,0,127,0,0,0,0
+Penguin Stage (begin).bk2,X1/08,0,992,event,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,enemy,2896,1610,1,0,1,0,0,1286,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,shot,94,94,2,0,0,0,0,0,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,child,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,item,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,effect,3607,165,7,0,0,0,0,3442,0,0
+Penguin Stage (capsule).bk2,X1/08,0,1610,event,3319,3319,0,3319,3,0,0,0,0,0
+Penguin Stage (ending).bk2,X1/08,1,839,enemy,4064,3889,3360,0,7,140,0,0,35,2088
+Penguin Stage (ending).bk2,X1/08,1,839,shot,237,214,1,0,0,12,0,0,11,35
+Penguin Stage (ending).bk2,X1/08,1,839,child,25,22,0,0,0,3,0,0,0,191
+Penguin Stage (ending).bk2,X1/08,1,839,item,1015,0,0,0,0,315,0,686,14,212
+Penguin Stage (ending).bk2,X1/08,1,839,effect,2537,558,70,0,0,1686,0,0,293,258
+Penguin Stage (ending).bk2,X1/08,1,839,event,1471,850,0,850,2,621,0,0,0,58
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,enemy,5221,3803,238,0,20,9,0,1409,0,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,shot,623,623,11,0,0,0,0,0,0,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,child,164,164,116,0,0,0,0,0,0,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,item,174,174,0,0,2,0,0,0,0,0
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,effect,5043,69,6,0,0,3966,0,758,250,48
+Penguin Stage (entering the cave).bk2,X1/08,0,2839,event,4543,4543,0,4543,15,0,0,0,0,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,enemy,1598,1560,934,0,10,38,0,0,0,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,shot,122,122,3,0,0,0,0,0,0,1
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,child,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,item,623,5,0,0,1,0,0,618,0,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,effect,1215,1215,46,0,0,0,0,0,0,0
+Penguin Stage (non stop ostrich).bk2,X1/08,0,702,event,1082,1082,0,1082,7,0,0,0,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,enemy,1612,1576,1000,0,10,36,0,0,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,shot,173,173,3,0,0,0,0,0,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,child,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,item,655,4,0,0,1,0,0,651,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,effect,1409,1388,53,0,0,0,0,21,0,0
+Penguin Stage (post capsule).bk2,X1/08,0,733,event,1271,1271,0,1271,9,0,0,0,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,enemy,3140,3140,2723,0,4,0,0,0,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,shot,141,141,3,0,0,0,0,0,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,child,0,0,0,0,0,0,0,0,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,item,820,215,27,0,2,0,0,605,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,effect,755,598,16,0,0,0,0,157,0,0
+Penguin Stage (ride armor).bk2,X1/08,1,605,event,594,594,0,594,3,0,0,0,0,0
+Penguin Stage.bk2,X1/08,0,2745,enemy,4063,4063,220,0,30,0,0,0,0,0
+Penguin Stage.bk2,X1/08,0,2745,shot,991,991,17,0,0,0,0,0,0,0
+Penguin Stage.bk2,X1/08,0,2745,child,1794,1650,477,0,14,144,0,0,0,144
+Penguin Stage.bk2,X1/08,0,2745,item,463,463,0,0,8,0,0,0,0,0
+Penguin Stage.bk2,X1/08,0,2745,effect,5107,460,6,0,0,4421,0,0,226,65
+Penguin Stage.bk2,X1/08,0,2745,event,2767,2767,0,2767,11,0,0,0,0,0
+Sea Canthller.bk2,X2/03,0,6087,pool0AE8,0,0,0,0,0,0,0,0,0,0
+Sea Canthller.bk2,X2/03,0,6087,pool0B48,1218,969,0,0,0,249,0,0,0,437
+Sea Canthller.bk2,X2/03,0,6087,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Sea Canthller.bk2,X2/03,0,6087,enemy,45064,40222,4986,0,277,2937,0,0,1905,8667
+Sea Canthller.bk2,X2/03,0,6087,weapon,4588,1872,11,0,0,2118,0,0,598,824
+Sea Canthller.bk2,X2/03,0,6087,projectile,3068,304,54,0,8,2673,0,0,91,339
+Sea Canthller.bk2,X2/03,0,6087,stage,1624,0,0,0,0,1602,0,0,22,131
+Sea Canthller.bk2,X2/03,0,6087,effect,56834,23515,1,20578,23,24438,0,0,8881,2216
+Sea Canthller.bk2,X2/03,0,6087,event,14438,6507,0,6507,7,6080,0,0,1851,8198
+Stag Final Climb.bk2,X2/04,1,3488,pool0AE8,0,0,0,0,0,0,0,0,0,0
+Stag Final Climb.bk2,X2/04,1,3488,pool0B48,1168,1168,0,0,0,0,0,0,0,55
+Stag Final Climb.bk2,X2/04,1,3488,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Stag Final Climb.bk2,X2/04,1,3488,enemy,19334,15751,10292,3242,32,2543,0,0,1040,5719
+Stag Final Climb.bk2,X2/04,1,3488,weapon,449,315,10,0,0,95,0,0,39,42
+Stag Final Climb.bk2,X2/04,1,3488,projectile,0,0,0,0,0,0,0,0,0,0
+Stag Final Climb.bk2,X2/04,1,3488,stage,1332,876,175,425,3,412,0,0,44,754
+Stag Final Climb.bk2,X2/04,1,3488,effect,21776,17748,26,17440,0,518,0,3488,22,146
+Stag Final Climb.bk2,X2/04,1,3488,event,3552,1301,0,1301,6,2001,0,0,250,959
+Tornado Fang.bk2,X3/05,0,2036,pool0AE8,4072,0,0,0,0,4072,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,pool0B48,249,0,0,0,0,249,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,pool0CC8,0,0,0,0,0,0,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,enemy,3093,1057,7,0,7,0,0,2036,0,0
+Tornado Fang.bk2,X3/05,0,2036,weapon,1636,1636,20,0,0,0,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,projectile,1470,1470,172,0,55,0,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,stage,0,0,0,0,0,0,0,0,0,0
+Tornado Fang.bk2,X3/05,0,2036,effect,7805,5261,485,4072,0,131,0,2389,24,68
+Tornado Fang.bk2,X3/05,0,2036,event,2451,1250,0,1250,4,778,0,0,423,579
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,enemy,1150,1150,0,0,0,0,0,0,0,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,shot,0,0,0,0,0,0,0,0,0,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,child,0,0,0,0,0,0,0,0,0,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,item,0,0,0,0,0,0,0,0,0,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,effect,186,186,10,0,0,0,0,0,0,0
+X Physics Collision Regresion in XSharp.bk2,X1/07,0,1150,event,2210,2210,0,2210,2,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,enemy,1662,1662,86,490,0,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,shot,304,304,2,0,0,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,child,0,0,0,0,0,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,item,257,257,0,0,2,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,effect,1983,1983,852,0,0,0,0,0,0,0
+X1 Intro Stage (cars before Vile).bk2,X1/00,2,490,event,490,490,0,490,0,0,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,enemy,248,248,22,0,7,0,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,shot,387,387,9,0,0,0,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,child,287,287,262,0,2,0,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,item,2019,2019,1718,0,11,0,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,effect,4338,4337,1981,0,0,1,0,0,0,0
+X1 Intro Stage (falling floor area).bk2,X1/00,0,1109,event,2179,2179,0,2179,5,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,enemy,215,215,0,0,5,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,shot,183,183,2,0,0,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,child,0,0,0,0,0,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,item,39,39,0,0,1,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,effect,73,73,0,0,0,0,0,0,0,0
+X1 Intro Stage (Jamminger area).bk2,X1/00,1,350,event,431,431,0,431,0,0,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,enemy,4784,4784,903,241,3,0,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,shot,201,201,2,0,0,0,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,child,621,621,0,0,9,0,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,item,0,0,0,0,0,0,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,effect,1527,1526,658,0,0,1,0,0,0,0
+X1 Intro Stage (TAScar).bk2,X1/00,1,1171,event,1769,1584,0,1584,2,185,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,enemy,1641,1641,129,0,20,0,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,shot,1322,1322,8,0,0,0,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,child,1517,1517,156,0,59,0,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,item,336,336,13,0,5,0,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,effect,10222,10058,5763,25,4,164,0,0,0,0
+X1 Intro Stage (ultil first Bee Blade).bk2,X1/00,0,2416,event,4557,4557,0,4557,7,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,enemy,391,391,38,0,3,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,shot,439,439,2,0,0,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,child,542,542,53,0,53,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,item,57,57,13,0,1,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,effect,1016,1016,163,0,0,0,0,0,0,0
+X1 Intro Stage (ultil second Bee Blade).bk2,X1/00,0,704,event,1513,1513,0,1513,2,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,enemy,6905,6905,647,2922,0,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,shot,189,189,3,0,2,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,child,1010,1010,22,0,2,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,item,20,20,0,0,0,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,effect,3701,3701,400,0,34,0,0,0,0,0
+X1 Intro Stage (Vile).bk2,X1/00,2,3108,event,2922,2922,0,2922,0,0,0,0,0,0

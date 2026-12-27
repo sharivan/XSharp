@@ -6,6 +6,11 @@ This project aims to recreate an engine very similar to the SNES Mega Man X tril
 
 Since November 2026, this project has utilized GPT/Codex to accelerate its development, a resource that proved indispensable, particularly in analyzing the original games, such as by accurately replicating the behavior of enemies and bosses, as well as reproducing various nuances of the games' physics.
 
+The [December 27 development report](docs/development/goal-status-2026-12-27.md)
+links the [recording results](docs/parity/handoff-2026-12-27/movies.md)
+and [Codex Cloud setup](docs/development/cloud-resume.md). These guides
+are in Portuguese and distinguish partial checks from complete scene parity.
+
 The [stage/layout architecture](docs/stage-layouts.md) groups gameplay and entity-composed menus in one live stage. Menu layouts reuse scene/block/map/tile grids and update HUD entities on their own clock during gameplay pause. An [authored menu example](Examples/MenuLayouts/README.md) uses typed HUD classnames and local Source-style outputs.
 
 Current production entry points load **imported level assets without a ROM**.
