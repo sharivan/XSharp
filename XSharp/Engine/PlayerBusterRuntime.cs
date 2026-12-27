@@ -17,7 +17,8 @@ public abstract partial class BaseEngine
         OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null,
         X3HyperChargeControl.State Hyper = default, byte SaberStored = 0, byte? AppliedPalette = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] byte PendingX3ArmRequest = 0);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] byte PendingX3ArmRequest = 0,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] byte PendingX2ArmRequest = 0);
     // Optional scalar extension: no new serializable Player fields are inserted
     // into legacy save states or movie starting snapshots.
     private string CapturePlayerBusterRuntime()
@@ -32,12 +33,14 @@ public abstract partial class BaseEngine
             return null;
         var charge = Player.NativeBusterChargeState;
         var firing = Player.NativeArmFiringState;
-        if (charge == default && firing == default && !Player.NativeArmFallRemainder && Player.PendingX3ArmRequest == 0)
+        if (charge == default && firing == default && !Player.NativeArmFallRemainder &&
+            Player.PendingX3ArmRequest == 0 && Player.PendingX2ArmRequest == 0)
             return null;
         return JsonSerializer.Serialize(new BusterRuntimeState(charge.Counter, charge.Phase, charge.PaletteLevel,
             charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame,
             Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState, SaberStored: charge.SaberStored,
-            AppliedPalette: Player.AppliedChargePalette, PendingX3ArmRequest: Player.PendingX3ArmRequest));
+            AppliedPalette: Player.AppliedChargePalette, PendingX3ArmRequest: Player.PendingX3ArmRequest,
+            PendingX2ArmRequest: Player.PendingX2ArmRequest));
     }
 
     // Session inventory can include weapons from optional modules. Restore the
@@ -69,6 +72,7 @@ public abstract partial class BaseEngine
             Player?.RestoreX1BusterCharge(default);
             Player?.RestoreNativeBusterCharge(default);
             Player?.RestoreNativeArmFiring(default);
+            Player?.RestorePendingX2ArmRequest(0);
             Player?.RestorePendingX3ArmRequest(0);
             Player?.RestoreNativeArmFallRemainder(false);
             Player?.RestoreHyperCharge(default);
@@ -86,7 +90,7 @@ public abstract partial class BaseEngine
                     state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
                     state.Firing != default || state.ArmFallRemainder || state.Hyper != default || state.SaberStored!=0 ||
-                    state.PendingX3ArmRequest != 0)
+                    state.PendingX3ArmRequest != 0 || state.PendingX2ArmRequest != 0)
                     throw new InvalidDataException("X1 buster state requires its own charge representation and selected X1 controller.");
                 new X1BusterChargeControl().Restore(x1, state.AppliedPalette);
                 Player.RestoreX1BusterCharge(x1, state.AppliedPalette);
@@ -108,6 +112,10 @@ public abstract partial class BaseEngine
                 state.PendingX3ArmRequest is not (2 or 6 or 8) || state.Firing != default || state.ArmFallRemainder ||
                 state.FirstStored != 0 || state.PendingX3ArmRequest != 6 && state.SecondStored != 0))
                 throw new InvalidDataException("Invalid interrupted X3 arm request.");
+            if (state.PendingX2ArmRequest != 0 && (game != OriginalGame.X2 || !Player.UsesX2ArmInterruptions ||
+                state.PendingX2ArmRequest is not (6 or 8) || state.Firing != default || state.ArmFallRemainder ||
+                state.FirstStored != 0 || state.PendingX2ArmRequest == 6 && state.SecondStored != 0))
+                throw new InvalidDataException("Invalid interrupted X2 arm request.");
             var charge = new SnesBusterChargeControl.State(state.Counter, state.Phase, state.PaletteLevel, state.PaletteTimer,
                 state.PaletteIndex, state.FirstStored, state.SecondStored,state.SaberStored);
             // Validate the whole optional extension before mutating the live player.
@@ -120,6 +128,7 @@ public abstract partial class BaseEngine
                 throw new ArgumentException("Hyper Charge state requires the equipped X3 arm chip and selected weapon.");
             Player.RestoreNativeBusterCharge(charge, state.AppliedPalette);
             Player.RestoreNativeArmFiring(state.Firing);
+            Player.RestorePendingX2ArmRequest(state.PendingX2ArmRequest);
             Player.RestorePendingX3ArmRequest(state.PendingX3ArmRequest);
             Player.RestoreNativeArmFallRemainder(state.ArmFallRemainder);
             Player.RestoreHyperCharge(state.Hyper);

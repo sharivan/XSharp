@@ -1706,6 +1706,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         nativeChargeControl = null;
         nativeX1Charge = null;
         nativeArmFiring?.Cancel();
+        RestorePendingX2ArmRequest(0);
         RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;
@@ -4994,6 +4995,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Freezed = true;
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();
+        RestorePendingX2ArmRequest(0);
         RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;
@@ -5050,6 +5052,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();
+        RestorePendingX2ArmRequest(0);
         RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;

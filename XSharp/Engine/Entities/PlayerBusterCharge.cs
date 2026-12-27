@@ -108,9 +108,10 @@ public partial class Player
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
+        var previousArmGate = x2ArmGateBeforeDispatch ?? x3ArmGateBeforeDispatch;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
-            canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
+            (previousArmGate ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
+            canFire, HasNativeArmUpgrade, NativeArmFiring.Active || previousArmGate.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
         AdmitX2ChargeParticle(previousPhase);
         if ((restoring || recoil) && stored && result.StopSound)

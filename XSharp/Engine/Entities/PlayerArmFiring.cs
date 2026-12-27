@@ -67,6 +67,7 @@ public partial class Player
 
     private bool UpdateNativeArmFiringControl()
     {
+        DispatchX2InterruptedArm();
         DispatchX3InterruptedArm();
         if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed))
             NativeArmFallRemainder = false;
@@ -109,7 +110,7 @@ public partial class Player
         if (Physics.UseOriginalWallSlideTiming && NativeArmFiring.ChecksAirContact &&
             !Landed && !InputLocked)
         {
-            if (TryInterruptX3ArmWithKick())
+            if (TryInterruptX2ArmWithKick() || TryInterruptX3ArmWithKick())
                 return;
             Direction side = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction.NONE;
             if ((PreviousHorizontalContact & side) != 0 && GetWallJumpDir() == side)
@@ -118,6 +119,8 @@ public partial class Player
                 byte wallRequestTicks = NativeArmFiring.Snapshot.Remaining;
                 if (UsesX3ArmInterruptions)
                     QueueX3InterruptedArm();
+                else if (UsesX2ArmInterruptions)
+                    QueueX2InterruptedArm();
                 else if (!NativeArmFiring.Emitted)
                     EmitNativeArmShot(NativeArmFiring.Second, wallRequestImage);
                 NativeArmFiring.Cancel();
@@ -129,7 +132,7 @@ public partial class Player
                 // $08:C664 / $04:B900 only request $12/00. The slide
                 // script replaces the outgoing arm cell on the next tick.
                 x1RequestImage = wallRequestImage;
-                if (UsesX3ArmInterruptions)
+                if (UsesX3ArmInterruptions || UsesX2ArmInterruptions)
                     x2MovementRequestTicks = wallRequestTicks;
                 PlaySound("X Land");
                 return;

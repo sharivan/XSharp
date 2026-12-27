@@ -35,5 +35,39 @@ independently of that wall. Its stationary placement does not add a second
 solid over the map. A full muted level replay with the active receivers,
 door scripts and projectile flight remains a Windows check.
 
-The inverse case, [a new Jump during an airborne arm shot](native-arm-kick/README.md),
-has its own action and shot request timing.
+## A wall action interrupts an airborne shot
+
+[The inverse case](native-arm-kick/README.md) follows a different path.
+The first and second airborne shots test a new Jump edge at $08:AE25
+and $08:AF77. The probe can find a wall with no horizontal input or
+previous contact. Otherwise, holding toward the latched side can enter
+slide at $08:AE9A or $08:AFEC.
+
+The interrupt debits the unspent stock and requests a shot through
++$59. The next wall action consumes it, even if the shot cap or allocator
+prevents the launch. The first stock requests weapon 3 at either tier.
+The second requests weapon 29. The pose comes from the incoming wall
+action, 54 for a kick or 48 for a slide. On an unspent second shot,
+$08:BD51 calls the palette writer at $01:8011. It returns Y=0 before
+$08:BA47 stores Y XOR $40. Consequently both wall probes give negative
+horizontal kick velocity. An empty or spent stock preserves the probe.
+The optional save field `PendingX2ArmRequest` retains the one-update
+request only on a compatible X2 controller.
+
+`X2InterruptedArmTests` compares all 72 visits in the
+[direct kick fixture](native-arm-kick/native.csv). It checks position,
+velocity, orientation, stock, normalized action, the active script and
+timer, weapon and pose. In the [shaft fixture](native-arm-shaft/native.csv)
+the tests drive both stocks from held input, including the four shorter
+approaches. Position, stock, normalized action, weapon and pose agree
+over 288 visits. The twelve launch visits also match the recorded
+direction and post-motion muzzle coordinates. The earlier managed CSVs
+and comparison reports document the behavior before this change.
+
+Three one-visit differences remain in the shaft sequence. X turns left
+early on the initial jump. A direct airborne second shot with no direction
+clears horizontal speed early. At slide entry the CPU has horizontal
+speed magnitude 256 and vertical speed 512, while the host has 376 and
+384 in units of 1/256 pixel. None changes the tested launch position.
+The tests do not measure projectile flight, display timing or a complete
+stage route.
