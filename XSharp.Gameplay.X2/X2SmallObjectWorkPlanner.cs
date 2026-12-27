@@ -105,6 +105,18 @@ public static class X2SmallObjectWorkPlanner
         return 128 + 146 + AdvanceAnimation(before) + Draw(x, y, priorityFull);
     }
 
+    /// <summary>
+    /// ID $10 action $10, preset $14. Supply post-motion camera-relative
+    /// coordinates. The four indexed preset reads also cross a page here.
+    /// </summary>
+    public static int RisingDust(X2WallDustOriginalState before, int x, int y, bool priorityFull = false)
+    {
+        int work = WallDust(before, x, y, priorityFull);
+        if (before == default || (before.AnimationFlags & 128) != 0)
+            return work;
+        return work + 62 + 728; // $03:EBCF JSL and $D9AF with zero X and positive upward Y.
+    }
+
     private static int AdvanceAnimation(X2WallDustOriginalState before)
     {
         if (before.AnimationRemaining == 0)

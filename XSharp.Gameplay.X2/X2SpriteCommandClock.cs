@@ -12,7 +12,15 @@ public readonly record struct X2SpritePostMainResult(long EventScanEntry, long H
 {
     /// <summary>Arrival at $CF4E, immediately before RTS.</summary>
     public long PostMainEntry { get; init; }
+
+    /// <summary>Only present for an interval beginning at $F758.</summary>
+    public X2SpriteSmallPoolResult? SmallObjects { get; init; }
 }
+
+public readonly record struct X2SpriteSmallPoolResult(long PostSmallEntry, IReadOnlyList<X2RisingDustTiming> Effects);
+
+public readonly record struct X2RisingDustTiming(ushort Address, long HandlerEntry, long? DrawEntry,
+    long HandlerReturn, bool Submitted);
 
 public readonly record struct X2SpriteCommandResult(long Masked, long PageSelected, int PageReads,
     long CommandStarted, int CommandReads, long Restored, int NmiCount, long LastNmiEntry);
@@ -65,12 +73,33 @@ public static class X2SpriteCommandClock
         ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29 = default) =>
         Prepare(clock, memory, priorityCounts, bank29, X2SpriteHdma.Origin.PostSmall);
 
+    /// <summary>
+    /// Start at the weather handler's return to $F758. Supply the live
+    /// $0000..1FFF state including the current $E8..ED lengths, before
+    /// any later small objects run. The unique weather owner identifies
+    /// the cursor. Later slots may be inactive or rising preset $14 dust.
+    /// This read-only calculation leaves the supplied actor state alone.
+    /// </summary>
+    public static X2SpritePostMainResult PrepareAfterWeather(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> bank29 = default)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (memory.Length != X2SceneMemory.BytesPerFrame)
+            throw new ArgumentException("Expected X2 low WRAM at the weather return.", nameof(memory));
+        Span<byte> counts = stackalloc byte[6];
+        memory.Slice(0xE8, counts.Length).CopyTo(counts);
+        QueueSizes(memory[0x9E6] != 0, counts);
+        var remaining = X2SpritePreparationClock.PlanAfterWeather(memory, counts);
+        return Prepare(clock, memory, counts, bank29, X2SpriteHdma.Origin.PostWeather, remaining);
+    }
+
     private static X2SpritePostMainResult Prepare(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
-        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin)
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin,
+        X2RisingDustVisit[]? afterWeather = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         var hdma = X2SpriteHdma.FromPublished(clock, memory, origin);
-        bool afterSmall = origin == X2SpriteHdma.Origin.PostSmall;
+        bool afterSmall = origin is X2SpriteHdma.Origin.PostSmall or X2SpriteHdma.Origin.PostWeather;
         if (afterSmall)
             X2SpritePreparationClock.ValidatePostSmall(memory);
         if (memory[0x1F22] != 0 || memory[0x1F23] != 4 || Word(memory, 0x1F1F) != 0)
@@ -86,9 +115,13 @@ public static class X2SpriteCommandClock
         var preparation = new X2SpritePreparationClock(timing, hdma);
         var (postMain, events, hud, lists) = preparation.BeforeLists(
             Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
-            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall);
+            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall, afterWeather: afterWeather);
         preparation.Run(before, playerVisible, after, priorityCounts);
-        return new(events, hud, lists, Report(timing, hdma)) { PostMainEntry = postMain };
+        return new(events, hud, lists, Report(timing, hdma))
+        {
+            PostMainEntry = postMain,
+            SmallObjects = preparation.SmallObjects
+        };
 
         static ushort Word(ReadOnlySpan<byte> data, int address) =>
             BinaryPrimitives.ReadUInt16LittleEndian(data[address..]);

@@ -15,13 +15,24 @@ public static class X2CameraEventScan
         X2TriggerPlacementBuffer? placements = null) =>
         Measure(previousX, previousY, x, y, out _, bank29, stage, linkedPlacements, placements);
 
+    // One horizontal visit and ten vertical visits at most. Preserve the
+    // decision path during the single pass that may allocate live actors.
+    internal struct ColumnTiming
+    {
+        public int Misses;
+        public int Occupied;
+        public bool TrailingMiss;
+        public bool AllocatorCalled;
+    }
+
     // A populated column can execute record and allocation code even when
     // no actor is spawned. The interrupt clock needs to distinguish that
     // case from the short directory path before it charges any CPU work.
     internal static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
         out bool visitedRecords, ReadOnlySpan<byte> bank29, int stage, ReadOnlySpan<ushort> linkedPlacements,
-        X2TriggerPlacementBuffer? placements)
+        X2TriggerPlacementBuffer? placements, Span<ColumnTiming> columns = default)
     {
+        columns.Clear();
         visitedRecords = false;
         bool right = unchecked((short) (previousX - x)) < 0;
         bool horizontal = previousX >> 5 != x >> 5;
@@ -36,7 +47,9 @@ public static class X2CameraEventScan
         {
             clocks += (right ? 110 : 94) - 6 + 212;
             clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, links, bank29,
-                linkedPlacements, placements, ref visitedRecords);
+                linkedPlacements, placements, ref visitedRecords, out var visit);
+            if (!columns.IsEmpty)
+                columns[0] = visit;
         }
         if (previousY == y)
             return clocks + 236;
@@ -47,15 +60,20 @@ public static class X2CameraEventScan
         clocks += up ? 300 : 284;
         clocks += 166 + 10 * 224 - 6 + 134;
         for (int i = 0; i < 10; i++)
+        {
             clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, links, bank29,
-                linkedPlacements, placements, ref visitedRecords);
+                linkedPlacements, placements, ref visitedRecords, out var visit);
+            if (!columns.IsEmpty)
+                columns[i + 1] = visit;
+        }
         return clocks;
     }
 
     private static int Column(int x, int y, int height, ReadOnlySpan<ushort> offsets, ReadOnlySpan<ushort> links,
         ReadOnlySpan<byte> bank, ReadOnlySpan<ushort> linkedPlacements, X2TriggerPlacementBuffer? placements,
-        ref bool visitedRecords)
+        ref bool visitedRecords, out ColumnTiming visit)
     {
+        visit = default;
         // $DCF7 tests the high three bits before indexing the pointer pair.
         int column = unchecked((ushort) x) >> 5;
         if (column >= 256)
@@ -77,17 +95,29 @@ public static class X2CameraEventScan
             int row = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 1)..]);
             bool inside = unchecked((ushort) (row - y)) < height;
             if (!matched && !inside)
+            {
+                visit.Misses++;
                 clocks += 326;
+            }
             else
             {
                 if (!inside)
+                {
+                    visit.TrailingMiss = true;
                     return clocks + 328; // $DDAE exits after the matched run.
+                }
                 clocks += matched ? 346 : 54 + 154 - 72;
                 matched = true;
                 if (linkedPlacements.Contains((ushort) address) || placements?.Owns((ushort) address) == true)
+                {
+                    visit.Occupied++;
                     clocks += 94; // $DD34..DD39 skips the occupied placement.
+                }
                 else if (placements != null)
+                {
+                    visit.AllocatorCalled = true;
                     clocks += placements.Allocate(bank, pos, (ushort) address);
+                }
                 else
                     throw new NotSupportedException("An X2 event in the search band needs live allocation state.");
             }

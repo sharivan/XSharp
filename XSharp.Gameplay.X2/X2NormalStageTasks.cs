@@ -320,8 +320,8 @@ public sealed partial class X2NormalStageTasks
             }
         }
         int active = small.Length + VisitEffects(handlers[small.Length..], sprites, ref spriteCount, out int sparkCount);
-        // $E9 holds the shot, pickups and dash dust. $EA holds sparks
-        // and wall effects. The reviewed enemy records use $EB.
+        // $E9 holds the shot, pickups, dash dust and rising particles.
+        // $EA holds sparks and wall effects. Reviewed enemies use $EB.
         var result = Gameplay.CompleteDisplay(image, stage, handlers[..active], triggers, life, maximumLife,
             visible, sprites[..spriteCount], afterPlayer[..afterCount], previousResident, commandResident,
             requireNewObjectList: needsReplacement, placements: placements, permanentItemLinks: pickupLinks,

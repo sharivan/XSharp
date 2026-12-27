@@ -41,19 +41,27 @@ public sealed partial class X2NormalStageTasks
         int slot = (address - 0x1818) / 32;
         bool dust = memory[address + 10] == 0x31;
         bool wall = memory[address + 10] == 0x10;
+        bool rising = wall && memory[address + 2] == 0x10;
         byte sheet = dust || wall ? (byte) 0x17 : (byte) 0x60;
-        if (memory[address + 22] != sheet || memory[address + 18] != (dust ? 0 : 2) ||
-            (dust && Word(memory, address + 30) != 16))
+        if (!rising && (memory[address + 22] != sheet || memory[address + 18] != (dust ? 0 : 2) ||
+            (dust && Word(memory, address + 30) != 16)))
             throw new NotSupportedException("Unexpected X2 small effect variant.");
         var effect = new DashEffect
         {
             Id = memory[address + 10],
             X = Word(memory, address + 5),
             YRaw = (Word(memory, address + 8) << 8) | fractionsY[slot],
-            VelocityY = unchecked((short) Word(memory, address + 28)),
+            // Stationary wall effects ignore any stale velocity left in the slot.
+            VelocityY = dust || rising ? unchecked((short) Word(memory, address + 28)) : (short) 0,
             Flags11 = memory[address + 17],
             Visible = memory[address + 14] != 0
         };
+        if (rising)
+        {
+            X2RisingDust.Import(memory.Slice(address, 32), effect.Animation);
+            effects[slot] = effect;
+            return;
+        }
         // $EACB zeroes the subtype on both wall effects. Recover it
         // from the live script and let Restore validate the entry.
         ushort script = Word(memory, address + 20);
@@ -117,24 +125,39 @@ public sealed partial class X2NormalStageTasks
             var task = effects[slot];
             if (task == null) continue;
             bool dust = task.Id == 0x31;
-            var before = task.Initial ? default : task.State;
-            bool retire = !task.Initial && (task.Animation.Marker || (task.Id == 0x0B && !dashing));
-            if (!task.Initial && !retire)
+            bool rising = task.Id == 0x10 && task.VelocityY == X2RisingDust.Velocity;
+            bool firstList = dust || rising;
+            bool full = firstList ? count == 32 : sparkCount == 32;
+            bool retire;
+            if (rising)
             {
-                task.Animation.Advance();
-                if (dust)
-                {
-                    task.VelocityY = unchecked((short) (task.VelocityY + 16));
-                    task.YRaw = (task.YRaw - task.VelocityY) & 0xFFFFFF;
-                }
+                var visit = X2RisingDust.Visit(task.Animation, task.Initial, task.X, task.YRaw,
+                    Gameplay.CameraX, Gameplay.CameraY, full);
+                handlers[visited++] = visit.IntrinsicMasterCycles;
+                task.YRaw = visit.YRaw;
+                task.Visible = visit.Visible;
+                retire = visit.Path == X2RisingDustPath.Retire;
             }
+            else
+            {
+                var before = task.Initial ? default : task.State;
+                retire = !task.Initial && (task.Animation.Marker || (task.Id == 0x0B && !dashing));
+                if (!task.Initial && !retire)
+                {
+                    task.Animation.Advance();
+                    if (dust)
+                    {
+                        task.VelocityY = unchecked((short) (task.VelocityY + 16));
+                        task.YRaw = (task.YRaw - task.VelocityY) & 0xFFFFFF;
+                    }
+                }
 
-            ushort y = (ushort) (task.YRaw >> 8);
-            int dx = task.X - Gameplay.CameraX, dy = y - Gameplay.CameraY;
-            bool full = dust ? count == 32 : sparkCount == 32;
-            handlers[visited++] = dust ? X2SmallObjectWorkPlanner.DashDust(before, dx, dy, full)
-                : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallDust(before, dx, dy, full)
-                : X2SmallObjectWorkPlanner.DashSpark(before, dx, dy, dashing, full);
+                int dx = task.X - Gameplay.CameraX, dy = (task.YRaw >> 8) - Gameplay.CameraY;
+                handlers[visited++] = dust ? X2SmallObjectWorkPlanner.DashDust(before, dx, dy, full)
+                    : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallDust(before, dx, dy, full)
+                    : X2SmallObjectWorkPlanner.DashSpark(before, dx, dy, dashing, full);
+                task.Visible = !task.Initial && unchecked((ushort) (dx + 32)) < 320 && unchecked((ushort) (dy + 16)) < 256;
+            }
             if (retire)
             {
                 effects[slot] = null;
@@ -143,12 +166,11 @@ public sealed partial class X2NormalStageTasks
                 continue;
             }
 
-            task.Visible = !task.Initial && unchecked((ushort) (dx + 32)) < 320 && unchecked((ushort) (dy + 16)) < 256;
             task.Initial = false;
             if (!task.Visible || full) continue;
             var record = new X2Cx4SpriteRecord(task.Animation.Sheet, (byte) (task.Animation.Frame & 127),
-                (byte) (task.Flags11 & 0xC0), y);
-            if (dust)
+                (byte) (task.Flags11 & 0xC0), (ushort) (task.YRaw >> 8));
+            if (firstList)
                 priority[count++] = record;
             else
                 sparks[sparkCount++] = record;
