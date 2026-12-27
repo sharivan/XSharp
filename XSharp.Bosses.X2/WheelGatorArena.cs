@@ -95,7 +95,9 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
 
         // $03:C0E1 writes 40 pixels ahead of the center, not at the collision probe.
         int x = body.X + (body.FacingRight ? 40 : -40);
-        Vector position = new(x, body.Y);
+        // Use the same world-to-layout conversion as the wall probe. On
+        // the last pixel of a row a raw world Y addresses the next cell.
+        Vector position = new Vector(x, body.Y) + Consts.WORLD_OFFSET;
         var layout = Engine.World.ForegroundLayout;
         var current = layout.GetMapFrom(position);
         if (current == null) return;

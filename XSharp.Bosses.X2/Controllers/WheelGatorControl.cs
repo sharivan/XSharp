@@ -61,6 +61,7 @@ public sealed class WheelGatorControl
     public struct Result
     {
         public Signal Signals { get; internal set; }
+        public bool OrdinaryHit { get; internal set; }
         public Child? Spawn { get; internal set; }
         public int? PlayerX { get; internal set; }
         public int? PlayerY { get; internal set; }
@@ -92,6 +93,11 @@ public sealed class WheelGatorControl
 
     private bool belowSurface;
     private byte caughtWeapon;
+
+    // $03:BED8 discards the hit status. Only the later $03:B806 result
+    // can set the hurt timer and start recoil. Keep terminal hits on
+    // the common defeat path so an empty health bar cannot trap the room.
+    internal void ApplyMouthDamage(int remaining) => Health = remaining;
 
     // 2F:BFD8 selector 0 has two one-tick throw flags. Its ending loop
     // resumes at tick 85. Only marker clocks are needed for decisions.
@@ -182,6 +188,7 @@ public sealed class WheelGatorControl
         var resolved = input.Sensors == null ? input.ResolvedHit : input.Sensors.ResolveContacts(submerged);
         if (!submerged && input.PlayerAlive && resolved is { Damage: > 0 } hit)
         {
+            result.OrdinaryHit = true;
             Health = System.Math.Max(0, Health - hit.Damage);
             if (Health == 0)
             {

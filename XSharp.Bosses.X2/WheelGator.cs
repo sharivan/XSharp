@@ -24,6 +24,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     private EntityReference<WheelGatorArena>? arena;
     private Body.Hit? pendingHit;
     private Keys previous;
+    [XSharp.Serialization.NotSerializable] private bool intercepting;
 
     public Body Control { get; private set; } = new();
     public WheelGatorArena? Surface => arena?.Target;
@@ -121,11 +122,12 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         var input = new Body.Input(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), player.Origin.Y.Floor(),
             RoomReady: true, PreviouslyCleared: cleared, PlayerOnWall: player.BlockedLeft || player.BlockedRight,
             PlayerAlive: player.Alive && !player.Dying, Buttons: EscapeButtons(pressed),
-            ForceGuard: before == Phase.Decide && player.Landed && Engine.Entities.OfType<Weapon>().Any(w =>
+            // $03:B88E reads the outgoing weapon count and +$2F. Wall slides
+            // and the first unsupported walking step still have zero there.
+            ForceGuard: before == Phase.Decide && !player.AirborneForEnemyReaction && Engine.Entities.OfType<Weapon>().Any(w =>
                 w.Shooter == player && (w.Alive || w.Spawning) && !w.MarkedToRemove && w.BlocksWeaponSwitch),
             DrillBlocked: before == Phase.Drill && WheelGatorShot.DrillBusy(this),
             Frame: (byte)Engine.FrameCounter, Sensors: this);
-        int hp = Control.Health;
         var result = Control.Advance(Surface?.Prepare(Control, input) ?? input, Draw);
         bool Has(Signal signal) => (result.Signals & signal) != 0;
         if (Has(Signal.StageClear))
@@ -147,7 +149,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         if (Health != Control.Health) InitializeHealth(Control.Health);
         if (Control.Current == Phase.Fill) HealthHUD.Visible = true;
         if (Has(Signal.FillHealth)) PlayCue(0x15);
-        if (hp > Control.Health) PlayCue(0x21);
+        if (result.OrdinaryHit) PlayCue(0x21);
         if (before == Phase.Fill && Has(Signal.ReleasePlayer))
         {
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
@@ -231,20 +233,25 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
 
     byte? Body.ISensors.Intercept()
     {
-        foreach (var shot in Engine.Entities.OfType<Weapon>())
+        // $03:BEB1..BED8 scans the mouth after turning, before SyncPosition.
+        var shot = SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true,
+            overlaps: w => w.Damage > 0 && Contact.CanIntercept(Control, w.Hitbox));
+        if (shot == null) return null;
+        byte column = Column(shot);
+        if (column == byte.MaxValue)
         {
-            if (shot.Shooter != Engine.Player || !shot.Alive || shot.MarkedToRemove || shot.Damage <= 0 ||
-                !Contact.CanIntercept(Control, shot.Hitbox)) continue;
-            byte column = Column(shot);
-            if (Contact.Response(5, column) == Contact.Reflect)
-            {
-                shot.ReflectionSoundGame = SoundGame;
-                shot.Reflect();
-            }
-            else shot.Kill();
+            shot.Kill();
             return column;
         }
-        return null;
+        // $03:BED8 calls the shared receiver with row five. Even zero
+        // damage writes the weapon's impact state. Its own dispatcher
+        // still owns the shot and releases the slot on a later visit.
+        SyncPosition();
+        intercepting = true;
+        try { shot.Hit(this); }
+        finally { intercepting = false; }
+        if (column != 0x0F) shot.Damage = 0; // $08:DB21 exempts Giga Crush.
+        return column;
     }
 
     Body.Hit? Body.ISensors.ResolveContacts(bool submerged)
@@ -258,7 +265,9 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
             if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
         }
         HitResponse = submerged ? HitResponse.IGNORE : HitResponse.ACCEPT;
-        if (!submerged && pendingHit == null && !player.Dying) CheckOriginalWeapons();
+        // $03:B806 is a separate receiver pass, including on a swallow.
+        if (!submerged && pendingHit == null && !player.Dying)
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         var hit = pendingHit;
         pendingHit = null;
         return hit;
@@ -273,7 +282,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     private byte? Response(Sprite attacker)
     {
         byte column = Column(attacker);
-        return column < Contact.ColumnCount ? Contact.Response(Control.ResistanceRow, column) :
+        return column < Contact.ColumnCount ? Contact.Response(intercepting ? 5 : Control.ResistanceRow, column) :
             Control.Flash > 0 ? (byte)0 : null;
     }
 
@@ -301,7 +310,9 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (damage > 0)
+        if (intercepting && Health > 0)
+            Control.ApplyMouthDamage(Health.Floor());
+        else if (damage > 0)
             pendingHit = new(Column(attacker), (byte)(Control.Health - Health.Floor()), X2HitFacesRight(attacker));
     }
 
