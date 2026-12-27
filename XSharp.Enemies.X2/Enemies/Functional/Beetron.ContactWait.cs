@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
@@ -40,60 +41,97 @@ public sealed partial class Beetron
 
     private void AdvanceContactWait()
     {
-        // $07:D170 reads both resolved player side bits and the material
-        // byte. $33 and $3E share a collision flag in the managed engine.
+        // $07:D112 attempts one allocation per dispatch. A full pool leaves
+        // the first link and the allocation index intact for the next visit.
+        if (secondCompanion is null)
+        {
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+            if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<X2BeetronCompanion>(out var child)) return;
+            var partner = child.Target;
+            if (!pool.TryReserveUntilDeath(partner, out var slot))
+                throw new InvalidOperationException("The checked Beetron partner slot became unavailable.");
+            bool second = firstCompanion is not null;
+            partner.Restore(this, second, false, second ? 2 : 16, slot.Address);
+            partner.Origin = slot.ApplyFractions(PixelOrigin);
+            partner.Spawn();
+            if (second) secondCompanion = child;
+            else firstCompanion = child;
+            return;
+        }
+
+        // $07:D170 reads both resolved player side bits and the material.
         if (Engine.Player is not { Alive: true, MarkedToRemove: false } player ||
             !player.ResolvedWallContactWith(CollisionData.LAVA))
             return;
 
-        // $07:D17F. Position the body and release the two links. The
-        // existing standalone flight controller starts on the next visit.
+        // $07:D17F. Position the body and start tracking on the next visit.
         WaitingForContact = false;
         Origin = (Origin.X, Engine.Camera.EventScroll.Y.Floor() - 32 + (Origin.Y - Origin.Y.Floor()));
         Velocity = Vector.NULL_VECTOR;
         Visible = Animating = CheckTouchingEntities = true;
-        CheckCollisionWithWorld = KillOnOffscreen = true;
+        CheckCollisionWithWorld = true;
         Invincible = false;
         ContactDamage = SimulationProfile.Damage;
     }
 
+    private void ReleaseSecondLink()
+    {
+        secondCompanion?.Target?.Kill();
+        secondCompanion = null;
+    }
+
+    private void ReleaseLinks()
+    {
+        firstCompanion?.Target?.Kill();
+        firstCompanion = null;
+        ReleaseSecondLink();
+    }
+
     protected override void OnDeath()
     {
-        if (firstCompanion is not null || secondCompanion is not null)
-        {
-            firstCompanion?.Target?.Kill();
-            secondCompanion?.Target?.Kill();
-            firstCompanion = secondCompanion = null;
-            WaitingForContact = false;
-            KillOnOffscreen = true;
-        }
+        ReleaseLinks();
+        WaitingForContact = false;
+        ClearDeckContact();
         base.OnDeath();
     }
 }
 
-/// <summary>Type-1 partner of a Beetron imported during its two-link contact wait.</summary>
-public sealed class X2BeetronCompanion : Entity
+/// <summary>Type-1 partner of Beetron with an independent small-slot clock.</summary>
+public sealed partial class X2BeetronCompanion : Entity
 {
     private EntityReference<Beetron>? owner;
     private bool alternating;
     private bool secondCell;
+    [NamedSnapshotOnly] private ushort allocatedSlot;
 
-    internal ushort Slot => CameraEventSlotAddress;
+    internal ushort Slot => CameraEventSlotAddress != 0 ? CameraEventSlotAddress : allocatedSlot;
     internal bool Tracking { get; private set; }
     internal int Remaining { get; private set; }
     internal int IdleCell => alternating ? secondCell ? 21 : 20 : 12;
 
+    public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
-    public override int ControllerPriority => 200 + (Slot - 0x1818) / 32;
+    public override int ControllerPriority => 200 + (Slot == 0 ? 0 : (Slot - 0x1818) / 32);
     protected override bool ContactsEnabledByDefault => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
-    internal void Restore(Beetron body, bool alternate, bool second, int remaining)
+    internal void Restore(Beetron body, bool alternate, bool second, int remaining, ushort allocated = 0)
     {
+        allocatedSlot = allocated;
         owner = Engine.Entities.GetReferenceTo(body);
         alternating = alternate;
         secondCell = second;
         Remaining = remaining;
+    }
+
+    partial void SetupCompanionArt();
+    partial void AdvanceCompanionArt();
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        SetupCompanionArt();
     }
 
     protected override void OnThink()
@@ -111,12 +149,13 @@ public sealed class X2BeetronCompanion : Entity
                 Remaining = alternating ? 2 : 16;
                 if (alternating) secondCell = !secondCell;
             }
+            AdvanceCompanionArt();
             return;
         }
 
         // $07:D1A0..D1AC and $07:D5E0 synchronize integer coordinates.
-        // Only the pre-contact animation is currently decoded.
         Tracking = true;
         Origin = body.PixelOrigin + (Origin - PixelOrigin);
+        AdvanceCompanionArt();
     }
 }

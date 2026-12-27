@@ -1,26 +1,30 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Standalone flight and terrain-impact controller for Beetron.
-/// The original stage encounter's linked actors and scripted phase changes are separate.</summary>
+/// <summary>X2 $07:D0B6. Beetron carries X, charges and reacts to the struck terrain.</summary>
 public sealed partial class Beetron : ContentEnemy
 {
     private enum FlightPhase
     {
-        Align, Windup, Charge, Recover, Rebound
+        Align, Windup, Charge, Recover, Rebound,
+        Lift, Adjust, WallImpact, FallStart, Falling, Retire
     }
 
     private const int WindupUpdates = 12;
     private const int ChargeUpdates = 120;
-    private const int TimeoutRecoveryUpdates = 32;
+    private const int FallUpdates = 180;
     private static readonly FixedSingle ChargeAcceleration = FixedSingle.FromSubpixels(0x18);
     private static readonly FixedSingle MaximumChargeSpeed = 4;
     private static readonly FixedSingle AlignmentAcceleration = FixedSingle.FromSubpixels(8);
+    private static readonly FixedSingle FallAcceleration = FixedSingle.FromSubpixels(0x20);
 
     public static EnemyDefinition Data
     {
@@ -35,11 +39,15 @@ public sealed partial class Beetron : ContentEnemy
     private FlightPhase flightPhase;
     private int phaseUpdatesRemaining;
     private int controllerAge;
+    [NamedSnapshotOnly] private Vector spawnPoint;
+    [NamedSnapshotOnly] private FixedSingle fallSpeed;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<X2BeetronCompanion>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
     }
 
     protected override void OnSpawn()
@@ -48,13 +56,17 @@ public sealed partial class Beetron : ContentEnemy
         controllerAge = 0;
         flightPhase = FlightPhase.Align;
         phaseUpdatesRemaining = 0;
+        spawnPoint = PixelOrigin;
+        fallSpeed = 0;
+        ClearDeckContact();
+        if (SpawnOnNear && SpawnOnCameraColumn && Engine.CurrentGame == OriginalGame.X2)
+            WaitingForContact = true;
         if (WaitingForContact)
         {
             BeginContactWait();
             return;
         }
         CheckCollisionWithWorld = true;
-        // Terrain triggers the crash. Player/other actors use the ordinary contact damage path.
         CheckCollisionWithSolidSprites = false;
     }
 
@@ -67,10 +79,39 @@ public sealed partial class Beetron : ContentEnemy
         }
         controllerAge++;
         Direction = Direction.RIGHT;
+        ClearDeckContact();
+        if (flightPhase == FlightPhase.Retire)
+        {
+            Kill();
+            return;
+        }
+        if (flightPhase is not (FlightPhase.FallStart or FlightPhase.Falling))
+        {
+            // $07:D1B8..D20D checks the camera window for flight and the
+            // original spawn window for the aftermath before contact.
+            if (SpawnOnNear && Engine.CurrentGame == OriginalGame.X2 && OutsideEncounter())
+            {
+                Velocity = Vector.NULL_VECTOR;
+                flightPhase = FlightPhase.Retire;
+                return;
+            }
+            ResolveDeckContact();
+        }
         switch (flightPhase)
         {
             case FlightPhase.Align:
-                AlignWithPlayer();
+                if (deckContact != Direction.NONE)
+                {
+                    // $07:D21E. The first contact cancels vertical motion.
+                    flightPhase = FlightPhase.Lift;
+                    Velocity = Vector.NULL_VECTOR;
+                }
+                else
+                    AlignWithPlayer();
+                break;
+            case FlightPhase.Lift:
+            case FlightPhase.Adjust:
+                AdvanceLift();
                 break;
             case FlightPhase.Windup:
                 if (--phaseUpdatesRemaining == 0)
@@ -82,14 +123,16 @@ public sealed partial class Beetron : ContentEnemy
             case FlightPhase.Charge:
                 if (--phaseUpdatesRemaining == 0)
                 {
-                    flightPhase = FlightPhase.Recover;
-                    phaseUpdatesRemaining = TimeoutRecoveryUpdates;
+                    // $07:D375 skips this sweep. Keep VX for $07:D558.
+                    flightPhase = FlightPhase.FallStart;
+                    fallSpeed = Velocity.X;
                     Velocity = Vector.NULL_VECTOR;
                 }
                 else
                     Velocity = (Velocity.X + ChargeAcceleration, 0);
                 break;
             case FlightPhase.Recover:
+                // Older named snapshots can still resume this phase.
                 if (--phaseUpdatesRemaining == 0)
                     flightPhase = FlightPhase.Align;
                 Velocity = Vector.NULL_VECTOR;
@@ -104,12 +147,38 @@ public sealed partial class Beetron : ContentEnemy
                     Velocity = Vector.NULL_VECTOR;
                 }
                 break;
+            case FlightPhase.WallImpact:
+                OpenWall();
+                flightPhase = FlightPhase.Retire;
+                break;
+            case FlightPhase.FallStart:
+                // $07:D532 releases just the second link. The first gravity
+                // and timer step is on the next visit.
+                ReleaseSecondLink();
+                phaseUpdatesRemaining = FallUpdates;
+                flightPhase = FlightPhase.Falling;
+                return;
+            case FlightPhase.Falling:
+                Velocity = (fallSpeed, Velocity.Y + FallAcceleration);
+                break;
         }
 
         string animation = flightPhase is FlightPhase.Windup or FlightPhase.Charge ? "Attack"
             : Velocity == Vector.NULL_VECTOR ? "Idle" : "Move";
         if (CurrentAnimationName != animation)
             CurrentAnimationName = animation;
+    }
+
+    private bool OutsideEncounter()
+    {
+        if (flightPhase == FlightPhase.WallImpact)
+        {
+            Vector fromSpawn = PixelOrigin - spawnPoint;
+            return fromSpawn.X.Abs >= 768 || fromSpawn.Y.Abs >= 768;
+        }
+        Vector relative = PixelOrigin - Engine.Camera.EventScroll.RoundToFloor();
+        return relative.X < -64 || relative.X >= Engine.Camera.Width + 64 ||
+               relative.Y < -512 || relative.Y >= 768;
     }
 
     private void AlignWithPlayer()
@@ -122,7 +191,7 @@ public sealed partial class Beetron : ContentEnemy
 
         // $07:D239 compares the integer parts of the two positions separately.
         Vector offset = player.PixelOrigin - PixelOrigin;
-        if (offset.X.Abs > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range)
+        if (!SpawnOnNear && (offset.X.Abs > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range))
         {
             Velocity = Vector.NULL_VECTOR;
             return;
@@ -142,11 +211,49 @@ public sealed partial class Beetron : ContentEnemy
 
     protected override void DoPhysics()
     {
-        if (WaitingForContact) return;
+        if (WaitingForContact || flightPhase is FlightPhase.Retire or FlightPhase.FallStart) return;
+        if (flightPhase == FlightPhase.Falling && phaseUpdatesRemaining == FallUpdates && Velocity == Vector.NULL_VECTOR)
+            return;
+        Vector before = PixelOrigin;
         FixedSingle sweepSpeed = Velocity.X;
         base.DoPhysics();
         if (MarkedToRemove)
             return;
+        CarryRider(PixelOrigin - before);
+
+        if (flightPhase == FlightPhase.Falling)
+        {
+            // $07:D567 applies the cap after integration, then clears the
+            // components blocked by the contact bits and ticks the timer.
+            if (BlockedLeft || BlockedRight) fallSpeed = 0;
+            Velocity = (fallSpeed, Landed ? 0 : Velocity.Y > 6 ? 6 : Velocity.Y);
+            if (--phaseUpdatesRemaining == 0)
+            {
+                // $07:D5C5..D5D5. Release the last partner before the
+                // independent row-zero pickup roll, including misses.
+                ReleaseLinks();
+                int kind = X2RowZeroDrop.Select((byte)Engine.RNG.NextValue());
+                if (kind == 1)
+                    Item.DropX2Health(Engine, PixelOrigin, large: false);
+                else
+                    X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, kind);
+                Kill();
+            }
+            return;
+        }
+
+        if (flightPhase is FlightPhase.Lift or FlightPhase.Adjust)
+        {
+            if (BlockedUp || Landed)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                liftSpeed = 0;
+            }
+            else if (flightPhase == FlightPhase.Lift && Velocity.Y < -1.5)
+                Velocity = (0, -1.5);
+            if (deckContact == Direction.NONE) flightPhase = FlightPhase.Align;
+            return;
+        }
 
         if (flightPhase == FlightPhase.Align)
         {
@@ -165,9 +272,10 @@ public sealed partial class Beetron : ContentEnemy
         // $07:D3BA negates the full incoming velocity on an ordinary wall.
         if (BlockedRight)
         {
+            PlayNativeSound(0x22, "Beetron terrain impact");
+            if (TryHitWall()) return;
             flightPhase = FlightPhase.Rebound;
             Velocity = (-sweepSpeed, 0);
-            PlayNativeSound(0x22, "Beetron terrain impact");
         }
         else if (sweepSpeed > MaximumChargeSpeed)
             Velocity = (MaximumChargeSpeed, 0);

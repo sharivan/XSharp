@@ -120,6 +120,11 @@ public abstract class CollisionChecker
 
                     break;
 
+                // X2 uses material $33 for Beetron's breakable wall. Keep the
+                // original placement byte for the encounter's side probes.
+                case CollisionData.LAVA when Engine?.CurrentGame == XSharp.Engine.Content.OriginalGame.X2:
+                    goto default;
+
                 case CollisionData.NON_LETHAL_SPIKE:
                 case CollisionData.LAVA:
                     if (!ignore.IsNonLethalSpike() || ignore.IsUnclimbable())
