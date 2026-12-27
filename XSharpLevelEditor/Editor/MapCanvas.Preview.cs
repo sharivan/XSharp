@@ -135,6 +135,7 @@ internal sealed partial class MapCanvas
         if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
         else { Zoom = 2; Offset = new(24, 24); }
         Selection = Rectangle.Empty;
+        ReprojectPointer();
         ActiveToolChanged?.Invoke();
         Invalidate();
     }
@@ -142,6 +143,8 @@ internal sealed partial class MapCanvas
     {
         if (Tool == MapTool.Entity) Tool = MapTool.Select;
         outputIndex = null;
+        pointerScreen = null;
+        PositionChanged?.Invoke(Point.Empty);
         movablePaste = null; layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
     }
     private void MovePreview(Point world)

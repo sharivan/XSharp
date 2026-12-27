@@ -25,8 +25,14 @@ internal sealed partial class MapCanvas
         }
     }
 
-    internal bool TileSelectionTool => ActiveTool == MapTool.Move ||
-        ActiveTool == MapTool.Select && SelectionTarget == SelectionTarget.Tiles;
+    // Keep the editing target of Delete and Ctrl+D while Space temporarily pans.
+    internal bool TileSelectionTool => temporaryMove || movingTiles || selectedTool == MapTool.Move ||
+        selectedTool == MapTool.Select && SelectionTarget == SelectionTarget.Tiles;
+
+    // Standalone previews need no tile layer. A detached layer in the editor,
+    // however, is no longer a valid foreground view.
+    internal bool CanSelectEntities => ShowEntities && !IsBackground && !TileSelectionTool &&
+        Document is { } document && (Layer == null || document.Project.Layers.Contains(Layer));
 
     // A removed layer can still be the active tree node until the queued UI refresh.
     // Validate the actual object before any command resolves a target by name.

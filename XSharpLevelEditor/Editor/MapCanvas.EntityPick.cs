@@ -29,7 +29,7 @@ internal sealed partial class MapCanvas
     {
         if (key is not (Keys.PageDown or Keys.PageUp) || lastEntityPick is not { } pick ||
             pick.Result != SelectedEntity || Document == null || ActiveTool != MapTool.Select ||
-            SelectionTarget == SelectionTarget.Tiles || IsBackground || !ShowEntities || Capture || drawing)
+            !CanSelectEntities || Capture || drawing)
             return false;
 
         // The drawing order is back to front. PgDn follows the same order as a click.
@@ -81,7 +81,7 @@ internal sealed partial class MapCanvas
     {
         var previous = lastEntityPick;
         ResetEntityPick();
-        if (Document == null || IsBackground || !ShowEntities) return null;
+        if (Document == null || !CanSelectEntities) return null;
 
         // Flooring world coordinates can shift a fractional hit edge by almost 16 screen pixels.
         var world = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
@@ -130,7 +130,7 @@ internal sealed partial class MapCanvas
     {
         ResetEntityPick();
         if (pick == null || e.Button != MouseButtons.Left || ModifierKeys != Keys.None ||
-            ActiveTool != MapTool.Select || IsBackground || !ShowEntities || !SamePickPoint(screenStart, e.Location))
+            ActiveTool != MapTool.Select || !CanSelectEntities || !SamePickPoint(screenStart, e.Location))
             return;
         if (SelectedEntity != pick.Order[pick.Pressed] ||
             Document?.Project.Entities.Any(entity => entity.Id == pick.Result) != true)

@@ -521,6 +521,7 @@ public partial class LevelEditorForm : Form
     }
     private void DuplicateEntity()
     {
+        if (canvas.TileSelectionTool) return;
         if (SettingsMode && settingsSelection.Kind == "checkpoint")
         {
             AddCheckpoint(true);
@@ -528,7 +529,7 @@ public partial class LevelEditorForm : Form
         }
         if (SettingsMode && settingsSelection.Kind == "metadata")
             return;
-        if (Selected is not { } source || document == null)
+        if (!canvas.CanSelectEntities || Selected is not { } source || document == null)
             return;
         var clone = LevelProject.Clone(source);
         clone.Id = Guid.NewGuid();
@@ -536,6 +537,7 @@ public partial class LevelEditorForm : Form
         foreach (var o in clone.Outputs)
             o.Id = Guid.NewGuid();
         document.AddEntity(clone);
+        canvas.ClearTileSelection();
         SelectEntity(clone.Id);
     }
     private void DeleteSelection()
@@ -554,6 +556,7 @@ public partial class LevelEditorForm : Form
             return;
         if (Selected is { } entity && document != null)
         {
+            if (!canvas.CanSelectEntities) return;
             document.RemoveEntity(entity.Id);
             SelectEntity(null);
         }

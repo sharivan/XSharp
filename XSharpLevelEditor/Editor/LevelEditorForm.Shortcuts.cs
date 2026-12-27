@@ -25,6 +25,9 @@ public partial class LevelEditorForm
             _ => null
         };
         if (action == null) return false;
+        // An empty undo/redo stack raises no document change to cancel a drag.
+        if (keys == (Keys.Control | Keys.Z) || keys == (Keys.Control | Keys.Y))
+            canvas.CancelPendingSelectionGesture();
         Safe(action); return true;
     }
     private void OutputKeyDown(object? sender, KeyEventArgs e)

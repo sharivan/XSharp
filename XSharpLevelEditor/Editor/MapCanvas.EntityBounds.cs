@@ -32,7 +32,7 @@ internal sealed partial class MapCanvas
     }
     private bool BeginBoundsResize(Point screen)
     {
-        if (ActiveTool != MapTool.Select || IsBackground || !ShowEntities || SelectedBounds is not { } bounds) return false;
+        if (ActiveTool != MapTool.Select || !CanSelectEntities || SelectedBounds is not { } bounds) return false;
         resizeHandle = BoundsHandle(screen, bounds.Region); if (resizeHandle == 0) return false;
         resizeBounds = bounds; resizedRegion = bounds.Region; resizeStart = screen; Capture = true; Invalidate(); return true;
     }
@@ -52,7 +52,7 @@ internal sealed partial class MapCanvas
     private void UpdateBoundsCursor(Point screen)
     {
         if (ActiveTool != MapTool.Select) return;
-        int handle = !IsBackground && ShowEntities && SelectedBounds is { } bounds ? BoundsHandle(screen, bounds.Region) : 0;
+        int handle = CanSelectEntities && SelectedBounds is { } bounds ? BoundsHandle(screen, bounds.Region) : 0;
         Cursor = handle switch { 5 or 10 => Cursors.SizeNWSE, 6 or 9 => Cursors.SizeNESW, 1 or 2 => Cursors.SizeWE, 4 or 8 => Cursors.SizeNS, _ => Cursors.Default };
     }
     private bool EndBoundsResize()
@@ -64,7 +64,7 @@ internal sealed partial class MapCanvas
     }
     private void DrawEntityBounds(ViewportGraphics graphics)
     {
-        if (ActiveTool != MapTool.Select || IsBackground || !ShowEntities || SelectedBounds is not { } bounds) return;
+        if (ActiveTool != MapTool.Select || !CanSelectEntities || SelectedBounds is not { } bounds) return;
         var region = resizeBounds == null ? DragPreview(SelectedEntity!.Value, bounds.Region) : resizedRegion;
         using var pen = new Pen(Color.Orange, 1.5f / Zoom); var r = Rect(region);
         graphics.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
