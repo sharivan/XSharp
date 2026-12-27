@@ -5061,9 +5061,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return;
         }
 
-        // The X2 room signals after this update's player pass. Rematches
-        // use OnRematchDefeated and never request the victory action.
-        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 8 &&
+        // The X2 room signals after this update's player pass. The three
+        // fortress fights also post the 480-tick request. The teleporter
+        // rematches use OnRematchDefeated and never request it.
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 11 &&
             Boss is { UsesX2Defeat: true } && killer.Physics is MegaManX2PhysicsProfile)
             killer.BeginX2Victory();
         else if (IsX3VictoryRoom(killer))

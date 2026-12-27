@@ -73,12 +73,15 @@ public sealed partial class LadderGapPhysicsTests
     // X2 USA $00:990B, $08:95DC and $08:B0C2 are separate visits.
     // The native midpoint uses integer X relative to the left edge.
     [Theory]
-    [InlineData(-1, Direction.RIGHT, 376)]
-    [InlineData(0, Direction.LEFT, -376)]
-    [InlineData(1, Direction.LEFT, -376)]
-    public void X2RoomSignalAndVictoryRequestPrecedeTheGroundedSetup(int dx, Direction facing, int speed)
+    [InlineData(6, -1, Direction.RIGHT, 376)]
+    [InlineData(6, 0, Direction.LEFT, -376)]
+    [InlineData(6, 1, Direction.LEFT, -376)]
+    [InlineData(9, -1, Direction.RIGHT, 376)]
+    [InlineData(10, 0, Direction.LEFT, -376)]
+    [InlineData(11, 1, Direction.LEFT, -376)]
+    public void X2RoomSignalAndVictoryRequestPrecedeTheGroundedSetup(ushort stage, int dx, Direction facing, int speed)
     {
-        var (player, boss) = PrepareX2VictoryRoom(6);
+        var (player, boss) = PrepareX2VictoryRoom(stage);
         player.Origin = (engine.Camera.Left.Floor() + 128 + dx + FixedSingle.FromSubpixels(255), player.Origin.Y);
         var origin = player.Origin;
         var incoming = facing == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
