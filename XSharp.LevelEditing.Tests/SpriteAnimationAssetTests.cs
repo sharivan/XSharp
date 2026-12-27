@@ -87,6 +87,94 @@ public sealed class SpriteAnimationAssetTests : IDisposable
     }
 
     [Theory]
+    [InlineData("SIGNAL.png")]
+    [InlineData("Signal.png")]
+    public void CopiedPairKeepsDeclaredImageNumericLabelsAndDurationsThroughRelocation(string copiedImage)
+    {
+        string source = Path.Combine(root, "timeline.json");
+        File.WriteAllBytes(Path.ChangeExtension(source, ".png"), ProjectPng.Encode(3, 1, [0xff000001, 0xff000002, 0xff000003]));
+        File.WriteAllText(source, """
+            {
+              "frames":{
+                "10":{"frame":{"x":2,"y":0,"w":1,"h":1},"duration":17},
+                "2":{"frame":{"x":0,"y":0,"w":1,"h":1},"duration":50},
+                "1":{"frame":{"x":1,"y":0,"w":1,"h":1},"duration":33}
+              },
+              "meta":{"frameTags":[
+                {"name":"2","from":0,"to":2,"direction":"reverse"},
+                {"name":"10","from":0,"to":2,"repeat":"1"}
+              ]}
+            }
+            """);
+        var converted = AsepriteImporter.Import(source, Path.Combine(root, "Signal.xanim"), new(Columns: 3));
+        string folder = Directory.CreateDirectory(Path.Combine(root, "external")).FullName;
+        string copied = Path.Combine(folder, "SIGNAL.xanim");
+        File.Copy(converted.ManifestPath, copied);
+        File.Copy(converted.SheetPath, Path.Combine(folder, copiedImage));
+        const string entry = "animations/SIGNAL.xanim";
+        SpriteAnimationAssets.Attach(document, copied, new ProjectEntity
+        {
+            ClassName = "prop_sprite", X = 48, Y = 32,
+            Properties = new() { ["AnimationAsset"] = entry, ["AnimationTag"] = "10" }
+        });
+
+        string project = Path.Combine(root, "standalone", "Copy.xproject");
+        document.Save(project);
+        Directory.Move(folder, Path.Combine(root, "old-exports"));
+        string relocated = Path.Combine(root, "relocated");
+        Directory.Move(Path.GetDirectoryName(project)!, relocated);
+        var reopened = MapDocument.Open(Path.Combine(relocated, "Copy.xproject"));
+        var binding = SpriteAnimationLibrary.Resolve(reopened, Assert.Single(reopened.Project.Entities))!;
+        Assert.Equal(("10", "animations/Signal.png"), (binding.Tag, binding.ImageEntry));
+        var clip = SpriteAnimationLibrary.Load(binding);
+        Assert.Equal(new uint[] { 0xff000003, 0xff000001, 0xff000002 },
+            new[] { 0, 1, 4 }.Select(tick => Assert.Single(clip.FrameAtTick(tick).Pixels)));
+        string output = Path.Combine(root, "Copy.xlevel");
+        reopened.Build(output);
+        var package = LevelPackage.Read(output);
+        var animation = package.GetSpriteAnimation(entry);
+        Assert.Equal(new[] { 17, 50, 33 }, animation.Frames.Select(frame => frame.DurationMs));
+        var sequence = animation.BuildSequences().Single(s => s.Name == "10");
+        Assert.Equal(new[] { 0, 1, 1, 1, 2, 2 }, sequence.FrameIndices);
+        Assert.Equal(-1, sequence.LoopFromFrame);
+        using var image = package.OpenSpriteAnimationImage(entry);
+        using var buffer = new MemoryStream();
+        image.CopyTo(buffer);
+        Assert.Equal(binding.Image, buffer.ToArray());
+    }
+
+    [Theory]
+    [InlineData(33)] // Complete header, missing image data.
+    [InlineData(12)] // Package validation also reports a generic header error.
+    public void DamagedUnplacedAnimationAfterSaveAsCannotReplaceTheLastWorkingBuild(int length)
+    {
+        const string entry = "animations/Blink.xanim";
+        SpriteAnimationAssets.Attach(document, manifest);
+        document.Save(Path.Combine(root, "copy", "Saved.xproject"));
+        string output = Path.Combine(root, "Saved.xlevel");
+        document.Build(output);
+        byte[] working = File.ReadAllBytes(output);
+
+        var asset = document.Project.Assets.Single(a => a.Entry == "animations/Blink.png");
+        string relocated = ProjectStorage.AssetPath(document.FilePath, asset);
+        byte[] original = File.ReadAllBytes(relocated);
+        File.WriteAllBytes(relocated, original[..length]);
+        var reopened = MapDocument.Open(document.FilePath);
+        Assert.Empty(reopened.Project.Entities);
+        var error = Assert.Throws<InvalidDataException>(() => reopened.Build(output));
+        Assert.Contains("Blink.png", error.Message);
+        Assert.Equal(working, File.ReadAllBytes(output));
+        Assert.Contains(ProjectDiagnostics.Inspect(reopened), issue => issue.Source == entry &&
+            issue.Severity == DiagnosticSeverity.Error && issue.Message.Contains("Blink.png"));
+        Assert.False(reopened.Dirty);
+
+        File.WriteAllBytes(relocated, original);
+        var repaired = MapDocument.Open(document.FilePath);
+        repaired.Build(output);
+        Assert.Equal("Blink.png", LevelPackage.Read(output).GetSpriteAnimation(entry).Image);
+    }
+
+    [Theory]
     [InlineData("animations/blink.xanim", "other.xanim")]
     [InlineData("Animations/BLINK.png", "other.png")]
     [InlineData("images/shared.png", "BLINK.png")]

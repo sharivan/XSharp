@@ -55,15 +55,22 @@ public static class SpriteAnimationAssets
                 throw new InvalidDataException($"The animation file '{path}' changed while being read.");
             return data;
         }
-        byte[] json = Read(manifest, 16 * 1024 * 1024), png = Read(sheet, 64 * 1024 * 1024);
-        var animation = SpriteAnimationLibrary.ValidatePair(json, png);
-        if (animation.Image != Path.GetFileName(sheet))
+        byte[] json = Read(manifest, 16 * 1024 * 1024);
+        string image = SpriteAnimationLibrary.ImageName(json);
+        if (!image.Equals(Path.GetFileName(sheet), StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("The animation must reference its sibling PNG with the same base name.");
+
+        // A copy may change the casing of either filename. Prefer the declared sibling
+        // on case-sensitive disks and keep its exact spelling in the runtime package.
+        string declaredSheet = Path.Combine(Path.GetDirectoryName(manifest)!, image);
+        if (File.Exists(declaredSheet)) sheet = declaredSheet;
+        byte[] png = Read(sheet, 64 * 1024 * 1024);
+        SpriteAnimationLibrary.ValidatePair(json, png);
 
         var assets = new[]
         {
             (Reference: new ProjectAsset { Entry = Entry(manifest), File = manifest }, Data: json),
-            (Reference: new ProjectAsset { Entry = Entry(sheet), File = sheet }, Data: png)
+            (Reference: new ProjectAsset { Entry = Entry(declaredSheet), File = sheet }, Data: png)
         };
         // Validate a prospective project before touching either the document or its history.
         var project = document.Project;

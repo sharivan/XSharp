@@ -96,6 +96,8 @@ public static class SpriteAnimationLibrary
     private static Metadata Parse(byte[] manifest) =>
         manifests.GetValue(manifest, static bytes => new Lazy<Metadata>(() => new Metadata(bytes))).Value;
 
+    internal static string ImageName(byte[] manifest) => Parse(manifest).Animation.Image;
+
     internal static SpriteAnimationManifest ValidatePair(byte[] manifest, byte[] image)
     {
         var metadata = Parse(manifest);
@@ -171,17 +173,39 @@ public static class SpriteAnimationLibrary
 
     internal static IEnumerable<ProjectDiagnostic> Inspect(LevelProject project, IReadOnlyDictionary<string, byte[]> assets)
     {
+        var inspected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entity in project.Entities)
         {
             ProjectDiagnostic? diagnostic = null;
             try
             {
                 if (Resolve(project, assets, entity) is { } source)
+                {
+                    inspected.Add(source.Entry);
                     ValidatePair(source.Manifest, source.Image);
+                }
             }
             catch (Exception error) when (ProjectDiagnostics.Recoverable(error))
             {
                 diagnostic = new(DiagnosticSeverity.Error, entity.ClassName, error.Message, entity.Id);
+            }
+            if (diagnostic != null) yield return diagnostic;
+        }
+
+        // Custom sprites can load a sheet without any prop_sprite placement. Validate
+        // the full PNG on build even when package preflight sees a valid header.
+        foreach (var asset in project.Assets)
+        {
+            if (!SpriteAnimationManifest.IsEntryName(asset.Entry) || inspected.Contains(asset.Entry)) continue;
+            ProjectDiagnostic? diagnostic = null;
+            try
+            {
+                var pair = Find(project, assets, asset.Entry);
+                ValidatePair(pair.Manifest, pair.Image);
+            }
+            catch (Exception error) when (ProjectDiagnostics.Recoverable(error))
+            {
+                diagnostic = new(DiagnosticSeverity.Error, asset.Entry, error.Message);
             }
             if (diagnostic != null) yield return diagnostic;
         }
