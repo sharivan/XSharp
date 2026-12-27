@@ -32,6 +32,7 @@
     <StageEffectGame Include="OstrichRamp" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
+    <StageEffectGame Include="FortressDialogue" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>

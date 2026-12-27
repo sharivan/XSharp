@@ -28,6 +28,8 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
     private long initializedFrame;
     [NotSerializable] private uint[] pixels;
     [NotSerializable] private int[] row;
+    public static bool HasPreparedMessage(BaseEngine engine, byte id) =>
+        X2CapsuleDialoguePresentation.HasProgram(engine, id);
     public byte InitialMessageId { get; set; } = 0x0B;
     public Keys? InputOverride { get; set; }
     public bool TextTaskRunsFirst { get; set; }
@@ -77,7 +79,8 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
         if (text is not { Active: true }) return;
         var step = text.Advance(input); canvas.Apply(step.Commands);
         mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
-        if (step.SoundCommand is { } sound) Engine.PlayNativeSound(OriginalGame.X2, sound, "Armor capsule text", GetType().FullName);
+        if (step.SoundCommand is { } sound) Engine.PlayNativeSound(OriginalGame.X2, sound,
+            InitialMessageId is >= 0x38 and <= 0x3A ? "Fortress dialogue" : "Armor capsule text", GetType().FullName);
     }
     public override void Render(IRenderTarget target)
     {

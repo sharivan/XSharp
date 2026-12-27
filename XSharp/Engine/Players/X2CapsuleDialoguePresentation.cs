@@ -40,12 +40,38 @@ internal static class X2CapsuleDialoguePresentation
             if (!programs.ContainsKey(X2CapsuleHologramData.Message(stage))) throw new InvalidDataException("Missing X2 capsule message.");
         return new(programs, font, palette);
     }
+    internal const string FortressPrograms = "Objects/X2/FortressDialogue.bin";
+    internal static bool HasProgram(BaseEngine engine, byte id) =>
+        prepared.TryGetValue(engine, out var data) && data.Programs.ContainsKey(id);
+
+    // $27:FEFC..FFE1. All three defeat programs use the same command
+    // subset as the ordinary X2 window. Leave the capsule manifest intact.
+    internal static void AddFortressMessages(Data data, Stream source)
+    {
+        Span<byte> bank = stackalloc byte[230];
+        source.ReadExactly(bank);
+        if (source.ReadByte() >= 0 || Convert.ToHexString(SHA256.HashData(bank)) !=
+            "0F5B2E20814B66DC1D62C3B599B4CD6F212953464EF2A55D06069A5AFA584427")
+            throw new InvalidDataException("Unexpected X2 fortress dialogue bank.");
+        foreach (var (id, offset, length) in new[] { (0x38, 0, 64), (0x39, 64, 90), (0x3A, 154, 76) })
+        {
+            var program = bank.Slice(offset, length).ToArray();
+            _ = new X3CapsuleDialogueTextControl(program);
+            data.Programs.Add((byte)id, program);
+        }
+    }
+
     internal static void Precache(BaseEngine engine)
     {
         static byte[] Bytes(BaseEngine engine, string path)
         { using var source = engine.OpenAssetForPrecache(path); using var buffer = new MemoryStream(); source.CopyTo(buffer); return buffer.ToArray(); }
         using var manifest = engine.OpenAssetForPrecache("Capsules/X2/ArmorCapsuleDialogueX2.json");
         var data = Read(manifest, Bytes(engine, "Capsules/X2/ArmorCapsuleFontX2.bin"), Bytes(engine, "Capsules/X2/ArmorCapsuleTextPaletteX2.bin"));
+        if (engine.AssetExistsForPrecache(FortressPrograms))
+        {
+            using var messages = engine.OpenAssetForPrecache(FortressPrograms);
+            AddFortressMessages(data, messages);
+        }
         var texture = engine.CreateEmptyTexture(256, 224, Format.A8R8G8B8);
         var sheet = engine.CreateSpriteSheet(Key, texture, disposeTexture: true, precache: false);
         sheet.AddFrameSquence("Dialogue").AddFrame(0, 0, 256, 224, 1, true, OriginPosition.LEFT_TOP);
