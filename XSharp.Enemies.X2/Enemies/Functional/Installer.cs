@@ -27,6 +27,9 @@ public sealed partial class Installer : ContentEnemy
     };
 
     public override EnemyDefinition Definition => Data;
+    // $2A:B8E9, B8FC and B91C select upper OBJ row 4. Breakable
+    // receivers replace the palette bits at $2A:C868 and $2A:C9D6.
+    public override byte? OriginalObjectPalette => motion.Breakable ? (byte)5 : (byte)4;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     public InstallerPattern Pattern { get; set; }

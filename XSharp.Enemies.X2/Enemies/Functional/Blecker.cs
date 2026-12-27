@@ -17,13 +17,13 @@ public enum BleckerPhase
 }
 
 /// <summary>X2 event 37, assembly 53. The room alarm releases the solid block and accelerates later reloads.</summary>
-public sealed class Blecker : ContentEnemy
+public sealed class Blecker : ContentEnemy, IPlayerSolidContactSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(Blecker),
         new(EnemyMotion.Drop, EnemyAttack.Aimed, Health: 18, Damage: 2, Speed: 0, Period: 60, Solid: true),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    public override byte? OriginalObjectPalette => 7;
+    public override byte? OriginalObjectPalette => objectPalette;
     public override bool UsesGenericController => false;
     public override int ControllerAge => (int) FrameCounter;
 
@@ -36,6 +36,9 @@ public sealed class Blecker : ContentEnemy
     public bool AlarmActive { get; set; }
     private bool releasePending;
     private int cadence, animationTicks;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte objectPalette = 7;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction contact;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction wall;
 
     public void SignalRelease() => releasePending = true;
 
@@ -58,7 +61,11 @@ public sealed class Blecker : ContentEnemy
     {
         base.OnSpawn();
         Phase = BleckerPhase.Suspended;
+        // $03:A65E saves the loaded attributes once. Load set 8 puts
+        // the same $E2 colors in row 6 ($2A:B922) instead of row 7.
+        objectPalette = Engine.ObjectTile == 8 ? (byte)6 : (byte)7;
         Reload = cadence = animationTicks = 0;
+        contact = wall = Direction.NONE;
         Velocity = Vector.NULL_VECTOR;
         Direction = Direction.LEFT;
         HitResponse = HitResponse.IGNORE;
@@ -72,13 +79,38 @@ public sealed class Blecker : ContentEnemy
         Animating = false;
     }
 
+    public PlayerSolidContact GetPlayerSolidContact(Player player) => new(contact, wall);
+
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        // In the player-first dispatcher the block tests the integrated
+        // position. Keep the ordinary solid for other sprites.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && Phase is BleckerPhase.Suspended or BleckerPhase.Releasing)
+            solids.Add(this);
+    }
+
+    private void ResolveSuspendedContact()
+    {
+        var player = Engine.Player;
+        contact = X2MovingSolid.Probe(player, Origin, 16, 16, out var correction, out _);
+        if (contact != Direction.NONE)
+            player.Origin += correction;
+
+        // $03:A82C substitutes $D036 for $D022 even on an ordinary miss.
+        // Only the overlap and its sign matter. No second correction.
+        if (X2MovingSolid.Probe(player, Origin, 24, 16, out _, out _) != Direction.NONE)
+            wall = player.Origin.X.Floor() > Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
+    }
+
     protected override void UpdateController()
     {
+        contact = wall = Direction.NONE;
         bool alarm = releasePending || AlarmActive || BleckerSpotlight.AlarmRaised(Engine);
         releasePending = false;
         switch (Phase)
         {
             case BleckerPhase.Suspended:
+                ResolveSuspendedContact();
                 if (alarm)
                     Phase = BleckerPhase.Releasing;
                 break;
@@ -92,8 +124,7 @@ public sealed class Blecker : ContentEnemy
                 break;
 
             case BleckerPhase.Falling:
-                Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(64));
-                base.DoPhysics();
+                AdvanceFall();
                 break;
 
             case BleckerPhase.Opening:
@@ -116,6 +147,52 @@ public sealed class Blecker : ContentEnemy
                 break;
         }
     }
+
+    private void AdvanceFall()
+    {
+        Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(64));
+        if (NoClip || !CheckCollisionWithWorld)
+        {
+            base.DoPhysics();
+            return;
+        }
+
+        // $03:A707 integrates first. $08:CD5E starts with the center of
+        // the $D022 terrain box, then probes its two horizontal edges.
+        // A ceiling correction changes the integer Y but keeps the impulse.
+        Vector moved = Origin + Velocity;
+        int y = moved.Y.Floor();
+        bool upward = Velocity.Y < 0;
+        // +$2F stays clear, extending all three floor probes by four.
+        int probeY = y + (upward ? -16 : 20);
+        ReadOnlySpan<int> offsets = [0, -16, 16];
+        foreach (int offset in offsets)
+        {
+            Vector probe = (moved.X.Floor() + offset, probeY);
+            var collision = Engine.World.ForegroundLayout.GetMapFrom(probe + Consts.WORLD_OFFSET)?.CollisionData;
+            if (collision is null or CollisionData.NONE)
+                continue;
+            if (collision != CollisionData.SOLID)
+            {
+                // Retain the general sweep for custom slopes and materials.
+                base.DoPhysics();
+                return;
+            }
+
+            // $08:D0DC and $08:D242 both preserve the subpixel fraction.
+            PlaceWithoutCollision(moved);
+            Origin += (0, (probeY & ~15) + (upward ? 32 : -17) - y);
+            if (!upward)
+            {
+                OnLanded();
+                WasLanded = true;
+            }
+            return;
+        }
+        PlaceWithoutCollision(moved);
+    }
+
+    public override bool Landed => Phase is BleckerPhase.Opening or BleckerPhase.Firing || base.Landed;
 
     protected override void OnLanded()
     {

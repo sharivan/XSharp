@@ -3848,11 +3848,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return Engine.World.GetCollisionFlags(leftWallJumpBoxDetector, CollisionFlags.SLOPE | CollisionFlags.UNCLIMBABLE_WALL, true, false, this).IsClimbable();
     }
 
+    private bool CanWallJumpOnSprites(SpriteCollider collider, Box detector)
+    {
+        const CollisionFlags ignore = CollisionFlags.SLOPE | CollisionFlags.UNCLIMBABLE_WALL;
+        // X2 actors resolve contact after player motion. A second geometric
+        // test against the same sprite can extend a missed receiver by a pixel.
+        return (Physics is MegaManX2PhysicsProfile
+            ? Engine.World.GetCollisionFlags(detector, collider.IgnoreSprites, ignore, false, true)
+            : Engine.World.GetCollisionFlags(detector, ignore, false, true, this)).IsClimbable();
+    }
+
     private bool CanWallJumpOnSpritesLeft()
     {
         var collider = SpriteCollider;
         var leftWallJumpBoxDetector = new Box(collider.Box.LeftTop - (1, 0), 1, collider.Box.Height - collider.LegsHeight);
-        return Engine.World.GetCollisionFlags(leftWallJumpBoxDetector, CollisionFlags.SLOPE | CollisionFlags.UNCLIMBABLE_WALL, false, true, this).IsClimbable();
+        return CanWallJumpOnSprites(collider, leftWallJumpBoxDetector);
     }
 
     private bool CanWallJumpLeft()
@@ -3871,7 +3881,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         var collider = SpriteCollider;
         var rightWallJumpBoxDetector = new Box(collider.Box.RightTop + (1, 0), 1, collider.Box.Height - collider.LegsHeight);
-        return Engine.World.GetCollisionFlags(rightWallJumpBoxDetector, CollisionFlags.SLOPE | CollisionFlags.UNCLIMBABLE_WALL, false, true, this).IsClimbable();
+        return CanWallJumpOnSprites(collider, rightWallJumpBoxDetector);
     }
 
     private bool CanWallJumpRight()

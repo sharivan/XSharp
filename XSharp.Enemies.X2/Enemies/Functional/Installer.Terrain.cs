@@ -19,6 +19,15 @@ public sealed partial class Installer : IPlayerSolidContactSource
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) => new(contact, wall);
 
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        // The 48-pixel graphic and the 52-pixel receiver are alternatives.
+        // Installed blocks already use ordinary foreground cells.
+        if (usesTerrain && Engine.UpdatePlayerPhysicsBeforeActors &&
+            motion.Phase is not (InstallerPhase.Installed or InstallerPhase.Inactive or InstallerPhase.Retired))
+            solids.Add(this);
+    }
+
     private bool CanInstall()
     {
         if (Engine.CurrentGame != OriginalGame.X2 || Engine.CurrentStage != 5 ||
