@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from contextlib import nullcontext
+from functools import lru_cache
 import gzip
 import hashlib
 import io
@@ -523,6 +524,13 @@ def score(metrics, frame, observed):
 ENTITY_KEY = re.compile(r'entity:(0|[1-9][0-9]*):([1-9][0-9]*)')
 
 
+@lru_cache(maxsize=1024)
+def _entity_parts(key):
+    # Only the numeric parts of a canonical key are stable across frames and movies.
+    match = ENTITY_KEY.fullmatch(key)
+    return (int(match[1]), int(match[2])) if match else None
+
+
 def check_identities(row, frame, registry):
     """MovieSceneTrace.Identity assigns generations per managed factory index, independent of WRAM."""
     actors = row['entities']
@@ -532,10 +540,10 @@ def check_identities(row, frame, registry):
     require(player is None or type(player) is int and player >= 0, message)
     seen = set()
     for key, actor in actors.items():
-        match = ENTITY_KEY.fullmatch(key)
-        require(match and isinstance(actor, dict) and isinstance(actor.get('type'), str) and actor['type'].strip(),
-                message)
-        index, generation = int(match[1]), int(match[2])
+        require(isinstance(actor, dict) and isinstance(actor.get('type'), str) and actor['type'].strip(), message)
+        parts = _entity_parts(key)
+        require(parts is not None, message)
+        index, generation = parts
         declared = actor.get('index', index)
         require(type(declared) is int and declared == index and index != player and index not in seen, message)
         seen.add(index)
@@ -601,7 +609,11 @@ def reject_fraction(value):
 
 
 def vector(value, count=2):
-    return isinstance(value, list) and len(value) == count and all(type(n) is int for n in value)
+    if not isinstance(value, list) or len(value) != count:
+        return False
+    if count == 2:
+        return type(value[0]) is int and type(value[1]) is int
+    return all(type(n) is int for n in value)
 
 
 def check_domains(row, frame):
