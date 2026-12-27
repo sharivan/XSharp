@@ -250,6 +250,7 @@
     <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="OstrichRamp" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
+    <StageEffectGame Include="SergesTank" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
     <StageEffectGame Include="FortressDialogue" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />

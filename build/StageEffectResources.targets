@@ -417,6 +417,27 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "SergesTank")
+            {
+                // $2A:BD51 loads one contiguous OBJ transfer and three rows.
+                // The hull is already in the level's BG2 page.
+                const int row = 0x2ABD51;
+                const int entry = 0x06FA01 + 5 * 0x93;
+                int colors = 0x060000 | word(0x06817A + 0x14E);
+                if (rom[offset(row)] != 0x93 || word(row + 1) != 0x1000 || word(row + 3) != 0x14E ||
+                    rom[offset(row + 5)] != 0x40 || rom[offset(colors)] != 48 || word(entry + 3) != 121 * 32)
+                    throw new InvalidDataException("Unexpected Serges Tank object transfer.");
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 96);
+                var tiles = new byte[121 * 32];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x8C);
+                for (int i = 0; i < 46; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
             else if (Game == "SlidamePalette" || Game == "SlidameIntro" || Game == "SlidameFortress")
             {
                 // Group 02 already has indexed sheets. Group 04 and 95 are
@@ -695,6 +716,7 @@
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
+                : Game == "SergesTank" ? "0DE90B53E53C3A48FD6F7B603CEB53E41DF8DE7ED807552C7FA45EEE8C9F3EBE"
                 : Game == "SlidamePalette" ? "2B0AA04C92E5E1A5DDCAB0EC4FCF22BCF1C1CAB135F76F23BD5DF9DD82C5C0C7"
                 : Game == "SlidameIntro" ? "682BC0DB5F06E50C06E104B11AF6B0C62E4FA99FCD0C9183E67C7DD16B3EFBE1"
                 : Game == "SlidameFortress" ? "C8359908DA2D582295A78D39FDC8A0267929A3D3D73661AA28AF3EDB96D48813"
@@ -742,6 +764,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FortressDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

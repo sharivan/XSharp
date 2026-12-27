@@ -8,6 +8,9 @@ public sealed class X2BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X2";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X2, 0x61, (engine, variant, origin) =>
+            engine.CurrentStage == 10 && variant == 0 ? engine.CreateBoss<SergesTank>(origin)?.Target : null,
+            typeof(SergesTank));
         registry.Register(OriginalGame.X2, 0x35, (engine, variant, origin) =>
         {
             // Only the primary body is placed. The other roles are born from its requests.
