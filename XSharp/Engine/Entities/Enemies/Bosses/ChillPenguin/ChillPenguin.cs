@@ -421,9 +421,69 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         });
     }
 
-    // X1 activates Penguin during the door handoff. The host queues Spawn
-    // after the transition and admits the first physics step on a later update.
-    internal override int IntroSpawnDelay => 59;
+    // The stage event owns an enemy record before the door releases X.
+    // Keep the queued entity dormant until $81:B546 reaches zero. A
+    // reserved body can then initialize one dispatch ahead of first motion.
+    private enum DoorEntry : byte { None, Waiting, Initialize, FirstMotion }
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private DoorEntry doorEntry;
+
+    internal bool CanReserveDoorSlot =>
+        Engine.Boss == this && !Engine.BossBattle && Engine.UseOriginalObjectSlots &&
+        Engine.UseX1TransferTiming && Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentLevel == 8 &&
+        Engine.PlayerPhysics is StrictMegaManXPhysicsProfile && Engine.FreezingSprites &&
+        Engine.Player is { CrossingBossDoor: true } && !Alive && !Spawning && !Dead &&
+        !MarkedToRemove && CameraEventSlotAddress == 0;
+
+    internal bool WaitingForDoor => doorEntry == DoorEntry.Waiting;
+
+    internal void ReserveDoorSlot()
+    {
+        var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
+        if (!slots.Pool.UsesNativeSlots || !slots.TryReserveUntilDeath(this, out var slot))
+            return;
+        CameraEventSlotAddress = slot.Address;
+        Origin = slot.ApplyFractions(Origin);
+        base.Spawn();
+        InitializeHealth(slots.Pool.ReadRetainedByte(Index, 0x27) & 127);
+        Visible = false;
+        doorEntry = DoorEntry.Waiting;
+    }
+
+    // The music return has consumed the first of 60 decrements. The
+    // scheduler checks before incrementing, so the 59th visit sees 58.
+    internal override int IntroSpawnDelay => WaitingForDoor ? 58 : 59;
+
+    public override void Spawn()
+    {
+        if (WaitingForDoor)
+        {
+            // Already queued by the camera. Release this same reservation.
+            doorEntry = DoorEntry.Initialize;
+            return;
+        }
+        base.Spawn();
+    }
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(name == nameof(Origin) && doorEntry == DoorEntry.Initialize) && base.RestorePropertyOnSpawn(name);
+
+    protected override void OnPostThink()
+    {
+        if (doorEntry == DoorEntry.Initialize)
+        {
+            doorEntry = DoorEntry.FirstMotion;
+            return;
+        }
+        if (doorEntry == DoorEntry.FirstMotion)
+        {
+            doorEntry = DoorEntry.None;
+            Visible = true;
+        }
+        base.OnPostThink();
+    }
 
     protected override FixedSingle GetTerminalDownwardSpeed()
         => State switch
@@ -478,6 +538,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        if (doorEntry == DoorEntry.Initialize)
+            Visible = false;
         // The boss also uses the enemy pool. Writing its integer spawn
         // coordinates preserves the fractions of the previous occupant.
         if (Engine.UseOriginalObjectSlots && Engine.UpdatePlayerPhysicsBeforeActors && CameraEventSlotAddress == 0 &&
@@ -490,6 +552,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
 
     protected override void OnDeath()
     {
+        doorEntry = DoorEntry.None;
         Sculpture1.Kill();
         Sculpture2.Kill();
         Mist.Kill();

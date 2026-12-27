@@ -13,6 +13,8 @@ public sealed class X2StrikeChainSegment : SpriteEffect
     private long initializedFrame;
     public X2StrikeChainWeapon Chain { get => chain; set => chain = Engine.Entities.GetReferenceTo(value); }
     public int SegmentIndex { get; set; }
+    internal int? ChainIndex => chain?.TargetIndex;
+    internal X2StrikeChainSegmentControl Control => control;
     public SnesObjectSlot NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = BaseEngine.StrikeChainSheet; SetAnimationNames("Original"); }

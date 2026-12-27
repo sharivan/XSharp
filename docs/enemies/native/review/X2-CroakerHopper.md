@@ -28,10 +28,31 @@ events include mobile placements at (432, 948) and (656, 884).
   conditions. The opening weather bands now supply a default through the
   [low-band transitions](../../../parity/x2-sponge-weather.md).
 
+### Body defeat and departure effects
+
+The negative-hit path at $07:A6CD requests the common explosion and
+calls $08:DFF5 with A zero. The selector shares the row-zero implementation
+with Hanged Reploid. The RNG advances before item allocation. At Basic
+Movements update 1723 the stage draw produces $1C84, the roll produces
+$55D9 and the weather draw produces $01DA. The low byte $D9 selects small
+health at (432,948) in the original item bank. Ordinary retirement skips
+both defeat services.
+
+During departure $07:AB20–AB2F skips the initial and terminal visits.
+$07:AB75 checks the low three bits of $09CC and reserves a small slot
+before drawing either random offset. An allocation failure spends no
+draws. At update 1965 the two results $EBCD and $C390 place the particle
+five pixels right of (432,948), with no vertical offset. Effect $10 on
+sheet $17 uses the existing dust script and rises one pixel per moving
+update. The isolated test covers all 25 observations from initialization
+to the terminal marker using a digest of integer X and Y, timer, flags,
+masked image and script pointer from slot $1818.
+
 The focused CroakerHopperReview tests cover activation, placement conversion,
 proximity boundaries, body and animation timing, both spread directions,
 projectile expiry and companion release. They are headless regressions.
 The recorded volley window covers selected states. Collision uses engine sweeps and a local
 rejoin check. Projectile pool arbitration, exact culling and blink phase,
-detached companion damage responses, damage tables, native drops, departure
-particles and global RNG order remain unverified. Full native parity is open.
+detached companion damage responses, damage tables, ordering between
+simultaneous departures and global RNG order remain unverified. Full native
+parity is open.

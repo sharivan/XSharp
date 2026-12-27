@@ -270,7 +270,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Throws<InvalidDataException>(() => engine.RestoreX1Transfers(
             """{"Graphics":{"Group":2,"Stage":1}}"""));
         Assert.Equal(saved, engine.CaptureX1Transfers());
-        Assert.False(X1HighwayGraphics.Start(8, 6).Active);
+        Assert.True(X1HighwayGraphics.Start(8, 6).Active);
+        Assert.False(X1HighwayGraphics.Start(8, 7).Active);
         Assert.False(X1HighwayGraphics.Start(1, 2).Active);
     }
 }

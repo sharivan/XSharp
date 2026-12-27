@@ -93,7 +93,9 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
         [new(0x5F, 208, 689, 573, [52]), new(0x49, 768, 3398, 3254, [64, 0, 64, 0, 64]),
             new(0x8B, 108, 540, 415, [27]), new(0x36, 48, 263, 101, [12])],
         [new(0x81, 176, 802, 699, [44]), new(0x85, 320, 1232, 1103, [64, 0, 16]),
-            new(0x19, 44, 236, 69, [11])]
+            new(0x19, 44, 236, 69, [11])],
+        [new(0x61, 1016, 4296, 4152, [64, 0, 64, 0, 64, 0, 62]),
+            new(0x62, 232, 1016, 865, [45, 13])]
     ];
 
     // Older transfer snapshots belong to the highway, stage zero.

@@ -37,7 +37,8 @@ public enum PlayerState
     DYING = 19,
     VICTORY = 20,
     PRE_TELEPORTING = 21,
-    TELEPORTING = 22
+    TELEPORTING = 22,
+    HEART_HOLD = 23
 }
 
 // TODO : This class needs a huge refactor
@@ -399,7 +400,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private readonly Keys[] keyBuffer = new Keys[KEY_BUFFER_COUNT];
     protected bool death;
 
-    private readonly AnimationReference[,] animations = new AnimationReference[Enum.GetNames<PlayerState>().Length, 3];
+    // NONE has no row. HEART_HOLD uses the previously spare index so
+    // the serialized animation matrix keeps its original dimensions.
+    private readonly AnimationReference[,] animations = new AnimationReference[Enum.GetNames<PlayerState>().Length - 1, 3];
 
     private long frameCounter = 0;
 
@@ -423,6 +426,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private int dashFrameCounter;
     [XSharp.Serialization.NamedSnapshotOnly]
     private byte x1DashDustCount;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte x3DashDustCount;
 
     internal bool UsesX1MovementEffects => Physics is StrictMegaManXPhysicsProfile &&
         Engine.CurrentGame == Content.OriginalGame.X1 && Engine.UseOriginalObjectSlots;
@@ -649,21 +654,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
-    public bool Dashing => state is PlayerState.PRE_DASH or PlayerState.DASH;
+    // State is the active action. Movement predicates also describe
+    // the pose retained while the native heart controller owns X.
+    public bool Dashing => MovementState is PlayerState.PRE_DASH or PlayerState.DASH;
 
-    public bool DashingOnly => state == PlayerState.DASH;
+    public bool DashingOnly => MovementState == PlayerState.DASH;
 
-    public bool DashingLeft => (state == PlayerState.PRE_DASH || state == PlayerState.DASH) && stateDirection == Direction.LEFT;
+    public bool DashingLeft => Dashing && stateDirection == Direction.LEFT;
 
-    public bool DashingRight => (state == PlayerState.PRE_DASH || state == PlayerState.DASH) && stateDirection == Direction.RIGHT;
+    public bool DashingRight => Dashing && stateDirection == Direction.RIGHT;
 
-    public bool PostDashing => state == PlayerState.POST_DASH;
+    public bool PostDashing => MovementState == PlayerState.POST_DASH;
 
-    public bool GoingUp => state == PlayerState.GOING_UP;
+    public bool GoingUp => MovementState == PlayerState.GOING_UP;
 
-    public bool Falling => state == PlayerState.FALL;
+    public bool Falling => MovementState == PlayerState.FALL;
 
-    public bool WallSliding => state == PlayerState.WALL_SLIDE;
+    public bool WallSliding => MovementState == PlayerState.WALL_SLIDE;
 
     // X2 $08:BA57 clears the airborne reaction on wall slide. $08:BA48
     // preserves it on a kick, so jumping directly from a side contact
@@ -696,21 +703,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
-    public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
+    public Direction WallSlideDirection => WallSliding || wallKickFromSlide && X1WallKickRequest ? stateDirection : Direction.NONE;
 
-    public bool WallJumpingToLeft => state == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
+    public bool WallJumpingToLeft => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
-    public bool WallJumpingToRight => state == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
+    public bool WallJumpingToRight => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
 
-    public bool NormalJumping => state == PlayerState.JUMP;
+    public bool NormalJumping => MovementState == PlayerState.JUMP;
 
-    public bool Jumping => state is PlayerState.JUMP or PlayerState.WALL_JUMP;
+    public bool Jumping => MovementState is PlayerState.JUMP or PlayerState.WALL_JUMP;
 
-    public bool Landing => state == PlayerState.LAND;
+    public bool Landing => MovementState == PlayerState.LAND;
 
-    public bool Walking => state is PlayerState.PRE_WALK or PlayerState.WALK;
+    public bool Walking => MovementState is PlayerState.PRE_WALK or PlayerState.WALK;
 
-    public bool PreWalking => state == PlayerState.PRE_WALK;
+    public bool PreWalking => MovementState == PlayerState.PRE_WALK;
 
     // X1 $81:834D, X2 $08:96FB and X3 $04:8333 check the resume timer independently of the shot pose.
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
@@ -725,23 +732,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         skipIdleTransitionMotion = true;
     }
 
-    public bool WalkingOnly => state == PlayerState.WALK;
+    public bool WalkingOnly => MovementState == PlayerState.WALK;
 
-    public bool WalkingLeft => (state == PlayerState.PRE_WALK || state == PlayerState.WALK) && stateDirection == Direction.LEFT;
+    public bool WalkingLeft => Walking && stateDirection == Direction.LEFT;
 
-    public bool PreWalkingLeft => state == PlayerState.PRE_WALK && stateDirection == Direction.LEFT;
+    public bool PreWalkingLeft => PreWalking && stateDirection == Direction.LEFT;
 
-    public bool WalkingLeftOnly => state == PlayerState.WALK && stateDirection == Direction.LEFT;
+    public bool WalkingLeftOnly => WalkingOnly && stateDirection == Direction.LEFT;
 
-    public bool WalkingRight => (state == PlayerState.PRE_WALK || state == PlayerState.WALK) && stateDirection == Direction.RIGHT;
+    public bool WalkingRight => Walking && stateDirection == Direction.RIGHT;
 
-    public bool PreWalkingRight => state == PlayerState.PRE_WALK && stateDirection == Direction.RIGHT;
+    public bool PreWalkingRight => PreWalking && stateDirection == Direction.RIGHT;
 
-    public bool WalkingRightOnly => state == PlayerState.WALK && stateDirection == Direction.RIGHT;
+    public bool WalkingRightOnly => WalkingOnly && stateDirection == Direction.RIGHT;
 
-    public bool PlayerSpawning => state == PlayerState.SPAWN;
+    public bool PlayerSpawning => MovementState == PlayerState.SPAWN;
 
-    public bool Teleporting => state == PlayerState.TELEPORTING;
+    public bool Teleporting => MovementState == PlayerState.TELEPORTING;
 
     // StartTeleporting locks the player before the final upward motion. A
     // standalone victory pose (for example in a capsule) does not start it.
@@ -758,19 +765,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         StartTeleporting(true);
     }
 
-    public bool VictoryPosing => state == PlayerState.VICTORY;
+    public bool VictoryPosing => MovementState == PlayerState.VICTORY;
 
-    public bool Standing => state == PlayerState.STAND;
+    public bool Standing => MovementState == PlayerState.STAND;
 
-    public bool PreLadderClimbing => state == PlayerState.PRE_LADDER_CLIMB;
+    public bool PreLadderClimbing => MovementState == PlayerState.PRE_LADDER_CLIMB;
 
-    public bool TopLadderClimbing => state == PlayerState.TOP_LADDER_CLIMB;
+    public bool TopLadderClimbing => MovementState == PlayerState.TOP_LADDER_CLIMB;
 
-    public bool TopLadderDescending => state == PlayerState.TOP_LADDER_DESCEND;
+    public bool TopLadderDescending => MovementState == PlayerState.TOP_LADDER_DESCEND;
 
     public bool OnLadder => OnLadderOnly || TopLadderDescending || TopLadderClimbing || PreLadderClimbing;
 
-    public bool OnLadderOnly => state == PlayerState.LADDER;
+    public bool OnLadderOnly => MovementState == PlayerState.LADDER;
 
     public bool LadderMoving => Velocity.Y != 0 && OnLadder;
 
@@ -778,7 +785,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool LadderDescending => Velocity.Y > 0 && OnLadder;
 
-    public bool TakingDamage => state == PlayerState.TAKING_DAMAGE;
+    public bool TakingDamage => MovementState == PlayerState.TAKING_DAMAGE;
 
     public int TakingDamageFrameCounter
     {
@@ -786,7 +793,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     } = 0;
 
-    public bool Dying => state == PlayerState.DYING;
+    public bool Dying => MovementState == PlayerState.DYING;
 
     public bool Freezed
     {
@@ -1253,11 +1260,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected void SetState(PlayerState state, Direction direction, int startAnimationIndex = -1)
     {
-        if (state == PlayerState.NONE || ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
+        if (state is PlayerState.NONE or PlayerState.HEART_HOLD || this.state == PlayerState.HEART_HOLD ||
+            ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
         if (state == PlayerState.PRE_DASH && !Dashing)
-            x1DashDustCount = 0;
+            x1DashDustCount = x3DashDustCount = 0;
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
@@ -1321,9 +1329,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
-        // $08:BA54 changes the action only. $08:9AC9 binds the kick
-        // animation on the following visit, after the outgoing row fired.
-        if (state == PlayerState.WALL_JUMP && X2WallKickRequest)
+        // X1 Rev 1 $81:9691 and X2 $08:BA54 write the kick action
+        // before changing the outgoing row on the next dispatch.
+        if (state == PlayerState.HEART_HOLD ||
+            state == PlayerState.WALL_JUMP && (X1WallKickRequest || X2WallKickRequest))
             return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
             state = PlayerState.DASH;
@@ -1616,6 +1625,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        EndX1HeartHold();
         bubbleRepeat = 0;
         supportMomentumX = 0;
         carriedBySupport = false;
@@ -1662,6 +1672,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         pendingFrozenRecoil = null;
         pendingX3ProjectileRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
+        SeedX2ArmorFollowers();
         base.OnSpawn();
         iceSlopeSpeed = iceFloorSpeed = 0;
 
@@ -1716,6 +1727,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        x2ArmorFollowers?.Clear();
         CancelGigaCrush();
         ResetArmorTerrain();
         ResetHelmetRecovery();
@@ -2189,6 +2201,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // support and cancellation. An already active post-dash never emits.
         if (Dashing && UsesX1MovementEffects)
             EmitX1DashDust();
+        else if (Dashing)
+            X3DashDust.Emit(this, ref x3DashDustCount);
         // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
@@ -2331,7 +2345,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (X2WallKickRequest)
                 Direction = stateDirection;
             var x2Contact = ReadX2ContactShot();
-            var x2KickWall = Direction.NONE;
+            var kickWall = Direction.NONE;
             frameCounter++;
             // X1 Rev 1 $81:9793 accepts dash before the idle dispatcher.
             // $81:8340 requests jump before $834D decrements +4F and $8353
@@ -2809,6 +2823,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     if (Standing || Walking || Landing)
                                     {
                                         dashPose = X2DashPose(0);
+                                        dashTicks = 2; // $AF:A4BB and $AF:A4D1 have not advanced.
                                         controllerGunPose = jumpEntryGunPose = dashPose;
                                     }
                                 }
@@ -2918,11 +2933,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     x1DashShotArmed = false; // $81:9693 precedes the wall impulse.
                                 // X1 $81:9690 and X2 $08:BA50 store the wall in +$4F.
                                 // The outgoing fall can still face away from it.
+                                if (UsesX1WallKickDispatch || UsesX2WallKickDispatch)
+                                    kickWall = wallJumpDir;
                                 if (UsesX2WallKickDispatch)
-                                {
-                                    x2KickWall = wallJumpDir;
                                     Direction = lastDirection;
-                                }
                                 else if (Physics is not StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
                                     Direction = wallJumpDir;
                                 // $08:BA4D..BA50 reuses idle's +4F counter as the
@@ -2958,6 +2972,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         SetState(idleDashReversal ? PlayerState.POST_DASH : PlayerState.PRE_DASH, 0);
                                         if (!idleDashReversal && UsesX1MovementEffects)
                                             EmitX1DashDust();
+                                        else if (!idleDashReversal)
+                                            X3DashDust.Emit(this, ref x3DashDustCount);
                                         PlaySound("X Dash");
                                     }
                                 }
@@ -3032,7 +3048,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                         dashFrameCounter++;
 
-                        if (!UsesX1MovementEffects && dashFrameCounter % 4 == 0 && !Underwater)
+                        if (!UsesX1MovementEffects && !X3WallSlideDust.Supports(this) && dashFrameCounter % 4 == 0 && !Underwater)
                             Engine.StartDashSmokeEffect(this);
 
                         bool nativeDashExpiry = Physics.UseOriginalDashStopTiming && dashFrameCounter >= Physics.DashDuration;
@@ -3101,11 +3117,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     Direction = (WalkingResumeUpdatesRemaining & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
                                 if (wallJumpFrameCounter == 2 && UsesX1MovementEffects)
                                     Engine.StartWallKickEffect(this);
-                                else if (wallJumpFrameCounter == 2 && UsesX2WallKickDispatch ||
-                                         wallJumpFrameCounter == 3 && (!UsesX2WallKickDispatch || state != PlayerState.WALL_JUMP))
+                                bool earlyKick = UsesX1WallKickDispatch || UsesX2WallKickDispatch;
+                                if (wallJumpFrameCounter == 2 && earlyKick ||
+                                    wallJumpFrameCounter == 3 && (!earlyKick || state != PlayerState.WALL_JUMP))
                                 {
-                                    // Older X2 saves at age two can still hold the
-                                    // outgoing action. Bind its side before launch.
+                                    // Older X1 and X2 saves at age two can still
+                                    // hold the outgoing action. Bind its side before launch.
                                     SetState(PlayerState.WALL_JUMP, 0);
                                 }
                                 else if (wallJumpFrameCounter == 4)
@@ -3312,8 +3329,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ControllerGunPose = null;
             if (!firstFallKick)
                 AdvanceOriginalGunClock();
-            if (x2KickWall != Direction.NONE && WallJumpAge == 1)
-                RequestX2WallKick(x2KickWall);
+            if (kickWall != Direction.NONE && WallJumpAge == 1)
+            {
+                if (UsesX1WallKickDispatch)
+                    RequestX1WallKick(kickWall);
+                else
+                    RequestX2WallKick(kickWall);
+            }
             AdvanceX1StandPresentation();
             AdvanceX3StandingPresentation(wasShooting);
 

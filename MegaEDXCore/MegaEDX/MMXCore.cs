@@ -1610,9 +1610,12 @@ public partial class MMXCore : SNESCore
         {
             foreach (var e in eventList)
             {
-                if (e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2))
+                // X1 Intro $82:FB50 selects point 2 directly when the
+                // carrier activates. Its subtype is not a checkpoint ID.
+                bool introCarrier = Type == 0 && Level == 0 && !expandedROM && e.eventId == 0x0E;
+                if (e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2 || introCarrier))
                 {
-                    uint checkpoint1 = (uint)(e.eventSubId & 0xF);
+                    uint checkpoint1 = introCarrier ? 2u : (uint)(e.eventSubId & 0xF);
                     // X1 fortress gates select a signed checkpoint through a table.
                     // Counting the gate index itself spills stage 11 into stage 12.
                     if (Type == 0 && !expandedROM && e.eventId == 0x2 && e.eventSubId < 7)

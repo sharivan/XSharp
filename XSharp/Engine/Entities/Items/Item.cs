@@ -38,7 +38,7 @@ public abstract partial class Item : Sprite
 
     public bool UseX1RecoveryMotion
     {
-        get => GetConfigurationValue(nameof(UseX1RecoveryMotion), false);
+        get => X1PlacedAmmo || GetConfigurationValue(nameof(UseX1RecoveryMotion), false);
         set => SetConfigurationValue(nameof(UseX1RecoveryMotion), value);
     }
 
@@ -313,6 +313,11 @@ public abstract partial class Item : Sprite
                 animation.Offset = (0, RecoveryRadius);
         // Initialization leaves the previous owner's speeds in the slot
         // until the X2 launch visit or X3 $01:D72A / $01:E8AF setup.
+        if (X1PlacedAmmo && CameraEventSlotAddress != 0)
+        {
+            Velocity = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16).RetainedVelocity(this);
+            DefaultDirection = Direction = Direction.LEFT;
+        }
         if (X2HealthRecovery && CameraEventSlotAddress != 0)
             Velocity = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16).RetainedVelocity(this);
         if (X3StagePickup && CameraEventSlotAddress != 0 &&
@@ -391,7 +396,8 @@ public abstract partial class Item : Sprite
 
         if (UseX1RecoveryMotion)
         {
-            AdvanceX1Recovery();
+            if (X1PlacedAmmo) AdvanceX1PlacedAmmo();
+            else AdvanceX1Recovery();
             return;
         }
 

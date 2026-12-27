@@ -15,7 +15,7 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private Probe PrepareX3DustSlide(bool left, bool display, OriginalGame stage = OriginalGame.X3)
+    private void PrepareX3DustEffects(bool display, OriginalGame stage)
     {
         var core = new MMXCoreLoader();
         typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte)stage);
@@ -26,7 +26,7 @@ public sealed partial class LadderGapPhysicsTests
         engine.Camera.SetOrigin((256, 256), false);
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!;
         var actions = Field<Dictionary<string, PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(X3WallSlideDust) })
+        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(X3WallSlideDust), typeof(X3DashDust) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         if (display)
         {
@@ -35,6 +35,11 @@ public sealed partial class LadderGapPhysicsTests
             foreach (int count in new[] { 4, 5, 5, 3, 3, 3 })
                 sequence.AddFrame(new Box(0, 0, 16, 16), Box.EMPTY_BOX, count);
         }
+    }
+
+    private Probe PrepareX3DustSlide(bool left, bool display, OriginalGame stage = OriginalGame.X3)
+    {
+        PrepareX3DustEffects(display, stage);
         for (int y = 176; y <= 320; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 192 : 256, y), CollisionData.SOLID);
         var player = engine.Entities.Create<Probe>().Target;

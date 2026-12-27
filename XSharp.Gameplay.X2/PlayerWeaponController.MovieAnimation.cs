@@ -102,8 +102,8 @@ public sealed partial class PlayerWeaponController
 
         internal MovieAnimation(ReadOnlySpan<byte> memory)
         {
-            // $08:9602 normally dispatches sprite 00 here. Restrict this
-            // projection to the reviewed idle entry on the default page.
+            // $08:B97C selects sheet $00 or $18. Both use the same idle
+            // animation directory. Keep the default transfer page check.
             const int x = 0x9D8;
             if (memory.Length != 8192 || memory[x + 1] != 2 || memory[x + 3] != 2 ||
                 memory[x + 0x50] != 255 || memory[x + 0x6F] != 73)
@@ -154,7 +154,7 @@ public sealed partial class PlayerWeaponController
         internal object Observe()
         {
             if (control == null)
-                return new { supported = false, restarts, reason = "Expected idle X2 sprite 00 on the default graphics page." };
+                return new { supported = false, restarts, reason = "Expected idle X2 sheet 00 or helmet sheet 18 on the default graphics page." };
             if (awaitingSpawn)
                 return new { supported = true, updates, restarts, awaitingSpawn, shots = Array.Empty<int>(),
                     transfers = Array.Empty<X2SpriteTileTransfer>() };

@@ -1,6 +1,6 @@
 # X2 — Tiranos patrol, timed spawns and projectile ownership
 
-The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime but uses object identity and a managed count, so reuse of an enemy slot or exhaustion of a native pool can diverge. The original also clears fractional X on several word-sized substate writes. The dispatch and data analysis is static. The scheduled death section also uses the existing Gator Capsule trace. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.
+The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime and the eight projectile slots when native limits are enabled. It still counts shot references on the individual owner, so reuse of a body slot can diverge. The optional effect at $03:CA4B remains separate work. The original also clears fractional X on several word-sized substate writes. The dispatch and data analysis is static. The scheduled death section also uses the existing Gator Capsule trace. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -51,7 +51,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Tiranos body direct page, $40-byte slot | +$37 | 1 | Eligible opportunities remaining, starts at four. Three attempts are followed by the transition back to watch. | `03:C997`, `03:C9E7`, `03:C9FF` |
 | Tiranos body direct page, $40-byte slot | +$3A | 1 | Live projectile count. The body increments only when primary allocation succeeds. Retirement decrements through a slot pointer after checking activity and ID. | `03:C7D3`, `03:C9F6`, `03:CA2A`, `03:E299` |
 | Projectile $1C direct page, $40-byte slot | +$01 | 1 | Lifecycle state zero initializes then falls through into state two. | `03:E220`, `03:E22C` |
-| Projectile $1C direct page, $40-byte slot | +$05 | 2 | Body integer X on successful allocation. TiranosProjectile.Initialize floors the managed position, whereas the original copies only the integer bytes. | `03:CA30`, `00:D816` |
+| Projectile $1C direct page, $40-byte slot | +$05 | 2 | Body integer X on successful allocation. TiranosProjectile.Initialize keeps the old projectile slot fractions on both axes. | `03:CA30`, `00:D816` |
 | Projectile $1C direct page, $40-byte slot | +$08 | 2 | Integer Y at launch is owner Y plus two. No fractional overwrite appears in this spawn path. | `03:CA38`, `00:D825` |
 | Projectile $1C direct page, $40-byte slot | +$0A | 1 | Projectile pool ID $1C, distinct from effect and enemy IDs. | `03:CA1F`, `00:D1BA` |
 | Projectile $1C direct page, $40-byte slot | +$0B | 1 | Subtype byte initialized to zero for the single visible entry at $03:E21E. | `03:CA22`, `03:E216` |
@@ -1811,7 +1811,7 @@ Move, contact, camera test and common retirement path.
 
 ### 03:E2A3
 
-Surviving projectile lifetime and alternating submission.
+Surviving projectile lifetime and alternating submission. The three launches in the Gator Capsule trace occupy $1318, $1358 and $1398. All three retire after 59 movements. Their final 16 surviving visits use the low bit of $09CC.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation

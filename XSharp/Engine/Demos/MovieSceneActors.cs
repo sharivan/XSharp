@@ -132,6 +132,8 @@ internal static partial class MovieSceneActors
         {
             dispatch = charge.OriginalState.Id, facingRight = charge.Direction == Direction.RIGHT, controller = charge.OriginalState
         },
+        X2StrikeChainWeapon hook when hook.Control.Alive => StrikeChain(hook),
+        X2StrikeChainSegment link when link.Alive => StrikeChain(link),
         X2LemonImpact spark when spark.Alive => new
         {
             facingRight = spark.Direction == Direction.RIGHT, producer = spark.SourceShot,

@@ -98,6 +98,9 @@ public sealed class X2ArmorCapsuleOverlayEffect : SpriteEffect
         {
             if (CapsuleOwner is { } capsule) capsule.GrantConfiguredReward();
             else Engine.TryAcquireArmorCapsule(OriginalGame.X2, Part);
+            // $01:CDE5 dispatches even on the second inventory marker.
+            if (!Outbound && CapsuleOwner is not { GrantUpgrade: false })
+                player.X2ArmorReward(Part);
         }
         if (step.Remove) Kill();
     }

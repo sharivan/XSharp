@@ -147,8 +147,10 @@ public partial class Player
         if (next == PlayerState.STAND)
             x1TiredStart = 0;
         // X1 $81:85B4 requests $12/00 after the falling cell advances.
-        // $81:883D selects the slide script on the following update.
-        if (Falling && next == PlayerState.WALL_SLIDE)
+        // Rev 1 $81:9691 requests $10/00 before the fall clock advances.
+        // In both cases the outgoing cell survives until the next visit.
+        if (Falling && (next == PlayerState.WALL_SLIDE ||
+            next == PlayerState.WALL_JUMP && UsesX1WallKickDispatch && WallJumpAge == 1))
         {
             var air = AirPresentation;
             x1RequestImage = air?.Image;
@@ -313,7 +315,8 @@ public partial class Player
     }
 
     internal X1RequestPose? WallSlidePresentation =>
-        UsesOriginalWallPresentation && (WallSliding || wallKickFromSlide && X2WallKickRequest && x3RepeatedKickAge == 0) &&
+        UsesOriginalWallPresentation && (WallSliding ||
+            wallKickFromSlide && (X1WallKickRequest || X2WallKickRequest && x3RepeatedKickAge == 0)) &&
         WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 

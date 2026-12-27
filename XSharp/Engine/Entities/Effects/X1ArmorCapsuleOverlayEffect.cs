@@ -40,7 +40,11 @@ public sealed class X1ArmorCapsuleOverlayEffect : SpriteEffect
     }
     public bool Outbound { get; set; }
     public X1ArmorCapsuleOverlayControl.State? ControlState => control?.Snapshot;
-    public override bool InitializeInCurrentUpdate => true;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool InitializeOnAllocation { get; set; } = true;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool HasOverlayAttributes { get; set; }
+    public override bool InitializeInCurrentUpdate => InitializeOnAllocation;
     public override Palette Palette { get => PlayerOwner?.Palette ?? base.Palette; set => base.Palette = value; }
 
     protected override void OnCreate()
@@ -83,12 +87,18 @@ public sealed class X1ArmorCapsuleOverlayEffect : SpriteEffect
         var step = control.Advance();
         if (step.InitializePresentation)
         {
-            sampledOrigin = player.Origin.RoundToFloor() + new Vector(0, -64);
+            sampledOrigin = X1CapsuleOverlaySlots.Initialize(this, control.Part,
+                player.Origin.RoundToFloor() + new Vector(0, -64), player.Direction);
             sampledDirection = player.Direction; Layer = player.Layer;
         }
         Origin = sampledOrigin; Direction = sampledDirection;
         Visible = step.Draw;
-        if (step.Draw) { SetCurrentAnimationByName("Original", X1CapsulePresentation.OverlayFrame(Outbound, step.Image)); Animating = false; }
+        if (step.Draw)
+        {
+            X1CapsuleOverlaySlots.Submit(this, control, step);
+            SetCurrentAnimationByName("Original", X1CapsulePresentation.OverlayFrame(Outbound, step.Image));
+            Animating = false;
+        }
         if (step.SoundCommand is { } sound)
             Engine.PlayNativeSound(OriginalGame.X1, sound, "Capsule incoming upgrade overlay", GetType().FullName);
         if (step.RequestReward)

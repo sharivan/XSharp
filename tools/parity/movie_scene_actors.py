@@ -43,6 +43,7 @@ def claims(actor):
 class ActorComparison:
     def __init__(self, game, observer=None):
         self.layout = profile(game)
+        self.related = getattr(self.layout, 'related_measurements', None)
         self.observer = observer
         self.managed = Counter()
         self.states = 0
@@ -87,10 +88,10 @@ class ActorComparison:
         for address, (name, size) in self.slots.items():
             owners = links.get(address, ())
             if memory[address] or owners:
-                self._observe_slot(frame, name, address, memory[address:address+size], owners)
+                self._observe_slot(frame, name, address, memory[address:address+size], owners, memory, links)
         self.states += 1
 
-    def _observe_slot(self, frame, name, address, slot, owners):
+    def _observe_slot(self, frame, name, address, slot, owners, memory, links):
         pool = self.pools[name]
         context = dict(frame=frame, pool=name, address=address,
                        nativeSelector=slot[10] if slot[0] else None)
@@ -122,7 +123,12 @@ class ActorComparison:
                     pool['matchedHidden'] += int(actor['visible'] is False)
                     pool['matchedLogical'] += int(actor['visible'] is None)
                     pool['matchedPending'] += int(actor['state']['spawning'])
-                    for field, (expected, actual) in self.layout.measurements(name, actor, slot).items():
+                    fields = self.layout.measurements(name, actor, slot)
+                    # Some controllers retain a reference to another pool. Resolve it only
+                    # after the current row's active claims and selector have been checked.
+                    if self.related is not None:
+                        fields.update(self.related(name, actor, address, memory, links))
+                    for field, (expected, actual) in fields.items():
                         record = pool['metrics'].setdefault(field, dict(equal=0, different=0, unavailable=0))
                         if expected is None or actual is None:
                             status = 'unavailable'

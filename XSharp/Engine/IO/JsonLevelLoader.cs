@@ -184,6 +184,16 @@ internal sealed class JsonLevelLoader
                 checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll, delay));
                 checkpointResources.Add(LevelResourceState.Read(checkpoint));
             }
+        // Earlier X1 exports enumerated ordinary markers and missed the
+        // controller-selected record. Keep explicit package points authoritative.
+        if (checkpoints.Count == 2 && HasLegacyIntroCarrier(root))
+        {
+            // $86:A82C, identical on both USA revisions. The fourth record is
+            // for a separate mode. See docs/parity/x1-intro/checkpoint-restart.md.
+            checkpoints.Add(engine => engine.AddCheckpoint(2, new Box(0, 256, 7168, 224),
+                (6767, 256), (6639, 256), (3319, 0), (0, -128), 0, 10));
+            checkpointResources.Add(IntroCarrierResources);
+        }
         entities = LevelEntityLoader.Prepare(package);
         _ = Spawn;
         _ = Camera;
@@ -353,6 +363,37 @@ internal sealed class JsonLevelLoader
         return number;
     }
 
+    private static readonly LevelResourceState IntroCarrierResources = new(7, 1, 3);
+
+    private static bool HasLegacyIntroCarrier(LevelPackage root)
+    {
+        var level = root.Entries["level.json"];
+        if (root.Game != Content.OriginalGame.X1 || root.Stage != 0 || !root.NativeControllersEnabled ||
+            !level.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != "X1/00" ||
+            !level.TryGetProperty("sourceSha1", out var sha) || sha.ValueKind != JsonValueKind.String ||
+            sha.GetString() is not (X1StageBackdropData.SourceSha1 or "C65216760BA99178100A10D98457CF11496C2097") ||
+            !root.AvailableResourceStates.Contains(IntroCarrierResources) ||
+            !root.Entries.TryGetValue("events/native.json", out var events) ||
+            !root.Entries.TryGetValue("entities/entities.json", out var entities))
+            return false;
+
+        static bool NumberIs(JsonElement item, string name, int expected) =>
+            item.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.Number &&
+            field.TryGetInt32(out int actual) && actual == expected;
+
+        return events.EnumerateArray().Any(e => NumberIs(e, "type", 2) && NumberIs(e, "id", 0x0E) &&
+            NumberIs(e, "x", 6848) && NumberIs(e, "y", 384)) &&
+            entities.EnumerateArray().Any(e => e.GetProperty("ClassName").GetString() == "logic_road_attacker_carrier" &&
+                e.GetProperty("Properties").TryGetProperty("origin", out var origin) &&
+                Position(origin) == new Vector(6848, 384));
+    }
+
+    internal void ApplyCheckpoints(BaseEngine engine)
+    {
+        foreach (var create in checkpoints)
+            create(engine);
+    }
+
     internal void ApplyEntities(BaseEngine engine)
     {
         if (nativeMusic is byte command)
@@ -364,8 +405,7 @@ internal sealed class JsonLevelLoader
         else if (customTimedTrack is byte track)
             engine.PrecacheSoundFromManifest(music.Name, $"Native/{Game}/Music/manifest.json", track);
         else music?.Precache(engine);
-        foreach (var create in checkpoints)
-            create(engine);
+        ApplyCheckpoints(engine);
         foreach (var create in entities)
             create(engine);
         X1StageSlotMarker.PlaceNative(engine, package);

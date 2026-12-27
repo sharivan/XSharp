@@ -13,6 +13,22 @@ def checkpoint(pending=True):
 
 
 class CheckpointEventTests(unittest.TestCase):
+    def test_carrier_selector_compares_live_state_without_remapping_or_inferring_it(self):
+        from compare_movie_scene import measurements, score
+
+        frame = bytearray(8192)
+        level = dict(stage=0)
+        row = dict(camera=None, player=None, other=dict(rng=0, timing={}, level=level))
+        metric = dict(equal=0, different=0, unavailable=0)
+        for index, (expected, actual) in enumerate(((1, 1), (2, 1), (2, 2), (1, 2), (2, None))):
+            frame[0x1F81] = expected
+            level['checkpoint'] = actual
+            values = measurements('x1', frame, row)
+            self.assertEqual((expected, actual), values['checkpoint'])
+            score(dict(checkpoint=metric), index, values)
+        self.assertEqual(dict(equal=2, different=2, unavailable=1, firstUnavailable=4,
+                              firstDifference=dict(frame=1, native=2, managed=1)), metric)
+
     def test_reservation_axis_and_placement_are_independent(self):
         frame = bytearray(8192)
         frame[0x1D48:0x1D58] = bytes.fromhex('0100000000410E0080010B0106FB0000')

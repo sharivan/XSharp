@@ -73,9 +73,11 @@ internal sealed class X3WallSlideDust : SpriteEffect
         Visible = true;
         // The existing sheet repeats cells 4,5,5,3,3,3 times. Select the
         // first frame of each cell using the native lifetime above.
-        CurrentAnimation.CurrentFrame = age switch
-        {
-            < 6 => 0, < 11 => 4, < 16 => 9, < 19 => 14, < 22 => 17, _ => 20
-        };
+        CurrentAnimation.CurrentFrame = FrameAt(age);
     }
+
+    internal static int FrameAt(int age) => age switch
+    {
+        < 6 => 0, < 11 => 4, < 16 => 9, < 19 => 14, < 22 => 17, _ => 20
+    };
 }

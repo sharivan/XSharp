@@ -163,8 +163,17 @@ public sealed class Tiranos : ContentEnemy
     {
         if (ActiveShots() >= 3 || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return;
+        // $03:CA14 consumes the request on allocation failure. Only a
+        // reserved shot counts against the owner and queues the launch cue.
+        IX2ProjectileSlotSource? shotsPool = Engine.CurrentGame == OriginalGame.X2 && Engine.UseOriginalObjectSlots
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (shotsPool is { HasFreeProjectileSlot: false })
+            return;
         var shot = Engine.Entities.Create<TiranosProjectile>().Target;
-        shot.Initialize(this);
+        XSharp.Engine.Parity.SnesObjectSlot slot = default;
+        if (shotsPool != null && !shotsPool.ReserveProjectile(shot, out slot))
+            throw new InvalidOperationException("Tiranos projectile slot changed during allocation.");
+        shot.Initialize(this, slot);
         shot.Spawn();
         shots.Add(Engine.Entities.GetReferenceTo(shot));
         PlayNativeSound(0x13, "Tiranos projectile launch");

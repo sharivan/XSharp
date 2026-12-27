@@ -242,10 +242,20 @@ def x1_timer_fields(slot, controller):
     return observed
 
 
+def x1_saved_controller(controller):
+    """Read the independently saved action. Legacy exports kept it in Player.State."""
+    x1 = controller.get('x1') or {}
+    if 'savedControllerName' in x1:
+        return x1['savedControllerName']
+    raw = controller.get('controllerName')
+    return None if raw == 'HEART_HOLD' else raw
+
+
 def x1_controller_fields(state, substate, controller, dispatch=None, saved=None):
     """X1 $84:9F85 saves the current action while the tank suspends the six pools."""
     family = X1.get(state)
-    hold = (controller.get('x1') or {}).get('heartHold')
+    x1 = controller.get('x1') or {}
+    hold = x1.get('heartHold')
     require(hold is None or type(hold) is bool, 'Invalid heart tank hold')
     # $81:EAD3 and $81:EB62. $18 alone also occurs outside pickups.
     # An older trace without the independent engine flag cannot identify this hold.
@@ -255,7 +265,11 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None)
     observed = controller_fields(family, controller, hold)
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
     if suspended and saved in X1:
-        observed['x1SavedControllerFamily'] = (X1[saved], controller.get('controllerName'))
+        observed['x1SavedControllerFamily'] = (X1[saved], x1_saved_controller(controller))
+    step = x1.get('kickSubstate')
+    if state == 0x10 and step is not None:
+        require(type(step) is int and 0 <= step <= 255, 'Invalid X1 wall kick substate')
+        observed['x1WallKickSubstate'] = (substate, step)
     return observed
 
 
@@ -270,9 +284,9 @@ def controller_fields(family, controller, hold=False):
     """Compare the active dispatcher and the retained Player.State separately."""
     if not family:
         return {}
-    # Player.WallJumpAge is zero outside a live kick. On updates one and
-    # two the controller is already running while SetState(WALL_JUMP) waits
-    # for update three. On the exit request GOING_UP already applies.
+    # Legacy and X3 traces can retain the outgoing state for the first
+    # two visits. Keep the effective dispatcher independent of the raw
+    # state comparison. The exit request already selects the next action.
     age = controller.get('wallJumpAge', 0)
     require(type(age) is int and age >= 0, 'Invalid wall jump age')
     raw = controller.get('controllerName')
@@ -439,6 +453,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
         metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
+        metrics['x1WallKickSubstate'] = dict(equal=0, different=0, unavailable=0)
         for name in X1_TIMERS:
             metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
     animation = None
@@ -477,7 +492,11 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
             if animation is not None:
                 animation.observe(frame, row['entities'], data, score, row['player'])
             if native:
-                actor_comparison.observe(frame, row['entities'], data)
+                actors = row['entities']
+                if identity['game'] == 'x2':
+                    from movie_scene_armor_x2 import include_followers
+                    actors = include_followers(actors, row['player'])
+                actor_comparison.observe(frame, actors, data)
             if observer is not None:
                 observer(frame, row)
         require(not stream.readline(), 'Unexpected managed frames after movie end')

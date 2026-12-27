@@ -138,6 +138,41 @@ internal static class HeldChargeMovieSmoke
             throw new InvalidDataException($"Missing weapon slot for {weapon.Index} at {frame}.");
         }
 
+        void CheckImportedGunners()
+        {
+            var guns = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>()
+                .Where(g => (g.Alive || g.Spawning) && !g.MarkedToRemove).ToArray();
+            var pool = engine.Entities.OfType<SnesObjectPoolController>()
+                .SingleOrDefault(p => p.StartAddress == 0x0D18)?.Pool;
+            int count = 0;
+            for (int address = 0x0D18; address < 0x10D8; address += 64)
+            {
+                if (sample[address] != 1 || sample[address + 10] != 0x18) continue;
+                count++;
+                var gun = guns.SingleOrDefault(g => pool != null && pool.TryGetOwnedSlot(g.Index, out var slot) &&
+                    slot.Address == address);
+                if (gun == null)
+                {
+                    Check(false, "gunner owner", $"{address:X4}");
+                    continue;
+                }
+                var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
+                    FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
+                bool retiring = sample[address + 1] == 4;
+                Check(gun.Alive && !gun.Spawning && gun.Origin == origin &&
+                    gun.Direction == ((sample[address + 0x11] & 64) == 0 ? Direction.LEFT : Direction.RIGHT) &&
+                    gun.Health == sample[address + 0x27] && gun.ContactDamage == sample[address + 0x26],
+                    "gunner body", $"{address:X4} {gun.Origin} {gun.Direction}, HP={gun.Health}");
+                Check(((IX3WeaponTarget)gun).Submitted == (sample[address + 14] != 0) &&
+                    (retiring ? !gun.Visible && !gun.CheckTouchingEntities : gun.ActionCode == sample[address + 2]) &&
+                    gun.AttackTicks == sample[address + 0x35] && gun.RemainingRounds == sample[address + 0x37] &&
+                    gun.AnimationFrame == (sample[address + 0x17] & 127) && gun.AnimationTicks == sample[address + 0x13],
+                    "gunner control", $"{address:X4} action={gun.ActionCode}, attack={gun.AttackTicks}, " +
+                    $"pose={gun.AnimationFrame}/{gun.AnimationTicks}, submitted={((IX3WeaponTarget)gun).Submitted}");
+            }
+            Check(guns.Length == count, "gunner count", $"{guns.Length} vs {count}");
+        }
+
         void CheckX3Shots(Weapon[] active)
         {
             int count = sample[0xA0D];
@@ -366,7 +401,9 @@ internal static class HeldChargeMovieSmoke
             {
                 Check(x.X3TaskCounter == sample[0x9CB] && x.X3LogicCounter == sample[0x9CC], "clocks",
                     $"{x.X3TaskCounter:X2}/{x.X3LogicCounter:X2} vs {sample[0x9CB]:X2}/{sample[0x9CC]:X2}");
+                LevelAnimationSmoke.CheckCatfishDashDust(engine, sample, frame);
                 LevelAnimationSmoke.CheckCatfishLifts(engine, sample, frame);
+                if (neonRoute) CheckImportedGunners();
                 // +$50 belongs to ordinary firing poses. A stored arm script
                 // has its own clock, so compare from activation through expiry.
                 if (sample[0xA28] != 0xFF || previousGunTimer)

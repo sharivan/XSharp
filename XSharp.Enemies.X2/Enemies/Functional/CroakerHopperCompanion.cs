@@ -19,6 +19,7 @@ internal sealed class CroakerHopperCompanion : Enemy
     private CroakerHopperPose pose = new();
     private bool ownsSlot, hidden;
     private Vector flightVelocity;
+    public override int ControllerPriority => ownsSlot ? CroakerHopper.SlotPriority(this) : 0;
     internal bool Descending { get; private set; }
     internal bool Returned => state == State.Returning;
     internal bool Orphaned => state == State.Orphaned;

@@ -47,13 +47,21 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
         if (!Streamed || Engine.IsInterfaceEntity(this))
             return;
 
-        if (Enabled && GameplayPlayer is { } player)
+        if (Enabled && GameplayPlayer is { } player &&
+            (Property != DynamicProperty.OBJECT_TILE || !Engine.X1PenguinDoorHoldsGraphics))
             ObserveSide(player);
 
         // All three games dispatch the side test before testing the camera margin.
         // X1 and native X2 lines use the new scroll in NotifyCameraUpdated.
         if (Engine.CurrentGame != Content.OriginalGame.X1 && !UsesX2EventSlot)
             TryRetireForCamera();
+    }
+
+    internal void ObserveX1DoorRelease()
+    {
+        if (Streamed && Enabled && Property == DynamicProperty.OBJECT_TILE &&
+            !Engine.IsInterfaceEntity(this) && GameplayPlayer is { } player)
+            ObserveSide(player);
     }
 
     internal bool TryRetireForCamera()

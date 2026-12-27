@@ -36,19 +36,20 @@ the previous $FA and the interrupted address at $02BD–02BF.
 | Post-capsule | 40 | 3 | 68–84 | 76 | $02 | 14 | $80:B2C4 |
 | Post-capsule | 57 | 4 | 531–553 | 549 | $8B | 12 | $80:B2BD |
 | Ending | 74 | 5 | 70–84 | 72 | $81 | 5 | $80:B2B1 |
+| Fight | 90 | 6 | 342–364 | 361 | $62 | 7 | $80:B2D9 |
 | Penguin Stage | 11 | 1 | 903–908 | None | | | |
 | Penguin Stage | 20 | 2 | 1221–1245 | 1234 | $4A | 1 | $80:B2C4 |
 | Non stop ostrich | 40 | 3 | 69–86 | 79 | $02 | 31 | $80:B2C4 |
 | Non stop ostrich | 57 | 4 | 526–553 | 528 | $5F | 6 | $80:B2DD |
 | Non stop ostrich | 57 | 4 | 526–553 | 545 | $8B | 3 | $80:B2B5 |
 
-The first three clips are included with the project. The last two
+The first four clips are included with the project. The last two
 are independent local captures. The same event can interrupt different
 pages, and the same page can finish on either side of the final poll.
 
 The [task and source tests](../../../tools/parity/test_x1_penguin_graphics.py)
 verify the placement links, selector changes, task states and return
-addresses. The optional ROM test regenerates the five queues with the
+addresses. The optional ROM test regenerates the six queues with the
 [existing reader](../../../tools/parity/audit_x1_arrival_decode.py).
 
 ## Estimating the available slice
@@ -120,6 +121,43 @@ predicts a hold before reading the next sample, then compares the
 page, busy flag and upload count. Production uses its own player,
 camera and actors. No ROM or capture is required at runtime.
 
+## Final door and group 6
+
+In [Penguin Fight](../penguin-fight/README.md), slot $1D38 contains type
+$15 with parameter $56 and link $FBC4. Event 90 lies at (7680,376).
+X reaches the line at 188 while the door owns the crossing. Rev 1
+$80:D28A reads $1F18 and selects $80:D3BC on a restricted pass. Its
+BPL at $80:D3C6 skips activity $01. This is the same gate as USA 1.0
+[$80:D2A0](../native-code/x1/x1-event-dispatch.md). The recorded side
+stays $02 until the boss's $2E call returns. At 342 the type-2 pass
+observes the new side, stores zero and requests group 6.
+
+The first slice of page $61 has 996 of 1,016 groups remaining. The
+20 consumed groups contain 112 literals, costing 40,560 clocks plus
+the 5,000-clock launch. The scheduler rounds this first budget to
+46,000 clocks. This estimate covers the observed late return. It does
+not model the exact progress of an incomplete group. The next full
+player wait dispatch reloads the 80-tick idle cell at $AF:A378 and
+requests 32 tiles, even though its image number stays zero.
+
+Page $61 finishes decoding at 351 and submits 64, 0, 64, 0, 64, 0
+and 62 tiles. At 359 the 62 previous tiles cost 15,872 clocks and
+the launch costs another 5,000. An eight-part charged player on a
+stationary screen leaves 231,500 clocks per ordinary pass. The first
+two slices therefore total 442,128 clocks. Page $62 needs 461,464,
+but its last poll occurs at 399,500. The task cannot yield in this
+interval. The retained count at 360 is seven groups. At 361 the
+interrupted address is $80:B2D9, the counter clears, and the player,
+actors, RNG and stage clock stay fixed. Uploads of 45 and 13 tiles
+follow. The terminator runs at 364.
+
+The managed door test keeps the charge and camera fixed and checks
+the side latch, cue return, page keys, busy state, DMA totals, saved
+transfer state and admission of each update. The separate Python
+test validates the placement and gated crossing against WRAM. Both
+pages use the ordinary decoder after the short first slice. Removing
+the charge admits a different schedule.
+
 ## Reproduction and limits
 
 Set `XSHARP_TEST_ROM_X1_REV1` to the matching local image to include
@@ -140,7 +178,7 @@ in the [cave instructions](README.md) and use a separate empty folder.
 
 The tool reports `transferTiming=true` and `nativeCadenceAssistance=false`.
 The console setting is `sv_x1_transfer_timing 1` under strict X1 physics.
-Only groups 1–5 have measured stage-08 windows. Startup and group 6
-remain outside this model. Different routes or actor populations can
+Groups 1–6 have measured stage-08 windows. Startup remains outside
+this model. Different routes or actor populations can
 move a page across a poll. Delays without an object queue, including
 the ride armor repeats, need separate evidence.

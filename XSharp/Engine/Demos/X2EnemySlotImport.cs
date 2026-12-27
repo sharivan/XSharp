@@ -13,6 +13,12 @@ public interface IX2EnemySlotImporter
     void RestoreVacantEnemySlots(ReadOnlySpan<byte> ram, Action<Enemy> retire);
 }
 
+/// <summary>Optional X2 owner of stage 04 scenery and linked enemy controllers.</summary>
+public interface IX2VolcanoControllerImporter
+{
+    void RestoreVolcanoControllers(ReadOnlySpan<byte> ram, Action<Entity> spawn);
+}
+
 public abstract partial class BaseEngine
 {
     private bool HasStationaryX2MovieCamera(ReadOnlySpan<byte> ram)
@@ -68,6 +74,8 @@ public abstract partial class BaseEngine
                 Retire(actor);
         }
         importer.RestoreVacantEnemySlots(ram, Retire);
+        if (CurrentStage == 4 && importer is IX2VolcanoControllerImporter volcano)
+            volcano.RestoreVolcanoControllers(ram, SpawnImportedActor);
 
         // The restored camera replaces the checkpoint before the first
         // gameplay tick. Remove displaced reservations before the new scan.

@@ -244,10 +244,10 @@ public sealed class MovieSceneTraceTests : IDisposable
     [Theory]
     [InlineData(OriginalGame.X1, 7, 0x1F81, 1, 1)]
     [InlineData(OriginalGame.X1, 8, 0x1F81, 2, 2)]
-    [InlineData(OriginalGame.X1, 0, 0x1F81, 2, 1)]
+    [InlineData(OriginalGame.X1, 0, 0x1F81, 2, 2)]
     [InlineData(OriginalGame.X2, 4, 0x1FB4, 1, 1)]
     [InlineData(OriginalGame.X3, 5, 0x1FB5, 2, 2)]
-    public void StartupUsesTheSavedCheckpointAndThePackagedIntroRoom(
+    public void StartupPreservesTheSavedCheckpointIndex(
         OriginalGame game, int stage, int address, int checkpoint, int expected)
     {
         byte[] ram = new byte[8192];

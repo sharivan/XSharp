@@ -32,6 +32,9 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
     public byte NativeWeaponIndex => Charged ? (byte)0x15 : (byte)0x0C;
     public override WeaponAttackIdentity AttackIdentity=>new("strike_chain",Charged?"charged":"normal");
     public X2StrikeChainControl Control => control;
+    internal ushort OriginalSlotAddress => WeaponSlot.Address;
+    internal byte? OriginalLaunchPose => LaunchPose;
+    internal int? CarriedItemIndex => carriedItem?.TargetIndex;
     public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
         (Engine.AllowSimultaneousWeaponFamilies || Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId)&&!player.Dying&&!player.TakingDamage&&
         !player.TeleportSequenceActive&&!player.CrossingBossDoor&&!player.NoClip&&!player.IsCaptured;

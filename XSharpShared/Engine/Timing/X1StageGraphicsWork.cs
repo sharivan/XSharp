@@ -14,6 +14,13 @@ public struct X1StageGraphicsWork
     public void BattonBone() => controllers += 34000;
     public void StationaryController() => controllers += 8000;
 
+    // $81:B546 resumes late. The first interrupted $61 span covers 20
+    // groups and 112 literals (40,560 clocks) plus the 5,000-clock launch.
+    public static X1HighwayWork DoorMusicReturn => new()
+    {
+        MainClocks = X1HighwayWork.DispatchBudget - 46000
+    };
+
     public void Shot(int parts, int x)
     {
         // A clipped lemon still visits the shot controller and the part

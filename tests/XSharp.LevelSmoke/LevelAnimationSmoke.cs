@@ -2167,6 +2167,35 @@ internal static class LevelAnimationSmoke
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
     }
 
+    internal static void CheckCatfishDashDust(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        // Other users of this shared pool are only partially mapped. Match
+        // each particle by its integer launch position and integrated speed.
+        var particles = engine.Entities.OfType<X3DashDust>()
+            .Where(e => e.Alive && !e.MarkedToRemove).ToList();
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var data = ram.Slice(slot, 32);
+            if (data[0] == 0 || data[10] != 0x31 || data[11] != 0) continue;
+            int speed = BinaryPrimitives.ReadInt16LittleEndian(data[28..]);
+            Require(speed is >= 0 and <= 384 && speed % 16 == 0,
+                $"Dash dust speed {speed} at {sample} in {slot:X4}.");
+            int age = speed / 16;
+            var rise = FixedSingle.FromSubpixels(8 * age * (age + 1));
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(data[5..]);
+            int y = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(data[8..]), data[7]) + rise).Floor();
+            var particle = particles.SingleOrDefault(e => e.Origin.X.Floor() == x && (e.Origin.Y + rise).Floor() == y &&
+                e.Velocity == new Vector(0, FixedSingle.FromSubpixels(-speed)))
+                ?? throw new InvalidDataException($"Missing dash dust at {sample}, launch {x},{y}, speed {speed}.");
+            particles.Remove(particle);
+            int frame = (data[23] & 127) switch { 3 => 0, 4 => 4, 5 => 9, 6 => 14, 7 => 17, 31 => 20, _ => -1 };
+            Require(particle.Visible == ((data[14] & 0x80) != 0) && particle.CurrentAnimation?.CurrentFrame == frame &&
+                particle.Direction == ((data[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT),
+                $"Dash dust at {sample} has visible={particle.Visible}, pose {particle.CurrentAnimation?.CurrentFrame}, direction {particle.Direction}.");
+        }
+        Require(particles.Count == 0, $"Unexpected active dash dust at {sample}.");
+    }
+
     internal static void CheckCatfishLifts(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         var lifts = engine.Entities.OfType<VerticalLift>()
@@ -2418,6 +2447,7 @@ internal static class LevelAnimationSmoke
             }
             if (compareControllers)
             {
+                CheckCatfishDashDust(engine, ram, i);
                 CheckCatfishLifts(engine, ram, i);
                 CheckCatfishSensors(engine, ram, i);
                 CheckCatfishRecovery(engine, ram, i);

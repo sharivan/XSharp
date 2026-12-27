@@ -340,9 +340,27 @@ def enemy_fields(actor, slot, details, fields):
         fields['imageTimer'] = slot[19], details.get('remaining')
         if slot[1] == 2:
             fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
-    elif code == 0x3C and slot[2]:
-        # $87:ABAE: portrait step zero keeps the previous owner's image.
-        fields['image'] = slot[23], (actor.get('animation') or {}).get('frame')
+    elif code == 0x33:
+        # $88:A39C clears the image during the initialized, hidden visit.
+        # $88:A65D can change it before the next $82:80B4 submission.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['velocity'] = velocity(actor, slot)
+        fields['image'] = slot[23] & 127, details.get('image')
+        fields['submitted'] = bool(slot[14] & 128), details.get('submitted')
+    elif code == 0x3C:
+        # $87:ABAE installs the speaker before selecting its first script.
+        # At phase zero the animation bytes still belong to the last owner.
+        fields['speaker'] = slot[11], details.get('speaker')
+        fields['phase'] = slot[2], details.get('phase')
+        if slot[2]:
+            script = details.get('script') or {}
+            # $84:8FCA already consumed the upload bit. Keep the sprite
+            # and its controller independent, as in x1_intro_portraits.
+            fields['image'] = slot[23], (actor.get('animation') or {}).get('frame')
+            fields['controllerImage'] = slot[23], script.get('image')
+            fields['imageTimer'] = slot[19], script.get('remaining')
+            fields['animationCursor'] = word(slot, 20), script.get('cursor')
+            fields['animationFlags'] = slot[15], script.get('flags')
     elif code == 0x36:
         fields['counter'] = slot[0x34], details.get('counter')
         fields['homeX'] = word(slot, 0x37), details.get('homeX')

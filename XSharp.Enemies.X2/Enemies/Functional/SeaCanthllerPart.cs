@@ -36,6 +36,8 @@ internal sealed class SeaCanthllerPart : Enemy
     {
         get; set;
     }
+    private enum SetupPhase : byte { Ready, WaitingForGraphics, FirstDraw }
+    [XSharp.Serialization.NamedSnapshotOnly] private SetupPhase setup;
     private bool broken;
     [XSharp.Serialization.NotSerializable] private long detachedFrame = -1;
     private bool preparingBubble;
@@ -57,13 +59,30 @@ internal sealed class SeaCanthllerPart : Enemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        Health = Pieces[Part].Health;
-        ContactDamage = 3;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        // $07:D7D0 already claimed the slot, retained its fractions and
+        // recorded the parent. $03:90D0 can still return before $00:DA22.
+        if (Engine.X2ObjectGraphicsBusy)
+        {
+            setup = SetupPhase.WaitingForGraphics;
+            CheckTouchingEntities = breakable = Visible = Animating = false;
+            ContactDamage = 0;
+            HitResponse = HitResponse.IGNORE;
+            return;
+        }
+        InitializePart(InitializeInCurrentUpdate);
+    }
+
+    private void InitializePart(bool deferDraw)
+    {
+        // $03:90D6..912B installs the contact, health and initial cell.
+        // The integer position copy and attack dispatch belong to $03:9132.
+        Health = Pieces[Part].Health;
+        ContactDamage = 3;
         SetAnimation(Pieces[Part].Start);
-        // $03:90D0 initializes later slots during this pass without drawing.
-        if (InitializeInCurrentUpdate)
+        setup = deferDraw ? SetupPhase.FirstDraw : SetupPhase.Ready;
+        if (deferDraw)
             Visible = false;
     }
 
@@ -73,6 +92,15 @@ internal sealed class SeaCanthllerPart : Enemy
         if (Body.Target is not { Alive: true, MarkedToRemove: false } body)
         {
             Kill();
+            return;
+        }
+        if (setup == SetupPhase.WaitingForGraphics)
+        {
+            if (Engine.X2ObjectGraphicsBusy)
+                return;
+            InitializePart(deferDraw: true);
+            HitResponse = HitResponse.ACCEPT;
+            breakable = CheckTouchingEntities = true;
             return;
         }
         // $03:973D marks detached pieces for $03:946B on the next visit.
@@ -109,8 +137,11 @@ internal sealed class SeaCanthllerPart : Enemy
         }
 
         Follow(body);
-        if (FrameCounter == 0 && InitializeInCurrentUpdate)
+        if (setup == SetupPhase.FirstDraw || FrameCounter == 0 && InitializeInCurrentUpdate)
+        {
+            setup = SetupPhase.Ready;
             Visible = true;
+        }
         if (!broken && encounter != null)
             UpdateAttack(encounter);
         var art = SeaCanthller.Data.Art.OriginalAnimation;

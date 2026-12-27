@@ -367,6 +367,14 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             if (x < 7008)
                 return;
             activated = true;
+            // $82:FB50 stores the respawn selector on the threshold pass.
+            // Enemy admission follows later. Camera and graphics retain
+            // their own schedules even if that allocation has to wait.
+            if (Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentStage == 0 &&
+                Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
+                Engine.CurrentCheckpoint is { Point: < 2 } && Engine.Checkpoints is { Count: > 2 } points &&
+                points[2].Target is { Point: 2 } checkpoint)
+                Engine.RecordRespawnCheckpoint(checkpoint);
             var bounds = Engine.CameraConstraintsBox;
             if (player.Physics is StrictMegaManXPhysicsProfile && camera.Left < 6976)
             {

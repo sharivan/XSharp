@@ -1,5 +1,8 @@
 """X2 USA. Reviewed projections from X2SceneMemory and the three XSharp.MovieParity audits."""
 from movie_scene_actor_fields import palette, position, velocity
+from movie_scene_strike_chain_x2 import (HOOK, LINK, hook_selector, strike_chain,
+                                         related_measurements as related_measurements)
+import movie_scene_armor_x2 as armor
 
 # All non-player dispatcher ranges. Class-specific status bytes are not generic.
 POOLS = (
@@ -33,6 +36,7 @@ DISK_BOY = X2 + 'DiskBoy08'
 SHIELD = X2 + 'DiskBoyShield'
 DISK = X2 + 'DiskBoyProjectile'
 HANGING = X2 + 'HangedReploid'
+SUPPORT = X2 + 'HangedReploidSupport'
 ROBOT = X2 + 'GarakutaRobot'
 PIECE = X2 + 'GarakutaPiece'
 GAMEPLAY = 'XSharp.Gameplay.X2.'
@@ -40,6 +44,9 @@ WEATHER = GAMEPLAY + 'WeatherSelectionController'
 WIND = X2 + 'X2WeatherHelper'
 OBSERVER = X2 + 'X2RightodObserver'
 LIGHTNING = X2 + 'X2RightodLightning'
+VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
+BEETRON = X2 + 'Beetron'
+BEETRON_LINK = X2 + 'X2BeetronCompanion'
 BUSTER = GAMEPLAY + 'NativeBuster'
 LEMON = ENTITIES + 'Weapons.BusterLemon'
 CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
@@ -47,13 +54,13 @@ CHARGE_PARTICLE = ENTITIES + 'Effects.ChargingEffect'
 SPARK = ENTITIES + 'Effects.X2LemonImpact'
 BUSTER_SELECTORS = {BUSTER: (0, 1, 3, 6), LEMON: (0, 6), CHARGE: (1, 3)}
 STATIC = {
-    'pool0B48': {CHARGE_PARTICLE: 1},
+    'pool0B48': {CHARGE_PARTICLE: 1, LINK: 3},
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16,
               LIGHTNING: 0x2B},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4, WIND: 0x19},
     'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, VERTICAL_DOOR: 7, SINKING_PLATFORM: 0x12},
-    'effect': {PALETTE: 0x33, TARGET: 0x3B, WEATHER: 0x19, OBSERVER: 0x21,
-               'XSharp.Enemies.X2.X2EnemyExplosion': 2,
+    'effect': {BEETRON_LINK: 0x10, PALETTE: 0x33, TARGET: 0x3B, WEATHER: 0x19, OBSERVER: 0x21,
+               'XSharp.Enemies.X2.X2EnemyExplosion': 2, SUPPORT: 0x0F,
                GAMEPLAY+'NativeWallSlideDust': 0x10, GAMEPLAY+'NativeWallKickDust': 0x10,
                GAMEPLAY+'NativeDashDust': 0x31, GAMEPLAY+'NativeDashSpark': 0x0B,
                GAMEPLAY+'NativeImpactSpark': 9, SPARK: 9},
@@ -64,9 +71,14 @@ STATIC = {
 def dispatch(pool, actor):
     """Use a reviewed adapter or the original X2 roster ID. Do not infer IDs from slot contents."""
     kind = actor['type']
+    if pool == 'pool0AE8' and kind == armor.FOLLOWER:
+        selector = (actor.get('nativeActor') or {}).get('dispatch')
+        return 0 if type(selector) is int and selector == 0 else None
     if kind in STATIC.get(pool, {}):
         return STATIC[pool][kind]
     details = actor.get('nativeActor') or {}
+    if kind in (HOOK, LINK):
+        return hook_selector(details) if pool == 'weapon' and kind == HOOK else None
     if details.get('pool') == pool and pool in ('enemy', 'projectile'):
         return details.get('dispatch')
     if pool == 'weapon' and kind in BUSTER_SELECTORS:
@@ -133,6 +145,10 @@ def linked_controller(actor, slot, details, control):
         fields['step'] = (slot[3], control.get('step'))
     if kind in (SHIELD, DISK, PIECE):
         fields['owner'] = (word(slot, 0x37), control.get('owner'))
+    # $01:BE59 installs the one-way link only after the small-slot
+    # request succeeds. Action zero can retain an unrelated old value.
+    if kind == HANGING and slot[2] in (2, 4, 6, 8):
+        fields['support'] = (word(slot, 0x36), control.get('support'))
     if kind == DISK_BOY:
         fields.update(proximityBand=(slot[0x34], control.get('proximityBand')),
                       shieldCondition=(slot[0x36], control.get('shieldCondition')),
@@ -166,8 +182,31 @@ def measurements(pool, actor, slot):
     kind = actor['type']
     details = actor.get('nativeActor') or {}
     control = details.get('controller') or {}
+    if pool == 'pool0AE8' and kind == armor.FOLLOWER:
+        return armor.measurements(actor, slot)
     if pool == 'event':
         return event(actor, slot, details)
+    if kind == BEETRON and slot[1] == 0 and slot[2] == 4:
+        # $07:D170. The body waits with two independently allocated links.
+        return dict(position=position(actor, slot), waiting=(True, control.get('waiting')),
+                    firstLink=(word(slot, 0x36), control.get('firstLink')),
+                    secondLink=(word(slot, 0x38), control.get('secondLink')),
+                    health=((slot[39] & 127) << 16, actor.get('health')))
+    if kind == BEETRON_LINK:
+        fields = dict(position=position(actor, slot), tracking=(slot[3], flag_byte(control.get('tracking'))))
+        if slot[1] == 1 and slot[2] == 12 and slot[3] == 0:
+            fields.update(idleCell=(slot[23] & 127, control.get('cell')),
+                          idleRemaining=(slot[19], control.get('remaining')))
+        return fields
+    if kind == VOLCANO_TRANSFER:
+        # $01:ACB9. Pending duplicates retain the previous owner's timer.
+        phase = {0: 'Pending', 2: 'Cycling', 4: 'Releasing'}.get(slot[1], slot[1])
+        fields = dict(position=position(actor, slot), transferPhase=(phase, control.get('phase')))
+        if slot[1] in (2, 4):
+            fields.update(transferPage=(slot[23] & 127, control.get('page')),
+                          transferRemaining=(slot[19], control.get('remaining')),
+                          transferPending=(bool(slot[23] & 128), control.get('pending')))
+        return fields
     # X2 US $02:C640 and $02:C866. The type-1 observer and type-3
     # lightning share a placement but have independent gates and lifetimes.
     if kind == OBSERVER:
@@ -192,6 +231,11 @@ def measurements(pool, actor, slot):
         # This helper never switches to a +01 update routine.
         return dict(owner=(word(slot, 0x37), control.get('owner')),
                     response=(slot[0x28], control.get('response')))
+    if kind in (HOOK, LINK):
+        fields = strike_chain(actor, slot)
+        if slot[1]:
+            fields.update(animation(slot, control))
+        return fields
     if kind in (DISK_BOY, SHIELD, DISK, HANGING, ROBOT, PIECE):
         return linked_controller(actor, slot, details, control)
     if kind == PALETTE:
@@ -279,6 +323,11 @@ def measurements(pool, actor, slot):
     elif pool == 'effect':
         # X2SmallObjectParityAudit establishes the draw request only for these adapters.
         fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
+        if kind == SUPPORT:
+            # $01:ED04 stores the Y anchor where other effects store VX.
+            fields.update(anchorY=(word(slot, 0x1A), control.get('anchorY')),
+                          verticalStep=(word(slot, 0x1C), control.get('verticalStep')),
+                          supportRemaining=(slot[0x1F], control.get('remaining')))
         if kind == DEBRIS:
             fields['counter'] = (slot[16], control.get('counter'))
         if kind in (DEBRIS, GAMEPLAY + 'NativeDashDust'):

@@ -36,6 +36,26 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case AclandaProjectile shot:
                 controller = shot.OriginalState;
                 break;
+            case Beetron { WaitingForContact: true } beetron when ownedSlots != null:
+                pool = "enemy";
+                dispatch = beetron.Definition.Art.EventId;
+                controller = new { waiting = beetron.WaitingForContact, beetron.FirstLink, beetron.SecondLink };
+                break;
+            case X2BeetronCompanion partner:
+                controller = new
+                {
+                    partner.Tracking, cell = partner.Tracking ? (int?)null : partner.IdleCell,
+                    remaining = partner.Tracking ? (int?)null : partner.Remaining
+                };
+                break;
+            case X2VolcanoTransfer transfer when ownedSlots != null:
+                pool = "enemy";
+                dispatch = 2;
+                controller = new
+                {
+                    phase = transfer.Phase.ToString(), transfer.Page, transfer.Remaining, pending = transfer.RequestPending
+                };
+                break;
             case X2RightodLightning lightning when ownedSlots != null:
                 controller = new
                 {
@@ -118,9 +138,13 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                     disk.State, disk.Wait, disk.Lifetime, disk.Animation,
                     owner = shot.Owner?.Target?.Slot.Address
                 };
-            case HangedReploid when Find<HangedReploidControl>() is
+            case HangedReploid hanger when Find<HangedReploidControl>() is
                     { Defeat: HangedReploidDefeat.None, Motion: { } hanging }:
-                return new { hanging.State, hanging.Step, hanging.Animation };
+                return new
+                {
+                    hanging.State, hanging.Step, hanging.Animation,
+                    support = HangedReploidSupport.Find(hanger)?.Address ?? 0
+                };
             case GarakutaRobot when Find<GarakutaRobotControl>()?.Motion is { } robot:
                 return new
                 {

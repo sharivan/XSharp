@@ -1,5 +1,7 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities.NPCs;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics.X1;
@@ -8,8 +10,38 @@ namespace XSharp.NPCs.X1;
 
 /// <summary>Scripted X1 actor. Scene progression belongs to the caller.</summary>
 [Entity("npc_zero_x1")]
-public sealed class Zero : NPC
+public sealed class Zero : NPC, IMovieActorState
 {
+    private bool rescueSlot, initializeWithArmor, awaitingInitialization;
+    private int? suspendedImage;
+    public override bool InitializeInCurrentUpdate => initializeWithArmor;
+    internal int? IntroImage => suspendedImage ?? CurrentAnimation?.CurrentFrame;
+    internal bool IntroSubmitted => !suspendedImage.HasValue && Visible;
+
+    object IMovieActorState.DescribeMovieActor() => new { image = IntroImage, submitted = IntroSubmitted };
+
+    // $83:D78A reserves an enemy record from the armor's own sweep.
+    // Only a later slot receives its $88:A39C initialization on this pass.
+    internal bool TryReserveRescue(SnesObjectPoolController slots, Entity armor, out SnesObjectSlot slot)
+    {
+        if (!slots.TryReserveUntilDeath(this, out slot))
+            return false;
+        if (slots.Pool.TryGetOwnedSlot(armor.Index, out var source))
+        {
+            rescueSlot = true;
+            initializeWithArmor = slot.Address > source.Address;
+            awaitingInitialization = !initializeWithArmor;
+        }
+        return true;
+    }
+
+    internal bool ConsumeRescueInitialization()
+    {
+        bool initializing = awaitingInitialization;
+        awaitingInitialization = false;
+        return initializing;
+    }
+
     [Precache]
     internal static void Precache() => ZeroX1Art.Precache(Engine);
 
@@ -26,7 +58,16 @@ public sealed class Zero : NPC
     {
         base.OnSpawn();
         Animating = false;
-        Idle();
+        if (rescueSlot)
+        {
+            // The charge script and its vertical adjustment start on the
+            // following visit. Image zero is live but has not been drawn.
+            InitializeHealth(127);
+            Visible = false;
+            ShowImage(0);
+        }
+        else
+            Idle();
     }
 
     [Input] public void Idle() => SetPose(ZeroPose.Idle);
@@ -42,8 +83,16 @@ public sealed class Zero : NPC
     private bool speaking;
     private static readonly int[] Speech = [4, 6, 4, 6, 4, 6, 4, 5, 6, 4, 6];
 
-    internal void ShowImage(int image)
+    internal void ShowImage(int image, bool suspend = false)
     {
+        // $88:A65D selects the new image before its blocking upload. OAM
+        // still displays the previous frame until $88:A3ED resumes.
+        if (suspend)
+        {
+            suspendedImage = image;
+            return;
+        }
+        suspendedImage = null;
         SetCurrentAnimationByName("Intro", image);
         var orb = GetAnimation(2);
         orb.Visible = image is >= 8 and <= 10;

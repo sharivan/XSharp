@@ -145,9 +145,10 @@ transfer difference at 49. These runs remain diagnostic. The exact
 comparisons cover the specified controllers, not the complete scene.
 
 Gameplay metrics cover frames 234 to 2415. The other local starts also
-use the production partial importer. Clips 5 and
-6 warm checkpoint 1 because checkpoint 2 is unavailable in the exported
-level. Clip 6 runs both as a continuation and as a standalone import.
+use the production partial importer. Earlier runs warmed clips 5 and 6
+at point 1. The loader now resolves the original [carrier checkpoint
+2](checkpoint-restart.md) even in the two-point export. Clip 6 runs
+both as a continuation and as a standalone import.
 [Carrier imports](#independent-carrier-imports) cover these cases.
 Runs named `paced` supply the original update counter for diagnostics only. The
 `paced4` run carries the TAScar world forward through clips 5 and 6.
@@ -358,7 +359,7 @@ dialogues inside the HUD spawn or draw paths.
 
 `RoadAttackerCarrierRepreparesBothDialoguesOnLevelReload` runs the real
 declaration and opens both panels twice. A separate muted DX9 check reloads
-the packaged Intro at checkpoints 0, 1 and 0 and invokes the carrier's
+the packaged Intro at checkpoints 0, 1, 2 and 0 and invokes the carrier's
 dialogue helper. It checks the normal spawn queue and page counts without
 requiring the player to reach Vile. This is independent of movie scoring.
 Use the capture root and a fresh output directory as for the replay above.

@@ -39,6 +39,7 @@ public sealed partial class SnesObjectPoolController
             case (0x1628, 48, 16) when actor is Item item:
                 RetainX1Pickup(item, origin);
                 if (item is HeartTank) RetainX1Placement(item, 0, 0x0B, null);
+                if (item.X1PlacedAmmo) RetainX1Placement(item, 0, 1, 0x80);
                 break;
             case (0x1928, 32, 31):
                 RetainX1Effect(actor);

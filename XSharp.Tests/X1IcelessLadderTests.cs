@@ -96,9 +96,25 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(player.Origin.Y==FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()),$"Frame{frame}: Y={player.Origin.Y}, state={player.State}");
             Assert.True(player.Velocity.X==FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()),$"Frame{frame}: VX={player.Velocity.X}");
             Assert.True(player.Velocity.Y==-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()),$"Frame{frame}: VY={player.Velocity.Y}");
-            Assert.Equal(row.GetProperty("state").GetInt32()==18,player.WallSliding&&!player.WallJumping);
-            if(row.GetProperty("state").GetInt32()==16)Assert.True(player.WallJumping);
             var slot = ram.AsSpan(0xBA8, 0x80);
+            Assert.Equal(row.GetProperty("state").GetInt32(), (int)slot[2]);
+            Assert.Equal(slot[2] == 0x12, player.WallSliding);
+            Assert.Equal(slot[2] == 0x10 ? (byte?)slot[3] : null, player.X1WallKickSubstate);
+            if (slot[2] == 0x10)
+            {
+                Assert.True(player.WallJumping);
+                Assert.Equal(PlayerState.WALL_JUMP, player.State);
+                Assert.Equal((slot[0x11] & 0x40) == 0 ? Direction.LEFT : Direction.RIGHT, player.Direction);
+                Assert.False(player.Falling);
+                Assert.Equal(slot[3] == 0 ? "WallSliding" : "WallJumping", player.CurrentAnimationName);
+                if (slot[3] != 0)
+                {
+                    Assert.Equal(slot[0x17], player.X1AirPresentation?.Image);
+                    Assert.Equal(slot[0x13], player.X1AirPresentation?.Ticks);
+                }
+            }
+            else if (player.WallJumpAge != 0)
+                Assert.Equal(PlayerState.GOING_UP, player.State);
             var timers = player.X1MovementClocks;
             Assert.Equal((int)slot[0x4F], timers?.WalkingResume);
             Assert.Equal(slot[2] == 0x12 && slot[3] == 2 ? (int?)slot[0x77] : null, timers?.SlideTimer);
@@ -196,6 +212,29 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(row.GetProperty("state").GetInt32()==2,player.PreWalking);
             Assert.Equal(row.GetProperty("state").GetInt32()==4,player.WalkingOnly);
         }
+    }
+
+    [Fact]
+    public void X1HeartHoldRetainsTheRiseCellAndSavesTheActionOnlyOnce()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.AscendingJump(11);
+        var animation = player.CurrentAnimation;
+        var pose = new Player.X1AirPose(0x19, 2, "GoingUp", 0);
+        Assert.Equal(pose, player.X1AirPresentation);
+
+        player.BeginX1HeartHold();
+        player.BeginX1HeartHold();
+        Assert.Equal(PlayerState.HEART_HOLD, player.State);
+        Assert.Equal(PlayerState.GOING_UP, player.X1SavedController);
+        Assert.Equal(pose, player.X1AirPresentation);
+        Assert.Same(animation, player.CurrentAnimation);
+
+        player.EndX1HeartHold();
+        Assert.Equal(PlayerState.GOING_UP, player.State);
+        Assert.Null(player.X1SavedController);
+        Assert.Equal(pose, player.X1AirPresentation);
+        Assert.Same(animation, player.CurrentAnimation);
     }
 
     [Fact]

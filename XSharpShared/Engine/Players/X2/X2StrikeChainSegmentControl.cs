@@ -8,6 +8,10 @@ public sealed class X2StrikeChainSegmentControl
 {
     private NativeAnimation animation = new();
     public byte Image => animation.Frame;
+    internal byte Selector => animation.Id;
+    internal ushort Script => animation.Address;
+    internal byte Remaining => animation.Remaining;
+    internal byte Flags => animation.Flags;
     public void Begin(bool charged) { animation.Set(0x47, charged ? (byte)10 : (byte)4); animation.Advance(); }
     public void Step() => animation.Advance();
 }

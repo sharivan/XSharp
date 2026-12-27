@@ -72,10 +72,7 @@ public sealed class MovieSceneTrace
             OriginalGame.X3 => 0x1FB5,
             _ => throw new InvalidDataException("Unknown checkpoint layout.")
         };
-        int checkpoint = start.LowRam.Span[address];
-        // The highway has only two packaged entry points. Its final segment
-        // remains in the second room (the same routing as X1MovieParity).
-        return start.Game == OriginalGame.X1 && start.Stage == 0 && checkpoint == 2 ? 1 : checkpoint;
+        return start.LowRam.Span[address];
     }
 
     /// <summary>
@@ -228,10 +225,12 @@ public sealed class MovieSceneTrace
             mounted = x.MountedVehicle?.Index,
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
+            x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
             armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
-                heartHold = engine.AcquiringX1HeartTank, timers = x.X1MovementClocks,
+                heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
+                kickSubstate = x.X1WallKickSubstate, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,
                 busterTimer = x.X1BusterPoseTimer, ladderTicks = x.X1LadderClockOverride,
                 preWalkTicks = x.X1PreWalkTicks, preWalkFiring = x.X1PreWalkFiringPresentation,

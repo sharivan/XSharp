@@ -6,7 +6,7 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, byte AnimationFlags,
     byte AnimationFrame, ushort AnimationScript);
 
-/// <summary>Static wall dust whose native animation, lifetime and RNG-selected placement belong to simulation.</summary>
+/// <summary>Small effect $10. Wall dust and rising particles share sheet $17 and its script clock.</summary>
 public class NativeWallSlideDust : SpriteEffect
 {
     public override bool InitializeInCurrentUpdate => true;
@@ -14,12 +14,12 @@ public class NativeWallSlideDust : SpriteEffect
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
     private NativeAnimation animation;
     private SnesObjectSlot slot;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool rising;
     protected virtual byte AnimationId => 0;
     private const byte WallEffectSheet = 0x17;
     protected virtual byte AnimationSheet => WallEffectSheet;
 
-    // Dispatch $10 also hosts unrelated effects. Only the wall slide and kick
-    // animations on sheet $17 are represented by this adapter.
+    // Dispatch $10 also hosts unrelated effects using other sheets.
     public static bool SupportsOriginalSlot(ReadOnlySpan<byte> slot) =>
         slot.Length == 32 && slot[0] != 0 && slot[10] == 0x10 && slot[22] == WallEffectSheet;
     protected virtual bool AdvanceAnimationOnSpawn => false;
@@ -36,9 +36,10 @@ public class NativeWallSlideDust : SpriteEffect
     }
     public ushort NativeSlotAddress => slot.Address;
     public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
-    internal void AssignSlot(SnesObjectSlot value)
+    internal void AssignSlot(SnesObjectSlot value, bool rising = false)
     {
         slot = value;
+        this.rising = rising;
     }
 
     protected override void OnCreate()
@@ -51,6 +52,10 @@ public class NativeWallSlideDust : SpriteEffect
     {
         base.OnSpawn();
         KillOnOffscreen = false;
+        // $07:ABCC..ABD2 writes zero horizontal and $0100 upward.
+        // The first small-pool visit initializes the script without moving.
+        if (rising)
+            Velocity = (0, -1);
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
         animation.Set(AnimationSheet, AnimationId);
         if (AdvanceAnimationOnSpawn)
@@ -82,6 +87,8 @@ public class NativeWallSlideDust : SpriteEffect
         }
         SetCurrentAnimationByName(VisualAnimation, VisualFrame);
         Animating = false;
+        if (rising)
+            Origin += Velocity;
         SyncVisibility();
     }
     protected void SyncVisibility()

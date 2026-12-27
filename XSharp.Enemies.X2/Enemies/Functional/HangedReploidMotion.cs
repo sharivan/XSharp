@@ -67,6 +67,17 @@ internal sealed class HangedReploidMotion
     internal bool HeadOnly => State == 8 || HeadCleanupPending;
     internal bool BodyOnly => State == 6 || BodyCleanupPending;
 
+    // $01:BF1F schedules action four without clearing the link. $01:BF7E
+    // and $01:C0A3 unlink on the next body visit. A surviving head keeps
+    // its support until $01:C11A/$01:C126 or one of the head cleanup paths.
+    internal bool HoldsSupport => State switch
+    {
+        2 or 6 => Step == 0,
+        4 => Step == 0 && !HeadCleanupPending,
+        8 => Step < 10,
+        _ => false
+    };
+
     // $01:C0DD switches to the death dispatcher with state 2 and leaves
     // step 2 intact. The live hanging controller uses state 2, step 0.
     private bool BodyCleanupPending => State == 2 && Step == 2;
@@ -101,7 +112,7 @@ internal sealed class HangedReploidMotion
     }
 
     internal byte Advance(int playerX, Func<Vector, CollisionData> collisionAt, int gravity = 64,
-        Action<Vector>? checkHangingShots = null)
+        Action<Vector>? checkHangingShots = null, bool supportAvailable = true)
     {
         Age++;
         if (BodyCleanupPending || HeadCleanupPending)
@@ -116,8 +127,13 @@ internal sealed class HangedReploidMotion
         }
         Events = HangedReploidEvents.None;
         byte cue = 0;
-        if (State == 0)
+        if (State == 0 && supportAvailable)
+        {
+            // $01:BE53 leaves a failed request in action zero but still
+            // advances the pose. Only success restarts selector one.
+            Set(1);
             State = 2;
+        }
         else if (State == 2)
         {
             int index = (Animation.Flags & 127) / 2;

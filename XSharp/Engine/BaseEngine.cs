@@ -2041,6 +2041,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
+                if (added is ChillPenguin { WaitingForDoor: true, MarkedToRemove: false })
+                    continue;
                 if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
                     continue;
                 // X2 $00:98B7 updates the small object pool during READY. The
@@ -2511,7 +2513,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (Freezing)
             {
-                if (AcquiringX2HeartTank)
+                // X1 Rev 1 $80:D26F tests $1F19 separately from the six
+                // actor holds. Only the interior tank updates return here.
+                // Contact and release already run the normal camera pass.
+                if (!paused && AcquiringX1PlacedTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Camera != null)
+                {
+                    headImpactShake.Advance();
+                    pillarShake.Advance();
+                    Camera.PostThink();
+                    CompleteX1TankCamera();
+                }
+                else if (AcquiringX2HeartTank)
                 {
                     AdvanceOpeningPalettes();
                     Player?.ChargingEffect?.AdvanceX2RestrictedPass();
@@ -3532,6 +3544,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             levelOutputSystem?.Bind();
             levelOutputSystem?.DrainAfterControllers();
         }
+        // X2 also dispatches the armor followers on the two teleport setup
+        // visits, before the ordinary world and camera loop resumes.
+        if (nextFrame || Demo.ImportingX2Ready && Demo.ReadyRemaining is -1 or -2)
+            Player?.AdvanceX2ArmorFollowers();
         CompleteDemoFrame();
     }
 

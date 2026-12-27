@@ -28,6 +28,7 @@ public sealed class HangedReploid : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<HangedReploidControl>();
+        Engine.PrecacheEntityAssets<HangedReploidSupport>();
         Engine.PrecacheEntityAssets<HangedReploidProjectile>();
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
@@ -37,6 +38,10 @@ public sealed class HangedReploid : ContentEnemy
         Engine.PrecacheEntityAssets<LifeUp>();
     }
 
+    // The small slot has an independent lifetime and does not inherit
+    // movement through Entity.Parent. Recover the reference after a snapshot.
+    [NotSerializable] private HangedReploidSupport? support;
+    private HangedReploidSupport? Support => support ??= HangedReploidSupport.Find(this);
     [NotSerializable] private HangedReploidControl? control;
     private HangedReploidControl? Control => control ??= Engine.Entities.OfType<HangedReploidControl>()
         .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Body.Target == this);
@@ -59,6 +64,7 @@ public sealed class HangedReploid : ContentEnemy
     {
         Released = false;
         control = null;
+        support = null;
         base.OnSpawn();
         Direction = Direction.LEFT;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -93,10 +99,23 @@ public sealed class HangedReploid : ContentEnemy
         // support on its non-damaging setup update.
         if (!Released && motion.State is 6 or 8)
             CheckStoredShots();
+        bool wasSwaying = motion is { State: 2, Step: 0 };
+        bool wasLinked = motion.HoldsSupport;
+        bool headSetup = motion is { State: 8, Step: 0 };
+        if (motion.State == 0)
+            support = HangedReploidSupport.TryAttach(this);
         byte previousHealth = motion.Health;
         byte cue = motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? motion.Origin.X.Floor() + 128,
             point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE,
-            checkHangingShots: CheckHangingShots);
+            checkHangingShots: CheckHangingShots, supportAvailable: motion.State != 0 || support != null);
+        if (wasSwaying)
+            Support?.FollowSway(motion.Origin.X.Floor());
+        // $01:C0A3 frees the headless body's slot before its explosion.
+        // On the surviving head, $01:C0F0 runs the setup burst first and
+        // only then polls for another hit at $01:C0F3.
+        bool unlink = wasLinked && !motion.HoldsSupport;
+        if (unlink && !headSetup)
+            Support?.Kill();
         Origin = motion.Origin;
         Velocity = motion.Velocity;
         Direction = motion.Facing;
@@ -113,6 +132,8 @@ public sealed class HangedReploid : ContentEnemy
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         if (motion.Events.HasFlag(HangedReploidEvents.Explosion))
             dispatcher.SpawnExplosion(motion.ExplosionOrigin);
+        if (unlink && headSetup)
+            Support?.Kill();
         if (motion.HeadCleanupPending && motion.Events.HasFlag(HangedReploidEvents.Explosion))
         {
             // $01:C192/$01:C25F roll immediately. $01:C294 removes the actor
@@ -177,6 +198,7 @@ public sealed class HangedReploid : ContentEnemy
         if (owner.Defeat == HangedReploidDefeat.Explode)
         {
             // $01:C27B calls $08:E0F0 and then $08:DFF5, row zero.
+            Support?.Kill();
             owner.Defeat = HangedReploidDefeat.Scatter;
             Visible = false;
             dispatcher.SpawnExplosion(Origin);
@@ -204,8 +226,16 @@ public sealed class HangedReploid : ContentEnemy
             base.DropItems();
     }
 
+    protected override void OnDeath()
+    {
+        // $01:BE3B clears the small slot immediately on camera retirement.
+        Support?.Kill();
+        base.OnDeath();
+    }
+
     protected override void OnExplode()
     {
+        Support?.Kill();
         if (Control is null or { Defeat: HangedReploidDefeat.None } && Control?.Motion.Events.HasFlag(HangedReploidEvents.Destroy) != true)
             X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }

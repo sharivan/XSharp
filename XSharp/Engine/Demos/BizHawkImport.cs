@@ -331,6 +331,8 @@ namespace XSharp.Engine
             if (!TryRestoreMovieInventory(start))
                 PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
+            if (start.Game == OriginalGame.X2)
+                player.RestoreX2ArmorFollowers(start.PlayerInitialized && !start.LoadingCheckpoint ? ram : default, PlayerArmorEquipment);
             if (start.Game == OriginalGame.X3)
             {
                 player.AlignX3TaskClock(ram[0x9CB]);
@@ -387,6 +389,7 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
             {
                 RestoreX3Terrain(ram);
+                RestoreX3CameraEnemies(ram);
                 // The enemy records already include every lift admitted in this view.
                 restored.Add(typeof(VerticalLift));
                 if (UseOriginalObjectSlots) restored.Add(typeof(X3GravityWellPlatform));
@@ -588,7 +591,11 @@ namespace XSharp.Engine.Entities
         internal void AdvanceImportedX2SpawnInput(Keys keys, bool initializing)
         {
             PushKeys(keys);
-            if (initializing) ReadWeaponSwitchInput();
+            if (initializing)
+            {
+                SeedX2ArmorFollowers();
+                ReadWeaponSwitchInput();
+            }
             else UpdateWeaponInput();
         }
 
@@ -698,7 +705,14 @@ namespace XSharp.Engine.Entities
                             RefreshAnimation();
                         }
                         if (CurrentAnimationName == "Stand")
+                        {
+                            // WaitForStand can stop on the teleport's $00/00
+                            // request. The imported $00/02 already owns its idle
+                            // cell and must not rebind it on the next input.
+                            if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile)
+                                x1RequestImage = x2MovementRequestTicks = null;
                             CurrentAnimation.Start(frame);
+                        }
                     }
                 }
             }

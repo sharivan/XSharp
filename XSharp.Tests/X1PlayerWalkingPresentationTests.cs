@@ -63,13 +63,13 @@ public sealed partial class LadderGapPhysicsTests
 
     [Theory]
     [InlineData(true, false, true)]
-    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
     [InlineData(false, false, false)]
-    public void X1WalkingPresentationPausesTheShotTimerOnlyOnTheLastStrictPreparationTick(
+    public void X1WalkingPresentationPausesTheShotTimerOnTheStrictWalkRequest(
         bool strictBuster, bool resume, bool shootingAtEnd)
     {
-        // Cars before Vile f222..239. Inject the observer through the fixture's
-        // registered factory while keeping the selected buster's charge code.
+        // Cars before Vile enters via $02/02. The Kuwanger elevator
+        // resumes via idle. Each route skips one firing countdown.
         var requests = ObserveWeaponRequestsWithoutAllocatingEntities();
         var profile = strictBuster ? BusterProfile.X1Strict : BusterProfile.X1;
         engine.PlayerBuster = profile with { UseRegisteredFactories = true, SourceGame = null };

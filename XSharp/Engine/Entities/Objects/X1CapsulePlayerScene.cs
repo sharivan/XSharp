@@ -182,8 +182,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
             ArmorParts.Body => X1CapsuleReward.Body, ArmorParts.Legs => X1CapsuleReward.Legs,
             _ => throw new InvalidOperationException("Unreviewed X1 capsule reward.")
         };
-        if (Engine.Entities.TryCreate<X1ArmorCapsuleOverlayEffect>(out var child,
-            new { PlayerOwner, CapsuleOwner, Reward = reward, Outbound = outbound }))
+        if (X1CapsuleOverlaySlots.TryCreate(PlayerOwner, CapsuleOwner, reward, outbound, out var child))
         { overlay = child; child.Target.Spawn(); }
     }
     public bool ControlsPlayer(Player player) => owned && ReferenceEquals(player, owner?.Target) &&

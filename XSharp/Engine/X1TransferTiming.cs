@@ -254,7 +254,8 @@ public abstract partial class BaseEngine
 
     private bool CanBeginPenguinEntry =>
         TimeX1Transfers && CurrentLevel == 8 && BossBattle && BossIntroducing && DelayedAction == null &&
-        Boss is ChillPenguin { Alive: false, Spawning: false, Dead: false, MarkedToRemove: false };
+        Boss is ChillPenguin { Alive: false, Dead: false, MarkedToRemove: false } penguin &&
+        (!penguin.Spawning || penguin.WaitingForDoor);
 
     private bool TrySuspendPenguinEntry()
     {
@@ -371,6 +372,7 @@ public abstract partial class BaseEngine
             {
                 PlayBossIntroOST();
                 DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
+                ResumePenguinDoorGraphics();
             }
             return false;
         }

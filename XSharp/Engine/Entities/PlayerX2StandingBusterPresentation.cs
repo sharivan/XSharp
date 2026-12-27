@@ -31,7 +31,15 @@ public partial class Player
         // After $08:A62C the neutral row starts at $2F:A4D1 with all
         // 80 ticks. The atlas already advanced during the end callback.
         bool teleportEntry = x1RequestImage == 0x3E && UsesX2LandingPresentation && CurrentAnimationName == "Stand";
-        if (teleportEntry || enteringIdle && X2StandingBuster)
+        // When +$4E reaches zero at $08:9DB2 the stop exits before $B957.
+        // Stand already advanced behind the outgoing stop cell. The next
+        // $08:96C6 rebinds the neutral row and spends its first tick.
+        bool dashStopEntry = Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } &&
+            Engine.PlayerProfile.UsesLegacyVisualProjection && horizontalDashRequestPose == 46 &&
+            !IsCaptured && !EncounterHeld && !ScriptedWalking && !Shooting && CurrentAnimationName == "Stand";
+        if (dashStopEntry)
+            CurrentAnimation.StartFromBegin();
+        else if (teleportEntry || enteringIdle && X2StandingBuster)
             HoldX2StandingCell();
         else if (resume || enteringIdle || x2LadderRequest is { Sequence: "TopLadderClimbing" })
             CurrentAnimation?.Start();

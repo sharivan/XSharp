@@ -1077,6 +1077,13 @@ video refresh rate. Frame zero is the initial WRAM snapshot.
 | 444 | $04:A95B checks boots at $1FD1 bit $08. At speed $0375, $04:A97E requires the leg chip at $1FD7 bit $80 and an extra dash credit in +$C2. The high nibble of $1FD1 holds sub-tanks. All four Catfish starts and both weapon starts have $1FD1 = DA, $1FD6 = 2D, $1FD7 = 00. Arms and boots are installed without chips. |
 | 530–532 | $04:8A6F checks jump before testing ground support. $04:8A81 drops the dash effect and requests fall without motion on loss of support. The first fall step at 531 retains horizontal speed $0375. |
 
+During loading, $09CB advances independently of the held world. The
+graphics transfer started at 27 finishes at 28. The bank and sequence
+transfers started at 38 finish at 74. These account for 37 repeated task
+counters during startup. The 241 accepted inputs before descent contain
+204 new scans. $09CC begins advancing only on the two teleport setup
+dispatches at 240 and 241. At 537 the two counters are $8D and $48.
+
 Set `XSHARP_TEST_X3_OPENING` to the capture directory containing
 `source.bk2` and `scene-memory.bin`. The unit test pins the WRAM hash and
 checks the opening scheduler. The level regression compares input index,
@@ -1309,7 +1316,68 @@ whose interpretation depends on the pool.
   $03:8F70 builds a CX4 sprite record. Seeing event $26 here does not
   establish that one object alone exhausted the budget.
 
-The same slot supplies the missing floor in the next jump. In a temporary
+#### Scroll transfers and sprite work at the task boundary
+
+The [offline frame checks](../../../tools/parity/test_x3_frame_work.py)
+use the scroll and actor records to reconstruct work independently of the
+transfer cursor and the captured list counts. With
+`XSHARP_TEST_X3_CAPTURES` set as above, run
+`python -B -m unittest discover -s tools/parity -p test_x3_frame_work.py`.
+
+The two [camera passes](../native-code/x3/x3-camera-scroll.md) call
+$00:B87B and $00:B889 when enabled. $00:BC9E and $00:BCD5 copy the
+current and previous X and Y words for each plane. $00:B8A9 and $00:B8BA
+mask the low three bits before comparing. A change in X builds a column
+at $00:B91B and advances the queue cursor at $A6 by $88 bytes. A change
+in Y builds a row at $00:BA32 and advances it by $A0 bytes at $00:BB68.
+These counts include transfer headers. $00:DA08 skips the two passes
+when $1F2B is set. The saved scroll history can then be stale.
+
+The test checks $A6 on all 11,210 post-input X3 observations with the
+player dispatched. A repeated task preserves the cursor. For the Catfish
+opening, at 537 both axes of both planes cross, giving $250. The six
+later interruptions each cross one row on both planes, giving $140.
+The climb includes two pairs of columns ($110) and six pairs of rows
+before its holds. All 15 Catfish holds follow a crossing on both planes.
+The four Catfish captures contain **557 such crossings in 3,645 distinct
+task passes**. At opening 554 the same $250 of transfer work is followed
+by another task. Frost Shield also has holds with a zero cursor.
+
+In the usual NMI path $08:8303 checks $09CE and $09D0 before calling
+the transfer services. $08:82CC jumps to the map queue at $7E:244E
+(ROM $08:844E). This service walks the headers and data at $7E:F000,
+starts DMA through $420B and clears $A6 at $08:84AA. A pending handshake
+can therefore defer the drain. At 537 and 538 the cursor stays at $250.
+The following scan at 539 can prepare new work.
+
+For the 34 live sprite calls the test also rebuilds the six submitted
+lists from dispatch order, priority and draw flags. $02:D661 selects the
+queue. $03:8DD7..8DE2 inserts fixed armor slots and X between the first
+and last three lists. $04:B5BB assigns $0AE8 to arms and $0B28 to boots.
+After a yield the counts have been cleared and the old pointers cannot
+identify a live call.
+
+| Opening sample | Held input | $A6 | Prior records / total | Current operation |
+| --- | --- | --- | --- | --- |
+| 537 | 538 | $250 | 10 / 12 | $0D58 vertical lift, after five submitted dash dust records |
+| 877 | 878 | $140 | 11 / 11 | $7E:26A0 CX4 command after the lists |
+| 880 | 881 | $140 | 9 / 11 | $0D18 Head Gunner |
+| 883 | 884 | $140 | 10 / 12 | $0D18 Head Gunner |
+| 886 | 887 | $140 | 9 / 12 | $1358 Head Gunner shot |
+| 890 | 891 | $140 | 7 / 13 | $0AE8 arm layer |
+| 894 | 895 | $140 | 11 / 13 | $1358 Head Gunner shot |
+
+The record count is the number of earlier calls to $03:8F70, excluding
+the current call. The command wrapper at $00:D785, copied to WRAM by
+$00:D8BF, polls $7F5E and writes the CX4 command registers. The captured
+return address locates that wrapper without identifying the instruction
+active inside it. These observations constrain the work in progress.
+Predicting whether it finishes before the next interrupt still requires
+timing of the main CPU, transfers and device.
+
+#### Lift contact after the first hold
+
+The lift at $0D58 supplies the missing floor in the next jump. In a temporary
 diagnostic copy, removing the redundant held-right sample at 538 isolates
 movement from the video clock. Original samples 537 through 539 all hold
 the same buttons. Before lift support, at original sample 541 XSharp reached Y 2716 + 221/256
@@ -1493,6 +1561,13 @@ the newly restored actor. A new column crossing may admit a retired lift.
   passenger. $07:E51C and $07:E5A4 reverse the order while moving. Player
   +2C bit 2 together with the lift contact identifies support. Importing
   support does not apply a second positional correction.
+* $07:E3F0 initializes the lift without submitting it. $07:E450 checks
+  the earlier position against the camera before integrating the deck.
+  The draw window is [-32,288) by [-32,256), inside the longer-lived
+  active window [-64,320) by [-64,288). In the Neons route the deck is
+  hidden at 374, still occupies $0D18 when the arm activates at 380,
+  retires at 382 and releases at 383. The four Catfish routes contain
+  449 occupied lift samples, of which 375 have the draw flag.
 * $07:E460 selects routine 04 on leaving the culling margin. The lift no
   longer supports the player but still owns the slot. $07:E474 releases
   it on the next dispatch. In Catfish the slot is still occupied at 602
@@ -1602,6 +1677,25 @@ and their 22 linked or independent effects. It checks the alarm and
 retirement transitions, visibility, integer light positions, animation
 addresses, ticks, images and remaining lifetimes. The light pool is
 not fully reconstructed. This remains a partial comparison.
+
+#### Ground dash dust
+
+At $04:8A5D the ground dash calls $04:B42F before checking jump or loss
+of support. The clock is $09CC modulo four. A dash can reserve up to six
+small records. Water, mud at either probe and failed allocation leave
+the count unchanged. The integer coordinates come from X before movement
+with 15 added to Y. The slot retains its fractions. At $01:FE20 effect
+$31/00 starts hidden with zero speed. Each later dispatch adds 16
+subpixels to upward speed before moving. The terminal image appears on
+the 24th movement and $01:FE54 releases on the next dispatch.
+
+The four Catfish captures contain 97 births and 2,430 occupied samples.
+The opening includes five particles carried across the hold at 538.
+Neons 26 emits on jumping out of a dash and 94 emits on entering one
+from walking. The level checks use integer launch coordinates, speed,
+facing, visibility and animation cell. X3DashDustTests isolates retained
+fractions and the allocation budget. Other users of the shared effect
+pool can still change slot selection.
 
 #### Catfish placed health pickups
 

@@ -1,8 +1,10 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Tombot;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
 
@@ -22,12 +24,35 @@ public interface IX1VehicleTiming
 
 public abstract partial class BaseEngine
 {
+    // Rev 1 $80:D28A selects a restricted type-2 pass during the crossing.
+    // The streamed $15 line has activity $01, so its side stays latched.
+    internal bool X1PenguinDoorHoldsGraphics =>
+        TimeX1Transfers && CurrentLevel == 8 && Boss is ChillPenguin &&
+        FreezingSprites && Player is { CrossingBossDoor: true };
+
+    private void ResumePenguinDoorGraphics()
+    {
+        // The $2E call interrupted the enemy pass ahead of type 2.
+        // Complete the waiting side test with the player's current origin.
+        var prior = highwayGraphics;
+        foreach (var entity in CameraParticipants())
+            if (entity is ChangeDynamicPropertyTrigger line)
+                line.ObserveX1DoorRelease();
+        if (highwayGraphics.Active && highwayGraphics != prior)
+            AdvanceHighwayDecoder(X1StageGraphicsWork.DoorMusicReturn);
+    }
+
     private void FinishX1StageGraphics()
     {
         var main = new X1JammingerMainWork();
         var vehicle = new X1VehicleMainWork();
         var work = new X1StageGraphicsWork();
         var (parts, tiles) = Player.X1StageGraphicsPose();
+        // $81:8B79 reloads the idle cell on the first full wait dispatch,
+        // even when the previous door cell used the same image.
+        if (highwayGraphics is { Stage: 8, Group: 6 } && Boss is ChillPenguin &&
+            BossIntroducing && DelayedAction == Boss.Spawn && DelayedActionFrameCounter == 1 && Player.Standing)
+            (parts, tiles) = (8, 32);
         int left = Camera.Left.Floor(), top = Camera.Top.Floor();
         int oldLeft = lastCameraLeftTop.X.Floor(), oldTop = lastCameraLeftTop.Y.Floor();
         foreach (var entity in aliveEntities)

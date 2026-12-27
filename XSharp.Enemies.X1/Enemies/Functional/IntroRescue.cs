@@ -297,7 +297,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             var fraction = Vector.NULL_VECTOR;
             if (slots != null)
             {
-                if (!slots.TryReserveUntilDeath(ally.Target, out var slot))
+                if (!ally.Target.TryReserveRescue(slots, actor, out var slot))
                 {
                     Kill();
                     return;
@@ -316,6 +316,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             Kill();
             return;
         }
+        if (support.ConsumeRescueInitialization())
+            return;
         // $83:D512..D63A calls $83:D80D before movement and recoil
         // throughout the damaged armor's escape, including boarding.
         if (actor.Combat.Phase is 0x1C or 0x1E or 0x20 or 0x22 && player.X1EightTickBoundary)
@@ -363,8 +365,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             Engine.RequestX1IntroMusic(this, rescue.Standing ? (byte)0x26 : (byte)0x25);
         if (rescue.AllyPhase == 2 && rescue.AllyStep == 2)
             support.Approach();
-        else if (!uploading || !rescue.Standing)
-            support.ShowImage(rescue.AllyImage);
+        else
+            support.ShowImage(rescue.AllyImage, suspend: uploading && rescue.Standing);
         if (rescue.Fired)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x02, "Rescue shot", GetType().FullName);
         if (rescue.Recall && !recall)
@@ -425,8 +427,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         bool uploading = rescue.MusicRequested && Engine.RequestX1IntroMusic(this, 0x26);
         if (dialogueText != null)
             support.Converse(dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
-        else if (!uploading)
-            support.ShowImage(rescue.AllyImage);
+        else
+            support.ShowImage(rescue.AllyImage, suspend: uploading);
         if (!uploading)
             support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (carrierStep < 24)

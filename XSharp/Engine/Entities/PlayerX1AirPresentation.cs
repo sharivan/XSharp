@@ -41,7 +41,8 @@ public partial class Player
             {
                 // X1 $81:871B, X2 $08:9AC4 and X3 $04:8876 select the wall row
                 // one visit after the request. X1 $81:875A spends the first tick.
-                if (X2WallKickRequest && x1RequestImage is byte entry && x2MovementRequestTicks is byte ticks &&
+                if ((X1WallKickRequest || X2WallKickRequest) && x1RequestImage is byte entry &&
+                    (X1WallKickRequest ? x1MovementRequestTicks : x2MovementRequestTicks) is byte ticks &&
                     RequestPose(entry) is { } cell)
                     return new X1AirPose(entry, ticks, cell.Sequence, cell.Index);
                 if (UsesOriginalWallPresentation && X2WallKickFallRequest)

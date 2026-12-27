@@ -41,11 +41,27 @@ of acceleration. The final Y is 110344, including fraction 8. The contact
 is consumed at 270. At 338 the closing helper at $81:E811 restores VX
 from door +$1C. VY remains -896 in native coordinates until control returns.
 
-Penguin slot $0E68 starts its entrance at 402 and moves at 403. The
-60-update wait is represented by a delay of 59 since the scheduler
-checks the counter before incrementing it. The native descent exceeds
-the player's speed cap. The audit compares movement relative to the
-spawn point. Native slot fractions X=$30, Y=$62 are absent in the host.
+At 221 the camera scan reserves enemy slot $0E68. At 338 the second
+door releases X. Penguin's initial routine at $81:B537 (Rev 1) sets
++$34 to 60 and tests $1F26, which is one in this capture. $81:B542
+calls $80:87A2 with cue $2E. The stack at $0128 contains
+`AC 87 68 0E 30 45 B5 81` on 338 through 341. At 342 the caller
+returns to $81:B546 and decrements the timer to 59. The stage clock
+and RNG resume at 343. The later repeat at 361 belongs to
+[group 6 graphics](../penguin-stage-cave/graphics.md#final-door-and-group-6).
+
+The strict stage-08 transfer scheduler receives the handoff at the end
+of the door's update. It starts the existing introduction delay on
+return. The host checks the delay before incrementing. Native timer
+expiry at 402 initializes the controller. The first motion is at 403.
+With original slots and strict transfer timing, the camera admits the
+placed boss while the door holds X. The 32-pixel band changes as
+scroll X crosses 7616. Placement 91 has link $FBC9. It replaces the
+integer coordinates and keeps $30 and $62 from the previous occupant.
+The pending entity retains the same slot through the cue and timer.
+On expiry, initialization leaves the body hidden. The next normal
+dispatch submits and moves the body. Untimed playback still allocates
+the slot on spawn. The native descent exceeds the player's speed cap.
 Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.

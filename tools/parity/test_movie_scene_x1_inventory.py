@@ -184,6 +184,19 @@ class X1NativeInventoryTests(unittest.TestCase):
         self.assertEqual(1, stats['families']['final/$00']['links']['unsupportedPool'])
         self.assertEqual(1, stats['metrics']['player.position']['unavailable'])
 
+    def test_raw_heart_action_and_saved_action_must_both_match(self):
+        x = actor(1, 'Player')
+        held = dict(heartHold=True, savedControllerName='GOING_UP')
+        x['state']['player'] = dict(controllerName='HEART_HOLD', x1=held)
+        raw = bytearray(self.ice(229))
+        stats = result(raw, player=x)['metrics']
+        self.assertEqual(1, stats['player.controllerFamily']['equal'])
+        self.assertEqual(1, stats['player.savedFamily']['equal'])
+        held['savedControllerName'] = 'FALL'
+        self.assertEqual(1, result(raw, player=x)['metrics']['player.savedFamily']['different'])
+        raw[0xC16] = 0
+        self.assertEqual(1, result(raw, player=x)['metrics']['player.savedFamily']['unavailable'])
+
     def test_contact_and_kick_clocks_are_distinct_from_the_managed_state_name(self):
         x = actor(1, 'Player')
         x['state']['player'] = dict(controllerName='WALL_SLIDE', wallJumpAge=1)
@@ -193,6 +206,9 @@ class X1NativeInventoryTests(unittest.TestCase):
         self.assertEqual(1, stats['player.contact']['unavailable'])
         for step, age in ((130, 2), (133, 5), (134, 6), (141, 13)):
             self.assertEqual(age, snapshot(self.ice(step))['player']['kickAge'])
+        x['state']['player'] = dict(controllerName='WALL_JUMP', wallJumpAge=1, x1=dict(kickSubstate=0))
+        self.assertEqual(1, result(self.ice(129), player=x)['metrics']['player.step']['equal'])
+        self.assertEqual(1, result(self.ice(130), player=x)['metrics']['player.step']['different'])
         x['state']['player']['wallJumpAge'] = 2
         self.assertEqual(1, result(self.ice(129), player=x)['metrics']['player.kickAge']['different'])
 

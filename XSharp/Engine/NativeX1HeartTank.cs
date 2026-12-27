@@ -30,6 +30,7 @@ public abstract partial class BaseEngine
         // health interval. Item contact occurs after player movement.
         if (Player == null || Player.Health <= 0 || HealthCapacity >= 32) return;
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
+        Player.BeginX1HeartHold();
         FreezeForUpdates(84, FirstX1HeartTankTick);
     }
 
@@ -73,7 +74,11 @@ public abstract partial class BaseEngine
         owner?.RetainX1Grant(remaining);
     }
 
-    private void CompleteNativeX1HeartTankAcquiring() => RestoreX1TankDispatchers();
+    private void CompleteNativeX1HeartTankAcquiring()
+    {
+        Player?.EndX1HeartHold();
+        RestoreX1TankDispatchers();
+    }
 
     private void RestoreX1TankDispatchers()
     {

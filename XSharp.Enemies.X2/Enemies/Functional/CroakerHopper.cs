@@ -39,6 +39,27 @@ public sealed class CroakerHopper : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    public override int ControllerPriority => SlotPriority(this);
+
+    // $00:DAE5 assigns the first available enemy slot. After an earlier
+    // placement returns, managed indices can run opposite to bank order.
+    // Read the live reservation so slot reuse and restored games agree.
+    internal static int SlotPriority(Sprite actor)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2)
+            return 0;
+
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not X2ActorDispatcher { Alive: true, MarkedToRemove: false } dispatcher)
+                continue;
+            int priority = dispatcher.LinkedEnemyPriority(actor);
+            if (priority != 0)
+                return priority;
+        }
+        return 0;
+    }
+
     public bool Mobile { get; set; } = true;
     private bool hasConditionOverride;
     private CroakerHopperCondition conditionOverride;
@@ -159,6 +180,11 @@ public sealed class CroakerHopper : ContentEnemy
                     ReleaseCompanion();
                     Kill();
                     return;
+                }
+                else if (Engine.CurrentGame == OriginalGame.X2 && (ILogicClockSource.GetTick(this) & 7) == 0)
+                {
+                    // $07:AB20..AB2F skips both the entry and terminal visit.
+                    IX2DustEmitter.RequestRisingDust(this);
                 }
                 break;
         }

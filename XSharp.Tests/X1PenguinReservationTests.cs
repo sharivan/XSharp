@@ -1,0 +1,177 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    // Isolate camera admission, pending ownership and the first available
+    // physics visit. The room HUD, mist and animation assets are unnecessary.
+    private sealed class PenguinReservationProbe : ChillPenguin
+    {
+        public int PhysicsVisits { get; private set; }
+        public int PoseVisits { get; private set; }
+
+        protected override void OnCreate()
+        {
+            typeof(Sprite).GetProperty(nameof(Animations))!.SetValue(this, new AnimationFactory(this));
+            SetupStateArray<ChillPenguinState>();
+            RegisterState(ChillPenguinState.INTRODUCING, -1);
+        }
+
+        protected override void OnSpawn()
+        {
+            CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+            CheckTouchingEntities = false;
+            State = ChillPenguinState.INTRODUCING;
+            Visible = true;
+        }
+
+        protected override void OnThink() { }
+        protected override void DoPhysics() => PhysicsVisits++;
+        protected override void OnPostRender() => PoseVisits++;
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void PenguinReservationHoldsTheCameraSlotUntilTheDoorAndEntryTimerFinish(bool timed, bool slots)
+    {
+        PreparePenguinEntry(timed);
+        engine.UseOriginalObjectSlots = slots;
+        var actions = (Dictionary<string, PrecacheAction>) typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(PenguinReservationProbe), typeof(CameraEventSpawner), typeof(SnesObjectPoolController) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+
+        const int sceneX = 7424;
+        var boss = engine.Entities.Create<PenguinReservationProbe>(new { Origin = new Vector(7888 - sceneX, 264) }).Target;
+        Set("boss", engine.Entities.GetReferenceTo<Boss>(boss.Index));
+        var scanner = engine.Entities.Create<CameraEventSpawner>().Target;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15).Pool;
+        engine.CompleteGameplaySpawns();
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
+        engine.FreezeSprites(engine.Player);
+        engine.Player.StartBossDoorCrossing();
+        using var source = new GZipStream(File.OpenRead(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures/X1/penguin-fight.bin.gz")), CompressionMode.Decompress);
+        var ram = new byte[8192];
+        for (int i = 0; i <= 220; i++)
+            source.ReadExactly(ram);
+        int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(offset));
+        if (slots)
+            pool.RestoreVacantRecords(ram);
+        void Scroll()
+        {
+            engine.Camera.SetOrigin(Word(0x1E4D) - sceneX + 256, Word(0x1E50) + 256, false);
+            scanner.OnCameraUpdated();
+        }
+        Scroll();
+        Assert.False(boss.Spawning);
+        source.ReadExactly(ram);
+        Scroll();
+        if (!timed || !slots)
+        {
+            Assert.False(boss.Spawning);
+            Assert.Equal(0, boss.CameraEventSlotAddress);
+            return;
+        }
+
+        void CheckPending()
+        {
+            Assert.Equal(1, ram[0x0E68]);
+            Assert.Equal(0, ram[0x0E68 + 1]);
+            Assert.Equal(2, ram[0x0E68 + 10]);
+            Assert.Equal(0xFBC9, Word(0x0E68 + 12));
+            Assert.True(boss.Spawning);
+            Assert.False(boss.Alive || boss.Visible);
+            Assert.True(engine.spawnedEntities.Contains(boss));
+            Assert.True(pool.TryGetOwnedSlot(boss.Index, out var slot));
+            Assert.Equal(0x0E68, slot.Address);
+            Assert.Equal(slot.Address, boss.CameraEventSlotAddress);
+            Assert.Equal(14, pool.FreeCount);
+            Assert.Equal(Word(0x0E68 + 5) - sceneX, boss.Origin.X.Floor());
+            Assert.Equal(Word(0x0E68 + 8), boss.Origin.Y.Floor());
+            Assert.Equal(FixedSingle.FromPixelsAndSubPixels(7888 - sceneX, ram[0x0E68 + 4]), boss.Origin.X);
+            Assert.Equal(FixedSingle.FromPixelsAndSubPixels(264, ram[0x0E68 + 7]), boss.Origin.Y);
+            Assert.Equal(ram[0x0E68 + 0x27] & 127, (int)boss.Health);
+        }
+        CheckPending();
+        for (int i = 222; i <= 337; i++)
+        {
+            source.ReadExactly(ram);
+            Scroll();
+            engine.CompleteGameplaySpawns();
+            CheckPending();
+        }
+        engine.Player.StopBossDoorCrossing();
+        engine.UnfreezeSprites();
+        engine.StartBossBattle();
+        var advance = typeof(BaseEngine).GetMethod("AdvanceX1Transfer", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .CreateDelegate<Func<bool>>(engine);
+        var effects = typeof(BaseEngine).GetMethod("HandleScreenEffects", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .CreateDelegate<Action>(engine);
+        source.ReadExactly(ram);
+        Assert.Equal(60, ram[0x0E68 + 0x34]);
+        CheckPending();
+        Assert.Equal((byte?)0x2E, engine.PendingX1MusicCommand);
+        for (int visit = 0; visit < 4; visit++)
+        {
+            source.ReadExactly(ram);
+            Assert.False(advance());
+            CheckPending();
+        }
+
+        Assert.Equal(59, ram[0x0E68 + 0x34]);
+        // The music return has already consumed the first decrement.
+        // The graphics queue and its separate repeat have their own test.
+        for (int remaining = 58; remaining >= 1; remaining--)
+        {
+            effects();
+            engine.CompleteGameplaySpawns();
+            CheckPending();
+        }
+        // Independently check the pending interval, including the repeat.
+        // No reference row above controls the managed dispatch count.
+        for (int i = 343; i <= 401; i++)
+        {
+            source.ReadExactly(ram);
+            CheckPending();
+        }
+        Assert.Equal(1, ram[0x0E68 + 0x34]);
+        effects();
+        Assert.Null(engine.DelayedAction);
+        Assert.True(engine.spawnedEntities.Remove(boss));
+        boss.NotifySpawn();
+        boss.PostSpawn();
+        Assert.False(boss.Spawning);
+        Assert.True(boss.Alive);
+        var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(7888 - sceneX, 0x30),
+            FixedSingle.FromPixelsAndSubPixels(264, 0x62));
+        for (int visit = 0; visit < 2; visit++)
+        {
+            source.ReadExactly(ram);
+            Assert.Equal(2, ram[0x0E68 + 1]);
+            Assert.Equal(0, ram[0x0E68 + 0x34]);
+            boss.PreThink();
+            boss.DoFrame();
+            boss.PostThink();
+            Assert.Equal((ram[0x0E68 + 14] & 128) != 0, boss.Visible);
+            Assert.Equal(visit, boss.PhysicsVisits);
+            Assert.Equal(visit, boss.PoseVisits);
+            Assert.Equal(origin, boss.Origin);
+            Assert.Equal(0x0E68, boss.CameraEventSlotAddress);
+            Assert.Equal(14, pool.FreeCount);
+        }
+    }
+}

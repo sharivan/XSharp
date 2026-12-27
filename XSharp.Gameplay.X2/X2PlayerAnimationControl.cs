@@ -35,13 +35,17 @@ public sealed class X2PlayerAnimationControl
     public X2PlayerAnimationState State => clock.State;
     public byte CachedFrame => graphics.CachedFrame;
     public X2SpriteTileTransfer[] LastTransfers { get; private set; } = [];
-    /// <summary>Aligns the supported idle sprite-00/default-page state once; ordinary replay uses typed control inputs.</summary>
+    /// <summary>Aligns the supported idle player and graphics page once. Subsequent updates use typed control inputs.</summary>
     public void ImportInitialState(ReadOnlySpan<byte> memory)
     {
         const int player = 0x9D8;
+        // $08:B97C selects sheet $18 for a helmet. The $2F:A000 and
+        // $2F:A048 animation entries both point to $2F:A222. The draw
+        // tables differ, so this only admits the same default transfer page.
         if (memory.Length != 0x2000 || memory[player + 0x02] != 0 || memory[player + 0x10] != 255 ||
-            memory[player + 0x16] != 0 || memory[player + 0x18] != 0 || (memory[player + 0x31] | memory[player + 0x32] << 8) != 0x9609)
-            throw new ArgumentException("Expected the documented idle sprite-00/default-page player graphics state.", nameof(memory));
+            (memory[player + 0x16] != 0 && (memory[player + 0x16] != 0x18 || (memory[0x1FD0] & 1) == 0)) ||
+            memory[player + 0x18] != 0 || (memory[player + 0x31] | memory[player + 0x32] << 8) != 0x9609)
+            throw new ArgumentException("Expected the documented idle player sheet and default graphics page.", nameof(memory));
         clock.ImportInitialState((ushort) (memory[player + 0x14] | memory[player + 0x15] << 8), memory[player + 0x13], memory[player + 0x17]);
         graphics.Reset(memory[player + 0xA4]);
         bias = memory[player + 0x6F];

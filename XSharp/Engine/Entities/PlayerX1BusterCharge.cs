@@ -69,6 +69,12 @@ public partial class Player
         {
             Shooting = true;
             shotFrameCounter = 0;
+            // Rev 1 $81:940C..942E selects the firing walk row before
+            // $81:846A requests idle. Keep the outgoing entry and +$13,
+            // even when the shot was pressed on the release itself.
+            if (UsesStrictX1BusterControl && Standing && skipIdleTransitionMotion &&
+                x1RequestImage is >= 3 and <= 0x0C)
+                x1RequestImage = (byte)(x1RequestImage.Value + 10);
             if (OnLadderOnly)
             {
                 Velocity = Vector.NULL_VECTOR;
@@ -115,12 +121,14 @@ public partial class Player
             return;
         }
 
-        // $81:83F4 requests walking before the $81:956A pose timer.
+        // $81:8368 (idle resume) and $81:83F4 (end of pre-walk)
+        // request walking before the $81:956A pose timer.
         // $81:95D6 (idle), $81:95EC (prepared jump) and $81:9662
         // (lost support) also return without decrementing +$50.
         // Charge and fire still run.
         if (Shooting && UsesStrictX1BusterControl &&
             (!advanceFiringPose || Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
+             WalkingOnly && initializeWalkingAfterTransition && x1RequestImage.HasValue ||
              NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
              PreWalking && CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1))
             return;

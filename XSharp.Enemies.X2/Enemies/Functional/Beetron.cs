@@ -8,7 +8,7 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>Standalone flight and terrain-impact controller for Beetron.
 /// The original stage encounter's linked actors and scripted phase changes are separate.</summary>
-public sealed class Beetron : ContentEnemy
+public sealed partial class Beetron : ContentEnemy
 {
     private enum FlightPhase
     {
@@ -48,6 +48,11 @@ public sealed class Beetron : ContentEnemy
         controllerAge = 0;
         flightPhase = FlightPhase.Align;
         phaseUpdatesRemaining = 0;
+        if (WaitingForContact)
+        {
+            BeginContactWait();
+            return;
+        }
         CheckCollisionWithWorld = true;
         // Terrain triggers the crash. Player/other actors use the ordinary contact damage path.
         CheckCollisionWithSolidSprites = false;
@@ -55,6 +60,11 @@ public sealed class Beetron : ContentEnemy
 
     protected override void UpdateController()
     {
+        if (WaitingForContact)
+        {
+            AdvanceContactWait();
+            return;
+        }
         controllerAge++;
         Direction = Direction.RIGHT;
         switch (flightPhase)
@@ -132,6 +142,7 @@ public sealed class Beetron : ContentEnemy
 
     protected override void DoPhysics()
     {
+        if (WaitingForContact) return;
         FixedSingle sweepSpeed = Velocity.X;
         base.DoPhysics();
         if (MarkedToRemove)
