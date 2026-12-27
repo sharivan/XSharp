@@ -144,6 +144,36 @@ internal partial class AsepriteImportForm
                 "The user was not warned when the preview tag disappeared.");
             document.Undo();
         }
+        var remapped = new EntityClassDefinition { Name = "prop_sprite", RuntimeClass = "point_console" };
+        document.Project.EntityClasses.Add(remapped);
+        using (var conflict = new AsepriteImportForm(document))
+        {
+            string target = Path.Combine(root, "Conflict.xanim");
+            try
+            {
+                conflict.PlaceForSmoke(source, target, null);
+                throw new InvalidOperationException("Placement accepted a class mapped away from prop_sprite.");
+            }
+            catch (InvalidDataException) { }
+            Need(!File.Exists(target) && !File.Exists(Path.ChangeExtension(target, ".png")) && !document.Dirty,
+                "The invalid placement wrote files before checking the runtime class.");
+        }
+        document.Project.EntityClasses.Remove(remapped);
+
+        document.Project.EntityClasses.Add(new()
+        {
+            Name = "prop_sprite", RuntimeClass = "prop_sprite",
+            Defaults = new() { ["animationAsset"] = "animations/Other.xanim", ["ANIMATIONTAG"] = "Return" }
+        });
+        using (var inherited = new AsepriteImportForm(document))
+        {
+            inherited.PlaceForSmoke(source, Path.Combine(root, "Inherited.xanim"), null);
+            var placed = document.Project.Entities.Single();
+            Need(SpriteAnimationLibrary.Resolve(document, placed) is { Entry: "animations/Inherited.xanim", Tag: "Spark" },
+                "An inherited binding overrode the newly imported asset or selected its second tag.");
+            document.Undo();
+        }
+
         LevelEditorForm.RunAsepritePlacementSmoke(root, source);
     }
 

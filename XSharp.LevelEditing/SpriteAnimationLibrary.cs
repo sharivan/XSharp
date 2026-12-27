@@ -8,6 +8,7 @@ namespace XSharp.LevelEditing;
 /// <summary>Canonical project references. The byte arrays belong to the document and must be treated as read-only.</summary>
 public sealed record SpriteAnimationSource(string Entry, string Tag, byte[] Manifest, byte[] Image)
 {
+    public SpriteAnimationPlacement Placement { get; init; }
     public string ImageEntry { get; init; } = "";
 }
 
@@ -146,13 +147,14 @@ public static class SpriteAnimationLibrary
         var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName);
         if ((definition?.RuntimeClass ?? entity.ClassName) != "prop_sprite") return null;
 
-        var properties = EntityClassKeyValues.RuntimeProperties(entity, definition);
-        var (entry, tag) = PropSprite.ReadAnimationBinding(JsonSerializer.SerializeToElement(properties));
+        var properties = JsonSerializer.SerializeToElement(EntityClassKeyValues.RuntimeProperties(entity, definition));
+        var (entry, tag) = PropSprite.ReadAnimationBinding(properties);
         if (entry == null) return null;
 
         var source = Find(project, assets, entry);
         return new(source.Entry, source.Metadata.Animation.ResolveTag(tag), source.Manifest, source.Image)
         {
+            Placement = SpriteAnimationPlacement.Read(properties),
             ImageEntry = source.ImageEntry
         };
     }
@@ -164,7 +166,7 @@ public static class SpriteAnimationLibrary
             !metadata.Animation.ImagePath(source.Entry).Equals(source.ImageEntry, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Expected an animation entry and its sibling PNG.");
         string tag = metadata.Animation.ResolveTag(source.Tag);
-        return new(metadata.GetSheet(source.Image).Load(), tag);
+        return new(metadata.GetSheet(source.Image).Load(), tag, source.Placement);
     }
 
     internal static IEnumerable<ProjectDiagnostic> Inspect(LevelProject project, IReadOnlyDictionary<string, byte[]> assets)

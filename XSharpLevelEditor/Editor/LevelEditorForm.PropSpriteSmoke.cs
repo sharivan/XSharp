@@ -111,6 +111,13 @@ public partial class LevelEditorForm
         canvas.StepPreview();
         canvas.StepPreview();
         Check(74, 45, Color.Lime);
+        doc.UpdateEntity(prop.Id, e => e.Properties["Animating"] = false);
+        Check(52, 46, Color.Red);
+        doc.Undo();
+        Check(74, 45, Color.Lime);
+        doc.UpdateEntity(prop.Id, e => e.Properties["Visible"] = false);
+        Need(Hit(64)?.Id == prop.Id && Hit(77) == null, "A hidden prop kept the current image in camera preview.");
+        doc.Undo();
         canvas.PreviewCamera = false;
         Check(52, 46, Color.Red);
         Need(!doc.Dirty && !doc.CanUndo && errors.Count == 0, "Preview mutated or rejected a valid animation.");
@@ -122,12 +129,28 @@ public partial class LevelEditorForm
         doc.UpdateEntity(prop.Id, e =>
         {
             e.Properties["animationtag"] = "Return";
-            e.Properties["Flipped"] = true;
+            e.Properties["UpsideDown"] = true;
         });
         Check(74, 47, Color.Lime);
         doc.Undo();
         doc.UpdateEntity(prop.Id, e => e.Properties["Direction"] = "RIGHT");
+        Check(52, 46, Color.Red);
+        doc.Undo();
+        doc.UpdateEntity(prop.Id, e => e.Properties["Direction"] = "LEFT");
         Check(70, 46, Color.Red);
+        doc.Undo();
+        doc.UpdateEntity(prop.Id, e =>
+        {
+            e.Properties["Direction"] = "LEFT";
+            e.Properties["MirrorAnimationFromDirection"] = false;
+        });
+        Check(52, 46, Color.Red);
+        doc.Undo();
+        doc.UpdateEntity(prop.Id, e => e.Properties["Rotation"] = "ANGLE_90");
+        canvas.DrawToBitmap(printed, new(Point.Empty, printed.Size));
+        Need(printed.GetPixel(63, 37).ToArgb() == Color.Red.ToArgb() &&
+            (pick.Invoke(canvas, [new Point(63, 37)]) as ProjectEntity)?.Id == prop.Id && Hit(54) == null,
+            "The rotated prop and its pickup bounds must agree around the same pivot.");
         doc.Undo();
 
         doc.Edit("Replace sheet", () => doc.Assets[sheet] = png, () => doc.Assets[sheet] = Sheet(Color.Blue));
@@ -153,6 +176,13 @@ public partial class LevelEditorForm
         doc.UpdateEntity(prop.Id, e => e.Properties.Clear());
         Need(Frame(Current()) == null && Hit(64)?.Id == prop.Id && errors.Count == count,
             "An unbound legacy prop was treated as a broken animation.");
+        doc.Undo();
+        Check(52, 46, Color.Red);
+
+        var other = new EntityClassDefinition { Name = "prop_sprite", RuntimeClass = "point_console" };
+        doc.Edit("Change runtime class", () => doc.Project.EntityClasses.Remove(other), () => doc.Project.EntityClasses.Add(other));
+        Need(!images.SpriteProps.TryGetClip(Current(), canvas.Surface, out _),
+            "An editor name shadowed the actual runtime class.");
         doc.Undo();
         Check(52, 46, Color.Red);
 

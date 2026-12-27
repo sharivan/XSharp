@@ -562,7 +562,10 @@ internal static class LevelEntityLoader
                     {
                         string resolved = package.GetSpriteAnimation(asset).ResolveTag(tag);
                         values[nameof(PropSprite.AnimationTag)] = resolved;
-                        // Keep the authored tag as the initial pose after Sprite restores startup keys on respawn.
+                        // Legacy selectors are applied again after Spawn, when the sheet exists.
+                        // Only the resolved tag chooses a bound prop's startup pose.
+                        values.Remove(nameof(Sprite.CurrentAnimationIndex));
+                        values.Remove(nameof(Sprite.CurrentAnimationName));
                         values[nameof(Sprite.InitialAnimationName)] = resolved;
                         if ((propSheets ??= new(StringComparer.OrdinalIgnoreCase)).Add(asset))
                             result.Add(engine => engine.PrecacheLevelSpriteAnimation(PropSprite.LevelSheetName(asset), asset, package));

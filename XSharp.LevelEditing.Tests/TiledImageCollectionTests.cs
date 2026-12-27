@@ -40,16 +40,16 @@ public sealed class TiledImageCollectionTests : IDisposable
         var atlas = new TilemapPreview(reopened.Assets, layer.Tilemap);
         Check(layer.Cells[0], 0, (_, _) => 0xFF13579Bu);
         Check(layer.Cells[1], 0x12, Padded);
-        Check(layer.Cells[2], 0x12, (x, y) => Padded(15 - x, y));
-        Check(layer.Cells[3], 0x12, (x, y) => Padded(x, 15 - y));
+        Check(layer.Cells[2], 0x12, (x, y) => x < 5 && y >= 9 ? Small(4 - x, y - 9) : 0u);
+        Check(layer.Cells[3], 0x12, (x, y) => x < 5 && y >= 9 ? Small(x, 15 - y) : 0u);
         Check(layer.Cells[4], 0, Large);
         Assert.Equal(-1, layer.Cells[6]);
 
-        // Undo horizontal then diagonal for sampling. Each frame uses its own
-        // image dimensions, but the placed tile supplies collision for both.
+        // Tiled takes the display size from the placed tile before resolving its
+        // animation frame. Both frames fill the owner's 16 × 16 rectangle.
         var clock = new MapAnimationPreview(reopened, name => new TilemapPreview(reopened.Assets, name));
         int first = layer.Cells[5];
-        Check(first, 0x3B, (x, y) => Padded(y, 15 - x));
+        Check(first, 0x3B, (x, y) => Small((2 * y + 1) * 5 / 32, (31 - 2 * x) * 7 / 32));
         Assert.False(clock.Advance(2));
         Assert.Equal(first, clock.Resolve(layer, 5));
         Assert.True(clock.Advance(1)); // 50 ms
@@ -72,6 +72,247 @@ public sealed class TiledImageCollectionTests : IDisposable
             Assert.Equal(large, doc.Assets["images/tiled-0007-0008.png"]);
             Assert.Equal(owner, doc.Assets["images/tiled-0007-0013.png"]);
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RectangularCollectionImageKeepsItsBottomLeftAnchorForAllEightTransforms(bool xml)
+    {
+        uint[] gids = Enumerable.Range(0, 8).Select(i => 0x10000009u | (uint)i << 29).ToArray();
+        WriteMap(xml, gids);
+        string path = Map;
+        if (xml)
+        {
+            path = Path.ChangeExtension(Map, ".tmx");
+            File.WriteAllText(path, $$"""
+                <map orientation="orthogonal" width="8" height="1" tilewidth="16" tileheight="16">
+                  <tileset firstgid="1" name="Sheet" tilewidth="16" tileheight="16"><image source="sheet.png"/></tileset>
+                  <tileset firstgid="7" source="sets/pieces.tsx"/>
+                  <layer width="8" height="1"><data encoding="csv">{{string.Join(",", gids)}}</data></layer>
+                </map>
+                """);
+        }
+        TiledMapImporter.Import(path, Project);
+        var doc = MapDocument.Open(Project);
+        var layer = Assert.Single(doc.Project.Layers);
+        var preview = new TilemapPreview(doc.Assets, layer.Tilemap);
+        for (int i = 0; i < gids.Length; i++)
+        {
+            var expected = new uint[256];
+            bool swap = (i & 1) != 0;
+            int w = swap ? 7 : 5, h = swap ? 5 : 7;
+            for (int y = 0; y < 7; y++)
+                for (int x = 0; x < 5; x++)
+                {
+                    int u = swap ? y : x, v = swap ? x : y;
+                    if ((i & 4) != 0) u = w - 1 - u;
+                    if ((i & 2) != 0) v = h - 1 - v;
+                    expected[(16 - h + v) * 16 + u] = Small(x, y);
+                }
+            Assert.Equal(expected, preview.Pixels(layer.Cells[i]));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GridSizedImagesUseTheActualSheetStrideAndCenterAspectFitInsideTheMapCell(bool xml)
+    {
+        WriteMap(xml, 1);
+        string path = xml ? Path.ChangeExtension(Map, ".tmx") : Map;
+        File.WriteAllText(path, xml ? """
+            <map orientation="orthogonal" width="2" height="2" tilewidth="8" tileheight="8">
+              <tileset firstgid="1" name="Sheet" tilewidth="16" tileheight="8" columns="1" tilecount="2" tilerendersize="grid">
+                <image source="large/tile.png"/>
+              </tileset>
+              <tileset firstgid="7" name="Art" tilewidth="16" tileheight="16" tilerendersize="grid" fillmode="preserve-aspect-fit">
+                <tile id="2"><image source="small/tile.png" width="5" height="7"/></tile>
+                <tile id="8"><image source="large/tile.png" width="16" height="16"/></tile>
+              </tileset>
+              <layer width="2" height="2"><data encoding="csv">2,9,15,0</data></layer>
+            </map>
+            """ : """
+            {"orientation":"orthogonal","width":2,"height":2,"tilewidth":8,"tileheight":8,
+             "tilesets":[
+               {"firstgid":1,"name":"Sheet","tilewidth":16,"tileheight":8,"columns":1,"tilecount":2,"tilerendersize":"grid","image":"large/tile.png"},
+               {"firstgid":7,"name":"Art","tilewidth":16,"tileheight":16,"tilerendersize":"grid","fillmode":"preserve-aspect-fit",
+                "tiles":[{"id":2,"image":"small/tile.png","imagewidth":5,"imageheight":7},
+                         {"id":8,"image":"large/tile.png","imagewidth":16,"imageheight":16}]}],
+             "layers":[{"type":"tilelayer","width":2,"height":2,"data":[2,9,15,0]}]}
+            """);
+        TiledMapImporter.Import(path, Project);
+        var doc = MapDocument.Open(Project);
+        var layer = Assert.Single(doc.Project.Layers);
+        var expected = new uint[256];
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+            {
+                expected[y * 16 + x] = Large(2 * x + 1, 8 + y);
+                expected[(8 + y) * 16 + x] = Large(2 * x + 1, 2 * y + 1);
+                if (x is >= 1 and <= 6)
+                    expected[y * 16 + 8 + x] = Small((14 * x - 9) / 16, (2 * y + 1) * 7 / 16);
+            }
+        Assert.Equal(expected, new TilemapPreview(doc.Assets, layer.Tilemap).Pixels(Assert.Single(layer.Cells)));
+    }
+
+    [Theory]
+    [InlineData("stretch", 0x3B)]
+    [InlineData("preserve-aspect-fit", 0)]
+    public void FullImageRectangleBecomesSolidOnlyWhenTheScaledImageFillsTheCell(string mode, int collision)
+    {
+        WriteMap(false, 1);
+        File.WriteAllText(Map, $$$"""
+            {"orientation":"orthogonal","width":1,"height":1,"tilewidth":16,"tileheight":16,
+             "tilesets":[{"firstgid":1,"name":"Pieces","tilewidth":5,"tileheight":7,"tilerendersize":"grid","fillmode":"{{{mode}}}",
+                "tiles":[{"id":0,"image":"small/tile.png","width":5,"height":7,
+                          "objectgroup":{"objects":[{"x":0,"y":0,"width":5,"height":7}]}}]}],
+             "layers":[{"type":"tilelayer","width":1,"height":1,"data":[1]}]}
+            """);
+        var result = TiledMapImporter.Import(Map, Project);
+        var doc = MapDocument.Open(Project);
+        var layer = Assert.Single(doc.Project.Layers);
+        Assert.Equal(collision, new TilemapPreview(doc.Assets, layer.Tilemap).Collision(layer.Cells[0]));
+        if (collision == 0) Assert.Contains(result.Warnings, w => w.Contains("Collision shapes"));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void TileObjectsCanReferenceLargeImagesButCannotActivateMissingCollectionIds(bool xml, bool missing)
+    {
+        WriteMap(xml, 0);
+        string path = xml ? Path.ChangeExtension(Map, ".tmx") : Map;
+        int grid = missing ? 16 : 8;
+        // Valid local ID 8 has no authored class defaults. Local ID 3 is a gap.
+        uint gid = missing ? 0xF0000004u : 0xF0000009u;
+        File.WriteAllText(path, xml ? $$"""
+            <map orientation="orthogonal" width="8" height="8" tilewidth="{{grid}}" tileheight="{{grid}}">
+              <tileset firstgid="1" source="sets/pieces.tsx"/>
+              <objectgroup><object id="11" type="logic_timer" x="24" y="18" gid="{{gid}}" width="16" height="16">
+                <properties><property name="Parent" type="object" value="22"/></properties>
+              </object></objectgroup>
+              <objectgroup><object id="22" type="point_console" x="42" y="12"><point/></object></objectgroup>
+            </map>
+            """ : $$$"""
+            {"orientation":"orthogonal","width":8,"height":8,"tilewidth":{{{grid}}},"tileheight":{{{grid}}},
+             "tilesets":[{"firstgid":1,"source":"sets/pieces.tsj"}],
+             "layers":[
+               {"type":"objectgroup","objects":[{"id":11,"type":"logic_timer","x":24,"y":18,"gid":{{{gid}}},"width":16,"height":16,
+                 "properties":[{"name":"Parent","type":"object","value":22}]}]},
+               {"type":"objectgroup","objects":[{"id":22,"type":"point_console","x":42,"y":12,"point":true}]}]}
+            """);
+        if (missing)
+        {
+            Assert.Contains("GID", Reject(path).Message);
+            return;
+        }
+        TiledMapImporter.Import(path, Project);
+        var project = MapDocument.Open(Project).Project;
+        var clock = project.Entities.Single(entity => entity.ClassName == "logic_timer");
+        var parent = project.Entities.Single(entity => entity.ClassName == "point_console");
+        Assert.Equal((24d, 18d), (clock.X, clock.Y));
+        Assert.Equal(parent.Id.ToString(), clock.Properties["Parent"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void AnUnboundedSheetCannotSupplyClassDefaultsForAnAdjacentCollection()
+    {
+        WriteMap(false, 9);
+        var map = JsonNode.Parse(File.ReadAllText(Map))!;
+        // No explicit tilecount. The sheet has only local ID 0, but 1 + 8 would alias collection GID 9.
+        map["tilesets"]![0]!["tiles"] = JsonNode.Parse("""[{"id":8,"type":"logic_timer"}]""");
+        map["layers"]!.AsArray().Add(JsonNode.Parse("""{"type":"objectgroup","objects":[{"id":1,"gid":9}]}"""));
+        File.WriteAllText(Map, map.ToJsonString());
+        Reject();
+    }
+
+    [Theory]
+    [InlineData("tilerendersize", "strech")]
+    [InlineData("fillmode", "fit")]
+    public void InvalidRenderModesAreNotSilentlySubstituted(string key, string value)
+    {
+        WriteMap(false, 15);
+        var set = JsonNode.Parse(Tsj)!;
+        set[key] = value;
+        File.WriteAllText(Set(false), set.ToJsonString());
+        Reject();
+    }
+
+    [Fact]
+    public void NativeSizedSheetAndCollectionShareTheSameBottomLeftAnchor()
+    {
+        WriteMap(false, 1, 9);
+        // These values only describe a sheet. They are inert on image collections.
+        var set = JsonNode.Parse(Tsj)!;
+        set["spacing"] = 1;
+        set["margin"] = 2;
+        File.WriteAllText(Set(false), set.ToJsonString());
+        var map = JsonNode.Parse(File.ReadAllText(Map))!;
+        map["tilesets"]![0] = JsonNode.Parse("""
+            {"firstgid":1,"name":"Icons","tilewidth":5,"tileheight":7,"image":"small/tile.png"}
+            """);
+        File.WriteAllText(Map, map.ToJsonString());
+        TiledMapImporter.Import(Map, Project);
+        var document = MapDocument.Open(Project);
+        var layer = Assert.Single(document.Project.Layers);
+        var preview = new TilemapPreview(document.Assets, layer.Tilemap);
+        Assert.Equal(preview.Pixels(layer.Cells[1]), preview.Pixels(layer.Cells[0]));
+        Assert.Equal(0, preview.Collision(layer.Cells[0]));
+        Assert.Equal(0x12, preview.Collision(layer.Cells[1]));
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("0")]
+    [InlineData("4294967296")]
+    public void MalformedTileObjectDoesNotFallBackToAnOrdinaryPoint(string gid)
+    {
+        WriteMap(false, 1);
+        var map = JsonNode.Parse(File.ReadAllText(Map))!;
+        map["layers"]!.AsArray().Add(JsonNode.Parse($$$"""
+            {"type":"objectgroup","objects":[{"id":1,"class":"logic_timer","gid":{{{gid}}}}]}
+            """));
+        File.WriteAllText(Map, map.ToJsonString());
+        Reject();
+    }
+
+    [Fact]
+    public void RepeatedJsonImageCannotHideAnAmbiguousCollectionReference()
+    {
+        WriteMap(false, 9);
+        File.WriteAllText(Set(false), Tsj.Replace(
+            "\"image\":\"../small/tile.png\"",
+            "\"image\":\"../../other.png\",\"image\":\"../small/tile.png\""));
+        Assert.Contains("Duplicate", Reject().Message);
+    }
+
+    [Fact]
+    public void SmallerAnimationOwnerKeepsItsSizeAcrossAspectFittedFrames()
+    {
+        WriteMap(false, 20);
+        var set = JsonNode.Parse(Tsj)!;
+        set["fillmode"] = "preserve-aspect-fit";
+        var owner = set["tiles"]![1]!;
+        owner["image"] = "../small/tile.png";
+        owner["imagewidth"] = 5;
+        owner["imageheight"] = 7;
+        File.WriteAllText(Set(false), set.ToJsonString());
+        TiledMapImporter.Import(Map, Project);
+        var doc = MapDocument.Open(Project);
+        var layer = Assert.Single(doc.Project.Layers);
+        var preview = new TilemapPreview(doc.Assets, layer.Tilemap);
+        var clock = new MapAnimationPreview(doc, _ => preview);
+        Assert.Equal(Enumerable.Range(0, 256).Select(i => Padded(i % 16, i / 16)).ToArray(), preview.Pixels(layer.Cells[0]));
+        Assert.True(clock.Advance(3));
+        // The square second frame is centered within a 5 × 7 placement. Both padding rows must clear.
+        var expected = new uint[256];
+        for (int y = 0; y < 5; y++)
+            for (int x = 0; x < 5; x++)
+                expected[(y + 10) * 16 + x] = Large((2 * x + 1) * 16 / 10, (2 * y + 1) * 16 / 10);
+        Assert.Equal(expected, preview.Pixels(clock.Resolve(layer, 0)));
     }
 
     [Fact]
@@ -190,9 +431,9 @@ public sealed class TiledImageCollectionTests : IDisposable
         Reject();
     }
 
-    private InvalidDataException Reject()
+    private InvalidDataException Reject(string? path = null)
     {
-        var error = Assert.Throws<InvalidDataException>(() => TiledMapImporter.Import(Map, Project));
+        var error = Assert.Throws<InvalidDataException>(() => TiledMapImporter.Import(path ?? Map, Project));
         Assert.False(File.Exists(Project));
         Assert.False(Directory.Exists(Path.ChangeExtension(Project, ".assets")));
         return error;

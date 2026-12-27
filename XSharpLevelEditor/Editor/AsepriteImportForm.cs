@@ -140,6 +140,8 @@ internal partial class AsepriteImportForm : Form
     {
         if (string.IsNullOrWhiteSpace(outputPath.Text)) throw new ArgumentException("Choose a new output file ending in .xanim.");
         string file = Path.GetFullPath(outputPath.Text.Trim());
+        if (placeSprite.Checked && document?.Project.EntityClasses.Any(c => c.Name == "prop_sprite" && c.RuntimeClass != "prop_sprite") == true)
+            throw new InvalidDataException("This project maps prop_sprite to another runtime class. Turn off Place sprite to import the animation without a placement.");
         if (document != null) SpriteAnimationAssets.CheckTarget(document, file, attach.Checked, placeSprite.Checked);
         foreach (string target in new[] { file, Path.ChangeExtension(file, ".png") })
             if (File.Exists(target) || Directory.Exists(target))
@@ -200,16 +202,17 @@ internal partial class AsepriteImportForm : Form
                 if (placeSprite.Checked)
                 {
                     entity = new ProjectEntity { ClassName = "prop_sprite", X = spritePosition.X, Y = spritePosition.Y };
-                    entity.Properties["AnimationAsset"] = AssetEntry(result);
+                    string? selectedTag = null;
                     // Import rereads the source. A tag can be renamed or removed after the preview.
                     if (tagList.SelectedItem is string tag)
                     {
                         if (result.TagNames.Contains(tag, StringComparer.Ordinal))
-                            entity.Properties["AnimationTag"] = tag;
+                            selectedTag = tag;
                         else
                             result = result with { Warnings = [.. result.Warnings,
                                 $"Preview tag '{tag}' is missing from the imported source. The sprite will use the first tag."] };
                     }
+                    SpriteAnimationField.BindImport(document.Project, entity, AssetEntry(result), selectedTag);
                 }
                 SpriteAnimationAssets.Attach(document, result.ManifestPath, entity);
                 PlacedEntityId = entity?.Id;

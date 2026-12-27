@@ -87,6 +87,83 @@ public sealed class SpriteAnimationLibraryTests : IDisposable
         GC.KeepAlive(reverse);
     }
 
+    [Theory]
+    [InlineData("RIGHT", "RIGHT", true, 2)]
+    [InlineData("RIGHT", "LEFT", true, -4)]
+    [InlineData("LEFT", "RIGHT", true, -4)]
+    [InlineData("LEFT", "RIGHT", false, 2)]
+    [InlineData("LEFT", null, true, 2)]
+    public void PreviewComparesPlacementDirectionWithItsOwnDefault(string baseline, string? direction, bool mirror, int x)
+    {
+        SpriteAnimationAssets.Attach(document, manifest);
+        var prop = Prop();
+        prop.Properties["DefaultDirection"] = baseline;
+        prop.Properties["MirrorAnimationFromDirection"] = mirror;
+        if (direction != null) prop.Properties["direction"] = direction;
+        var clip = SpriteAnimationLibrary.Load(SpriteAnimationLibrary.Resolve(document, prop)!);
+        Assert.Equal(new CameraRegion(x, -3, 2, 1), clip.BoundsAtTick(0));
+    }
+
+    [Theory]
+    [InlineData("ANGLE_0", -4, 2, 2, 1)]
+    [InlineData("ANGLE_90", -3, -4, 1, 2)]
+    [InlineData("ANGLE_180", 2, -3, 2, 1)]
+    [InlineData("ANGLE_270", 2, 2, 1, 2)]
+    public void AdapterPoseUsesRuntimeKeysWithoutChangingOtherInstances(string angle, int x, int y, int w, int h)
+    {
+        var definition = new EntityClassDefinition
+        {
+            Name = "beacon", RuntimeClass = "prop_sprite",
+            Defaults = new() { ["animationAsset"] = Entry, ["DefaultDirection"] = "LEFT", ["upsideDown"] = true }
+        };
+        var prop = new ProjectEntity
+        {
+            ClassName = definition.Name,
+            RuntimeProperties = new() { ["Direction"] = 4, ["Animating"] = "0" },
+            Properties = new() { ["Rotation"] = angle, ["Visible"] = false }
+        };
+        SpriteAnimationAssets.Attach(document, manifest, prop, definition);
+        var frozen = SpriteAnimationLibrary.Load(SpriteAnimationLibrary.Resolve(document, prop)!);
+        Assert.False(frozen.Animated);
+        Assert.True(frozen.Placement.Hidden);
+        Assert.Equal(1, frozen.FrameIndexAtTick(99));
+        Assert.Equal(new CameraRegion(x, y, w, h), frozen.BoundsAtTick(99));
+        var live = SpriteAnimationLibrary.Load(SpriteAnimationLibrary.Resolve(document, Prop())!);
+        Assert.False(live.Placement.Hidden);
+        Assert.Same(live.FrameAtTick(0), frozen.FrameAtTick(99));
+        Assert.Equal(0, live.FrameIndexAtTick(99));
+        Assert.Equal(new CameraRegion(2, -3, 2, 1), live.BoundsAtTick(0));
+        GC.KeepAlive(frozen);
+    }
+
+    [Fact]
+    public void IndexedLinkedCelsKeepTheirFramePaletteAfterAttachmentAndPackaging()
+    {
+        static byte[] Color(byte r, byte g, byte b) =>
+            AsepriteTestFile.Chunk(0x0004, w => w.Write(new byte[] { 1, 0, 1, 1, r, g, b }));
+        string path = Path.Combine(root, "colors.ase");
+        File.WriteAllBytes(path, AsepriteTestFile.Sprite(2, 1, 8,
+            AsepriteTestFile.Frame(20, AsepriteTestFile.Layer(), Color(11, 22, 33), AsepriteTestFile.Cel(0, 2, 1, [0, 1])),
+            AsepriteTestFile.Frame(20, Color(44, 55, 66), AsepriteTestFile.Linked(0, 0, x: -1))));
+        var result = AsepriteImporter.Import(path, Path.ChangeExtension(path, ".xanim"), new(Columns: 1));
+        const string entry = "animations/colors.xanim";
+        var prop = Prop(entry);
+        SpriteAnimationAssets.Attach(document, result.ManifestPath, prop);
+        var clip = SpriteAnimationLibrary.Load(SpriteAnimationLibrary.Resolve(document, prop)!);
+        Assert.Equal(new uint[] { 0, 0xff0b1621 }, clip.FrameAtTick(0).Pixels);
+        Assert.Equal(new uint[] { 0xff2c3742, 0 }, clip.FrameAtTick(1).Pixels);
+
+        using var zip = new MemoryStream();
+        ProjectCompiler.WriteArchive(ProjectCompiler.Compile(document.Project, document.Assets), zip);
+        zip.Position = 0;
+        var package = LevelPackage.Read(zip);
+        package.ValidateForRuntime();
+        using var image = package.OpenSpriteAnimationImage(entry);
+        using var buffer = new MemoryStream();
+        image.CopyTo(buffer);
+        Assert.Equal(new uint[] { 0, 0xff0b1621, 0xff2c3742, 0 }, ProjectPng.Decode(buffer.ToArray()).Pixels);
+    }
+
     [Fact]
     public void PingPongUsesCumulativeTickRoundingAndDoesNotRepeatTheEndpoint()
     {

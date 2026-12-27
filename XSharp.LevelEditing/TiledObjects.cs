@@ -10,7 +10,7 @@ namespace XSharp.LevelEditing;
 
 /// <summary>One index per map. Tiled IDs and forward references span all nested object groups.</summary>
 internal sealed class TiledObjects(LevelProject project, List<string> warnings,
-    IReadOnlyDictionary<uint, JsonElement>? objectTiles = null)
+    IReadOnlyDictionary<uint, JsonElement>? objectTiles = null, TiledGraphics? graphics = null)
 {
     private sealed record Item(int Id, string ClassName, string Name, double X, double Y, double Width, double Height,
         double OffsetX, double OffsetY, Dictionary<string, JsonObject> Properties)
@@ -43,13 +43,16 @@ internal sealed class TiledObjects(LevelProject project, List<string> warnings,
             throw new InvalidDataException("Tiled object layers including inherited tile data exceed the 4 MiB import limit.");
     }
 
-    private JsonObject? TileDefaults(JsonNode? rawGid)
+    private JsonObject? TileDefaults(JsonObject obj)
     {
-        if (rawGid == null || objectTiles == null) return null;
+        if (!obj.TryGetPropertyValue("gid", out var rawGid)) return null;
         if (rawGid is not JsonValue value || !value.TryGetValue<uint>(out uint gid))
             throw new InvalidDataException("Expected an unsigned tile object GID.");
         gid &= TiledGraphics.GidMask;
-        if (!objectTiles.TryGetValue(gid, out var tile)) return null;
+        // A valid tile may have no custom defaults. Check the placed ID against
+        // the decoded tileset, including gaps and flipped object references.
+        graphics?.ValidateGid(gid);
+        if (objectTiles == null || !objectTiles.TryGetValue(gid, out var tile)) return null;
 
         // Charge every expansion to prevent a large default from multiplying
         // across many entities. Archive the unmodified definition only once.
@@ -114,7 +117,7 @@ internal sealed class TiledObjects(LevelProject project, List<string> warnings,
 
             string name = Text(obj["name"]);
             string className = ClassName(obj, properties);
-            if (TileDefaults(obj["gid"]) is { } tile)
+            if (TileDefaults(obj) is { } tile)
             {
                 if (tile["properties"] is JsonArray defaults)
                     foreach (var inherited in defaults)

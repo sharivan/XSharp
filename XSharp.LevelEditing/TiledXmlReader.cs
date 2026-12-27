@@ -154,6 +154,11 @@ internal sealed class TiledXmlReader(XmlReader xml)
                 case "image" when tag is "tileset" or "tile" or "imagelayer":
                     Image(fields);
                     break;
+                case "terraintypes" or "wangsets" when tag == "tileset":
+                    // Match JSON's presence markers for the unsupported terrain warning.
+                    fields[child == "terraintypes" ? "terrains" : child] = Array.Empty<object>();
+                    Skip();
+                    break;
                 case "tileoffset" or "grid" or "transformations" when tag == "tileset":
                 case "objectgroup" when tag == "tile":
                 case "text" when tag == "object":
@@ -231,6 +236,8 @@ internal sealed class TiledXmlReader(XmlReader xml)
 
     private void Image(Fields fields)
     {
+        if (fields.ContainsKey("image"))
+            throw new InvalidDataException("Duplicate Tiled image. Each tile or atlas may specify only one PNG.");
         if (xml.GetAttribute("source") is not { Length: > 0 } source)
             throw new InvalidDataException("Expected a Tiled image source path. Embedded image data is unsupported.");
         fields["image"] = source;

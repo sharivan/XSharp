@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using XSharp.LevelEditing;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Editor;
 
@@ -174,7 +175,14 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             {
                 var state = g.Save();
                 g.TranslateTransform(x, y);
-                g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
+                if (sprite.Clip is { Placement: var pose })
+                {
+                    // ViewportGraphics prepends each matrix, so reflect before rotating.
+                    if (pose.Rotation != NinetyRotation.ANGLE_0) g.RotateTransform(pose.Rotation.ToDegrees());
+                    g.ScaleTransform(pose.Mirrored ? -1 : 1, pose.Flipped ? -1 : 1);
+                }
+                else
+                    g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
                 g.DrawImage(image.Bitmap, (float) -image.PivotX, (float) -image.PivotY, image.Bitmap.Width, image.Bitmap.Height);
                 g.Restore(state);
             }
@@ -504,7 +512,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     private ViewSprite EntityVisual(ProjectEntity entity)
     {
         if (Images != null && Images.SpriteProps.TryGetClip(entity, Surface, out var clip))
-            return new(null, clip);
+            return new(null, PreviewCamera && clip?.Placement.Hidden == true ? null : clip);
         return new(EntitySprites?.Get(entity, Document!.Project), null);
     }
 
@@ -512,11 +520,15 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         new(x + (float)(Mirrored(entity) ? -local.X - local.Width : local.X),
             y + (float)(Flipped(entity) ? -local.Y - local.Height : local.Y), (float)local.Width, (float)local.Height);
 
+    // The clip has already projected the rectangle around its own pivot.
+    private static RectangleF PropBounds(float x, float y, CameraRegion local) =>
+        new(x + (float)local.X, y + (float)local.Y, (float)local.Width, (float)local.Height);
+
     private bool FrameVisible(ProjectEntity entity, CameraRegion frame)
     {
         var origin = SelectedEntity == entity.Id && EntityDragPreview is PointF preview
             ? preview : new PointF((float)entity.X, (float)entity.Y);
-        var bounds = SpriteBounds(entity, origin.X, origin.Y, frame);
+        var bounds = PropBounds(origin.X, origin.Y, frame);
         return bounds.Right * Zoom + Offset.X > 0 && bounds.Left * Zoom + Offset.X < Width &&
             bounds.Bottom * Zoom + Offset.Y > 0 && bounds.Top * Zoom + Offset.Y < Height;
     }
@@ -531,7 +543,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             return RectangleF.FromLTRB(System.Math.Min(a.X, b.X) - tolerance, System.Math.Min(a.Y, b.Y) - tolerance, System.Math.Max(a.X, b.X) + tolerance, System.Math.Max(a.Y, b.Y) + tolerance);
         }
         if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(DragPreview(entity.Id, region));
-        if (sprite.Clip is { } clip) return SpriteBounds(entity, x, y, clip.BoundsAtTick(SpriteTick));
+        if (sprite.Clip is { } clip) return PropBounds(x, y, clip.BoundsAtTick(SpriteTick));
         if (sprite.Native is { } image)
             return SpriteBounds(entity, x, y, new(-image.PivotX, -image.PivotY, image.Bitmap.Width, image.Bitmap.Height));
         point = true;

@@ -83,6 +83,14 @@ public class PropSprite : Sprite, IEnableDisable
 
     private bool HasLevelAnimation => !string.IsNullOrWhiteSpace(AnimationAsset);
 
+    // Imported atlases already contain final RGBA colors, including per-frame palette changes.
+    // Passing an indexed palette to DX9 would reinterpret each red channel as a palette index.
+    public override Palette Palette
+    {
+        get => HasLevelAnimation ? null : base.Palette;
+        set => base.Palette = value;
+    }
+
     protected override bool ContactsEnabledByDefault => !HasLevelAnimation && base.ContactsEnabledByDefault;
 
     protected override void OnCreateResources()

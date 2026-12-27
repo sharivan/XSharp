@@ -256,6 +256,52 @@ public sealed partial class SpriteAnimationRuntimeTests
         Assert.Contains("AnimationTag", Assert.Single(package.InspectEntities()).Message);
     }
 
+    [Theory]
+    [InlineData("CurrentAnimationName", "Play")]
+    [InlineData("currentanimationindex", "0")]
+    public void AttachedTagRemainsAuthoritativeAfterSpawnRestoresLegacyProperties(string key, string value)
+    {
+        var node = Prop("signal", tag: "Stop");
+        node["Properties"][key] = value;
+        LoadProps(PropPackage(node));
+        var prop = Assert.Single(Engine.Entities.OfType<PropSprite>());
+        Assert.Equal("Stop", prop.CurrentAnimationName);
+        prop.PlayAnimation("Play");
+        Assert.Equal("Play", prop.CurrentAnimationName);
+    }
+
+    [Fact]
+    public void AttachedRgbaSpriteDoesNotLookUpTheRedChannelInALegacyPalette()
+    {
+        var palette = new Mock<Palette>().Object;
+        SetField("precachedPalettes", new List<Palette> { palette });
+        SetField("precachedPalettesByName", new Dictionary<string, int> { ["Indexed"] = 0 });
+        var node = Prop("signal");
+        node["Properties"]["PaletteName"] = "Indexed";
+        LoadProps(PropPackage(node));
+        var animated = Assert.Single(Engine.Entities.OfType<PropSprite>());
+        Assert.Equal("Indexed", animated.PaletteName);
+        Assert.Null(Engine.WorldSpritePalette(animated));
+        Assert.Same(palette, Engine.WorldSpritePalette(new PropSprite { PaletteName = "Indexed" }));
+    }
+
+    [Fact]
+    public void PropsMirrorOnlyWhenTheStartupDirectionDiffersFromTheDefault()
+    {
+        Engine.DrawScale = FixedSingle.ONE;
+        var normal = Prop("normal");
+        normal["Properties"]["Direction"] = "RIGHT";
+        var mirror = Prop("mirror");
+        mirror["Properties"]["Direction"] = "LEFT";
+        var flip = Prop("flip", tag: "Stop");
+        flip["Properties"]["UpsideDown"] = true;
+        LoadProps(PropPackage(normal, mirror, flip));
+        var props = Engine.Entities.OfType<PropSprite>().ToDictionary(p => p.TargetName);
+        Assert.Equal(new Box(24, 36, 25, 35, 2, 2), props["normal"].DrawBox);
+        Assert.Equal(new Box(24, 36, 21, 35, 2, 2), props["mirror"].DrawBox);
+        Assert.Equal(new Box(24, 36, 23, 34, 2, 2), props["flip"].DrawBox);
+    }
+
     [Fact]
     public void UnconfiguredPropsKeepTheLegacySheetPathAndLeaveUnreferencedAssetsAlone()
     {

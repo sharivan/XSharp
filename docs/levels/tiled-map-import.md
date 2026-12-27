@@ -21,19 +21,23 @@ automatically regenerate the indexed resources.
 ## Grids and artwork
 
 - Use PNG atlases, [image collections](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/#tileset)
-  or a mix of the two. Atlas cells must match the map grid. Collections
-  can have gaps in their local IDs. Each tile and animation frame must
-  point to an existing image. The importer keeps the original ID in
-  `metadata.tiled` and saves the PNG under `images/`.
-- A collection image may be smaller than its cell. The importer anchors
-  it to the lower left, pads the rest with transparency and applies the
-  placed flips to the cell. Crop regions, overhangs and rescaling require
-  adjustment in Tiled first.
-  Multiple tilesets, margins, spacing, transparent RGB keys and horizontal or
-  vertical flips are supported. Diagonal flips require square source tiles.
-  The importer follows [Tiled's global tile ID conventions](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/).
-- Source pixels keep their size. Smaller or larger tiles are assembled into
-  16 × 16 maps, with transparent padding at partial edges. Partial alpha uses
+  or a mix of the two. Collections can have gaps in their local IDs. A
+  painted tile, active tile object or animation frame must reference an
+  existing image. The importer records the original IDs in `metadata.tiled`
+  and saves each PNG under `images/`. Atlas margins, spacing and transparent
+  RGB keys are supported. Individual image crops require adjustment in Tiled.
+- By default, the tile keeps its native size and sits at the bottom left of
+  the map cell. Flips act on the artwork before padding. A diagonal flip
+  swaps the displayed width and height, following
+  [Tiled's transform order](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/).
+  A painted tile must fit its cell after transformation. Larger images
+  can still supply object anchors or animation frames.
+- To resize tiles to the map grid, set `tilerendersize` to `grid` in the
+  tileset. The importer uses nearest-neighbor sampling. The default
+  `fillmode` of `stretch` fills both axes. With `preserve-aspect-fit`,
+  artwork is centered and unused space stays transparent.
+- Smaller or larger map cells are assembled into 16 × 16 maps with
+  transparent padding at partial edges. Partial alpha uses
   a threshold of 128. Each 8 × 8 tile can use up to 15 opaque colors. An
   import can use up to 16 palette banks, 1,024 distinct indexed tiles and
   1,023 distinct maps plus the reserved transparent map.
@@ -79,15 +83,15 @@ Custom parallax factors produce a warning and use the same default.
 | Map | `stageId` (integer) | Sets the native stage ID, from 0 to 65535. Default 8. The game selected during import takes precedence over a `game` property. |
 | Extra layer or group | `parentLayout` (string) | Selects `ForegroundLayout` or `BackgroundLayout`. |
 | Extra layer or group | `aboveActors` (boolean) | Draws an additional grid in the upper pass. |
-| Atlas tile | `solid` (boolean) | True selects solid block collision `0x3B`. |
-| Atlas tile | `collision` (integer) | Selects an explicit native code from 0 to 255. |
+| Tile | `solid` (boolean) | True selects solid block collision `0x3B`. |
+| Tile | `collision` (integer) | Selects an explicit native code from 0 to 255. |
 
 Choose one collision property per tile. With neither property, a single
-full-tile collision rectangle becomes a solid block. Other shapes generate
-a warning. Only **ForegroundLayout** supplies gameplay collision. A native
-16 × 16 cell needs one collision code covering the whole cell. Partial or
-conflicting coverage stops the import. Graphic flips keep the authored code,
-so review slope and conveyor orientation.
+rectangle becomes a solid block if it fills the entire map cell after
+scaling. Other shapes generate a warning. Only **ForegroundLayout** supplies
+gameplay collision. A native 16 × 16 cell needs one collision code covering
+the whole cell. Partial or conflicting coverage stops the import. Graphic flips
+keep the authored code, so review slope and conveyor orientation.
 
 ## Animating foreground tiles
 
@@ -97,7 +101,8 @@ so review slope and conveyor orientation.
    milliseconds. Save both the tileset and the map.
 2. Paint the **animated tile** on `ForegroundLayout`. Its collision and flip
    flags apply to every frame. A frame may use any local tile in the same
-   tileset. Its artwork can change transparent pixels independently.
+   tileset. Frames render at the placed tile's size or the map grid size
+   when grid rendering is enabled. The tileset's fill mode applies.
 3. Import the map. The initial foreground shows the first frame. Each
    changing sequence produces an `env_map_animation` controller with the
    imported `ReplacementTilemap`. Playback loops at the authored durations,

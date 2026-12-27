@@ -46,7 +46,7 @@ internal sealed class PropSpriteImages : IDisposable
         if (!dirty && counts == next) return;
         var names = project.EntityClasses.Where(c => c.RuntimeClass == "prop_sprite")
             .Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        names.Add("prop_sprite");
+        if (project.EntityClasses.All(c => c.Name != "prop_sprite")) names.Add("prop_sprite");
         var previous = tracks;
         tracks = [];
         props.Clear();
@@ -65,7 +65,7 @@ internal sealed class PropSpriteImages : IDisposable
                     tracks.Add(source, track);
                 }
                 props[entity.Id] = track;
-                if (track.Clip is { Animated: true } clip) animations.Add((entity, clip));
+                if (track.Clip is { Animated: true, Placement.Hidden: false } clip) animations.Add((entity, clip));
                 if (track.Error != null)
                     report?.Invoke(new(DiagnosticSeverity.Error, entity.ClassName, track.Error, entity.Id));
             }

@@ -7,7 +7,7 @@ internal sealed record TiledImage(byte[] Png, int Width, int Height, uint? Trans
 internal sealed record TiledAtlas(uint FirstGid, string Name, byte[] Png, int TileWidth, int TileHeight,
     int Columns = 0, int TileCount = 0, int Margin = 0, int Spacing = 0, uint? TransparentRgb = null,
     IReadOnlyDictionary<int, int>? Collisions = null, int ImageWidth = 0, int ImageHeight = 0,
-    IReadOnlyDictionary<int, TiledImage>? Images = null, bool ScaleToGrid = false);
+    IReadOnlyDictionary<int, TiledImage>? Images = null, bool ScaleToGrid = false, bool PreserveAspectFit = false);
 
 /// <summary>
 /// Reassembles orthogonal layers into editable 16x16 maps. All layers share a native atlas.
@@ -87,9 +87,7 @@ internal sealed class TiledGraphics
             if (id < 0 || id > GidMask - source.FirstGid)
                 throw new InvalidDataException($"Invalid tile {id} in collection '{source.Name}'.");
             var image = ReadImage(input.Png, source.Name, input.TransparentRgb, input.Width, input.Height, ref remainingPixels);
-            if (image.Width > tileWidth || image.Height > tileHeight ||
-                (source.ScaleToGrid && (image.Width != tileWidth || image.Height != tileHeight)))
-                throw new InvalidDataException($"Tile {id} in '{source.Name}' cannot fit its grid without resizing.");
+            // Larger images are valid as object anchors, animation frames or grid-scaled tiles.
             cells.Add(id, image);
             extent = System.Math.Max(extent, id + 1);
         }
@@ -115,8 +113,8 @@ internal sealed class TiledGraphics
             var source = sources[i];
             if (source.FirstGid < nextGid || source.FirstGid > GidMask)
                 throw new InvalidDataException($"Tileset '{source.Name}' has an overlapping or invalid firstgid.");
-            if (source.TileWidth != tileWidth || source.TileHeight != tileHeight)
-                throw new InvalidDataException($"Tileset '{source.Name}' must match the map's tile dimensions.");
+            if (source.TileWidth is < 1 or > 65_536 || source.TileHeight is < 1 or > 65_536)
+                throw new InvalidDataException($"Invalid tile dimensions in tileset '{source.Name}'.");
             if (source.Margin is < 0 or > 65_536 || source.Spacing is < 0 or > 65_536)
                 throw new InvalidDataException($"Invalid spacing or margin in tileset '{source.Name}'.");
 
@@ -130,8 +128,8 @@ internal sealed class TiledGraphics
             }
             var image = ReadImage(source.Png, source.Name, source.TransparentRgb, source.ImageWidth,
                 source.ImageHeight, ref remainingPixels);
-            int columns = (image.Width - 2 * source.Margin + source.Spacing) / (tileWidth + source.Spacing);
-            int rows = (image.Height - 2 * source.Margin + source.Spacing) / (tileHeight + source.Spacing);
+            int columns = (image.Width - 2 * source.Margin + source.Spacing) / (source.TileWidth + source.Spacing);
+            int rows = (image.Height - 2 * source.Margin + source.Spacing) / (source.TileHeight + source.Spacing);
             if (columns <= 0 || rows <= 0 || source.Columns != 0 && source.Columns != columns)
                 throw new InvalidDataException($"The tile grid of '{source.Name}' does not fit its PNG.");
             int count = source.TileCount == 0 ? columns * rows : source.TileCount;
@@ -159,6 +157,30 @@ internal sealed class TiledGraphics
         maps.Add(stored);
         mapIds.Add(stored, id);
         return id;
+    }
+
+    private Atlas Resolve(uint gid, out int placed)
+    {
+        int slot = Array.BinarySearch(firstGids, gid);
+        if (slot < 0) slot = ~slot - 1;
+        if (slot < 0 || gid - firstGids[slot] >= atlases[slot].Count)
+            throw new InvalidDataException($"Tiled GID {gid} does not identify a tile in any atlas.");
+
+        var atlas = atlases[slot];
+        placed = (int)(gid - atlas.Source.FirstGid);
+        if (!atlas.Contains(placed))
+            throw new InvalidDataException($"Tiled GID {gid} refers to missing tile {placed} in collection '{atlas.Source.Name}'.");
+        return atlas;
+    }
+
+    internal void ValidateGid(uint gid) => Resolve(gid, out _);
+
+    internal (int Width, int Height) TileSize(uint gid)
+    {
+        var atlas = Resolve(gid, out int id);
+        if (atlas.Images == null) return (atlas.Source.TileWidth, atlas.Source.TileHeight);
+        var image = atlas.Images[id];
+        return (image.Width, image.Height);
     }
 
     internal bool HasTile(uint firstGid, int id)
@@ -264,57 +286,83 @@ internal sealed class TiledGraphics
         return result;
     }
 
+    // Sample pixel centers. A shared rational scale centers an aspect-fitted image
+    // inside its target rectangle without preallocating a resized image per frame.
+    private readonly record struct Axis(int Extent, int Source, int Numerator, int Denominator)
+    {
+        public int Sample(int position, bool reverse)
+        {
+            if ((uint)position >= Extent) return -1;
+            if (reverse) position = Extent - 1 - position;
+            if (Extent == Source && Numerator == Denominator) return position;
+            long scaled = (2L * position + 1 - Extent) * Denominator + (long)Source * Numerator;
+            return scaled < 0 || scaled >= 2L * Source * Numerator ? -1 : (int)(scaled / (2L * Numerator));
+        }
+    }
+
     private (int Collision, int Area) Draw(uint[] pixels, uint raw, int dx, int dy, int? frame = null)
     {
         uint gid = raw & GidMask;
-        int slot = Array.BinarySearch(firstGids, gid);
-        if (slot < 0)
-            slot = ~slot - 1;
-        if (slot < 0 || gid - firstGids[slot] >= atlases[slot].Count)
-            throw new InvalidDataException($"Tiled GID {gid} does not identify a tile in any atlas.");
-
-        var atlas = atlases[slot];
+        var atlas = Resolve(gid, out int placed);
         var source = atlas.Source;
-        int placed = (int)(gid - source.FirstGid);
-        if (!atlas.Contains(placed))
-            throw new InvalidDataException($"Missing tile {placed} in collection '{source.Name}'.");
         int id = frame ?? placed;
-        if ((uint)id >= atlas.Count)
+        if (frame.HasValue && !atlas.Contains(id))
             throw new InvalidDataException($"Animation frame {id} falls outside tileset '{source.Name}'.");
-        // Orthogonal tile layers anchor the image to the bottom-left of
-        // the cell. Leave the padding transparent, also on animation changes.
+
+        // Tiled picks the target size from the placement before switching to a
+        // frame. The frame can have different source dimensions.
+        int width = source.ScaleToGrid ? tileWidth : source.TileWidth;
+        int height = source.ScaleToGrid ? tileHeight : source.TileHeight;
+        int inputWidth = source.TileWidth, inputHeight = source.TileHeight;
         uint[] input = atlas.Pixels;
         int stride = atlas.Width;
         int sx, sy;
         if (atlas.Images is { } images)
         {
-            if (!images.TryGetValue(id, out var tile))
-                throw new InvalidDataException($"Missing tile {id} in collection '{source.Name}'.");
-            stride = tile.Width;
-            input = tile.Pixels;
-            sx = 0;
-            sy = tile.Height - tileHeight;
+            var image = images[id];
+            input = image.Pixels;
+            stride = inputWidth = image.Width;
+            inputHeight = image.Height;
+            sx = sy = 0;
+            if (!source.ScaleToGrid)
+            {
+                var owner = frame.HasValue ? images[placed] : image;
+                width = owner.Width;
+                height = owner.Height;
+            }
         }
         else
         {
-            sx = source.Margin + id % atlas.Columns * (tileWidth + source.Spacing);
-            sy = source.Margin + id / atlas.Columns * (tileHeight + source.Spacing);
+            sx = source.Margin + id % atlas.Columns * (inputWidth + source.Spacing);
+            sy = source.Margin + id / atlas.Columns * (inputHeight + source.Spacing);
+        }
+        var horizontal = new Axis(width, inputWidth, width, inputWidth);
+        var vertical = new Axis(height, inputHeight, height, inputHeight);
+        if (source.PreserveAspectFit)
+        {
+            if ((long)width * inputHeight < (long)height * inputWidth)
+                vertical = new(height, inputHeight, width, inputWidth);
+            else
+                horizontal = new(width, inputWidth, height, inputHeight);
         }
         bool mirror = (raw & Horizontal) != 0, flip = (raw & Vertical) != 0, transpose = (raw & Diagonal) != 0;
-        if (transpose && tileWidth != tileHeight)
-            throw new InvalidDataException($"Diagonal flip on non-square Tiled GID {gid} cannot be represented.");
+        if (transpose) (horizontal, vertical) = (vertical, horizontal);
+        if (horizontal.Extent > tileWidth || vertical.Extent > tileHeight)
+            throw new InvalidDataException($"Tiled GID {gid} extends beyond its cell after transformation. Resize it or use grid rendering.");
 
+        // Anchor the transformed rectangle at the lower left. Only the artwork
+        // flips, so a small tile never carries transparent cell padding across it.
+        int padding = tileHeight - vertical.Extent;
         int x0 = System.Math.Max(0, dx), x1 = System.Math.Min(Side, dx + tileWidth);
         int y0 = System.Math.Max(0, dy), y1 = System.Math.Min(Side, dy + tileHeight);
         for (int y = y0; y < y1; y++)
         {
-            int v = flip ? tileHeight - 1 - (y - dy) : y - dy;
+            int v = vertical.Sample(y - dy - padding, flip);
             for (int x = x0; x < x1; x++)
             {
-                // Inverse sampling undoes H/V first, then the diagonal (Tiled swaps axes first when drawing).
-                int u = mirror ? tileWidth - 1 - (x - dx) : x - dx;
+                int u = horizontal.Sample(x - dx, mirror);
                 int sourceX = sx + (transpose ? v : u), sourceY = sy + (transpose ? u : v);
-                pixels[y * Side + x] = sourceY < 0 || sourceX >= stride ? 0u : input[sourceY * stride + sourceX];
+                pixels[y * Side + x] = u < 0 || v < 0 ? 0u : input[sourceY * stride + sourceX];
             }
         }
 

@@ -1,6 +1,58 @@
+using System.Text.Json;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.LevelEditing;
+
+/// <summary>Initial presentation of one placed prop, independent of the atlas shared by its copies.</summary>
+public readonly record struct SpriteAnimationPlacement(bool Mirrored, bool Flipped, NinetyRotation Rotation, bool Paused, bool Hidden)
+{
+    private static readonly EntityClassSchema schema = DisplayProperties();
+
+    // Binding runs again after document edits. Only inspect the properties that
+    // affect the pose, leaving unrelated gameplay fields to the package validator.
+    private static EntityClassSchema DisplayProperties()
+    {
+        var prop = EntitySchema.Describe("prop_sprite", typeof(PropSprite));
+        return prop with
+        {
+            Properties = prop.Properties.Where(p => p.Name is nameof(Sprite.DefaultDirection) or nameof(Sprite.Direction)
+                or nameof(Sprite.MirrorAnimationFromDirection) or nameof(Sprite.UpsideDown)
+                or nameof(Sprite.Rotation) or nameof(Sprite.Animating) or nameof(Sprite.Visible)).ToArray()
+        };
+    }
+
+    internal static SpriteAnimationPlacement Read(JsonElement properties)
+    {
+        var values = EntitySchema.ReadProperties(schema, properties, rejectUnknown: false);
+        // Spawn resets Direction to DefaultDirection before applying authored overrides.
+        var baseline = values.GetValueOrDefault(nameof(Sprite.DefaultDirection)) is Direction initial ? initial : Direction.RIGHT;
+        var facing = values.GetValueOrDefault(nameof(Sprite.Direction)) is Direction direction ? direction : baseline;
+        return new(facing != baseline && values.GetValueOrDefault(nameof(Sprite.MirrorAnimationFromDirection)) is not false,
+            values.GetValueOrDefault(nameof(Sprite.UpsideDown)) is true,
+            values.GetValueOrDefault(nameof(Sprite.Rotation)) is NinetyRotation angle ? angle : NinetyRotation.ANGLE_0,
+            values.GetValueOrDefault(nameof(Sprite.Animating)) is false,
+            values.GetValueOrDefault(nameof(Sprite.Visible)) is false);
+    }
+
+    internal CameraRegion Transform(CameraRegion box)
+    {
+        // Animation.Render mirrors and flips about the pivot before rotating in screen coordinates.
+        double w = box.Width, h = box.Height;
+        double x = Mirrored ? -box.X - w : box.X, y = Flipped ? -box.Y - h : box.Y;
+        return Rotation switch
+        {
+            NinetyRotation.ANGLE_90 => new(-y - h, x, h, w),
+            NinetyRotation.ANGLE_180 => new(-x - w, -y - h, w, h),
+            NinetyRotation.ANGLE_270 => new(y, -x - w, h, w),
+            _ => new(x, y, w, h)
+        };
+    }
+}
 
 /// <summary>A device-independent preview using the runtime's exact tag order and tick durations.</summary>
 public sealed class SpriteAnimationClip
@@ -8,14 +60,16 @@ public sealed class SpriteAnimationClip
     private readonly SpriteAnimationSheet sheet;
     private readonly SpriteAnimationSequence sequence;
 
-    internal SpriteAnimationClip(SpriteAnimationSheet sheet, string tag)
+    internal SpriteAnimationClip(SpriteAnimationSheet sheet, string tag, SpriteAnimationPlacement placement)
     {
         this.sheet = sheet;
         sequence = sheet.Sequences[tag];
-        Animated = sequence.FrameIndices.Any(index => index != sequence.FrameIndices[0]);
+        Placement = placement;
+        Animated = !placement.Paused && sequence.FrameIndices.Any(index => index != sequence.FrameIndices[0]);
     }
 
     public string Tag => sequence.Name;
+    public SpriteAnimationPlacement Placement { get; }
     public bool Animated { get; }
 
     /// <summary>Source frame index, including finite holds and loops. Tick zero is the first displayed pose.</summary>
@@ -23,6 +77,7 @@ public sealed class SpriteAnimationClip
     {
         ArgumentOutOfRangeException.ThrowIfNegative(tick);
         var indices = sequence.FrameIndices;
+        if (Placement.Paused) return indices[0];
         int loop = sequence.LoopFromFrame;
         if (tick >= indices.Count)
             tick = loop < 0 ? indices.Count - 1 : loop + (tick - loop) % (indices.Count - loop);
@@ -30,9 +85,9 @@ public sealed class SpriteAnimationClip
     }
 
     /// <summary>Origin-relative crop bounds. Viewports can cull hidden sprites without materializing their pixels.</summary>
-    public CameraRegion BoundsAtTick(long tick) => sheet.Bounds(FrameIndexAtTick(tick));
+    public CameraRegion BoundsAtTick(long tick) => Placement.Transform(sheet.Bounds(FrameIndexAtTick(tick)));
 
-    /// <summary>Frames and their straight-alpha ARGB pixels are shared read-only by all clips of this sheet.</summary>
+    /// <summary>Untransformed ARGB pixels and pivots are shared read-only. Draw with Placement around the pivot.</summary>
     public EntitySpriteFrame FrameAtTick(long tick) => sheet.Frame(FrameIndexAtTick(tick));
 
     public EntitySpriteFrame FrameAt(long elapsedMilliseconds)

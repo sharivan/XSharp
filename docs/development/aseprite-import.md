@@ -49,7 +49,8 @@ the map, the editor moves to the nearest in-bounds grid point.
 For `Beacon.xanim`, **Animation > AnimationAsset** is
 `animations/Beacon.xanim`. **AnimationTag** stores the selected tag if it still
 exists when the editor reads the source again. With no preview, or if the tag
-disappeared, the property stays unset and the sprite follows the first tag.
+disappeared, the sprite follows the first tag. The editor leaves the local tag
+unset unless a blank override is needed to clear an inherited tag.
 If the selected tag disappeared, double-click the warning in **Output** to
 locate the imported sprite. An untagged timeline uses `Default`.
 
@@ -58,6 +59,28 @@ preview** to animate it. With the map focused, press **P** to pause and **period
 to step one simulation tick. To place another copy, press **Ctrl+Alt+X**,
 search for `prop_sprite`, press **Enter**, click the map and choose the same
 **AnimationAsset** in **Properties**. Each copy can play its own tag.
+
+If your project maps the name `prop_sprite` to another runtime class, leave
+**Place sprite** unchecked. Attach the files, then place a class that maps to
+the runtime `prop_sprite` and select the asset in its properties.
+
+Custom classes mapped to `prop_sprite` also get the animation pickers. They
+show inherited values from the class or imported placement. Resetting the asset
+removes both local overrides. Resetting the tag restores a compatible inherited
+tag or follows the first sequence on the selected sheet.
+
+The map uses the placed sprite's `Direction`, `DefaultDirection`,
+`MirrorAnimationFromDirection`, `UpsideDown` and quarter-turn `Rotation`.
+Without a direction override, a sprite faces its default direction (right). Set
+`Animating` to false for a still pose. In camera preview, a sprite with
+`Visible` set to false keeps a selectable marker. The editor shows its artwork
+when camera preview is off. The preview uses the initial properties and does
+not run gameplay inputs, entity outputs or proximity triggers.
+
+Imported sheets contain RGBA pixels. Indexed sources use each source frame's
+palette during conversion. While `AnimationAsset` is set, `AnimationTag` selects
+the starting sequence. The inspector hides legacy animation selectors and
+`PaletteName`. Their values remain stored for use if you detach the animation.
 
 Use **Ctrl+S** to save and **Ctrl+B** to build the `.xlevel`. One undo removes
 both references and the optional sprite. The exports remain on disk. **Save As**
@@ -151,15 +174,18 @@ command syntax exits with `2`. Errors go to standard error.
 ## Regression checks
 
 ```powershell
-dotnet test XSharp.LevelEditing.Tests --filter 'FullyQualifiedName~SpriteAnimationAssetTests|FullyQualifiedName~DesignerSourceTests'
+dotnet test XSharp.LevelEditing.Tests --filter 'FullyQualifiedName~Aseprite|FullyQualifiedName~SpriteAnimation|FullyQualifiedName~DesignerSourceTests'
+dotnet test XSharp.Tests --filter 'FullyQualifiedName~SpriteAnimationRuntimeTests'
 dotnet build XSharpLevelEditor
 dotnet .\XSharpLevelEditor\bin\Debug\net9.0-windows7.0\XSharpLevelEditor.dll --self-test-aseprite
 Get-Content "$env:TEMP\xsharp-editor-aseprite-smoke.log"
 ```
 
-The focused smoke also runs in the editor’s full `--self-test` command. It
-uses a synthetic two-frame JSON timeline and two PNGs. It exercises
-CLI validation, source protection, preview selection and invalidation,
+Run the editor’s full `--self-test` command to check map drawing, selection,
+rotation and the animation pickers for mapped classes. It also runs the
+focused Aseprite smoke, which uses a synthetic two-frame JSON timeline
+and two PNGs. It exercises CLI validation, source protection, preview
+selection and invalidation,
 placement with a selected, absent or stale tag, viewport clipping, selection,
 undo, redo and project persistence. Managed tests exercise conflicts and
 package loading. These checks do not launch the Visual Studio designer or a

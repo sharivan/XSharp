@@ -88,11 +88,19 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 && !(Entity.ClassName == "ambient_generic" && property.Name == "SoundName"))
                 existing.Add(key);
         }
-        if (Entity.ClassName == "prop_sprite")
+        if ((definition?.RuntimeClass ?? Entity.ClassName) == "prop_sprite")
         {
             existing.Remove(SpriteAnimationField.AssetKey);
             existing.Remove(SpriteAnimationField.TagKey);
-            fields.Add(new SpriteAnimationField(document, id, tag: false));
+            var asset = new SpriteAnimationField(document, id, tag: false);
+            if (asset.GetValue(this) is string { Length: > 0 })
+            {
+                existing.Remove(nameof(Sprite.CurrentAnimationName));
+                existing.Remove(nameof(Sprite.CurrentAnimationIndex));
+                existing.Remove(nameof(Sprite.InitialAnimationName));
+                existing.Remove(nameof(Sprite.PaletteName));
+            }
+            fields.Add(asset);
             fields.Add(new SpriteAnimationField(document, id, tag: true));
         }
         foreach (string key in existing.OrderBy(k => k))

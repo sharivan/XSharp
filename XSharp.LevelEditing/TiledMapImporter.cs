@@ -67,7 +67,7 @@ public sealed partial class TiledMapImporter
     private TiledMapImportResult Create(string projectPath, string game)
     {
         ReadLayers(map.GetProperty("layers"), new LayerState());
-        var atlases = ReadAtlases();
+        var (atlases, graphics) = ReadAtlases();
         var (x, y, width, height) = Bounds(atlases);
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(mapPath), Width = width, Height = height };
         source["tileWidth"] = tileWidth;
@@ -91,11 +91,10 @@ public sealed partial class TiledMapImporter
             }
         });
         ReadSettings(project);
-        var graphics = new TiledGraphics(tileWidth, tileHeight, atlases);
         ValidateAnimations(graphics);
         WriteLayers(project, graphics, x, y);
         var objectWarnings = new List<string>();
-        var objectReader = new TiledObjects(project, objectWarnings, objectTiles);
+        var objectReader = new TiledObjects(project, objectWarnings, objectTiles, graphics);
         foreach (var (layer, state) in objects)
             objectReader.Import(layer, state.X - x, state.Y - y, state.Visible);
         objectReader.Finish();

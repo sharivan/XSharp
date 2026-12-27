@@ -63,6 +63,10 @@ public partial class LevelEditorForm
 
         fields["targetname"]!.SetValue(inspector, "decoration");
         asset.SetValue(inspector, blink.ToUpperInvariant());
+        var attachedFields = inspector.GetProperties();
+        Need(attachedFields["CurrentAnimationName"] == null && attachedFields["CurrentAnimationIndex"] == null &&
+            attachedFields["InitialAnimationName"] == null && attachedFields["PaletteName"] == null,
+            "Legacy sheet properties must not compete with attached animation settings.");
         Need(Current().Properties["AnimationAsset"]?.GetValue<string>() == blink, "the canonical entry spelling was lost.");
         Need(Choices(tag).SequenceEqual(new[] { "Waiting", "Flash" }) && tag.GetValue(inspector) is "Waiting"
             && !tag.ShouldSerializeValue(inspector) && !Current().Properties.ContainsKey("AnimationTag"),
@@ -114,5 +118,34 @@ public partial class LevelEditorForm
         }
         finally { doc.Assets[blink] = original; }
         Need(Choices(tag).Contains("Flash"), "repairing the manifest did not restore the dropdown.");
+
+        // An adapter can provide the asset and tag in separate layers, with noncanonical spelling.
+        var definition = new EntityClassDefinition
+        {
+            Name = "beacon", RuntimeClass = "prop_sprite", Defaults = new() { ["animationAsset"] = blink }
+        };
+        var mapped = new ProjectEntity { ClassName = definition.Name, RuntimeProperties = new() { ["ANIMATIONTAG"] = "Flash" } };
+        doc.AddEntity(mapped, definition);
+        var alias = new EntityInspector(doc, mapped.Id, null);
+        var mappedFields = alias.GetProperties();
+        var mappedAsset = mappedFields["AnimationAsset"]!;
+        var mappedTag = mappedFields["AnimationTag"]!;
+        ProjectEntity Beacon() => doc.Project.Entities.Single(e => e.Id == mapped.Id);
+        string Playing() => SpriteAnimationLibrary.Resolve(doc, Beacon())!.Tag;
+        Need(mappedAsset.Category == "Animation" && (string?) mappedAsset.GetValue(alias) == blink &&
+            mappedTag.GetValue(alias) is "Flash" && !mappedTag.CanResetValue(alias) && Choices(mappedTag).Contains("Waiting"),
+            "An inherited binding did not use the animation picker.");
+        mappedTag.SetValue(alias, "Waiting");
+        Need(Playing() == "Waiting" && Beacon().RuntimeProperties["ANIMATIONTAG"]!.GetValue<string>() == "Flash",
+            "An override changed the adapter or duplicated its tag under another spelling.");
+        mappedTag.ResetValue(alias);
+        Need(Playing() == "Flash" && Beacon().Properties.Count == 0, "Reset lost the inherited tag.");
+        mappedAsset.SetValue(alias, plain);
+        Need(Playing() == "Default" && mappedTag.GetValue(alias) is "Default", "Changing the asset left an incompatible inherited tag.");
+        doc.Undo();
+        Need(Playing() == "Flash" && Beacon().Properties.Count == 0, "The picker split a mapped binding across undo steps.");
+        doc.Redo();
+        mappedAsset.ResetValue(alias);
+        Need(Playing() == "Flash" && Beacon().Properties.Count == 0, "Asset reset did not recover the original binding.");
     }
 }
