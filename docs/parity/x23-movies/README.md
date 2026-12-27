@@ -371,6 +371,15 @@ this sequence at samples 120–122. The falling loop takes four ticks.
 08:98C0  JSR $C65A        ; $2F:A530, four ticks, image $1B
 ~~~
 
+The two Catfish heart-route gestures (339-406 and 495-562) and both
+climb windows (187-215 and 791-835) preserve player +$50 at $FF and
++$6F at $50. The airborne arm controllers $4E and $50 own their poses
+without starting a regular weapon timer. On the second heart-route
+shot, 551 still shows $62/$FF. At 552 the player selects $3F:CF2A
+with image $1B and three ticks. Reusing the ordinary shooting flag
+would select $24 instead when the shot starts with a fresh counter.
+The interruption path that fires on wall contact has its own timer.
+
 ### X3 second shot during ascent
 
 In Catfish (climbing to body armor), the carrier retires at 196. Three

@@ -94,14 +94,26 @@ public sealed partial class LadderGapPhysicsTests
     public void X2MothCommandDashesLaunchBothNeonsInOneContinuousFlight()
     {
         var player = StartMothCommandNeon(out var offset);
+        int update = 0;
         foreach (var (frame, input, advanced, row) in MothCommandInputs())
         {
             if (advanced)
+            {
                 player.Tick(input);
+                update++;
+            }
             Assert.Equal(input, player.Keys);
             var command = player.CommandDashSnapshot;
-            Assert.Equal(frame is 420 or 461, command.Started);
-            if (frame is 409 or 450)
+            // Measure accepted player visits. The two held video samples
+            // after the purple shot advance neither the pose nor its stock.
+            Assert.Equal(update is 12 or 53, command.Started);
+            Assert.Equal(update is 12 or 53 or 99, player.PressedDash);
+            Assert.Equal(update == 99, input.HasFlag(Keys.DASH));
+            Assert.Equal(update is >= 12 and < 20 or >= 53 and < 66 or 99, player.AirDashing);
+            var stock = player.NativeBusterChargeState;
+            Assert.Equal(update < 28 ? 2 : 0, (int)stock.FirstStored);
+            Assert.Equal(update < 75 ? 2 : 0, (int)stock.SecondStored);
+            if (update is 1 or 42)
                 Assert.Equal(new CommandDashControl.State(Keys.RIGHT, 12), command.Parser);
             if (command.Started)
             {
@@ -109,17 +121,24 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.True(player.AirDashing && command.Active && !command.Upward);
                 Assert.Equal(new CommandDashControl.State(Keys.RIGHT, 2), command.Parser);
             }
-            if (frame is 428 or 474)
+            if (update is 20 or 66)
             {
                 Assert.True(player.PressedJump);
-                Assert.Equal(frame == 474, player.PressedShot);
-                Assert.Equal(frame == 428, player.LastKeys.HasFlag(Keys.SHOT));
+                Assert.Equal(update == 66, player.PressedShot);
+                Assert.Equal(update == 20, player.LastKeys.HasFlag(Keys.SHOT));
+            }
+            if (update is 41 or 42 or 88 or 89)
+            {
+                Assert.True(player.TryGetNativeArmorPose(out var outgoing));
+                Assert.Equal(update < 88 ? 94 : 98, outgoing.Image);
+                Assert.Equal(update is 41 or 88, player.NativeArmFiringState.Active);
             }
             if (row == null)
                 continue;
             int N(int index) => int.Parse(row[index], CultureInfo.InvariantCulture);
             CheckMothNeonSample(player, offset, frame, N(4), N(5), N(6), N(7), N(8), N(9), N(11), N(12));
         }
+        Assert.Equal(99, update);
     }
 
     // The paired capture supplies the missing original samples, including

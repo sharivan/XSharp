@@ -183,7 +183,11 @@ public partial class Player
             PrepareNativeArmFallMotion();
             return;
         }
-        Shooting = true;
+        // X3 $4E/$50 airborne actions own their animation without
+        // starting the ordinary +$50 firing timer. At $04:99CC/$9B0F
+        // the next fall selects $57 (image $1B), even on short shots.
+        if (!NativeArmFiring.Air || NativeArmFiring.Game != Content.OriginalGame.X3)
+            Shooting = true;
         if (!NativeArmFiring.Air)
         {
             Velocity = nativeArmMotion = Vector.NULL_VECTOR;

@@ -98,9 +98,10 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(new SnesBusterChargeControl.State(179, 8, 1, 2, 12, 1, 1), player.NativeBusterChargeState);
         }
 
-        // Keep the same player through the next physical Up + Dash on the
-        // uninterrupted heart route, including the end of the arm action.
-        int last = heartRelease ? 406 : emission + 1;
+        // Both heart-route gestures continue through the terminal arm
+        // marker, the fall request and the next physical Up + Dash.
+        bool heart = trigger is 380 or 535;
+        int last = trigger switch { 380 => 406, 535 => 562, _ => emission + 1 };
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(row => row[0] == "x3" && N(row, 1) == trigger)
             .Take(last - trigger + 2).ToArray();
@@ -109,16 +110,16 @@ public sealed partial class LadderGapPhysicsTests
         {
             int frame = N(row, 2);
             string pad = row[3];
-            bool buttonDash = heartRelease && frame == last;
+            bool buttonDash = heart && frame == last;
             Assert.Equal(buttonDash ? 'A' : '.', pad[9]);
             Assert.Equal(1, N(row, 10));
             Keys keys = (pad[0] == 'U' ? Keys.UP : Keys.NONE) | (pad[2] == 'L' ? Keys.LEFT : Keys.NONE)
                 | (pad[3] == 'R' ? Keys.RIGHT : Keys.NONE) | (pad[6] == 'Y' ? Keys.SHOT : Keys.NONE)
                 | (pad[7] == 'B' ? Keys.JUMP : Keys.NONE) | (pad[9] == 'A' ? Keys.DASH : Keys.NONE);
-            if (heartRelease && frame >= 402)
+            if (heart && (N(row, 4) == 8 || buttonDash))
             {
                 player.Tick(keys);
-                Assert.Equal(buttonDash ? Keys.UP | Keys.DASH : Keys.UP, player.Keys);
+                Assert.Equal(keys, player.Keys);
                 Assert.False(player.PressedJump || player.PressedShot || player.NativeArmFiringState.Active);
                 Assert.False(player.CommandDashSnapshot.Started || player.CommandDashSnapshot.Active);
                 Assert.Equal(default, player.CommandDashSnapshot.Parser);
@@ -127,18 +128,23 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(FixedSingle.FromSubpixels(buttonDash ? 885 : 376), player.AirSpeed);
                 if (buttonDash)
                 {
+                    Assert.Equal(Keys.UP | Keys.DASH, player.Keys);
                     Assert.True(player.ArmorAirDashState is { Upward: true, Timer: 31 });
-                    Assert.True(player.TryGetNativeArmorPose(out var dash) && dash is { Upward: true, Image: 22 });
+                    Assert.True(player.TryGetNativeArmorPose(out var dash, out var ticks)
+                        && dash is { Upward: true, Image: 22 } && ticks == N(row, 12));
                 }
-                else if (frame == 402)
+                else if (N(row, 5) == 0)
                 {
                     Assert.True(player.Falling);
-                    Assert.True(player.TryGetNativeArmorPose(out var outgoing) && outgoing.Image == 94);
+                    Assert.Equal(255, N(row, 12));
+                    Assert.Equal((byte)255, ReadX3ArmorTicks(player, second ? 98 : 94));
                 }
                 else
                 {
+                    Assert.True(player.Falling);
                     Assert.False(player.TryGetNativeArmorPose(out _));
-                    Assert.True(player.AirPresentation is { Image: 27 } air && air.Ticks == N(row, 12));
+                    Assert.True(player.AirPresentation is { Image: 27 } air && air.Ticks == N(row, 12),
+                        $"Frame {frame}, air {player.AirPresentation}, shooting {player.Shooting}, keys {player.Keys}");
                 }
             }
             else if (frame >= trigger)
@@ -155,6 +161,10 @@ public sealed partial class LadderGapPhysicsTests
                 }
                 var arm = player.NativeArmFiringState;
                 Assert.True(arm.Active && arm.Air);
+                // The Catfish heart route retains +$50 = $FF on both arm
+                // scripts. Neither airborne controller starts a regular shot.
+                if (heart)
+                    Assert.False(player.Shooting);
                 Assert.Equal(second, arm.Second);
                 Assert.Equal(up, arm.UpwardDash);
                 Assert.True(player.TryGetNativeArmorPose(out var pose));
@@ -168,11 +178,11 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(frame >= emission, arm.Emitted);
                 Assert.Equal(FixedSingle.FromSubpixels(376), player.AirSpeed);
             }
-            if (heartRelease)
+            if (heart)
             {
                 var stock = player.NativeBusterChargeState;
-                Assert.Equal(frame < emission ? 1 : 0, (int)stock.FirstStored);
-                Assert.Equal(1, (int)stock.SecondStored);
+                Assert.Equal(heartRelease && frame < emission ? 1 : 0, (int)stock.FirstStored);
+                Assert.Equal(heartRelease || frame < emission ? 1 : 0, (int)stock.SecondStored);
             }
             Assert.Equal(keys, player.PhysicalKeys);
             Assert.Equal(Position(N(row, 6), N(row, 7)), player.Origin + offset);
