@@ -142,6 +142,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         swimFallPending = phase == ChimeraState.Falling && Phase == ChimeraState.Swimming;
         jumpFallPending = phase == ChimeraState.Falling &&
             (Phase is ChimeraState.Opening or ChimeraState.Empty ||
+             Phase == ChimeraState.Dismounting && recoil != 0 ||
              Phase == ChimeraState.Jumping && Model != RideArmorModels.Frog);
         openingGravity = phase == ChimeraState.Opening && Phase == ChimeraState.Falling && Rider == null
             ? VehicleGravity : 0;
@@ -216,7 +217,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         pressed = edge;
         // $00:DA3B precedes the player. Only a pending exit or the final
         // warning needs its vehicle pass here, before $04:845C moves X.
-        bool releasing = Phase == ChimeraState.Dismounting && recoil == 0;
+        bool releasing = Phase == ChimeraState.Dismounting;
         bool ejecting = warningInterval == 1 && warningTicks == 1;
         if ((releasing || ejecting) && !StationHeld && !Engine.Paused && !Engine.FreezingSprites && !player.Freezed)
         {
@@ -239,7 +240,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (player != Rider) return;
         rider = null;
         held = pressed = Keys.NONE;
-        Velocity = Vector.NULL_VECTOR;
+        // $03:9D0D clears the saved X speed. While +$0B bit 1 is set,
+        // $9D1C and $9D36 retain the live kick across the call to $A1E3.
+        if (Phase == ChimeraState.Dismounting && recoil != 0)
+            drillRecoilX = null;
+        else
+            Velocity = Vector.NULL_VECTOR;
         // Let the queued action finish the chassis handoff exactly once.
         if (Phase != ChimeraState.Dismounting)
             Enter(ChimeraState.Opening);
@@ -355,6 +361,10 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         drillDashRequested = false;
         if (Model == RideArmorModels.Kangaroo && Rider != null && !Flooded && recoil == 0)
             drillCharge = ChargeStep(drillCharge, held.HasShot());
+        // The first empty $18 visit clears both speeds and horizontal
+        // acceleration at $03:9D88..9D8E, ending any remaining kick.
+        if (jumpFallPending && Rider == null)
+            recoil = 0;
         if (recoil != 0)
             UpdateRecoil();
         else
@@ -691,6 +701,14 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (Rider != null && !preparingFrog && held.HasUp() && pressed.HasJump())
         {
             Enter(ChimeraState.Dismounting);
+            return;
+        }
+        // $03:9A25, $9976 and $9885 inhibit steering after the exit test.
+        // Fall checks support first ($9DC3), then tests inhibition at $9DE5.
+        if (recoil != 0 && !preparingFrog && !(Phase == ChimeraState.Falling && Landed))
+        {
+            if (Phase == ChimeraState.Swimming)
+                ShowPose(RidePose.Swim, age);
             return;
         }
         if (Phase is ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing)

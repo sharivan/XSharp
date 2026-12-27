@@ -101,6 +101,63 @@ class X3FrameWorkTests(unittest.TestCase):
         self.assertEqual([0x1818, 0x1518, 0x10D8] + tail, sprite_order(ram, sprite_lists(ram)))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X3_CAPTURES"), "private X3 captures")
+    def test_frost_work_counts_do_not_predict_task_completion(self):
+        name = "Frost Shield"
+        manifest = json.loads((ROOT / "movies.json").read_text(encoding="utf-8"))
+        entry = next(m for m in manifest if m["movie"] == name + ".bk2")
+        folder = Path(os.environ["XSHARP_TEST_X3_CAPTURES"]) / name
+        data = memoryview((folder / "scene-memory.bin").read_bytes())
+        self.assertEqual(entry["scene_sha256"], hashlib.sha256(data).hexdigest().upper())
+
+        def sample(index):
+            return data[index * FRAME:(index + 1) * FRAME]
+
+        def check_pass(index, advance):
+            before, after = sample(index), sample(index + 1)
+            self.assertEqual(1, (after[0x9CF] - before[0x9CF]) & 255)
+            for address in (0x9CB, 0x9CC):
+                self.assertEqual(advance, (after[address] - before[address]) & 255)
+            x0 = int.from_bytes(before[0x9DC:0x9DF], "little")
+            x1 = int.from_bytes(after[0x9DC:0x9DF], "little")
+            self.assertEqual(advance * word(before, 0x9F2), x1 - x0)
+
+        def candidates(index):
+            # After a yield the lists are cleared. Reconstruct candidates
+            # from slot flags without consulting stale queue pointers.
+            ram = sample(index)
+            self.assertEqual((2, 0), map_strips(ram))
+            self.assertEqual(0x110, word(ram, 0xA6))
+            groups = sprite_lists(ram)
+            order = sprite_order(ram, groups)
+            self.assertEqual(14, len(order))
+            return list(map(len, groups)), [ram[slot + 10] for slot in order]
+
+        # Identical walking speed, buttons, group sizes and ordered type bytes.
+        for index in (722, 733, 734):
+            self.assertEqual(376, word(sample(index), 0x9F2))
+            self.assertEqual(0x4100, word(sample(index), 0xA8))
+            self.assertEqual(0, word(sample(index), 0xAC))
+        self.assertEqual(candidates(722), candidates(733))
+        check_pass(722, 1)
+        check_pass(733, 0)
+        check_pass(734, 1)
+        self.assertEqual(sample(733)[0x9D0:0x1E62], sample(734)[0x9D0:0x1E62])
+
+        # A pending interrupt, two columns and 14 candidates also occur
+        # after a yield that permits a fresh pass at the next sample.
+        paths = {i: (held, path) for _, i, held, path, *_ in task_boundaries(data, name)}
+        self.assertEqual((1, "wram"), paths[733])
+        self.assertEqual((0, "yielded"), paths[827])
+        candidates(827)
+        check_pass(827, 1)
+
+        # The same wrapper also spans an interrupt without map transfers.
+        self.assertEqual((1, "wram"), paths[789])
+        self.assertEqual((0, 0), map_strips(sample(789)))
+        self.assertEqual(0, word(sample(789), 0xA6))
+        check_pass(789, 0)
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X3_CAPTURES"), "private X3 captures")
     def test_scroll_cursor_and_live_call_order(self):
         manifest = json.loads((ROOT / "movies.json").read_text(encoding="utf-8"))
         captures = Path(os.environ["XSHARP_TEST_X3_CAPTURES"])

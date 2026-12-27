@@ -4,6 +4,7 @@ An address and dispatcher can be shared by different variants and lifetimes.
 Only compare registers whose meaning is known for the particular controller.
 """
 from movie_scene_actor_fields import palette, position, velocity
+from movie_scene_arm_orb_x3 import ORB, ORB_TRAIL, reader_selector, related_measurements
 
 
 # x3-pool-f8a4-00.md and test_x3_vehicle_controls.py document the first
@@ -35,7 +36,6 @@ CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 SCROLL = ENTITIES + 'Triggers.BackgroundScrollTrigger'
 FROST = WEAPON + 'X3FrostShieldWeapon'
 DRILL = WEAPON + 'X3TornadoFangWeapon'
-ORB = WEAPON + 'X3ArmOrbWeapon'
 CROSS = WEAPON + 'X3CrossShotWeapon'
 BUSTER = WEAPON + 'NativeX3Buster'
 TRAIL = EFFECT + 'X3BusterTrailEffect'
@@ -77,8 +77,16 @@ DYNAMIC = {
 
 def dispatch(pool, actor):
     kind = actor['type']
+    if pool == 'effect' and kind == ORB_TRAIL:
+        return reader_selector(actor)
     if kind in STATIC.get(pool, {}):
-        return STATIC[pool][kind]
+        expected = STATIC[pool][kind]
+        if kind == ORB:
+            # Older traces can lack the projection. Never override an explicit conflicting ID.
+            declared = (actor.get('nativeActor') or {}).get('dispatch', expected)
+            if type(declared) is not int or declared != expected:
+                return None
+        return expected
     selector = (actor.get('nativeActor') or {}).get('dispatch')
     if type(selector) is int and selector in DYNAMIC.get((pool, kind), ()):
         return selector
@@ -134,12 +142,14 @@ def weapon(actor, slot, details):
             fields.update(variant=(slot[11], control.get('variant')), damageFlags=(slot[48], control.get('damageFlags')))
         if kind == ORB:
             # x3-pool-f7a8-1d.md. The core and orbiters share +38.
-            fields['renderClass'] = (slot[18], control.get('renderClass'))
+            fields.update(renderClass=(slot[18], control.get('renderClass')), sheet=(slot[22], control.get('sheet')))
+            variant = control.get('variant')
+            clock = control if type(variant) is int and variant == slot[11] and variant <= 3 else {}
             if slot[11]:
-                fields.update(patternTimer=(slot[56], control.get('patternTimer')),
-                              patternIndex=(slot[55], control.get('patternIndex')))
+                fields.update(patternTimer=(slot[56], clock.get('patternTimer')),
+                              patternIndex=(slot[55], clock.get('patternIndex')))
             else:
-                fields['accelerationTimer'] = (slot[56], control.get('accelerationTimer'))
+                fields['accelerationTimer'] = (slot[56], clock.get('accelerationTimer'))
         elif kind == CROSS:
             fields['timer'] = (slot[55], control.get('timer'))
         # A buster can be in preparation with no animation yet.
@@ -266,6 +276,9 @@ def measurements(pool, actor, slot):
         return event(actor, slot, details)
     if actor['type'] == PALETTE:
         return palette(actor, slot)
+    if actor['type'] == ORB_TRAIL:
+        # Even the sampled coordinates require a verified producer and subtype.
+        return {}
     fields = dict(position=position(actor, slot))
     # A fresh allocation may expose the previous owner's health, motion
     # and animation registers. Position is still compared at admission.

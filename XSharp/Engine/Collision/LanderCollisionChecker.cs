@@ -1,6 +1,7 @@
 ﻿using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Collision;
@@ -9,6 +10,9 @@ public class LanderCollisionChecker : PixelCollisionChecker
 {
     private PixelCollisionChecker leftChecker;
     private PixelCollisionChecker rightChecker;
+
+    // Derived from the owner's world mask whenever SpriteCollider refreshes it.
+    [NotSerializable] internal bool UseThreePointFloorProbes;
 
     public LanderCollisionChecker()
     {
@@ -46,6 +50,33 @@ public class LanderCollisionChecker : PixelCollisionChecker
         return found;
     }
 
+    private CollisionFlags ProbeWorldFloor(Box feet)
+    {
+        CollisionFlags Probe(FixedSingle x, CollisionFlags ignore)
+        {
+            // Keep the same single-pixel world cells as the swept floor mask.
+            var pixel = new Box(x, feet.Top, STEP_SIZE, STEP_SIZE);
+            leftChecker.Setup(pixel, ignore, true, false, ComputePlacements);
+            var flags = leftChecker.GetCollisionFlags();
+            if (!flags.CanBlockTheMove(Direction.DOWN))
+                return CollisionFlags.NONE;
+
+            if (ComputePlacements)
+                placements.AddRange(leftChecker.Placements);
+            if (flags.IsSlope())
+                slopeTriangle = leftChecker.SlopeTriangle;
+            return flags;
+        }
+
+        var contact = Probe(feet.Origin.X, IgnoreFlags);
+        if (contact != CollisionFlags.NONE)
+            return contact;
+
+        var sideIgnore = IgnoreFlags | CollisionFlags.SLOPE;
+        contact = Probe(feet.Left, sideIgnore);
+        return contact != CollisionFlags.NONE ? contact : Probe(feet.Right - STEP_SIZE, sideIgnore);
+    }
+
     // TODO : In the future, refactor this to make it simpler and more effective at the same time.
     // TODO : Also, this isn't working fine with slopes for now, fix it!
     public CollisionFlags ComputeLandedState()
@@ -53,6 +84,8 @@ public class LanderCollisionChecker : PixelCollisionChecker
         Box box = TestBox.RoundOriginToFloor();
         Box bottomMask = box.ClipTop(box.Height - STEP_SIZE);
         Box bottomMaskDisplaced = bottomMask + STEP_DOWN_VECTOR;
+        if (UseThreePointFloorProbes)
+            return ProbeWorldFloor(bottomMaskDisplaced);
 
         Box bottomMaskDisplacedHalfLeft = bottomMaskDisplaced.HalfLeft();
         Box bottomMaskDisplacedHalfRight = bottomMaskDisplaced.HalfRight();

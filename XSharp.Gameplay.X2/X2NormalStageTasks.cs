@@ -319,11 +319,14 @@ public sealed partial class X2NormalStageTasks
                 Weather = Weather with { Timer = work.NextTimer };
             }
         }
-        int active = small.Length + VisitEffects(handlers[small.Length..], sprites, ref spriteCount);
+        int active = small.Length + VisitEffects(handlers[small.Length..], sprites, ref spriteCount, out int sparkCount);
+        // $E9 holds the shot, pickups and dash dust. $EA holds sparks
+        // and wall effects. The reviewed enemy records use $EB.
         var result = Gameplay.CompleteDisplay(image, stage, handlers[..active], triggers, life, maximumLife,
             visible, sprites[..spriteCount], afterPlayer[..afterCount], previousResident, commandResident,
             requireNewObjectList: needsReplacement, placements: placements, permanentItemLinks: pickupLinks,
-            enemyLinks: enemyLinks[..linkCount]);
+            enemyLinks: enemyLinks[..linkCount],
+            priorityCounts: [0, (byte) (spriteCount - sparkCount), (byte) sparkCount, (byte) afterCount, 0, 0]);
         needsReplacement = false;
         int retained = 0;
         for (int i = 0; i < triggers.Length; i++)

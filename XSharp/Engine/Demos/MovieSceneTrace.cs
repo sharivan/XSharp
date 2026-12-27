@@ -246,6 +246,7 @@ public sealed class MovieSceneTrace
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
             x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
+            x2Scene = engine.CurrentGame == OriginalGame.X2 ? x.X2ScenePresentation : null,
             armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
             x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
@@ -344,6 +345,8 @@ public sealed class MovieSceneTrace
             {
                 size = Raw(camera.Size), origin = Raw(camera.Origin), previousScroll = Raw(camera.PreviousScroll),
                 unconstrained = engine.NoCameraConstraints || camera.NoConstraints,
+                x1DoorScroll = engine.CurrentGame == OriginalGame.X1 && !engine.NoCameraConstraints &&
+                    camera.NoConstraints && camera.X1DoorScrollActive,
                 focus = (engine.CameraFocusScreenBounds ?? camera.NativeFocusScreenBounds) is { } focus ? Edges(focus) : null
             },
             transition = new

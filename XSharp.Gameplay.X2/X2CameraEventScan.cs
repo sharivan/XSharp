@@ -12,8 +12,17 @@ public static class X2CameraEventScan
 {
     public static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
         ReadOnlySpan<byte> bank29 = default, int stage = 0, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null)
+        X2TriggerPlacementBuffer? placements = null) =>
+        Measure(previousX, previousY, x, y, out _, bank29, stage, linkedPlacements, placements);
+
+    // A populated column can execute record and allocation code even when
+    // no actor is spawned. The interrupt clock needs to distinguish that
+    // case from the short directory path before it charges any CPU work.
+    internal static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
+        out bool visitedRecords, ReadOnlySpan<byte> bank29, int stage, ReadOnlySpan<ushort> linkedPlacements,
+        X2TriggerPlacementBuffer? placements)
     {
+        visitedRecords = false;
         bool right = unchecked((short) (previousX - x)) < 0;
         bool horizontal = previousX >> 5 != x >> 5;
         int clocks = right ? 410 : 404; // $DC50..DC6E or $DC84 with BEQ taken.
@@ -26,7 +35,8 @@ public static class X2CameraEventScan
         if (horizontal)
         {
             clocks += (right ? 110 : 94) - 6 + 212;
-            clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, links, bank29, linkedPlacements, placements);
+            clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, links, bank29,
+                linkedPlacements, placements, ref visitedRecords);
         }
         if (previousY == y)
             return clocks + 236;
@@ -37,12 +47,14 @@ public static class X2CameraEventScan
         clocks += up ? 300 : 284;
         clocks += 166 + 10 * 224 - 6 + 134;
         for (int i = 0; i < 10; i++)
-            clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, links, bank29, linkedPlacements, placements);
+            clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, links, bank29,
+                linkedPlacements, placements, ref visitedRecords);
         return clocks;
     }
 
     private static int Column(int x, int y, int height, ReadOnlySpan<ushort> offsets, ReadOnlySpan<ushort> links,
-        ReadOnlySpan<byte> bank, ReadOnlySpan<ushort> linkedPlacements, X2TriggerPlacementBuffer? placements)
+        ReadOnlySpan<byte> bank, ReadOnlySpan<ushort> linkedPlacements, X2TriggerPlacementBuffer? placements,
+        ref bool visitedRecords)
     {
         // $DCF7 tests the high three bits before indexing the pointer pair.
         int column = unchecked((ushort) x) >> 5;
@@ -56,6 +68,7 @@ public static class X2CameraEventScan
         // $DB8B..DC4F builds five bytes per placement at $7E:FA02.
         // The first height match switches from $DD21 to the shorter
         // contiguous scan at $DDA4. Either loop can end the column.
+        visitedRecords = true;
         int address = links[column];
         bool matched = false;
         int position;

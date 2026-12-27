@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Players;
 using Xunit;
 
@@ -63,20 +64,29 @@ public sealed class X2CommandWindowCaptureTests
     public void StagDirections(int inputs, int samples, int windows) =>
         Verify(Environment.GetEnvironmentVariable(Stag)!, inputs, samples, windows);
 
-    private static Keys Horizontal(byte direction) =>
-        ((direction & 1) != 0 ? Keys.RIGHT : Keys.NONE) | ((direction & 2) != 0 ? Keys.LEFT : Keys.NONE);
-
     private static void Verify(string path, int inputs, int samples, int windows,
+        params (int Frame, int Remaining, bool Accepted)[] requests) =>
+        CommandWindowCapture.Verify(OriginalGame.X2, path, inputs, samples, windows, requests);
+}
+
+internal static class CommandWindowCapture
+{
+    internal static void Verify(OriginalGame game, string path, int inputs, int samples, int windows,
         params (int Frame, int Remaining, bool Accepted)[] requests)
     {
         const int player = 0x09D8, size = 8192;
+        bool allowUp = game == OriginalGame.X3;
+        string profile = allowUp ? "x3" : "x2";
+        Keys Directions(int bits) => ((bits & 1) != 0 ? Keys.RIGHT : Keys.NONE)
+            | ((bits & 2) != 0 ? Keys.LEFT : Keys.NONE) | (allowUp && (bits & 8) != 0 ? Keys.UP : Keys.NONE);
+
         using var scene = File.OpenRead(Directory.Exists(path) ? Path.Combine(path, "scene-memory.bin") : path);
         Assert.Equal((inputs + 1L) * size, scene.Length);
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,
             "Fixtures", "movie-wram-receipts.json")));
         string hash = Convert.ToHexStringLower(SHA256.HashData(scene));
         var entry = Assert.Single(manifest.RootElement.GetProperty("movies").EnumerateArray(), row =>
-            row.GetProperty("game").GetString() == "x2" && row.GetProperty("sceneSha256").GetString() == hash);
+            row.GetProperty("game").GetString() == profile && row.GetProperty("sceneSha256").GetString() == hash);
         Assert.Equal(inputs, entry.GetProperty("inputs").GetInt32());
         scene.Position = 0;
 
@@ -92,17 +102,28 @@ public sealed class X2CommandWindowCaptureTests
             if (current[player + 1] == 2)
             {
                 observed++;
-                // $08:BAE7 tests $1F36. The player charge lock at +6E does
-                // not suppress the parser, even during a Heart Tank pickup.
+                // X2 $08:BAE7 and X3 $04:A8C8 test $1F36. A charge lock at
+                // +6E alone leaves the X2 parser running during a Heart Tank pickup.
                 bool enabled = previous[player + 1] == 2 && current[0x9CC] != previous[0x9CC] && current[0x1F36] == 0;
                 var before = control.Snapshot;
-                control.Advance(Horizontal(current[player + 0x3B]), enabled, false, request =>
+                var pressed = Directions(current[player + 0x3B]);
+                if (allowUp && enabled)
+                {
+                    // JOY1 can change while the player task repeats. Compare
+                    // against the last player sample, not the previous video input.
+                    var held = Directions(current[0xA9]);
+                    var last = Directions(previous[player + 0x37]);
+                    Assert.True(Directions(current[player + 0x37]) == held && Directions(current[player + 0x39]) == last
+                        && pressed == (held & ~last), $"Sample {frame} direction history");
+                }
+                control.Advance(pressed, enabled, allowUp, request =>
                 {
                     Assert.Equal(before.Direction, request);
-                    // The three accepted requests in this corpus enter a
-                    // command-origin ground or air dash on the edge itself.
+                    // These captures identify admission by a new dash state
+                    // with the button origin bit clear on the edge itself.
                     bool accepted = previous[player + 2] != current[player + 2] &&
-                        (current[player + 2] is 0x14 or 0x54) && (current[player + 0x7E] & 0x40) == 0;
+                        (current[player + 2] is 0x14 or 0x54 || allowUp && current[player + 2] == 0x68) &&
+                        (current[player + 0x7E] & 0x40) == 0;
                     matches.Add((frame, before.Remaining, accepted));
                     return accepted;
                 });
@@ -110,7 +131,7 @@ public sealed class X2CommandWindowCaptureTests
                 if (before.Remaining == 0 && after.Remaining != 0)
                     armed++;
                 byte wait = current[player + 0x54], timer = current[player + 0x51];
-                var direction = wait == 2 ? Horizontal(current[player + 0x53]) : Keys.NONE;
+                var direction = wait == 2 ? Directions(current[player + 0x53]) : Keys.NONE;
                 Assert.True(after.Remaining == timer && after.Direction == direction &&
                     wait == (after.Remaining == 0 ? 0 : 2),
                     $"Sample {frame}: got {after}, expected {direction}/{timer} with parser state {wait}.");

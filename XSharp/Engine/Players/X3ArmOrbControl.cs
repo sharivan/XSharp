@@ -26,6 +26,7 @@ public sealed class X3ArmOrbControl
         get; private set;
     }
     public bool CanDamage => Alive && damageFlags == 0;
+    internal X3ArmOrbWrite PendingHistoryWrite => X3ArmOrbHistory.Classify(routine, state, visible);
     public bool EmittedCrossParts
     {
         get; private set;
@@ -62,12 +63,18 @@ public sealed class X3ArmOrbControl
     }
 
     /// <param name="slotOrigin">Copied core integer coordinates with the child slot's retained fractions.</param>
-    public void InitializeOrbiter(byte orbiter, bool facingRight, Vector slotOrigin, int cameraX, int cameraY)
+    public void InitializeOrbiter(byte orbiter, bool facingRight, Vector slotOrigin, int cameraX, int cameraY) =>
+        InitializeOrbiter(orbiter, facingRight, slotOrigin, cameraX, cameraY, 0);
+
+    internal void InitializeOrbiter(byte orbiter, bool facingRight, Vector slotOrigin, int cameraX, int cameraY,
+        byte retainedContact)
     {
         if (orbiter is < 1 or > 3)
             throw new ArgumentOutOfRangeException(nameof(orbiter));
         Reset(orbiter, facingRight, slotOrigin);
-        damageFlags = 1;
+        // $01:C271 increments the physical slot's old byte. $02:D933
+        // leaves it in place through both release and reallocation.
+        damageFlags = unchecked((byte)(retainedContact + 1));
         // $C293 applies these offsets without a direction mirror, even for left-facing shots.
         int i = (orbiter - 1) * 2;
         x = Wrap(x + ((sbyte) X3BusterAnimationData.ArmOrbOffsets[i] << 8));

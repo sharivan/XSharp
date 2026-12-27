@@ -261,15 +261,27 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
             ticks++;
             UpdatePunch();
         }
+        else if (Phase is ChimeraState.Jumping or ChimeraState.FrogHop or ChimeraState.Swimming
+            or ChimeraState.Falling or ChimeraState.Dismounting or ChimeraState.Opening)
+        {
+            // $03:94EA runs the airborne action before $94ED applies recoil.
+            // A chord can queue or finish an exit while movement is inhibited.
+            UpdateVehicle();
+            // $03:99F0 may already have integrated the old jump stride.
+            if (horizontalOnly)
+                takeoffX = Velocity.X;
+        }
         // $03:A56C snapshots the post-action speed before loading the
         // kick. A fatal contact replaces the guard with the warning clock.
         if (DamageCooldown == 0x78 || drilling && Overheating && drillRecoilX is null)
         {
             if (drilling) drillRecoilX = Velocity.X;
             Velocity = (FixedSingle.FromSubpixels(recoil), 0);
-            move = false;
+            move = takeoffX != 0;
             return;
         }
+        if (takeoffX != 0)
+            horizontalOnly = false; // Apply the old stride and the kick in one sweep.
         recoil -= System.Math.Sign(recoil) * 0x40;
         Velocity = (FixedSingle.FromSubpixels(recoil), Landed ? 0 : FallStep(Velocity.Y));
         move = true;

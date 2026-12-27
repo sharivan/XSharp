@@ -51,6 +51,101 @@ public sealed class X2BootstrapEntryTests
     }
 
     [Fact]
+    public void FirstRequestRunsThePowerOnPollBeforeAnyListBodyOrRetainedWordIsAvailable()
+    {
+        var entry = new X2BootstrapEntry();
+        Assert.Throws<InvalidOperationException>(() => entry.BeginLists(Keys.START));
+        entry.AdvanceReset();
+        entry.AdvanceReset();
+        Assert.Null(entry.PendingList);
+        Assert.Throws<InvalidOperationException>(() => entry.SupplyList(First, 0));
+
+        entry.BeginLists(Keys.START | Keys.RIGHT);
+        var boot = Assert.IsType<X2BootstrapControl>(entry.Control);
+        Assert.Equal(664382L, entry.FirstNmiEntry);
+        // First RTI at 676562, then 388 admission, 2766 request and two refresh stalls.
+        Assert.Equal(679796, entry.Clock.MasterCycles);
+        Assert.Equal((236, 524), (entry.Clock.Scanline, entry.Clock.HorizontalMasterCycles));
+        Assert.Equal(X2BootstrapStop.ListRequest, entry.Stop);
+        Assert.Equal((byte) 0x20, entry.PendingList);
+        Assert.Null(entry.PendingGraphicsInterrupt);
+        Assert.Equal(1, boot.NmiCount);
+        Assert.Equal(1, boot.PassCount);
+        Assert.Equal(new X2OpeningPad(Keys.START | Keys.RIGHT, Keys.NONE, Keys.START | Keys.RIGHT), boot.Pad);
+        Assert.Equal(2, boot.SlotState);
+        Assert.True(boot.GraphicsRunning);
+        Assert.Equal(First.Resource, boot.GraphicsResource);
+        Assert.Equal(First.Source, boot.GraphicsSource);
+        Assert.Equal(0, boot.UploadBytes);
+        Assert.False(boot.HeaderKnown);
+
+        Assert.Throws<InvalidOperationException>(() => entry.BeginLists(Keys.NONE));
+        Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.NONE));
+        Assert.Throws<InvalidOperationException>(() => entry.SupplyLists(First, Second, 0));
+        Assert.Throws<ArgumentException>(() => entry.SupplyList(Second, 0));
+        Assert.Throws<ArgumentException>(() => entry.SupplyList(First with { Compressed = default }, 0));
+        Assert.Throws<ArgumentException>(() => entry.SupplyList(First with { UploadBytes = 1 }, 0));
+        Assert.Equal((byte) 0x20, entry.PendingList);
+        Assert.Equal(679796, entry.Clock.MasterCycles);
+        Assert.Equal(1, boot.NmiCount);
+        entry.Clock.AdvanceCpuWork(2);
+        Assert.Equal(X2BootstrapStop.ClockChanged, entry.Stop);
+        Assert.Null(entry.PendingList);
+        Assert.Throws<InvalidOperationException>(() => entry.SupplyList(First, 0));
+    }
+
+    [Fact]
+    public void SupplyingEachRequestedListResumesItsCurrentFieldAndPreservesEveryInterrupt()
+    {
+        var eager = new X2BootstrapEntry();
+        var deferred = new X2BootstrapEntry();
+        foreach (var entry in new[] { eager, deferred })
+        {
+            entry.AdvanceReset();
+            entry.AdvanceReset();
+        }
+        const ushort retained = 0xA00;
+        eager.SupplyLists(First, Second, retained);
+        List<byte> selectors = [];
+        for (int n = 0; n < 32 && eager.Stop == X2BootstrapStop.Field; n++)
+        {
+            Keys sample = (n & 1) == 0 ? Keys.START : Keys.JUMP;
+            eager.AdvanceField(sample);
+            if (deferred.Stop == X2BootstrapStop.StartupLists)
+                deferred.BeginLists(sample);
+            else
+                deferred.AdvanceField(sample);
+
+            if (deferred.PendingList is byte selector)
+            {
+                selectors.Add(selector);
+                Assert.Equal(X2BootstrapStop.ListRequest, deferred.Stop);
+                if (selector == 0x2C)
+                {
+                    long before = deferred.Clock.MasterCycles;
+                    Assert.Throws<ArgumentException>(() => deferred.SupplyList(Second, 0));
+                    Assert.Equal(before, deferred.Clock.MasterCycles);
+                    Assert.Equal(selector, deferred.PendingList);
+                }
+                deferred.SupplyList(selector == 0x20 ? First : Second, retained);
+                Assert.Null(deferred.PendingList);
+                Assert.Throws<InvalidOperationException>(() => deferred.SupplyList(First, retained));
+            }
+            Assert.Equal(eager.Stop, deferred.Stop);
+            Assert.Equal(eager.Clock.MasterCycles, deferred.Clock.MasterCycles);
+            Assert.Equal(eager.PendingGraphicsInterrupt, deferred.PendingGraphicsInterrupt);
+            Assert.Equal(eager.Control!.Pad, deferred.Control!.Pad);
+            Assert.Equal(eager.Control.NmiCount, deferred.Control.NmiCount);
+            Assert.Equal(eager.Control.PassCount, deferred.Control.PassCount);
+            Assert.Equal(eager.Control.GraphicsResource, deferred.Control.GraphicsResource);
+            Assert.Equal(eager.Control.UploadBytes, deferred.Control.UploadBytes);
+        }
+        Assert.Equal(new byte[] { 0x20, 0x2C }, selectors);
+        Assert.Equal(X2BootstrapStop.Diagnostic, deferred.Stop);
+        Assert.Equal(7109902, deferred.Clock.MasterCycles); // Literal-only test streams.
+    }
+
+    [Fact]
     public void OnlyTheOpaqueServiceMayAdvanceTheClockExternally()
     {
         var changed = new X2BootstrapEntry();

@@ -136,9 +136,14 @@ Crablaster leaves large ammo in $1518 at 196. The drop retains Y fraction $70 an
 through initialization. $01:D447 sets upward speed $02F5 at 198.
 The ceiling correction at 202 leaves the velocity intact. $01:D465
 consumes contact bit 3 at 203, clearing velocity without drawing or
-advancing the pulse. The first falling update is 204. X has no
-special weapon selected at 207. Collection leaves eight units at +$27
-and the last pose on screen. The slot clears at 208.
+advancing the pulse. The first falling update is 204. At 207 X has
+the buster selected. $01:D55C calls $01:D625 to scan owned Maverick
+slots in ascending order without freezing gameplay. Frost Shield is
+full. Tornado Fang rises from 24 to 28, issuing sound command $16.
+The scan passes any surplus to the next incomplete weapon and retains
+fractions. The pickup keeps all eight units at +$27 and its last pose
+on screen. The slot clears at 208. The held-charge check compares
+Tornado Fang energy throughout ownership, including buster use.
 
 All 48 bytes of this vacant native record match from 208 through 701
 and from Heart Tank 0 through 44. The smoke compares the retained
@@ -1031,6 +1036,38 @@ player samples. `X3RecoveryDispatchTests.cs` isolates admission using positive
 slots and the real recovery clock. These checks leave the reward roll,
 negative-header exceptions, restricted redraw and whole-scene parity open.
 
+## X3 arm shot history and slot ownership
+
+Each non-root `$1D` shot can reserve two independent `$32` readers. The
+[effect handler](../native-code/x3/x3-pool-f527-32.md) reads a shared
+32-entry page at two delays. The slot keeps its own position fractions
+when the handler replaces the integer coordinates. A read can be valid
+without being submitted for drawing. A logical reader does not establish
+which pixels appeared on screen.
+
+`X3ArmOrbHistoryTests` checks the ring and its termination. With
+`XSHARP_TEST_X3_CAPTURES` it also checks the following reference counts.
+
+| Recording | Orbiter visits | Reader visits | Submitted | Retired |
+|---|---:|---:|---:|---:|
+| Catfish Stage (climbing to body armor) | 592 | 854 | 822 | 12 |
+| Catfish Stage (neons to heart tank) | 263 | 361 | 344 | 6 |
+| Frost Shield | 231 | 297 | 276 | 6 |
+
+`movie_scene_arm_orb_x3.py` requires unique producer ownership, a valid
+history page and a matching subtype before comparing positions, cursors,
+selectors and submissions. The Catfish climb through sample 154 has 288
+matched reader visits, including 273 submissions. At 155 the native
+cursor stays at 120 while the autonomous replay advances to 128.
+An interrupted task can retain transfer work, but a pending transfer
+alone does not predict a wait. The paired-clock test checks the recorded
+boundary independently of the autonomous replay.
+
+Run `python -m unittest test_movie_scene_arm_orb_x3` in `tools/parity`.
+Check the other two recordings independently. A matching selector and
+cursor can accompany different position fractions or a different launch
+position. Treat all of these as partial observations.
+
 ## Attachment sampling for charged X3 weapons
 
 Both charged CSV files include requestedX/Y and actorX/Y in whole pixels.
@@ -1508,6 +1545,25 @@ OBJ lists at build time. StageEffectArtTests checks their digests and
 each decoded pose on a common origin against independent 4bpp decoding.
 This covers the source images. It does not establish full rendered
 scene parity or prediction of video holds.
+
+### Leaving an airborne X3 vehicle during recoil
+
+An occupied vehicle can accept Up and a new Jump while an impact still
+pushes the chassis. The [falling action](../native-code/x3/x3-shared-039d79.md)
+tests the chord at $03:9DB9 before support, inhibition and firing. The
+ascending path can take a punch first. The swimming Frog can request its
+volley and still accept the chord.
+
+The first visit to action $16 reads support again and releases the
+pilot even if damage arrived after the request. The pilot starts at
+the last seat position. The chassis applies [its own kick](../native-code/x3/x3-shared-03a554.md)
+after the action. The following empty fall clears the remaining motion.
+
+Run the managed filter `FullyQualifiedName~X3RideArmorRecoilExit`. The
+13 cases cover all four model families, including shot priority, a held
+jump without a new edge, and a hit between the request and release.
+They exercise controller order derived from the reviewed routines.
+An independent recording of each combined input and impact is still pending.
 
 ### X3 lift contact with a vehicle
 

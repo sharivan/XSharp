@@ -16,7 +16,8 @@ directly before the handoff. Missing input leaves the entry at that boundary.
 | Stop | Host action |
 | --- | --- |
 | ResetDisplay | Call AdvanceReset once per display edge. Neither reset edge polls the controller. |
-| StartupLists | Supply the two full requests or the opening list reader and the retained validation word. The reader receives selectors $20 and $2C. |
+| StartupLists | Bind both lists and the retained word via SupplyLists, or call BeginLists with the first physical pad sample. |
+| ListRequest | Supply the single request for PendingList and the retained word via SupplyList. The current field has already consumed its sample. |
 | Field | Call AdvanceField with one pad sample. A poll during a synchronous transfer keeps the current pass. |
 | Diagnostic | Account for the service, its elapsed time, any actual polls and any yields on the current clock and controller. Call ResumeDiagnostic only on a normal external return at $CE63 in an admitted pass. |
 | ReadMarker, RecheckMarker | Supply the live marker before the visits reaching $822D and $8246 respectively. The intervening hold consumes no speculative marker read. |
@@ -73,6 +74,23 @@ reset phase requires its own calculation. Later polling follows
 the [NMI transition](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/irq.cpp) and last-cycle sampling.
 
 ## Startup graphics interrupts
+
+At `StartupLists` the eager `SupplyLists` call binds both payloads without
+a poll. Alternatively, `BeginLists(sample)` uses the first normal NMI and
+runs the requester through the empty ordinary slots. The first RTI ends
+at 676562 master clocks. Slot-zero admission adds 388 intrinsic clocks.
+Registration, the wait and the empty slots add 2766 more. Two refresh
+stalls bring the first `$812B` dispatch to 679796, line 236 at H=524.
+
+At `ListRequest` the CPU is inside the field. `Control` describes the
+admitted requester. No decoder work has been charged. `PendingList` is
+`$20` for resource `$0F` and later `$2C` for resource `$24`.
+`SupplyList` resumes that dispatch without another pad poll. Use the
+same retained `$7F:D000` word for both. `AdvanceField` can reach the
+second request after publication and consumption of the first upload.
+Missing resource data leaves the clock at the dispatch. An input reader
+can continue through the movie independently, but those later inputs
+cannot advance the bootstrap while the request remains open.
 
 For the two reset requests, the [connected worker](../../XSharp.Gameplay.X2/X2BootstrapListClock.cs)
 uses the [instruction clock](x2-graphics-interrupt-clock.md) from the first

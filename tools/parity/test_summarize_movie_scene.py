@@ -102,6 +102,34 @@ class SceneSummaryTests(unittest.TestCase):
         self.assertIn('transferQueue', text)
         self.assertIn('3/3', text)
 
+    def test_script_scores_are_specific_to_the_x2_observer(self):
+        for game in ('x1', 'x3'):
+            with self.subTest(game=game), self.assertRaises(ValueError):
+                script = dict(status='compared', metrics=dict(scriptAddress=metric(3, 0, 0)))
+                item = dict(case(key='a' * 64), game=game, x2PlayerAnimation=script)
+                summary.render([], [batch(item)], INVENTORY)
+
+    def test_script_checks_require_the_recorded_reference_for_each_field(self):
+        queue = metric(3, 0, 0)
+        unavailable = metric(0, 0, 3)
+        for recording, mode, fields in (
+                ('managed-only', 'compared', dict(scriptAddress=queue)),
+                ('managed-only', 'managed-only', dict(flags=queue)),
+                ('managed-only', 'managed-only', dict(transferQueue=queue)),
+                ('managed-only', 'queue-only', dict(transferQueue=queue, flags=metric(0, 1, 2, 2))),
+                ('managed-only', 'queue-only', dict(flags=unavailable)),
+                ('compared', 'queue-only', dict(transferQueue=queue)),
+                ('compared', 'managed-only', dict(flags=unavailable))):
+            with self.subTest(recording=recording, mode=mode, fields=fields), self.assertRaises(ValueError):
+                item = dict(case(recording), x2PlayerAnimation=dict(status=mode, metrics=fields))
+                summary.render([], [batch(item)], INVENTORY)
+
+        item = dict(case('managed-only'), x2PlayerAnimation=dict(
+            status='managed-only', metrics=dict(flags=unavailable, scriptAddress=unavailable)))
+        text = summary.render([], [batch(item)], INVENTORY)
+        self.assertIn('0/0 U3', text)
+        self.assertNotIn('3/3', text)
+
     def test_domains_are_never_inferred_from_absent_fields(self):
         old = case()
         del old['metrics']['image']

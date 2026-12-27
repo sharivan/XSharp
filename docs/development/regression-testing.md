@@ -162,6 +162,37 @@ Zero certified movies is zero coverage. Partial checks run separately.
    at its first mismatch. The runner verifies the recorded domains, ordering
    and length. Review of each adapter's semantic coverage remains essential.
 
+### Partial timeline checks for saved starts
+
+The [timeline fixture](../parity/movie-timeline-progress.json) names fields
+that matched the original from sample zero through the last input in 21
+recordings. It covers 24,196 states and 89,456 field comparisons. Nine
+cases include position, stored velocity, camera, controller family, image
+and image timer together. The others protect only their listed fields.
+The fixture contains identities and field names only. It does not provide
+a clock, corrections or expected coordinates to the game.
+
+Use a separate output directory for each build. Supply the BK2 directory
+as `XSHARP_PROGRESS_MOVIES`, the output of LevelSmoke as `XSHARP_TIMELINE_RUN`
+and one or more capture roots in `XSHARP_PROGRESS_CAPTURES`, separated by
+the platform path separator. Generate the diagnostic with
+`tools/parity/run_movie_scene.py` and the options `--trace-x1-transfers`,
+`--trace-x2-animation` and `--original-ground-jumps`. The checker requires
+a complete run of the listed cases. Other recordings may still be under
+investigation. Preserve their failures in the diagnostic report.
+
+Run this command from the repository root after producing the traces.
+
+```powershell
+python -B -m unittest discover -s tools/parity -p test_movie_timelines.py -v
+```
+
+With the run configured, the test reopens every selected trace and its
+original capture. Changed identities, altered lengths, assisted frames,
+missing measurements and unequal values fail the corresponding check.
+Without the local run, only synthetic checks and the committed inventory
+are tested. Full-scene verification remains a separate requirement.
+
 ## Packaged enemy encounters
 
 The graphics fixture exercises the existing Sandbox assemblies with audio

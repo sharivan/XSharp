@@ -7,6 +7,133 @@ namespace XSharp.Tests;
 public sealed class X2BootstrapCaptureTests
 {
     [BizHawkCaptureTheory(X2OpeningCapture.Root)]
+    [InlineData(X2OpeningCapture.PowerOnMovieSha256)]
+    public void FirstRetiredWorkerLeavesAPostCopyStatusInTheSlotSixStack(string movieSha256)
+    {
+        using var capture = X2OpeningCapture.OpenPowerOn(movieSha256);
+        var ram = capture.Ram;
+        // Find the first running decoder after registration and follow it
+        // through retirement. The stack below is evidence only.
+        while (capture.ReadNext() && (ram[0x90] != 3 || capture.Word(0x92) != 0xB25E))
+            Assert.InRange(capture.Frame, 0, 2);
+        Assert.Equal(3, capture.Frame);
+        do
+        {
+            Assert.Equal(0x0F, ram[0x98]);
+            Assert.Equal(1, capture.Word(0xF5));
+            Assert.True(capture.ReadNext());
+        } while (ram[0x90] == 3);
+        Assert.Equal(6, capture.Frame);
+        Assert.Equal(0, ram[0x90]);
+        Assert.Equal(0, capture.Word(0xF5));
+        Assert.Equal(0x0A00, capture.Word(0xF9));
+        Assert.Equal(0, capture.Word(0xFB));
+
+        // B288 PHB, B306 PEA / PLB, B30A PHP and B30B JSR $8184.
+        // A group-start poll would leave $B292 at the return word.
+        int top = capture.Word(0x96);
+        Assert.Equal(0x02BF, top);
+        Assert.Equal(0x06, ram[top]);
+        Assert.Equal(0x7F, ram[top - 1]);
+        Assert.Equal(0xB30D, capture.Word(top - 4));
+        Assert.Equal(0x24, ram[top - 2]); // Saved carry clear. The compared word is outside this capture.
+    }
+
+    [SourceCaptureFact]
+    public void RequestedListsPreserveTheObservedAdmissionsAcrossAllRetainedWordBranches()
+    {
+        using var capture = X2OpeningCapture.OpenPowerOn(X2OpeningCapture.PowerOnMovieSha256);
+        var image = BootstrapGraphicsSource.ReadImage();
+        // B2F7 tests equality to each resource's output length. These are
+        // branch representatives, never measurements of retained WRAM.
+        (ushort Word, X2BootstrapEntry Entry)[] paths =
+        [
+            (0, new()), (0x0A00, new()), (0x0480, new()), (ushort.MaxValue, new())
+        ];
+        var baseline = paths[0].Entry;
+        bool firstCostChanged = false, secondCostChanged = false;
+        List<byte> selectors = [];
+        Assert.True(capture.ReadNext());
+        for (int input = 0; input < 32 && baseline.Stop != X2BootstrapStop.Diagnostic; input++)
+        {
+            Keys sample = capture.Movie[input];
+            foreach (var (word, entry) in paths)
+            {
+                switch (entry.Stop)
+                {
+                    case X2BootstrapStop.ResetDisplay:
+                        entry.AdvanceReset();
+                        break;
+                    case X2BootstrapStop.StartupLists:
+                        entry.BeginLists(sample);
+                        break;
+                    case X2BootstrapStop.Field:
+                        entry.AdvanceField(sample);
+                        break;
+                    default:
+                        throw new InvalidOperationException(entry.Stop.ToString());
+                }
+                if (entry.PendingList is byte selector)
+                {
+                    if (entry == baseline)
+                        selectors.Add(selector);
+                    entry.SupplyList(X2OpeningListSource.Read(image, selector), word);
+                }
+            }
+
+            // Only compare after all four paths have consumed the input.
+            Assert.True(capture.ReadNext());
+            Assert.Equal(baseline.Clock.MasterCycles, paths[3].Entry.Clock.MasterCycles);
+            Assert.Equal(baseline.PendingGraphicsInterrupt, paths[3].Entry.PendingGraphicsInterrupt);
+            if (selectors.Count < 2)
+            {
+                firstCostChanged |= baseline.Clock.MasterCycles != paths[1].Entry.Clock.MasterCycles;
+                Assert.Equal(baseline.Clock.MasterCycles, paths[2].Entry.Clock.MasterCycles);
+            }
+            else
+                secondCostChanged |= baseline.Clock.MasterCycles != paths[2].Entry.Clock.MasterCycles;
+            foreach (var (_, entry) in paths)
+            {
+                Assert.Equal(baseline.Stop, entry.Stop);
+                if (entry.Control == null)
+                    continue;
+                if (entry.Stop == X2BootstrapStop.Diagnostic)
+                {
+                    // The capture has advanced beyond $CE5B by the display
+                    // edge. Compare only the admission preceding the call.
+                    Assert.Equal(entry.Control.PassCount, capture.Ram[0x09CB]);
+                    Assert.Equal(entry.Control.NmiCount, capture.Ram[0x09CF]);
+                }
+                else
+                    AssertStartupControl(capture, entry.Control);
+            }
+        }
+        Assert.Equal(new byte[] { 0x20, 0x2C }, selectors);
+        Assert.True(firstCostChanged);
+        Assert.True(secondCostChanged);
+        Assert.Equal(21, capture.Frame);
+        foreach (var (_, entry) in paths)
+        {
+            Assert.Equal(X2BootstrapStop.Diagnostic, entry.Stop);
+            Assert.Equal(X2BootstrapService.Diagnostic, entry.Control!.Service);
+            long before = entry.Clock.MasterCycles;
+            Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.NONE));
+            Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
+            Assert.Equal(before, entry.Clock.MasterCycles);
+        }
+    }
+
+    private sealed class SourceCaptureFactAttribute : FactAttribute
+    {
+        public SourceCaptureFactAttribute()
+        {
+            if (!BootstrapGraphicsSource.Available ||
+                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(X2OpeningCapture.Root)))
+                Skip = "Set XSHARP_TEST_ROM_X2 and XSHARP_TEST_X2_OPENING for the startup list comparison.";
+        }
+    }
+
+    [BizHawkCaptureTheory(X2OpeningCapture.Root)]
     [InlineData("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C")]
     public void AssistedServiceBoundariesPreserveAllOrdinaryPassesAndPadPolls(string core, string revision)
     {
@@ -86,40 +213,13 @@ public sealed class X2BootstrapCaptureTests
                 }
             }
 
-            Assert.Equal(boot.SlotState, ram[0x30]);
-            Assert.Equal(boot.Delay, ram[0x31]);
-            Assert.Equal(boot.PassCount, ram[0x09CB]);
-            Assert.Equal(boot.NmiCount, ram[0x09CF]);
-            Assert.Equal(boot.DisplaySignalPending ? 255 : 0, ram[0x09CE]);
-            Assert.Equal(0, ram[0x09CC]);
-            Assert.Equal(RNG.INITIAL_SEED, capture.Word(0x09D6));
-            Assert.Equal(boot.GraphicsRunning ? 3 : 0, ram[0x90]);
-            Assert.Equal(boot.GraphicsRunning ? 1 : 0, capture.Word(0xF5));
-            if (boot.GraphicsResource is byte resource)
-            {
-                Assert.Equal(resource, ram[0x98]);
-                Assert.Equal(0xB25E, capture.Word(0x92));
-            }
             if (lists is { AtDiagnostic: false })
             {
                 Assert.Equal(lists.PalettePending ? 1 : 0, ram[0xA1]);
                 Assert.Equal(lists.FixedFillMask, ram[0xA3]);
             }
-            Assert.Equal(boot.UploadBytes == 0 ? 0 : 8, ram[0xA4]);
-            if (boot.UploadBytes != 0)
-                Assert.Equal(boot.UploadBytes, capture.Word(0x0503));
-
-            Assert.Equal(0, ram[0x1F63]);
-            Assert.Equal(Joy(boot.Pad.Held), capture.Word(0xA8));
-            Assert.Equal(Joy(boot.Pad.Previous), capture.Word(0xAA));
-            Assert.Equal(Joy(boot.Pad.Pressed), capture.Word(0xAC));
-            Assert.Equal(boot.SkipMask, ram[0x1FAD]);
-            Assert.Equal(boot.ColorMath, ram[0xCA]);
-            for (int address = 0xCB; address <= 0xCD; address++)
-                Assert.Equal(boot.FixedColor, ram[address]);
-            if (!boot.OpeningReady)
-                Assert.Equal(boot.Brightness, ram[0xB4]);
-            else
+            AssertStartupControl(capture, boot);
+            if (boot.OpeningReady)
             {
                 // $8815 has already changed $B4 by the end of this same sample.
                 Assert.Equal(448, sample);
@@ -135,11 +235,36 @@ public sealed class X2BootstrapCaptureTests
         Assert.True(boot.OpeningReady);
     }
 
-    private static int Joy(Keys keys) =>
-        (keys.HasJump() ? 0x8000 : 0) | (keys.HasShot() ? 0x4000 : 0) |
-        (keys.HasSelect() ? 0x2000 : 0) | (keys.HasStart() ? 0x1000 : 0) |
-        (keys.HasUp() ? 0x800 : 0) | (keys.HasDown() ? 0x400 : 0) |
-        (keys.HasLeft() ? 0x200 : 0) | (keys.HasRight() ? 0x100 : 0) |
-        (keys.HasDash() ? 0x80 : 0) | (keys.HasWeapon() ? 0x40 : 0) |
-        (keys.HasLeftWeaponSwitch() ? 0x20 : 0) | (keys.HasRightWeaponSwitch() ? 0x10 : 0);
+    private static void AssertStartupControl(X2OpeningCapture capture, X2BootstrapControl boot)
+    {
+        byte[] ram = capture.Ram;
+        Assert.Equal(boot.SlotState, ram[0x30]);
+        Assert.Equal(boot.Delay, ram[0x31]);
+        Assert.Equal(boot.PassCount, ram[0x09CB]);
+        Assert.Equal(boot.NmiCount, ram[0x09CF]);
+        Assert.Equal(boot.DisplaySignalPending ? 255 : 0, ram[0x09CE]);
+        Assert.Equal(0, ram[0x09CC]);
+        Assert.Equal(RNG.INITIAL_SEED, capture.Word(0x09D6));
+        Assert.Equal(boot.GraphicsRunning ? 3 : 0, ram[0x90]);
+        Assert.Equal(boot.GraphicsRunning ? 1 : 0, capture.Word(0xF5));
+        if (boot.GraphicsResource is byte resource)
+        {
+            Assert.Equal(resource, ram[0x98]);
+            Assert.Equal(0xB25E, capture.Word(0x92));
+        }
+        Assert.Equal(boot.UploadBytes == 0 ? 0 : 8, ram[0xA4]);
+        if (boot.UploadBytes != 0)
+            Assert.Equal(boot.UploadBytes, capture.Word(0x0503));
+
+        Assert.Equal(0, ram[0x1F63]);
+        Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Held), capture.Word(0xA8));
+        Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Previous), capture.Word(0xAA));
+        Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Pressed), capture.Word(0xAC));
+        Assert.Equal(boot.SkipMask, ram[0x1FAD]);
+        Assert.Equal(boot.ColorMath, ram[0xCA]);
+        for (int address = 0xCB; address <= 0xCD; address++)
+            Assert.Equal(boot.FixedColor, ram[address]);
+        if (!boot.OpeningReady)
+            Assert.Equal(boot.Brightness, ram[0xB4]);
+    }
 }

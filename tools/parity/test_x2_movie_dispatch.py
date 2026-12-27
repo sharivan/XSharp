@@ -54,7 +54,15 @@ class X2MovieDispatchTests(unittest.TestCase):
             self.assertEqual(result['rawStateFamily'], (('WALL_SLIDE',), 'WALL_SLIDE'))
             self.assertIsNone(result['image'][1])
             self.assertIsNone(result['imageTimer'][1])
-            self.assertEqual(self.observe(0x10, 0, 'WALL_SLIDE', age, 'x3')['controllerFamily'][1], 'WALL_SLIDE')
+            # Catfish (neons to heart tank) 49..50. The player still reports
+            # WALL_SLIDE, but the dispatched kick is already 10/00 then 10/02.
+            x3 = self.observe(0x10, 2 * (age - 1), 'WALL_SLIDE', age, 'x3')
+            self.assertEqual(x3['controllerFamily'], (('WALL_JUMP',), 'WALL_JUMP'))
+            self.assertEqual(x3['rawStateFamily'], (('WALL_JUMP',), 'WALL_SLIDE'))
+            # The expected dispatcher must not influence the managed result.
+            other = self.observe(0x12, 2, 'WALL_SLIDE', age, 'x3')
+            self.assertEqual(other['controllerFamily'], (('WALL_SLIDE',), 'WALL_JUMP'))
+            self.assertEqual(other['rawStateFamily'], (('WALL_SLIDE',), 'WALL_SLIDE'))
         for age in (0, 3, 14):
             self.assertEqual(self.observe(0x10, 2, 'WALL_SLIDE', age)['controllerFamily'][1], 'WALL_SLIDE')
         for age in (True, -1, '1'):

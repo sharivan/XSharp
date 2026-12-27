@@ -105,11 +105,12 @@ public sealed partial class X2NormalStageTasks
         occupied = work.SmallSlots;
     }
 
-    private int VisitEffects(Span<int> handlers, Span<X2Cx4SpriteRecord> priority, ref int count)
+    private int VisitEffects(Span<int> handlers, Span<X2Cx4SpriteRecord> priority, ref int count,
+        out int sparkCount)
     {
         int visited = 0;
         Span<X2Cx4SpriteRecord> sparks = stackalloc X2Cx4SpriteRecord[32];
-        int sparkCount = 0;
+        sparkCount = 0;
         bool dashing = Gameplay.Player.Mode == 0x14;
         for (int slot = 0; slot < effects.Length; slot++)
         {

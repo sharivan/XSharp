@@ -34,16 +34,21 @@ public sealed class X2BootstrapListClock
         + 46 + 304; // $85FD..8613 with $816B
     internal const int RiseReturn = 22 + 24 + 16 + 22 + 42; // $85FD..8603 to $8618
 
+    internal const byte FirstSelector = 0x20;
+    internal const byte SecondSelector = 0x2C;
+
     private readonly X2BootstrapReset reset;
     private readonly X2BootstrapControl boot;
-    private readonly X2OpeningListRequest first;
-    private readonly X2OpeningListRequest second;
-    private readonly ushort validationWord;
+    private readonly X2OpeningListRequest? first;
+    private readonly X2OpeningListRequest? second;
     private X2GraphicsDecodeDispatcher? slot;
     private X2GraphicsDecodeClock? timing;
     private int published;
 
     private SetupPhase setup;
+
+    internal ushort ValidationWord { get; private set; }
+    internal byte? PendingList { get; private set; }
 
     /// <summary>Both lists have been posted. The final upload is consumed by AdvanceSetup.</summary>
     public bool Completed => published == 2;
@@ -54,21 +59,42 @@ public sealed class X2BootstrapListClock
     public byte FixedFillMask { get; private set; }
 
     public X2BootstrapListClock(X2BootstrapReset reset, X2OpeningListRequest first,
-        X2OpeningListRequest second, ushort validationWord)
+        X2OpeningListRequest second, ushort validationWord) : this(reset)
+    {
+        ValidateList(first, initial: true);
+        ValidateList(second, initial: false);
+        this.first = first;
+        this.second = second;
+        ValidationWord = validationWord;
+    }
+
+    internal X2BootstrapListClock(X2BootstrapReset reset)
     {
         ArgumentNullException.ThrowIfNull(reset);
         if (reset.Control is not { SlotState: 1, DisplaySignalPending: false } registered)
             throw new InvalidOperationException("Begin with the registered startup slot before its first NMI.");
-        if (first.Resource != 0x0F || second.Resource != 0x24 ||
-            first.Source != X2BootstrapControl.FirstSource || second.Source != X2BootstrapControl.SecondSource ||
-            first.Compressed.IsEmpty || second.Compressed.IsEmpty ||
-            first.UploadBytes != first.Source.OutputSize || second.UploadBytes != second.Source.OutputSize)
-            throw new ArgumentException("Expected the two full-resource startup transfers.");
         this.reset = reset;
         boot = registered;
-        this.first = first;
-        this.second = second;
-        this.validationWord = validationWord;
+    }
+
+    private static void ValidateList(X2OpeningListRequest request, bool initial)
+    {
+        if (request.Resource != (initial ? 0x0F : 0x24) ||
+            request.Source != (initial ? X2BootstrapControl.FirstSource : X2BootstrapControl.SecondSource) ||
+            request.Compressed.IsEmpty || request.UploadBytes != request.Source.OutputSize)
+            throw new ArgumentException("Expected the full startup transfer for this selector.", nameof(request));
+    }
+
+    internal void SupplyList(X2OpeningListRequest request, ushort validationWord)
+    {
+        if (PendingList == null)
+            throw new InvalidOperationException("No startup list has been requested.");
+        ValidateList(request, published == 0);
+        if (published != 0 && validationWord != ValidationWord)
+            throw new ArgumentException("Both startup lists use the same retained word.", nameof(validationWord));
+        ValidationWord = validationWord;
+        PendingList = null;
+        Dispatch(request);
     }
 
     /// <summary>
@@ -81,40 +107,54 @@ public sealed class X2BootstrapListClock
         if (Completed)
             throw new InvalidOperationException("The two startup uploads have already been posted.");
 
-        SnesNtscCpuClock clock = reset.Clock;
+        if (PendingList != null)
+            throw new InvalidOperationException("Supply the pending startup list before the next controller sample.");
         if (timing is { AwaitingNmi: true })
         {
             // Only slot six is running. The previous upload, if any, was
             // consumed before this list was dispatched.
             timing.ResumeInterrupt();
             boot.PostNmi(sample);
+            RunWorker(timing);
+            return;
         }
+
+        if (boot.SlotState == 1)
+            reset.BeginFirstPass(sample);
         else
+            ServiceDisplay(sample);
+
+        if (boot.UploadBytes != 0)
         {
-            if (boot.SlotState == 1)
-                reset.BeginFirstPass(sample);
-            else
-                ServiceDisplay(sample);
-
-            if (boot.UploadBytes != 0)
-            {
-                PublishUpload(restart: false);
-                return;
-            }
-
-            var request = published == 0 ? first : second;
-            if (!boot.GraphicsRunning || request.Source != boot.GraphicsSource ||
-                request.Resource != boot.GraphicsResource)
-                throw new InvalidOperationException("Unexpected startup list descriptor.");
-            slot = new X2GraphicsDecodeDispatcher();
-            slot.Register(request.Source, request.Compressed.Span, validationWord: validationWord);
-            slot.PostDisplaySignal();
-            timing = new X2GraphicsDecodeClock(clock, slot);
-            int admission = published == 0 ? X2OpeningListWorker.AdmitFresh : X2OpeningListWorker.AdmitResume;
-            X2OpeningListWorker.ChargeDispatch(clock, admission + X2OpeningListWorker.Start);
-            timing.Dispatch();
+            PublishUpload(restart: false);
+            return;
         }
 
+        // The requester, its wait and the empty ordinary slots all precede
+        // $812B. None of this work depends on the compressed bytes.
+        int admission = published == 0 ? X2OpeningListWorker.AdmitFresh : X2OpeningListWorker.AdmitResume;
+        X2OpeningListWorker.ChargeDispatch(reset.Clock, admission + X2OpeningListWorker.Start);
+        if ((published == 0 ? first : second) is { } request)
+            Dispatch(request);
+        else
+            PendingList = published == 0 ? FirstSelector : SecondSelector;
+    }
+
+    private void Dispatch(X2OpeningListRequest request)
+    {
+        if (!boot.GraphicsRunning || request.Source != boot.GraphicsSource ||
+            request.Resource != boot.GraphicsResource)
+            throw new InvalidOperationException("Unexpected startup list descriptor.");
+        slot = new X2GraphicsDecodeDispatcher();
+        slot.Register(request.Source, request.Compressed.Span, validationWord: ValidationWord);
+        slot.PostDisplaySignal();
+        timing = new X2GraphicsDecodeClock(reset.Clock, slot);
+        timing.Dispatch();
+        RunWorker(timing);
+    }
+
+    private void RunWorker(X2GraphicsDecodeClock timing)
+    {
         while (!timing.RunToInterrupt())
         {
             if (slot!.State == X2GraphicsSlotState.Inactive)
@@ -136,7 +176,7 @@ public sealed class X2BootstrapListClock
             boot.YieldGraphics();
             if (!boot.TryRunPass())
                 throw new InvalidOperationException("Expected an admitted requester after the yield.");
-            X2OpeningListWorker.ChargeDispatch(clock, X2OpeningListWorker.Retry);
+            X2OpeningListWorker.ChargeDispatch(reset.Clock, X2OpeningListWorker.Retry);
             timing.Dispatch();
         }
     }

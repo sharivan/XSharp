@@ -100,8 +100,8 @@ public sealed class X2NormalGameplayClock
 
     /// <summary>
     /// Consume one display sample. A pending $09CE resumes without a second
-    /// NMI. If the decoder cleared a post, that display was already spent
-    /// inside the preceding pass. In that case return null without sampling
+    /// NMI. If a blocked NMI or a discarded decoder post spent a display
+    /// inside the preceding pass, return null without sampling
     /// the pad, advancing the clock, stepping any actor or drawing RNG.
     /// </summary>
     public X2MainAdmission? BeginDisplay(ushort rawPad, X2NmiAudioState audio = default)
@@ -257,6 +257,8 @@ public sealed class X2NormalGameplayClock
     /// visits describe trigger state changes for the host. Object and palette
     /// requests are already applied. NmiEntry and NmiDuration describe only
     /// normal decoder service. A blocked sprite NMI leaves the queues intact.
+    /// Supply the six $E8..ED counts to locate an interrupt in a nonempty
+    /// priority list. They exclude the player and follow the two spans.
     /// </summary>
     public X2NormalDisplayResult CompleteDisplay(ReadOnlySpan<byte> image, byte stage,
         ReadOnlySpan<int> smallHandlers, ReadOnlySpan<X2GraphicsTrigger> triggers,
@@ -264,7 +266,8 @@ public sealed class X2NormalGameplayClock
         ReadOnlySpan<X2Cx4SpriteRecord> beforePlayer, ReadOnlySpan<X2Cx4SpriteRecord> afterPlayer,
         bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
         bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null,
-        ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default)
+        ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default,
+        ReadOnlySpan<byte> priorityCounts = default)
     {
         Start(X2NormalGameplayPhase.Actors);
         Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
@@ -295,9 +298,13 @@ public sealed class X2NormalGameplayClock
         }
 
         int count = checked(beforePlayer.Length + afterPlayer.Length);
-        Charge(X2SpriteCommandWorkPlanner.PrepareNormal(previousCameraX, previousCameraY, CameraX, CameraY,
-            life, maximumLife, visible, count,
-            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements));
+        if (count > 6 * 32)
+            throw new ArgumentException("The six X2 priority queues hold at most 192 slots.");
+        var spriteTiming = new X2GraphicsInterruptTiming(Clock);
+        var preparation = new X2SpritePreparationClock(spriteTiming);
+        preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
+            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements);
+        preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count + (visible ? 1 : 0)];
         beforePlayer.CopyTo(records);
         if (visible)
@@ -305,7 +312,7 @@ public sealed class X2NormalGameplayClock
                 (byte) (Player.Flags11 & 0xC0), Y);
         afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
         var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
-        var sprites = X2SpriteCommandClock.Run(Clock, work, previousResident, commandResident);
+        var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
         Charge(X2SpriteCommandWorkPlanner.ReturnToSlotOneMasterCycles);
         Charge(Loader.Visit(image, validationWord).IntrinsicMasterCycles);
         Charge(X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
@@ -314,10 +321,10 @@ public sealed class X2NormalGameplayClock
         timing.SetNextNmi(Tiles.Sizes, audio);
         timing.Dispatch();
         long entry = Clock.MasterCycles;
-        bool discarded = sprites.NmiCount != 0;
+        bool discarded = spriteTiming.Count != 0;
         while (Loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
             discarded |= timing.Advance().DiscardedDisplaySignal;
-        if (sprites.NmiCount + timing.NmiCount > 1)
+        if (spriteTiming.Count + timing.NmiCount > 1)
             throw new NotSupportedException("Multiple interrupted displays require an extended X2 pass.");
         if (timing.NmiCount != 0)
             Tiles.Clear();

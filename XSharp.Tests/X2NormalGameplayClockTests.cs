@@ -86,14 +86,19 @@ public sealed class X2NormalGameplayClockTests
     }
 
     [Fact]
-    public void BlockedNmiDuringTheSpriteCommandSkipsOnePadWithoutDrainingPendingWork()
+    public void BlockedNmiDuringTheSpriteCommandSkipsOnePadWithoutDrainingPendingWork() =>
+        CheckBlockedNmi(155, 1); // $4200 masks the transition during command zero.
+
+    [Fact]
+    public void BlockedNmiDuringTheHudSkipsOnePadWithoutDrainingPendingWork() =>
+        CheckBlockedNmi(160, 0); // Five lines later, the HUD takes the interrupt.
+
+    private static void CheckBlockedNmi(int startLine, int commandInterrupts)
     {
-        // A retained post and a short actor-free scene reach $7E:2680
-        // during line 224. $4200 masks the transition until the restore.
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
         loader.Queue.RequestPalette();
-        var running = Start(new(212644, 1224, 155), loader, Buttons);
+        var running = Start(new(startLine * 1364 + 1224, 1224, startLine), loader, Buttons);
         var bounds = new X2CameraBoundsControl();
         bounds.Initialize(new(0, 6000, 280, 280), new(0, 6000, 280, 280));
         running.BeginDisplay(0x100);
@@ -103,7 +108,7 @@ public sealed class X2NormalGameplayClockTests
         var end = running.CompleteDisplay([], 0, [], [], 16, 16, false, [], [],
             previousResident: true, commandResident: true);
         Assert.True(end.Discarded);
-        Assert.Equal(1, end.Sprites.NmiCount);
+        Assert.Equal(commandInterrupts, end.Sprites.NmiCount);
         Assert.Null(end.NmiEntry);
         Assert.True(loader.Queue.PalettePending);
         long start = running.Clock.MasterCycles;

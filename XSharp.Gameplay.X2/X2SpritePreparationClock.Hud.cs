@@ -1,0 +1,260 @@
+namespace XSharp.Gameplay.X2;
+
+internal sealed partial class X2SpritePreparationClock
+{
+    // Keep the same HDMA request and pending NMI across both JSRs. These
+    // clocks are observations returned to the caller, never inputs.
+    internal (long PostMain, long EventScan, long Hud, long Lists) BeforeLists(
+        ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
+        ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
+        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false)
+    {
+        int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
+            out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements);
+        if (visitedRecords && (hdma != null || afterSmall))
+            throw new NotSupportedException("This X2 clock needs empty camera columns.");
+
+        if (afterSmall)
+            EmptyPools();
+        long postMain = timing.Clock.MasterCycles;
+        long start = timing.Intrinsic;
+        Return(); // $CF4E
+        Call(); // $9902 JSR $DC50
+        long events = timing.Clock.MasterCycles;
+        if (visitedRecords)
+            timing.CompleteCheckpoint(scan, "An interrupt during an X2 placement record needs its instruction path.");
+        else
+            CameraScan(previousX, previousY, x, y);
+
+        Call(); // $9905 JSR $9F3E
+        Bus(32, 16, 32);
+        Implied(); // LSR A
+        Bus(16, 32, 16, 16, 32, 16);
+        Branch(true); // $9F55 BEQ $9F9C, no mapped pause edge
+        Return();
+        Call(); // $9908 JSR $D25A
+        long hud = timing.Clock.MasterCycles;
+        Hud(life & 127, maximumLife);
+        if (timing.Intrinsic - start != expected)
+            throw new InvalidOperationException("Instruction work disagrees with the X2 post-main interval.");
+        return (postMain, events, hud, timing.Clock.MasterCycles);
+    }
+
+    // $DC50..DCE8. The planner already checked the placement stream.
+    // Only the directory and out-of-range exits are possible here.
+    private void CameraScan(ushort previousX, ushort previousY, ushort x, ushort y)
+    {
+        bool right = unchecked((short) (previousX - x)) < 0;
+        bool horizontal = previousX >> 5 != x >> 5;
+        PushByte();
+        PushWord();
+        PushByte();
+        Step(8, 8, 6); // REP
+        Bus(24);
+        Implied();
+        Bus(40, 40);
+        Branch(right);
+        Bus(24, 32, 40, 24, 32);
+        Branch(!horizontal);
+        if (horizontal)
+        {
+            Bus(40);
+            if (right)
+            {
+                Implied();
+                Bus(24, 32);
+            }
+            else
+            {
+                Bus(32);
+                Branch(true);
+            }
+            SetScanBand();
+            EmptyColumn(x + (right ? 256 : 0));
+        }
+
+        Bus(40, 40); // $DCA0
+        Branch(previousY == y);
+        if (previousY != y)
+        {
+            bool up = unchecked((short) (y - previousY)) < 0;
+            Branch(!up);
+            SetScanBand();
+            if (up)
+                Branch(true);
+            SetScanBand(); // $DCC8 starts one column left of the camera.
+            for (int i = 0; i < 10; i++)
+            {
+                EmptyColumn(x - 32 + i * 32);
+                Bus(32);
+                Implied();
+                Bus(24, 32);
+                ChangeWord(); // DEC $06
+                Branch(i != 9);
+            }
+        }
+        PullByte();
+        PullWord();
+        PullByte();
+        Return();
+    }
+
+    private void SetScanBand()
+    {
+        Bus(40);
+        Implied();
+        Bus(24, 32, 24, 32);
+    }
+
+    private void EmptyColumn(int edge)
+    {
+        Call(); // JSR $DCE9
+        PushByte();
+        Step(8, 8, 6);
+        Bus(16);
+        PushByte();
+        PullByte();
+        Step(8, 8, 6);
+        Bus(32, 24, 24);
+        bool valid = unchecked((ushort) edge) < 0x2000;
+        Branch(valid);
+        if (valid)
+        {
+            Implied(5); // $DCFF four shifts and CLC
+            Bus(24, 32, 48, 32);
+            ChangeWord();
+            ChangeWord(); // INC $10 twice
+            Bus(48, 32, 24, 32, 32, 16);
+        }
+        Bus(24); // JMP $DDB3 from $DCFC or $DD1E
+        PullByte();
+        Return();
+    }
+
+    private void Hud(int health, int maximum)
+    {
+        PushByte(); // $D25A
+        Step(8, 8, 6);
+        Step(8, 8, 6);
+        DispatchHud(); // $D25F -> $D4A7 -> $D4BB
+        Bus(16, 24, 24, 16, 24, 16);
+        Step(8, 8, 8, 8, 6, 8); // TSB $09FF
+        Bus(16, 32, 32, 32, 16, 32, 24);
+        for (int i = 0; i < 16; i++)
+        {
+            for (int field = 0; field < 4; field++)
+            {
+                Bus(16);
+                StoreByte();
+            }
+            Implied(4);
+            Bus(24);
+            Branch(i != 15);
+        }
+
+        Bus(16, 32, 16, 32, 16, 24, 24, 16, 24, 32);
+        Branch(true); // $D511 BMI, TSB forced a redraw
+        Bus(16, 32);
+        Branch(health < maximum);
+        if (health >= maximum)
+        {
+            Bus(32, 32); // $D51D writes the capacity even on equality.
+            health = maximum;
+        }
+        Bus(24, 16, 24, 24);
+        Segments(health, filled: true);
+        Bus(16);
+        Step(8, 8, 8, 8, 6, 8); // $D566 TRB $09FF
+        Bus(32);
+        Implied();
+        Bus(32, 24);
+        Segments(maximum - health, filled: false);
+        Bus(24);
+        StoreByte();
+        Bus(16);
+        StoreByte();
+        Return();
+
+        DispatchHud(); // $D262 -> $D5D1 -> $D6D1
+        Bus(24);
+        for (int i = 0; i < 8; i++)
+        {
+            Bus(16);
+            StoreByte();
+            Implied(4);
+            Branch(i != 7);
+        }
+        Bus(16, 32);
+        Return();
+        Call(); // $D265 JSR $D6E5 with $1F1F clear
+        Bus(40);
+        Branch(true);
+        Return();
+
+        Bus(40, 40, 40, 40, 24, 32, 24, 32); // $D268
+        Step(8, 8, 6);
+        Bus(32);
+        Implied(2);
+        Bus(40);
+        Step(8, 8, 6);
+        Bus(24, 32, 32);
+        Call(); // $D291 JSR $D36D
+    }
+
+    private void DispatchHud()
+    {
+        Call();
+        Bus(16);
+        Step(8, 6, 6); // XBA
+        Bus(32);
+        Implied();
+        Step(8, 8, 8, 6, 8, 8); // JMP (abs,X)
+    }
+
+    // $D52C and $D572 share the full and partial component shapes.
+    // Only the filled loop can finish before drawing a partial segment.
+    private void Segments(int remaining, bool filled)
+    {
+        for (; ; remaining -= 8)
+        {
+            Bus(24);
+            if (filled)
+            {
+                Branch(remaining == 0);
+                if (remaining == 0)
+                    return;
+            }
+            Implied();
+            Bus(16, 24);
+            Branch(remaining < 8);
+            if (remaining < 8)
+            {
+                Step(8, 8, 8, 6, 8); // ASL $00
+                Bus(24);
+                Implied();
+            }
+            Bus(24);
+            StoreByte();
+            Implied();
+            Bus(16, 24, 16);
+            StoreByte();
+            Implied(4);
+            if (remaining < 8)
+                return;
+            Branch(true);
+        }
+    }
+
+    private void Branch(bool taken)
+    {
+        if (taken)
+            Step(8, 8, 6);
+        else
+            Bus(16);
+    }
+
+    private void PushByte() => Step(8, 6, 8);
+    private void PullByte() => Step(8, 6, 6, 8);
+    private void ChangeWord() => Step(8, 8, 8, 8, 6, 8, 8);
+    private void StoreByte() => Step(8, 8, 8, 6, 8);
+}

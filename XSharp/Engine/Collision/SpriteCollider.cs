@@ -318,6 +318,8 @@ public class SpriteCollider
         // A half-open box otherwise misses that final pixel at a platform's left edge.
         FixedSingle floorRightExtension = checkCollisionWithWorld && Owner?.UseInclusiveWorldFloorProbes == true ? STEP_SIZE : 0;
         DownCollider = ((box.Origin.X, box.Bottom), (box.Mins.X, -1), (box.Maxs.X + floorRightExtension, 0));
+        downCollisionChecker.UseThreePointFloorProbes = floorRightExtension > 0 &&
+            !checkCollisionWithSolidSprites && Owner?.UseThreePointWorldFloorProbes == true;
 
         downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         upCollisionChecker.Setup(UpCollider, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);

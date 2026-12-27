@@ -266,6 +266,20 @@ ownership at `+$7D`. Ownership can outlast the firing pose. This last
 comparison is independent of locomotion and does not identify a projectile
 or count normal shots.
 
+## Controller and pose observations
+
+The active dispatcher and the stored player state have separate comparisons.
+In the X3 Catfish recording on the way to the heart tank, updates 49 and 50
+retain `WALL_SLIDE` while the new kick owns the first two visits. The managed
+kick age selects `WALL_JUMP` independently of the reference bytes. Keep the
+retained label in `rawStateFamily`, including when it differs.
+
+For X2, `x2Scene` identifies a pose selected by an active capsule or Giga
+Crush controller. Followers use the same image and duration. Queuing the
+celebration retains the previous wait cell until the next player dispatch.
+Reading this field never advances the animation. Comparing the pose identifier
+and timer does not verify the composed pixels.
+
 ## Managed entities
 
 Each managed entity key names a factory slot and generation. Reuse creates
@@ -273,6 +287,12 @@ a new key even for a same-class replacement. X and the camera have their
 own domains. The remaining registry includes invisible sprites, dormant
 placements, logical entities, pending spawns and removals. Counts refer
 to observations across frames.
+
+The comparator rejects duplicate live indices, mismatched declared indices,
+references to missing trigger owners, player aliases, reversed generations and
+type changes within a generation. The generation may increase by more than
+one between observations. These checks establish consistency inside the
+managed trace. The native actor census still needs its own identity evidence.
 
 The original `observations` census keeps its camera-event links and historical
 64-byte enemy ranges in X1 `$0E68..$1227`, X2 `$0D18..$10D7` and X3

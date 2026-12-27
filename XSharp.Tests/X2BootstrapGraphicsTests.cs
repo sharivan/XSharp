@@ -57,6 +57,41 @@ public sealed class X2BootstrapGraphicsTests
     }
 
     [SourceRomFact]
+    public void EachStartupCopySavesEightIntrinsicClocksOnlyOnItsOwnValidationMatch()
+    {
+        var image = BootstrapGraphicsSource.ReadImage();
+        // Bounds and reference counts come from native-resource-streams/x2.json.
+        // Count uninterrupted CPU work here. The connected clock additionally
+        // charges refresh, dispatch, suspension and interrupt service.
+        Check(X2OpeningListSource.Read(image, 0x20), 1635, 632, 506, 1321442);
+        Check(X2OpeningListSource.Read(image, 0x2C), 982, 285, 199, 635778);
+
+        static void Check(X2OpeningListRequest request, int inputBytes, int polls, int copies, long ordinaryWork)
+        {
+            var source = request.Source;
+            X2GraphicsDecodeCpuTask Create(ushort word) => new(request.Compressed.Span, source.OutputSize,
+                source.SourceAddress, validationWord: word);
+            var different = Create(ushort.MaxValue);
+            var matching = Create(source.OutputSize);
+            int calls = 0, references = 0;
+            while (!different.Completed)
+            {
+                var ordinary = different.Resume();
+                var equal = matching.Resume();
+                Assert.Equal(ordinary.Work, equal.Work);
+                Assert.Equal(8 * ordinary.Work.BackReferences,
+                    ordinary.IntrinsicMasterCycles - equal.IntrinsicMasterCycles);
+                calls++;
+                references += ordinary.Work.BackReferences;
+            }
+            Assert.True(matching.Completed);
+            Assert.Equal((inputBytes, polls, copies), (different.ConsumedBytes, calls, references));
+            Assert.Equal(ordinaryWork, different.IntrinsicMasterCycles);
+            Assert.Equal(ordinaryWork - 8 * copies, matching.IntrinsicMasterCycles);
+        }
+    }
+
+    [SourceRomFact]
     public void StartupListsRetireWithoutFeedingObservedBusyFlags()
     {
         byte[] image = BootstrapGraphicsSource.ReadImage();

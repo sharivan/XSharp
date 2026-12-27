@@ -46,9 +46,16 @@ vertical step of `-$0513` with ordinary gravity. Releasing it produces
 player keeps both fractional coordinates through the last mirror. On a
 forced exit, the player starts from the vehicle’s last completed move.
 
-The [terrain probes](native-code/x2/x2-terrain-slopes.md) include the right
-endpoint at +17 for the open body and +15 while occupied. In stage 8 this
-puts the last supported X at 815 and 817 respectively on the shelf starting
+The [terrain probes](native-code/x2/x2-terrain-slopes.md) try the center,
+left foot and right foot in order at `$08:CE12/CE2F/CE46`. Only the center
+accepts a ramp. The open shape uses offsets ±17 and the seated shape uses
+±15. A single 16-pixel block can fit between the open probes. It cannot
+support boarding or stop a fall there. The synthetic cases in
+[X2RabbitFloorProbeTests](../../XSharp.Tests/X2RabbitFloorProbeTests.cs)
+check those gaps, the adjacent pixels and the independent solid-sprite mask.
+
+In stage 8 the inclusive right endpoint puts the last supported X at
+815 and 817 respectively on the shelf starting
 at 832. Leaving the shelf clears support before the next action decides to
 fall. During free fall the adjacent flat floor becomes a contact only after
 a correcting sweep. The stage 6 hover and stage 8 wall samples also separate

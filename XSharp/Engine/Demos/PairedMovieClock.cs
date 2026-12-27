@@ -61,7 +61,7 @@ internal sealed class PairedMovieClock
             if (i < count && tasks == 0 && previous[0x9D9] == 2)
             {
                 bool validPending = previous[0x9CE] == 255 || game == OriginalGame.X2 && previous[0x9CE] == 0;
-                if (!validPending ||
+                if (!validPending || game == OriginalGame.X3 && !X3RetainsScrollWork(previous, current) ||
                     !previous.AsSpan(0x9CB, 3).SequenceEqual(current.AsSpan(0x9CB, 3)) ||
                     !previous.AsSpan(0x9D0, 0x1E62 - 0x9D0).SequenceEqual(current.AsSpan(0x9D0, 0x1E62 - 0x9D0)))
                     throw new InvalidDataException($"Incomplete {game} gameplay update at input {i} (sample {i + 1}).");
@@ -73,6 +73,22 @@ internal sealed class PairedMovieClock
         if (capture.ReadByte() != -1)
             throw new InvalidDataException("Unexpected samples after the last movie input.");
         return clock;
+    }
+
+    private static bool X3RetainsScrollWork(ReadOnlySpan<byte> previous, ReadOnlySpan<byte> current)
+    {
+        // $00:BC9E/$BCD5 use both current and preceding scrolls when
+        // building map transfers. The main comparison ends at foreground Y.
+        if (!previous.Slice(0x1E7A, 4).SequenceEqual(current.Slice(0x1E7A, 4)) ||
+            !previous.Slice(0x1E9C, 6).SequenceEqual(current.Slice(0x1E9C, 6)) ||
+            !previous.Slice(0x1EBA, 4).SequenceEqual(current.Slice(0x1EBA, 4)))
+            return false;
+
+        // On an observed repeat with $09CE pending, $08:8303 bypasses the
+        // ordinary transfer service that would drain $A6. Display path 4
+        // bypasses this gate. A pending flag alone never schedules a hold.
+        return previous[0x9D5] != 0 || previous[0x9D1] is not (0 or 2) ||
+            previous.Slice(0xA6, 2).SequenceEqual(current.Slice(0xA6, 2));
     }
 
     // X2 $08:85A1..85C2 skips JOY1 while the game owns the pad. During

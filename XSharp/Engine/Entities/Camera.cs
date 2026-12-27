@@ -614,6 +614,58 @@ public class Camera : Entity
         x1RegionBottom = (previous, requested);
     }
 
+    // Only a fixed-height room already at its right edge supplies
+    // the stationary incoming pair used by this horizontal handoff.
+    internal bool CanBeginX1DoorScroll
+    {
+        get
+        {
+            var bounds = Engine.CameraConstraintsBox;
+            return Width == 256 && Height == 224 && NoConstraints && !Engine.NoCameraConstraints &&
+                FocusOn == null && FocusBounds == null && bounds.Right == Left + Width &&
+                bounds.Left <= Left && bounds.Top == Top && bounds.Height == Height;
+        }
+    }
+
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool X1DoorScrollActive { get; private set; }
+
+    internal void BeginX1DoorScroll(Player player)
+    {
+        // The item writes a new request before the camera consumes the
+        // incoming pair. The door suspended FocusOn when opening began.
+        var incoming = Engine.CameraConstraintsBox;
+        followLeft = incoming.Left.Floor();
+        followRight = incoming.Right.Floor() - 256;
+        requestedTop = followTop = incoming.Top;
+        requestedBottom = followBottom = incoming.Bottom;
+        previousFocusX = player.Origin.X.Floor();
+        X1DoorScrollActive = true;
+    }
+
+    private void FollowX1Door(Player player, int min)
+    {
+        // Rev 1 $80:DE42 saves the previous scroll before following X.
+        // Limit the tentative focus step first, then clamp to the pair
+        // from the preceding camera visit. Vertical motion stays locked.
+        DoMoving();
+        int left = Left.Floor();
+        int target = System.Math.Clamp(player.Origin.X.Floor() - 128, left - 8, left + 8);
+        left = System.Math.Max(min, System.Math.Min(followRight, target));
+        SetOrigin(left + 128, Origin.Y, false);
+        int x = ClipPlayerIntegerX(player, min, followRight);
+
+        // $80:E1B5/$80:E1F5 publish both limits for the next visit.
+        // The trailing edge advances by two. The leading edge can also
+        // include rightward movement until the focus band releases it.
+        int destination = Engine.CameraConstraintsBox.Left.Floor();
+        followLeft = System.Math.Min(destination, left + 2);
+        if (followRight != destination)
+            followRight = x - left - 128 is >= -2 and <= 0 ? destination :
+                System.Math.Min(destination, left + 2 + System.Math.Max(0, x - previousFocusX));
+        previousFocusX = x;
+    }
+
     private void FollowX1HorizontalBounds(Player player, Box? beforeRegion)
     {
         // Region contacts may run before scrolling. X1 reads their new
@@ -699,6 +751,17 @@ public class Camera : Entity
         var pulse = currentVerticalPulse;
         currentVerticalPulse = 0;
         x1RegionBottom = null;
+
+        if (X1DoorScrollActive)
+        {
+            if (NoConstraints && FocusOn == null && followLeft is int minimum &&
+                Engine.Player is { CrossingBossDoor: true } crossing)
+            {
+                FollowX1Door(crossing, minimum);
+                return;
+            }
+            X1DoorScrollActive = false;
+        }
 
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
             || NoConstraints || Engine.NoCameraConstraints || FocusBounds != null)
