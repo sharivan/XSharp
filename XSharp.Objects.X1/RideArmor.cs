@@ -86,7 +86,15 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         base.OnPostSpawn();
         Origin = origin;
         Direction = facing;
+        if (WaitingForOpenPose)
+            CurrentAnimation = null;
     }
+
+    // The placement event and fixed-slot setup precede $83:8129. That
+    // first empty dispatch selects pose 9 and returns before $83:813F.
+    private bool WaitingForOpenPose =>
+        NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter <= 2;
+
     bool ILiftVehicle.AcceptsLiftContact => !Control.Overheating && !Control.Destroyed;
 
     void ILiftVehicle.OnLiftContact(VerticalLift source)
@@ -181,7 +189,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
 
     private void CheckBoarding(Player player)
     {
-        if (Rider != null || Control.State != RideArmorState.Empty || !Landed || !player.Alive)
+        if (Rider != null || Control.State != RideArmorState.Empty || WaitingForOpenPose || !Landed || !player.Alive)
             return;
 
         // $83:8152 runs before the player. $84:9C0E compares integer centers
@@ -214,9 +222,10 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
                 return;
             }
         }
-        // Event handoff and fixed-slot initialization precede the first floor probe.
-        if (NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter == 2)
+        if (WaitingForOpenPose)
         {
+            if (FrameCounter < 2)
+                return;
             var terrain = WorldCollider;
             var before = terrain.Box.Origin;
             if (terrain.AdjustOnTheFloor())
