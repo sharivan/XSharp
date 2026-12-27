@@ -1,5 +1,6 @@
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -48,6 +49,19 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     }
 
     private X3ArmOrbControl control = new();
+    // The readers persist the circular page. This pass-local signal never
+    // changes the established shot snapshot layout.
+    [XSharp.Serialization.NotSerializable]
+    private long historyFrame = -1;
+    [XSharp.Serialization.NotSerializable]
+    private X3ArmOrbWrite historyWrite;
+
+    internal void UpdateHistory(X3ArmOrbHistory page)
+    {
+        if (historyFrame == SimulationFrame)
+            page.Advance(historyFrame, historyWrite, control.Origin, control.OriginalState.RenderClass);
+    }
+
     private EntityReference<X3ArmOrbWeapon> coreReference;
     public Player PlayerOwner
     {
@@ -108,7 +122,11 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
             Engine.PlayNativeSound(OriginalGame.X3, 5, "Upgraded arm shot", GetType().FullName, channelIndex: 1);
         }
         else
+        {
             control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            historyFrame = -1;
+            X3ArmOrbTrail.Emit(this);
+        }
         Sync();
     }
     protected override void OnPostSpawn()
@@ -125,6 +143,11 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
             if (Variant == 0)
                 full = Engine.Entities.OfType<NativeX3Buster>().FirstOrDefault(shot => shot.Shooter == PlayerOwner && shot.Alive &&
                     !shot.MarkedToRemove && control.CanFuse(shot.OriginalState, shot.Origin, shot.Hitbox - shot.Origin));
+            else
+            {
+                historyFrame = SimulationFrame;
+                historyWrite = control.PendingHistoryWrite;
+            }
             control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Core?.control,
                 full?.OriginalState, full?.Origin ?? default, full == null ? default : full.Hitbox - full.Origin);
             if (control.ConsumedFullShot)

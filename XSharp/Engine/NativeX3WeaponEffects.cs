@@ -14,7 +14,7 @@ public abstract partial class BaseEngine
         CreateSmallPoolEffect<T>(point);
 
     // X2 $00:DA97 and X3 $02:D859 scan the same $1818..$1D17 range.
-    internal T CreateSmallPoolEffect<T>(Vector point) where T : SpriteEffect, new()
+    internal T CreateSmallPoolEffect<T>(Vector point) where T : Entity, new()
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return null;
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;

@@ -26,6 +26,7 @@ public sealed class X3ArmOrbControl
         get; private set;
     }
     public bool CanDamage => Alive && damageFlags == 0;
+    internal X3ArmOrbWrite PendingHistoryWrite => X3ArmOrbHistory.Classify(routine, state, visible);
     public bool EmittedCrossParts
     {
         get; private set;
