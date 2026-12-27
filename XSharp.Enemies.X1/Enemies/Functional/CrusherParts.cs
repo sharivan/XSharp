@@ -213,6 +213,10 @@ internal sealed class CrusherHead : Enemy, IX1HighwayController
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
             pool.WriteRetainedWord(Index, 26, unchecked((ushort)Motion.HeadHorizontal));
             pool.WriteRetainedWord(Index, 28, unchecked((ushort)Motion.HeadUpward));
+            // $82:85B4 first writes HP one dispatch after admission. A
+            // recycled child can still expose it before initializing itself.
+            if (Motion.HeadInitialized)
+                pool.WriteRetainedByte(Index, 0x27, Motion.HeadHealth);
             pool.Release(Index, Origin);
             Reserved = false;
         }

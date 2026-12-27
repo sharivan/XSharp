@@ -59,13 +59,14 @@ SELECTORS = {
         X1 + 'DodgeBlasterShot': 2, ENEMY + 'Flammingle.FlammingleShot': 3,
         ENEMY + 'AxeMax.AxeMaxTrunkBase': 8, ENEMY + 'AxeMax.AxeMaxTrunk': 8,
         X1 + 'CrusherHead': 9, X1 + 'RoadAttackerShot': 0x0A, ENEMY + 'BombBeen.BombBeenBomb': 0x0B,
+        BOSS + 'BeeBladerShot': 0x0D,
         X1 + 'IntroStunShot': 0x16, X1 + 'RayTrapLaser': 0x1C, ENEMY + 'RayBit.RayBitShot': 0x22,
         ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'TurnCannon.TurnCannonShot': 0x27
     },
     'item': {
         ITEM + 'BigAmmoRecover': 1, ITEM + 'SmallAmmoRecover': 1,
         ITEM + 'BigHealthRecover': 2, ITEM + 'SmallHealthRecover': 2,
-        X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
+        BOSS + 'BeeBladerDeck': 8, X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
     },
     'effect': {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
@@ -90,6 +91,12 @@ def dispatch(pool, actor):
     if pool == 'effect' and name == FLASH:
         kick = details.get('wallKick')
         return (0x10 if kick else 0x0B) if type(kick) is bool else None
+    if pool == 'effect' and name == X1 + 'HighwayCollapseEffect':
+        debris = details.get('debris')
+        return (0x23 if debris else 0x22) if type(debris) is bool else None
+    if pool == 'effect' and name == BOSS + 'HighwayImpactDebris':
+        kind = details.get('kind')
+        return kind if type(kind) is int and kind in (0x24, 0x25) else None
     if pool == 'event' and name == LINE:
         code = details.get('dispatch')
         return code if type(code) is int and 0x15 <= code <= 0x1A else None
@@ -389,6 +396,19 @@ def explosion_age(slot):
 def effect_fields(actor, slot, details, fields):
     code = slot[10]
     name = actor['type']
+    if code in (0x22, 0x23, 0x24, 0x25):
+        # $82:F618 leaves stationary impacts' prior speeds intact. The
+        # moving pieces also advance on hidden dispatches.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        clock(fields, slot, details)
+        for field, offset in (('attributes', 17), ('sheet', 22), ('gravity', 30)):
+            fields[field] = slot[offset], details.get(field)
+        if code in (0x22, 0x23):
+            fields['palette'] = slot[24], details.get('palette')
+        else:
+            fields['animationFrame'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        return
     if code == 0x21:
         fields['visible'] = bool(slot[14]), actor.get('visible')
         fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
@@ -495,6 +515,27 @@ def measurements(pool, actor, slot):
                 fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         return fields
     fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot)}
+    if (pool == 'item' and code == 8) or (pool == 'child' and code == 0x0D):
+        # The ship reserves the deck without touching its coordinates. A
+        # child gets integer muzzle coordinates. Both retain HP and speed
+        # until the next dispatch, with submission disabled in the meantime.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        missile = False
+        if pool == 'child':
+            missile = details.get('missile')
+            parameter = (0x0D if missile else 0) if type(missile) is bool else None
+            fields['parameter'] = slot[11], parameter
+            if slot[11] != parameter:
+                return fields
+        if not missile:
+            fields['phase'] = slot[1], details.get('phase')
+            fields['velocity'] = velocity(actor, slot)
+        if slot[1] and not actor['state']['spawning']:
+            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+            if pool == 'item':
+                fields['gravity'] = slot[30], details.get('gravity')
+        return fields
     if pool == 'enemy' and code == 0x0B and slot[1]:
         # run_x1_penguin_begin_replay.verify_axemax_clocks: the pile stays
         # at the old root while its lumberjack owns the active body record.
@@ -503,6 +544,9 @@ def measurements(pool, actor, slot):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
     if pool == 'effect' and code == 0x21:
         fields['horizontalVelocity'] = horizontal(actor, slot)
+    if pool == 'effect' and code in (0x22, 0x23, 0x24, 0x25):
+        fields['phase'] = slot[1], details.get('phase')
+        fields['parameter'] = slot[11], details.get('variant')
     if pool == 'effect':
         # Some effects share dispatchers but use incompatible scratch layouts.
         expected = {EFFECT + 'X1SmallExplosionEffect': 5, EFFECT + 'X1LemonImpact': 1,

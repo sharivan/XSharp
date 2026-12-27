@@ -7,6 +7,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies.BombBeen;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
@@ -233,6 +234,24 @@ public abstract partial class BaseEngine
             return false;
         }
 
+        SuspendX1Music(caller, command, cost);
+        return true;
+    }
+
+    // Rev 1 $80:87A2 saves $81:B61C on the last HP visit.
+    // Six interrupts retain this particular caller. The return finishes
+    // its actor pass without another skipped stage dispatch.
+    private static readonly X1TransferBudget PenguinBattleTransfer = new(6, 6);
+
+    internal void RequestX1PenguinBattleMusic(ChillPenguin caller)
+    {
+        if (caller != null && caller == activeTransferClient && pendingMusic == null &&
+            caller.CanTransferBattleCue)
+            SuspendX1Music(caller, ChillPenguin.BattleCue, PenguinBattleTransfer);
+    }
+
+    private void SuspendX1Music(Entity caller, byte command, X1TransferBudget cost)
+    {
         NativeMusicRequested?.Invoke(OriginalGame.X1, command);
         pendingMusic = new()
         {
@@ -241,7 +260,6 @@ public abstract partial class BaseEngine
             Completed = earlyPostThinkEntities.Select(e => e.Index).ToArray(), PlayerHeld = holdPlayerForCurrentUpdate
         };
         missedDispatches += cost.HeldTicks - cost.UploadTicks;
-        return true;
     }
 
     /// <summary>A completed decoder task can overrun the last scheduler poll.</summary>
@@ -315,8 +333,11 @@ public abstract partial class BaseEngine
         foreach (int index in call.Completed)
             earlyPostThinkEntities.Add(Entities[index]);
         holdPlayerForCurrentUpdate = call.PlayerHeld;
-        PlayPreparedNativeMusic(OriginalGame.X1, call.Command);
         var owner = Entities[call.Owner];
+        // Penguin starts the already precached boss track through its own
+        // callback, preserving the host's existing loop and asset choice.
+        if (owner is not ChillPenguin || call.Command != ChillPenguin.BattleCue)
+            PlayPreparedNativeMusic(OriginalGame.X1, call.Command);
         if (owner is IX1MusicTransferClient client && owner.Alive && !owner.MarkedToRemove)
         {
             try
@@ -363,7 +384,8 @@ public abstract partial class BaseEngine
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
         {
-            var cost = X1TransferBudget.ForIntroMusic(call.Command);
+            var cost = call.Command == ChillPenguin.BattleCue && Boss is ChillPenguin && Boss.Index == call.Owner
+                ? PenguinBattleTransfer : X1TransferBudget.ForIntroMusic(call.Command);
             bool Missing(int i) => (uint)i >= Entities.Items.Count || Entities[i] == null;
             if (call.Remaining < 1 || call.Remaining > cost.UploadTicks ||
                 state.MissedDispatches != cost.HeldTicks - cost.UploadTicks ||

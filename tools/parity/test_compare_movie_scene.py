@@ -147,6 +147,40 @@ class SceneComparisonTests(unittest.TestCase):
                              'motionCameraHealthRng', 'controllerFamily', 'image', 'imageTimer'):
                     self.assertEqual(result['metrics'][name]['equal'], 3, name)
 
+    def test_entity_census_includes_hidden_and_dormant_actors_but_only_links_live_or_pending(self):
+        for game, slot in (('x1', 0xE68), ('x2', 0xD18), ('x3', 0xD58)):
+            with self.subTest(game=game):
+                self.fixture(game)
+                for frame, row in enumerate(self.rows):
+                    self.samples[frame * scene.SIZE + slot] = 1
+                    actors = row['entities']
+                    if frame == 2:
+                        actors.clear()
+                        continue
+                    hidden = actors['entity:2:1']
+                    hidden['slot'] = slot
+                    actors['entity:5:1'] = dict(hidden, visible=True, slot=slot + 64, position=[1, 0])
+                    actors['entity:6:1'] = dict(hidden, state=dict(alive=False, spawning=False))
+                self.samples[slot + 64] = 1
+                self.rows[1]['entities']['entity:4:1']['slot'] = slot
+                self.write()
+                totals = dict(actors=8, logical=2, hiddenSprites=4, pending=2)
+                self.assertEqual(self.compare()['observations'], dict(
+                    totals, occupiedEnemySlots=4, linkedPositionsEqual=1, linkedPositionsDifferent=1,
+                    noUniqueManagedLink=2, linksToEmptySlots=1))
+                managed = scene.compare(self.movie, self.trace, None, [], self.root)
+                self.assertEqual(managed['observations'], totals)
+
+    def test_census_preserves_zero_counts_and_the_empty_inventory(self):
+        for row in self.rows:
+            row['entities'].clear()
+        self.write()
+        self.assertEqual(self.compare()['observations'], {})
+        self.rows[1]['entities']['entity:5:1'] = dict(
+            type='Visible', slot=0, position=[1, 0], visible=True, state=dict(spawning=False, alive=True))
+        self.write()
+        self.assertEqual(self.compare()['observations'], dict(actors=1, logical=0, hiddenSprites=0, pending=0))
+
     def test_observer_receives_validated_rows_only_and_never_replaces_final_checks(self):
         seen = []
 

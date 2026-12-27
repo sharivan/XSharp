@@ -10,10 +10,14 @@ public partial class Player
 {
     // X1 $84:9242 and X2 $08:D26A resolve the integer foot sample
     // before the fall controller reads the saved floor bit next update.
-    // X2 only defers a falling contact. Walking across a slope beside
-    // water must still have immediate support on the first step.
+    // X2 can also touch down on the last update of a slide kick.
+    // A walking step still needs immediate support.
     private bool DeferSlopeContact => Physics.UseOriginalSlopeContact &&
-        (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Falling);
+        (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Falling ||
+         X2SlideKickFloorProbe);
+
+    private bool X2SlideKickFloorProbe => Physics is MegaManX2PhysicsProfile &&
+        wallKickFromSlide && GoingUp && !WallJumping && Velocity.Y > 0;
 
     // A side probe can report a block even when the center is already on the slope.
     // With no requested motion, floor snapping would pull the player up to the neighboring tile.
@@ -42,6 +46,12 @@ public partial class Player
 
         if (TrySampleSlope(collider, dx, out var material, out var correction))
         {
+            // A diagonal sweep against a wall can shorten both axes. X2
+            // resolves X first, then writes only integer Y ($08:D2AC).
+            // The final center probe must keep the incoming Y fraction.
+            if (dx == 0 && Physics is MegaManX2PhysicsProfile && resolvedWallContact != Direction.NONE)
+                correction += FixedSingle.FromRawValue((int)RequestedPhysicsOrigin.Y.RawFracPart) -
+                    FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
             motion = (dx, correction);
             return true;
         }
@@ -92,14 +102,34 @@ public partial class Player
             Origin += (0, correction);
     }
 
-    private bool TrySampleSlope(SpriteCollider collider, FixedSingle dx, out CollisionData material, out FixedSingle correction)
+    private void ResolveX2WallKickSlopeSupport()
+    {
+        if (!X2SlideKickFloorProbe || !UsesOriginalFloorTiming || !CheckCollisionWithWorld ||
+            Static || NoClip || WasLanded || Physics.WallSlideFloorSnapDistance == 0 ||
+            HasSolidContact(Direction.DOWN) || CheckCollisionWithSolidSprites && SpriteCollider.Landed)
+            return;
+
+        // $08:BA57 clears +$2F and $08:9B7A returns to jump without setting
+        // it. On the first downward step $08:CDE4 still adds six pixels.
+        // The sample is one-based and must exceed the height ($08:D27B).
+        // The collider bottom already points one pixel past the native foot.
+        int reach = Physics.WallSlideFloorSnapDistance - 1;
+        if (TrySampleSlope(WorldCollider, 0, out _, out var correction, reach) && correction >= 0)
+        {
+            Origin += (0, correction);
+            WasLanded = true;
+        }
+    }
+
+    private bool TrySampleSlope(SpriteCollider collider, FixedSingle dx, out CollisionData material,
+        out FixedSingle correction, int? probeReach = null)
     {
         material = CollisionData.NONE;
         correction = 0;
         // $84:9242..92AB marks only the center probe for slope contact. The
         // side probes may support blocks, but must not lift X onto a slope.
         // Grounded probing extends by four pixels (six in the native water mode).
-        int reach = collider.Underwater ? 6 : 4;
+        int reach = probeReach ?? (collider.Underwater ? 6 : 4);
         var point = new Vector((collider.Box.Origin.X + dx).Floor(), collider.Box.Bottom.Floor() + reach);
         var map = Engine.World.ForegroundLayout.GetMapFrom(point);
         if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)

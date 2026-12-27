@@ -187,7 +187,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     protected Box FocusRegion => new(control.LeftTarget, control.TopTarget,
         control.RightTarget - control.LeftTarget, control.BottomTarget - control.TopTarget);
 
-    protected abstract void ConfigureFocus();
+    protected virtual void ConfigureFocus() => Engine.Camera.NativeFocusScreenBounds = FocusRegion;
 
     // The door scroll advances while normal camera follow is suspended.
     // Once it reaches the requested edge, the old room must no longer clamp
@@ -244,8 +244,6 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 /// <summary>X3 camera limits belong to the stage, independently of the equipped player profile.</summary>
 public sealed class X3CameraBoundsController : NativeCameraBoundsController
 {
-    protected override void ConfigureFocus() => Engine.Camera.NativeFocusScreenBounds = FocusRegion;
-
     // $03:E297 may write a stale far edge behind the current minimum.
     protected override void NormalizeFarEdges(FixedSingle left, FixedSingle top, ref FixedSingle right, ref FixedSingle bottom)
     {

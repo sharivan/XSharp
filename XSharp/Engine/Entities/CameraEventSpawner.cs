@@ -239,6 +239,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
+            else if (entity is X2SinkingPlatform sinking)
+            {
+                if (!sinking.TryReserve(position)) continue;
+            }
             else if (entity is X2VerticalDoor door)
             {
                 if (!door.TryReserve(position)) continue;

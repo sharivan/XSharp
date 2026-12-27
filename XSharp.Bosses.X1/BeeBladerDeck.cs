@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -9,8 +10,14 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X1;
 
 // $82:E5DA. The segment and the wreck have distinct terminal velocity rules.
-internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayController
+internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayController, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        phase = Spawning ? 0 : prepared && FrameCounter >= 2 ? 4 : 2,
+        gravity
+    };
+
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
     {
         if (prepared && FrameCounter >= 2)
@@ -20,6 +27,7 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
     internal static readonly EnemyDefinition Data = new(typeof(BeeBladerDeck),
         new(EnemyMotion.Stationary, Damage: 0), nativeAnimation: true);
     private EntityReference<BeeBlader> owner;
+    private Vector? pendingCenter;
     private int speed, gravity;
     private bool prepared;
 
@@ -29,6 +37,7 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
     internal void Launch(BeeBlader ship, Vector center)
     {
         owner = Engine.Entities.GetReferenceTo(ship);
+        pendingCenter = null;
         Origin = center;
         Spawn();
         Visible = false;
@@ -36,7 +45,17 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
         {
             var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16);
             if (slots.TryReserveUntilDeath(this, out var slot))
-                Origin = slot.ApplyFractions(center);
+            {
+                // The ship reserves only the selector and parameter. Until
+                // $82:E5E1, +04..09, both speed words and +27 are untouched.
+                var pool = slots.Pool;
+                pendingCenter = slot.ApplyFractions(center);
+                Origin = slot.ApplyFractions((unchecked((short)pool.ReadRetainedWord(Index, 5)),
+                    unchecked((short)pool.ReadRetainedWord(Index, 8))));
+                Velocity = new(FixedSingle.FromSubpixels(unchecked((short)pool.ReadRetainedWord(Index, 0x1A))),
+                    FixedSingle.FromSubpixels(-unchecked((short)pool.ReadRetainedWord(Index, 0x1C))));
+                InitializeHealth(pool.ReadRetainedByte(Index, 0x27) & 127);
+            }
         }
     }
 
@@ -50,6 +69,13 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
 
     protected override void OnSpawn()
     {
+        if (pendingCenter is { } center)
+        {
+            Origin = center;
+            pendingCenter = null;
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16).Pool;
+            pool.WriteRetainedByte(Index, 0x27, 1);
+        }
         base.OnSpawn();
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Animating = false;

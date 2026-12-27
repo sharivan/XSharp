@@ -402,6 +402,10 @@ namespace XSharp.Engine
                         {
                             X2VerticalDoorImport.Restore(this, ram, SpawnImportedActor);
                             restored.Add(typeof(X2VerticalDoor));
+                            // A vacant record means the marker must re-enter a
+                            // new camera band, even when it is already in view.
+                            X2SinkingPlatformImport.Restore(this, ram, SpawnImportedActor);
+                            restored.Add(typeof(X2SinkingPlatform));
                         }
                     }
                 }

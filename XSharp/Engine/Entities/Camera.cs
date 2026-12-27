@@ -489,7 +489,9 @@ public class Camera : Entity
     internal bool UsesX2HorizontalClip(Player player) =>
         Engine.CurrentGame == Content.OriginalGame.X2 && Width == 256 && FocusOn == player &&
         player is { Physics: MegaManX2PhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
-        !NoConstraints && !Engine.NoCameraConstraints && FocusBounds == null;
+        // A native follow region still clips X after the weapon pass.
+        // Only a different, caller-supplied focus replaces that policy.
+        !NoConstraints && !Engine.NoCameraConstraints && FocusBounds == NativeFocusScreenBounds;
 
     internal bool UsesX1HorizontalFollow(Player player) =>
         Engine.CurrentGame == Content.OriginalGame.X1 && Width == 256 && FocusOn == player &&

@@ -23,8 +23,18 @@ class IntroRoadVisibilityTests(unittest.TestCase):
 
     def test_pending_deck_keeps_stale_position_and_hidden_flag(self):
         deck = self.actor(0x1628, 8, 0)
-        deck.update(x=0, y=0)
+        self.frame[0x1628 + 28:0x1628 + 30] = bytes.fromhex('00 fb')
+        deck['sprite']['vy'] = -1280 << 8
         self.assertEqual((1, 0, True), audit_road_draws([deck], self.frame, 8))
+        for obj, field in [(deck, 'x'), (deck, 'y'), (deck['sprite'], 'hp'),
+                           (deck['sprite'], 'vx'), (deck['sprite'], 'vy')]:
+            with self.subTest(field=field):
+                obj[field] += 1
+                self.assertFalse(audit_road_draws([deck], self.frame, 8)[2])
+                obj[field] -= 1
+        deck['Spawning'] = False
+        self.assertFalse(audit_road_draws([deck], self.frame, 8)[2])
+        deck['Spawning'] = True
         deck['sprite']['Visible'] = True
         self.assertEqual((1, 0, False), audit_road_draws([deck], self.frame, 8))
         deck['MarkedToRemove'] = True

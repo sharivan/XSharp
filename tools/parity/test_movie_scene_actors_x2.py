@@ -58,6 +58,35 @@ class X2ActorsTests(unittest.TestCase):
         audit.observe(0, {'particle': particle}, memory)
         self.assertEqual(audit.report()['pools']['pool0B48']['unlinked'], 1)
 
+    def test_sinking_platform_compares_the_real_timer_request_and_stored_velocity(self):
+        slot = self.slot(0x12, length=48)
+        slot[7] = 40
+        slot[14], slot[47] = 0x81, 143
+        struct.pack_into('<H', slot, 8, 448)
+        actor = entity('XSharp.Engine.Entities.Objects.X2SinkingPlatform',
+                       phase='Waiting', periodicTicks=143, drawRequested=True, velocity=[0, 0])
+        actor.update(position=[0, (448 * 256 + 40) << 8], velocity=None)
+        result = self.compare('stage', 0x1518, slot, actor)
+        self.assertEqual(result['matched'], 1)
+        self.assertEqual(set(result['metrics']),
+                         {'position', 'phase', 'periodicTicks', 'drawRequested', 'velocity'})
+        self.assertTrue(all(field['equal'] == 1 for field in result['metrics'].values()))
+        actor['position'][1] += 1
+        slot[2], slot[14], slot[47] = 2, 0, 142
+        struct.pack_into('<h', slot, 28, -55)
+        result = self.compare('stage', 0x1518, slot, actor)
+        self.assertTrue(all(field['different'] == 1 for field in result['metrics'].values()))
+        slot[1] = slot[2] = 0
+        actor['position'][1] -= 1
+        actor['state'].update(alive=False, spawning=True)
+        actor['nativeActor'].update(phase='Pending', velocity=[0, 55 << 8], drawRequested=False)
+        pending = self.compare('stage', 0x1518, slot, actor)
+        self.assertEqual(pending['matchedPending'], 1)
+        self.assertNotIn('periodicTicks', pending['metrics'])
+        self.assertTrue(all(field['equal'] == 1 for field in pending['metrics'].values()))
+        slot[10] = 2
+        self.assertEqual(self.compare('stage', 0x1518, slot, actor)['selectorMismatch'], 1)
+
     def test_vertical_door_checks_real_owner_phase_parameter_and_subpixels(self):
         slot = self.slot(7, routine=0, length=48)
         slot[11] = 0x87

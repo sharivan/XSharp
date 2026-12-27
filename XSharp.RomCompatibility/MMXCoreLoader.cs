@@ -334,6 +334,10 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                 }
                                 break;
 
+                            case 0x12 when Type == 1 && Level == 4 && info.eventSubId == 0:
+                                X2SinkingPlatform.PlaceNative(Engine, (info.xpos, info.ypos));
+                                break;
+
                             case 0x0B:
                                 Engine.AddHeartTank((info.xpos, info.ypos));
                                 break;

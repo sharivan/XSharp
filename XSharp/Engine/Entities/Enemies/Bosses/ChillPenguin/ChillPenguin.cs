@@ -20,7 +20,7 @@ public enum ChillPenguinState
     DYING = 9
 }
 
-public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
+public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransferClient
 {
     #region StaticFields
     public static readonly bool DONT_ATTACK = false;
@@ -462,7 +462,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
         PaletteName = "ChillPenguinPalette";
         introLandingTicks = -1;
-        battlePending = false;
+        battlePending = battleMusicStarted = false;
         hanging = false;
         snowing = false;
         snowingFrameCounter = 0;
@@ -999,12 +999,38 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private int introLandingTicks;
     private bool battlePending;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool battleMusicStarted;
+    internal const byte BattleCue = 0x1E;
 
-    // X1 changes the boss controller on the update after the final HP tick.
+    // $81:B61C (Rev 1): $1E interrupts the final HP visit. The return
+    // completes this visit. Only the next dispatch releases the player.
     protected override void OnHealthFilled()
     {
         SetCurrentAnimationByName("Idle", 0);
         battlePending = true;
+        Engine.RequestX1PenguinBattleMusic(this);
+    }
+
+    internal bool CanTransferBattleCue =>
+        Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentLevel == 8 &&
+        Engine.Boss == this && Engine.BossIntroducing && Alive && !MarkedToRemove &&
+        State == ChillPenguinState.INTRODUCING && battlePending && !battleMusicStarted &&
+        !HealthFilling && Health == BOSS_HP;
+
+    bool IX1MusicTransferClient.CanResumeMusicTransfer(byte command) =>
+        command == BattleCue && CanTransferBattleCue;
+
+    void IX1MusicTransferClient.OnMusicTransferred(byte command)
+    {
+        OnPlayBossBattleOST();
+        battleMusicStarted = true;
+    }
+
+    protected override void OnPlayBossBattleOST()
+    {
+        if (!battleMusicStarted)
+            base.OnPlayBossBattleOST();
     }
 
     // The X1 actor pass runs after player projectiles complete movement.
@@ -1103,6 +1129,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     protected override void OnStartBattle()
     {
         base.OnStartBattle();
+        battleMusicStarted = false;
 
         State = ChillPenguinState.IDLE;
     }

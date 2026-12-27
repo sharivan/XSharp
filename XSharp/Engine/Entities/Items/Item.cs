@@ -131,6 +131,10 @@ public abstract partial class Item : Sprite
         // update still integrates once with the wider grounded floor probe.
         bool settling = DurationFrameCounter == 1;
         bool grounded = DurationFrameCounter > 1;
+        // $81:DF84 / $82:E41F initialize the blink byte one visit
+        // after first support, before the settling integration.
+        if (settling && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1)
+            OwnedX1PickupPool()?.WriteRetainedByte(Index, 0x27, 0);
         bool rising = Velocity.Y < 0;
         if (!grounded)
         {
@@ -163,6 +167,13 @@ public abstract partial class Item : Sprite
                 OnLanded();
             // $81:DFD0 probes the floor without integrating the stored
             // vertical speed. It clears that register only on support loss.
+            int remainingBeforeTick = DurationFrames - (DurationFrameCounter - 2);
+            // $81:DFF1 / $82:E498 decrement a full wrapping byte before
+            // expiration, even on the last invisible update.
+            if (grounded && !SpawnOnNear && DurationFrames > 0 && remainingBeforeTick < ITEM_BLINKING_FRAMES &&
+                Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
+                OwnedX1PickupPool() is { } pool)
+                pool.WriteRetainedByte(Index, 0x27, unchecked((byte)(pool.ReadRetainedByte(Index, 0x27) - 1)));
             DurationFrameCounter++;
             if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames)
             {
@@ -175,7 +186,6 @@ public abstract partial class Item : Sprite
             // $81:DFE4 tests the timer before decrement. The settling
             // update sets the timer, then the first hidden tick is 59 -> 58.
             // Reassigning Blinking every tick would reset Sprite's blink counter.
-            int remainingBeforeTick = DurationFrames - (DurationFrameCounter - 2) + 1;
             if (!Blinking && grounded && DurationFrames > 0 && remainingBeforeTick < ITEM_BLINKING_FRAMES)
                 Blinking = true;
         }
@@ -205,10 +215,23 @@ public abstract partial class Item : Sprite
 
     protected X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported, byte halfWidth, byte halfHeight, byte flags)
     {
+        var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
+            (UseX1RecoveryMotion || this is HeartTank { NativeTiming: true }) ? OwnedX1PickupPool() : null;
         var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
             (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
             new(0, 0, halfWidth, halfHeight, flags),
-            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
+            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0),
+            previousSide: pool?.ReadRetainedByte(Index, 0x2D) ?? 0);
+        if (pool != null)
+        {
+            // $84:90BC reads signed offsets. The last sample can be above,
+            // below or beside the actor. A skipped side probe preserves +$2D.
+            pool.WriteRetainedWord(Index, 0x29, unchecked((ushort)((byte)terrain.ProbeOffsetX | (byte)terrain.ProbeOffsetY << 8)));
+            pool.WriteRetainedByte(Index, 0x2B, terrain.Contact);
+            pool.WriteRetainedByte(Index, 0x2D, terrain.Side);
+            pool.WriteRetainedByte(Index, 0x2E, terrain.Below);
+            pool.WriteRetainedByte(Index, 0x2F, terrain.Airborne);
+        }
         Origin = terrain.Origin;
         return terrain;
     }
@@ -378,6 +401,16 @@ public abstract partial class Item : Sprite
                 return;
             }
             Collected = true;
+            // $81:E032..E051. A living player with no selected weapon or
+            // a full selection enters the immediate scan. A timed refill
+            // has its own remaining-credit writer and is excluded here.
+            if (UseX1RecoveryMotion && this is (SmallAmmoRecover or BigAmmoRecover) &&
+                Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 && player.Health > 0)
+            {
+                var weapon = Engine.SelectedSpecialWeapon;
+                if (weapon == null || weapon.AcceptEnergyDrops && Engine.GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
+                    OwnedX1PickupPool()?.WriteRetainedByte(Index, 0x27, this is SmallAmmoRecover ? (byte)2 : (byte)8);
+            }
             OnCollecting(player);
             if (RemoveAfterCollection)
             {

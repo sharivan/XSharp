@@ -50,6 +50,30 @@ Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.
 
+### Battle cue at the last HP increment
+
+On USA Rev 1 the retained low-WRAM stack at $0126 contains
+`AC 87 68 0E 31 1C B6 81` at 540 through 545. The saved direct page
+is the boss ($0E68), the [music loader](../x1-intro/music-clock.md)
+has saved $87AC and its caller has saved $81:B61C. At entry $0125
+holds command $1E. The saved interrupt PCs are $80:872E and $80:8736
+at 541 and 542, with X falling from 1160 to 561. At 544 and 545 the
+PCs are $80:8739 and $80:8736, with X falling from 1046 to 447. Both
+intervals account for 599 bytes each.
+
+The interrupt spans six samples. The same actor pass returns at 546.
+Slot +$27 changes from $A0 to $20 and +$0E from $01 to $81 while
+$0B9C remains $39. The submission bit distinguishes an incomplete
+actor pass here. These WRAM samples cannot tell which sprite pixels
+were on the display during the transfer. At 547 the logic counter
+advances to $3A and the player leaves state $1E.
+
+`PenguinBattleTransfer` tests exercise the opt-in strict X1 stage 8
+scheduler from the final fill increment. They check the call owner,
+later actor, save cursor, one battle music start and input release.
+The six-interrupt cost is specific to this caller. The joined replay
+above still uses its recorded cadence.
+
 ## Attack selection and recoil
 
 X1 USA Rev 1 $81:B629 calls the current action through $81:B6F3 before

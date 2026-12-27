@@ -21,6 +21,7 @@ SHOT = ENTITIES + 'Enemies.AclandaProjectile'
 BIG_HEALTH = ENTITIES + 'Items.BigHealthRecover'
 SMALL_HEALTH = ENTITIES + 'Items.SmallHealthRecover'
 VERTICAL_DOOR = ENTITIES + 'Objects.X2VerticalDoor'
+SINKING_PLATFORM = ENTITIES + 'Objects.X2SinkingPlatform'
 DOOR_PHASES = {0: 'Pending', 2: 'Contact', 4: 'Opening', 6: 'Crossing', 8: 'Closing', 12: 'Inactive'}
 PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 TARGET = ENTITIES + 'Logical.ItemTracerTarget'
@@ -50,7 +51,7 @@ STATIC = {
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16,
               LIGHTNING: 0x2B},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4, WIND: 0x19},
-    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, VERTICAL_DOOR: 7},
+    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, VERTICAL_DOOR: 7, SINKING_PLATFORM: 0x12},
     'effect': {PALETTE: 0x33, TARGET: 0x3B, WEATHER: 0x19, OBSERVER: 0x21,
                'XSharp.Enemies.X2.X2EnemyExplosion': 2,
                GAMEPLAY+'NativeWallSlideDust': 0x10, GAMEPLAY+'NativeWallKickDust': 0x10,
@@ -205,6 +206,19 @@ def measurements(pool, actor, slot):
                       particleStage=(slot[22] - 0x6E, details.get('particleStage')),
                       particleImage=(slot[23] & 127, details.get('particleImage')),
                       facingRight=(bool(slot[17] & 64), details.get('facingRight')))
+        return fields
+    if pool == 'stage' and kind == SINKING_PLATFORM:
+        # $02:DF75. Pending speed words belong to the previous owner.
+        # The independent periodic countdown starts only on setup.
+        phase = {0: 'Pending', 4: 'Releasing'}.get(slot[1], 'Unknown')
+        if slot[1] == 2:
+            phase = {0: 'Waiting', 2: 'Holding', 4: 'Descending'}.get(slot[2], 'Unknown')
+        if slot[11]:
+            phase = 'UnreviewedParameter'
+        fields.update(phase=(phase, details.get('phase')), velocity=velocity(details, slot),
+                      drawRequested=(bool(slot[14] & 128), details.get('drawRequested')))
+        if slot[1] in (2, 4):
+            fields['periodicTicks'] = (slot[47], details.get('periodicTicks'))
         return fields
     if pool == 'stage' and kind == VERTICAL_DOOR:
         # $01:DFB6 stores the original integer X in +1A. The next word

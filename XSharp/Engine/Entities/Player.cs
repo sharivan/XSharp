@@ -961,6 +961,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
     [XSharp.Serialization.NotSerializable] private bool releasedAscentThisStep;
+    [XSharp.Serialization.NotSerializable] private bool x2FallInitializedThisStep;
 
     [XSharp.Serialization.NotSerializable]
     private bool completeDashMotion;
@@ -1819,6 +1820,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return baseHSpeed;
             return Physics.WalkingSpeed;
         }
+        // $08:BE9B uses +$2E even when a slope base, rather than a
+        // triangle, supports the player. $08:D71C uses the previous VX
+        // sign and $06:AF11 selects the half- or quarter-slope speed.
+        if (WalkingOnly && Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && WorldCollider.LandedOnBlock)
+        {
+            var surface = FootMaterial(resolveX2SlopeBase: true);
+            int sign = movementSign == 0 ? Direction.GetHorizontalSignal() : movementSign;
+            return surface switch
+            {
+                CollisionData.SLOPE_16_8 or CollisionData.SLOPE_8_0 when sign < 0 => Physics.SlopeWalkingSpeed2,
+                CollisionData.SLOPE_8_16 or CollisionData.SLOPE_0_8 when sign > 0 => Physics.SlopeWalkingSpeed2,
+                >= CollisionData.SLOPE_16_12 and <= CollisionData.SLOPE_4_0 when sign < 0 => Physics.SlopeWalkingSpeed1,
+                >= CollisionData.SLOPE_12_16 and <= CollisionData.SLOPE_0_4 when sign > 0 => Physics.SlopeWalkingSpeed1,
+                _ => Physics.WalkingSpeed
+            };
+        }
         if (Walking && LandedOnSlope && LandedSlope.HCathetusSign == Velocity.X.Signal)
         {
             RightTriangle slope = LandedSlope;
@@ -1939,6 +1956,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
         releasedAscentThisStep = false;
+        x2FallInitializedThisStep = false;
         bool originalLandingComplete = false;
         base.OnThink();
         if (!Engine.Paused && pendingX3ProjectileRecoil is Direction recoilDirection)
@@ -1999,7 +2017,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (X2WallKickFallRequest)
                 jumping = WallJumping = false;
             if (Falling)
+            {
                 Velocity = Velocity.XVector;
+                x2FallInitializedThisStep = Physics is MegaManX2PhysicsProfile;
+            }
             initializeFallAfterTransition = false;
         }
         if (!Engine.Paused && initializeWalkingAfterTransition)
@@ -2112,6 +2133,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 spark?.KillOnNextFrame();
                 dashSparkEffect = null;
             }
+            // $08:BEAE changes the live walk VX, leaving the $0178
+            // air-control word at +$5C intact for $08:994D..$08:BEB3.
+            // The support-loss request itself retains the previous VX.
+            if (WalkingOnly && Physics is MegaManX2PhysicsProfile)
+                baseHSpeed = Physics.WalkingSpeed;
             jumping = false;
             WallJumping = false;
             SetState(PlayerState.FALL, 0);
@@ -4183,6 +4209,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ExternalMotionX = ExternalVelocity.X;
         ApplyMagneticJumpLimit(MagneticDrain);
         base.DoPhysics();
+        ResolveX2WallKickSlopeSupport();
         if (Origin == before && RequestedPhysicsOrigin == before)
             ResolveRestingSlopeSupport();
         ApplyFloorMotion(before);
@@ -4401,7 +4428,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PrepareNativeArmFallMotion();
         bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
         Vector motion;
-        if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !(x2LineWaterGravity ?? Underwater))
+        if (Falling && x2FallInitializedThisStep && (x2LineWaterGravity ?? Underwater))
+        {
+            // $08:98B5 calls $08:BE74 for action $08. Its $06:AE75 record
+            // loads zero speed and +$1E = $40 before water writes the next
+            // gravity value, so only the entry step uses ordinary gravity.
+            motion = IntegrateGravityStep(grounded, blockedUp, Physics.Gravity, NormalizeDownwardRemainder);
+        }
+        else if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !(x2LineWaterGravity ?? Underwater))
         {
             // X2 $08:98B5 loads state $08 from $06:AE75 before the field
             // runs. The next update adds the field to the full signed speed.

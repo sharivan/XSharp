@@ -1,11 +1,26 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X1;
 
-internal sealed class HighwayImpactDebris : Sprite, IX1GravityPoolEffect
+internal sealed class HighwayImpactDebris : Sprite, IX1GravityPoolEffect, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        kind = Motion?.Kind,
+        phase = Motion?.Initialized == true ? 1 : 0,
+        variant = Motion?.Variant,
+        attributes = Motion?.Attributes,
+        sheet = Motion?.Sheet,
+        image = Motion?.Image,
+        remaining = Motion?.Timer,
+        cursor = Motion?.Cursor,
+        flags = Motion?.AnimationFlags,
+        gravity = Motion?.Gravity
+    };
+
     public int NativeSlot { get; private set; }
     public override int ControllerPriority => 200 + NativeSlot;
     public override bool UpdateAfterCamera => true;

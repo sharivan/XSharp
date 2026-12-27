@@ -445,8 +445,8 @@ def audit_ball_de_voux(entities, frame):
 
 
 def audit_bee_rounds(entities, frame):
-    # $82:B9E0 reserves without overwriting the previous speed. $82:8EB3
-    # sets both words on initialization. Only then is the image meaningful.
+    # $82:B9E0 leaves both speeds and HP intact. $82:8E8C initializes
+    # the child, writes one HP and selects the first submitted image.
     slots = [frame[i:i+64] for i in range(0x1428, 0x1628, 64)
              if frame[i] and frame[i+10] == 0x0D]
     shots = [e for e in entities if e['type'] == 'BeeBladerShot' and
@@ -456,9 +456,11 @@ def audit_bee_rounds(entities, frame):
     native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
                       int.from_bytes(z[26:28], 'little', signed=True) * 256,
                       int.from_bytes(z[28:30], 'little', signed=True) * 256,
-                      z[1], z[23] & 127 if z[1] else None) for z in slots)
+                      (z[39] & 127) << 16, bool(z[14] & 128), z[1], z[23] & 127 if z[1] else None)
+                     for z in slots)
     actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'],
-                      e['phase'], e['sprite']['frame'] if not e['Spawning'] else None) for e in shots)
+                      e['sprite']['hp'], e['sprite']['Visible'], e['phase'],
+                      e['sprite']['frame'] if not e['Spawning'] else None) for e in shots)
     return native == actual
 
 

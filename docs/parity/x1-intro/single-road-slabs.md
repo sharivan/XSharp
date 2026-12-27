@@ -37,8 +37,19 @@ totals by encounter. Each interval below includes its endpoints.
 | First Bee Blader | 2322 | 2323 | 2324–2374 | 2375–2385 | 64 | 51 |
 | Second Bee Blader | 602 | 603 | 604–647 | 648–658 | 57 | 44 |
 
-The ship reserves object `$08`. The first stage-object dispatch
-`$82:E5E1` sets one HP and initializes the deck without submitting it.
+The ship reserves object `$08` by writing the allocation, selector and
+doubled subtype. Until the stage dispatcher runs, the previous occupant's
+position, velocity and `+$27` remain in the slot. Positions below use
+1/256-pixel units. Vertical speed is positive down.
+
+| Prior occupant of `$1628` | X | Y | VX | VY | `+$27` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Small weapon energy pickup | 552960 | 85364 | 0 | 605 | 2 |
+| First landed deck | 684032 | 157908 | 0 | 1280 | 1 |
+
+The first stage-object dispatch `$82:E5E1` loads integer coordinates while
+preserving both fractions. It clears both speeds, sets one HP and initializes
+the deck without submitting it.
 The next dispatch `$82:E62A` patches the foreground. The patch and fall
 use the wide origin test at `$82:808F`. They allow 96 pixels past the
 horizontal edges and 80 past the vertical edges. Each deck has six held
@@ -54,6 +65,25 @@ and top limits and exclude the right and bottom.
 
 The continuous `--check` pass in `tools/parity/compare_x1_intro.py`
 checks occupancy and draw flags, including hidden updates. It pairs
-initialized surfaces by their fixed-point positions and stored speeds
-and checks deck HP. The pending deck's stale position, velocity and HP,
-slot identity, and the rendered pixels remain outside this comparison.
+surfaces by their fixed-point positions, stored speeds and pending status.
+Deck HP and both motion words are included from reservation onward.
+
+## Child and effect records
+
+The burst at `$82:B9E0` reserves child `$0D` with parameter zero. The
+integer muzzle coordinates change immediately. Fractions, both speed words
+and `+$27` persist until initialization at `$82:8E8C`. In the first clip
+the first two rounds inherit four HP from Crusher heads and the third
+inherits zero from a vacant slot. All subsequent reservations in these
+two clips inherit one HP. The original has 59 and 53 hidden reservations
+respectively, then 542 and 489 submitted flight or impact observations.
+
+The [movie scene comparison](../movie-scene-trace.md) additionally checks
+unique ownership and dispatch in the stage, child and small-effect pools.
+It distinguishes stationary impacts and moving road fragments (`$22/$23`)
+from deck and wreck debris (`$24/$25`) using each controller's own type and
+motion data. Hidden effects still have a script cursor, timer, flags and
+velocity. Older managed traces without these identifiers cannot distinguish
+the two dispatches of each effect class. The deck's subtype, the missile
+steering states and the rendered pixels remain outside these checks.
+Historical receipts predate the new reservation checks.

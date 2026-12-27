@@ -192,6 +192,13 @@ internal static class LevelEntityLoader
                     x2Doors.TryAdd((position, (subtype & 0x80) != 0), subtype == 0x87);
                     continue;
                 }
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 4 &&
+                    record.GetProperty("id").GetInt32() == 0x12 && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => Entities.Objects.X2SinkingPlatform.PlaceNative(engine, position));
+                    continue;
+                }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
                     record.GetProperty("id").GetInt32() == 0x10)
                 {

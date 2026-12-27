@@ -345,18 +345,28 @@ def inventory(actors, data, game, observations):
     # Census only. A link to the same address never proves a slot's identity or its state.
     require(isinstance(actors, dict), 'Expected managed entities by identity')
     links = {}
+    logical = hidden = pending = 0
     for key, actor in actors.items():
         require(key and isinstance(actor, dict) and actor.get('type') and vector(actor.get('position'))
                 and type(actor.get('slot')) is int and 'visible' in actor and
                 (actor['visible'] is None or type(actor['visible']) is bool) and
                 type(actor.get('state', {}).get('spawning')) is bool and type(actor['state'].get('alive')) is bool,
                 'Invalid managed actor')
-        observations['actors'] += 1
-        observations['logical'] += int(actor['visible'] is None)
-        observations['hiddenSprites'] += int(actor['visible'] is False)
-        observations['pending'] += int(actor['state']['spawning'])
+        if actor['visible'] is None:
+            logical += 1
+        elif actor['visible'] is False:
+            hidden += 1
+        if actor['state']['spawning']:
+            pending += 1
         if data and actor['slot'] and (actor['state']['alive'] or actor['state']['spawning']):
             links.setdefault(actor['slot'], []).append(actor)
+    # Update the shared counters once per populated frame. Preserve zero counts
+    # when actors exist and omit these keys when the entire movie has none.
+    if actors:
+        observations['actors'] += len(actors)
+        observations['logical'] += logical
+        observations['hiddenSprites'] += hidden
+        observations['pending'] += pending
     if not data:
         return
     start, end = {'x1': (0xE68, 0x1228), 'x2': (0xD18, 0x10D8), 'x3': (0xD58, 0x10D8)}[game]

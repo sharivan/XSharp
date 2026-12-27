@@ -149,6 +149,11 @@ internal static partial class MovieSceneActors
             particleImage = particles.NativeParticleImage,
             facingRight = particles.Direction == Direction.RIGHT
         },
+        Entities.Objects.X2SinkingPlatform platform => new
+        {
+            phase = platform.Phase.ToString(), platform.PeriodicTicks, platform.DrawRequested,
+            velocity = new[] { platform.StoredVelocity.X.RawValue, platform.StoredVelocity.Y.RawValue }
+        },
         Entities.Objects.X2VerticalDoor door => new
         {
             door.StartsBossBattle, door.KeepsSlotOffscreen, phase = door.Phase.ToString()
