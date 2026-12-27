@@ -19,6 +19,37 @@ MUSIC_TABLES = {
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_titled_outputs_match_catalog_and_retain_unselected_paths(self):
+        labels = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
+        expected = {
+            "X1/08": "X1/08_Snow_Mountain_Stage_(Chill_Penguin).xlevel",
+            "X2/12": "X2/12_X-Hunter_Stage_4_-_Boss_Rush.xlevel",
+            "X3/11": "X3/11_Doppler_Stage_2_-_Vile_destroyed_(Volt_Kurageil).xlevel",
+            "X3/12": "X3/12_Doppler_Stage_3_(Dr._Doppler).xlevel",
+        }
+        catalog = {"schema": 1, "levels": [{"id": name, "asset": name + ".xlevel"} for name in labels]}
+        refreshed = tool.refresh_catalog(catalog, dict.fromkeys(expected, "new"), labels)
+        for entry in refreshed["levels"]:
+            self.assertEqual(expected.get(entry["id"], entry["id"] + ".xlevel"), entry["asset"])
+        self.assertEqual("X1/08.xlevel", next(row["asset"] for row in catalog["levels"] if row["id"] == "X1/08"))
+
+    def test_stage_file_stems_are_unique_and_reject_unsafe_labels(self):
+        labels = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
+        paths = set()
+        for identity in labels:
+            game, stage = identity.split("/")
+            stem = tool.stage_file_stem(identity, labels)
+            self.assertTrue(stem.startswith(stage + "_"))
+            self.assertNotIn(" ", stem)
+            self.assertEqual(identity != "X2/12", stem.endswith(")"))
+            paths.add(f"{game}/{stem}".casefold())
+        self.assertEqual(40, len(paths))
+        for title in ("", "A:B", "A/../B", "A\\B", "A\nB"):
+            with self.subTest(title=title), self.assertRaises(ValueError):
+                tool.stage_file_stem("X1/01", {"X1/01": {"title": title}})
+        with self.assertRaises(ValueError):
+            tool.stage_file_stem("X1/01", {"X1/01": {"title": "Stage", "boss": "Bad?Boss"}})
+
     def test_doppler_ii_uses_the_right_encounter_and_final_door_after_regeneration(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
         for stage, event_id, door_x in [(11, 0x4A, 4344), (14, 0x63, 4856)]:

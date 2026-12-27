@@ -28,6 +28,18 @@ class GeneratedSourceTests(unittest.TestCase):
             source.publish(plan)
             self.assertEqual("project", (target / "01.xproject").read_text())
 
+    def test_a_new_project_basename_updates_only_owned_snapshot_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            staged, target, output, package = self.setup_paths(temporary)
+            source.publish(source.prepare(staged, target, output, package))
+            (staged / "01.xproject").rename(staged / "01_Stage_(Boss).xproject")
+            (staged / "01.assets").rename(staged / "01_Stage_(Boss).assets")
+            plan = source.prepare(staged, target, output, package)
+            self.assertTrue(plan["changed"])
+            source.publish(plan)
+            self.assertEqual(source.files(staged), source.files(target))
+            self.assertFalse(source.prepare(staged, target, output, package)["changed"])
+
     def test_modified_missing_and_unmanaged_files_are_never_overwritten(self):
         for change in ("modified", "missing", "unmanaged"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as temporary:

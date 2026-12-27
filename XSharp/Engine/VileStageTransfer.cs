@@ -14,8 +14,8 @@ public abstract partial class BaseEngine
 
     internal void QueueVileTransfer(VileTransporter pad) => pendingTransport = pad;
 
-    // Resolve only numbered sibling packages of the installed map. A package
-    // cannot supply an arbitrary destination path via its native event data.
+    // Resolve only catalog or numbered siblings of the installed map.
+    // Event data cannot supply an arbitrary destination path.
     internal bool TryTransferVileStage()
     {
         if (GameManager == null || CurrentGame != OriginalGame.X3) return false;
@@ -33,7 +33,9 @@ public abstract partial class BaseEngine
         ushort destination = entering ? (ushort)9 : route.Stage;
         ushort checkpoint = entering ? (ushort)0 : route.Checkpoint;
         StageVariant variant = entering ? route.FortressVariant : route.ReturnVariant;
-        string path = Path.Combine(Path.GetDirectoryName(file), $"{destination:00}.xlevel");
+        bool titled = string.Equals(Path.GetFileNameWithoutExtension(file),
+            NativeStageFiles.Stem("X3", CurrentStage), StringComparison.OrdinalIgnoreCase);
+        string path = NativeStageFiles.Sibling(Path.GetDirectoryName(file), "X3", destination, titled);
         var definition = LevelDefinition.FromFile(path, variant);
         LevelPackage package;
         (JsonLevelLoader Loader, LevelResourceState Resources) prepared;

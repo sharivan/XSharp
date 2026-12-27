@@ -1,4 +1,5 @@
 using XSharp.LevelEditing;
+using XSharp.Engine.Levels;
 
 namespace XSharp.Exporter;
 
@@ -11,6 +12,14 @@ public sealed record LevelExportResult(string RuntimeFile, string ProjectFile);
 /// <summary>One extraction can produce an engine package, editable source project, or both without opening engine devices.</summary>
 public static class LevelExport
 {
+    internal static string OutputPath(string output, string game, int stage)
+    {
+        if (!Directory.Exists(output) && !Path.EndsInDirectorySeparator(output)) return output;
+        string stem = NativeStageFiles.Stem(game, stage)
+            ?? throw new ArgumentException("A custom stage requires an explicit output file name.", nameof(output));
+        return Path.Combine(output, stem + ".xlevel");
+    }
+
     public static LevelExportResult Export(LevelWriter writer, string output, LevelExportFormat format = LevelExportFormat.Runtime)
     {
         using var package = new MemoryStream();
@@ -30,7 +39,9 @@ public static class LevelExport
         using var data = new MemoryStream();
         package.CopyTo(data);
         data.Position = 0;
-        XSharp.Engine.IO.LevelPackage.Read(data).ValidateForRuntime();
+        var level = XSharp.Engine.IO.LevelPackage.Read(data);
+        level.ValidateForRuntime();
+        output = OutputPath(output, level.Game.ToString(), level.Stage);
         data.Position = 0;
         string runtime = format == LevelExportFormat.Editable ? null : format == LevelExportFormat.Both ? Path.ChangeExtension(output, ".xlevel") : output;
         string project = format == LevelExportFormat.Runtime ? null : Path.ChangeExtension(output, LevelProject.Extension);

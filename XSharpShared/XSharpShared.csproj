@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <EmbeddedResource Include="../tools/levels/x2-breakables.json" LogicalName="XSharp.Native.X2Breakables.json" />
+    <EmbeddedResource Include="../tools/levels/native-levels.json" LogicalName="XSharp.Native.Levels.json" />
   </ItemGroup>
 
   <PropertyGroup>

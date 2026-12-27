@@ -60,7 +60,13 @@ try
             Console.WriteLine("Created practice project: " + XSharp.LevelEditing.ProjectExamples.CreatePenguinPractice(projectSource, Path.Combine(output, "SnowTraining.xproject")));
             return 0;
         }
-        XSharp.LevelEditing.MapDocument.Open(projectSource).Build(output);
+        var document = XSharp.LevelEditing.MapDocument.Open(projectSource);
+        if (Directory.Exists(output) || Path.EndsInDirectorySeparator(output))
+        {
+            var metadata = document.Project.Metadata;
+            output = LevelExport.OutputPath(output, metadata["game"]?.GetValue<string>(), metadata["stageId"]?.GetValue<int>() ?? -1);
+        }
+        document.Build(output);
         Console.WriteLine("Built runtime level: " + output);
         return 0;
     }
@@ -96,7 +102,7 @@ try
         var writer = index == (stage ?? 0) ? first : new LevelWriter();
         if (!ReferenceEquals(writer, first))
             writer.Load(rom, index);
-        string path = all ? Path.Combine(output, writer.Game, $"{index:D2}.xlevel") : output;
+        string path = all ? Path.Combine(output, writer.Game) + Path.DirectorySeparatorChar : output;
         var exported = LevelExport.Export(writer, path, format);
         Console.WriteLine($"{writer.Game}/{index:D2}: {writer.CheckpointCount} checkpoints, {writer.RequiredResourceStates.Count()} resource states -> {exported.RuntimeFile} {exported.ProjectFile}");
     }
@@ -110,12 +116,15 @@ catch (Exception e) when (e is IOException or ArgumentException or InvalidOperat
 static void Help() => Console.WriteLine("""
     XSharp LevelImporter --rom <local.sfc> --stage <decimal> --output <level.xlevel>
     XSharp LevelImporter --rom <local.sfc> --all --output <Assets/Levels>
+    XSharp LevelImporter --rom <local.sfc> --stage 8 --format both --output <folder>/
     XSharp LevelImporter --rom <local.sfc> --stage 8 --format editable --output <Penguin.xproject>
     XSharp LevelImporter --rom <local.sfc> --stage 8 --format binary --output <Penguin.xlevel>
     XSharp LevelImporter --rom <local.sfc> --stage 8 --format both --output <Penguin.xlevel>
     XSharp LevelImporter --package <level.xlevel> --format editable --output <level.xproject>
     XSharp LevelImporter --project <level.xproject> --output <level.xlevel>
     XSharp LevelImporter --package <Penguin.xlevel> --examples --output <Examples/ChillPenguin>
+    An existing folder or trailing separator selects NN_Stage_Name_(Boss_Name).
+    An explicit output filename takes precedence.
     Imports geometry, indexed graphics, palettes, checkpoints, native event IDs
     and checkpoint/trigger resource states. No ROM is needed by the resulting level.
     """);

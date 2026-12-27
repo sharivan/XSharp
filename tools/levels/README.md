@@ -7,7 +7,7 @@ From the repository root, with the three locally owned supported ROMs in
 python tools/levels/regenerate_levels.py
 ```
 
-The script builds LevelImporter once, extracts all41 stages, runs versioned
+The script builds LevelImporter once, processes 41 native stage IDs, runs versioned
 stage-specific hooks, validates the final packages through the engine reader,
 then publishes them into `XSharp.LevelSandbox/Assets/Levels/{X1,X2,X3}`. It also
 updates configured aliases such as the demo's Penguin package. It never pushes
@@ -21,6 +21,16 @@ properties. `--editable-output <directory>` chooses another source destination;
 by default it is the sibling `LevelSources` directory of the runtime output.
 These regenerable snapshots are ignored locally to avoid versioning a second
 copy of every original asset. Copy a project directory elsewhere before editing.
+
+The runtime and editable products share the catalog name. For example, X1
+stage 8 creates `Levels/X1/08_Snow_Mountain_Stage_(Chill_Penguin).xlevel`
+and `LevelSources/X1/08/08_Snow_Mountain_Stage_(Chill_Penguin).xproject`.
+The project points to the matching `.assets` folder. The two-digit decimal ID
+precedes the title and optional parenthesized boss, with spaces replaced by
+underscores. X3/14 supplies the alternate route inside X3/11, so the Sandbox
+publishes 40 packages. Selected catalog rows receive the new path and hash.
+Explicit aliases and unselected rows keep their existing paths. Existing
+numbered runtime files remain readable and are left in place.
 
 If a native map word exceeds the 1,024-entry catalog, both readers preserve
 its full value and source address in `MMXCore.UnresolvedMapWords`. The exporter

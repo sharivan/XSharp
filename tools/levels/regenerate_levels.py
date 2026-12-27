@@ -798,6 +798,23 @@ def apply_stage_music(entries, game, stage, rom):
     entries["level.json"] = json.dumps(metadata, separators=(",", ":")).encode()
 
 
+def stage_file_stem(identity, stage_names):
+    """Use the same canonical stage entry for both output extensions."""
+    game, stage = identity.split("/")
+    if game not in ("X1", "X2", "X3") or len(stage) != 2 or not stage.isascii() or not stage.isdecimal():
+        raise ValueError(f"Invalid native stage identity {identity}")
+    if stage_names is None:
+        return stage  # Older local configurations only identify stages by number.
+    row = stage_names[identity]
+    title, boss = row["title"], row.get("boss")
+    if not isinstance(title, str) or not title.strip() or (boss is not None and not isinstance(boss, str)):
+        raise ValueError(f"Missing or invalid stage name for {identity}")
+    stem = f"{stage}_{title}" + (f"_({boss})" if boss and boss.strip() else "")
+    if any(char in '<>:"/\\|?*' or ord(char) < 32 for char in stem):
+        raise ValueError(f"Invalid stage file name for {identity}")
+    return stem.replace(" ", "_")
+
+
 def refresh_catalog(data, replacements, stage_names=None):
     """Refresh selected package hashes and display names without changing unrelated rows."""
     if data.get("schema") != 1 or not isinstance(data.get("levels"), list):
@@ -811,6 +828,9 @@ def refresh_catalog(data, replacements, stage_names=None):
             entry["sha256"] = remaining.pop(entry["id"])
             if stage_names is not None:
                 labels = stage_names[entry["id"]]
+                if "asset" in entry:
+                    stem = stage_file_stem(entry["id"], stage_names)
+                    entry["asset"] = f"{entry['id'].split('/')[0]}/{stem}.xlevel"
                 entry["title"] = labels["title"]
                 if "alternate" in labels:
                     entry["alternate"] = labels["alternate"]
@@ -895,7 +915,8 @@ def main():
             # Convert the FINAL hooked package, so scripts, I/O, semantic entity
             # properties and snapshots agree in the runtime and editable products.
             source = work / "sources" / game / f"{stage:02}"
-            project = source / f"{stage:02}.xproject"
+            stem = stage_file_stem(identity, config.get("stageNames"))
+            project = source / f"{stem}.xproject"
             run(["dotnet", str(importer), "--package", str(package), "--format", "editable", "--output", str(project)])
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
             with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
@@ -910,11 +931,14 @@ def main():
                     path = "layouts/variants.json"
                     validate_foreground_variants({path: compiled.read(path)} if path in compiled.namelist() else {}, game, stage)
             sources.append(generated_sources.prepare(source, editable_output / game / f"{stage:02}", editable_output, package, converter))
-            targets = [args.output.resolve() / game / f"{stage:02}.xlevel"]
+            targets = [args.output.resolve() / game / f"{stem}.xlevel"]
             if args.output.resolve() == (ROOT / "XSharp.LevelSandbox/Assets/Levels").resolve():
                 targets += [ROOT / path for path in config.get("aliases", {}).get(identity, [])]
             generated.extend((package, target) for target in targets)
             print(f"Validated {identity}", flush=True)
+        paths = [str(target.resolve()).casefold() for _, target in generated]
+        if len(set(paths)) != len(paths):
+            raise ValueError("Two native level outputs would replace the same file")
         catalog_path = args.output.resolve() / "catalog.json"
         catalog_text = None
         if catalog_path.is_file():

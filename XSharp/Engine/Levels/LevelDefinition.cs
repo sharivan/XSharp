@@ -33,7 +33,7 @@ public class LevelDefinition
     public static LevelDefinition FromFile(string path, StageVariant variant)
     {
         if (!Enum.IsDefined(variant)) throw new ArgumentOutOfRangeException(nameof(variant));
-        return new(Path.GetFullPath(path), true) { Variant = variant };
+        return new(NativeStageFiles.Resolve(Path.GetFullPath(path)), true) { Variant = variant };
     }
 
     internal string FileStateReference => Variant == StageVariant.Automatic
@@ -60,7 +60,7 @@ public class LevelDefinition
             Path.GetDirectoryName(path) is { } folder &&
             string.Equals(Path.GetFileName(folder), "X3", StringComparison.OrdinalIgnoreCase) && !File.Exists(path))
         {
-            string shared = Path.Combine(folder, "11.xlevel");
+            string shared = NativeStageFiles.Sibling(folder, "X3", 11, preferTitle: false);
             if (File.Exists(shared) && IO.LevelPackage.Read(shared).Entries.ContainsKey("events/vile-alive.json"))
                 return FromFile(shared, StageVariant.VileAlive);
         }

@@ -59,7 +59,7 @@ def prepare(source, target, output_root, package, converter=None):
     staged = files(source)
     # A rebuild can change assembly hashes without changing the conversion.
     # Keep the manifest of the converter that actually wrote the snapshot.
-    changed = (old is None or old.get("packageSha256") != digest or
+    changed = (old is None or old.get("packageSha256") != digest or old["files"].keys() != staged.keys() or
                (old.get("converterSha256") != converter and old["files"] != staged))
     return dict(source=source, target=target, output_root=output_root,
                 old=old, files=staged, packageSha256=digest, converterSha256=converter, changed=changed)

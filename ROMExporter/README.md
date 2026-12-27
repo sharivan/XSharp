@@ -13,8 +13,8 @@ extraction. Runtime levels and the editor do not need the ROM after extraction.
 From the repository root:
 
 ~~~powershell
-# Extract both products from a local supported ROM (stage number is decimal).
-dotnet run --project ROMExporter -- --rom "C:\Games\local.sfc" --stage 8 --format both --output "C:\Levels\Penguin.xlevel"
+# Extract both products with native stage names. The stage number is decimal.
+dotnet run --project ROMExporter -- --rom "C:\Games\local.sfc" --stage 8 --format both --output "C:\Levels/"
 
 # Extract every supported stage; output is organized by source game.
 dotnet run --project ROMExporter -- --rom "C:\Games\local.sfc" --all --format both --output "C:\Levels"
@@ -25,6 +25,21 @@ dotnet run --project ROMExporter -- --package XSharpDemo/Assets/Levels/Penguin.x
 # Compile edited source back to the engine package.
 dotnet run --project ROMExporter -- --project "C:\Levels\Penguin.xproject" --output "C:\Levels\Penguin.xlevel"
 ~~~
+
+An existing output folder or a trailing directory separator selects automatic
+naming for `--stage`, `--package` and `--project`. With `--all` the importer
+also creates a subfolder for each game. Explicit output files keep the chosen
+name. For example, X1 stage 8 produces these three siblings with `--format both`.
+
+* `08_Snow_Mountain_Stage_(Chill_Penguin).xlevel`
+* `08_Snow_Mountain_Stage_(Chill_Penguin).xproject`
+* `08_Snow_Mountain_Stage_(Chill_Penguin).assets/`
+
+The two-digit ID, title and optional boss come from the native game and
+[stage catalog](../tools/levels/native-levels.json). Only spaces become
+underscores. X2 stage 12 has no boss suffix. Raw X3 stage 14 uses the
+alternate Doppler Stage 2 title and boss. The editor suggests these names
+when importing a numbered package or building a numbered project.
 
 The binary/runtime product is the engine's packaged .xlevel format. The textual
 source product flattens maps/blocks/scenes into independently sized tile layers

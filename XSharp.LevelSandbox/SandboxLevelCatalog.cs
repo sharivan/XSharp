@@ -48,6 +48,7 @@ internal sealed class SandboxLevelCatalog
             int checkpoints = entry.GetProperty("checkpoints").GetInt32();
             if (checkpoints is < 0 or > ushort.MaxValue + 1)
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
+            path = NativeStageFiles.Resolve(path);
             if (!File.Exists(path) || Find(path) != null) continue;
             bool hasAlternate = entry.TryGetProperty("alternate", out var alternate);
             var level = new SandboxLevel(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage),

@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using XSharp.Engine.Entities;
 using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
 using XSharp.LevelEditing;
 
 namespace XSharp.Editor;
@@ -113,7 +114,14 @@ public partial class LevelEditorForm : Form
         using var open = new OpenFileDialog { Filter = "Runtime level|*.xlevel" };
         if (open.ShowDialog(this) != DialogResult.OK)
             return;
-        using var save = new SaveFileDialog { Filter = "XSharp source project|*.xproject", FileName = Path.GetFileNameWithoutExtension(open.FileName) + ".xproject" };
+        string stem = Path.GetFileNameWithoutExtension(open.FileName);
+        if (stem.Length == 2 && ushort.TryParse(stem, NumberStyles.None, CultureInfo.InvariantCulture, out ushort stage))
+        {
+            var package = LevelPackage.Read(open.FileName);
+            if (package.Stage == stage)
+                stem = NativeStageFiles.Stem(package.Game.ToString(), stage) ?? stem;
+        }
+        using var save = new SaveFileDialog { Filter = "XSharp source project|*.xproject", FileName = stem + ".xproject" };
         if (save.ShowDialog(this) == DialogResult.OK)
             Safe(() => { ProjectStorage.Import(open.FileName, save.FileName); LoadProject(save.FileName); });
     }
@@ -185,7 +193,12 @@ public partial class LevelEditorForm : Form
     {
         if (document == null)
             return;
-        using var save = new SaveFileDialog { Filter = "Runtime level|*.xlevel", FileName = Path.GetFileNameWithoutExtension(document.FilePath) + ".xlevel" };
+        string stem = Path.GetFileNameWithoutExtension(document.FilePath);
+        var metadata = document.Project.Metadata;
+        if (stem.Length == 2 && ushort.TryParse(stem, NumberStyles.None, CultureInfo.InvariantCulture, out ushort stage) &&
+            metadata["stageId"]?.GetValue<int>() == stage && metadata["game"]?.GetValue<string>() is { } game)
+            stem = NativeStageFiles.Stem(game, stage) ?? stem;
+        using var save = new SaveFileDialog { Filter = "Runtime level|*.xlevel", FileName = stem + ".xlevel" };
         if (save.ShowDialog(this) == DialogResult.OK)
             Safe(() => { document.Build(save.FileName); state.Text = "Built " + save.FileName; });
     }
