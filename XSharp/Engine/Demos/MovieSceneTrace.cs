@@ -226,11 +226,12 @@ public sealed class MovieSceneTrace
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
             armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
-            dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
+            dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence, dashTicks = dash?.Ticks,
             request = x.MovementRequestPresentation, wall = x.WallSlidePresentation,
             stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
             air = x.AirPresentation, landing = x.X2LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
+            groundRequest = x.X2GroundRequestPresentation,
             walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
         };
     }
@@ -333,6 +334,7 @@ public sealed class MovieSceneTrace
                 timing = new
                 {
                     engineFrame = engine.FrameCounter, paused = engine.Paused, ready = engine.Demo.ReadyRemaining,
+                    x1MainTaskPending = engine.PendingX1MainTask,
                     dispatched = engine.Demo.PlayerDispatched, freeze = engine.Freezing, freezeClock = engine.FreezingFrameCounter,
                     freezeFrames = engine.FreezingFrames, spriteFreeze = engine.FreezingSprites,
                     spriteFreezeClock = engine.FreezingSpritesFrameCounter, spriteFreezeFrames = engine.FreezingSpritesFrames
@@ -341,7 +343,7 @@ public sealed class MovieSceneTrace
                 {
                     game = engine.CurrentGame.ToString(), stage = engine.CurrentStage, checkpoint = engine.CurrentCheckpoint?.Point,
                     player = engine.PlayerProfile.Name, physics = engine.PlayerPhysics.Name, buster = engine.PlayerBuster.Name,
-                    originalSlots = engine.UseOriginalObjectSlots
+                    originalSlots = engine.UseOriginalObjectSlots, x1TransferTiming = engine.UseX1TransferTiming
                 },
                 triggers
             }

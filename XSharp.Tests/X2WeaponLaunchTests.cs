@@ -288,6 +288,7 @@ public sealed partial class LadderGapPhysicsTests
             player.Tick(input, true);
             Assert.Equal((PlayerState)int.Parse(row[2]), player.State);
             Assert.Equal(byte.Parse(row[15]), player.HorizontalDashPresentation?.Image);
+            Assert.Equal(byte.Parse(row[11]), player.HorizontalDashPresentation?.Ticks);
             Assert.Equal(row[15] == "59" ? "ShootDashing" : "ShootPreDashing", player.HorizontalDashSequence);
             Assert.Equal(FixedSingle.FromSubpixels(int.Parse(row[4])), player.Velocity.Y);
         }
@@ -345,6 +346,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(start, player.Origin);
         var shot = Assert.Single(engine.Entities.OfType<Weapon>(), w => !w.MarkedToRemove);
         Assert.Equal("ShootDashing", player.HorizontalDashSequence);
+        Assert.Equal((byte)1, player.HorizontalDashPresentation?.Ticks);
         shot.NotifySpawn();
         shot.PostSpawn();
         Assert.Equal(start + (36, 1), shot.Origin);

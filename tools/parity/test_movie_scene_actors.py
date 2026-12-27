@@ -114,6 +114,26 @@ class ActorComparisonTests(unittest.TestCase):
         self.assertEqual(enemy['metrics']['initialized']['equal'], 1)
         self.assertNotIn('velocity', enemy['metrics'])
 
+    def test_cancelled_pending_owners_cannot_claim_or_obscure_a_reused_slot(self):
+        self.native(0x1818, 0x3B)
+        cancelled = dict(self.target, state=dict(alive=False, spawning=True, removing=True))
+        self.run_frame(0, cancelled)
+        self.run_frame(1, cancelled, self.target)
+        effect = self.pool('effect')
+        self.assertEqual(effect['unlinked'], 1)
+        self.assertEqual(effect['ambiguous'], 0)
+        self.assertEqual(effect['matchedLogical'], 1)
+        self.assertEqual(effect['matchedPending'], 0)
+        self.assertEqual(self.audit.report()['managed']['inactiveWithSlot'], 2)
+
+    def test_optional_removal_flag_must_be_boolean_when_present(self):
+        self.native(0x1818, 0x3B)
+        for value in (None, 0, 1, 'false'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                state = dict(self.target['state'], removing=value)
+                actor = dict(self.target, state=state)
+                actors.ActorComparison('x2').observe(0, {'entity:1:1': actor}, self.memory)
+
     def test_bad_managed_metadata_never_becomes_equality(self):
         self.native(0x1818, 0x3B)
         for key, value in (('ownedSlots', [True]), ('ownedSlots', [0x2000]),

@@ -211,6 +211,75 @@ public sealed partial class LadderGapPhysicsTests
             c.Arguments[0] is LevelReaderTests.MemoryTexture);
     }
 
+    [Fact]
+    public void X2DashWallRequestPreservesTheOutgoingClockAcrossDrawingAndSave()
+    {
+        using var sheet = X2LadderSheet();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.NONE, true);
+        for (int i = 0; i < 4; i++)
+            player.Tick(Keys.DASH, true);
+        player.ResolvedWallContact = Direction.RIGHT;
+        var before = player.Origin;
+        var active = player.HorizontalDashPresentation;
+        Assert.Equal((byte)56, active?.Image);
+        Assert.Equal((byte)2, active?.Ticks);
+        player.Tick(Keys.DASH, true);
+        Assert.True(player.PostDashing);
+        Assert.Equal(before, player.Origin);
+        Assert.Equal(active, player.HorizontalDashPresentation);
+        CheckX2StandingCell(player, sheet, "Dashing", 0);
+
+        using var stream = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(stream);
+        serializer.WriteSnapshotHeader();
+        serializer.WriteObject(player, ignoreItems: true);
+        stream.Position = 0;
+        Assert.True(serializer.ReadSnapshotHeader());
+        var restored = Assert.IsType<Probe>(serializer.ReadObject(ignoreItems: true));
+        serializer.Resolve();
+        Assert.Equal(active, restored.HorizontalDashPresentation);
+
+        player.Tick(Keys.RIGHT, true);
+        Assert.True(player.WalkingOnly);
+        Assert.Equal((byte)54, player.HorizontalDashPresentation?.Image);
+        Assert.Equal((byte)2, player.HorizontalDashPresentation?.Ticks);
+        CheckX2StandingCell(player, sheet, "PostDashing", 0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2DashStopClockHoldsTheFinalTickAndRestartsOnAcceptedFire(bool shoot)
+    {
+        using var sheet = X2LadderSheet();
+        engine.PlayerBuster = BusterProfile.X2;
+        var shots = ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.NONE, true);
+        for (int i = 0; i < 7; i++)
+            player.Tick(Keys.DASH, true);
+        player.Tick(Keys.NONE, true);
+        Assert.True(player.PostDashing);
+        Assert.Equal((byte)1, player.HorizontalDashPresentation?.Ticks);
+        byte[] expected = shoot ? [1, 6, 1, 6, 5, 4, 3, 3] : [1, 6, 5, 4, 3, 2, 1, 1];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            player.Tick(shoot && i == 2 ? Keys.SHOT : Keys.NONE, true);
+            Assert.Equal(i == 7, player.Standing);
+            var dash = player.HorizontalDashPresentation;
+            Assert.Equal((byte)(shoot && i >= 2 ? 57 : 54), dash?.Image);
+            Assert.Equal(expected[i], dash?.Ticks);
+            CheckX2StandingCell(player, sheet, shoot && i >= 2 ? "ShootPostDashing" : "PostDashing", 0);
+            Assert.Equal(dash, player.HorizontalDashPresentation);
+        }
+        Assert.Equal(shoot ? 1 : 0, shots.Count);
+        player.Tick(Keys.NONE, true);
+        Assert.Null(player.HorizontalDashPresentation);
+    }
+
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(true, false, false)]
@@ -262,6 +331,10 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(x3 ? OriginalGame.X3 : OriginalGame.X2, pose?.Game);
             int offset = step switch { 2 or 3 => 1, >= 4 and <= 7 => 2, _ => 0 };
             Assert.Equal((byte)((shooting ? 57 : 54) + offset), pose?.Image);
+            if (!x3 && !airborne)
+                Assert.Equal((byte)(step is 4 or 6 or 7 ? 2 : 1), pose?.Ticks);
+            else
+                Assert.Null(pose?.Ticks);
             if (x3)
                 Assert.Null(player.X2DashGunPose);
             Assert.Equal(before, (player.Origin, player.Velocity, player.Hitbox));

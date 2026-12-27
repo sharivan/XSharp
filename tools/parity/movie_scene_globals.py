@@ -5,7 +5,8 @@ from verified_movies import require
 
 
 FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invincibilityTimer',
-          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'resourceKey', 'healthCapacity', 'lives', 'heartTankCount',
+          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'x2BaseCharging', 'resourceKey',
+          'healthCapacity', 'lives', 'heartTankCount',
           'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset')
 
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
@@ -53,6 +54,10 @@ def validate(other, player, frame):
                                  all(type(n) is int for n in resource)), message)
     if values['chargeMapped']:
         require(player and all(_integer(n) for n in _charge(game, player)), message)
+    base = values.get('x2BaseCharge')
+    if base is not None:
+        require(game == 'x2' and player and not values['chargeMapped'] and isinstance(base, dict) and
+                type(base.get('active')) is bool and _integer(base.get('elapsed'), 0, 0x7FFFFFFF), message)
     inv = values['inventory']
     if inv is None:
         return
@@ -129,6 +134,15 @@ def measurements(game, data, row):
             observed['chargePhase'] = (data[slot+0x58], phase)
             observed['chargeClock'] = (data[slot+0x57], clock)
             observed['chargePaletteTimer'] = (data[slot+0x5A], palette)
+        elif (game == 'x2' and values.get('x2BaseCharge') is not None and not data[equipment] & 2 and
+              data[slot+0x33] == 0 and data[slot+0x58] in (0, 2, 4, 6)):
+            base = values['x2BaseCharge']
+            active = data[slot+0x58] != 0
+            observed['x2BaseCharging'] = (active, base['active'])
+            # +$57 retains the old byte after release. RestoreMovieCharge
+            # likewise consumes it only in active unequipped buster phases.
+            if active and base['active']:
+                observed['chargeClock'] = (data[slot+0x57], base['elapsed'] & 255)
     if not values:
         return observed
     observed['logicCounter'] = (data[logic], values['logicCounter'])

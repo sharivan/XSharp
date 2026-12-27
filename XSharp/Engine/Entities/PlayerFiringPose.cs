@@ -19,7 +19,7 @@ public partial class Player
             if (Physics is MegaManX2PhysicsProfile && Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
                 Engine.SelectedSpecialWeapon == null &&
                 (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 ||
-                 X2WallKickFallRequest || X2LandingIdleRequest))
+                 X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue))
                 return;
 
             if (++shotFrameCounter > Consts.SHOT_DURATION)

@@ -16,15 +16,17 @@ public partial class Player
     private void BeginX2StandingPresentation()
     {
         bool resume = x2StandCellHeld;
+        bool enteringIdle = X2LandingIdleRequest || X2WalkingIdleRequest;
         x2StandCellHeld = false;
+        x2GroundRequest = null;
         if (!Standing)
             return;
 
-        // $08:96C6 binds the standing row after a landing request. The
+        // $08:96C6 binds the row after a walk or landing request. The
         // preceding +$50 countdown continues, but the new row starts at zero.
-        if (X2LandingIdleRequest && X2StandingBuster)
+        if (enteringIdle && X2StandingBuster)
             HoldX2StandingCell();
-        else if (resume || X2LandingIdleRequest || x2LadderRequest is { Sequence: "TopLadderClimbing" })
+        else if (resume || enteringIdle || x2LadderRequest is { Sequence: "TopLadderClimbing" })
             CurrentAnimation?.Start();
     }
 

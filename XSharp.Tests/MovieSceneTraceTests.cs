@@ -98,9 +98,12 @@ public sealed class MovieSceneTraceTests : IDisposable
         .Split('\n', StringSplitOptions.RemoveEmptyEntries)
         .Select(s => JsonSerializer.Deserialize<JsonElement>(s)).ToArray();
 
-    [Fact]
-    public void ExportIncludesInitialStateAndEachConsumedInputEvenOnRepeatedGameplayTicks()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExportIncludesInitialStateAndEachConsumedInputEvenOnRepeatedGameplayTicks(bool transfers)
     {
+        Engine.UseX1TransferTiming = transfers;
         Logic control = Engine.Entities.Create<Logic>(new { CheckTouchingEntities = false });
         control.Spawn();
         Hidden hidden = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
@@ -165,6 +168,8 @@ public sealed class MovieSceneTraceTests : IDisposable
             Assert.Equal(501 << 16, view.GetProperty("bounds")[2].GetInt32());
             var other = row.GetProperty("other");
             Assert.Equal(123, other.GetProperty("rng").GetInt32());
+            Assert.Equal(transfers, other.GetProperty("level").GetProperty("x1TransferTiming").GetBoolean());
+            Assert.False(other.GetProperty("timing").GetProperty("x1MainTaskPending").GetBoolean());
             Assert.Equal(0, other.GetProperty("timing").GetProperty("engineFrame").GetInt64());
         }
         host.Protected().Verify<bool>("OnFrame", Times.Exactly(movie.FrameCount));
@@ -410,6 +415,41 @@ public sealed class MovieSceneTraceTests : IDisposable
                 Assert.Equal(JsonValueKind.Null, inventory.GetProperty("rideArmorMask").ValueKind);
             }
         }
+    }
+
+    [Fact]
+    public void GlobalsObserveUnarmoredX2ElapsedChargeWithoutPublishingAnInactiveController()
+    {
+        var runtime = new Mock<IRomLevelRuntime>();
+        runtime.SetupGet(x => x.Type).Returns((byte)OriginalGame.X2);
+        SetField("mmx", runtime.Object);
+        var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
+        SetField("precachedPalettesByName", new Dictionary<string, int>());
+        Engine.PlayerBuster = XSharp.Engine.Players.BusterProfile.X2;
+        var slot = new byte[0x90];
+        slot[0x57] = 67;
+        slot[0x58] = 4;
+        player.RestoreMovieCharge(OriginalGame.X2, slot);
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            if (Engine.Demo.Position == 1)
+                player.CancelBusterCharge();
+            if (Engine.Demo.Position == 2)
+                Engine.PlayerBuster = XSharp.Engine.Players.BusterProfile.Custom;
+            return result;
+        });
+
+        Assert.Equal(4, Write());
+        var rows = Rows().Select(row => row.GetProperty("other").GetProperty("globals")).ToArray();
+        Assert.All(rows, globals => Assert.False(globals.GetProperty("chargeMapped").GetBoolean()));
+        Assert.True(rows[0].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
+        Assert.Equal(67, rows[0].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
+        Assert.False(rows[1].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
+        Assert.Equal(0, rows[1].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
+        Assert.Equal(JsonValueKind.Null, rows[2].GetProperty("x2BaseCharge").ValueKind);
     }
 
     public void Dispose()

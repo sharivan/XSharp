@@ -67,6 +67,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<Items.SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<Items.BigHealthRecover>();
         var palette = Engine.PrecachePalette("scriverPalette", SCRIVER_PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("Scriver", true, true);
 
@@ -373,10 +375,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         var dispatcher = Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single();
         dispatcher.SpawnExplosion(Origin);
         dispatcher.QueueScriverFragments(Origin, Direction);
-        // Class 4 at $06:B0B6: subtractive 8-bit bins 128,88,40. The
-        // selected item type is retained while its hosted pickup port is completed.
-        int roll = (byte) Engine.RNG.NextValue();
-        OriginalDropKind = (byte) (roll < 128 ? 0 : roll < 216 ? 1 : 2);
+        OriginalDropKind = XSharp.Enemies.X2.X2RowFourDrop.Spawn(Engine, Origin);
     }
 
     public byte OriginalDropKind

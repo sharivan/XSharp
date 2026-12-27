@@ -1213,11 +1213,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             CurrentAnimation = animation;
             CurrentAnimation?.Start(startAnimationIndex);
         }
+        if (X2WalkingIdleRequest && CurrentAnimationName is "Stand" or "Shooting")
+            HoldX2StandingCell();
         if (enteringTopLadder)
         {
             topLadderDescentPhase = TopLadderDescentPhase.INITIALIZE;
-            // $28/00 is only requested now; initialization changes position/animation next update.
+            // The animation setter copies the incoming row's index. Keep the
+            // old frame as well as its row throughout the $28/00 request.
             CurrentAnimation = previousAnimation ?? CurrentAnimation;
+            if (x2GroundRequest is { } held && CurrentAnimationName == held.Sequence)
+                CurrentAnimation.CurrentFrame = held.Index;
             CurrentAnimation?.Stop();
         }
         else if (state != PlayerState.TOP_LADDER_DESCEND)
@@ -1869,6 +1874,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1RequestImage = null;
             x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
+            x2HeldDashTicks = null;
+            if (!PostDashing)
+                x2PostDashAge = null;
         }
         protectedDuringActorPass = startedRecoilProtection = false;
         if (X1VictoryActive)
@@ -2086,6 +2094,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (Dashing)
             {
                 horizontalDashRequestPose = ReadHorizontalDashPose();
+                x2HeldDashTicks = X2ActiveDashTicks;
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
                 SpriteEffect spark = dashSparkEffect;
                 spark?.KillOnNextFrame();
@@ -2175,6 +2184,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
             var dashPose = ReadHorizontalDashPose();
+            var dashTicks = X2ActiveDashTicks;
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X1 Rev 1 $81:9793 accepts dash before the idle dispatcher.
@@ -3070,14 +3080,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerGroundPose = x2GroundPose;
             x2ControllerDashPose = dashPose;
             if (!Dashing && (PostDashing || NormalJumping || Falling || Standing || WalkingOnly))
+            {
                 horizontalDashRequestPose = dashPose;
+                x2HeldDashTicks = dashTicks;
+            }
             // X2 $08:97BA and X3 $04:83EC select the entry row before
             // the first fire request. Switching rows preserves the countdown.
             if (Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && UsesOriginalWalkClock && WalkingOnly &&
                 !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
                 x1WalkGunRemaining = (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[x1WalkGunFrame];
             x2ControllerContact = x2Contact;
+            bool wasShooting = Shooting;
             UpdateWeaponInput();
+            if (dashPose == 46 && Physics is MegaManX2PhysicsProfile && Physics.UseOriginalDashStopTiming)
+                AdvanceX2DashStopClock(wasShooting);
             x2ControllerContact = null;
             x2ControllerDashPose = null;
             x2ControllerGroundPose = null;

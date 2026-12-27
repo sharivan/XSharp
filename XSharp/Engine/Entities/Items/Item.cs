@@ -4,7 +4,7 @@ using XSharp.Enemies.X1;
 
 namespace XSharp.Engine.Entities.Items;
 
-public abstract class Item : Sprite
+public abstract partial class Item : Sprite
 {
     private EntityReference<Sprite> collectionCarrier;
     protected bool HasCollectionCarrier => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false };
@@ -48,7 +48,7 @@ public abstract class Item : Sprite
         DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
     internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
-    private bool CenteredRecovery => UseX1RecoveryMotion || X3PlacedHealth;
+    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
@@ -338,7 +338,9 @@ public abstract class Item : Sprite
             foreach (var animation in Animations)
                 animation.Offset = (0, RecoveryRadius);
         // Initialization leaves the previous owner's speeds in the slot
-        // until $01:D72A or $01:E8AF clears them on the following update.
+        // until the X2 launch visit or X3 $01:D72A / $01:E8AF setup.
+        if (X2HealthRecovery && CameraEventSlotAddress != 0)
+            Velocity = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16).RetainedVelocity(this);
         if (X3PlacedPickup && CameraEventSlotAddress != 0 &&
             SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             Velocity = objects.RetainedVelocity(this);
@@ -379,9 +381,10 @@ public abstract class Item : Sprite
             OnCollecting(player);
             if (RemoveAfterCollection)
             {
-                if (UseX1RecoveryMotion)
+                if (UseX1RecoveryMotion || X2HealthRecovery)
                 {
-                    // $81:DFB5/$81:E012 submit the last pose before contact.
+                    // X1 $81:DFB5/$81:E012 and X2 $01:D570..D586
+                    // submit the last pose before checking contact.
                     // The pickup branch skips animation and frees the slot
                     // on the following update. Attached pickups use touch.
                     if (collectionCarrier is null)
@@ -403,6 +406,12 @@ public abstract class Item : Sprite
         if (UseX1RecoveryMotion)
         {
             AdvanceX1Recovery();
+            return;
+        }
+
+        if (X2HealthRecovery)
+        {
+            AdvanceX2Health();
             return;
         }
 

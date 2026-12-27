@@ -21,6 +21,19 @@ class SceneComparisonTests(unittest.TestCase):
         self.native = self.root / 'scene.bin.gz'
         self.fixture('x1')
 
+    def test_x2_dash_uses_only_the_visible_horizontal_clock(self):
+        dash = {'dashImage': 56, 'dashSequence': 'Dashing'}
+        player = {'state': {'player': dash}, 'animation': {'timer': 99}}
+        self.assertEqual(scene.managed_pose(player, 'x2'), (56, None))
+        dash.update(dashTicks=2)
+        self.assertEqual(scene.managed_pose(player, 'x2'), (56, 2))
+        for game in ('x1', 'x3'):
+            self.assertEqual(scene.managed_pose(player, game), (56, None))
+        dash.update(dashImage=57, dashSequence='ShootPostDashing', dashTicks=6)
+        self.assertEqual(scene.managed_pose(player, 'x2'), (57, 6))
+        dash.update(armorImage=101)
+        self.assertEqual(scene.managed_pose(player, 'x2'), (101, None))
+
     def fixture(self, game):
         rom = {'x1': 'C65216760BA99178100A10D98457CF11496C2097',
                'x2': '637079014421563283CDED6AEAA0604597B2E33C',
@@ -340,6 +353,38 @@ class SceneComparisonTests(unittest.TestCase):
                 self.assertEqual(dict(frame=0, native=2, managed=4), metrics['chargePhase']['firstDifference'])
                 self.assertEqual(2, metrics['chargePhase']['unavailable'])
                 self.assertEqual(3, metrics['weaponMask']['unavailable'])
+
+    def test_x2_elapsed_buster_observes_real_active_clock_and_skips_released_native_bytes(self):
+        self.fixture('x2')
+        for i, row in enumerate(self.rows):
+            data = memoryview(self.samples)[i * 8192:(i + 1) * 8192]
+            data[0xA2F], data[0xA30] = ((7, 2), (70, 0), (13, 6))[i]
+            row['other']['globals'] = dict(logicCounter=None, taskCounter=None, healthCapacity=16 << 16,
+                                           brightness=15, inventory=None, chargeMapped=False,
+                                           x2BaseCharge=dict(active=i != 1, elapsed=(6, 0, 269)[i]))
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(3, metrics['x2BaseCharging']['equal'])
+        self.assertEqual(1, metrics['chargeClock']['equal'])
+        self.assertEqual(1, metrics['chargeClock']['unavailable'])
+        self.assertEqual(dict(frame=0, native=7, managed=6), metrics['chargeClock']['firstDifference'])
+        self.assertEqual(3, metrics['chargePhase']['unavailable'])
+        self.assertEqual(3, metrics['chargePaletteTimer']['unavailable'])
+
+        self.rows[0]['other']['globals']['x2BaseCharge']['active'] = False
+        self.rows[1]['other']['globals']['x2BaseCharge'] = None
+        self.samples[2*8192+0x9D9] = 0
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(3, metrics['chargeClock']['unavailable'])
+        self.assertEqual(2, metrics['x2BaseCharging']['unavailable'])
+        self.assertEqual(dict(frame=0, native=True, managed=False), metrics['x2BaseCharging']['firstDifference'])
+
+        for invalid in (dict(active=1, elapsed=7), dict(active=True, elapsed=-1), [], dict(active=False)):
+            self.rows[0]['other']['globals']['x2BaseCharge'] = invalid
+            self.write()
+            with self.assertRaisesRegex(ValueError, 'global'):
+                self.compare()
 
     def test_x1_resource_key_requires_a_settled_request_and_matching_stage(self):
         for i, row in enumerate(self.rows):

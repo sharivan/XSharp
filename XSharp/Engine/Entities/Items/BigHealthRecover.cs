@@ -67,10 +67,16 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
             player.Heal(BIG_HEALTH_RECOVER_AMOUNT);
         else if (!full)
         {
-            // Keep the original pickup controller for the delayed sound. OnThink also runs on the contact update.
-            DurationFrameCounter = -ReserveCueDelay - 1;
+            // X2 $01:D576 already submitted this visit's pose before
+            // collection. Its first countdown is on the next visit. Automatic
+            // touch callbacks run before OnThink and consume one update here.
+            bool insideController = X2HealthRecovery && !HasCollectionCarrier;
+            DurationFrameCounter = -ReserveCueDelay - (insideController ? 0 : 1);
             KillOnOffscreen = false;
-            Visible = false;
+            if (insideController)
+                Animating = false;
+            else
+                Visible = false;
             Static = true;
         }
     }
@@ -81,10 +87,15 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
     {
         if (!Collected)
             base.OnThink();
-        else if (++DurationFrameCounter == 0)
+        else
         {
-            Engine.PlayCollectionSound(CollectionAudioAction.SubTankFill);
-            Kill();
+            if (X2HealthRecovery)
+                Visible = false;
+            if (++DurationFrameCounter == 0)
+            {
+                Engine.PlayCollectionSound(CollectionAudioAction.SubTankFill);
+                Kill();
+            }
         }
     }
 }

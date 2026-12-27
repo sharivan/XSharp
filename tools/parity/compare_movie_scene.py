@@ -164,8 +164,8 @@ def managed_pose(actor, game):
         arm = x.get('arm', {})
         return x['armorImage'], arm.get('remaining') if arm.get('active') else None
     if x.get('dashImage') is not None:
-        return x['dashImage'], None
-    for name in ('landing', 'ladderRequest', 'request', 'wall', 'stand', 'air'):
+        return x['dashImage'], x.get('dashTicks') if game == 'x2' else None
+    for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
     animation = actor.get('animation') or {}

@@ -36,6 +36,17 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case AclandaProjectile shot:
                 controller = shot.OriginalState;
                 break;
+            case X2RightodLightning lightning when ownedSlots != null:
+                controller = new
+                {
+                    step = lightning.WaitKnown ? lightning.Step : (byte?)null,
+                    remaining = lightning.WaitKnown && lightning.Step == 2 ? lightning.Remaining : (byte?)null,
+                    lightning.Skipped
+                };
+                break;
+            case X2WeatherHelper helper when ownedSlots != null:
+                controller = new { owner = helper.OwnerSlot, helper.Response };
+                break;
             case X2EnemyDebris debris:
                 // Hanged Reploid uses the first fragment table even though
                 // its high bit requests randomized velocity ($01:C2D9/01:F085).

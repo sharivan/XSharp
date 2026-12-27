@@ -62,19 +62,23 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
     }
 
     private BizHawkStart? animationStart;
+    private bool transferTiming;
 
     public void ResolveLevel(string[] args)
     {
         const string option = "--trace-levels=";
         bool route = args[0].StartsWith(option, StringComparison.Ordinal);
         bool observe = args.Contains("--trace-x2-animation");
-        if (!route && !observe)
+        transferTiming = args.Contains("--trace-x1-transfers");
+        if (!route && !observe && !transferTiming)
             return;
         // Stage routing is based exclusively on the same reviewed BK2 decoder
         // as the importer. File names, external captures and user settings play no role.
         var movie = Bk2MovieFile.Read(Movie);
         Console.WriteLine($"MovieStart={movie.Start}");
         var start = MovieSceneTrace.RequireStartup(movie);
+        if (transferTiming && (start.Game != XSharp.Engine.Content.OriginalGame.X1 || !args.Contains("--original-object-slots")))
+            throw new ArgumentException("Use --trace-x1-transfers with X1 and original object slots.");
         if (observe)
         {
             if (start.Game != XSharp.Engine.Content.OriginalGame.X2 || !args.Contains("--original-object-slots") ||
@@ -97,6 +101,8 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
     public int Run(BaseEngine engine)
     {
         CheckIsolation(engine);
+        if (transferTiming && (engine.PlayerPhysics is not StrictMegaManXPhysicsProfile || !engine.UpdatePlayerPhysicsBeforeActors))
+            throw new InvalidOperationException("Autonomous X1 transfers require x1-strict with player physics before actors.");
         if (File.Exists(Output))
             throw new IOException($"Refusing to replace an existing trace: {Output}");
         Directory.CreateDirectory(Path.GetDirectoryName(Output)!);
@@ -115,12 +121,17 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
                     observer = engine.Entities.OfType<PlayerWeaponController>().Single();
                     observer.StartMovieAnimationTrace(animationStart.LowRam.Span);
                 }
+                bool priorTransfers = engine.UseX1TransferTiming;
                 try
                 {
+                    // Scope the setting to the replay process. Neither the caller's
+                    // preferences nor a reference hold list participate in playback.
+                    engine.UseX1TransferTiming = transferTiming;
                     states = MovieSceneTrace.Replay(engine, Movie, (Stream?)gzip ?? file, startupLimit: 1200);
                 }
                 finally
                 {
+                    engine.UseX1TransferTiming = priorTransfers;
                     observer?.StopMovieAnimationTrace();
                 }
             }
@@ -133,6 +144,8 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
             throw;
         }
 
+        if (transferTiming)
+            Console.WriteLine("X1TransferTiming=1");
         Console.WriteLine($"Diagnostic trace: {states} states including frame zero, partial import, " +
             $"no reference cadence, whole-scene coverage incomplete. {Output}");
         return 0;

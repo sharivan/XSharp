@@ -25,10 +25,10 @@ class LaunchTests(unittest.TestCase):
         flags.start()
         self.addCleanup(flags.stop)
 
-    def run_one(self, game='x1', animation=False):
+    def run_one(self, game='x1', animation=False, transfers=False):
         return host.launch(self.movie, {'game': game, 'movieSha256': host.digest(self.movie)}, self.root,
                            ['dotnet', 'host.dll'], self.root / 'levels', self.root / 'content', 300,
-                           trace_x2_animation=animation)
+                           trace_x2_animation=animation, trace_x1_transfers=transfers)
 
     def test_routes_each_game_by_managed_stage_without_captures_and_isolates_overrides(self):
         for game in ('x1', 'x2', 'x3'):
@@ -41,6 +41,7 @@ class LaunchTests(unittest.TestCase):
                     self.assertEqual(args[1], '--trace-checkpoint')
                     self.assertIn('--original-object-slots', args)
                     self.assertNotIn('--trace-x2-animation', args)
+                    self.assertNotIn('--trace-x1-transfers', args)
                     self.assertIn('--trace-movie=' + str(self.movie), args)
                     self.assertEqual('--native-camera-bounds' in args, game == 'x2')
                     self.assertEqual(len([a for a in args if a.startswith('--asset-package=')]), 3)
@@ -75,6 +76,30 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(host.os.environ['XSHARP_MUTE_AUDIO'], '0')
                 (self.root / 'Test with spaces.jsonl.gz').unlink()
                 self.assertEqual(run['movieStart'], 'CoreState')
+
+    def test_autonomous_transfer_clock_requires_an_x1_host_acknowledgement(self):
+        for game, ack in (('x1', True), ('x1', False), ('x2', False), ('x3', False)):
+            with self.subTest(game=game, ack=ack):
+                def invoke(command, **kwargs):
+                    self.assertEqual('--trace-x1-transfers' in command, game == 'x1')
+                    self.assertNotIn('--native-cadence', command)
+                    trace = next(a.split('=', 1)[1] for a in command if a.startswith('--trace-output='))
+                    Path(trace).write_bytes(b'mock')
+                    log = f'MovieStart=CoreState\nMovieStage={game.upper()}/08\nMovieCheckpoint=0\n'
+                    if ack:
+                        log += 'X1TransferTiming=1\n'
+                    return subprocess.CompletedProcess(command, 0, log.encode())
+
+                with patch.object(host.subprocess, 'run', side_effect=invoke):
+                    run = self.run_one(game, transfers=True)
+                if game == 'x1' and not ack:
+                    self.assertNotEqual(run['exitCode'], 0)
+                    self.assertIn('transfer', run['reason'].lower())
+                    (self.root / 'Test with spaces.failure.json').unlink()
+                else:
+                    self.assertEqual(run['exitCode'], 0)
+                    self.assertEqual(run['x1TransferTiming'], ack)
+                (self.root / 'Test with spaces.jsonl.gz').unlink()
 
     def test_optional_x2_animation_observes_the_standard_controller_only(self):
         for game in ('x1', 'x2', 'x3'):

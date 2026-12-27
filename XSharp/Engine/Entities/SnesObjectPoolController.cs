@@ -114,6 +114,7 @@ public sealed class SnesObjectPoolController : Entity
             actor is IX1StageObject or Items.Item { UseX1RecoveryMotion: true };
         if (Pool.UsesNativeSlots && actor is Sprite sprite &&
             (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect ||
+                addressSpace == null && StartAddress == 0x1518 && actor is Items.Item { X2HealthRecovery: true } ||
                 addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3PlacedPickup: true }))
         {
             if (actor is IX1GravityPoolEffect effect)

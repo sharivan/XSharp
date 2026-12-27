@@ -42,6 +42,11 @@ class X2LadderPoseTests(unittest.TestCase):
             self.assertEqual(self.sample(sequence, frame, cell, 8), (None, None))
         self.assertEqual(self.sample('LadderMoving', 0, 90, 8, request=dict(image=27)), (27, None))
 
+    def test_ground_request_retains_the_measured_outgoing_timer(self):
+        for sequence, image, ticks in (('Jumping', 0, 41), ('ShootJumping', 50, 2), ('Stand', 5, 1)):
+            self.assertEqual(self.sample(sequence, 0, 1, 1, groundRequest=dict(image=image, ticks=ticks)),
+                             (image, ticks))
+
     def test_rendered_request_overrides_the_next_controller_atlas(self):
         for sequence, image, ticks in (('Falling', 71, 4), ('Stand', 73, 255), ('Falling', 25, 3)):
             self.assertEqual(self.sample(sequence, 0, 1, 1, ladderRequest=dict(image=image, ticks=ticks)),

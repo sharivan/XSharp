@@ -66,7 +66,10 @@ class ActorComparison:
         for key, actor in actors.items():
             state = actor['state']
             addresses = claims(actor)
-            if not (state['spawning'] or state['alive'] and not state.get('removing', False)):
+            removing = state.get('removing', False)
+            require(type(removing) is bool, 'Invalid actor removal flag')
+            # Kill can release the slot before the pending birth is cleaned up.
+            if removing or not (state['spawning'] or state['alive']):
                 self.managed['inactive'] += 1
                 if addresses:
                     self.managed['inactiveWithSlot'] += 1

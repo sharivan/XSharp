@@ -29,6 +29,51 @@ class X2ActorsTests(unittest.TestCase):
         slot[10] = selector
         return slot
 
+    def test_stage_health_uses_selector_size_and_exact_fractional_motion_only(self):
+        for name, parameter in (('BigHealthRecover', 128), ('SmallHealthRecover', 2), ('SmallHealthRecover', 130)):
+            with self.subTest(parameter=parameter):
+                slot = self.slot(2, length=48)
+                slot[11] = parameter
+                slot[7:10] = bytes((51, 185, 0))
+                struct.pack_into('<hh', slot, 26, 0, -55)
+                actor = entity('XSharp.Engine.Entities.Items.' + name)
+                actor.update(position=[0, (185 * 256 + 51) << 8], velocity=[0, 55 << 8])
+                result = self.compare('stage', 0x1518, slot, actor)
+                self.assertEqual(result['matched'], 1)
+                self.assertEqual(set(result['metrics']), {'position', 'velocity', 'smallPickup'})
+                for field in result['metrics'].values():
+                    self.assertEqual(field['equal'], 1)
+                slot[11] ^= 2
+                actor['position'][1] += 1
+                actor['velocity'][1] -= 1
+                for field in self.compare('stage', 0x1518, slot, actor)['metrics'].values():
+                    self.assertEqual(field['different'], 1)
+                slot[10] = 1
+                self.assertEqual(self.compare('stage', 0x1518, slot, actor)['selectorMismatch'], 1)
+
+    def test_stage_health_pulse_decodes_the_two_visits_of_each_supported_cell(self):
+        for name, parameter, script in (('BigHealthRecover', 128, 0xBB5C), ('SmallHealthRecover', 2, 0xBB6F)):
+            actor = entity('XSharp.Engine.Entities.Items.' + name)
+            actor['visible'] = True
+            actor['state']['hiddenNext'] = False
+            slot = self.slot(2, length=48)
+            slot[11], slot[14], slot[22] = parameter, 129, 18
+            for i, frame in enumerate((7, 0, 1, 2, 3, 4, 5, 6)):
+                slot[19] = 2 - i % 2
+                struct.pack_into('<H', slot, 20, script + (i // 2) * 3)
+                actor['animation'] = dict(sequence=name + 'Idle', frame=frame)
+                fields = self.compare('stage', 0x1518, slot, actor)['metrics']
+                self.assertEqual(fields['pulseFrame']['equal'], 1)
+                self.assertEqual(fields['drawRequested']['equal'], 1)
+            actor['animation']['frame'] += 1
+            actor['state']['hiddenNext'] = True
+            fields = self.compare('stage', 0x1518, slot, actor)['metrics']
+            self.assertEqual(fields['pulseFrame']['different'], 1)
+            self.assertEqual(fields['drawRequested']['different'], 1)
+            slot[19] = 8
+            fields = self.compare('stage', 0x1518, slot, actor)['metrics']
+            self.assertNotIn('pulseFrame', fields)
+
     def test_scriver_exact_fields_and_single_managed_fixed_bit_differences(self):
         slot = self.slot(9, 8)
         slot[2] = 6

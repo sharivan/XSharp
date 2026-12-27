@@ -34,7 +34,47 @@ public partial class Player
     // The following controller initializes its own image on the next update.
     private byte? horizontalDashRequestPose;
 
-    internal (OriginalGame Game, byte Image, string Sequence)? HorizontalDashPresentation
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x2HeldDashTicks;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x2PostDashAge;
+
+    // $2F:A614/A62A advance through durations 2,1,1 and repeat the
+    // final two-tick cell. $08:B76F and $B93F retain +$13 on row changes.
+    private byte? X2ActiveDashTicks => Physics is MegaManX2PhysicsProfile && Dashing &&
+        dashFrameCounter > 0 ? (byte)(dashFrameCounter >= 4 && (dashFrameCounter & 1) == 0 ? 2 : 1) : null;
+
+    private byte? X2GroundDashTicks(byte pose)
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Physics.UseOriginalDashStopTiming ||
+            armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
+            return null;
+        if (pose != 46)
+            return horizontalDashRequestPose.HasValue ? x2HeldDashTicks : X2ActiveDashTicks;
+
+        // $2F:A622/A638 hold the same image for two then six ticks.
+        return x2PostDashAge switch
+        {
+            0 => 2,
+            1 => 1,
+            >= 2 and <= 7 => (byte)(8 - x2PostDashAge.Value),
+            _ => null
+        };
+    }
+
+    private void AdvanceX2DashStopClock(bool wasShooting)
+    {
+        // $08:9D9B binds the stop row. $B79A restarts it on accepted fire.
+        // $9DB8, $9DC1 and $9DCA request a new action before $B957.
+        if (dashFrameCounter == 1 || Shooting && shotFrameCounter <= 1)
+            x2PostDashAge = 0;
+        if (!PostDashing)
+            return;
+        if (wasShooting && !Shooting)
+            x2PostDashAge = 0; // $B95F rebinds the idle row without advancing.
+        else
+            x2PostDashAge++;
+    }
+
+    internal (OriginalGame Game, byte Image, string Sequence, byte? Ticks)? HorizontalDashPresentation
     {
         get
         {
@@ -58,7 +98,7 @@ public partial class Player
                 44 => Shooting ? "ShootDashing" : "Dashing",
                 _ => Shooting ? "ShootPreDashing" : "PreDashing"
             };
-            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence);
+            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, X2GroundDashTicks(pose.Value));
         }
     }
 
@@ -129,7 +169,7 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if ((X2LandingPresentation ?? X2LadderRequestPresentation) is { } held &&
+            if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation) is { } held &&
                 RenderX1Cell(animation, target, held.Sequence, held.Index))
                 return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&

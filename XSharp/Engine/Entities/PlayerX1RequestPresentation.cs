@@ -17,8 +17,16 @@ public partial class Player
             ? RequestPose(image)
             : X1RequestPresentation;
 
+    private static byte StandingAtlasImage(int tick) => tick switch
+    {
+        < 80 or >= 96 and < 144 or >= 156 and < 160 => 0,
+        >= 84 and < 92 or >= 148 and < 152 or >= 164 and < 168 => 2,
+        _ => 1
+    };
+
     private void CaptureMovementRequestImage(PlayerState next)
     {
+        CaptureX2GroundRequest(next);
         // $12/00 is requested after the falling script advances. Leaving
         // the wall advances that script once more before the $08/00 request.
         if (Falling && next == PlayerState.WALL_SLIDE)
@@ -43,12 +51,7 @@ public partial class Player
             x1RequestImage = CurrentAnimationName switch
             {
                 "Shooting" => tick < 4 ? (byte)0x31 : (byte)0x32,
-                "Stand" => tick switch
-                {
-                    < 80 or >= 96 and < 144 or >= 156 and < 160 => 0,
-                    >= 84 and < 92 or >= 148 and < 152 or >= 164 and < 168 => 2,
-                    _ => 1
-                },
+                "Stand" => StandingAtlasImage(tick),
                 _ => null
             };
         }

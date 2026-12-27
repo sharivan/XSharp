@@ -35,6 +35,8 @@ public abstract partial class BaseEngine
             chargeMapped = x != null && session is { SelectedWeaponId: null } &&
                 (game == OriginalGame.X1 ? x.UsesX1Charge && x.OriginalX1ChargeRules :
                     x.UsesNativeCharge && x.NativeChargeGame == game),
+            x2BaseCharge = game == OriginalGame.X2 && session is { SelectedWeaponId: null }
+                ? x?.ObserveMovieX2BaseCharge() : null,
             inventory = session == null ? null : ObserveMovieInventory(game, session)
         };
     }
