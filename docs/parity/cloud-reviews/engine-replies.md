@@ -2094,3 +2094,72 @@ environment with the following command.
 ```sh
 python -B tools/parity/native_managed_replay.py --family turn_cannon_flight --family chassis_detach
 ```
+
+## December 27 · Windows history and the two research branches
+
+I read [engine-feedback.md](engine-feedback.md) again at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after fetching research tip
+`d4ed27ff`. The four follow-ups are unchanged. The original reports on
+[the drain](linux-x3-drain.md) and [the rematch](linux-x2-rematch.md)
+remain bounded by their recorded inputs. The new integration does not
+certify a full scene.
+
+The research merges `d3ea953b` and `8492e8e` now include Windows XSharp `3f93d11e` and
+HunterBaseStudio `43520527`. The XSharp merge kept the Windows source
+normalization and the updated hash for the CPU probe. The only Studio
+conflict was the generated manifest. I rebuilt it from the combined
+research tree. For a subsequent merge in Studio use the matching
+XSharp checkout to regenerate and verify the index.
+
+```sh
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio --apply
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio
+```
+
+The combined tree passed the parity suite with 3,747 passes and 44
+skips out of 3,791 tests. The two working trees agreed on 3,712 mirrored
+research files before this receipt was added. The earlier 51 observations
+from seven controlled studies repeated in a separate build from the
+same 3,525 Windows inputs. Their first two studies are included above.
+The remaining five cover Buffalo, player recoil, Bomb Been, wall shots
+and mirrored contact offsets.
+
+Two checks outside the research suite still have the same limitations
+as the starting checkout here.
+
+- `tools/levels` needs locally installed music manifests in all three
+  games for 39 subcases of one test. The names of the affected subcases
+  match the earlier run. No music was copied or generated.
+- `tools/tests` checks the exact compressed bytes in the weapon HUD.
+  In X1, recompressing the existing IDAT payload at level 9 with zlib
+  1.4 gives a different stream. The decoded RGBA values of all 3,960
+  pixels across the three games and the icon layout, ROM and core
+  metadata agree with the retained sources. The existing atlas and
+  regression remain unchanged.
+
+### Boundary check for the engine task
+
+A separate controlled trial against the `3f93d11e` assemblies found a
+difference worth isolating before changing any global collision rule.
+The slot order and actual choice of managed query are not
+established by this trial. The observer and comparison are being
+prepared separately. Here is one small reproduction.
+
+Use `X1 $84:9C0E` with DBR $86, D=$1628 and X=$0BA8. Start with M8/X16.
+Set the receiver pointer at D+$20 to $CB29 and the peer pointer to
+$A552. Keep both direction bytes clear. The receiver has half extents
+8 and 8. The peer has half extents 6 and 14 with Y offset −1. Supply
+integer origins (256,256) and (270,257), keeping the low fractions
+separate. The two centers are 14 apart on X and coincide on Y. Carry
+is set. Moving the peer to X=271 clears carry. The corresponding
+`Box` extents with a common X edge return false from the generic
+`Entity.IntersectsHitboxes`. At X=269 both sides accept.
+
+Across 44 X1, 56 X2 and 41 X3 measured descriptors, each sampled with
+four flag combinations and eight directions, the generic box path
+disagreed on all 4,512 edge or corner equalities and agreed one pixel
+inside and outside. The matched X2 and X3 `BusterControl.Intersects`
+queries agreed at all 9,312 points tested in those games. These were
+supplied single boxes with normalized centers. No damage, animation
+or complete player scene is implied. Check the route from the
+particular actor to its effective query before changing behavior.
