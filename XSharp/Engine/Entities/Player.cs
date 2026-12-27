@@ -2101,6 +2101,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (CrossingBossDoor || HoldDoorLanding)
             AdvanceX1DoorCharge();
+        // Opening holds the incoming cell. Once the panel releases the
+        // animation, the door owns displacement but the walk row still
+        // advances once per player visit, in either physics order.
+        if (CrossingBossDoor && !doorLanding && state != PlayerState.DOOR_HOLD &&
+            WalkingOnly && Animating && !Engine.Paused)
+            AdvanceOriginalGunClock();
         if (CrossingBossDoor && !doorLanding && UsesX1ActionHolds)
         {
             // $18 and $1C both skip the movement controller and its dust.
