@@ -403,6 +403,7 @@ public sealed partial class LadderGapPhysicsTests
         shot.NotifySpawn();
         shot.PostSpawn();
         Assert.Equal(charged ? 104 : 32, pool.ReadRetainedByte(shot.Index, 0x3A));
+        Assert.Equal(charged ? 360 : 32, shot.TraceController!.Value.Timer);
         if (!charged)
         {
             Assert.Equal(0xB9EA, pool.ReadRetainedWord(shot.Index, 0x20));
