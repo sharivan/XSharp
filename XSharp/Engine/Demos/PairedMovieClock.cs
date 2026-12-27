@@ -63,7 +63,7 @@ internal sealed class PairedMovieClock
                 bool validPending = previous[0x9CE] == 255 || game == OriginalGame.X2 && previous[0x9CE] == 0;
                 if (!validPending || game == OriginalGame.X3 && !X3RetainsScrollWork(previous, current) ||
                     !previous.AsSpan(0x9CB, 3).SequenceEqual(current.AsSpan(0x9CB, 3)) ||
-                    !previous.AsSpan(0x9D0, 0x1E62 - 0x9D0).SequenceEqual(current.AsSpan(0x9D0, 0x1E62 - 0x9D0)))
+                    !RetainsGameplayState(game, previous, current))
                     throw new InvalidDataException($"Incomplete {game} gameplay update at input {i} (sample {i + 1}).");
                 clock.held[i] = true;
                 clock.HoldCount++;
@@ -73,6 +73,29 @@ internal sealed class PairedMovieClock
         if (capture.ReadByte() != -1)
             throw new InvalidDataException("Unexpected samples after the last movie input.");
         return clock;
+    }
+
+    private static bool RetainsGameplayState(OriginalGame game, ReadOnlySpan<byte> previous, ReadOnlySpan<byte> current)
+    {
+        const int life = 0x9FF;
+        if (!previous[0x9D0..life].SequenceEqual(current[0x9D0..life]) ||
+            !previous[(life + 1)..0x1E62].SequenceEqual(current[(life + 1)..0x1E62]))
+            return false;
+        if (previous[life] == current[life])
+            return true;
+
+        // X2 $00:D4C7 sets the HUD redraw bit. $D520 or $D566 can clear
+        // it while slot zero finishes the same pass. Require unchanged
+        // life, the HUD reservation and its release ($D2FC), and the
+        // one-pass yield ($8166..8177). A pending NMI alone is insufficient.
+        return game == OriginalGame.X2 && previous[0x9CE] == 0xFF && current[0x9CE] == 0 &&
+            previous[0xA0] == 0 && previous[0x30] == 3 && previous[0x31] == 0 &&
+            current[0x30] == 2 && current[0x31] == 1 &&
+            previous[0x1F22] is 0 or 2 && previous[0x1F22] == current[0x1F22] &&
+            previous[0xE4] == 16 && previous[0xE5] == 0 && previous[0xE6] == 4 &&
+            current[0xE4] == 0 && current[0xE5] == 0 &&
+            previous[0x1FD1] == current[0x1FD1] && current[life] <= current[0x1FD1] &&
+            current[life] == (previous[life] & 0x7F);
     }
 
     private static bool X3RetainsScrollWork(ReadOnlySpan<byte> previous, ReadOnlySpan<byte> current)
