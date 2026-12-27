@@ -8,6 +8,7 @@ namespace XSharp.LevelEditing;
 public sealed class LevelProject
 {
     public const string Extension = ".xproject";
+    internal const int MaxEntities = 1788;
     public string Format { get; set; } = "xsharp.level-project";
     public int Version { get; set; } = 1;
     public string Name { get; set; } = "Untitled";
@@ -69,7 +70,7 @@ public sealed class LevelProject
             for (int i = asset.Entry.IndexOf('/'); i >= 0; i = asset.Entry.IndexOf('/', i + 1))
                 Need(!entries.Contains(asset.Entry[..i]), "An asset entry cannot also be a directory.");
         }
-        Need(Entities!.Count <= 1788 && Entities.Select(e => e.Id).Distinct().Count() == Entities.Count, "Duplicate entity IDs or too many entities.");
+        Need(Entities!.Count <= MaxEntities && Entities.Select(e => e.Id).Distinct().Count() == Entities.Count, "Duplicate entity IDs or too many entities.");
         Need(EntityClasses != null && EntityClasses.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() == EntityClasses.Count, "Duplicate entity class definitions.");
         foreach (var definition in EntityClasses)
         {

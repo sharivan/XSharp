@@ -108,7 +108,9 @@ internal sealed partial class MapCanvas
         // The editor can display world cells beyond the simulated camera's gold rectangle.
         CameraRegion visible = IsBackground || Layer == null ? default
             : new(-Offset.X / Zoom, -Offset.Y / Zoom, Width / Zoom, Height / Zoom);
-        if (Images?.AdvanceAnimation(Preview, Surface, ticks, visible) == true || moved) Invalidate();
+        bool propChanged = ShowEntities && !IsBackground &&
+            Images?.SpriteProps.FrameChanged(PreviewTick - ticks, PreviewTick, Surface, FrameVisible) == true;
+        if (Images?.AdvanceAnimation(Preview, Surface, ticks, visible) == true || moved || propChanged) Invalidate();
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

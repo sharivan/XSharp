@@ -24,7 +24,9 @@ The importer reads your files directly and does not launch Aseprite.
    **Show pivot** to inspect the origin. Preview uses the runtime
    frame sequence and writes no files. Changing the sprite, PNG, pivot or
    column count clears the preview. Preview again to inspect the new settings.
-6. Choose **Import** to read the current source and write both files. The
+6. With a project open, optionally check **Add both files to ... as project
+   assets**. Check **Place sprite** as well to put the animation on the map.
+7. Choose **Import** to read the current source and write both files. The
    editor reports the frame count, frame size and tag count. Check **Output**
    for any import warnings.
 
@@ -37,17 +39,38 @@ preserved. The open project references the two exported files under
 `animations/<name>.xanim` and `animations/<name>.png`. Existing asset entries
 and source file references are protected, even when the linked file is missing.
 
-Use **Ctrl+S** to save the references and **Ctrl+B** to build the `.xlevel`.
-Undo removes both references together. The exported files remain on disk.
-**Save As** copies attached assets into the new project's asset directory.
-If export succeeds and attachment fails, the dialog reports the two paths so
-you can keep the files.
+**Place sprite** starts unchecked and is available only while attaching
+both files. Choose **Preview** and select the tag you want the sprite to play.
+When you import, the editor creates a `prop_sprite`, selects it, and opens
+**Properties**. The sprite's pivot lands at the center of the visible foreground
+area, snapped to the eight-pixel entity grid. If the view is entirely outside
+the map, the editor moves to the nearest in-bounds grid point.
 
-An attachment supplies data to the level. An entity or level callback still
-chooses how to display it. Register the sheet during per-level precaching or
-in the level's `OnLoaded` callback. For example, these methods belong in an
-existing `Sprite` subclass using `XSharp.Engine.Graphics`. Suppose the source
-has two tags named `Idle` and `Pulse`.
+For `Beacon.xanim`, **Animation > AnimationAsset** is
+`animations/Beacon.xanim`. **AnimationTag** stores the selected tag if it still
+exists when the editor reads the source again. With no preview, or if the tag
+disappeared, the property stays unset and the sprite follows the first tag.
+If the selected tag disappeared, double-click the warning in **Output** to
+locate the imported sprite. An untagged timeline uses `Default`.
+
+The map shows the first playback frame for the tag. Enable **View > Camera
+preview** to animate it. With the map focused, press **P** to pause and **period** (`.`)
+to step one simulation tick. To place another copy, press **Ctrl+Alt+X**,
+search for `prop_sprite`, press **Enter**, click the map and choose the same
+**AnimationAsset** in **Properties**. Each copy can play its own tag.
+
+Use **Ctrl+S** to save and **Ctrl+B** to build the `.xlevel`. One undo removes
+both references and the optional sprite. The exports remain on disk. **Save As**
+copies attached assets into the new project's asset directory. If export
+succeeds and attachment fails, the dialog reports the two paths.
+
+### Load the animation in a custom sprite
+
+The built-in `prop_sprite` needs no custom code. For a custom sprite, register
+the sheet during per-level precaching or in the level's `OnLoaded` callback.
+These methods belong in an existing `Sprite` subclass using
+`XSharp.Engine.Graphics`. Suppose the source has two tags named `Idle` and
+`Pulse`.
 
 ```csharp
 [Precache(PerLevel = true)]
@@ -136,7 +159,8 @@ Get-Content "$env:TEMP\xsharp-editor-aseprite-smoke.log"
 
 The focused smoke also runs in the editor’s full `--self-test` command. It
 uses a synthetic two-frame JSON timeline and two PNGs. It exercises
-CLI validation, source protection, preview selection and invalidation, and
-attachment undo. Managed tests exercise project conflicts, save, reopen and
+CLI validation, source protection, preview selection and invalidation,
+placement with a selected, absent or stale tag, viewport clipping, selection,
+undo, redo and project persistence. Managed tests exercise conflicts and
 package loading. These checks do not launch the Visual Studio designer or a
 rendering backend.

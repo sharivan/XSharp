@@ -23,6 +23,7 @@ public sealed record SpriteAnimationManifest(string Image, int Width, int Height
     IReadOnlyList<SpriteAnimationFrame> Frames, IReadOnlyList<SpriteAnimationTag> Tags)
 {
     public const int TicksPerSecond = 60;
+    private const string DefaultTagName = "Default";
     internal const int MaxManifestBytes = 16 * 1024 * 1024;
     internal const int MaxImageBytes = 64 * 1024 * 1024;
     private const int MaxAxis = 8192;
@@ -76,21 +77,47 @@ public sealed record SpriteAnimationManifest(string Image, int Width, int Height
 
     public string ToJson() => Encoding.UTF8.GetString(ToUtf8Bytes());
 
-    internal static bool IsFileName(string name, string extension)
+    private static bool IsPortableName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 255 ||
-            !name.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ||
-            string.IsNullOrWhiteSpace(name[..^extension.Length]))
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 255 || name[^1] is '.' or ' ')
             return false;
         foreach (char value in name)
             if (char.IsControl(value) || value is '/' or '\\' or ':' or '"' or '*' or '?' or '<' or '>' or '|')
                 return false;
-        string device = name[..name.IndexOf('.')].TrimEnd().ToUpperInvariant();
+        int dot = name.IndexOf('.');
+        string device = (dot < 0 ? name : name[..dot]).TrimEnd().ToUpperInvariant();
         return device is not ("CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$") &&
             !(device.Length == 4 && device[..3] is ("COM" or "LPT") && device[3] is (>= '1' and <= '9' or '¹' or '²' or '³'));
     }
 
-    internal string ImagePath(string manifestPath) => manifestPath[..(manifestPath.LastIndexOf('/') + 1)] + Image;
+    internal static bool IsFileName(string name, string extension) =>
+        IsPortableName(name) && name.EndsWith(extension, StringComparison.OrdinalIgnoreCase) &&
+        !string.IsNullOrWhiteSpace(name[..^extension.Length]);
+
+    /// <summary>Only canonical, portable paths in the level's animations directory are attachment names.</summary>
+    public static bool IsEntryName(string path)
+    {
+        if (path == null || !path.StartsWith("animations/", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var parts = path.Split('/');
+        for (int i = 1; i < parts.Length - 1; i++)
+            if (!IsPortableName(parts[i])) return false;
+        return IsFileName(parts[^1], ".xanim");
+    }
+
+    public string ImagePath(string manifestPath) => manifestPath[..(manifestPath.LastIndexOf('/') + 1)] + Image;
+
+    /// <summary>Resolve an optional placement tag on a validated manifest without expanding its timeline.</summary>
+    public string ResolveTag(string tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag))
+            return Tags.Count == 0 ? DefaultTagName : Tags[0].Name;
+        if (Tags.Count == 0 && tag == DefaultTagName)
+            return tag;
+        foreach (var candidate in Tags)
+            if (candidate.Name == tag) return candidate.Name;
+        throw new InvalidDataException($"Unknown animation tag '{tag}' in the sheet '{Image}'.");
+    }
 
     public static void ValidateTags(IReadOnlyList<SpriteAnimationTag> tags, int frameCount)
     {
@@ -158,7 +185,7 @@ public sealed record SpriteAnimationManifest(string Image, int Width, int Height
     {
         ValidateFrames();
         ValidateTags(Tags, Frames.Count);
-        IReadOnlyList<SpriteAnimationTag> tags = Tags.Count == 0 ? [new("Default", 0, Frames.Count - 1)] : Tags;
+        IReadOnlyList<SpriteAnimationTag> tags = Tags.Count == 0 ? [new(DefaultTagName, 0, Frames.Count - 1)] : Tags;
         int remaining = MaxTicks;
         foreach (var tag in tags)
         {

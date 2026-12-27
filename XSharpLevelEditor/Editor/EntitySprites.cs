@@ -121,17 +121,33 @@ internal sealed class EntitySprites : IDisposable
                     if (remap.TryGetValue(frame.Pixels[i], out uint color))
                         frame.Pixels[i] = color;
             }
-            var bitmap = new Bitmap(frame.Width, frame.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-            var bits = bitmap.LockBits(new(0, 0, frame.Width, frame.Height), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
-            try
-            {
-                System.Runtime.InteropServices.Marshal.Copy(frame.Pixels.Select(p => unchecked((int) p)).ToArray(), 0, bits.Scan0, frame.Pixels.Length);
-            }
-            finally { bitmap.UnlockBits(bits); }
-            return cache[key] = new(bitmap, frame.PivotX, frame.PivotY);
+            return cache[key] = FromFrame(frame);
         }
         catch (Exception error) { Diagnostics.Add(item.ClassName + ": " + error.Message); cache[key] = null; return null; }
     }
+    internal static Image FromFrame(EntitySpriteFrame frame)
+    {
+        var bitmap = new Bitmap(frame.Width, frame.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        try
+        {
+            var bits = bitmap.LockBits(new(0, 0, frame.Width, frame.Height), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
+            try
+            {
+                // Copy packed ARGB unchanged, without a second sheet-sized transfer buffer.
+                var colors = new int[System.Math.Min(frame.Pixels.Length, 16384)];
+                for (int offset = 0; offset < frame.Pixels.Length; offset += colors.Length)
+                {
+                    int count = System.Math.Min(colors.Length, frame.Pixels.Length - offset);
+                    Buffer.BlockCopy(frame.Pixels, offset * sizeof(int), colors, 0, count * sizeof(int));
+                    System.Runtime.InteropServices.Marshal.Copy(colors, 0, bits.Scan0 + offset * sizeof(int), count);
+                }
+            }
+            finally { bitmap.UnlockBits(bits); }
+            return new(bitmap, frame.PivotX, frame.PivotY);
+        }
+        catch { bitmap.Dispose(); throw; }
+    }
+
     private EntitySpriteFrame? Read(Type type, CatalogItem item, int subtype)
     {
         if ((item.Art ?? type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as EnemyDefinition) is EnemyDefinition data)

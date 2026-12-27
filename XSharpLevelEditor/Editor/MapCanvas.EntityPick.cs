@@ -90,7 +90,7 @@ internal sealed partial class MapCanvas
         int activeMarker = -1;
         foreach (var entity in project.Entities)
         {
-            var bounds = VisualBounds(entity, EntitySprites?.Get(entity, project), (float)entity.X, (float)entity.Y, out bool point);
+            var bounds = VisualBounds(entity, EntityVisual(entity), (float)entity.X, (float)entity.Y, out bool point);
             if (!bounds.Contains(world)) continue;
             if (point && entity.Id == SelectedEntity) activeMarker = hits.Count;
             hits.Add(entity);

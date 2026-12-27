@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using XSharp.Engine.Entities;
 using CheckpointActivation = XSharp.Engine.Entities.Triggers.CheckpointActivation;
+using PropSprite = XSharp.Engine.Entities.Objects.PropSprite;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.IO;
@@ -287,6 +288,7 @@ internal static class LevelEntityLoader
         var connections = ReadOutputs(entities);
         result.Add(engine => engine.EntityOutputs.Configure(connections));
         MapAnimationPlacements mapAnimations = null;
+        HashSet<string> propSheets = null;
         var genericClasses = EntitySchema.Classes().ToDictionary(c => c.ClassName, StringComparer.Ordinal);
         foreach (var entity in entities.EnumerateArray())
         {
@@ -553,6 +555,19 @@ internal static class LevelEntityLoader
             else if (genericClasses.TryGetValue(name, out var schema))
             {
                 var values = EntitySchema.ReadProperties(schema, properties);
+                if (schema.Type == typeof(PropSprite))
+                {
+                    var (asset, tag) = PropSprite.ReadAnimationBinding(properties);
+                    if (asset != null)
+                    {
+                        string resolved = package.GetSpriteAnimation(asset).ResolveTag(tag);
+                        values[nameof(PropSprite.AnimationTag)] = resolved;
+                        // Keep the authored tag as the initial pose after Sprite restores startup keys on respawn.
+                        values[nameof(Sprite.InitialAnimationName)] = resolved;
+                        if ((propSheets ??= new(StringComparer.OrdinalIgnoreCase)).Add(asset))
+                            result.Add(engine => engine.PrecacheLevelSpriteAnimation(PropSprite.LevelSheetName(asset), asset, package));
+                    }
+                }
                 if (schema.Type == typeof(Entities.Logical.MapAnimation))
                     (mapAnimations ??= new MapAnimationPlacements(package)).Validate(values);
                 if (schema.Type == typeof(Entities.Logical.MagneticField))

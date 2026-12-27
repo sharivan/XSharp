@@ -30,6 +30,7 @@ namespace XSharp.Editor
             outputPath = new TextBox();
             browseOutput = new Button();
             attach = new CheckBox();
+            placeSprite = new CheckBox();
             optionsPanel = new FlowLayoutPanel();
             customPivot = new CheckBox();
             xLabel = new Label();
@@ -86,6 +87,7 @@ namespace XSharp.Editor
             layout.Controls.Add(outputPath, 1, 3);
             layout.Controls.Add(browseOutput, 2, 3);
             layout.Controls.Add(attach, 1, 4);
+            layout.Controls.Add(placeSprite, 2, 4);
             layout.Controls.Add(optionsPanel, 0, 5);
             layout.Controls.Add(previewLayout, 0, 6);
             layout.Controls.Add(footer, 0, 7);
@@ -170,7 +172,6 @@ namespace XSharp.Editor
             // attach
             //
             attach.AutoEllipsis = true;
-            layout.SetColumnSpan(attach, 2);
             attach.Dock = DockStyle.Fill;
             attach.Enabled = false;
             attach.Name = "attach";
@@ -178,6 +179,17 @@ namespace XSharp.Editor
             attach.Text = "Open a project first to add the new files as project assets";
             attach.UseMnemonic = false;
             attach.UseVisualStyleBackColor = true;
+            //
+            // placeSprite
+            //
+            placeSprite.AccessibleDescription = "Place a sprite at the center of the visible map using the preview tag, or the first tag if no preview is selected.";
+            placeSprite.Anchor = AnchorStyles.Left;
+            placeSprite.AutoSize = true;
+            placeSprite.Enabled = false;
+            placeSprite.Name = "placeSprite";
+            placeSprite.TabIndex = 10;
+            placeSprite.Text = "Place sp&rite";
+            placeSprite.UseVisualStyleBackColor = true;
             //
             // optionsPanel
             //
@@ -194,7 +206,7 @@ namespace XSharp.Editor
             optionsPanel.Dock = DockStyle.Fill;
             optionsPanel.Margin = new Padding(0, 6, 0, 8);
             optionsPanel.Name = "optionsPanel";
-            optionsPanel.TabIndex = 10;
+            optionsPanel.TabIndex = 11;
             customPivot.Anchor = AnchorStyles.Left;
             customPivot.AutoSize = true;
             customPivot.Name = "customPivot";
@@ -258,7 +270,7 @@ namespace XSharp.Editor
             previewLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             previewLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             previewLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            previewLayout.TabIndex = 11;
+            previewLayout.TabIndex = 12;
             previewBox.BackColor = SystemColors.ControlLight;
             previewBox.BorderStyle = BorderStyle.FixedSingle;
             previewBox.Dock = DockStyle.Fill;
@@ -364,7 +376,7 @@ namespace XSharp.Editor
             footer.Name = "footer";
             footer.RowCount = 1;
             footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            footer.TabIndex = 12;
+            footer.TabIndex = 13;
             status.Anchor = AnchorStyles.Left;
             status.AutoSize = true;
             status.Name = "status";
@@ -436,6 +448,7 @@ namespace XSharp.Editor
         private TextBox outputPath;
         private Button browseOutput;
         private CheckBox attach;
+        private CheckBox placeSprite;
         private FlowLayoutPanel optionsPanel;
         private CheckBox customPivot;
         private Label xLabel;

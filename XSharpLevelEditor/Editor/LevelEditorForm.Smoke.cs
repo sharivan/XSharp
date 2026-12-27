@@ -39,9 +39,11 @@ public partial class LevelEditorForm
             AsepriteImportForm.RunSmoke(root);
             RunPanSmoke(form);
             RunEntityPickSmoke(root, form.catalog);
+            RunPropSpriteSmoke(path, form.entitySprites!);
             RunEntityBoundsSmoke(root);
             RunOutlineSmoke(root, form.catalog);
             RunEntityRenameSmoke(root, form.catalog);
+            RunSpriteAnimationInspectorSmoke(root, form.catalog);
             RunSandboxResolverSmoke(root);
             RunTiledImportSmoke(root, form.catalog);
             var document = form.document!;

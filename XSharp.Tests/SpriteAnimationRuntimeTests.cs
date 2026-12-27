@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using Moq;
 using Moq.Protected;
 using XSharp.Engine;
@@ -14,7 +15,7 @@ using Xunit;
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
-public sealed class SpriteAnimationRuntimeTests : IDisposable
+public sealed partial class SpriteAnimationRuntimeTests : IDisposable
 {
     private const string ManifestPath = "animations/probe.xanim";
     private static readonly SpriteAnimationManifest Manifest = new("probe.png", 2, 2,
@@ -92,9 +93,12 @@ public sealed class SpriteAnimationRuntimeTests : IDisposable
         return bytes;
     }
 
-    private static LevelPackage Package(params (string Path, byte[] Bytes)[] files)
+    private static LevelPackage Package(params (string Path, byte[] Bytes)[] files) =>
+        Package(LevelPackageTests.Fixture(), files);
+
+    private static LevelPackage Package(Dictionary<string, JsonNode> entries, params (string Path, byte[] Bytes)[] files)
     {
-        using var stream = LevelPackageTests.Archive(LevelPackageTests.Fixture());
+        using var stream = LevelPackageTests.Archive(entries);
         using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
             foreach (var file in files)
             {

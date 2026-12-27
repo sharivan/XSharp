@@ -33,7 +33,7 @@ internal sealed partial class MapCanvas
     {
         // Relationships are drawn behind entities. Terminate the arrow at the
         // near edge of a point marker so its opaque background can't hide the tip.
-        if ((TriggerBounds && CameraPreview.TriggerBounds(target) != null) || EntitySprites?.Get(target, Document!.Project) != null)
+        if ((TriggerBounds && CameraPreview.TriggerBounds(target) != null) || EntityVisual(target).HasImage)
             return center;
         float dx = center.X - source.X, dy = center.Y - source.Y;
         float span = MathF.Max(MathF.Abs(dx), MathF.Abs(dy));
