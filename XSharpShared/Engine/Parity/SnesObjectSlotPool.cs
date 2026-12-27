@@ -204,6 +204,18 @@ public sealed class SnesObjectSlotPool
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(WritableFieldOffset(owner, offset, 2)), value);
     }
 
+    // $03:EC4D addresses the slot saved at allocation, even if that slot
+    // has since been released or assigned to a different controller.
+    internal void DecrementRetainedCounter(ushort address, int offset)
+    {
+        int start = address - startAddress;
+        if (start < 0 || start >= memory.Length || start % stride != 0)
+            throw new ArgumentOutOfRangeException(nameof(address));
+        if (offset < 4 || offset >= stride)
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        memory[start + offset] = unchecked((byte) (memory[start + offset] - 1));
+    }
+
     private int FieldOffset(int owner, int offset, int length)
     {
         if (owner < 0)

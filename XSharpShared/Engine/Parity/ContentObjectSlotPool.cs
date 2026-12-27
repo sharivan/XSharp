@@ -104,6 +104,10 @@ public sealed class ContentObjectSlotPool
         return NativeMemory.ReadRetainedWord(owner, offset);
     }
 
+    /// <summary>Balance a child record against its saved native parent address after retirement or reuse.</summary>
+    public void DecrementRetainedCounter(ushort address, int offset) =>
+        NativeMemory.DecrementRetainedCounter(address, offset);
+
     public void WriteRetainedByte(int owner, int offset, byte value)
     {
         NativeMemory.WriteRetainedByte(owner, offset, value);

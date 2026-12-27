@@ -17,5 +17,26 @@ integer launch from a fractional origin, the release boundary, signed velocity,
 charge transition, both beam boxes and first movement. Previously the body
 used the 28 by 20 art envelope, fractional offsets reached the child and the
 beam used its smaller contact rectangle for terrain. Terrain resolution
-still uses engine sweeps. Trail particles, native projectile allocation,
-offscreen cleanup and whole-scene parity remain outside this review.
+still uses engine sweeps. Offscreen cleanup and whole-scene timing need
+a live comparison.
+
+## Beam and trail allocation
+
+Before the follow-up, a second moving update yielded no trail and all
+eight occupied hostile-shot slots still admitted a beam. Both failures
+are covered in `X2RefleczerTrailTests` alongside the orientation checks.
+
+$2F:F719 requests one of the eight $1318 slots. Rejection still starts
+recovery. $2F:F801 integrates an active shot, requests an effect every
+second moving visit, then checks its terrain contacts. The effect takes
+the integrated whole-pixel origin and retains the two fractions in its
+own $1818 slot. A full pool skips the request without incrementing the
+beam count. Six outstanding trails block further attempts.
+
+The $18 callback at $03:EC45 checks the prior marker before advancing
+selector four from the existing Refleczer sheet. The four frames start
+at 16 and the last marker is consumed on visit ten. It decrements +$35
+at the original beam address even after that record becomes vacant or
+is reused. Regressions cover the two capacities, rejected attempts,
+recycled fractions, slot reuse, underflow, invalid addresses and bounds.
+Exact slot order across an entire Crystal Snail replay remains open.

@@ -1,7 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -68,6 +72,8 @@ public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<RefleczerBeam>();
+        Engine.PrecacheEntityAssets<RefleczerTrail>();
     }
 
     protected override void InitializeOriginalControl()
@@ -92,14 +98,18 @@ public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement
         AdvanceOriginalAnimation();
         if ((OriginalAnimation.Flags & 128) == 0)
             return;
-        if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+        IX2ProjectileSlotSource? pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if ((pool?.HasFreeProjectileSlot ?? true) && Engine.Entities.TryCreate<RefleczerBeam>(out var result))
         {
             var data = Definition.Art.OriginalAnimation;
             // $06:D563 and $06:D583 use four mirrored entries per base aim.
             int orientation = ScriptPair * 4 + (MountedUpsideDown ? 2 : 0) + (StartFacingRight ? 1 : 0);
             int index = orientation * 4, vector = data.Read(0x06D583 + orientation, true);
             short rawX = (short) data.Read(0x06F324 + vector, false), rawY = (short) data.Read(0x06F326 + vector, false);
-            RefleczerBeam beam = Engine.Entities.Create<RefleczerBeam>();
+            var beam = result.Target;
+            if (pool != null && !pool.ReserveProjectile(beam, out beam.Slot))
+                throw new InvalidOperationException("The checked Refleczer projectile slot became unavailable.");
             // $2F:F743 copies coordinate words. The child clears both subpixel bytes at $2F:F7B8.
             beam.Origin = PixelOrigin + ((short) data.Read(0x06D563 + index, false), (short) data.Read(0x06D565 + index, false));
             beam.NativeVelocityX = (short) (rawX + (rawX >> 1));
@@ -152,6 +162,16 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
     }
     private bool active;
     private byte contacts;
+    [NamedSnapshotOnly] internal SnesObjectSlot Slot;
+    [NamedSnapshotOnly] private byte trailTimer;
+    [NamedSnapshotOnly] private byte localTrails;
+
+    // $2F:F7A4 clears the contact counter and the motion fractions. The
+    // outstanding count at +$35 can survive an earlier projectile's death.
+    internal byte Outstanding => Slot.Address == 0 ? localTrails :
+        X2EnemyFactories.EnsureDispatcher(Engine).ReadTrailCount(this);
+
+    internal void ReleaseLocalTrail() => localTrails--;
     [Precache]
     internal static void Precache()
     {
@@ -159,7 +179,8 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         active = false;
-        contacts = 0;
+        contacts = localTrails = 0;
+        trailTimer = 2;
         Health = 1;
         ContactDamage = 0;
         Invincible = true;
@@ -182,7 +203,11 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
             return;
         }
         short x = NativeVelocityX, y = NativeVelocityY;
+        // $2F:F801 integrates before the child request and tests terrain
+        // afterwards. The effect keeps the uncorrected, integer origin.
+        var position = Origin + (FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(-y));
         MoveOriginal(x, y);
+        EmitTrail(position.RoundToFloor());
         bool vertical = y > 0 && BlockedUp || y < 0 && Landed;
         bool horizontal = x < 0 && BlockedLeft || x > 0 && BlockedRight;
         if (!vertical && !horizontal)
@@ -198,7 +223,24 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
             NativeVelocityX = (short) -x;
         // X2 USA $2F:F83F..F845: the fourth contact removes the beam before this cue.
         PlayNativeSound(0x2E, "Refleczer beam reflection");
-        // The original's short-lived trail objects are presentation helpers, tracked separately from beam control.
+    }
+
+    private void EmitTrail(Vector position)
+    {
+        if (trailTimer == 0) trailTimer = 2;
+        if (--trailTimer != 0) return;
+        trailTimer = 2;
+        if (Outstanding == 6) return;
+        var pool = Slot.Address == 0 ? null : SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+        if (pool?.Pool.HasFree == false || !Engine.Entities.TryCreate<RefleczerTrail>(out var result)) return;
+        var trail = result.Target;
+        SnesObjectSlot slot = default;
+        if (pool != null && !pool.TryReserveUntilDeath(trail, out slot))
+            throw new InvalidOperationException("The checked Refleczer effect slot became unavailable.");
+        if (Slot.Address == 0) localTrails++;
+        else X2EnemyFactories.EnsureDispatcher(Engine).AddTrail(this);
+        trail.Initialize(this, position, slot);
+        trail.Spawn();
     }
     protected override Box GetHitbox()
     {
