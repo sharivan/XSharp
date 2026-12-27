@@ -9,7 +9,7 @@ namespace XSharp.Engine.Entities.Logical;
 
 /// <summary>A precached CGRAM sequence with explicit spatial activation; no ROM access during play.</summary>
 [Entity("env_palette_animation")]
-public sealed class PaletteAnimation : LogicalEntity
+public sealed partial class PaletteAnimation : LogicalEntity
 {
     private PaletteAnimationData data;
     private PaletteSequenceControl clock = new();
@@ -115,9 +115,11 @@ public sealed class PaletteAnimation : LogicalEntity
     private bool UsesX2SmallSlot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
         Engine.CurrentGame == Content.OriginalGame.X2 && SpawnOnCameraColumn &&
         !InitializeImmediately && InitialDelay == 0 && HorizontalStep == 0;
-    public override bool UpdateAfterCamera => UsesX2SmallSlot;
-    public override int ControllerPriority => UsesX2SmallSlot
-        ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : base.ControllerPriority;
+    public override bool InitializeInCurrentUpdate => IsOstrichSand || base.InitializeInCurrentUpdate;
+    public override bool UpdateAfterCamera => UsesX2SmallSlot || IsOstrichSand;
+    public override int ControllerPriority => UpdateAfterCamera
+        ? CameraEventSlotAddress == 0 ? 200 : 200 + (CameraEventSlotAddress - 0x1818) / 32
+        : base.ControllerPriority;
     [Precache] internal static void Precache() { }
 
     internal void Prepare(PaletteAnimationData definition)
@@ -169,7 +171,7 @@ public sealed class PaletteAnimation : LogicalEntity
             Kill();
             return;
         }
-        if (!UsesX2SmallSlot && HasDuplicate(false))
+        if (!IsOstrichSand && !UsesX2SmallSlot && HasDuplicate(false))
             Kill();
     }
 
@@ -194,6 +196,11 @@ public sealed class PaletteAnimation : LogicalEntity
     internal void AdvanceSequence()
     {
         if (!Enabled || data == null || MarkedToRemove) return;
+        if (IsOstrichSand)
+        {
+            AdvanceOstrichSand();
+            return;
+        }
         int step = HorizontalStep;
         if (step > 0)
         {

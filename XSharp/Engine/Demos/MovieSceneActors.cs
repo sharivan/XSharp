@@ -188,6 +188,13 @@ internal static partial class MovieSceneActors
             cursor = 2 * (p.AnimationFrame + (p.Remaining > 0 ? 1 : 0)),
             timer = p.Remaining > 0 ? p.Remaining - 1 : -p.Remaining
         },
+        PaletteAnimation { IsOstrichSand: true } p => new
+        {
+            dispatch = 0x32, program = 0x21, phase = p.Remaining > 0 ? 1 : 0,
+            instruction = p.Remaining > 0 ? BaseEngine.X2PaletteStarts[0x21] + 3 * p.AnimationFrame : (int?)null,
+            remaining = p.Remaining > 0 ? p.Remaining : (int?)null,
+            visible = p.SandPhase == OstrichSandPhase.Visible
+        },
         PaletteAnimation p => Palette(p, BaseEngine.X2PaletteStarts, x2: true),
         _ => null
     };

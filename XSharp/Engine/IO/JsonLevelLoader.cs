@@ -707,6 +707,8 @@ internal sealed partial class JsonLevelLoader
             engine.PrepareStagScenery();
             PrepareVolcanoTransfers(engine);
         }
+        if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
+            engine.PrepareOstrichSand();
     }
 
     private Palette PreparePalette(BaseEngine engine, JsonElement source)

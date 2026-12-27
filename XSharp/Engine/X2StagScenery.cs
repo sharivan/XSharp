@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
@@ -7,6 +8,7 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private const string StagPlane = "Objects/X2/StagScenery.bin";
+    private const string OstrichPlane = "Objects/X2/OstrichSand.bin";
 
     /// <summary>Apply one of the independent $05:85A1 and $05:85B9 image requests.</summary>
     public void UpdateX2VolcanoTiles(int page, bool rising) => customLevel?.UpdateVolcanoTiles(this, page, rising);
@@ -14,21 +16,24 @@ public abstract partial class BaseEngine
     // $00:9DFD changes BGMODE to 1. The direct staging service reads both
     // map descriptors from the same address, so a single 256x256 page wraps
     // horizontally and vertically. The 2bpp pixels index the live map palette.
-    internal void PrepareStagScenery()
+    internal void PrepareStagScenery() => PrepareX2SceneryPage(StagPlane, 56, background: true);
+
+    internal void PrepareOstrichSand() => PrepareX2SceneryPage(OstrichPlane, 65, background: false);
+
+    private void PrepareX2SceneryPage(string path, int tileCount, bool background)
     {
-        if (scenerySources.ContainsKey((StagPlane, true)) || !AssetExistsForPrecache(StagPlane)) return;
-        using var input = OpenAssetForPrecache(StagPlane);
+        if (scenerySources.ContainsKey((path, background)) || !AssetExistsForPrecache(path)) return;
+        using var input = OpenAssetForPrecache(path);
         using var reader = new BinaryReader(input);
-        const int tileCount = 56;
         byte[] tiles = reader.ReadBytes(tileCount * 16);
         byte[] page = new byte[256 * 256];
         for (int i = 0; i < 1024; i++)
         {
             int word = reader.ReadUInt16();
             int tile = word & 1023;
-            if (tile >= tileCount || (word & 0x2000) != 0)
-                throw new InvalidDataException("Invalid Flame Stag background cell.");
-            int bank = word >> 8 & 28;
+            if (tile >= tileCount || (background ? (word & 0x2000) != 0 : (word & 0x3C00) != 0x2400))
+                throw new InvalidDataException("Invalid X2 scenery cell.");
+            int bank = background ? word >> 8 & 28 : 0;
             int cell = (i >> 5) * 2048 + (i & 31) * 8;
             for (int y = 0; y < 8; y++)
             {
@@ -41,8 +46,23 @@ public abstract partial class BaseEngine
                 }
             }
         }
-        if (input.ReadByte() != -1) throw new InvalidDataException("Unexpected Flame Stag background size.");
-        PrepareSceneryOverlay(StagPlane, new ScenerySource(256, 256, page), background: true, snowfall: false);
+        if (input.ReadByte() != -1) throw new InvalidDataException("Unexpected X2 scenery size.");
+        PrepareSceneryOverlay(path, new ScenerySource(256, 256, page), background, snowfall: false);
+    }
+
+    // $2131 = $44 enables half addition for BG3 only. A transparent
+    // sand pixel leaves the main screen untouched, including its backdrop.
+    internal void DrawOstrichSand(Vector scroll)
+    {
+        if (BackgroundPalette == null || !sceneryPlanes.ContainsKey((OstrichPlane, false))) return;
+        Color Tone(int index)
+        {
+            var color = BackgroundPalette.GetColor(index);
+            color.A = 128;
+            return color;
+        }
+        DrawOverlay(OstrichPlane, scroll.X.Floor() & 255, scroll.Y.Floor() & 255,
+            new(default, Tone(5), Tone(6), Tone(7)), additive: false);
     }
 
     private void DrawStagScenery()

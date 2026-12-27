@@ -98,6 +98,31 @@
                     throw new InvalidDataException("Unexpected Crash Roader palette program.");
                 data.Write(rom, offset(0x050000 | word(program + 1)), 32);
             }
+            else if (Game == "OstrichSand")
+            {
+                // $00:9D98 submits list $20 before $00:9E20 submits $76
+                // and $74. Character $40 lies just past $74's last byte.
+                var tiles = new byte[65 * 16];
+                var page = new byte[2048];
+                foreach (int selector in new[] { 0x20, 0x76, 0x74 })
+                {
+                    int list = 0x060000 | word(0x06F831 + selector);
+                    int entry = 0x06FA01 + 5 * rom[offset(list)];
+                    int size = word(entry + 3);
+                    if (size != (selector == 0x20 ? 2560 : selector == 0x76 ? 2048 : 1024) ||
+                        word(list + 1) != size || word(list + 3) != (selector == 0x20 ? 0x8100 :
+                            selector == 0x76 ? 0x0800 : 0x8000) ||
+                        (selector == 0x76 && (word(list + 5) != size || word(list + 7) != 0x8C00)))
+                        throw new InvalidDataException("Unexpected Ostrich sand transfer.");
+                    var block = new byte[size];
+                    decompress(offset(pointer(entry)), block);
+                    if (selector == 0x20) Array.Copy(block, 512, tiles, 1024, 16);
+                    else if (selector == 0x76) page = block;
+                    else Array.Copy(block, tiles, size);
+                }
+                data.Write(tiles, 0, tiles.Length);
+                data.Write(page, 0, page.Length);
+            }
             else if (Game == "OstrichPilot")
             {
                 // $03:F446 loads group $78 with resource $7A. The two
@@ -550,6 +575,7 @@
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
+                : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
                 : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
                 : Game == "StagVent" ? "594BA06D2AA8DB6A3F58E6D8BAEE87BBA41C07D3CE3078625AE6FC296961647C"
                 : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
@@ -608,6 +634,7 @@
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

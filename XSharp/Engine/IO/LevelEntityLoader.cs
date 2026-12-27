@@ -177,6 +177,7 @@ internal static class LevelEntityLoader
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         var x2CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
+        Vector? ostrichSand = null;
         Vector? legacyBlend = null;
         int blendOrder = -1;
         var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
@@ -186,6 +187,13 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 7 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x32 && record.GetProperty("subtype").GetByte() == 0 &&
+                    StagePaletteWrites.Read(package.Entries["level.json"], true).Enabled)
+                {
+                    ostrichSand = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 2 && type is 0 or 2 &&
                     (type, record.GetProperty("id").GetInt32()) is (0, 0x0D) or (2, 0x1D) &&
                     record.GetProperty("subtype").GetByte() == 0)
@@ -640,6 +648,10 @@ internal static class LevelEntityLoader
                     if (delayedPalettes?.Contains(new(animation.Origin.X, animation.Origin.Y, program)) == true)
                         animation.DeferCameraAdmission = true;
                     animation.Prepare(data);
+                    if (ostrichSand == animation.Origin && data.FirstColor == 5 && data.Frames[0].Colors.Length == 3 &&
+                        animation.SpawnOnCameraColumn && animation.InitializeImmediately && animation.AdvanceOnInitialization &&
+                        animation.PresenceBounds != Box.EMPTY_BOX)
+                        animation.SandPhase = Entities.Logical.OstrichSandPhase.Hidden;
                     if (editorTarget != null) animation.TargetName = editorTarget;
                     if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, animation);
                     if (animation.SpawnOnNear) animation.Place(animation.Respawnable, animation.SpawnOnlyOnDirection);

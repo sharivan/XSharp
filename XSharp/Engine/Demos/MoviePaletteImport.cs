@@ -71,6 +71,7 @@ public abstract partial class BaseEngine
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
         slots?.Pool.RestoreVacantRecords(ram);
         RestoreMoviePalettes(ram, palettes, slots, X2PaletteStarts, restoreColors: true, opening: opening);
+        RestoreOstrichSand(ram, palettes, slots);
         RestoreX2Sunset(ram, palettes, opening);
     }
 
@@ -106,7 +107,7 @@ public abstract partial class BaseEngine
             int x = BinaryPrimitives.ReadUInt16LittleEndian(row[5..]);
             int y = BinaryPrimitives.ReadUInt16LittleEndian(row[8..]);
             string program = $"animations/palette-{id:X2}.json";
-            var actor = palettes.FirstOrDefault(p => p.Program == program &&
+            var actor = palettes.FirstOrDefault(p => !p.IsOstrichSand && p.Program == program &&
                 p.ProximitySpawnOrigin.X.Floor() == x && p.ProximitySpawnOrigin.Y.Floor() == y);
             if (actor == null || matches.ContainsKey(actor)) continue;
             int frame = 0;
@@ -125,7 +126,7 @@ public abstract partial class BaseEngine
         // the same program. Its duplicate check would kill the recorded one.
         foreach (var previous in palettes)
         {
-            if ((!previous.Alive && !previous.Spawning) || matches.ContainsKey(previous)) continue;
+            if ((!previous.Alive && !previous.Spawning) || previous.IsOstrichSand || matches.ContainsKey(previous)) continue;
             // A standing host can have crossed additional camera bands while
             // teleporting. Return those placements to the scanner on rewind.
             bool rewind = opening && previous.SpawnOnCameraColumn && previous.Respawnable;
