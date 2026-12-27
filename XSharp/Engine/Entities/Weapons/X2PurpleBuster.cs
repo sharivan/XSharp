@@ -65,7 +65,11 @@ public sealed class X2PurpleBuster : BusterWeapon
         else
         {
             if (Core != null)
-                Origin = Core.Origin.RoundToFloor();
+            {
+                // $2A:C266/C26B copy only the parent's integer coordinates.
+                var fractions = SnesObjectPoolController.HasX2PlayerWeaponSlot(this) ? Origin - PixelOrigin : Vector.NULL_VECTOR;
+                Origin = Core.Origin.RoundToFloor() + fractions;
+            }
             control.InitializeSatellite(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         }
         Sync();

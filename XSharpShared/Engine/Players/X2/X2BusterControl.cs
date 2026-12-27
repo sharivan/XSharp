@@ -16,6 +16,7 @@ public sealed class X2BusterControl
     private bool right, canDamage, initializedAnimation;
     private int x, y;
     private short vx;
+    [XSharp.Serialization.NamedSnapshotOnly] private short retainedVy;
 
     public bool Alive
     {
@@ -25,6 +26,7 @@ public sealed class X2BusterControl
     public bool DrawRequested { get; private set; }
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
+        id == 3 ? FixedSingle.FromRawValue(-retainedVy << 8) :
         (id is 0 or 6) && !canDamage && routine == 2 ? ImpactPoint.Y : 0);
     public Vector ImpactPoint { get; private set;
     }
@@ -32,7 +34,10 @@ public sealed class X2BusterControl
         initializedAnimation ? animation.Remaining : (byte) 0, initializedAnimation ? animation.Flags : (byte) 0,
         initializedAnimation ? animation.Frame : (byte) 0, initializedAnimation ? animation.Address : (ushort) 0);
 
-    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position)
+    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position) =>
+        Initialize(weaponId, poseIndex, facingRight, position, null);
+
+    public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position, Vector? retainedVelocity)
     {
         if (weaponId is not (0 or 1 or 3 or 6))
             throw new ArgumentOutOfRangeException(nameof(weaponId));
@@ -49,7 +54,18 @@ public sealed class X2BusterControl
         // $01:86A8 and $01:8AFD return before the first draw submission.
         DrawRequested = id is 0 or 6;
         canDamage = id != 3;
-        vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+        // $01:8AD7 leaves +$1A/+$1C intact. Flight entry at $01:8B59
+        // only replaces VX. The later $00:D9E3 motion is horizontal.
+        if (id == 3 && retainedVelocity is Vector previous)
+        {
+            vx = unchecked((short)(previous.X.RawValue >> 8));
+            retainedVy = unchecked((short)(-previous.Y.RawValue >> 8));
+        }
+        else
+        {
+            vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+            retainedVy = 0;
+        }
         initializedAnimation = id != 3;
         if (initializedAnimation)
             animation.Set(id == 1 ? (byte) 14 : (byte) 8, id == 1 ? (byte) 0 : (byte) 4);

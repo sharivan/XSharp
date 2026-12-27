@@ -71,7 +71,7 @@ public sealed class X2StoredBuster : BusterWeapon
         if (Engine.UpdatePlayerPhysicsBeforeActors)
             Origin = X2ArmBusterControl.GunOrigin(PlayerOwner.ArmAttachmentOrigin, PoseIndex,
                 Direction == Direction.RIGHT, Origin);
-        control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin);
+        InitializeControl();
         Sync();
         Engine.PlayNativeSound(OriginalGame.X2, 6, "Upgraded first arm shot", GetType().FullName, channelIndex: 1);
     }
@@ -81,9 +81,13 @@ public sealed class X2StoredBuster : BusterWeapon
         // Basic shots receive their reserved slot fractions and integrated
         // launch position in BusterWeapon.OnPostSpawn.
         if (basicMuzzleOffsetX.HasValue)
-            control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin);
+            InitializeControl();
         Sync();
     }
+
+    private void InitializeControl() => control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin,
+        WeaponId == 3 ? SnesObjectPoolController.X2BusterSlotVelocity(this) : null);
+
     protected override void OnThink()
     {
         base.OnThink();
