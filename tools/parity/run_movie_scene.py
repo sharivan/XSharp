@@ -25,6 +25,15 @@ def digest(path):
     return h.hexdigest()
 
 
+def playback_build(host, content, levels):
+    """Identify files used by the host while the serial replay batch runs."""
+    modules = {p.name: digest(p) for p in sorted(host.parent.glob('XSharp*.dll')) if p.is_file()}
+    return dict(hostSha256=modules.get(host.name) or digest(host), modules=modules,
+                assets={name: digest(content / name) for name in ASSETS},
+                levels={p.relative_to(levels).with_suffix('').as_posix(): digest(p)
+                        for p in sorted(levels.rglob('*.xlevel')) if p.is_file()})
+
+
 def save(path, data):
     with path.open('x', encoding='utf-8', newline='\n') as out:
         json.dump(data, out, indent=2, allow_nan=False)
@@ -150,6 +159,7 @@ def main():
     index = {e['movieSha256']: e for e in entries}
     require(len(index) == len(entries), 'Duplicate BK2 digest in inventory')
     output.mkdir(parents=True, exist_ok=True)
+    build = playback_build(host, content, levels)
     launches = []
     for i, movie in enumerate(cases, 1):
         print(f'[{i}/{len(cases)}] {movie.name}', flush=True)
@@ -163,14 +173,15 @@ def main():
             save(output / (movie.stem + '.failure.json'), launch_result)
         launches.append(launch_result)
         print(launch_result.get('reason', 'Trace saved'), flush=True)
+    # A new build during the offline comparison must not be attributed to
+    # the traces just collected. Fail before scoring if playback spanned
+    # different binaries or level packages.
+    require(build == playback_build(host, content, levels), 'Build inputs changed during playback')
+    stages = {r['stage'] for r in launches if r['stage']}
+    build['levels'] = {k: v for k, v in build['levels'].items() if k in stages}
     # Original measurements are read only after the final process has exited.
     report = comparison.batch(cases, output, index, args.captures)
-    report['launches'] = launches
-    report['hostSha256'] = digest(host)
-    report['assets'] = {name: digest(content / name) for name in ASSETS}
-    report['levels'] = {stage: digest(levels / (stage + '.xlevel'))
-                        for stage in sorted({r['stage'] for r in launches if r['stage']})
-                        if (levels / (stage + '.xlevel')).is_file()}
+    report.update(build, launches=launches)
     save(output / 'report.json', report)
     print(json.dumps(report['byStatus']))
     return int(bool(set(report['byStatus']) & {'failed', 'invalid', 'missing'}))
