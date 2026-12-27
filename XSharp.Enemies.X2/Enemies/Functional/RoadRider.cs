@@ -23,6 +23,7 @@ public sealed class RoadRider : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool ReflectCrystalHunter => true;
+    public override byte? OriginalObjectPalette => 7;
     public override int ControllerAge => motion.Age;
     private readonly RoadRiderMotion motion = new();
 
@@ -30,6 +31,7 @@ public sealed class RoadRider : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<RoadRiderPilot>();
     }
 
     protected override void OnCreate()
@@ -58,6 +60,7 @@ public sealed class RoadRider : ContentEnemy
         }
         motion.Reset(Origin, PlayerX, EnterFromBehind, Terrain);
         Sync();
+        if (!RoadRiderPilot.Attach(this)) RetireForProximity();
     }
 
     private int PlayerX => Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor() - 1;

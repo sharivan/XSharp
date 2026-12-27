@@ -88,6 +88,26 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
+            else if (Game == "OstrichPilot")
+            {
+                // $03:F446 loads group $78 with resource $7A. The two
+                // outdoor stage sets share a contiguous 60-unit transfer.
+                foreach (int row in new[] { 0x2ABAA1, 0x2ABABA })
+                    if (rom[offset(row)] != 0x7A || word(row + 1) != 0x1400 ||
+                        word(row + 3) != 0x012C || rom[offset(row + 5)] != 96)
+                        throw new InvalidDataException("Unexpected Road Rider pilot resource.");
+                int colors = 0x060000 | word(0x0682A6);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[960];
+                decompress(offset(pointer(0x06FA01 + 5 * 0x7A)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x78);
+                for (int i = 0; i < 15; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + rom[pose] * 4);
+                }
+            }
             else if (Game == "StagPillar")
             {
                 // $02:DF80 selects $58. All three stage load sets write
@@ -459,6 +479,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
+                : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
                 : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
                 : Game == "StagLavaSurface" ? "4B5CCD61B690272ECC1974A2340A3A85A0F1C402048F0416B31660C5B67053A3"
                 : Game == "StagLavaRise" ? "DC09CBEFCB69B9581E131CE2E2E939E6554AFA984F71130FA54DDA1B85D4F8BB"
@@ -509,6 +530,7 @@
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
