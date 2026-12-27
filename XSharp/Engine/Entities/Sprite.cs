@@ -524,6 +524,9 @@ public abstract partial class Sprite : Entity, IRenderable
     /// <summary>Opt into an inclusive rightmost world-floor pixel; body and solid-sprite probes retain their dimensions.</summary>
     protected internal virtual bool UseInclusiveWorldFloorProbes => false;
 
+    /// <summary>Include the rightmost head pixel and the upper side pixel on a rising terrain probe.</summary>
+    protected internal virtual bool UseInclusiveWorldRiseProbes => false;
+
     /// <summary>On an inclusive world floor, sample the center and two feet. Only the center accepts slopes.</summary>
     protected internal virtual bool UseThreePointWorldFloorProbes => false;
 
