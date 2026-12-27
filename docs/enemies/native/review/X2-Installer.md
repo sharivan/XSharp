@@ -13,4 +13,24 @@ The USA revision `637079014421563283CDED6AEAA0604597B2E33C` associates event `39
 
 `X2InstallerReviewTests` checks all route endpoints and block counts, activation and exit boundaries, left and right equality, gravity, stored velocity, the pause and the locking marker. The `CommonEnemyIntegrationTests.X2Installer*` cases check named placement settings, single integration and independent solid or damageable blocks. Previously the actor stayed in generic idle.
 
-The host represents installed blocks with solid sprites, retaining the last body in place. Native map writes, stage terrain removal, exact push and crush behavior, weapon-specific damage, native object slots and destruction fragments remain unverified. Destruction uses the engine explosion. The sound gate uses the host camera at impact. These tests provide controller coverage only. No scene or movie parity is claimed.
+The packaged route now uses the original 3×3 terrain operations. The
+`$04:E367` recipe removes the starting footprint before the first move.
+`$04:E384` fills the destination independently of receiver allocation.
+Only a breakable block attempts to allocate a detached actor. It inherits
+the remaining HP, takes the receiving slot's fractional position and removes
+only its own maps on a winning hit. Crossing the route exit preserves those
+maps. The last placement retires the mover. Authored rooms without the
+foreground recipes retain the solid-sprite representation.
+
+The shared `$08:CC7F` correction uses the contact radii of 26 from
+`$06:D164`. The `$08:D651` recheck publishes wall contact after the push.
+`$08:CD2E` transports a rider using the integer movement of the current
+block, excluding the relocation to a new source. Opposing terrain can
+trigger a crush request while the route is active.
+
+`X2InstallerStageTests` uses actual event rows, map IDs and collisions
+from the Stage 05 package. It checks both sides, underside clearance,
+rider fractions, all five placements of the entrance stack, slot pressure
+and distinct receiver death and departure paths. Exact mixed contact
+between multiple solids, weapon-specific resistance, native debris and
+effect timing remain open. No scene or movie parity is claimed.
