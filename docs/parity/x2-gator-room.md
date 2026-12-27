@@ -1,0 +1,25 @@
+# Wheel Gator room follow-up
+
+The [field reports](cloud-reviews/field-reports-2026-12-27.md) cover the door, oil, bite and fight in B32–B36. This review uses the original US stage 08 checkpoint 3 route. No controller in the game tests a route time or a movie name.
+
+## Door and wave
+
+The second door owns the player during the approach. Opening it registers the controller for event 45. In the measured route its placement enters the camera on pass 203. The wave moves from 204 onward while the boss remains dormant. An unrelated sprite freeze must keep its own participants. At 293 the original moves X onto the oil with the falling cell still selected and the floor flag asserted. The next update shows the standing cell. An extra landing script would change the observed timing.
+
+The checkpoint trace reaches the boss on pass 349 with X at (3867,1469). The ring cursor is 92, the measured height is 65071 subpixels, the velocity is 18 and the sample is 253. A body pulse posted at 540 first reaches the room on 541. The shoulder gate decrements before it tests the new edge, so a second press exactly four updates later suppresses the wave step again. The player height correction still runs.
+
+[The original comparison](native-gator-wave/README.md) records what was broken. Preserve its older managed rows. The new `X2GatorOilTests` and `test_x2_gator_oil.py` independently calculate matched digests for 1,018 updates across eight cases. Each visit includes the profile, height, velocity, projected support, wave flag and all 128 ring samples. These fixtures isolate a fixed sensor. The complete original pad route is in `test_x2_gator_wave.py` and `test_x2_gator_capture.py`.
+
+## Visible surface
+
+Graphics lists 30 and 32 load the BG3 character and map resources 80 and 81. The two outer columns on each side are below the foreground. Rows 22 through 26 are updated by Cx4 command 0C and the following transfer. Row 27 keeps the original solid tile. The section in front of the player therefore measures 224 by 48 pixels. The profile comes from the local build input at $2F:9FE0. The main screen uses the live first palette row. Entries 1 through 3 are $000B, $0429 and $042A in the observed room.
+
+A zero sample starts the visible liquid at local Y 192. The unsigned collision threshold is 208. It compares against Y + 20 and corrects the origin to 192. The difference explains both the apparent lack of immersion and the earlier contact confusion. The raster test checks the entire indexed plane on a flat surface and on a signed ramp. It checks the draw rectangle and the actual palette passed to the renderer. A capture from a graphical host remains a separate check.
+
+## Grab
+
+The captured player runs action 16 with script 6D and image 33 for eight visits, then 34. The three measured surviving damage visits request sound command 0D. The fatal branch omits that command. `X2CapturePoseTests` and `test_x2_held_actions.py` check this distinction with audio output disabled.
+
+## Limits
+
+The focused tests do not establish a movie match. Windows LevelSmoke and final pixels on each rendering backend remain independent checks. Complete slot reuse, scene timing, enemy decisions and the defeat and retry sequence must be evaluated separately.

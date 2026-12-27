@@ -153,7 +153,14 @@ public sealed class WheelGatorProjectile
 
         if (State == Phase.Load)
         {
-            if (loading) return;
+            if (loading)
+            {
+                // $03:E363 returns through the caller's window test. The
+                // lure has not yet snapped to the player's column.
+                if (Role == Kind.Lure && Outside(left, top))
+                    State = Phase.Removed;
+                return;
+            }
             Cue = 0x4D;
             Timer = 96;
             if (Role is Kind.Lure or Kind.Submerged)
@@ -209,10 +216,11 @@ public sealed class WheelGatorProjectile
                     if (!surfing && (byte)Y <= surface)
                     {
                         surfing = true;
-                        Upward = 0;
                         FacingRight = X < playerX;
                         Horizontal = FacingRight ? 832 : -832;
                     }
+                    // $03:E716 overwrites only the low integer byte. The
+                    // vertical speed and fraction still advance underwater.
                     if (surfing) SetY((Y & 0xFF00) | surface);
                 }
                 break;

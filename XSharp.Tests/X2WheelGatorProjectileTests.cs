@@ -111,6 +111,72 @@ public sealed class X2WheelGatorProjectileTests
         }
     }
 
+    [Fact]
+    public void SurfKeepsItsFractionThroughWallCeilingAndRetirement()
+    {
+        static CollisionData Contact(int x, int y)
+        {
+            Assert.InRange(x, 3840, 4095);
+            Assert.InRange(y, 1280, 1503);
+            if (x < 3856 && y is >= 1360 and < 1408) return CollisionData.DOOR;
+            return x is < 3856 or >= 4080 || y < 1296 ? CollisionData.SOLID : CollisionData.NONE;
+        }
+
+        var shot = new WheelGatorProjectile(new(Kind.Submerged, 4024, 1745, false));
+        var wave = new WheelGatorControl.Arena();
+        for (int t = 203; t < 787; t++) wave.Advance(t == 541);
+        using var bytes = new MemoryStream();
+        using var writer = new BinaryWriter(bytes);
+        for (int t = 787; t <= 980; t++)
+        {
+            shot.Advance(3840, 1280, 3867, wave.Sample, Contact);
+            wave.Advance();
+            if (t == 788) Assert.Equal((1029312, 377984, 832), (shot.X256, shot.Y256, shot.Upward));
+            if (t == 837) Assert.Equal((Phase.Rise, 376128), (shot.State, shot.Y256));
+            if (t == 889) Assert.Equal((Phase.CeilingWait, 333632), (shot.State, shot.Y256));
+            if (t == 933) Assert.Equal((Phase.Fall, 1016512), (shot.State, shot.X256));
+            if (t == 979) Assert.Equal((false, 64, 128), (shot.Active, shot.X256 & 255, shot.Y256 & 255));
+
+            // test_x2_gator_surf.snap records every field, including the now inactive slot.
+            writer.Write(t);
+            writer.Write(shot.State switch
+            {
+                Phase.Surf => 4, Phase.Rise => 6, Phase.CeilingWait => 8, Phase.Cross => 10,
+                Phase.Fall => 12, Phase.Removed => 0, _ => throw new InvalidOperationException()
+            });
+            writer.Write(shot.X256);
+            writer.Write(shot.Y256);
+            writer.Write(shot.Horizontal);
+            writer.Write(shot.Upward);
+            writer.Write(shot.Timer);
+            writer.Write(shot.Pause & 255);
+            writer.Write(shot.HoldsDrill ? 1 : 0);
+        }
+        Assert.Equal("CA2770EA58DE469225C3A445C72057D6A46BA62416BABF284A87DAFE50FAE25F",
+            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
+
+    [Theory]
+    [InlineData(4024, 1745, false)]
+    [InlineData(3775, 1472, false)]
+    [InlineData(3776, 1472, true)]
+    [InlineData(4159, 1216, true)]
+    [InlineData(4160, 1216, false)]
+    [InlineData(4000, 1215, false)]
+    [InlineData(4000, 1567, true)]
+    [InlineData(4000, 1568, false)]
+    public void PendingLureChecksTheOriginalRequestBeforeWaiting(int x, int y, bool inside)
+    {
+        var shot = new WheelGatorProjectile(new(Kind.Lure, x, y, false));
+        shot.Advance(3840, 1280, 3862, _ => 0, Room, loading: true);
+        Assert.Equal((inside, inside, x, y, false, 0), (shot.Active, shot.HoldsDrill, shot.X, shot.Y, shot.Visible, (int)shot.Cue));
+        shot.Advance(3840, 1280, 3862, _ => 0, Room);
+        if (inside)
+            Assert.Equal((Phase.Rise, 3864, 1472 * 256 - 832), (shot.State, shot.X, shot.Y256));
+        else
+            Assert.Equal((Phase.Removed, 0, false), (shot.State, (int)shot.Cue, shot.HoldsDrill));
+    }
+
     [Theory]
     [InlineData(20, 32, 832)]
     [InlineData(240, 224, -832)]
@@ -118,9 +184,10 @@ public sealed class X2WheelGatorProjectileTests
     {
         var shot = new WheelGatorProjectile(new(Kind.Submerged, initial, 490, false));
         Tick(shot);
-        Assert.Equal((Phase.Surf, x, 192, speed, 0), (shot.State, shot.X, shot.Y, shot.Horizontal, shot.Upward));
+        Assert.Equal((Phase.Surf, x, 192, speed, 832), (shot.State, shot.X, shot.Y, shot.Horizontal, shot.Upward));
+        Assert.Equal(192, shot.Y256 & 255);
         shot.Advance(0, 0, 83, _ => 252, Room);
-        Assert.Equal(188, shot.Y);
+        Assert.Equal((188, 128), (shot.Y, shot.Y256 & 255));
         for (int i = 0; i < 80 && shot.State == Phase.Surf; i++) Tick(shot);
         Assert.Equal((Phase.Rise, 0, 832, 96, 16), (shot.State, shot.Horizontal, shot.Upward, shot.Timer, shot.Pause));
     }

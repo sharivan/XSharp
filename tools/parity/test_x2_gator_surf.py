@@ -2,8 +2,10 @@
 
 from collections import defaultdict
 from copy import deepcopy
+import hashlib
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -138,6 +140,9 @@ class GatorSurf(unittest.TestCase):
             0x03E3C9: [889], 0x03E3FD: [900], 0x03E416: [933], 0x03E42B: list(range(934, 980)),
             0x03E64F: [979], 0x00DB67: [979]})
         self.assertEqual(len(rows), 194)
+        # Same nine fields as the independent X2WheelGatorProjectileTests run.
+        digest = hashlib.sha256(b"".join(struct.pack("<9i", *row) for row in rows))
+        self.assertEqual(digest.hexdigest(), "ca2770ea58de469225c3a445c72057d6a46ba62416babf284a87dafe50fae25f")
         for t, phase, x, y, vx, up, timer, delay in (
             (787, 4, 4024*256, 1479*256+192, -832, 832, 96, 16),
             (788, 4, 4020*256+192, 1476*256+128, -832, 832, 96, 16),
