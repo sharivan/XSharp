@@ -39,16 +39,26 @@ internal sealed partial class X2SpritePreparationClock
         Bus(24); // LDA #base
         for (int i = 0; i < slots; i++)
         {
-            Implied(); // TCD
-            Step(8, 8, 6); // SEP
-            Step(8, 8, 6, 8); // LDA $00. Every direct page is unaligned.
-            Branch(true); // BEQ skips the handler.
-            Step(8, 8, 6); // REP, clear carry
-            Implied(); // TDC
-            Bus(24, 24); // ADC #stride, CMP #end
-            Branch(i + 1 < slots);
+            PoolHeader(active: false);
+            PoolAdvance(i + 1 < slots);
         }
         Step(8, 8, 6); // SEP
         Return();
+    }
+
+    private void PoolHeader(bool active)
+    {
+        Implied(); // TCD
+        Step(8, 8, 6); // SEP
+        Step(8, 8, 6, 8); // LDA $00. Every direct page is unaligned.
+        Branch(!active); // BEQ skips the handler.
+    }
+
+    private void PoolAdvance(bool more)
+    {
+        Step(8, 8, 6); // REP, clear carry
+        Implied(); // TDC
+        Bus(24, 24); // ADC #stride, CMP #end
+        Branch(more);
     }
 }

@@ -72,7 +72,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
         player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
-        player.EndFiringPose();
+        if (!pendingCaptureX.HasValue) player.SuspendX1CapsuleFiring();
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
         if (pendingCaptureX is { } center) { CaptureAt(center); pendingCaptureX = null; }
@@ -89,7 +89,10 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public void CaptureAt(FixedSingle centerX)
     {
         if (!owned || PlayerOwner is not { } player) return;
-        player.EndFiringPose();
+        // A child admitted after the player pass must leave the outgoing
+        // firing walk visible until the first $81:8B4D dispatch.
+        if (!pendingCaptureX.HasValue || player.Physics is not StrictMegaManXPhysicsProfile)
+            player.SuspendX1CapsuleFiring();
         player.Origin = (centerX.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
         wait = new(); celebration = null; forcedHeld = forcedPressed = Keys.NONE;
         Phase = ScenePhase.AcquisitionWait;
@@ -97,7 +100,9 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public void RequestCelebration()
     {
         if (!owned) return;
-        wait?.Cancel(); celebration = new(); Phase = ScenePhase.Celebration;
+        // Action $38 is requested after the current player pass. The
+        // wait script still supplies this visit's blink and countdown.
+        celebration = new(); Phase = ScenePhase.Celebration;
     }
     /// <summary>The admitting body invokes this after the native inner contact.
     /// Capture retains X's fraction and vertical motion. Body position supplies
@@ -123,7 +128,11 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     {
         overlay?.Target?.Kill();
         if (owned && PlayerOwner is { } player)
-        { player.InputLocked = savedInputLocked; player.Invincible = savedInvincible; }
+        {
+            if (Phase == ScenePhase.Waiting && wait?.Waiting == true)
+                player.RequestX1CapsuleIdle(wait.Image, wait.Snapshot.Remaining);
+            player.InputLocked = savedInputLocked; player.Invincible = savedInvincible;
+        }
         owned = false; wait?.Cancel(); celebration = null; palette?.RestorePlayerPalette(); Phase = ScenePhase.Released;
         forcedHeld = forcedPressed = Keys.NONE;
     }
@@ -196,11 +205,19 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
             // 81:82F2 ->992A initializes zero motion from86:B9B1. The wait and
             // celebration retain stored walking speed but never integrate it.
             Phase = ScenePhase.Celebration;
+            player.AdvanceX1StandPresentation();
             return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, ResetMovement: true);
         }
         static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
+        if (Phase == ScenePhase.Celebration && wait?.Active == true)
+            wait.Cancel();
         if (wait?.Active == true)
         {
+            // A late capture also replaces a pre-existing idle script
+            // when the player entered without firing.
+            if (Phase == ScenePhase.AcquisitionWait && wait.Snapshot.Phase == X1PlayerWaitControl.Phase.Pending &&
+                player.Physics is StrictMegaManXPhysicsProfile)
+                player.SuspendX1CapsuleFiring();
             var step = wait.Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y)));
             return new(new(FixedSingle.FromSubpixels(step.VelocityX), FixedSingle.FromSubpixels(step.VelocityY)),
                 new(FixedSingle.FromSubpixels(step.MotionX), FixedSingle.FromSubpixels(step.MotionY)),
@@ -216,11 +233,29 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         }
         return new(player.Velocity, Vector.NULL_VECTOR, PlayerState.STAND);
     }
+    // $81:92FA requests idle without replacing the terminal celebration image.
+    private bool ShowsCelebration => celebration?.Presenting == true || Phase == ScenePhase.IdleInitialization;
+
+    internal (byte Image, byte Ticks)? Presentation
+    {
+        get
+        {
+            if (!owned) return null;
+            if (ShowsCelebration)
+            {
+                var state = celebration.Snapshot;
+                return (X1CapsulePlayerData.Celebration[state.Entry].Image, state.Remaining);
+            }
+            return wait?.Waiting == true ? (wait.Image, wait.Snapshot.Remaining) : null;
+        }
+    }
+
     public PlayerPoseOverlay? GetPlayerPose(Player player)
     {
         if (!owned || !ReferenceEquals(player, owner?.Target)) return null;
         bool Prepared(string key) => Engine.GetSpriteSheetByName(key) != null;
-        if (celebration?.Presenting == true) return X1CapsulePresentation.SelectCelebration(Engine.PlayerArmorEquipment, Prepared);
+        if (ShowsCelebration)
+            return X1CapsulePresentation.SelectCelebration(Engine.PlayerArmorEquipment, Prepared);
         return wait?.Waiting == true ? X3CapsulePresentation.SelectWaitPose(Engine.PlayerArmorEquipment, wait.Image,
             Engine.PlayerProfile.SourceGame ?? OriginalGame.X1, Prepared) : null;
     }

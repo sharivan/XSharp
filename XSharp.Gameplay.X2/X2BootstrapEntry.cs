@@ -9,7 +9,7 @@ public enum X2BootstrapStop : byte
 {
     ResetDisplay, StartupLists, Field, Diagnostic, ReadMarker, RecheckMarker,
     Header, CommandReady, PortComparison, Opening, Transferred, UnsupportedMarker, ClockChanged,
-    ListRequest
+    ListRequest, MaskedDisplay, DiagnosticCommand
 }
 
 /// <summary>
@@ -48,7 +48,7 @@ public sealed class X2BootstrapOpening
 /// Optional X2 USA cold path from the NTSC power-on origin to $8815.
 /// Inspect Stop before supplying work. No movie index, device echo,
 /// retained byte or elapsed external service time is inferred. The host
-/// may advance Clock and Control only at the opaque Diagnostic boundary.
+/// may advance Clock and Control only at Diagnostic or DiagnosticCommand.
 /// </summary>
 public sealed class X2BootstrapEntry : IX2PortTransferOwner
 {
@@ -62,6 +62,7 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
 
     public SnesNtscCpuClock Clock => reset.Clock;
     public X2BootstrapControl? Control => reset.Control;
+    public X2BootstrapDiagnosticClock? DiagnosticClock { get; private set; }
     public int FirstClearedAddress => reset.FirstClearedAddress;
     public int? FirstPollPhase => reset.FirstPollPhase;
     public long? FirstNmiEntry => reset.FirstNmiEntry;
@@ -84,7 +85,15 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
             if (unsupportedMarker)
                 return X2BootstrapStop.UnsupportedMarker;
             if (lists is { AtDiagnostic: true } && cold == null)
-                return X2BootstrapStop.Diagnostic;
+            {
+                if (DiagnosticClock == null)
+                    return X2BootstrapStop.Diagnostic;
+                if (DiagnosticClock.PendingCommand.HasValue)
+                    return X2BootstrapStop.DiagnosticCommand;
+                if (Clock.MasterCycles != expectedClock)
+                    return X2BootstrapStop.ClockChanged;
+                return DiagnosticClock.Masked ? X2BootstrapStop.MaskedDisplay : X2BootstrapStop.Field;
+            }
             if (Clock.MasterCycles != expectedClock)
                 return X2BootstrapStop.ClockChanged;
             if (Control == null)
@@ -157,13 +166,38 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     }
 
     /// <summary>
+    /// Opt into the ordinary diagnostic with immediate, faithful readback
+    /// of local writes. No new pad sample is consumed at $CE5B. The second
+    /// controller's B state comes from the same poll as the current pad.
+    /// </summary>
+    public void BeginDiagnosticReadback(bool secondPadBHeld)
+    {
+        Require(X2BootstrapStop.Diagnostic);
+        if (Clock.MasterCycles != expectedClock)
+            throw new InvalidOperationException("The external diagnostic has already advanced the clock.");
+        if (secondPadBHeld)
+            throw new NotSupportedException("The detailed diagnostic requires its own label and wait services.");
+        DiagnosticClock = new X2BootstrapDiagnosticClock(Clock, Control!);
+        expectedClock = Clock.MasterCycles;
+    }
+
+    /// <summary>Consume one physical display interval without polling either controller.</summary>
+    public void AdvanceMaskedDisplay()
+    {
+        Require(X2BootstrapStop.MaskedDisplay);
+        DiagnosticClock!.AdvanceRam();
+        expectedClock = Clock.MasterCycles;
+    }
+
+    /// <summary>
     /// The host must account for the external service, any yields and all
     /// elapsed work on the same clock. Return at $CE63 in an active pass.
     /// Without that information the clock stays stopped at the diagnostic.
     /// </summary>
     public void ResumeDiagnostic()
     {
-        Require(X2BootstrapStop.Diagnostic);
+        if (Stop is not (X2BootstrapStop.Diagnostic or X2BootstrapStop.DiagnosticCommand))
+            throw new InvalidOperationException($"Bootstrap requires {Stop}.");
         if (Clock.MasterCycles <= expectedClock ||
             Control is not { Service: X2BootstrapService.Diagnostic, DisplaySignalPending: true } boot)
             throw new InvalidOperationException("Expected the external return in a live pass on this clock.");
@@ -173,6 +207,7 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
             return;
         }
         cold = new X2BootstrapColdClock(boot, Clock, header: null);
+        DiagnosticClock = null;
         expectedClock = Clock.MasterCycles;
     }
 
@@ -202,6 +237,8 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
         Require(commandReady.HasValue ? X2BootstrapStop.CommandReady : X2BootstrapStop.Field);
         if (cold != null)
             cold.AdvanceField(sample, commandReady);
+        else if (DiagnosticClock != null)
+            DiagnosticClock.AdvanceField(sample);
         else if (lists!.Completed)
             lists.AdvanceSetup(sample);
         else

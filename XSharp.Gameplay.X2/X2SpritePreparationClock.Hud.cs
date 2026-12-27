@@ -7,13 +7,22 @@ internal sealed partial class X2SpritePreparationClock
     internal (long PostMain, long EventScan, long Hud, long Lists) BeforeLists(
         ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
         ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false)
+        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2RisingDustVisit[]? afterWeather = null)
     {
+        Span<X2CameraEventScan.ColumnTiming> columns = stackalloc X2CameraEventScan.ColumnTiming[11];
         int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
-            out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements);
-        if (visitedRecords && (hdma != null || afterSmall))
-            throw new NotSupportedException("This X2 clock needs empty camera columns.");
+            out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements, columns);
+        bool allocatorCalled = false;
+        if (visitedRecords)
+        {
+            if (hdma != null || afterSmall)
+                throw new NotSupportedException("This X2 clock needs empty camera columns.");
+            foreach (var column in columns)
+                allocatorCalled |= column.AllocatorCalled;
+        }
 
+        if (afterWeather != null)
+            FinishSmallPool(afterWeather);
         if (afterSmall)
             EmptyPools();
         long postMain = timing.Clock.MasterCycles;
@@ -21,10 +30,10 @@ internal sealed partial class X2SpritePreparationClock
         Return(); // $CF4E
         Call(); // $9902 JSR $DC50
         long events = timing.Clock.MasterCycles;
-        if (visitedRecords)
-            timing.CompleteCheckpoint(scan, "An interrupt during an X2 placement record needs its instruction path.");
+        if (allocatorCalled)
+            timing.CompleteCheckpoint(scan, "An interrupt during X2 placement allocation needs its instruction path.");
         else
-            CameraScan(previousX, previousY, x, y);
+            CameraScan(previousX, previousY, x, y, columns);
 
         Call(); // $9905 JSR $9F3E
         Bus(32, 16, 32);
@@ -41,8 +50,8 @@ internal sealed partial class X2SpritePreparationClock
     }
 
     // $DC50..DCE8. The planner already checked the placement stream.
-    // Only the directory and out-of-range exits are possible here.
-    private void CameraScan(ushort previousX, ushort previousY, ushort x, ushort y)
+    private void CameraScan(ushort previousX, ushort previousY, ushort x, ushort y,
+        ReadOnlySpan<X2CameraEventScan.ColumnTiming> columns)
     {
         bool right = unchecked((short) (previousX - x)) < 0;
         bool horizontal = previousX >> 5 != x >> 5;
@@ -70,7 +79,7 @@ internal sealed partial class X2SpritePreparationClock
                 Branch(true);
             }
             SetScanBand();
-            EmptyColumn(x + (right ? 256 : 0));
+            ScanColumn(x + (right ? 256 : 0), columns[0]);
         }
 
         Bus(40, 40); // $DCA0
@@ -85,7 +94,7 @@ internal sealed partial class X2SpritePreparationClock
             SetScanBand(); // $DCC8 starts one column left of the camera.
             for (int i = 0; i < 10; i++)
             {
-                EmptyColumn(x - 32 + i * 32);
+                ScanColumn(x - 32 + i * 32, columns[i + 1]);
                 Bus(32);
                 Implied();
                 Bus(24, 32);
@@ -106,7 +115,7 @@ internal sealed partial class X2SpritePreparationClock
         Bus(24, 32, 24, 32);
     }
 
-    private void EmptyColumn(int edge)
+    private void ScanColumn(int edge, X2CameraEventScan.ColumnTiming visit)
     {
         Call(); // JSR $DCE9
         PushByte();
@@ -124,11 +133,64 @@ internal sealed partial class X2SpritePreparationClock
             Bus(24, 32, 48, 32);
             ChangeWord();
             ChangeWord(); // INC $10 twice
-            Bus(48, 32, 24, 32, 32, 16);
+            Bus(48, 32, 24, 32, 32);
+            for (int i = 0; i < visit.Misses; i++)
+            {
+                Branch(true); // $DD1C
+                ReadPlacementHeight();
+                Branch(false); // $DD28
+                NextPlacement();
+                Branch(true); // $DD32 BRA $DD1A
+                Bus(32);
+            }
+
+            Branch(visit.Occupied != 0); // $DD1C
+            if (visit.Occupied != 0)
+                OccupiedRun(visit);
         }
-        Bus(24); // JMP $DDB3 from $DCFC or $DD1E
+        if (visit.Occupied == 0)
+            Bus(24); // JMP $DDB3 from $DCFC or $DD1E
         PullByte();
         Return();
+    }
+
+    // $DD21 and $DDA7. With word Y, LDA ($14),Y always pays the
+    // index penalty. The SEC that follows can lose its idle to NMI.
+    private void ReadPlacementHeight()
+    {
+        Step(8, 8, 8, 8, 6, 8, 8);
+        Implied();
+        Bus(32, 32);
+    }
+
+    private void NextPlacement()
+    {
+        Bus(32);
+        Implied();
+        Bus(24, 32);
+    }
+
+    private void OccupiedRun(X2CameraEventScan.ColumnTiming visit)
+    {
+        ReadPlacementHeight();
+        Branch(true); // $DD28 BCC $DD34
+        for (int i = 0; i < visit.Occupied; i++)
+        {
+            Bus(48, 24); // $DD34 LDA ($14) and marker mask
+            Branch(true); // $DD39 BNE $DD98
+            NextPlacement();
+            Bus(32);
+            bool end = i == visit.Occupied - 1;
+            Branch(end && !visit.TrailingMiss); // $DDA2 BEQ $DDB3
+            if (end && !visit.TrailingMiss)
+                break;
+
+            Bus(24); // $DDA4 LDY #$0001
+            ReadPlacementHeight();
+            Branch(end); // $DDAE BCS $DDB3
+            if (!end)
+                Bus(24); // $DDB0 JMP $DD34
+        }
     }
 
     private void Hud(int health, int maximum)

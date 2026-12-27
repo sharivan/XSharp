@@ -121,6 +121,78 @@ public sealed class X2BootstrapCaptureTests
             Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
             Assert.Equal(before, entry.Clock.MasterCycles);
         }
+        AssertShortDiagnostic(capture, paths.Select(p => p.Entry).ToArray());
+    }
+
+    [BizHawkCaptureTheory(X2OpeningCapture.Root)]
+    [InlineData(X2OpeningCapture.PowerOnMovieSha256)]
+    public void ShortDiagnosticWithLiteralListsReproducesTheObservedMaskInterval(string movieSha256)
+    {
+        // The synthetic streams reach the same admission. They are not
+        // evidence of original graphics data, retained WRAM or CPU phase.
+        using var capture = X2OpeningCapture.OpenPowerOn(movieSha256);
+        var entry = X2BootstrapEntryTests.WithLiteralLists();
+        int input = 2; // Both unpolled reset intervals have already elapsed.
+        for (; input < 32 && entry.Stop == X2BootstrapStop.Field; input++)
+            entry.AdvanceField(capture.Movie[input]);
+        Assert.Equal(X2BootstrapStop.Diagnostic, entry.Stop);
+        Assert.Equal(21, input);
+        for (int n = 0; n <= input; n++)
+            Assert.True(capture.ReadNext());
+        AssertShortDiagnostic(capture, [entry]);
+    }
+
+    private static void AssertShortDiagnostic(X2OpeningCapture capture, X2BootstrapEntry[] paths)
+    {
+        foreach (var entry in paths)
+            entry.BeginDiagnosticReadback(secondPadBHeld: false);
+        int masked = 0;
+        for (int input = capture.Frame; input < 64; input++)
+        {
+            foreach (var entry in paths)
+            {
+                AssertStartupControl(capture, entry.Control!);
+                var diagnostic = entry.DiagnosticClock!;
+                Assert.Equal(4, capture.Ram[0xD0]);
+                Assert.Equal(diagnostic.SecondaryOffset, capture.Ram[0xD1]);
+                Assert.Equal(diagnostic.Check, capture.Ram[0xD8]);
+                Assert.Equal(0, capture.Ram[0xDA]);
+                Assert.Equal(0, capture.Ram[0xD6]);
+                Assert.Equal(entry.Stop == X2BootstrapStop.MaskedDisplay, (capture.Ram[0xC3] & 0x80) == 0);
+                Assert.Equal(-1, capture.Ram.AsSpan(0x1F53, 9).IndexOfAnyExcept((byte) 0));
+            }
+            // Only the executing path decides which inputs reach the latch.
+            Keys sample = capture.Movie[input];
+            foreach (var entry in paths)
+            {
+                if (entry.Stop == X2BootstrapStop.MaskedDisplay)
+                {
+                    if (entry == paths[0])
+                        masked++;
+                    entry.AdvanceMaskedDisplay();
+                }
+                else
+                    entry.AdvanceField(sample);
+            }
+            Assert.True(capture.ReadNext());
+            if (paths[0].Stop == X2BootstrapStop.DiagnosticCommand)
+                break;
+        }
+        Assert.Equal(37, masked);
+        Assert.Equal(62, capture.Frame);
+        foreach (var entry in paths)
+        {
+            // The device call has already returned in the observation. Only
+            // compare the preceding admission, selection and pad read here.
+            Assert.Equal(X2BootstrapStop.DiagnosticCommand, entry.Stop);
+            Assert.Equal(entry.DiagnosticClock!.Check, capture.Ram[0xD8]);
+            var boot = entry.Control!;
+            Assert.Equal(boot.PassCount, capture.Ram[0x09CB]);
+            Assert.Equal(boot.NmiCount, capture.Ram[0x09CF]);
+            Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Held), capture.Word(0xA8));
+            Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Previous), capture.Word(0xAA));
+            Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Pressed), capture.Word(0xAC));
+        }
     }
 
     private sealed class SourceCaptureFactAttribute : FactAttribute

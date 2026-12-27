@@ -93,6 +93,52 @@ the interrupted instruction. Two uninterrupted Gap controls start at the
 earlier `$D36D` boundary. Synthetic cases vary the absolute phase, queue
 membership, player visibility and the JSL handoff.
 
+### From the weather return through the remaining small slots
+
+[PrepareAfterWeather](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
+starts at the RTS at `$00:F758` immediately after the
+[weather handler](native-code/x2/x2-pool-f653-19.md) returns. The single
+active routine-two weather owner identifies the current slot. Supply the
+CPU clock and live low WRAM including the six `$E8..ED` counts at that
+point. Earlier slots have already contributed to those counts. This
+[remaining scan](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Dust.cs)
+uses the [ordinary loop](native-code/x2/x2-actor-beetron.md) through
+`$D02C`. It predicts later submissions on a private copy, preserving
+the caller's memory. The existing trigger, HUD, camera, HDMA and queue
+checks apply to the whole interval.
+
+A [departure particle](native-code/x2/x2-actor-croaker-hopper.md)
+enters the small pool with ID and action `$10`, preset `$14`, attribute
+`$34`, zero X velocity and upward velocity `$0100`. The
+[shared handler](native-code/x2/x2-shared-03909e.md) consumes that
+preset when initializing sheet `$17` animation zero. Its first visit
+returns to `$F72F` without drawing. A prior negative marker retires it.
+Otherwise it advances the [script](native-code/x2/x2-actor-barite-laser.md),
+moves up one pixel preserving fractions, then enters
+[`$D859`](native-code/x2/x2-service-00d834.md), even on the update
+that loads the marker. Clipping uses the new Y. Only visible particles
+with space in `$E9` increase the record count. The
+[headless stage](../../XSharp.Gameplay.X2/X2NormalStageTasks.Effects.cs)
+uses the [same transition](../../XSharp.Gameplay.X2/X2RisingDust.cs)
+for existing particles, keeping stationary wall effects in `$EA`.
+
+| Delayed pass | Master clock | Observation |
+| --- | ---: | --- |
+| `$F758` | 3300535068 | Line 190 H=896. The weather owner is `$1878`. One earlier record is in `$E9`. |
+| `$03:EAC3` | 3300535604 | First moving particle at `$1898`. |
+| `$D859` | 3300537658 | This particle has just loaded its terminal frame. |
+| `$03:EAC3` | 3300548800 | After four entries, the new particle at `$1918` initializes. |
+| `$F72F` | 3300550798 | The new particle returned without a fifth append. |
+| `$CF3C` | 3300557554 | Inactive slots scanned, with five records now in `$E9`. |
+
+The 794 instructions from `$F758` to `$CF3C` take 20,676 intrinsic
+clocks. Seventeen transfers add 1,170 clocks and sixteen refreshes add
+640. [Tests](../../XSharp.Tests/X2RisingDustTimingTests.cs) cover the
+15 complete intervals and vary animation, visibility, cursor, saturation
+and malformed state. The entry still requires a known weather return
+clock. The active weather queue, earlier actor scheduling and creation
+of new particles are outside this calculation.
+
 ### Empty trigger and auxiliary scans
 
 [PrepareAfterSmallObjects](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
@@ -123,8 +169,8 @@ arrival at 3300561972. The same interrupt and HDMA state continue through
 the rest of preparation. [Tests](../../XSharp.Tests/X2SpriteTriggerTests.cs)
 vary the masks, final transfer and interrupt phase. This entry rejects
 active headers, alternate pool gates and populated camera columns before
-charging the pool scan. Timing through the last small-object handler and
-the preceding pass still comes from the caller.
+charging the pool scan. Use the weather return entry above to include the
+remaining small-object handlers.
 
 ### From the main return through the HUD
 
@@ -135,9 +181,25 @@ It returns the times at `$DC50`, `$D25A` and `$D36D` and advances the CPU to
 uses the two camera positions and [event directory](native-code/x2/x2-event-dispatch.md).
 Supply bank 29 for a crossing. On input 1994, camera X went from 384
 to 383. The [stage 02 directory](native-placements/x2.md) jumps from
-column `$08` to `$0D`, so column `$0B` takes the empty lookup. A populated
-column still needs instruction timing for HDMA or a concurrent interrupt.
-An uninterrupted populated scan uses its existing aggregate work once.
+column `$08` to `$0D`, so column `$0B` takes the empty lookup.
+
+The [camera scan](../../XSharp.Gameplay.X2/X2CameraEventScan.cs) visits
+each placement once per search. Without HDMA, the post-main clock steps
+the instructions for height misses, occupied markers and the exit at the
+first subsequent miss. Each initial miss adds 326 clocks. The first
+occupied record adds 386 clocks through the end of a column, with 440 for
+each subsequent occupied record. A final height miss adds 172 clocks.
+Scans that call the allocator still require an uninterrupted interval.
+The HDMA and post-small-object paths still require empty columns.
+
+At sample 483 of the Moth neons capture, `$013A=$9904` and `$0134=$DCD8`
+place the active task in the vertical strip search. `$00=$0321` and
+`$06=2` identify the ninth of ten columns. The stage 01 rows for this
+search give seven initial misses and a linked item at `$FA34` followed
+by one miss. [Tests](../../XSharp.Tests/X2CameraColumnInterruptTests.cs)
+use synthetic interrupt phases around the height reads and marker test.
+The capture does not establish the CPU phase at `$CF4E`. Charged arm work
+and nonempty auxiliary slots remain outside this normal clock.
 
 The [pause check](native-code/x2/x2-pause-open.md) must reject the
 mapped edge at `$9F55`. The ordinary [HUD](native-code/x2/x2-shared-00d4bb.md)

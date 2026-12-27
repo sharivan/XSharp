@@ -9,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// </summary>
 internal sealed class X2SpriteHdma
 {
-    internal enum Origin : byte { Lists, PostMain, PostSmall }
+    internal enum Origin : byte { Lists, PostMain, PostSmall, PostWeather }
     private const int RequestH = 1104;
     private const int VisibleLines = 224;
     private enum Transfer : byte { None, Words, Reload, End }
@@ -68,6 +68,7 @@ internal sealed class X2SpriteHdma
             Origin.Lists => (8, 8), // JSR $D36D
             Origin.PostMain => (6, 8), // $CF4D PLP
             Origin.PostSmall => (8, 6), // $D02C RTS
+            Origin.PostWeather => (8, 8), // $07:F6DD RTL
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
         };
         int sinceRequest = clock.HorizontalMasterCycles - RequestH;

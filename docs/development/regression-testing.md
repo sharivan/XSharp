@@ -181,6 +181,22 @@ the platform path separator. Generate the diagnostic with
 a complete run of the listed cases. Other recordings may still be under
 investigation. Preserve their failures in the diagnostic report.
 
+The [actor fixture](../parity/movie-timeline-actors.json) extends this check
+to the elevator in Kuwanger and the slope jumps in Moth. Each observation
+links a native slot to one object, including hidden and logical owners,
+and distinguishes a pending spawn. The check reads slot occupancy from
+the original capture, verifies ownership across slot reuse and requires the
+listed fields at each occurrence. It reports newly observed fields separately.
+
+| Recording | States | Occupied slot observations | Equal fields | Hidden | Logical | Pending |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kuwanger elevator | 1,574 | 4,594 | 45,651 | 296 | 1,073 | 11 |
+| Moth slope jumps | 569 | 5,767 | 53,078 | 145 | 3,657 | 13 |
+
+Pending observations can also be hidden or logical. These counts exclude
+unclaimed managed objects with no native slot, inactive slot memory and
+fields outside the recorded masks. Neither case certifies all scene state.
+
 Run this command from the repository root after producing the traces.
 
 ```powershell

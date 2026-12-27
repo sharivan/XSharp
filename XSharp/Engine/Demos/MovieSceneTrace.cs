@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -234,6 +235,45 @@ public sealed class MovieSceneTrace
     private static object MovementPose(Player.X1RequestPose? pose, byte? ticks) =>
         pose is { } p ? new { p.Image, p.Sequence, p.Index, ticks } : null;
 
+    // Movement and rendering change owners on different updates. A queued
+    // child is a request, not a live movement source or a prepared image.
+    internal static string X1CapsuleDispatch(BaseEngine engine, Player player)
+    {
+        if (!player.Alive || player.NoClip || player.StageExitActive || player.IsCaptured || player.MountedVehicle != null ||
+            player.Dying || player.TakingDamage || player.CrossingBossDoor || player.EncounterHeld || player.X1SavedController.HasValue ||
+            player.State is PlayerState.SPAWN or PlayerState.SPAWN_END ||
+            player.InputLocked && player.ForcedState == PlayerState.STAND && player.Standing)
+            return null;
+
+        if (engine.GetPlayerControlSource(player) is { } source)
+        {
+            if (source is not X1CapsulePlayerScene scene) return null;
+            return scene.Phase switch
+            {
+                X1CapsulePlayerScene.ScenePhase.Waiting or X1CapsulePlayerScene.ScenePhase.AcquisitionWait =>
+                    scene.WaitState?.Phase.ToString(),
+                X1CapsulePlayerScene.ScenePhase.Celebration when scene.CelebrationState is { Entry: -1 } =>
+                    "CelebrationRequest",
+                X1CapsulePlayerScene.ScenePhase.Celebration or X1CapsulePlayerScene.ScenePhase.IdleInitialization =>
+                    scene.Phase.ToString(),
+                _ => null
+            };
+        }
+        foreach (var entity in engine.Entities)
+            if (entity is X1CapsulePlayerScene { Spawning: true, Alive: false, MarkedToRemove: false } pending &&
+                ReferenceEquals(pending.PlayerOwner, player))
+                return "Queued";
+        return null;
+    }
+
+    internal static object SelectedX1CapsulePose(BaseEngine engine, Player player)
+    {
+        if (!player.InputLocked || engine.SelectPlayerPoseEffect(player) is not { } selected ||
+            selected.Owner is not X1CapsulePlayerScene scene || scene.Presentation is not { } pose)
+            return null;
+        return new { pose.Image, pose.Ticks, selected.Frames.Sheet, selected.Frames.Base };
+    }
+
     private object PlayerControllerState(Player x)
     {
         var dash = x.HorizontalDashPresentation;
@@ -251,6 +291,7 @@ public sealed class MovieSceneTrace
             x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
+                capsule = SelectedX1CapsulePose(engine, x), capsuleDispatch = X1CapsuleDispatch(engine, x),
                 heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
                 kickSubstate = x.X1WallKickSubstate, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,

@@ -35,14 +35,15 @@ public static class X2SpriteCommandWorkPlanner
 
     internal static int BeforeLists(ushort previousX, ushort previousY, ushort x, ushort y,
         byte life, byte maximumLife, out int scan, out bool visitedRecords, ReadOnlySpan<byte> bank29, byte stage,
-        ReadOnlySpan<ushort> linkedPlacements = default, X2TriggerPlacementBuffer? placements = null)
+        ReadOnlySpan<ushort> linkedPlacements = default, X2TriggerPlacementBuffer? placements = null,
+        Span<X2CameraEventScan.ColumnTiming> columns = default)
     {
         int health = life & 127;
         if (health == 0 || maximumLife is 0 or > 127)
             throw new NotSupportedException("Expected a living player and an ordinary life bar.");
 
         scan = X2CameraEventScan.Measure(previousX, previousY, x, y, out visitedRecords,
-            bank29, stage, linkedPlacements, placements);
+            bank29, stage, linkedPlacements, placements, columns);
         int clocks = 42 + 46 + scan + 46 + 286 + 46;
         // $D25A..D523 dispatch, sixteen initial entries and a conditional clamp.
         clocks += 112 + 128 + 5686 + (health >= maximumLife ? 128 : 70);

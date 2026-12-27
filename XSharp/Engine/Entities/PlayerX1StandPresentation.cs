@@ -108,7 +108,29 @@ public partial class Player
             x1StandResumeTimer = slot[0x50];
     }
 
-    private void AdvanceX1StandPresentation()
+    // The capsule's $1E and $38 actions retain +$50. The next idle
+    // controller consumes the saved countdown before rebinding $AF:A378.
+    internal void SuspendX1CapsuleFiring()
+    {
+        if (Physics is StrictMegaManXPhysicsProfile)
+        {
+            if (Shooting)
+                x1StandResumeTimer = (byte)(Consts.SHOT_DURATION - shotFrameCounter);
+            x1StandScript = StandScript.None;
+            x1StandHeld = x1StandDuringDoorClose = false;
+        }
+        EndFiringPose();
+    }
+
+    internal void RequestX1CapsuleIdle(byte image, byte ticks)
+    {
+        if (Physics is not StrictMegaManXPhysicsProfile || !Standing || image > 2)
+            return;
+        x1RequestImage = image;
+        x1MovementRequestTicks = ticks;
+    }
+
+    internal void AdvanceX1StandPresentation()
     {
         if (Physics is not StrictMegaManXPhysicsProfile || Engine.Paused)
             return;

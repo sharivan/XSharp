@@ -26,6 +26,9 @@ public sealed class X3BusterControl
         get; private set;
     }
     public bool CanDamage => Alive && canDamage;
+    // $01:8968/$8B5C call $04:D757 before cleanup on both hit exits.
+    // A lethal hit may still be replaced by a later receiver in the same pass.
+    internal Vector? PendingLemonImpact => Alive && id is (0 or 6) && routine is (6 or 8) ? impact : null;
     // An out-of-range shot keeps its last flight script while its slot
     // awaits disposal. Impact and deflection scripts have their own last cell.
     public bool DrawRequested => Alive && animationInitialized &&
@@ -89,19 +92,25 @@ public sealed class X3BusterControl
     }
 
     /// <summary>$04:D781 positions the impact using half the inclusive overlap.</summary>
-    public static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin)
+    public static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin) =>
+        ContactPoint(enemy, weapon, weaponOrigin, null);
+
+    internal static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin, int? flippedReceiverY)
     {
         enemy = enemy.RoundOriginToFloor();
         weapon = weapon.RoundOriginToFloor();
-        int Axis(int center, int half, int otherCenter, int otherHalf, int fallback)
+        int Axis(int center, int half, int otherCenter, int otherHalf, int fallback, int? flippedOrigin = null)
         {
             int overlap = half + otherHalf - System.Math.Abs(center - otherCenter) + 1;
             if (otherHalf < overlap)
                 return fallback;
-            return center < otherCenter ? center + half - (overlap >> 1) : center - half + (overlap >> 1);
+            // $04:CD32 flips the receiver offset for overlap and side.
+            // $04:D82D/$D855 both use the original signed offset for the edge.
+            int raw = flippedOrigin is int pivot ? 2 * pivot - center : center;
+            return center < otherCenter ? raw + half - (overlap >> 1) : raw - half + (overlap >> 1);
         }
         return new(Axis(enemy.Center.X.Floor(), enemy.Width.Floor() / 2, weapon.Center.X.Floor(), weapon.Width.Floor() / 2, weaponOrigin.X.Floor()),
-            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor() / 2, weapon.Center.Y.Floor(), weapon.Height.Floor() / 2, weaponOrigin.Y.Floor()));
+            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor() / 2, weapon.Center.Y.Floor(), weapon.Height.Floor() / 2, weaponOrigin.Y.Floor(), flippedReceiverY));
     }
 
     public void Hit(bool lethal, Vector contact)

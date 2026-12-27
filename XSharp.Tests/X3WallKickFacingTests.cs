@@ -15,7 +15,11 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData("x3", true, Keys.RIGHT, Direction.RIGHT)]
     [InlineData("x3", true, Keys.NONE, Direction.LEFT)]
     [InlineData("x3", false, Keys.RIGHT, Direction.RIGHT)]
-    [InlineData("x2", false, Keys.LEFT, Direction.RIGHT)]
+    // Gator Capsule 831..832 and 1022..1023 turn at dash speed,
+    // 1495..1496 at walk speed. Both use $08:9865 -> $BEB3.
+    [InlineData("x2", false, Keys.LEFT, Direction.LEFT)]
+    [InlineData("x2", true, Keys.RIGHT, Direction.RIGHT)]
+    [InlineData("x2", true, Keys.NONE, Direction.LEFT)]
     [InlineData("custom", false, Keys.LEFT, Direction.RIGHT)]
     public void WallKickTurnsOnTheFirstControlledX3AscentUpdate(string profile, bool leftWall, Keys input, Direction expected)
     {
@@ -47,7 +51,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(input | Keys.JUMP);
         Assert.False(player.WallJumping);
         Assert.Equal(expected, player.Direction);
-        if (profile == "x3")
+        if (profile is "x2" or "x3")
         {
             var vx = input == Keys.LEFT ? -376 : input == Keys.RIGHT ? 376 : 0;
             var velocity = new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-851));

@@ -2,6 +2,7 @@ using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
@@ -20,6 +21,7 @@ public partial class CommonEnemyIntegrationTests
         var manager = new DemoGameManager("slots", new LevelDefinition("test", () => new MemoryStream()));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
         PrepareBusterSheet();
+        PrepareFacingSprite<X3WeaponImpact>(BaseEngine.X3WeaponEffects, "Impact", 7);
         engine.PlayerBuster = BusterProfile.X3;
         engine.UseOriginalObjectSlots = true;
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(SnesObjectPoolController).AssemblyQualifiedName!] =

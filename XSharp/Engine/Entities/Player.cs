@@ -962,10 +962,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool PressedUnblockedDash => PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
 
-    // X1 $81:8770 samples +56 again on the sixth wall-kick update.
-    // A new edge can refresh it during preparation, a held button cannot.
+    // X1 $81:8770 and X2 $08:9AF7 sample +$56 on the sixth update.
+    // X2 $08:BA4B already cleared the +$6C inhibit on the request.
     private bool HasWallDashImpulse => commandWallDashRemaining != 0 ||
-        Physics is not StrictMegaManXPhysicsProfile && PressingDash;
+        Physics is not StrictMegaManXPhysicsProfile && !UsesX2WallKickDispatch && PressingDash;
 
     private Keys ForcedPressedKeys => Engine?.GetForcedPlayerPresses(this) ?? Keys.NONE;
 
@@ -1927,9 +1927,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // downhill speed from the previous center contact, before moving.
         if ((Walking || Landing) && Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact)
         {
-            if (TrySampleSlope(WorldCollider, 0, out var material, out var correction) && correction == 0)
+            var collider = WorldCollider;
+            bool center = TrySampleSlope(collider, 0, out var material, out var correction) && correction == 0;
+            // A landing can miss the triangle completely while the rear foot
+            // still touches its base. X1 $84:9835 publishes the upper sample.
+            bool edge = !center && collider.LandedOnBlock;
+            if (edge)
+                material = FootMaterial(resolveSlopeBase: true);
+            if ((center || edge) && SnesSlopeSurface.TryGetHeight(material, 0, out int left))
             {
-                SnesSlopeSurface.TryGetHeight(material, 0, out int left);
                 SnesSlopeSurface.TryGetHeight(material, 15, out int right);
                 return ((right - left) * movementSign) switch
                 {
@@ -1950,7 +1956,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // sign and $06:AF11 selects the half- or quarter-slope speed.
         if (WalkingOnly && Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && WorldCollider.LandedOnBlock)
         {
-            var surface = FootMaterial(resolveX2SlopeBase: true);
+            var surface = FootMaterial(resolveSlopeBase: true);
             int sign = movementSign == 0 ? Direction.GetHorizontalSignal() : movementSign;
             return surface switch
             {
@@ -2113,6 +2119,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (TakingDamage)
                 pendingFrozenRecoil = Velocity;
         }
+        // X2 $08:9B7A..9B8A selects $06/02 without moving. Only that
+        // visit is locked. Both dash admission ($BB65) and ordinary
+        // steering and release ($985F..987B) see a jump on the next one.
+        if (!Engine.Paused && UsesX2WallKickDispatch && GoingUp && WallJumpAge == Physics.WallJumpDuration + 1)
+            WallJumping = false;
         jumpEntryGunPose = GetX1JumpEntryGunPose();
         AdvanceCommandDash();
         if (UpdateCapturedControl())
@@ -3037,8 +3048,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // replaces VX and +$5C together at $9B06..9B10.
                                 if (x2FallSpeed.HasValue)
                                     Velocity = (x2FallSpeed.Value, Velocity.Y);
-                                else
+                                else if (!UsesX2WallKickDispatch)
                                     baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                else if (WallSliding)
+                                    baseHSpeed = Physics.WalkingSpeed; // $08:9BC4, before slide-to-kick admission.
 
                                 jumping = true;
                                 jumpingFrames = 0;
@@ -3214,6 +3227,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                             if (wallJumpFrameCounter < 7)
                             {
+                                // X2 $08:9AAB..9AB3 checks held Dash just once
+                                // on entry to preparation, after the button edge.
+                                if (wallJumpFrameCounter == 2 && UsesX2WallKickDispatch &&
+                                    !InputLocked && Engine.CanPlayerDash && Keys.HasFlag(Keys.DASH))
+                                    commandWallDashRemaining = X2HeldWallDashWindow;
                                 // $81:8729..8737 commits the saved side immediately
                                 // before the wall effect, on the first $10/02 visit.
                                 if (wallJumpFrameCounter == 2 && Physics is StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
@@ -3511,6 +3529,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             ladderMountPhase = LadderMountPhase.NONE;
             return false;
         }
+        AdvanceX1LadderTransitionCharge();
         if (ladderMountPhase == LadderMountPhase.INITIALIZE)
         {
             Origin = (pendingLadderMountOrigin.X, Origin.Y);
@@ -3605,6 +3624,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (Engine.Paused || !Physics.UseOriginalLadderTiming || !TopLadderClimbing)
             return false;
+        AdvanceX1LadderTransitionCharge();
         if (topLadderClimbPhase == TopLadderClimbPhase.INITIALIZE)
         {
             // X2 $08:B288..B2A3 aligns integer Y, retains its fraction,

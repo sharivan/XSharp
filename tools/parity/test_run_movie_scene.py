@@ -233,5 +233,67 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(trace.read_bytes(), b'prior')
 
 
+class BatchReceiptTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.movie = root / 'input.bk2'
+        self.movie.write_bytes(b'input')
+        self.output = root / 'trace'
+        self.host = root / 'host' / 'XSharp.LevelSmoke.dll'
+        self.host.parent.mkdir()
+        self.host.write_bytes(b'host')
+        self.engine = self.host.with_name('XSharp.dll')
+        self.engine.write_bytes(b'engine')
+        self.content = root / 'content'
+        (self.content / 'Assets/Sounds/Native').mkdir(parents=True)
+        for name in host.ASSETS:
+            (self.content / name).write_bytes(b'asset')
+        self.levels = root / 'levels'
+        (self.levels / 'X1').mkdir(parents=True)
+        self.stage = self.levels / 'X1/08.xlevel'
+        self.stage.write_bytes(b'level')
+        (self.levels / 'X1/04.xlevel').write_bytes(b'other')
+        self.args = ['trace', '--movie', str(self.movie), '--host', str(self.host),
+                     '--levels', str(self.levels), '--content-root', str(self.content),
+                     '--output', str(self.output)]
+        self.start = dict(movie=self.movie.name, stage='X1/08', exitCode=0)
+
+    def trace(self, launch, compare):
+        with (patch('sys.argv', self.args), patch.object(host, 'os', SimpleNamespace(name='nt')),
+              patch.object(host.shutil, 'which', return_value='dotnet'),
+              patch.object(host.comparison, 'document', return_value=dict(movies=[])),
+              patch.object(host, 'inspect_movie', return_value=dict(game='x1')),
+              patch.object(host, 'launch', side_effect=launch),
+              patch.object(host.comparison, 'batch', side_effect=compare)):
+            return host.main()
+
+    def test_rebuilding_after_all_hosts_exit_does_not_relabel_the_completed_traces(self):
+        files = [self.host, self.engine, self.content / host.ASSETS[0], self.stage]
+        expected = [host.digest(p) for p in files]
+
+        def compare(*args):
+            for item in files:
+                item.write_bytes(b'next build')
+            return dict(byStatus=dict(compared=1))
+
+        self.assertEqual(self.trace(lambda *a, **k: self.start, compare), 0)
+        report = json.loads((self.output / 'report.json').read_text(encoding='utf-8'))
+        self.assertEqual(report['hostSha256'], expected[0])
+        self.assertEqual(report['modules'][self.engine.name], expected[1])
+        self.assertEqual(report['assets'][host.ASSETS[0]], expected[2])
+        self.assertEqual(report['levels'], {'X1/08': expected[3]})
+
+    def test_replacing_a_dependency_during_playback_rejects_the_mixed_batch(self):
+        def replace(*args, **kwargs):
+            self.engine.write_bytes(b'newdll')
+            return self.start
+
+        with self.assertRaisesRegex(ValueError, 'changed during playback'):
+            self.trace(replace, lambda *args: dict(byStatus=dict(compared=1)))
+        self.assertFalse((self.output / 'report.json').exists())
+
+
 if __name__ == '__main__':
     unittest.main()
