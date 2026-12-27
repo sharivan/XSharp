@@ -20,6 +20,16 @@ public sealed class X2CrystalHunterFragmentControl
         vx=X2CrystalHunterData.ShatterHorizontal[(horizontalRandom&14)>>1];
         vy=X2CrystalHunterData.ShatterVertical[(verticalRandom&14)>>1];Image=alternate?(byte)15:(byte)14;
     }
+    // X3 $02:FDAD..FDC0, before the visibility check and gravity. A stale
+    // slot limit compares the unsigned integer words, retaining the Y fraction.
+    public bool TryApplyVerticalLimit(ushort limit)
+    {
+        if (limit == 0 || limit >= unchecked((ushort)(y >> 8))) return false;
+        y = Wrap((limit << 8) | (y & 255));
+        vy = (short)(unchecked((ushort)(-vy)) >> 1);
+        return true;
+    }
+
     public void Step(int cameraX,int cameraY,bool alternateSlotPhase)
     {
         if(!Alive)return;

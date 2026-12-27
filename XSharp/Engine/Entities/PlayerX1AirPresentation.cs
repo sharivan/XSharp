@@ -6,6 +6,16 @@ public partial class Player
 
     public readonly record struct X1AirPose(byte Image, byte Ticks, string Sequence, int Index);
 
+    // X2 $2F:A5EE/$A601, X3 $3F:D018/$D02B. The impulse step
+    // ($10/02 -> $10/04) preserves the timer of the newly selected cell.
+    internal static X1AirPose WallKickPose(int age, bool shooting)
+    {
+        bool launching = age >= 5;
+        int ticks = launching ? 255 - System.Math.Max(0, age - 6) : 5 - age;
+        return new X1AirPose((byte)((shooting ? 0x2F : 0x2A) + (launching ? 1 : 0)), (byte)ticks,
+            shooting ? "ShootWallJumping" : "WallJumping", launching ? 3 : 0);
+    }
+
     // USA Rev 1 $AF:A3BE/$A46F (jump) and $AF:A3D1/$A47A (fall).
     // Both controllers count their initialization tick. A falling script
     // starts with the final rising image, then uses the two Falling cells.
@@ -16,13 +26,20 @@ public partial class Player
     {
         get
         {
-            // Wall physics remains locked for the transition update even
-            // though the X1 rise script has already been selected.
             if (!UsesOriginalAscentExit || armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
                 return null;
-            if (WallJumping && !(Physics is StrictMegaManXPhysicsProfile && GoingUp &&
-                wallJumpFrameCounter == Physics.WallJumpDuration + 1 && PressingJump))
-                return null;
+            if (WallJumping)
+            {
+                // $08:9AC4 / $04:8876 select the wall row one visit after the request.
+                bool wallScript = Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) &&
+                    Engine.PlayerProfile.UsesLegacyVisualProjection;
+                if (wallScript && WallJumpAge >= 2 && WallJumpAge <= Physics.WallJumpDuration)
+                    return WallKickPose(WallJumpAge, Shooting);
+                // The physics lock still holds when the rise row is selected.
+                if (!(GoingUp && wallJumpFrameCounter == Physics.WallJumpDuration + 1 && PressingJump) &&
+                    !(wallScript && WallJumpAge == 1 && Falling))
+                    return null;
+            }
             int age;
             if (Falling && !initializeFallAfterTransition)
                 age = x1FallGunAge;

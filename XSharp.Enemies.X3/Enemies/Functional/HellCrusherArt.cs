@@ -11,6 +11,7 @@ public sealed partial class HellCrusher
     {
         Engine.CallPrecacheAction<HellCrusherPart>();
         Engine.CallPrecacheAction<HellCrusherDrill>();
+        Engine.CallPrecacheAction<HellCrusherLink>();
         Engine.CallPrecacheAction<HellCrusherDebris>();
         const string key = nameof(HellCrusher);
         var sheet = Engine.CreateSpriteSheet(key, true, true);
@@ -53,6 +54,11 @@ public sealed partial class HellCrusher
         debris.AddFrame(8, 7, 27, 114, 15, 13);
         debris.AddFrame(3, 4, 46, 116, 6, 8);
         debris.AddFrame(4, 3, 56, 117, 8, 7);
+        // $12:DF25/$12:DF2E each place two copies of the same 8x8 tile.
+        var link = sheet.AddFrameSquence("Link");
+        var end = sheet.AddFrameSquence("LinkEnd");
+        end.Add(link.AddFrame(8, 4, 265, 122, 8, 8));
+        end.Add(link.AddFrame(4, 8, 242, 122, 8, 8));
         sheet.ReleaseCurrentTexture();
     }
 
@@ -67,7 +73,7 @@ public sealed partial class HellCrusher
         ReadOnlySpan<int> lowering = [9, 8, 7, 6, 5, 4, 3, 2, 1];
         BodyPose = Action switch
         {
-            Phase.Raise => raising[System.Math.Min(age / 4, 8)],
+            Phase.Raise => age >= 34 ? 10 : raising[age / 4],
             Phase.Lift or Phase.Slide or Phase.Lower => 10,
             Phase.Fold => lowering[System.Math.Min(age / 4, 8)],
             Phase.Recover or Phase.BackUp or Phase.Entering => age / 2 % 2,
@@ -75,7 +81,7 @@ public sealed partial class HellCrusher
         };
         ArmPose = Action is Phase.Charge or Phase.Slide || raised
             ? retractAge > 0 ? retractAge > 18 ? 11 : 15 - (retractAge - 1) / 6
-            : armAge > 19 ? 16 : armAge > 18 ? 15 : armAge > 12 ? 14 : armAge > 6 ? 13 : 11
+            : armAge > 20 ? 16 : armAge > 18 ? 15 : armAge > 12 ? 14 : armAge > 6 ? 13 : 11
             : BodyPose == 1 ? 12 : 11;
         CurrentAnimation.CurrentFrame = BodyPose == 1 ? 1 : 0;
         Animating = false;

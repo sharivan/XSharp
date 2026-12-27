@@ -117,10 +117,22 @@ public partial class CommonEnemyIntegrationTests
             shot.DoFrame();
         }
         Assert.Equal((FixedSingle) damage, shot.Damage);
+        // $04:CF5C writes routine 6 without inhibiting the weapon. The next
+        // receiver in the same tick can still test it before the shot updates.
+        var first = Spawn(targetType);
+        first.Health = 1;
+        shot.Hit(first);
+        Assert.True(first.Health <= 0);
+        Assert.Equal((FixedSingle) damage, shot.Damage);
         shot.Hit(victim);
         // The projectile carries the common value. Notor Banger selects
         // receiver 03, which differs for full charge and the arm upgrade.
         int notorDamage = id switch { 3 or 29 or 32 => 9, 31 => 18, _ => damage };
         Assert.Equal((FixedSingle) (64 - (crablasterDamage ?? notorDamage)), victim.Health);
+        Assert.Equal((FixedSingle) 0, shot.Damage);
+        var last = Spawn(targetType);
+        last.Health = 64;
+        shot.Hit(last);
+        Assert.Equal((FixedSingle) 64, last.Health);
     }
 }

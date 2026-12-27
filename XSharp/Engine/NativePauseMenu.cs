@@ -94,7 +94,7 @@ public abstract partial class BaseEngine
         // Imported stage flags exist even when the host lacks a playable
         // controller for the corresponding weapon. Input-only replays have no import.
         if (game == OriginalGame.X3 && Demo.ImportedStart is { Game: OriginalGame.X3 } start)
-            return (start.LowRam.Span[0x1FBA + 2 * slot] & 0x40) != 0;
+            return start.HasX3Weapon(slot);
         string[] ids = game switch
         {
             OriginalGame.X1 => X1MenuWeaponIds,
@@ -335,9 +335,12 @@ public abstract partial class BaseEngine
     private NativePauseMenuView GetNativePauseView()
     {
         int capacity = System.Math.Clamp(HealthCapacity.Floor(), 16, 32) & ~1;
-        int armor = (PlayerArmorParts.HasFlag(ArmorParts.Helmet) ? 8 : 0) |
-            (PlayerArmorParts.HasFlag(ArmorParts.Body) ? 2 : 0) | (PlayerArmorParts.HasFlag(ArmorParts.Arms) ? 4 : 0) |
-            (PlayerArmorParts.HasFlag(ArmorParts.Legs) ? 1 : 0);
+        // Each armor-N.oam keeps the original equipment nibble ($1F99/$1FD0/$1FD1).
+        var parts = PlayerArmorParts;
+        int armor = ((parts & ArmorParts.Helmet) != 0 ? 1 : 0) |
+            ((parts & ArmorParts.Arms) != 0 ? 2 : 0) |
+            ((parts & ArmorParts.Body) != 0 ? 4 : 0) |
+            ((parts & ArmorParts.Legs) != 0 ? 8 : 0);
         int[] weapons = Enumerable.Repeat(-1, NativeMenuWeaponIds.Length).ToArray();
         var unlocked = UnlockedSpecialWeapons.ToDictionary(weapon => weapon.Id, StringComparer.Ordinal);
         for (int slot = 1; slot <= weapons.Length; slot++)

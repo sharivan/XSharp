@@ -62,7 +62,7 @@ public partial class Player
         ArmorAirDash.Advance(!InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)),
             !commandDashActive && !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
-            Underwater ? Physics.WaterGravity : Physics.Gravity,
+            MovementGravity(),
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
         if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
             PlaySound("X Dash");
@@ -84,6 +84,10 @@ public partial class Player
             x2ControllerDashPose = null;
             nativeArmDashReleaseContext = false;
         }
+        // Recovery requests $08/00 with +$87 bit 2 set. The outgoing dash
+        // still owns this frame. The following update starts at image $1B.
+        if (!ArmorAirDash.Active && armorAirDashMotionPrepared && Falling && UsesOriginalAscentExit)
+            x1FallGunAge = X1RiseScriptAge;
         UpdateBusterChargeEffects();
         if (PressedStart)
             Engine.PauseGame();

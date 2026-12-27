@@ -99,13 +99,17 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X3, false)]
-    [InlineData(OriginalGame.X3, true)]
-    [InlineData(OriginalGame.X2, false)]
-    [InlineData(OriginalGame.X2, true)]
-    public void EquippedAirDashChargeReleaseMatchesOriginalNeonJumpPositionAndVelocity(OriginalGame game, bool jump)
+    [InlineData(OriginalGame.X3, false, false)]
+    [InlineData(OriginalGame.X3, true, false)]
+    [InlineData(OriginalGame.X2, false, false)]
+    [InlineData(OriginalGame.X2, true, false)]
+    [InlineData(OriginalGame.X3, true, true)]
+    [InlineData(OriginalGame.X2, true, true)]
+    public void EquippedAirDashChargeReleaseMatchesOriginalNeonJumpPositionAndVelocity(OriginalGame game, bool jump, bool matchPhysics)
     {
-        var player = PrepareEquippedX3Arms();
+        var player = PrepareEquippedX3Arms(matchPhysics && game == OriginalGame.X2 ? "x2" : "x3");
+        if (matchPhysics)
+            engine.PlayerPhysics = PlayerPhysicsProfile.FromName(game == OriginalGame.X2 ? "x2" : "x3");
         player.ApplyConsolePhysics(engine.PlayerPhysics);
         engine.EquipArmor(ArmorParts.Arms, new(game));
         player.ClearFloorContact();
@@ -154,9 +158,89 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal((ushort) N(row, 15), firing.Script);
                 Assert.Equal((byte) N(row, 16), firing.Remaining);
             }
+            if (firing.Active || N(row, 5) == 8 && N(row, 6) == 0)
+            {
+                Assert.True(player.TryGetNativeArmorPose(out var pose), $"Missing arm image at {game}/{row[1]}");
+                Assert.Equal(new NativeArmorPose(game, false, (byte)(N(row, 14) & 127)), pose);
+            }
+            else if (matchPhysics && N(row, 5) == 8)
+            {
+                Assert.False(player.TryGetNativeArmorPose(out _));
+                var air = Assert.IsType<XSharp.Engine.Entities.Player.X1AirPose>(player.AirPresentation);
+                Assert.Equal(N(row, 14) & 127, air.Image);
+                Assert.Equal(N(row, 16), air.Ticks);
+            }
             compared++;
         }
         Assert.Equal(jump ? 46 : 12, compared);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AirborneStoredShotKeepsReadingTheArmRowWhileMovementIsFalling(bool right)
+    {
+        var player = PrepareEquippedX3Arms();
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var control = new X3ArmFiringControl();
+        control.Begin(true, true);
+        int samples = 0;
+        for (int tick = 0; control.Active && tick < 60; tick++, control.Step(false, false, false))
+        {
+            if (control.Image != 0x62)
+                continue;
+            player.RestoreNativeArmFiring(control.Snapshot);
+            // Catfish climb 215. The $62 arm cell places the gun 24 pixels
+            // ahead and three above X, independently of the usual fall pose.
+            player.Origin = new Vector(847.25 + samples, 1591.75 - samples);
+            Assert.True(player.TryGetMotionGunOrigin(player.Direction, out Vector gun));
+            Assert.Equal(new Vector(847 + samples + (right ? 24 : -24), 1588 - samples), gun);
+            samples++;
+        }
+        Assert.True(samples >= 3);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, false, false)]
+    [InlineData(OriginalGame.X2, false, true)]
+    [InlineData(OriginalGame.X2, true, false)]
+    [InlineData(OriginalGame.X2, true, true)]
+    [InlineData(OriginalGame.X3, false, false)]
+    [InlineData(OriginalGame.X3, false, true)]
+    [InlineData(OriginalGame.X3, true, false)]
+    [InlineData(OriginalGame.X3, true, true)]
+    public void WallSlideRequestRetainsOnlyTheLastArmImageForOneTick(OriginalGame game, bool left, bool second)
+    {
+        var player = PrepareEquippedX3Arms(game == OriginalGame.X2 ? "x2" : "x3");
+        player.ApplyConsolePhysics(game == OriginalGame.X2 ? PlayerPhysicsProfile.MegaManX2 : PlayerPhysicsProfile.MegaManX3);
+        engine.EquipArmor(ArmorParts.Arms, new(game));
+        for (int y = 208; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Origin = (left ? 214 : 233, 250);
+        player.Direction = player.ResolvedWallContact = left ? Direction.LEFT : Direction.RIGHT;
+        Keys toward = left ? Keys.LEFT : Keys.RIGHT;
+        SnesArmFiringControl control = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
+        control.Begin(second, true);
+        for (int tick = 0; tick < 30 && !control.Emitted; tick++)
+            control.Step(false, false, false);
+        Assert.True(control.Emitted);
+        player.RestoreNativeArmFiring(control.Snapshot);
+        player.PushKeys(toward);
+        player.Tick(toward);
+        Assert.True(player.WallSliding);
+        Assert.False(player.NativeArmFiringState.Active);
+        Assert.True(player.TryGetNativeArmorPose(out var pose));
+        Assert.Equal(new NativeArmorPose(game, false, control.Image), pose);
+        player.Tick(toward);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        // No displacement on the request, hence no fresh horizontal
+        // contact. The first wall update selects $27 and requests fall.
+        Assert.True(player.Falling);
+        Assert.True(player.MovementRequestPresentation is { Image: 0x27 });
     }
 
     private Probe PrepareEquippedX3Arms(string profile = "x3")
@@ -172,6 +256,37 @@ public sealed partial class LadderGapPhysicsTests
         player.ConfirmFloorContact();
         Assert.True(player.Landed);
         return player;
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void AirArmShotFromOrdinaryAscentRetainsTheLastPoseUntilFallingStarts(OriginalGame game)
+    {
+        var player = PrepareEquippedX3Arms(game == OriginalGame.X2 ? "x2" : "x3");
+        player.ApplyConsolePhysics(game == OriginalGame.X2 ? PlayerPhysicsProfile.MegaManX2 : PlayerPhysicsProfile.MegaManX3);
+        engine.EquipArmor(ArmorParts.Arms, new(game));
+        player.ClearFloorContact();
+        player.Origin = (128, 320);
+        player.AscendingJump(8);
+        player.Velocity = (0, FixedSingle.FromSubpixels(-851));
+        player.RestoreNativeBusterCharge(new(game == OriginalGame.X3 ? (byte)201 : (byte)200, 10, 1, 1, 4, 2, 2));
+        player.PushKeys(Keys.SHOT | Keys.JUMP);
+        player.Tick(Keys.JUMP);
+        Assert.True(player.NativeArmFiringState is { Active: true, Air: true });
+        NativeArmorPose last = default;
+        for (int i = 0; i < 32 && player.NativeArmFiringState.Active; i++)
+        {
+            Assert.True(player.TryGetNativeArmorPose(out last));
+            player.Tick(Keys.JUMP);
+        }
+        Assert.False(player.NativeArmFiringState.Active);
+        Assert.True(player.Falling);
+        Assert.True(player.TryGetNativeArmorPose(out var outgoing));
+        Assert.Equal(last, outgoing);
+        player.Tick(Keys.JUMP);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        Assert.True(player.AirPresentation is { Image: 27, Ticks: 3 });
     }
 
     [Theory]
@@ -359,5 +474,44 @@ public partial class CommonEnemyIntegrationTests
         var cue = Assert.Single(cues);
         Assert.Equal(OriginalGame.X3, cue.Game);
         Assert.Equal(5, cue.Command);
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    public void X3StoredShotUsesTheIntegratedGunAndReservesTheOriginalFacing(bool second, bool right, bool earlyMotion)
+    {
+        PrepareBusterSheet();
+        var owner = Target();
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        engine.UpdatePlayerPhysicsBeforeActors = earlyMotion;
+        engine.UseOriginalObjectSlots = true;
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin((1095, 1660), false);
+        var slots = engine.X3WeaponPool().Pool;
+        Assert.True(slots.TryAllocate(500, out _));
+        slots.Release(500, new Vector(0.59375, 0));
+        // Catfish, climbing to body armor. The shot is reserved at sample 106.
+        // The $10D8 dispatcher reads X's integrated pixel coordinates at 107.
+        var location = typeof(XSharp.Engine.Entities.Sprite).GetProperty(nameof(owner.RequestedPhysicsOrigin))!;
+        location.SetValue(owner, new Vector(1098, 1661));
+        Assert.True(engine.FireX3StoredArmShot(owner, second, 2, 93));
+        var shot = Assert.Single(engine.Entities.OfType<X3BusterWeapon>());
+        owner.Direction = right ? Direction.LEFT : Direction.RIGHT;
+        location.SetValue(owner, new Vector(1095.25, 1660.75));
+        typeof(XSharp.Engine.Entities.Player).GetField("armMotionIntegrated", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(owner, earlyMotion);
+        StartArmWeapon(shot);
+        Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, shot.Direction);
+        Assert.Equal(new Vector((earlyMotion ? 1095 : 1098) + (right ? 24 : -24) + 0.59375,
+            earlyMotion ? 1657 : 1658), shot.Origin);
+        if (second) return;
+        var orbiters = engine.Entities.OfType<X3ArmOrbWeapon>().Where(o => o.Variant != 0).ToArray();
+        Assert.Equal(new byte[] { 3, 2, 1 }, orbiters.Select(o => o.Variant));
+        Assert.All(orbiters, o => Assert.True(o.InitializeInCurrentUpdate));
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
@@ -16,6 +17,11 @@ internal sealed record LevelPaletteSnapshot(LevelPaletteSnapshot.Bank Foreground
     Dictionary<string, LevelPaletteSnapshot.Bank> MenuPalettes = null)
 {
     internal const string Extension = "xsharp-level-palettes:v1";
+
+    // A running X2 defeat restores the pre-effect colors even if an active
+    // tile program has updated the live palette since the first flash.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int[] X2DefeatTiles { get; init; }
 
     internal sealed record Bank(string Name, int Count, int[] Colors, int[] CurrentPrograms)
     {
@@ -63,7 +69,10 @@ internal sealed record LevelPaletteSnapshot(LevelPaletteSnapshot.Bank Foreground
             .DistinctBy(menu => menu.AnimationPalette, ReferenceEqualityComparer.Instance)
             .ToDictionary(menu => menu.Name, menu => Bank.Capture(engine, menu.AnimationPalette, false));
         return foreground == null && background == null && menus.Count == 0 ? null
-            : new(foreground, background, menus.Count == 0 ? null : menus);
+            : new(foreground, background, menus.Count == 0 ? null : menus)
+            {
+                X2DefeatTiles = engine.CaptureX2DefeatTiles()
+            };
     }
 
     internal bool Matches(Palette foreground, Palette background)
@@ -79,6 +88,8 @@ internal sealed record LevelPaletteSnapshot(LevelPaletteSnapshot.Bank Foreground
     {
         if (!Matches(foreground, background))
             throw new InvalidDataException("Level palette pair does not match the active resource state.");
+        if (X2DefeatTiles != null && X2DefeatTiles.Length != 256)
+            throw new InvalidDataException("Invalid X2 defeat palette snapshot.");
         Foreground?.Check(engine, foreground);
         Background?.Check(engine, background);
         if (MenuPalettes == null) return;

@@ -218,27 +218,8 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     private void LoadMap(LayoutProperties layout, int x, int y, ushort index)
     {
-        if (index < maps.Length)
-        {
-            var map = maps[index];
-            if (map != null)
-                layout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
-        }
-    }
-
-    private void LoadSceneEx(LayoutProperties layout, int x, int y, ushort index)
-    {
-        x <<= 4;
-        y <<= 4;
-        uint pmap = (uint) (index << 8);
-        for (int iy = 0; iy < 16; iy++)
-        {
-            for (int ix = 0; ix < 16; ix++)
-            {
-                LoadMap(layout, x + ix, y + iy, mapping[pmap]);
-                pmap++;
-            }
-        }
+        if (maps[index] is { } map)
+            layout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
     }
 
     internal string PaletteWeapon => Type == 0 ? Level switch
@@ -356,12 +337,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
         RefreshMapCache(background);
 
-        uint tmpLayout = 0;
-        for (int y = 0; y < levelHeight; y++)
-        {
-            for (int x = 0; x < levelWidth; x++)
-                LoadSceneEx(layout, x, y, sceneLayout[tmpLayout++]);
-        }
+        VisitLayoutMaps(background, maps.Length, (x, y, word) => LoadMap(layout, x, y, word));
     }
 
     private static string BackgroundMode(byte mode) => mode switch
@@ -406,14 +382,32 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
         var terrainMembers = Type == 2 ? ExportTerrainMembers() : null;
         if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
             writer.AddEntity("env_foreground_blend", new { Active = false });
-        if (Type == 0 && checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0))
+        string x1Scenery = Type == 0 ? Level switch
+        {
+            5 when eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 3) => "airport_background",
+            6 when eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 13) => "power_plant_background",
+            _ => null
+        } : null;
+        if (Type == 0 && (x1Scenery != null || checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0)))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(point => ReadX1BackgroundMode(ReadByte(point.scroll))));
-            writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
+            if (x1Scenery != null)
+                writer.AddEntity("env_background_follow", new { targetname = x1Scenery, CheckpointModes = modes });
+            else
+                writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
         }
         const string greenhouse = "greenhouse_background";
         if (Type == 1 && Level == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 0x0C))
             writer.AddEntity("env_background_follow", new { targetname = greenhouse });
+        const string desert = "desert_background";
+        if (Type == 1 && Level == 7 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId is 0x0E or 0x0F))
+        {
+            // Checkpoint 2 starts on the held second page, beyond both lower
+            // entrances. The other checkpoints start at half the camera position.
+            string modes = string.Join(",", checkpointInfoTable.Select(c =>
+                ReadWord(c.bkgX) == ReadWord(c.camX) / 2 && ReadWord(c.bkgY) == ReadWord(c.camY) / 2 ? "Half" : "Hold"));
+            writer.AddEntity("env_background_follow", new { targetname = desert, CheckpointModes = modes });
+        }
         if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
@@ -597,6 +591,43 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x02:
                         switch (info.eventId)
                         {
+                            case 0x03 when Type == 0 && Level == 5:
+                            case 0x0D when Type == 0 && Level == 6:
+                            {
+                                // $81:F875 seeds the previous Y band at the airport. The plant
+                                // ($88:EBE7) always acts on its first sample inside the X window.
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                byte Byte(int address) => rom[(int)Snes2pc(address)];
+                                bool airport = info.eventId == 3;
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Target = x1Scenery;
+                                props.BandMode = "Vertical";
+                                props.MinimumY = Word(airport ? 0x06E459 : 0x06E479);
+                                props.RiseAbove = airport;
+                                props.HideDuringRise = !airport;
+                                props.FollowMode = BackgroundMode(Byte(airport ? 0x01F8EC : 0x08EC22));
+                                props.HiddenTicks = 0;
+                                if (airport)
+                                    props.InitialBand = info.eventSubId switch
+                                    {
+                                        0 => "Rising",
+                                        2 => "Following",
+                                        _ => throw new InvalidDataException("Unsupported airport background band.")
+                                    };
+                                else
+                                {
+                                    props.MinimumX = Word(0x08EC04);
+                                    props.MaximumX = Word(0x08EBFB);
+                                }
+                                int pageY = Word(airport ? 0x01F8B9 : 0x08EC49);
+                                int pageX = airport ? 0x01F8CF : 0x08EC64;
+                                props.FirstPage = new Vector(Word(airport ? 0x01F8B3 : 0x08EC43), pageY);
+                                props.SecondPage = new Vector(Byte(pageX) | Byte(pageX + 5) << 8, pageY);
+                                props.RisePixels = Word(0x00DFFF);
+                                props.RiseStep = Word(0x00E00C);
+                                writer.AddEntity("env_background_transition", props);
+                                break;
+                            }
                             case 0x03 when Type == 2 && Level == 2:
                                 // Preserve order against camera locks in the same column.
                                 AddSnowfall(new Vector(info.xpos, info.ypos));
@@ -651,6 +682,13 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("env_electric_discharge", props);
                                 break;
 
+                            case 0x1E when Type == 0 && Level == 7:
+                                // One camera event owns two regular children and a small effect.
+                                // The gun and the base must not consume separate placement rows.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.FacesRight = info.eventSubId != 0;
+                                writer.AddEntity("logic_slide_cannon_spawner", props);
+                                break;
                             case 0x0C when Type == 1 && Level == 2:
                             {
                                 // X2 $04:DC71 shares a persistent scroll receiver between two entrances.
@@ -668,6 +706,32 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 props.HiddenTicks = Byte(0x04DCCA);
                                 props.FirstPage = new Vector(Word(0x04DCFE), pageY);
                                 props.SecondPage = new Vector(Byte(0x04DD1F) | Byte(0x04DD24) << 8, pageY);
+                                props.RisePixels = Word(0x00DFEA);
+                                props.RiseStep = Word(0x00DFF7);
+                                writer.AddEntity("env_background_transition", props);
+                                break;
+                            }
+                            case 0x0E or 0x0F when Type == 1 && Level == 7:
+                            {
+                                // X2 $03:F615 and $03:F6F5. Each controller uses
+                                // its own comparison operands and page requests.
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                int Byte(int address) => rom[(int)Snes2pc(address)];
+                                bool horizontal = info.eventId == 0x0E;
+                                int rise = horizontal ? 0x03F68C : 0x03F759;
+                                int pageY = Word(rise + 13);
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Target = desert;
+                                props.BandMode = horizontal ? "Horizontal" : "Vertical";
+                                props.MinimumY = Word(horizontal ? 0x03F634 : 0x06F17A);
+                                if (horizontal)
+                                {
+                                    props.FirstX = Word(0x06F176);
+                                    props.SecondX = Word(0x06F178);
+                                }
+                                props.HiddenTicks = Byte(horizontal ? 0x03F65A : 0x03F72A);
+                                props.FirstPage = new Vector(Word(rise + 7), pageY);
+                                props.SecondPage = new Vector(Byte(rise + 40) | Byte(rise + 45) << 8, pageY);
                                 props.RisePixels = Word(0x00DFEA);
                                 props.RiseStep = Word(0x00DFF7);
                                 writer.AddEntity("env_background_transition", props);
@@ -757,6 +821,27 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 props.boudingBox = boudingBox;
                                 props.extensions = extensions;
                                 writer.AddEntity("trigger_camera_lock", props);
+                                break;
+                            }
+
+                            case 0x08 when Type == 2 && Level == 4 && info.eventSubId == 0x80:
+                            {
+                                // X3 $39:B6C4 sends the high bit to $B9D4, outside the BG3 water path.
+                                // $B9DF selects the X1 foreground/object half-add. $BA6D compares player X.
+                                int range = (int)Snes2pc(0x39BA6D);
+                                var setup = rom.AsSpan((int)Snes2pc(0x39B9E4), 20);
+                                if (setup[1] != 0x13 || setup[6] != 0x10 || setup[11] != 0x02 || setup[16] != 0x4B ||
+                                    rom[range + 5] != 0xC9 || rom[range + 8] != 0x90 ||
+                                    rom[range + 10] != 0xC9 || rom[range + 13] != 0xB0)
+                                    throw new InvalidDataException("Unexpected X3 foreground blend program.");
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.MinimumPlayerX = (int)ReadWord(range + 6);
+                                props.MaximumPlayerX = (int)ReadWord(range + 11);
+                                props.SpawnOnNear = true;
+                                props.SpawnOnCameraColumn = true;
+                                props.Respawnable = true;
+                                props.KillOnOffscreen = false;
+                                writer.AddEntity("env_foreground_blend", props);
                                 break;
                             }
 

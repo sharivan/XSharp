@@ -6,6 +6,22 @@ namespace EnemyExtractor.Tests;
 public class X1DynamicSpriteTilesTests
 {
     [Fact]
+    public void PoseSixAtA929ReusesAnEarlierListWithoutCarryingIntoBank86()
+    {
+        var bytes = new byte[0x40000];
+        int Offset(int a) => ((a & 0x7F0000) >> 1) | (a & 0x7FFF);
+        // The $FE8B word at $85:A935 is relative to $85:A929 and reaches $85:A7B4.
+        bytes[Offset(0x85A935)] = 0x8B;
+        bytes[Offset(0x85A936)] = 0xFE;
+        bytes[Offset(0x86A7B4)] = 1; // malformed descriptor in the wrong bank
+        var rom = new RomImage(bytes, RomImage.Profiles[0]);
+        X1DynamicSpriteTiles.ForFrame(rom, 0x85A929, 6, 6);
+        bytes[Offset(0x85A7B4)] = 1;
+        Assert.Throws<InvalidDataException>(() => X1DynamicSpriteTiles.ForFrame(
+            new RomImage(bytes, RomImage.Profiles[0]), 0x85A929, 6, 6));
+    }
+
+    [Fact]
     public void RawDmaUploadsPreserveRowsFrameOverridesAndZeroDescriptorResidency()
     {
         var bytes = new byte[0x80000];

@@ -82,7 +82,7 @@ public static partial class PlayerWeaponExtractor
         });
         Write("animations", animations);
         Write("frames", frames);
-        ExportX1WeaponAtlas(rom, output, "ShotgunIceX1", selection, 0x44, 0x95, 0x83A407, frames[0], frames[1], options);
+        Write("ShotgunIceX1", ShotgunIceArtMetadata(rom, frames[0], frames[1]));
         var effect = Cpu65816.Recover(rom, 0x878236, 200, 0, new Dictionary<int, int> { [0x87823B] = 3 });
         File.WriteAllText(Path.Combine(output, "effect.asm"), Cpu65816.Assembly(effect));
         Write("effect-recovery", effect);
@@ -93,5 +93,74 @@ public static partial class PlayerWeaponExtractor
             File.WriteAllText(Path.Combine(output, actor.Name + ".asm"), Cpu65816.Assembly(code));
             Write(actor.Name + "-recovery", code);
         }
+    }
+
+    // Both sheets already exist in the asset packages. Resolve the OAM
+    // rectangles and transfer addresses without rendering or copying tiles.
+    private static object ShotgunIceArtMetadata(RomImage rom, IReadOnlyList<SpriteFrame> ordinary,
+        IReadOnlyList<SpriteFrame> charged)
+    {
+        // $80:D6C9 loads +$18 into scratch $10. $80:D737 adds it to each tile.
+        int shotBase = rom.Number(0x83981B), sledBase = rom.Number(0x83A3AE);
+        if (shotBase != 2 || rom.Number(0x878244) != shotBase || sledBase != 8 ||
+            rom.Number(0x80D6C9, 2) != 0x18B5 || rom.Number(0x80D6CB, 2) != 0x1085 ||
+            rom.Number(0x80D737, 2) != 0x1065)
+            throw new InvalidDataException("Unreviewed Shotgun Ice OBJ tile bases.");
+
+        // Leftmost OBJ tile after the +$18 addition. $20/$21 and $30/$31
+        // in the uncharged transfer belong to the HUD icon.
+        (int, int) ShotCell(int tile) => tile switch
+        {
+            0x22 => (367, 957), 0x24 => (385, 961), 0x25 => (395, 961),
+            0x34 => (405, 961), 0x35 => (415, 961), 0x36 => (535, 939),
+            0x37 => (425, 961), 0x26 => (535, 959),
+            _ => throw new InvalidDataException($"Unknown Shotgun Ice OBJ tile {tile:X2}.")
+        };
+        var frames = ordinary.Concat(charged).Select((frame, index) =>
+        {
+            int x = frame.Parts.Min(p => p.X), y = frame.Parts.Min(p => p.Y);
+            int width = frame.Parts.Max(p => p.X + p.Size) - x;
+            int height = frame.Parts.Max(p => p.Y + p.Size) - y;
+            // The existing sled sheet uses a 57x18 grid starting on its second row.
+            var (left, top) = index < ordinary.Count
+                ? ShotCell(frame.Parts.First(p => p.X == x).Tile + shotBase)
+                : (index % 8 * 57, index / 8 * 18);
+            return new SheetFrame(index, left, top, width, height, [-x, -y], []);
+        }).ToArray();
+
+        int list = 0x860000 | rom.Number(0x8698C5 + 0x10 + 0x3E, 2);
+        int table = 0x850000 | rom.Number(0x83A407, 2);
+        var sledStreams = charged.Select(f => table + rom.Number(table + 2 * f.Index, 2)).ToArray();
+        var transfers = new List<object>();
+        for (int at = list; (rom.Number(at) & 1) == 0; at += 7)
+            transfers.Add(new { Address = at, Size = rom.Number(at, 2), Target = rom.Number(at + 2, 2), Source = rom.Number(at + 4, 3) });
+        foreach (int stream in sledStreams.Distinct())
+        {
+            for (int at = stream; ; at += 5)
+            {
+                // $84:903C..9053 displaces the DMA destination along with the OAM tile.
+                int dest = rom.Number(at + 4);
+                int target = ((dest & 127) << 8) + (sledBase << 4);
+                transfers.Add(new { Address = at, Size = rom.Number(at) * 16, Target = target, Source = rom.Number(at + 1, 3) });
+                if ((dest & 128) != 0) break;
+            }
+        }
+
+        var projectile = rom.Read(0x85BEA0, 32);
+        return new
+        {
+            Schema = 1, Game = "X1", SpriteAssembly = 0x44,
+            Palette = GraphicsDecoder.Palette(projectile).Select(c => new int[] { c.R, c.G, c.B, c.A }),
+            Frames = frames,
+            Source = new
+            {
+                rom.Sha1, ChargedAssembly = 0x95,
+                OrdinaryArt = "Sprites.X.Weapons.png", ChargedArt = "Weapons/X1/ShotgunIceX1.png",
+                ChargedStart = ordinary.Count, OrdinaryTileBase = shotBase, ChargedTileBase = sledBase,
+                Streams = Enumerable.Repeat(list, ordinary.Count).Concat(sledStreams), Transfers = transfers,
+                Palettes = new[] { new { Role = "Player", Hex = Convert.ToHexString(rom.Read(0x85CC80, 32)) },
+                    new { Role = "Projectile", Hex = Convert.ToHexString(projectile) } }
+            }
+        };
     }
 }

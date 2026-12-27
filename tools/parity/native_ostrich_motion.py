@@ -17,9 +17,9 @@ SOURCES = (
     "XSharp.Bosses.X2/OverdriveTerrain.cs",
     SHARED + "Engine/Collision/SnesSlopeSurface.cs",
     SHARED + "Serialization/SerializableAttribute.cs", SHARED + "Util/TupleExtensions.cs",
-    *(str(f.relative_to(asm.ROOT)) for f in sorted((asm.ROOT/SHARED/"Math/Fixed").glob("*.cs"))
+    *(f.relative_to(asm.ROOT).as_posix() for f in sorted((asm.ROOT/SHARED/"Math/Fixed").glob("*.cs"))
       if f.name != "MathUtil.cs"),
-    *(str(f.relative_to(asm.ROOT)) for f in sorted((asm.ROOT/SHARED/"Math/Fixed/Geometry").glob("*.cs"))),
+    *(f.relative_to(asm.ROOT).as_posix() for f in sorted((asm.ROOT/SHARED/"Math/Fixed/Geometry").glob("*.cs"))),
 )
 FILES = (*SOURCES, HOST, ENUM, "tools/parity/native_stream_comparison.py", "tools/parity/native_layouts.py",
          "tools/parity/test_x2_boss_victory.py", "tools/parity/test_x2_bank01_pickups.py",

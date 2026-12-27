@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 $82:AAD0: native fall, water run, jump preparation and projectile allocation.
-/// Global original-game scheduling and scrolling-water context remain host responsibilities.</summary>
+/// The room controller supplies the surface displacement at each update.</summary>
 public sealed class Amenhopper : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data
@@ -20,7 +20,7 @@ public sealed class Amenhopper : OriginalAnimatedEnemy
         Health: 2, Damage: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     internal AmenhopperMotion Motion { get; private set; } = null!;
-    /// <summary>Original room water displacement. Zero for a static water surface.</summary>
+    /// <summary>Room displacement used when the stage has no tide controller.</summary>
     public byte WaterOffset
     {
         get; set;
@@ -66,7 +66,8 @@ public sealed class Amenhopper : OriginalAnimatedEnemy
     }
     private void Advance()
     {
-        Motion.Advance(unchecked((ushort) Engine.Player.Origin.X.Floor()), WaterOffset,
+        // $82:ABB3, $82:AC1E and $82:AD88 read the current low byte of $1F2D.
+        Motion.Advance(unchecked((ushort) Engine.Player.Origin.X.Floor()), Engine.X1WaterTideOffset ?? WaterOffset,
             Resolve, CollisionAt, () => Engine.RNG.NextValue(),
             p => AmenhopperSplash.Emit(p, WaterOffset), AmenhopperProjectile.Emit);
         Origin = Motion.Origin;

@@ -9,4 +9,8 @@ public interface IDynamicWaterSource
 
     /// <summary>Integer world Y of the active surface, or null outside this source's region.</summary>
     int? GetSurfaceY(Vector position) => null;
+
+    /// <summary>Height available when the background controller runs. Zero requests
+    /// the stage reference before the first publication, null is outside the source.</summary>
+    int? GetScrollReferenceY(Vector position) => GetSurfaceY(position);
 }

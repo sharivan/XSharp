@@ -120,8 +120,7 @@ public sealed class X3AcidBurstWeapon : X3SpecialWeapon, INativeWeaponAttack
         }
 
         (Origin, Direction) = PlayerOwner.X3WeaponLaunch(Origin, Direction);
-        if (X3Water.Surface(Engine.CurrentStage, Engine.Camera.Left.Floor(), Engine.CurrentGame == OriginalGame.X3)
-            is int water && Origin.Y.Floor() >= water)
+        if (Origin.Y.Floor() >= Engine.CurrentX3WaterReference)
         {
             state = State.Dissolving;
             Visible = false;

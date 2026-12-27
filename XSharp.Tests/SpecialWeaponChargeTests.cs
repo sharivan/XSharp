@@ -15,14 +15,17 @@ public sealed class SpecialWeaponChargeTests
     [InlineData(19, false)] [InlineData(20, false)] [InlineData(79, false)]
     [InlineData(80, false)] [InlineData(139, false)] [InlineData(140, true)]
     [InlineData(200, true)] [InlineData(260, true)]
-    public void SpecialReleaseUsesTheSource140ThresholdWithoutCreatingBusterStocks(int age, bool charged)
+    public void SpecialReleaseUsesTheSource140ThresholdAndClearsChargeMarkers(int age, bool charged)
     {
         var control = new X2BusterChargeControl();
         Assert.Equal(PlayerWeaponKind.Lemon, control.StepSpecial(true, true, false, true, true).Shot);
         for (int i = 0; i < age; i++) control.StepSpecial(true, false, false, true, true);
+        int marker = age >= 200 ? 2 : charged ? 1 : 0;
+        Assert.Equal(marker, control.Snapshot.FirstStored);
+        Assert.Equal(marker, control.Snapshot.SecondStored);
+        var release = control.StepSpecial(false, false, false, true, true);
         Assert.Equal((byte)0, control.Snapshot.FirstStored);
         Assert.Equal((byte)0, control.Snapshot.SecondStored);
-        var release = control.StepSpecial(false, false, false, true, true);
         Assert.Equal(charged ? PlayerWeaponKind.Charged : age >= 20 ? PlayerWeaponKind.Lemon : (PlayerWeaponKind?)null, release.Shot);
         Assert.Equal((byte)0, release.ArmRequest);
         Assert.False(release.StoredSound);
@@ -46,17 +49,40 @@ public sealed class SpecialWeaponChargeTests
         Assert.Equal(default, control.Snapshot);
     }
 
-    [Fact]
-    public void RejectedChargedReleaseCannotLeaveAStockThatBlocksTheNextCharge()
+    [Theory]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void RejectedChargedReleaseCannotLeaveAStockThatBlocksTheNextCharge(OriginalGame game)
     {
-        var control = new X2BusterChargeControl();
+        SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
         control.StepSpecial(true, true, false, true, true);
         for (int i = 0; i < 150; i++) control.StepSpecial(true, false, false, true, true);
         Assert.Null(control.StepSpecial(false, false, false, false, true).Shot);
+        Assert.Equal(0, control.Snapshot.FirstStored);
         Assert.Equal((byte)0, control.Snapshot.SecondStored);
+        Assert.False(control.VisibleCharge);
         control.StepSpecial(true, true, false, true, true);
         for (int i = 0; i < 140; i++) control.StepSpecial(true, false, false, true, true);
         Assert.Equal(PlayerWeaponKind.Charged, control.StepSpecial(false, false, false, true, true).Shot);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, 4)]
+    [InlineData(OriginalGame.X3, 12)]
+    public void SpecialMaximumKeepsTheBlinkHalfAndLocksDoNotConsumeMarkers(OriginalGame game, byte program)
+    {
+        SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
+        control.Restore(new(199, 8, 1, 1, program, 1, 1));
+        control.StepSpecial(true, false, false, true, true);
+        Assert.Equal(new SnesBusterChargeControl.State(200, 10, 1, 2, (byte)(program ^ 2), 2, 2), control.Snapshot);
+        var held = control.StepSpecial(false, false, true, true, true);
+        Assert.Null(held.Shot);
+        Assert.False(held.StoredSound);
+        Assert.Equal(new SnesBusterChargeControl.State(200, 10, 1, 1, (byte)(program ^ 2), 2, 2), control.Snapshot);
+        var release = control.StepSpecial(false, false, false, true, true);
+        Assert.Equal(PlayerWeaponKind.Charged, release.Shot);
+        Assert.Equal(0, release.ArmRequest);
+        Assert.Equal(0, control.Snapshot.SecondStored);
     }
 
     [Fact]

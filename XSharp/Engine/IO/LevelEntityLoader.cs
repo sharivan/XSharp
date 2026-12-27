@@ -26,6 +26,9 @@ internal static class LevelEntityLoader
         ["logic_road_attacker_carrier"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("logic_road_attacker_carrier", engine, origin, out var carrier)
                 ? carrier : throw new InvalidDataException("Road Attacker carriers require the X1 enemy content module."),
+        ["logic_slide_cannon_spawner"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("logic_slide_cannon_spawner", engine, origin, out var owner)
+                ? owner : throw new InvalidDataException("Slide Cannon placements require the X1 enemy content module."),
         ["logic_sine_faller_spawner"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("logic_sine_faller_spawner", engine, origin, out var emitter)
                 ? emitter : throw new InvalidDataException("Sine Faller emitters require the X1 enemy content module."),
@@ -164,6 +167,8 @@ internal static class LevelEntityLoader
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
+        Vector? legacyBlend = null;
+        int blendOrder = -1;
         var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
             package.Entries.TryGetValue("events/native.json", out var paletteEvents)
             ? NativePalettePlacement.Read(paletteEvents) : null;
@@ -171,6 +176,13 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
+                    record.GetProperty("id").GetInt32() == 0x10)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Entities.Create<Entities.X2WaterDescent>(new { Origin = marker }).Target.Spawn());
+                    continue;
+                }
                 if (type == 0 && package.Game == Content.OriginalGame.X3 && package.Stage is 2 or 5 or 6 or 9 &&
                     record.GetProperty("id").GetInt32() == 0x1A)
                 {
@@ -180,6 +192,12 @@ internal static class LevelEntityLoader
                 if (type != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 8 && package.Game == Content.OriginalGame.X3 && package.Stage == 4 &&
+                    record.GetProperty("subtype").GetByte() == 0x80)
+                {
+                    legacyBlend = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    continue;
+                }
                 if (eventId == 0 && package.Game == Content.OriginalGame.X1)
                 {
                     // Sigma II has two locks at the same pixel. Reserve them in export order.
@@ -273,6 +291,10 @@ internal static class LevelEntityLoader
         {
             string name = entity.GetProperty("ClassName").GetString();
             var properties = entity.GetProperty("Properties");
+            if (legacyBlend.HasValue && name == "env_foreground_blend" &&
+                properties.EnumerateObject().Any(p => p.Name.Equals("origin", StringComparison.OrdinalIgnoreCase) &&
+                    JsonLevelLoader.Position(p.Value) == legacyBlend.Value))
+                legacyBlend = null;
             if (name == "hud_dialogue")
             {
                 string Value(string key) => properties.EnumerateObject().FirstOrDefault(p => p.Name.Equals(key, StringComparison.OrdinalIgnoreCase)).Value is
@@ -491,6 +513,8 @@ internal static class LevelEntityLoader
                             trigger.Target.X1RegionIndex = region;
                     }
                 });
+                // X3/04 native records 5..7 place the blend between two locks at the same marker.
+                if (legacyBlend == marker && blendOrder < 0) blendOrder = result.Count;
             }
             else if (name == "env_palette_animation")
             {
@@ -575,6 +599,15 @@ internal static class LevelEntityLoader
             {
                 throw new InvalidDataException($"Entity '{name}' is not supported by independent level packages.");
             }
+        }
+        if (legacyBlend is Vector legacyBlendOrigin)
+        {
+            // Older packages contain the native marker but omit the $39:BA6D interval.
+            result.Insert(blendOrder < 0 ? result.Count : blendOrder, engine =>
+                engine.Entities.Create<Entities.Logical.ForegroundBlend>(new
+                {
+                    Origin = legacyBlendOrigin, MinimumPlayerX = 0x0400, MaximumPlayerX = 0x07F0
+                }).Target.Place());
         }
         if (package.Game == Content.OriginalGame.X3 && package.NativeControllersEnabled &&
             package.Entries.ContainsKey("events/native.json"))

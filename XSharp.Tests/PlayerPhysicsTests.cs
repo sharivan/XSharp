@@ -118,7 +118,7 @@ public class PlayerPhysicsTests
     [InlineData("x1", false, false, 0)]
     [InlineData("x1-strict", true, true, 0)]
     [InlineData("x2", true, true, 6)]
-    [InlineData("x3", false, true, 0)]
+    [InlineData("x3", true, true, 0)]
     public void PresetsSelectOnlyTheirReviewedWalkingAndLandingPolicies(string name, bool walking, bool landing, int slideSnap)
     {
         var profile = PlayerPhysicsProfile.FromName(name);

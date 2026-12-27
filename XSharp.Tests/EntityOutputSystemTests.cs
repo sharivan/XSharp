@@ -37,6 +37,176 @@ public partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData("output", "clock")]
+    [InlineData("queue", "clo*")]
+    [InlineData("manual", "c?ock")]
+    [InlineData("text", "CLOCK")]
+    public void OutputDispatchObservesRenamesOfLaterRecipients(string channel, string selector)
+    {
+        var io = engine.EntityOutputs;
+        var source = OutputEntity<LogicalTimer>("source");
+        var earlier = OutputEntity<LogicalTimer>("outside");
+        var first = OutputEntity<LogicalTimer>("clock");
+        var leaving = OutputEntity<LogicalTimer>("clock");
+        var joining = OutputEntity<LogicalTimer>("outside");
+        var last = OutputEntity<LogicalTimer>("clock");
+        var calls = new List<LogicalTimer>();
+        foreach (var timer in new[] { earlier, first, leaving, joining, last })
+            timer.OnTimer += _ => calls.Add(timer);
+        first.OnTimer += _ =>
+        {
+            earlier.TargetName = "clock";
+            leaving.TargetName = "outside";
+            joining.TargetName = "Clock";
+        };
+        switch (channel)
+        {
+            case "output":
+                io.Configure([new(Guid.NewGuid(), "source", "OnUser1", selector, "FireTimer")]);
+                io.Bind();
+                source.FireUser1();
+                break;
+            case "queue": io.EnqueueInput(selector, "FireTimer", EntityIOValue.Void, 0); break;
+            case "text": io.FireTextInput(selector, "FireTimer"); break;
+            case "manual": io.FireInput(selector, "FireTimer"); break;
+        }
+        io.Drain();
+        Assert.Equal(new[] { first, joining, last }, calls);
+    }
+
+    [Fact]
+    public void OutputDispatchRetainsTheNamePassWhenItsLastMatchDisappears()
+    {
+        var first = OutputEntity<LogicalTimer>("logic_timer");
+        var other = OutputEntity<LogicalTimer>("outside");
+        int count = 0;
+        first.OnTimer += _ => { first.TargetName = null!; count++; };
+        other.OnTimer += _ => count++;
+        var io = engine.EntityOutputs;
+        io.EnqueueInput("logic_timer", "FireTimer", EntityIOValue.Void, 0);
+        io.Drain();
+        Assert.Equal(1, count);
+        io.EnqueueInput("logic_timer", "FireTimer", EntityIOValue.Void, 0);
+        io.Drain();
+        Assert.Equal(3, count);
+    }
+
+    [Fact]
+    public void OutputDispatchIsolatesSelectorFailureAndContinuesQueuedWork()
+    {
+        ConsoleForTest();
+        var timer = OutputEntity<LogicalTimer>("clock");
+        bool fail = true;
+        var io = new EntityOutputSystem(engine, () => 0, entity =>
+        {
+            if (fail && ReferenceEquals(entity, timer))
+            {
+                fail = false;
+                throw new InvalidDataException("Unavailable scope");
+            }
+            return true;
+        });
+        io.EnqueueInput("clock", "Increment", EntityIOValue.FromText("1"), 0);
+        io.EnqueueInput("clock", "Increment", EntityIOValue.FromText("5"), 0);
+        io.Drain();
+        Assert.Equal(5, timer.TickCounter);
+        Assert.Equal(0, io.PendingCount);
+        Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
+    }
+
+    [Fact]
+    public void OutputDispatchSkipsRecycledEntitiesAndFinishesInFactoryOrder()
+    {
+        var first = OutputEntity<LogicalTimer>("clock");
+        var removed = OutputEntity<LogicalTimer>("clock");
+        var last = OutputEntity<LogicalTimer>("clock");
+        int index = first.Index;
+        LogicalTimer? replacement = null;
+        first.OnTimer += _ =>
+        {
+            engine.Entities.Remove(first);
+            engine.Entities.Remove(removed);
+            replacement = OutputEntity<LogicalTimer>("clock");
+            replacement.OnTimer += _ => replacement.Increment(1);
+        };
+        last.OnTimer += _ => last.Increment(1);
+        var io = engine.EntityOutputs;
+        io.FireTextInput("clock", "FireTimer");
+        Assert.NotNull(replacement);
+        Assert.Equal(index, replacement.Index);
+        Assert.Equal(0, replacement.TickCounter);
+        Assert.Equal(1, last.TickCounter);
+    }
+
+    [Fact]
+    public void OutputWildcardTargetsSkipUnnamedEntitiesWhenAnyNameMatches()
+    {
+        var named = OutputEntity<LogicalTimer>("clock");
+        var unnamed = OutputEntity<LogicalTimer>(null!);
+        var empty = OutputEntity<LogicalTimer>("");
+        var io = new EntityOutputSystem(engine, () => 0, entity =>
+            ReferenceEquals(entity, named) || ReferenceEquals(entity, unnamed) || ReferenceEquals(entity, empty));
+
+        io.EnqueueInput("*", "Increment", EntityIOValue.FromText("1"), 0);
+        io.Drain();
+        io.FireTextInput("*", "Increment", "2");
+
+        Assert.Equal(3, named.TickCounter);
+        Assert.Equal(0, unnamed.TickCounter);
+        Assert.Equal(0, empty.TickCounter);
+        Assert.Same(named, Assert.Single(io.Selector.FindAll("*")));
+    }
+
+    [Fact]
+    public void OutputWildcardFallsBackToClassesOnlyWhenNoNamesMatchInScope()
+    {
+        var outside = OutputEntity<LogicalTimer>("outside");
+        var unnamed = OutputEntity<LogicalTimer>(null!);
+        var empty = OutputEntity<LogicalTimer>("");
+        var io = new EntityOutputSystem(engine, () => 0, entity =>
+            ReferenceEquals(entity, unnamed) || ReferenceEquals(entity, empty));
+
+        Assert.Empty(io.Selector.FindAll("*"));
+        io.EnqueueInput("*", "Increment", EntityIOValue.FromText("1"), 0);
+        io.Drain();
+
+        Assert.Equal(1, unnamed.TickCounter);
+        Assert.Equal(1, empty.TickCounter);
+        Assert.Equal(0, outside.TickCounter);
+    }
+
+    [Fact]
+    public void OutputWildcardSourcesLoseAndRegainMembershipWithTargetName()
+    {
+        var io = engine.EntityOutputs;
+        var source = OutputEntity<LogicalTimer>("source");
+        var recipient = OutputEntity<LogicalTimer>("result");
+        io.Configure([new(Guid.NewGuid(), "*", "OnUser1", "result", "Increment", "1")]);
+        io.Bind();
+        source.FireUser1();
+        io.Drain();
+        Assert.Equal(1, recipient.TickCounter);
+
+        source.TargetName = "";
+        io.Bind();
+        source.FireUser1();
+        Assert.Equal(0, io.PendingCount);
+        Assert.False(io.HasOutputConnections(source, "OnUser1"));
+
+        source.TargetName = null!;
+        io.Bind();
+        io.EmitOutput(source, "OnUser1", null);
+        Assert.Equal(0, io.PendingCount);
+
+        source.TargetName = "again";
+        io.Bind();
+        io.Bind();
+        source.FireUser1();
+        io.Drain();
+        Assert.Equal(2, recipient.TickCounter);
+    }
+
+    [Theory]
     [InlineData("clock")]
     [InlineData("cl?c*")]
     public void BindingGroupRechecksMembershipWithoutDuplicateHandlers(string selector)

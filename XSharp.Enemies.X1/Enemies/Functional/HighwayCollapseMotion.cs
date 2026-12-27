@@ -154,8 +154,12 @@ public sealed class HighwayCollapseMotion
 
     private void Release(Box? player, bool landed)
     {
+        // Single slabs return from the debris loop with an 8-bit index
+        // ($82:E992, Rev 1 $82:E999). They first resolve the rider in Fall.
+        // The joined slab paths can already have a rider at release.
+        bool single = Mode == 2;
         Mode += 2;
-        CarryPlayer = landed && player is Box box && Overlap(box, out _, out _);
+        CarryPlayer = !single && landed && player is Box box && Overlap(box, out _, out _);
         if (CarryPlayer)
             PlayerContact = 4;
     }

@@ -58,10 +58,10 @@ public sealed class SeaCanthllerRouteTests
             Assert.Equal(values[17] < 0 ? (SeaCanthllerRoute.GateMove?) null : new(2, values[15] - 904, values[16] - 1352), result.Gate);
             Assert.Equal(values[18] == 1, route.Removed);
             Assert.Equal((values[12] == 0 ? 0 : 1) + (values[13] < 0 ? 0 : 2) + 3 * values[19], draws);
-            SeaCanthllerRoute.HealthDrop[] drops = fields[20].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(field =>
+            SeaCanthllerRoute.AmmoDrop[] drops = fields[20].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(field =>
             {
                 string[] parts = field.Split(':');
-                return new SeaCanthllerRoute.HealthDrop(new Vector(int.Parse(parts[0]), int.Parse(parts[1])), parts[2] == "1");
+                return new SeaCanthllerRoute.AmmoDrop(new Vector(int.Parse(parts[0]), int.Parse(parts[1])), parts[2] == "1");
             }).ToArray();
             Assert.Equal(drops, result.Drops ?? []);
             if (result.Sound != 0)
@@ -76,7 +76,7 @@ public sealed class SeaCanthllerRouteTests
     }
 
     [Fact]
-    public void EarlyExitRollsHealthDropsAndRestoresTheSecondGateBeforeRemoval()
+    public void EarlyExitRollsWeaponEnergyAndRestoresTheSecondGateBeforeRemoval()
     {
         var route = new SeaCanthllerRoute();
         BeginExit(route, 0x0D, (400, 1200), Vector.NULL_VECTOR);
@@ -90,9 +90,10 @@ public sealed class SeaCanthllerRouteTests
         Vector origin = route.Origin.RoundToFloor();
         Assert.Empty(rng);
         Assert.Equal([
-            new SeaCanthllerRoute.HealthDrop(origin + (31, 15), Large: true),
-            new SeaCanthllerRoute.HealthDrop(origin + (-30, 0), Large: true),
-            new SeaCanthllerRoute.HealthDrop(origin + (0, -16), Large: false),
+            new SeaCanthllerRoute.AmmoDrop(origin + (-32, -16), Large: false),
+            new SeaCanthllerRoute.AmmoDrop(origin + (31, 15), Large: false),
+            new SeaCanthllerRoute.AmmoDrop(origin + (-30, 0), Large: true),
+            new SeaCanthllerRoute.AmmoDrop(origin + (0, -16), Large: true),
         ], result.Drops);
         Assert.Null(result.Gate);
         Assert.False(route.Removed);
@@ -114,6 +115,43 @@ public sealed class SeaCanthllerRouteTests
             }
             Assert.Equal(offset == 113, route.Removed);
         }
+    }
+
+    [Fact]
+    public void ExitGroupFiveCoversEveryByteAndConsumesAllFourCoordinatePairs()
+    {
+        int misses = 0, small = 0, large = 0;
+        for (int roll = 0; roll < 256; roll += 4)
+        {
+            var route = new SeaCanthllerRoute();
+            BeginExit(route, 0x0D, (400, 1200), Vector.NULL_VECTOR);
+            for (int tick = 0; tick < 240; tick++)
+                route.Advance(0, tick, () => 0, broken: true);
+            int draws = 0;
+            var result = route.Advance(0, 240, () =>
+            {
+                int index = draws++;
+                return (ushort)(index % 3 == 2 ? roll + index / 3 : index / 3);
+            }, broken: true);
+            Assert.Equal(12, draws);
+            int selected = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (roll + i < 178)
+                {
+                    misses++;
+                    continue;
+                }
+                Assert.True(selected < result.Drops!.Count, $"Missing weapon drop for roll {roll + i}");
+                var drop = result.Drops[selected++];
+                Assert.Equal(route.Origin.RoundToFloor() + (i - 32, i - 16), drop.Origin);
+                Assert.Equal(roll + i >= 226, drop.Large);
+                if (drop.Large) large++;
+                else small++;
+            }
+            Assert.Equal(selected, result.Drops!.Count);
+        }
+        Assert.Equal((178, 48, 30), (misses, small, large));
     }
 
     private static Vector FromSubpixels(int x, int y)

@@ -150,6 +150,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
         Velocity = control.Velocity;
         Damage = control.CanDamage ? Profile.GetDamage(Kind, IsDashBuster) : 0;
         var state = control.OriginalState;
+        Visible = control.DrawRequested;
         // Only the two lemons initialize +20 to B7FB. The charged shots
         // leave their predecessor's pointer intact until $01:8A49 / 90FD.
         if (WeaponId is 0 or 6 || state.HitboxAddress != 0xB7FB)
@@ -195,7 +196,8 @@ public sealed class NativeX3Buster : X3BusterWeapon
         // Native integer overlap contact, with projectile fractions retained by the model.
         Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact);
-        Damage = 0;
+        if (!control.CanDamage)
+            Damage = 0;
     }
     internal void ConsumeForArmFusion()
     {

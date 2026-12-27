@@ -17,6 +17,10 @@ namespace XSharp.Bosses.X3;
 
 public sealed class BlastHornet : Boss
 {
+    // $39:A136 enters the worker after the controller's fall and grounded
+    // countdown. The same dispatch at $39:A13A handles negative +$34.
+    protected override X3DefeatSchedule X3Defeat => new(0, ExitDelay: 0);
+
     internal const string Overlay = "Overlay-58";
 
     protected override string DamageFlashPaletteName => BlastHornetAtlas.Sheet + ".Hit";

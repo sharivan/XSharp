@@ -32,27 +32,66 @@ public class DemoMovieTests
         writer.Write(value);
     }
 
-    private static DemoMovie SavedMovie(byte stage, string input)
+    internal static DemoMovie SavedMovie(byte stage, string input, byte[]? cx4Ram = null, byte[]? x1EventTable = null,
+        OriginalGame cx4Game = OriginalGame.X3)
     {
-        const int offset = 0x2F048;
-        byte[] state = new byte[offset + 8192];
+        var (offset, levelAddress, revision) = (cx4Ram == null ? OriginalGame.X1 : cx4Game) switch
+        {
+            OriginalGame.X1 => (0x2F048, 0x1F7A, "C65216760BA99178100A10D98457CF11496C2097"),
+            OriginalGame.X2 => (0x33048, 0x1FAD, "637079014421563283CDED6AEAA0604597B2E33C"),
+            OriginalGame.X3 => (0x33048, 0x1FAE, "B226F7EC59283B05C1E276E2F433893F45027CAC"),
+            _ => throw new ArgumentOutOfRangeException(nameof(cx4Game))
+        };
+        byte[] state = new byte[offset + (x1EventTable == null ? 8192 : 0x10000)];
         "ActivatedWaterboxHost_v1"u8.CopyTo(state);
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         timing.CopyTo(state.AsSpan(offset - timing.Length));
-        state[offset + 0x1F7A] = stage;
+        cx4Ram?.CopyTo(state, offset);
+        state[offset + levelAddress] = stage;
+        if (x1EventTable != null)
+        {
+            Assert.Null(cx4Ram);
+            Assert.Equal(2048, x1EventTable.Length);
+            state[offset + 0xBA9] = 2;
+            x1EventTable.CopyTo(state, offset + 0xF800);
+        }
         using var stream = Foreign(input);
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
         {
             archive.GetEntry("Header.txt")!.Delete();
             archive.GetEntry("Core")!.Delete();
             Write(archive, "Header.txt", "MovieVersion BizHawk v2.0.0\nPlatform SNES\nCore BSNESv115+\n" +
-                "SHA1 C65216760BA99178100A10D98457CF11496C2097\nStartsFromSavestate True\n");
+                $"SHA1 {revision}\nStartsFromSavestate True\n");
             using var compressed = archive.CreateEntry("Core.bin.zst").Open();
             using var codec = new ZstdSharp.Compressor();
             compressed.Write(codec.Wrap(state));
         }
         stream.Position = 0;
         return Bk2MovieFile.Read(stream);
+    }
+
+    [Fact]
+    public void ExplicitMoviePrefixKeepsItsOwnStartAndStopsAtTheRequestedInput()
+    {
+        var movie = SavedMovie(0, "|..|...R........|\n|..|..L.........|");
+        var first = movie.TakeBizHawkInputs(1);
+        Assert.Equal(DemoSource.BizHawk, first.Source);
+        Assert.Equal(DemoStart.CoreState, first.Start);
+        Assert.Same(movie.BizHawk, first.BizHawk);
+        Assert.Equal(movie.StartEntry, first.StartEntry);
+        Assert.Equal(movie.Headers, first.Headers);
+        Assert.Equal(1, first.FrameCount);
+        Assert.Same(movie, movie.TakeBizHawkInputs(2));
+        Assert.Equal(Keys.LEFT, movie[1]);
+        var session = new DemoSession();
+        session.BeginPlayback(first, inputsOnly: true);
+        Assert.True(session.TryResolveInput(Keys.NONE, out var key));
+        Assert.Equal(Keys.RIGHT, key);
+        Assert.Equal(DemoMode.Completed, session.Mode);
+        Assert.Throws<InvalidDataException>(() => movie.TakeBizHawkInputs(0));
+        Assert.Throws<InvalidDataException>(() => movie.TakeBizHawkInputs(3));
+        Assert.Throws<InvalidDataException>(() => new DemoMovie([Keys.LEFT]).TakeBizHawkInputs(1));
+        Assert.Throws<InvalidDataException>(() => new DemoMovie([Keys.LEFT], initialState: [1]).TakeBizHawkInputs(1));
     }
 
     [Fact]

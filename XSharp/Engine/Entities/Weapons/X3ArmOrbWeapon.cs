@@ -64,6 +64,9 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     public override BusterProfile Profile => BusterProfile.X3;
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => 29;
+    // $01:C14B allocates the orbiters in the following weapon records.
+    // Each initializes during the same pass, then moves on the next tick.
+    public override bool InitializeInCurrentUpdate => Variant != 0;
     public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
     public X3ArmOrbState OriginalState => control.OriginalState;
     protected override FixedSingle GetBaseDamage()
@@ -116,7 +119,7 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     protected override void OnThink()
     {
         base.OnThink();
-        if (FrameCounter != 0)
+        if (FrameCounter != 0 || Variant != 0 && SimulationFrame != SpawnFrame)
         {
             NativeX3Buster full = null;
             if (Variant == 0)
@@ -180,7 +183,8 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
             return;
         base.OnHit(enemy, damage);
         control.Hit(enemy.Health <= damage);
-        Damage = 0;
+        if (!control.CanDamage)
+            Damage = 0;
     }
     protected override void OnDeath()
     {

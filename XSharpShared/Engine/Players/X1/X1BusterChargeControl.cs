@@ -22,12 +22,15 @@ public sealed class X1BusterChargeControl
     }
     public bool Charging => Snapshot.Phase != 0;
 
-    public void Restore(State value)
+    public byte AppliedPaletteIndex { get; private set; } = SnesChargePalette.Normal;
+
+    public void Restore(State value, byte? appliedPaletteIndex = null)
     {
         if (value.Phase is not (0 or 2 or 4) || value.Countdown > 180 || value.PaletteLevel > 4 ||
             value.PaletteTimer > 3 || value.PaletteLevel != 0 && value.PaletteTimer == 0 ||
             value.PaletteIndex is not (0 or 2 or 4 or 6))
             throw new ArgumentException("Invalid X1 buster charge state.", nameof(value));
+        AppliedPaletteIndex = SnesChargePalette.Restore(appliedPaletteIndex, value.PaletteLevel, value.PaletteIndex);
         Snapshot = value;
     }
 
@@ -42,6 +45,7 @@ public sealed class X1BusterChargeControl
     public void Cancel()
     {
         Snapshot = default;
+        AppliedPaletteIndex = SnesChargePalette.Normal;
     }
 
     /// <param name="held">Current Shot input ($37 bit40), not an edge.</param>
@@ -64,18 +68,12 @@ public sealed class X1BusterChargeControl
         if (cancelled)
         {
             stopSound = sound;
+            AppliedPaletteIndex = SnesChargePalette.Normal;
             Snapshot = new(countdown, 0, 0, 0, palette, false);
             return new(0, false, stopSound, false);
         }
         if (level != 0 && visible)
-        {
-            timer = unchecked((byte) (timer - 1));
-            if (timer == 0)
-            {
-                timer = 2;
-                palette ^= 2;
-            }
-        }
+            AppliedPaletteIndex = SnesChargePalette.Advance(ref timer, ref palette, AppliedPaletteIndex);
         if (!controlLocked)
         {
             switch (phase)
@@ -140,6 +138,8 @@ public sealed class X1BusterChargeControl
                     break;
             }
         }
+        if (level == 0)
+            AppliedPaletteIndex = SnesChargePalette.Normal;
         Snapshot = new(countdown, phase, level, timer, palette, sound);
         return new(request, startSound, stopSound, restore);
     }

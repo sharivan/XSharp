@@ -48,6 +48,51 @@ public sealed class X2FlameStagTerrainTests
     }
 
     [Theory]
+    [InlineData(-1, 0, 89)]
+    [InlineData(0, 0, 89)]
+    [InlineData(1, 101, 101)]
+    public void AirborneDefeatRegistersOnTheFirstJointFloorVisit(int delta, int playerFloor, int registration)
+    {
+        // X2 USA, test_x2_boss_victory. Begin at the vulnerable receiver,
+        // with the stage 04 event X and the controlled airborne Y.
+        var map = Arena("04");
+        var body = new FlameStagControl(4);
+        typeof(FlameStagControl).GetProperty(nameof(body.Mode))!.SetValue(body, Behavior.Decide);
+        typeof(FlameStagControl).GetProperty(nameof(body.X256))!.SetValue(body, 3456 << 8);
+        typeof(FlameStagControl).GetProperty(nameof(body.Y256))!.SetValue(body, 560 << 8);
+        typeof(FlameStagControl).GetProperty(nameof(body.Health))!.SetValue(body, (byte)1);
+        var room = new Input(3456 + delta, 671, 480);
+        Contact Terrain(Probe probe) => Resolve(probe, map);
+        body.Advance(room with { AcceptedHit = new Hit(0, 0, delta <= 0) }, Terrain);
+        Assert.Equal((Behavior.Defeat, Step.Start, Pose.Idle), (body.Mode, body.Phase, body.Animation));
+        for (int t = 1; t <= registration + 1; t++)
+        {
+            var step = body.Advance(room with { PlayerGrounded = t >= playerFloor }, Terrain);
+            Assert.Equal(t == 1, step.Signals.HasFlag(Signal.Freeze));
+            Assert.Equal(t == 61, step.Signals.HasFlag(Signal.BeginEffect));
+            Assert.Equal(t == registration, step.Signals.HasFlag(Signal.RequestExplosion));
+            Assert.Equal(delta > 0, body.FacingRight);
+            Assert.Equal(Pose.Hurt, body.Animation);
+            Assert.Equal(3456 << 8, body.X256);
+            Assert.Equal(0, body.Horizontal);
+            if (t == 1)
+                Assert.Equal(51, FlameStagAnimation.Pose(body.Animation, body.AnimationAge));
+            if (t < 89)
+            {
+                int falls = System.Math.Max(0, t - 61);
+                Assert.Equal((560 << 8) + falls * (falls + 1) * 32, body.Y256);
+                Assert.Equal(-64 * falls, body.Upward);
+            }
+            else
+            {
+                Assert.Equal(663, body.Y);
+                Assert.Equal(t < registration ? Step.BeginEffect : Step.WaitForCue, body.Phase);
+                if (t >= registration) Assert.Equal(0, body.Upward);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("04", 3344, 3568, 688)]
     [InlineData("12", 1312, 1504, 1472)]
     public void BothRoomsSeparateTheGrabImpactFromTheBodyLanding(string stage, int left, int right, int floor)

@@ -269,14 +269,37 @@ public sealed class X2CrystalSnailControlTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LethalEjectionWallImpactKeepsTheLastWeaponDirection(bool right)
+    {
+        var boss = Ready();
+        var eject = new Hit(30, true) { FacingRight = right };
+        boss.Advance(Room with { Damage = eject }, NoDraw);
+        Assert.Equal(Phase.Eject, boss.State);
+        Output tick = default;
+        for (int n = 0; n < 110 && !Has(tick, Request.SpawnShell); n++)
+            tick = boss.Advance(Room, NoDraw);
+        Assert.True(Has(tick, Request.SpawnShell));
+        tick = boss.Advance(Room with { Wall = true }, NoDraw);
+        Assert.True(Has(tick, Request.WallImpact));
+        Assert.True(Has(tick, Request.BeginDefeat));
+        Assert.Equal(Phase.Defeat, boss.State);
+        Assert.Equal(23, boss.Animation);
+        Assert.Equal(right, boss.Right);
+    }
+
+    [Theory]
     [InlineData(false, Request.AwardCrystalHunter)]
     [InlineData(true, Request.FinishRematch)]
     public void SharedDefeatCompletionIsRequiredAndAwardedOnlyOnce(bool rematch, Request completion)
     {
         var boss = Ready(rematch);
-        Assert.True(Has(boss.Advance(Room with { Damage = new Hit(32) }, NoDraw), Request.BeginDefeat));
+        var hit = new Hit(32) { FacingRight = rematch };
+        Assert.True(Has(boss.Advance(Room with { Damage = hit }, NoDraw), Request.BeginDefeat));
         Assert.Equal(Phase.Defeat, boss.State);
         Assert.Equal(24, boss.Animation);
+        Assert.Equal(rematch, boss.Right);
         Assert.Equal(Request.ContinueDefeat, boss.Advance(Room, NoDraw).Requests);
         var done = Room with { DefeatFinished = true };
         Assert.Equal(completion, boss.Advance(done, NoDraw).Requests);

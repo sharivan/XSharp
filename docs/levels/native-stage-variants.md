@@ -21,6 +21,17 @@ or refill energy. Explicit F8 selections still override the dependency
 of the selected map. X3 counts each stage once for fortress access and
 the police encounters, even if the weapon and the defeat both exist.
 
+For a partial BizHawk import on an automatic X3 route, the recorded acquisition
+bits govern the eight Maverick weapon checks before the first input. They also
+work when the host lacks the corresponding playable weapon. The importer
+reconciles the existing foreground in Buffalo and Beetle before restoring
+terrain and scanning camera events. A save tracks which replacements belong
+to a weapon condition. Later script edits, temporary solid covers and older
+unmarked replacements remain independent. Explicit F8 choices take precedence.
+The [package tests](../../XSharp.Tests/LevelReaderTests.cs) cover every changed
+cell at each of the three checkpoints in both maps. This does not recover the
+elapsed clocks of palette actors already present on the screen.
+
 Run LevelSmoke on X3/01 checkpoint 0 with --stage-variants. It unlocks
 [Parasitic Bomb](../parity/x3-parasitic-bomb/README.md) and Triad Thunder
 in turn, empties each weapon, compares the complete foreground to the
@@ -260,8 +271,15 @@ The selector and campaign use the same event data.
 
 * $05:C138 sets $7F:CDA4 to 3000. $05:C199 decrements it once per update.
   $05:C21F tries to reserve a second enemy slot for the tens digit.
-  $05:C1F2 skips its BG transfer on the change from 10 to 09. Zero
-  appears in the tens column on the next update.
+  $00:DCCC scans slots in ascending order. With units at $0D18 and
+  tens at $0D58, as observed in the XSharp checkpoint 1 test, the tens
+  role samples the decremented clock. $05:C208 skips the transfer at
+  540, leaving a one visible until 539. A lower free slot initializes
+  on the next scan and reads the pre-decrement clock. Relative to the
+  end of the scan it skips at 539, writes zero at 538 and shifts the
+  20 palette matches by one. The reversed order is a controlled test.
+  The deadline and 26 alarm requests belong to the units role in both
+  cases. Without slot tracking the units role runs first.
 * $05:C2E8 queues transfer $CA. The resource builder reads the twenty
   2bpp tiles from graphics $BF and the transfer records at $06:C84E.
   $05:C32D writes to BG3 at $0890 and $088F. The HUD centers those

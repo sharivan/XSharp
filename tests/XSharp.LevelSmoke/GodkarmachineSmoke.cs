@@ -38,7 +38,8 @@ internal static class GodkarmachineSmoke
         }
         input(Keys.NONE);
         Until(() => boss.Control.Phase == FusionPhase.Filling, 450, "merge");
-        Require(boss.Visible && boss.BackgroundCameraPosition == new Vector(3840, 1536), "body");
+        Require(boss.Visible && boss.Palette != null &&
+            boss.BackgroundCameraPosition == new Vector(3840, 1536), "indexed body");
         Until(() => !engine.BossIntroducing, 80, "intro");
         Require(boss.Health == 32 && !player.InputLocked && sounds.Count(c => c == 0x15) == ticks + 32, "HP fill");
         engine.PlayerGodMode = true;

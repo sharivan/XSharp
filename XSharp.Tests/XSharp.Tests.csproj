@@ -7,6 +7,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/parity/penguin-fight/native/frames.csv" Link="Fixtures/X1/penguin-fight.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-cave/native/scene.bin.gz" Link="Fixtures/X1/penguin-cave.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/axemax-fix/projectile-follow-up.json" Link="Fixtures/X1/basic-buster-projectiles.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/axemax-penguin-window.json" Link="Fixtures/X1/axemax-penguin-window.json" CopyToOutputDirectory="PreserveNewest" />
@@ -120,6 +121,7 @@
     <None Include="../docs/parity/x1-intro/delivered-combat.csv" Link="Fixtures/Intro/delivered-combat.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
+    <None Include="../docs/parity/native-ice-handoff/native.csv" Link="Fixtures/X3/native-ice-handoff.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpDemo/Assets/Levels/Penguin.xlevel" Link="Fixtures/Penguin.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />

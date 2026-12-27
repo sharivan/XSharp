@@ -243,7 +243,14 @@ public sealed class X2WheelGatorControlTests
             (body.X, body.Y256, body.Upward, body.Selector, body.Current));
         var fatal = body.Advance(Room with { ResolvedHit = new Hit(1, 30, true) }, NoDraw);
         Assert.True(fatal.Signals.HasFlag(Signal.StartDefeat));
-        Run(body, 1);
+        Assert.True(body.FacingRight);
+        Assert.Equal((10, 0), (body.Selector, body.AnimationAge));
+        for (int visit = 1; visit <= 61; visit++)
+        {
+            Run(body, 1);
+            Assert.Equal(visit is 2 or 3 ? 34 : 33,
+                WheelGatorAnimation.Pose(0x61, body.Selector, body.AnimationAge));
+        }
         Assert.Equal(Phase.Defeat, body.Current);
         Assert.Equal(completion, body.Advance(Room with { DefeatComplete = true }, NoDraw).Signals);
         Assert.Equal(Phase.Retired, body.Current);

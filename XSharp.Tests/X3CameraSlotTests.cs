@@ -341,6 +341,109 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3HornetTerrainStartsTheFourUpdateBreakAfterTheLethalFrame(bool bounded)
+    {
+        PrepareTerrainGroup(bounded, 0);
+        var player = Target();
+        var block = engine.Entities.Create<Breakable>(new
+        {
+            Origin = new Vector(160, 128), SpawnWithGroup = true,
+            DestructionMask = 1, ReplaceMapOnBreak = false
+        }).Target;
+        block.Place(false);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        Assert.True(CameraEventSpawner.TryReserveX3Enemy(block));
+        block.Spawn();
+        engine.CompleteGameplaySpawns();
+        int breaks = 0;
+        block.Broken += _ => breaks++;
+
+        // Weapons precede both the camera scanner and the terrain actor.
+        player.Hurt(block, block.Health);
+        Assert.True(block.Health == 0 && block.Alive && !block.MarkedToRemove);
+        for (long i = 0; i <= 5; i++)
+        {
+            typeof(XSharp.Engine.BaseEngine).GetProperty("FrameCounter")!.SetValue(engine, i);
+            TickTerrain(scanner);
+            if (i <= 1)
+            {
+                block.PreThink();
+                block.DoFrame();
+                block.PostThink();
+            }
+            Assert.Equal(i > 0, block.DestructionLatched);
+            Assert.Equal(i > 0 ? 1 : 0, breaks);
+            Assert.Equal(i > 0 && bounded ? 5 - (int)i : 0, block.SlotUpdates);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3HornetTerrainReservesTheEntranceButWaitsForTheRoomDoorToReleaseIt(bool bounded)
+    {
+        PrepareTerrainGroup(bounded, 0);
+        var player = Target();
+        var blocks = Enumerable.Range(0, 8).Select(i =>
+        {
+            var block = engine.Entities.Create<Breakable>(new
+            {
+                Origin = new Vector(3600 + 32 * i, 128), SpawnWithGroup = true, KillOnOffscreen = false
+            }).Target;
+            block.TargetName = $"terrain_{i}";
+            block.Place(false);
+            return block;
+        }).ToArray();
+        var entrance = engine.Entities.Create<CameraGroup>(new
+        {
+            Origin = new Vector(2944, 128), MinimumScrollX = 2816, MaximumScrollX = 5888,
+            Members = string.Join(",", blocks.Reverse().Select(block => block.TargetName))
+        }).Target;
+        entrance.Place();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        player.StartBossDoorCrossing(holdCameraTriggers: true);
+        engine.Camera.SetOrigin(2688 + 128, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.True(entrance.Spawning);
+        FinishSpawn(scanner);
+        FinishSpawn(entrance);
+        var slot = entrance.CameraEventSlotAddress;
+        Assert.Equal(bounded, slot != 0);
+        void Tick()
+        {
+            TickTerrain(scanner);
+            entrance.PreThink();
+            entrance.DoFrame();
+            entrance.PostThink();
+        }
+
+        // The event is visible for much longer than eight visits before
+        // scrolling reaches the retention band. Closing is still restricted.
+        for (int x = 2688; x <= 2816; x += 4)
+        {
+            engine.Camera.SetOrigin(x + 128, 128, false);
+            Tick();
+            Assert.True(entrance.Alive && !entrance.MarkedToRemove);
+            Assert.Equal(slot, entrance.CameraEventSlotAddress);
+            Assert.All(blocks, b => Assert.False(b.Spawning || b.Alive));
+        }
+        player.RestoreRoomExitSpeed(0);
+        for (int i = blocks.Length - 1; i >= 0; i--)
+        {
+            Tick();
+            Assert.True(blocks[i].Spawning);
+            Assert.All(blocks.Take(i), b => Assert.False(b.Spawning || b.Alive));
+            FinishSpawn(blocks[i]);
+        }
+        Tick();
+        Tick();
+        Assert.True(entrance.Alive && !entrance.MarkedToRemove);
+        Assert.All(blocks, b => Assert.True(b.Alive && !b.MarkedToRemove));
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void X3DestroyedTerrainReplaysOnlyItsRestoreOutputAndRespectsCapacity(bool bounded)

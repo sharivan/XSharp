@@ -79,7 +79,9 @@ internal sealed class X3RideArmorMotion
 
     internal bool Swim(int facing, bool dashEdge, ref Vector velocity)
     {
-        if (velocity.Y < 0) return true;
+        // $03:98A7 BPL includes zero. The first downward movement does
+        // not consume the window or test whether the Frog is still wet.
+        if (velocity.Y <= 0) return true;
         if (!Submerged || strokes == 0) return false;
         if (thrustTicks == 0)
             strokes = 0;

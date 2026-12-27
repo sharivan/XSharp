@@ -14,6 +14,29 @@ def family(name="ice", key="ice-1-0"):
 
 
 class ManagedBatch(unittest.TestCase):
+    def test_source_digest_only_normalizes_line_endings_in_text(self):
+        with TemporaryDirectory() as out:
+            source = Path(out)/"source.cs"
+            source.write_bytes(b"first\nsecond\n")
+            expected = replay.sha256(source.read_bytes()).hexdigest()
+            source.write_bytes(b"first\r\nsecond\r\n")
+            self.assertEqual(replay.asm.source_sha256(source), expected)
+            for changed in (b"first\nsecond", b"first\nsecond \n", b"first\rsecond\n", b"other\nsecond\n"):
+                source.write_bytes(changed)
+                self.assertNotEqual(replay.asm.source_sha256(source), expected)
+            raw = Path(out)/"rom.bin"
+            raw.write_bytes(b"first\r\nsecond\r\n")
+            self.assertEqual(replay.asm.source_sha256(raw), replay.sha256(raw.read_bytes()).hexdigest())
+
+    def test_ostrich_input_names_match_the_portable_recording_keys(self):
+        import native_ostrich_motion as motion
+        import native_ostrich_runner as runner
+        import native_ostrich_battle as battle
+        for study in (motion, runner, battle):
+            with self.subTest(study=study.__name__):
+                _, hashes = replay.visits.recorded(study.DEST, study.CASES)
+                self.assertEqual(set(hashes), {*study.FILES, *replay.visits.SUPPORT})
+
     def test_same_logical_result_cannot_be_written_by_two_suites(self):
         for key in ("ice-1-0", "Ice-1-0", "../ice", "result.json", "x/y"):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "output"):

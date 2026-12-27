@@ -411,9 +411,12 @@ internal sealed class IntroStunMotion(Vector position)
             Position += new Vector(FixedSingle.FromSubpixels(Horizontal), FixedSingle.FromSubpixels(-Upward));
     }
 
-    internal bool Touches(Vector center, int halfWidth, int halfHeight) =>
-        System.Math.Abs(Position.X.Floor() - center.X.Floor()) < halfWidth + 8 &&
-        System.Math.Abs(Position.Y.Floor() - center.Y.Floor()) < halfHeight + 8;
+    // $84:9B03 checks the previous display byte before $84:9C0E tests
+    // the newly integrated integer centers, including both edges.
+    internal bool Touches(Vector center, int halfWidth, int halfHeight, bool previouslyVisible) =>
+        previouslyVisible &&
+        System.Math.Abs(Position.X.Floor() - center.X.Floor()) <= halfWidth + 8 &&
+        System.Math.Abs(Position.Y.Floor() - center.Y.Floor()) <= halfHeight + 8;
 }
 
 // X1 player mode $2E. The shot sticks immediately. The player launches

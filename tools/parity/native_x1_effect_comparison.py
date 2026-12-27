@@ -181,7 +181,7 @@ def hashes():
     for name in ("native_x1_effect_comparison.py", "test_x1_recoil.py"):
         files["tools/parity/" + name] = Path(__file__).with_name(name)
     files["tools/parity/test_x1_effect_tables.py"] = Path(effects.__file__)
-    return {name: sha256(path.read_bytes()).hexdigest() for name, path in files.items()}
+    return {name: asm.source_sha256(path) for name, path in files.items()}
 
 
 def compare_rows(keys, expected, measured):

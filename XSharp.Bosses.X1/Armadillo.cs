@@ -99,6 +99,16 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
     internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Armored Armadillo",
         GetType().FullName, "Common", channelIndex: command == 0x0C ? 0 : null);
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $83:B908 resumes the script when $84:A745 clears $1F15.
+        if (holding || Control.State != Phase.Defeated) return;
+        animation.Advance(0xAF0000, ArmadilloAtlas.Read);
+        if (!submit) return;
+        SetCurrentAnimationByName("Body", Pose);
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         horizontal.Advance();
@@ -229,14 +239,12 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
         return latch;
     }
 
-    void IArmadilloFrame.Impact(int dx, int dy)
-    {
-        PlayCue(0x48);
-        ArmadilloFragment.BreakRock(Origin + (dx, dy));
-        if (Control.State == Phase.Open) return;
-        if (dx != 0) horizontal.Begin(8, 3, 1);
-        else vertical.Begin(8, 3, 1);
-    }
+    void IArmadilloFrame.ImpactCue() => PlayCue(0x48);
+
+    void IArmadilloFrame.Impact(int dx, int dy) => ArmadilloFragment.BreakRock(Origin + (dx, dy));
+
+    void IArmadilloFrame.Shake(bool vertical, byte ticks) =>
+        (vertical ? this.vertical : horizontal).Begin(ticks, 3, 1);
 
     private ArmoredArmadilloThreat Distance(Weapon weapon) =>
         new(weapon.Hitbox.Center.X.Floor() - Origin.X.Floor(), weapon.Origin.Y.Floor() - Origin.Y.Floor());

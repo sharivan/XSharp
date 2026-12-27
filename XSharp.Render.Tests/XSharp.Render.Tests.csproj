@@ -18,6 +18,7 @@
     <None Include="../XSharp/Assets/Sprites/Enemies/Bosses/X3/Blizzard Buffalo.png" Link="Fixtures/Buffalo.png" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharpDemo/DesktopGraphicsSession.cs" Link="Host/DesktopGraphicsSession.cs" />
     <Compile Include="../XSharpDemo/DesktopGraphicsDevices.cs" Link="Host/DesktopGraphicsDevices.cs" />
+    <Compile Include="../XSharp.LevelSandbox/SandboxContent.cs" Link="Host/SandboxContent.cs" />
     <None Include="../XSharp.Assets.X1/Capsules/*;../XSharp.Assets.X2/Capsules/*" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/common-armor-crops.json" Link="Fixtures/common-armor-crops.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
@@ -25,6 +26,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <ProjectReference Include="../XSharpDX9/XSharpDX9.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X3/XSharp.Enemies.X3.csproj" />
+    <ProjectReference Include="../XSharp.Objects.X2/XSharp.Objects.X2.csproj" />
+    <ProjectReference Include="../XSharp.Gameplay.X2/XSharp.Gameplay.X2.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X2/XSharp.Bosses.X2.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X3/XSharp.Bosses.X3.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
     <ProjectReference Include="../XSharp.Objects.X1/XSharp.Objects.X1.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />

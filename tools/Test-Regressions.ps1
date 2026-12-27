@@ -172,6 +172,7 @@ try {
         $prior = @{}
         try {
             $keys = @('XSHARP_PLAYER','XSHARP_PHYSICS','XSHARP_BUSTER','XSHARP_COMMON_AUDIO','XSHARP_PAUSE_MENU',
+                'XSHARP_X3_HEAD_GUNNER','XSHARP_CVAR_SV_X3_HEAD_GUNNER',
                 'XSHARP_CVAR_PLAYER_PROFILE','XSHARP_CVAR_PLAYER_PHYSICS','XSHARP_CVAR_PLAYER_BUSTER',
                 'XSHARP_CVAR_COMMON_AUDIO','XSHARP_CVAR_PAUSE_MENU',
                 'XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_MUTE_AUDIO','XSHARP_CVAR_SV_CHEATS',
@@ -456,6 +457,28 @@ try {
         # The first checkpoint below the entrance places X beside Sea Canthller.
         $seaArgs = @((Join-Path $sandboxLevels 'X2/03.xlevel'), '1', '--sea-canthller') + $enemyAssets
         $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        Invoke-PlayerStartupTest 'x2-basic-buster-slots' (@(
+            (Join-Path $sandboxLevels 'X2/01.xlevel'), '0', '--buster-profile', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_PHYSICS = 'x2'; XSHARP_BUSTER = 'x2' }
+        foreach ($stage in 'X1/08', 'X2/01', 'X3/03') {
+            $captureProfile = $stage.Split('/')[0].ToLowerInvariant()
+            Invoke-PlayerStartupTest "player-capture-$captureProfile" (@(
+                (Join-Path $sandboxLevels "$stage.xlevel"), '0', '--player-capture'
+            ) + $enemyAssets) @{ XSHARP_PLAYER = $captureProfile; XSHARP_BUSTER = $captureProfile }
+        }
+        foreach ($slots in $false, $true) {
+            $chainArgs = @('--penguin', '0', '--strike-chain') + $enemyAssets
+            if ($slots) { $chainArgs += '--original-object-slots' }
+            Invoke-PlayerStartupTest "strike-chain-slots-$slots" $chainArgs @{
+                XSHARP_PLAYER = 'x2'
+                XSHARP_BUSTER = 'x2'
+                XSHARP_ARMOR_ARMS = 'x2'
+            }
+        }
+        $desert = Join-Path $sandboxLevels 'X2/07.xlevel'
+        foreach ($checkpoint in 0..2) {
+            Invoke-PlayerStartupTest "x2-desert-background-$checkpoint" (@($desert, "$checkpoint", '--x2-desert-background', '--original-object-slots') + $enemyAssets) $x2Equipment
+        }
         Invoke-PlayerStartupTest 'x2-sea-canthller' $seaArgs $x2Equipment
         Invoke-PlayerStartupTest 'x2-sea-canthller-slots' ($seaArgs + '--original-object-slots') $x2Equipment
         $sponge = Join-Path $sandboxLevels 'X2/02.xlevel'
@@ -464,15 +487,66 @@ try {
         Invoke-PlayerStartupTest 'x3-capsule-solid-contacts' (@($sponge, '0', '--capsule-solid-contacts') + $enemyAssets) $x2Equipment
         Invoke-PlayerStartupTest 'x2-giga-crush' (@($sponge, '0', '--x2-giga-crush') + $enemyAssets) $x2Equipment
         $hornet = Join-Path $sandboxLevels 'X3/01.xlevel'
+        Invoke-PlayerStartupTest 'x3-head-gunner-customer' (@($hornet, '0', '--head-gunner-customer') + $enemyAssets) @{
+            XSHARP_X3_HEAD_GUNNER = 'customer'
+        }
+        Invoke-PlayerStartupTest 'x3-head-gunner-masspro' (@($hornet, '0', '--head-gunner-masspro') + $enemyAssets) @{
+            XSHARP_CVAR_SV_X3_HEAD_GUNNER = 'masspro'
+        }
+        Invoke-PlayerStartupTest 'x3-head-gunner-masspro-slots' (@(
+            $hornet, '0', '--head-gunner-masspro', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_CVAR_SV_X3_HEAD_GUNNER = 'masspro' }
         foreach ($ability in 'x3-hyper-charge', 'x3-helmet-recovery') {
             Invoke-PlayerStartupTest $ability (@($hornet, '0', "--$ability") + $enemyAssets) @{
                 XSHARP_PLAYER = 'x3'
                 XSHARP_BUSTER = 'x3'
             }
         }
+        $iceArgs = @('--penguin', '0', '--shotgun-ice') + $enemyAssets[0..1]
+        Invoke-PlayerStartupTest 'x1-shotgun-ice-unlock' $iceArgs @{ XSHARP_ARMOR_ARMS = 'x1' }
+        Invoke-PlayerStartupTest 'x1-shotgun-ice-slots' ($iceArgs + '--original-object-slots') @{ XSHARP_ARMOR_ARMS = 'x1' }
+        Invoke-PlayerStartupTest 'x1-shotgun-ice-selected' $iceArgs @{
+            XSHARP_ARMOR_ARMS = 'x1'; XSHARP_WEAPONS = 'shotgun_ice'; XSHARP_WEAPON = 'shotgun_ice'
+        }
+        $stingArgs = @('--penguin', '0', '--chameleon-sting') + $enemyAssets[0..1]
+        Invoke-PlayerStartupTest 'x1-chameleon-sting' $stingArgs @{ XSHARP_ARMOR_ARMS = 'x1' }
+        Invoke-PlayerStartupTest 'x1-chameleon-sting-slots' ($stingArgs + '--original-object-slots') @{
+            XSHARP_ARMOR_ARMS = 'x1'; XSHARP_WEAPONS = 'chameleon_sting'; XSHARP_WEAPON = 'chameleon_sting'
+        }
+        Invoke-PlayerStartupTest 'x1-placed-sub-tank' (@(
+            (Join-Path $sandboxLevels 'X1/03.xlevel'), '0', '--x1-placed-sub-tank', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
         Invoke-PlayerStartupTest 'x1-armor-terrain' (@(
             (Join-Path $sandboxLevels 'X1/01.xlevel'), '0', '--x1-armor-terrain'
         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1'; XSHARP_BUSTER = 'x1' }
+        foreach ($slots in 0, 1) {
+            $arguments = @((Join-Path $sandboxLevels 'X1/07.xlevel'), '0', '--x1-slide-cannon') + $enemyAssets
+            if ($slots) { $arguments += '--original-object-slots' }
+            Invoke-PlayerStartupTest "x1-slide-cannon-$slots" $arguments @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
+        }
+        foreach ($case in '05 0', '05 1', '06 0') {
+            $level, $checkpoint = $case.Split(' ')
+            $scene = Join-Path $sandboxLevels "X1/$level.xlevel"
+            Invoke-PlayerStartupTest "x1-scenery-background-$level-$checkpoint" (@(
+                $scene, $checkpoint, '--x1-scenery-background', '--original-object-slots'
+            ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
+        }
+        foreach ($case in @(
+            @('moth', 'X2/01', $env:XSHARP_TEST_X2_CAPTURES, 'Moth Stage (reaching the capsule)', 'x2'),
+            @('catfish-heart', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (heart tank)', 'x3'),
+            @('catfish-climb', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (climbing to body armor)', 'x3')
+        )) {
+            if (!$case[2]) { continue }
+            $folder = Join-Path $case[2] $case[3]
+            if (-not (Test-MovieFixture "movie-charge-$($case[0])" (Join-Path $folder 'source.bk2')) -or
+                -not (Test-MovieFixture "movie-charge-$($case[0])" (Join-Path $folder 'scene-memory.bin'))) { continue }
+            $arguments = @((Join-Path $sandboxLevels "$($case[1]).xlevel"), '0',
+                "--movie-held-charge=$folder", '--original-object-slots') + $enemyAssets
+            if ($case[4] -eq 'x2') { $arguments += '--native-camera-bounds' }
+            Invoke-PlayerStartupTest "movie-charge-$($case[0])" $arguments @{
+                XSHARP_PLAYER = $case[4]; XSHARP_PHYSICS = $case[4]; XSHARP_BUSTER = $case[4]
+            }
+        }
         if ($movieFolders.X2) {
             foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
                 '02 Basic Movements', '08 Gator Capsule') {
@@ -515,14 +589,30 @@ try {
                 }
             }
         }
+        $x3Profile = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+        Invoke-PlayerStartupTest 'x3-buster-trails' (@(
+            (Join-Path $sandboxLevels 'X3/09.xlevel'), '0', '--x3-buster-trails'
+        ) + $enemyAssets) $x3Profile
+        Invoke-PlayerStartupTest 'x3-neon-movies' (@('--penguin', '0', '--saber-neon') + $enemyAssets) $x3Profile
+        foreach ($case in 'item_tracer', 'giga_crush', 'hyper_charge', 'missing-chip', 'conflict') {
+            $equipment = $x3Profile.Clone()
+            $equipment.XSHARP_WEAPONS = 'spin_wheel'
+            $equipment.XSHARP_ARMOR_HELMET = 'x2'
+            $equipment.XSHARP_ARMOR_BODY = 'x2'
+            $equipment.XSHARP_ARMOR_ARMS = if ($case -eq 'missing-chip') { 'x3' } else { 'x3:enhanced' }
+            $equipment.XSHARP_ARMOR_ABILITY = if ($case -in 'missing-chip', 'conflict') { 'hyper_charge' } else { $case }
+            if ($case -eq 'conflict') { $equipment.XSHARP_WEAPON = 'spin_wheel' }
+            Invoke-PlayerStartupTest "sandbox-armor-$case" (@(
+                '--penguin', '0', "--startup-armor-ability=$case"
+            ) + $enemyAssets) $equipment
+        }
         # Run the Catfish movie groups once, independently of the stage's enemy cases.
         $catfishLevel = Join-Path $sandboxLevels 'X3/05.xlevel'
-        $catfishProfile = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
         if ($env:XSHARP_TEST_X3_OPENING) {
             $playback = @($catfishLevel, '0', "--catfish-opening=$env:XSHARP_TEST_X3_OPENING") + $enemyAssets
-            Invoke-PlayerStartupTest 'catfish-opening' $playback $catfishProfile
-            Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $catfishProfile
-            Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $catfishProfile
+            Invoke-PlayerStartupTest 'catfish-opening' $playback $x3Profile
+            Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $x3Profile
+            Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $x3Profile
         }
         if ($movieFolders.X3) {
             foreach ($movie in $x3PaletteMovies) {
@@ -531,7 +621,7 @@ try {
                 if (-not (Test-MovieFixture "catfish-palette-$label" $path)) { continue }
                 $playback = @($catfishLevel, '0', "--catfish-palette-movie=$path") + $enemyAssets
                 if ($movie -ne 'Tornado Fang') { $playback += '--original-object-slots' }
-                Invoke-PlayerStartupTest "catfish-palette-$label" $playback $catfishProfile
+                Invoke-PlayerStartupTest "catfish-palette-$label" $playback $x3Profile
             }
         }
         $previousBuster = $env:XSHARP_BUSTER
@@ -573,6 +663,7 @@ try {
                 'X2/01 4 morph-moth'
                 'X2/02 2 wire-sponge'
                 'X2/03 3 bubble-crab'
+                'X2/12 0 bubble-crab'
                 'X2/04 2 flame-stag'
                 'X2/08 3 wheel-gator'
                 'X2/05 3 magna-centipede'
@@ -728,6 +819,19 @@ try {
                             XSHARP_BUSTER = 'x3'
                             XSHARP_PHYSICS = 'x3'
                         }
+                        $terrainSettings = @{
+                            XSHARP_PLAYER = 'x3'
+                            XSHARP_BUSTER = 'x3'
+                            XSHARP_PHYSICS = 'x3'
+                            XSHARP_PLAYER_MAX_HEALTH = '32'
+                            XSHARP_WEAPONS = 'tornado_fang'
+                        }
+                        Invoke-PlayerStartupTest 'x3-hornet-breakables' (@(
+                            $level, '0', '--hornet-breakables'
+                        ) + $enemyAssets) $terrainSettings
+                        Invoke-PlayerStartupTest 'x3-hornet-breakables-slots' (@(
+                            $level, '0', '--hornet-breakables', '--original-object-slots'
+                        ) + $enemyAssets) $terrainSettings
                         $firstLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel'
                         $intro = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel'
                         Invoke-PlayerStartupTest 'room-doors-round-trip' (@(

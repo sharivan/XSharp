@@ -24,6 +24,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
     public int Impacts { get; private set; }
     public Vector BasePosition { get; private set; }
     internal bool ClearingParts => defeatTick < 0 || MarkedToRemove;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Vector raisedArmPosition;
+    internal Vector ArmPosition => raised ? raisedArmPosition : PixelOrigin - (2, 0);
     private Vector room;
     private int ticks, age, defeatTick, nextBurst, flash;
     private int baseTimer, armAge, retractAge;
@@ -322,17 +325,23 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                     Set(Phase.Idle, 60);
                 break;
             case Phase.Charge:
-                if (retractAge >= 24) Set(Phase.Idle, 1);
+                if (retractAge >= 19) Set(Phase.Idle, 1);
                 break;
             case Phase.Raise:
                 if (age == 33) Launch(vertical: true);
                 if (age >= 34 && verticalReady)
                 {
+                    // The ceiling signal is consumed here. Folding requires the
+                    // second signal, sent only when the drill returns to its muzzle.
+                    verticalReady = false;
                     Velocity = (0, FixedSingle.FromSubpixels(-304));
                     Set(Phase.Lift);
                 }
                 break;
             case Phase.Lift:
+                // $3C:A428 starts the attack before $A42C/$A431 can copy the
+                // new coordinates. Keep the last follow position until reset.
+                var previousArm = ArmPosition;
                 Origin += Velocity;
                 if (PixelOrigin.Y >= room.Y + 80) break;
                 Origin = new Vector(Origin.X, room.Y + 80 + Origin.Y - PixelOrigin.Y);
@@ -340,6 +349,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 baseTimer = 96;
                 armAge = retractAge = 0;
                 armFired = horizontalReady = false;
+                raisedArmPosition = previousArm;
                 raised = true;
                 Set(Phase.Slide);
                 break;
@@ -355,8 +365,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                     if (PixelOrigin.Y < room.Y + 144) break;
                     Origin = new Vector(Origin.X, room.Y + 144 + Origin.Y - PixelOrigin.Y);
                     PlayNativeSound(0x32, "Lower drill");
-                    if (top?.Target is { Alive: true } drill) drill.Return();
-                    else verticalReady = true;
+                    if (top?.Target is not { Alive: true }) verticalReady = true;
                 }
                 else if (verticalReady)
                 {
@@ -365,7 +374,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 }
                 break;
             case Phase.Fold:
-                if (age >= 29) Set(Phase.Idle, 1);
+                if (age >= 33) Set(Phase.Idle, 1);
                 break;
         }
     }
@@ -375,7 +384,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         PlayNativeSound(0x34, "Launch drill");
         if (vertical) verticalReady = false;
         else armFired = true;
-        Vector muzzle = vertical ? PixelOrigin + (-19, -50) : PixelOrigin + (-17, 11);
+        Vector muzzle = vertical ? PixelOrigin + (-19, -50) : ArmPosition + (-15, 11);
         if (X3ProjectileSlots.TryCreate(muzzle, out HellCrusherDrill drill))
         {
             drill.Owner = Engine.Entities.GetReferenceTo(this);
@@ -384,7 +393,21 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
             else side = Engine.Entities.GetReferenceTo(drill);
             drill.Spawn();
         }
-        else Signal(vertical);
+        // $3C:A8E7 branches straight to the return on a full $1318 bank.
+        // The animation marker is spent. No drill exists to signal the arm.
+        else if (SnesObjectPoolController.X3EnemyProjectiles(Engine) is not { Pool.HasFree: false })
+            Signal(vertical); // Host entity limit, outside the native pool.
+    }
+
+    // $06:F375 has six absolute thresholds for the original room at Y = $0500.
+    internal int VerticalLinkY(int index) => room.Y.Floor() + 99 - 16 * index;
+
+    internal bool WaitingForDrill => Action == Phase.Lower && PixelOrigin.Y >= room.Y + 144;
+
+    // $39:B511 skips lift, slide and descent. The return still has to signal the fold.
+    internal void AbortLift()
+    {
+        if (Action == Phase.Raise) Set(Phase.Lower);
     }
 
     internal void Signal(bool vertical)
@@ -396,10 +419,11 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
     private void AdvanceArm()
     {
         if (Action is not (Phase.Charge or Phase.Slide) && !raised) return;
-        if (++armAge == 19 && !armFired) Launch(vertical: false);
+        // The arm reads the previous animation marker before advancing its script.
+        if (++armAge == 20 && !armFired) Launch(vertical: false);
         if (!horizontalReady || !armFired) return;
         if (++retractAge == 1) PlayNativeSound(0x32, "Retract arm");
-        if (retractAge >= 24 && tracks == Track.Attached) raised = false;
+        if (retractAge >= 19 && tracks == Track.Attached) raised = false;
     }
 
     private void AdvanceTracks()
@@ -410,7 +434,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 BasePosition = new Vector(PixelOrigin.X, BasePosition.Y);
                 break;
             case Track.Windup:
-                if (--baseTimer == 0) tracks = Track.Outbound;
+                if (age != 0 && --baseTimer == 0) tracks = Track.Outbound;
                 break;
             case Track.Outbound:
                 var sweep = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout,
@@ -432,7 +456,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 break;
             case Track.Align:
                 BasePosition -= (1.5, 0);
-                if (BasePosition.X <= PixelOrigin.X) tracks = Track.Attached;
+                if (BasePosition.X.Floor() <= PixelOrigin.X) tracks = Track.Attached;
                 break;
         }
     }

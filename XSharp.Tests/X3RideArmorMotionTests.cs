@@ -93,21 +93,27 @@ public class X3RideArmorMotionTests
             for (int rising = 0; rising < 30; rising++)
                 Assert.True(motion.Swim(-1, true, ref speed));
             speed = Vector.NULL_VECTOR;
+            Assert.True(motion.Swim(-1, true, ref speed));
+            Assert.Equal(Vector.NULL_VECTOR, speed);
+            speed = (0, FixedSingle.FromSubpixels(1));
             for (int tick = 0; tick < 15; tick++)
                 Assert.True(motion.Swim(-1, false, ref speed));
             Assert.True(motion.Swim(-1, true, ref speed));
             Assert.Equal(impulse, speed);
         }
-        var descent = Vector.NULL_VECTOR;
+        var descent = new Vector(0, FixedSingle.FromSubpixels(1));
         Assert.False(motion.Swim(-1, true, ref descent));
         motion.StartSwim(1);
         for (int i = 0; i < 16; i++)
             Assert.True(motion.Swim(1, false, ref descent));
         Assert.True(motion.Swim(1, true, ref descent));
-        Assert.Equal(Vector.NULL_VECTOR, descent);
+        Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(1)), descent);
         Assert.False(motion.Swim(1, true, ref descent));
         motion.StartSwim(1);
         motion.UpdateWater(RideArmorModels.Frog, false, false);
+        var apex = Vector.NULL_VECTOR;
+        Assert.True(motion.Swim(1, true, ref apex));
+        Assert.Equal(Vector.NULL_VECTOR, apex);
         Assert.False(motion.Swim(1, true, ref descent));
     }
 }

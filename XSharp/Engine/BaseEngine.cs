@@ -608,10 +608,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    ObjectTile = value
-                });
+                ApplyPackageResources(CurrentResourceState with { ObjectTile = value }, DynamicProperty.OBJECT_TILE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, value, mmx.TileLoad, mmx.PalLoad);
@@ -631,10 +628,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    BackgroundTile = value
-                });
+                ApplyPackageResources(CurrentResourceState with { BackgroundTile = value }, DynamicProperty.BACKGROUND_TILE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, value, mmx.PalLoad);
@@ -654,10 +648,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    Palette = value
-                });
+                ApplyPackageResources(CurrentResourceState with { Palette = value }, DynamicProperty.PALETTE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, mmx.TileLoad, value);
@@ -1307,6 +1298,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             PrecacheNativeSettingsPresentation();
         PrecacheHUDLayoutImages();
         PrepareHighwayLighting();
+        RestoreX2DefeatTiles(pendingDevicePalettes);
         if (clock.IsRunning) simulationClock.Reset();
         pendingDevicePalettes = null;
     }
@@ -2015,6 +2007,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else
             {
                 FreezingSpritesFrameCounter++;
+                // $80:D51D keeps the defeated X1 body active during the restricted pass.
+                // Use the saved freeze owner. Do not run normal AI, physics or the effect clock.
+                if (OnFreezeSpritesComplete?.Target is Boss { Alive: true, MarkedToRemove: false, UseX1DefeatSequence: true } owner &&
+                    OnFreezeSpritesComplete == owner.Explode)
+                    owner.AdvanceX1DefeatBody(holding: true);
             }
         }
     }
@@ -2030,7 +2027,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
-                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1HeartTank)
+            if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);
@@ -2136,6 +2133,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void NotifyCameraUpdated()
     {
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
+            AdvanceX2WaterGate();
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+            AdvanceX3WaterGate();
         // A stable snapshot permits observers to allocate the following update's actors.
         var participants = CameraParticipants();
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
@@ -2239,8 +2240,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void InitializeLateSpawns(Func<Entity, bool> canUpdate, bool afterCamera = false)
     {
         // Only explicit companions join this snapshot. Never recurse into their spawns.
-        foreach (var entity in spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
-            !entity.MarkedToRemove && canUpdate(entity)).ToArray())
+        var pending = spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
+            !entity.MarkedToRemove && canUpdate(entity)).ToArray();
+        if (afterCamera && UseOriginalObjectSlots && pending.Length > 1)
+            X3WeaponFragment.OrderNativeSpawns(pending);
+        foreach (var entity in pending)
         {
             if (!spawnedEntities.Remove(entity))
                 continue;
@@ -2753,11 +2757,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void RestoreInventoryPalette(LevelPaletteSnapshot snapshot) =>
         customLevel?.RestoreInventoryPalette(this, snapshot);
 
-    private void SetPackageResources(LevelResourceState state)
+    private void SetPackageResources(LevelResourceState state) => ApplyPackageResources(state, null);
+
+    private void ApplyPackageResources(LevelResourceState state, DynamicProperty? request)
     {
-        if (state == CurrentResourceState)
+        // A native selector is a copy command, including when another event requests the same group.
+        if (state == CurrentResourceState && !(request == DynamicProperty.PALETTE && customLevel.NativePaletteWrites))
             return;
-        customLevel.SelectGraphics(this, state);
+        customLevel.SelectGraphics(this, state, request);
         CurrentResourceState = state;
     }
 
@@ -3419,9 +3426,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
 
-            // A heart starts its hold after the player has already moved.
+            // A tank starts its hold after the player has already moved.
             // Admit this last band now. Its actors must wait for dispatch.
-            if (!Paused && !loadingLevel && AcquiringX1HeartTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+            if (!Paused && !loadingLevel && AcquiringX1PlacedTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
                 foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
                     scanner.OnCameraUpdated();
 
@@ -3429,6 +3436,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
+                SubmitWaterScroll();
                 FinishX1HighwayGraphics();
                 foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
                     if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
@@ -3445,7 +3453,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (nextFrame && !Editing)
         {
             levelOutputSystem?.Bind();
-            levelOutputSystem?.Drain();
+            levelOutputSystem?.DrainAfterControllers();
         }
         CompleteDemoFrame();
     }
@@ -3458,6 +3466,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!BeginScene())
             return;
         bool nextFrame = !presentationOnly && OnFrame();
+        if (nextFrame && !Paused && !Freezing && !loadingLevel && Player is { Freezed: false })
+            LatchWaterDisplay();
 
         bool completeBeforeDrawing = UpdatePlayerPhysicsBeforeActors;
         if (completeBeforeDrawing)
@@ -3471,14 +3481,24 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SetRenderTarget(0, stageRenderTarget);
         bool background = !Editing && drawBackground && GameplayLayerVisible("background");
         var scroll = background ? BackgroundLayout.FindScroll() : null;
-        Clear(scroll?.BackdropColor is { } backdrop ? FadingControl.Apply(backdrop, FadingControl) : Color.Transparent);
+        // Sparse scenery and camera shake can expose the bottom of the world.
+        // Only the intermediate layer passes need a transparent clear.
+        var backdropColor = scroll?.BackdropColor is { } backdrop
+            ? FadingControl.Apply(backdrop, FadingControl)
+            : background && World.BackgroundLayout.Visible && BackgroundColor == Color.Black && customLevel?.NativeBackdrop is { } native
+                ? native : BackgroundColor;
+        Clear(PreparePowerPlantLighting(backdropColor));
 
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
+        bool drawWater = false;
+        Palette waterPalette = null;
         try
         {
             if (!RenderGigaColorWorld())
             {
+                if (CurrentStage == 1 && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+                    RenderWaterColors(null, seedLaunchBackdrop: true);
                 BeginHighwayLighting();
                 bool lower = drawDownLayer && GameplayLayerVisible("foreground");
                 bool actors = drawSprites && GameplayLayerVisible("actors");
@@ -3488,17 +3508,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
                 bool middleBackground = background && blend == null && !priorityBackground &&
                     scroll?.UpperBackgroundOverTerrain == true;
-                if (background)
-                {
-                    RenderParallaxPlanes();
-                    World.RenderBackground(0, scroll);
-                    if (!blendBackground && !priorityBackground && !middleBackground) World.RenderBackground(1, scroll);
-                }
-
-                if (lower && !blendBackground)
-                    RenderScrolledForeground(0);
-                if (middleBackground)
-                    World.RenderBackground(1, scroll);
+                RenderMapPlanes(0, background, lower && !blendBackground,
+                    background && !blendBackground && !priorityBackground, middleBackground, scroll, backdropColor);
 
                 if (blendBackground)
                 {
@@ -3510,16 +3521,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 else
                 {
                     if (actors) DrawWorldActors(0);
-                    if (priorityBackground) World.RenderBackground(1, scroll);
-                    if (upper) RenderScrolledForeground(1);
+                    RenderMapPlanes(1, false, upper, priorityBackground, false, scroll, Color.Transparent);
                 }
                 if (actors) DrawWorldActors(1);
-
+                drawWater = true;
+                waterPalette = RenderForegroundPalette ?? ForegroundPalette;
             }
         }
         finally
         {
             RenderBackgroundPalette = RenderForegroundPalette = null;
+            flashSteps = 0;
+            x2ActorTint = null;
             highwayIntensity = null;
             renderingShakenWorld = false;
         }
@@ -3547,6 +3560,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else if (second is { Enabled: true } x2) ReadyHUD.RenderOpening(this, x2.Image);
             else if (third is { Enabled: true } ready) ReadyHUD.RenderOpening(this, ready.Image);
         }
+        // The original life meter and ready banner are objects under BG3.
+        // Application UI such as the pause menu is not part of that pass.
+        if (drawWater) RenderWaterColors(waterPalette);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
         int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness;
@@ -4086,8 +4102,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        foreach (var channel in soundChannels)
-            channel.Deserialize(serializer);
+        RestoreSoundChannels(serializer);
 
         int paletteCount = serializer.ReadInt();
         var paletteNames = new HashSet<string>();
@@ -4370,6 +4385,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 PrecacheNativeSoundContext(game, context);
         CompleteLevelPrecache();
         savedPalettes?.Apply(this);
+        RestoreX2DefeatTiles(savedPalettes);
     }
 
     public void Serialize(BinaryWriter writer)
@@ -4908,8 +4924,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             };
     }
 
+    private bool IsX3VictoryRoom(Player killer) =>
+        CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage is >= 1 and <= 8 &&
+        Boss is { UsesX3Defeat: true } && killer?.Physics is MegaManX3PhysicsProfile;
+
     private void OnBossDefeated(Boss boss, Player killer)
     {
+        // $00:9A4B latches the previous ownership flag at entry. Sample
+        // before the campaign records this defeat, even on the first clear.
+        if (IsX3VictoryRoom(killer) && !killer.StageExitActive)
+            killer.X3VictoryBypass = Demo.ImportedStart is { Game: XSharp.Engine.Content.OriginalGame.X3 }
+                ? HasNativeStageExitWeapon(CurrentGame, CurrentStage)
+                : X3StageCleared(CurrentStage);
+
         if (GameManager is { } manager)
         {
             manager.OnBossDefeated(this, killer);
@@ -4926,10 +4953,26 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return;
         }
 
-        killer.StopMoving();
-        killer.Invincible = true;
-        killer.InputLocked = true;
-        killer.FaceToScreenCenter();
+        // The X2 room signals after this update's player pass. Rematches
+        // use OnRematchDefeated and never request the victory action.
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 8 &&
+            Boss is { UsesX2Defeat: true } && killer.Physics is MegaManX2PhysicsProfile)
+            killer.BeginX2Victory();
+        else if (IsX3VictoryRoom(killer))
+        {
+            killer.BeginX3Victory();
+            return;
+        }
+        else
+        {
+            killer.StopMoving();
+            killer.Invincible = true;
+            killer.InputLocked = true;
+            killer.FaceToScreenCenter();
+        }
+
+        // Retain the existing host music and departure policy. The room
+        // timeout is independent of the player pose and departure clocks.
         PlayVictorySound();
         DoDelayedAction((int) (6.5 * 60), killer.DepartAfterVictory);
     }
@@ -5106,7 +5149,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
-        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile)
+            return ShootX2BasicCharge(shooter, origin, 1);
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
@@ -5133,7 +5177,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
-        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile)
+            return ShootX2BasicCharge(shooter, origin, 3);
         BusterCharged charged = originalX1GunPose is byte pose && PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile
             ? Entities.Create<X1FullCharge>(new
             {

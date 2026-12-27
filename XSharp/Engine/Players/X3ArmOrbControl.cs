@@ -110,9 +110,11 @@ public sealed class X3ArmOrbControl
         if (!CanDamage)
             return;
         routine = lethal ? (byte) 6 : (byte) 8;
-        damageFlags = 1;
         if (!lethal)
+        {
+            damageFlags = 1;
             state = substate = 0;
+        }
     }
     public void Reflect()
     {

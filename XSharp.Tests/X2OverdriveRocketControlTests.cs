@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
+using RNG = XSharp.Engine.RNG;
 using Rocket = XSharp.Bosses.X2.OverdriveRocketControl;
 using State = XSharp.Bosses.X2.OverdriveRocketControl.State;
 
@@ -171,6 +172,32 @@ public sealed class X2OverdriveRocketControlTests
         Assert.Equal(2686.8125, rocket.Origin.Y.DoubleValue);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData(254)]
+    [InlineData(255)] // The second setup visit can also coincide with clock zero.
+    public void WhiteEffectMasksUseTheLogicClockOnBothHalvesOfTheDivider(int firstTick)
+    {
+        var rocket = Flying();
+        for (int i = 0; i < 511; i++) rocket.Advance(Rider);
+        for (int visit = 1; visit <= 64; visit++)
+        {
+            int clock = (firstTick + visit - 1) & 255;
+            var output = rocket.Advance(Rider with { LogicCounter = clock });
+            // $01:CC42 and $01:CC5C return directly. Both branches at $01:CC61 reach $01:CCD7.
+            Assert.Equal(visit >= 3 && clock % 4 == 0, output.Explosion);
+            Assert.Equal(visit >= 3 && clock % 16 == 0, output.ExplosionSound);
+            Assert.False(output.Shake);
+            Assert.Equal(visit == 64, output.Transfer);
+            Assert.Equal(visit != 64, rocket.Visible);
+            Assert.Equal(visit < 3 ? 0 : (visit - 2) / 2, rocket.WhiteLevel);
+            Assert.Equal(visit < 3 || visit % 2 == 0 ? 2 : 1, rocket.Timer);
+            Assert.Equal(new Vector(7808, 2686.8125), rocket.Origin);
+            Assert.Equal(new Vector(0, -4), rocket.Velocity);
+        }
+    }
+
     [Fact]
     public void TransferSamplesCurrentScreenXOnceAndWaitsForTheFallBeforeRestoringColor()
     {
@@ -194,16 +221,20 @@ public sealed class X2OverdriveRocketControlTests
         Assert.Equal(State.Falling, rocket.Mode);
         for (int i = 0; i < 200; i++)
         {
-            var fall = rocket.Advance(Rider with { PlayerY = 767 });
+            var fall = rocket.Advance(Rider with { PlayerY = 767, LogicCounter = 0 });
+            Assert.False(fall.Explosion || fall.ExplosionSound || rocket.Visible);
             Assert.False(fall.Transfer || fall.ReleasePlayer || fall.RestoreScreen || fall.FaceRight);
             Assert.Equal(31, rocket.WhiteLevel);
         }
-        Assert.True(rocket.Advance(Rider with { PlayerY = 768 }).FaceRight);
+        var landed = rocket.Advance(Rider with { PlayerY = 768, LogicCounter = 0 });
+        Assert.True(landed.FaceRight);
+        Assert.False(landed.Explosion || landed.ExplosionSound || rocket.Visible);
         Assert.Equal(31, rocket.WhiteLevel);
         Assert.Equal(State.Clearing, rocket.Mode);
         for (int level = 30; level >= 0; level--)
         {
-            var clear = rocket.Advance(Rider);
+            var clear = rocket.Advance(Rider with { LogicCounter = 0 });
+            Assert.False(clear.Explosion || clear.ExplosionSound || rocket.Visible);
             Assert.Equal(level, rocket.WhiteLevel);
             Assert.Equal(level == 0, clear.RestoreScreen);
             Assert.False(clear.Remove);
@@ -216,6 +247,48 @@ public sealed class X2OverdriveRocketControlTests
         rocket.Initialize((7424, 5040));
         Assert.Equal(State.WaitingForPlayer, rocket.Mode);
         Assert.Equal((0, 0, 0), (rocket.Timer, rocket.Upward, rocket.WhiteLevel));
+    }
+
+    // Each pair of seeds brackets a single visit from the X2 white.csv probe.
+    [Theory]
+    [InlineData(254, 2, 0x1234, 0xE9F6)]
+    [InlineData(1, 3, 0x1234, 0xA30D)]
+    [InlineData(1, 15, 0xAD99, 0x4D07)]
+    [InlineData(254, 62, 0x4EF9, 0xC6AB)]
+    [InlineData(1, 63, 0xC4AB, 0xC6AB)]
+    [InlineData(0, 63, 0xC4AB, 0xC4AB)]
+    public void WhiteSnapshotResumesAtTheNextEffectGate(int firstTick, int elapsed, int before, int after)
+    {
+        var rocket = Flying();
+        for (int i = 0; i < 511; i++) rocket.Advance(Rider);
+        var rng = new RNG(0x1234);
+        for (int i = 0; i < elapsed; i++) Visit(rocket, rng, i);
+        Assert.Equal(before, rng.Value);
+
+        foreach (bool named in new[] { false, true })
+        {
+            var restored = BossSnapshot.Restore(rocket, named);
+            var random = BossSnapshot.Restore(rng, named);
+            Assert.Equal(before, random.Value);
+            var next = Visit(restored, random, elapsed);
+            Assert.Equal(after, random.Value);
+            Assert.Equal(elapsed == 63, next.Transfer);
+            Assert.Equal(elapsed == 63, next.ReleasePlayer);
+            Assert.Equal(elapsed != 63, restored.Visible);
+            Assert.Equal((elapsed - 1) / 2, restored.WhiteLevel);
+        }
+
+        Rocket.Output Visit(Rocket actor, RNG random, int index)
+        {
+            var result = actor.Advance(Rider with { LogicCounter = (firstTick + index) & 255 });
+            if (result.ExplosionSound) random.NextValue();
+            if (result.Explosion)
+            {
+                random.NextValue();
+                random.NextValue();
+            }
+            return result;
+        }
     }
 
     [Theory]

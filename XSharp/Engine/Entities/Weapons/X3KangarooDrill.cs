@@ -59,14 +59,32 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
             if (!slots.TryReserveUntilDeath(this, out var slot))
                 throw new System.InvalidOperationException("Drill slot changed during allocation.");
             Origin = slot.ApplyFractions(armor.Origin);
+            // $03:A5E3 forces the first variant to zero. A partner whose
+            // increment wrapped also enters $01:C788 as a primary.
+            slots.Pool.WriteRetainedWord(Index, 0x0A, NativeWeaponIndex);
+            slots.Pool.WriteRetainedByte(Index, 0x30, 0);
             boxPointer = slots.Pool.ReadRetainedWord(Index, 0x20);
         }
         Layer = armor.Layer;
         Spawn();
 
-        // $01:C792 makes a second independent allocation. Its failure
-        // suppresses only the shaft, never the already launched head.
-        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate(out shaft)) return;
+        // $01:C792 scans independently. $01:C7A0 increments the retained
+        // variant before dispatch. A wrap creates another independent head
+        // in the same sweep, bounded by the nine physical weapon records.
+        byte variant = 1;
+        if (slots != null)
+        {
+            int next = 0;
+            while (next < slots.Capacity && !slots.Pool.IsVacant(next)) next++;
+            if (next == slots.Capacity) return;
+            variant = unchecked((byte)(slots.Pool.VacantRecord(next)[0x0B] + 1));
+            if (variant == 0)
+            {
+                TryLaunch(armor);
+                return;
+            }
+        }
+        if (!Engine.Entities.TryCreate(out shaft)) return;
         var companion = shaft.Target;
         companion.Origin = armor.PixelOrigin;
         if (slots != null)
@@ -74,6 +92,9 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
             if (!slots.TryReserveUntilDeath(companion, out var slot))
                 throw new System.InvalidOperationException("Shaft slot changed during allocation.");
             companion.Origin = slot.ApplyFractions(armor.Origin);
+            slots.Pool.WriteRetainedWord(companion.Index, 0x0A, (ushort)(NativeWeaponIndex | variant << 8));
+            byte guard = slots.Pool.ReadRetainedByte(companion.Index, 0x30);
+            slots.Pool.WriteRetainedByte(companion.Index, 0x30, unchecked((byte)(guard + 1)));
         }
         companion.Spawn();
     }

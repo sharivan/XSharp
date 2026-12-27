@@ -99,10 +99,12 @@ internal sealed class X3WaterSplash : SpriteEffect
     {
         if (Selector >= 2)
         {
-            // $01:F658 picks $0200 for entry spray and $0140 for breath.
-            Velocity = (0, FixedSingle.FromSubpixels(Selector == 2 ? -512 : -320));
+            // $81:F13D, $01:EB94 and $01:F651. The follower sets bit 7
+            // to slow selector 3 without changing its starting animation.
+            Velocity = (0, FixedSingle.FromSubpixels(Selector switch { 2 => -512, 0x83 => -192, _ => -320 }));
             Origin += Velocity;
-            var probe = Origin + (0, -3);
+            // $81:F19A subtracts the tide before the three-pixel probe.
+            var probe = Origin + (0, -3 - Engine.WaterTideOffset);
             if (!(Engine.World.ForegroundLayout.GetMapAtCell(probe.Y.Floor() >> 4, probe.X.Floor() >> 4)?.CollisionData
                     is Collision.CollisionData.WATER or Collision.CollisionData.WATER_SURFACE || InDynamicWater(Origin)) ||
                 Engine.Camera is { } view && !CurrentParticle.InView(Origin, view, 32))
@@ -110,12 +112,19 @@ internal sealed class X3WaterSplash : SpriteEffect
                 Kill();
                 return;
             }
-            Present(CurrentParticle.Image(++elapsed) - 7, true);
+            // $01:EBB2 moves immediately and skips the first clock tick.
+            // Scripts 3 and $83 start four five-tick records into script 2.
+            int scriptTick = elapsed++ + (Selector == 2 ? 0 : 20);
+            Present(CurrentParticle.Image(scriptTick) - 7, true);
             return;
         }
         // X2 $01:EBBE copies the current waterline on each subsequent update.
-        if (elapsed > 0 && DynamicWater?.GetSurfaceY(Origin) is int line)
+        if (DynamicWater?.GetSurfaceY(Origin) is int line)
             Origin += (0, line - Origin.Y.Floor());
+        // X1 $81:F16F writes the display offset at +$19. The entity's
+        // actual Y word and retained fraction are independent of the tide.
+        if (CurrentAnimation != null)
+            CurrentAnimation.Offset = (0, Engine.WaterTideOffset);
         int image = Image(++elapsed);
         if (image < 0 || Engine.Camera is { } camera &&
             !X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32))

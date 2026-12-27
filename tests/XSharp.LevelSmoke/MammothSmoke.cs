@@ -172,6 +172,29 @@ internal static class MammothSmoke
         int fire = frame;
         Require(engine.Entities.OfType<MammothShot>().Any(s => s.Alive && s.Velocity.X != 0), "Fire did not move.");
         typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(probe, true);
+        // An intact trunk has a different exit from the three-cut path below.
+        // $82:95F0 copies the body's new step before testing $14 at $82:95FF.
+        using (var intact = Save())
+        {
+            byte previousColumn = probe.NativeWeaponIndex;
+            probe.NativeWeaponIndex = 0x1B;
+            probe.Hurt(boss, 1);
+            Tick();
+            var attached = engine.Entities.OfType<MammothTrunk>().Single(t => t.Alive);
+            Require(boss.Control.Phase == Phase.Defeat && !attached.Detached && attached.Visible,
+                "The attached trunk did not enter defeat.");
+            Until(() => boss.ExplodingFrameCounter == 313, 380, "Missing last visible defeat step.");
+            Require(attached.Alive && !attached.MarkedToRemove && attached.Visible && !attached.Detached,
+                "Attached trunk retired too early.");
+            Tick();
+            Require(boss.Alive && boss.ExplodingFrameCounter == 314 && !attached.Alive &&
+                !engine.Entities.OfType<MammothTrunk>().Any(t => t.Alive),
+                "Attached trunk survived the first hidden defeat step.");
+            Restore(intact, fire);
+            probe.NativeWeaponIndex = previousColumn;
+            Require(!engine.Entities.OfType<MammothTrunk>().Single(t => t.Alive).Detached,
+                "Restoration lost the attached trunk.");
+        }
         int defeats = 0;
         boss.BossDefeatedEvent += (_, _) => defeats++;
         for (int i = 0; i < 3; i++)
@@ -188,6 +211,7 @@ internal static class MammothSmoke
         Tick();
         Require(boss.Control.Phase == Phase.Defeat && boss.Health == 0, "Missing lethal reaction.");
         Require(Material() == (fortress ? 56 : 59), "Wrong floor after defeat.");
+        X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "Boss did not retire.");
         Require(defeats == 1 && !engine.Entities.OfType<MammothShot>().Any(s => s.Alive),
             "Wrong defeat count or child leak.");

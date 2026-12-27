@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
+using XSharp.Graphics.Snes;
 using XSharp.Math.Geometry;
 using static SDL2.SDL;
 using Color = XSharp.Graphics.Color;
@@ -29,6 +30,8 @@ public sealed class SdlRenderDevice : IDisposable
     private Vector4 lookupFade;
     private Color lookupColor;
     private int lookupBrightness = -2;
+    private SnesWaterColor? lookupWater;
+    private readonly SDL_Vertex[] waterVertices = new SDL_Vertex[6 * 512];
     public IntPtr Renderer
     {
         get; private set;
@@ -199,18 +202,103 @@ public sealed class SdlRenderDevice : IDisposable
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
     }
 
+    internal void DrawWaterRegion(SdlTexture texture, System.Drawing.Rectangle region, SnesWaterColor? water)
+        => DrawWaterRegions(texture, MemoryMarshal.CreateReadOnlySpan(ref region, 1), water);
+
+    internal void DrawWaterRegions(SdlTexture texture, ReadOnlySpan<System.Drawing.Rectangle> regions, SnesWaterColor? water)
+    {
+        if (texture.Device != this)
+            throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
+        if (regions.IsEmpty) return;
+
+        var handle = texture.GetHandle(null, null);
+        Check(SDL_GetTextureBlendMode(handle, out var previousBlend));
+        Check(SDL_GetTextureScaleMode(handle, out var previousScale));
+        Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_NONE));
+        try
+        {
+            // Never allocate a mesh per frame. All runs in this group share the
+            // same palette slot, so only an oversized group needs a second pass.
+            var vertices = waterVertices;
+            while (!regions.IsEmpty)
+            {
+                int length = System.Math.Min(regions.Length, vertices.Length / 6);
+                int count = 0;
+                foreach (var region in regions[..length])
+                {
+                    if (region.Width <= 0 || region.Height <= 0) continue;
+                    // Sample the same pixel centers in both staging targets.
+                    int left = region.Left, right = region.Right, top = region.Top, bottom = region.Bottom;
+                    float u0 = (float)left / texture.Width, u1 = (float)right / texture.Width;
+                    float v0 = (float)top / texture.Height, v1 = (float)bottom / texture.Height;
+                    vertices[count] = vertices[count + 3] = Vertex(left, top, u0, v0, Color.White);
+                    vertices[count + 1] = Vertex(right, top, u1, v0, Color.White);
+                    vertices[count + 2] = vertices[count + 4] = Vertex(right, bottom, u1, v1, Color.White);
+                    vertices[count + 5] = Vertex(left, bottom, u0, v1, Color.White);
+                    count += 6;
+                }
+                regions = regions[length..];
+                if (count == 0) continue;
+                if (water is { } tone && SupportsColorLookup)
+                    DrawColorLookup(texture, vertices, count, null, null, -1, false, tone);
+                else
+                {
+                    Draw(texture, vertices, count, null, null);
+                    if (water is { } fallback) DrawWaterTint(vertices, count, fallback);
+                }
+            }
+        }
+        finally
+        {
+            try { Check(SDL_SetTextureScaleMode(handle, previousScale)); }
+            finally { Check(SDL_SetTextureBlendMode(handle, previousBlend)); }
+        }
+    }
+
+    private void DrawWaterTint(SDL_Vertex[] vertices, int count, SnesWaterColor water)
+    {
+        // Unpatched SDL approximates the half-add without reading the stage.
+        // Keep the copied destination alpha on drivers with separate blending.
+        var color = water.Apply(Color.Black);
+        var tint = new SDL_Color
+        {
+            r = (byte)(color.R * 2), g = (byte)(color.G * 2), b = (byte)(color.B * 2), a = 128
+        };
+        for (int i = 0; i < count; i++) vertices[i].color = tint;
+
+        Check(SDL_GetRenderDrawBlendMode(Renderer, out var previous));
+        try
+        {
+            var blend = SDL_ComposeCustomBlendMode(
+                SDL_BlendFactor.SDL_BLENDFACTOR_SRC_ALPHA, SDL_BlendFactor.SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
+                SDL_BlendOperation.SDL_BLENDOPERATION_ADD,
+                SDL_BlendFactor.SDL_BLENDFACTOR_ZERO, SDL_BlendFactor.SDL_BLENDFACTOR_ONE,
+                SDL_BlendOperation.SDL_BLENDOPERATION_ADD);
+            if (SDL_SetRenderDrawBlendMode(Renderer, blend) < 0)
+            {
+                SDL_ClearError();
+                Check(SDL_SetRenderDrawBlendMode(Renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND));
+            }
+            Draw(null, vertices, count, null, null);
+        }
+        finally { Check(SDL_SetRenderDrawBlendMode(Renderer, previous)); }
+    }
+
     private void DrawColorLookup(SdlTexture texture, SDL_Vertex[] vertices, int count, Palette palette,
-        FadingControl fading, int brightness, bool linear)
+        FadingControl fading, int brightness, bool linear, SnesWaterColor? water = null)
     {
         // Submit the scene before changing the pass state. RenderFlush does not
         // read pixels or wait for completion, unlike RenderReadPixels.
         Check(SDL_RenderFlush(Renderer));
         Vector4 fade = fading?.FadingLevel ?? Vector4.Zero;
         Color color = fading?.FadingColor ?? Color.Transparent;
-        if (lookupBrightness != brightness || lookupFade != fade || lookupColor != color)
+        if (lookupBrightness != brightness || lookupFade != fade || lookupColor != color || lookupWater != water)
         {
             for (int i = 0; i < 256; i++)
-                lookupPixels[i] = Fade(new Color((byte)i, (byte)i, (byte)i, (byte)i), fading).ToBgra();
+            {
+                var input = new Color((byte)i, (byte)i, (byte)i, (byte)i);
+                lookupPixels[i] = (water?.Apply(input) ?? Fade(input, fading)).ToBgra();
+            }
             if (brightness >= 0)
                 XSharp.Graphics.Snes.SnesMasterBrightness.Apply(MemoryMarshal.Cast<int, uint>(lookupPixels), brightness);
             var memory = colorLookup.LockRectangle(true);
@@ -218,6 +306,7 @@ public sealed class SdlRenderDevice : IDisposable
             finally { colorLookup.UnlockRectangle(); }
             colorLookup.GetHandle(null, null);
             lookupBrightness = brightness; lookupFade = fade; lookupColor = color;
+            lookupWater = water;
         }
         var handle = texture.GetHandle(palette, null);
         Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));

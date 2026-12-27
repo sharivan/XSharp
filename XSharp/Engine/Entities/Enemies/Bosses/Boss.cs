@@ -28,7 +28,7 @@ public abstract class FortressBoss : Boss
     }
 }
 
-public abstract class Boss : Enemy
+public abstract partial class Boss : Enemy, IStageMusicEffect
 {
     protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
         ? (byte) 0x13 : base.NativeDamageCommand;
@@ -318,12 +318,17 @@ public abstract class Boss : Enemy
         KillOnOffscreen = false;
         bossPaletteName = PaletteName;
         Exploding = false;
+        ExplodingFrameCounter = 0;
+        defeatMusic = null;
+        x2Opening = 0;
+        ResetX3Defeat();
 
         HealthHUD.Spawn();
     }
 
     protected override void OnDeath()
     {
+        StopDefeatMusic();
         HealthHUD.Kill();
 
         base.OnDeath();
@@ -359,10 +364,18 @@ public abstract class Boss : Enemy
 
             HealthFillingFrameCounter++;
         }
+        else if (x2Opening != 0)
+            AdvanceX2Opening();
         else if (Exploding)
         {
-            if (UseX1DefeatSequence)
+            bool x1 = UseX1DefeatSequence;
+            bool mixedLoop = !UsesX2Defeat && !UsesX3Defeat;
+            if (x1)
                 AdvanceX1Explosions();
+            else if (UsesX2Defeat)
+                AdvanceX2Defeat();
+            else if (UsesX3Defeat)
+                AdvanceX3Defeat();
             else if (ExplodingFrameCounter % 5 == 0)
             {
                 int index = ExplodingFrameCounter / 5;
@@ -373,87 +386,117 @@ public abstract class Boss : Enemy
                 }
             }
 
-            // $84:A793..A9EE flashes for three two-tick pairs. Palette
-            // components change by one 5-bit level on each active step.
-            bool x1 = UseX1DefeatSequence;
-            int tick = ExplodingFrameCounter;
-            int flashStart = x1 ? 120 : 150;
-            if (tick >= flashStart && tick < flashStart + 12)
-            {
-                int frame = tick - flashStart;
-                if (frame % 4 is 0 or 1)
-                {
-                    Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
-                    Engine.FadingControl.FadingColor = Color.White;
-                }
-                else
-                {
-                    Engine.FadingControl.FadingLevel = Vector4.Zero;
-                }
-            }
-            else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
-            {
-                float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
+            if (mixedLoop)
+                AdvanceDefeatFading(x1, ExplodingFrameCounter);
 
-                var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-
-                Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
-
-                Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
-
-                FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-                FadingControl.FadingColor = Color.Black;
-            }
-            else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
-            {
-                float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
-                FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
-                FadingControl.FadingColor = Color.Transparent;
-            }
-            else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
-            {
-                float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
-                var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-
-                Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
-
-                Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
-            }
-            else if (ExplosionFinished)
-            {
-                Exploding = false;
-                if (holdingDefeatedPlayer)
-                {
-                    holdingDefeatedPlayer = false;
-                    Engine.Player.ForcedState = PlayerState.NONE;
-                }
-                NotifyDefeated();
-                if (UseX1DefeatSequence)
-                    KillOnNextFrame();
-            }
+            if (ExplosionFinished)
+                FinishExplosion();
+            else if (x1)
+                AdvanceX1DefeatBody(holding: false);
 
             ExplodingFrameCounter++;
-            if (ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
+            if (mixedLoop && ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
                 PlayExplosionEnd();
         }
     }
 
+    internal bool UsesX2Defeat => !UseX1DefeatSequence && SoundGame == XSharp.Engine.Content.OriginalGame.X2;
+
+    // The X2 renderer currently presents the colors sampled by this body
+    // visit. The task's subsequent buffer write does not date the scanout.
+    internal int DefeatPaletteTick => UsesX3Defeat ? X3DefeatPaletteTick : ExplodingFrameCounter - 1;
+
+    // The encounter reads $0058 after the base update increments the counter.
+    protected byte X2DefeatStatus => X2DefeatPalette.Status(ExplodingFrameCounter - 1);
+
+    public override void Render(IRenderTarget target)
+    {
+        // $2A:C02C stops submitting the body when the task reaches five.
+        if (Exploding && (UsesX2Defeat && X2DefeatStatus >= 5 || UsesX3Defeat && HideX3DefeatBody))
+            return;
+        base.Render(target);
+    }
+
+    private void AdvanceDefeatFading(bool x1, int tick)
+    {
+        // $84:A793..A9EE flashes for three two-tick pairs. Palette
+        // components change by one 5-bit level on each active step.
+        int flashStart = x1 ? 120 : 150;
+        if (tick >= flashStart && tick < flashStart + 12)
+        {
+            int frame = tick - flashStart;
+            if (frame % 4 is 0 or 1)
+            {
+                Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
+                Engine.FadingControl.FadingColor = Color.White;
+            }
+            else
+            {
+                Engine.FadingControl.FadingLevel = Vector4.Zero;
+            }
+        }
+        else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
+        {
+            float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
+
+            var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+
+            Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
+
+            Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
+
+            FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+            FadingControl.FadingColor = Color.Black;
+        }
+        else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
+        {
+            float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
+            FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
+            FadingControl.FadingColor = Color.Transparent;
+        }
+        else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
+        {
+            float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
+            var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+
+            Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
+
+            Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
+        }
+    }
+
+    // $84:A956 enters step $14 on the final scatter (effect tick 313).
+    // Callers test the updated step. Their clocks can keep running after
+    // submission stops. The terminal return retires without a pose tick.
+    internal void AdvanceX1DefeatBody(bool holding)
+    {
+        bool submit = holding || ExplodingFrameCounter < 313;
+        OnX1DefeatBody(holding, submit);
+        Visible = submit;
+    }
+
+    protected virtual void OnX1DefeatBody(bool holding, bool submit) { }
+
     private void AdvanceX1Explosions()
     {
+        int tick = ExplodingFrameCounter;
         // $84:A762 restores player control briefly before requesting wait.
         // $84:9FB2 also advances the generator once.
-        if (ExplodingFrameCounter == 0 && Engine.Player.Health > 0)
+        if (tick == 0 && Engine.Player.Health > 0)
             Engine.RNG.NextValue();
 
-        // $84:AA8F and $84:A4D0 share the same global four-update gate.
-        if (ExplodingFrameCounter > 312 || !Engine.Player.X1FourTickBoundary)
+        // $84:AA85 and $84:A4C9 share the global four-update gate.
+        // $84:A95A still attempts scatter on the final palette change.
+        if (tick > 313 || !Engine.Player.X1FourTickBoundary)
             return;
         Vector center = Origin.RoundToFloor();
-        if (ExplodingFrameCounter < 132 && Engine.FindFreeX1SmallEffectSlot(31) is { } slot)
+        // $84:A836 also tries smoke on the waits between the 31 changes.
+        bool checkSmoke = tick < 132 || (tick < 192 && (tick & 1) != 0);
+        if (checkSmoke && Engine.FindFreeX1SmallEffectSlot(31) is { } slot)
         {
             X1BossSmoke smoke = Engine.Entities.Create<X1BossSmoke>();
             if (smoke != null)
@@ -495,7 +538,24 @@ public abstract class Boss : Enemy
 
     protected virtual void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
 
+    // Some actors poll their final latch after movement in their own update.
+    protected void FinishExplosion()
+    {
+        if (!Exploding) return;
+        Exploding = false;
+        if (holdingDefeatedPlayer)
+        {
+            holdingDefeatedPlayer = false;
+            Engine.Player.ForcedState = PlayerState.NONE;
+        }
+        NotifyDefeated();
+        if (UseX1DefeatSequence)
+            KillOnNextFrame();
+    }
+
     protected virtual bool ExplosionFinished =>
+        UsesX2Defeat ? ExplodingFrameCounter >= X2CompletionPoll :
+        UsesX3Defeat ? X3DefeatFinished :
         ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60);
 
     protected virtual void PlayExplosionLoop() => Engine.PlayBossExplosionLoop();
@@ -529,11 +589,22 @@ public abstract class Boss : Enemy
     protected internal virtual bool UseX1DefeatSequence => false;
 
     // A mid-stage refight temporarily borrows the room slot from the dormant final boss.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
     internal EntityReference<Boss> SuspendedBoss { get; set; }
     private bool holdingDefeatedPlayer;
 
     protected virtual void OnDying()
     {
+        if (UsesX2Defeat)
+        {
+            BeginX2Opening();
+            return;
+        }
+        if (UsesX3Defeat)
+        {
+            BeginX3Dying();
+            return;
+        }
         Engine.StopAllSounds();
         Explode();
     }
@@ -545,7 +616,10 @@ public abstract class Boss : Enemy
         Engine.StopBossBattleOST();
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
             player.BeginBossDefeatHold(UseX1DefeatSequence);
-        Engine.FreezeSprites(60, Explode);
+        if (UsesX2Defeat)
+            PrepareX2Defeat();
+        else if (!UsesX3Defeat)
+            Engine.FreezeSprites(60, Explode);
 
         OnDying();
     }
@@ -571,7 +645,12 @@ public abstract class Boss : Enemy
 
             Exploding = true;
             ExplodingFrameCounter = 0;
-            PlayExplosionLoop();
+            if (UsesX2Defeat)
+                StartX2Defeat();
+            else if (UsesX3Defeat)
+                StartX3Defeat();
+            else
+                PlayExplosionLoop();
         }
     }
 }

@@ -86,7 +86,10 @@ class DecodeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "sample.bin"
             path.write_bytes(IMAGE)
-            with patch.dict(os.environ, XSHARP_TEST_ROM_X1=str(path)):
+            # Restoring os.environ in place drops empty values on Windows,
+            # breaking Git subprocesses in later suites. Only this reader
+            # needs the synthetic ROM path.
+            with patch.object(asm, "os", environ={"XSHARP_TEST_ROM_X1": str(path)}):
                 with self.assertRaisesRegex(ValueError, "revision"):
                     asm.load_game("X1")
                 with patch.dict(asm.REVISIONS, X1=hashlib.sha1(IMAGE).hexdigest()):

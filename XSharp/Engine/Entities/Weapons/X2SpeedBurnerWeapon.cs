@@ -16,6 +16,20 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     private X2SpeedBurnerDashControl dash=new();
     private X2SpeedBurnerAuraControl aura=new();
     private long initializedFrame;private bool motionStarted;
+    // $00:CF12..CF1E runs the player terrain pass after the weapon pass.
+    // Keep this update's tile contact even if the host resolves motion first.
+    [XSharp.Serialization.NotSerializable] private long playerWaterFrame = -1;
+    [XSharp.Serialization.NotSerializable] private bool playerTileWater;
+
+    internal void CapturePlayerWater(Player player)
+    {
+        playerWaterFrame = Engine.FrameCounter;
+        playerTileWater = player.CheckCollisionWithWorld && player.WorldCollider.Underwater;
+    }
+
+    private bool PlayerTileWater => playerWaterFrame == Engine.FrameCounter
+        ? playerTileWater : PlayerOwner.CheckCollisionWithWorld && PlayerOwner.WorldCollider.Underwater;
+
     public bool Charged {get;set;}
     public bool GroundFlame {get;set;}
     public Direction InitialDirection {get;set;}
@@ -42,12 +56,16 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
         if(Charged)
         {
             dash.Begin(PlayerOwner.HasFloorContact,Direction==Direction.RIGHT,unchecked((short)-(PlayerOwner.Velocity.Y.RawValue>>8)));
-            aura.Begin(Water(PlayerOwner.Origin));motionStarted=false;
+            // $02:B0A7 checks only player +$70. The moving line starts on the next dispatch.
+            aura.Begin(PlayerTileWater);
+            motionStarted = false;
         }
         else
         {
             if (!GroundFlame) Origin = LaunchOrigin(Direction);
-            fire.Begin(Origin,Direction==Direction.RIGHT,GroundFlame,Water(Origin));
+            // $02:AE38 enters $B018. Later checks at $02:AE65 enter $B01D instead.
+            bool wet = !GroundFlame && (PlayerTileWater || Water(Origin));
+            fire.Begin(Origin, Direction == Direction.RIGHT, GroundFlame, wet);
             if(fire.SoundRequested is {} cue)PlayCue(cue);
         }
         Sync();
@@ -62,7 +80,8 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
             // X2 $02:B0B9 moves to disposal ($0A) on exit. $02:B102
             // releases the charged slot on the next weapon pass.
             if (!aura.Alive) { Kill(); return; }
-            if(Engine.FrameCounter!=initializedFrame)aura.Step(dash.Active,Water(PlayerOwner.Origin),Engine.FrameCounter);
+            if (Engine.FrameCounter != initializedFrame)
+                aura.Step(dash.Active, PlayerTileWater || InDynamicWater(PlayerOwner.Origin), Engine.FrameCounter);
             if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
             if (!aura.Alive)
             {
@@ -100,6 +119,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
         if(Engine.Paused)return new(player.Velocity,Vector.NULL_VECTOR,PlayerState.DASH);
         if(!Engine.AllowSimultaneousWeaponFamilies&&Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId)
         {dash.Cancel();return player.FinishSpeedBurnerAction(SpeedBurnerExit.Interrupted,dash.Velocity);}
+        CapturePlayerWater(player);
         bool right=Direction==Direction.RIGHT;
         dash.Step(new(player.HasFloorContact,right?player.BlockedRight:player.BlockedLeft,
             !player.InputLocked&&player.Keys.HasFlag(right?Keys.LEFT:Keys.RIGHT),player.PressedJump,!player.BlockedUp));
@@ -123,12 +143,13 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public override void Reflect(){if(!Charged){fire.Hit();Damage=0;}PlayReflectionSound();}
     protected override void DoPhysics(){}
     bool IX2SpeedBurnerTerrain.IsWater(Vector position)=>Water(position);
-    private bool Water(Vector position) => InDynamicWater(position) || Material(position) is 0x0D or 0x0E;
+    // $02:B023 masks the muzzle probe. $02:AF8A compares the raw byte 24 pixels below.
+    private bool Water(Vector position) => (Material(position) & 0x3F) is 0x0D or 0x0E || InDynamicWater(position);
     private byte Material(Vector position)
     {
         var layout=Engine.World.ForegroundLayout;position+=Consts.WORLD_OFFSET;
         return position.X<0||position.Y<0||position.X>=layout.Width||position.Y>=layout.Height?(byte)0:
-            (byte)((int)(layout.GetMapFrom(position)?.CollisionData??CollisionData.NONE)&127);
+            (byte)(layout.GetMapFrom(position)?.CollisionData ?? CollisionData.NONE);
     }
     byte IX2SpeedBurnerTerrain.MaterialBelow(Vector position)=>Material(position+(0,24));
     X2SpeedBurnerContact IX2SpeedBurnerTerrain.ProbeGroundFlame(Vector position,Vector velocity)

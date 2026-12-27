@@ -51,7 +51,10 @@ public sealed class CameraGroup : LogicalEntity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Enabled) return;
+        // X3 $00:DF75 reserves the event during a room crossing, but
+        // $00:DA23/$DB88 skips ordinary slots until $01:E241. Even the
+        // retirement check must wait for the camera to reach the next room.
+        if (!Enabled || Engine.Player is { DoorHoldsCameraTriggers: true }) return;
         names ??= Members.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (memberIndex < names.Length)
         {

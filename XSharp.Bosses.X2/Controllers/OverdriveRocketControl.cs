@@ -160,17 +160,22 @@ public sealed class OverdriveRocketControl
             whiteStep = 4;
             return;
         }
-        if (--Timer != 0) return;
-        Timer = 2;
-        if (++WhiteLevel != 31) return;
+        if (--Timer == 0)
+        {
+            Timer = 2;
+            if (++WhiteLevel == 31)
+            {
+                output.Transfer = true;
+                // Release the platform attachment here so the player can fall to the arena.
+                output.ReleasePlayer = true;
+                output.CameraDestination = new Vector(5984, 0);
+                output.PlayerDestination = new Vector((5984 + input.PlayerX - input.CameraLeft) & 0xFFFF, 96);
+                Mode = State.Falling;
+            }
+        }
 
-        output.Transfer = true;
-        // Release the platform attachment here so the player can fall to the arena.
-        output.ReleasePlayer = true;
-        output.CameraDestination = new Vector(5984, 0);
-        output.PlayerDestination = new Vector((5984 + input.PlayerX - input.CameraLeft) & 0xFFFF, 96);
+        // $01:CC63 and $01:CC77 both branch to $01:CCD7, also reached after transfer.
         RequestExplosion(input.LogicCounter, ref output);
-        Mode = State.Falling;
     }
 
     private static void Shake(int frames, ref Output output)

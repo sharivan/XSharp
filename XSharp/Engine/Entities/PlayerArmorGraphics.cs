@@ -89,6 +89,12 @@ public partial class Player
             pose = new(nativeArmFiring.Game, false, nativeArmFiring.Image);
             return true;
         }
+        if (x1RequestImage is byte outgoing && HasNativeArmUpgrade &&
+            (PreservingNativeArmFall || WallSliding && wallSlideFrameCounter == 0 && RequestPose(outgoing) == null))
+        {
+            pose = new(NativeChargeGame, false, outgoing);
+            return true;
+        }
         if (armorAirDashControl?.UsesUpwardPose == true)
         {
             pose = new(OriginalGame.X3, true, armorAirDashControl.UpwardImage);
@@ -122,7 +128,8 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
+            if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
+                RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request)))
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
@@ -140,13 +147,14 @@ public partial class Player
             base.RenderAnimation(target, animation);
     }
 
-    private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index)
+    private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index,
+        Direction? presentationDirection = null)
     {
         if (animation.SpriteSheet.GetFrameSequence(sequence) is not { } row || index >= row.Count)
             return false;
         var frame = row[index];
-        if (!Engine.RenderPlayerArmor(animation, target, frame))
-            animation.Render(target, frame);
+        if (!Engine.RenderPlayerArmor(animation, target, frame, presentationDirection))
+            animation.Render(target, frame, presentationDirection: presentationDirection);
         return true;
     }
 }

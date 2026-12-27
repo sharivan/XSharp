@@ -11,9 +11,10 @@ public sealed class DemoController
     private string recordingPath;
     private bool snapshotPlayback;
     internal bool PlayingSnapshot => snapshotPlayback && Mode == DemoMode.Playback;
-    private X3MovieClock captureClock;
+    private PairedMovieClock captureClock;
     public bool TaskHeld => captureClock?.IsHeld(Position) == true;
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
+    public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
     private int openingScroll;
     internal BizHawkStart ImportedStart { get; private set; }
@@ -83,32 +84,40 @@ public sealed class DemoController
 
     public void StartPartialPlayback(DemoMovie movie) => StartPartialPlayback(movie, null);
 
-    /// <summary>Optionally use paired X3 video timing. Capture validation finishes
+    /// <summary>Optionally use paired X2/X3 video timing. Capture validation finishes
     /// before changing the host. The caller retains ownership of the stream.</summary>
-    public void StartPartialPlayback(DemoMovie movie, Stream capture)
+    public void StartPartialPlayback(DemoMovie movie, Stream capture) => StartPartialPlayback(movie, capture, null);
+
+    /// <summary>Limit playback to an explicit number of inputs when only a prefix
+    /// is usable. The optional capture must still correspond to the full recording.</summary>
+    public void StartPartialPlayback(DemoMovie movie, Stream capture, int? inputCount)
     {
         EnsureIdle();
         ArgumentNullException.ThrowIfNull(movie);
         if (movie.Source != DemoSource.BizHawk || movie.BizHawk == null || host is not BaseEngine engine)
             throw new InvalidDataException("No supported BizHawk player state in this movie.");
-        var clock = capture == null ? null : X3MovieClock.Read(movie, capture);
+        var playback = inputCount.HasValue ? movie.TakeBizHawkInputs(inputCount.Value) : movie;
+        var clock = capture == null ? null : PairedMovieClock.Read(movie, capture, inputCount);
         var position = engine.ValidateBizHawkStart(movie.BizHawk);
         byte[] rollback = host.CaptureDemoState();
         RestoringState = true;
         try
         {
+            // Stage variants and camera events consult the recording while the
+            // world is being restored, before playback consumes the first row.
+            ImportedStart = movie.BizHawk;
             engine.ApplyBizHawkStart(movie.BizHawk, position);
         }
         catch (Exception original)
         {
+            ImportedStart = null;
             try { host.RestoreDemoState(rollback); }
             catch (Exception recovery) { throw new AggregateException("Movie import and rollback both failed.", original, recovery); }
             throw;
         }
         finally { RestoringState = false; }
         readyFrames = movie.BizHawk.ReadyFrames;
-        session.BeginPlayback(movie, inputsOnly: true);
-        ImportedStart = movie.BizHawk;
+        session.BeginPlayback(playback, inputsOnly: true);
         captureClock = clock;
     }
 

@@ -2,11 +2,26 @@ using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    private EntityReference<Weapon> ShootX2BasicCharge(Player owner, Vector origin, byte id)
+    {
+        if (!HasX2ShotCapacity)
+            return null;
+        X2StoredBuster shot = Entities.Create<X2StoredBuster>(new
+        {
+            PlayerOwner = owner,
+            Origin = origin,
+            WeaponId = id
+        });
+        shot.SpawnBasicCharge();
+        return Entities.GetReferenceTo<Weapon>(shot);
+    }
+
     internal bool CanAllocateX2ArmPart(Player owner)
     {
         return Entities.Count < Consts.MAX_ENTITIES &&

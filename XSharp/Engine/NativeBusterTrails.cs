@@ -17,11 +17,15 @@ public abstract partial class BaseEngine
             return null;
         X3BusterTrailEffect trail = Entities.Create<X3BusterTrailEffect>(new
         {
-            Emitter = source,
             Ordinal = ordinal,
             Compound = compound,
             Origin = origin.RoundToFloor()
         });
+        // The shot can leave the factory before this queued spawn runs. Keep
+        // only a live reference, never a raw source replayed by PostSpawn.
+        trail.Emitter = source;
+        trail.DefaultDirection = source.Direction;
+        trail.Layer = source.Layer;
         trail.Spawn();
         return Entities.GetReferenceTo<X3BusterTrailEffect>(trail);
     }

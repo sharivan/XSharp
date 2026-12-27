@@ -33,7 +33,12 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public bool ControlsBackground => Alive && !MarkedToRemove;
-    public bool BackgroundVisible => Control.Phase >= FusionPhase.Reveal && (!Invincible || (Engine.FrameCounter & 1) == 0);
+    // $05:921A decrements on setup. Two separate dispatches ($9230,
+    // $9236) follow. $925D takes positive +$34 into the final 30-count.
+    protected override X3DefeatSchedule X3Defeat => new(30 + 2 + 1, ExitDelay: 30, ExitFromHide: true);
+    public bool BackgroundVisible => Control.Phase >= FusionPhase.Reveal &&
+        (Control.Phase == FusionPhase.Defeated ? ExplodingFrameCounter < X3Defeat.HideVisit :
+            !Invincible || (Engine.FrameCounter & 1) == 0);
     public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Room + (-1792, -256 + 138 - Control.Y.Floor());
@@ -43,7 +48,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     {
         intro = Engine.PrecacheObjectBank("Objects/X3/BitAndByte.bin", [Sheet + ".0", Sheet + ".1", Bit, Byte],
             157, 9, 0x40 + 139 + 145 + 200, maxHeight: 88);
-        scripts = Engine.PrecacheObjectBank("Objects/X3/Godkarmachine.bin", [Sheet, ShotSheet], 169, 44, 0xFE, 64);
+        scripts = Engine.PrecacheObjectBank("Objects/X3/Godkarmachine.bin", [Sheet, ShotSheet],
+            169, 44, 0xFE, 64, maxHeight: 64, indexedSheetCount: 1);
         Engine.PrecacheEntityAssets<Dialogue>();
         Engine.PrecacheEntityAssets<GodkarmachinePart>();
         Engine.PrecacheEntityAssets<GodkarmachineShot>();
@@ -68,7 +74,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
-        SpriteSheetName = Sheet;
+        SpriteSheetName = PaletteName = Sheet;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
         InvincibilityFrames = 60;
@@ -239,6 +245,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         Engine.Player?.ReleaseCapture(this, Vector.NULL_VECTOR);
         Control.Defeat();
         HitResponse = HitResponse.IGNORE;
+        BeginDefeatMusicFade(1); // $05:8FD1 precedes the worker's F6/03.
         base.OnDying();
     }
 }

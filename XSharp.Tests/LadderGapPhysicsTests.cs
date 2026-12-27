@@ -122,10 +122,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             typeof(Player).GetField("jumping", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, true);
             typeof(Player).GetField("jumpingFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, age);
         }
-        internal void WalkingTransition()
+        internal void WalkingTransition(Direction direction, bool firing = false)
         {
-            SetState(PlayerState.PRE_WALK, Direction.RIGHT, 0);
-            Velocity = (Physics.PreWalkingSpeed, 0);
+            Direction = direction;
+            SetState(PlayerState.PRE_WALK, direction, 0);
+            if (firing)
+                typeof(Player).GetProperty(nameof(Player.Shooting))!.SetValue(this, true);
+            Velocity = (direction == Direction.LEFT ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed, 0);
             OnAnimationEnd(CurrentAnimation);
             DoPhysics();
         }
@@ -268,11 +271,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void StrictX1WalkAgainstASideCancelsFastResume(bool left)
+    [InlineData("x1-strict", true)]
+    [InlineData("x1-strict", false)]
+    [InlineData("x3", true)]
+    [InlineData("x3", false)]
+    public void WalkAgainstASideCancelsFastResume(string profile, bool left)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
         var direction = left ? Direction.LEFT : Direction.RIGHT;
         var keys = left ? Keys.LEFT : Keys.RIGHT;
         player.Walk(direction);
@@ -2037,7 +2042,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Assert.Equal(origin + new Vector(FixedSingle.FromSubpixels(885), 0), player.Origin);
     }
 
-    private Probe StandingPlayer(PlayerPhysicsProfile profile)
+    private Probe StandingPlayer(PlayerPhysicsProfile profile, Keys held = Keys.RIGHT)
     {
         for (int column = 2; column < 10; column++)
             engine.World.ForegroundLayout.AddMap((column * 16, 320), CollisionData.SOLID);
@@ -2046,8 +2051,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Origin = new Vector(72, 303)
         });
         player.Prepare(profile);
-        player.PushKeys(Keys.RIGHT);
-        player.PushKeys(Keys.RIGHT);
+        player.PushKeys(held);
+        player.PushKeys(held);
         return player;
     }
 
@@ -2377,7 +2382,6 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Theory]
     [InlineData("legacy")]
     [InlineData("x1")]
-    [InlineData("x3")]
     public void OtherPresetsRetainTheirDelayedWalkingRelease(string profile)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
@@ -2514,18 +2518,46 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("x1-strict", true)]
-    [InlineData("x2", true)]
-    [InlineData("legacy", false)]
-    public void ReviewedWalkingTransitionPausesMotionAndPreservesSpeed(string profile, bool preserve)
+    [InlineData("x1-strict", true, 1)]
+    [InlineData("x1-strict", true, -1)]
+    [InlineData("x2", true, 1)]
+    [InlineData("x2", true, -1)]
+    [InlineData("x3", true, 1)]
+    [InlineData("x3", true, -1)]
+    [InlineData("legacy", false, 1)]
+    [InlineData("legacy", false, -1)]
+    public void ReviewedWalkingTransitionPausesMotionAndPreservesSpeed(string profile, bool preserve, int sign)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
+        var held = sign < 0 ? Keys.LEFT : Keys.RIGHT;
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile), held);
         var origin = player.Origin;
-        player.WalkingTransition();
+        player.WalkingTransition(sign < 0 ? Direction.LEFT : Direction.RIGHT);
         Assert.Equal(origin, player.Origin);
-        Assert.Equal(preserve ? player.Physics.PreWalkingSpeed : FixedSingle.ZERO, player.Velocity.X);
-        player.Tick(Keys.RIGHT);
-        Assert.Equal(origin.X + player.Physics.WalkingSpeed, player.Origin.X);
+        Assert.Equal(preserve ? sign * player.Physics.PreWalkingSpeed : FixedSingle.ZERO, player.Velocity.X);
+        player.Tick(held);
+        Assert.Equal(origin.X + sign * player.Physics.WalkingSpeed, player.Origin.X);
+    }
+
+    [Theory]
+    [InlineData("x2", -1, false)]
+    [InlineData("x2", 1, false)]
+    [InlineData("x2", -1, true)]
+    [InlineData("x2", 1, true)]
+    [InlineData("x3", -1, false)]
+    [InlineData("x3", 1, false)]
+    [InlineData("x3", -1, true)]
+    [InlineData("x3", 1, true)]
+    public void WalkingTransitionKeepsOutgoingCellUntilTheFirstWalkUpdate(string profile, int sign, bool firing)
+    {
+        var held = sign < 0 ? Keys.LEFT : Keys.RIGHT;
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile), held);
+        player.WalkingTransition(sign < 0 ? Direction.LEFT : Direction.RIGHT, firing);
+        Assert.Equal(PlayerState.WALK, player.State);
+        Assert.Null(player.X1RequestPresentation);
+        var expected = firing ? new Player.X1RequestPose(0x31, "Shooting", 0) : new Player.X1RequestPose(0x51, "PreWalking", 0);
+        Assert.Equal(expected, player.MovementRequestPresentation);
+        player.Tick(held);
+        Assert.Null(player.MovementRequestPresentation);
     }
 
     [Theory]

@@ -29,6 +29,8 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
     private Vector start;
     private int hold;
     private bool returning, retiring;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private int linkCount;
 
     [Precache]
     internal static void Precache() { }
@@ -50,7 +52,7 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
         Health = 1;
         ContactDamage = 3;
         HitResponse = HitResponse.REFLECT;
-        hold = 0;
+        hold = linkCount = 0;
         returning = retiring = false;
         start = Origin;
         SetCurrentAnimationByName("Drill", Vertical ? 1 : 0);
@@ -66,16 +68,35 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
     protected override Box GetHitbox() => Vertical ? new(-11, -23, 22, 44) : new(-23, -13, 38, 26);
     protected override void DoPhysics() { }
 
-    internal void Return()
+    private void Return()
     {
         returning = true;
         Velocity = Vertical ? new Vector(0, 1) : new Vector(1, 0);
     }
 
+    private static int LinkDistance(int index) => index == 0 ? 1 : 16 * index;
+
+    private bool AddLink(Vector point)
+    {
+        var link = Engine.CreateX3SmallEffect<HellCrusherLink>(point);
+        if (link == null) return false;
+        link.Drill = Engine.Entities.GetReferenceTo(this);
+        link.LinkIndex = linkCount++;
+        link.Spawn();
+        return true;
+    }
+
+    internal bool KeepsLink(int index) => !retiring && !MarkedToRemove && index <= linkCount;
+
     protected override void OnThink()
     {
         base.OnThink();
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        if (CameraEventSlotAddress == 0 && FrameCounter == 0)
+        {
+            Visible = false;
+            return;
+        }
         if (Owner?.Target is not { Alive: true, ClearingParts: false } body)
         {
             Kill();
@@ -91,10 +112,15 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
                 X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                 return;
             }
+            // $39:B4A4/$39:B565 test the next unused index first. Only one
+            // command changes per visit. Equality releases only on the vertical path.
+            if (linkCount > 0 && (Vertical ? PixelOrigin.Y >= body.VerticalLinkY(linkCount)
+                : start.X.Floor() - PixelOrigin.X < LinkDistance(linkCount)))
+                linkCount--;
         }
         else if (hold > 0)
         {
-            if (!Vertical && --hold == 0) Return();
+            if (Vertical ? body.WaitingForDrill : --hold == 0) Return();
         }
         else if (Vertical)
         {
@@ -107,15 +133,82 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
                 body.Signal(true);
                 Engine.BeginX3ImpactShake(horizontal: true, duration: 60);
             }
+            else if (linkCount < 6 && PixelOrigin.Y < body.VerticalLinkY(linkCount)
+                && !AddLink((PixelOrigin.X, body.VerticalLinkY(linkCount))))
+            {
+                body.AbortLift();
+                Return();
+            }
         }
         else
         {
             Origin += Velocity;
-            if (body.PixelOrigin.X - PixelOrigin.X >= 88) hold = 60;
+            // $39:B43A checks the moving body before the launch-relative link table.
+            int distance = LinkDistance(linkCount);
+            if (body.PixelOrigin.X - PixelOrigin.X >= 88 ||
+                (linkCount < 8 && start.X.Floor() - PixelOrigin.X >= distance &&
+                    !AddLink((start.X.Floor() - distance + 5, PixelOrigin.Y))))
+                hold = 60;
         }
         if (!Visible) return;
         CheckFirstX3Weapon();
         X3EnemyContact.CheckPlayer(this, Hitbox);
+    }
+}
+
+/// <summary>Small effect $35. Each segment stays at its original threshold until released.</summary>
+public sealed class HellCrusherLink : SpriteEffect
+{
+    internal EntityReference<HellCrusherDrill> Drill { get; set; }
+    internal int LinkIndex { get; set; }
+    private long initialized;
+    public override bool UpdateAfterCamera => true;
+    public override bool InitializeInCurrentUpdate => true;
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = nameof(HellCrusher);
+        SetAnimationNames("Link", "LinkEnd");
+        InitialAnimationName = "Link";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Visible = Animating = KillOnOffscreen = CheckCollisionWithSolidSprites = false;
+        initialized = Engine.FrameCounter;
+        bool vertical = Drill.Target.Vertical;
+        SetCurrentAnimationByName("Link", vertical ? 1 : 0);
+        var end = Animations["LinkEnd"];
+        end.Visible = true;
+        end.CurrentFrame = vertical ? 1 : 0;
+        end.Offset = vertical ? (0, 8) : (8, 0);
+    }
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics() { }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (initialized == Engine.FrameCounter) return;
+        if (Drill?.Target is not { Alive: true } drill || !drill.KeepsLink(LinkIndex))
+        {
+            Kill();
+            return;
+        }
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        base.RenderAnimation(target, animation);
+        Animations["LinkEnd"].Render(target);
     }
 }
 

@@ -23,6 +23,7 @@ public interface IX2StrikeChainWorld
     void Release();
     void PullPlayer(Vector integerOrigin);
     void StopPlayerFall();
+    void DropItem(Vector origin) { }
 }
 
 /// <summary>X2 USA ordinary actor0C ($01:9816) and charged actor15
@@ -70,7 +71,15 @@ public sealed class X2StrikeChainControl
 
     public void Hit(bool reflected = false)
     {
-        if (CanDamage) routine = reflected ? (byte)6 : (byte)4;
+        if (!CanDamage) return;
+        // $08:DB7D (reflect) and $08:DB11 (nonlethal) clear the nested state.
+        routine = reflected ? (byte)4 : (byte)8;
+        phase = 0;
+    }
+    public void HitLethal()
+    {
+        // $08:DB2F writes only the outer selector. ID 0C needs its phase.
+        if (CanDamage) routine = 6;
     }
     public void Cancel(IX2StrikeChainWorld world)
     {
@@ -90,12 +99,13 @@ public sealed class X2StrikeChainControl
         referenceX = x >> 8; referenceY = y >> 8;
         if (routine == 10) { Cancel(world); return; }
         var player = world.Player;
-        if (routine is 4 or 6)
+        if (routine is 4 or 6 or 8)
         {
+            // $01:A866 passes row seven to the item service before $A86C.
+            if (charged && routine == 6) world.DropItem(Origin);
             EnergyDebit = charged ? 16 : 128;
             if (charged)
             {
-                if (routine == 6) SoundRequested = 7;
                 routine = 2; phase = savedPhase;
             }
             else
@@ -106,7 +116,6 @@ public sealed class X2StrikeChainControl
             }
         }
         if (Invalid(player)) { routine = 10; return; }
-        savedPhase = phase;
         switch (phase)
         {
             case 0: Launch(world, player); break;
@@ -115,6 +124,9 @@ public sealed class X2StrikeChainControl
             case 6: Pull(world, player); break;
             case 8: world.Carry(Origin); Move(); if (CrossedGun(player, returning: true)) routine = 10; break;
         }
+        // $01:A746 snapshots the result of this visit, including a launch
+        // or turn on the last tick before a receiver intercepts the tip.
+        if (charged) savedPhase = phase;
         if (phase != 6)
         {
             //9A4D follows the player's integer displacement, limited to twelve

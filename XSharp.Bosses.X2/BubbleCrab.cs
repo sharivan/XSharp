@@ -11,24 +11,34 @@ using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Body = XSharp.Bosses.X2.BubbleCrabControl;
 using Phase = XSharp.Bosses.X2.BubbleCrabControl.Phase;
-using XSharp.Graphics;
 using Event = XSharp.Bosses.X2.BubbleCrabControl.Event;
 using Contact = XSharp.Bosses.X2.BubbleCrabContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamicWaterSource
+public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2BackgroundHold
 {
     private const string Overlay = "Overlay-5D";
     private EntityReference<BubbleCrabBarrier>? barrier;
     private BubbleCrabWater? water;
     private Body.Hit? pendingHit;
     public BubbleCrabBarrier? Shield => barrier?.Target;
-    public int Waterline => water?.Waterline ?? ushort.MaxValue;
+    public int Waterline => water?.SharedWaterline ?? 0;
+    bool IX2BackgroundHold.BackgroundHeld => Control.BackgroundHeld;
     internal bool ShotDetached { get; set; }
     public bool ClearSummons { get; private set; }
     public Body Control { get; private set; } = Body.Start();
-    public override bool ControlsDoorIntroduction => true;
+    public bool Rematch { get; set; }
+    public override bool ControlsDoorIntroduction => !Rematch;
+
+    // $06:AC44 points to this one camera page. Adjacent rooms can expose
+    // the same event column before the player has entered the Crab arena.
+    private bool InRematchRoom => Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 12 &&
+        Engine.Camera.LeftTop == new Vector(256, 1024) && Engine.Player is { Alive: true } player &&
+        player.Origin.X >= 256 && player.Origin.X < 512 && player.Origin.Y >= 1024 && player.Origin.Y < 1248;
+
+    public override bool CanSpawnFromProximity() => base.CanSpawnFromProximity() &&
+        (!Rematch || InRematchRoom && !Engine.BossBattle);
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -42,6 +52,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
+        if (Engine.CurrentStage == 12) Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2C);
     }
 
     protected override void OnCreate()
@@ -58,10 +69,10 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
     {
         PaletteName = BubbleCrabAtlas.Sheet;
         base.OnSpawn();
-        bool cleared = Engine.GameManager?.Context is CampaignContext campaign &&
+        bool cleared = !Rematch && Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(3) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 3));
-        Control = Body.Start(cleared: cleared, fractionX: (byte)(Origin.X.RawValue >> 8),
+        Control = Body.Start(rematch: Rematch, cleared: cleared, fractionX: (byte)(Origin.X.RawValue >> 8),
             fractionY: (byte)(Origin.Y.RawValue >> 8));
         ShotDetached = ClearSummons = false;
         pendingHit = null;
@@ -102,6 +113,19 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         }
         var player = Engine.Player;
         if (player == null) return;
+        if (Control.Rematch)
+        {
+            if (!InRematchRoom)
+            {
+                Engine.FinishBossEncounter(this);
+                RetireForProximity();
+                return;
+            }
+            if (Control.State == Phase.Entry && (player.Dying || player.Health <= 0 ||
+                player.PlayerSpawning || player.InputLocked || player.NoClip || player.CrossingBossDoor ||
+                !TryBeginPlacedEncounter(rematch: true)))
+                return;
+        }
         var camera = Engine.Camera.LeftTop;
         ushort top = (ushort)camera.Y.Floor();
         var priorWater = water;
@@ -126,7 +150,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         if (!Exploding)
         {
             Visible = true;
-            PaletteName = Control.HitTimer > 0 && (Engine.FrameCounter & 2) != 0
+            PaletteName = Control.State == Phase.Battle && Control.HitTimer > 0 && (Engine.FrameCounter & 2) != 0
                 ? "flashingPalette" : Control.BarrierActive ? BubbleCrabAtlas.Shielded : BubbleCrabAtlas.Sheet;
         }
     }
@@ -156,8 +180,12 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         var victim = Engine.Player.MountedVehicle ?? Engine.Player;
         if (!Contact.Overlaps(receiver, victim.Hitbox)) return false;
         Sprite source = receiver.Barrier ? Shield! : this;
+        // $07:C2F9..C300 latches a nonzero $08:D752 result. Both Crab
+        // receivers deal positive damage. An immune player or vehicle
+        // can overlap the claws without accepting a hit.
+        var before = victim.Health;
         source.Hurt(victim, receiver.Damage);
-        return true;
+        return victim.Health < before;
     }
 
     Body.Hit? Body.IHost.ReceiveWeapon(Body.Receiver receiver)
@@ -194,7 +222,11 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
                 barrier = BubbleCrabBarrier.Create(this);
                 break;
             case Event.EntryEffect:
-                water = BubbleCrabWater.Start((ushort)Engine.Camera.LeftTop.Y.Floor());
+                // Inherit the moving $1F40 word, or zero on direct entry.
+                // The stage's fallback BG3 scroll is not a physical surface.
+                var view = Engine.Camera.LeftTop;
+                water = BubbleCrabWater.Start((ushort)view.Y.Floor(),
+                    (ushort)(DynamicWater?.GetSurfaceY(view) ?? 0));
                 break;
             case Event.LandingEffect: BubbleCrabEffect.Request(this, false); break;
             case Event.SummonEffect: BubbleCrabEffect.Request(this, true); break;
@@ -208,6 +240,11 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
                 if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
                 OnStartBattle();
                 break;
+            case Event.FinishRematch:
+                // $07:CA51 calls $08:E2F1. The placed encounter handler owns
+                // battle release. The fortress track replaces the fading $1A.
+                Engine.PlayNativeMusic(SoundGame, 0x2C);
+                break;
             case Event.ClearSummons: ClearSummons = true; break;
             case Event.CancelClear: ClearSummons = false; break;
             case Event.StartDefeat:
@@ -218,22 +255,18 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         }
     }
 
+    private bool InWaterRegion(Vector position) =>
+        (!Control.Rematch || InRematchRoom && position.Y >= 1024) &&
+        position.Y < Engine.Camera.LeftTop.Y + 256 &&
+        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256;
+
     public int? GetSurfaceY(Vector position) =>
-        water != null && Waterline != 0 && position.Y < Engine.Camera.LeftTop.Y + 256 &&
-        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256 ? Waterline : null;
+        Waterline != 0 && InWaterRegion(position) ? Waterline : null;
+
+    int? IDynamicWaterSource.GetScrollReferenceY(Vector position) =>
+        Control.Rematch && water != null && InWaterRegion(position) ? water.ScrollReference : GetSurfaceY(position);
 
     public bool IsSubmerged(Vector position) => GetSurfaceY(position) is int line && position.Y.Floor() > line;
-
-    public void RenderSceneOverlay(IRenderTarget target)
-    {
-        if (water == null) return;
-        var camera = Engine.Camera;
-        int left = camera.LeftTop.X.Floor();
-        int height = camera.LeftTop.Y.Floor() + camera.Height.Floor() - Waterline;
-        if (height <= 0) return;
-        Engine.FillRectangle(new Box(left, Waterline, 256, height), new Color(0, 80, 168, 54));
-        Engine.FillRectangle(new Box(left, Waterline, 256, 1), new Color(144, 224, 255, 164));
-    }
 
     internal static byte Column(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true,

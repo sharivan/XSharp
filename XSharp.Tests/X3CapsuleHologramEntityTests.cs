@@ -17,6 +17,7 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
     [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)]
+    [InlineData(10)]
     public void HologramEntityPresentsItsOwnFramesAndNeverAwardsTheCapsuleReward(int stage)
     {
         PrepareEventSpawning();
@@ -35,7 +36,8 @@ public partial class CommonEnemyIntegrationTests
             if (step.SetContinuation is { } flag) source.DialogueState = source.DialogueState with { ContinuationPending = flag };
         };
         effect.Spawn(); FinishSpawn(effect);
-        Assert.Equal(stage == 6 ? Direction.LEFT : Direction.RIGHT, effect.Direction);
+        Assert.Equal(Direction.LEFT, effect.DefaultDirection);
+        Assert.Equal(stage is 6 or 10 ? Direction.RIGHT : Direction.LEFT, effect.Direction);
         Assert.False(effect.Visible);
         var first = effect.ControlState;
         effect.PreThink(); effect.DoFrame(); effect.PostThink();

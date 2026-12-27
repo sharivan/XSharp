@@ -8,6 +8,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -211,19 +212,19 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
-    private Probe ReserveStrictX1WallDash()
+    private Probe ReserveStrictX1WallDash(bool leftWall = false)
     {
         var player = CommandPlayer("x1-strict", OriginalGame.X1);
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         for (int y = 208; y <= 320; y += 16)
-            engine.World.ForegroundLayout.AddMap((240, y), CollisionData.SOLID);
+            engine.World.ForegroundLayout.AddMap((leftWall ? 192 : 240, y), CollisionData.SOLID);
         // Within the eight-pixel side probe, clear of the headroom sample.
-        player.Origin = (230, 250);
+        player.Origin = (leftWall ? 218 : 230, 250);
         player.Fall();
         player.ClearFloorContact();
         player.Velocity = (0, 1);
         Assert.True(engine.CanPlayerDash);
-        Assert.Equal(Direction.RIGHT, player.GetWallJumpDir());
+        Assert.Equal(leftWall ? Direction.LEFT : Direction.RIGHT, player.GetWallJumpDir());
         player.Tick(Keys.DASH);
         Assert.Equal(10, (int) player.CommandDashSnapshot.WallRemaining);
         Assert.False(player.Dashing || player.AirDashing);
@@ -259,6 +260,45 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(new Vector(-speed, -player.Physics.JumpSpeed), player.Velocity);
         if (delay == 10)
             Assert.Equal(0, (int) player.CommandDashSnapshot.WallRemaining);
+    }
+
+    [Theory]
+    [InlineData(false, 3, -885)]
+    [InlineData(false, 4, -376)]
+    [InlineData(true, 3, 885)]
+    [InlineData(true, 4, 376)]
+    public void StrictX1HeldDashDoesNotExtendTheWallKickReservation(bool leftWall, int delay, int speed)
+    {
+        var player = ReserveStrictX1WallDash(leftWall);
+        for (int i = 0; i < delay; i++)
+            player.Tick(Keys.DASH);
+        for (int age = 1; age <= 6; age++)
+        {
+            player.Tick(Keys.JUMP | Keys.DASH);
+            Assert.Equal(age, player.WallJumpAge);
+            Assert.Equal(10 - delay - age, (int)player.CommandDashSnapshot.WallRemaining);
+        }
+
+        Assert.True(player.PressingDash);
+        Assert.Equal(FixedSingle.FromSubpixels(speed), player.Velocity.X);
+        Assert.Equal(FixedSingle.FromSubpixels(-1363), player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void StrictX1FreshDashEdgeCanRenewTheReservationDuringPreparation(int pressedAt)
+    {
+        var player = ReserveStrictX1WallDash();
+        for (int i = 0; i < 4; i++)
+            player.Tick(Keys.NONE);
+        for (int age = 1; age <= 6; age++)
+            player.Tick(age == pressedAt ? Keys.JUMP | Keys.DASH : Keys.JUMP);
+        Assert.Equal(6, player.WallJumpAge);
+        Assert.Equal(4 + pressedAt, (int)player.CommandDashSnapshot.WallRemaining);
+        Assert.Equal(FixedSingle.FromSubpixels(-885), player.Velocity.X);
+        Assert.Equal(FixedSingle.FromSubpixels(-1363), player.Velocity.Y);
     }
 
     [Fact]

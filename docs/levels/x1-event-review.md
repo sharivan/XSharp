@@ -59,10 +59,18 @@ The X1 packages retain five placements in `events/native.json`.
 | 06 | 40 | 0D | 00 | (3008, 640) |
 | 09 | 47 | 0C | 00 | (2688, 1392) |
 
-No matching controller appears in `entities/entities.json`. The
-[exporter](../../ROMExporter/MegaEDX/MMXCoreLoader.cs) supplies checkpoint
-modes for stage 05. The palette entity at (3440, 128) handles a separate
-event. The [crossing hook](../../tools/levels/hooks/x1_crossings.py)
+The [exporter](../../ROMExporter/MegaEDX/MMXCoreLoader.cs) attaches
+three `env_background_transition` markers to named
+`env_background_follow` receivers in stages 05 and 06. The markers
+enter the same bounded pool as the other type 2 camera events.
+The airport preserves the checkpoint mode on a matching first sample.
+The plant always acts on its first sample. A reversal to half speed
+during its rise leaves the display mask unchanged, as in the
+[plant handler](../parity/native-code/x1/x1-event-0d.md). The
+[runtime tests](../../XSharp.Tests/X1BackgroundTransitionTests.cs)
+check interruption, page coordinates, visibility and both X exits.
+The palette entity at (3440, 128) handles a separate event.
+The [crossing hook](../../tools/levels/hooks/x1_crossings.py)
 selects only `04`. Stage 09 has an original group 10 directory entry at
 `$86:ADF0`. It selects four records at `$86:AF4A` through `$86:AF61`.
 The last one shares a graphics ID and palette selection with `$86:AEAD`

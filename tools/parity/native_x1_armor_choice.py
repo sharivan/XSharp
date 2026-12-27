@@ -1,6 +1,5 @@
 """Compare X1 Intro Vile decisions, jump direction and the stun-to-capture boundary."""
 import argparse
-from hashlib import sha256
 import json
 
 import annotated_routines as asm
@@ -198,7 +197,7 @@ def differences(left, right, key_count, fields):
 
 def report(image, output, hashes=None):
     if hashes is None:
-        hashes = {name: sha256((asm.ROOT / name).read_bytes()).hexdigest() for name in FILES}
+        hashes = {name: asm.source_sha256(asm.ROOT / name) for name in FILES}
     data = native(image)
     choice_fields = ["gap", "hp", "seed", "ready", "phase", "rng"]
     jump_fields = ["visit", "phase", "step", "x", "y", "vx", "up", "rng"]

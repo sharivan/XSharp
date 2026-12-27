@@ -6,6 +6,25 @@ and production demo/sandbox no longer reference it or open original ROMs. It has
 no renderer/audio dependency.
 Existing ROM stage/checkpoint decoding remains separate from runtime simulation.
 
+### Resource output and stage transfers
+
+For X1 through X3, the graphics resource directory specifies a compressed
+stream's output length. Each five-byte entry starts with the length on X1
+and ends with it on X2 and X3. The stage's DMA count is a separate value.
+`MMXCore.LoadGFXs` keeps that count in `tileCmpSize` and records the number
+of compressed source bytes consumed in `tileCmpRealSize`.
+
+The stage lists for X2/03 and X3/00 request 25,600 and 32,256 bytes
+respectively. Their resources only produce 25,376 and 32,160. The reader
+leaves the remaining destination bytes untouched. The previous contents of
+the original staging buffer are unknown. The cloud review at `e6b6396b`
+documents the two lengths. The same distinction limits font resource
+`$0F` to 240 glyphs on X1 and 160 on X2 and X3.
+
+`XSharp.Tests/StageGraphicsTransferTests.cs` checks 41 initial transfers,
+the lengths and decoded glyphs of all three fonts, and final tokens that
+would otherwise touch an extra source or destination byte.
+
 The [X1 checkpoint spawn investigation](../docs/x1-checkpoint-spawn.md) identifies
 `telDwn` as a countdown suppressing world collision during teleport descent for
 the reviewed X1 USA ROM. `MMXCore.TeleportCollisionDelay` returns the selected

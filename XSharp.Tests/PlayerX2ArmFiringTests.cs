@@ -95,6 +95,67 @@ public sealed partial class LadderGapPhysicsTests
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(false, false, 1)]
+    [InlineData(false, true, 1)]
+    [InlineData(true, false, 1)]
+    [InlineData(true, true, 1)]
+    [InlineData(false, false, 3)]
+    [InlineData(false, true, 3)]
+    [InlineData(true, false, 3)]
+    [InlineData(true, true, 3)]
+    public void X2BusterAdaptersFaceAndPublishOneContactBoxOnTheMarker(bool stored, bool right, byte id)
+    {
+        PrepareWeaponReflectionAudio();
+        engine.PlayerBuster = BusterProfile.X2;
+        PrepareBusterSheet();
+        var owner = Target();
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(owner, new Vector(100, 100));
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin((128, 112), false);
+        Weapon shot = stored
+            ? engine.Entities.Create<X2StoredBuster>(new
+            {
+                PlayerOwner = owner, WeaponId = id, PoseIndex = (byte)2,
+                InitialDirection = (Direction?)owner.Direction, Origin = new Vector(right ? 125 : 75, 94)
+            }).Target
+            : engine.Entities.Create<NativeBuster>(new
+            {
+                PlayerOwner = owner, WeaponId = id, PoseIndex = (byte)2, FacingRight = right
+            }).Target;
+        shot.Spawn();
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var name = id == 1 ? "X2/SemiChargedShotNative" : "X2/ChargedShotNative";
+        int marker = id == 1 ? 9 : 5;
+        long now = engine.FrameCounter;
+        for (int visit = 0; visit <= marker + 18; visit++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, now + visit);
+            shot.PreThink();
+            shot.DoFrame();
+            shot.PostThink();
+            var state = stored ? ((X2StoredBuster)shot).OriginalState : ((NativeBuster)shot).OriginalState;
+            Assert.Equal(name, shot.CurrentAnimation.Name);
+            Assert.Equal(state.AnimationFrame, shot.CurrentAnimation.CurrentFrame);
+            Assert.Equal("X2 Buster", shot.PaletteName);
+            Assert.False(shot.Animating);
+            if (visit == marker + 5)
+                shot.Reflect();
+            if (visit > marker + 5)
+                Assert.InRange(shot.CurrentAnimation.CurrentFrame, 7, 11);
+            if (visit < marker || visit > marker + 1) continue;
+            int dx = id == 1 ? visit == marker ? 6 : 5 : visit == marker ? 3 : -9;
+            Assert.Equal(shot.Origin + (right ? dx : -dx, 0), shot.Hitbox.Center);
+            Assert.Equal(id == 1 ? visit == marker ? 3 : 4 : visit == marker ? 1 : 3,
+                shot.CurrentAnimation.CurrentFrame);
+            Assert.Equal(owner.Direction, shot.Direction);
+            Assert.Equal(Direction.RIGHT, shot.DefaultDirection);
+        }
+    }
+
+    [Theory]
     [InlineData("first", (byte) 1, 33)]
     [InlineData("cross", (byte) 3, 24)]
     public void ProductionFirstX2StoredShotMatchesNativePreparationFlightAndCulling(string sample, byte id, int count)
@@ -143,7 +204,9 @@ public partial class CommonEnemyIntegrationTests
             {
                 Assert.Equal(ushort.Parse(row[18]), state.AnimationScript);
                 Assert.Equal(byte.Parse(row[16]), state.AnimationRemaining);
+                Assert.Equal(byte.Parse(row[17]), shot.CurrentAnimation.CurrentFrame);
             }
+            Assert.Equal(row != first && state.Routine != 8, shot.Visible);
         }
         Assert.Equal(count, rows.Length);
     }

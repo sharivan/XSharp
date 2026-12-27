@@ -90,7 +90,7 @@ $recorder = '{
 foreach ($launcher in $launchers | Sort-Object { $_.Extent.StartOffset } -Descending) {
     $extent = $launcher.Body.Extent
     $body = if ($launcher.Name -eq 'Invoke-RegressionPhase') { $recorder }
-            else { $extent.Text.Insert(1, 'if (!($Options -match "^--(catfish-|x2-opening=|x2-palette-movie=)")) { return };') }
+            else { $extent.Text.Insert(1, 'if (!($Options -match "^--(catfish-|x2-opening=|x2-palette-movie=|x3-buster-trails$)")) { return };') }
     $source = $source.Substring(0, $extent.StartOffset) + $body + $source.Substring($extent.EndOffset)
 }
 Set-Content -LiteralPath ./tools/Dispatch.ps1 -Value $source -Encoding utf8
@@ -303,6 +303,12 @@ class MovieRegressionRunnerTests(unittest.TestCase):
         explicit = self.movies(self.root / "X3 only", X3_MOVIES)
         phases = self.dispatch(XSHARP_TEST_MOVIES=common, XSHARP_TEST_X3_MOVIES=explicit)
         self.check_routes(phases, common, explicit)
+
+    def test_x3_buster_trail_runs_muted_even_without_movies(self):
+        trail, = (p for p in self.dispatch() if "--x3-buster-trails" in p.get("options", []))
+        self.assertEqual(trail["profile"], ["x3", "x3", "x3", "1"])
+        self.assertEqual(Path(trail["options"][1]), self.root / "XSharp.LevelSandbox/Assets/Levels/X3/09.xlevel")
+        self.assertEqual(trail["options"][2], "0")
 
     def test_catfish_routes_run_once_across_repeated_stage_cases(self):
         x2 = self.movies(self.root / "X2", X2_OPENING + X2_PALETTE)

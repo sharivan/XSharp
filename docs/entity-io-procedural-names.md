@@ -23,6 +23,17 @@ attribute, with CLR names also supported. Multiple matching recipients are
 supported. Unknown `!` names are configuration errors. A known selector with no
 current entity is not a permanent error.
 
+Wildcards match nonempty targetnames. An unnamed entity can still be selected
+in the classname pass. For each delivery the queue records the existing entities
+in factory order and checks their current names as it reaches them. An input
+that renames a later recipient can therefore add or remove a match. After the
+first name match the classname pass is suppressed even if that input removes
+the name. This follows the ordering in the [Source event queue](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/cbase.cpp#L941-L980)
+and [name lookup](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/entitylist.cpp#L553-L590).
+XSharp bounds each delivery to its starting identities so that creating entities
+or reusing slots cannot extend it indefinitely. Selector errors isolate the
+faulty connection and leave the rest of the event queue available.
+
 The `!pvsplayer` and `!picker` rules are deliberate 2-D approximations, not an
 implementation of Source's BSP/PVS or 3-D trace. The primary picker pass tests foreground terrain; its angular fallback
 deliberately permits selection through walls. XSharp is single-player. Entity lifetime is checked against the current

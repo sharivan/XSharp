@@ -170,7 +170,7 @@ def input_stamp(*, extra_definitions=()):
             path = asm.ROOT/name
             if not path.is_file():
                 raise ValueError(f"Missing tracked input {name}")
-            files[name] = sha256(path.read_bytes()).hexdigest()
+            files[name] = asm.source_sha256(path)
     if not files:
         raise ValueError("No tracked sources")
     return dict(files=len(files), sha256=digest(files))

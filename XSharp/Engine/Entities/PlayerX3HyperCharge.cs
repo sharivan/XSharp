@@ -74,7 +74,7 @@ public partial class Player
             {
                 FirstStored = 2,
                 SecondStored = 2
-            });
+            }, NativeCharge.AppliedPaletteIndex);
             BeginNativeArmShot(false);
         }
         else if (HyperChargeActive && PressedShot && !NativeArmFiring.Active && NativeCharge.Snapshot.FirstStored == 0 &&

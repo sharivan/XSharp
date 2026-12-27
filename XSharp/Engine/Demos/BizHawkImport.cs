@@ -9,6 +9,8 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Players;
+using XSharp.Gameplay;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -172,12 +174,16 @@ namespace XSharp.Engine
         // the preceding fractional byte. Bit 7 is cleared on first selection.
         internal void RestoreX3WeaponInventory(ReadOnlySpan<byte> ram, bool loadingCheckpoint)
         {
-            if (GameManager?.Context is not { } session) return;
-
-            // $1FD7 combines vehicle ownership with the four enhancement chips.
-            // Replace the low nibble even at a checkpoint or when importing an empty inventory.
-            session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
-            RestoreMovieWeapons(ram, loadingCheckpoint, OriginalGame.X3, X3MenuWeaponIds, 0x1FB9);
+            if (GameManager?.Context is { } session)
+            {
+                // $1FD7 combines vehicle ownership with the four enhancement chips.
+                // Replace the low nibble even at a checkpoint or when importing an empty inventory.
+                session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
+                RestoreMovieWeapons(ram, loadingCheckpoint, OriginalGame.X3, X3MenuWeaponIds, 0x1FB9);
+            }
+            // The standing host selected its foreground before the movie inventory
+            // was known. Reconcile it before importing terrain or scanning the view.
+            customLevel?.ApplyForegroundVariants(this, importedX3Weapons: true);
         }
 
         // X2 $01:D2D6 reads the six whole energy bits at $1FB9,Y.
@@ -242,6 +248,14 @@ namespace XSharp.Engine
                         light.RestoreIntro(ram, start.ReadyFrames > 0 ? new X1StageOpening(start.ReadyFrames) : null);
                 cameraY = RestoreX1CameraState(ram, start.CameraX, start.CameraY, position.X.Floor());
             }
+            else if (!start.LoadingCheckpoint && start.Game is OriginalGame.X2 or OriginalGame.X3)
+            {
+                // X2 $01:892B and X3 $01:8BA0 replace only the pixel words.
+                // Seed +04/+07 before the first shot. The pools share addresses
+                // but not owners. An interrupted load still has the old scene.
+                var weapons = start.Game == OriginalGame.X2 ? X2WeaponPool() : X3WeaponPool();
+                weapons?.Pool.RestoreVacantRecords(ram);
+            }
             // Changing the arm part can reset charge, so restore charge last.
             EquipArmor(start.Armor);
             if (start.Game == OriginalGame.X3)
@@ -252,6 +266,7 @@ namespace XSharp.Engine
             player.ApplyBizHawkPlayer(start, position);
             if (start.Game == OriginalGame.X3)
             {
+                player.AlignX3TaskClock(ram[0x9CB]);
                 // X3 dispatches the first two teleport tasks with the host
                 // world still held. $00:D970 counts both of them in $09CC.
                 player.AlignX3LogicClock(unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0))));
@@ -368,11 +383,41 @@ namespace XSharp.Engine
                 var actor = group.First();
                 if (actor.Alive || actor.Spawning || actor.Respawnable) continue;
                 var placement = spent[group.Key];
-                if (placement.MapClass != null &&
-                    (Content.GetDefaultActorType(OriginalGame.X1, placement.EventId) != actor.GetType() ||
-                     placement.MapClass != (actor.MapClassName ?? IO.EntitySelector.ClassName(actor.GetType()))))
-                    continue;
+                if (placement.MapClass != null)
+                {
+                    // LevelEntityLoader creates the built-in Gun Volt directly.
+                    // Optional content registrations do not describe that factory.
+                    var expectedType = placement.MapClass == X1PlacementState.GunVoltClass
+                        ? typeof(Entities.Enemies.GunVolt.GunVolt)
+                        : Content.GetDefaultActorType(OriginalGame.X1, placement.EventId);
+                    if (expectedType != actor.GetType() ||
+                        placement.MapClass != (actor.MapClassName ?? IO.EntitySelector.ClassName(actor.GetType())))
+                        continue;
+                }
                 actor.Unplace();
+            }
+        }
+
+        private void RetireDistantImportedTriggers()
+        {
+            // The standing host may have already scanned another room. Its last
+            // band can still be pending. Neither dispatch nor observe a crossing
+            // while releasing these slots for the imported viewport.
+            foreach (var trigger in Entities.OfType<BaseTrigger>().Where(t => t.SpawnOnNear && t.SpawnOnCameraColumn &&
+                (t.Alive || t.Spawning) && !t.MarkedToRemove && !IsInterfaceEntity(t)).ToArray())
+            {
+                bool outside = trigger switch
+                {
+                    CameraLockTrigger { CameraEntryOffset: not null } region =>
+                        region.OutsideCameraRegion(Camera.Left.Floor(), Camera.Top.Floor()),
+                    ChangeDynamicPropertyTrigger or PlayerCrossingTrigger or
+                        CheckpointTriggerOnce { Activation: not CheckpointActivation.Touch } =>
+                        trigger.KillOnOffscreen && !trigger.IsInLiveArea(VectorKind.ORIGIN),
+                    _ => false
+                };
+                if (!outside) continue;
+                trigger.RetireForProximity();
+                if (removedEntities.Remove(trigger)) RemoveEntity(trigger);
             }
         }
 
@@ -382,6 +427,8 @@ namespace XSharp.Engine
             // Retire the old lines without advancing any gameplay callbacks.
             if (CurrentGame == OriginalGame.X1)
                 RetireX1Splitters(CameraParticipants());
+            else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+                RetireDistantImportedTriggers();
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
                 spawner.RestartScan(restored.Count == 0 ? null : entity => !restored.Contains(entity.GetType()));
         }
@@ -454,6 +501,9 @@ namespace XSharp.Engine.Entities
                 RestoreWalkingPresentation(slot);
             if (start.Game == OriginalGame.X1)
             {
+                // Preserve the X1/01 adjustment across ordinary visits. $1F2E
+                // belongs to a transient camera pointer cleared at $80:D57F.
+                WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
                 RestoreX1StandPresentation(slot);
@@ -468,8 +518,119 @@ namespace XSharp.Engine.Entities
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
                 byte phase = ram[0xC00];
                 RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
-                    ram[0xC02], ram[0xC2A], phase == 4));
+                    ram[0xC02], ram[0xC2A], phase == 4), MovieChargePalette(start.Game, ram));
+                if (X1BusterChargeState.PaletteLevel != 0)
+                    UpdateX1ChargeEffects();
             }
+            else
+            {
+                CancelBusterCharge();
+                if (start.PlayerInitialized)
+                {
+                    RestoreMovieCharge(start.Game, slot, MovieChargePalette(start.Game, ram));
+                    if (MovieIdleFrame(start.Game, slot) is { } frame)
+                    {
+                        if (Shooting)
+                        {
+                            Shooting = false;
+                            shotFrameCounter = 0;
+                            RefreshAnimation();
+                        }
+                        if (CurrentAnimationName == "Stand")
+                            CurrentAnimation.Start(frame);
+                    }
+                }
+            }
+        }
+
+        // The same image occurs at several different points in the blink.
+        // Resolve the live script cursor and countdown, not just the image ID.
+        internal static int? MovieIdleFrame(OriginalGame game, ReadOnlySpan<byte> slot)
+        {
+            if (slot[1] != 2 || slot[2] != 0 || slot[3] != 2)
+                return null;
+
+            int cursor = BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]);
+            // Only the first five X2 idle cells and all twelve X3 cells
+            // have matching cursor/image pairs in the paired captures.
+            int offset = game switch
+            {
+                OriginalGame.X2 when cursor < 0xA4E0 => cursor - 0xA4D1,
+                OriginalGame.X3 => cursor - 0xCEBD,
+                _ => -1
+            };
+            var cells = StandCells(StandScript.Idle);
+            if (offset < 0 || offset % 3 != 0 || offset / 3 >= cells.Length / 2)
+                return null;
+
+            int cell = offset / 3 * 2;
+            int remaining = slot[0x13];
+            if (remaining == 0 || remaining > cells[cell] || cells[cell + 1] != (slot[0x17] & 127))
+                return null;
+            int elapsed = cells[cell] - remaining;
+            for (int i = 0; i < cell; i += 2)
+                elapsed += cells[i];
+            return elapsed;
+        }
+
+        // +$82 is the next request. Recover the current program from the
+        // player's WRAM palette, including the frame of a weapon or tier change.
+        // Unknown signatures fall back to the ordinary selector pair.
+        internal static byte? MovieChargePalette(OriginalGame game, ReadOnlySpan<byte> ram)
+        {
+            if (ram.Length < 0x42C)
+                return null;
+            uint pair = BinaryPrimitives.ReadUInt32LittleEndian(ram[0x428..]);
+            return pair switch
+            {
+                0x7B6A7BD4 => 0, // $0136
+                0x7ED97F9C => game == OriginalGame.X3 ? (byte) 12 : (byte) 4, // $0138
+                0x3E9E4F5F when game == OriginalGame.X3 => 4, // $0144
+                0x53897BFA when game == OriginalGame.X3 => 8, // $013A
+                0x7A8A7B6F when game == OriginalGame.X1 => SnesChargePalette.Normal,
+                _ when game != OriginalGame.X1 && BinaryPrimitives.ReadUInt16LittleEndian(ram[0x420..]) == 0x35D0
+                    => SnesChargePalette.Normal,
+                _ => null
+            };
+        }
+
+        internal void RestoreMovieCharge(OriginalGame game, ReadOnlySpan<byte> slot, byte? appliedPalette = null)
+        {
+            // $0A0E is the player's mapped held input. A held Y at the
+            // boundary of the savestate must not become a second shot edge.
+            PushKeys((slot[0x37] & 0x40) != 0 ? Keys.SHOT : Keys.NONE);
+            if (!UsesNativeCharge)
+            {
+                // Without arms the X2 base profile uses the elapsed-time controller.
+                if (game == OriginalGame.X2 && Engine.PlayerBuster is MegaManX2BusterProfile &&
+                    Engine.SelectedSpecialWeapon == null && slot[0x58] is 2 or 4 or 6)
+                {
+                    charging = true;
+                    chargingFrameCounter = chargingFrameCounter2 = slot[0x57];
+                }
+                return;
+            }
+            if (NativeChargeGame != game || Engine.NativeHyperChargeSelected)
+                return;
+
+            // Charge, palette and stock are independent. In particular a
+            // second shot can still be stored when the charge phase is zero.
+            bool stock = HasNativeArmUpgrade && (Engine.SelectedSpecialWeapon == null || slot[0x58] is 8 or 10);
+            bool saber = game == OriginalGame.X3 && Engine.PlayerHasZSaber &&
+                Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
+            if (slot[0x58] == 12 && !saber)
+                return;
+            try
+            {
+                RestoreNativeBusterCharge(new(slot[0x57], slot[0x58], slot[0x5B], slot[0x5A], slot[0x82],
+                    stock ? slot[0x8E] : (byte)0, stock ? slot[0x8F] : (byte)0, saber ? slot[0xB7] : (byte)0),
+                    appliedPalette);
+            }
+            catch (ArgumentException error)
+            {
+                throw new InvalidDataException("Invalid charge state in the movie's player slot.", error);
+            }
+            UpdateNativeChargeEffects();
         }
     }
 }

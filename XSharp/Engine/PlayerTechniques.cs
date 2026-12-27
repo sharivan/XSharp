@@ -21,7 +21,16 @@ public abstract partial class BaseEngine
     public bool PlayerHasZSaber
     {
         get => GameManager?.Context.ZSaber == true;
-        set { if (GameManager != null) { if (!value) Player?.OnArmorEquipmentChanging(); GameManager.Context.ZSaber = value; } }
+        set
+        {
+            // Snapshot restore applies the inventory and buster before the console
+            // refreshes its stored value. Only an actual removal cancels a charge.
+            if (GameManager?.Context is not { } session || session.ZSaber == value)
+                return;
+            if (!value)
+                Player?.OnArmorEquipmentChanging();
+            session.ZSaber = value;
+        }
     }
     internal bool SaberPrepared => GetSpriteSheetByName(SaberPlayerSheet) != null;
     internal bool SaberWeaponsActive => Entities.OfType<X3SaberWeapon>().Any(weapon => !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning));

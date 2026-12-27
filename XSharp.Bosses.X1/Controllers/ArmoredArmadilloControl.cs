@@ -49,7 +49,9 @@ internal interface IArmadilloFrame
 {
     byte Draw();
     ArmoredArmadilloContacts Move(in ArmoredArmadilloResult step);
+    void ImpactCue();
     void Impact(int dx, int dy);
+    void Shake(bool vertical, byte ticks);
     ArmoredArmadilloInput CheckWeapons(in ArmoredArmadilloInput input, in ArmoredArmadilloResult step);
 }
 
@@ -351,9 +353,12 @@ public sealed class ArmoredArmadilloControl
                 Move(ref output, horizontalOnly: true);
                 if ((input.Move(output) & ArmoredArmadilloContacts.Wall) != 0)
                 {
+                    // $83:B4C4 consumes the burst draws before $83:B4CD can skip the shake.
+                    input.Frame?.ImpactCue();
                     input.Frame?.Impact(Facing * 16, 0);
                     if (Uncurl(input, -System.Math.Sign(VelocityX), ref output))
                         return;
+                    input.Frame?.Shake(vertical: false, ticks: 8);
                     VelocityY = 3 * 0x169;
                     VelocityX = VelocityX > 0 ? -VelocityY : VelocityY;
                     State = StateId.Ricochet;
@@ -366,18 +371,24 @@ public sealed class ArmoredArmadilloControl
                 bool floor = (ricochet & ArmoredArmadilloContacts.Floor) != 0;
                 if (floor && Uncurl(input, Facing, ref output))
                 {
+                    // $83:B53A..B541 queues the cue after the floor burst only when opening.
                     input.Frame?.Impact(0, 16);
+                    input.Frame?.ImpactCue();
                     return;
                 }
                 if (floor || (ricochet & ArmoredArmadilloContacts.Ceiling) != 0)
                 {
+                    input.Frame?.ImpactCue();
                     input.Frame?.Impact(0, floor ? 16 : -16);
                     VelocityY = -VelocityY;
+                    input.Frame?.Shake(vertical: true, ticks: 8);
                 }
                 else if ((ricochet & ArmoredArmadilloContacts.Wall) != 0)
                 {
+                    input.Frame?.ImpactCue();
                     input.Frame?.Impact(Facing * 16, 0);
                     VelocityX = -VelocityX;
+                    input.Frame?.Shake(vertical: false, ticks: 8);
                 }
                 break;
             case StateId.Open:

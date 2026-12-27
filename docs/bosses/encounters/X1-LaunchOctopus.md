@@ -5,6 +5,28 @@ X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbe
 The running adapter uses the shared boss door and defeat services. The checklist
 records investigation targets and does not certify whole-scene parity.
 
+## Capture position
+
+The hold writes only the two integer words. Keeping the player's low bytes
+on each placement also preserves them on the last drain and release.
+
+```asm
+81:C7AB  REP #$20       ; Select a 16-bit accumulator
+81:C7AD  LDA $05        ; Boss X, integer part
+81:C7AF  STA $0BAD      ; Keep the player's fraction at $0BAC
+81:C7B2  LDA $08        ; Boss Y, integer part
+81:C7B4  CLC
+81:C7B5  ADC #$0020     ; Anchor 32 pixels below the boss
+81:C7B8  STA $0BB0      ; Keep $0BAF
+```
+
+The CPU fixture in research snapshot `3710007c` initializes both origins
+at (128,112) with player fractions (17,233). The integer writes yield
+(32785,37097) in 1/256 units. `PlayerCaptureTests` exercises the controller
+and player through 481 visits and the lethal branch. `OctopusSmoke` checks the
+moving anchor, release and restore in stages 1 and 11. Other owners retain
+their existing placement rules.
+
 ## Admission, camera and room exit
 
 - The Sandbox X1 packages contain two type 3 `07/00` bodies. Both are `original_object` entries, 192 pixels right of their room's left edge.

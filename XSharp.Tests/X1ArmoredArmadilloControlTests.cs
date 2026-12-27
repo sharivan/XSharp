@@ -30,10 +30,10 @@ public class X1ArmoredArmadilloControlTests
         return boss;
     }
 
-    private static void StartRoll(ArmoredArmadilloControl boss)
+    private static void StartRoll(ArmoredArmadilloControl boss, ArmoredArmadilloInput? room = null)
     {
-        Tick(boss, 1 + 42);
-        Tick(boss, 2, Floor);
+        Tick(boss, 1 + 42, room);
+        Tick(boss, 2, (room ?? Room) with { Contacts = Contacts.Floor });
         Assert.Equal(State.Roll, boss.State);
     }
 
@@ -121,6 +121,110 @@ public class X1ArmoredArmadilloControlTests
         boss.Step(Wall);
         Assert.Equal(0x100, boss.VelocityX);
         Assert.False(boss.RoundBounds);
+    }
+
+    // X1 USA $83:BB38. Model the slot budget only, using the engine RNG for the
+    // shared variant and two draws per admitted fragment. The optional fifth slot costs no draw.
+    private sealed class ImpactFrame(Contacts contact, ushort seed, int freeSlots) : IArmadilloFrame
+    {
+        private readonly XSharp.Engine.RNG rng = new(seed);
+        public int Draws, Decision = -1;
+        // C = cue $48, I = impact debris, D = decision, S = shake.
+        public string Order = "";
+        public (int X, int Y) Burst, ShakeTicks;
+
+        public Contacts Move(in ArmoredArmadilloResult step) => contact;
+        public ArmoredArmadilloInput CheckWeapons(in ArmoredArmadilloInput input, in ArmoredArmadilloResult step) => input;
+        public void ImpactCue() => Order += "C";
+
+        public void Impact(int dx, int dy)
+        {
+            Order += "I";
+            Burst = (dx, dy);
+            for (int i = 0; i < 1 + 2 * System.Math.Min(4, freeSlots); i++)
+            {
+                rng.NextValue();
+                Draws++;
+            }
+        }
+
+        public byte Draw()
+        {
+            Order += "D";
+            Draws++;
+            byte value = (byte)rng.NextValue();
+            Decision = value & 15;
+            return value;
+        }
+
+        public void Shake(bool vertical, byte ticks)
+        {
+            Order += "S";
+            ShakeTicks = vertical ? (0, ticks) : (ticks, 0);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 5, 10, 0, State.Open)]
+    [InlineData(9, 5, 10, 9, State.Ricochet)]
+    [InlineData(0x123, 0, 2, 15, State.Ricochet)]
+    [InlineData(0x123, 1, 4, 11, State.Ricochet)]
+    [InlineData(0x123, 4, 10, 4, State.Open)]
+    [InlineData(0x123, 5, 10, 4, State.Open)]
+    public void RollWallDrawsAfterDebrisAndShakesOnlyOnRicochet(ushort seed, int slots, int draws, int nibble, State state)
+    {
+        var boss = Battle();
+        StartRoll(boss, Room with { PlayerX = 44 });
+        var frame = new ImpactFrame(Contacts.Wall, seed, slots);
+        var step = boss.Step(Room with { Frame = frame });
+        Assert.Equal((-1536, 0, true, true), (step.MoveX, step.MoveY, step.ProbeTerrain, step.UsedDecisionRoll));
+        Assert.Equal((-16, 0), frame.Burst);
+        Assert.Equal((draws, nibble), (frame.Draws, frame.Decision));
+        bool open = state == State.Open;
+        Assert.Equal(open ? "CID" : "CIDS", frame.Order);
+        Assert.Equal(open ? (0, 0) : (8, 0), frame.ShakeTicks);
+        Assert.Equal((state, !open, true, open ? 10 : 0), (boss.State, boss.Ball, boss.RoundBounds, boss.Selector));
+        Assert.Equal(open ? (256, 1286) : (1083, 1083), (boss.VelocityX, boss.VelocityY));
+        var next = boss.Step(Room);
+        Assert.Equal(open ? (256, 1222) : (1083, 1083), (next.MoveX, next.MoveY));
+        Assert.Equal(!open, boss.RoundBounds);
+    }
+
+    [Theory]
+    [InlineData(0x100, 3, State.Open)]
+    [InlineData(0x123, 6, State.Ricochet)]
+    public void RicochetPrefersVerticalContactsAndDecidesBeforeFloorDebris(ushort seed, int first, State expected)
+    {
+        var boss = Battle();
+        StartRoll(boss, Room with { PlayerX = 44 });
+        boss.Step(Wall with { DecisionRoll = 9 });
+
+        var ceiling = new ImpactFrame(Contacts.Ceiling | Contacts.Wall, 9, 5);
+        var step = boss.Step(Room with { Frame = ceiling });
+        Assert.Equal((1083, 1083, false), (step.MoveX, step.MoveY, step.UsedDecisionRoll));
+        Assert.Equal((1083, -1083), (boss.VelocityX, boss.VelocityY));
+        Assert.Equal(("CIS", 9, (0, -16), (0, 8)), (ceiling.Order, ceiling.Draws, ceiling.Burst, ceiling.ShakeTicks));
+
+        var wall = new ImpactFrame(Contacts.Wall, 9, 1);
+        step = boss.Step(Room with { Frame = wall });
+        Assert.Equal((1083, -1083, false), (step.MoveX, step.MoveY, step.UsedDecisionRoll));
+        Assert.Equal((-1083, -1083), (boss.VelocityX, boss.VelocityY));
+        Assert.Equal(("CIS", 3, (16, 0), (8, 0)), (wall.Order, wall.Draws, wall.Burst, wall.ShakeTicks));
+
+        var floor = new ImpactFrame(Contacts.Floor | Contacts.Wall, seed, 5);
+        step = boss.Step(Room with { Frame = floor });
+        Assert.Equal((-1083, -1083, true), (step.MoveX, step.MoveY, step.UsedDecisionRoll));
+        Assert.Equal((10, first, (0, 16)), (floor.Draws, floor.Decision, floor.Burst));
+        bool open = expected == State.Open;
+        Assert.Equal(open ? "DIC" : "DCIS", floor.Order);
+        Assert.Equal(open ? (0, 0) : (0, 8), floor.ShakeTicks);
+        Assert.Equal(expected, boss.State);
+        Assert.Equal(open ? (-256, 1286) : (-1083, 1083), (boss.VelocityX, boss.VelocityY));
+        if (!open) return;
+
+        var landing = boss.Step(Room with { Contacts = Contacts.Wall | Contacts.Floor });
+        Assert.Equal((-256, 1222), (landing.MoveX, landing.MoveY));
+        Assert.Equal((State.Land, 11, 256, 1222), (boss.State, boss.Selector, boss.VelocityX, boss.VelocityY));
     }
 
     [Theory]

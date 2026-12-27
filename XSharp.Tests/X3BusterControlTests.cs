@@ -17,6 +17,28 @@ public sealed class X3BusterControlTests
     }
 
     [Fact]
+    public void ChargedReservationAndRetirementAreHiddenWithoutLosingTheFinalFlightPattern()
+    {
+        var shot = new X3BusterControl();
+        shot.Initialize(3, true, (128, 96));
+        Assert.True(shot.Alive);
+        Assert.False(shot.DrawRequested);
+        Assert.Equal(0, shot.OriginalState.AnimationScript);
+        for (int i = 0; i < 6; i++)
+        {
+            shot.Step((128, 96), 34, 0, 0);
+            Assert.True(shot.DrawRequested);
+        }
+        shot.Step((128, 96), 34, 512, 0);
+        Assert.True(shot.Alive);
+        Assert.False(shot.DrawRequested);
+        Assert.False(shot.CanDamage);
+        Assert.True(shot.OriginalState is { Routine: 8, State: 4, AnimationScript: > 0 });
+        shot.Step((128, 96), 34, 512, 0);
+        Assert.False(shot.Alive);
+    }
+
+    [Fact]
     public void IndependentCaptureRetainsItsRevisionAndTraceFingerprint()
     {
         string root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor");

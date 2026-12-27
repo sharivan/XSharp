@@ -25,6 +25,7 @@ public sealed class WireSpongeSplit
     public int AnimationAge { get; private set; }
     public int Pose => Clock.Pose(Animation, AnimationAge);
     public bool Exploding => phase == Phase.Explosion;
+    internal bool Opening => phase == Phase.Start;
     public byte Cue => 0;
 
     public bool SpawnDebris { get; private set; }
@@ -79,8 +80,10 @@ public sealed class WireSpongeSplit
                 return false;
 
             case Phase.Release:
+                // $04:A78D sees the phase written by the last hold visit.
+                // $04:A79A branches to $A7A1 on this same dispatch.
                 phase = Phase.Fall;
-                return false;
+                goto case Phase.Fall;
 
             case Phase.Fall:
                 upward = unchecked((short)(upward - 0x40));

@@ -9,7 +9,7 @@
     "docs/parity/native-code/x3/x3-shared-0088a2.md",
     "docs/parity/native-code/x3/x3-service-7e2043.md",
     "XSharp/Engine/Demos/X3StageOpening.cs",
-    "XSharp/Engine/Demos/X3MovieClock.cs"
+    "XSharp/Engine/Demos/PairedMovieClock.cs"
   ],
   "blocks": [
     {
@@ -275,7 +275,7 @@
   ],
   "gaps": [
     "Regression. Execute the real boot copy, input reader and alternate IRQ through the restore preceding RTI. Exercise all request combinations, both parity paths including wrap from $FF, stale $A2 and distinct values for every scroll byte. Check every channel write, request clear order, restored context and timer pair.",
-    "X3MovieClock and X3StageOpening count admitted inputs and transition work. A wait on $1FDD requires an odd IRQ or explicit software clear. An even IRQ raises the scheduler-ready byte while leaving both transfers pending. No fixed equivalence to one imported input is established.",
+    "PairedMovieClock and X3StageOpening count admitted inputs and transition work. A wait on $1FDD requires an odd IRQ or explicit software clear. An even IRQ raises the scheduler-ready byte while leaving both transfers pending. No fixed equivalence to one imported input is established.",
     "The probes do not emulate DMA, display blanking windows, interrupt preemption or the RTI frame. Capture those separately to test timing and actual pixels."
   ]
 }

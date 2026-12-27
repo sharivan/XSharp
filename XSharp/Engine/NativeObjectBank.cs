@@ -40,6 +40,10 @@ public abstract partial class BaseEngine
     // Trim transparent margins without shifting the original scroll origin.
     public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
         ushort[][] pages, int anchorX, int anchorY)
+        => PrecacheBackgroundPages(sheet, data, firstTile, tileCount, pages, anchorX, anchorY, false);
+
+    public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
+        ushort[][] pages, int anchorX, int anchorY, bool indexed)
     {
         if (GetSpriteSheetByName(sheet) != null) return;
         using var reader = new BinaryReader(new MemoryStream(data, false));
@@ -48,14 +52,31 @@ public abstract partial class BaseEngine
         var frames = new NativeObjectArt.Frame[pages.Length];
         for (int i = 0; i < pages.Length; i++)
             frames[i] = NativeObjectArt.ReadBackgroundPage(pages[i], colors, tiles, firstTile, anchorX, anchorY);
-        UploadObjectGroup(CreateSpriteSheet(sheet, true, true), new("Original", frames));
+        var target = CreateSpriteSheet(sheet, true, true);
+        if (indexed) target.CurrentPalette = PrecacheObjectPalette(sheet, colors);
+        UploadObjectGroup(target, new("Original", frames));
+    }
+
+    private Graphics.Palette PrecacheObjectPalette(string name, int[] palette)
+    {
+        var colors = Array.ConvertAll(palette, color => XSharp.Graphics.Color.FromBgra(unchecked((uint)color)));
+        colors[0] = new XSharp.Graphics.Color(colors[0].R, colors[0].G, colors[0].B, (byte)0);
+        return PrecachePalette(name, colors, raiseExceptionIfNameAlreadyExists: false);
     }
 
     // Contiguous OBJ transfers followed by one shared assembly directory.
     // The caller owns the animation data following the last assembly.
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
         int dynamicTileCount = 0, int maxHeight = 64)
+        => PrecacheObjectBank(path, sheetNames, tileCount, poseCount, scriptLength, dynamicTileCount, maxHeight, 0);
+
+    /// <summary>Keep the first sheets indexed when their palettes change during play.
+    /// Other sheets (for example independent projectiles) keep their original RGB pixels.</summary>
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount, int maxHeight, int indexedSheetCount)
     {
+        if ((uint)indexedSheetCount > sheetNames.Length)
+            throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
         using var stream = OpenAssetForPrecache(path);
         using var reader = new BinaryReader(stream);
         var palettes = new int[sheetNames.Length][];
@@ -73,8 +94,11 @@ public abstract partial class BaseEngine
                 : ReadDynamicGroup(poses, poseCount, dynamicTileCount, tiles, palettes[i]);
             if (directory.Length - directory.Position != scriptLength)
                 throw new InvalidDataException($"Unexpected animation bank size in {path}.");
-            if (GetSpriteSheetByName(sheetNames[i]) == null)
-                UploadObjectGroup(CreateSpriteSheet(sheetNames[i], true, true), group);
+            if (GetSpriteSheetByName(sheetNames[i]) != null) continue;
+            var sheet = CreateSpriteSheet(sheetNames[i], true, true);
+            if (i < indexedSheetCount)
+                sheet.CurrentPalette = PrecacheObjectPalette(sheetNames[i], palettes[i]);
+            UploadObjectGroup(sheet, group);
         }
         return poses.ReadBytes(scriptLength);
     }

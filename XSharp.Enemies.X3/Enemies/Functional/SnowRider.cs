@@ -11,7 +11,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 event 23, mounted branch of $07:DE81. The rider moves at a fixed
-/// height until both terrain probes miss, stops, then accelerates away.</summary>
+/// height until it hits an obstacle or runs out of floor, stops, then accelerates away.</summary>
 public sealed class SnowRider : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(SnowRider),
@@ -128,7 +128,9 @@ public sealed class SnowRider : ContentEnemy
         switch (phase)
         {
             case Phase.Ride:
-                if (!Supported(10) && !Supported(18))
+                // $07:DFE3 stops on a blocked upper cell without reading
+                // the floor. $07:DFEA continues only if that floor exists.
+                if (TerrainAt(10) || !TerrainAt(18))
                 {
                     phase = Phase.Stop;
                     turnDelay = 128;
@@ -154,7 +156,7 @@ public sealed class SnowRider : ContentEnemy
         CurrentAnimation.CurrentFrame = (age >> 1) & 1;
     }
 
-    private bool Supported(int down)
+    private bool TerrainAt(int down)
     {
         int ahead = Direction == Direction.RIGHT ? 16 : -32;
         var map = Engine.World.ForegroundLayout.GetMapFrom(Origin + (ahead, down) + Consts.WORLD_OFFSET);

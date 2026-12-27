@@ -28,7 +28,10 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public bool ControlsBackground => Alive && !MarkedToRemove;
-    public bool BackgroundVisible => !Invincible || (Engine.FrameCounter & 1) == 0;
+    // $13:CCE3 toggles BG2 on each visit until +$34 = 1 at $13:CD13.
+    protected override X3DefeatSchedule X3Defeat => new(1 + 30 + 1);
+    public bool BackgroundVisible => Control.Phase == PressPhase.Defeated ? X3DefeatBackgroundVisible :
+        !Invincible || (Engine.FrameCounter & 1) == 0;
     public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Room + (-1792, -256 - Control.Offset);
@@ -96,6 +99,9 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     protected override void OnThink()
     {
         bool dying = Exploding;
+        // $13:CCC5 runs map program $0D on the first defeat visit,
+        // before $13:CCE6 toggles BG2. The lethal scan keeps the old floor.
+        if (dying && ExplodingFrameCounter == 0) Convey(false);
         base.OnThink();
         if (dying)
         {
@@ -218,11 +224,11 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     protected override void OnDying()
     {
         Engine.Player?.ReleaseCapture(this, Vector.NULL_VECTOR);
-        Convey(false);
         if (NozzleOpen) SetNozzle(false);
         if (TetherOpen) SetTether(false);
         Control.Defeat();
         HitResponse = HitResponse.IGNORE;
+        BeginDefeatMusicFade(1); // $13:C83E precedes the worker's F6/03.
         base.OnDying();
     }
 }

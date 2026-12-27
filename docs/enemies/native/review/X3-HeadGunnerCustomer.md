@@ -6,6 +6,9 @@ USA revision (SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`) shares
 damage at `$07:C480`. Both use the horizontal fire path at `$07:C64B`.
 The custom placement always sets +38. Before Blast Hornet the standard
 placement sets the same flag and shares the reinforced attack cycle.
+Both reinforced paths load the [same red palette](X3-HeadGunner.md#placement-reinforcement-and-colors)
+for the body, shots and debris. All nine fixed `$80` placements are in
+Doppler I and ignore the Maverick-stage override.
 
 After the second pose the custom controller enters the volley at `$07:C606`.
 The first expiration follows 144 eligible updates, then the counter reloads

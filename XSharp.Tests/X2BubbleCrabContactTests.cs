@@ -90,6 +90,16 @@ public sealed class X2BubbleCrabContactTests
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", rom.Sha1);
+        // $07:C2F9 increments +$38 only on a successful $08:D752 result.
+        Assert.Equal(0x08D752, rom.Number(0x07C2FA, 3));
+        Assert.Equal(0x02F0, rom.Number(0x07C2FD, 2)); // BEQ past INC $38
+        Assert.Equal(0x38E6, rom.Number(0x07C2FF, 2));
+        Assert.Equal(0x3864, rom.Number(0x07C684, 2)); // STZ $38 on guard entry
+        Assert.Equal(0x38A5, rom.Number(0x07C69A, 2));
+        Assert.Equal(0x0AF0, rom.Number(0x07C69C, 2)); // BEQ to the jump countdown
+        Assert.Equal(0x11D0, rom.Number(0x08D764, 2)); // Player gates divert to vehicle.
+        Assert.Equal(0x0CD0, rom.Number(0x08D769, 2));
+        Assert.Equal(0x00A9, rom.Number(0x08D797, 2)); // Rejection returns zero.
         foreach (int row in new[] { 3, 5, 8, 11 })
         {
             int table = 0x06F3A4 + rom.Number(0x06F3A4 + 2 * row, 2);

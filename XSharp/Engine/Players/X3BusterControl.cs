@@ -26,6 +26,10 @@ public sealed class X3BusterControl
         get; private set;
     }
     public bool CanDamage => Alive && canDamage;
+    // An out-of-range shot keeps its last flight script while its slot
+    // awaits disposal. Impact and deflection scripts have their own last cell.
+    public bool DrawRequested => Alive && animationInitialized &&
+        !(routine == 8 && state == 4 && animationSelector < 2);
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), FixedSingle.FromRawValue(-vy << 8));
     private byte Sheet => id is 0 or 6 ? (byte) 8 : id == 1 ? (byte) 14 : (byte) 158;
@@ -107,7 +111,9 @@ public sealed class X3BusterControl
         routine = lethal ? (byte) 6 : (byte) 8;
         if (!lethal)
             state = substate = 0;
-        canDamage = false;
+        // X3 $04:CF5C leaves shot +$30 clear on a kill. The next receiver
+        // in the same collision pass can still accept the shot at $04:CB90.
+        canDamage = lethal;
         impact = contact;
     }
 

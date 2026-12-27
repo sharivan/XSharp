@@ -22,6 +22,7 @@ public sealed class X2BusterControl
         get; private set;
     }
     public bool CanDamage => Alive && canDamage;
+    public bool DrawRequested { get; private set; }
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
         (id is 0 or 6) && !canDamage && routine == 2 ? ImpactPoint.Y : 0);
@@ -45,6 +46,8 @@ public sealed class X2BusterControl
         routine = 2;
         state = substate = 0;
         Alive = true;
+        // $01:86A8 and $01:8AFD return before the first draw submission.
+        DrawRequested = id is 0 or 6;
         canDamage = id != 3;
         vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
         initializedAnimation = id != 3;
@@ -56,14 +59,23 @@ public sealed class X2BusterControl
         int dx = BusterAnimationData.GunOffsets[poseIndex], dy = BusterAnimationData.GunOffsets[poseIndex + 1];
         return new(player.X.Floor() + (facingRight ? dx : -dx), player.Y.Floor() + dy);
     }
-    public Box Hitbox
+    // The firing script still owns the image and the contact box on the
+    // marker visit. The next dispatch installs the flight script.
+    public bool Preparing => id is 1 or 3 && routine == 2 && (state == 0 || state == 2 && substate == 0);
+
+    public Box Hitbox => right ? RightFacingHitbox : RightFacingHitbox.Mirror(Vector.NULL_VECTOR);
+
+    // Entity.Hitbox mirrors this local box together with the sprite.
+    public Box RightFacingHitbox
     {
         get
         {
             int dx = 0, dy = 0, halfX = 4, halfY = 4;
             if (id == 1)
             {
-                int index = state == 0 ? animation.Flags & 127 : 16;
+                // $01:865D publishes the preparation descriptor before switching
+                // state. Receivers later in the same sweep still see $06:B5EA.
+                int index = Preparing ? animation.Flags & 127 : 16;
                 var data = BusterAnimationData.SemiHitboxes;
                 dx = (sbyte) data[index];
                 dy = (sbyte) data[index + 1];
@@ -79,7 +91,7 @@ public sealed class X2BusterControl
                 halfX = data[index + 2];
                 halfY = data[index + 3];
             }
-            return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
+            return new Box((-dx, dy), (-halfX, -halfY), (halfX, halfY));
         }
     }
     /// <summary>$08:D865 uses inclusive integer hitbox edges after applying native offsets.</summary>
@@ -132,10 +144,13 @@ public sealed class X2BusterControl
         ImpactPoint = contact;
         return true;
     }
-    public void Step(Vector player, int cameraX, int cameraY)
+    public void Step(Vector player, int cameraX, int cameraY) => Step(player, cameraX, cameraY, null);
+
+    public void Step(Vector player, int cameraX, int cameraY, int? muzzleOffsetX)
     {
         if (!Alive)
             return;
+        DrawRequested = true;
         if (id is 0 or 6)
         {
             if (routine is 6 or 8)
@@ -206,7 +221,7 @@ public sealed class X2BusterControl
                 animation.Advance();
             }
             else
-                Alive = false;
+                DrawRequested = Alive = false;
             return;
         }
         if (state == 0)
@@ -224,27 +239,32 @@ public sealed class X2BusterControl
                 substate = 0;
             }
             animation.Advance();
-            var origin = GunOrigin(player, pose, right);
-            x = (origin.X.Floor() << 8) | (x & 255);
+            int gunX = muzzleOffsetX is int dx ? player.X.Floor() + dx : GunOrigin(player, pose, right).X.Floor();
+            x = (gunX << 8) | (x & 255);
             // $01:86E3 calls $88ED for ID 01. ID 03 instead jumps from
             // $8B42 to $8C07, which writes +05 only. Both keep launch Y.
         }
         else
         {
-            if (substate == 0)
+            bool enteringFlight = substate == 0;
+            if (enteringFlight)
             {
                 substate = 1;
                 canDamage = true;
                 vx = (short) ((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
                 animation.Set(id == 1 ? (byte) 14 : (byte) 158, 1);
-                if (id == 3)
-                    return;
             }
-            Move(vx);
-            animation.Advance();
+            // $01:8B09 skips motion on the first full-charge flight visit.
+            // The common camera check below still runs on that visit.
+            if (!enteringFlight || id != 3)
+            {
+                Move(vx);
+                animation.Advance();
+            }
         }
         if (!InBounds(cameraX, cameraY))
         {
+            DrawRequested = false;
             routine = 8;
             state = 4;
             canDamage = false;

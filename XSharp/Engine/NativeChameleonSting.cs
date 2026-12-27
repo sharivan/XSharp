@@ -1,9 +1,12 @@
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
+using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Engine;
 
@@ -32,7 +35,7 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    internal bool SpawnSting(Player owner, Vector origin, Direction direction, bool charged, int fragment)
+    internal bool SpawnSting(Player owner, Vector origin, Direction direction, bool charged, int fragment, ushort parentSlot = 0)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1228, 64, 8) : null;
         if (Entities.Count >= Consts.MAX_ENTITIES || pool?.Pool.HasFree == false) return false;
@@ -45,6 +48,7 @@ public abstract partial class BaseEngine
         {
             if (!pool.TryReserveUntilDeath(shot, out var slot)) { shot.Kill(); return false; }
             shot.NativeSlot = slot;
+            shot.ParentSlotAddress = parentSlot;
         }
         shot.Spawn();
         return true;
@@ -52,8 +56,27 @@ public abstract partial class BaseEngine
 
     internal void PrecacheChameleonStingArt()
     {
-        CapsuleAtlasPresentation.Precache(this, "ChameleonStingX1", ChameleonStingSheet, 15, 13, game: "X1", category: "Weapons");
         const string atlas = "Weapons/X1/ChameleonStingX1.json";
+        if (GetSpriteSheetByName(ChameleonStingSheet) == null)
+        {
+            using var source = OpenAssetForPrecache(atlas);
+            using var json = JsonDocument.Parse(source);
+            var metadata = json.RootElement;
+            const string art = "Sprites.X.Weapons.png";
+            if (metadata.GetProperty("Schema").GetInt32() != 2 || metadata.GetProperty("Game").GetString() != "X1" ||
+                metadata.GetProperty("SpriteAssembly").GetInt32() != 15 ||
+                metadata.GetProperty("Source").GetProperty("Art").GetString() != art ||
+                metadata.GetProperty("Palette").GetArrayLength() != 16)
+                throw new InvalidDataException("Invalid X1 Chameleon Sting palette metadata.");
+            var colors = metadata.GetProperty("Palette").EnumerateArray()
+                .Select(c => new Color(c[0].GetInt32(), c[1].GetInt32(), c[2].GetInt32(), c[3].GetInt32())).ToArray();
+            colors[0] = Color.Transparent;
+            var sheet = CreateSpriteSheet(ChameleonStingSheet, true, true);
+            sheet.CurrentPalette = PrecachePalette(ChameleonStingSheet, colors);
+            sheet.CurrentTexture = CreateImageTextureFromEmbeddedResource(art);
+            try { X1ChameleonStingPresentation.Bind(sheet); }
+            finally { sheet.ReleaseCurrentTexture(); }
+        }
         PrecacheNativeWeaponPlayerPalette(atlas, "X1 Chameleon Sting Player");
         for (int i = 0; i < 8; i++)
             PrecacheNativeWeaponPlayerPalette(atlas, ChameleonStingSheet + i, "Cloak" + i);

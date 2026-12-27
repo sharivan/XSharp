@@ -2,9 +2,11 @@ using System;
 using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -23,6 +25,23 @@ public abstract partial class BaseEngine
     }
     internal void DebitStrikeChain(int raw) => TrySetWeaponEnergy(StrikeChainWeaponId,
         System.Math.Max(0, GetWeaponEnergy(StrikeChainWeaponId) - GetNativeWeaponEnergyCost(OriginalGame.X2, raw)));
+    internal void DropStrikeChainItem(Vector origin)
+    {
+        // $08:DFF5 row 7 at $06:B0CE draws once before $00:DA7D.
+        // ID/parameter 02/02 and 01/01 are the small health and ammo items.
+        bool health = (RNG.NextValue() & 255) < 128;
+        if (Entities.Count >= Consts.MAX_ENTITIES) return;
+        var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1518, 0x30, 16) : null;
+        if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return;
+        var position = origin.RoundToFloor();
+        Item item = health ? DropSmallHealthRecover(position, Consts.ITEM_DURATION_FRAMES)
+            : DropSmallAmmoRecover(position, Consts.ITEM_DURATION_FRAMES);
+        if (slots == null) return;
+        if (slots.TryReserveUntilDeath(item, out var slot))
+            item.Origin = slot.ApplyFractions(position);
+        else
+            item.Kill();
+    }
     internal void PrecacheStrikeChainArt()
     {
         CapsuleAtlasPresentation.Precache(this, "StrikeChainX2", StrikeChainSheet, 0x47, 24, game: "X2", category: "Weapons");

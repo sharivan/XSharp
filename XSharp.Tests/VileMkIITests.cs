@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using XSharp.Bosses.X3;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
 using Xunit;
@@ -56,6 +59,56 @@ public sealed class VileMkIITests
     }
 
     [Theory]
+    [InlineData(248, 248, 0, 65)]
+    [InlineData(128, 128, 0, 185)]
+    [InlineData(0, 0, 0, 313)]
+    [InlineData(248, 128, 0, 185)]
+    [InlineData(0, 248, 0, 313)]
+    [InlineData(248, 248, 3, 62)]
+    [InlineData(248, 248, 4, 69)]
+    public void WreckWaitsForBothPaletteRangesAndTransfersOnTheNextVisit(int stage, int actor, int phase, int transfer)
+    {
+        var c = Start();
+        int Distance(int min) => StagePaletteFlash.Distance([new Color(248, 248, min, 255)]);
+        c.BreakArmor(Read, Distance(stage), Distance(actor));
+        for (int visit = 1; visit <= transfer; visit++)
+        {
+            c.Advance(default, () => 0, Read, taskClock: unchecked((byte)(visit + phase)), logicClock: 7);
+            Assert.Equal(visit == transfer ? VilePhase.Change : VilePhase.Wreck, c.Phase);
+            if (visit <= 60) Assert.Equal(0, c.WhiteSteps);
+            if (visit == transfer - 1)
+                Assert.Equal(31 - (System.Math.Min(stage, actor) >> 3), c.WhiteSteps);
+        }
+    }
+
+    [Fact]
+    public void StageFlashSaturatesComponentsIndividuallyAndKeepsTheTransparentKey()
+    {
+        Color[] colors = [new(0, 128, 248, 255), new(80, 120, 232, 0)];
+        StagePaletteFlash.Apply(colors, 3);
+        Assert.Equal(new Color(24, 152, 248, 255), colors[0]);
+        Assert.Equal(new Color(80, 120, 232, 0), colors[1]);
+        StagePaletteFlash.Apply(colors, 28);
+        Assert.Equal(new Color(248, 248, 248, 255), colors[0]);
+    }
+
+    [Fact]
+    public void ShieldUsesTheLogicClockAndClearsTheHighlightOnPulse()
+    {
+        var c = Start();
+        for (int i = 0; i < 30; i++) c.Advance(default, () => 3, Read);
+        int wait = c.Timer;
+        Assert.Equal(VilePhase.Shield, c.Phase);
+        for (int remaining = wait; remaining > 0; remaining--)
+        {
+            byte clock = (byte)(remaining + 1);
+            c.Advance(default, () => 0, Read, taskClock: 0, logicClock: clock);
+            Assert.Equal(remaining > 1 && (clock & 2) != 0, c.ShieldLit);
+        }
+        Assert.Equal(VilePhase.Pulse, c.Phase);
+    }
+
+    [Theory]
     [InlineData(0, VilePhase.Bombs, 3, 120)]
     [InlineData(1, VilePhase.Ram, 0, 48)]
     [InlineData(2, VilePhase.Ram, 0, 48)]
@@ -99,7 +152,11 @@ public sealed class VileMkIITests
         VileStep Tick() => c.Advance(new Vector(120, 175), () => roll, Read, snared: snared, canGrab: true);
         c.BreakArmor(Read);
         Assert.False(c.Fighting);
-        for (int i = 0; i < 256; i++) Tick();
+        // Both channels start with a zero component and the first
+        // eligible color comparison is on visit 64.
+        for (int i = 0; i < 312; i++) Tick();
+        Assert.Equal(VilePhase.Wreck, c.Phase);
+        Tick();
         Assert.True(c.Pilot);
         Assert.Equal(168, c.Y.Floor());
         for (int i = 0; i < 286; i++) Tick();
@@ -158,6 +215,35 @@ public sealed class VileMkIITests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(10)]
+    public void X3BossDefeatDopplerPilotAlwaysLandsAndWaitsForTheFarewell(int column)
+    {
+        var c = Start();
+        void Tick(bool speaking = false) => c.Advance((120, 175), () => 0, Read, speaking);
+        c.BreakArmor(Read, 0, 0);
+        for (int i = 0; i < 500 && (!c.Pilot || c.Y >= 150); i++) Tick();
+        Assert.True(c.Pilot);
+        Assert.True(c.Y < 150);
+        var x = c.X;
+        c.FinishPilot(column);
+        Assert.True(c.Destroyed);
+        Assert.False(c.Fighting);
+        Assert.Equal(Vector.NULL_VECTOR, c.Velocity);
+        for (int i = 0; i < 60 && c.Y < 168; i++) Tick();
+        Assert.Equal(new Vector(x, 168), new Vector(c.X, c.Y));
+        Assert.Equal(30, c.Timer);
+        for (int i = 0; i < 29; i++) Tick();
+        Assert.Equal(VilePhase.Retreat, c.Phase);
+        Tick();
+        Assert.Equal(VilePhase.Departure, c.Phase);
+        for (int i = 0; i < 8; i++) Tick(speaking: true);
+        Assert.Equal(VilePhase.Departure, c.Phase);
+        Tick();
+        Assert.Equal(VilePhase.Explosion, c.Phase);
+    }
+
+    [Theory]
     [InlineData(0, false)]
     [InlineData(9, false)]
     [InlineData(10, true)]
@@ -198,6 +284,8 @@ public sealed class VileMkIITests
         if (destroyed)
         {
             for (int i = 0; i < 30; i++) Tick();
+            Assert.Equal(VilePhase.Retreat, c.Phase);
+            Tick();
             Assert.Equal(VilePhase.Departure, c.Phase);
             c.Advance(new Vector(50, 175), () => 0, Read, speaking: true);
             Assert.Equal(VilePhase.Departure, c.Phase);
@@ -208,6 +296,33 @@ public sealed class VileMkIITests
         }
         for (int i = 0; i < 260 && c.Phase != VilePhase.Exit; i++) Tick();
         Assert.Equal(VilePhase.Exit, c.Phase);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void EscapeRequestsAllThreeBurstsBeforeBothColumnsEvenWhenSaturated(int freeSlots)
+    {
+        var order = new List<(string Kind, int X, int Y, int Value)>();
+        int spawned = 0;
+        VileMkIIControl.OpenFortressPassage((2048, 512),
+            cue => order.Add(("cue", 0, 0, cue)),
+            point =>
+            {
+                order.Add(("burst", point.X.Floor(), point.Y.Floor(), 0));
+                if (spawned < freeSlots) spawned++;
+            },
+            (point, map) => order.Add(("map", point.X.Floor(), point.Y.Floor(), map)));
+
+        Assert.Equal(freeSlots, spawned);
+        Assert.Equal(new (string, int, int, int)[]
+        {
+            ("cue", 0, 0, 0x23),
+            ("burst", 0x8F8, 0x230, 0), ("burst", 0x8F8, 0x240, 0), ("burst", 0x8F8, 0x250, 0),
+            ("map", 0x900, 0x240, 0x13C), ("map", 0x900, 0x230, 0x12C), ("map", 0x900, 0x220, 0x11C),
+            ("map", 0x8F0, 0x240, 0), ("map", 0x8F0, 0x230, 0), ("map", 0x8F0, 0x220, 0)
+        }, order);
     }
 
     private sealed class SourceFactAttribute : FactAttribute
@@ -223,6 +338,15 @@ public sealed class VileMkIITests
     public void DispatchAndReceiverMatchTheSuppliedGame()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        int index = 5;
+        VileMkIIControl.OpenFortressPassage((2048, 512), _ => { }, _ => { }, (point, map) =>
+        {
+            Assert.Equal(rom.Number(0x06EDC5 + 2 * index, 2), map);
+            Assert.Equal(rom.Number(0x06EDD1 + 2 * index, 2), point.X.Floor());
+            Assert.Equal(rom.Number(0x06EDDD + 2 * index, 2), point.Y.Floor());
+            index--;
+        });
+        Assert.Equal(-1, index);
         Assert.Equal(0x079474, rom.LogicEntry(0x49).Entry);
         Check(0x079474, 0x32C, "A25DCC6456CAC7AC2D931BBADFD7B83985E4AE23A000D3D2639B2EE3CF7FC0C4");
         Assert.True(rom.Read(VileMkIIControl.KangarooScript, Vehicle.Length).SequenceEqual(Vehicle));
@@ -242,6 +366,9 @@ public sealed class VileMkIITests
                 Assert.Equal(rom.Number(row + i), VileMkIIControl.Damage(receiver == 0x1C, i));
         }
         Assert.True(rom.Read(VileMkIIControl.ArmorScript, 0x2F8).SequenceEqual(Armor[..0x2F8]));
+        int farewell = 0x390000 + rom.Number(0x39C1BC + 2 * 0x1B, 2);
+        Assert.Equal(0x39D511, farewell);
+        Assert.Equal(rom.Read(farewell, 101), Armor[0x3EC..0x451]);
         Assert.True(rom.Read(VileMkIIControl.PilotScript, Pilot.Length).SequenceEqual(Pilot));
         void Check(int address, int length, string expected) =>
             Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(rom.Read(address, length))));

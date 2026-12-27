@@ -224,7 +224,7 @@ public sealed class X2GigaWindowControl
             case 16:
                 table[1] = table[4] = Left((byte) centerX, radius);
                 table[2] = table[5] = Right((byte) centerX, radius);
-                if (radius > (byte) centerX && (byte) centerX + radius > 255)
+                if (X2GigaCrushControl.ExpansionComplete(centerX, radius))
                 {
                     foreach (int i in new[] { 0, 1, 4, 5, 7, 8, 9, 10, 11, 12 })
                         registers[i] = savedRegisters[i];

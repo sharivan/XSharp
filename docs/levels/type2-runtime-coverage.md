@@ -1,9 +1,9 @@
 # Runtime coverage of native type 2 events
 
 This review follows the [USA dispatch inventory](native-event-handlers-source.json)
-through the XSharp exporter, packaged maps and engine. **38 of 60 placed
+through the XSharp exporter, packaged maps and engine. **43 of 60 placed
 IDs have a direct runtime route** when counted separately by game.
-They account for 1,560 of 1,619 type 2 records. Camera locks alone
+They account for 1,574 of 1,619 type 2 records. Camera locks alone
 contribute 882 rows and resource changes contribute another 476.
 
 ## Dispatch and scope
@@ -36,10 +36,10 @@ in different games separately.
 
 | Game | Placed | Direct | Shared | Partial | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 26 (417) | 16 (389) | 0 (0) | 0 (0) | 10 (28) |
-| X2 | 17 (529) | 12 (519) | 0 (0) | 0 (0) | 5 (10) |
+| X1 | 26 (417) | 19 (400) | 0 (0) | 0 (0) | 7 (17) |
+| X2 | 17 (529) | 14 (522) | 0 (0) | 0 (0) | 3 (7) |
 | X3 | 17 (673) | 10 (652) | 3 (11) | 2 (6) | 2 (4) |
-| Total | 60 (1619) | 38 (1560) | 3 (11) | 2 (6) | 17 (42) |
+| Total | 60 (1619) | 43 (1574) | 3 (11) | 2 (6) | 12 (28) |
 
 - **Direct** means that a source row produces a marker, a bound crossing
   or an explicit loader action with a corresponding runtime receiver.
@@ -62,8 +62,8 @@ common camera, checkpoint and resource splitters. For IDs `15` through
 nibbles choose the forward and backward changes respectively.
 
 Counting authored classes answers a different question. Across the same
-streams, distinct `trigger_`, `logic_` and `env_` names number 6, 5 and 7
-in X1, 4, 0 and 7 in X2, and 5, 3 and 8 in X3. The union has 32 names.
+streams, distinct `trigger_`, `logic_` and `env_` names number 6, 6 and 8
+in X1, 4, 0 and 7 in X2, and 5, 3 and 8 in X3. The union has 33 names.
 This includes effects from other event types and excludes helpers created
 only at load time. Class counts cannot measure coverage of the dispatcher.
 
@@ -73,13 +73,13 @@ only at load time. Class counts cannot measure coverage of the dispatcher.
 | --- | --- | ---: | --- | --- |
 | `00` | `81:F69B` | 165 | Direct | `trigger_camera_lock` applies the bounds selected by the player position. |
 | `02` | `87:F797` | 7 | Direct | `logic_clear_gate` waits for enemies to clear, then replaces gate rows. The loader converts older checkpoint aliases. |
-| `03` | `81:F875` | 2 | Open | Airport Y bands and two background transitions. The checkpoint scroll settings alone leave the crossings unhandled. |
+| `03` | `81:F875` | 2 | Direct | Airport `env_background_transition` markers remember opposite initial bands and drive two visible page rises or half-X tracking. |
 | `04` | `81:F91A` | 18 | Direct | `trigger_scene_transfer` handles one shaft. Two `trigger_foreground_blend` lines and 15 `trigger_player_crossing` lines handle the other parameters. |
 | `05` | `81:FC47` | 12 | Direct | `logic_sine_faller_spawner` emits actors through the X1 enemy module. |
 | `09` | `81:FDF9` | 1 | Open | Up to three effect allocations per update for ten updates while the initial checkpoint is active. |
 | `0B` | `81:FF12` | 20 | Direct | `trigger_checkpoint` uses the native parameter for the checkpoint and crossing direction. |
 | `0C` | `88:EBBA` | 1 | Open | The fortress package contains object group 10. The encounter request and the camera change at X ≥ 2688 still need a controller. |
-| `0D` | `88:EBE7` | 1 | Open | The power plant needs Y-dependent background mode changes and a pair of page transitions. |
+| `0D` | `88:EBE7` | 1 | Direct | The power plant's vertical `env_background_transition` rearms on the left, retires on the right and hides BG2 during both rises. |
 | `0E` | `82:FB2F` | 1 | Direct | `logic_road_attacker_carrier` controls the opening-stage carrier through the X1 enemy module. |
 | `0F` | `82:FB6D` | 5 | Direct | `logic_sea_attacker_spawner` selects the emitter variant through the X1 enemy module. |
 | `10` | `82:FCA9` | 2 | Open | Stage 06 has two rows. No placement route identified. |
@@ -92,7 +92,7 @@ only at load time. Class counts cannot measure coverage of the dispatcher.
 | `1A` | `83:FD7B` | 6 | Direct | Horizontal `trigger_change_dynamic_property` line for palettes. |
 | `1C` | `83:FEA0` | 9 | Open | Stage 04 has six rows with parameter `03` and three with `00`. No placement route identified. |
 | `1D` | `87:FB40` | 1 | Open | The Body capsule hook bypasses the RT-55J room sequence in stage 02. |
-| `1E` | `82:FE74` | 8 | Open | A standalone Slide Cannon can create a platform. The eight owner placements in stage 07 lack that dispatch path. |
+| `1E` | `82:FE74` | 8 | Direct | Each `logic_slide_cannon_spawner` attempts a platform and gun separately, retries its small child and rearms on camera exit. The small child's art is pending. |
 | `1F` | `87:FCE7` | 9 | Direct | `env_electric_discharge` decodes direction and interval in the power plant. |
 | `20` | `87:FD4F` | 2 | Direct | `LevelEntityLoader` reads the stage 05 and 10 records and calls the X1 boss factory `logic_storm_eagle_room`. |
 | `21` | `87:FDC7` | 2 | Direct | `env_power_plant_light` runs the two stage 06 lighting cycles. |
@@ -126,8 +126,8 @@ The remaining call entries have no placements in this sample.
 | `07` | `04:DC11` | 2 | Open | Opening-stage constructor for a `06` controller. Its five-actor group and failed-allocation cleanup are pending. |
 | `0B` | `01:FC64` | 32 | Direct | `trigger_checkpoint` uses the native parameter for the checkpoint and crossing direction. |
 | `0C` | `04:DC71` | 2 | Direct | Two `env_background_transition` markers share the Wire Sponge `env_background_follow` receiver. |
-| `0E` | `03:F615` | 2 | Open | Stage 07 has two rows. No placement route identified. |
-| `0F` | `03:F6F5` | 1 | Open | Stage 07 has one row. No placement route identified. |
+| `0E` | `03:F615` | 2 | Direct | Two horizontal `env_background_transition` markers control the [desert background](x2-open-event-audit.md). Both retire above the height limit. |
+| `0F` | `03:F6F5` | 1 | Direct | A vertical `env_background_transition` shares the desert receiver and retains an interrupted rise flag. |
 | `11` | `04:DD70` | 3 | Open | Crystal Snail needs the shared initializer for 18 ice-block states and Y positions. |
 | `12` | `04:DDB0` | 5 | Direct | `env_palette_animation` runs the delayed Wheel Gator sunset program at five placements. |
 | `15` | `01:FD1F` | 64 | Direct | Vertical `trigger_change_dynamic_property` line for object tiles. |

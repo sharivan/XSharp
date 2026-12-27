@@ -1,3 +1,8 @@
+using XSharp.Engine.Entities;
+using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -5,6 +10,88 @@ using XSharp.Serialization;
 using Xunit;
 
 namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(0, true, 0)]
+    [InlineData(128, true, 0)]
+    [InlineData(0, true, 16)]
+    [InlineData(128, true, 16)]
+    [InlineData(128, false, 0)]
+    public void X2StrikeChainRowSevenDrawsBeforeCheckingItemSlots(ushort seed, bool bounded, int occupied)
+    {
+        PrepareEventSpawning();
+        Type expected = seed == 0 ? typeof(SmallHealthRecover) : typeof(SmallAmmoRecover);
+        PrepareDropSheet(expected);
+        engine.UseOriginalObjectSlots = bounded;
+        var pool = bounded ? SnesObjectPoolController.GetOrCreate(engine, 0x1518, 0x30, 16).Pool : null;
+        if (pool != null)
+        {
+            Assert.True(pool.TryAllocate(9000, out _));
+            pool.Release(9000, (0.25, 0.75));
+            for (int i = 0; i < occupied; i++) Assert.True(pool.TryAllocate(9000 + i, out _));
+        }
+        engine.RNG.UpdateSeed(seed);
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        IX2StrikeChainWorld shot = new X2StrikeChainWeapon { Charged = true };
+        shot.DropItem((125.875, 94.5));
+        Assert.Equal(1, draws);
+        if (occupied == 16)
+        {
+            Assert.Empty(engine.Entities.OfType<Item>());
+            return;
+        }
+        var item = Assert.Single(engine.Entities.OfType<Item>());
+        Assert.IsType(expected, item);
+        Assert.Equal(bounded ? new Vector(125.25, 94.75) : new Vector(125, 94), item.Origin);
+        Assert.Equal(Consts.ITEM_DURATION_FRAMES, item.DurationFrames);
+        if (pool == null) return;
+        Assert.True(pool.TryGetOwnedSlot(item.Index, out var slot));
+        Assert.Equal(0x1518, slot.Address);
+        item.Kill();
+        Assert.False(pool.TryGetOwnedSlot(item.Index, out _));
+    }
+
+    private sealed class ChainTarget : Enemy
+    {
+        protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-9, -9), (9, 9));
+        public override bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage) => true;
+    }
+
+    [Theory]
+    [InlineData(false, 14)]
+    [InlineData(true, 17)]
+    public void X2StrikeChainClosesBothTipEdgesAgainstANinePixelTarget(bool charged, int edge)
+    {
+        var shot = new X2StrikeChainWeapon { Charged = charged, Origin = (125, 94) };
+        shot.Control.Begin(shot.Origin, true, charged);
+        var enemy = new ChainTarget();
+        foreach (Vector axis in new Vector[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+        {
+            enemy.Origin = shot.Origin + axis * edge;
+            Assert.True(shot.CanHit(enemy));
+            enemy.Origin += axis;
+            Assert.False(shot.CanHit(enemy));
+        }
+    }
+
+    [Theory]
+    [InlineData(false, 1, false, 6)]
+    [InlineData(true, 1, false, 6)]
+    [InlineData(true, 1, true, 8)]
+    [InlineData(true, 2, false, 8)]
+    public void X2StrikeChainSelectsLethalOnlyForAnAcceptedLastPoint(bool charged, int hp, bool immune, int selector)
+    {
+        var shot = new X2StrikeChainWeapon { Charged = charged, Origin = (125, 94) };
+        shot.Control.Begin(shot.Origin, true, charged);
+        var enemy = new ChainTarget { Health = hp, Invincible = immune };
+        shot.NotifyHit(enemy, 1);
+        Assert.Equal(selector, shot.Control.Snapshot.Routine);
+        Assert.False(shot.Control.CanDamage);
+    }
+}
 
 public sealed class X2StrikeChainTests
 {
@@ -15,6 +102,8 @@ public sealed class X2StrikeChainTests
         public bool Grab;
         public int Probes, GrabAttempts, Releases, Pulls, Stops, Carries;
         public Vector LastCarried;
+        public List<Vector> Drops { get; } = [];
+        public void DropItem(Vector origin) => Drops.Add(origin);
         public X2StrikeChainContact Probe(Vector origin, Vector velocity)
         { Probes++; return new(origin, Contact, Material, origin.X.Floor(), origin.Y.Floor()); }
         public bool TryGrab(Vector origin) { GrabAttempts++; bool result = Grab; Grab = false; return result; }
@@ -116,23 +205,56 @@ public sealed class X2StrikeChainTests
         Assert.False(chain.RopeActive); Assert.False(chain.CreateRopeRequested);
         chain.Step(world); Assert.False(chain.Alive); Assert.Equal(1, world.Releases);
     }
-    [Fact]
-    public void NormalHitPaysHalfAPointAndRetiresWhileReflectionPaysAndResumes()
+    [Theory]
+    [InlineData(false, false, 8)]
+    [InlineData(false, true, 4)]
+    [InlineData(true, false, 8)]
+    [InlineData(true, true, 4)]
+    public void FirstContactUsesThePhaseCommittedOnTheLaunchMarker(bool charged, bool reflected, byte selector)
     {
-        var world = new World(); var chain = Extended(world); chain.Hit(); chain.Step(world);
-        Assert.Equal(128, chain.EnergyDebit); Assert.Equal((byte)10, chain.Snapshot.Routine);
-        chain.Step(world); Assert.False(chain.Alive); Assert.Equal(0, chain.EnergyDebit);
-        var reflected = Extended(world); reflected.Hit(true); reflected.Step(world);
-        Assert.Equal(128, reflected.EnergyDebit); Assert.Equal((byte)2, reflected.Snapshot.Routine); Assert.True(reflected.Alive);
+        var world = new World();
+        world.Player = world.Player with { GunOffset = new(25, -6) };
+        var chain = new X2StrikeChainControl();
+        chain.Begin((125, 94), true, charged);
+        for (int visit = 1; visit <= (charged ? 12 : 3); visit++) chain.Step(world);
+        Assert.Equal(2, chain.Snapshot.Phase);
+        Assert.Equal(charged ? 2 : 0, chain.Snapshot.SavedPhase);
+        chain.Hit(reflected);
+        Assert.Equal(selector, chain.Snapshot.Routine);
+        Assert.Equal(0, chain.Snapshot.Phase);
+        chain.Step(world);
+        Assert.Equal(charged ? 16 : 128, chain.EnergyDebit);
+        Assert.Equal(charged ? 2 : 10, chain.Snapshot.Routine);
+        Assert.Equal(charged ? 2 : 0, chain.Snapshot.Phase);
+        Assert.Equal(charged ? 17 : 16, chain.Snapshot.Timer);
+        Assert.Equal(new Vector(charged ? 131 : 125, 94), chain.Origin);
+        Assert.Equal(charged, chain.CanDamage);
+        Assert.Null(chain.SoundRequested);
+        Assert.Empty(world.Drops);
+        chain.Step(world);
+        Assert.Equal(charged, chain.Alive);
+        Assert.Equal(0, chain.EnergyDebit);
     }
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public void ChargedImpactDebitsOneSixteenthAndResumesTheSavedPhase(bool reflected)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LethalContactRetainsPhaseAndOnlyChargedRequestsAnItemBeforeMoving(bool charged)
     {
-        var world = new World(); var chain = Extended(world, true); chain.Step(world);
-        var before = chain.Origin; chain.Hit(reflected); chain.Step(world);
-        Assert.Equal(16, chain.EnergyDebit); Assert.Equal(before.X + 6, chain.Origin.X);
-        Assert.Equal(reflected ? (byte?)7 : null, chain.SoundRequested); Assert.True(chain.CanDamage);
+        var world = new World();
+        var chain = Extended(world, charged);
+        var before = chain.Origin;
+        chain.HitLethal();
+        Assert.Equal(6, chain.Snapshot.Routine);
+        Assert.Equal(2, chain.Snapshot.Phase);
+        chain.Step(world);
+        Assert.Equal(charged ? 16 : 128, chain.EnergyDebit);
+        Assert.Equal(before.X + (charged ? 6 : 0), chain.Origin.X);
+        Assert.True(chain.CanDamage);
+        Assert.Null(chain.SoundRequested);
+        chain.Step(world);
+        Assert.Equal(0, chain.EnergyDebit);
+        if (charged) Assert.Equal(before, Assert.Single(world.Drops));
+        else Assert.Empty(world.Drops);
     }
     [Fact]
     public void NormalChainGrabsOutgoingAndReleasesTheItemAtTermination()

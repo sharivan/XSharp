@@ -2,7 +2,7 @@
   "id": "x2-strike-chain",
   "game": "X2",
   "title": "Strike Chain extension, pickups and return crossing",
-  "summary": "Static review of X2 USA actors $0C and $15. The active loop selects a $40-byte direct page and forces 8-bit A and indexes before dispatch. Both hooks test retained contacts before moving. With a stationary player, a clear path, no pickup and Shot held, the ordinary hook moves 15 times by 4 pixels and the charged hook 17 times by 6. The next update reverses velocity without taking a horizontal step. Only ordinary extension checks pickups and Shot. Both return paths test pickup before moving and gun crossing before player-follow correction. In the charged actor, $01:A746 saves the phase produced by the handler. X2StrikeChainControl.Step currently saves the incoming phase before its switch. A hit immediately after a transition can therefore restore a different phase. This is a static discrepancy, pending a targeted replay.",
+  "summary": "Static review of X2 USA actors $0C and $15. The active loop selects a $40-byte direct page and forces 8-bit A and indexes before dispatch. Both hooks test retained contacts before moving. With a stationary player, a clear path, no pickup and Shot held, the ordinary hook moves 15 times by 4 pixels and the charged hook 17 times by 6. The next update reverses velocity without taking a horizontal step. Only ordinary extension checks pickups and Shot. Both return paths test pickup before moving and gun crossing before player-follow correction. In the charged actor, $01:A746 saves the phase produced by the handler. A receiver on the next visit can restore that phase immediately. Selector $06 requests item row seven after a lethal hit. Reflection uses selector $04.",
   "sources": [
     "docs/parity/x2-strike-chain/README.md",
     "EnemyExtractor/PlayerWeaponExtractor.StrikeChain.cs",
@@ -445,9 +445,9 @@
       "count": 6,
       "m": 8,
       "x": 8,
-      "role": "Charged reflection prefix and common hit recovery.",
+      "role": "Charged lethal-hit prefix and common hit recovery.",
       "notes": {
-        "01A868": "Reflection sends request $07 before joining regular impact recovery.",
+        "01A868": "After lethal damage, request item row $07 before joining regular impact recovery.",
         "01A86C": "Routine $04 enters directly here.",
         "01A86E": "Resume active processing.",
         "01A870": "Read the previously committed post-dispatch phase.",

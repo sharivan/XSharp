@@ -49,6 +49,20 @@ internal static class BoomerangCutterSmoke
         Require(normal.Origin.Y < start.Y, "No turn.");
         for (int i = 0; i < 120 && Shots().Length != 0; i++) Tick();
         Require(Shots().Length == 0 && engine.GetWeaponEnergy(id) == 7168, $"Catch energy {engine.GetWeaponEnergy(id)}.");
+        // $82:8456 changes phase on movement 17 but $82:8479 first runs on 18.
+        // Walk out of the launch position to create overlap on both movements.
+        var home = engine.Player.Origin;
+        Tick(Keys.SHOT);
+        var crossing = Shots().Single();
+        for (int i = 1; i <= 16; i++) Tick();
+        engine.Player.Origin = crossing.Origin + (8, 0);
+        Tick();
+        Require(Shots().SingleOrDefault() == crossing && engine.GetWeaponEnergy(id) == 6912,
+            $"Premature catch on movement 17, energy {engine.GetWeaponEnergy(id)}.");
+        Tick();
+        Require(Shots().Length == 0 && engine.GetWeaponEnergy(id) == 7168,
+            $"No catch on movement 18, player {engine.Player.Origin}, blade {crossing.Origin}.");
+        engine.Player.Origin = home;
         var item = engine.DropSmallHealthRecover(engine.Player.Origin + (48, 0), 400);
         item.Static = true;
         Tick();
@@ -68,8 +82,29 @@ internal static class BoomerangCutterSmoke
             $"Charged group {blades.Length}, energy {engine.GetWeaponEnergy(id)}.");
         Tick();
         Require(engine.Entities.OfType<X1BoomerangCutterTrail>().Count(t => t.Alive) == 4, "Missing trails.");
+        // Child admission can be deferred until after the first weapon pass.
+        // Check actual submitted frames instead of recomputing them from the controller.
+        var first = blades.Select(w => w.Origin.RoundToFloor()).ToArray();
+        var launch = blades.Select(w => (w.Origin - w.Velocity).RoundToFloor()).ToArray();
+        void CheckTrails(int marker, XSharp.Math.Fixed.Geometry.Vector[] expectedPositions)
+        {
+            var pending = engine.Entities.OfType<X1BoomerangCutterTrail>().Where(t => t.Alive).ToList();
+            foreach (var position in expectedPositions)
+            {
+                var match = pending.Find(t => t.Origin == position && t.CurrentAnimation.CurrentFrame == 9 + marker);
+                Require(match != null, $"Trail {marker} expected {position}, got " +
+                    string.Join(", ", pending.Select(t => $"{t.Origin}/{t.CurrentAnimation.CurrentFrame}")));
+                pending.Remove(match!);
+            }
+            Require(pending.Count == 0, "Unexpected additional trails.");
+        }
+        CheckTrails(9, launch);
+        Tick();
+        CheckTrails(10, first);
+        Tick();
+        CheckTrails(11, launch);
         // Snapshot during rotation, when both the velocity table and the delayed trail history matter.
-        for (int i = 0; i < 15; i++) Tick();
+        for (int i = 0; i < 13; i++) Tick();
         var inventory = engine.Console.Variables["player_weapons"];
         string owned = inventory.String;
         using var saved = new MemoryStream();

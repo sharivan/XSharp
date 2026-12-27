@@ -100,11 +100,6 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         shake.Advance();
         if (output.Sound != 0)
             Play((byte)output.Sound, "Overlay-5E");
-        if (output.ExplosionSound)
-            Play((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26), "Common");
-        if (output.Explosion)
-            Engine.SpawnExplosion(Origin.RoundToFloor() + ((Engine.RNG.NextValue() & 63) - 32, (Engine.RNG.NextValue() & 127) - 64),
-                ExplosionEffectSound.NONE, OriginalGame.X2);
 
         if (output.Transfer)
         {
@@ -126,6 +121,13 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
                 new CameraConstraintRequest(min.X, max.X + camera.Width, min.Y, max.Y + camera.Height, CameraConstraintEdges.All));
             camera.FocusOn = player;
         }
+
+        // $01:CCD7 follows the palette and coordinate writes, even on the transfer visit.
+        if (output.ExplosionSound)
+            Play((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26), "Common");
+        if (output.Explosion)
+            Engine.SpawnExplosion(Origin.RoundToFloor() + ((Engine.RNG.NextValue() & 63) - 32, (Engine.RNG.NextValue() & 127) - 64),
+                ExplosionEffectSound.NONE, OriginalGame.X2);
         if (output.FaceRight && !output.BeginCountdown)
             player.Direction = Direction.RIGHT;
         if (Control.WhiteLevel != 0)

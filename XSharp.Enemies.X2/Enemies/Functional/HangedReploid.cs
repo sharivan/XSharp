@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -112,6 +113,14 @@ public sealed class HangedReploid : ContentEnemy
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         if (motion.Events.HasFlag(HangedReploidEvents.Explosion))
             dispatcher.SpawnExplosion(motion.ExplosionOrigin);
+        if (motion.HeadCleanupPending && motion.Events.HasFlag(HangedReploidEvents.Explosion))
+        {
+            // $01:C192/$01:C25F roll immediately. $01:C294 removes the actor
+            // on the next visit without another explosion, draw or scatter.
+            DropRowZero();
+            ContactDamage = 0;
+            InitializeHealth(0);
+        }
         if (motion.Events.HasFlag(HangedReploidEvents.Fragments))
             dispatcher.QueueHangedReploidFragments(Origin, Direction);
         if (motion.Events.HasFlag(HangedReploidEvents.Shot))
@@ -171,12 +180,7 @@ public sealed class HangedReploid : ContentEnemy
             owner.Defeat = HangedReploidDefeat.Scatter;
             Visible = false;
             dispatcher.SpawnExplosion(Origin);
-            switch (SelectIntactDrop((byte)Engine.RNG.NextValue()))
-            {
-                case 1: Engine.DropSmallHealthRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
-                case 3: Engine.DropSmallAmmoRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
-                case 5: Engine.DropLifeUp(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
-            }
+            DropRowZero();
             return;
         }
 
@@ -186,8 +190,31 @@ public sealed class HangedReploid : ContentEnemy
         Break();
     }
 
+    private void DropRowZero()
+    {
+        int kind = SelectRowZeroDrop((byte) Engine.RNG.NextValue());
+        if (kind == 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        var slots = Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16) : null;
+        if (slots is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        Item drop = kind switch
+        {
+            1 => Engine.DropSmallHealthRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
+            3 => Engine.DropSmallAmmoRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
+            _ => Engine.DropLifeUp(PixelOrigin, Consts.ITEM_DURATION_FRAMES)
+        };
+        if (slots == null)
+            return;
+        if (slots.TryReserveUntilDeath(drop, out var slot))
+            drop.Origin = slot.ApplyFractions(PixelOrigin);
+        else
+            drop.Kill();
+    }
+
     // $06:B096 row zero, cumulative exclusive bounds BF, E7, E7, FF, FF, 100.
-    internal static int SelectIntactDrop(byte value) => value switch
+    internal static int SelectRowZeroDrop(byte value) => value switch
     {
         < 0xBF => 0,
         < 0xE7 => 1,
@@ -197,7 +224,7 @@ public sealed class HangedReploid : ContentEnemy
 
     protected override void DropItems()
     {
-        if (Control is null or { Defeat: HangedReploidDefeat.None })
+        if (Control is null or { Defeat: HangedReploidDefeat.None, Motion.HeadCleanupPending: false })
             base.DropItems();
     }
 
@@ -211,6 +238,8 @@ public sealed class HangedReploid : ContentEnemy
         if (attacker is (X2StoredBuster or X2PurpleBuster) && !checkingStoredShots)
             return false;
         var motion = EnsureControl().Motion;
+        if (motion.HeadCleanupPending)
+            return false;
         var zone = SelectHitZone(attacker.Hitbox, Origin, motion.State, motion.Step);
         if (!Released && attacker is Weapon && zone == HangedReploidHitZone.None)
             return false;
@@ -238,8 +267,16 @@ public sealed class HangedReploid : ContentEnemy
             return Touch(SupportBox) ? HangedReploidHitZone.Support : Touch(HeadBox) ? HangedReploidHitZone.Head
                 : Touch(BodyBox) ? HangedReploidHitZone.Body : HangedReploidHitZone.None;
         if (state == 8)
-            return step < 10 && Touch(SupportBox) ? HangedReploidHitZone.Support
-                : Touch(HeadBox) ? HangedReploidHitZone.Head : HangedReploidHitZone.None;
+        {
+            // $08:D865 counts equality at both integer edges. Steps six and
+            // eight poll the head before $01:C0F3 tests the support.
+            bool head = X2BusterControl.Intersects(weapon, origin + HeadBox);
+            if (head && HangedReploidMotion.PollsHeadFirst(state, step))
+                return HangedReploidHitZone.Head;
+            if (step < 10 && X2BusterControl.Intersects(weapon, origin + SupportBox))
+                return HangedReploidHitZone.Support;
+            return head ? HangedReploidHitZone.Head : HangedReploidHitZone.None;
+        }
         return state == 6 && Touch(BodyBox) ? HangedReploidHitZone.Body : HangedReploidHitZone.None;
     }
     protected override void OnContactDamage(Player player)

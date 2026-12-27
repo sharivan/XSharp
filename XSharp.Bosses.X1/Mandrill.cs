@@ -95,6 +95,16 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Spark Mandrill",
         GetType().FullName, "Common", channelIndex: command == 0x0C ? 0 : null);
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $88:A353 advances before testing the visibility cutoff, even under $1F15.
+        if (Control.State != Phase.Defeat) return;
+        Control.Advance(new(0) { Frame = this });
+        if (!submit) return;
+        SetCurrentAnimationByName("Body", Pose);
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         horizontal.Advance();

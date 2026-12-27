@@ -60,6 +60,25 @@ explosion sequence. A failed tracker allocation has no inferred timeout.
 
 ## Terrain, flight and completion
 
+### Failed tracker allocation
+
+The owner can run out of bees before receiving the tracker expiry or
+target signal. In the sweep recorded at `3710007c`, dispatch occurs on
+66, 93, 120 and 147. Step eight resumes at 173 and holds on 174 through
+199. A notification on visit 200 permits the next step. The managed test
+also restores the controller during the wait.
+
+```asm
+39:A091  LDA $3F
+39:A093  BIT #$C0      ; Tracker expiry or target lock
+39:A095  BEQ $A09D     ; Without either signal test capacity
+39:A097  LDA $3B
+39:A099  CMP #$04      ; Initial count differs from a completed return ($84)
+39:A09B  BNE $A0A9     ; Signal received after dispatch
+39:A09D  LDA $3B
+39:A09F  BEQ $A0A8     ; No capacity, preserve step eight
+```
+
 - Foreground scenes 287 (stage 01) and 79 (stage 12) begin floor collision `$3B` at world Y 2224 and 1216. The stage 01 left doorway also contains `$3D`. Probe `Engine.World.ForegroundLayout.GetMapFrom` with `Consts.WORLD_OFFSET`. Test the two floors separately.
 - `Input.LogicCounter` comes from the gameplay clock. The controller draws RNG only at a decision. `PlaceWithoutCollision` projects the position without a second physics pass. Orbit and entry displacements differ from stored velocity.
 - `$39:9EFF` accepts any terrain flag after `$04:C0F7`. Defeat at `$39:A110` requires floor bit `$04`. Supply phase-specific `Contact` and `CorrectedOrigin` after integration. A synchronous probe avoids predicting the new position from stale velocity.

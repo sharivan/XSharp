@@ -78,7 +78,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         PaletteName = body.PaletteName;
         if (IsArm)
         {
-            Origin = body.PixelOrigin - (2, 0);
+            Origin = body.ArmPosition;
             int pose = body.ArmPose;
             CurrentAnimation.CurrentFrame = pose <= 13 ? 0 : pose == 14 ? 1 : 2;
             CurrentAnimation.Offset = (0, pose == 12 ? -2 : 0);

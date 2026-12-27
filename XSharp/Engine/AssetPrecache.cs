@@ -206,6 +206,7 @@ public abstract partial class BaseEngine
             throw new InvalidOperationException($"Armor palette '{armorPalette}' must be declared in level precache.");
         ApplyInitialWeaponOptions();
         PrepareHighwayLighting();
+        PrepareWaterPattern();
         LevelAssetsPrecached = true;
     }
 }

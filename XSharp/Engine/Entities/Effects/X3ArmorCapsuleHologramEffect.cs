@@ -91,8 +91,10 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
         PaletteName = CapsuleOwner?.ScenePaletteName ?? X3CapsulePalettes.Key(0x80, 0xE4);
         control = new(Stage, Admission);
         if (PlayerOwner == null) PlayerOwner = Engine.Player;
-        DefaultDirection = Direction.RIGHT;
-        if (control.MirrorSourceFacing) Direction = Direction.Oposite();
+        // $05:C842 replaces the inherited attribute. The unflipped atlas
+        // faces left, and $05:C873 toggles bit 6 in stages $06 and $0A.
+        DefaultDirection = Direction.LEFT;
+        Direction = control.MirrorSourceFacing ? Direction.RIGHT : Direction.LEFT;
         presentationDirection = Direction;
         Visible = Animating = false; Invincible = true;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -103,7 +105,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        Direction = presentationDirection; // Keep the native stage6 flip after authored spawn parameters are reapplied.
+        Direction = presentationDirection;
     }
     protected override void OnThink()
     {

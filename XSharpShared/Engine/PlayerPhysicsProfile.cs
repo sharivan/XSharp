@@ -85,7 +85,7 @@ public record PlayerPhysicsProfile
     {
         get; init;
     }
-    /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
+    /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement.</summary>
     public bool UseOriginalWalkingStopTiming
     {
         get; init;
@@ -96,7 +96,7 @@ public record PlayerPhysicsProfile
         get; init;
     }
     /// <summary>Request walking from current idle input without displacement;
-    /// initialize its selected speed and animation on the following update (strict X1 and X2).</summary>
+    /// initialize its selected speed and animation on the following update.</summary>
     public virtual bool UseOriginalWalkingStartTiming => false;
 
     /// <summary>Use the native center-foot probe and integer surface height when following world slopes.</summary>
@@ -146,7 +146,7 @@ public record PlayerPhysicsProfile
     {
         get; init;
     }
-    /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
+    /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed.</summary>
     public bool PreserveWalkingTransitionVelocity
     {
         get; init;

@@ -98,6 +98,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     /// <summary>Additional control hold for a room transition after the panels close.</summary>
     [Property]
+    [field: XSharp.Serialization.NamedSnapshotOnly]
     public int PostCloseHoldFrames { get; set; }
 
     [Property]
@@ -568,13 +569,22 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
         var focus = sampledFocus;
         sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
-        if (frameCounter > 0)
+        // X3 $01:E19F writes the request before $00:E379 advances the
+        // limits on opening completion. The first crossing visit already
+        // consumes the new two-pixel bound. Equality is still tested above.
+        bool forwardRoom = RoomPanel && CrossDirection == BossDoorDirection.FORWARD;
+        if (frameCounter > 0 || forwardRoom)
         {
             // The leading edge also follows whole pixels of forward motion until
             // the player reaches the center. The trailing edge advances by two.
             var center = IsVerticalDoor ? camera.Center.X : camera.Center.Y;
             var advance = (previousFocus - center) * direction > 0
                 ? FixedSingle.Max(0, (focus - previousFocus) * direction) : 0;
+            // $00:E088 follows the current integer player position before
+            // $00:E2A2 clamps it between the two effective limits. At the
+            // center even the last extra pixel from $00:E3CE can be clipped.
+            if (forwardRoom)
+                advance = FixedSingle.Min(advance, FixedSingle.Max(0, sampledFocus - center - 2));
             var step = FixedSingle.Min((destination - scroll).Abs, 2 + advance) * (destination - scroll).Signal;
             camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
         }
@@ -628,7 +638,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         ReleasePlayer();
     }
 
-    private int holdRemaining;
+    [XSharp.Serialization.NamedSnapshotOnly] private int holdRemaining;
+
+    internal int PostCloseHoldRemaining => holdRemaining;
 
     internal void AdvanceHold()
     {
@@ -638,12 +650,16 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     private void ReleasePlayer()
     {
+        // Query the active event before leaving the crossing. $39:B876
+        // drops the lock now but posts $80 for the next player pass.
+        bool waterRelease = RoomPanel && PostCloseHoldFrames == 255 && Engine.CurrentStage == 4 &&
+            Engine.Camera.Left >= 0x1200 && Engine.CurrentX3WaterReference.HasValue;
         crossing = false;
         Engine.Player.StopBossDoorCrossing();
         if (FloorPanel)
             Engine.Player.Velocity = (0, entryVelocity.Y);
         else if (RoomPanel)
-            Engine.Player.RestoreRoomExitSpeed(entryVelocity.X);
+            Engine.Player.RestoreRoomExitSpeed(entryVelocity.X, waterRelease);
         else if (IsVerticalDoor)
             Engine.Player.RestoreDoorControllerSpeed(entryVelocity);
         Engine.UnfreezeSprites();

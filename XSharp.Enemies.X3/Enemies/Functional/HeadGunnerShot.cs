@@ -47,7 +47,8 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         Reinforced = reinforced;
         IsBallistic = ballistic;
         launchDirection = direction;
-        SpriteSheetName = PaletteName = Definition.Key;
+        SpriteSheetName = Definition.Key;
+        PaletteName = HeadGunnerBase.PaletteFor(reinforced);
     }
 
     protected override void OnCreate()

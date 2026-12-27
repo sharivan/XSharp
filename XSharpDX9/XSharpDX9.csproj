@@ -11,6 +11,7 @@
   <ItemGroup>
     <EmbeddedResource Include="VerticalScrollShader.hlsl" LogicalName="XSharpDX9.VerticalScrollShader.hlsl" />
     <EmbeddedResource Include="SnesBrightnessShader.hlsl" LogicalName="XSharpDX9.SnesBrightnessShader.hlsl" />
+    <EmbeddedResource Include="SnesWaterShader.hlsl" LogicalName="XSharpDX9.SnesWaterShader.hlsl" />
     <None Remove="PaletteShader.hlsl" />
     <None Remove="PixelShader.hlsl" />
   </ItemGroup>

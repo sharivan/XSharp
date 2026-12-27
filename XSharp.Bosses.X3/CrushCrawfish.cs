@@ -128,7 +128,7 @@ public sealed class CrushCrawfish : Boss
         if (Control.MusicCommand != 0) Engine.PlayNativeMusic(SoundGame, Control.MusicCommand);
         PlayCue(Control.SoundCommand);
         PlayCue(Control.HitSound);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Pose)) return;
 
         SyncPosition();
         ApplyCapture(player);

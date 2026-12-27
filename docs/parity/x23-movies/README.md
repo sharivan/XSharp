@@ -31,6 +31,582 @@ the separate frost-trail.csv with recorded floor and ceiling contacts.
 These isolate movement and presentation state from collision detection,
 player firing and rendering. They do not establish whole-movie parity.
 
+## Loading a held charge from a savestate
+
+The partial importer restores equipment and weapon selection before applying
+player state. An active X2 or X3 player at $09D8 can already be holding
+shoot ($0A0E bit 14). Seed the previous input before consuming movie row 1.
+Read the counter and phase at $0A2F/$0A30, palette countdown and level at
+$0A32/$0A33, and blink selector at $0A5A. Arm stock lives at $0A66/$0A67.
+Only an equipped X3 saber can consume $0A8F. A phase of zero does not
+necessarily mean the second shot is empty.
+
+| Recording | Initial stationary samples | Charge at 0, 1, 2 | Stand cursor and remaining ticks at 0 |
+| --- | --- | --- | --- |
+| Moth Stage (reaching the capsule) | 0–32 | 79, 80, 81 | $A4D1, 58 |
+| Catfish Stage (heart tank) | 0–20 | 103, 104, 105 | $CEC3, 5 |
+| Catfish Stage (climbing to body armor) | 0–24 | 198, 199, 200 | $CEBD, 8 |
+
+For idle state 00/02, the cursor at $09EC identifies the active cell.
+The same image can belong to several cells with different durations.
+Subtract the remaining ticks at $09EB from that cell's end in the existing
+Stand sequence. The captured X2 cursors span $A4D1..$A4DD and the X3
+cursors span $CEBD..$CEDE in steps of three. Leave unrelated cursors alone.
+
+With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
+regression runner passes each capture folder to LevelSmoke via
+`--movie-held-charge=<folder>`. Only sample zero supplies player state.
+The paired X2/X3 clock can hold a task on a repeated capture. Each sample checks the
+input cursor, charge and palette registers, stock, selected weapon, active
+shots, HP, facing, controller, presentation image, subpixel position,
+velocity and camera. The check includes countdowns for idle, walk and air
+cells. It compares the selected image before drawing. It does not compare
+composited pixels, all entities or complete movies.
+
+| Recording | Inclusive range | Last action covered |
+| --- | --- | --- |
+| Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
+| Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash and steering before damage |
+| Catfish Stage (climbing to body armor) | 0–430 | Both airborne shots, slot reuse, lethal contacts at 172 and 222, offscreen retirement, three wall jumps and the apex |
+
+### Weapon allocation after a saved start
+
+With original object slots enabled, X2 and X3 each own nine $40-byte
+weapon records at $10D8..$1317. The allocator tests word +$00 for zero.
+The two coordinate words start at +$05 and +$08. Each has a fractional
+byte immediately before it. A new shot inherits the **free record's**
+fractions, even when the player's position and facing have changed.
+
+~~~asm
+00:DB02  REP #$30          ; X2, 16-bit first-free search
+00:DB04  LDX #$10D8
+00:DB07  LDA $0000,X
+00:DB0A  BEQ $DAFF         ; X is the free record
+07:8978  JSL $01892B       ; charged Spin Wheel, parent only
+01:8955  STA $05           ; gun X word, preserves +$04
+01:895E  STA $08           ; gun Y word, preserves +$07
+07:8A1F  JSL $00DB02       ; repeat for children numbered 8 down to 1
+07:8A48  STA $0005,X       ; parent integer X plus child offset
+07:8A51  STA $0008,X       ; parent integer Y plus child offset
+02:D8C6  LDX #$10D8        ; X3, separate address space
+02:D8C9  LDA $0000,X
+01:8BFE  STA $0008,X       ; X3 gun Y word after looking up the player image
+01:8C1C  STA $0005,X       ; X3 gun X word after applying facing
+~~~
+
+In Moth the free first record contains ($40,$10) at sample zero.
+The parent at 267 appears at (1390.25,896.0625) and consumes two units.
+It can hit at 268 and draws at 269. Sample 281 allocates the other eight
+records. Sample 282 repeats this task. The smoke test checks addresses,
+subpixel positions, speeds, contact state, visibility, image, script and
+countdown for each actor. At 283 the player and weapons have advanced
+but camera X is still 1250. At 284 the camera writes 1253 without a
+new player update. The comparison stops before this split task.
+
+X3's first free X fractions are $58 in Frost Shield, $68 in Tornado Fang
+and $98 in both of the Catfish recordings above. The new actors still
+have these values at samples 168, 276, 265 and 107 respectively. These
+observations concern allocation only. Partial import skips occupied source
+records and existing destination owners. It never reserves a phantom shot.
+
+### Arm emission and return to falling
+
+Catfish (climbing to body armor) requests the airborne first shot at
+sample 100. Player images $5B..$5E override the ordinary falling row.
+At 107, image $5D uses the left-facing offset (−24,−3). X has moved
+from (1098,1661) to (1095,1660) in integer pixels. The shot at $10D8
+therefore starts at (1071 + 152/256,1657). The three satellites are
+already present at $1118/$1158/$1198 in order 3,2,1. Each inherits its
+own record's fractions. The first motion step occurs at 108.
+
+~~~asm
+01:C124  JSL $018B99      ; resolve the gun using the integrated player coordinates
+01:C14B  LDY #$0003       ; first satellite number
+01:C14E  JSL $02D8C4      ; reserve from the same nine records
+01:C152  BNE $C17F        ; no room for another satellite
+01:C154  INC $0000,X
+01:C157  LDA #$1D         ; same weapon, variant at +$0B
+01:C15C  TYA
+01:C15D  STA $000B,X
+01:C16C  TDC
+01:C16D  STA $000C,X      ; link back to the core
+01:C170  LDA $05
+01:C172  STA $0005,X
+01:C175  LDA $08
+01:C177  STA $0008,X
+01:C17C  DEY
+01:C17D  BNE $C14E
+~~~
+
+The charged arm's end flag arrives with the final image. The next
+update requests fall without integrating movement. The subsequent
+fall entry consumes bit 2 of player +$87 and starts the last falling
+cell directly. Both arm shots take this path. Samples 245–247 of
+the X2 and X3 Neon Jump fixtures show image $5E, then $5E with
+action $08/00, then $1B with three ticks remaining. Catfish repeats
+this sequence at samples 120–122. The falling loop takes four ticks.
+
+~~~asm
+04:99CC  LDA #$04         ; X3 first shot, also $04:9B0F for second
+04:99CE  TSB $87
+04:99D0  JSR $9CF7        ; clear the action lock at +$7E
+04:99D3  JMP $A75B        ; request $08, leave the outgoing image
+04:84EA  LDA #$04
+04:84EC  BIT $87
+04:84EE  BNE $84F5        ; bypass normal fall speed initialization
+04:84F5  LDA #$04
+04:84F7  TRB $87
+04:84F9  LDA #$57
+04:84FB  JSR $B8F4        ; $3F:CF2A, four ticks, image $1B
+08:AED4  LDA #$04         ; X2 first shot, also $08:B014 for second
+08:AED6  TSB $87
+08:AED8  JSR $B0A7
+08:AEDB  JMP $BA25        ; request $08
+08:98BA  LDA #$04
+08:98BC  TRB $87
+08:98BE  LDA #$4F
+08:98C0  JSR $C65A        ; $2F:A530, four ticks, image $1B
+~~~
+
+### X3 second shot during ascent
+
+In Catfish (climbing to body armor), the carrier retires at 196. Three
+satellites remain active. X requests the second shot at 205 ($50/00),
+retaining image $56. At 206 the script enters $CDB4 with image $5F.
+Slot $10D8 is reused for weapon $03 at 214. Its fractional X remains
+$A0. Only after initialization should the script and hitbox be compared.
+The launch animation follows the gun before independent flight starts.
+The previous occupant's speed bytes are still present during this interval.
+
+At 215, X is at integer position (847,1591). With $0A8E clear, both
+$61 and $62 index $3A in the image table at $39:9000. The signed pair
+at $39:9064 + $3A is ($FD,$E8). Facing right therefore puts the shot
+at (871.625,1588). The ordinary falling row would give (872.625,1585).
+
+~~~asm
+01:8BD5  LDA $09EF       ; image owned by the current player script
+01:8BD8  AND #$007F
+01:8BDB  TAY
+01:8BDC  LDA [$10],Y     ; image to offset-pair index, zero rejects
+01:8BE7  LDA [$14],Y     ; signed vertical displacement
+01:8BFB  ADC $09E0       ; after sign extension, unless Y is locked
+01:8BFE  STA $0008,X     ; integer Y only
+01:8C01  INY
+01:8C02  LDA [$14],Y     ; signed horizontal displacement
+01:8C0F  BIT $0010,X     ; bit 6 selects negation
+01:8C19  ADC $09DD
+01:8C1C  STA $0005,X     ; integer X only
+~~~
+
+The hit on enemy $16 at 222 changes the second shot to routine $06.
+At 223 X switches from $50/02 to $12/00 but keeps image $62 for this
+update. At 224 the slide selects $27 and requests a fall. X requests
+another slide at 226, this time retaining the ordinary air image $19.
+The last two satellites retire at 227. The second shot leaves the
+viewport at 244. The allocated slot keeps its script and collision
+metadata but loses its draw request until removal at 246.
+
+Both airborne arm controllers check the previous wall contact before
+advancing their animation. X2 jumps from $08:AEA0 and $08:AFF2 to
+$08:BA57. X3 jumps from $04:9998 and $04:9AED to $04:A78D. The
+corresponding transition leaves the script and image untouched.
+
+~~~asm
+08:BA5F  LDA #$12        ; X2 wall slide
+08:BA61  JMP $C664
+08:C664  STA $02         ; player action
+08:C666  STZ $03         ; entry pending
+08:C668  RTS
+04:A795  LDA #$12        ; X3 wall slide
+04:A797  JMP $B900
+04:B900  STA $02
+04:B902  STZ $03
+04:B904  RTS
+~~~
+
+### X3 common impact against successive receivers
+
+In Catfish (climbing to body armor) at sample 172, the $1D core hits
+enemy $0B (receiver $05, 5 HP). The enemy enters its death routine.
+Shot +$01 changes to $06 while +$30 stays zero. The common routine
+distinguishes a kill from a hit on a surviving target. The former
+allows further receivers in this collision pass. The latter consumes
+the contact immediately. Each shot still runs its own $06 handler
+on its next update.
+
+~~~asm
+04:CB90  LDA $0030,X     ; weapon slot selected in the receiver scan
+04:CB93  BNE $CBB3       ; skip a consumed shot
+04:CF38  LDA $27         ; receiver HP
+04:CF3A  AND #$7F
+04:CF3C  SEC
+04:CF3D  SBC $E4A5,Y     ; damage column
+04:CF40  BMI $CF5C       ; overkill
+04:CF42  BEQ $CF5C       ; exact kill
+04:CF44  STA $27
+04:CF4C  LDA #$08        ; surviving receiver
+04:CF4E  STA $0001,X
+04:CF51  STZ $0002,X
+04:CF54  STZ $0003,X
+04:CF57  INC $0030,X     ; suppress another hit
+04:CF5A  BRA $CF6A
+04:CF5C  STZ $27
+04:CF5E  LDA #$06
+04:CF60  STA $0001,X     ; leave +$30 unchanged
+~~~
+
+### Air steering, wall requests and dash recovery
+
+The Catfish climb at 183 clears left input while rising (VX −376 to
+zero). The heart route at 107 clears right input while falling (VX
+885 to zero). Both use the current +$37. Keeping the previous sample
+for horizontal input incorrectly integrates one more displacement.
+
+~~~asm
+04:8497  STZ $1A         ; ascent, A8
+04:8499  STZ $1B
+04:849B  STZ $1F
+04:849D  JSR $AFA6
+04:858A  REP #$20        ; fall, A16
+04:858C  STZ $1A
+04:858E  JSR $AFA6
+04:AFA9  JSR $A62A       ; low two bits of +$37 set facing at +$69
+04:AFAC  BEQ $AFBC       ; neither direction, keep zero
+04:AFB0  LDA $5C
+04:AFB2  BIT $68         ; V reflects +$69 bit 6
+04:AFB4  BVS $AFBA
+04:AFB6  EOR #$FFFF
+04:AFB9  INC A
+04:AFBA  STA $1A
+~~~
+
+Catfish heart sample 64 requests wall action $12/00 with the outgoing
+fall image $1A. At $3F:D020 the wall script uses three six-tick cells
+($27, $28, $29). Entry consumes one tick. At sample 70 the second
+cell flips the body. The shared atlas already includes that turn.
+Use the wall side to mirror the base and all equipped layers together.
+Sample 75 requests $08/00 with image $28, then 76 enters $19.
+
+#### Wall jump and apex
+
+The X2 and X3 players use the same offsets relative to $09D8. The
+action and step are at +$02/+03, the remaining ticks at +$13,
+the little-endian script pointer at +$14 and the image at +$17.
+Elapsed steps below count player updates, skipping repeated $09CB.
+
+~~~asm
+; X2             X3              Both test the velocity before gravity
+08:9868 LDA $1D  04:84A0 LDA $1D ; high byte of signed vertical speed
+08:986A BPL +6   04:84A2 BPL +6  ; nonnegative can continue the ascent
+08:986C JSR $BA25 04:84A4 JSR $A75B ; otherwise request fall or wall
+08:986F JMP $98A2 04:84A7 JMP $84DA ; then apply motion
+
+; Action $10 starts with the previous pose. On the next update
+08:9AC4 LDA #$1B 04:8876 LDA #$22 ; wall jump row
+08:9AC6 CLC      04:8878 CLC
+08:9AC7 ADC $6F  04:8879 ADC $6F  ; arm state selects the variant
+08:9AC9 JSR $C65A 04:887B JSR $B8F4 ; set image and advance script
+
+08:9B70 DEC $4E  04:8922 DEC $4E ; movement lock
+08:9B72 BNE +26  04:8924 BNE +26
+08:9B74 LDA $37  04:8926 LDA $37
+08:9B76 BIT #$80 04:8928 BIT #$80 ; still holding jump
+08:9B78 BEQ +17  04:892A BEQ +17 ; release takes the fall path
+08:9B7A LDA #$06 04:892C LDA #$06 ; switch to rising action
+08:9B7C STA $02  04:892E STA $02
+08:9B7E LDA #$02 04:8930 LDA #$02
+08:9B80 STA $03  04:8932 STA $03
+08:9B82 LDA #$03 04:8934 LDA #$03 ; resume at the rise row
+~~~
+
+X2 $2F:A5EE and X3 $3F:D018 select $2A then $2B. The firing
+versions at $2F:A601 and $3F:D02B select $2F then $30. Both
+start with three ticks remaining, count down to one, then hold
+$FF across the impulse ($10/02 to $10/04) before decrementing.
+The held jump returns to $06/02 with four ticks on $19 or $22.
+`WallKickCaptureTests` checks 626 active image and timer pairs in
+53 requests across nine movies. One request is interrupted and
+another restarts. The other 51 reach the rising row.
+
+In Catfish climbing, the wall jump request at 230 still shows $27.
+The impulse retains $FF at 234 and 235 and the rise starts at 247.
+At 312 vertical speed changes from -19 to +45 subpixels in the
+engine's downward-positive coordinates. The player still rises on
+that update. Sample 313 requests $12/00 and 314 shows $27.
+Sample 319 requests another jump with $28 facing away from the wall.
+
+All twelve observed dash recovery exits into fall in the eleven X2/X3
+capture files set bit 2 of +$87. This selects the same final fall cell
+as an airborne arm shot. In Catfish heart the outgoing dash is visible
+at 94, then image $1B starts at 95 with three ticks left.
+
+~~~asm
+08:9E0C  LDA #$04         ; X2 horizontal
+08:9E0E  TSB $87
+08:9E10  JMP $BA25
+04:8BB5  LDA #$04         ; X3 horizontal
+04:8BB7  TSB $87
+04:8BB9  JMP $A75B
+04:8BF2  LDA #$04         ; X3 vertical
+04:8BF4  TSB $87
+04:8BF6  JMP $A75B
+~~~
+
+### X2 jump release under the magnetic field
+
+At Moth samples 161, 231 and 278 on the way to the capsule, and 1216 in
+the capsule movie, the player changes from action $06 to $08. Signed
+ascending speeds in +$1C are 915, 1011, 1235 and 499 subpixels per tick.
+All four releases produce −64 immediately while +$1E reads 32 at the
+sample boundary. The next speed is −96. The stage field runs after
+player integration. The captured gravity is the next step's value.
+
+~~~asm
+08:9872  LDA $37          ; mapped buttons, high byte
+08:9874  BIT #$80         ; jump held
+08:9876  BNE $987E
+08:9878  JSR $BA25        ; request action $08, substate $00
+08:987B  JMP $98A2        ; dispatch fall in this same update
+08:98A2  LDX $03
+08:98A4  JMP ($98A7,X)    ; $98AB for entry, $98CD for continuation
+08:98AB  LDA #$02
+08:98AD  STA $03
+08:98AF  LDA #$04
+08:98B1  BIT $87
+08:98B3  BNE $98BA        ; exceptional pose bypasses initialization
+08:98B5  JSR $BE74
+
+08:BE74  LDA $02          ; action number
+08:BE76  STA $0000
+08:BE79  ASL A
+08:BE7A  CLC
+08:BE7B  ADC $0000
+08:BE7E  TAX              ; byte index 3 * $08 = $18
+08:BE7F  REP #$20
+08:BE8E  LDA $AE5F,X      ; $06:AE77 initial signed vertical speed
+08:BE91  STA $1C
+08:BE93  SEP #$20
+08:BE95  LDA $AE61,X      ; $06:AE79 initial gravity
+08:BE98  STA $1E
+06:AE75  .word $0000,$0000 ; base horizontal and vertical speeds
+06:AE79  .byte $40,$00     ; gravity and horizontal acceleration
+08:C61A  JSL $00D919       ; integrate before displacement
+~~~
+
+The regression cases include these four observed releases. The stronger
+field (128), sustained jumps, existing falls and unchanged X1/X3 policies
+are additional implementation tests, separate from the captured cases.
+
+### X3 ground control while charging
+
+The player direct page is $09D8. The primary and secondary actions are
++$02/+$03. The image at +$17 can still belong to the preceding action.
+Horizontal velocity at +$1A is signed in 1/256 pixel units, +$4E counts
+pre-walk ticks, +$4F selects fast resume, +$5C holds the speed magnitude
+and +$5E contains the side and support bits. Selected X3 US paths follow.
+
+~~~asm
+04:8207  JSR $AB61        ; service charge before the ground action
+04:8322  LDA $4F
+04:8324  BEQ $8328
+04:8326  DEC $4F          ; 1 becomes 0 before testing the direction
+04:8328  JSR $A62A        ; left/right selects facing at +$69
+04:832B  BEQ $8341
+04:832D  JSL $04C9E3      ; test the previous side
+04:8331  BCS $8341
+04:8333  LDA #$02
+04:8335  JSR $B900        ; request pre-walk
+04:8338  LDA $4F
+04:833A  BEQ $8341
+04:833C  LDA #$04
+04:833E  JMP $B900        ; resume full walk when time remains
+
+04:83D2  DEC $4E
+04:83D4  BNE $83DB
+04:83D6  LDA #$04
+04:83D8  JMP $B900        ; keep the previous speed and image
+04:83DB  JSR $B862        ; only integrate while the timer is nonzero
+04:B900  STA $02
+04:B902  STZ $03
+04:B904  RTS
+
+04:842A  STZ $4F          ; walking into a wall cancels fast resume
+04:842C  JMP $A6EA
+04:8438  JSR $A62A        ; walking on supported ground
+04:843B  BNE $8444
+04:843D  LDA #$0A
+04:843F  STA $4F          ; release instead renews fast resume
+04:8441  JMP $A6EA
+
+04:8A81  LDA $5E
+04:8A83  BIT #$04
+04:8A85  BNE $8A8D
+04:8A87  JSR $B645        ; retire the dash effect on loss of support
+04:8A8A  JMP $A75B        ; request fall after charge already advanced
+~~~
+
+Catfish heart samples 21 and 26 request pre-walk and walk to the right.
+Climb samples 25 and 30 do so to the left. The last pre-walk update keeps
+speed ±$0100 with no X displacement. The next action uses $04:83EC and
+$04:B905 to select $0178. The 11 capture streams include 34 pre-walk to
+walk requests with the previous image retained, 28 with $51 and six
+with $31. Heart samples 56–58 advance the charge counter 159, 160, 161.
+The middle update has action $08/00 with the outgoing dash image.
+
+### Held special weapons
+
+The two bytes at player +$8E/+$8F also mark the strength of a held
+special. Both become 1 at counter $8C and 2 at $C8. Weapon +$33 selects
+the release route. When nonzero, consuming a charge clears both bytes
+even if the current action rejects the shot. The second-shot sound
+requires an empty first byte and a live second shot or saber. Holding a
+special with two equal markers never meets that condition.
+
+~~~asm
+08:BCC8  LDA #$01         ; X2 phase $08, counter $8C
+08:BCCA  STA $8E
+08:BCCC  STA $8F
+08:BD08  LDA #$0A         ; counter $C8, leave the blink selector intact
+08:BD0A  STA $58
+08:BD0C  LDA #$02
+08:BD0E  STA $8E
+08:BD10  STA $8F
+08:BD5D  LDA $33          ; select the release path
+08:BD5F  BEQ $BD78        ; buster
+08:BD61  STZ $5B          ; stop charge effects
+08:BD63  STZ $5A
+08:BD65  STZ $8F
+08:BD67  JSR $BD79        ; validate the outgoing action
+08:BD72  STZ $8E          ; reached even on a denied shot
+08:BD74  STZ $58
+
+04:AD08  LDA #$02         ; X3 phase $0A, counter $C8
+04:AD0A  STA $8E
+04:AD0C  STA $8F
+04:AD0E  LDA $B6
+04:AD10  BNE $AD1B
+04:AD12  LDA $33
+04:AD14  BNE $AD27        ; special keeps $0C/$0E from phase $08
+04:ADAC  LDA $33          ; release
+04:ADAE  BEQ $ADC9
+04:ADB0  STZ $5B
+04:ADB2  STZ $5A
+04:ADB4  STZ $8F
+04:ADB6  STZ $B7          ; also discard the saber marker
+04:ADB8  JSR $ADCA
+04:ADC3  STZ $8E
+04:ADC5  STZ $58
+
+04:B06E  JSR $B0C5        ; after shoulder selection
+04:B0C5  LDA $33
+04:B0C7  BEQ $B0D5        ; buster, test charge counter against $C9
+04:B0C9  CMP #$12
+04:B0CB  BEQ $B0FB        ; Hyper Charge clears the held state
+04:B0CD  STZ $B7
+04:B0CF  LDA #$0C
+04:B0D1  STA $82          ; the +$5A timer survives special selection
+
+04:AB67  JSR $AF13        ; update palette first
+04:AB6A  LDA $7D
+04:AB6C  BNE $AB60        ; charged shot gate
+04:ABAC  LDA $6E
+04:ABAE  BNE $AB60        ; control lock skips the phase dispatcher
+04:AF13  LDA $5B
+04:AF15  BEQ $AF42
+04:AF17  DEC $5A
+04:AF19  BNE $AF42
+04:AF1B  LDA #$02
+04:AF1D  STA $5A
+04:AF3C  LDA $82          ; after palette upload
+04:AF3E  EOR #$02
+04:AF40  STA $82
+~~~
+
+In Frost Shield, samples 881–883 go through 199, 200 and 201. The
+selector at +$82 cycles $0C, $0C, $0E. Changing to another special at
+996 resets $0E to $0C. Returning to the buster at 997 selects $04
+and the expiring timer changes it to $06 on the same update. Samples
+4364–4368 freeze counter 149 while the palette keeps advancing. The X2
+counter stays at 200 until release. These observations cover special to
+special transfers and the return to the buster. The customizable
+buster-to-special transfer policy remains separate.
+
+`SpecialChargeCaptureTests` uses six Frost Shield and six Moth intervals
+from the two capture roots. Only the first sample supplies the controller
+state. Subsequent comparisons use the gameplay clock, mapped buttons,
+weapon selection and previous control gates (+$6E and +$7D).
+The 1,358 intervals include three repeated gameplay clocks, five
+control-locked updates and eleven releases. This checks the charge
+controller in isolation. The complete
+player and camera check above starts at movie sample zero.
+
+## X2 buster launch and contact boundaries
+
+Count allocation as visit 0. In the USA ID 01 handler at `$01:865D`,
+visit 9 sees the marker at +$0F, advances to state 2/substate 0 and
+still publishes `$06:B5EA` for the current collision pass. Facing right
+the center is six pixels forward and the half extents are 19 by 9.
+On visit 10 the load at `$01:86FE` selects `$06:B5EE`, moves six pixels
+and uses +5 with half extents 22 by 12. Entity mirrors the local box
+exactly once. Exercise both directions in the ordinary and equipped-arm
+adapters, including the sequence selected on each side of the marker.
+
+ID 03 enters flight without moving on visit 6. The return through
+`$01:8B09` still reaches the bounds test at `$00:D859`. The accepted
+integer range relative to the camera is [-32,287] by [-16,239].
+With X=125.5 and camera X=157 the next update reaches 133.5. With camera
+X=158 visit 6 schedules routine 8/state 4 and visit 7 removes the shot.
+`X2BusterControlTests` checks the four edges and `PlayerX2ArmFiringTests`
+checks the world-space contacts. These are targeted checks, independent
+of whole-movie agreement.
+
+### Charged images on the X2 adapters
+
+The two X2 controller adapters use the image byte (+$17, low seven bits)
+as a direct frame index. The 12 entries of each sheet include the firing,
+flight, hit and stationary reflected burst images. Allocation returns at
+`$01:86A8` or `$01:8AFD` before the first draw request. Culling disables
+display on the rejection visit, before the next dispatch releases the slot.
+
+The normal engine path shares the controller for IDs 01 and 03 with the
+first equipped-arm shot, even if the optional X2 module is absent. The
+ordinary shots reserve the basic projectile slot and request sounds 04
+and 05. The stored shot keeps sound 06. Capture direction and pose when
+requesting a shot. During preparation, update the integer X word from
+the moving player and retain launch Y and the slot fractions. A mixed
+physics profile without an X2 pose uses the signed muzzle displacement
+at request time. That fallback is XSharp-specific.
+
+`--buster-profile` checks both unarmored sequences in a loaded map,
+then compares four further updates across a save and restore. The
+heavy Cannon Driver test places the player at firing distance and lets
+the semi-charge controller deliver the hit.
+
+| Group | Frame pointer list | Tile directory | Scripts in selector order |
+| --- | --- | --- | --- |
+| $0E | $0D:86C0 | $05:9BFC | $2F:B9EA, B9FB, BA09, BA17 |
+| $9E | $0D:B057 | $05:9CC1 | $2F:D5AE, D5B9, D5C4, D5D2 |
+
+Read a long pointer at `$0D:8000 + 3 * group`, then one per image.
+Each list starts with a count followed by four-byte records (attributes,
+signed X, signed Y, tile). Bit 5 selects a 16-pixel square. Starting at
+the directory plus its image-relative word, read the number of 16-byte
+units, long source and destination VRAM word. Zero keeps the preceding
+upload. Destination bit 15 ends the list. Use the low 15 bits relative
+to VRAM word $6000. In particular, visit image 4 or 5 before 6 on $0E
+to retain the second tile in the lower row of the 16-pixel square.
+Apply tile flips and mirror the left-facing assembly about the gun origin.
+Use color indices 1–14 from $05:B160, expanding each component by a left
+shift of three. Index zero is transparent.
+
+`X2BusterArtSmoke` hashes each loaded crop against that reference, including
+the signed left and top, width and height as four bytes, followed by RGBA
+in row order with transparent pixels normalized to zero. The source atlas
+is unchanged. The 38 × 16 flight cell and the 14 × 20 impact cell come
+from another color row and use an indexed palette at load time. The arm
+fixture compares the image actually selected during the shot. This does
+not cover whole-screen composition, priority or simultaneous DMA requests.
+
 ## Neon Jump launch
 
 Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.
@@ -372,10 +948,70 @@ counters. All have zero input lag. Five start at the yield. At
 flag is clear. During ten holds bytes within $09D8..$0A97 change.
 Five holds also change the scroll range $1E5D..$1E61. Skipping an
 entire engine update on each hold would lose these changes.
-These measurements are offline diagnostics only. No captured timing
-enters XSharp. Set `XSHARP_TEST_X2_CAPTURES` to the capture root
+Set `XSHARP_TEST_X2_CAPTURES` to the capture root
 and `XSHARP_TEST_ROM_X2` to the US ROM for the optional checks in
 `test_x2_clock_summary.py`.
+
+### Optional X2 timing for imported movies
+
+The LevelSandbox and LevelSmoke accept `--native-camera-bounds` to enable
+the X2 camera limit controller. Run with the X2 player, physics and buster
+profiles on X2/01 and `--original-object-slots` for the Moth checks.
+From the console, supply a BK2 and its complete scene-memory stream.
+For example, the command below selects 160 inputs and includes the
+initial state in the comparison at sample zero.
+
+~~~text
+playdemo "source.bk2" partial --clock "scene-memory.bin" --inputs 160
+~~~
+
+Omitting `--inputs` requests the entire recording. Omitting `--clock`
+uses the regular engine scheduler. The paired reader checks the initial
+8192 bytes, recording length, per-input video/task counters and physical
+pad readback across the entire file, including the unused tail of a
+prefix. It retains only the timing decisions for the selected inputs.
+It rejects a partial gameplay update within the selected interval
+before changing the host. No prefix is selected implicitly.
+
+| Moth recording | Accepted input range for timing | Repeated tasks after READY | First incomplete sample |
+| --- | --- | --- | --- |
+| begin with neons | 1–917 | 484, 491 | none |
+| begin with burner | 1–797 | none | none |
+| reaching the capsule | 1–283 | 105, 115, 282 | 284 |
+| capsule | 1–823 | 737, 739 | 824 |
+| slope jumps | 1–568 | none | none |
+
+The capsule sequence owns the controller at samples 81–848, including
+the handoff back to the player. During those 768 samples WRAM no longer
+contains physical pad readback. The reader checks neutral handoffs
+and the consistency of scripted held, previous and pressed words. It
+reports the number of scripted samples in the selected interval. The
+BK2 remains the source of physical inputs. For example, Giga Crush
+demonstration inputs in WRAM include Left at 621–652, Up+Down at 685
+and Shot at 702, matching the existing stage 1 walkout program.
+
+~~~asm
+08:8596  LDA $4212        ; wait for automatic controller polling
+08:8599  LSR A
+08:859A  BCS $8596
+08:859C  REP #$30
+08:859E  LDA $4218
+08:85A1  LDA $1F63        ; controller ownership byte ($14 during the capsule)
+08:85A4  AND #$00FF
+08:85A7  BNE $85C2        ; leave player 1 to the script
+08:85A9  LDA $A8
+08:85AB  STA $AA          ; previous word
+08:85AD  LDA $4218
+08:85B0  TAX
+08:85B1  AND #$000F       ; filter non-standard pad data
+08:85B4  BEQ $85B9
+08:85B6  LDX #$0000
+08:85B9  STX $A8          ; held word
+08:85BB  TXA
+08:85BC  EOR $AA
+08:85BE  AND $A8
+08:85C0  STA $AC          ; rising edges
+~~~
 
 ## Moth controller comparison after the first hold
 
@@ -850,3 +1486,29 @@ previous XSharp profile inserted a stationary turn on releasing wall
 jump control. The original moves from X 1741 + 218/256 to 1738 + 101/256
 with VX -885 subpixels. The X3 profile now maintains horizontal motion
 when changing facing in the air. Ground turns retain their own setting.
+
+### Charge palette applied on each update
+
+The cloud finding at `2c93aabe` identifies X2 $08:BE18. X1 $81:9801
+and X3 $04:AF17 use the same order. The refresh copies the request
+selected by +$82 and then toggles bit 1 for the next refresh. A later
+change of tier can replace that next request without changing the colors
+already in WRAM. X2 $08:BD44 and X3 $04:AD76 also request ordinary
+colors on firing even when a second shot stays in stock.
+
+At sample 330 of Moth (begin with neons), selector 4 is pending while
+program $0136 is still visible. At 331 the request becomes $0138 and
+the pending selector is 6. Frost Shield samples 822 and 823 show the
+same transition with selectors 12 and 14. The runtime extension retains
+the displayed program separately. A BizHawk start can identify it from
+the palette at $0420. Old snapshots without this field can only infer
+the other half of the blink.
+
+`SpecialChargeCaptureTests` checks 5,516 active samples across the five
+Moth, four Catfish and two weapon recordings. It seeds each continuous
+charge interval and consumes the controller, clock, weapon selection
+and charge gates. All 15 opaque palette entries are compared during the
+2,731 highlighted samples. This measures the charge controller and
+source colors. `HeldChargeMovieSmoke` independently reads the live
+player palette including ordinary colors inside the shorter playback
+intervals. Neither check certifies complete scene parity.

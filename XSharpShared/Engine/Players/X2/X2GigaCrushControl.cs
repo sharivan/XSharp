@@ -50,11 +50,12 @@ public sealed class X2GigaCrushEnergy
 public sealed class X2GigaCrushControl
 {
     public readonly record struct State(bool Active, bool Right, byte Phase, byte Radius, byte Inner, byte Timer,
-        int X, int Y, short Vx, short Vy, bool WorldFrozen, ushort Script, byte Remaining);
+        int X, int Y, short Vx, short Vy, bool WorldFrozen, ushort Script, byte Remaining, ushort? CenterX = null);
     private NativeAnimation animation = new();
     private int x, y;
     private short vx, vy;
     private bool right;
+    private ushort? centerX;
     public bool Active { get; private set;
     }
     public bool WorldFrozen { get; private set;
@@ -86,7 +87,7 @@ public sealed class X2GigaCrushControl
     {
         get; private set;
     }
-    public State Snapshot => Active ? new(true, right, Phase, Radius, Inner, Timer, x, y, vx, vy, WorldFrozen, Script, Remaining) : default;
+    public State Snapshot => Active ? new(true, right, Phase, Radius, Inner, Timer, x, y, vx, vy, WorldFrozen, Script, Remaining, centerX) : default;
 
     public void Cancel()
     {
@@ -105,7 +106,7 @@ public sealed class X2GigaCrushControl
         bool frozen = value.Phase is 2 or 4 or 6 or 8 or 10 or 12 or 14 or 16;
         if (value.Phase is not (0 or 2 or 4 or 6 or 8 or 10 or 12 or 14 or 16 or 18 or 20 or 22 or 24 or 26) ||
             value.WorldFrozen != frozen || value.Timer > 31 || value.Inner > 126 || value.Remaining == 0 ||
-            value.X != Wrap(value.X) || value.Y != Wrap(value.Y) ||
+            value.X != Wrap(value.X) || value.Y != Wrap(value.Y) || value.Phase != 16 && value.CenterX.HasValue ||
             (value.Phase == 0 ? (value.Vx != 0 || value.Vy != 0) : (value.Vx != (value.Right ? 64 : -64) || value.Vy != 128)))
             throw new ArgumentException("Invalid Giga Crush state.");
         var restored = new NativeAnimation();
@@ -117,6 +118,7 @@ public sealed class X2GigaCrushControl
         Radius = value.Radius;
         Inner = value.Inner;
         Timer = value.Timer;
+        centerX = value.CenterX;
         x = value.X;
         y = value.Y;
         vx = value.Vx;
@@ -134,6 +136,7 @@ public sealed class X2GigaCrushControl
         right = facingRight;
         vx = vy = 0;
         Phase = Radius = Inner = Timer = 0;
+        centerX = null;
         WorldFrozen = false;
         Active = true;
         animation.Set(0, 0x79);
@@ -222,15 +225,19 @@ public sealed class X2GigaCrushControl
                 AmbientPairRequested = true;
                 break;
             case 14:
+                // $08:A0E8 stores +$91 once. Phase $10 uses its low byte even if the camera moves.
+                centerX = unchecked((ushort) ((x >> 8) - cameraX));
                 Phase = 16;
                 Radius = 0;
                 Inner = 1;
                 SoundRequested = 0x57;
                 return;
             case 16:
-                int center = unchecked((byte) ((x >> 8) - cameraX));
-                if (Radius > center && center + Radius > 255)
+                // Legacy standalone snapshots without a corresponding window have no +$91.
+                centerX ??= unchecked((ushort) ((x >> 8) - cameraX));
+                if (ExpansionComplete(centerX.Value, Radius))
                 {
+                    centerX = null;
                     Phase = 18;
                     Radius = 60;
                     WorldFrozen = false;
@@ -259,6 +266,13 @@ public sealed class X2GigaCrushControl
         }
         animation.Advance();
     }
+    internal static bool ExpansionComplete(ushort centerX, byte radius)
+    {
+        // $08:A115..A13D counts both carry and borrow. Exact contact is insufficient.
+        int center = centerX & 255;
+        return radius > center && center + radius > 255;
+    }
+
     private static int Wrap(int value)
     {
         return (value << 8) >> 8;

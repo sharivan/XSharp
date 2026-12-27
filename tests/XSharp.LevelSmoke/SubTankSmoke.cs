@@ -4,6 +4,8 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Games;
 using XSharp.Engine.Sound;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 internal static class SubTankSmoke
 {
@@ -175,6 +177,58 @@ internal static class SubTankSmoke
             Tick(1);
             Tick(1, keys);
         }
+    }
+
+    public static int RunX1Placement(BaseEngine engine)
+    {
+        void Tick(int count = 1)
+        {
+            for (int i = 0; i < count; i++) BaseEngine.RunSingleFrame();
+        }
+
+        Require(engine.CurrentGame == OriginalGame.X1 && engine.CurrentStage == 3 &&
+            engine.PlayerProfile.UseOriginalX1SubTankTiming, "Use strict X1/03 at checkpoint zero.");
+        Tick(300);
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.NoCameraConstraints = true;
+        engine.Camera.FocusOn = null!;
+        var tank = engine.Entities.OfType<SubTankItem>().Single();
+        for (int cx = 2320; cx <= 2536; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 880), false);
+            engine.Player.Origin = (cx - 32, 856);
+            Tick();
+        }
+        Tick(15);
+        var expected = new Vector(2580, 887) + (0, FixedSingle.FromSubpixels(8));
+        Require(tank.Alive && tank.Visible && tank.Origin == expected,
+            $"X1/03 sub-tank at {tank.Origin}, expected {expected}, alive={tank.Alive}, visible={tank.Visible}.");
+        engine.Player.Origin = tank.Origin;
+        Tick();
+        Require(tank.Visible && !engine.Freezing && !tank.Collected && engine.GameManager.Context.SubTanks.Count == 0,
+            "The touch visit committed the sub-tank too early.");
+        using var pending = Save(engine);
+        for (int replay = 0; replay < 2; replay++)
+        {
+            if (replay > 0)
+            {
+                Restore(engine, pending);
+                tank = engine.Entities.OfType<SubTankItem>().Single();
+            }
+            engine.Player.Origin = (2496, 856);
+            Tick();
+            Require(engine.Freezing && tank.Alive && tank.Collected && !tank.Visible &&
+                engine.GameManager.Context.SubTanks.Count == 1, $"Sub-tank credit after leaving contact, pass {replay}.");
+            Tick(80);
+            Require(engine.Freezing && tank.Alive, "Sub-tank released before all 80 decrements.");
+            Tick();
+            Require(!engine.Freezing && tank.Alive, "The restore pass must precede removal.");
+            Tick(2);
+            Require(!tank.Alive && !tank.CanSpawnFromProximity() && engine.GameManager.Context.SubTanks.Count == 1,
+                "Spent X1/03 sub-tank remained available.");
+        }
+        Console.WriteLine($"X1/03 sub-tank OK at {expected}. Deferred credit, 80 decrements, restore and retirement repeated from pending save.");
+        return 0;
     }
 
     private static MemoryStream Save(BaseEngine engine)

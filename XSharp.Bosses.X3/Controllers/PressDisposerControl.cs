@@ -78,17 +78,24 @@ public sealed class PressDisposerControl
         switch (Phase)
         {
             case PressPhase.Waiting:
-                if (request == 3) nozzleDestroyed = true;
-                if (!Flooded && request != 5 && request != 6 &&
-                    (nozzleDestroyed || player.X >= 208 && player.Y >= 128 || cargoX >= 192))
+                // $13:CEC4..CF4C. The core must wait for a child to
+                // acknowledge a recall before it starts the warning.
+                if (!Flooded && request == 3)
                 {
-                    request = request switch { 1 => 6, 2 => 5, _ => 4 };
+                    nozzleDestroyed = true;
+                    request = 6;
+                }
+                else if (!Flooded && request is not (5 or 6) &&
+                    (nozzleDestroyed || (player.X >= 208 ? player.Y >= 128 : cargoX >= 192)))
+                {
+                    request = nozzleDestroyed ? 4 : request switch { 1 => 6, 2 => 5, _ => 4 };
                     if (request == 4) { Phase = PressPhase.Warning; Timer = 48; }
                 }
-                if (Phase == PressPhase.Waiting)
+                // $13:C87D reads the request even on an update with no warning.
+                if (request == 0)
                 {
                     Timer = (Timer - 1) & 255;
-                    if (Timer == 0) { request = request == 0 && !Flooded ? 2 : 1; Timer = 60; }
+                    if (Timer == 0) { request = Flooded ? 1 : 2; Timer = 60; }
                 }
                 break;
             case PressPhase.Warning:

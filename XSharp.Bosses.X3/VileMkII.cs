@@ -16,7 +16,7 @@ using XSharp.Math.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-public sealed class VileMkII : Boss
+public sealed class VileMkII : Boss, IStagePaletteFlash
 {
     internal const string Armor = "X3.Vile.Armor", Rider = "X3.Vile.Rider", Pilot = "X3.Vile.Pilot";
     internal const string Kangaroo = "X3.Vile.Kangaroo", FortressRider = "X3.Vile.FortressRider";
@@ -27,6 +27,11 @@ public sealed class VileMkII : Boss
     private static string introduction;
     private EntityReference<Dialogue> dialogue;
     public VileMkIIControl Control { get; private set; } = new();
+    public int WhiteSteps => Control.WhiteSteps;
+    // After the message clears, $05:A953 handles flags before $A978 can
+    // run. The fortress controller owns the final 30 before opening its door.
+    protected override X3DefeatSchedule X3Defeat => new(2, ExitDelay: Control.Fortress ? 0 : 30);
+    public override byte? OriginalObjectPalette => 4;
     public Vector Room { get; private set; }
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
@@ -35,26 +40,27 @@ public sealed class VileMkII : Boss
     internal static void Precache()
     {
         armor = Engine.PrecacheObjectBank("Objects/X3/VileArmor.bin",
-            [Armor, Rider, Armor + ".Shot"], 175, 43 + 45, 0x2F8 + 244 + 101 + 166, 64);
+            [Armor, Rider, Armor + ".Shot"], 175, 43 + 45, 0x2F8 + 244 + 101 + 166,
+            dynamicTileCount: 64, maxHeight: 64, indexedSheetCount: 2);
         pilot = Engine.PrecacheObjectBank("Objects/X3/VilePilot.bin",
-            [Pilot, Pilot + ".Shot"], 169, 16 + 29, 0x191, 64);
+            [Pilot, Pilot + ".Shot"], 169, 16 + 29, 0x191,
+            dynamicTileCount: 64, maxHeight: 64, indexedSheetCount: 1);
         Engine.PrecacheEntityAssets<Dialogue>();
         Engine.PrecacheEntityAssets<VileArmorPart>();
         Engine.PrecacheEntityAssets<VileMkIIShot>();
         Engine.PrecacheEntityAssets<VileFlameTrail>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
         Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
-        int cursor = 0x2F8 + 244 + 101;
+        int cursor = 0x2F8;
+        challenge = DopplerDialogue.Decode(armor, ref cursor);
+        farewell = DopplerDialogue.Decode(armor, ref cursor);
         introduction = DopplerDialogue.Decode(armor, ref cursor);
+        Engine.PrecacheDialogue(farewell);
         if (Engine.CurrentStage == 9)
         {
             kangaroo = Engine.PrecacheObjectBank("Objects/X3/VileKangaroo.bin", [Kangaroo], 128, 6, 0xBB);
             fortressRider = Engine.PrecacheObjectBank("Objects/X3/VileRider.bin", [FortressRider], 112, 10, 0x11B);
-            cursor = 0x2F8;
-            challenge = DopplerDialogue.Decode(armor, ref cursor);
-            farewell = DopplerDialogue.Decode(armor, ref cursor);
             Engine.PrecacheDialogue(challenge);
-            Engine.PrecacheDialogue(farewell);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x1A);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x2C);
         }
@@ -76,6 +82,7 @@ public sealed class VileMkII : Boss
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         SpriteSheetName = Pilot;
+        PaletteName = Pilot;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
         InvincibilityFrames = 60;
@@ -135,17 +142,21 @@ public sealed class VileMkII : Boss
         if (Engine.Player is not { Alive: true, Dying: false } player) return;
 
         var previous = Control.Phase;
+        // $05:AF56 runs this before every wait, including the final handoff.
+        if (previous == VilePhase.Wreck)
+            EmitX3DestructionBurst(-16, -16, 0x24, 7);
         int fill = Control.Fill;
         var step = Control.Advance(player.Origin - Room, static () => (byte)Engine.RNG.NextValue(), Read,
             speaking: dialogue?.Target is { Spawning: true } or { Active: true },
-            snared: player.CaptureOwner == this, canGrab: player.CaptureOwner == this || player.CanBeCapturedBy(this));
+            snared: player.CaptureOwner == this, canGrab: player.CaptureOwner == this || player.CanBeCapturedBy(this),
+            taskClock: player.X3TaskCounter, logicClock: player.X3LogicCounter);
         if (previous != Control.Phase)
         {
             if ((Control.Phase == VilePhase.Dialogue || Control.Phase == VilePhase.Departure && Control.Destroyed)
                 && Engine.Entities.TryCreate<Dialogue>(out dialogue))
             {
                 var d = dialogue.Target;
-                d.Text = !Control.Fortress ? introduction : Control.Destroyed ? farewell : challenge;
+                d.Text = Control.Destroyed ? farewell : Control.Fortress ? challenge : introduction;
                 d.StartSilent = false;
                 d.UseCameraCoordinates = true;
                 d.PanelBounds = new Box(24, 12, 208, 110);
@@ -172,14 +183,9 @@ public sealed class VileMkII : Boss
         Visible = Control.Pilot && !(Control.Destroyed && Control.Phase == VilePhase.Departure && Control.Timer > 0);
         if (Visible)
         {
-            SetCurrentAnimationByName("Original", Control.Phase is VilePhase.Departure or VilePhase.Retreat ? 0 : Control.Pose);
+            bool idle = Control.Phase == VilePhase.Departure || Control.Phase == VilePhase.Retreat && Control.Timer != 0;
+            SetCurrentAnimationByName("Original", idle ? 0 : Control.Pose);
             Animating = false;
-            if (Control.Phase == VilePhase.Change)
-            {
-                float level = System.Math.Max(0, (Control.Timer - 30) / 8) / 32f;
-                FadingControl.FadingColor = Color.White;
-                FadingControl.FadingLevel = new Vector4(level, level, level, 0);
-            }
         }
         if (fill != Control.Fill) InitializeHealth(Control.Fill);
         if (step.Sound != 0)
@@ -193,7 +199,11 @@ public sealed class VileMkII : Boss
             else
             {
                 player.InputLocked = player.Invincible = false;
-                if (!Control.Fortress) OnPlayBossBattleOST();
+                if (!Control.Fortress)
+                {
+                    StopDefeatMusic();
+                    OnPlayBossBattleOST();
+                }
             }
         }
         HitResponse = Control.Protected ? HitResponse.REFLECT : HitResponse.ACCEPT;
@@ -248,14 +258,25 @@ public sealed class VileMkII : Boss
         if (!Control.Fighting) return false;
         if (Control.Pilot)
         {
-            if (!Control.Fortress) return base.OnBreak();
+            Engine.Player?.ReleaseCaptureIntoFall(this);
             Control.FinishPilot(lastColumn);
+            BeginDefeatMusicFade(1); // $05:A584, before the farewell.
         }
-        else Control.BreakArmor(Read);
+        else if (Control.Fortress) Control.BreakArmor(Read);
+        else
+        {
+            int stage = System.Math.Max(StagePaletteFlash.Distance(Engine.ForegroundPalette, 16, 112),
+                StagePaletteFlash.Distance(Engine.BackgroundPalette, 16, 112));
+            int parts = System.Math.Max(StagePaletteFlash.Distance(Engine.GetPaletteByName(Armor), 0, 16),
+                StagePaletteFlash.Distance(Engine.GetPaletteByName(Rider), 0, 16));
+            Control.BreakArmor(Read, stage, parts);
+            BeginDefeatMusicFade(1); // $05:ACB5 fades the armor's track only.
+        }
+        // $05:ACB1 / $05:A8E7 restore the body independently of the worker.
+        Blinking = false;
         HitResponse = HitResponse.IGNORE;
         HealthHUD.Visible = false;
         LockPlayer();
-        if (!Control.Fortress || Control.Pilot) Engine.StopBossBattleOST();
         return false;
     }
 
@@ -268,16 +289,11 @@ public sealed class VileMkII : Boss
 
     private void OpenEscape()
     {
-        // $05:AAD1 replaces the two columns at $08F0 and $0900 separately.
-        for (int row = 0; row < 3; row++)
-        {
-            var point = Room + (240, 32 + row * 16);
-            var layout = Engine.World.ForegroundLayout;
-            layout.SetMapLocal(point, Engine.ResolveLevelMap("ForegroundTilemap", 0));
-            layout.SetMapLocal(point + (16, 0), Engine.ResolveLevelMap("ForegroundTilemap", 0x11C + row * 16));
-            Engine.SpawnExplosion(point + (8, 16));
-        }
-        Engine.PlayNativeSound(SoundGame, 0x23, "Vile escape", GetType().FullName);
+        var layout = Engine.World.ForegroundLayout;
+        VileMkIIControl.OpenFortressPassage(Room,
+            cue => Engine.PlayNativeSound(SoundGame, cue, "Vile escape", GetType().FullName),
+            Engine.EmitX3SmallExplosion,
+            (point, map) => layout.SetMapLocal(point, Engine.ResolveLevelMap("ForegroundTilemap", map)));
         exitDoor?.Target?.OpenPassage((0, -20), (13, 14));
         if (Engine.GameManager != null) Engine.GameManager.Context.VileDestroyed = Control.Destroyed;
         Engine.FinishBossEncounter(this);
@@ -303,6 +319,7 @@ public sealed class VileMkII : Boss
 
 public sealed class VileArmorPart : Sprite
 {
+    public override byte? OriginalObjectPalette => rider ? (byte)5 : (byte)4;
     private EntityReference<VileMkII> owner;
     private bool rider;
 
@@ -318,6 +335,7 @@ public sealed class VileArmorPart : Sprite
         part.SpriteSheetName = boss.Control.Fortress
             ? (rider ? VileMkII.FortressRider : VileMkII.Kangaroo)
             : (rider ? VileMkII.Rider : VileMkII.Armor);
+        if (!boss.Control.Fortress) part.PaletteName = part.SpriteSheetName;
         part.Origin = boss.Origin;
         part.Spawn();
     }
@@ -356,8 +374,8 @@ public sealed class VileArmorPart : Sprite
         Visible = c.Phase != VilePhase.Arrival || c.Timer == 0;
         if (wreck) Visible = (c.WreckTimer & (c.WreckTimer < 20 ? 3 : 1)) == 0;
         Animating = false;
-        float brightness = c.Phase == VilePhase.Wreck ? 1 - c.Timer / 256f :
-            c.Protected && (Engine.FrameCounter & 2) != 0 ? 0.6f : boss.Invincible && (Engine.FrameCounter & 2) == 0 ? 1 : 0;
+        float brightness = c.Phase == VilePhase.Wreck ? 0 :
+            c.ShieldLit ? 0.6f : boss.Invincible && (Engine.FrameCounter & 2) == 0 ? 1 : 0;
         FadingControl.FadingColor = Color.White;
         FadingControl.FadingLevel = new Vector4(brightness, brightness, brightness, 0);
     }

@@ -7,6 +7,23 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class X3BusterWeapon : BusterWeapon
 {
     private EntityReference<SnesObjectPoolController> weaponPool;
+    [XSharp.Serialization.NotSerializable] private byte? storedArmImage;
+
+    internal void SpawnFromArm(byte image)
+    {
+        storedArmImage = image;
+        Spawn();
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        // Both stored shots reserve a slot during input. X3 $01:8B99 reads
+        // the integrated player coordinates when the weapon pass runs.
+        if (storedArmImage is byte image && InitialDirection is { } facing && Shooter is Player player)
+            Origin = player.X3WeaponLaunch(Origin, facing, image).Origin;
+        storedArmImage = null;
+    }
 
     public override void Spawn()
     {

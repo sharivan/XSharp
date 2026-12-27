@@ -430,10 +430,9 @@ public sealed class MineTortoise : ContentEnemy
 
     private bool CheckWaterLine()
     {
-        int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera.Left.Floor(),
-            Engine.CurrentGame == OriginalGame.X3);
+        int? surface = Engine.CurrentX3WaterReference;
         int y = Origin.Y.Floor();
-        bool Wet(int dy) => surface.HasValue ? y + dy >= surface.Value :
+        bool Wet(int dy) => Engine.UsesX3WaterReference ? y + dy >= surface :
             Terrain(0, dy) is CollisionData.WATER or CollisionData.WATER_SURFACE;
 
         // $07:CDA9 and $07:CF27. The upper probe may retry until the

@@ -192,6 +192,8 @@ internal static class RoomDoorSmoke
                         $"velocity={player.Velocity}, camera={camera.LeftTop}, sounds={string.Join(',', sounds)}.");
             }
         }
+        if (engine.CurrentGame == OriginalGame.X3 && engine.CurrentStage == 1)
+            HornetCheckpointSmoke.Run(engine, input);
         Console.WriteLine(JsonSerializer.Serialize(new { roomDoors = true, count = doors.Length }));
         return 0;
     }

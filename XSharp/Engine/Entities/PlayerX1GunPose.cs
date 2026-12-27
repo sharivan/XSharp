@@ -54,7 +54,8 @@ public partial class Player
 
     private void AdvanceOriginalGunClock()
     {
-        if (UsesOriginalAscentExit && Falling && !initializeFallAfterTransition)
+        if (UsesOriginalAscentExit && Falling && !initializeFallAfterTransition &&
+            (!WallJumping || Physics is StrictMegaManXPhysicsProfile || x1FallGunAge == 0))
             x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
         if (!UsesOriginalWalkClock || !WalkingOnly || initializeWalkingAfterTransition)
             return;

@@ -43,7 +43,8 @@ public sealed class X3BusterChargeTests
     public void ConsumingSecondStockOrCancellingEndsItsBlinkAndPeriodicSound(OriginalGame game, byte tier)
     {
         SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
-        control.Restore(new(200, 0, 1, 2, tier == 1 && game == OriginalGame.X3 ? (byte) 12 : (byte) 4, 0, tier));
+        // Immediately after the bright request the next selector points at normal colors.
+        control.Restore(new(200, 0, 1, 2, tier == 1 && game == OriginalGame.X3 ? (byte) 14 : (byte) 6, 0, tier));
         Assert.True(control.HighlightPalette);
         Assert.True(control.Step(false, false, false, true, true, false, 0).StoredSound);
         Assert.Equal(tier, control.ConsumeStored(true));

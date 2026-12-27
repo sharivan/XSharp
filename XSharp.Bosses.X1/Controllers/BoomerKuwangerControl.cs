@@ -99,7 +99,10 @@ internal sealed class BoomerKuwangerControl
         if (Phase == KuwangerPhase.Defeat)
         {
             if (!input.DefeatFinished)
+            {
+                AnimationAge++;
                 return KuwangerEvent.None;
+            }
             Phase = KuwangerPhase.Gone;
             return KuwangerEvent.Retire;
         }

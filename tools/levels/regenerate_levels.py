@@ -182,32 +182,53 @@ def validate_resource_index(identity, metadata, index, checkpoints, entities, na
             raise ValueError(f"{label} is missing state {key} (objectTile, backgroundTile, palette)")
 
 
-def validate_greenhouse(native, entities):
-    origins = [(e["x"], e["y"], e["subtype"]) for e in native if e["type"] == 2 and e["id"] == 12]
-    if origins != [(1920, 640, 0), (1920, 896, 0)]:
-        raise ValueError("X2/02 background entrance table mismatch")
-    name = "greenhouse_background"
+def validate_background_transitions(native, entities, game, stage):
+    label = f"{game}/{stage:02}"
+    if label == "X1/05":
+        name, page_x, page_y, modes = "airport_background", 1024, 0, "HalfX,Hold"
+        rows = [(3, 576, 1280, 2), (3, 3440, 128, 0)]
+        settings = {3: dict(BandMode="Vertical", MinimumY=1280, RiseAbove=True,
+                            HideDuringRise=False, FollowMode="HalfX")}
+    elif label == "X1/06":
+        name, page_x, page_y, modes = "power_plant_background", 0, 1024, "Half,Half,Half"
+        rows = [(13, 3008, 640, 0)]
+        settings = {13: dict(BandMode="Vertical", MinimumY=768, MinimumX=2816, MaximumX=3104,
+                             RiseAbove=False, HideDuringRise=True, FollowMode="Half")}
+    elif label == "X2/02":
+        name, page_x, page_y, modes = "greenhouse_background", 0, 1280, None
+        rows = [(12, 1920, 640, 0), (12, 1920, 896, 0)]
+        settings = {12: dict(MinimumX=1728, FirstX=2128, SecondX=2704, MaximumX=3008, MaximumY=1024)}
+    else:
+        name, page_x, page_y, modes = "desert_background", 0, 256, "Half,Half,Hold"
+        rows = [(14, 1536, 4784, 0), (14, 1696, 5312, 0), (15, 6112, 384, 0)]
+        settings = {14: dict(BandMode="Horizontal", MinimumY=1152, FirstX=1600, SecondX=5936),
+                    15: dict(BandMode="Vertical", MinimumY=256)}
+    origins = [(e["id"], e["x"], e["y"], e["subtype"]) for e in native if e["type"] == 2 and e["id"] in settings]
+    if origins != rows:
+        raise ValueError(f"{label} background entrance table mismatch")
     receivers = [e for e in entities if e["ClassName"] == "env_background_follow"]
     if len(receivers) != 1 or receivers[0]["Properties"].get("targetname") != name:
-        raise ValueError("X2/02 needs one named background receiver")
-    # $04:DC71 and $00:DFDB. The receiver updates before either entrance.
-    expected = dict(Target=name, MinimumX=1728, FirstX=2128, SecondX=2704, MaximumX=3008,
-                    MaximumY=1024, HiddenTicks=20, RisePixels=256, RiseStep=16)
-    for i, entry in enumerate(entities):
-        if entry["ClassName"] != "env_background_transition":
-            continue
-        if i < entities.index(receivers[0]):
-            raise ValueError("X2/02 background receiver follows its controller")
+        raise ValueError(f"{label} needs one named background receiver")
+    if receivers[0]["Properties"].get("CheckpointModes") != modes:
+        raise ValueError(f"{label} background checkpoint mode mismatch")
+    # Each entrance observes the result of the receiver's preceding camera update.
+    markers = [e for e in entities if e["ClassName"] == "env_background_transition"]
+    if len(markers) != len(rows) or entities.index(receivers[0]) > entities.index(markers[0]):
+        raise ValueError(f"{label} background receiver or controller order mismatch")
+    for entry, (selector, _, _, seed) in zip(markers, rows):
         props = entry["Properties"]
-        if any(props.get(k) != v for k, v in expected.items()):
-            raise ValueError("X2/02 background transition settings mismatch")
-        for key, x in (("FirstPage", 0), ("SecondPage", 256)):
+        expected = dict(Target=name, HiddenTicks=0 if game == "X1" else 20, RisePixels=256, RiseStep=16, **settings[selector])
+        if label == "X1/05":
+            expected["InitialBand"] = "Following" if seed == 2 else "Rising"
+        if any(not same_json(props.get(k), v) for k, v in expected.items()):
+            raise ValueError(f"{label} background transition settings mismatch")
+        for key, x in (("FirstPage", page_x), ("SecondPage", page_x + 256)):
             try:
                 page = tuple(float(props[key][k]) for k in "xy")
             except (KeyError, TypeError, ValueError) as error:
-                raise ValueError(f"X2/02 background transition {key} is invalid") from error
-            if page != (x, 1280):
-                raise ValueError(f"X2/02 background transition {key} mismatch")
+                raise ValueError(f"{label} background transition {key} is invalid") from error
+            if page != (x, page_y):
+                raise ValueError(f"{label} background transition {key} mismatch")
 
 
 def validate_marker_order(native, entities, game, stage):
@@ -221,13 +242,22 @@ def validate_marker_order(native, entities, game, stage):
             classes[3] = "env_scrolling_overlay"
     elif game == "X2":
         classes.update(dict.fromkeys((28, 29), "trigger_player_crossing"))
-        if stage == 2:
-            validate_greenhouse(native, entities)
-            classes[12] = "env_background_transition"
+        if stage in (2, 7):
+            validate_background_transitions(native, entities, game, stage)
+            classes.update(dict.fromkeys((12,) if stage == 2 else (14, 15), "env_background_transition"))
     if game == "X1":
         # The highway and fortress streams use the same source order. Earlier
         # X1 checkpoints can use other selectors and are validated separately.
         classes = {0: "trigger_camera_lock"}
+        if stage in (5, 6):
+            validate_background_transitions(native, entities, game, stage)
+            classes[3 if stage == 5 else 13] = "env_background_transition"
+        elif stage == 7:
+            classes[30] = "logic_slide_cannon_spawner"
+            placements = [(e["x"], e["y"], e["subtype"]) for e in native
+                          if e["type"] == 2 and e["id"] == 30]
+            if placements != [(1564, y, 1) for y in (1348, 1492, 1572, 1700, 1876, 2164, 2292, 2452)]:
+                raise ValueError("X1/07 Slide Cannon event column is incomplete or out of order")
     else:
         classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []
@@ -235,7 +265,9 @@ def validate_marker_order(native, entities, game, stage):
         if e["type"] != 2 or e["id"] not in classes:
             continue
         detail = ()
-        if e["id"] in (28, 29):
+        if e["id"] == 30:
+            detail = (e["subtype"] != 0,)
+        elif e["id"] in (28, 29):
             detail = ("vertical" if e["id"] == 28 else "horizontal",)
         elif e["id"] >= 21:
             detail = (RESOURCE_AXES[(e["id"] - 21) % 3],
@@ -265,6 +297,10 @@ def validate_marker_order(native, entities, game, stage):
                 detail = (p["id"],)
             elif name == "trigger_player_crossing":
                 detail = (p["orientation"].lower(),)
+            elif name == "logic_slide_cannon_spawner":
+                if type(p.get("FacesRight")) is not bool or any(k.lower() == "subid" for k in p):
+                    raise ValueError("X1/07 Slide Cannon direction requires a boolean FacesRight")
+                detail = (p["FacesRight"],)
         actual.append((name, *point, *detail))
     if actual != expected:
         row = next((i for i, pair in enumerate(zip(expected, actual)) if pair[0] != pair[1]),
@@ -372,7 +408,7 @@ def validate_editable_roundtrip(entries, compiled, identity):
                      json.loads(compiled.read(checkpoints)) if checkpoints in files else []):
         raise ValueError(f"{identity} editable project changed {checkpoints}")
     bindings = {"events/native.json", "events/vile-alive.json", "resources/index.json",
-                "layouts/variants.json", "layouts/palette-variant.json"}
+                "layouts/variants.json", "layouts/palette-variant.json", "layouts/unresolved-map-words.json"}
     if identity == "X3/11" and "events/vile-alive.json" not in entries:
         raise ValueError(f"{identity} missing Doppler II event source")
     for path in sorted(set(entries) | files):

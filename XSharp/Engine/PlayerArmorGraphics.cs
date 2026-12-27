@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -200,17 +201,18 @@ public abstract partial class BaseEngine
         return RenderPlayerArmor(animation, target, sequence[frameIndex]);
     }
 
-    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame)
+    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame,
+        Direction? presentationDirection = null)
     {
         if (!TryGetPlayerArmorLayers(frame, PlayerArmorEquipment, out var layers))
             return false;
-        animation.Render(target, layers.Base);
+        animation.Render(target, layers.Base, presentationDirection: presentationDirection);
         if (layers.Arms != null)
-            animation.Render(target, layers.Arms);
+            animation.Render(target, layers.Arms, presentationDirection: presentationDirection);
         if (layers.Legs != null)
-            animation.Render(target, layers.Legs);
+            animation.Render(target, layers.Legs, presentationDirection: presentationDirection);
         if (layers.Body != null)
-            animation.Render(target, layers.Body);
+            animation.Render(target, layers.Body, presentationDirection: presentationDirection);
         return true;
     }
 

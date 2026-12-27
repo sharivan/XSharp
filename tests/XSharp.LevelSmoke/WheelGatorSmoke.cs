@@ -167,6 +167,9 @@ internal static class WheelGatorSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Health == 0 && boss.Control.Current == Phase.Defeat, "Missing lethal hit.");
+        Require(boss.Control.Selector == 10 && boss.CurrentAnimation.CurrentFrame == 33,
+            "Missing Wheel Gator defeat pose on the lethal hit.");
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 62);
         Until(() => !boss.Alive, 700, "No clear.");
         Tick();
         Require(defeats == 1 && !engine.Entities.OfType<WheelGatorArena>().Any(e => e.Alive) &&

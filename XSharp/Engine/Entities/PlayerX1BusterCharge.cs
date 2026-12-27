@@ -1,5 +1,6 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Gameplay;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
@@ -19,9 +20,9 @@ public partial class Player
     internal bool OriginalX1ChargeRules => X1SpecialSelected || Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
     internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
     internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
-    internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)
+    internal void RestoreX1BusterCharge(X1BusterChargeControl.State state, byte? appliedPalette = null)
     {
-        X1Charge.Restore(state);
+        X1Charge.Restore(state, appliedPalette);
         if (UsesX1Charge)
         {
             charging = X1Charge.Charging;
@@ -146,8 +147,9 @@ public partial class Player
             chargingEffect = null;
             return;
         }
-        PaletteName = (state.PaletteIndex & 2) != 0 ? Engine.NormalPlayerPalette :
-            (state.PaletteIndex & 4) != 0 ? "chargeLevel2Palette" : "chargeLevel1Palette";
+        byte program = X1Charge.AppliedPaletteIndex;
+        PaletteName = !SnesChargePalette.Highlight(program) ? Engine.NormalPlayerPalette :
+            program == 4 ? "chargeLevel2Palette" : "chargeLevel1Palette";
         if (ChargingEffect == null)
             chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();

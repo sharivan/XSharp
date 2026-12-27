@@ -292,6 +292,9 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     }
     private void OnHologramRequest(X3ArmorCapsuleHologramEffect source, X3ArmorCapsuleHologramControl.Update step)
     {
+        // $05:C884..C88A writes the opposite facing to $0A41 once, before dialogue.
+        if (step.Initialize && owner?.Target is { } player)
+            player.Direction = source.Direction.Oposite();
         if (DialogueEntity is { } custom)
         {
             if (step.SetContinuation is { } customContinuation) custom.ContinuationPending = customContinuation;

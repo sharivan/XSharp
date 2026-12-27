@@ -21,10 +21,12 @@ public sealed class Hotarion : ContentEnemy
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override bool UseX1StandardBusterDamage => true;
     public int ConcurrentLimit { get; set; } = 2;
-    /// <summary>Shadow adapter opacity. Native window geometry is retained;
-    /// exact SNES per-layer color math is separate presentation work.</summary>
+    /// <summary>Scale the power plant's fixed-color subtraction outside the
+    /// light windows. The native setting uses the full current subtraction.</summary>
     public byte ShadowOpacity { get; set; } = 255;
     public X1HotarionControl OriginalControl { get; } = new();
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private EntityReference<HotarionLightMask>? lightMask;
     private long initializedFrame;
     private int previousCameraY;
     private bool finishingDeath, explosionRequested;
@@ -52,11 +54,6 @@ public sealed class Hotarion : ContentEnemy
         { Kill(); return; }
         previousCameraY = Engine.Camera.Top.Floor(); OriginalControl.Prepare(Origin);
         Advance(); Sync();
-        if (!Engine.Entities.OfType<HotarionLightMask>().Any(e => (e.Alive || e.Spawning) && !e.MarkedToRemove) &&
-            Engine.Entities.TryCreate<HotarionLightMask>(out var mask))
-        {
-            mask.Target.Spawn();
-        }
     }
     protected override void UpdateController()
     {
@@ -69,10 +66,22 @@ public sealed class Hotarion : ContentEnemy
         }
         Sync();
     }
+    private HotarionLightMask? ResolveLightMask()
+    {
+        if (lightMask?.Target is { MarkedToRemove: false } current && (current.Alive || current.Spawning))
+            return current;
+        // An old save has no binding. Removal and slot reuse also expire a handle.
+        lightMask = Engine.Entities.OfType<HotarionLightMask>()
+            .FirstOrDefault(e => (e.Alive || e.Spawning) && !e.MarkedToRemove);
+        if (lightMask is null && Engine.Entities.TryCreate<HotarionLightMask>(out lightMask))
+            lightMask.Target.Spawn();
+        return lightMask?.Target;
+    }
     private void Advance()
     {
         int cy = Engine.Camera.Top.Floor();
-        var step = OriginalControl.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(),
+        var step = OriginalControl.Advance(ResolveLightMask()?.GetScratch(),
+            Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(),
             Engine.Camera.Left.Floor(), cy, cy - previousCameraY, KillOnOffscreen,
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor());
         previousCameraY = cy;
@@ -118,7 +127,7 @@ public sealed class Hotarion : ContentEnemy
     }
     protected override void OnExplode() { }
     protected override void DropItems() { }
-    protected override void OnDeath() { OriginalControl.Retire(); base.OnDeath(); }
+    protected override void OnDeath() { lightMask = null; OriginalControl.Retire(); base.OnDeath(); }
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
 }

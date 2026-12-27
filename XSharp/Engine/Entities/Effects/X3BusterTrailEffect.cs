@@ -44,10 +44,17 @@ public sealed class X3BusterTrailEffect : SpriteEffect
     {
         initializedFrame = Engine.FrameCounter;
         base.OnSpawn();
-        Direction = Emitter.Direction;
+        // When the emitter has already retired, use the position, direction
+        // and layer captured at emission, just as for a later retirement.
+        if (Emitter is { } source)
+        {
+            Direction = source.Direction;
+            Layer = source.Layer;
+            lastParentX = source.Origin.X.Floor();
+        }
+        else
+            lastParentX = Origin.X.Floor();
         DefaultDirection = Direction.RIGHT;
-        Layer = Emitter.Layer;
-        lastParentX = Emitter.Origin.X.Floor();
         CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         Engine.RNG?.NextValue(); // $01:87DD calls $04:BE35 even though its result is unused.
@@ -69,8 +76,8 @@ public sealed class X3BusterTrailEffect : SpriteEffect
         base.OnThink();
         if (Engine.FrameCounter != initializedFrame)
         {
-            if (Emitter != null)
-                lastParentX = Emitter.Origin.X.Floor();
+            if (Emitter is { } source)
+                lastParentX = source.Origin.X.Floor();
             control.Step(lastParentX);
         }
         Sync();

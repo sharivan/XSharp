@@ -112,6 +112,16 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
             ResolvedX = t.Origin.X.RawValue >> 8, ResolvedY = t.Origin.Y.RawValue >> 8 };
     }
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $88:8D20 checks the new step before $88:8D26 advances selector 21.
+        if (!submit || Control?.State != Phase.Defeat) return;
+        Control.Step(new(0, 0), RandomByte);
+        SyncPose();
+        SetCurrentAnimationByName("Body", Pose);
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         shake.Advance();
@@ -121,8 +131,7 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
         {
             if (Exploding)
             {
-                // $88:8D1F advances selector 21 during the shared explosion.
-                // Its third pose loops until the boss is retired.
+                if (UseX1DefeatSequence) return;
                 animation.Advance(0xAF0000, ChameleonAtlas.Read);
                 SetCurrentAnimationByName("Body", Pose);
                 Animating = false;
@@ -209,6 +218,11 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
         Direction = Control.FacingRight ? Direction.RIGHT : Direction.LEFT;
         PlaceWithoutCollision(Position(Control.RawX, Control.RawY));
         Velocity = Position(Control.Horizontal, -Control.Upward);
+        SyncPose();
+    }
+
+    private void SyncPose()
+    {
         if (selector != Control.Script || ticks > Control.ScriptTicks)
         {
             selector = Control.Script;

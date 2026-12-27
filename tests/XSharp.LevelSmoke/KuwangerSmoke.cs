@@ -148,10 +148,17 @@ internal static class KuwangerSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Health == 29, "Immune row accepted a second hit.");
+        // Supply an odd residual warp countdown on one route. $87:8CC5
+        // queues the lethal body directly and bypasses $87:8CE3..8CED.
+        if (fortress)
+            typeof(BoomerKuwangerControl).GetProperty(nameof(BoomerKuwangerControl.Flicker),
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(boss.Control, 1);
         probe.NativeWeaponIndex = 0x1B;
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Control.Phase == Phase.Defeat && boss.Health == 0, "Missing lethal immune override.");
+        Require(boss.Visible && (!fortress || boss.Control.Flicker == 1), "Flicker suppressed the lethal pose.");
+        X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "Boss did not retire.");
         Require(defeats == 1 && !engine.Entities.OfType<KuwangerShot>().Any(s => s.Alive),
             "Wrong defeat count or child leak.");

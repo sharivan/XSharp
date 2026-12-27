@@ -1,4 +1,5 @@
 using XSharp.Enemies.X1;
+using XSharp.Engine;
 using XSharp.Tools.Enemies;
 using Xunit;
 
@@ -6,6 +7,81 @@ namespace XSharp.Tests;
 
 public sealed class WaterGraphicsSourceTests
 {
+    [WaterSourceTheory]
+    [InlineData("X1")]
+    [InlineData("X2")]
+    [InlineData("X3")]
+    public void PlayerWaterDisplayUsesTheReferenceClockBandsAndClippingRows(string game)
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_" + game)!);
+        if (game == "X1")
+        {
+            // $82:FCA9 initializes only the first byte. $82:FCE4 skips
+            // the entire table advance, including the delay decrement.
+            Assert.Equal(0, rom.Number(0x86E47F));
+            Assert.Equal(48, rom.Number(0x86E480));
+            Assert.Equal(0x1F2D8D, rom.Number(0x82FCB6, 3));
+            Assert.Equal(0x1F2DED, rom.Number(0x82FCC4, 3));
+            Assert.Equal(176, rom.Number(0x82FCC9, 2));
+            Assert.Equal(256, rom.Number(0x82FCD0, 2));
+            Assert.Equal(0x80, rom.Number(0x82FCE4));
+            Assert.Equal(0x82FD02, 0x82FCE6 + rom.Number(0x82FCE5));
+            Assert.Equal(0x6B, rom.Number(0x82FD02));
+            Assert.Equal(0x07C6, rom.Number(0x82FCE6, 2));
+            Assert.Equal(0x1F2D8D, rom.Number(0x82FCF8, 3));
+            // Preserve the table receipt separately from the active path.
+            int total = 0;
+            for (int i = 0; i < 30; i++)
+            {
+                Assert.Equal(i <= 15 ? i : 30 - i, rom.Number(0x86E47F + 2 * i));
+                total += rom.Number(0x86E480 + 2 * i);
+            }
+            Assert.Equal(316, total);
+            Assert.Equal(0x80, rom.Number(0x86E4BB));
+            // Group $2B has six scripts. The last three belong to the
+            // follower, beyond the twelve frames in the packaged enemy sheet.
+            Assert.Equal(23, SpriteExtractor.Frames(rom, 0x2B).Frames.Count);
+            int[][] records = [[12, 13, 14, 15, 14, 13], [18, 19, 20, 19], [21, 22, 16, 17, 17]];
+            for (int selector = 3; selector < 6; selector++)
+            {
+                const int directory = 0xAFB8A5;
+                int address = directory + rom.Number(directory + 2 * selector, 2);
+                var images = records[selector - 3];
+                for (int i = 0; i < images.Length; i++)
+                {
+                    bool terminal = i == images.Length - 1;
+                    int delay = terminal && selector == 5 ? 255 : selector == 4 ? 6 : 4;
+                    Assert.Equal(delay, rom.Number(address + 3 * i));
+                    Assert.Equal(terminal ? 0x80 : 0, rom.Number(address + 3 * i + 1));
+                    Assert.Equal(images[i], rom.Number(address + 3 * i + 2));
+                }
+            }
+        }
+        else if (game == "X2")
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                int x = rom.Number(0x86EAD9 + 2 * i, 2);
+                Assert.Equal(rom.Number(0x86EADF + 2 * i, 2), WaterWindow.X2Reference(0, x - 1, 1024, false));
+                Assert.Equal(rom.Number(0x86EAE1 + 2 * i, 2), WaterWindow.X2Reference(0, x, 1024, false));
+            }
+            Assert.Equal(rom.Number(0x82E3CD, 2), WaterWindow.X2Reference(0, 1600, 1023, false));
+            Assert.Equal(rom.Number(0x82E3D7, 2), WaterWindow.X2Reference(0, 1600, 1023, true));
+        }
+        else
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                int offset = 0x86DFF3 + i * 8;
+                var window = WaterWindow.X3(i == 0 ? 4 : 11, i == 2 ? 4096 : 0, 1024, 0)!.Value;
+                Assert.Equal(rom.Number(offset, 2) + 1, window.Right);
+                Assert.Equal(rom.Number(offset + 2, 2), window.Left);
+                Assert.Equal(rom.Number(offset + 4, 2) + 1, window.Bottom);
+                Assert.Equal(rom.Number(offset + 6, 2), window.Top);
+            }
+        }
+    }
+
     private sealed class WaterSourceTheoryAttribute : TheoryAttribute
     {
         public WaterSourceTheoryAttribute()

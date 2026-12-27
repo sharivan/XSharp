@@ -9,6 +9,27 @@ namespace XSharp.Tests;
 
 public class ChimeraCombatTests
 {
+    [Fact]
+    public void OverheatCopiesTheOldIntervalAndExpiresOnThe494thVehicleUpdate()
+    {
+        int countdown = 30, interval = 30;
+        var flashes = new List<int>();
+        for (int visit = 1; visit <= 494; visit++)
+        {
+            if (ChimeraRideArmor.AdvanceWarning(ref countdown, ref interval))
+            {
+                flashes.Add(visit);
+                Assert.Equal(interval + 1, countdown);
+            }
+            Assert.Equal(visit < 494, interval > 0);
+        }
+        Assert.Equal([30, 60, 89, 117, 144, 170, 195, 219, 242, 264,
+            285, 305, 324, 342, 359, 375, 390, 404, 417, 429,
+            440, 450, 459, 467, 474, 480, 485, 489, 492, 494], flashes);
+        Assert.False(ChimeraRideArmor.AdvanceWarning(ref countdown, ref interval));
+        Assert.Equal((1, 0), (countdown, interval));
+    }
+
     [Theory]
     [InlineData(ChimeraState.Punch, 12)]
     [InlineData(ChimeraState.AirPunch, 12)]

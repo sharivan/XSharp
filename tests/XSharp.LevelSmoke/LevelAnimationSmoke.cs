@@ -14,6 +14,7 @@ using XSharp.Engine.Games;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X2;
+using CrusherPhase = XSharp.Enemies.X3.HellCrusher.Phase;
 
 internal static class LevelAnimationSmoke
 {
@@ -85,7 +86,7 @@ internal static class LevelAnimationSmoke
     }
 
     // Present catches device exceptions. Propagate readback failures to the test runner.
-    private static void CheckPresentedFrame(Action<Action?> beforePresent, Action advance, Action check)
+    internal static void CheckPresentedFrame(Action<Action?> beforePresent, Action advance, Action check)
     {
         bool called = false;
         Exception? error = null;
@@ -97,8 +98,8 @@ internal static class LevelAnimationSmoke
         });
         try { advance(); }
         finally { beforePresent(null); }
-        if (error != null) throw new InvalidOperationException("Ride Armor readback failed.", error);
-        Require(called, "No Ride Armor frame was presented.");
+        if (error != null) throw new InvalidOperationException("Frame readback failed.", error);
+        Require(called, "No frame was presented.");
     }
 
     internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input,
@@ -570,9 +571,90 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 520 && player.CrossingBossDoor; i++) BaseEngine.RunSingleFrame();
         Require(!player.CrossingBossDoor, "Room door did not finish.");
         var boss = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusher>().Single(e => e.Alive);
+        var links = engine.GetSpriteSheetByName(nameof(XSharp.Enemies.X3.HellCrusher)).GetFrameSequence("Link");
+        string[] tileHashes = ["D5D5FDC93AB441C9E9A0BA4709999F4B89D43355A9BD2503CC1587CE2AE42A6E",
+            "16EBBEC2AE5514C103149107AB5B9DEF7B2F760215A869C0B4BF7D395AA994DE"];
+        for (int axis = 0; axis < 2; axis++)
+        {
+            var frame = links[axis];
+            Require(frame.BoundingBox.Left == (axis == 0 ? -8 : -4) && frame.BoundingBox.Top == (axis == 0 ? -4 : -8) &&
+                frame.BoundingBox.Width == 8 && frame.BoundingBox.Height == 8, $"Link origin {frame.BoundingBox}.");
+            var pixels = new byte[64];
+            var locked = frame.Texture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < 8; y++)
+                    System.Runtime.InteropServices.Marshal.Copy(locked.DataPointer + y * locked.Pitch, pixels, y * 8, 8);
+            }
+            finally { frame.Texture.UnlockRectangle(); }
+            Require(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)) == tileHashes[axis],
+                $"Hell Crusher link {axis} does not match the source tile.");
+        }
+        long startCycle = -1;
+        bool verticalCycle = false;
+        void Advance()
+        {
+            BaseEngine.RunSingleFrame();
+            if (startCycle < 0) return;
+            int tick = (int)(engine.FrameCounter - startCycle);
+            var phase = verticalCycle ? tick switch
+            {
+                < 63 => CrusherPhase.Raise,
+                < 117 => CrusherPhase.Lift,
+                < 460 => CrusherPhase.Slide,
+                < 583 => CrusherPhase.Lower,
+                < 616 => CrusherPhase.Fold,
+                _ => CrusherPhase.Idle
+            } : tick < 202 ? CrusherPhase.Charge : CrusherPhase.Idle;
+            Require(boss.Action == phase, $"Attack {tick} expected {phase}, got {boss.Action} at {boss.Origin}.");
+            int armTick = verticalCycle ? tick - 116 : tick;
+            if (armTick is >= 1 and <= 202)
+            {
+                int pose = armTick switch
+                {
+                    <= 6 => 11, <= 12 => 13, <= 18 => 14, <= 20 => 15, < 183 => 16,
+                    < 189 => 15, < 195 => 14, < 201 => 13, _ => 11
+                };
+                Require(boss.ArmPose == pose, $"Arm {tick} expected {pose}, got {boss.ArmPose}.");
+            }
+            if (verticalCycle)
+            {
+                int x = tick switch
+                {
+                    <= 213 => 143, <= 244 => System.Math.Max(52, 143 - 3 * (tick - 213)),
+                    <= 364 => 52, <= 416 => 52 + 3 * (tick - 364),
+                    <= 459 => 208 - (3 * (tick - 416) + 1) / 2, _ => 143
+                };
+                Require(boss.BasePosition.X.Floor() == 4096 + x, $"Tracks {tick} expected {x}, got {boss.BasePosition}.");
+                if (tick is 63 or 117 or 514 or 583)
+                    Require(boss.PixelOrigin.Y == (tick == 117 ? 1360 : 1424), $"Body {tick} at {boss.Origin}.");
+            }
+            int horizontal = armTick switch
+            {
+                < 22 or >= 184 => 0, < 28 or >= 169 => 1, < 34 or >= 153 => 2,
+                < 40 or >= 137 => 3, < 47 or >= 121 => 4, _ => 5
+            };
+            int vertical = !verticalCycle ? 0 : tick switch
+            {
+                < 36 or >= 584 => 0, < 40 or >= 573 => 1, < 46 or >= 557 => 2,
+                < 53 or >= 541 => 3, < 59 or >= 525 => 4, _ => 5
+            };
+            var live = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherLink>().Where(e => e.Alive).ToArray();
+            Require(live.Length == vertical + horizontal, $"Attack {tick} has {live.Length} links, expected {vertical}+{horizontal}.");
+            if (armTick == 47 || (verticalCycle && tick == 63))
+            {
+                int y = verticalCycle ? 1371 : 1435;
+                for (int i = 0; i < horizontal; i++)
+                    Require(live.Any(l => l.PixelOrigin == new Vector(4227 - System.Math.Max(1, 16 * i), y) &&
+                        l.CurrentAnimation.CurrentFrame == 0), $"Missing horizontal link {i} at {tick}.");
+                for (int i = 0; i < vertical; i++)
+                    Require(live.Any(l => l.PixelOrigin == new Vector(4220, 1379 - 16 * i) &&
+                        l.CurrentAnimation.CurrentFrame == 1), $"Missing vertical link {i} at {tick}.");
+            }
+        }
         void Until(Func<bool> condition, int limit)
         {
-            while (!condition() && limit-- > 0) BaseEngine.RunSingleFrame();
+            while (!condition() && limit-- > 0) Advance();
             Require(condition(), $"Hell Crusher stalled in {boss.Action}, at {boss.Origin}, set {engine.ObjectTile}.");
         }
 
@@ -604,16 +686,20 @@ internal static class LevelAnimationSmoke
         Require(arm.Visible && chassis.Visible && arm.Origin == boss.PixelOrigin - (2, 0) &&
             chassis.Origin == boss.BasePosition && chassis.HitboxPartCount == 2, "Incorrect arm or tread placement.");
         player.Origin = (4200, 1424);
+        Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Charge, 61);
+        startCycle = engine.FrameCounter - 1;
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && !d.Vertical), 85);
         Require(boss.ArmPose is 15 or 16 && boss.BodyPose == 0, $"Horizontal pose {boss.ArmPose}.");
         player.Origin = (4300, 1424);
         for (int i = 0; i < 40; i++)
         {
-            BaseEngine.RunSingleFrame();
+            Advance();
             Require(engine.Camera.Left == 4096, $"Camera escaped the active room at {engine.Camera.Left}.");
         }
         player.Origin = (4200, 1424);
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 270);
+        verticalCycle = true;
+        startCycle = engine.FrameCounter;
         player.Origin = (4200, 1344);
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && d.Vertical), 40);
         Require(boss.BodyPose is 9 or 10, $"Vertical pose {boss.BodyPose}.");
@@ -633,11 +719,11 @@ internal static class LevelAnimationSmoke
         Require(player.WallSliding,
             $"No restraint on the impact update at {player.Origin}, state {player.State}, blocked {player.BlockedLeft}.");
         var wall = player.Origin;
-        BaseEngine.RunSingleFrame();
+        Advance();
         CheckImpact(2);
         Require(player.State == PlayerState.FALL && player.Origin == wall && player.Velocity == Vector.NULL_VECTOR,
             $"Wait entry moved X at {player.Origin}, state {player.State}, speed {player.Velocity}.");
-        BaseEngine.RunSingleFrame();
+        Advance();
         CheckImpact(3);
         Require(player.Origin == wall + (0, 0.25) && player.Velocity == new Vector(0, 0.25),
             $"Wait gravity {player.Origin - wall}, speed {player.Velocity}.");
@@ -646,12 +732,12 @@ internal static class LevelAnimationSmoke
         // are 57 ticks left. $3C:A884 sees the last one before $00:E317.
         for (int i = 4; i <= 60; i++)
         {
-            BaseEngine.RunSingleFrame();
+            Advance();
             CheckImpact(i);
         }
-        BaseEngine.RunSingleFrame();
+        Advance();
         Require(boss.ControlsPlayer(player), "Missing queued wait release.");
-        BaseEngine.RunSingleFrame();
+        Advance();
         Require(!boss.ControlsPlayer(player) && player.Velocity == Vector.NULL_VECTOR, "Missing neutral release update.");
         Require(!engine.X3HorizontalImpactActive && player.Landed && player.Standing, $"Wait release at {player.Origin} in {player.State}.");
         engine.PlayerGodMode = true;
@@ -664,7 +750,7 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 6; i++)
         {
             var before = chassis.Origin;
-            BaseEngine.RunSingleFrame();
+            Advance();
             Require(chassis.Origin == before - (3, 0) && player.Origin.X == chassis.Origin.X + 0.25 &&
                 chassis.GetPlayerSolidContact(player).BlockingSides == Direction.DOWN && (i == 0 || player.Landed),
                 $"Lost rider on track update {i}: player {player.Origin}, tracks {before} to {chassis.Origin}, contact {chassis.GetPlayerSolidContact(player)}, landed {player.Landed}.");
@@ -675,11 +761,14 @@ internal static class LevelAnimationSmoke
         Require(chassis.Origin == boss.BasePosition && chassis.Origin.Y == 1456 && boss.PixelOrigin.Y == 1360,
             $"Treads {chassis.Origin} should separate from the raised body {boss.Origin}.");
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 510);
+        startCycle = -1;
         player.Hurt(boss, 32);
         Require(boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Defeat && boss.IgnoreShots, "Missing defeat phase.");
         Until(() => !boss.Alive, 690);
-        Require(!arm.Alive && !chassis.Alive && !player.InputLocked && !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive),
-            "Encounter left input locked or drills active.");
+        Require(!arm.Alive && !chassis.Alive && !player.InputLocked &&
+            !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive) &&
+            !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherLink>().Any(d => d.Alive),
+            "Encounter left input locked, drills active or orphaned links.");
         player.Origin = (4300, 1424);
         Until(() => engine.Camera.Left > 4096, 100);
         Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles, wall release, camera shake, rider transport and defeat.");
@@ -1124,6 +1213,7 @@ internal static class LevelAnimationSmoke
         engine.NoCameraConstraints = true;
         var player = engine.Player;
         player.GodMode = player.NoClip = true;
+        VisitX3WaterMarker(engine, surface);
         for (int cx = x - 304; cx <= x - 64; cx += 8)
         {
             engine.Camera.SetOrigin((cx, y), false);
@@ -1198,6 +1288,27 @@ internal static class LevelAnimationSmoke
         return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    // Visit the native type 2 $08 marker before relocating a probe into a
+    // pool. Teleporting directly to the destination bypasses its admission.
+    internal static void VisitX3WaterMarker(BaseEngine engine, int surface)
+    {
+        Vector origin = surface switch
+        {
+            960 => (2560, 640),   // row 0 at (2688,640)
+            2096 => (1536, 1920), // row 1 at (1664,1920)
+            512 => (4224, 384),   // row 2 at (4256,384)
+            _ => throw new ArgumentOutOfRangeException(nameof(surface))
+        };
+        bool noClip = engine.Player.NoClip;
+        engine.Player.NoClip = true;
+        engine.Player.Origin = origin;
+        engine.Camera.SetOrigin(origin, false);
+        BaseEngine.RunSingleFrame();
+        engine.Player.NoClip = noClip;
+        Require(engine.CurrentX3WaterReference == surface && engine.CurrentWaterSurface == surface,
+            $"Missing water marker at {origin} for X3/{engine.CurrentStage:D2}.");
+    }
+
     internal static int RunPlayerWater(BaseEngine engine)
     {
         // Pick an exposed surface in each of the packaged foreground layouts.
@@ -1217,6 +1328,7 @@ internal static class LevelAnimationSmoke
         player.GodMode = true;
         engine.NoCameraConstraints = true;
         engine.Camera.FocusOn = null!;
+        if (engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3) VisitX3WaterMarker(engine, y);
         engine.Camera.SetOrigin((x, y), false);
         player.Origin = (x, y - 24);
         player.Velocity = (0, 2);
@@ -1232,6 +1344,8 @@ internal static class LevelAnimationSmoke
                 spray |= effect.CurrentAnimationName == "Bubble" && effect.Velocity.Y == -2;
             }
         }
+        if (engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+            Require(engine.CurrentWaterSurfaceAt(x) == y && engine.CurrentX3WaterReference == y, "Lost water marker.");
         Require(splash && spray, $"Water at {x},{y} splash={splash} spray={spray} player={player.Origin}");
         Console.WriteLine($"PASS {engine.CurrentGame}/{engine.CurrentStage} player splash and entry bubbles");
         return 0;
@@ -1802,14 +1916,18 @@ internal static class LevelAnimationSmoke
         Require(engine.Entities.OfType<RideArmorStation>().Single().Disabled,
             "Vehicle failure must disable the station even when the activation column is offscreen.");
         hazard.Kill();
-        Drive(XSharp.Engine.Keys.NONE, 464);
+        Drive(XSharp.Engine.Keys.NONE, 493);
         Require(vehicle.Overheating && vehicle.Health == 0 && vehicle.Rider == player, $"Premature ejection at {vehicle.Origin}.");
         Drive(XSharp.Engine.Keys.NONE, 1);
         Require(vehicle.Phase == ChimeraState.Exploding && player.Visible && player.MountedVehicle == null,
             "The failing vehicle did not release its rider.");
         player.NoClip = true;
-        Drive(XSharp.Engine.Keys.NONE, 30);
-        Require(!vehicle.Alive || vehicle.MarkedToRemove, "Vehicle survived destruction.");
+        Drive(XSharp.Engine.Keys.NONE, 29);
+        Require(vehicle.Alive && !vehicle.MarkedToRemove, "Vehicle disappeared before the last explosion.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Alive && !vehicle.MarkedToRemove, "The final explosion must precede retirement.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(!vehicle.Alive || vehicle.MarkedToRemove, "Vehicle survived its retirement update.");
         Approach();
         Require(!vehicle.Alive && !actor.Alive && !engine.Entities.OfType<ChimeraRideArmor>().Any(v => v.Alive || v.Spawning),
             "Acquired vehicle or hanger returned.");
@@ -2549,6 +2667,7 @@ internal static class LevelAnimationSmoke
             Require(scene.AsSpan(0, 8192).SequenceEqual(start.LowRam.Span), "The captured start differs from the movie.");
         engine.Demo.StartPartialPlayback(movie);
         Require(start.ReadyFrames > 0 && !engine.Demo.PlayerDispatched, "Expected a pre-teleport movie.");
+        X2BusterArtSmoke.Verify(engine);
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var armProperty = typeof(Player).GetProperty("NativeArmFiringState",
@@ -2729,6 +2848,9 @@ internal static class LevelAnimationSmoke
                 var state = shot.OriginalState;
                 Require((state.Routine, state.State, state.Substate) == (ram[0x10D9], ram[0x10DA], ram[0x10DB]),
                     $"Stored shot at {i} is {state.Routine}/{state.State}/{state.Substate}, expected {ram[0x10D9]}/{ram[0x10DA]}/{ram[0x10DB]}.");
+                if (state.AnimationScript != 0 && shot.Visible)
+                    Require(shot.CurrentAnimation.CurrentFrame == (ram[0x10EF] & 127),
+                        $"Stored shot image at {i} is {shot.CurrentAnimation.CurrentFrame}, expected {ram[0x10EF] & 127}.");
                 Require(shot.Origin == new Vector(Word(0x10DD), Word(0x10E0)),
                     $"Stored shot at {i} is {shot.Origin}, expected {Word(0x10DD)}/{Word(0x10E0)}.");
                 if (ram[0xD58] != 0 && ram[0xD62] == 0x11)
@@ -3293,6 +3415,112 @@ internal static class LevelAnimationSmoke
                 $"At {engine.Camera.LeftTop} expected {target}, got {follow.BackgroundCameraPosition}.");
         }
         Console.WriteLine($"PASS: checkpoint {point.Point} tracks {expected} with {follow.Offset}");
+        return 0;
+    }
+
+    internal static void PrepareSceneryPlayer(BaseEngine engine)
+    {
+        for (int i = 0; i < 600 && (!engine.Player.Alive || engine.Player.PlayerSpawning); i++) BaseEngine.RunSingleFrame();
+        Require(engine.Player.Alive && !engine.Player.PlayerSpawning, "Player did not finish entering the stage.");
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Player.Velocity = default;
+        engine.NoCameraConstraints = true;
+        engine.Camera.FocusOn = null!;
+    }
+
+    internal static int RunX1SceneryBackground(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && engine.CurrentStage is 5 or 6,
+            "Expected Storm Eagle or Spark Mandrill.");
+        PrepareSceneryPlayer(engine);
+        bool airport = engine.CurrentStage == 5;
+        bool upper = airport && engine.CurrentCheckpoint.Point == 1;
+        (int x, int y) = airport ? upper ? (3440, 128) : (576, 1280) : (3008, 640);
+        var follow = engine.Entities.OfType<BackgroundFollow>().Single();
+        var marker = engine.Entities.OfType<BackgroundTransition>().Single(m => m.Origin == new Vector(x, y));
+        var expected = airport ? upper ? BackgroundFollowMode.Hold : BackgroundFollowMode.HalfX : BackgroundFollowMode.Half;
+        Require(follow.Mode == expected && follow.BackgroundVisible, $"Wrong initial background mode {follow.Mode}.");
+        // The upper entrance shares the starting column with a separate palette event.
+        if (upper)
+        {
+            Require(marker.Alive && follow.BackgroundCameraPosition == new Vector(768, 0),
+                "Upper entrance restarted the page rise on spawn.");
+            engine.Player.Origin = (x, 1280);
+            BaseEngine.RunSingleFrame();
+            Require(follow.Mode == BackgroundFollowMode.HalfX, "The return crossing did not restore half-X tracking.");
+        }
+        else
+        {
+            engine.Camera.SetOrigin((x - 129, y), false);
+            engine.Player.Origin = (x - 129, y);
+            BaseEngine.RunSingleFrame();
+            engine.Camera.SetOrigin((x - 128, y), false);
+            engine.Player.Origin = (x, y);
+            for (int tick = 0; tick < 4; tick++) BaseEngine.RunSingleFrame();
+            Require(marker.Alive && follow.Mode == expected && follow.BackgroundVisible,
+                $"Wrong initial crossing at {marker.Origin}, active {marker.Alive}, mode {follow.Mode}.");
+        }
+        engine.Player.Origin = (x, airport ? 1279 : 768);
+        BaseEngine.RunSingleFrame();
+        return CheckPageRises(engine, marker.Origin, BackgroundBandMode.Vertical, airport ? 1280 : 768,
+            airport ? 1024 : 0, airport ? 0 : 1024, airport);
+    }
+
+    internal static int RunDesertBackground(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && engine.CurrentStage == 7,
+            "Expected Overdrive Ostrich.");
+        PrepareSceneryPlayer(engine);
+        BackgroundFollow Follow() => engine.Entities.OfType<BackgroundFollow>().Single();
+        var point = engine.CurrentCheckpoint;
+        var mode = point.Point == 2 ? BackgroundFollowMode.Hold : BackgroundFollowMode.Half;
+        Require(Follow().Alive && Follow().Mode == mode && Follow().BackgroundVisible,
+            $"Background at checkpoint {point.Point} started in {Follow().Mode}.");
+        if (mode == BackgroundFollowMode.Hold)
+            Require(Follow().BackgroundCameraPosition == new Vector(256, 256), "The held page drifted on spawn.");
+
+        // Admit the actual row at the camera's right edge, then stay in its rise band.
+        (int x, int y) = point.Point switch { 0 => (1536, 4784), 1 => (1696, 5312), _ => (6112, 384) };
+        engine.Camera.SetOrigin((x - 129, y), false);
+        engine.Player.Origin = (x - 129, y);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.SetOrigin((x - 128, y), false);
+        engine.Player.Origin = (System.Math.Max(x, 1600), y);
+        for (int i = 0; i < 8 && Follow().BackgroundVisible; i++) BaseEngine.RunSingleFrame();
+        return CheckPageRises(engine, (x, y), x == 6112 ? BackgroundBandMode.Vertical : BackgroundBandMode.Horizontal,
+            x == 6112 ? 256 : 1152, 0, 256, false);
+    }
+
+    private static int CheckPageRises(BaseEngine engine, Vector origin, BackgroundBandMode axis,
+        int minimumY, int pageX, int pageY, bool visibleDuringRise)
+    {
+        BackgroundFollow Follow() => engine.Entities.OfType<BackgroundFollow>().Single();
+        BackgroundTransition Marker() => engine.Entities.OfType<BackgroundTransition>().Single(m => m.Origin == origin);
+        Require(Marker().Alive && Follow().BackgroundVisible == visibleDuringRise &&
+            Follow().BackgroundCameraPosition == new Vector(pageX, pageY),
+            $"Missing first page from {origin}, camera {engine.Camera.LeftTop}, player {engine.Player.Origin}, " +
+            $"marker active {Marker().Alive}, background {Follow().BackgroundCameraPosition}.");
+        void Advance(int first, int last)
+        {
+            for (int tick = first; tick <= last; tick++)
+            {
+                BaseEngine.RunSingleFrame();
+                int step = tick % 17;
+                var expected = new Vector(pageX + (tick < 17 ? 0 : 256), pageY + (step == 0 ? 0 : 256 - 16 * (step - 1)));
+                Require(Follow().BackgroundVisible == (visibleDuringRise || tick == 34) && Follow().BackgroundCameraPosition == expected,
+                    $"Background at {tick} was {Follow().BackgroundCameraPosition}, expected {expected}.");
+            }
+        }
+        Advance(1, 9);
+        using var snapshot = new MemoryStream();
+        using (var writer = new BinaryWriter(snapshot, Encoding.UTF8, true)) engine.Serialize(writer);
+        Advance(10, 34);
+        snapshot.Position = 0;
+        using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(Marker().BandMode == axis && Marker().MinimumY == minimumY && Marker().HideDuringRise != visibleDuringRise,
+            "Lost transition settings on restore.");
+        Advance(10, 34);
+        Console.WriteLine($"PASS: entrance {origin}, both rises, 25 restored updates.");
         return 0;
     }
 

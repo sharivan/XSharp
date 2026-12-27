@@ -65,11 +65,14 @@ public sealed class X1BoomerangCutterWeapon : Weapon, INativeWeaponAttack
         base.OnThink();
         if (PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
         if (initializedFrame == Engine.FrameCounter) return;
+        // $82:8456 returns immediately after arming the turn. Only dispatch
+        // through $82:8479 reaches the post-movement player check at $84B0.
+        bool returning = control.Returning;
         control.Step(player.Origin);
         Sync();
         if (!Charged)
         {
-            if (control.Returning && cargo is null && X2BusterControl.Intersects(Hitbox, player.Hitbox))
+            if (returning && player.Health > 0 && cargo is null && X2BusterControl.Intersects(Hitbox, player.Hitbox))
             {
                 const string id = BaseEngine.BoomerangCutterWeaponId;
                 if (!control.HitTarget)

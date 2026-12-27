@@ -157,6 +157,59 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(default, player.NativeBusterChargeState);
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void RestoringAnAbsentSaberPreservesTheBusterAlreadyLoadedFromTheSnapshot(OriginalGame game)
+    {
+        var player = ChargeSwitchPlayer(game == OriginalGame.X1 ? OriginalGame.X2 : game, _ => { });
+        // A previous session set the console value. Deserializing GameManager
+        // has already applied the new inventory when console callbacks run.
+        var console = ConsoleForTest();
+        Execute(console, "sv_cheats 1");
+        Execute(console, "player_z_saber 1");
+        Assert.True(engine.PlayerHasZSaber);
+        engine.PlayerHasZSaber = false;
+        if (game == OriginalGame.X1)
+        {
+            engine.PlayerBuster = BusterProfile.X1Strict;
+            engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
+            player.RestoreX1BusterCharge(new(40, 4, 2, 2, 0, true));
+        }
+        else
+        {
+            player.RestoreNativeBusterCharge(new(201, 10, 1, 1, 4, 2, 2));
+            player.RestoreNativeArmFallRemainder(true);
+        }
+        Assert.False(engine.PlayerHasZSaber);
+        var x1 = player.X1BusterChargeState;
+        var native = player.NativeBusterChargeState;
+        var falling = player.NativeArmFallRemainder;
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        var saved = typeof(BaseEngine).GetMethod("CaptureConsoleSnapshot", hidden)!.Invoke(engine, null);
+        typeof(BaseEngine).GetMethod("RestoreConsoleSnapshot", hidden)!.Invoke(engine, [saved]);
+        Assert.Equal(x1, player.X1BusterChargeState);
+        Assert.Equal(native, player.NativeBusterChargeState);
+        Assert.Equal(falling, player.NativeArmFallRemainder);
+    }
+
+    [Fact]
+    public void OnlyRemovingAnEquippedSaberCancelsThePendingCharge()
+    {
+        var player = ChargeSwitchPlayer(OriginalGame.X3, _ => { });
+        player.RestoreNativeBusterCharge(new(201, 10, 1, 1, 4, 2, 2));
+        var charge = player.NativeBusterChargeState;
+        engine.PlayerHasZSaber = false;
+        Assert.Equal(charge, player.NativeBusterChargeState);
+        engine.PlayerHasZSaber = true;
+        player.RestoreNativeBusterCharge(new(201, 12, 1, 1, 8, 0, 0, 128));
+        engine.PlayerHasZSaber = true;
+        Assert.Equal((byte)128, player.NativeBusterChargeState.SaberStored);
+        engine.PlayerHasZSaber = false;
+        Assert.Equal(default, player.NativeBusterChargeState);
+    }
+
     [Fact]
     public void PreservedSpecialChargeSurvivesRuntimeSnapshotAndFiresOnRelease()
     {

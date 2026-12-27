@@ -16,7 +16,7 @@ public abstract partial class BaseEngine
         byte FirstStored = 0, byte SecondStored = 0, SnesArmFiringControl.State Firing = default,
         OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null,
-        X3HyperChargeControl.State Hyper = default,byte SaberStored=0);
+        X3HyperChargeControl.State Hyper = default, byte SaberStored = 0, byte? AppliedPalette = null);
     // Optional scalar extension: no new serializable Player fields are inserted
     // into legacy save states or movie starting snapshots.
     private string CapturePlayerBusterRuntime()
@@ -25,7 +25,7 @@ public abstract partial class BaseEngine
         {
             var x1 = Player.X1BusterChargeState;
             return x1 == default ? null : JsonSerializer.Serialize(new BusterRuntimeState(0, 0, 0, 0, 0,
-                SourceGame: OriginalGame.X1, X1Charge: x1));
+                SourceGame: OriginalGame.X1, X1Charge: x1, AppliedPalette: Player.AppliedChargePalette));
         }
         if (Player?.UsesNativeCharge != true)
             return null;
@@ -34,7 +34,9 @@ public abstract partial class BaseEngine
         if (charge == default && firing == default && !Player.NativeArmFallRemainder)
             return null;
         return JsonSerializer.Serialize(new BusterRuntimeState(charge.Counter, charge.Phase, charge.PaletteLevel,
-            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState,SaberStored:charge.SaberStored));
+            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame,
+            Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState, SaberStored: charge.SaberStored,
+            AppliedPalette: Player.AppliedChargePalette));
     }
 
     // Session inventory can include weapons from optional modules. Restore the
@@ -83,8 +85,8 @@ public abstract partial class BaseEngine
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
                     state.Firing != default || state.ArmFallRemainder || state.Hyper != default || state.SaberStored!=0)
                     throw new InvalidDataException("X1 buster state requires its own charge representation and selected X1 controller.");
-                new X1BusterChargeControl().Restore(x1); // Validate before mutating any live state.
-                Player.RestoreX1BusterCharge(x1);
+                new X1BusterChargeControl().Restore(x1, state.AppliedPalette);
+                Player.RestoreX1BusterCharge(x1, state.AppliedPalette);
                 return;
             }
             var game = state.SourceGame;
@@ -104,12 +106,12 @@ public abstract partial class BaseEngine
             // Validate the whole optional extension before mutating the live player.
             SnesBusterChargeControl chargeControl = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
             SnesArmFiringControl firingControl = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
-            chargeControl.Restore(charge);
+            chargeControl.Restore(charge, state.AppliedPalette);
             firingControl.Restore(state.Firing);
             new X3HyperChargeControl().Restore(state.Hyper);
             if (state.Hyper != default && (game != OriginalGame.X3 || !UsesX3ArmChip || !NativeHyperChargeSelected))
                 throw new ArgumentException("Hyper Charge state requires the equipped X3 arm chip and selected weapon.");
-            Player.RestoreNativeBusterCharge(charge);
+            Player.RestoreNativeBusterCharge(charge, state.AppliedPalette);
             Player.RestoreNativeArmFiring(state.Firing);
             Player.RestoreNativeArmFallRemainder(state.ArmFallRemainder);
             Player.RestoreHyperCharge(state.Hyper);

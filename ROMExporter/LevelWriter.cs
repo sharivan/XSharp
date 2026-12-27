@@ -478,6 +478,17 @@ public partial class LevelWriter
             });
         if (foregroundVariants.Length != 0)
             WriteJson(archive, "layouts/variants.json", foregroundVariants);
+        if (loader.UnresolvedMapWords.Count != 0)
+            WriteJson(archive, "layouts/unresolved-map-words.json", loader.UnresolvedMapWords.Select(item => new
+            {
+                background = item.Background,
+                x = item.X,
+                y = item.Y,
+                word = item.Word,
+                scene = item.Scene,
+                cell = item.Cell,
+                address = item.Address
+            }));
         if (loader.Type == 2 && loader.Level == 11)
         {
             // X3 $00:C4E9 selects event stream 14. Only event-specific data is

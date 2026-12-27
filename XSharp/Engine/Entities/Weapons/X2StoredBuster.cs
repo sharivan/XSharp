@@ -8,12 +8,22 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
 
-/// <summary>First X2 equipped-arm semi/full shot, using the shared native controller.</summary>
+/// <summary>X2 semi/full charge, fired directly or as the first stored arm shot.</summary>
 [NativeSoundGame(OriginalGame.X2)]
 public sealed class X2StoredBuster : BusterWeapon
 {
     private X2BusterControl control = new();
     private long initializedFrame;
+    private int? basicMuzzleOffsetX;
+
+    internal void SpawnBasicCharge()
+    {
+        // A mixed player profile can supply a muzzle without an X2 pose.
+        // Capture its signed offset before the player moves or turns.
+        basicMuzzleOffsetX = Origin.X.Floor() - PlayerOwner.Origin.X.Floor();
+        SpawnBasicShot();
+    }
+
     public Player PlayerOwner
     {
         get => (Player) Shooter; set => Shooter = value;
@@ -50,6 +60,12 @@ public sealed class X2StoredBuster : BusterWeapon
         ReflectionSoundGame = OriginalGame.X2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        if (basicMuzzleOffsetX.HasValue)
+        {
+            PoseIndex = X2LaunchPose ?? 0;
+            PlayShotSound();
+            return;
+        }
         // $01:8AED resolves both axes after the player moves. The initial
         // reservation precedes that motion, unlike the weapon update.
         if (Engine.UpdatePlayerPhysicsBeforeActors)
@@ -62,13 +78,18 @@ public sealed class X2StoredBuster : BusterWeapon
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        // Basic shots receive their reserved slot fractions and integrated
+        // launch position in BusterWeapon.OnPostSpawn.
+        if (basicMuzzleOffsetX.HasValue)
+            control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin);
         Sync();
     }
     protected override void OnThink()
     {
         base.OnThink();
         if (Engine.FrameCounter != initializedFrame)
-            control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+                X2LaunchPose.HasValue ? null : basicMuzzleOffsetX);
         Sync();
         if (!control.Alive)
             Kill();
@@ -78,17 +99,11 @@ public sealed class X2StoredBuster : BusterWeapon
         Origin = control.Origin;
         Velocity = control.Velocity;
         Damage = control.CanDamage ? BaseDamage : 0;
-        var state = OriginalState;
-        string name = Kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShot" : "ChargedShot";
-        name += state.Routine == 4 ? "Explode" : state.Routine == 8 && state.State != 4 ? "Hit" : state.State == 0 ? "Firing" : "";
-        if (CurrentAnimation?.Name != Sequence(name))
-            SetCurrentAnimationByName(Sequence(name));
-        // Existing source atlas presentation; native OAM is independent of the verified clock.
-        Animating = true;
+        X2BusterPresentation.Apply(this, control);
     }
     protected override Box GetHitbox()
     {
-        return control.Hitbox;
+        return control.RightFacingHitbox;
     }
 
     public override bool CanHit(Enemy enemy)

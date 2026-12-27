@@ -27,6 +27,66 @@ public sealed class PressDisposerTests
         return c;
     }
 
+    [Theory]
+    [InlineData(208, 127, 192, false)]
+    [InlineData(207, 127, 192, true)]
+    [InlineData(208, 128, 100, true)]
+    [InlineData(207, 128, 191, false)]
+    [InlineData(207, 128, null, false)]
+    [InlineData(208, 128, null, true)]
+    public void PlayerColumnSelectsEitherTheHeightOrTheCargoTest(int x, int y, int? cargo, bool warn)
+    {
+        var c = Start();
+        c.Advance(new(x, y), cargoX: cargo);
+        Assert.Equal(warn ? PressPhase.Warning : PressPhase.Waiting, c.Phase);
+        Assert.Equal(warn ? 48 : 1, c.Timer);
+    }
+
+    [Fact]
+    public void IdleClockWaitsForTheNozzleAndTetherToReleaseTheSharedRequest()
+    {
+        var c = Start();
+        c.Advance(Left);
+        c.Advance(Left);
+        Assert.Equal(NozzlePhase.Outward, c.Nozzle);
+        Assert.Equal(60, c.Timer);
+        bool tether = false;
+        for (int tick = 0; tick < 400; tick++)
+        {
+            c.Advance(Left, blocked: true);
+            Assert.Equal(PressPhase.Waiting, c.Phase);
+            Assert.Equal(60, c.Timer);
+            if (c.Tether != TetherPhase.Hidden)
+                tether = true;
+            else if (tether)
+                break;
+        }
+        Assert.True(tether);
+        Assert.Equal(TetherPhase.Hidden, c.Tether);
+        c.Advance(Left);
+        Assert.Equal(59, c.Timer);
+    }
+
+    [Fact]
+    public void RecallingTheNozzleWaitsForItsShotBoundaryBeforeWarning()
+    {
+        var c = Start();
+        c.Advance(Left);
+        c.Advance(Left);
+        int shots = 0;
+        for (int i = 0; i < 18 && c.Nozzle != NozzlePhase.Idle; i++)
+        {
+            if (c.Advance(Right).Launch) shots++;
+            Assert.Equal(PressPhase.Waiting, c.Phase);
+            Assert.Equal(60, c.Timer);
+        }
+        Assert.Equal(1, shots);
+        Assert.Equal(NozzlePhase.Idle, c.Nozzle);
+        c.Advance(Right);
+        Assert.Equal(PressPhase.Warning, c.Phase);
+        Assert.Equal(48, c.Timer);
+    }
+
     [Fact]
     public void PressWaitsForThresholdThenRetractsOverEightyTicks()
     {
@@ -87,6 +147,9 @@ public sealed class PressDisposerTests
         Assert.Equal(1, c.NozzleHealth);
         c.DamageNozzle(2);
         for (int i = 1; i <= 32; i++) Assert.Equal(i == 32, c.Advance(Left).Break);
+        // The first controller visit after break requests tether recall.
+        c.Advance(Left);
+        Assert.Equal(PressPhase.Waiting, c.Phase);
         for (int i = 0; i < 69; i++) Assert.Equal(i == 68, c.Advance(Left).Flood);
         Assert.Equal(PressPhase.Flooding, c.Phase);
         c.Advance(Left, flooded: true);

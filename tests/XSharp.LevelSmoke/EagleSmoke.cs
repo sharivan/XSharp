@@ -132,6 +132,8 @@ internal static class EagleSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Control.Phase == Phase.Defeat && boss.Health == 0, "Missing lethal reaction.");
+        if (engine.PlayerPhysics is StrictMegaManXPhysicsProfile)
+            X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "No retirement.");
         Require(defeats == 1, "Wrong defeat count.");
         if (fortress)

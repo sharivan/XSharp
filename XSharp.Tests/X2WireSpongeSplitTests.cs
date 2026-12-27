@@ -23,7 +23,7 @@ public sealed class X2WireSpongeSplitTests
     {
         CollisionData Material(int x, int y) => y >= floorY ? CollisionData.SOLID : 0;
         var split = Start();
-        for (int tick = 0; tick < 62; tick++)
+        for (int tick = 0; tick < 61; tick++)
         {
             Assert.False(split.Advance(Material));
             Assert.Equal(40, split.Pose);
@@ -46,7 +46,7 @@ public sealed class X2WireSpongeSplitTests
     public void DebrisFlickersAndTheDetachedHalfWaitsForTheLastDriftStep()
     {
         var split = Start();
-        for (int tick = 0; tick < 62 + 7 + 29; tick++)
+        for (int tick = 0; tick < 61 + 7 + 29; tick++)
         {
             Assert.False(split.Advance(Floor));
             Assert.False(split.SpawnDebris);

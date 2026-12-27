@@ -25,6 +25,20 @@ public sealed class PowerPlantLight : LogicalEntity
     public int Subtraction => Enabled && Alive && !MarkedToRemove &&
         pulse?.Target is { Alive: true, MarkedToRemove: false } active ? active.Control.Subtraction : 0;
 
+    // $80:8270/8277/827E send the previous $CB..CD before the next $3A
+    // dispatch. The late effect can run before or after drawing depending
+    // on the physics profile. Presentation-only draws must reuse this value.
+    [XSharp.Serialization.NamedSnapshotOnly] private int? displayedSubtraction;
+    internal int DisplayedSubtraction => Enabled && Alive && !MarkedToRemove
+        ? displayedSubtraction ?? Subtraction : 0;
+
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        displayedSubtraction = Subtraction;
+        return true;
+    }
+
     protected override bool AutomaticallyRetireOffscreen => false;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 250;

@@ -298,7 +298,7 @@
       "stage": 10,
       "first": 70,
       "followup": 20,
-      "mirrorSourceFacing": false
+      "mirrorSourceFacing": true
     }
   ],
   "source": [

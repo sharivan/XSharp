@@ -1,70 +1,100 @@
-using System.Runtime.InteropServices;
-using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Graphics;
-using XSharp.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
-/// <summary>One prepared, backend-independent shadow adapter for all live fireflies.
-/// Window bytes are checked against isolated source execution; SNES layer/fixed-color math is not emulated here.</summary>
-public sealed class HotarionLightMask : Entity, ISceneOverlayEntity
+/// <summary>Both fireflies share the stage color window. Neither one owns a
+/// black overlay or an independent fixed color.</summary>
+public sealed class HotarionLightMask : Entity, IPowerPlantWindowSource
 {
-    private const string Sheet = "X1 Hotarion Scene Mask";
-    [NotSerializable] private int[] pixels;
-    [NotSerializable] private ITexture lastTexture;
-    [NotSerializable] private long renderedFrame;
-    [Precache]
-    internal static void Precache()
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal X1HotarionWindowScratch? Scratch { get; private set; }
+
+    internal X1HotarionWindowScratch GetScratch()
     {
-        int w = System.Math.Max(1, Engine.StageSize.X.Ceil()), h = System.Math.Max(1, Engine.StageSize.Y.Ceil());
-        var texture = Engine.CreateEmptyTexture(w, h, Format.A8R8G8B8);
-        var sheet = Engine.CreateSpriteSheet(Sheet, texture, disposeTexture: true, precache: false);
-        sheet.AddFrameSquence("Mask").AddFrame(0, 0, w, h, 1, true, OriginPosition.LEFT_TOP);
+        if (Scratch != null) return Scratch;
+
+        // Legacy saves retained each published pair but no last-writer identity.
+        // Use ordinary same-priority slot order only when the shared bytes are
+        // missing. Current snapshots can retain a writer that already retired.
+        var last = Engine.Entities.OfType<Hotarion>()
+            .Where(e => e.Alive && !e.MarkedToRemove &&
+                e.OriginalControl is { Alive: true, LightPhase: 2 or 4 })
+            .MaxBy(e => e.Index);
+        return Scratch = new X1HotarionWindowScratch(last?.OriginalControl);
     }
+
     protected override void OnSpawn()
     {
         base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = SpawnOnNear = Respawnable = false;
     }
+    // The NMI delivers the previous update's HDMA tables, including the last
+    // pair owned by a firefly that will retire during the actor dispatch.
+    // Keep unscaled edges so redraws can use a different render target.
+    private const int Rows = 224;
+    private const int PairSize = 2 * Rows + 1; // left, right, opacity
+    [XSharp.Serialization.NamedSnapshotOnly] private byte[]? displayedPairs;
+    [XSharp.Serialization.NamedSnapshotOnly] private int pairCount;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool displayedGate;
+
+    private IEnumerable<Hotarion> Sources() => Engine.Entities.OfType<Hotarion>()
+        .Where(light => light.Alive && !light.MarkedToRemove &&
+            light.OriginalControl is { Alive: true, LightPhase: 2 or 4 });
+
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        displayedPairs ??= new byte[2 * PairSize];
+        pairCount = 0;
+        displayedGate = false;
+        foreach (var light in Sources())
+        {
+            var control = light.OriginalControl;
+            int offset = pairCount++ * PairSize;
+            if (offset + PairSize > displayedPairs.Length)
+                Array.Resize(ref displayedPairs, offset + PairSize);
+            control.Left.AsSpan(0, Rows).CopyTo(displayedPairs.AsSpan(offset));
+            control.RightEdge.AsSpan(0, Rows).CopyTo(displayedPairs.AsSpan(offset + Rows));
+            displayedPairs[offset + 2 * Rows] = light.ShadowOpacity;
+            displayedGate |= control.LightingActive;
+        }
+        return true;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Engine.Entities.OfType<Hotarion>().Any(e => (e.Alive || e.Spawning) && !e.MarkedToRemove)) Kill();
+        if (pairCount == 0 && !Engine.Entities.OfType<Hotarion>().Any(e => (e.Alive || e.Spawning) && !e.MarkedToRemove))
+            Kill();
     }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
-    public void RenderSceneOverlay(IRenderTarget target)
+    public void CollectWindows(PowerPlantWindows windows, int targetWidth, int targetHeight)
     {
-        var lights = Engine.Entities.OfType<Hotarion>().Where(e => e.Alive && !e.MarkedToRemove && e.OriginalControl.LightingActive).ToArray();
-        if (lights.Length == 0) return;
-        var texture = Engine.GetSpriteSheetByName(Sheet).GetFrame(0).Texture;
-        if (!ReferenceEquals(lastTexture, texture) || renderedFrame != Engine.FrameCounter)
+        int width = Engine.Camera.Width.Floor(), height = Engine.Camera.Height.Floor();
+        if (displayedPairs == null)
         {
-            int w = texture.Width, h = texture.Height;
-            if (pixels?.Length != w * h) pixels = new int[w * h];
-            int alpha = lights.Max(e => (int)e.ShadowOpacity);
-            Array.Fill(pixels, unchecked(alpha << 24));
-            foreach (var light in lights)
+            // Before the first dispatch, or when an older snapshot has no
+            // presentation state, only the current CPU pairs are available.
+            foreach (var light in Sources())
             {
-                var c = light.OriginalControl;
-                for (int y = 0; y < System.Math.Min(h, 232); y++)
-                {
-                    int left = c.Left[y], right = c.RightEdge[y];
-                    if (right < left) continue;
-                    if (right == 255) right = w - 1;
-                    right = System.Math.Min(right, w - 1);
-                    if (left <= right) Array.Clear(pixels, y * w + left, right - left + 1);
-                }
+                var control = light.OriginalControl;
+                windows.Add(control.Left, control.RightEdge, control.LightingActive, light.ShadowOpacity,
+                    width, height, targetWidth, targetHeight);
             }
-            var locked = texture.LockRectangle();
-            try
-            {
-                for (int y = 0; y < h; y++) Marshal.Copy(pixels, y * w, IntPtr.Add(locked.DataPointer, y * locked.Pitch), w);
-            }
-            finally { texture.UnlockRectangle(); }
-            lastTexture = texture; renderedFrame = Engine.FrameCounter;
+            return;
         }
-        Engine.DrawTexture(new Box(0, 0, Engine.StageSize.X, Engine.StageSize.Y), texture, linear: false);
+
+        if (pairCount == 0) return;
+        // $87:A749 also writes $2130 directly on entry. $87:A970 only clears
+        // its shadow on exit, so the gate cannot close until the next NMI.
+        bool gate = displayedGate || Sources().Any(light => light.OriginalControl.LightingActive);
+        for (int pair = 0; pair < pairCount; pair++)
+        {
+            int offset = pair * PairSize;
+            windows.Add(displayedPairs.AsSpan(offset, Rows), displayedPairs.AsSpan(offset + Rows, Rows),
+                gate, displayedPairs[offset + 2 * Rows], width, height, targetWidth, targetHeight);
+        }
     }
 }

@@ -29,6 +29,26 @@ public sealed class X3DynamicSpriteTilesTests
     private static SpriteFrame Frame(int index, int tile) =>
         new(index, 0, [new SpritePart(0, 0, tile, 0, 8)]);
 
+    [Theory]
+    [InlineData(0x05D334, 0x27, 0x05CF0E)]
+    [InlineData(0x05D334, 0x28, 0x05D082)]
+    [InlineData(0x05D334, 0x29, 0x05D0A6)]
+    [InlineData(0x05D334, 0x2A, 0x05D14E)]
+    [InlineData(0x05D334, 0x2B, 0x05D160)]
+    [InlineData(0x05DB47, 0x12, 0x05D967)]
+    [InlineData(0x05DB47, 0x13, 0x05D973)]
+    [InlineData(0x05DB47, 0x14, 0x05D973)]
+    public void PoseCanReferenceAnEarlierUploadInItsOwnBank(int table, int pose, int target)
+    {
+        var rom = Image();
+        var word = rom.RawBytes.AsSpan(rom.Offset(table + pose * 2, 2), 2);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(word, unchecked((ushort) (target - table)));
+        var pages = new X3DynamicSpriteTiles(rom, 0, table);
+        Assert.Equal(1, pages.ForFrame(Frame(pose, 32))[32][0]);
+        rom.RawBytes[rom.Offset(target)] = 1;
+        Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(pose, 32)));
+    }
+
     [Fact]
     public void CombinesTransferredAndDecompressedTilesWithoutBorrowingAnEarlierPose()
     {

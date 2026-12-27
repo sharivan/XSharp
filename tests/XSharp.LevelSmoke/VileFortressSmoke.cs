@@ -64,7 +64,8 @@ internal static class VileFortressSmoke
             probe.Hurt(boss, 1);
         }
         else player.Hurt(boss, 32);
-        Require(boss.Control.Destroyed == destroy && boss.Control.Phase == VilePhase.Retreat && player.InputLocked, "retreat");
+        Require(!boss.Blinking && boss.Control.Destroyed == destroy &&
+            boss.Control.Phase == VilePhase.Retreat && player.InputLocked, "retreat");
         if (destroy)
         {
             Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 100, "farewell");
@@ -76,7 +77,27 @@ internal static class VileFortressSmoke
             input(Keys.NONE);
             Until(() => boss.Exploding, 400, "explosion");
         }
-        Until(() => !boss.Alive, destroy ? 650 : 260, "departure");
+        var foreground = engine.World.ForegroundLayout;
+        // The closed door covers the edited cells until OpenPassage restores the underlay.
+        var readMap = foreground.GetType().GetMethod("GetUnderlyingMap",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        object? Underlay(int x, int y) => readMap.Invoke(foreground, [new Vector(x, y)]);
+        foreground.SetMapLocal((2288, 544), engine.ResolveLevelMap("ForegroundTilemap", 0x11C));
+        foreground.SetMapLocal((2304, 544), engine.ResolveLevelMap("ForegroundTilemap", 0));
+        var panels = (from x in new[] { 2288, 2304 }
+                      from y in new[] { 544, 560, 576 }
+                      select (x, y, map: Underlay(x, y))).ToArray();
+        int escapeCues = 0;
+        engine.NativeSoundRequested += cue =>
+        {
+            if (cue.Action != "Vile escape") return;
+            escapeCues++;
+            Require(cue.Command == 0x23 && escapeCues == 1, "escape cue");
+            Require(panels.All(p => Underlay(p.x, p.y) == p.map), "escape cue after foreground writes");
+        };
+        // $05:A953 flags, $05:A978 worker, then 30 visits before departure.
+        Until(() => !boss.Alive, destroy ? 680 : 260, "departure");
+        Require(escapeCues == 1, "missing escape cue");
         if (engine.GameManager != null) Require(engine.GameManager.Context.VileDestroyed == destroy, "progress");
         Require(!player.InputLocked && !engine.BossBattle && !exit.Locked, "escape");
         int release = frame;

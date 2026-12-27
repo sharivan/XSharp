@@ -39,6 +39,22 @@ now connects this controller to the second door. Stage 12 admission is pending.
   protection released on the twelfth burst update. `07:CA3D..CA6F` leaves
   the shared defeat sequence to the host and selects the appropriate exit.
 
+## Contact and water publication
+
+At `$07:C2F9–C300`, a contact latches the result from `$08:D752`.
+Both receivers request positive damage. A rejected hit on an invulnerable
+player or mount leaves the latch clear. The independent distance test can
+still start a guard at 21 pixels. The expiry case at 24 pixels checks that
+an earlier overlap alone cannot keep the guard running indefinitely.
+
+The slot's private Y is initialized below the room. Its first comparison
+at `$04:D9E6` uses the shared word at `$1F40`, which may still contain
+the approach drain's value. A direct checkpoint start has zero. The
+first actual movement publishes at `$04:DA2D`. `X2CrabWaterlineTests`
+and the map smoke check those boundaries. The fortress case starts with
+a controlled transfer into the room and leaves the incoming route from
+the hub outside the proof.
+
 ## Host contract and limits
 
 Call `Advance` once per body turn. Call `AdvanceBarrier` on the linked slot's

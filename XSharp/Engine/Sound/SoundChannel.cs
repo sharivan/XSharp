@@ -173,7 +173,9 @@ public abstract class SoundChannel : IDisposable, ISerializable
         return Stream.Playing && Stream.Source == sound;
     }
 
-    public void Deserialize(ISerializer serializer)
+    public void Deserialize(ISerializer serializer) => Deserialize(serializer, null);
+
+    internal void Deserialize(ISerializer serializer, Func<ISoundStream, bool> suppressPlayback)
     {
         lock (playbackControl)
         {
@@ -187,6 +189,14 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
             if (Stream.Playing)
             {
+                // Validate and consume the entire record before suppressing a
+                // retired loop. No samples may reach the output device first.
+                if (suppressPlayback?.Invoke(Stream) == true)
+                {
+                    Stream.Stop();
+                    return;
+                }
+
                 if (!Initialized)
                 {
                     Init(Stream);

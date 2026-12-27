@@ -57,19 +57,80 @@ six vertical positions and normal/closing mode. C# compares all234 left/right
 bytes and final scratch counters. These are isolated source fixtures, not a
 complete original-game capture or proof of every activation/camera context.
 
-One `HotarionLightMask` entity combines live windows and draws a prepared mutable
-texture after the world layers and before the gameplay HUD. It uploads once per
-logical frame and uses one backend-independent draw. `ShadowOpacity` allows
-custom projects to reduce/disable the shadow. State restoration reacquires the
-prepared texture; CPU pixels and GPU handles are not serialized as gameplay.
-`ISceneOverlayEntity` exposes this presentation boundary without placing native
-enemy dependencies in the core renderer.
+### Power plant color math
 
-The adapter currently uses black alpha outside the union of light windows.
-**The original SNES CGADSUB per-layer/fixed-color composition is not certified.**
-Native lane scheduling, PPU priority/color association, foreign scratch-memory
-corruption and full-stage movie/acoustic parity remain separate work. No new
-live BizHawk investigation was needed for this functional milestone.
+The [stage event and small $3A](../../parity/native-code/x1/x1-event-21.md)
+own the fixed color. [Regular $37](../../parity/native-code/x1/x1-actor-hotarion.md)
+opens a hole in that subtraction. The pinned X1 ROM gives the following sequence.
+
+| Address | 65C816 operation | Effect |
+| --- | --- | --- |
+| `87:F628–F633` | `LDA #$A0`, `STA $2125`, clear `$212A/$212B` | Both color windows participate with OR logic. The OBJ window is disabled. |
+| `87:F645–F655` | `LDA #$AF`, `STA $00CA`, `STA $2131`, clear `$00CB..$00CD` | Subtract from BG1–4 and the backdrop. Bit 4 is clear, so every OBJ palette keeps its colors. |
+| `87:F6F4`, `87:F72F`, `87:F78D` | `STA $00CB`, `STA $00CC`, `STA $00CD` | Darkening, recovery and player death update equal five-bit RGB components. The ordinary and outage ramps last write 22 and 30 respectively at the dark end. |
+| `87:A6C6–A6D2` | Increment the chosen descriptor pair at `$0AA1/$0AA8` or `$0AAF/$0AB6` | Successful entry publishes the first edges. The indirect lists at `86:D0E6` supply 112 + 112 visible lines and one trailing byte per edge. |
+| `87:A740–A749` | Set phase 4 and write `#$20` to `$00C9/$2130` | The next light dispatch suppresses math inside the windows. A second pair can use the already active gate on its initial publication. |
+| `87:A94B` | `JSR $A7F6` | Rasterize the contracted contour before publication. Phase two uses those edges directly. Phase four refreshes the vertex and rasterizes again at `87:A7EF`. |
+| `87:A964–A970` | `TRB $1F2C`, test remaining owners, clear `$00C9` on zero | The last release restores uniform stage subtraction. |
+| `80:8262–827E` | Upload `$C9/$CA` to `$2130/$2131` and each tagged component to `$2132` | These are PPU color operations. The source tile and sprite palettes remain intact. |
+
+One `HotarionLightMask` supplies the contours to `PowerPlantWindows`. The engine
+uses temporary tile palettes outside them and copies the original map colors
+inside them from a GPU render target, separately for each priority group.
+The upper pass retains transparent texels over actors. X, enemies, trails,
+projectiles and HUD bypass the subtraction. A firefly alone cannot darken a
+scene with zero stage subtraction. Custom `ShadowOpacity` scales the current
+subtraction outside the light. No GPU handles enter gameplay state.
+
+The two window pairs have separate published coordinates and share one
+working raster per scene. On dispatch two, `87:A740` enables the window
+gate and returns to the copier in `87:A5EB`. No new contour is computed
+there. The last raster written by `87:A94B` is therefore published by both
+actors. In slots 86 then 87, scanline 110 displays 235 through 255 twice.
+In reverse order it displays 0 through 40 twice. Separate scratch buffers
+would protect 1,805 extra positions in the first order and 825 in the
+second. The visible difference depends on the colors and sprite coverage.
+`HotarionWindowPublicationTests` checks both orders and all 16 recorded
+window hashes against the static two-slot dispatch in `a544b41e`.
+
+Named saves retain the shared raster even if its last writer has already
+retired. Older files contain only the published pairs. On their first
+update, the mask seeds its missing raster from the highest active slot in
+the lighting phase. This fallback assumes ordinary slot order. It cannot
+recover a removed writer or reconstruct a selective freeze from the old
+fields alone. The positional layout of older saves stays unchanged.
+
+`PowerPlantLightTests` checks the layer selection and both contours against
+`SnesWindowColorFrame`. `HotarionProductionTests` compares repeated presentations
+of a controlled X1/06 scene with the light, circuit, player, enemy and HUD
+individually suppressed. The readback is confined to tests. These checks do
+not establish whole-stage movie parity or live PPU timing on a particular core.
+
+The early lethal-hit regression starts at (100, 100) in both directions.
+With camera origin (0, 0), the initial rows 76–124 contract to 80–122
+on the activation update and 82–118 on the next one. The Python test runs
+the isolated ROM rasterizer for those closing states. The managed test checks
+all 224 visible rows, body position, velocity, light phase and buffer switch.
+
+### Stage backdrop source
+
+At `80:9DEF` the stage loader computes `Y = $60 + 2 * [$1F7A]` and calls
+`82:8011`. The word at `86:8133,Y` points to a list of four-byte records in
+bank $86. Each contains a count, little-endian source address in bank $85,
+and starting CGRAM index. Both ordinary stage lists below copy 128 colors
+starting at zero. The first source word supplies the backdrop even though
+the corresponding transparent tile texels do not carry that RGB value.
+
+| Stage | Pointer | Record | First source word | BGR555 value | Dynamic selectors |
+| --- | --- | --- | --- | --- | --- |
+| X1/05 Airport | `86:819D` | `86:843C` | `85:DC40` | `$7ECB` | 5 from `86:A2AC` |
+| X1/06 Power Plant | `86:819F` | `86:8441` | `85:E1E0` | `$0C40` | 10 from `86:A2B6` |
+
+`82:8058 LDA [$14],Y` and `82:805A STA $0300,X` copy each word into the
+palette shadow. `80:820B` resets CGADD to zero and sets up a 512-byte transfer
+to $2122. The later common selector $A0 starts at CGRAM $80. Dynamic
+16-color updates use the table at `86:A260` and the destination byte read at
+`80:B556`. None of the 15 selectors above overwrites index zero.
 
 ## Regeneration and checks
 
@@ -82,6 +143,6 @@ python tools/parity/hotarion_window_reference.py --rom XSharp/Assets/ROMs/Shitty
 The first command regenerates Shared data, retained source and the animation
 sidecar. The second regenerates isolated opcode fixtures. The art recipe remains
 in `docs/enemies/x1-art-recipes.json`. See the
-[validation receipt](hotarion-controller-validation.json) for measured results
-and their limits. Audio reuses known common33/23; no new duplicate sound asset
+[earlier validation receipt](hotarion-controller-validation.json) for the
+original controller milestone, which predates the layer correction. Audio reuses known common33/23; no new duplicate sound asset
 or rename is needed. Tests keep output muted and verify no late sound precache.

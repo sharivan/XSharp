@@ -5,6 +5,8 @@ using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
+using Octopus = XSharp.Bosses.X1.Octopus;
+using OctopusEffects = XSharp.Bosses.X1.LaunchOctopusControl.Effects;
 
 namespace XSharp.Tests;
 
@@ -39,6 +41,42 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = (128, 64);
         player.Visible = true;
         return player;
+    }
+
+    [Theory]
+    [InlineData(32, 481, 15)]
+    [InlineData(1, 32, 0)]
+    public void OctopusWritesOnlyWholePixelsThroughTheLastHold(int hp, int visits, int drains)
+    {
+        var owner = Captor();
+        var player = CapturePlayer();
+        var boss = X1LaunchOctopusControlTests.Descend();
+        var fractions = Octopus.Offset(17, 233);
+        player.Origin += fractions;
+        var original = player.Origin;
+        Assert.True(boss.Advance(new(300, 400, PlayerHealth: (byte)hp, CanCapture: true)).HasFlag(OctopusEffects.Capture));
+        Assert.True(player.TryCapture(owner));
+        Assert.Equal(original, player.Origin);
+        var expected = new Vector(boss.X, boss.Y + 32) + fractions;
+        Assert.Equal(Octopus.Offset(32785, 37097), Octopus.HeldPosition(original, 128, 112));
+        int paid = 0;
+        for (int visit = 1; visit <= visits; visit++)
+        {
+            var target = Octopus.HeldPosition(player.Origin, boss.X, boss.Y);
+            Assert.True(player.SetCapturedPose(owner, target, false, false));
+            Assert.Equal(expected, player.Origin);
+            var effects = boss.Advance(new(300, PlayerHealth: (byte)hp));
+            Assert.Equal(visit == visits && hp == 1, effects.HasFlag(OctopusEffects.FinishingHit));
+            Assert.Equal(visit == visits && hp > 1, effects.HasFlag(OctopusEffects.Release));
+            if (effects.HasFlag(OctopusEffects.DrainOne))
+            {
+                hp--;
+                paid++;
+            }
+        }
+        Assert.Equal(drains, paid);
+        Assert.True(player.ReleaseCaptureIntoFall(owner));
+        Assert.Equal(expected, player.Origin);
     }
 
     [Fact]

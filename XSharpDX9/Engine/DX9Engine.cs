@@ -191,6 +191,7 @@ public partial class DX9Engine : BaseEngine
         snesBrightnessShader = new PixelShader(device, snesBrightnessBytecode);
         snesBrightnessHandle = snesBrightnessShader.Function.ConstantTable.GetConstantByName(null, "brightness");
         InitializeVerticalScrollShader();
+        InitializeWaterShader();
 
         device.VertexShader = null;
         device.PixelShader = PixelShader;
@@ -293,6 +294,9 @@ public partial class DX9Engine : BaseEngine
         DisposeResource(PaletteShader);
         DisposeResource(snesBrightnessShader);
         DisposeResource(snesBrightnessBytecode);
+        DisposeResource(waterState);
+        DisposeResource(waterShader);
+        DisposeResource(waterBytecode);
         DisposeVerticalScrollResources();
         DisposeResource(sprite);
         DisposeResource(VertexBuffer);

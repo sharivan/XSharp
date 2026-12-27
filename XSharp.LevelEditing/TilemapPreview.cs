@@ -62,6 +62,12 @@ public sealed class TilemapPreview
         return map >= 0 && map < Count ? Maps[map]?["collision"]?.GetValue<int>() ?? 0 : 0;
     }
 
+    internal static uint ToArgb(JsonNode color)
+    {
+        uint packed = uint.Parse(color.ToString().TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return (packed & 0xFF00FF00) | ((packed & 255) << 16) | ((packed >> 16) & 255);
+    }
+
     public uint[] Pixels(int map, bool downLayer = true, bool upLayer = true, IReadOnlyList<uint?>? overrides = null)
     {
         var output = new uint[256];
@@ -93,8 +99,7 @@ public sealed class TilemapPreview
                             output[(cy * 8 + y) * 16 + cx * 8 + x] = animated;
                             continue;
                         }
-                        uint packed = uint.Parse(colors[colorIndex]!.ToString().TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-                        output[(cy * 8 + y) * 16 + cx * 8 + x] = (packed & 0xFF00FF00) | ((packed & 255) << 16) | ((packed >> 16) & 255);
+                        output[(cy * 8 + y) * 16 + cx * 8 + x] = ToArgb(colors[colorIndex]!);
                     }
             }
         return output;

@@ -33,6 +33,7 @@ public sealed class FlameStagControl
         RequestExplosion = 65536, PlayDefeat = 131072, StageClear = 262144, RematchClear = 524288
     }
 
+    [XSharp.Serialization.Serializable]
     public readonly record struct Hit(byte HealthAfterHit, byte Weapon, bool FacingRight);
     public readonly record struct Input(int PlayerX, int PlayerY, int ArenaTop)
     {

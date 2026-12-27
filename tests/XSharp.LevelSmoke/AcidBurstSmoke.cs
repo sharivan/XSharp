@@ -29,6 +29,7 @@ internal static class AcidBurstSmoke
         {
             engine.NoCameraConstraints = true;
             engine.Camera.FocusOn = null!;
+            LevelAnimationSmoke.VisitX3WaterMarker(engine, 960);
             engine.Camera.SetOrigin((3100, 1024), false);
             engine.Player.Origin = (3040, 1040);
             engine.Player.Static = true;

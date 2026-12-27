@@ -7,6 +7,46 @@ namespace XSharp.Tests;
 public sealed class X1HotarionReviewTests
 {
     [Theory]
+    [InlineData(0, -6, 124, 255, 112, 255)]
+    [InlineData(200, 6, 0, 76, 0, 88)]
+    public void LethalHitBeforeLightActivationPublishesTheFreshlyContractedRows(
+        int playerX, int dx, byte firstLeft, byte firstRight, byte nextLeft, byte nextRight)
+    {
+        var body = new X1HotarionControl();
+        body.Prepare((100, 100));
+        body.Advance(playerX, 0, 0, 0);
+        Assert.Equal(2, body.LightPhase);
+        Assert.False(body.LightingActive);
+        Assert.True(body.BufferBank);
+        Assert.Equal(49, body.ContourHeight);
+        Assert.Equal(firstLeft, body.Left[76]);
+        Assert.Equal(firstRight, body.RightEdge[76]);
+
+        body.BeginCollapse();
+        body.Advance(playerX, 0, 0, 0);
+        Assert.True(body.LightingActive);
+        Assert.False(body.BufferBank);
+        CheckStrip(1, 80, 122, firstLeft, firstRight);
+        body.Advance(playerX, 0, 0, 0);
+        Assert.True(body.BufferBank);
+        CheckStrip(2, 82, 118, nextLeft, nextRight);
+
+        void CheckStrip(int step, int first, int last, byte left, byte right)
+        {
+            Assert.Equal(new Vector(100 + step * dx, 100), body.Origin);
+            Assert.Equal(new Vector(dx, 0), body.Velocity);
+            Assert.Equal(4, body.LightPhase);
+            Assert.Equal(last - first + 1, body.ContourHeight);
+            for (int row = 0; row < 224; row++)
+            {
+                bool lit = row >= first && row <= last;
+                Assert.Equal(lit ? left : 255, body.Left[row]);
+                Assert.Equal(lit ? right : 0, body.RightEdge[row]);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData(287, false)]
     [InlineData(288, true)]
     public void VerticalRetirementRunsTheEntryPassBeforeShrinkingTheWindow(int y, bool outside)

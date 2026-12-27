@@ -21,6 +21,7 @@ public sealed class BitOfficer : PoliceOfficer
     protected override X3Officer Officer => X3Officer.Bit;
     protected override string OfficerSheet => Sheet;
     protected override bool Fighting => Control.Fighting;
+    public override bool IgnoresTriadThunderField => Control.Airborne;
     protected override int Damage(int column) => BitControl.Damage(column);
     protected override void Defeat(bool destroyed) => Control.Finish(destroyed);
     protected override void StartEncounter(int floor, bool retry) => Control.Enter(floor, retry);
@@ -29,7 +30,7 @@ public sealed class BitOfficer : PoliceOfficer
     internal static void Precache()
     {
         bank = Engine.PrecacheObjectBank("Objects/X3/Bit.bin", [Sheet, Sheet + ".Shot"], 167, 23,
-            BitControl.ScriptLength + 95 + 142 + 105);
+            BitControl.ScriptLength + 95 + 142 + 105, dynamicTileCount: 0, maxHeight: 64, indexedSheetCount: 1);
         int cursor = BitControl.ScriptLength;
         introduction = DopplerDialogue.Decode(bank, ref cursor);
         retreat = DopplerDialogue.Decode(bank, ref cursor);
@@ -56,7 +57,9 @@ public sealed class BitOfficer : PoliceOfficer
     {
         var previous = Control.Phase;
         var attack = Control.Advance(player.Origin - Room, (int)Health, static () => (byte)Engine.RNG.NextValue(),
-            Read, Speaking);
+            Read, Speaking, RetreatInput);
+        if (Control.Phase == BitPhase.Defeated && Control.Timer == 29)
+            FacePlayerAfterLanding(player, Control.Right);
         if (Control.Phase != previous)
         {
             ClearDialogue();
@@ -77,8 +80,9 @@ public sealed class BitOfficer : PoliceOfficer
         if (!Control.Fighting) return;
         HitResponse = HitResponse.ACCEPT;
         if (attack != BitAttack.None) BitProjectile.Fire(this, attack);
+        // $07:9127 skips player contact for both surviving and lethal hits.
+        if (CheckFirstX3Weapon()) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, 1);
-        CheckFirstX3Weapon();
     }
 }

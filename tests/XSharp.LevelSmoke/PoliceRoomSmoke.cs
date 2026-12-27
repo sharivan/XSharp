@@ -53,8 +53,11 @@ internal static class PoliceRoomSmoke
         Require(exit.Locked && engine.BossIntroducing && player.InputLocked, "door lock");
         if (heavy) FightByte();
         else FightBit();
+        Require(actor.Palette != null && !actor.Blinking, "indexed officer free of damage blinks during farewell");
         Speak();
-        Until(() => !engine.BossBattle && !actor.Alive, 660, "release");
+        if (destroy) Until(() => actor.Exploding, 400, "destruction after farewell");
+        // $07:93B0 / $3C:C933 can only release after 674 visits on destruction.
+        Until(() => !engine.BossBattle && !actor.Alive, destroy ? 680 : 660, "release");
         var outcome = heavy ? session.ByteEncounter : session.BitEncounter;
         Require(engine.Boss == final && !exit.Locked && !player.InputLocked &&
             outcome?.Result == (destroy ? X3EncounterResult.Destroyed : X3EncounterResult.Retreated) &&

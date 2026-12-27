@@ -176,7 +176,7 @@ def _hashes():
     files = {name: asm.ROOT / name for name in FILES}
     files["tools/parity/native_door_geometry.py"] = Path(__file__)
     files["tools/parity/native_door_maps.py"] = Path(maps.__file__)
-    return {name: sha256(file.read_bytes()).hexdigest() for name, file in files.items()}
+    return {name: asm.source_sha256(file) for name, file in files.items()}
 
 
 def report(inputs, native, observed):

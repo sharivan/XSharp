@@ -12,6 +12,40 @@ namespace XSharp.Tests;
 
 public sealed class X2WireSpongeTerrainTests
 {
+    [Fact]
+    public void SplitAtTheStagePlacementFallsOnTheFirstVisitAfterRelease()
+    {
+        // X2 USA, test_x2_boss_victory.defeat_samples(2, weapon=11).
+        // Seed the vulnerable receiver at event 107 without replaying its attacks.
+        var map = Arena("02");
+        var body = new WireSpongeControl();
+        typeof(WireSpongeControl).GetProperty(nameof(body.State))!.SetValue(body, Phase.Choose);
+        typeof(WireSpongeControl).GetProperty(nameof(body.XRaw))!.SetValue(body, 6272 << 8);
+        typeof(WireSpongeControl).GetProperty(nameof(body.YRaw))!.SetValue(body, 135 << 8);
+        typeof(WireSpongeControl).GetProperty(nameof(body.Health))!.SetValue(body, (byte)1);
+        var room = new Input(6247, 6144, NextRandom: () => 0);
+        body.Advance(room with { RemainingHealth = 0, Weapon = 0x0B });
+        Assert.Equal(Phase.Defeat, body.State);
+        Assert.True(body.Advance(room).CancelChildren);
+        Assert.Equal(Phase.Split, body.State);
+        var split = new WireSpongeSplit(body);
+
+        for (int t = 2; t <= 176; t++)
+        {
+            Assert.Equal(t == 175, split.Advance(map));
+            Assert.Equal(t >= 175, split.Exploding);
+            Assert.Equal(t == 108, split.SpawnDebris);
+            Assert.Equal(t == 114, split.SpawnFragment);
+            Assert.Equal(t switch { < 78 => 0x12, < 108 => 0, < 114 => 0x18, < 174 => 0x1A, _ => 0x1B },
+                split.Animation);
+            if (t == 2) Assert.Equal(40, split.Pose);
+            int falls = System.Math.Max(0, t - 62);
+            int expectedY = t < 78 ? (135 << 8) + falls * (falls + 1) * 32 : 166 << 8;
+            Assert.Equal(expectedY, split.YRaw);
+            Assert.Equal((6272 << 8) + 16 * System.Math.Max(0, t - 114), split.XRaw);
+        }
+    }
+
     [Theory]
     [InlineData("02", 6144, 0, 6352, 82, 166)]
     [InlineData("12", 768, 1024, 960, 74, 1174)]

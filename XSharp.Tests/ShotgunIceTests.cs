@@ -99,21 +99,31 @@ public class ShotgunIceTests
             Assert.Equal(128, ice.Origin.X.Floor());
         }
         var wide = new Control.View(-256, 0, 768);
-        for (int i = 1; i <= 65; i++)
+        for (int i = 1; i <= 70; i++)
         {
             var old = ice.Origin;
             ice.Step(wide, Floor);
-            Assert.Equal(FixedSingle.FromSubpixels(i * 16 * sign), (ice.Origin.X - old.X));
+            int delta = !right && i == 65 ? -1040 : System.Math.Min(i, 64) * 16 * sign;
+            Assert.Equal(FixedSingle.FromSubpixels(delta), ice.Origin.X - old.X);
             Assert.Equal(FixedSingle.FromSubpixels(System.Math.Min(i, 64) * 16 * sign), ice.Velocity.X);
             Assert.Equal(5 + i / 3 % 4, ice.Image);
         }
+        var edge = ice.Origin;
         ice.Step(wide, Air);
         Assert.Equal(8, ice.Phase);
+        Assert.Equal(4 * sign, ice.Origin.X - edge.X);
         ice.Step(wide, Air);
         Assert.Equal(new Vector(4 * sign, .25), ice.Velocity);
         ice.Step(wide, Floor);
         Assert.Equal(6, ice.Phase);
         Assert.Equal(new Vector(4 * sign, 0), ice.Velocity);
+        // $83:A4E6 rearms acceleration even when the stored speed is at the cap.
+        var landing = ice.Origin;
+        ice.Step(wide, Floor);
+        Assert.Equal(FixedSingle.FromSubpixels(1040 * sign), ice.Origin.X - landing.X);
+        Assert.Equal(new Vector(4 * sign, 0), ice.Velocity);
+        ice.Step(wide, Floor);
+        Assert.Equal(FixedSingle.FromSubpixels(2064 * sign), ice.Origin.X - landing.X);
         ice.Step(wide, (p, _) => new(p, 6));
         Assert.Equal(4, ice.Routine);
         Assert.Equal(0, ice.FragmentsRequested);

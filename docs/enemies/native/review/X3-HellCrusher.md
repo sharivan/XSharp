@@ -15,7 +15,49 @@ X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. Static review of the r
 
 - $3C:A780 checks the player's side first. To the right, retreat at 2.5 toward local X 208 and use the vertical drill. Otherwise choose vertical outside the half-open Y range [-54,54), side drill at X displacement [-96,0], or a leftward rush at 2.5 and a return at 1.
 - $39:B353 dispatches projectile $2F. The horizontal drill starts at (-17,+11), extends at 2.5 to separation 88, holds 60 and retracts at 1. The vertical drill starts at (-19,-50), travels upward at 2.5 and signals the lift at ceiling contact. The body rises by 304/256 per update to local Y 80. The detached tracks wait 96, travel at 3, hold 120 and return at 3 toward local X 208 before alignment, lowering and retraction.
-- Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. An unavailable drill slot signals retraction to avoid locking the room. That fallback and the missing-ceiling guard are engine safeguards.
+- $3C:A45D reads the previous marker of arm script 6. Counting the attack choice as visit 1, the arm shows image 15 on 19, requests the drill on 20 and switches to image 16 on 21. The horizontal return at 183 selects script 8. Its final negative marker gives control back to the body on 202.
+- $39:B43A checks the integer distance to the body before reading the launch-relative thresholds at $06:F381. Each successful request reserves one small effect $35. Place it at launch X minus the threshold plus five. With integer launch X, the requests occur on 22, 28, 34, 40 and 47. On refusal the normal 60-visit hold starts immediately. Refusing the first request moves the signal to 85 and idle to 104.
+- $39:B4D5 integrates vertical motion and tests ceiling contact before checking Y strictly below the next word at $06:F375. The six thresholds are 99, 83, 67, 51, 35 and 19 relative to room Y. A failed request at $39:B511 skips the lift without starting a shake. First-request failure gives launch 34, reversal 36, fold 39 and idle 72. During return $39:B565 releases on equality, while horizontal $39:B4A4 requires a smaller distance. Both start with the next unused index.
+- In the normal vertical cycle the lift consumes the ceiling signal at 63. Tracks wind up at 117, depart at 213, stop at 244, turn at 364, align at 416 and attach at 459. Descent begins on 460 and ends on 514. The projectile observes this on its own following pass, then returns. Only its second signal on 583 starts the fold. Idle resumes at 616. The two source sweeps are recorded in research revision `147d3446`, `test_x3_hell_crusher.py`.
+- Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. The missing-ceiling guard and release on exhaustion of the host entity limit are engine safeguards.
+
+### Rejected drill allocation
+
+The USA launchers at $3C:A2FE (body) and $3C:A465 (arm) both call
+$3C:A8E1. The selector is in Y. The pool occupies eight $40-byte
+records from $1318 through $14D8. The allocator at $02:D8DE checks
+the full activity word and returns A=1 on failure.
+
+```asm
+3C:A8E1  REP #$10       ; use a 16-bit record pointer
+3C:A8E3  JSL $02D8DE    ; search the projectile bank
+3C:A8E7  BNE $A937      ; skip record and link writes on failure
+3C:A8E9  INC $0000,X    ; activate the reserved projectile
+; ... successful initialization ...
+3C:A937  SEP #$10       ; restore 8-bit index registers
+3C:A939  RTS
+```
+
+With all eight records busy, the horizontal marker at visit 20 leaves
+signal $7F:CD91 at 01. The vertical marker at 34 leaves 00. The next
+images are $90 and $8A respectively. Freeing $14D8 on the request admits
+the drill. Freeing it one visit later has no effect through visit 640
+in the controlled trace. This differs from an admitted drill that later
+runs out of link effects in the $1818 bank. That path can still signal
+its owner. The tests cover both timings, both axes, the held poses and
+continued vulnerability of the body.
+
+With only $1318 free the top drill launches on 34. Signal 3 at $3C:A346
+starts the raised arm on 117. The branch at $3C:A428 skips the follow
+calls at $3C:A42C and $3C:A431, leaving the arm at room (141,81) while
+the body clamps to (143.25,80.875). The side request on 136 uses the arm
+plus (-15,11) from $06:C4C4. Freeing $14D8 on that visit produces a
+drill at (126,92). On refusal the arm stays at (141,81) in pose 16
+from 137 through 616, even as the tracks align and the body returns to
+idle. See research revision 0a765fea, test_x3_drill_capacity.py. The
+CPU regression uses two solid samples and checks the body and arm
+separately, including a successful return control.
+
 - $06:E379 selects assembly $B5, graphics $A9, contact 2, HP 32 and receiver $19. All 38 damage columns from $06:E855 were checked. $02:DF64 supplies the 96-count hit response. The delayed room defeat sequence at $3F:E1C9 is shared with Hotareeca.
 
 ## Platform contact
@@ -35,7 +77,7 @@ After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives t
 
 A read-only comparison used the existing `hell-crusher.png`, assembly $B5, graphics $A9, palette $1D8 and stage 07 set 9. The first 19 torso components matched 2,111 opaque pixels at pivot (46,90). Drill images 19 and 20 each matched 670 opaque pixels, with pivots (254,70) and (175,71). These are manual checks of specific poses. No new artwork was generated.
 
-The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. Compare the complete encounter with an original recording before certifying frame parity.
+The two link images at $12:DF25 and $12:DF2E each repeat one 8×8 tile. The indexed crops at (265,122) and (242,122) match all 64 indices each of tiles $BC and $BD from graphics $A9. The source test hashes the decoded tiles and the room test reads back both loaded textures. Angled transitions, overlap order, the special palette command during defeat and the tread strip ($3C:A763) still need consecutive visual comparisons. Compare the complete encounter with an original recording before certifying frame parity.
 
 ## Regression coverage
 

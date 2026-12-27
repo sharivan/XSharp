@@ -61,6 +61,36 @@ public sealed class X2GigaCrushTests
         }
         Assert.Equal(684, compared);
     }
+    [Theory]
+    [InlineData(32, 32, 14)]
+    [InlineData(0, 0, 16)]
+    [InlineData(32, 113, 14)]
+    [InlineData(0, 32, 16)]
+    public void ExpansionRetainsTheCenterFromPhase0EAcrossCameraMotionAndSaves(int entryLeft, int nextLeft, int visits)
+    {
+        var attack = new X2GigaCrushControl();
+        attack.Begin((152.5, 128), true);
+        for (int i = 0; i < 180 && attack.Phase != 14; i++)
+            attack.Step(entryLeft);
+        Assert.Equal(14, attack.Phase);
+        Assert.Equal(160, attack.Origin.X.Floor());
+        attack.Step(entryLeft);
+        for (int visit = 1; visit <= visits; visit++)
+        {
+            Assert.Equal(16, attack.Phase);
+            Assert.True(attack.WorldFrozen);
+            if (visit == 6)
+            {
+                var saved = attack.Snapshot;
+                attack = new();
+                attack.Restore(saved);
+            }
+            attack.Step(nextLeft);
+        }
+        Assert.Equal(18, attack.Phase);
+        Assert.False(attack.WorldFrozen);
+    }
+
     [Fact]
     public void SaveResumeKeepsAttackEventsAndFractionalMotionWithoutDevices()
     {

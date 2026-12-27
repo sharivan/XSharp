@@ -1,6 +1,6 @@
 # Player armor and Neon Jump coverage
 
-This audit compares the XSharp sources, test assertions and retained evidence. It did not run a build, tests or an emulator. A controller trace checks the fields sampled during that interval. A host test checks integration under its fixture conditions. The [whole-scene reference registry](../parity/verified-movies.json) has no entries at this review.
+This audit compares the XSharp sources, test assertions and retained evidence. The startup and replay additions below were also exercised in a muted Release host. A controller trace checks the fields sampled during that interval. A host test checks integration under its fixture conditions. The [whole-scene reference registry](../parity/verified-movies.json) has no entries at this review.
 
 ## Highest priority
 
@@ -50,11 +50,13 @@ The [six Moth and Catfish windows](../parity/x23-movies/neons.csv) contain 213 s
 
 The [Sandbox integration test](../../tests/XSharp.LevelSmoke/SandboxProfileSwitchSmoke.cs) exercises all five [Neon Jump switches](../physics/neon-jump-options.md) across the X3 to X1 to X3 map route and explicit profile changes. It records two inputs with an upward Neon option change at tick 1. After inverting all five values, playback must restore the original values from the snapshot, preserve them on tick 0 and apply the change on tick 1.
 
-**Remaining gap.** The recording checks the switch values. An end-to-end action test still needs to check the upward impulse, retained direction and shot or slash with opposing horizontal and upward settings.
+[SaberNeonSmoke](../../tests/XSharp.LevelSmoke/SaberNeonSmoke.cs) records eight native XSharp movies with the ordinary arm and saber gates opposed on both axes. For each axis and weapon, it tests the impulse with the gate enabled and disabled and requires an actual weapon emission. It inverts the switches before playback and compares the initial state and all 18 updates, including player motion, animation frame, dash, firing and slash state, camera, options and emitted weapons. The scenario uses prepared free flight with terrain collision disabled. It checks recording fidelity within one build. Native timing remains covered separately by the trace tests.
+
+The [console restore cases](../../XSharp.Tests/WeaponChargeSwitchingTests.cs) cover all three buster families when a previous console value disagrees with the loaded inventory. Reapplying an absent Z-Saber preserves the restored charge. Removing an equipped saber still cancels it.
 
 ## Regression runner
 
-The [startup checks](../../tools/Test-Regressions.ps1#L247) and [Sandbox map switch](../../tools/Test-Regressions.ps1#L312) are conditional on host availability. [Startup binding tests](../../XSharp.Tests/PlayerHealthSettingsTests.cs#L22) cover slot precedence. The [initial ability test](../../XSharp.Tests/WeaponOptionsTests.cs#L457) uses a test ability named `gamma`. A native startup-selection test should verify each equipped ability, a rejected missing part and the conflict with `XSHARP_WEAPON`.
+The [startup checks](../../tools/Test-Regressions.ps1#L247) and [Sandbox map switch](../../tools/Test-Regressions.ps1#L312) are conditional on host availability. [Startup binding tests](../../XSharp.Tests/PlayerHealthSettingsTests.cs#L22) cover slot precedence. [ArmorAbilityStartupSmoke](../../tests/XSharp.LevelSmoke/ArmorAbilityStartupSmoke.cs) starts a mixed loadout with Spin Wheel and each of Item Tracer, Giga Crush and Hyper Charge selected via `XSHARP_ARMOR_ABILITY`. It checks initial energy, standalone inventory and removal and re-equipment of the required part. Two more launches reject ordinary X3 arms for Hyper Charge and simultaneous `XSHARP_WEAPON` selection before applying any weapon grant.
 
 The [regression runner](../../tools/Test-Regressions.ps1) invokes the following [LevelSmoke scenarios](../../tests/XSharp.LevelSmoke/Program.cs) when the host and packaged game assets are available. Check the individual phase results in `phases.json` for each run. The X3 capsule contact scenario uses Sponge's floor and ceiling to exercise both sides of the same capsule with X2 physics.
 

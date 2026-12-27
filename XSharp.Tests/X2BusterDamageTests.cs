@@ -1,6 +1,8 @@
 using System.Text.Json;
 using XSharp.Enemies.X2;
+using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -79,6 +81,27 @@ public partial class CommonEnemyIntegrationTests
         shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
+        if (kind == PlayerWeaponKind.Charged)
+        {
+            // $01:8AFD returns before ID 03 publishes its first attack box.
+            // The next dispatch at $01:8B26 starts the damaging firing pose.
+            var charge = Assert.IsType<X2StoredBuster>(shot);
+            Assert.Equal((FixedSingle) expected, charge.BaseDamage);
+            Assert.False(charge.OriginalState.CanDamage);
+            Assert.False(charge.Visible);
+            Assert.Equal((FixedSingle) 0, charge.Damage);
+            charge.Hit(victim);
+            Assert.Equal((FixedSingle) 32, victim.Health);
+
+            charge.CheckTouchingEntities = false;
+            typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(owner, owner.Origin);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+            charge.PreThink();
+            charge.DoFrame();
+            charge.PostThink();
+            Assert.True(charge.OriginalState.CanDamage);
+            Assert.True(charge.Visible);
+        }
         Assert.Equal((FixedSingle) expected, shot.Damage);
         shot.Hit(victim);
         Assert.Equal((FixedSingle) (32 - expected), victim.Health);

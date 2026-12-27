@@ -118,7 +118,16 @@ internal static class MorphMothSmoke
         Until(() => boss.Control.State == Phase.Sweep, 700, "No sweep.");
         Require(!boss.Animations[1].Visible && boss.Animations[2].Visible, "Wings still open during sweep.");
         ShootDownTo(0);
-        Until(() => boss.Exploding, 320, "No death burst.");
+        Require(boss.Control.State == Phase.StartDeath && !boss.Animations[2].Visible,
+            "The adult lethal tail should skip body submission.");
+        Tick();
+        Require(boss.Control.State == Phase.DeathFall && boss.Control.Script == 9 &&
+            boss.Animations[1].Visible && boss.Animations[2].Visible && boss.Animations[2].CurrentFrame == 13,
+            "Missing wings or first body pose on the defeat dispatch.");
+        Tick();
+        Require(boss.Animations[2].Visible && boss.Animations[2].CurrentFrame == 13,
+            "The first shared visit lost the body pose.");
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 61);
         Until(() => !boss.Alive, 620, "Boss did not clear.");
         Require(defeats == 1 && !Shots().Any(), "Missing or duplicate defeat, or stray projectile.");
         Console.WriteLine(JsonSerializer.Serialize(new

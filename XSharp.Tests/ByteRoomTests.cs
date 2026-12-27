@@ -129,5 +129,21 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(1, lifts);
         Assert.Equal(punch ? 1 : 0, slams);
         Assert.Equal(punch ? 60 : 120, control.Timer);
+
+        control.Finish(punch);
+        target = (control.X, control.Y);
+        Tick();
+        Assert.Equal(30, control.Timer);
+        Assert.True(control.Right);
+        target = (control.X - 1, control.Y);
+        for (int i = 0; i < 29; i++) Tick();
+        Assert.True(control.Right);
+        Assert.Equal(BytePhase.Defeated, control.Phase);
+        Tick();
+        Assert.Equal(BytePhase.Farewell, control.Phase);
+        Tick();
+        Assert.False(control.Phase is BytePhase.Explosion or BytePhase.Retreat);
+        Tick();
+        Assert.Equal(punch ? BytePhase.Explosion : BytePhase.Retreat, control.Phase);
     }
 }

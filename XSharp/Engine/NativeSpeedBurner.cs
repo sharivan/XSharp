@@ -46,6 +46,7 @@ public abstract partial class BaseEngine
         X2SpeedBurnerWeapon weapon=Entities.Create<X2SpeedBurnerWeapon>(new{PlayerOwner=player,Charged=charged,
             Origin = charged ? player.Origin : player.SpecialWeaponGunOrigin,
             InitialDirection = charged && player.WallSliding ? player.Direction.Oposite() : player.X2ShotDirection });
+        weapon.CapturePlayerWater(player);
         weapon.SpawnInSlot(slots);
         return true;
     }

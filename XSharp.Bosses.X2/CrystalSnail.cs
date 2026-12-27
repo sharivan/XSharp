@@ -95,11 +95,11 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
 
     protected override void OnThink()
     {
-        bool exploding = Exploding;
+        bool dying = X2Dying;
         base.OnThink();
-        if (exploding)
+        if (dying)
         {
-            if (!Exploding)
+            if (!X2Dying)
             {
                 Control.Advance(new(0, 0, 0, DefeatFinished: true), Draw);
                 KillOnNextFrame();
@@ -193,7 +193,8 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
         SetCurrentAnimationByName("Body", CrystalSnailAnimation.Pose(Control.ShellAnimation, Control.Animation, Control.AnimationAge));
         CurrentAnimation.Rotation = Control.ShellAnimation ? CrystalSnailAnimation.Rotation(Control.Angle) : 0;
         Animating = false;
-        PaletteName = Control.HurtTicks > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : CrystalSnailAtlas.Sheet;
+        PaletteName = Control.State != Phase.Defeat && Control.HurtTicks > 0 && (Engine.FrameCounter & 2) != 0
+            ? "flashingPalette" : CrystalSnailAtlas.Sheet;
     }
 
     private Body.Contact ResolveContacts()
@@ -266,7 +267,8 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (damage > 0)
-            pendingHit = new((byte)(Control.Health - Health.Floor()), Contact.DislodgesShell(Column(attacker)));
+            pendingHit = new((byte)(Control.Health - Health.Floor()), Contact.DislodgesShell(Column(attacker)))
+                { FacingRight = X2HitFacesRight(attacker) };
     }
 
     protected override bool OnBreak() => false;

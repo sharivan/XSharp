@@ -40,8 +40,8 @@ public sealed class SeaCanthller : ContentEnemy
         Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
         Engine.PrecacheEntityAssets<SeaCanthllerSearchlight>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
-        Engine.PrecacheEntityAssets<SmallHealthRecover>();
-        Engine.PrecacheEntityAssets<BigHealthRecover>();
+        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
+        Engine.PrecacheEntityAssets<BigAmmoRecover>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
     }
 
@@ -180,16 +180,32 @@ internal sealed class SeaCanthllerEncounter : Entity
         }
         if (update.Trail is { } trail)
             dispatcher.SpawnSilentExplosion(trail);
-        if (update.Drops == null)
+        if (update.Drops is { Count: > 0 } drops)
+            SpawnAmmoDrops(Engine, drops);
+    }
+
+    internal static void SpawnAmmoDrops(BaseEngine engine, IReadOnlyList<SeaCanthllerRoute.AmmoDrop> drops)
+    {
+        // $08:DFD0 tests the shared stage pool after each selection. The
+        // route consumes all twelve RNG calls regardless of free space.
+        if (engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
-        foreach (var drop in update.Drops)
+        var pool = engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(engine, 0x1518, 0x30, 16)
+            : null;
+        foreach (var drop in drops)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            if (engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { Pool.HasFree: false })
                 break;
-            if (drop.Large)
-                Engine.DropBigHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+            Item item = drop.Large
+                ? engine.DropBigAmmoRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES)
+                : engine.DropSmallAmmoRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+            if (pool == null)
+                continue;
+            if (pool.TryReserveUntilDeath(item, out var slot))
+                item.Origin = slot.ApplyFractions(drop.Origin);
             else
-                Engine.DropSmallHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+                item.Kill();
         }
     }
 

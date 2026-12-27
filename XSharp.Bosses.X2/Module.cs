@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X2;
 
@@ -59,9 +60,19 @@ public sealed class X2BossesModule : IGameContentModule
         }, typeof(CrystalSnail));
         registry.Register(OriginalGame.X2, 0x1E, (engine, variant, origin) =>
         {
-            // Stage 12 needs teleporter admission rather than a second-door event.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<BubbleCrab>(origin)?.Target;
+            if (variant != 0) return null;
+            if (engine.CurrentStage != 12)
+                return engine.CreateBoss<BubbleCrab>(origin)?.Target;
+
+            // $29:FD64 is the sole primary Crab placement in the fortress.
+            // Leave the room owner alone until a transfer exposes this event.
+            if (origin != new Vector(384, 1175)) return null;
+            BubbleCrab body = engine.Entities.Create<BubbleCrab>(new
+            {
+                Origin = origin, SpawnOnCameraColumn = true, Rematch = true
+            });
+            body?.Place(respawnable: false);
+            return body;
         }, typeof(BubbleCrab));
         registry.Register(OriginalGame.X2, 0x3E, (engine, variant, origin) =>
         {

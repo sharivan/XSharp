@@ -325,7 +325,12 @@ public sealed class X2OverdriveOstrichControlTests
         Assert.True(Tick(boss, Ready with { AcceptedHit = new Boss.Hit(0, true, false) }).BeginDefeat);
         Assert.Equal(21, boss.Script);
         Assert.Equal(State.Dying, boss.Mode);
-        Assert.Equal(Boss.Request.None, Tick(boss).Room);
+        Assert.Equal((49, 5), (boss.Frame, boss.Remaining));
+        for (int visit = 1; visit <= 61; visit++)
+        {
+            Assert.Equal(Boss.Request.None, Tick(boss).Room);
+            Assert.Equal(visit < 5 ? 49 : 50, boss.Frame);
+        }
         Assert.Equal(finish, Tick(boss, Ready with { DefeatComplete = true }).Room);
         Assert.Equal(default(Boss.Output), Tick(boss));
     }

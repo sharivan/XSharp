@@ -339,7 +339,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     // placements must not exhaust the optional X1 enemy pool.
     internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X1 &&
-        (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule or Items.HeartTank { NativeTiming: true });
+        (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule or Items.PlacedTankItem { NativeTiming: true });
     internal bool UseX2CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X2 && this is Enemies.Enemy &&
         Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
@@ -353,8 +353,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         return (SpawnOnlyOnDirection & direction) == direction;
     }
 
+    // The camera normally checks proximity before it tries to reserve a slot.
+    // An actor that checks on first dispatch can defer just that decision.
+    internal virtual bool CanReserveCameraEvent() => CanSpawnFromProximity();
+
     /// <summary>Retire the live instance while leaving its placement eligible for re-entry.</summary>
-    protected void RetireForProximity()
+    protected internal void RetireForProximity()
     {
         KilledOnOffscreen = true;
         Kill();

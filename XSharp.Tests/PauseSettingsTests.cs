@@ -134,6 +134,37 @@ public partial class LadderGapPhysicsTests
         Assert.False(engine.PauseSettingsOpen); Assert.Equal(0, hud.Slide);
         Assert.Equal(gameplay, engine.FrameCounter);
     }
+    [Theory]
+    [InlineData("AUTO", false, "Legacy", Keys.RIGHT, "xbox")]
+    [InlineData(" auto ", true, "auto", Keys.LEFT, "legacy14")]
+    [InlineData("", false, "Legacy", Keys.LEFT, "legacy14")]
+    [InlineData(" PlayStation ", false, "playstation", Keys.RIGHT, "ds3")]
+    [InlineData("LEGACY14", true, "legacy14", Keys.RIGHT, "auto")]
+    public void ControllerLayoutLabelAndNavigationUseTheSamePreset(string requested, bool autoSetup,
+        string label, Keys direction, string next)
+    {
+        PrepareMenuHost();
+        engine.ConsoleAutoConfig = false;
+        engine.PauseMenu = PauseMenuProfile.X3;
+        SettingsCall("PrecachePauseSettings");
+        Set("paused", true);
+        var hud = engine.Stage.GetMenuLayout("pause.settings").Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open = true; hud.Slide = 115; hud.Section = 5;
+        hud.Selection = BaseEngine.GamepadActions.Length + 1;
+        var console = engine.Console;
+        console.Variables["joy_autoconfig"].Set(autoSetup ? "1" : "0");
+        console.Variables["joy_layout"].Set(requested);
+        console.SetBinding("joy9", "+dash");
+
+        var rows = (string[])typeof(BaseEngine).GetMethod("SettingsRows", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(engine, [hud])!;
+        Assert.Equal("Layout: " + label, rows[hud.Selection]);
+        SettingsCall("UpdatePauseSettings", direction);
+        Assert.Equal(next, console.Variables["joy_layout"].String);
+        Assert.Equal("+dash", console.Bindings["joy9"]);
+        Assert.Equal(autoSetup, console.Variables["joy_autoconfig"].Bool);
+    }
+
     [Fact]
     public void CaptureChangesOnlyTheSelectedActionAndPersistsThroughTheExistingConfiguration()
     {

@@ -20,6 +20,20 @@ The charged controller follows native player-image gun offsets, requires held
 Shot and remaining energy, periodically debits energy and changes wall pose.
 See the retained instructions and `source.json` for the surrounding services.
 
+The held-input check at `$04:B7C5` reads the charge phase and blink level
+before advancing the counter. A qualifying drill requires level one and at
+least a whole energy point. An existing drill blocks a second admission.
+At `$04:B807` the vertical dash is cancelled before searching the nine
+weapon records. Both search outcomes reach `$04:B821` and the stock reset.
+With a full pool X falls, consumes the charge and starts no new firing pose.
+Holding Shot after a slot opens starts a fresh charge. Horizontal dash stays
+active. Creation costs zero and only an attached drill can bill sustain.
+
+`ChargedFangConsumesStockEvenWhenAllNineSlotsAreReserved` exercises the
+full-pool branch with synthetic reservations. The original-game trace in
+the cloud review at `e6b6396b` isolates the same branch. This test does
+not imply that all nine records fill during the recorded Catfish route.
+
 All42 OAM images and15 animation selectors use sprite13. Ordinary poses0..35
 have a zero DMA descriptor: their tiles come from selection's raw program27,
 not a per-image upload. Charged rendering additionally cycles programs29..2C.

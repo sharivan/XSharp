@@ -129,9 +129,12 @@ public partial class CommonEnemyIntegrationTests
         shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
-        string animation = kind == PlayerWeaponKind.Lemon ? "LemonShot" : kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShotFiring" : "ChargedShotFiring";
+        string animation = kind == PlayerWeaponKind.Lemon ? "LemonShot" :
+            (kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShot" : "ChargedShot") +
+            (profileName == "x2" ? "Native" : "Firing");
         Assert.Equal(profile.Sequence(animation), shot.CurrentAnimation.Name);
-        Assert.Equal(profileName == "x3" && kind == PlayerWeaponKind.Charged ? 0 : kind == PlayerWeaponKind.Lemon ? profile.LemonDamage : kind == PlayerWeaponKind.SemiCharged ? profile.SemiChargedDamage : profile.ChargedDamage, shot.Damage);
+        bool initializesWithoutDamage = profileName is "x2" or "x3" && kind == PlayerWeaponKind.Charged;
+        Assert.Equal(initializesWithoutDamage ? 0 : profile.GetDamage(kind), shot.Damage);
         if (profileName == "x3")
             Assert.IsType<NativeX3Buster>(shot);
         Assert.Null(engine.Boss);
@@ -145,6 +148,60 @@ public partial class CommonEnemyIntegrationTests
         else
             Assert.Empty(requests);
         Assert.Equal(profile, shot.Profile);
+    }
+
+    [Theory]
+    [InlineData("x1", false, 1)]
+    [InlineData("x2", false, 1)]
+    [InlineData("x2", true, 3)]
+    [InlineData("x3", true, 3)]
+    public void BasicX2ChargeWithoutAnOptionalFactoryRetainsTheRequestedMuzzleAndUsesNativeFrames(
+        string physics, bool right, byte id)
+    {
+        engine.PlayerProfile = PlayerProfile.FromName(physics);
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
+        engine.PlayerBuster = BusterProfile.X2;
+        using var sheet = PrepareBusterSheet();
+        var owner = Target();
+        owner.CapturePhysics(engine.PlayerPhysics);
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var state = typeof(Player).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        state.SetValue(owner, PlayerState.PRE_WALK);
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin((128, 112), false);
+        Vector muzzle = physics == "x2" ? XSharp.Gameplay.X2.X2BusterControl.GunOrigin(owner.Origin, 58, right)
+            : owner.Origin + (right ? 21 : -21, -7);
+        var shot = Assert.IsType<X2StoredBuster>((id == 1
+            ? engine.ShootSemiCharged(owner, muzzle)
+            : engine.ShootCharged(owner, muzzle)).Target);
+        owner.Direction = owner.Direction.Oposite();
+        state.SetValue(owner, PlayerState.STAND);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(id, shot.OriginalState.Id);
+        Assert.Equal(physics == "x2" ? 58 : 0, shot.OriginalState.PoseIndex);
+        Assert.Equal(muzzle, shot.Origin);
+        Assert.False(shot.Visible);
+        Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, shot.Direction);
+        shot.CheckTouchingEntities = false;
+        long now = engine.FrameCounter;
+        int marker = id == 1 ? 9 : 5;
+        for (int visit = 1; visit <= marker + 2; visit++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, now + visit);
+            typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(owner, owner.Origin + (visit, visit));
+            shot.PreThink();
+            shot.DoFrame();
+            shot.PostThink();
+            int movement = visit <= marker ? visit : marker +
+                (right ? 1 : -1) * (id == 1 ? 6 * (visit - marker) : 8 * (visit - marker - 1));
+            Assert.Equal(muzzle + (movement, 0), shot.Origin);
+            Assert.True(shot.Visible);
+            Assert.Equal(shot.BaseDamage, shot.Damage);
+            Assert.Equal(shot.OriginalState.AnimationFrame, shot.CurrentAnimation.CurrentFrame);
+            Assert.Equal("X2 Buster", shot.PaletteName);
+        }
     }
 
     [Fact]

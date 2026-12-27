@@ -21,7 +21,10 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
     private EntityReference<MagnaCentipedeTail>? tail;
     private MagnaCentipedeCapture capture = new();
     private bool ground, ceiling, flight;
-    private (byte Health, byte Weapon)? pendingHit;
+    private PendingHit? pendingHit;
+
+    [XSharp.Serialization.Serializable]
+    private readonly record struct PendingHit(byte Health, byte Weapon, bool FacingRight);
 
     public MagnaCentipedeControl Control { get; private set; } = new();
     public FixedSingle? VerticalScale { get; private set; }
@@ -88,15 +91,17 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
 
     protected override void OnThink()
     {
-        bool exploding = Exploding;
+        bool dying = X2Dying;
         base.OnThink();
-        if (exploding)
+        if (dying)
         {
-            if (!Exploding)
+            if (!X2Dying)
             {
                 Control.Advance(new(DefeatComplete: true));
                 KillOnNextFrame();
             }
+            else if (!Visible)
+                Visible = true; // $04:B1D6 reaches the shared submission.
             return;
         }
         var player = Engine.Player;
@@ -168,7 +173,9 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
         bool combat = Control.State is >= Phase.Idle and < Phase.Defeat;
         ContactDamage = combat && Control.State is not (Phase.Grab or Phase.Teleport) ? 4 : 0;
         HitResponse = combat && !Control.WeaponGateClosed ? HitResponse.ACCEPT : HitResponse.IGNORE;
-        Visible = !Control.Hidden;
+        // $04:ACE8 selects the pose, then $04:ACFA returns before
+        // submitting it. The first shared visit publishes that same pose.
+        Visible = !Control.Hidden && !step.BeginDefeat;
         if (step.SetAnimation) AnimationAge = 0;
         if (step.AdvanceAnimation && (!step.SetAnimation || step.AdvanceAfterSet)) AnimationAge++;
         SetCurrentAnimationByName("Body", MagnaCentipedeAnimation.Pose(Control.Assembly, Control.Animation, AnimationAge));
@@ -183,7 +190,8 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
             VerticalScale = null;
         }
         Animating = false;
-        PaletteName = Control.HitWait > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : MagnaCentipedeAtlas.Sheet;
+        PaletteName = combat && Control.HitWait > 0 && (Engine.FrameCounter & 2) != 0
+            ? "flashingPalette" : MagnaCentipedeAtlas.Sheet;
     }
 
     private (byte Health, byte Weapon)? ResolveContacts()
@@ -197,9 +205,10 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
             HitResponse = HitResponse.ACCEPT;
             CheckOriginalWeapons();
         }
-        var hit = pendingHit;
+        if (pendingHit is not { } hit) return null;
         pendingHit = null;
-        return hit;
+        if (hit.Health == 0) Control.ApplyDefeatDirection(hit.FacingRight);
+        return (hit.Health, hit.Weapon);
     }
 
     // $04:B2EB requests a single $21 after the weapon sweep, even on a lethal hit.
@@ -240,7 +249,7 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (damage > 0) pendingHit = ((byte)Health.Floor(), Column(attacker));
+        if (damage > 0) pendingHit = new((byte)Health.Floor(), Column(attacker), X2HitFacesRight(attacker));
     }
 
     protected override bool OnBreak() => false;

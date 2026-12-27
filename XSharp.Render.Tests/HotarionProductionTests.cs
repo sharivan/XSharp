@@ -52,6 +52,10 @@ public sealed class HotarionProductionTests
         Assert.Equal(1,data.GetProperty("lightCues").GetInt32());Assert.Equal(1,data.GetProperty("explosionCues").GetInt32());
         Assert.True(data.GetProperty("preparedSounds").GetBoolean());Assert.True(data.GetProperty("muted").GetBoolean());
         Assert.Equal(originalSlots,data.GetProperty("originalSlots").GetBoolean());
-        if(driver!="dx9")Assert.True(data.GetProperty("changedPixels").GetInt32()>2000);
+        Assert.True(data.GetProperty("changedPixels").GetInt32()>2000);
+        Assert.True(data.GetProperty("playerPixels").GetInt32()>100);
+        Assert.True(data.GetProperty("enemyPixels").GetInt32()>100);
+        Assert.True(data.GetProperty("hudPixels").GetInt32()>100);
+        Assert.True(data.GetProperty("windowPixels").GetInt32()>100);
     }
 }

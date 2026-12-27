@@ -14,7 +14,11 @@ public sealed class CrystalSnailControl
 
     public readonly record struct Motion(int X, int Y, short Horizontal, short Upward);
     public readonly record struct Shell(ushort X, bool Landed);
-    public readonly record struct Hit(byte Damage, bool DislodgesShell = false);
+    [XSharp.Serialization.Serializable]
+    public readonly record struct Hit(byte Damage, bool DislodgesShell = false)
+    {
+        public bool? FacingRight { get; init; }
+    }
 
     /// <summary>Contact and optional corrected motion come from the preceding terrain sweep.
     /// WeaponSpawned is the allocation pulse. ForceRush is the room's $1F55 condition.
@@ -66,6 +70,7 @@ public sealed class CrystalSnailControl
     public Motion Position => new(x, y, vx, vy);
 
     private bool rematch, forceSlow;
+    private bool? lastWeaponDirection;
     private int x, y, fallAcceleration, spinPart, noTerrain, attempts, aimOffset, pushTicks;
     private short vx, vy;
     [XSharp.Serialization.NotSerializable] private Output output;
@@ -406,10 +411,14 @@ public sealed class CrystalSnailControl
         if (!Sheltered && (impact || input.Damage is { Damage: > 0 }))
         {
             Hit hit = impact ? new Hit(2) : input.Damage.GetValueOrDefault();
+            // $07:C007 applies the wall debit without another weapon scan.
+            // $07:B638 still reads the direction latched in $1F2D.
+            if (!impact) lastWeaponDirection = hit.FacingRight;
             Health = System.Math.Max(0, Health - hit.Damage);
             Cue(0x21);
             if (Health == 0)
             {
+                Right = lastWeaponDirection ?? Right;
                 Select(Separated ? 23 : 24);
                 Change(Phase.Defeat);
                 output.Requests |= Request.BeginDefeat | Request.SweepTerrain;

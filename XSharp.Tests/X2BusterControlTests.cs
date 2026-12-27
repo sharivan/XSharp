@@ -9,6 +9,72 @@ namespace XSharp.Tests;
 public sealed class X2BusterControlTests
 {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SemiContactKeepsThePreparationBoxOnTheTransitionVisit(bool right)
+    {
+        int sign = right ? 1 : -1;
+        var shot = new X2BusterControl();
+        Vector player = (100, 100);
+        var muzzle = new Vector(100.5 + sign * 25, 94.25);
+        shot.Initialize(1, 2, right, muzzle);
+        for (int visit = 1; visit <= 10; visit++)
+        {
+            shot.Step(player, 0, 0);
+            if (visit < 8) continue;
+            var state = shot.OriginalState;
+            Assert.Equal(visit == 8 ? 0 : 2, state.State);
+            Assert.Equal(visit == 9 ? 0 : 1, state.Substate);
+            Assert.Equal(visit == 10 ? 0 : 140, state.AnimationFlags);
+            Assert.Equal(visit == 8 ? 2 : 1, state.AnimationRemaining);
+            Assert.Equal(visit == 10 ? muzzle + (sign * 6, 0) : muzzle, shot.Origin);
+            var hitbox = shot.Hitbox + shot.Origin;
+            int dx = visit == 10 ? 5 : 6;
+            Assert.Equal(shot.Origin + (sign * dx, 0), hitbox.Center);
+            Assert.Equal(visit == 10 ? 44 : 38, hitbox.Width.Floor());
+            Assert.Equal(visit == 10 ? 24 : 18, hitbox.Height.Floor());
+            // $08:D865 checks the receiver later in the same sweep, with inclusive integer edges.
+            bool Hit(int forward, int y) => X2BusterControl.Intersects(hitbox,
+                new Box((100 + sign * (forward - 100), y), (-9, -9), (9, 9)));
+            Assert.True(Hit(159, 94));
+            Assert.Equal(visit == 10, Hit(160, 94));
+            Assert.Equal(visit == 10, Hit(161, 94));
+            Assert.Equal(visit == 10, Hit(162, 94));
+            Assert.True(Hit(125, 112));
+            Assert.Equal(visit == 10, Hit(125, 113));
+        }
+    }
+
+    [Theory]
+    [InlineData(157, 0, true)]
+    [InlineData(158, 0, false)]
+    [InlineData(-162, 0, true)]
+    [InlineData(-163, 0, false)]
+    [InlineData(0, 110, true)]
+    [InlineData(0, 111, false)]
+    [InlineData(0, -145, true)]
+    [InlineData(0, -146, false)]
+    public void FullChargeFirstFlightVisitChecksCameraBoundsWithoutMoving(int left, int top, bool visible)
+    {
+        var shot = new X2BusterControl();
+        Vector muzzle = (125.5, 94.25);
+        shot.Initialize(3, 2, true, muzzle);
+        for (int i = 0; i < 5; i++) shot.Step((100, 100), 0, 0);
+        Assert.Equal(2, shot.OriginalState.State);
+        Assert.Equal(0, shot.OriginalState.Substate);
+        shot.Step((100, 100), left, top);
+        Assert.True(shot.Alive);
+        Assert.Equal(muzzle, shot.Origin);
+        Assert.Equal(1, shot.OriginalState.Substate);
+        Assert.Equal(visible ? 2 : 8, shot.OriginalState.Routine);
+        Assert.Equal(visible ? 2 : 4, shot.OriginalState.State);
+        Assert.Equal(visible, shot.CanDamage);
+        shot.Step((100, 100), 0, 0);
+        Assert.Equal(visible, shot.Alive);
+        Assert.Equal(visible ? muzzle + (8, 0) : muzzle, shot.Origin);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void NormalReflectionInitializesReversedVelocityThenMovesUpwardWithoutAcceleration(bool right)

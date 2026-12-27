@@ -86,6 +86,13 @@ public class Breakable : Enemy
         private set => SetConfigurationValue(nameof(GroupBroken), value);
     }
 
+    [NotStartupable]
+    public long LethalHitFrame
+    {
+        get => GetConfigurationValue(nameof(LethalHitFrame), -1L);
+        private set => SetConfigurationValue(nameof(LethalHitFrame), value);
+    }
+
     [Output("OnRestoreBroken"), XSharp.Serialization.NotSerializable] public event EntityEvent RestoredBroken;
 
     /// <summary>Restore persistent effects that start before the terrain patch, such as stopping a motor.</summary>
@@ -154,6 +161,7 @@ public class Breakable : Enemy
     public override bool CanSpawnFromProximity() => !SpawnWithGroup && base.CanSpawnFromProximity();
     internal void LeaveCameraGroup()
     {
+        if (LethalHitFrame >= 0) LethalHitFrame = -1;
         if (SpawnWithGroup && (Alive || Spawning) && !MarkedToRemove)
             RetireForProximity();
         if (SlotUpdates > 0)
@@ -167,6 +175,7 @@ public class Breakable : Enemy
     }
     protected override void OnSpawn()
     {
+        if (LethalHitFrame >= 0) LethalHitFrame = -1;
         ValidatePolicy();
         _ = Logical.MapPatch.Parse(MapReplacements);
         _ = ParseExplosionOffsets(ExplosionOffsets);
@@ -228,6 +237,31 @@ public class Breakable : Enemy
         if (damage <= 0) return false;
         return base.OnTakeDamage(attacker, ref damage);
     }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        // X3 $07:BA49 only selects state 04/00 on the lethal contact.
+        // $07:BA80 latches the flag and starts the four-update timer on
+        // the next visit, even when the weapon ran before us this frame.
+        if (Health == 0 && SpawnWithGroup && DestructionMask != 0 && Engine.CurrentGame == Content.OriginalGame.X3)
+            LethalHitFrame = SimulationFrame;
+        base.OnTakeDamagePost(attacker, damage);
+    }
+
+    protected override bool OnBreak() => LethalHitFrame < 0 && base.OnBreak();
+
+    protected override void OnThink()
+    {
+        if (LethalHitFrame < 0)
+        {
+            base.OnThink();
+            return;
+        }
+        if (LethalHitFrame == SimulationFrame) return;
+        LethalHitFrame = -1;
+        Break();
+    }
+
     internal bool TryResolveImpact(WeaponAttackIdentity weapon, FixedSingle incoming, bool secondaryOnly, out FixedSingle damage, string part = null)
     {
         ValidatePolicy();

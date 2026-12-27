@@ -90,7 +90,7 @@ internal static class Program
                 host.ConsoleAutoConfig = false;
                 if (args.Contains("--mine-cart") || args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch") || args.Contains("--rangda") || args.Contains("--boss-handoff"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
-                if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
+                if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter") || args.Contains("--chameleon-sting"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
@@ -125,6 +125,8 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
+                if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--volt-kurageil") || args.Contains("--vile-escape") || args.Contains("--vile-countdown") || args.Contains("--vile-fortress") || args.Contains("--vile-mkii") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--ray-splasher") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
@@ -230,8 +232,17 @@ internal static class Program
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
             if (args.Contains("--demo-initial-armor"))
                 return StrictX1DemoSmoke.RunStartupArmor(engine);
+            const string startupAbility = "--startup-armor-ability=";
+            if (args.FirstOrDefault(a => a.StartsWith(startupAbility, StringComparison.Ordinal)) is { } abilityCase)
+                return ArmorAbilityStartupSmoke.Run(engine, abilityCase[startupAbility.Length..]);
             if (args.Contains("--x1-checkpoint-background"))
                 return LevelAnimationSmoke.RunCheckpointBackground(engine);
+            if (args.Contains("--x2-desert-background"))
+                return LevelAnimationSmoke.RunDesertBackground(engine);
+            if (args.Contains("--x1-scenery-background"))
+                return LevelAnimationSmoke.RunX1SceneryBackground(engine);
+            if (args.Contains("--x1-slide-cannon"))
+                return SlideCannonSmoke.Run(engine, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--fortress-platforms"))
                 return LevelAnimationSmoke.RunFortressPlatforms(engine);
             if (args.Contains("--airport-platforms"))
@@ -314,6 +325,9 @@ internal static class Program
             if (args.FirstOrDefault(a => a.StartsWith(x2Opening)) is { } x2Start)
                 return LevelAnimationSmoke.RunX2Opening(engine, x2Start[x2Opening.Length..],
                     args.FirstOrDefault(a => a.StartsWith(openingCapture))?[openingCapture.Length..]);
+            const string heldCharge = "--movie-held-charge=";
+            if (args.FirstOrDefault(a => a.StartsWith(heldCharge)) is { } held)
+                return HeldChargeMovieSmoke.Run(engine, held[heldCharge.Length..]);
             const string x2PaletteMovie = "--x2-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(x2PaletteMovie)) is { } x2Movie)
                 return LevelAnimationSmoke.RunX2PaletteMovie(engine, x2Movie[x2PaletteMovie.Length..]);
@@ -337,6 +351,8 @@ internal static class Program
                 return HornetSpawnSmoke.RunRoof(engine);
             if (args.Contains("--hornet-spawn"))
                 return HornetSpawnSmoke.Run(engine, capturePath);
+            if (args.Contains("--hornet-breakables"))
+                return HornetBreakableSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--sea-canthller"))
                 return SeaCanthllerSmoke.Run(engine);
             bool traceStartup = args.Contains("--trace-startup");
@@ -352,6 +368,9 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
+                return HeadGunnerSmoke.Run(engine, args.Contains("--head-gunner-customer"),
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
             if (args.Contains("--native-camera-bounds") &&
                 !engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Any(c => c.Alive))
                 throw new InvalidOperationException("The X2 camera bounds controller was not installed.");
@@ -374,7 +393,12 @@ internal static class Program
             if (args.Contains("--god-abyss")) return GodRecoverySmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
-            if (args.Contains("--hotarion")) return HotarionSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
+            if (args.Contains("--hotarion"))
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return HotarionSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels,
+                    callback => host.BeforePresent = callback);
+            }
             if (args.Contains("--lift-cannon")) return LiftCannonSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--ladder-yadder")) return LadderYadderSmoke.Run(engine);
             if (args.Contains("--gulpfer")) return GulpferSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
@@ -420,7 +444,11 @@ internal static class Program
             if (args.Contains("--boomerang-cutter"))
                 return BoomerangCutterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--shotgun-ice"))
-                return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
+            if (args.Contains("--chameleon-sting"))
+                return ChameleonStingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
             if (args.Contains("--stage-variants"))
                 return StageVariantSmoke.Run(engine, file!);
             if (args.Contains("--bubble-splash"))
@@ -491,6 +519,8 @@ internal static class Program
                 return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation"))
                 return NativeEventActivationSmoke.Run(engine);
+            if (args.Contains("--x1-placed-sub-tank"))
+                return SubTankSmoke.RunX1Placement(engine);
             if (args.Contains("--persistent-collectibles"))
                 return PersistentCollectiblesSmoke.Run(engine);
             if (args.Contains("--x2-giga-crush"))
@@ -700,7 +730,11 @@ internal static class Program
             if (args.Contains("--flame-stag"))
                 return FlameStagSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--volt-kurageil"))
-                return VoltKurageilSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return VoltKurageilSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels,
+                    callback => host.BeforePresent = callback);
+            }
             if (args.Contains("--vile-escape"))
                 return VileEscapeSmoke.Run(engine, file!, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--unpowered"));
             if (args.Contains("--vile-countdown"))
@@ -730,11 +764,14 @@ internal static class Program
             if (args.Contains("--wind-turbine"))
                 return WindTurbineSmoke.Run(engine);
             if (args.Contains("--snow-rider"))
-                return SnowRiderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return SnowRiderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file!);
             if (args.Contains("--blizzard-buffalo"))
                 return BlizzardBuffaloSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ostrich-rocket"))
-                return OverdriveRocketSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return OverdriveRocketSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels, host.ReadSpritePixels);
+            }
             if (args.Contains("--idle-unreviewed"))
                 return UnreviewedIdleSmoke.Run(engine);
             if (level.PrepareSubTanks)
@@ -1273,8 +1310,8 @@ internal static class Program
         for (int tick = 0; tick < 8; tick++)
         {
             BaseEngine.RunSingleFrame();
-            chargedShot |= engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterSemiCharged>().Any(shot => shot.Alive)
-                || engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterCharged>().Any(shot => shot.Alive);
+            chargedShot |= engine.Entities.OfType<BusterWeapon>().Any(shot =>
+                shot.Alive && shot.BusterKind is PlayerWeaponKind.SemiCharged or PlayerWeaponKind.Charged);
         }
         if (!chargedShot)
             throw new InvalidOperationException("Charged shot was not exercised.");
@@ -1920,6 +1957,70 @@ internal static class Program
         protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()
         {
             return controllerSmokeProvider ?? base.CreateJoystickProvider();
+        }
+
+        public int[] ReadStagePixels()
+        {
+            var pixels = new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, pixels);
+            return pixels;
+        }
+
+        // Draw the real actor to a clean target. No simulation step, file output
+        // or controller input is involved, and other actors cannot hide errors.
+        public int[] ReadSpritePixels(XSharp.Engine.Entities.Sprite actor)
+        {
+            if (!BeginScene()) throw new InvalidOperationException("No DX9 scene for sprite verification.");
+            var backBuffer = GetRenderTarget(0);
+            try
+            {
+                PrepareRender();
+                SetRenderTarget(0, stageTexture.RenderTarget);
+                Clear(new XSharp.Graphics.Color(1, 2, 3));
+                actor.Render(stageTexture.RenderTarget);
+            }
+            finally
+            {
+                SetRenderTarget(0, backBuffer);
+                EndScene();
+            }
+
+            return ReadStagePixels();
+        }
+
+        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected)
+            => CheckRenderedSprite(actor, expected, mirrorX: false);
+
+        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected, bool mirrorX)
+        {
+            var pixels = ReadSpritePixels(actor);
+            // SHA-256 over visible pixels of a single actor in scanline
+            // order, each encoded as x+128, y+128 relative to the actor, R, G, B.
+            // Unlike a crop hash this covers the pivot, flips and overlap priority.
+            var point = WorldVectorToScreen(actor.PixelOrigin, false);
+            int width = stageTexture.Width, scale = width / 256;
+            if (scale < 1 || width != 256 * scale || stageTexture.Height != 224 * scale)
+                throw new InvalidOperationException("Expected an integer-scaled native test surface.");
+            var sample = new List<byte>();
+            for (int y = 0; y < 224; y++)
+                for (int column = 0; column < 256; column++)
+                {
+                    // $80:D7AF mirrors around a pixel boundary. Read the opposite
+                    // scanline order to compare both facings with one reference.
+                    int x = mirrorX ? 255 - column : column;
+                    int rgb = pixels[(y * scale + scale / 2) * width + x * scale + scale / 2] & 0xFFFFFF;
+                    if (rgb == 0x010203) continue;
+                    int dx = x - (int)point.X;
+                    sample.Add(checked((byte)((mirrorX ? -dx - 1 : dx) + 128)));
+                    sample.Add(checked((byte)(y - (int)point.Y + 128)));
+                    sample.Add((byte)(rgb >> 16));
+                    sample.Add((byte)(rgb >> 8));
+                    sample.Add((byte)rgb);
+                }
+            string actual = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(sample.ToArray()));
+            if (actual != expected)
+                throw new InvalidOperationException($"{actor.SpriteSheetName} frame {actor.CurrentAnimation.CurrentFrame} " +
+                    $"at {point} facing {actor.Direction} drew {sample.Count / 5} pixels, SHA-256 {actual}, expected {expected}.");
         }
 
         public Action? BeforePresent

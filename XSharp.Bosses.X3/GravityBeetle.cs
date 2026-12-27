@@ -18,6 +18,9 @@ namespace XSharp.Bosses.X3;
 
 public sealed class GravityBeetle : Boss, ICameraShakeSource
 {
+    // $13:F7AC replaces +$39 with 70 before the first decrement.
+    protected override X3DefeatSchedule X3Defeat => new(70 + 1);
+
     internal const string Overlay = "Overlay-5A";
 
     protected override int? DamageFlashTicks => Control.RecoveryTicks;
@@ -120,7 +123,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
         }
         PlayCue(result.Cue);
         PlayCue(result.DamageCue);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Pose)) return;
         if (result.Shake) shake.Begin(20, 2, 1);
         shake.Advance();
         bool captured = Projectiles.Launch(this, result.Shot) && result.Shot?.Kind == Body.ShotKind.DashContact;

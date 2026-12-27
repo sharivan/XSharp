@@ -228,6 +228,15 @@ public sealed class MammothTrunk : Sprite
             if (Origin.Y > Engine.Camera.LeftTop.Y + 256) Kill();
         }
         else if (parent.Exploding)
+        {
+            // $82:95F0..9607. Copy, snap and advance the attached child before
+            // testing the updated parent step. Detached motion has its own exit.
             Follow(null, false);
+            if (parent.RetireAttachedTrunk)
+            {
+                Visible = false;
+                Kill();
+            }
+        }
     }
 }

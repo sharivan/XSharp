@@ -303,7 +303,7 @@ the parent world sequence and original rendered-cutscene comparison remain open.
 ## Hosted X3 hologram validation (2026-12-02)
 
 `X3ArmorCapsuleHologramControl` ports actor5C at05:C837..CA26, including the six
-animation scripts, old-phase blink selection, stage6 facing, eight ordinary-stage
+animation scripts, old-phase blink selection, stage-specific facing, eight ordinary-stage
 message pairs and both chip-refusal branches. Mouth transitions retain the source
 ordering: a held speech update still samples the mouth, and a changed mouth on an
 advancing update selects and then advances its animation. All state is independent
@@ -330,13 +330,43 @@ The added53 cases cover controller timing, every-update JSON/binary continuation
 stage/admission validation, hosted entity behavior and atlas identity. The full
 `XSharp.Tests` run passes5070 cases, with zero failures and34 existing skips.
 
-The muted D3D9 `--capsule-hologram` smoke exercises16 accepted/refused lifetimes,
+The muted D3D9 `--capsule-hologram` smoke exercises 17 accepted/refused lifetimes,
 visible frames, stage facing, actual voice-channel playback and retirement, and
 no rewards or late sprite/audio loads. A full engine save during stage6 speech
 restores state, pose and callback requests across the next nine updates. It uses
 no runtime ROM. Dialogue-status signals are deliberately supplied by the test:
 the native text service02:FCC8, its UI, parent capsule entry/action inhibition,
 camera restoration and the full original cutscene are not exercised or complete.
+
+### X3 hologram and player direction
+
+Actor $5C initializes its own attribute from the actor row at $05:C842.
+After clearing bits 1–3 and setting bit 0 the value is $21. The prepared
+atlas faces left before mirroring. A spawn argument copied from the parent
+must not replace the result of this initialization. The ordinary body chip
+at $06 and the Hyper Chip at $0A both face right. The equipment condition
+that admits the player to a capsule is separate.
+
+~~~asm
+05:C873 LDA $1FAE   ; stage number
+05:C876 CMP #$0A    ; Hyper Chip
+05:C878 BEQ $C87E
+05:C87A CMP #$06    ; body chip
+05:C87C BNE $C884
+05:C87E LDA $11     ; hologram attribute in its own actor record
+05:C880 EOR #$40    ; $21 -> $61
+05:C882 STA $11
+05:C884 LDA $11
+05:C886 AND #$40
+05:C888 EOR #$40    ; player faces the opposite way
+05:C88A STA $0A41   ; player +$69, one request at initialization
+~~~
+
+The extractor reads the immediate operands at $05:C877 and $05:C87B.
+The parent handles the player's direction once on the initialize request,
+including when an authored dialogue entity owns the text. The world check
+compares both directions during the wait. This does not assert a pixel
+match across the rest of the cutscene.
 
 ## Source-derived X3 world sequence (2026-12-02)
 

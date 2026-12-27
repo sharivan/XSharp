@@ -160,3 +160,23 @@ becomes visible. All four flash metrics now agree on all 69 samples.
 The partial regression requires all 69 including the invisible update.
 The clock-aligned run does not establish parity for pixel compositing or
 autonomous encounter timing.
+
+## Stun round contact
+
+The following check uses X1 USA v1.0 (`449A00631208FBCC8D58209E66D0D488674B7FB1`)
+from research snapshot `3710007c`. Its scope is separate from the Rev 1
+flash measurements above.
+
+```asm
+81:B45B  JSL $82820A    ; Advance both fixed-point coordinates
+81:B45F  JSL $849B03    ; Test integer centers with previous visibility
+81:B463  BEQ $B479      ; Continue flight on a miss
+81:B465  LDA #$02
+81:B467  STA $02        ; Enter attachment on the next visit
+```
+
+The player half extents are expanded by eight pixels on both axes.
+The inclusive standing rectangle spans 29 by 45 positions, or 1,305
+contacts. `StunContactIncludesEveryEdgeAndCornerAfterMovement` also covers
+the shorter posture, one pixel outside each edge and an invisible shot.
+The packaged intro test exercises the subsequent capture and rescue.

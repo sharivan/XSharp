@@ -35,10 +35,18 @@ public abstract partial class BaseEngine
         return null;
     }
 
+    // $04:B7C5..B7FE admits a held drill before looking for space in
+    // $10D8..$1317. Slot exhaustion must not act like an energy veto.
+    internal bool CanStartChargedTornadoFang(Player player) =>
+        SelectedSpecialWeapon is { Id: TornadoFangWeaponId } weapon &&
+        !player.IsCaptured && CanEmitPlayerWeaponFamily(player, weapon.Id) &&
+        GetWeaponEnergy(weapon.Id) >= (weapon.MinimumShotEnergy ?? weapon.EnergyUnitsPerPoint) &&
+        !ActivePlayerWeapons(player).Any(shot => shot is X3TornadoFangWeapon);
+
     private bool FireTornadoFang(Player player,bool charged)
     {
         if(player==null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle!=null || !CanAllocateSpinPart(player))return false;
-        var active=Entities.OfType<X3TornadoFangWeapon>().Where(w=>w.PlayerOwner==player && !w.MarkedToRemove && (w.Alive||w.Spawning)).ToArray();
+        var active = ActivePlayerWeapons(player).OfType<X3TornadoFangWeapon>().ToArray();
         // Source A4CA admits three regular slots. The split's second allocation
         // may fail independently; do not charge twice or turn it into a new first shot.
         if(active.Length>=3 || charged && active.Length!=0 || active.Any(w=>w.Charged))return false;

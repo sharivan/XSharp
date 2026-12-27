@@ -157,7 +157,9 @@ public sealed class CameraPreview
         return true;
     }
 
-    public void MoveTarget(LevelProject project, double x, double y)
+    public void MoveTarget(LevelProject project, double x, double y) => MoveTarget(project, x, y, null);
+
+    internal void MoveTarget(LevelProject project, double x, double y, Action<LevelResourceState, DynamicProperty>? select)
     {
         // Segment intersections avoid missing thin triggers during fast pointer movement.
         var hits = new List<(double Time, ProjectEntity Entity, bool? Forward)>();
@@ -206,13 +208,21 @@ public sealed class CameraPreview
             {
                 string key = forward ? "forward" : "backward";
                 int value = (int)LevelSettingsEditor.Number(hit.Entity.Properties[key]);
-                Resources = hit.Entity.Properties["prop"]?.ToString().Trim().ToLowerInvariant() switch
+                switch (hit.Entity.Properties["prop"]?.ToString().Trim().ToLowerInvariant())
                 {
-                    "objecttile" or "object_tile" => Resources with { ObjectTile = value },
-                    "backgroundtile" or "background_tile" => Resources with { BackgroundTile = value },
-                    "palette" => Resources with { Palette = value },
-                    _ => Resources
-                };
+                    case "objecttile" or "object_tile":
+                        Resources = Resources with { ObjectTile = value };
+                        select?.Invoke(Resources, DynamicProperty.OBJECT_TILE);
+                        break;
+                    case "backgroundtile" or "background_tile":
+                        Resources = Resources with { BackgroundTile = value };
+                        select?.Invoke(Resources, DynamicProperty.BACKGROUND_TILE);
+                        break;
+                    case "palette":
+                        Resources = Resources with { Palette = value };
+                        select?.Invoke(Resources, DynamicProperty.PALETTE);
+                        break;
+                }
                 LastDynamicTrigger = hit.Entity.Id;
             }
             else { Bounds = ApplyLock(Bounds, hit.Entity); LastTrigger = hit.Entity.Id; }

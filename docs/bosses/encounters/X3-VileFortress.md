@@ -37,8 +37,14 @@ For the later fight see [Doppler II](X3-VileMkII.md).
   $20, open the exit and request music $2C. The session stores this
   distinction as VileDestroyed. An explicit selector route overrides
   session history. Imported X3 movies keep their original progress.
-* $05:AAD1 and $06:EDC5 write two columns of three maps, starting at
-  (2288, 544) and (2304, 544). $01:E095 selects $06:D59B for the
+* $05:AAD1 requests command $23 once, then requests three small effects
+  ($08/$05) at (2296, 560), (2296, 576) and (2296, 592). A full effect
+  pool does not stop the passage. It walks the map, X and Y tables at
+  $06:EDC5, $06:EDD1 and $06:EDDD from index five to zero. Each column
+  goes from Y=576 to Y=544. X=2304 receives $13C, $12C and $11C before
+  X=2288 receives three zeros. The smoke test inspects the underlay
+  during the sound request because the door still covers both columns.
+  $01:E095 selects $06:D59B for the
   exit trigger with vertical offset -20 and half extents (13, 14).
   $01:E145 and $01:E20A suppress the moving panels while the camera
   still crosses. Keep the passage open after the transition.

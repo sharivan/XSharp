@@ -226,7 +226,7 @@ public sealed class X1StingChameleonControlTests
         Assert.Equal(Phase.RevealForVolley, boss.State);
         Advance(boss, 63);
         Assert.True(boss.Hidden);
-        Assert.True(Advance(boss, 1, Player with { WeaponDamage = 32 }).BodyContact);
+        Assert.True(Advance(boss, 1).BodyContact);
         Assert.Equal(Phase.StartVolley, boss.State);
         Assert.False(boss.Hidden);
         Assert.Equal(32, boss.Health);
@@ -249,7 +249,17 @@ public sealed class X1StingChameleonControlTests
         var target = new Boss.Input(boss.X - 32, boss.Y + 24, Hurtbox: new Boss.PlayerBox());
         Advance(boss, 1, target);
         Assert.Equal(Phase.RevealForTongue, boss.State);
-        Advance(boss, 64 + 1);
+        Assert.Equal(32, boss.Timer);
+        Advance(boss, 31, target);
+        Assert.True(boss.Hidden);
+        Assert.Equal(1, boss.Timer);
+        // On visit 32 even the final aim uses a player hurtbox. A miss
+        // changes facing but must not erase the direction recorded at entry.
+        Advance(boss, 1, new Boss.Input(boss.X + 90, boss.Y + 90, Hurtbox: new Boss.PlayerBox()));
+        Assert.Equal(Phase.StartTongue, boss.State);
+        Assert.False(boss.Hidden);
+        Assert.True(boss.FacingRight);
+        Advance(boss, 1);
         Assert.Equal(Phase.AirTongue, boss.State);
         Assert.Equal(12, boss.Script);
         Assert.Equal(0, Advance(boss, 7).TongueContact);
@@ -259,6 +269,22 @@ public sealed class X1StingChameleonControlTests
         Advance(boss, 7);
         boss.Step(Player, () => 8);
         Assert.Equal(Phase.StartCloak, boss.State);
+    }
+
+    [Fact]
+    public void PursuitReplacesDirectionOnlyOnTheLastRetestBeforeAirTongue()
+    {
+        var boss = Route(6);
+        Advance(boss, 32);
+        Advance(boss, 1, new Boss.Input(boss.X + 29, boss.Y + 32, Hurtbox: new Boss.PlayerBox()));
+        Assert.Equal(Phase.RevealForTongue, boss.State);
+        Advance(boss, 31);
+        Advance(boss, 1, new Boss.Input(boss.X - 52, boss.Y - 18, Hurtbox: new Boss.PlayerBox()));
+        Assert.False(boss.FacingRight);
+        Assert.Equal(Phase.StartTongue, boss.State);
+        Advance(boss, 1);
+        Assert.Equal(Phase.AirTongue, boss.State);
+        Assert.Equal(15, boss.Script);
     }
 
     [Fact]
@@ -354,8 +380,15 @@ public sealed class X1StingChameleonControlTests
         Assert.Equal(0, boss.Health);
         Assert.Equal(21, boss.Script);
         Assert.Equal(remaining, boss.HitTimer);
+        Assert.Equal(0, boss.ScriptTicks);
         Assert.False(Advance(boss, 1).BeginDefeat);
-        Assert.True(Advance(boss, 1, Player with { DefeatComplete = true }).EndRefight);
+        Assert.Equal(1, boss.ScriptTicks);
+        var restored = BossSnapshot.Restore(boss);
+        Assert.False(Advance(restored, 59).EndRefight);
+        Assert.Equal(60, restored.ScriptTicks);
+        Assert.Equal(remaining, restored.HitTimer);
+        Assert.True(Advance(restored, 1, Player with { DefeatComplete = true }).EndRefight);
+        Assert.Equal(60, restored.ScriptTicks);
     }
 
     [Fact]
@@ -370,7 +403,7 @@ public sealed class X1StingChameleonControlTests
     }
 
     [Fact]
-    public void Column1BWaitsUntilTheUpdateAfterReveal()
+    public void Column1BDefeatsOnTheVolleyRevealUpdate()
     {
         var boss = Route(5);
         var hit = Player with { WeaponDamage = 0x7F };
@@ -378,9 +411,69 @@ public sealed class X1StingChameleonControlTests
         Advance(boss, 62);
         Assert.False(Advance(boss, 1, hit).BodyContact);
         Assert.True(boss.Hidden);
-        Assert.True(Advance(boss, 1, hit).BodyContact);
         Assert.Equal(32, boss.Health);
         Assert.True(Advance(boss, 1, hit).BeginDefeat);
+        Assert.False(boss.Hidden);
+        Assert.Equal(0, boss.Health);
+    }
+
+    private sealed class Overlap : Boss.IFrame
+    {
+        public int Scans { get; private set; }
+
+        public Boss.Input AfterMotion(in Boss.Input input, in Boss.Result result, bool checkWeapons)
+        {
+            if (!checkWeapons)
+                return input;
+            Scans++;
+            return input with { WeaponDamage = 3, BoomerangCutter = true };
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LastHiddenVisitSkipsTheScanAndRevealCanImmediatelySelectRecoil(bool aimAtTarget)
+    {
+        var boss = Route(6);
+        if (aimAtTarget)
+        {
+            Advance(boss, 32);
+            var target = new Boss.Input(boss.X - 32, boss.Y + 24, Hurtbox: new Boss.PlayerBox());
+            Advance(boss, 1, target);
+            Assert.Equal(Phase.RevealForTongue, boss.State);
+            Advance(boss, 30);
+        }
+        else
+        {
+            Advance(boss, 3 * (32 + 32) + 31);
+            Assert.Equal(Phase.RevealToFall, boss.State);
+        }
+        var overlap = new Overlap();
+        Assert.False(boss.Step(Player, Unexpected, overlap).BodyContact);
+        Assert.True(boss.Hidden);
+        Assert.Equal(0, overlap.Scans);
+        var reveal = boss.Step(Player, Unexpected, overlap);
+        Assert.False(boss.Hidden);
+        Assert.Equal(1, overlap.Scans);
+        Assert.False(reveal.BodyContact);
+        Assert.Equal(29, boss.Health);
+        Assert.Equal(59, boss.HitTimer);
+        Assert.Equal(Phase.StartRecoil, boss.State);
+    }
+
+    [Fact]
+    public void RecoveryRequestsBodyContactAt56ThenEveryFourthVisitThroughZero()
+    {
+        var boss = Ready();
+        var result = boss.Step(Player with { WeaponDamage = 3, BoomerangCutter = true }, () => 4);
+        for (int remaining = 59; remaining >= 0; remaining--)
+        {
+            Assert.Equal(remaining, boss.HitTimer);
+            Assert.Equal(remaining % 4 == 0, result.BodyContact);
+            result = Advance(boss, 1);
+        }
+        Assert.True(result.BodyContact);
     }
 
     [Fact]

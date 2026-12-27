@@ -91,15 +91,15 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
 
     protected override void OnThink()
     {
-        bool exploding = Exploding;
+        bool dying = X2Dying;
         base.OnThink();
-        if (exploding)
+        if (dying)
         {
-            if (!Exploding)
-            {
-                Control.Advance(new(0, 0, 0, 0, DefeatComplete: true), Draw);
-                KillOnNextFrame();
-            }
+            // $03:BFB7 checks completion before $03:C1C7 advances script 10.
+            Control.Advance(new(0, 0, 0, 0, DefeatComplete: !X2Dying), Draw);
+            if (X2Dying)
+                SetCurrentAnimationByName("Body", WheelGatorAnimation.Pose(0x61, Control.Selector, Control.AnimationAge));
+            else KillOnNextFrame();
             return;
         }
         var player = Engine.Player;
@@ -159,7 +159,8 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         SetCurrentAnimationByName("Body", WheelGatorAnimation.Pose(Control.Drilling ? 0x62 : 0x61,
             Control.Selector, Control.AnimationAge));
         Animating = false;
-        PaletteName = Control.Flash > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : WheelGatorAtlas.Sheet;
+        PaletteName = Control.Current != Phase.Defeat && Control.Flash > 0 && (Engine.FrameCounter & 2) != 0
+            ? "flashingPalette" : WheelGatorAtlas.Sheet;
         Surface?.Handle(Control, result);
         WheelGatorShot.Handle(this, result);
         if (result.Spawn?.Kind == Body.ChildKind.Splash) PlayCue(0x14);
@@ -294,7 +295,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (damage > 0)
-            pendingHit = new(Column(attacker), (byte)(Control.Health - Health.Floor()), attacker.Origin.X >= Origin.X);
+            pendingHit = new(Column(attacker), (byte)(Control.Health - Health.Floor()), X2HitFacesRight(attacker));
     }
 
     protected override bool OnBreak() => false;

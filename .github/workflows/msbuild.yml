@@ -487,6 +487,13 @@ jobs:
                   if ($effect -match '^Assets/Sounds/X1/[^/]+\.wav$') { $effect }
                 }
                 if (!$demoEffects) { throw "No X1 effects declared in $engineProject" }
+                # These X1 effects are also required by the player's and entities' precache.
+                $missingEffects = @($demoEffects | Where-Object {
+                  -not (Test-Path -LiteralPath (Join-Path $output $_) -PathType Leaf)
+                })
+                if ($missingEffects.Count) {
+                  throw "Missing required Demo effects ($($missingEffects.Count)): $($missingEffects -join ', ')"
+                }
                 $audioExtensions = '.mp3', '.flac', '.wav', '.ogg', '.opus', '.m4a', '.aac', '.wma', '.aif', '.aiff'
                 foreach ($file in Get-ChildItem -LiteralPath $output -File -Recurse -Force) {
                   $relative = [IO.Path]::GetRelativePath($output, $file.FullName).Replace('\', '/')

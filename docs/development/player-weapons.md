@@ -94,9 +94,11 @@ Use `XSHARP_WEAPONS=chameleon_sting`, `XSHARP_WEAPON=chameleon_sting` and
 dotnet run --project EnemyExtractor -- --rom "$env:XSHARP_TEST_ROM_X1" --player-weapon x1-chameleon-sting --output sting-export
 ```
 
-The profile belongs in XSharp.Assets.X1/Profiles. Place both atlas files in
-XSharp.Assets.X1/Weapons and the generated table under XSharp/Engine/Players.
-The extractor regression checks all four files.
+The profile belongs in XSharp.Assets.X1/Profiles. Place ChameleonStingX1.json
+under XSharp.Assets.X1/Weapons and the generated table under
+XSharp/Engine/Players. The extractor regression checks those three files
+and rejects a generated PNG. The runtime uses nine existing crops from
+Sprites.X.Weapons.png. See the [X1 Sting graphics audit](../parity/x1-chameleon-sting/README.md).
 
 * Selection $04 dispatches actors $08 and $11. $86:BA96 and $86:BAA8
   specify half a unit for an ordinary shot and four total for charged
@@ -107,16 +109,21 @@ The extractor regression checks all four files.
   $86:BEDC supplies contact extents. $86:BEF0 and $86:BEF6 supply
   vertical speeds and launch offsets. $82:820A subtracts Y velocity.
   XSharp uses positive-down velocities 0, -3, +3 and horizontal speed 6.
+  Each ray draws at its split position on the first action visit and
+  starts moving on the next. The emitter still queues image 9 on tick 22.
 * $83:9B7D initializes a 480-update countdown. $83:9BDE changes the
   blink pair at 360 and 120 remaining. $83:9C02 uses $86:BFA8 for the
-  intervals. $83:9C22 advances the palette every six updates. The engine
+  intervals. Release restores the selected weapon palette. $83:9C22
+  first requests cloak row 1 on active update 6, then advances every six
+  updates through rows 2, 3, 4, 5, 6, 7 and 0. The engine
   stores the timer on the weapon and reconnects the player after loading
   the entity pool. Removing the effect leaves independent immunity intact.
 
 The cross-game regression runs with God Mode off during the cloak test.
 It checks costs, three ray velocities, damage immunity, cancellation on
-weapon change, restoration with 347 updates left and expiration. The
-projectile artwork is procedural. Visual parity, exact frame alignment,
+weapon change, restoration with 347 updates left and expiration.
+The dedicated Sting smoke checks indexed texture contents and the
+uninterrupted firing and palette sequence. Full-scene visual parity,
 scripted interruptions and enemy-specific reactions remain unverified.
 
 ## Rolling Shield

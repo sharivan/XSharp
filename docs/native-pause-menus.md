@@ -185,6 +185,20 @@ restoration of controller state, device recreation, isolated gameplay/RNG and
 57,344 exact equipment GPU texels after returning. The six compositor tests
 also verify clipped forward/backward offsets and unchanged surrounding panes.
 
+## Equipment projection
+
+The inventory byte at X1 $1F99, X2 $1FD0 or X3 $1FD1 supplies the
+low four bits of the captured `armor-N.oam` index. Helmet, arms, body
+and legs use 1, 2, 4 and 8 respectively. The session stores named
+parts and the pause view converts those names back into capture order.
+Mixed loadouts select the corresponding slots of the active menu.
+X3 chip and Ride Armor flags do not add slots to this index.
+
+`NativePausePreservesEveryArmorMaskFromEquipmentAndLegacyInventory`
+checks all 48 indices through both session formats. The three native
+display tests independently compare each raster with the captured
+pixels, including all sixteen equipment variants per game.
+
 ## Pixel reconstruction
 
 `SnesTileRenderer` and `SnesHdmaTable` are device-independent components in

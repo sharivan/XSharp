@@ -21,7 +21,8 @@ internal sealed class X1BoomerangCutterControl
     private X3BusterAnimationScript Script => Upgraded ? Charged[0] : Normal[1];
     public byte Image => Script.Entries[entry].Frame;
     public byte TrailImage => Charged[1].Entries[entry].Frame;
-    public Vector TrailPosition => (TrailImage & 1) == 0 ? oldest : recent;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public Vector TrailPosition { get; private set; }
     public bool Returning => !Upgraded && Phase == 2;
 
     public void Begin(Vector player, bool right, bool charged, int offset, SnesObjectSlot slot = default)
@@ -29,7 +30,7 @@ internal sealed class X1BoomerangCutterControl
         Upgraded = charged;
         Heading = ((right ? 8 : 24) + offset) & 31;
         Origin = slot.ApplyFractions(player.RoundToFloor());
-        recent = middle = oldest = Origin.RoundToFloor();
+        TrailPosition = recent = middle = oldest = Origin.RoundToFloor();
         Phase = entry = 0;
         HitTarget = false;
         Timer = charged ? 10 : 17;
@@ -67,6 +68,10 @@ internal sealed class X1BoomerangCutterControl
             oldest = middle;
             middle = recent;
             recent = Origin.RoundToFloor();
+            // $83:A2C6 shifts the pre-move center into the owner history.
+            // $87:82FE reads the old child marker before $87:8319 advances
+            // the pose. Keep that sample for the later effect dispatch.
+            TrailPosition = (TrailImage & 1) == 0 ? oldest : recent;
             if (Phase == 0 && --Timer == 0) { Phase = 2; Timer = 28; }
             else if (Phase == 2)
             {

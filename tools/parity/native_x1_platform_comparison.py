@@ -284,7 +284,7 @@ def _hashes():
     files = {name: asm.ROOT / name for name in FILES}
     for name in ("native_x1_platform_comparison.py", "test_x1_crossing_platforms.py", "test_x1_flamer_handoff.py"):
         files["tools/parity/" + name] = Path(__file__).with_name(name)
-    return {name: sha256(file.read_bytes()).hexdigest() for name, file in files.items()}
+    return {name: asm.source_sha256(file) for name, file in files.items()}
 
 
 def report(expected, measured):

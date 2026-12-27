@@ -1,7 +1,7 @@
 """Receipts for X1 contact descriptors observed from an executed store through the rectangle check."""
 import argparse
 from collections import defaultdict
-from hashlib import sha1, sha256
+from hashlib import sha1
 import json
 from pathlib import Path
 import unittest
@@ -238,7 +238,7 @@ def hashes():
     base = asm.ROOT / "tools/parity"
     names = {"native_probe", "test_x1_anglerge", *(case.split(".")[0] for case in CASES)}
     files = [base / f"{name}.py" for name in sorted(names)] + [Path(__file__)]
-    return {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
+    return {p.name: asm.source_sha256(p) for p in files}
 
 
 def _instructions(image, name, targets):

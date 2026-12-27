@@ -75,22 +75,19 @@ public partial class Player
         bool bomb = Engine.SelectedSpecialWeapon?.Id == BaseEngine.ParasiticBombWeaponId;
         if (bomb && canFire && PressingShot && NativeCharge.Snapshot.Phase >= 8 && Engine.PlayerArmorEquipment.Arms != null)
             Engine.TryFireSelectedWeapon(this, true);
-        // $04:B7C5 runs before the normal charge tick, on the first held
-        // input after phase 8. A deployed drill owns Shot until released.
+        // $04:B7C5 tests the blink level before the normal charge tick.
+        // An attached drill owns Shot until released.
         bool drill = Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId;
         if (drill && Engine.ActiveTornadoFangPose(this).HasValue)
         {
             AdvanceWeaponFiringPoseClock();
             return;
         }
-        if (drill && canFire && PressingShot && NativeCharge.Snapshot.Phase >= 8 &&
-            Engine.PlayerArmorEquipment.Arms != null && Engine.TryFireSelectedWeapon(this, true))
+        if (drill && canFire && PressingShot && NativeCharge.Snapshot is { Phase: not 0, PaletteLevel: 1 } &&
+            Engine.PlayerArmorEquipment.Arms != null && Engine.CanStartChargedTornadoFang(this))
         {
-            CancelBusterCharge();
-            Shooting = true;
-            shotFrameCounter = 0;
-            // $04:B7C5 dispatches $08 instead of the vertical dash when
-            // deploying a new drill. Discard the prepared dash displacement.
+            // $04:B807 discards the vertical dash displacement even when
+            // the following allocation at $04:B80C fails.
             if (armorAirDashMotionPrepared && armorAirDashEntryUpward)
             {
                 ArmorAirDash.Cancel();
@@ -98,6 +95,15 @@ public partial class Player
                 commandDashActive = false;
                 Velocity = new(PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, 0);
                 AdvanceOriginalGunClock();
+            }
+            bool deployed = Engine.TryFireSelectedWeapon(this, true);
+            // Both reservation outcomes join $04:B821. A failed allocation
+            // consumes stock without opening a new firing pose or retrying.
+            CancelBusterCharge();
+            if (deployed)
+            {
+                Shooting = true;
+                shotFrameCounter = 0;
             }
             if (Standing || PreWalking) RefreshStandingShotAnimation(); else RefreshAnimation();
             AdvanceWeaponFiringPoseClock();

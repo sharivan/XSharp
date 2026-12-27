@@ -21,6 +21,7 @@ public sealed class WireSpongeControl
         Seed, Flash, Storm, Lightning, Aura
     }
 
+    [XSharp.Serialization.Serializable]
     public readonly record struct Hit(byte Health, byte Weapon, bool FacingRight);
 
     public readonly record struct Spawn(Child Role, ushort X, ushort? Y, byte Count = 1);

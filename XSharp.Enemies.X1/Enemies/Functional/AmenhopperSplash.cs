@@ -91,7 +91,8 @@ internal sealed class AmenhopperSplash : Sprite
     }
     private void Advance()
     {
-        Motion.Advance(WaterOffset, InsideDrawWindow);
+        // $81:F16F reloads $1F2D into draw offset +$19 even after the parent leaves.
+        Motion.Advance(Engine.X1WaterTideOffset ?? WaterOffset, InsideDrawWindow);
         if (Motion.Finished)
         {
             Kill();

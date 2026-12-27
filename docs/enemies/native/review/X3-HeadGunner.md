@@ -1,7 +1,8 @@
 # Head Gunner (X3 event 18)
 
-The X3 USA placement entry at $07:C43F belongs to both gunner types. The existing roster
-selects the variant. The low seven placement bits choose the initial facing. The body
+The X3 USA placement entry at $07:C43F belongs to both gunner types. The roster
+uses bit 7 for placement identity. The spawn routine chooses the actual strength
+and colors. The low seven placement bits choose the initial facing. The body
 moves up eight pixels, then remains stationary. $07:C717 compares integer X positions
 each update. A player behind the gun pauses its attack countdown while the animation
 continues. At equal X the left-facing gun advances.
@@ -27,6 +28,72 @@ animation evidence to X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC.
 X3HeadGunnerReviewTests exercises the placement boundary, alternating release ticks,
 the one-shot marker latch, position, velocity, cue, flight lifetime and steering.
 The customer review tests cover the mortar cycle and signed launch arithmetic.
+
+## Placement, reinforcement and colors
+
+The X3 USA stage directory at `$3C:CE4B` contains 45 type 3, ID `$18`
+records. The graphics directory at `$08:8623` uses six-byte entries.
+The table lists the first event and a graphics `$28` entry per stage.
+Stage numbers and counts are decimal.
+
+| Stage | Count | Subtypes | First event | Graphics entry | Initial selector |
+| --- | ---: | --- | --- | --- | --- |
+| 0 Intro | 3 | 00 | `$3C:CFB5` | `$08:88B5` | `$0086` |
+| 1 Blast Hornet | 8 | 00, 01, 02 | `$3C:D18A` | `$08:890F` | `$0086` |
+| 3 Gravity Beetle | 12 | 00 | `$3C:D8C7` | `$08:8A5E` | `$0086` |
+| 4 Toxic Seahorse | 4 | 00 | `$3C:DFD4` | `$08:8B8E` | `$0086` |
+| 5 Volt Catfish | 9 | 00 | `$3C:E0A8` | `$08:8BBC` | `$0086` |
+| 10 Doppler I | 9 | 80 | `$3C:F212` | `$08:8ECB` | `$01D2` |
+
+`$07:C475..C47E` tests subtype bit 7 first. When clear, bit 6 of
+`$1FBE` selects Masspro if set and Customer strength if clear. There
+is no stage-number branch. New-game setup at `$00:9995` clears the
+stage and `$00:99D3` calls the word-clear loop at `$00:A3AE`, which
+includes `$1FBE`. Intro therefore starts red. An artificial Intro state
+with the bit set would still take the green path.
+
+The default green row uses selector `$0086` at `$06:8206`, pointing
+to `$06:84CC` and 16 colors at `$0C:E6E8`. The reinforced path at
+`$07:C48E..C4A3` passes selector `$01D2` to `$01:804A` for the object's
+palette slot. Its pointer at `$06:8352` leads to `$06:8781` and the
+red row at `$0C:E708`. Only indices 5–7 and 15 differ. The two shipped
+sheets have matching indexed pixels across all 29 frame rectangles.
+XSharp keeps the placement's sheet and applies the selected row to the
+body, both shot types and the four defeat fragments.
+
+`tools/parity/test_x3_head_gunner.py` checks the six packaged streams,
+all 12 graphics records, setup branches and both complete color rows
+against the USA image selected by `XSHARP_TEST_ROM_X3`.
+`X3HeadGunnerVariantTests.cs` checks the color words, animation selectors,
+stats, child palettes, both environment bindings and stage boundaries.
+Named snapshots preserve the selection made at spawn even if the
+console setting changed while the actor was alive.
+The [console setting](../../../developer-console.md) affects new ordinary
+placements in stages 1–8. Automatic mode reuses the stage's Parasitic
+Bomb condition, including explicit Gravity Beetle variants.
+
+## Source geometry and rendered colors
+
+Event record `$06:E301` selects assembly `$2A` and graphics `$28`.
+`$0D:807E` points to 29 frame pointers at `$0D:91BB`. The graphics
+descriptor at `$06:F7F8` references the compressed data at `$20:8BC2`.
+`$03:8F85` passes the actor's flip bits to the Cx4. The source test
+reads the four bitplanes for each part, keeps the first opaque index at
+each coordinate and mirrors right-facing parts around the actor origin.
+It checks bounds and 37,898 opaque samples across both directions against
+each packaged sheet. A left-facing pixel at offset `dx` maps to `-dx - 1`.
+
+The LevelSmoke probes `--head-gunner-customer` and `--head-gunner-masspro`
+run on X3/01, checkpoint 0, with the corresponding startup value. The
+camera admits the first placement at (1072, 928). Moving the target from
+behind the gun to its front starts the first countdown. Both probes
+check the palette, active indexed texture and isolated DX9 readback for
+the right-facing idle body (Customer frame 1, Masspro frame 0) and the
+first two flight images (19 and 20). The source test recomputes the six
+SHA-256 values in `HeadGunnerSmoke.cs` from the native indices and color
+rows. Each opaque pixel contributes `dx + 128, dy + 128, R, G, B` in
+scanline order. Live SNES display colors, occlusion and timing still
+need a comparison with the original game.
 
 ## Durability and drill recovery
 

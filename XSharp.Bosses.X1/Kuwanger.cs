@@ -86,6 +86,16 @@ public sealed class Kuwanger : Boss
 
     internal void ShakeCeiling() => Engine.BeginBeeBladerImpactShake(landing: false);
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $87:909D gates the pose tick on $1F15, before the phase-$14 test.
+        if (holding || Control?.Phase != Phase.Defeat) return;
+        Control.Advance(default, Engine.RNG.NextValue);
+        if (!submit) return;
+        SetCurrentAnimationByName("Body", KuwangerAnimation.Pose(Control.Animation, Control.AnimationAge));
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         bool dying = Exploding;
@@ -155,7 +165,8 @@ public sealed class Kuwanger : Boss
         SyncPosition();
         SetCurrentAnimationByName("Body", KuwangerAnimation.Pose(Control.Animation, Control.AnimationAge));
         Animating = false;
-        Visible = (Control.Flicker & 1) == 0;
+        // $87:8CC5 submits the terminal pose before the normal flicker test.
+        Visible = (Control.Flicker & 1) == 0 || UseX1DefeatSequence && (events & Signal.StartDefeat) != 0;
         PaletteName = Control.Invulnerability > 0 && (Control.Invulnerability & 3) == 0
             ? "flashingPalette" : KuwangerAtlas.Sheet;
         HitResponse = Control.Phase >= Phase.StartDash && (!Control.Hidden || input.CanHitHidden)

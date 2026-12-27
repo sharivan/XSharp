@@ -148,6 +148,10 @@ internal static class CrystalSnailSmoke
             Require(boss.Health == System.Math.Max(0, hp - 16), "Unexpected receiver damage.");
         }
         Require(!boss.HoldNextPlayerPass, "Player still held on defeat.");
+        Require(boss.Control.State == Phase.Defeat && boss.Control.Animation is 23 or 24 &&
+            boss.CurrentAnimation.CurrentFrame == (boss.Control.Animation == 24 ? 10 : 38),
+            "Missing Crystal Snail defeat pose on the lethal hit.");
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 62);
         Until(() => !boss.Alive, 700, "No clear.");
         Require(defeats == 1 && !engine.Entities.OfType<CrystalSnailShell>().Any(e => e.Alive) &&
             !engine.Entities.OfType<CrystalSnailShot>().Any(e => e.Alive), "Incorrect defeat cleanup.");
