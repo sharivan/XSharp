@@ -109,6 +109,12 @@ internal static class LevelEntityLoader
         ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),
         ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
         ["vehicle_minecart"] = X1Placement(0x2B, (engine, subtype, origin) => engine.AddMineCart(subtype, origin)),
+        ["vehicle_rabbit_ride_armor"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("vehicle_rabbit_ride_armor", engine, origin, out var vehicle)
+                ? vehicle : throw new InvalidDataException("Rabbit Ride Armor requires the X2 objects module."),
+        ["enemy_rideroid_g"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("enemy_rideroid_g", engine, origin, out var pilot)
+                ? pilot : throw new InvalidDataException("Rideroid G requires the X2 enemy content module."),
         ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
         ["boss_spark_mandrill"] = X1Boss(0x31)
     };
@@ -167,6 +173,7 @@ internal static class LevelEntityLoader
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
+        var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         Vector? legacyBlend = null;
         int blendOrder = -1;
         var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
@@ -176,6 +183,15 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
+                {
+                    // $01:DF54 excludes exactly $87 from retirement. Keep the
+                    // decoded policy with its matching exported placement.
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    byte subtype = record.GetProperty("subtype").GetByte();
+                    x2Doors.TryAdd((position, (subtype & 0x80) != 0), subtype == 0x87);
+                    continue;
+                }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
                     record.GetProperty("id").GetInt32() == 0x10)
                 {
@@ -423,7 +439,13 @@ internal static class LevelEntityLoader
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position), properties, editorTarget, outputIdentity, mapClass));
+                bool nativeDoor = x2Doors.Remove((position, second), out bool keepsSlotOffscreen);
+                result.Add(engine =>
+                {
+                    var door = engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position).Target;
+                    ApplyMetadata(door, properties, editorTarget, outputIdentity, mapClass);
+                    if (nativeDoor) door.BindX2StageDoor(keepsSlotOffscreen);
+                });
             }
             else if (name == "trigger_change_dynamic_property")
             {

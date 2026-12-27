@@ -21,8 +21,16 @@ public partial class Player
     internal bool HasX2ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
     internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
-    internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ?? (HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3);
-    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null || Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
+    // $08:9602 dispatches $08:BBD1 before shot admission, including
+    // without the arms. Explicit timing overrides keep the elapsed clock.
+    private bool UsesX2BaseCharge => Engine.SelectedSpecialWeapon == null &&
+        Engine.PlayerArmorEquipment.Arms == null && Engine.PlayerBuster is MegaManX2BusterProfile
+        { SourceGame: OriginalGame.X2, MinimumChargeFrames: 20, FullChargeFrames: 80 };
+
+    internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ??
+        (HasX2ArmUpgrade || UsesX2BaseCharge ? OriginalGame.X2 : OriginalGame.X3);
+    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null ||
+        Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade || UsesX2BaseCharge);
     /// <summary>Raw X2/X3 charge clock for actors that sample the counter independently of input and charge phase.</summary>
     public byte? NativeWeaponChargeCounter => UsesNativeCharge ? NativeBusterChargeState.Counter : null;
 
@@ -75,12 +83,22 @@ public partial class Player
             UpdateHyperChargeInput();
             return;
         }
-        bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+        // $04:8207 dispatches charge before $04:8213 consumes the saved
+        // action. $18 cannot start a shot. A released arm still consumes
+        // its first stock ($04:ACF3/$04:AD60), preserving the second.
+        bool restoring = Engine.ResumingX3HeartTank && NativeChargeGame == OriginalGame.X3;
+        bool stored = NativeBusterChargeState.Phase is 8 or 10;
+        bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
+        byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            shootingCharged || Engine.SaberWeaponsActive || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
+            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || TakingDamage || InputLocked,
+            canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
+        AdmitX2ChargeParticle(previousPhase);
+        if (restoring && stored && result.StopSound)
+            NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound)
@@ -122,11 +140,27 @@ public partial class Player
                     ShootCharged();
             }
         }
-        if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
+        // The X2 body controller still owns the firing row and its +$50
+        // holds across landing, walking and jump requests.
+        if (UsesX2BaseCharge)
+            AdvanceWeaponFiringPoseClock();
+        else if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
         {
             Shooting = false;
             RefreshAnimation();
         }
+    }
+
+    private void ApplyNativeChargePalette()
+    {
+        PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
+            NativeCharge.PlayerPaletteLevel switch
+            {
+                3 => BaseEngine.SaberReadyPalette,
+                4 => "chargeLevel4Palette",
+                2 => "chargeLevel2Palette",
+                _ => "chargeLevel1Palette"
+            };
     }
 
     private void UpdateNativeChargeEffects()
@@ -144,21 +178,16 @@ public partial class Player
             chargingEffect = null;
             return;
         }
-        PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
-            NativeCharge.PlayerPaletteLevel switch
-            {
-                3=>BaseEngine.SaberReadyPalette,
-                4 => "chargeLevel4Palette",
-                2 => "chargeLevel2Palette",
-                _ => "chargeLevel1Palette"
-            };
+        ApplyNativeChargePalette();
         if (state.Phase < 4 || state.Phase == 12)
         {
             ChargingEffect?.KillOnNextFrame();
             chargingEffect = null;
             return;
         }
-        if (ChargingEffect == null)
+        // X2's bounded player effect has a single request on entry to
+        // phase four. Palette and presentation updates cannot retry it.
+        if (ChargingEffect == null && !UsesX2ChargeSlots)
             chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }

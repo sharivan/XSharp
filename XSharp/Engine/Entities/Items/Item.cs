@@ -4,7 +4,7 @@ using XSharp.Enemies.X1;
 
 namespace XSharp.Engine.Entities.Items;
 
-public abstract class Item : Sprite
+public abstract partial class Item : Sprite
 {
     private EntityReference<Sprite> collectionCarrier;
     protected bool HasCollectionCarrier => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false };
@@ -44,7 +44,11 @@ public abstract class Item : Sprite
 
     internal bool X3PlacedHealth => SpawnOnNear && DurationFrames == 0 && this is (SmallHealthRecover or BigHealthRecover) &&
         Engine.CurrentGame == Content.OriginalGame.X3;
-    private bool CenteredRecovery => UseX1RecoveryMotion || X3PlacedHealth;
+    internal bool X3PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
+        DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
+        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
+    internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
+    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
@@ -67,6 +71,8 @@ public abstract class Item : Sprite
 
     private bool resumedX1Recovery;
     private bool resumedX1BlinkOdd;
+    private bool x1HealthCeilingContact;
+    private bool skipX1HealthSubmission;
 
     internal void ResumeSupportedX1Recovery(byte remaining, byte blinkCounter)
     {
@@ -88,6 +94,7 @@ public abstract class Item : Sprite
     // fall and supported updates. The terminal phase frees the slot one tick later.
     private void AdvanceX1Recovery()
     {
+        skipX1HealthSubmission = false;
         if (Collected || collectionCarrier is not null)
             return;
         // $82:E34E selects the health flight pose. Neither the rise nor
@@ -106,6 +113,16 @@ public abstract class Item : Sprite
         if (FrameCounter == 1 && !resumedX1Recovery)
         {
             Velocity = (0, -0x2F5 / 256.0);
+            return;
+        }
+
+        // $82:E3C3 reads the previous terrain result. A ceiling hit branches
+        // to $82:E3D5 without motion, submission or a collection test.
+        if (x1HealthCeilingContact)
+        {
+            x1HealthCeilingContact = false;
+            skipX1HealthSubmission = true;
+            Velocity = Vector.NULL_VECTOR;
             return;
         }
 
@@ -131,7 +148,12 @@ public abstract class Item : Sprite
         }
         var terrain = ProbeRecoveryTerrain(previous, grounded || settling);
         if ((terrain.Contact & 8) != 0)
-            Velocity = Vector.NULL_VECTOR;
+        {
+            if (health && rising)
+                x1HealthCeilingContact = true;
+            else
+                Velocity = Vector.NULL_VECTOR;
+        }
         if ((terrain.Contact & 4) != 0)
         {
             // $82:E407 records contact but leaves the drop in its flight
@@ -270,12 +292,13 @@ public abstract class Item : Sprite
         // $82:80B4 also suppresses draws outside the inner viewport.
         // $82:806E uses a wider rectangle for retirement.
         if (UseX1RecoveryMotion && collectionCarrier is null &&
-            ((!resumedX1Recovery && FrameCounter == 2) || !InX1Viewport()))
+            (skipX1HealthSubmission || (!resumedX1Recovery && FrameCounter == 2) || !InX1Viewport()))
             InvisibleOnNextFrame = true;
     }
 
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
+    internal string PlacementCollectionId => SessionItemId(ProximitySpawnOrigin);
     private string SessionItemId(Vector origin)
     {
         return $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
@@ -283,7 +306,7 @@ public abstract class Item : Sprite
 
     public override bool CanSpawnFromProximity()
     {
-        return !(PersistentKind != null && Engine.GameManager?.WasCollected(SessionItemId(ProximitySpawnOrigin)) == true) && base.CanSpawnFromProximity();
+        return !(PersistentKind != null && Engine.GameManager?.WasCollected(PlacementCollectionId) == true) && base.CanSpawnFromProximity();
     }
 
     public int DurationFrames
@@ -315,19 +338,22 @@ public abstract class Item : Sprite
             foreach (var animation in Animations)
                 animation.Offset = (0, RecoveryRadius);
         // Initialization leaves the previous owner's speeds in the slot
-        // until $01:D72A explicitly clears them on the following update.
-        if (X3PlacedHealth && CameraEventSlotAddress != 0 &&
+        // until the X2 launch visit or X3 $01:D72A / $01:E8AF setup.
+        if (X2HealthRecovery && CameraEventSlotAddress != 0)
+            Velocity = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16).RetainedVelocity(this);
+        if (X3PlacedPickup && CameraEventSlotAddress != 0 &&
             SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             Velocity = objects.RetainedVelocity(this);
         Collected = false;
         collectionCarrier = null;
         resumedX1Recovery = resumedX1BlinkOdd = false;
+        x1HealthCeilingContact = skipX1HealthSubmission = false;
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;
         if (PersistentKind != null && Engine.GameManager != null)
         {
-            sessionItemId = SessionItemId(ProximitySpawnOrigin);
+            sessionItemId = PlacementCollectionId;
             if (Engine.GameManager.WasCollected(sessionItemId))
                 Kill();
         }
@@ -355,9 +381,10 @@ public abstract class Item : Sprite
             OnCollecting(player);
             if (RemoveAfterCollection)
             {
-                if (UseX1RecoveryMotion)
+                if (UseX1RecoveryMotion || X2HealthRecovery)
                 {
-                    // $81:DFB5/$81:E012 submit the last pose before contact.
+                    // X1 $81:DFB5/$81:E012 and X2 $01:D570..D586
+                    // submit the last pose before checking contact.
                     // The pickup branch skips animation and frees the slot
                     // on the following update. Attached pickups use touch.
                     if (collectionCarrier is null)
@@ -379,6 +406,12 @@ public abstract class Item : Sprite
         if (UseX1RecoveryMotion)
         {
             AdvanceX1Recovery();
+            return;
+        }
+
+        if (X2HealthRecovery)
+        {
+            AdvanceX2Health();
             return;
         }
 

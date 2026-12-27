@@ -1901,11 +1901,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 try
                 {
-                    keys |= ReadConfiguredGamepad();
+                    // Both devices update the same held bindings. The earlier
+                    // keyboard poll still includes last frame's gamepad holds.
+                    // ReadConfiguredGamepad returns the final combined state,
+                    // including keyboard holds and unbound defaults.
+                    keys = ReadConfiguredGamepad();
                 }
                 catch (Exception e)
                 {
                     ControllerPollFailed(e);
+                    Console.Flush();
+                    keys = capturingSettings ? Keys.NONE : ConsoleButtonState;
                 }
             }
         }
@@ -1963,11 +1969,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             DyingEffectFrameCounter++;
         }
 
+        AdvanceX3HeartTankClock();
         if (Freezing)
         {
-            // $81:EAC6 keeps the submitted pose on contact. The first
+            // X1 $81:EAC6 and X3 $01:E940 keep the submitted pose on contact. The first
             // suspended update clears its draw bit without freeing the slot.
-            if (FreezingFrameCounter == 1 && OnFreezeComplete == FirstX1HeartTankTick)
+            if (FreezingFrameCounter == 1 && (OnFreezeComplete == FirstX1HeartTankTick || AcquiringX3HeartTank))
                 foreach (var heart in aliveEntities.OfType<HeartTank>())
                     if (heart.NativeTiming && heart.Collected)
                         heart.Visible = false;
@@ -2027,7 +2034,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
-            if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
+                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
+                    continue;
+                // X2 $00:98B7 updates the small object pool during READY. The
+                // enemy and projectile passes start at $00:98FF with X. Keep the
+                // camera reservation pending so the placement is admitted once.
+                if (added.UseX2CameraEventSlot && CurrentStage is >= 1 and <= 8 &&
+                    Player is { Alive: false, Dead: false, State: PlayerState.NONE })
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);
@@ -2131,6 +2144,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 RemoveEntity(entity);
     }
 
+    private void CompleteX1TankCamera()
+    {
+        // $80:D285..D290 checks the camera/background gate separately
+        // from the six held actor banks. Finish tracking before the scan.
+        foreach (var background in aliveEntities.OfType<Entities.Logical.BackgroundFollow>())
+            if (!background.MarkedToRemove && CanUpdateGameplayEntity(background))
+                background.ApplyX1TankCamera();
+        foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
+            scanner.OnCameraUpdated();
+    }
+
     internal void NotifyCameraUpdated()
     {
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
@@ -2169,7 +2193,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18)
                 return 3 + ((entity.CameraEventSlotAddress - 0x1D18) >> 4);
             if (!x3) return 0;
-            if (entity is SmallHealthRecover or BigHealthRecover) return 1;
+            if (entity is SmallHealthRecover or BigHealthRecover or HeartTank) return 1;
             return x3LateWeaponPass && IsPlayerWeapon(entity) ? 2 : 0;
         }
         // A player-owned sequence may freeze or restore dispatchers during this
@@ -2313,6 +2337,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // gameplay clock and RNG only advance at the next full stage update.
         if (PendingX1MainTask || pendingMusic != null || missedDispatches != 0)
             return AdvanceX1Transfer();
+        // A new X1 task scan precedes READY and gameplay admission.
+        Demo.AdvanceX1TaskClock();
         AdvanceNativePauseMusic();
 
         // READY holds the world. The two teleport dispatches advance X1's
@@ -2324,7 +2350,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (Demo.X2Opening is { } second)
         {
-            if (second.Remaining < StageReadySequence.Allocated) AdvanceOpeningPalettes();
+            AdvanceX2OpeningPalettes(second.Remaining);
             return false;
         }
         if (Demo.X3Opening is { } third)
@@ -2335,7 +2361,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
         {
             if (Demo.ImportingX3Ready) AdvanceX3OpeningEffects();
-            else if (Demo.ImportingX2Ready) AdvanceOpeningPalettes();
+            else if (Demo.ImportingX2Ready) AdvanceX2OpeningPalettes(Demo.ReadyRemaining);
             else Player.AdvanceImportedTeleportClock();
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
@@ -2353,7 +2379,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             RNG.NextValue();
             Player.Velocity = Player.Physics.TeleportSpeed * Vector.DOWN_VECTOR;
             if (Demo.ImportingX1Ready) Player.AdvanceImportedX1SpawnCharge(keys);
-            if (Demo.ImportingX2Ready) Player.AdvanceImportedX2SpawnInput(keys, initializing: false);
+            if (Demo.ImportingX2Ready)
+            {
+                Player.AdvanceImportedX2SpawnInput(keys, initializing: false);
+                AdvanceX2OpeningScenery();
+            }
             return false;
         }
 
@@ -2438,7 +2468,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (Freezing)
             {
-                if (AcquiringX2HeartTank) AdvanceOpeningPalettes();
+                if (AcquiringX2HeartTank)
+                {
+                    AdvanceOpeningPalettes();
+                    Player?.ChargingEffect?.AdvanceX2RestrictedPass();
+                }
                 return false;
             }
 
@@ -3283,6 +3317,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         nativePlayerBlueFrames.Clear();
         nativePlayerArmorFrames.Clear();
         gigaPlayerFrames.Clear();
+        DisposeRideArmorPilotGraphics();
 
         foreach (var palette in precachedPalettes)
             DisposeResource(palette);
@@ -3429,8 +3464,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // A tank starts its hold after the player has already moved.
             // Admit this last band now. Its actors must wait for dispatch.
             if (!Paused && !loadingLevel && AcquiringX1PlacedTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
-                foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
-                    scanner.OnCameraUpdated();
+                CompleteX1TankCamera();
 
             if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
             {
@@ -4824,6 +4858,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return lift;
     }
 
+    private X3GravityWellPlatform AddX3GravityWellPlatform(Vector origin)
+    {
+        X3GravityWellPlatform platform = Entities.Create<X3GravityWellPlatform>(new { Origin = origin });
+        platform.Place();
+        return platform;
+    }
+
     private VerticalLift AddVerticalLift(Vector origin, ushort placement)
     {
         int route = placement & 0x7F;
@@ -4874,6 +4915,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
                 0x31 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 2
                     => AddVileLift(origin, subid),
+                0x37 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 5 && subid == 0
+                    => AddX3GravityWellPlatform(origin),
                 0x39 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 3
                     => AddVileFloor(origin, subid),
                 0x40 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid == 0
@@ -6804,6 +6847,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X2)
         {
             StartNativeX2HeartTankAcquiring();
+            return;
+        }
+        if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3)
+        {
+            StartNativeX3HeartTankAcquiring();
             return;
         }
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);

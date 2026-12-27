@@ -96,6 +96,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     private byte x1ContactAge;
     private Vector? pendingX1Impact;
     private byte x1ImpactTicks;
+    internal Vector? PendingX1Impact => pendingX1Impact;
+    internal byte X1ImpactTicks => x1ImpactTicks;
 
     protected override void OnFrame()
     {

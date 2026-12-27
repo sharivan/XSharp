@@ -8,7 +8,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
-public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2ProjectileSlotSource
+public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2LogicClockReceiver, IX2ProjectileSlotSource, IX2CameraActorSlotSource
 {
     private static readonly short[] PararoidDebrisHorizontal = [-292, -170, -170, -134, 134, 170, 170, 292];
     private static readonly short[] PararoidDebrisUpward = [918, 1176, 1176, 1386, 1386, 918, 918, 918];
@@ -44,6 +44,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         scanner = new();
         if (!poolsPreparedBeforeSpawn)
         {
+            importedRideroid = false;
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
@@ -58,9 +59,17 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
     {
         enemySlots.ImportInitialState(lowWram);
         projectileSlots.ImportInitialState(lowWram);
-        initialLogicCounter = lowWram[0x9CC];
+        importedRideroid = HasImportedRideroid(lowWram);
+        AlignLogicClock(lowWram[0x9CC]);
+    }
+
+    // A READY or partial import supplies a phase without replacing live actor slots.
+    public void AlignLogicClock(byte counter)
+    {
+        initialLogicCounter = counter;
         initialLogicFrame = Engine.FrameCounter;
     }
+
     internal byte CurrentLogicCounter => unchecked((byte) (initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
     byte ILogicClockSource.LogicCounter => CurrentLogicCounter;
 
@@ -80,6 +89,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.PrepareEarlyPools();
         if (!dispatcher.enemySlots.TryAllocate(enemy.Index, out var slot)) return false;
+        if (enemy is RideroidG pilot && dispatcher.enemySlots.UsesNativeSlots)
+            pilot.CameraAdmission = RideroidAdmission.Pending;
         if (placement != null)
         {
             placement.AssignNativeSlot(slot);
@@ -93,9 +104,19 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         return true;
     }
 
+    bool IX2CameraActorSlotSource.TryReserveCameraActorUntilDeath(Sprite actor, out SnesObjectSlot slot)
+    {
+        PrepareEarlyPools();
+        if (!enemySlots.TryAllocate(actor.Index, out slot)) return false;
+        actor.DeathEvent += ReleaseCameraEnemy;
+        return true;
+    }
+
     private void ReleaseCameraEnemy(Entity actor)
     {
         actor.DeathEvent -= ReleaseCameraEnemy;
+        if (actor is RideroidG pilot)
+            pilot.CameraAdmission = default;
         enemySlots.Release(actor.Index, actor.Origin);
     }
 
@@ -122,6 +143,13 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
     {
         enemySlots.WriteRetainedByte(actor.Index, 0x27, health);
     }
+
+    // $80:D1C1 scans the main pool by ascending address. Keep the slot pool
+    // authoritative across save/load, including actors in recycled low slots.
+    internal int LinkedEnemyPriority(Sprite actor) =>
+        enemySlots != null && enemySlots.TryGetOwnedSlot(actor.Index, out var slot)
+            ? 100 + (slot.Address - 0x0D18) / 0x40
+            : 0;
 
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     private void PrepareEarlyPools()

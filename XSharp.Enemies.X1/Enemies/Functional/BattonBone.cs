@@ -1,11 +1,15 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Timing;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>Bone variant of the original Batton controller, using assembly $4B and resource $4A.</summary>
-public sealed class BattonBone : BattonControl
+public sealed class BattonBone : BattonControl, IX1StageGraphicsController
 {
+    void IX1StageGraphicsController.Measure(ref X1StageGraphicsWork work) => work.BattonBone();
+
     public static EnemyDefinition Data { get; } = new(typeof(BattonBone), new(EnemyMotion.Dive, EnemyAttack.None, Health: 2, Damage: 1), nativeAnimation: true)
     {
         PlacementParameters = (source, origin) => new

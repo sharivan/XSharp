@@ -19,6 +19,8 @@ from x1_intro_carrier import audit_carrier, carrier_requests
 from x1_intro_stun import audit_stun
 from x1_intro_locks import audit_checkpoint
 from x1_intro_rescue_shot import audit_rescue_shot
+from x1_intro_zero import audit_zero
+from x1_intro_road_visibility import audit_road_draws
 from x1_highway_cars import audit_cars
 from x1_road_chassis import audit_chassis
 from x1_vile_poses import audit_vile_poses
@@ -742,24 +744,13 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                     counts['rescueCell'] += 1
                 else:
                     diff.setdefault('rescueCell', j)
-            # $33 begins with a reserved slot before the NPC's first pass.
-            # During the $26 transfer the next image is already in WRAM but
-            # the display still holds the previous OAM submission.
-            for slot in range(0xE68, 0x1228, 64):
-                actor = frame[slot:slot + 64]
-                if not actor[0] or actor[10] != 0x33:
-                    continue
+            zero = audit_zero(sample['entities'], frame, held_zero.get(j))
+            if zero is not None:
                 counts['zeroPresent'] += 1
-                allies = [e for e in sample['entities'] if e['type'] == 'Zero' and not e['MarkedToRemove']]
-                image = held_zero.get(j, frame)[slot + 23] & 127
-                if len(allies) == 1:
-                    ally = allies[0]
-                    sprite = ally.get('sprite') or {}
-                    if ((ally['Spawning'] and not actor[2] and not actor[3] and image == 0) or
-                            (sprite.get('zeroSequence') == 'Intro' and sprite['frame'] == image)):
-                        counts['zeroPresentation'] += 1
-                        continue
-                diff.setdefault('zeroPresentation', j)
+                for key, equal in zero.items():
+                    counts[key] += int(equal)
+                    if not equal:
+                        diff.setdefault(key, j)
             dialogue = sample.get('dialogue')
             if dialogue and not dialogue['window']['IntroFarewell']:
                 warning.setdefault('opened', j)
@@ -882,6 +873,14 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                     counts[prefix + field] += int(matched)
                     if not matched:
                         diff.setdefault(prefix + field, j)
+        if clip in (0, 1, 2):
+            kind, label = (9, 'fallingRoad') if clip == 2 else (8, 'beeDeck')
+            occupied, submitted, equal = audit_road_draws(entities, frame, kind)
+            counts[label + 'Present'] += occupied
+            counts[label + 'Visible'] += submitted
+            counts[label + 'DrawState'] += occupied if equal else 0
+            if not equal:
+                diff.setdefault(label + 'DrawState', j)
         bee = audit_bee_blader(sample['entities'], frame)
         if bee is not None:
             counts['beeBladerPresent'] += 1
@@ -1786,6 +1785,29 @@ def check_regressions(result):
                   f'Falling road regression: {metric} at {floor["firstMismatch"].get(metric)}')
 
 
+def check_road_draws(result):
+    """Each encounter has its own offscreen tail and held display updates."""
+    for clip, label, occupied, visible in [(0, 'beeDeck', 64, 51), (1, 'beeDeck', 57, 44),
+                                           (2, 'fallingRoad', 262, 223)]:
+        run = result['clips'][clip]['runs']['transfers0']
+        first = run['firstMismatch'].get(label + 'DrawState')
+        check(first is None, f'{label} submission diverged at {clip}/{first}')
+        for suffix, total in [('Present', occupied), ('Visible', visible), ('DrawState', occupied)]:
+            check(run['exact'].get(label + suffix) == total, f'Incomplete {label} {suffix} coverage in clip {clip}')
+
+
+def check_zero_motion(result):
+    """Require the newer motion fields on fresh comparisons, including the import."""
+    runs = result['clips'][6]['runs']
+    for name in ('transfers0', 'transfers6'):
+        run = runs[name]
+        for metric in ('zeroOccupancy', 'zeroPosition', 'zeroVelocity', 'zeroVisibility'):
+            check(run['exact'].get(metric) == 1417 and metric not in run['firstMismatch'],
+                  f"Rescue NPC regression in {name}: {metric} at {run['firstMismatch'].get(metric)}")
+    check('zeroPresent' not in runs['transfers6']['initial']['exact'],
+          'Unexpected rescue NPC in the initial Vile state')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('captures', type=Path)
@@ -1799,6 +1821,8 @@ def main():
     (args.output / 'results.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf8')
     if args.check:
         check_regressions(result)
+        check_road_draws(result)
+        check_zero_motion(result)
     for clip in result['clips']:
         for name, r in clip['runs'].items():
             print(clip['clip'], name, r['frames'], r['exact'], r['firstMismatch'])

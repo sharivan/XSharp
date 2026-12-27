@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
@@ -38,7 +39,12 @@ namespace XSharp.Engine
             }
             bool hold = start is { Game: OriginalGame.X1, PlayerInitialized: true, PlayerState: 0x1E } &&
                 UseOriginalObjectSlots && Content.SupportsX1EncounterHold(start.LowRam.Span, preparedEntityAssets);
-            if ((!start.PlayerInitialized && start.ReadyFrames == 0) || (!hold && start.PlayerState is not (0 or 4 or 42)) || start.HP == 0)
+            // $2C only owns the player while a prepared vehicle can restore
+            // its fixed slot. Never reinterpret a missing cockpit as idle.
+            bool mounted = start is { Game: OriginalGame.X1, PlayerInitialized: true, PlayerState: 0x2C } &&
+                UseOriginalObjectSlots && Content.SupportsX1MountedPlayer(this, start.LowRam.Span, preparedEntityAssets);
+            if ((!start.PlayerInitialized && start.ReadyFrames == 0) ||
+                (!hold && !mounted && start.PlayerState is not (0 or 4 or 42)) || start.HP == 0)
                 throw new InvalidDataException("This starting pose requires a separate import adapter.");
             if (start.HealthCapacity is < 16 or > 32 || start.HP > start.HealthCapacity)
                 throw new InvalidDataException("The recorded health is outside the supported gameplay range.");
@@ -110,6 +116,7 @@ namespace XSharp.Engine
             int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
             int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
             int? opening = null;
+            (int Top, int Bottom, int? FocusY)? vertical = null;
             // $88:95C6 starts closing the view after the camera update.
             // The next left edge can already be two pixels ahead of the view.
             bool closing = follow && x < left && left - x <= 2 && left <= right &&
@@ -133,12 +140,37 @@ namespace XSharp.Engine
                 int targetBottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6E..]);
                 if (follow && targetTop <= top && targetBottom >= bottom)
                 {
+                    // Retain the effective pair used by this follow. The
+                    // world box publishes the request, which can be much wider.
+                    if (Camera.Height == 224)
+                        vertical = (top, bottom, ram[0xBA9] == 2
+                            ? BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBB0..]) : null);
                     top = targetTop;
                     bottom = targetBottom;
                 }
                 CameraConstraintsBox = new(left, top, max - left + Camera.Width, bottom - top + Camera.Height);
             }
-            Camera.RestoreX1HorizontalFollow(opening, right, focusX);
+            // Rev 1 $80:DE42/DE46 save the pre-scroll position, including any
+            // carried pulse. Camera.SetOrigin replaces only the current position.
+            Vector? previousScroll = follow
+                ? new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6A..]),
+                    BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6C..]))
+                : null;
+            Camera.RestoreX1Follow(opening, right, focusX, previousScroll, vertical);
+            if (follow && ram[0xBA9] == 2)
+            {
+                // $80:DEF9 snapshots the live BG position before computing
+                // the next step. The checkpoint coordinates may be pages away.
+                var backgrounds = Entities.OfType<Entities.Logical.BackgroundFollow>()
+                    .Where(e => e.Alive && !e.MarkedToRemove && e.Enabled && !IsInterfaceEntity(e))
+                    .Take(2).ToArray();
+                if (backgrounds.Length == 1)
+                    backgrounds[0].RestoreX1Tracking(ram[0x1E89],
+                        new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E8D..]),
+                            BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E90..])),
+                        new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E92..]),
+                            BinaryPrimitives.ReadInt16LittleEndian(ram[0x1E94..])));
+            }
             return y;
         }
 
@@ -186,18 +218,19 @@ namespace XSharp.Engine
             customLevel?.ApplyForegroundVariants(this, importedX3Weapons: true);
         }
 
-        // X2 $01:D2D6 reads the six whole energy bits at $1FB9,Y.
+        // X1 $81:E052 and X2 $01:D2D6 read the high energy byte of the selected word.
         private void RestoreMovieWeapons(ReadOnlySpan<byte> ram, bool loadingCheckpoint, OriginalGame game,
             string[] ids, int baseAddress)
         {
             if (GameManager?.Context is not { } session) return;
             TrySelectWeapon(null);
             foreach (string id in OwnedWeaponIds().ToArray())
-                session.WeaponEnergy.Remove(id);
+                if (game != OriginalGame.X1 || ids.Contains(id) && specialWeapons[id].Definition.SourceGame == game)
+                    session.WeaponEnergy.Remove(id);
 
             // Only the eight Maverick slots belong to the inventory.
             // Armor actions remain under EquipArmor's control.
-            int selected = loadingCheckpoint ? 0 : ram[0xA0B];
+            int selected = loadingCheckpoint ? 0 : ram[game == OriginalGame.X1 ? 0xBDB : 0xA0B];
             for (int slot = 1; slot <= 8; slot++)
             {
                 int offset = slot * 2;
@@ -213,6 +246,44 @@ namespace XSharp.Engine
             }
         }
 
+        // Shared by playdemo and the one-time diagnostic clip alignment.
+        // Occupied records require a matching importer. A vacant slot must
+        // retain its subpixels before the camera scan assigns a new owner.
+        internal SnesObjectPoolController RestoreX1SceneSlots(ReadOnlySpan<byte> ram)
+        {
+            SnesObjectPoolController enemies = null;
+            // Restore in one bind before admitting actors. Crossing a trigger
+            // here would restart a transfer and overwrite its saved side.
+            if (customLevel != null && BizHawkStart.X1Resources(CurrentLevelPackage, ram) is { } resources)
+                SetPackageResources(resources);
+
+            // X1 $00:DD61 replaces integer coordinates but retains bytes
+            // +04/+07. Restore before any camera band can claim a slot.
+            if (UseOriginalObjectSlots)
+            {
+                enemies = SnesObjectPoolController.GetOrCreate(this, 0x0E68, 64, 15);
+                enemies.Pool.RestoreVacantRecords(ram);
+                // $82:833E scans the eight player shot slots separately.
+                // The muzzle at $81:A578 also writes pixel words only.
+                SnesObjectPoolController.GetOrCreate(this, 0x1228, 64, 8).Pool.RestoreVacantRecords(ram);
+                // $81:F36E and $83:D80D leave +04/+07 of small effects intact.
+                RestoreX1SmallEffects(ram);
+                // $00:DD61 also writes integer words to the item/terrain bank.
+                SnesObjectPoolController.GetOrCreate(this, 0x1628, 48, 16).Pool.RestoreVacantRecords(ram);
+                // Enemy projectiles use a third pool ($82:8358).
+                SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
+                // The $80:D39B event bank has its own X1 address space. Only
+                // copy free records here. RestoreX1CameraLocks identifies live
+                // owners before it copies their records and starts dispatch.
+                RestoreVacantX1Events(ram);
+            }
+            return enemies;
+        }
+
+        private void RestoreVacantX1Events(ReadOnlySpan<byte> ram) =>
+            SnesObjectPoolController.GetOrCreate(this, 0x1D08, 16, 16, OriginalGame.X1)
+                .Pool.RestoreVacantRecords(ram);
+
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
             ResetX1Transfers();
@@ -222,27 +293,7 @@ namespace XSharp.Engine
             var ram = start.LowRam.Span;
             if (start.Game == OriginalGame.X1)
             {
-                // Restore in one bind before admitting actors. Crossing a trigger
-                // here would restart a transfer and overwrite its saved side.
-                if (customLevel != null && BizHawkStart.X1Resources(CurrentLevelPackage, ram) is { } resources)
-                    SetPackageResources(resources);
-
-                // X1 $00:DD61 replaces integer coordinates but retains bytes
-                // +04/+07. Restore before any camera band can claim a slot.
-                if (UseOriginalObjectSlots)
-                {
-                    enemies = SnesObjectPoolController.GetOrCreate(this, 0x0E68, 64, 15);
-                    enemies.Pool.RestoreVacantRecords(ram);
-                    // $82:833E scans the eight player shot slots separately.
-                    // The muzzle at $81:A578 also writes pixel words only.
-                    SnesObjectPoolController.GetOrCreate(this, 0x1228, 64, 8).Pool.RestoreVacantRecords(ram);
-                    // $81:F36E and $83:D80D leave +04/+07 of small effects intact.
-                    RestoreX1SmallEffects(ram);
-                    // $00:DD61 also writes integer words to the item/terrain bank.
-                    SnesObjectPoolController.GetOrCreate(this, 0x1628, 48, 16).Pool.RestoreVacantRecords(ram);
-                    // Enemy projectiles use a third pool ($82:8358).
-                    SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
-                }
+                enemies = RestoreX1SceneSlots(ram);
                 if (start.Stage == 0)
                     foreach (var light in Entities.OfType<Entities.Logical.HighwayLight>().ToArray())
                         light.RestoreIntro(ram, start.ReadyFrames > 0 ? new X1StageOpening(start.ReadyFrames) : null);
@@ -262,7 +313,8 @@ namespace XSharp.Engine
                 RestoreX3WeaponInventory(ram, start.LoadingCheckpoint);
             if (start.Game == OriginalGame.X2)
                 RestoreMovieWeapons(ram, start.LoadingCheckpoint, OriginalGame.X2, X2MenuWeaponIds, 0x1FB8);
-            PlayerMaxHealthOverride = start.HealthCapacity;
+            if (!TryRestoreMovieInventory(start))
+                PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
             if (start.Game == OriginalGame.X3)
             {
@@ -274,9 +326,15 @@ namespace XSharp.Engine
                 SnesObjectPoolController.X3StageObjects(this)?.Pool.RestoreVacantRecords(ram);
             }
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
+            if (start.Game == OriginalGame.X2 && !start.LoadingCheckpoint && start.PlayerInitialized)
+                player.RestoreX2ChargeParticle(ram, SpawnImportedActor);
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
-            var shake = start.Game == OriginalGame.X3 && !start.LoadingCheckpoint
-                ? RestoreX3CameraShake(ram) : Vector.NULL_VECTOR;
+            var shake = start.LoadingCheckpoint ? Vector.NULL_VECTOR : start.Game switch
+            {
+                OriginalGame.X2 => RestoreX2Scenery(ram),
+                OriginalGame.X3 => RestoreX3CameraShake(ram),
+                _ => Vector.NULL_VECTOR
+            };
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) - shake + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
             if (start.Game == OriginalGame.X3)
@@ -292,11 +350,15 @@ namespace XSharp.Engine
             var restored = new System.Collections.Generic.HashSet<Type>();
             if (enemies != null && start.PlayerInitialized)
             {
+                if (X1FlammingleImport.Restore(this, enemies, ram, SpawnImportedActor))
+                    restored.Add(typeof(Flammingle));
                 if (RestoreX1Jammingers(enemies, ram))
                     restored.Add(typeof(Jamminger));
                 foreach (var (type, import) in Content.GetX1ActorImporters(preparedEntityAssets))
                     if (import(this, enemies, ram, SpawnImportedActor))
                         restored.Add(type);
+                if (start.PlayerState == 0x2C && player.MountedVehicle == null)
+                    throw new InvalidDataException("Could not restore the mounted player's vehicle.");
                 if (start.PlayerState == 0x1E && !player.EncounterHeld)
                     throw new InvalidDataException("Could not restore the owner of the player's encounter hold.");
 
@@ -306,13 +368,13 @@ namespace XSharp.Engine
                 if (entityCameraShakeOffset != Vector.NULL_VECTOR)
                     Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
-                RestoreX1CameraLocks(ram);
             }
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
             {
                 RestoreX3Terrain(ram);
                 // The enemy records already include every lift admitted in this view.
                 restored.Add(typeof(VerticalLift));
+                if (UseOriginalObjectSlots) restored.Add(typeof(X3GravityWellPlatform));
             }
             if (start.Game == OriginalGame.X2 && (start.PlayerInitialized || start.ReadyFrames > 0))
             {
@@ -320,12 +382,34 @@ namespace XSharp.Engine
                 byte counter = unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0)));
                 foreach (var receiver in Entities.OfType<IX2LogicClockReceiver>())
                     receiver.AlignLogicClock(counter);
+                if (!start.LoadingCheckpoint)
+                {
+                    RestoreX2EnemySlots(ram);
+                    RestoreX2WeatherSlots(ram);
+                    RestoreX2RightodControllers(ram);
+                }
+                foreach (var weather in Entities.OfType<IX2WeatherSource>())
+                    weather.RestoreWeather(ram, counter);
                 RestoreX2Palettes(ram, opening: start.ReadyFrames > 0);
+                if (start.PlayerInitialized)
+                {
+                    NativeCameraBoundsController.FindX2(this)?.RestoreMovie(ram);
+                    RestoreOpenX2Capsule(ram);
+                    if (!start.LoadingCheckpoint)
+                    {
+                        X2HealthImport.Restore(this, ram, SpawnImportedActor);
+                        if (UseOriginalObjectSlots)
+                        {
+                            X2VerticalDoorImport.Restore(this, ram, SpawnImportedActor);
+                            restored.Add(typeof(X2VerticalDoor));
+                        }
+                    }
+                }
             }
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestoreX1EnemyPlacements(start);
-            RestartImportedCameraEvents(restored);
+            RestartImportedCameraEvents(restored, enemies != null && start.PlayerInitialized ? ram : default);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
@@ -338,8 +422,13 @@ namespace XSharp.Engine
         internal void RefreshImportedHudOrigins()
         {
             foreach (var hud in Entities.OfType<Entities.HUD.HUD>())
-                if (hud.Alive && !hud.MarkedToRemove && !IsInterfaceEntity(hud))
+            {
+                if (!hud.Alive || hud.MarkedToRemove || IsInterfaceEntity(hud)) continue;
+                if (CurrentGame == OriginalGame.X1 && hud is Entities.HUD.PlayerHealthHUD meter)
+                    meter.RefreshPlayerHealth();
+                else
                     hud.RefreshScreenOrigin();
+            }
         }
 
         internal void RestoreX1DynamicLines(ReadOnlySpan<byte> ram)
@@ -421,12 +510,23 @@ namespace XSharp.Engine
             }
         }
 
-        internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored)
+        internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored,
+            ReadOnlySpan<byte> x1Scene = default)
         {
             // The restored viewport replaces the checkpoint before sample zero.
             // Retire the old lines without advancing any gameplay callbacks.
             if (CurrentGame == OriginalGame.X1)
+            {
                 RetireX1Splitters(CameraParticipants());
+                // The first pass could not touch a checkpoint-owned slot.
+                // Restore newly free storage and any proven saved owners
+                // before scanning the imported camera's first column.
+                if (UseOriginalObjectSlots && !x1Scene.IsEmpty)
+                {
+                    RestoreVacantX1Events(x1Scene);
+                    RestoreX1CameraLocks(x1Scene);
+                }
+            }
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
                 RetireDistantImportedTriggers();
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
@@ -488,7 +588,9 @@ namespace XSharp.Engine.Entities
             Direction = (slot[0x11] & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
             ResetKeys();
             Origin = position;
-            SetStandState(Direction);
+            bool mounted = start is { Game: OriginalGame.X1, PlayerState: 0x2C };
+            if (!mounted)
+                SetStandState(Direction);
             if (start.PlayerState == 42)
                 SetState(PlayerState.LADDER, Direction, -1);
             if (start.PlayerState == 4)
@@ -506,9 +608,31 @@ namespace XSharp.Engine.Entities
                 WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                byte phase = slot[0x58];
+                if (phase == 0)
+                {
+                    // Rev 1 $81:97FC clears +58/+5B/+5A only. The first
+                    // hold writes +57, but +82 survives until $81:9885.
+                    bool idle = start.PlayerInitialized && slot[0x57] <= 180 && slot[0x5A] == 0 &&
+                        slot[0x5B] == 0 && slot[0x82] is 0 or 2 or 4 or 6;
+                    RestoreX1BusterCharge(idle ? new(slot[0x57], 0, 0, 0, slot[0x82], false) : default);
+                }
+                if (mounted)
+                {
+                    // $83:8002 copies held input from the player. The first
+                    // new input must compare against this mask, including B
+                    // and A, without replaying the preceding button edges.
+                    PushKeys(X1MountedKeys(BinaryPrimitives.ReadUInt16LittleEndian(slot[0x38..])));
+                    PushKeys(X1MountedKeys(BinaryPrimitives.ReadUInt16LittleEndian(slot[0x36..])));
+                    return;
+                }
                 RestoreX1StandPresentation(slot);
+                RestoreX1LadderPresentation(slot);
                 if (Physics is StrictMegaManXPhysicsProfile && slot[2] == 0 && slot[3] == 0 && slot[0x17] is >= 3 and <= 0x16)
+                {
                     x1RequestImage = slot[0x17];
+                    x1MovementRequestTicks = slot[0x13];
+                }
                 if (WalkingOnly && Physics is StrictMegaManXPhysicsProfile && slot[3] == 2 &&
                     (slot[0x0F] & 15) < X1WalkingDurations.Length)
                 {
@@ -516,9 +640,9 @@ namespace XSharp.Engine.Entities
                     x1WalkGunRemaining = slot[0x13];
                 }
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
-                byte phase = ram[0xC00];
-                RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
-                    ram[0xC02], ram[0xC2A], phase == 4), MovieChargePalette(start.Game, ram));
+                if (phase != 0)
+                    RestoreX1BusterCharge(new(slot[0x57], phase, slot[0x5B], slot[0x5A], slot[0x82], phase == 4),
+                        MovieChargePalette(start.Game, ram));
                 if (X1BusterChargeState.PaletteLevel != 0)
                     UpdateX1ChargeEffects();
             }
@@ -541,6 +665,17 @@ namespace XSharp.Engine.Entities
                     }
                 }
             }
+        }
+
+        private static Keys X1MountedKeys(ushort mask)
+        {
+            ReadOnlySpan<Keys> buttons = [Keys.RWS, Keys.LWS, Keys.WEAPON, Keys.DASH,
+                Keys.RIGHT, Keys.LEFT, Keys.DOWN, Keys.UP, Keys.START, Keys.SELECT, Keys.SHOT, Keys.JUMP];
+            Keys result = Keys.NONE;
+            for (int i = 0; i < buttons.Length; i++)
+                if ((mask & (0x10 << i)) != 0)
+                    result |= buttons[i];
+            return result;
         }
 
         // The same image occurs at several different points in the blink.
@@ -601,7 +736,7 @@ namespace XSharp.Engine.Entities
             PushKeys((slot[0x37] & 0x40) != 0 ? Keys.SHOT : Keys.NONE);
             if (!UsesNativeCharge)
             {
-                // Without arms the X2 base profile uses the elapsed-time controller.
+                // A custom X2 timing policy still uses the elapsed-time controller.
                 if (game == OriginalGame.X2 && Engine.PlayerBuster is MegaManX2BusterProfile &&
                     Engine.SelectedSpecialWeapon == null && slot[0x58] is 2 or 4 or 6)
                 {

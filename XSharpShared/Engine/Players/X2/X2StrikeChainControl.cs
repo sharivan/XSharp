@@ -17,6 +17,7 @@ public readonly record struct X2StrikeChainPlayer(Vector Origin, int PreviousX, 
 public interface IX2StrikeChainWorld
 {
     X2StrikeChainPlayer Player { get; }
+    int? ChargedLaunchGunX => null;
     X2StrikeChainContact Probe(Vector origin, Vector velocity);
     bool TryGrab(Vector origin);
     void Carry(Vector origin);
@@ -153,8 +154,9 @@ public sealed class X2StrikeChainControl
             SetAnimation(charged ? (byte)7 : (byte)3);
         }
         animation.Advance();
-        if (charged)
-        { SetX(GunX(player)); SetY(player.Origin.Y.Floor() + player.GunOffset.Y.Floor()); }
+        // $01:A799 replays $01:892B with the reserved +3C. The common
+        // follow pass still updates Y and the rope from the live $1F44.
+        if (charged) SetX(world.ChargedLaunchGunX ?? GunX(player));
     }
     private void Extend(IX2StrikeChainWorld world, X2StrikeChainPlayer player)
     {

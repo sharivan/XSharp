@@ -27,6 +27,8 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<Items.SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<Items.BigHealthRecover>();
         var palette = Engine.PrecachePalette("aclandaPalette", PaletteColors);
         var sheet = Engine.CreateSpriteSheet("Aclanda", true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Aclanda).Assembly, "Sprites.Enemies.X2.aclanda-native.png");
@@ -73,6 +75,9 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     void IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot)
     {
         nativeSlot = slot;
+        // Camera admission and the head copy at $29:AEE8/$AEED write
+        // integer words only. A pending birth already exposes these bytes.
+        if (slot.Address != 0) Origin = slot.ApplyFractions(Origin);
     }
 
     public AclandaOriginalState OriginalState => IsHead
@@ -162,15 +167,12 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
                 owner.body.LoseHead();
             var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().Single();
             dispatcher.QueueAclandaFragments(Origin, Direction, IsHead);
+            // Only the body has an explosion and a class-four item attempt.
             if (!IsHead)
             {
-                int roll = (byte) Engine.RNG.NextValue();
-                OriginalDropKind = (byte) (roll < 128 ? 0 : roll < 216 ? 1 : 2);
-            }
-            // Native head destruction only emits fragments; the body also
-            // allocates an explosion before the late fragment initialization.
-            if (!IsHead)
                 dispatcher.SpawnExplosion(Origin);
+                OriginalDropKind = X2RowFourDrop.Spawn(Engine, Origin);
+            }
             Kill();
             return;
         }

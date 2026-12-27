@@ -318,6 +318,8 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                 var door = Engine.AddBossDoor(doorMaps.SecondDoor ? (byte)0x80 : (byte)0, (info.xpos, info.ypos)).Target;
                                 door.OpeningMaps = doorMaps.Opening;
                                 door.ClosingMaps = doorMaps.Closing;
+                                if (Type == 1 && info.eventId == 0x07)
+                                    door.BindX2StageDoor(info.eventSubId == 0x87);
                                 if (info.eventId == 0x06)
                                 {
                                     door.Orientation = BossDoorOrientation.HORIZONTAL;

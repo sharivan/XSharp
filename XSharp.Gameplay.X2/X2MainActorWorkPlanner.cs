@@ -1,0 +1,76 @@
+namespace XSharp.Gameplay.X2;
+
+/// <summary>
+/// Optional X2 USA main work surrounding the variable $08:9428 and $08:C314
+/// player calls. Normal dispatch only, with $1F24..2B and $1F35 clear
+/// throughout. All values are intrinsic CPU master clocks.
+/// </summary>
+public static class X2MainActorWorkPlanner
+{
+    // $CE75..CEA4 for an empty $0CC8 slot, stopping before the first JSL.
+    public const int NormalEntryMasterCycles = 22 + 22 + 32 + 16 + 160 + 22 + 46 + 32 +
+        32 + 22 + 46 + 32 + 22 + 42 + 32 + 16;
+
+    // $CF1E..CF26 after the second JSL. Camera timing starts at $CF26.
+    public const int AfterLatePlayerMasterCycles = 32 + 32 + 16;
+
+    // Direct RTS target of a JMP (table,X), for example $F5D0 or $FC6A.
+    public const int ImmediateReturn = 42;
+
+    /// <summary>
+    /// $CEA8..CF1A, ending before the late player JSL. Supply one interval
+    /// per active slot from its JMP target through RTS. Include the JSL and
+    /// RTS only for actual long-call trampolines. Exclude the scan and JMP.
+    /// </summary>
+    public static int BetweenPlayerCalls(ReadOnlySpan<int> pool10D8 = default,
+        ReadOnlySpan<int> pool0B48 = default, ReadOnlySpan<int> pool1318 = default,
+        ReadOnlySpan<int> pool1518 = default, ReadOnlySpan<int> pool0D18 = default)
+    {
+        // $CEA8..CEBA, four normal selections between calls, $CEF1..CF1A.
+        int clocks = 134 + 4 * 54 + 150;
+        return checked(clocks + Scan(9, pool10D8) + Scan(12, pool0B48, shortSlot: true) +
+            Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
+    }
+
+    /// <summary>Wrap the long handler from its first instruction through RTL.</summary>
+    public static int LongHandler(int intrinsicMasterCycles)
+    {
+        if (intrinsicMasterCycles <= 0)
+            throw new ArgumentOutOfRangeException(nameof(intrinsicMasterCycles));
+        return checked(62 + intrinsicMasterCycles + 42);
+    }
+
+    /// <summary>$1318 pool ID $19, checking its +37 link to the weather actor.</summary>
+    public static int IdleWeatherLink(bool linkedActive, byte linkedId, byte linkedMode)
+    {
+        if (!linkedActive || linkedId != 0x19 || linkedMode == 8)
+            throw new NotSupportedException("Weather link lost or active at $08:FD4C.");
+        // $FB15 JSL and $08:FD4C..FD63 with BNE to $FD9F RTL.
+        return LongHandler(30 + 22 + 38 + 38 + 16 + 38 + 16 + 16 + 38 + 16 + 22 + 44);
+    }
+
+    /// <summary>$0D18 pool ID $2B, early return before the routine dispatch.</summary>
+    public static int DormantObject2B(ushort playerX)
+    {
+        if (playerX is < 0x1500 or >= 0x1780)
+            throw new NotSupportedException("The ID 2B stage object needs its own routine dispatch.");
+        // $FD31 JSL, $02:C866 JSR $CAD4, INC $37 and BNE to $C874 RTL.
+        return LongHandler(30 + 46 + 22 + 40 + 24 + 22 + 24 + 22 + 16 + 44 + 42 + 30 + 22 + 44);
+    }
+
+    private static int Scan(int slots, ReadOnlySpan<int> handlers, bool shortSlot = false)
+    {
+        if (handlers.Length > slots)
+            throw new ArgumentOutOfRangeException(nameof(handlers));
+        // The $0B48 pool omits the per-slot dispatch flag check and the
+        // two position copies. Every slot has an unaligned direct page.
+        int clocks = 92 + slots * (shortSlot ? 194 : 242) - 6 + 64;
+        foreach (int handler in handlers)
+        {
+            if (handler <= 0)
+                throw new ArgumentOutOfRangeException(nameof(handlers));
+            clocks = checked(clocks + (shortSlot ? 226 : 400) + handler);
+        }
+        return clocks;
+    }
+}

@@ -66,8 +66,36 @@ composited pixels, all entities or complete movies.
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
-| Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash and steering before damage |
+| Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash, steering and Heart Tank pickup |
 | Catfish Stage (climbing to body armor) | 0–430 | Both airborne shots, slot reuse, lethal contacts at 172 and 222, offscreen retirement, three wall jumps and the apex |
+
+### Catfish Heart Tank
+
+In the heart tank recording the change at 115 follows a pickup, with HP
+still 20. The four X3 recordings use the same USA player layout. The
+climb, heart tank and neons-to-heart starts begin in the idle script.
+The opening recording starts in a different part of the stage.
+
+| Heart tank sample | Captured state |
+| --- | --- |
+| 45 | Stage item $0B reserves $1518 with Y fraction $E8 and retained VY $FF24. |
+| 46..48 | The first update draws the item, the next hides it and clears speed, and the apex visit adds 55 subpixels. |
+| 49..50 | The floor is resolved at Y 1463 + $56/256, then Y 1463 + $C4/256. Screen VY remains 110 subpixels. |
+| 114 | Contact leaves the current image visible, sets +02 to 6 and changes $1FD4 from $82 to $92. |
+| 115..203 | X retains the same position, speed and image $1B. Action $18/00 holds charge phase $0A and both stocks while +5A and +82 keep blinking. |
+| 198, 202 | Current HP and capacity each increase to 21 and 22, respectively. |
+| 203 | The recovery gates clear after the player and weapon pass. The item changes routine and retains its slot. |
+| 204 | The slot is free. X re-enters fall at image $19 with downward speed 64. Fire was released during the hold, so the first stock clears without an arm animation and the second remains. |
+
+The [item handler](../native-code/x3/x3-shared-01e8ed.md), the
+[restoration path](../native-code/x3/x3-boss-door.md) and the
+[release predicate](../native-code/x3/x3-service-04ad76.md) account
+for this sequence. X3HeartTankTimingTests also uses the separate
+[native reward fixture](../native-x3-heart-timing/native.csv) to check
+the 32 HP limit and the single remaining point at 31. The placement
+and wake tests translate the coordinates to an isolated world. Neither
+test drives a whole recording, and those translated samples cannot
+establish camera or unrelated actor parity.
 
 ### Weapon allocation after a saved start
 

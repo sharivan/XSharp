@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
@@ -81,8 +82,14 @@ public sealed partial class LadderGapPhysicsTests
         player.Velocity=(FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()),-FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
         player.PushKeys((Keys)first.GetProperty("input").GetInt32());
         player.PushKeys((Keys)first.GetProperty("input").GetInt32());
+        using var scene = new GZipStream(File.OpenRead(Path.Combine(NativeLevelAnimationTests.Root,
+            "docs/parity/iceless/native/scene.bin.gz")), CompressionMode.Decompress);
+        var ram = new byte[8192];
+        for (int i = 0; i <= first.GetProperty("frame").GetInt32(); ++i)
+            scene.ReadExactly(ram);
         for(int index=1;index<rows.Length;index++)
         {
+            scene.ReadExactly(ram);
             var row=rows[index];player.Tick((Keys)row.GetProperty("input").GetInt32());
             int frame=row.GetProperty("frame").GetInt32();
             Assert.True(player.Origin.X==FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()),$"Frame{frame}: X={player.Origin.X}, state={player.State}");
@@ -91,6 +98,23 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(player.Velocity.Y==-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()),$"Frame{frame}: VY={player.Velocity.Y}");
             Assert.Equal(row.GetProperty("state").GetInt32()==18,player.WallSliding&&!player.WallJumping);
             if(row.GetProperty("state").GetInt32()==16)Assert.True(player.WallJumping);
+            var slot = ram.AsSpan(0xBA8, 0x80);
+            var timers = player.X1MovementClocks;
+            Assert.Equal((int)slot[0x4F], timers?.WalkingResume);
+            Assert.Equal(slot[2] == 0x12 && slot[3] == 2 ? (int?)slot[0x77] : null, timers?.SlideTimer);
+            Assert.Equal(slot[2] == 0x10 && slot[3] is 2 or 4 ? (int?)slot[0x4E] : null, timers?.ActionTimer);
+            if (slot[2] == 0x12 && slot[3] == 0)
+            {
+                Assert.Equal(slot[0x17], player.X1RequestPresentation?.Image);
+                Assert.Equal(slot[0x13], player.X1MovementRequestTicks);
+            }
+            else if (slot[2] == 0x12 || slot[2] == 0x10 && slot[3] == 0)
+            {
+                Assert.Equal(slot[0x17], player.X1WallSlidePresentation?.Image);
+                Assert.Equal(slot[0x13], player.X1WallSlideTicks);
+            }
+            else
+                Assert.Null(player.X1WallSlideTicks);
         }
     }
 

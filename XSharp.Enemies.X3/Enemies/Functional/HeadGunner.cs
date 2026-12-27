@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
@@ -53,8 +54,14 @@ public sealed class HeadGunner : HeadGunnerBase
 public enum HeadGunnerFacing { Player, Right, Left }
 
 /// <summary>X3 USA $07:C43F..C776. The volley variant replaces the long reload with a mortar cycle.</summary>
-public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
+public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        action = ActionCode, submitted, AttackTicks, AnimationFrame, animationRemaining = AnimationTicks,
+        IsCustom, facingRight = Direction == Direction.RIGHT
+    };
+
     private bool submitted;
     bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;

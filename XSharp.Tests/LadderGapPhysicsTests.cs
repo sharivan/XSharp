@@ -28,6 +28,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
         internal void DrawPose() => RenderAnimation(null!, CurrentAnimation);
 
+        internal void EnableVehicleCollisions()
+        {
+            CheckCollisionWithWorld = true;
+            CheckCollisionWithSolidSprites = true;
+            CheckTouchingEntities = true;
+        }
+
         internal void EnableDamage()
         {
             breakable = true;
@@ -2444,6 +2451,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Assert.Equal(state == 4, player.WalkingOnly);
             Assert.Equal(state == 0, player.Standing);
             Assert.Equal(state == 32, player.PostDashing);
+            if (!holdAgainstWall && index <= 6)
+            {
+                // The duration request moves, but $08:9CF4 skips the dash
+                // clock. Next, walking is requested with the full stop clock.
+                Assert.Equal((byte)(index == 6 ? 54 : 56), player.HorizontalDashPresentation?.Image);
+                Assert.Equal((byte)(index is 1 or 3 ? 1 : 2), player.HorizontalDashPresentation?.Ticks);
+            }
         }
     }
 

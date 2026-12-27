@@ -182,6 +182,19 @@ public class HealthHUD : HUD
 
         base.OnPostThink();
 
+        RefreshSegments();
+    }
+
+    protected void RefreshMeterWithoutTick()
+    {
+        Offset = (Left, GetTop(Capacity));
+        RefreshScreenOrigin();
+        if (ResourcesCreated)
+            RefreshSegments();
+    }
+
+    private void RefreshSegments()
+    {
         var imageAnimation = ImageAnimation;
         imageAnimation?.Offset = (1, 2 * Capacity + 6);
 

@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 import capture_bizhawk_movie as windows
 import linux_movie_audit as audit
 import extract_x23_movie_checks
+from annotated_routines import source_sha256
 from package_sea_canthller_capture import package_exit
 from linux_movie_audit import ROOT, CORES, REVISIONS, digest, require
 
@@ -26,9 +27,11 @@ FIELDS = ("frame,lag,stage,mode,mode_substate,x,y,vx,vy,gravity,state,substate,"
 SOURCES = ("gap-scene", "gator-capsule", "stag-final-climb")
 
 
-def references():
-    base = ROOT / "docs/parity"
+def references(root=ROOT):
+    base = root / "docs/parity"
     rows = json.loads((base / "x23-movies/movies.json").read_bytes())
+    for row in rows:
+        row["source"] = "docs/parity/x23-movies/movies.json"
     for key in SOURCES:
         doc = json.loads((base / (key + "-source.json")).read_bytes())
         scene = doc["scene_memory"]
@@ -37,17 +40,19 @@ def references():
                 and scene["bytes_per_frame"] == SIZE and doc["rom_sha1"].lower() == REVISIONS["X2"],
                 f"Unexpected layout in {key}")
         rows.append(dict(movie=doc["movie"], game="x2", core=doc["header"]["Core"],
+                         source=f"docs/parity/{key}-source.json",
                          inputs=doc["input_frames"], movie_sha256=doc["movie_sha256"],
                          scene_sha256=scene["sha256"], trace_sha256=doc["trace_sha256"]))
     # The older movie-captures traces begin at 1. Retain state zero in the
     # Linux data, compare only the reference's existing rows for this digest.
-    early = json.loads((ROOT / "XSharp.Tests/Fixtures/X2/movie-captures.json").read_bytes())
+    early = json.loads((root / "XSharp.Tests/Fixtures/X2/movie-captures.json").read_bytes())
     for doc in early["captures"]:
         require(doc["first_captured_frame"] == 1 and doc["rom_sha1"].lower() == REVISIONS["X2"],
                 "Unexpected older X2 trace")
         ref = next((v for v in rows if v["movie"] == doc["movie"]), None)
         if ref is None:
             ref = dict(movie=doc["movie"], game="x2", core=doc["header"]["Core"],
+                       source="XSharp.Tests/Fixtures/X2/movie-captures.json",
                        inputs=doc["input_frames"], movie_sha256=doc["movie_sha256"])
             rows.append(ref)
         require(ref["movie_sha256"] == doc["movie_sha256"] and ref["inputs"] == doc["input_frames"]
@@ -264,6 +269,12 @@ def verify_sea(folder, builds):
                 exitSha256Lf=ref["fixtureSha256Lf"], warnings=warnings)
 
 
+def fixture_digest(path):
+    # Git may check out the generated manifest as CRLF. Native CSV and
+    # binary measurements must match the original bytes exactly.
+    return source_sha256(path).upper() if path.suffix == ".json" else digest(path)
+
+
 def verify_fixtures(base):
     """Rebuild the 11-movie fixture set privately, including the camera and actor checks."""
     with TemporaryDirectory() as work, redirect_stdout(io.StringIO()):
@@ -272,9 +283,9 @@ def verify_fixtures(base):
         result = {}
         for path in sorted(folder.iterdir()):
             expected = ROOT / "docs/parity/x23-movies" / path.name
-            require(expected.is_file() and expected.read_bytes() == path.read_bytes(),
+            result[path.name] = fixture_digest(path)
+            require(expected.is_file() and fixture_digest(expected) == result[path.name],
                     f"Unexpected fixture {path.name}")
-            result[path.name] = digest(path)
     require(len(result) == 18, "Review changes to fixture set")
     return result
 

@@ -18,6 +18,10 @@ public sealed class X1JammingerControl
     public byte Subphase { get; private set; }
     public byte Counter { get; private set; }
     public byte Angle { get; private set; }
+    public ushort HomeX => homeX;
+    public byte SlowdownHorizontal => accelerationX;
+    public byte SlowdownUpward => accelerationY;
+    public byte Quadrant => quadrant;
     public short Horizontal { get; private set; }
     public short Upward { get; private set; }
     public bool Alive { get; private set; }
@@ -41,7 +45,8 @@ public sealed class X1JammingerControl
             y = record[7] | record[8] << 8 | record[9] << 16,
             Horizontal = BinaryPrimitives.ReadInt16LittleEndian(record[0x1A..]),
             Upward = BinaryPrimitives.ReadInt16LittleEndian(record[0x1C..]),
-            accelerationX = record[0x1E], accelerationY = record[0x1F],
+            // $83:DE30 and $83:DE43 store the adjustments in reverse axis order.
+            accelerationX = record[0x1F], accelerationY = record[0x1E],
             Phase = record[1], Subphase = record[2], Counter = record[0x34],
             quadrant = record[0x36], homeX = BinaryPrimitives.ReadUInt16LittleEndian(record[0x37..]),
             Alive = true

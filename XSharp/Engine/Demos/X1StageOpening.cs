@@ -21,6 +21,11 @@ public readonly record struct X1StageOpening
     public int Phase => Remaining > Fill ? 0 : Remaining > 0 ? 2 : 4;
     public int Step => Remaining > Fill || HasReady ? 1 : 0;
     public bool HasReady => Remaining is > 0 and <= Allocated;
+    // The scan that starts the blocking transfer has already advanced.
+    // Continuations, including the return before READY allocation, have not.
+    internal bool ContinuesTask => Remaining > Graphics
+        ? X1TransferBudget.IntroGraphicsContinuesTask(Graphics + X1TransferBudget.IntroGraphicsTicks - Remaining)
+        : Remaining > Allocated && Remaining < Fill;
     // $80:99D7 fills 32-pixel bands from above. The Intro marker at
     // y=368 enters at scroll y=128 (bottom probe +240) and waits for
     // the first small-effect dispatch, one tick after READY allocation.

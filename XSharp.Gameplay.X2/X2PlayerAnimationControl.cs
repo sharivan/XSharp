@@ -7,7 +7,11 @@ namespace XSharp.Gameplay.X2;
 [Serializable]
 public readonly record struct X2PlayerAnimationInput(PlayerState Before, PlayerState After,
     FixedSingle BeforeVelocityY, FixedSingle VelocityY, bool Moved, bool Landed, bool WallJumping, int WallJumpAge, bool LadderMoving,
-    bool JumpHeld = true, bool DirectionHeld = false, bool PreviousFacingBlocked = false, int WalkingResumeUpdates = 0);
+    bool JumpHeld = true, bool DirectionHeld = false, bool PreviousFacingBlocked = false, int WalkingResumeUpdates = 0)
+{
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool DashPressed { get; init; }
+}
 
 /// <summary>
 /// Experimental adapter from resolved engine player control to native animation commands.
@@ -98,6 +102,14 @@ public sealed class X2PlayerAnimationControl
         }
         else if (input.After == PlayerState.JUMP && !input.Moved && input.Before is not (PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL))
         {
+            // $08:BBB8 admits a fresh dash before full walking control can
+            // launch. $08:9C88 selects the dash sequence before $08:BA14
+            // requests the jump, then returns without advancing its first cell.
+            if (input.Before == PlayerState.WALK && input.DashPressed && !input.PreviousFacingBlocked)
+            {
+                mode = Mode.Dash;
+                clock.Set((byte) (Base(mode) + bias));
+            }
             pendingGroundJump = true;
             advance = false;
         }
@@ -232,6 +244,9 @@ public sealed class X2PlayerAnimationControl
             return Mode.WallKick;
         return input.After switch
         {
+            // $08:970C requests $02/00 then idle still runs $B957. Only
+            // $9753 initializes the turn script once pre-walk itself runs.
+            PlayerState.PRE_WALK when input.Before == PlayerState.STAND && !input.Moved => Mode.Idle,
             PlayerState.PRE_WALK => Mode.Turn,
             PlayerState.WALK => Mode.Walk,
             PlayerState.JUMP or PlayerState.GOING_UP =>

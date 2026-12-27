@@ -1,0 +1,1225 @@
+{
+  "schema": 1,
+  "inputCheck": "XSharp.Tests/DemoMovieTests.cs",
+  "registry": "docs/parity/verified-movies.json",
+  "movieCount": 39,
+  "inputs": 82987,
+  "statesIncludingStarts": 83026,
+  "byGame": {
+    "x1": 22,
+    "x2": 11,
+    "x3": 6
+  },
+  "byCoverage": {
+    "uncorrected": 16,
+    "input": 6,
+    "assisted": 3,
+    "trace": 1,
+    "component": 13
+  },
+  "registered": 0,
+  "movies": [
+    {
+      "movie": "Iceless.bk2",
+      "movieSha256": "690c286e9d5c13ba36126c255edea7d624f21da3d5d95ecb71fc28fd42df753f",
+      "inputs": 418,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/iceless/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 418,
+        "sceneSha256": "875310e5544f4bc8bd4856375918cb7233ce9c19f60780625a5877ccc6377ed2",
+        "traceSha256": "6f6ffc5be5199595ce470c923ad24ff382aacc61f2ebd8c598ffa8f845bf558c",
+        "framesPath": "docs/parity/iceless/native/frames.csv",
+        "scenePath": "docs/parity/iceless/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/run_x1_validated_replay.py",
+          "scope": "saved start, motion, cameras and selected actors",
+          "receipt": "docs/parity/iceless/landing-fix/README.md",
+          "firstFrame": 0,
+          "lastFrame": 418
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Kuwanger Stage (after Iceless).bk2",
+      "movieSha256": "57c2ce829840e84af100ce3ebb52ef3ed804dc18cb7a0e07190660c9235f1716",
+      "inputs": 1409,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Kuwanger Stage (before Iceless).bk2",
+      "movieSha256": "915be37b0099ffffae99886cae7fab39382aae1a682da74ffc2f65ed872bd0f6",
+      "inputs": 1341,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Kuwanger Stage (elevator).bk2",
+      "movieSha256": "59df8b31a72accf2ca7eeb730a431e726ebae3a432631088957f555f7d7fc244",
+      "inputs": 1573,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Kuwanger Stage.bk2",
+      "movieSha256": "f94b8ce10939232c062daef69e1f43b41ad92ca810ce7ad6f09d5dba0b976986",
+      "inputs": 1684,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Fight.bk2",
+      "movieSha256": "8781ecc36886d69b4ece8d429b836584fbbd974598bc0ebde7d50fe94da51772",
+      "inputs": 3253,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "assisted",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-fight/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 3253,
+        "sceneSha256": "706ac2b3891b2ca4fc7058ea9948e55481b100cc8dabb913f0f7c349625a6215",
+        "traceSha256": "7955df7f696a22c9b569055c6cf5ce87c3d695932b6b31eac71ce9fd32ec7706",
+        "framesPath": "docs/parity/penguin-fight/native/frames.csv",
+        "scenePath": "docs/parity/penguin-fight/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_fight.py",
+          "scope": "recorded cadence in joined replay",
+          "receipt": "docs/parity/penguin-fight/native/validation.json",
+          "firstFrame": 1,
+          "chainOffset": 3783,
+          "lastFrame": 3147
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (begin).bk2",
+      "movieSha256": "d3c26899bb8eb596fe4368d5e4b24b9b92f87bb10e582591fe5c7387f6d4cd8d",
+      "inputs": 991,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-begin/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 991,
+        "sceneSha256": "13f73f482a7b5144211f28b4b66bac6cfb33def243e06058081b38f6cab47039",
+        "traceSha256": "fa1efeb36d06b3e85fecd6d519b901081ad3bfcd4fbcdfb4c1e10a79cc971b81",
+        "framesPath": "docs/parity/penguin-stage-begin/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-begin/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/run_x1_penguin_begin_replay.py",
+          "scope": "aligned gameplay suffix",
+          "receipt": "docs/parity/penguin-stage-begin/slope-fix/engine/report.json",
+          "firstFrame": 158,
+          "lastFrame": 991,
+          "firstMotionDifference": 381
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (capsule).bk2",
+      "movieSha256": "f741b429d28881a52fa2f068cd10c5c90aa07807480662b2f8dfb24d1ee22746",
+      "inputs": 1609,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-capsule/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 1609,
+        "sceneSha256": "922a38a4a6aab176c67eaf6aa66474ce4f3ab340331f226cf48c64724f6b7e3b",
+        "traceSha256": "f68e097e2f7220cded585888b95f65b5926cd566ed82b56eed54865b81a487d4",
+        "framesPath": "docs/parity/penguin-stage-capsule/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-capsule/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/audit_x1_penguin_capsule.py",
+          "scope": "aligned player and camera",
+          "receipt": "docs/parity/penguin-stage-cave/README.md",
+          "firstFrame": 0,
+          "lastFrame": 1609
+        },
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_fight.py",
+          "scope": "recorded cadence in joined replay",
+          "receipt": "docs/parity/penguin-fight/native/validation.json",
+          "firstFrame": 0,
+          "chainOffset": 0,
+          "lastFrame": 1609
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (ending).bk2",
+      "movieSha256": "9a27483373479d8b1c7f7d82454b54b4fb1dc1c5754f0419a307688f242ea8b2",
+      "inputs": 838,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "assisted",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-ending/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 838,
+        "sceneSha256": "4d04c18845e42752dd9a842fe2d0728b208d88b96c826bcb95201d1adee11959",
+        "traceSha256": "8c9bc51db9b0a4755da920f46c7a87eff42b27ef26f11efb8ba7d9994596f663",
+        "framesPath": "docs/parity/penguin-stage-ending/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-ending/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_fight.py",
+          "scope": "recorded cadence in joined replay",
+          "receipt": "docs/parity/penguin-fight/native/validation.json",
+          "firstFrame": 1,
+          "chainOffset": 2945,
+          "lastFrame": 838
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (entering the cave).bk2",
+      "movieSha256": "01cce25637469e648859d1370aefa7f3320c503441d8dd8e14ead6d09e38ad66",
+      "inputs": 2838,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-cave/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 2838,
+        "sceneSha256": "58caa46e81c397ff5a3c12b2e746b6d4eb975525edcb1004133681da44d625d6",
+        "traceSha256": "97d2757fc52ce99183cb54549773f93048e3a297f489e5ab1c63400b65117dad",
+        "framesPath": "docs/parity/penguin-stage-cave/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-cave/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/audit_x1_penguin_cave.py",
+          "scope": "chained motion prefix",
+          "receipt": "docs/parity/penguin-stage-cave/README.md",
+          "firstFrame": 1,
+          "lastFrame": 468
+        },
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_cave.py",
+          "scope": "two supplied holds",
+          "receipt": "docs/parity/penguin-stage-cave/README.md",
+          "firstFrame": 1,
+          "lastFrame": 2838
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (non stop ostrich).bk2",
+      "movieSha256": "724090355feb1a695581b2931a474067d6f8af3641b394f5d8414d7a025645c9",
+      "inputs": 701,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (post capsule).bk2",
+      "movieSha256": "eafcf9dd707c4875f1a61420fb67367b95c04297b2c0687fbc710204f800eaad",
+      "inputs": 732,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-post-capsule/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 732,
+        "sceneSha256": "ad9cbd16a78bc264c118141403b01fe89220190e86f18422b28659db7b40a375",
+        "traceSha256": "2caafd3d92ac3131590d9c01a1de9316a3e1de03fec3495a3cafadbdb3c30a2f",
+        "framesPath": "docs/parity/penguin-stage-post-capsule/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-post-capsule/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/audit_x1_penguin_post_capsule.py",
+          "scope": "chained motion prefix",
+          "receipt": "docs/parity/penguin-stage-post-capsule/README.md",
+          "firstFrame": 1,
+          "lastFrame": 75
+        },
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_fight.py",
+          "scope": "recorded cadence in joined replay",
+          "receipt": "docs/parity/penguin-fight/native/validation.json",
+          "firstFrame": 1,
+          "chainOffset": 1609,
+          "lastFrame": 732
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage (ride armor).bk2",
+      "movieSha256": "e74b9b39c9b6caaf47a2c0216d1483387069be3fbd41379748bfbd333866120d",
+      "inputs": 604,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "assisted",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/penguin-stage-ride-armor/native/metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 604,
+        "sceneSha256": "7431454a84272c46b2bfe846003c1feb7d09a83c7327f7e6f294b090be52305f",
+        "traceSha256": "0aba4a875d29e85d26b1149dccc48fec146d51c33e2b818a09a55b55ca0eeb65",
+        "framesPath": "docs/parity/penguin-stage-ride-armor/native/frames.csv",
+        "scenePath": "docs/parity/penguin-stage-ride-armor/native/scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_x1_penguin_fight.py",
+          "scope": "recorded cadence in joined replay",
+          "receipt": "docs/parity/penguin-fight/native/validation.json",
+          "firstFrame": 1,
+          "chainOffset": 2341,
+          "lastFrame": 604
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Penguin Stage.bk2",
+      "movieSha256": "7d33f023a878eec99d46f5118c79130d6e64cf7bed6c31a272645ef7e3a47be0",
+      "inputs": 2744,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "trace",
+      "native": {
+        "kind": "events",
+        "receipt": "docs/native-sound-movie-observations.json",
+        "traceSha256": "490859f9c2b9933f025243b09537c02edcde59b723ea8b2227b3ec682b890c0c",
+        "queueEvents": 184
+      },
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "X Physics Collision Regresion in XSharp.bk2",
+      "movieSha256": "4c4ac7fd9d7ba1c6521a0aa514e1a8f3fea57d5cc7961e41d7eee962eb0a4e40",
+      "inputs": 1149,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-collision-regression/native-metadata.json",
+        "retained": true,
+        "firstFrame": 0,
+        "lastFrame": 1149,
+        "sceneSha256": "1cf145d23c7b29941b51a8006c872d9ea16756266bce2484242700009e9288e9",
+        "traceSha256": "96d04acfcb6ed912a5636bc177803cf9989ab7c2eb17895741cb1351e2302869",
+        "framesPath": "docs/parity/x1-collision-regression/native-frames.csv",
+        "scenePath": "docs/parity/x1-collision-regression/native-scene.bin.gz"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/run_x1_wall_replay.py",
+          "scope": "saved start, motion, cameras and selected actors",
+          "receipt": "docs/parity/x1-collision-regression/README.md",
+          "firstFrame": 0,
+          "lastFrame": 1149
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (cars before Vile).bk2",
+      "movieSha256": "91b17a980a160000248cfdc1636e4e4dc5ae009cf7b638e89679374a72d06ba8",
+      "inputs": 489,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/5.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 489,
+        "sceneSha256": "90c4e91fd20074d07f3623e8aa3f40490013e98f64b589a3f25e866bd8d2335c",
+        "traceSha256": "046c5d39c8ff711fa614dca5e937c2458c0da6fe917368ed0b2d9db66bbd6ec4"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 489,
+          "chainOffset": 5745,
+          "exactMotionCameraHp": 489,
+          "exactController": 489
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (falling floor area).bk2",
+      "movieSha256": "e71bc2eb0ebd03b806513073165821917db922edb67cd4ab278e2f77e97300bf",
+      "inputs": 1108,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/2.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 1108,
+        "sceneSha256": "84d948987f92aae9c5573710fdfee23137adb7b11c0e9fc19c3088301e930242",
+        "traceSha256": "e2eacafc0340b8547150f64de3b0686ccd4e3a2811ecc7727ca11240d3437a02"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 1108,
+          "chainOffset": 3118,
+          "exactMotionCameraHp": 1108,
+          "exactController": 1108
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (Jamminger area).bk2",
+      "movieSha256": "8a93ee0452b40a0efd1f636c039860beb8c0f5445c7a9ad32a231b14e81f237f",
+      "inputs": 349,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/3.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 349,
+        "sceneSha256": "047f3abaa79453c34b47cd2c1e09980d8d99cdc8e368fbe549c49a815028b1f3",
+        "traceSha256": "087813f253687ada51940f33a7cc0b8386327229f57f2dec9a1c14f1975d431d"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 349,
+          "chainOffset": 4226,
+          "exactMotionCameraHp": 349,
+          "exactController": 349
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (TAScar).bk2",
+      "movieSha256": "0561bfaa1e6c987fa71737f56362ba09328dfa2d37ea03701c038ff36bd19a87",
+      "inputs": 1170,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/4.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 1170,
+        "sceneSha256": "d63522f20ffc95d50fb3f56df5a3223a59f6cf039e717976e5969784d2080ea1",
+        "traceSha256": "77ac1d4a7bb6cc143cc51179f6e06b980dae42cc5b37a57aa2fad64aaeed2072"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 1170,
+          "chainOffset": 4575,
+          "exactMotionCameraHp": 1170,
+          "exactController": 1170
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (ultil first Bee Blade).bk2",
+      "movieSha256": "c2f0ed20bdd67b85fe3e4c8a5faee170a1d08396cb8eb467ad4e7a658a362e2b",
+      "inputs": 2415,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/0.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 2415,
+        "sceneSha256": "08388fa9f09a5d6a8bb9003fa6067364fe365c0bb362e44a84296840c2dfd2e8",
+        "traceSha256": "e8be881e2fb6036fe87bf4e29c5b149428586fec4a54a23f65b73e6984c17560"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 234,
+          "lastFrame": 2415,
+          "chainOffset": 0,
+          "exactMotionCameraHp": 2182,
+          "exactController": 2182
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
+      "movieSha256": "b07b5f5e0f75fc2255b466495661c29752b6adc700ddecbe0a209702fe4a1866",
+      "inputs": 703,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/1.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 703,
+        "sceneSha256": "937cf9bce087c8d7fdca41892e83345bc1a027424be81b2ff899ac75fd457642",
+        "traceSha256": "9dd66156e5b5d067e040d6eaa5a5ffbcb2682106e0c612f0f9f72b4ec433a039"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 703,
+          "chainOffset": 2415,
+          "exactMotionCameraHp": 703,
+          "exactController": 703
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "X1 Intro Stage (Vile).bk2",
+      "movieSha256": "33b7f1f19346cd393a9ac55b123b589add7d301b1310fcf2cf74e4e7ad3344e9",
+      "inputs": 3107,
+      "game": "x1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x1-intro/6.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 3107,
+        "sceneSha256": "7c79004ba3a4bf712caa5e0e7aa2aff28da40f618eacae27368aa1e003d4de7f",
+        "traceSha256": "c80db2aaaf586d8795bab883bf4b78fee10059b349c1290601d7b54ccc479dec"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/compare_x1_intro.py",
+          "scope": "transfers0 chain, selected gameplay fields",
+          "receipt": "docs/parity/x1-intro/slot-replay.json",
+          "firstFrame": 1,
+          "lastFrame": 3107,
+          "chainOffset": 6234,
+          "exactMotionCameraHp": 2921,
+          "exactController": 2921
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Basic Movements.bk2",
+      "movieSha256": "5db6993e2e0c3361c770323c405470f2514c47804973482123616cd677120c50",
+      "inputs": 6842,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "player",
+        "receipt": "XSharp.Tests/Fixtures/X2/movie-captures.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "firstFrame": 1,
+        "lastFrame": 6842,
+        "traceSha256": "aa2d0cbf7814692abf894b386eb9fcb20eeb2480ac2c95bb9407fc4d929798ce"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/X2StageOpeningTests.cs",
+          "scope": "READY startup",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Chop Register Floor Travel With CSG.bk2",
+      "movieSha256": "4284ddfa18a9059375a9d37cc7da4d8ea7477bba942af43ee8b3e1f8607c196f",
+      "inputs": 7600,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": false,
+      "coverage": "input",
+      "native": null,
+      "managed": [],
+      "registration": null
+    },
+    {
+      "movie": "Gap Jumps.bk2",
+      "movieSha256": "7a880ef4635d2b15f8af963df6e2915c7d37a09b43160ed37f4e5bec62134e4e",
+      "inputs": 4186,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/gap-scene-source.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 4186,
+        "sceneSha256": "3dfe1aba99c90586329a32c0422c949cd2b7fd7d45f0442892b4042b6f0936a8",
+        "traceSha256": "935c26ec7ef309376cc3b8248d252c7b21e2820447612f280d523a02b4ebad0c"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/audit_movie_motion.py",
+          "scope": "position and stored velocity",
+          "receipt": "docs/parity/gap-camera-request-fix-autonomous-audit.json",
+          "firstFrame": 0,
+          "lastFrame": 4186,
+          "exactMotionInputs": 2184,
+          "firstMotionDifference": 2185
+        },
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_movie_motion.py",
+          "scope": "position and stored velocity",
+          "receipt": "docs/parity/gap-camera-request-fix-cadence-diagnostic-audit.json",
+          "firstFrame": 0,
+          "lastFrame": 4186,
+          "exactMotionInputs": 4186,
+          "firstMotionDifference": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Gator Capsule.bk2",
+      "movieSha256": "12e79d69acafb68953e14cd8464b14ac717d13104cbdc780ca9c59f16f781b15",
+      "inputs": 7395,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/gator-capsule-source.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 7395,
+        "sceneSha256": "4d5015c1bed31f47a9fae047051dad71b52a366b3f47bc40192afb21a4fd9f04",
+        "traceSha256": "6d655b965f82a4a0fdedb24d99a656d23c178c4f7d97542e76be93a90c037ede"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/XSharp.MovieParity/Program.cs",
+          "scope": "aligned gameplay suffix",
+          "receipt": "docs/parity/gator-capsule-baseline.json",
+          "firstFrame": 906,
+          "lastFrame": 7395,
+          "firstMotionDifference": 952
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Moth Stage (begin with burner).bk2",
+      "movieSha256": "3aadf36f5b015d8257c4be272a294f54e96c21a2b81e44931f85be6b67e6b9f2",
+      "inputs": 797,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 797,
+        "sceneSha256": "7fecc7272adeb7ac347582004a70e3391ce82f840a06449328d5cf7dec35f80d"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Moth Stage (begin with neons).bk2",
+      "movieSha256": "1f301e663a913918ddfe9ef16c63393c58f9b21e6d95b278134be9155360e1d4",
+      "inputs": 917,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 917,
+        "sceneSha256": "7c11c018afe607df15fea33a159329247e50087ddaad32d956e8bc913aa37d80"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Moth Stage (capsule).bk2",
+      "movieSha256": "d02e845c6039b13781aacd6c9c914c8359d97af66c780c66d446c7a1d8eda6d0",
+      "inputs": 1468,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 1468,
+        "sceneSha256": "b862850bb4ec7af7a35b8035e26772df281bd4a9c383bfdab65f57af47027791"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Moth Stage (reaching the capsule).bk2",
+      "movieSha256": "5d939c0c7274b4c7812ab7060f68fcf40a1e244db99d5189b8afcd348d3a0c26",
+      "inputs": 967,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 967,
+        "sceneSha256": "a7198bccb680212cc83b7bb89175df72a6f156dacacda74b22eff8c691a48034"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Moth Stage (slope jumps).bk2",
+      "movieSha256": "26482fad63e26442512c13c94f363b89c96d8e4d52c3a543f3abb9971b1d0dcf",
+      "inputs": 568,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 568,
+        "sceneSha256": "37490f70940f29c7f1eff1839dcfe05ad5f9279a593c8cd7f88be2916d26ed24"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Sea Canthller.bk2",
+      "movieSha256": "936dc62da8e1347c2027e780df267169f19b6c1eee2dc83cdf547eb203ac1795",
+      "inputs": 6086,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "scene-csv",
+        "receipt": "docs/parity/cloud-reviews/linux-wram.json",
+        "firstFrame": 0,
+        "lastFrame": 6086,
+        "traceSha256": "1d54bacd9fc537f0137414c8f80d44cb57a4daffece51eef80967eae37a18223"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/SeaCanthllerRouteTests.cs",
+          "scope": "measured steering and exit",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Stag Final Climb.bk2",
+      "movieSha256": "0db655dfbe092b48526e0b69c321a0f26b3408a068b5d96d675d21dda1dbe600",
+      "inputs": 3487,
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "uncorrected",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/stag-final-climb-source.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 3487,
+        "sceneSha256": "e8f550aebd08a3a5bd643986a10c12ec614357d66a3f68bbece85dd25cdf3a90",
+        "traceSha256": "4a064ac42bcf037af03d0cc8962d24e50d3bf0dbd704b8d6f3ffd1efcf88a007"
+      },
+      "managed": [
+        {
+          "kind": "uncorrected",
+          "source": "tools/parity/audit_movie_motion.py",
+          "scope": "position and stored velocity",
+          "receipt": "docs/parity/stag-camera-request-fix-autonomous-audit.json",
+          "firstFrame": 0,
+          "lastFrame": 3487,
+          "exactMotionInputs": 215,
+          "firstMotionDifference": 216
+        },
+        {
+          "kind": "assisted",
+          "source": "tools/parity/audit_movie_motion.py",
+          "scope": "position and stored velocity",
+          "receipt": "docs/parity/stag-camera-request-fix-cadence-diagnostic-audit.json",
+          "firstFrame": 0,
+          "lastFrame": 3487,
+          "exactMotionInputs": 3487,
+          "firstMotionDifference": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Catfish Stage (begin).bk2",
+      "movieSha256": "82f2a504c0f3f5857042bab3b8760d0a5d716940773e90afa0fed1997bfa1871",
+      "inputs": 1354,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 1354,
+        "sceneSha256": "7bdfe0954ef5b120654354f0af9c45d123d761742efce3fe94664966c0d194ab"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Catfish Stage (climbing to body armor).bk2",
+      "movieSha256": "c1bbd12a24a9358a47caf0cc04a63eb63f93cce5d0caebbf18477efaa48f5b9a",
+      "inputs": 1363,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 1363,
+        "sceneSha256": "8cdc4c7d5eb87e242f32628e42290283900e7d37c261e7ba64a7dc842fafbcdb"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Catfish Stage (heart tank).bk2",
+      "movieSha256": "db12b9814498b394ee71602b56e59ced531697e8b23489ef496a8faff85b71de",
+      "inputs": 481,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 481,
+        "sceneSha256": "1287db69ca97760a820b49a9ceaa895ef07670c69d87d690e1398e6c5b8c5d62"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Catfish Stage (neons to heart tank).bk2",
+      "movieSha256": "931bfd02446d98ffe459958b1d9695802ca5b7f9514eec58163419e7ae38be88",
+      "inputs": 701,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 701,
+        "sceneSha256": "19ad540e9f2f1e0bca3e0006d7050a4f4b5a33855bc536281973aa3a42b5f636"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Frost Shield.bk2",
+      "movieSha256": "c27e5e86da25dfaa072368f04ffc2fa726844b8b5b878f1a61a3c78e7611f71c",
+      "inputs": 5515,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 5515,
+        "sceneSha256": "685901fc2dd07054a381fdee2260039c13ee5246defdca05a6296598fa93ac5c"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    },
+    {
+      "movie": "Tornado Fang.bk2",
+      "movieSha256": "3ca0bbe55d844f1bca5c9f328c78258362b48a656b5d0d848ce0784a64ed822f",
+      "inputs": 2035,
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "platform": "SNES",
+      "core": "BSNESv115+",
+      "emuVersion": "Version 2.11",
+      "startsFromSavestate": true,
+      "coverage": "component",
+      "native": {
+        "kind": "low-wram",
+        "receipt": "docs/parity/x23-movies/movies.json",
+        "corroboratedBy": "docs/parity/cloud-reviews/linux-wram.json",
+        "retained": false,
+        "firstFrame": 0,
+        "lastFrame": 2035,
+        "sceneSha256": "2daf55675739638ac12762e83ff28794c4a9173baa2cab07cd8e3faecd4157d4"
+      },
+      "managed": [
+        {
+          "kind": "component",
+          "source": "XSharp.Tests/PairedMovieClockTests.cs",
+          "scope": "paired dispatch clock or bounded prefix",
+          "receipt": null
+        }
+      ],
+      "registration": null
+    }
+  ]
+}

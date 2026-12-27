@@ -1,6 +1,6 @@
 namespace XSharp.Gameplay.X2;
 
-/// <summary>Stationary normal/dash buster contact flash, small dispatcher 09 / subtype 01.</summary>
+/// <summary>Stationary buster or Crystal Hunter contact flash, small dispatcher 09 / subtype 01.</summary>
 public sealed class NativeImpactSpark : NativeWallSlideDust
 {
     public NativeImpactSpark() : base(1) { }

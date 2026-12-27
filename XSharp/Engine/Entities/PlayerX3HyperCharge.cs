@@ -101,6 +101,8 @@ public partial class Player
 
     private void DoHurtAnimationCore(Direction direction, bool knockback, byte? hyperCue)
     {
+        if (knockback && Physics is StrictMegaManXPhysicsProfile)
+            CaptureX1RecoilEntry();
         CancelSaberAction();
         NativeArmFallRemainder = false;
         armorAirDashControl?.Cancel();

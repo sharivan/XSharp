@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
@@ -12,8 +13,15 @@ using XSharp.Serialization;
 namespace XSharp.Enemies.X3;
 
 /// <summary>Directional alarm sensor. The alarm's stage-wide effect is owned by stage logic.</summary>
-public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3WeaponTarget
+public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3WeaponTarget, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        action = ActionCode, submitted, ScanTicks, ScanAngle,
+        animationFrame = OriginalAnimation.Frame, animationRemaining = AnimationTicks,
+        animationFlags = OriginalAnimation.Flags, animationScript = AnimationAddress
+    };
+
     private bool submitted;
     bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !Retiring;

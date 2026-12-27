@@ -43,15 +43,25 @@ public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver, I
         before = player.State;
         beforeOrigin = player.Origin;
         beforeVelocityY = player.Velocity.Y;
-        previousFacingBlocked = player.Direction == Direction.LEFT ? player.BlockedLeft : player.BlockedRight;
+        previousFacingBlocked = FacingBlocked(player);
     }
     public void AfterPlayerMotion(Player player)
     {
-        LastInput = new(before, player.State, beforeVelocityY, player.Velocity.Y, player.RequestedPhysicsOrigin != beforeOrigin,
-            player.Landed, player.WallJumping, player.WallJumpAge, player.LadderMoving, player.PressingJump,
-            !player.InputLocked && (player.Keys.HasFlag(Keys.LEFT) || player.Keys.HasFlag(Keys.RIGHT)), previousFacingBlocked, player.WalkingResumeUpdatesRemaining);
+        LastInput = MotionInput(player, before, beforeOrigin, beforeVelocityY, previousFacingBlocked);
         control.Step(LastInput);
     }
+    internal static bool FacingBlocked(Player player) =>
+        player.Direction == Direction.LEFT ? player.BlockedLeft : player.BlockedRight;
+
+    internal static X2PlayerAnimationInput MotionInput(Player player, PlayerState before, Vector beforeOrigin,
+        FixedSingle beforeVelocityY, bool previousFacingBlocked) =>
+        new(before, player.State, beforeVelocityY, player.Velocity.Y, player.RequestedPhysicsOrigin != beforeOrigin,
+            player.Landed, player.WallJumping, player.WallJumpAge, player.LadderMoving, player.PressingJump,
+            !player.InputLocked && (player.Keys.HasFlag(Keys.LEFT) || player.Keys.HasFlag(Keys.RIGHT)), previousFacingBlocked, player.WalkingResumeUpdatesRemaining)
+        {
+            DashPressed = player.PressedDash
+        };
+
     internal void QueueShot(byte poseIndex)
     {
         LastShotPoses = [.. LastShotPoses, poseIndex];

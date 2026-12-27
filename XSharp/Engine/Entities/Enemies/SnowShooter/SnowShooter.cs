@@ -130,15 +130,24 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         if(Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
         var pool=Engine.UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(Engine,0x1428,64,8).Pool:null;
         if(pool is { HasFree:false } || Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        var direction = emission.Right ? Direction.RIGHT : Direction.LEFT;
         SnowShooterShot shot=Engine.Entities.Create<SnowShooterShot>(new { Origin=emission.Origin,
             Velocity=new Vector(FixedSingle.FromSubpixels(emission.Horizontal),FixedSingle.FromSubpixels(-emission.Upward)),
-            Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer });
+            Direction=direction,Layer });
         if(pool!=null)
         {
             if(!pool.TryAllocate(shot.Index,out var slot))throw new System.InvalidOperationException("Snow Shooter projectile allocation changed.");
             shot.NativeSlot=slot;shot.Origin=slot.ApplyFractions(emission.Origin);
         }
         shot.Spawn();
+        if (!shot.InitializeInCurrentUpdate)
+        {
+            // The emitter already wrote +$11. Spawn resets the direction,
+            // but the projectile has not yet initialized or submitted a pose.
+            shot.CameraEventSlotAddress = shot.NativeSlot.Address;
+            shot.Direction = direction;
+            shot.Visible = false;
+        }
     }
     protected override void DoPhysics() { }
     protected override void OnBroke()

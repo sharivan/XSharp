@@ -19,20 +19,21 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     public virtual BusterProfile Profile => Engine.PlayerBuster;
 
     protected virtual bool UsesClosedX1Contact => false;
+    protected virtual bool UsesClosedContact => UsesClosedX1Contact;
 
-    // At X1 fight contact the projectile and the target share a single
-    // integer X coordinate. Keep the drawn hitbox and widen only the query.
+    // A native projectile and its target can share a single integer X
+    // coordinate. Keep the drawn hitbox and widen only the query.
     protected override Box GetTouchingBox()
     {
         Box box = base.GetTouchingBox();
-        return UsesClosedX1Contact
+        return UsesClosedContact
             ? new Box(box.Origin, box.Mins - new Vector(1, 1), box.Maxs + new Vector(1, 1))
             : box;
     }
 
     protected override bool CheckTouching(Entity entity)
     {
-        if (UsesClosedX1Contact && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
+        if (UsesClosedContact && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
             return TouchesClosedHitbox(enemy);
         return base.CheckTouching(entity);
     }
@@ -44,7 +45,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     private bool TouchesClosedHitbox(Enemy enemy)
     {
         var shot = GetContactBox(enemy);
-        if (enemy is IX1BusterTarget target)
+        if (UsesClosedX1Contact && enemy is IX1BusterTarget target)
             return XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, target.BusterHitbox);
         for (int i = 0; i < enemy.HitboxPartCount; i++)
             if (XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, enemy.GetHitboxPart(i)))
@@ -52,7 +53,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         return false;
     }
 
-    public override bool CanHit(Enemy enemy) => UsesClosedX1Contact
+    public override bool CanHit(Enemy enemy) => UsesClosedContact
         ? Damage > 0 && TouchesClosedHitbox(enemy)
         : base.CanHit(enemy);
 
@@ -70,7 +71,9 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     private byte? x2LaunchPose;
     private XSharp.Engine.Parity.SnesObjectSlot x2Slot;
-    protected byte? X2LaunchPose => x2LaunchPose;
+    /// <summary>Gun selector retained at the X2 firing request, before player movement.</summary>
+    public byte? X2LaunchPose => x2LaunchPose;
+    protected ushort X2ShotAddress => x2Slot.Address;
 
     internal void SpawnBasicShot()
     {

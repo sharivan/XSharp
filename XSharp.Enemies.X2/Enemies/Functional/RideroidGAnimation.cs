@@ -44,6 +44,16 @@ internal sealed class RideroidGAnimation : X2AnimationCursor
             new(8, 0, 26), new(8, 0, 25), new(12, 0, 24), new(1, 0x1, 0),
             new(48, 0x80, 0)
         ], 4),
+        // The $1E fragments point to identical $86 assemblies, images 47..55.
+        [20] = new(0xD351, [new(16, 0x80, 47)], 0),
+        [21] = new(0xD356, [new(16, 0x80, 48)], 0),
+        [22] = new(0xD35B, [new(16, 0x80, 49)], 0),
+        [23] = new(0xD360, [new(16, 0x80, 50)], 0),
+        [24] = new(0xD365, [new(16, 0x80, 51)], 0),
+        [25] = new(0xD36A, [new(16, 0x80, 52)], 0),
+        [26] = new(0xD36F, [new(16, 0x80, 53)], 0),
+        [27] = new(0xD374, [new(16, 0x80, 54)], 0),
+        [28] = new(0xD379, [new(16, 0x80, 55)], 0),
         [29] = new(0xD37E, [new(16, 0x80, 56)], 0),
         [30] = new(0xD383,
         [

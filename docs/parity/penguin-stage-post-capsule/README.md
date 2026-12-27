@@ -42,6 +42,40 @@ engine's camera re-entry separately, including the placed Ride Armor.
 It exercises offscreen retirement and the final Kill/removal path twice
 per placement, without simulating vehicle overheating.
 
+## Reuse of enemy and player-shot records
+
+The camera scanner on USA Rev 1 calls $82:82AC at $80:DD50. The enemy
+allocator at $82:8321 looks for a free routine word. The scanner writes
+the integer position at +05 and +08. The fractions at +04 and +07 survive
+both initialization at $82:827D and release at $82:8398. The initial camera
+scan needs the same vacant records as a partial movie import. A live owner
+keeps its own record. No later clip boundary reloads the pool.
+
+At the start of the capsule recording, vacant $0EE8 already has fractions
+$7C and $BD. The stationary Flammingle at post-capsule 182 and Jamminger
+at 309 both inherit them. At 323 the latter aims from integer (3713,728)
+at (3643,719). At $84:A081 the first angular threshold compares 70 to
+8 times 9. Starting with zero fractions drops the origin to Y 727, so
+the comparison becomes 70 against 8 times 8. The intended velocity of
+(-744,-186) in screen subpixels changes to (-768,0). The second aim at
+324 also supplies different slowdown components. After the lethal update
+at 326 the native position still holds fractions $8F and $00.
+
+The next Jamminger inherits those bytes at 368. At 383 its X is
+3872 + 209/256. The integer left edge of its $86:D0C2 box and the right
+edge of the semi-charge's $86:BE25 box both equal 3862. The inclusive
+comparison at $84:9C0E therefore hits. The enemy clears on that update
+and the shot remains active. The RNG is 7732, then 23182 at 384. A
+one-update delay produces 2582 at 383 and reconverges at 384.
+
+The separate $82:833E weapon bank starts with $C0 in $1228 +04 and
+horizontal speed 1536. The capsule's first full-charge muzzle at 85
+retains both values. At post-capsule 26 the pellet starts at 2709.75,
+then moves by 4.25 to 2714. The assisted audit checks these shot samples,
+all 267 occupied records across six pursuits including controller and
+animation clocks, the lethal boundary and the next Flammingle at 389.
+The independent audit checks muzzle samples before its first logic hold.
+
 ## Upper camera lock and neutral vehicle
 
 At 447 the camera follows to Y 747. WRAM $1E5A then progresses through

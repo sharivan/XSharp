@@ -29,6 +29,15 @@ public class Camera : Entity
     private int? followLeft;
     private int followRight;
     private int previousFocusX;
+    private int? previousFocusY;
+    private Vector previousX1Impact;
+    private (FixedSingle Previous, FixedSingle Requested)? x1RegionBottom;
+
+    // Preserve both limits while X1 moves the effective edge toward a request.
+    internal (FixedSingle? RequestedTop, FixedSingle? RequestedBottom, FixedSingle? Top, FixedSingle? Bottom,
+        int? Left, int? Right, Vector Distance, FixedSingle Pulse) FollowSnapshot =>
+        (requestedTop, requestedBottom, followTop, followBottom, followLeft, followLeft.HasValue ? followRight : null,
+            moveDistance, previousVerticalPulse);
 
     public bool NoConstraints
     {
@@ -424,6 +433,14 @@ public class Camera : Entity
     private bool DoMoving()
     {
         PreviousScroll = LeftTop;
+        if (Engine.CurrentGame == Content.OriginalGame.X1)
+        {
+            // $80:DE42/DE46 save the preceding foreground scroll. Impact
+            // clocks have already advanced. The ride supplies its prior
+            // offset separately for the follow calculation below.
+            PreviousScroll += previousX1Impact + new Vector(0, previousVerticalPulse);
+            previousX1Impact = Engine.HeadImpactShakeOffset;
+        }
         if (FocusOn != null)
             MoveToFocus();
         previousVerticalPulse = 0;
@@ -479,11 +496,37 @@ public class Camera : Entity
         player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
         !NoConstraints && !Engine.NoCameraConstraints && Engine.CameraFocusScreenBounds == null;
 
-    internal void RestoreX1HorizontalFollow(int? left, int right, int focusX)
+    internal void RestoreX1Follow(int? left, int right, int focusX, Vector? previousScroll,
+        (int Top, int Bottom, int? FocusY)? vertical)
     {
         followLeft = left;
         followRight = right;
         previousFocusX = focusX;
+        previousFocusY = vertical?.FocusY;
+        x1RegionBottom = null;
+        previousVerticalPulse = 0;
+        previousX1Impact = Engine.HeadImpactShakeOffset;
+        if (previousScroll is Vector saved)
+            PreviousScroll = saved;
+        if (vertical is { } limits)
+        {
+            requestedTop = Engine.CameraConstraintsBox.Top;
+            requestedBottom = Engine.CameraConstraintsBox.Bottom;
+            followTop = limits.Top;
+            followBottom = limits.Bottom + Height;
+        }
+    }
+
+    // Rev 1 $80:D274 scrolls before $80:D294 dispatches type-2 regions.
+    // Contacts can run earlier in the engine. Keep the request in force
+    // before the first such write, including overlapping regions.
+    internal void RecordX1RegionBottom(FixedSingle previous, FixedSingle requested)
+    {
+        if (previous == requested)
+            return;
+        if (x1RegionBottom is { } prior && prior.Requested == previous)
+            previous = prior.Previous;
+        x1RegionBottom = (previous, requested);
     }
 
     private void FollowX1HorizontalBounds(Player player)
@@ -542,12 +585,15 @@ public class Camera : Entity
     protected override void OnPostThink()
     {
         base.OnPostThink();
+        var regionBottom = x1RegionBottom;
+        x1RegionBottom = null;
 
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
             || NoConstraints || Engine.NoCameraConstraints || FocusBounds != null)
         {
             followLeft = null;
             requestedTop = followTop = requestedBottom = followBottom = null;
+            previousFocusY = null;
             DoMoving();
             if (FocusOn is Player target && UsesX2HorizontalClip(target))
                 ClipPlayerIntegerX(target, Engine.MinCameraPos.X.Floor(), Engine.MaxCameraPos.X.Floor() - 256);
@@ -565,12 +611,17 @@ public class Camera : Entity
         if (followTop == null || topChanged && followTop > Top)
             followTop = top;
         requestedTop = top;
-        var bottom = Engine.MaxCameraPos.Y;
+        var request = Engine.MaxCameraPos.Y;
+        bool followX1 = UsesX1HorizontalFollow(player);
+        var bottom = followX1 && Height == 224 && regionBottom is { } region && region.Requested == request
+            ? region.Previous : request;
+        bool opening = followX1 && Height == 224 && followBottom is { } oldBottom &&
+            oldBottom < bottom && Top + Height <= oldBottom;
         bool tightening = requestedBottom is { } previous && bottom < previous && bottom < Top + Height;
-        if (requestedBottom == null || bottom > requestedBottom.Value || Top + Height <= bottom)
+        if (!opening && (requestedBottom == null || bottom > requestedBottom.Value || Top + Height <= bottom))
             followBottom = bottom;
-        requestedBottom = bottom;
-        if (UsesX1HorizontalFollow(player))
+        requestedBottom = request;
+        if (followX1)
             FollowX1HorizontalBounds(player);
         else
         {
@@ -583,8 +634,20 @@ public class Camera : Entity
             followTop = top > Top ? FixedSingle.Min(top, Top + 2)
                 : followTop > top && focusTop < Top - 2 ? FixedSingle.Max(top, Top - 2) : top;
         }
-        if (!tightening)
+        int playerY = player.Origin.Y.Floor();
+        if (opening)
+        {
+            // Rev 1 $80:E28D runs after the pulse. Carry into ADC narrows
+            // immediate release to offsets -2..0 around the lower band.
+            int visibleY = Top.Floor() + Engine.HeadImpactShakeOffset.Y.Floor();
+            int descent = System.Math.Max(0, playerY - (previousFocusY ?? playerY));
+            followBottom = playerY - visibleY - 128 is >= -2 and <= 0
+                ? bottom
+                : FixedSingle.Min(bottom, visibleY + Height + 2 + descent);
+        }
+        else if (!tightening)
             followBottom = FixedSingle.Max(bottom, Top + Height - 2);
+        previousFocusY = playerY;
     }
 
     protected override void OnStartTouch(Entity entity)

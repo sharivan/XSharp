@@ -1,0 +1,560 @@
+"""Check diagnostic MovieSceneTrace output against BK2 inputs and pinned low WRAM offline."""
+import argparse
+from collections import Counter
+from contextlib import nullcontext
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path
+import zipfile
+import zlib
+
+from movie_identity import inspect_movie
+import movie_scene_globals
+from verified_movies import ROOT, require, unique_fields
+
+
+SIZE = 8192
+# DemoStart values printed after the managed BK2 decoder validates the archive.
+MOVIE_STARTS = ('PowerOn', 'CoreState', 'SaveRam', 'InputsOnly', 'XSharpSnapshot')
+BUTTONS = dict(zip(('Left', 'Up', 'Right', 'Down', 'Y', 'B', 'A', 'X', 'L', 'R', 'Start', 'Select'),
+                   (1 << bit for bit in range(12))))
+DEFAULT_KEY = 'LogKey:#Reset|Power|#P1 Up|P1 Down|P1 Left|P1 Right|P1 Select|P1 Start|P1 Y|P1 B|P1 X|P1 A|P1 L|P1 R|'
+# Reviewed controller families only. Substates and actor-specific transitions are separate domains.
+FAMILIES = {0: ('STAND',), 2: ('PRE_WALK',), 4: ('WALK',), 6: ('JUMP', 'GOING_UP'), 8: ('FALL',)}
+X23 = {**FAMILIES, 0x10: ('WALL_JUMP',), 0x12: ('WALL_SLIDE',),
+       0x14: ('PRE_DASH', 'DASH'), 0x20: ('POST_DASH',)}
+# The X1 wall and dash records share these states. Only the reviewed
+# climbing and moving ladder actions are projected from X1.
+X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
+      0x26: ('TOP_LADDER_CLIMB',), 0x2A: ('LADDER',)}
+# X2-specific landing, ladder and teleport families are also used by the
+# CSV-only reader. See physics-ladders.md, physics-top-ladder-descent.md
+# and LevelAnimationSmoke.RunX2Opening.
+X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
+      0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
+FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
+          'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
+ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
+
+
+def document(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_fields)
+
+
+def controls(path, identity):
+    """Decode by name as in Bk2MovieFile.ReadInput. Compare the keys, not just the length."""
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == identity['movieSha256'], 'BK2 changed during inspection')
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        lines = [s.strip() for s in archive.read('Input Log.txt').decode('utf-8-sig').splitlines() if s.strip()]
+    require(lines and lines[0] == '[Input]' and lines[-1] == '[/Input]', 'Bad BK2 timeline')
+    key = lines[1] if lines[1].startswith('LogKey:') else DEFAULT_KEY
+    schema = [[name.strip() for name in group.split('|') if name.strip()]
+              for group in key[7:].split('#') if group]
+    names = [name for group in schema for name in group]
+    values = {'P1 ' + name: bit for name, bit in BUTTONS.items()}
+    require(len(set(names)) == len(names) and any(name in values for name in names) and
+            all(name in values or name in ('Reset', 'Power') or name.startswith('P2 ') for name in names),
+            'Unsupported BK2 schema')
+    result = [None]
+    for line in lines[2 if lines[1].startswith('LogKey:') else 1:-1]:
+        fields = line.split('|')
+        require(len(fields) == len(schema) + 2 and not fields[0] and not fields[-1], 'Bad BK2 groups')
+        keys = 0
+        for buttons, chars in zip(schema, fields[1:-1]):
+            require(len(buttons) == len(chars), 'Bad BK2 input width')
+            for name, value in zip(buttons, chars):
+                if value not in '. ':
+                    require(name in values, 'Unsupported pressed control')
+                    keys |= values[name]
+        result.append(keys)
+    require(len(result) == identity['inputs'] + 1, 'BK2 input count mismatch')
+    return result
+
+
+def reference(identity, entry, captures, root):
+    """Resolve a complete raw capture by movie hash. Never substitute another movie with a similar name."""
+    native = (entry or {}).get('native') or {}
+    key, inputs = identity['movieSha256'], identity['inputs']
+    pinned = native.get('sceneSha256')
+    if entry:
+        require(all(identity[k] == entry[k] for k in ('movieSha256', 'inputs', 'game', 'romSha1', 'core')),
+                'Inventory and BK2 disagree')
+    if pinned:
+        require(native['kind'] == 'low-wram' and native['firstFrame'] == 0 and native['lastFrame'] == inputs,
+                'Expected a full low WRAM receipt')
+    if native.get('scenePath'):
+        path = root / native['scenePath']
+        if path.is_file():
+            require(pinned, 'Missing retained WRAM digest')
+            return path, pinned
+    stem = Path(identity['movie']).stem
+    for folder in captures:
+        for directory in (folder / key, folder / stem, folder / identity['game'].upper() / stem, folder):
+            meta = directory / 'metadata.json'
+            digest = pinned
+            if meta.is_file():
+                data = document(meta)
+                if data.get('movie_sha256', '').lower() != key:
+                    if directory == folder:  # A single capture root can belong to another movie.
+                        continue
+                    raise ValueError('Wrong movie in capture metadata')
+                memory = data.get('scene_memory', {})
+                require(data['rom_sha1'].upper() == identity['romSha1'] and
+                        data.get('core', data.get('header', {}).get('Core')) == identity['core'] and
+                        data.get('input_frames', data.get('frames')) == inputs and
+                        data.get('first_captured_frame', 0) == 0 and
+                        memory.get('bytes_per_frame', data.get('scene_bytes_per_frame')) == SIZE and
+                        memory.get('first_frame', 0) == memory.get('first_address', 0) == 0 and
+                        memory.get('frame_count', inputs + 1) == inputs + 1 and memory.get('domain', 'WRAM') == 'WRAM',
+                        'Inconsistent native capture metadata')
+                digest = memory.get('sha256', data.get('scene_sha256', '')).lower()
+                require(digest and (not pinned or pinned == digest), 'Capture conflicts with pinned digest')
+            elif (directory == folder and directory.name not in (key, stem)) or not pinned:
+                continue
+            for name in ('scene.bin', 'scene.bin.gz', 'scene-memory.bin', 'scene-memory.bin.gz'):
+                path = directory / name
+                if path.is_file():
+                    return path, digest
+    return None, None
+
+
+def open_binary(path):
+    return gzip.open(path, 'rb') if path.suffix.lower() == '.gz' else path.open('rb')
+
+
+# Player.cs builds these atlas rows. Each entry holds the exclusive frame
+# limit, atlas cell and X2 sprite-00 image ($2F:A464/A46C/A477/A482).
+# Require both the sequence and its actual cell to identify the reviewed sheet.
+LADDER_ROWS = {
+    'PreLadderClimbing': ((8, 89, 67),),
+    'LadderMoving': ((8, 90, 71), (11, 91, 70), (14, 92, 69), (22, 93, 68), (25, 94, 69), (28, 95, 70)),
+    'TopLadderClimbing': ((4, 97, 72), (8, 98, 73)),
+    'TopLadderDescending': ((4, 99, 73), (8, 100, 72)),
+}
+
+
+def ladder_pose(animation, player):
+    sequence = animation['sequence']
+    frame = animation.get('frame')
+    if type(frame) is not int or frame < 0 or type(animation.get('cell')) is not int:
+        return None, None
+    for end, cell, image in LADDER_ROWS[sequence]:
+        if frame >= end:
+            continue
+        if animation.get('cell') != cell:
+            return None, None
+        # The mount stops the atlas and runs a separate counter. The
+        # controller also distinguishes the last top cell from its marker.
+        ticks = player.get('ladderTicks')
+        if sequence == 'PreLadderClimbing' or (ticks is not None and sequence != 'LadderMoving'):
+            return image, ticks
+        # Older rows omit the phase. A completed climb still reports an
+        # animating atlas at frame 7, while descent stops on that frame.
+        if frame == 7 and 'ladderTicks' not in player and (
+                sequence == 'TopLadderClimbing' or sequence == 'TopLadderDescending' and not animation.get('animating')):
+            return image, None
+        return image, animation.get('timer')
+    return None, None
+
+
+def managed_pose(actor, game):
+    """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
+    x = actor['state']['player']
+    clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
+    if x.get('armorImage') is not None:
+        arm = x.get('arm', {})
+        return x['armorImage'], arm.get('remaining') if arm.get('active') else None
+    if x.get('dashImage') is not None:
+        return x['dashImage'], clocks.get('dashTicks')
+    if game == 'x1':
+        for name in ('recoil', 'preWalkFiring'):
+            pose = clocks.get(name)
+            if pose is not None:
+                require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
+                        type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255, 'Invalid X1 transition pose')
+                return pose['image'], pose['ticks']
+    for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
+        if x.get(name):
+            return x[name]['image'], x[name].get('ticks')
+    animation = actor.get('animation') or {}
+    sequence = animation.get('sequence')
+    # X1 $AF:A329 and $AF:A313 use the same atlas rows and durations.
+    if game == 'x2' and sequence in LADDER_ROWS or (
+            game == 'x1' and 'ladderTicks' in clocks and sequence in ('LadderMoving', 'TopLadderClimbing')):
+        return ladder_pose(animation, clocks)
+    walk = (0, 1, 3, 6, 9, 12, 14, 16, 19, 22)
+    if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
+        return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
+    if sequence == 'PreWalking':
+        return 0x51, clocks.get('preWalkTicks')
+    # X2 $2F:A4D1..A4F2 and X3 $3F:CEBD use twelve idle cells.
+    # The final X2 loop marker follows the twelfth entry at $2F:A4F5.
+    if sequence == 'Stand' and game in ('x2', 'x3'):
+        ends = (80, 84, 92, 96, 144, 148, 152, 156, 160, 164, 168, 172)
+        t = animation.get('frame')
+        if type(t) is not int or t < 0:
+            return None, None
+        for i, end in enumerate(ends):
+            if t < end:
+                image = (0, 1, 2, 1)[i % 4]
+                if game == 'x3':
+                    return image, end - t
+                # Older X2 reports identify only the first five cells by
+                # frame alone. Require the actual atlas ID for later blinks.
+                cell = animation.get('cell')
+                if (i >= 5 or 'cell' in animation) and (type(cell) is not int or cell != 8 + i):
+                    return None, None
+                ticks = animation.get('timer')
+                return image, ticks if type(ticks) is int else None
+    return None, None
+
+
+def raw_position(data, address):
+    return [int.from_bytes(data[address+k:address+k+3], 'little') << 8 for k in (4, 7)]
+
+
+X1_TIMERS = {'actionTimer': 0x4E, 'walkingResume': 0x4F, 'dashTimer': 0x52, 'slideTimer': 0x77}
+
+
+def x1_timer_fields(slot, controller):
+    """Compare the managed controller clocks directly with their saved bytes."""
+    timers = (controller.get('x1') or {}).get('timers')
+    if timers is None:
+        return {}
+    require(isinstance(timers, dict), 'Invalid X1 movement timers')
+    observed = {}
+    for name, offset in X1_TIMERS.items():
+        value = timers.get(name)
+        if value is None:
+            continue
+        require(type(value) is int and 0 <= value <= 255, f'Invalid X1 movement timer {name}')
+        observed['x1' + name[0].upper() + name[1:]] = (slot[offset], value)
+    return observed
+
+
+def x1_controller_fields(state, substate, controller, dispatch=None, saved=None):
+    """X1 $84:9F85 saves the current action while the tank suspends the six pools."""
+    family = X1.get(state)
+    hold = (controller.get('x1') or {}).get('heartHold')
+    require(hold is None or type(hold) is bool, 'Invalid heart tank hold')
+    # $81:EAD3 and $81:EB62. $18 alone also occurs outside pickups.
+    # An older trace without the independent engine flag cannot identify this hold.
+    suspended = state == 0x18 and substate == 2 and dispatch == bytes([1]) * 6
+    if suspended and hold is not None:
+        family = ('HEART_HOLD',)
+    observed = controller_fields(family, controller, hold)
+    # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
+    if suspended and saved in X1:
+        observed['x1SavedControllerFamily'] = (X1[saved], controller.get('controllerName'))
+    return observed
+
+
+def x2_controller_fields(state, substate, controller):
+    family = X2.get(state)
+    if state == 0x22 and substate in (0, 2, 4):
+        family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
+    return controller_fields(family, controller)
+
+
+def controller_fields(family, controller, hold=False):
+    """Compare the active dispatcher and the retained Player.State separately."""
+    if not family:
+        return {}
+    # Player.WallJumpAge is zero outside a live kick. On updates one and
+    # two the controller is already running while SetState(WALL_JUMP) waits
+    # for update three. On the exit request GOING_UP already applies.
+    age = controller.get('wallJumpAge', 0)
+    require(type(age) is int and age >= 0, 'Invalid wall jump age')
+    raw = controller.get('controllerName')
+    active = 'HEART_HOLD' if hold else 'WALL_JUMP' if age in (1, 2) else raw
+    return {'controllerFamily': (family, active), 'rawStateFamily': (family, raw)}
+
+
+def measurements(game, data, row):
+    """Use signed 16.16, positive Y down. Compare a captured controller speed even during an encounter hold."""
+    def word(a, signed=False):
+        return int.from_bytes(data[a:a+2], 'little', signed=signed)
+
+    first = game == 'x1'
+    slot, view = (0xBA8, 0x1E4D) if first else (0x9D8, 0x1E5D)
+    camera, player, other = row['camera'], row['player'], row['other']
+    observed = {}
+    if camera:
+        # X1 Rev 1 $80:E184 mutates $1E50 after follow and clamping. Preserve
+        # the old tracking measurement for legacy exports without this field.
+        scroll = camera.get('foreground', camera['position']) if first else camera['position']
+        observed['camera'] = ([word(view) << 16, word(view + 3) << 16], scroll)
+        if not first:
+            # X2SceneMemory and X3CameraBoundsController store top-left limits in WRAM.
+            for field, addresses in [('bounds', (0x1E66, 0x1E68, 0x1E6A, 0x1E6C)),
+                                     ('requestedBounds', (0x1E6E, 0x1E70, 0x1E78, 0x1E7E))]:
+                left, right, top, bottom = (word(a) for a in addresses)
+                if left <= right and top <= bottom:
+                    observed[field] = ([left << 16, top << 16, (right + 256) << 16, (bottom + 224) << 16],
+                                       camera.get(field))
+    observed['rng'] = (word(slot-2), other['rng'])
+    observed.update(movie_scene_globals.measurements(game, data, row))
+    observed['stage'] = (data[{'x1': 0x1F7A, 'x2': 0x1FAD, 'x3': 0x1FAE}[game]], other['level']['stage'])
+    observed['checkpoint'] = (data[{'x1': 0x1F81, 'x2': 0x1FB4, 'x3': 0x1FB5}[game]],
+                              other['level'].get('checkpoint'))
+    if data[slot+1] == 2 and player and player['state']['alive']:
+        x = player['state']['player']
+        observed['position'] = (raw_position(data, slot), player['position'])
+        observed['velocity'] = ([word(slot+26, True) << 8, -word(slot+28, True) << 8],
+                                x.get('controllerVelocity'))
+        observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
+        if first:
+            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A]))
+            observed.update(x1_timer_fields(data[slot:slot+0x80], x))
+        elif game == 'x2':
+            observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
+        else:
+            family = X23.get(data[slot+2])
+            if family:
+                observed['controllerFamily'] = (family, x.get('controllerName'))
+        image, timer = managed_pose(player, game)
+        observed['image'] = (data[slot+0x17] & 127, image)
+        observed['imageTimer'] = (data[slot+0x13], timer)
+    return observed
+
+
+def score(metrics, frame, observed):
+    for key, record in metrics.items():
+        if key == 'motionCameraHealthRng':
+            parts = [observed.get(k, (None, None)) for k in FIELDS[:5]]
+            expected, actual = map(list, zip(*parts))
+            if None in actual:
+                actual = None
+        else:
+            expected, actual = observed.get(key, (None, None))
+        if actual is None:
+            record['unavailable'] += 1
+            record.setdefault('firstUnavailable', frame)
+        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily', 'x1SavedControllerFamily')
+              else type(actual) is type(expected) and actual == expected):
+            record['equal'] += 1
+        else:
+            record['different'] += 1
+            record.setdefault('firstDifference', dict(frame=frame, native=expected, managed=actual))
+
+
+def inventory(actors, data, game, observations):
+    # Census only. A link to the same address never proves a slot's identity or its state.
+    require(isinstance(actors, dict), 'Expected managed entities by identity')
+    links = {}
+    for key, actor in actors.items():
+        require(key and isinstance(actor, dict) and actor.get('type') and vector(actor.get('position'))
+                and type(actor.get('slot')) is int and 'visible' in actor and
+                (actor['visible'] is None or type(actor['visible']) is bool) and
+                type(actor.get('state', {}).get('spawning')) is bool and type(actor['state'].get('alive')) is bool,
+                'Invalid managed actor')
+        observations['actors'] += 1
+        observations['logical'] += int(actor['visible'] is None)
+        observations['hiddenSprites'] += int(actor['visible'] is False)
+        observations['pending'] += int(actor['state']['spawning'])
+        if data and actor['slot'] and (actor['state']['alive'] or actor['state']['spawning']):
+            links.setdefault(actor['slot'], []).append(actor)
+    if not data:
+        return
+    start, end = {'x1': (0xE68, 0x1228), 'x2': (0xD18, 0x10D8), 'x3': (0xD58, 0x10D8)}[game]
+    for address in range(start, end, 64):
+        candidates = links.get(address, [])
+        if data[address]:
+            observations['occupiedEnemySlots'] += 1
+            if len(candidates) != 1:
+                observations['noUniqueManagedLink'] += 1
+            elif candidates[0]['position'] == raw_position(data, address):
+                observations['linkedPositionsEqual'] += 1
+            else:
+                observations['linkedPositionsDifferent'] += 1
+        elif candidates:
+            observations['linksToEmptySlots'] += 1
+
+
+def reject_fraction(value):
+    raise ValueError('The trace requires exact integer values')
+
+
+def vector(value, count=2):
+    return isinstance(value, list) and len(value) == count and all(type(n) is int for n in value)
+
+
+def check_domains(row, frame):
+    require(isinstance(row, dict) and {'player', 'camera', 'entities', 'other'} <= row.keys(),
+            f'Missing managed state at frame {frame}')
+    other = row['other']
+    require(isinstance(other, dict) and type(other.get('rng')) is int and
+            type(other.get('timing', {}).get('engineFrame')) is int and
+            type(other.get('level', {}).get('stage')) is int and isinstance(other.get('triggers'), dict),
+            f'Invalid managed globals at frame {frame}')
+    player = row['player']
+    if player is not None:
+        require(isinstance(player, dict) and vector(player.get('position')) and vector(player.get('velocity'))
+                and type(player.get('health')) is int and type(player.get('state', {}).get('alive')) is bool and
+                isinstance(player['state'].get('player'), dict) and 'animation' in player,
+                f'Invalid managed player at frame {frame}')
+        speed = player['state']['player'].get('controllerVelocity')
+        require(speed is None or vector(speed), f'Invalid controller speed at frame {frame}')
+    movie_scene_globals.validate(other, player, frame)
+    camera = row['camera']
+    if camera is not None:
+        require(isinstance(camera, dict) and vector(camera.get('position')) and
+                ('foreground' not in camera or vector(camera['foreground'])) and
+                all(camera.get(k) is None or vector(camera[k], 4) for k in ('bounds', 'requestedBounds')),
+                f'Invalid managed camera at frame {frame}')
+
+
+def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_observer=None):
+    """Pass each checked (frame, row) to an optional offline reader.
+
+    actor_observer receives one diagnostic record per occupied or linked slot.
+    Discard any reader results if this function raises. Length and digest
+    validation necessarily complete after the final observation.
+    """
+    identity = inspect_movie(movie)
+    inputs = controls(movie, identity)
+    source, pin = reference(identity, entry, captures, root)
+    if source:
+        from movie_scene_actors import ActorComparison
+        actor_comparison = ActorComparison(identity['game'], actor_observer)
+    metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
+    if identity['game'] in ('x1', 'x2'):
+        metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    if identity['game'] == 'x1':
+        metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
+        for name in X1_TIMERS:
+            metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
+    animation = None
+    observations = Counter()
+    digest = hashlib.sha256()
+    engine_digest = hashlib.sha256()
+    missing = set()
+    with open_binary(trace) as stream, (open_binary(source) if source else nullcontext()) as native:
+        for frame, keys in enumerate(inputs):
+            line = stream.readline()
+            require(line, f'Missing managed frame {frame}')
+            engine_digest.update(line)
+            row = json.loads(line, object_pairs_hook=unique_fields,
+                             parse_float=reject_fraction, parse_constant=reject_fraction)
+            check_domains(row, frame)
+            require(type(row['frame']) is int and row['frame'] == frame and
+                    type(row['inputs']) is int and row['inputs'] == len(inputs)-1 and
+                    type(row['input']) is type(keys) and row['input'] == keys and
+                    row['movieSha256'] == identity['movieSha256'] and row['core'] == identity['core'] and
+                    row['other']['level']['game'] == identity['game'].upper(),
+                    f'Incorrect movie, cursor or input at frame {frame}')
+            require(row['complete'] is False and row['assisted'] is False and
+                    isinstance(row['unmapped'], list) and row['unmapped'] and
+                    all(isinstance(k, str) and k.strip() for k in row['unmapped']),
+                    f'Invalid diagnostic coverage at frame {frame}')
+            missing.update(row['unmapped'])
+            data = native.read(SIZE) if native else None
+            if native:
+                require(len(data) == SIZE, f'Native length mismatch at frame {frame}')
+                digest.update(data)
+                score(metrics, frame, measurements(identity['game'], data, row))
+            inventory(row['entities'], data, identity['game'], observations)
+            if frame == 0 and identity['game'] == 'x2':
+                import movie_x2_animation
+                animation = movie_x2_animation.begin(root, identity, row['entities'])
+            if animation is not None:
+                animation.observe(frame, row['entities'], data, score, row['player'])
+            if native:
+                actor_comparison.observe(frame, row['entities'], data)
+            if observer is not None:
+                observer(frame, row)
+        require(not stream.readline(), 'Unexpected managed frames after movie end')
+        if native:
+            require(not native.read(1), 'Excess native length')
+            require(digest.hexdigest() == pin, 'Wrong native scene digest')
+    result = dict(**identity, wholeSceneParity=False, unmapped=sorted(missing),
+                  status='compared' if source else 'managed-only', observedStates=len(inputs),
+                  comparedStates=len(inputs) if source else 0, observations=dict(observations),
+                  traceSha256=engine_digest.hexdigest())
+    if animation is not None:
+        result['x2PlayerAnimation'] = animation.report()
+    if source:
+        result.update(sceneSha256=pin, metrics=metrics, actorComparison=actor_comparison.report())
+    else:
+        kind = ((entry or {}).get('native') or {}).get('kind', 'none')
+        result['reason'] = f'No usable complete low WRAM file (inventory kind {kind})'
+    return result
+
+
+def batch(movies, traces, entries, captures, root=ROOT, *, single=None):
+    results = []
+    for path in movies:
+        result = dict(movie=path.name, observedStates=0, comparedStates=0, wholeSceneParity=False)
+        try:
+            source = inspect_movie(path)
+            result.update(source)
+            key = source['movieSha256']
+            paths = [single] if single else [traces / (label + ext) for label in (path.stem, key)
+                                             for ext in ('.jsonl', '.jsonl.gz')]
+            candidates = [p for p in paths if p.is_file()]
+            failure = traces / (path.stem + '.failure.json')
+            require(len(candidates) + int(failure.is_file()) <= 1, 'Conflicting trace and failure artifacts')
+            if candidates:
+                result = compare(path, candidates[0], entries.get(key), captures, root)
+            elif failure.is_file():
+                error = document(failure)
+                require(error.get('movieSha256', key) == key and
+                        type(error['exitCode']) is int and error['exitCode'] != 0 and
+                        isinstance(error['reason'], str) and error['reason'].strip(), 'Invalid replay failure')
+                if 'movieStart' in error:
+                    start = error['movieStart']
+                    require(error.get('movieSha256') == key and start in MOVIE_STARTS,
+                            'Invalid movie start in replay failure')
+                    if start != 'CoreState':
+                        require(not source['startsFromSavestate'] and error.get('stage') is None and
+                                error.get('checkpoint') is None, 'Movie start conflicts with stage or savestate')
+                    result['movieStart'] = start
+                result.update(status='failed', reason=error['reason'], exitCode=error['exitCode'], stage=error.get('stage'))
+            else:
+                result.update(status='missing', reason='No managed trace or failure record')
+        except ERRORS as error:
+            result.update(status='invalid', reason=str(error))
+        results.append(result)
+    return dict(schema='xsharp-movie-scene-diagnostic-v1', wholeSceneParity=False, movieCount=len(results),
+                scope='Complete input timeline where available. Selected player, camera and RNG fields only. '
+                      'Partial actor diagnostics compare selected fields on unique slot and selector links. '
+                      'Neither these links nor the older census prove complete identity or state.',
+                byStatus=dict(Counter(r['status'] for r in results)),
+                statesIncludingStarts=sum(r['inputs']+1 for r in results if 'inputs' in r),
+                unknownInputCounts=sum('inputs' not in r for r in results),
+                observedStates=sum(r['observedStates'] for r in results),
+                comparedStates=sum(r['comparedStates'] for r in results), movies=results)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    movies = parser.add_mutually_exclusive_group(required=True)
+    movies.add_argument('--movie', type=Path)
+    movies.add_argument('--movies', type=Path)
+    parser.add_argument('--trace', type=Path)
+    parser.add_argument('--traces', type=Path)
+    parser.add_argument('--captures', type=Path, action='append', default=[])
+    parser.add_argument('--inventory', type=Path, default=ROOT / 'docs/parity/movie-coverage.json')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if bool(args.movie) != bool(args.trace) or bool(args.movies) != bool(args.traces):
+        parser.error('Use --movie with --trace or --movies with --traces')
+    cases = [args.movie] if args.movie else sorted(p for p in args.movies.iterdir()
+                                                  if p.is_file() and p.suffix.lower() == '.bk2')
+    require(cases, 'No BK2 movies found')
+    entries = document(args.inventory)['movies']
+    index = {e['movieSha256']: e for e in entries}
+    require(len(index) == len(entries), 'Duplicate BK2 digest in inventory')
+    report = batch(cases, args.traces or args.trace.parent, index, args.captures, single=args.trace)
+    with args.output.open('x', encoding='utf-8', newline='\n') as out:
+        json.dump(report, out, indent=2, allow_nan=False)
+        out.write('\n')
+    print(json.dumps({k: v for k, v in report.items() if k != 'movies'}))
+    return int('invalid' in report['byStatus'])
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,137 @@
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Gameplay.X2;
+
+public readonly record struct X2BackgroundCameraWork(ushort X, ushort Y, int IntrinsicMasterCycles);
+
+/// <summary>
+/// Optional X2 USA camera upload work for the normal NMI's separate $A6
+/// queue. Each record has a four-byte header followed by its tile bytes.
+/// Only lengths and CPU work are produced. The caller owns refresh and DMA.
+/// </summary>
+[Serializable]
+public sealed class X2CameraTileQueue
+{
+    private byte[] sizes = [];
+    public ReadOnlySpan<byte> Sizes => sizes;
+    public int QueueBytes { get; private set; }
+
+    /// <summary>Clear after the normal NMI has consumed Sizes.</summary>
+    public void Clear()
+    {
+        sizes = [];
+        QueueBytes = 0;
+    }
+
+    /// <summary>
+    /// One active layer, from $B3A9 (foreground) or $B3B7 (background) through
+    /// $B3D6 RTS. The caller's JSR and camera tracking work are external.
+    /// The return value is intrinsic master clocks, including queue production.
+    /// </summary>
+    public int AppendLayer(ushort previousX, ushort previousY, ushort x, ushort y, bool background = false)
+    {
+        Span<byte> batch = stackalloc byte[8]; // One pair of columns and up to three pairs of rows.
+        int count = 0;
+        int clocks = background ? 894 : 916; // $B803 or $B7CC and the foreground BRA.
+        int dx = unchecked((short) ((previousX & 0xFFF8) - (x & 0xFFF8)));
+        int dy = unchecked((short) ((previousY & 0xFFF8) - (y & 0xFFF8)));
+        clocks += dx == 0 ? 302 : 296; // $B3D7, BEQ at $B3C6.
+        if (dx != 0)
+        {
+            // $B3F9..B418, $B449..B55F. A column always contains 16
+            // blocks. Wrapping vertically selects the next scene mid-loop.
+            clocks += dx < 0 ? 434 : 390;
+            clocks += 1960 + 626 + 16 * 1548 + 134;
+            if ((y & 0xF0) != 0)
+                clocks += 444 + 626;
+            batch[count++] = 64;
+            batch[count++] = 64;
+        }
+
+        clocks += dy == 0 ? 302 : 296; // $B3E8, BEQ at $B3CE.
+        if (dy != 0)
+        {
+            // $B419..B438, $B560..B699. Split the 18 blocks at each scene
+            // edge. A row transmits a pair of four-byte units per block.
+            clocks += dy < 0 ? 434 : 390;
+            clocks += BuildRow(batch, ref count, x);
+        }
+        if (count != 0)
+            Append(batch[..count]);
+        return clocks + 134;
+    }
+
+    // $B35A..B365 emits two rows before the scheduler regains control.
+    // Return only the two $B560 bodies. The caller owns the $B441 wrappers.
+    internal int AppendFillPair(ushort x)
+    {
+        Span<byte> batch = stackalloc byte[12];
+        int count = 0;
+        int first = BuildRow(batch, ref count, x);
+        int second = BuildRow(batch, ref count, x);
+        Append(batch[..count]);
+        return first + second;
+    }
+
+    private static int BuildRow(Span<byte> batch, ref int count, ushort x)
+    {
+        int clocks = 1624;
+        int remaining = 18;
+        int blocks = 16 - ((x >> 4) & 15);
+        while (true)
+        {
+            batch[count++] = (byte) (blocks * 4);
+            batch[count++] = (byte) (blocks * 4);
+            clocks += 1206 + 1572 * blocks - 6;
+            remaining -= blocks;
+            if (remaining == 0)
+                break;
+            clocks += 172 + (remaining >= 16 ? 778 : 700);
+            blocks = System.Math.Min(16, remaining);
+        }
+        return clocks + 234;
+    }
+
+    private void Append(ReadOnlySpan<byte> batch)
+    {
+        int bytes = QueueBytes + 4 * batch.Length;
+        for (int i = 0; i < batch.Length; i++)
+            bytes += batch[i];
+        if (bytes >= 0x800)
+            throw new InvalidOperationException("The X2 tile upload queue would wrap.");
+        sizes = [.. sizes, .. batch];
+        QueueBytes = bytes;
+    }
+
+    /// <summary>
+    /// Active background routine 2 with +12 clear. Runs from $CF2C JSR to
+    /// $CF2F, including its own AppendLayer call. The foreground is separate.
+    /// </summary>
+    public X2BackgroundCameraWork AppendHalfSpeedBackground(ushort previousX, ushort previousY,
+        ushort foregroundX, ushort foregroundY, short offsetX = 0, short offsetY = 0)
+    {
+        int clocks = 1258 + 354; // $DEDC..DF08, $DF24..DFB4 and $E07B..E08E.
+        ushort x = Follow(previousX, foregroundX, offsetX, ref clocks);
+        ushort y = Follow(previousY, foregroundY, offsetY, ref clocks);
+        clocks += AppendLayer(previousX, previousY, x, y, background: true);
+        return new(x, y, clocks);
+    }
+
+    private static ushort Follow(ushort previous, ushort foreground, short offset, ref int clocks)
+    {
+        ushort target = unchecked((ushort) ((foreground >> 1) + offset));
+        int delta = unchecked((short) (target - previous));
+        if (delta < 0)
+            clocks += 44;
+        int distance = System.Math.Abs(delta);
+        if (distance < 16)
+            return target;
+        if (distance >= 0x108)
+        {
+            clocks += 170;
+            return unchecked((ushort) (target + (delta < 0 ? 256 : -256)));
+        }
+        clocks += delta < 0 ? 154 : 176;
+        return unchecked((ushort) (previous + (delta < 0 ? -16 : 16)));
+    }
+}

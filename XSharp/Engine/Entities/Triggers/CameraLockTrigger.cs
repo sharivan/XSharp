@@ -84,8 +84,11 @@ public class CameraLockTrigger : BaseTrigger
             (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
             (MinimumY.HasValue ? CameraConstraintEdges.Top : 0) |
             (MaximumY.HasValue ? CameraConstraintEdges.Bottom : 0);
+        var previousBottom = Engine.CameraConstraintsBox.Bottom;
         Engine.SetCameraConstraints(ConstraintOrigin, constraints,
             new CameraConstraintRequest(MinimumX ?? 0, MaximumX ?? 0, MinimumY ?? 0, MaximumY ?? 0, edges));
+        if (X1RegionIndex.HasValue)
+            Engine.Camera?.RecordX1RegionBottom(previousBottom, Engine.CameraConstraintsBox.Bottom);
     }
 
     public Vector ConstraintOrigin => Hitbox.Center;

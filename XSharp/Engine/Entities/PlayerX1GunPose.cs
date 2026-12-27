@@ -54,8 +54,10 @@ public partial class Player
 
     private void AdvanceOriginalGunClock()
     {
+        // A direct X1 kick request ($81:9687) returns before ticking fall.
+        // Preserve both the image and its remaining ticks until $81:871B.
         if (UsesOriginalAscentExit && Falling && !initializeFallAfterTransition &&
-            (!WallJumping || Physics is StrictMegaManXPhysicsProfile || x1FallGunAge == 0))
+            (!WallJumping || Physics is not StrictMegaManXPhysicsProfile && x1FallGunAge == 0))
             x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
         if (!UsesOriginalWalkClock || !WalkingOnly || initializeWalkingAfterTransition)
             return;

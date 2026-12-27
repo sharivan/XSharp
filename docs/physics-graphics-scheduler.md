@@ -253,11 +253,11 @@ bank 2A, addressed relative to `$2A:FB02`. Only metadata is needed by these APIs
 they neither embed sprite tiles nor require a complete ROM at runtime.
 
 For Sponge, load set 5 selects resources `15,3C,2D` (hexadecimal), while set 6
-selects `19,03,3B,57`. At 2184, the new set-6 request replaces the set-5 task
-while its resource 3C is still being decompressed. The original does not finish
-the old set's final resource before beginning the replacement. Task replacement
-therefore also belongs in the future scheduler; merely queuing all region
-requests in order would model a different workload.
+selects `19,03,3B,57`. At 2184, the new set-6 request replaces the unfinished
+set-5 **upload**. The [phase trace](parity/gap-graphics-workload-phases.csv)
+puts the end of resource 3C decoding at `$00:B342` in 2183. Slot six is already
+inactive at `$8125` and at the next display start. Before slot one can queue
+3C, the new request restarts its list at 19, also bypassing 2D.
 
 `X2ObjectGraphicsTransferTask` models `$00:AE17..AEFE`: sequential decompressed
 WRAM sources, byte-sized destination-page arithmetic, the shared `$1F38` upload
@@ -429,3 +429,190 @@ The gameplay host does not yet generate all these queues or dispatch the planner
 Consequently this is component timing parity, not autonomous engine cadence or
 whole-scene movie acceptance. The [external runtime audit](megaman-x2-recomp-audit.md)
 also records existing implementations to consult before further translation.
+
+## Cooperative dispatch of slot six
+
+`X2GraphicsDecodeDispatcher` adds the slot-six part of the
+[original scheduler](parity/native-code/x2/x2-boot-scheduler.md) to the optional
+X2 component. Its caller registers a compressed stream and posts the normal
+NMI signal. A new registration replaces the saved context of a suspended job.
+The caller dispatches the slot at `$00:812B` after executing the ordinary tasks.
+This clears the signal that admitted the current pass.
+
+The decompressor enters each checkpoint at `$8184`. The signal is sampled by
+`BIT $09CE` at `$8186`, after `SEP`. A negative sample takes the branch to
+`$818C`, saves both 16-bit indices and status, writes task word `$0102` and
+saves the stack pointer. The jump at `$819D` goes straight to `$80F8`, preserving
+the signal for another scheduler pass. Slot six resumes through `$8134` without
+decrementing the ordinary task delay. Its first decoder instruction is the
+return at `$8156`. An interrupt that posts *after* the final sample instead
+leaves the signal pending through `$B342` and task release. The second clear at
+`$8125` consumes it. Posting after that clear admits a new pass normally.
+
+| Path | Intrinsic master clocks | End boundary |
+| --- | ---: | --- |
+| Empty slot from `$812B` | 134 | `$80F8` |
+| Fresh dispatch from `$812B` | 310 | `$B25E` |
+| Restore saved context from `$812B` | 360 | `$8156` |
+| Prepare the sample at `$8184` | 22 | `$8186` |
+| Taken branch and save from `$8186` | 342 | `$80F8` |
+| Finish and release from `$B342` | 268 | `$8125` |
+| Clear pending signal and jump from `$8125` | 56 | `$80F8` |
+
+Each returned interval includes all of its decoder work. The dispatcher
+charges the 768-clock decoder setup only at a fresh entry, removes the
+already charged 22-clock preparation from a normal decoder step and uses
+the existing no-poll return path after a suspension. The caller adds hardware
+work separately. For example, refresh makes the same 268-clock release take
+308 elapsed clocks in the second observation.
+
+A ROM-free regression uses one literal and two ten-byte overlapping copies.
+Shifting the initial CPU phase alone moves the interrupt between the first
+and final copy, exercising both signal outcomes on the same stream.
+
+The ROM-gated test in `X2GraphicsDecodeDispatcherTests` starts at the two
+independently observed `$812B` phases and imports the following resume phase
+after the ordinary tasks. It uses the saved
+[dispatch boundaries](parity/gap-graphics-scheduler-boundaries.csv),
+[physical clock origins](../XSharp.Tests/Fixtures/X2/snes-ntsc-refresh-gap-source.json)
+and [normal NMI cases](../XSharp.Tests/Fixtures/X2/x2-nmi-work-gap.json).
+The NTSC clock locates each display edge inside a back-reference. The two
+observed interruptions complete `$B2DE` or `$B2DA` before vectoring, with
+the former taking two extra clocks. The test accounts for 62 clocks of
+interrupt entry, 32 for the relocated jump, the queue-driven normal handler
+and 52 for RTI. It checks the two NMI entries, elapsed handler work, the saved
+checkpoint, restored task, both completion and clear boundaries, and final
+output. The test supplies no held-frame input.
+
+Only those two interrupted instruction paths have this timing coverage.
+The production dispatcher accepts the signal posted by a timing host and
+makes no inference about general interrupt latency. The engine still needs
+to produce the ordinary-task and CX4 work, complete queues, interrupt delivery
+and independent dispatch phase before it can use this component for strict
+movie pacing. No normal-speed gameplay or movie clock is changed.
+
+## Optional object loader and general DMA queue
+
+`X2ObjectGraphicsLoader` joins the original streamed load-set event, slot-one
+coroutine, slot-six decoder and transfer task. On a nonempty request `$AD38`
+starts again at offset zero. `$AD6F` replaces any saved decoder, and the loader
+yields. On a later visit `$AD75` waits while `$F5` is set. Once decoding ends,
+the loader resumes the transfer script using the shared queue budget. Upload
+completion updates the tile page, requests the palette and yields once more
+before moving to the next six-byte record. An empty list releases slot one
+without registering a decoder.
+
+The optional `X2ObjectGraphicsRequested` event reports streamed X2 object-tile
+crossings to an interested native-physics host. A host with the headerless USA
+image can subscribe `loader.Request`. The listener receives stage and selector,
+including repeated crossings. Restoring an object-tile property alone does not
+create work. The observer neither owns the ROM nor drives the game's clock.
+
+`X2GraphicsTransferQueue` charges each descriptor in 32-byte units, dropping
+the low half-unit per entry. Player requests and the charged buster's flight
+updates can reach this queue before the object task. The latter selects
+`$05:9CC1` at `$01:8AF1` and invokes `$08:C9B8` at `$01:8B09` before visibility
+testing. A new animation entry can reload the same picture. `ServiceNormalNmi`
+drains the queue and posts the display signal after running the normal handler
+on the supplied clock. That work already includes refresh and DMA.
+
+The ROM-gated loader test uses the four streamed selectors, player frame
+commands and flight inputs from independent component fixtures. It checks
+all 92 initial budgets and each nonempty queue's last descriptor, 13 decoder
+registrations, 12 upload completions, 24 object entries, 13 marker/budget
+suspensions and three list terminations. Decoding runs uninterrupted in that
+test. It skips the recorded busy waits when comparing upload order. Separate
+synthetic tests exercise true suspended tasks and replacement.
+
+CPU work returned by `Visit` spans `$810A` to `$8118`. A fresh nonempty visit
+costs 2,276 intrinsic master clocks. In the two measured cases the four
+intervening slots are inactive, adding 1,008 clocks before `$812B`. Fresh
+dispatch adds 310 clocks. Applying the NTSC clock from the measured `$810A`
+phases yields both observed `$B25E` entry times. These input phases still depend
+on preceding main, camera, actor and CX4 work. Other slots, interrupt delivery,
+tile uploads, audio and other palette producers remain host responsibilities.
+No automatic hold decision is made from a selector, queue size or decoded length.
+
+## Camera tile upload work
+
+`X2CameraTileQueue` models the separate tile queue at `$7E:F000`. An active layer
+compares the old and new coordinates after clearing their low three bits at
+`$B3D7..B3F8`. A changed X column emits two 64-byte descriptors. A changed Y
+row emits 18 blocks, split into pairs of descriptors at the 16-block scene
+boundaries. Each descriptor also occupies four header bytes in `$A6`. The
+normal handler receives `Sizes` once, followed by `Clear` after consumption.
+
+`X2TrackingCameraWorkPlanner.AppendForeground` measures active routine 2
+without shake from `$CF26` to `$CF29`. It includes player tracking, clamping,
+the existing bounds controller's branch costs and the foreground queue call.
+Read the controller before calling `CompleteUpdate`. Damage on a fall is
+outside this path. If `$1F42` is clear, `$CF29..CF2C` adds 194 intrinsic clocks.
+`AppendHalfSpeedBackground` runs active background routine 2 with `+12` clear
+from `$CF2C` to `$CF2F`, including its own layer. Calling `AppendLayer` again
+for either layer would count the CPU work and transfers twice.
+
+The [two critical measurements](parity/gap-graphics-workload-phases.csv) have
+identical camera travel. Player Y selects different target, speed and clamp
+branches, yielding 35,166 and 34,886 intrinsic clocks in the foreground.
+Both background calls require 32,230. The physical clock with refresh accounts
+for the observed 36,246 and 35,926 foreground intervals and both 33,190
+background intervals. These regression tests import only the initial
+`$CF26` phase for each interval.
+
+With `XSHARP_TEST_X2_GAP_SCENE` pointing to the
+[pinned private low-WRAM capture](parity/gap-scene-source.json), the camera
+regressions check 4,186 transitions against foreground and background
+coordinates, effective bounds and `$A6`. The inputs are the initial cameras,
+player positions and requested bounds. A second check from camera endpoints
+alone produces the 52 observed normal NMI tile lists. The queues total 2,434
+descriptors and 106,048 payload bytes. The scene supplies consecutive samples
+and therefore cannot independently establish when an update is admitted.
+
+## Palette, small-object and trigger work
+
+`X2PaletteUploadTask` models an admitted ID 33 actor after duplicate checking.
+It reads the half-open gate at `$06:EE5B` and timed metadata through bank 05.
+It preserves the distinction between the first write and later updates.
+The latter observe the stage-8 upload gate and `$1F2C` before advancing.
+A timer expiry increments `$A1` even when another producer already requested
+the same palette DMA. There is no rendering or storage of colour data.
+
+`X2SmallObjectWorkPlanner` counts the normal 40-slot scan, long-call
+trampolines and supplied handler work. It has separate paths for gravity
+control, dash smoke, the dash spark and idle weather. The weather path
+takes the existing selector result, includes the CPU cost of that RNG call
+and draws no random value. Queue transitions, other subtypes and alternate
+dispatcher modes remain outside this measurement.
+
+`X2GraphicsTriggerWorkPlanner` counts the following normal 16-slot scan.
+Camera lock costs include initialization, bounds tests, action count and
+retirement checks. Object and palette splitters compare the live actor and
+player positions. Reversal selects the upper nibble. The object command
+charges registration through `$00:AD18`, leaving execution of `$AD38` to
+the later loader visit. A host can consume the emitted requests directly
+or subscribe to engine events, once per original command.
+
+The private source regressions require `XSHARP_TEST_ROM_X2` and
+`XSHARP_TEST_X2_GAP_SCENE`. They use the independent player callbacks as
+admitted visits, without deciding display cadence. Three initial palette
+actors reproduce 12,555 countdown and pointer comparisons, with 523 timed
+requests. Including 12 independently observed object completions and six
+stage palette changes matches all 541 pending palette samples and all 52
+normal NMI palette flags. A separate test evaluates 10,098 camera-lock and
+4,587 splitter visits. It produces the four object commands and six palette
+commands from actor state and positions alone.
+
+The [native phase measurements](parity/gap-graphics-workload-phases.csv)
+supply initial call clocks for the isolated timing checks. For the two
+resource-19 requests, the small pool costs 20,588 and 16,180 intrinsic clocks.
+The first call also updates dash smoke and a spark. The trigger pool costs
+7,456 and 9,094 intrinsic clocks. The second call includes an extra active
+camera lock. The full small-pool regression checks 13 measured intervals.
+
+The stationary weather test starts from the pinned Gap startup snapshot.
+The upper-WRAM queue has equal head and tail at 13, no pending transition
+and a timer of 171. All sampled ordinary weather visits remain in the same
+region with the same candidate. The test advances that timer on each actor
+visit. Importing only low WRAM cannot recover this high-memory state.
+The production runtime still needs a verified source of the complete
+pre-camera CPU phase, all required actors and CX4 completion signals.

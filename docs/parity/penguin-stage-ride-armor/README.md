@@ -17,6 +17,75 @@ python tools/parity/chain_x1_movies.py --segment "$MOVIES/Penguin Stage (capsule
 python tools/parity/audit_x1_penguin_ride.py "$OUT/join" "$OUT/assisted"
 ```
 
+## Independent mounted start
+
+The partial BizHawk importer can also begin at this boundary. Load the
+matching X1 stage with strict player physics, original object slots and
+the X1 objects module. The level must provide a single unambiguous native
+vehicle placement. The importer restores the body in its fixed slot and
+binds X to it before the first input. It never reads later trace rows.
+
+The [vehicle review](../native-code/x1/x1-ride-armor.md) and
+[controller evidence](../../objects/x1-ride-armor-source.json) cover the
+USA image with SHA-1 beginning 449A0063. This recording uses USA Rev 1
+(C6521676). The following fields agree at the boundary. Code addresses
+refer to the reviewed image.
+
+- X at $0BA8 has action $2C and substate $01. The vehicle at $0E18
+  has active routine $02, standing action $02 and substate $01.
+  The occupied flag is $40, ground contact includes $04, the vehicle
+  is stationary and its speed word at +$34 is $0178.
+- The integer centers and facing agree, as in $83:8747. X retains
+  fractions (39, 69) and stored horizontal speed 376 in subpixels.
+  The vehicle has zero fractions and speed. Reapplying the placement
+  offset would shift both actors away from (4640, 910).
+- The pilot cursor $D167 has four updates left. The body holds $C30A
+  with eight left. The pilot continues cycling during idle. Player
+  words $0BDE and $0BE0 supply held and previous buttons.
+- The [import tests](../../../XSharp.Tests/X1RideArmorImportTests.cs)
+  compare both positions, velocities and clocks across the first 36
+  inputs, including the turn into walking. They translate the floor and
+  actor coordinates by whole tiles to fit a device-free scene.
+
+Boarding, movement, ejection, damage, overheating and active camera
+shake are outside the supported starting state. A missing or ambiguous
+vehicle owner also prevents import. The earlier chained comparison
+remains useful for checking the approach and boarding transition.
+
+## The occupied item slot with no pickup
+
+Both reviewed X1 revisions have one type-0 placement with selector $00
+in their 16 [stage event streams](../native-placements/README.md).
+Stage 08, entry 41 at $85:9B57, has coordinates (3008, 640), subtype
+zero and match zero. The native event table gives each placement five
+bytes, including placements belonging to the other dispatch families.
+The occupancy byte for entry 41 therefore lives at $7E:FA02 + 5 × 41,
+or $7E:FACF. The active slot points back to $FACF at +$0C.
+
+| Operation | USA 449A0063 | USA Rev 1 C6521676 |
+| --- | --- | --- |
+| Build the placement links | $80:DBA7–DC19 | $80:DB91–DC03 |
+| Read the flag, allocate and write the event | $80:DD3C–DDA7 | $80:DD26–DD91 |
+| Search for a zero first word in sixteen 48-byte slots | $82:82B9 | $82:82B9 |
+| Visit active slots from $1628 to below $1928 | $80:D2F4 | $80:D2DE |
+| Copy X/Y to +$22/+$24, clear bit 7 of +$0E and dispatch | $80:D344 | $80:D32E |
+| Selector table and entry $00 | $80:F336 → $80:F364 | $80:F320 → $80:F34E |
+
+Entry $00 returns immediately. It never checks for collection, releases
+the slot or rearms the camera event. The
+[logical placement](../../../XSharp/Engine/Entities/Logical/X1StageSlotMarker.cs)
+uses the existing item pool without a sprite or collision. Its scope is
+the reviewed zero selector, subtype and match in a native X1 package
+with original object slots enabled. Import also checks the placement
+link, both coordinates and all four lifecycle bytes.
+
+The [regression](../../../XSharp.Tests/X1StageSlotMarkerTests.cs) uses
+post-capsule rows 81–83. At admission the old +$22/+$24 still refer to
+the previous occupant and +$07 retains 71 subpixels. The next dispatch
+copies the integer position. All 48 bytes then remain unchanged through
+ride input 604. The next placed pickup (selector $0B) takes $1658 at
+ride input 223 and retains that slot's own fractions.
+
 ## First terrain mismatch at ed4d3e6a
 
 The separate rider and vehicle coordinates, velocities, health, rider

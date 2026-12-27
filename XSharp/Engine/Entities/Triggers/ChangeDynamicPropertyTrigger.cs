@@ -68,7 +68,10 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
             case DynamicProperty.OBJECT_TILE:
                 Engine.ObjectTile = value;
                 if (Streamed)
+                {
                     Engine.QueueX1ObjectGraphics(value);
+                    Engine.NotifyX2ObjectGraphicsRequest(value);
+                }
                 break;
 
             case DynamicProperty.BACKGROUND_TILE:
@@ -77,6 +80,8 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
 
             case DynamicProperty.PALETTE:
                 Engine.Palette = value;
+                if (Streamed)
+                    Engine.NotifyX2StagePaletteRequest(value);
                 break;
         }
     }

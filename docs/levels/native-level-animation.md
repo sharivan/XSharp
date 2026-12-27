@@ -99,8 +99,9 @@ bytes each). The exporter writes `UseControllerSlot=true`. Older packages
 omit that setting, so the bounded X2 profile infers it from a positive
 initial delay and a program that ends after a single pass. Set the property
 explicitly to override the inference on custom maps. Pool exhaustion,
-subpixel reuse and camera reentry have automated coverage. The first sunset
-change after the 4,800-frame wait still needs a continuous reference trace.
+subpixel reuse and camera reentry have automated coverage. The
+[Gator timer trace](#gator-timed-scenery-palette) now covers all three
+observed changes after the initial 4,800-update wait.
 
 ### Restoring X2 palette programs at a movie start
 
@@ -160,7 +161,8 @@ matches the X1 and X3 READY durations, including the delay at +$0C
 and the terminal image. Basic Movements and Gator Capsule start with
 11 ticks of delay left, 142 updates before READY releases the player.
 Both packaged tests reach the first teleport dispatch and continue to
-update 211. These two recordings only provide a starting reference here.
+update 211. Separate [Gator controller tests](#gator-movie-import)
+use the complete original low-WRAM reference.
 
 The two Moth openings start earlier with $D3 = 0. $00:9846 indexes
 $06:883A and calls $00:8465 for cue $12. The directory at $06:80AD
@@ -704,6 +706,31 @@ before synchronous spawn handlers. A StartShake or StopShake in such a handler
 takes effect immediately. Source clock selection and periodic player checks
 stay in the controller's own layout.
 
+### Gator movie import
+
+The [BSNESv115+ source receipt](../parity/gator-capsule-source.json)
+covers states 0 through 7,395. At the start, slot `$1518` has selector
+`$16` and dispatch state 0. The placement X is 128. The initial
+horizontal background coordinate is 0. The first teleport dispatch
+at 143 initializes the actor and leaves the scroll unchanged. The next
+dispatch at 144 publishes X = 1 before regular host gameplay resumes.
+
+Partial import restores the published background coordinates from
+`$1E9D` and `$1EA0`. This preserves the preceding camera sample
+even if the current foreground has moved. The horizontal pulse clock
+comes from `$1E88..1E94`. Its current visible offset is removed once
+from the tracking coordinate. The enemy dispatcher and standalone
+source-clock shake both resume the phase of `$09CC`.
+
+`X2GatorSceneryImportTests` exercises the scene controllers with and
+without the optional enemy dispatcher. From the opening seed, the
+first three requests at 181, 245 and 309 use the ordinary RNG, with
+each pulse checked against the retained presentation fixture through
+351. At 352 an additional enemy draw enters the original schedule.
+A separate component test starts from the active pulse at 906 and
+includes the request at 949. These intervals isolate the scroll and
+shake from player movement and enemy behavior.
+
 ### Gator timed scenery palette
 
 The shake and scroll update at `03:EA4B` is separate from type 2 selector
@@ -727,16 +754,30 @@ at color 80 relative to `0300`, then increments the palette upload request.
 The generated `animations/gator-sunset.json` uses `LoopFrame = -1` to hold
 the final colors. The generic `env_palette_animation` exposes `InitialDelay`
 and `StartFrame`. Tests pin the routine, directory and all 352 color words,
-exercise gated countdown and verify the five exported placements. This is
-static source evidence. The exact first visible update, global freeze gate,
-competition between simultaneous spawns and PPU upload timing have not been
-verified in a long live replay.
+exercise gated countdown and verify the five exported placements.
 
-The read-only original reference is the first1200 frames of
-`Gator Capsule.bk2`, using its BSNESv115+ core in BizHawk2.11. No player/WRAM
-writes or direct scene teleport were used. Source hashes and reduced consecutive
-fixtures live in `docs/parity/native-level-animation`. The palette fixture
-distinguishes WRAM palette data, actual CGRAM data, lag and queued graphics work.
+The full low-WRAM recording keeps selector `$12` at `$1D18` in state
+zero through READY. At 143, initialization replaces its placement X
+bytes with the timer and directory cursor. At 144 the countdown starts.
+`X2GatorSunsetImportTests` compares the SHA-256 of all 7,253 consecutive
+three-byte records `$1D1C..1D1E` from 143 through 7,395. It also checks
+the hashes of all 64 bytes at `$03A0..03DF` after each observed write.
+
+| State | Timer after update | Directory cursor | Event |
+| ---: | ---: | ---: | --- |
+| 143 | 4,800 | 0 | Initialization |
+| 144 | 4,799 | 0 | First decrement |
+| 4,943 | 0 | 0 | First write due on next update |
+| 4,944 | 1,200 | 2 | First palette |
+| 6,145 | 1,200 | 4 | Second palette |
+| 7,346 | 1,200 | 6 | Third palette |
+
+All initialized rows have the global freeze gate clear and a living
+player. The clock comparison therefore covers continued eligible updates.
+The separate 1,200-input [presentation capture](../parity/native-level-animation/gator-source.json)
+includes earlier palette and graphics observations. The long recording
+does not establish PPU upload timing, the first visible image, behavior
+during competing spawns or whole-scene parity.
 
 ## Regeneration
 

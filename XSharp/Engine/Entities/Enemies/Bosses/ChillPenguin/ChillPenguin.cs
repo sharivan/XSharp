@@ -590,6 +590,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             case ChillPenguinState.IDLE:
             case ChillPenguinState.SHOOTING_ICE:
             case ChillPenguinState.BLOWING:
+            case ChillPenguinState.DYING when UseX1DefeatSequence:
                 return;
             case ChillPenguinState.TAKING_DAMAGE:
                 StepRecoil(++actionTicks);
@@ -1108,6 +1109,13 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     protected internal override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
 
+    // $81:B6A2 (USA 1.0) enters phase $06 without clearing +$1A/$1C.
+    // The defeat handler never integrates them, even on its hidden visits.
+    protected override bool KeepVelocityOnDefeat => UseX1DefeatSequence;
+
+    // $81:BB4D releases the record on the award visit, before X departs.
+    protected override void RetireX1DefeatBody() => Kill();
+
     protected override void OnDying()
     {
         StopBlowingSound();
@@ -1117,7 +1125,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                     ice.KillOnNextFrame();
         hanging = false;
         snowing = false;
-        Velocity = Vector.NULL_VECTOR;
         State = ChillPenguinState.DYING;
     }
 

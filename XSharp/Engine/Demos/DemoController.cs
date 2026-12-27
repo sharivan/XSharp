@@ -19,6 +19,20 @@ public sealed class DemoController
     private int openingScroll;
     internal BizHawkStart ImportedStart { get; private set; }
 
+    // $80:80A6 increments the task scan before dispatching any actor.
+    // Input acceptance, a suspended task's return and the gameplay clock
+    // are independent events. Only partial imports provide a starting byte.
+    internal byte? X1TaskCounter { get; private set; }
+
+    internal void AlignX1TaskClock(BizHawkStart start) =>
+        X1TaskCounter = start.Game == Content.OriginalGame.X1 ? start.LowRam.Span[0xB9B] : null;
+
+    internal void AdvanceX1TaskClock()
+    {
+        if (X1TaskCounter is byte counter && Opening is not { ContinuesTask: true })
+            X1TaskCounter = unchecked((byte)(counter + 1));
+    }
+
     internal void EndReady()
     {
         if (ImportingX1Ready && host is BaseEngine engine)
@@ -119,6 +133,7 @@ public sealed class DemoController
         readyFrames = movie.BizHawk.ReadyFrames;
         session.BeginPlayback(playback, inputsOnly: true);
         captureClock = clock;
+        AlignX1TaskClock(movie.BizHawk);
     }
 
     public void StartPlayback(string path)
@@ -195,6 +210,7 @@ public sealed class DemoController
         EndReady();
         ImportedStart = null;
         captureClock = null;
+        X1TaskCounter = null;
         snapshotPlayback = false;
         session.Stop();
     }

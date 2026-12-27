@@ -6,6 +6,7 @@ from pathlib import Path
 
 from audit_movie_motion import audit, require
 from audit_x1_lifetimes import audit_lifetimes
+from audit_x1_penguin_post_capsule import verify_slot_reuse
 
 
 def verify(reference, engine):
@@ -24,13 +25,14 @@ def verify(reference, engine):
 def verify_ride_prefix(reference, engine, rows):
     # A later clip can reconverge after an earlier mistake. Protect the
     # validated approach rather than only comparing the mounted section.
+    memory = (reference / 'scene.bin').read_bytes()
+    verify_slot_reuse(memory, engine / 'actors', assisted=True)
     for i, row in enumerate(rows[:2341]):
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Approach frame {i}: {field} differs')
         for field in ('camera_x', 'camera_y', 'rng', 'health'):
             require(row['original_'+field] == row['xsharp_'+field], f'Approach frame {i}: {field} differs')
     rows = rows[2341:2946]
-    memory = (reference / 'scene.bin').read_bytes()
     actors = audit_lifetimes(memory, engine / 'actors', rows, frame_origin=2341)
     (engine / 'ride-lifetimes.json').write_text(json.dumps(actors, indent=2) + '\n')
     with (reference / 'frames.csv').open(newline='') as stream:

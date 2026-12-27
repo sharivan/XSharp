@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from run_x1_wall_replay import movie_inputs, prepare_reference, verify_actors, verify_contract
+from run_x1_wall_replay import movie_inputs, prepare_reference, verify_actors, verify_contract, verify_idle_pose, verify_player_pose
 
 SOURCE = Path(__file__).resolve().parents[2] / 'docs/parity/x1-collision-regression'
 
@@ -46,6 +46,63 @@ class WallReplayTests(unittest.TestCase):
         self.lift = dict(active, type='BoomerKuwangerElevator', x=1408, y=4480.5, vx=0, vy=0,
                          nativePhase=0, nativeSlot=0xE68)
         self.sample = dict(frame=0, actors=[self.player, self.lift], objectTile=3, backgroundTile=0, palette=0)
+
+    def test_both_kuwanger_captures_use_the_reviewed_x1_pose_records(self):
+        # The retained script graph is USA 1.0. Verify the observed Rev 1
+        # player cells directly before using those rows as shared evidence.
+        graph = json.loads((SOURCE.parent / 'native-animation-graph/x1.json').read_text(encoding='utf-8-sig'))
+        iceless = gzip.decompress((SOURCE.parent / 'iceless/native/scene.bin.gz').read_bytes())
+        for label, scene, states in (('Wall', self.scene, 1150), ('Iceless', iceless, 419)):
+            self.assertEqual(len(scene), states * 8192)
+            for frame in range(states):
+                start = frame * 8192 + 0xBA8
+                slot = scene[start:start + 24]
+                cursor = int.from_bytes(slot[0x14:0x16], 'little')
+                key = f'AF:{cursor:04X}'
+                row = graph['frames'][key]
+                context = f'{label} sample {frame} at {key}'
+                self.assertEqual(int(row['pose'], 16), slot[0x17], context)
+                self.assertTrue(1 <= slot[0x13] <= row['duration'], context)
+
+    def test_idle_blink_and_outgoing_cell_use_the_saved_clock(self):
+        for frame, image, ticks, cursor in ((0, 0, 28, 0xA378), (115, 2, 1, 0xA396)):
+            pose = dict(Sequence='Stand', Image=image, Index=84 if image == 2 else 0, Ticks=ticks, Cursor=cursor)
+            sample = dict(playerState=dict(stand=pose, request=None, dash=None))
+            self.assertEqual('stand', verify_idle_pose(frame, sample, self.scene))
+            for field in ('Image', 'Index', 'Ticks', 'Cursor'):
+                with self.subTest(frame=frame, field=field), self.assertRaisesRegex(ValueError, 'idle'):
+                    sample['playerState']['stand'] = dict(pose, **{field: pose[field] + 1})
+                    verify_idle_pose(frame, sample, self.scene)
+
+    def test_pre_walk_blink_resume_and_jump_require_the_outgoing_pose(self):
+        for frame, image in ((116, 1), (434, 0), (934, 0), (1042, 0)):
+            pose = dict(Sequence='Stand', Image=image, Index=80 if image else 0)
+            sample = dict(playerState=dict(stand=None, request=pose, dash=None))
+            self.assertEqual('request', verify_idle_pose(frame, sample, self.scene))
+            for bad in (None, dict(pose, Image=2), dict(pose, Sequence='PreWalking'), dict(pose, Index=84)):
+                with self.subTest(frame=frame, bad=bad), self.assertRaisesRegex(ValueError, 'idle'):
+                    sample['playerState']['request'] = bad
+                    verify_idle_pose(frame, sample, self.scene)
+
+    def test_other_poses_include_the_last_walk_cell_and_the_reused_dash_image(self):
+        for frame, key, fields, invalid in (
+                (117, 'prewalk', dict(sequence='PreWalking', tick=1), dict(sequence='Stand', tick=0)),
+                (121, 'request', dict(request=dict(Image=0x51, Sequence='PreWalking', Index=0)),
+                 dict(request=dict(Image=0x51, Sequence='Walking', Index=0))),
+                (122, 'walk', dict(walk=0, walkTimer=1), dict(walk=1, walkTimer=1)),
+                (179, 'walk', dict(walk=3, walkTimer=1), dict(walk=3, walkTimer=2)),
+                (180, 'request', dict(request=dict(Image=5, Sequence='Walking', Index=3)),
+                 dict(request=dict(Image=5, Sequence='Walking', Index=6))),
+                (617, 'air', dict(air=dict(Image=0x17, Ticks=3)), dict(air=dict(Image=0x17, Ticks=2))),
+                (635, 'air', dict(air=dict(Image=0x1B, Ticks=4)), dict(air=dict(Image=0x1A, Ticks=4))),
+                (669, 'request', dict(request=dict(Image=12, Sequence='Walking', Index=22)),
+                 dict(request=dict(Image=12, Sequence='Walking', Index=19))),
+                (756, 'dash', dict(dash=dict(image=0x36)), dict(dash=dict(image=0x37))),
+                (852, 'dash', dict(dash=dict(image=0x37)), dict(dash=dict(image=0x38)))):
+            self.assertEqual(key, verify_player_pose(frame, dict(playerState=fields), self.scene))
+            for bad in (invalid, {}):
+                with self.subTest(frame=frame, bad=bad), self.assertRaisesRegex(ValueError, 'pose'):
+                    verify_player_pose(frame, dict(playerState=bad), self.scene)
 
     def test_complete_recording_accepts_both_jump_and_dash_phases_and_masked_hp(self):
         rows = [dict(row) for row in self.rows]

@@ -101,6 +101,10 @@ public sealed class Hotarion : ContentEnemy
     {
         Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity;
         Direction = OriginalControl.Right ? Direction.RIGHT : Direction.LEFT;
+        // $87:A4B7 clears HP on the first offscreen closing update. The
+        // light mask keeps running, with no lethal-hit effects or drop.
+        if (OriginalControl.Closing && Health != 0)
+            InitializeHealth(0);
         ContactDamage = OriginalControl.Closing ? 0 : 2;
         Visible = !OriginalControl.Closing && OriginalControl.VisibleInCamera(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor());

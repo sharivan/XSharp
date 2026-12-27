@@ -67,6 +67,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<Items.SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<Items.BigHealthRecover>();
         var palette = Engine.PrecachePalette("scriverPalette", SCRIVER_PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("Scriver", true, true);
 
@@ -145,6 +147,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot)
     {
         NativeSlotAddress = slot.Address;
+        // Camera admission writes integer Y and X only ($00:DD69..6F, $DD81..88).
+        if (slot.Address != 0) Origin = slot.ApplyFractions(Origin);
     }
 
     public byte OriginalMode => (byte) control.Mode;
@@ -293,6 +297,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         {
             DefaultDirection = Direction.LEFT;
             Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
+            // $07:907F/$9081 clear both fractions on the first dispatch.
+            if (NativeSlotAddress != 0) Origin = Origin.RoundToFloor();
             control.Reset((ushort) Origin.X.Floor(), FacesRight, WaitForProximity);
             nativeMotion = false;
             OriginalDropKind = 0;
@@ -373,10 +379,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         var dispatcher = Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single();
         dispatcher.SpawnExplosion(Origin);
         dispatcher.QueueScriverFragments(Origin, Direction);
-        // Class 4 at $06:B0B6: subtractive 8-bit bins 128,88,40. The
-        // selected item type is retained while its hosted pickup port is completed.
-        int roll = (byte) Engine.RNG.NextValue();
-        OriginalDropKind = (byte) (roll < 128 ? 0 : roll < 216 ? 1 : 2);
+        OriginalDropKind = XSharp.Enemies.X2.X2RowFourDrop.Spawn(Engine, Origin);
     }
 
     public byte OriginalDropKind

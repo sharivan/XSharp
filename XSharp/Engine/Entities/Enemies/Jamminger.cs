@@ -87,6 +87,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
 
     private long initializedFrame;
     private bool pendingContact;
+    internal bool PendingContact => pendingContact;
     public X1JammingerControl OriginalControl { get; private set; } = new();
     public JammingerState State { get => GetState<JammingerState>(); set => SetState(value); }
     public JammingerSubState SubState { get => GetSubState<JammingerSubState>(); set => SetSubState(value); }

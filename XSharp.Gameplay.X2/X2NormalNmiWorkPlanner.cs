@@ -25,9 +25,20 @@ public static class X2NormalNmiWorkPlanner
     public const int ReturnFromInterruptMasterCycles = 52;
 
     public static X2NmiWorkResult Run(SnesNtscCpuClock clock, ReadOnlySpan<ushort> generalUploadByteCounts,
-        ReadOnlySpan<byte> tileUploadByteCounts, bool palettePending = false, X2NmiAudioState audio = default)
+        ReadOnlySpan<byte> tileUploadByteCounts, bool palettePending = false, X2NmiAudioState audio = default) =>
+        Run(clock, generalUploadByteCounts, tileUploadByteCounts, 0, palettePending, audio);
+
+    /// <summary>
+    /// Normal mode including the six fixed-source requests at $7E:219D..2234.
+    /// The low six bits of $A3 are independent of descriptor and tile queues.
+    /// </summary>
+    public static X2NmiWorkResult Run(SnesNtscCpuClock clock, ReadOnlySpan<ushort> generalUploadByteCounts,
+        ReadOnlySpan<byte> tileUploadByteCounts, byte fixedFillMask, bool palettePending = false,
+        X2NmiAudioState audio = default)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        if (fixedFillMask > 0x3F)
+            throw new ArgumentOutOfRangeException(nameof(fixedFillMask));
         if (generalUploadByteCounts.Length > 31)
             throw new ArgumentOutOfRangeException(nameof(generalUploadByteCounts));
         foreach (ushort bytes in generalUploadByteCounts)
@@ -75,10 +86,34 @@ public static class X2NormalNmiWorkPlanner
             Cpu(312);
             Dma(512, 8);
         }
+
+        int prefix = palettePending ? 28 : 0;
+        if (fixedFillMask != 0)
+        {
+            // The original 4386-clock route to the first general DMA consists
+            // of 3582 clocks before $219D, the empty-mask 64, then 740 from
+            // $2236. Replace only the middle section, at its actual phase.
+            Cpu(3582 - prefix + 304 + 8); // Include the next opcode fetch.
+            for (int bit = 0; bit < 6; bit++)
+            {
+                if ((fixedFillMask & (1 << bit)) == 0)
+                {
+                    Cpu(60); // LSR and taken BCC
+                    continue;
+                }
+                // The later destinations reload Y with a smaller count.
+                // The next LSR or SEP halts on its second bus cycle.
+                Cpu(bit < 3 ? 196 : 220);
+                Dma((ushort) (bit < 3 ? 0x1000 : bit == 3 ? 0x400 : 0x300), 8);
+            }
+            Cpu(22 - 8); // $2234 restores byte indexes. Its opcode was already charged.
+            prefix = 3582 + 64;
+        }
+
         bool general = !generalUploadByteCounts.IsEmpty;
         if (general)
         {
-            Cpu(4386 - (palettePending ? 28 : 0));
+            Cpu(4386 - prefix);
             for (int index = 0; index < generalUploadByteCounts.Length; index++)
             {
                 if (index != 0)
@@ -88,7 +123,7 @@ public static class X2NormalNmiWorkPlanner
         }
         if (!tileUploadByteCounts.IsEmpty)
         {
-            Cpu(general ? 1064 : 4750 - (palettePending ? 28 : 0));
+            Cpu(general ? 1064 : 4750 - prefix);
             for (int index = 0; index < tileUploadByteCounts.Length; index++)
             {
                 if (index != 0)
@@ -98,7 +133,7 @@ public static class X2NormalNmiWorkPlanner
             Cpu(2168 + audio.AdditionalMasterCycles);
         }
         else
-            Cpu((general ? 2270 : 5956 - (palettePending ? 28 : 0)) + audio.AdditionalMasterCycles);
+            Cpu((general ? 2270 : 5956 - prefix) + audio.AdditionalMasterCycles);
         return new(cpu, dma, refreshes, clock.MasterCycles - start, transfers, blanks, fields);
     }
 }

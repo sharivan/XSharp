@@ -36,7 +36,40 @@ additional charged cost does not waive the half-point base debit.
 
 The receiver descriptors at $06:B790 and $06:BA17 specify radii 5 and 8
 on both axes. A target with radius 9 admits distances through 14 or 17
-respectively. The shared terrain probe still uses $06:A068.
+respectively. The terrain service reads offsets +5..9 from the record in
++$20. The ordinary record has a centered 7 by 8 radius and the charged
+record has an 8 by 8 radius centered four pixels toward the shot. The
+vertical inset is three pixels on both. The common $A068 in +$31 is
+separate from the terrain pointer.
+
+### Moving launch and wall pull
+
+The X2 weapon pass dispatches new hooks after player motion in the same
+update. The hook retains the player's pre-motion integer X and the firing
+selector sampled before the animation clock advances. During charged
+startup $01:A799 uses the reserved +$3C for horizontal placement while
+$01:9A7E and $01:9B29 use the current $1F44 for height and rope placement.
+A dash-to-jump transition can therefore leave the tip 36 pixels ahead of
+the player before displacement while the rope starts 25 pixels ahead.
+
+In the local Moth Stage slope-jump recording the first ordinary tip is at
+(2045.25,854) with reference (2041,854). At sample 49 the side probe reaches
+the solid cell starting at X=2112. $08:CF7D snaps its integer center to
+2104. The three-pixel player displacement then puts the tip at 2107.25.
+Sample 50 consumes the retained contact. Samples 51 through 54 pull X
+four pixels each and retain the player's fractional Y. The second fall
+pose changes the height from 855 to 854. Sample 55 clears vertical speed.
+On sample 410 the charged hook follows the integrated player Y=353
+before the ceiling corrects it to 354. It reaches the wall at X=2624 on
+sample 415 with a twelve-pixel leading offset, then holds X=2614.25.
+
+The hosted regressions in `X2StrikeChainMotionTests.cs` cover a translated
+ordinary flight in both directions, the charged startup across the pose
+change, both leading edges, mud and center-only slope sampling. See the
+[side material service](../native-code/x2/x2-service-08ceb5.md) and
+[floor probe review](../native-code/x2/x2-terrain-slopes.md).
+
+### Receiver selectors
 
 | Receiver result | Selector | Ordinary | Charged |
 | --- | --- | --- | --- |
@@ -271,9 +304,8 @@ samples instead of X2's 711. The alternate rows at `$3F:D04C/D07C`
 also reference images 104–111. The [X3 script selection](../x3-presentation-checks.md#horizontal-air-dash-and-damage-poses)
 uses those alternate rows only with a different sheet.
 
-Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
-reference correction, connecting every native gun-bearing player pose and
-controller-only BizHawk comparisons across
-walls, slopes and receiver resistance rows. The host currently uses the authored
-player muzzle and shared world collider. Source-based controller delivery,
-XSharp save/movie consistency and original-game frame parity are distinct claims.
+Remaining checks include the special floor-material handlers, every
+gun-bearing pose, and controller-only BizHawk comparisons across walls,
+slopes and receiver resistance rows. The host falls back to the authored
+muzzle when a native pose is unavailable. XSharp save/movie consistency
+and original-game frame parity are distinct claims.

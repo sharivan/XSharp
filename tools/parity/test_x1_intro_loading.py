@@ -14,6 +14,8 @@ RECEIPT = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/frame-adva
 # During forced blank the first NMI interrupts each decode after 148..170
 # groups. The live gameplay estimate (267500) includes work absent here.
 BLANK_BUDGET = 320000
+# Full worker interval after NMI, before subtracting prior DMA work.
+RESUME_BUDGET = 335000
 
 
 def startup(rom):
@@ -79,6 +81,54 @@ class IntroLoadingTests(unittest.TestCase):
             dma = p.transfers[-1]
         self.assertEqual([(47,), (64, 0, 10), (64, 0, 4), (64, 0, 12)], [p.transfers for p in pages])
         self.assertEqual(list(range(0, 0x3600, 0x400)), chunks)
+
+    @unittest.skipUnless(CAPTURES, 'Requires the numbered Intro WRAM captures')
+    def test_opening_task_scans_while_gameplay_is_held(self):
+        scene = (Path(CAPTURES) / '0/scene.bin').read_bytes()
+        self.assertEqual(json.loads(RECEIPT.read_bytes())['scene_sha256'], hashlib.sha256(scene).hexdigest().upper())
+        rom = self.rom
+        common, pages, chunks = startup(rom)
+        self.assertEqual([2085, 658, 770, 958, 1369], [p.through_poll for p in [common] + pages])
+        # $80:B2EB uses byte counts and a final high bit in the destination.
+        pos = 0x30000 + (word(rom, 0x3756F) & 0x7FFF) + 1
+        sizes = []
+        while True:
+            sizes.append(word(rom, pos))
+            pos += 4
+            if rom[pos-1] & 128:
+                break
+        self.assertEqual(([2048, 2048], 255), (sizes, rom[pos]))
+
+        elapsed = 2  # $9DFD and $9E00
+        continuations = set()
+        dma = 0
+        for job in [common] + pages:
+            duration, tail = job.decode(dma, RESUME_BUDGET)
+            elapsed += duration
+            if tail:
+                continuations.add(elapsed - 1)
+            if job == common:
+                elapsed += 1  # $9E45
+                dma = sum(sizes) // 32
+            else:
+                elapsed += len(job.transfers)
+                dma = job.transfers[-1]
+        elapsed += 1 + len(chunks) + 1
+        self.assertEqual(41, elapsed)
+        height, step = word(rom, 0x19C8), word(rom, 0x19DD)
+        upload = elapsed + height // step + 1
+        # The active stage task becomes suspended. Its return precedes the
+        # first READY allocation, so the initial call remains a fresh scan.
+        ready = upload
+        while scene[ready * 8192 + 0xD4] == 0:
+            ready += 1
+        self.assertEqual(19, ready - upload)
+        continuations.update(range(upload + 1, ready))
+        for sample in range(1, ready + 2):
+            previous, current = (sample - 1) * 8192, sample * 8192
+            scan = (scene[current+0xB9B] - scene[previous+0xB9B]) & 255
+            self.assertEqual(int(sample not in continuations), scan, sample)
+            self.assertEqual(scene[previous+0xB9C], scene[current+0xB9C], sample)
 
     def test_music_and_ready_source(self):
         rom = self.rom

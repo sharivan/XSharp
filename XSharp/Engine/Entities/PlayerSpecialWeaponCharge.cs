@@ -128,8 +128,10 @@ public partial class Player
         // $08:BBD7 reads +7D before the outgoing aura's disposal pass.
         bool burnerHeld = Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpeedBurnerWeaponId &&
             Engine.HasChargedSpeedBurner(this);
+        byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot || repeat,
             !available || TakingDamage || InputLocked || burnerHeld || shield, canFire && !burnerHeld && !shield, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
+        AdmitX2ChargeParticle(previousPhase);
         charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);

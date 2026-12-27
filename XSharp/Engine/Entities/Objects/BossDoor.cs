@@ -86,6 +86,25 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     private BossDoorSprite Effect => effect;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X2VerticalDoor> x2StageDoor;
+
+    internal void BindX2StageDoor(bool keepsSlotOffscreen)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2 ||
+            !IsVerticalDoor || Style != BossDoorStyle.Standard)
+            return;
+        x2StageDoor = Engine.Entities.Create<X2VerticalDoor>(new { Origin });
+        var controller = x2StageDoor.Target;
+        controller.StartsBossBattle = StartBossBattle;
+        controller.KeepsSlotOffscreen = keepsSlotOffscreen;
+        controller.Place(respawnable: false);
+    }
+
+    // The level keeps its foreground geometry when the native record is
+    // outside the camera window or the shared object bank is exhausted.
+    protected override bool CheckTouching(Entity entity) =>
+        (x2StageDoor is null || x2StageDoor.Target is { AdmitsContact: true }) && base.CheckTouching(entity);
+
     [Property]
     public BossDoorStyle Style { get; set; }
 
@@ -334,6 +353,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     protected override void OnDeath()
     {
+        if (x2StageDoor?.Target is { } stageDoor)
+        {
+            stageDoor.Unplace();
+            stageDoor.Kill();
+        }
         // Kill can arrive through I/O while the panel owns the player. The
         // panel's closing callback will never run once its sprite is gone.
         if (crossing)
@@ -449,6 +473,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosed(bool completedClosing)
     {
+        if (completedClosing) x2StageDoor?.Target?.EnterPanelState(BossDoorState.READY);
         if (!passageOpen) CoverPanels(completedClosing);
         if (Effect != null && (ClosingMaps != null || !AwaysVisible))
             Effect.Visible = false;
@@ -465,6 +490,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartOpening()
     {
+        x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING);
         if (!passageOpen) RevealPanels();
         if (Effect != null)
         {
@@ -511,6 +537,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartPlayerCrossing()
     {
+        x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPEN);
         OnFullyOpen?.Invoke(this, this);
         Opened?.Invoke(this);
         if (!crossing)
@@ -603,6 +630,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosing()
     {
+        x2StageDoor?.Target?.EnterPanelState(BossDoorState.CLOSING);
         if (SinglePanel)
             Effect.Origin = Origin + (IsVerticalDoor ? new Vector(16, 0) : new Vector(0, 16));
         PlayDoorSound(true);

@@ -111,6 +111,33 @@ waiting elevator, its live slot, position and velocity, and the absence
 of active or queued Mega Tortoises. All 1,150 states check the three
 resource selectors at $1F08 through $1F0A. The saved state starts with
 (3, 0, 0), while checkpoint zero would have selected (0, 0, 0).
-Detailed player animation, effects,
-door lifetimes and other scene state still require independent checks.
+
+## Idle blink and outgoing poses
+
+The [walking receipt](../iceless/walking-source.json) records the Rev 1
+idle branch at `81:8366`. A zero restart counter keeps the pre-walk
+request and reaches the animation tail at `81:956A`. A direct walk
+returns at `81:836C`. A prepared jump and support loss also return
+before the idle animation advances.
+
+The saved player starts at cursor `A378` with 28 ticks remaining.
+At update 115 the last eye-closed cell at `A396` has one tick left.
+The pre-walk request at 116 reaches `A399`, image `01`, timer 4.
+Pre-walk initializes on 117. Another pre-walk request at 434 advances
+from `A381` to `A384` and shows `00`. The direct walk on 934 and jump
+on 1042 preserve the preceding idle timer. The controller selects the
+outgoing image from the active script, independent of the atlas clock.
+
+The [post-dash receipt](source.json) shows Rev 1 `81:89DA` decrementing
+the stop timer and `81:89E0` requesting idle through `81:95D6` at zero.
+Updates 804 and 975 still have cursor `A4CC`, image `36` and one tick left.
+On 805 and 976 the first idle visit advances `A378` from 80 ticks to 79.
+The renderer must not spend an idle tick during the outgoing dash request.
+
+The production replay requires all 1,150 player images or matching
+atlas cells. Expected samples include 563 standing, 27 outgoing requests,
+32 pre-walk, 381 walking, 104 airborne and 43 dash. The check includes
+the cursor and timer while standing and the timers while walking and
+airborne. Final rendered pixels, other animation clocks, effects, door
+lifetimes and other scene state still require independent checks.
 The full-scene registry remains unchanged.

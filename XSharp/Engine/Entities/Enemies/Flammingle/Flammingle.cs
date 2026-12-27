@@ -66,7 +66,15 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
     }
     private long initializedFrame;
     private bool deferFatalBreak,finishingDestruction;
-    public X1FlammingleControl OriginalControl { get; }=new();
+    public X1FlammingleControl OriginalControl { get; private set; }=new();
+
+    internal void RestoreIdleBody(X1FlammingleControl control, int health)
+    {
+        OriginalControl = control;
+        Health = health;
+        Sync();
+        LastOrigin = Origin;
+    }
     public FlammingleState State
     {
         get=>GetState<FlammingleState>();

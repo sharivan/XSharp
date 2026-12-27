@@ -35,6 +35,8 @@ public sealed class X2EnemyDebris : Sprite
             {
                 6 or 7 => (Slidame.Data.Key, Slidame.Data.Key),
                 >= 39 and <= 42 => (GarakutaRobot.Data.Key, GarakutaRobot.Data.Key),
+                >= 0x38 and <= 0x40 => (RideroidG.Data.Key, RideroidG.Data.Key),
+                >= 0x64 and <= 0x66 => (SeaCanthller.Data.Key, SeaCanthller.Data.Key),
                 >= 0x94 and <= 0x99 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
@@ -45,6 +47,16 @@ public sealed class X2EnemyDebris : Sprite
     internal void InitializeNative(byte subtype)
     {
         motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
+    }
+
+    internal void InitializeRabbit(short horizontal, short upward)
+    {
+        motion.InitializeRabbit(nativeSlot.ApplyFractions(Origin), FragmentSubtype, horizontal, upward);
+    }
+
+    internal void InitializeSeaCanthller(Vector origin, Vector velocity)
+    {
+        motion.InitializeSeaCanthller(nativeSlot.ApplyFractions(origin), FragmentSubtype, velocity);
     }
 
     protected override void OnCreate()
@@ -82,7 +94,8 @@ public sealed class X2EnemyDebris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        int gravity = FragmentSubtype is >= 0x64 and <= 0x66 ? 8 : 48;
+        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity))
         {
             Kill();
             return;

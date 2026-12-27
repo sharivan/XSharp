@@ -1,0 +1,59 @@
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    // Animation may be stopped for one completed dispatch. Keep that resume
+    // decision through named saves without changing the legacy member layout.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x2StandCellHeld;
+
+    private bool X2StandingBuster =>
+        Standing && Shooting && Physics is MegaManX2PhysicsProfile &&
+        Engine.PlayerProfile.UsesLegacyVisualProjection &&
+        Engine.PlayerBuster is Players.MegaManX2BusterProfile && !HasNativeArmUpgrade &&
+        Engine.SelectedSpecialWeapon == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
+        CurrentAnimationName == "Shooting";
+
+    private void BeginX2StandingPresentation()
+    {
+        bool resume = x2StandCellHeld;
+        bool enteringIdle = X2LandingIdleRequest || X2WalkingIdleRequest;
+        x2StandCellHeld = false;
+        x2GroundRequest = null;
+        if (!Standing)
+            return;
+
+        // $08:96C6 binds the row after a walk or landing request. The
+        // preceding +$50 countdown continues, but the new row starts at zero.
+        if (enteringIdle && X2StandingBuster)
+            HoldX2StandingCell();
+        else if (resume || enteringIdle || x2LadderRequest is { Sequence: "TopLadderClimbing" })
+            CurrentAnimation?.Start();
+    }
+
+    private void HoldX2StandingCell()
+    {
+        // The atlas advances after the controller. Preserve its first
+        // cell on this update and allow normal animation on the next one.
+        CurrentAnimation.Reset();
+        CurrentAnimation.Stop();
+        x2StandCellHeld = true;
+    }
+
+    internal X1StandPose? X2StandingBusterPresentation
+    {
+        get
+        {
+            if (!X2StandingBuster || x1RequestImage.HasValue)
+                return null;
+            // $2F:A540 has five ticks including the initial $B957 advance.
+            // $A543 repeats the same image with a two-tick countdown.
+            int frame = CurrentAnimation.CurrentFrame;
+            return frame switch
+            {
+                >= 0 and < 4 => new X1StandPose(49, (byte)(4 - frame), "Shooting", 0, 0xA540),
+                >= 4 and < 16 => new X1StandPose(50, (byte)(2 - frame % 2), "Shooting", 4, 0xA543),
+                _ => null
+            };
+        }
+    }
+}

@@ -7,5 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../XSharp.Objects.Common/XSharp.Objects.Common.csproj" />
     <EmbeddedResource Include="Assets/Objects/*" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Vehicles/X2/Rabbit Ride Armor.png"
+                      LogicalName="XSharp.Objects.X2.Assets.Objects.RabbitRideArmor.png" />
   </ItemGroup>
 </Project>

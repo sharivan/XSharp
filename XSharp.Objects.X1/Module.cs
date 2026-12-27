@@ -8,6 +8,7 @@ public sealed class X1ObjectsModule : IGameContentModule
     public string Id => "XSharp.Objects.X1";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterX1VehicleImporter<RideArmor>(RideArmor.TryImport, RideArmor.SupportsMountedStart);
         registry.RegisterSubtype(OriginalGame.X1, 0x2F, 1, (engine, subtype, origin) =>
         {
             RideArmor armor = engine.Entities.Create<RideArmor>(new

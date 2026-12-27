@@ -35,6 +35,7 @@ public interface IGameContentModule
 
 public delegate bool X1ActorImporter(BaseEngine engine, SnesObjectPoolController slots, ReadOnlySpan<byte> ram,
     Action<Entity> spawn);
+public delegate bool X1VehicleStartValidator(BaseEngine engine, ReadOnlySpan<byte> ram);
 public delegate Sprite X1EffectImporter(BaseEngine engine, int slot, ReadOnlySpan<byte> record);
 /// <summary>Cross-module dependencies are resolved per level, including a
 /// restored level whose static precache callbacks are already warm.</summary>
@@ -59,7 +60,7 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private Dictionary<string, Func<BaseEngine, Vector, Entity>> namedEntities = new(StringComparer.Ordinal);
-    private Dictionary<OriginalGame, Func<BaseEngine, Entities.Enemies.Enemy, bool>> cameraAdmissions = [];
+    private Dictionary<OriginalGame, Func<BaseEngine, Entity, bool>> cameraAdmissions = [];
 
     // Optional adapters are registered once with the content module.
     // Device resets may repeat asset preparation without changing these.
@@ -70,14 +71,34 @@ public sealed class EnemyContentRegistry
 
     // A controller can own several linked slots. Give the module the whole
     // bank once, before the camera scan, and only if its assets were prepared.
-    private Dictionary<Type, (X1ActorImporter Import, Func<ReadOnlySpan<byte>, bool> SupportsHold)> x1ActorImporters = [];
+    private Dictionary<Type, (X1ActorImporter Import, Func<ReadOnlySpan<byte>, bool> SupportsHold,
+        X1VehicleStartValidator SupportsMount)> x1ActorImporters = [];
 
     public void RegisterX1ActorImporter<T>(X1ActorImporter importer,
         Func<ReadOnlySpan<byte>, bool> supportsHold = null) where T : Entity
     {
         ArgumentNullException.ThrowIfNull(importer);
-        if (!x1ActorImporters.TryAdd(typeof(T), (importer, supportsHold)))
+        if (!x1ActorImporters.TryAdd(typeof(T), (importer, supportsHold, null)))
             throw new InvalidOperationException($"An importer already exists for {typeof(T).Name}.");
+    }
+
+    // Validate ownership before the partial playback mutates the live level.
+    // A prepared vehicle module must also supply the actor importer.
+    public void RegisterX1VehicleImporter<T>(X1ActorImporter importer, X1VehicleStartValidator supportsMount)
+        where T : Sprite, IPlayerVehicle
+    {
+        ArgumentNullException.ThrowIfNull(importer);
+        ArgumentNullException.ThrowIfNull(supportsMount);
+        if (!x1ActorImporters.TryAdd(typeof(T), (importer, null, supportsMount)))
+            throw new InvalidOperationException($"An importer already exists for {typeof(T).Name}.");
+    }
+
+    internal bool SupportsX1MountedPlayer(BaseEngine engine, ReadOnlySpan<byte> ram, IReadOnlySet<Type> prepared)
+    {
+        foreach (var (type, adapter) in x1ActorImporters)
+            if (prepared.Contains(type) && adapter.SupportsMount?.Invoke(engine, ram) == true)
+                return true;
+        return false;
     }
 
     internal bool SupportsX1EncounterHold(ReadOnlySpan<byte> ram, IReadOnlySet<Type> prepared)
@@ -114,16 +135,24 @@ public sealed class EnemyContentRegistry
 
     /// <summary>Reserve a camera-spawned enemy before any of its child controllers run.</summary>
     public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit)
+        => RegisterCameraEnemyAdmission(game, admit, null);
+
+    /// <summary>Some camera records briefly use an enemy slot to initialize a separate object.</summary>
+    public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit,
+        Func<BaseEngine, Entity, bool> admitMarker)
     {
         ArgumentNullException.ThrowIfNull(admit);
         if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
-        if (!cameraAdmissions.TryAdd(game, admit))
+        bool Reserve(BaseEngine engine, Entity actor) => actor is Entities.Enemies.Enemy enemy
+            ? admit(engine, enemy)
+            : admitMarker?.Invoke(engine, actor) ?? true;
+        if (!cameraAdmissions.TryAdd(game, Reserve))
             throw new InvalidOperationException("A camera enemy admission policy already exists.");
     }
 
     public bool HasCameraEnemyAdmission(OriginalGame game) => cameraAdmissions.ContainsKey(game);
 
-    internal bool AdmitCameraEnemy(BaseEngine engine, Entities.Enemies.Enemy enemy)
+    internal bool AdmitCameraEnemy(BaseEngine engine, Entity enemy)
         => !cameraAdmissions.TryGetValue(engine.CurrentGame, out var admit) || admit(engine, enemy);
 
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);

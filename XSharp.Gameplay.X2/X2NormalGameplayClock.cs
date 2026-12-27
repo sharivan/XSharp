@@ -1,0 +1,362 @@
+using System.Buffers.Binary;
+using XSharp.Engine.Parity;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Gameplay.X2;
+
+public enum X2NormalGameplayPhase : byte
+{
+    Waiting, Retained, Discarded, Player, Terrain, Camera, Actors, Faulted
+}
+
+public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprites,
+    IReadOnlyList<X2GraphicsTriggerVisit> Triggers, long DecoderEntry, long? NmiEntry,
+    long NmiDuration, bool Discarded);
+
+/// <summary>
+/// Optional X2 USA normal gameplay caller. Starts at $80F8 and owns the
+/// physical clock, pad history, seed, player, cameras and upload queues.
+/// The host advances other actors only for a non-null BeginDisplay result.
+/// Supply their live handler work and sprite records, never a display count.
+/// The ordinary planners' preconditions apply, including inactive slots
+/// two through five, fixed tracking mode, supported event scans and
+/// dry terrain contacts. An unsupported path invalidates this run instead of estimating.
+/// </summary>
+[Serializable]
+public sealed class X2NormalGameplayClock
+{
+    private byte[] bindings;
+    private ushort previousX, previousY, previousCameraX, previousCameraY;
+
+    public SnesNtscCpuClock Clock { get; private set; }
+    public X2ObjectGraphicsLoader Loader { get; private set; }
+    public X2CameraTileQueue Tiles { get; private set; }
+    public X2NormalGameplayPhase Phase { get; private set; }
+    public ushort Held { get; private set; }
+    public ushort Pressed { get; private set; }
+    public ushort Seed { get; private set; }
+    public byte LogicCounter { get; private set; }
+    public X2PlayerDispatchState Player { get; private set; }
+    public ushort CameraX { get; private set; }
+    public ushort CameraY { get; private set; }
+    public ushort BackgroundX { get; private set; }
+    public ushort BackgroundY { get; private set; }
+
+    private ushort X => (ushort) (Player.Motion.XRaw >> 8);
+    private ushort Y => (ushort) (Player.Motion.YRaw >> 8);
+
+    public X2NormalGameplayClock(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader, X2CameraTileQueue tiles,
+        ReadOnlySpan<byte> bindings, ushort previousHeld, ushort seed, byte logicCounter,
+        X2PlayerDispatchState player, ushort cameraX, ushort cameraY, ushort backgroundX, ushort backgroundY)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(loader);
+        ArgumentNullException.ThrowIfNull(tiles);
+        if (bindings.Length != 6)
+            throw new ArgumentException("Expected six X2 control masks.", nameof(bindings));
+        if (loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
+            throw new ArgumentException("Begin at a completed X2 scheduler pass.", nameof(loader));
+        Clock = clock;
+        Loader = loader;
+        Tiles = tiles;
+        this.bindings = bindings.ToArray();
+        Held = previousHeld;
+        Seed = seed;
+        LogicCounter = logicCounter;
+        Player = player;
+        CameraX = cameraX;
+        CameraY = cameraY;
+        BackgroundX = backgroundX;
+        BackgroundY = backgroundY;
+        Phase = loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
+    }
+
+    /// <summary>
+    /// One-time import of the preceding player and camera state. Supply the
+    /// live clock, object tasks and queues separately at the next $80F8.
+    /// No reference to the memory or the supplied control masks is retained.
+    /// </summary>
+    public static X2NormalGameplayClock FromInitialState(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader,
+        X2CameraTileQueue tiles, ReadOnlySpan<byte> memory, ReadOnlySpan<byte> bindings)
+    {
+        if (memory.Length != X2SceneMemory.BytesPerFrame)
+            throw new ArgumentException("Expected the first 8 KiB of X2 work RAM.", nameof(memory));
+
+        static ushort Word(ReadOnlySpan<byte> data, int i) => BinaryPrimitives.ReadUInt16LittleEndian(data[i..]);
+        static short Signed(ReadOnlySpan<byte> data, int i) => BinaryPrimitives.ReadInt16LittleEndian(data[i..]);
+        static int Position(ReadOnlySpan<byte> data, int i) => data[i] | Word(data, i + 1) << 8;
+        var p = memory[X2SceneMemory.PlayerAddress..];
+        var player = new X2PlayerDispatchState(
+            new(Position(p, 4), Position(p, 7), Signed(p, 26), Signed(p, 28), Signed(p, 0x5C), Signed(p, 0x5F),
+                p[30], Signed(p, 0x79)),
+            new(p[0x7F], p[0x80], p[0x54], p[0x51], p[0x52], p[0x75], p[0x4E], p[0x4F], p[0x53]),
+            new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
+            p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
+            new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
+            (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A));
+        return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
+            memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
+    }
+
+    /// <summary>
+    /// Consume one display sample. A pending $09CE resumes without a second
+    /// NMI. If the decoder cleared a post, that display was already spent
+    /// inside the preceding pass. In that case return null without sampling
+    /// the pad, advancing the clock, stepping any actor or drawing RNG.
+    /// </summary>
+    public X2MainAdmission? BeginDisplay(ushort rawPad, X2NmiAudioState audio = default)
+    {
+        if (Phase == X2NormalGameplayPhase.Discarded)
+        {
+            Phase = X2NormalGameplayPhase.Waiting;
+            return null;
+        }
+        if (Phase is not (X2NormalGameplayPhase.Waiting or X2NormalGameplayPhase.Retained) ||
+            (Phase == X2NormalGameplayPhase.Retained) != Loader.DisplaySignalPending)
+            throw new InvalidOperationException("Finish the current X2 gameplay pass before the next display.");
+        Phase = X2NormalGameplayPhase.Faulted;
+        var admitted = X2NormalPlayerAdmission.Run(Clock, Loader, rawPad, Held, Seed, bindings, Tiles.Sizes, audio);
+        if (admitted.NmiEntry.HasValue)
+            Tiles.Clear();
+        Held = admitted.Controller.Held;
+        Pressed = admitted.Controller.Pressed;
+        Seed = admitted.Controller.Seed;
+        Phase = X2NormalGameplayPhase.Player;
+        return admitted;
+    }
+
+    /// <summary>
+    /// $CE75..CEA8. The returned sprite transfers are already queued. The
+    /// host uses newly occupied slots to initialize the corresponding actors.
+    /// </summary>
+    public X2PlayerDispatchWork DispatchPlayer(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+        bool canStartDashShot = false)
+    {
+        Start(X2NormalGameplayPhase.Player);
+        previousX = X;
+        previousY = Y;
+        Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
+        LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
+        var work = X2PlayerDispatchWorkPlanner.MeasureNormal(Player,
+            new(Held, Pressed, LogicCounter, smallSlots, Seed, canStartDashShot), readTile);
+        Charge(work.IntrinsicMasterCycles);
+        if (work.WallDust is X2WallSlideParticle particle)
+            Seed = particle.Seed;
+        Loader.Queue.Append(work.Transfers);
+        Player = work.Player;
+        Phase = X2NormalGameplayPhase.Terrain;
+        return work;
+    }
+
+    /// <summary>
+    /// $CEA8..CF26, including the five active-handler scans. Handles
+    /// flat floor landings and ordinary side contact while rising.
+    /// </summary>
+    public X2LatePlayerWork ResolvePlayer(byte floorState2F, byte skip64, Func<ushort, ushort, byte> readTile,
+        ReadOnlySpan<int> pool10D8 = default, ReadOnlySpan<int> pool0B48 = default, ReadOnlySpan<int> pool1318 = default,
+        ReadOnlySpan<int> pool1518 = default, ReadOnlySpan<int> pool0D18 = default)
+    {
+        Start(X2NormalGameplayPhase.Terrain);
+        Charge(X2MainActorWorkPlanner.BetweenPlayerCalls(pool10D8, pool0B48, pool1318, pool1518, pool0D18));
+        // $CEC0, $D01F and $D15D store the most recent collision byte
+        // for each axis. These offsets are the two supported $CD5E boxes.
+        ArgumentNullException.ThrowIfNull(readTile);
+        byte slope = Player.Slope2E, sideTile = Player.SideTile2D;
+        bool dry = false;
+        byte Sample(ushort x, ushort y)
+        {
+            byte tile = readTile(x, y);
+            if (unchecked((short) (y - Y)) is -1 or -10 or 8)
+                sideTile = tile;
+            else
+            {
+                slope = tile;
+                // $D0C4/$D22A restore both dry-air constants. A wall
+                // slide initializes its own velocity with zero gravity.
+                if ((tile & 63) is 0 or 0x0F or 0x10)
+                    dry = true;
+                if ((tile & 63) is 0x0D or 0x0E)
+                    throw new NotSupportedException("Water changes the X2 terrain motion profile.");
+            }
+            return tile;
+        }
+        bool launch = Player.Mode == 6 && Player.Substate == 0;
+        var work = X2LatePlayerWorkPlanner.Measure(previousX, previousY, X, Y, Player.Motion.VelocityY,
+            Player.Flags11, launch ? (byte) 8 : floorState2F, skip64, Player.Descriptor20, Sample);
+        byte contacts = work.Contacts2B ?? Player.Contacts2B;
+        bool landing = Player.Mode == 8 && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
+        bool rising = Player.Mode == 6 && !launch && Player.Motion.VelocityY > 0 &&
+            (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
+        bool slide = Player.Mode == 0x12 && contacts == (Player.Timers.StepTime == 0x40 ||
+            Player.Substate == 0 && (Player.Flags11 & 0x40) != 0 ? 1 : 2);
+        bool lostSlide = Player.Mode == 0x12 && Player.Substate == 2 && contacts == 0;
+        bool fallSide = Player.Mode == 8 && Player.Substate == 2 && Player.Motion.VelocityY <= 0 &&
+            Player.Motion.VelocityX != 0 && Player.Contacts2B == 0 && contacts == (Player.Motion.VelocityX > 0 ? 1 : 2);
+        bool kick = Player.Mode == 0x10 && Player.Substate == 0 && contacts == 0;
+        // $9B17 tests the ceiling before moving. A side hit alone
+        // keeps the kick velocity and facing, even on the opposite wall.
+        bool kickSide = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
+            Player.Motion.VelocityX != 0 && (contacts == 0 || contacts == (Player.Motion.VelocityX > 0 ? 1 : 2));
+        bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
+            Player.Contacts2B == 0 && contacts == 8;
+        bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
+        bool lateral = rising || slide || fallSide || kickSide;
+        if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling) ||
+            (!landing && !lateral && !lostSlide && !kick && !ceiling && !clearCeiling &&
+                contacts != (launch ? 0 : Player.Contacts2B)))
+            throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
+
+        // $CF7D, $D0DC and $D242 write integer words only. Speed stays
+        // live through contact. $D5A9 clears drift on landing.
+        var motion = Player.Motion;
+        motion = motion with { XRaw = (work.X << 8) | (motion.XRaw & 255),
+            YRaw = (work.Y << 8) | (motion.YRaw & 255),
+            GravityY = dry ? (byte) 64 : motion.GravityY, TerminalY = dry ? (short) -1408 : motion.TerminalY,
+            SurfaceDrift = (contacts & 4) != 0 ? (short) 0 : motion.SurfaceDrift };
+        Player = Player with { Motion = motion, Contacts2B = contacts, SideTile2D = sideTile, Slope2E = slope };
+        Charge(work.IntrinsicMasterCycles);
+        Charge(X2MainActorWorkPlanner.AfterLatePlayerMasterCycles);
+        Phase = X2NormalGameplayPhase.Camera;
+        return work;
+    }
+
+    /// <summary>$CF26..CF2F. Advance the supplied bounds and post each layer's tile work once.</summary>
+    public X2ForegroundCameraWork TrackCamera(X2CameraBoundsControl bounds)
+    {
+        Start(X2NormalGameplayPhase.Camera);
+        previousCameraX = CameraX;
+        previousCameraY = CameraY;
+        var foreground = X2TrackingCameraWorkPlanner.AppendForeground(Tiles, bounds,
+            CameraX, CameraY, X, Y, previousX, previousY);
+        if (foreground.PlayerX != X)
+            throw new NotSupportedException("The X2 camera moved the player against a boundary.");
+        Charge(foreground.IntrinsicMasterCycles);
+        Charge(X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles);
+        var background = Tiles.AppendHalfSpeedBackground(BackgroundX, BackgroundY, foreground.X, foreground.Y);
+        Charge(background.IntrinsicMasterCycles);
+        CameraX = foreground.X;
+        CameraY = foreground.Y;
+        BackgroundX = background.X;
+        BackgroundY = background.Y;
+        bounds.CompleteUpdate(CameraX, CameraY, X, Y, previousX, previousY);
+        Phase = X2NormalGameplayPhase.Actors;
+        return foreground;
+    }
+
+    /// <summary>Actor RNG draw. The corresponding handler work includes its CPU cost.</summary>
+    public ushort NextRandom()
+    {
+        if (Phase is not (X2NormalGameplayPhase.Terrain or X2NormalGameplayPhase.Actors))
+            throw new InvalidOperationException("Expected an admitted X2 actor visit.");
+        return Seed = X2NormalPlayerAdmission.NextSeed(Seed);
+    }
+
+    /// <summary>
+    /// $CF2F..80F8. The host supplies the small actors' intrinsic handler
+    /// work, current triggers and priority lists in dispatch order. Returned
+    /// visits describe trigger state changes for the host. Object and palette
+    /// requests are already applied. NmiEntry and NmiDuration describe only
+    /// normal decoder service. A blocked sprite NMI leaves the queues intact.
+    /// </summary>
+    public X2NormalDisplayResult CompleteDisplay(ReadOnlySpan<byte> image, byte stage,
+        ReadOnlySpan<int> smallHandlers, ReadOnlySpan<X2GraphicsTrigger> triggers,
+        byte life, byte maximumLife, bool visible,
+        ReadOnlySpan<X2Cx4SpriteRecord> beforePlayer, ReadOnlySpan<X2Cx4SpriteRecord> afterPlayer,
+        bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
+        bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null,
+        ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default)
+    {
+        Start(X2NormalGameplayPhase.Actors);
+        Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
+        Charge(X2SmallObjectWorkPlanner.ScanNormal(smallHandlers));
+        Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
+        var visits = VisitTriggers(image, stage, triggers);
+        if (requireNewObjectList && Loader.Phase != X2ObjectGraphicsPhase.Requested)
+            throw new NotSupportedException("A pending X2 object list must be restored before its visit.");
+        Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
+        Charge(X2GraphicsTriggerWorkPlanner.EmptyAuxiliaryMasterCycles);
+
+        // $DB4B releases retired triggers. Collected permanent pickups
+        // use $DB5C instead and keep their placement occupied.
+        if (permanentItemLinks.Length > 16)
+            throw new ArgumentOutOfRangeException(nameof(permanentItemLinks));
+        if (enemyLinks.Length > 15)
+            throw new ArgumentOutOfRangeException(nameof(enemyLinks));
+        Span<ushort> links = stackalloc ushort[16 + 16 + 15];
+        permanentItemLinks.CopyTo(links);
+        enemyLinks.CopyTo(links[permanentItemLinks.Length..]);
+        int linked = permanentItemLinks.Length + enemyLinks.Length;
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (visits[i].Retired)
+                placements?.Release(triggers[i].Slot);
+            else if (triggers[i].Linked && triggers[i].PlacementAddress != 0)
+                links[linked++] = triggers[i].PlacementAddress;
+        }
+
+        int count = checked(beforePlayer.Length + afterPlayer.Length);
+        Charge(X2SpriteCommandWorkPlanner.PrepareNormal(previousCameraX, previousCameraY, CameraX, CameraY,
+            life, maximumLife, visible, count,
+            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements));
+        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count + (visible ? 1 : 0)];
+        beforePlayer.CopyTo(records);
+        if (visible)
+            records[beforePlayer.Length] = new(0, (byte) (Player.Animation.FrameFlags & 127),
+                (byte) (Player.Flags11 & 0xC0), Y);
+        afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
+        var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
+        var sprites = X2SpriteCommandClock.Run(Clock, work, previousResident, commandResident);
+        Charge(X2SpriteCommandWorkPlanner.ReturnToSlotOneMasterCycles);
+        Charge(Loader.Visit(image, validationWord).IntrinsicMasterCycles);
+        Charge(X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
+
+        var timing = new X2GraphicsDecodeClock(Clock, Loader);
+        timing.SetNextNmi(Tiles.Sizes, audio);
+        timing.Dispatch();
+        long entry = Clock.MasterCycles;
+        bool discarded = sprites.NmiCount != 0;
+        while (Loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
+            discarded |= timing.Advance().DiscardedDisplaySignal;
+        if (sprites.NmiCount + timing.NmiCount > 1)
+            throw new NotSupportedException("Multiple interrupted displays require an extended X2 pass.");
+        if (timing.NmiCount != 0)
+            Tiles.Clear();
+        Phase = discarded ? X2NormalGameplayPhase.Discarded :
+            Loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
+        return new(sprites, visits, entry, timing.NmiCount == 0 ? null : timing.LastNmiEntry,
+            timing.LastHandler.ElapsedMasterCycles, discarded);
+    }
+
+    private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,
+        ReadOnlySpan<X2GraphicsTrigger> triggers)
+    {
+        if (triggers.Length > 16)
+            throw new ArgumentOutOfRangeException(nameof(triggers));
+        var visits = new X2GraphicsTriggerVisit[triggers.Length];
+        var view = new X2TriggerView(stage, X, Y, CameraX, CameraY);
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            var visit = X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view,
+                image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000));
+            if (visit.LoadSet is byte set)
+                Loader.Request(stage, set);
+            if (visit.Palette.HasValue)
+                Loader.Queue.RequestPalette();
+            visits[i] = visit;
+        }
+        return visits;
+    }
+
+    private void Start(X2NormalGameplayPhase phase)
+    {
+        if (Phase != phase)
+            throw new InvalidOperationException($"Expected X2 gameplay phase {phase}.");
+        Phase = X2NormalGameplayPhase.Faulted;
+    }
+
+    private void Charge(int work)
+    {
+        if (Clock.AdvanceCpuWork(work).VBlankEdges != 0)
+            throw new NotSupportedException("Unmodeled X2 interrupt in ordinary main or slot-one work.");
+    }
+}

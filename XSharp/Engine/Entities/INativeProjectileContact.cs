@@ -21,6 +21,9 @@ public interface IEnemyProjectile
 /// and player weapon IDs are different namespaces and must not be used here.</summary>
 public interface INativeProjectileContact : IEnemyProjectile
 {
+    /// <summary>Accept damage in the actor pass and enter recoil on the next player update.</summary>
+    bool DefersPlayerRecoil => false;
+
     OriginalGame ProjectileGame
     {
         get;

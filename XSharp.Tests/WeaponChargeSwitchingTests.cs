@@ -48,8 +48,12 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(engine.TrySelectWeapon("charge-a"));
         Assert.Equal(counter, player.NativeBusterChargeState.Counter);
         Assert.Equal(phase, player.NativeBusterChargeState.Phase);
-        Assert.Equal((byte)0, player.NativeBusterChargeState.SecondStored);
+        byte expectedStock = game == OriginalGame.X2 ? stock : (byte)0;
+        Assert.Equal(expectedStock, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal(expectedStock, player.NativeBusterChargeState.SecondStored);
         TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Equal(0, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
         Assert.Equal(new[] { charged }, shots);
         Assert.False(player.BusterChargeSoundActive);
     }
@@ -119,7 +123,10 @@ public sealed partial class LadderGapPhysicsTests
         var player = ChargeSwitchPlayer(OriginalGame.X2, _ => { });
         player.RestoreNativeBusterCharge(new(200, 0, 1, 2, 4, 0, 2));
         Assert.True(engine.TrySelectWeapon("charge-a"));
-        Assert.Equal(default, player.NativeBusterChargeState);
+        Assert.Equal(new SnesBusterChargeControl.State(200, 0, 0, 0, 4), player.NativeBusterChargeState);
+        Assert.False(player.BusterChargeSoundActive);
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(new SnesBusterChargeControl.State(0, 2, 0, 0, 4), player.NativeBusterChargeState);
     }
 
     [Fact]
@@ -130,7 +137,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(engine.TrySelectWeapon("charge-a"));
         Assert.True(engine.TrySelectWeapon("charge-b"));
         Assert.Equal((byte)150, player.NativeBusterChargeState.Counter);
-        Assert.Equal((byte)0, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal((byte)1, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal((byte)1, player.NativeBusterChargeState.SecondStored);
         Assert.True(engine.TrySelectWeapon(null!));
         Assert.Equal((byte)150, player.NativeBusterChargeState.Counter);
         Assert.Equal((byte)1, player.NativeBusterChargeState.FirstStored);

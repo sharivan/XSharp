@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
@@ -12,8 +13,10 @@ namespace XSharp.Objects.X1;
 
 /// <summary>X1 USA $87:ADD8..AF5C. Stage elevator formerly represented by the empty
 /// core BKElevator class. Native floor pivot, boarding delay and altitude-dependent speed.</summary>
-public sealed class BoomerKuwangerElevator : OriginalObjectSprite
+public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new { phase, delay, motorDelay, motorInterval };
+
     public static OriginalObjectDefinition Data { get; } = new(typeof(BoomerKuwangerElevator));
     public override OriginalObjectDefinition Definition => Data;
     public Vector RouteOrigin { get; set; } = (0x580, 0x1180);

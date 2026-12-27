@@ -31,6 +31,7 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     private EntityReference<AxeMaxTrunkBase> trunkBase;
     private EntityReference<AxeMaxTrunkHurtbox> hurtbox;
+    private bool? initiallyStacked;
 
     public AxeMaxTrunkBase TrunkBase
     {
@@ -161,6 +162,17 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         return Idle ? base.GetGravity() : 0;
     }
 
+    // Rev 1 $81:D0CA/D0E3 queue both original logs with +$0D = 4.
+    // $81:D291 queues replacements one cell lower with +$0D = 2.
+    // $81:B1EB reads each log's own mode at activation, regardless of
+    // whether a sibling has already finished initializing the pile.
+    internal void PrepareFormation(int index, bool initial)
+    {
+        TrunkIndex = index;
+        initiallyStacked = initial;
+        Origin = TrunkBase.GetTrunkPositionFromIndex(initial ? index : index - 1);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -175,13 +187,15 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
         SendToBack();
 
-        if (TrunkBase.FirstRegenerating)
+        if (initiallyStacked ?? TrunkBase.FirstRegenerating)
         {
             State = AxeMaxTrunkState.IDLE;
         }
         else
         {
-            Origin = (Origin.X, Origin.Y + 16);
+            // Standalone logs still receive their destination as the spawn origin.
+            if (!initiallyStacked.HasValue)
+                Origin = (Origin.X, Origin.Y + 16);
             State = AxeMaxTrunkState.RISING;
             if (Engine.UpdatePlayerPhysicsBeforeActors)
                 CollisionData = CollisionData.NONE;

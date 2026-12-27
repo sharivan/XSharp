@@ -1,0 +1,362 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Objects.X2;
+
+/// <summary>The X2 player vehicle at $0CC8. The pilot and an enemy-occupied
+/// vehicle retain their own controller in the optional enemy module.</summary>
+public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShakeSource,
+    INativeWeaponAttack, IWeaponAttackIdentity, ICameraEnemyMarker
+{
+    private EntityReference<Player> rider;
+    private EntityReference<VerticalLift> lift;
+    private EntityReference<SnesObjectPoolController> fistPool;
+    private SteppedShakeControl landingShake = new();
+    private Keys held, pressed;
+    private bool approachFromRight, slotBusy, fistDenied;
+
+    /// <summary>Use the event as an approach marker. Authored body coordinates are the default.</summary>
+    public bool OffsetFromApproach { get; set; }
+    bool ICameraEnemyMarker.RequiresEnemySlot => OffsetFromApproach && Engine.CurrentGame == OriginalGame.X2;
+    public RabbitRideArmorControl Control { get; private set; } = new();
+    public RabbitRideArmorState Phase => Control.State;
+    public int PhaseAge => Control.Age;
+    public Player Rider => rider;
+    public bool CameraShakeActive => landingShake.Active;
+    public Vector CameraShakeOffset => new(0, landingShake.Offset);
+    public OriginalGame WeaponGame => OriginalGame.X2;
+    public byte NativeWeaponIndex => Control.PunchKind;
+    public WeaponAttackIdentity AttackIdentity => new("ride_armor",
+        NativeWeaponIndex == 0x1A ? "charged_punch" : "punch");
+    public bool PunchActive => Rider != null && Control.PunchActive && !fistDenied;
+
+    [Precache(PerLevel = true)]
+    internal static void Precache()
+    {
+        PrecacheVisuals();
+        PrecacheDestruction();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.RIGHT;
+        KillOnOffscreen = true;
+        CreateVisuals();
+    }
+
+    public override void Place(bool respawnable = true, Direction spawnOnlyOnDirection = Direction.BOTH)
+    {
+        if (OffsetFromApproach)
+            SpawnOnCameraColumn = true;
+        base.Place(respawnable, spawnOnlyOnDirection);
+    }
+
+    // $03:97DE checks the singleton when the event fires. Count a queued
+    // allocation immediately, but never count a dormant level placement.
+    public static bool SlotOccupied(BaseEngine engine) =>
+        engine.Entities.OfType<RabbitRideArmor>().Any(armor =>
+            (armor.Alive || armor.Spawning) && !armor.MarkedToRemove && !armor.slotBusy);
+
+    public override void Spawn()
+    {
+        slotBusy = OffsetFromApproach && SlotOccupied(Engine);
+        approachFromRight = Engine.Player is { } player && player.Origin.X.Floor() >= Origin.X.Floor();
+        base.Spawn();
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        if (slotBusy)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (OffsetFromApproach)
+        {
+            // $03:97E6..980C retains the comparison carry on the left branch.
+            Origin += (approachFromRight ? -31 : 32, -16);
+            Direction = approachFromRight ? Direction.RIGHT : Direction.LEFT;
+        }
+        Control = new();
+        landingShake = new();
+        rider = null;
+        lift = null;
+        fistPool = null;
+        fistDenied = false;
+        useFragmentBursts = false;
+        held = pressed = Keys.NONE;
+        CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
+        Invincible = true;
+        Health = RabbitRideArmorControl.MaxHealth;
+    }
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(OffsetFromApproach && name is nameof(Origin) or nameof(Direction)) &&
+        base.RestorePropertyOnSpawn(name);
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Control.Reset(Direction.GetHorizontalSignal());
+        RefreshVisuals();
+    }
+
+    // $06:B2BA and B2B0. The open sensor is ten pixels behind the chassis.
+    // Terrain reaches +27 in both records. A departing rider leaves the
+    // seated collision record in place until the next idle initialization.
+    protected override Box GetHitbox() => Control.OpenSensorShape
+        ? new((-10, 0), (-16, -6), (16, 6))
+        : new((0, -6), (-15, -33), (15, 33));
+
+    protected override Box GetCollisionBox() => Control.OpenSensorShape
+        ? new((0, 4), (-17, -23), (17, 23))
+        : new((0, -6), (-15, -33), (15, 33));
+
+    // $03:8739 installs $06:B2C4 on the hidden pilot, separate from the hull.
+    Box? IPlayerVehicle.RiderHitbox => new Box((0, 1), (-17, -32), (17, 32));
+    protected override FixedSingle GetCollisionBoxHeadHeight() => 10;
+    protected override FixedSingle GetCollisionBoxLegsHeight() => 10;
+
+    bool ILiftVehicle.AcceptsLiftContact => !Control.Destroyed && Phase != RabbitRideArmorState.Exploding;
+
+    void ILiftVehicle.OnLiftContact(VerticalLift source)
+    {
+        lift = Engine.Entities.GetReferenceTo(source);
+        SynchronizeRider();
+    }
+
+    private Direction LiftContact => !NoClip && CheckCollisionWithSolidSprites
+        ? lift?.Target?.GetVehicleContact(this) ?? Direction.NONE : Direction.NONE;
+
+    public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN || base.Landed;
+    public override bool BlockedUp => LiftContact == Direction.UP || base.BlockedUp;
+    public override bool BlockedLeft => LiftContact == Direction.LEFT || base.BlockedLeft;
+    public override bool BlockedRight => LiftContact == Direction.RIGHT || base.BlockedRight;
+
+    public bool TryMount(Player player)
+    {
+        if (!Alive || MarkedToRemove || Rider != null || !Control.CanMount ||
+            player is not { Alive: true, MarkedToRemove: false } || player.Health <= 0 ||
+            player.TakingDamage || player.CrossingBossDoor || player.ScriptedWalking ||
+            !Touches(Hitbox.RoundOriginToFloor(), player.Hitbox.RoundOriginToFloor()))
+            return false;
+
+        var stored = player.Velocity;
+        if (!player.MountVehicle(this))
+            return false;
+        player.Velocity = stored;
+        rider = Engine.Entities.GetReferenceTo(player);
+        Control.Mount();
+        SynchronizeRider();
+        RefreshVisuals();
+        return true;
+    }
+
+    public void ReadRiderInput(Player player, Keys input, Keys edge)
+    {
+        if (Rider != player) return;
+        held = input;
+        pressed = edge;
+    }
+
+    public void RiderDetached(Player player)
+    {
+        if (Rider != player) return;
+        rider = null;
+        held = pressed = Keys.NONE;
+        Control.Detach();
+        Invincible = true;
+        ReleasePunch();
+    }
+
+    private void SynchronizeRider()
+    {
+        if (Rider is not { } player) return;
+        player.Origin = Origin.RoundToFloor() + (player.Origin - player.Origin.RoundToFloor());
+        player.Direction = Direction;
+    }
+
+    public bool ConsumeForEnemy()
+    {
+        if (Rider != null || Control.Overheating || !Alive || MarkedToRemove)
+            return false;
+        Kill();
+        return true;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.Paused || MarkedToRemove) return;
+        Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight, (int) SimulationFrame);
+        pressed = Keys.NONE;
+        Direction = Control.Facing == -1 ? Direction.LEFT : Direction.RIGHT;
+        Velocity = (FixedSingle.FromSubpixels(Control.VelocityX), FixedSingle.FromSubpixels(Control.VelocityY));
+
+        if (Control.LandingThisFrame)
+            landingShake.Begin(10, 2, 1);
+        landingShake.Advance();
+
+        if (Control.EjectThisFrame && Rider is { } player)
+        {
+            SynchronizeRider();
+            // $03:87E0..87FE stores zero X velocity and an independent air speed.
+            player.DismountVehicle((0, -FixedSingle.FromSubpixels(RabbitRideArmorControl.JumpSpeed)),
+                FixedSingle.FromSubpixels(Control.ExitHorizontalSpeed));
+        }
+        if (Control.Destroyed)
+        {
+            Kill();
+            return;
+        }
+        if (Control.CanMount)
+            TryMount(Engine.Player);
+
+        Invincible = Rider == null || !Control.CanTakeDamage;
+        UpdatePunchSlot();
+        foreach (byte command in Control.SoundCommands)
+            Engine.PlayNativeSound(OriginalGame.X2, command, "Rabbit Ride Armor " + Phase, GetType().FullName);
+    }
+
+    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(RabbitRideArmorControl.Gravity);
+    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
+
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) =>
+        (FixedSingle.FromSubpixels(Control.MovementX), FixedSingle.FromSubpixels(Control.MovementY));
+
+    protected override void DoPhysics()
+    {
+        if (Control.MoveThisFrame)
+            base.DoPhysics();
+    }
+
+    protected override void OnPostThink()
+    {
+        base.OnPostThink();
+        if (!Alive || MarkedToRemove || Engine.Paused) return;
+        SynchronizeRider();
+        if (Phase == RabbitRideArmorState.Exploding)
+            AdvanceDestruction();
+        RefreshVisuals();
+        InvisibleOnNextFrame = !Control.Visible;
+        if (Control.Flashing)
+            PaletteName = "flashingPalette";
+        else if (PaletteName == "flashingPalette")
+            PaletteName = RabbitRideArmorVisuals.SheetName;
+        if (Rider != null)
+            ResolveCombat();
+    }
+
+    protected override void OnDeath()
+    {
+        ReleasePunch();
+        Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(RabbitRideArmorControl.JumpSpeed)));
+        base.OnDeath();
+    }
+
+    // $00:DB02 may reject a new fist. Its action and sound still run.
+    private void UpdatePunchSlot()
+    {
+        if (Control.PunchRequestedThisFrame)
+        {
+            ReleasePunch();
+            fistDenied = false;
+            if (SnesObjectPoolController.X2PlayerWeapons(Engine) is { } pool)
+            {
+                fistDenied = !pool.Pool.TryAllocate(Index, out _);
+                if (!fistDenied)
+                    fistPool = Engine.Entities.GetReferenceTo(pool);
+            }
+        }
+        if (!Control.PunchActive)
+        {
+            if (!Control.PunchRequestedThisFrame)
+                ReleasePunch();
+            return;
+        }
+        // $01:A916 stores the box even when no receiver is in reach.
+        fistPool?.Target?.Pool.WriteRetainedWord(Index, 0x20, (ushort) (0xBA3D + 4 * Control.PunchStage));
+    }
+
+    private void ReleasePunch()
+    {
+        if (fistPool?.Target is { } pool && pool.Pool.TryGetOwnedSlot(Index, out var slot))
+            pool.Pool.Release(Index, slot.ApplyFractions(Origin));
+        fistPool = null;
+    }
+
+    private void ResolveCombat()
+    {
+        bool attacking = PunchActive;
+        if (!attacking && Invincible) return;
+        var body = Hitbox.RoundOriginToFloor();
+        var punch = attacking
+            ? new Box(Origin.RoundToFloor() + (Control.PunchX, Control.PunchY),
+                (-Control.PunchHalfWidth, -Control.PunchHalfHeight),
+                (Control.PunchHalfWidth, Control.PunchHalfHeight))
+            : Box.EMPTY_BOX;
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not Enemy { Alive: true, MarkedToRemove: false } enemy || enemy.Health <= 0)
+                continue;
+            if (attacking && TouchesPart(punch, enemy))
+            {
+                var before = enemy.Health;
+                Hurt(enemy, Control.PunchDamage);
+                if (enemy.Health < before)
+                {
+                    if (enemy.Health > 0)
+                        attacking = false;
+                    continue;
+                }
+            }
+            if (!Invincible && !enemy.OwnsPlayerCollisionPass && enemy.ContactDamage > 0 && TouchesPart(body, enemy))
+                enemy.Hurt(this, enemy.ContactDamage);
+            if (Invincible && !attacking)
+                break;
+        }
+    }
+
+    private static bool TouchesPart(Box source, Entity target)
+    {
+        for (int i = 0; i < target.HitboxPartCount; i++)
+        {
+            var part = target.GetHitboxPart(i).RoundOriginToFloor();
+            if (part.Width > 0 && part.Height > 0 && Touches(source, part))
+                return true;
+        }
+        return false;
+    }
+
+    private static bool Touches(Box a, Box b) =>
+        a.Left <= b.Right && b.Left <= a.Right && a.Top <= b.Bottom && b.Top <= a.Bottom;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (Rider == null || !Control.CanTakeDamage || damage <= 0 || damage >= 128 ||
+            !base.OnTakeDamage(attacker, ref damage))
+            return false;
+        damage = damage.Ceil();
+        return true;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        Control.TakeDamage(damage.Ceil(), attacker.Origin.X.Floor() < Origin.X.Floor() ? 1 : -1);
+        Invincible = true;
+        base.OnTakeDamagePost(attacker, damage);
+    }
+
+    // Lethal contact starts the warning countdown before ejection and retirement.
+    protected override bool OnBreak() => false;
+}

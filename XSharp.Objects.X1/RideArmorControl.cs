@@ -15,7 +15,7 @@ public enum RideArmorState : byte
 /// double-tap dash, variable-height jump and delayed overheat destruction.
 /// The host supplies resolved floor/wall/ceiling contact and performs collision sweeps.</summary>
 [XSharp.Serialization.Serializable]
-public sealed class RideArmorControl
+public sealed partial class RideArmorControl
 {
     public const int WalkSpeed = 0x178, DashSpeed = 0x400, JumpSpeed = 0x553, Gravity = 0x40, FallLimit = 0x580;
     public RideArmorState State

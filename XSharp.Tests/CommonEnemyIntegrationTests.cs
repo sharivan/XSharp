@@ -72,6 +72,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             actorType == typeof(XSharp.Enemies.X3.Atareeter) ||
             actorType == typeof(XSharp.Enemies.X3.Helit) || typeof(XSharp.Enemies.X3.HeadGunnerBase).IsAssignableFrom(actorType))
             PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
+        if (actorType == typeof(XSharp.Enemies.X2.RideroidG))
+            PrepareRabbitSprites();
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
             PrepareRideArmor();

@@ -5,6 +5,7 @@ using XSharp.Enemies.Common;
 using XSharp.Engine.Entities.Logical;
 using XSharp.LevelEditing;
 using XSharp.Objects.Common;
+using XSharp.Objects.X2;
 using Box = XSharp.Math.Fixed.Geometry.Box;
 using EngineColor = XSharp.Graphics.Color;
 using Vector = XSharp.Math.Fixed.Geometry.Vector;
@@ -95,10 +96,13 @@ internal sealed class EntitySprites : IDisposable
         if (type == typeof(XSharp.Engine.Entities.Entity))
             return null;
         var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName) ?? item.Definition;
-        int subtype = (int) LevelSettingsEditor.Number(EntityClassKeyValues.RuntimeProperties(entity, definition)["subid"]);
+        var values = EntityClassKeyValues.RuntimeProperties(entity, definition);
+        int subtype = (int) LevelSettingsEditor.Number(values["subid"]);
+        bool mounted = item.ClassName == "enemy_rideroid_g" && (values["subid"] != null
+            ? subtype == 0x80 : bool.TryParse(values["StartsMounted"]?.ToString(), out bool startsMounted) && startsMounted);
         bool lift = type == typeof(Engine.Entities.Objects.VerticalLift);
         bool narrow = lift && bool.TryParse(entity.Properties["Narrow"]?.ToString(), out bool isNarrow) && isNarrow;
-        string key = type.FullName + ":" + subtype + ":" + project.Metadata["stageId"] + (narrow ? ":narrow" : "");
+        string key = type.FullName + ":" + subtype + ":" + project.Metadata["stageId"] + (narrow ? ":narrow" : "") + (mounted ? ":mounted" : "");
         if (cache.TryGetValue(key, out var cached))
             return cached;
         try
@@ -106,7 +110,7 @@ internal sealed class EntitySprites : IDisposable
             int half = narrow ? 18 : 32;
             var frame = lift
                 ? Crop(type.Assembly, "Sprites.Objects.Boomer Kuwanger Elevator.png", 80 - half, 0, 2 * half, 16, half, 8)
-                : Read(type, item, subtype);
+                : Read(type, item, subtype, mounted);
             if (frame == null)
             {
                 cache[key] = null;
@@ -132,14 +136,22 @@ internal sealed class EntitySprites : IDisposable
         }
         catch (Exception error) { Diagnostics.Add(item.ClassName + ": " + error.Message); cache[key] = null; return null; }
     }
-    private EntitySpriteFrame? Read(Type type, CatalogItem item, int subtype)
+    private EntitySpriteFrame? Read(Type type, CatalogItem item, int subtype, bool mounted)
     {
+        if (type == typeof(RabbitRideArmor))
+        {
+            var idle = RabbitRideArmorVisuals.Idle;
+            return Crop(type.Assembly, RabbitRideArmorVisuals.ResourceName, idle.X, idle.Y, idle.Width, idle.Height,
+                idle.PivotX, idle.PivotY, transparentRgb: RabbitRideArmorVisuals.BackgroundRgb);
+        }
         if ((item.Art ?? type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as EnemyDefinition) is EnemyDefinition data)
         {
             if (!data.HasSpriteBody) return null;
             if (type.Name == "ArmorSoldier" && (subtype & 128) == 0)
                 data = (EnemyDefinition) type.Assembly.GetTypes().First(t => t.Name == "ArmorSoldierPilot").GetProperty("Data", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
-            var frame = data.Art.Frames[data.Art.Idle[0]];
+            // Rideroid G selects script 29 on foot and script 0 inside the armor.
+            int idle = item.ClassName == "enemy_rideroid_g" ? mounted ? 0 : 56 : data.Art.Idle[0];
+            var frame = data.Art.Frames[idle];
             return Crop(data.ActorType.Assembly, "Enemies." + data.ActorType.Name + ".png", frame.Left, frame.Top, frame.Width, frame.Height, frame.OriginX, frame.OriginY);
         }
         if (type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is OriginalObjectDefinition obj)
@@ -216,7 +228,7 @@ internal sealed class EntitySprites : IDisposable
         return expression.Length == 0 ? null : Static(expression, context) as EngineColor[];
     }
 
-    private static EntitySpriteFrame Crop(Assembly assembly, string resource, int x, int y, int width, int height, double pivotX, double pivotY, EngineColor[]? palette = null)
+    private static EntitySpriteFrame Crop(Assembly assembly, string resource, int x, int y, int width, int height, double pivotX, double pivotY, EngineColor[]? palette = null, int? transparentRgb = null)
     {
         using var stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".Assets." + resource)
             ?? assembly.GetManifestResourceStream(resource) ?? throw new InvalidDataException("Missing preview sprite " + resource);
@@ -229,7 +241,8 @@ internal sealed class EntitySprites : IDisposable
             for (int ix = 0; ix < width; ix++)
             {
                 uint color = unchecked((uint) bitmap.GetPixel(x + ix, y + iy).ToArgb());
-                pixels[iy * width + ix] = color >> 24 == 0 || allowed != null && !allowed.Contains(color) ? 0 : color;
+                pixels[iy * width + ix] = color >> 24 == 0 || (color & 0xFFFFFF) == transparentRgb ||
+                    allowed != null && !allowed.Contains(color) ? 0 : color;
             }
         return new(width, height, pivotX, pivotY, pixels);
     }

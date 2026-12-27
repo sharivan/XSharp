@@ -20,10 +20,16 @@ internal static class Program
                 return UiBindingsSmoke.Run(uiBindings[19..]);
             if (args.Any(arg => arg.StartsWith("--native-sdl=")))
                 return SdlNativePauseMenuSmoke.Run(args);
+            var movieTrace = MovieSceneTraceSmoke.Parse(args);
+            if (movieTrace != null)
+                movieTrace.ResolveLevel(args);
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort) 0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
                 ? Path.GetFullPath(capture[10..]) : null;
+            const string catfishOpening = "--catfish-opening=";
+            const string heldCharge = "--movie-held-charge=";
+            const string paletteMovie = "--catfish-palette-movie=";
             const string sandboxOption = "--sandbox-level-selector=";
             string? sandboxAssets = args.FirstOrDefault(a => a.StartsWith(sandboxOption)) is { } sandbox
                 ? Path.GetFullPath(sandbox[sandboxOption.Length..]) : null;
@@ -32,6 +38,9 @@ internal static class Program
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? LevelDefinition.FromResource("X1/Penguin", System.Reflection.Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel") : LevelDefinition.FromFile(file))
             {
+                OriginalGroundJumps = args.Contains("--original-ground-jumps"),
+                CompareX3Movement = args.Any(a => a.StartsWith(heldCharge, StringComparison.Ordinal) ||
+                    a.StartsWith(catfishOpening, StringComparison.Ordinal) || a.StartsWith(paletteMovie, StringComparison.Ordinal)),
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
                 PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareLiftThrusters = args.Contains("--lift-thrusters"),
@@ -75,7 +84,9 @@ internal static class Program
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke && !args.Contains("--session-inventory");
             GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
-            using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
+            using Form form = movieTrace == null ? new Form() : new MovieSceneTraceSmoke.TraceWindow();
+            form.ClientSize = new System.Drawing.Size(768, 672);
+            form.ShowInTaskbar = false;
             if (args.Contains("--native-responsive"))
                 form.ClientSize = new System.Drawing.Size(1280, 720);
             dynamic init = new ExpandoObject();
@@ -228,6 +239,8 @@ internal static class Program
             }
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
+            if (movieTrace != null)
+                return movieTrace.Run(engine);
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
             if (args.Contains("--demo-initial-armor"))
@@ -317,7 +330,6 @@ internal static class Program
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--terrain-blocks"))
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
-            const string catfishOpening = "--catfish-opening=";
             if (args.FirstOrDefault(a => a.StartsWith(catfishOpening)) is { } openingPath)
                 return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..], args.Contains("--catfish-controllers"));
             const string x2Opening = "--x2-opening=";
@@ -325,13 +337,11 @@ internal static class Program
             if (args.FirstOrDefault(a => a.StartsWith(x2Opening)) is { } x2Start)
                 return LevelAnimationSmoke.RunX2Opening(engine, x2Start[x2Opening.Length..],
                     args.FirstOrDefault(a => a.StartsWith(openingCapture))?[openingCapture.Length..]);
-            const string heldCharge = "--movie-held-charge=";
             if (args.FirstOrDefault(a => a.StartsWith(heldCharge)) is { } held)
                 return HeldChargeMovieSmoke.Run(engine, held[heldCharge.Length..]);
             const string x2PaletteMovie = "--x2-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(x2PaletteMovie)) is { } x2Movie)
                 return LevelAnimationSmoke.RunX2PaletteMovie(engine, x2Movie[x2PaletteMovie.Length..]);
-            const string paletteMovie = "--catfish-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(paletteMovie)) is { } catfish)
                 return LevelAnimationSmoke.RunCatfishPaletteMovie(engine, args[0], catfish[paletteMovie.Length..]);
             if (args.Contains("--current-field"))
@@ -368,6 +378,12 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--x2-rabbit"))
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return X2RabbitSceneSmoke.Run(engine, keys => { host.Input = keys; host.RunSceneFrame(); },
+                    host.ReadStagePixels, host.ReadSpritePixels);
+            }
             if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
                 return HeadGunnerSmoke.Run(engine, args.Contains("--head-gunner-customer"),
                     ((ScriptedLevelEngine)engine).CheckRenderedSprite);
@@ -1924,6 +1940,13 @@ internal static class Program
     {
         private bool sceneUnavailable;
 
+        public override void ShowErrorMessage(string message)
+        {
+            if (Control is MovieSceneTraceSmoke.TraceWindow)
+                throw new InvalidOperationException(message);
+            base.ShowErrorMessage(message);
+        }
+
         protected override bool BeginScene()
         {
             sceneUnavailable = !base.BeginScene();
@@ -2051,6 +2074,8 @@ internal static class Program
 
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
+        public bool OriginalGroundJumps { get; init; }
+        public bool CompareX3Movement { get; init; }
         public bool PrepareMixedAudio
         {
             get; init;
@@ -2128,6 +2153,16 @@ internal static class Program
         {
             Loaded++;
             inner.OnLoaded(engine);
+            // The package default is resolved now and Player.OnSpawn has yet
+            // to capture it. Keep the live profile and command-dash rules intact.
+            if (OriginalGroundJumps || CompareX3Movement && engine.PlayerPhysics is MegaManX3PhysicsProfile)
+            {
+                engine.PlayerPhysics = engine.PlayerPhysics with { AllowHeldDashGroundJumps = false };
+                if (engine.PlayerPhysics.AllowHeldDashGroundJumps)
+                    throw new InvalidOperationException("The original ground-jump profile was not applied.");
+                if (OriginalGroundJumps)
+                    Console.WriteLine("OriginalGroundJumps=1");
+            }
             if (PrepareDropTarget) engine.PrecacheEntityAssets<SpinWheelSmoke.Target>();
             if (PrepareMenuLayout) HUDLayoutSmoke.Prepare(engine);
             if (PrepareCapsuleOverlay)

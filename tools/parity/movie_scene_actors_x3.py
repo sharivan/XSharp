@@ -1,0 +1,286 @@
+"""X3 USA actor diagnostics for the reviewed low-WRAM dispatchers.
+
+An address and dispatcher can be shared by different variants and lifetimes.
+Only compare registers whose meaning is known for the particular controller.
+"""
+from movie_scene_actor_fields import palette, position, velocity
+
+
+# x3-pool-f8a4-00.md and test_x3_vehicle_controls.py document the first
+# three ranges. Keep these in the census even without a managed owner.
+# CameraEventSpawner.X3EnemySlots, X3WeaponPool, SnesObjectPoolController,
+# X3SmallEffectImport and x3-event-dispatch.md establish the subsequent
+# ranges. $0D18 is an enemy slot. All range ends are exclusive.
+POOLS = (
+    ('pool0AE8', 0x0AE8, 0x0B48, 0x20),
+    ('pool0B48', 0x0B48, 0x0CC8, 0x20),
+    ('pool0CC8', 0x0CC8, 0x0D18, 0x50),
+    ('enemy', 0x0D18, 0x10D8, 0x40),
+    ('weapon', 0x10D8, 0x1318, 0x40),
+    ('projectile', 0x1318, 0x1518, 0x40),
+    ('stage', 0x1518, 0x1818, 0x30),
+    ('effect', 0x1818, 0x1D18, 0x20),
+    ('event', 0x1D18, 0x1E18, 0x10),
+)
+
+ENTITIES = 'XSharp.Engine.Entities.'
+ENEMY = 'XSharp.Enemies.X3.'
+EFFECT = ENTITIES + 'Effects.'
+WEAPON = ENTITIES + 'Weapons.'
+PALETTE = ENTITIES + 'Logical.PaletteAnimation'
+LIFT = ENTITIES + 'Objects.VerticalLift'
+MOTOR = EFFECT + 'VerticalLiftMotor'
+LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
+CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
+SCROLL = ENTITIES + 'Triggers.BackgroundScrollTrigger'
+FROST = WEAPON + 'X3FrostShieldWeapon'
+DRILL = WEAPON + 'X3TornadoFangWeapon'
+ORB = WEAPON + 'X3ArmOrbWeapon'
+CROSS = WEAPON + 'X3CrossShotWeapon'
+BUSTER = WEAPON + 'NativeX3Buster'
+TRAIL = EFFECT + 'X3BusterTrailEffect'
+CRAB = ENEMY + 'Crablaster'
+SPARK = ENEMY + 'CrablasterShot'
+GUNS = (ENEMY + 'HeadGunner', ENEMY + 'HeadGunnerCustomer')
+SENSOR = ENEMY + 'Trapper'
+SHARDS = (ENEMY + 'CrablasterShellPiece', ENEMY + 'EarthCommanderFragment',
+          ENEMY + 'CaterkillerFragment', ENEMY + 'HeadGunnerFragment', ENEMY + 'MetaCapsuleFragment')
+
+# Body IDs follow the reviewed x3-actor-* reports. The independently
+# dispatched shots use their INativeProjectileContact.NativeProjectileId.
+STATIC = {
+    'enemy': {ENEMY + 'EarthCommander': 6, ENEMY + 'Caterkiller': 0x0B, CRAB: 0x11,
+              ENEMY + 'MetaCapsule': 0x16, **dict.fromkeys(GUNS, 0x18), LIFT: 0x26,
+              ENEMY + 'WallShock': 0x32, SENSOR: 0x3D},
+    'projectile': {ENEMY + 'EarthCommanderRotor': 3, ENEMY + 'EarthCommanderArc': 4,
+                   ENEMY + 'CaterkillerShot': 5, SPARK: 9, ENEMY + 'MetaCapsuleShot': 0x0A,
+                   ENEMY + 'HeadGunnerShot': 0x0B},
+    'weapon': {ORB: 0x1D},
+    'stage': {ENTITIES + 'Items.SmallAmmoRecover': 1, ENTITIES + 'Items.BigAmmoRecover': 1,
+              ENTITIES + 'Items.SmallHealthRecover': 2, ENTITIES + 'Items.BigHealthRecover': 2},
+    'effect': {EFFECT + 'X3SmallExplosionEffect': 2, EFFECT + 'X3WaterSplash': 0x0C,
+               EFFECT + 'X3DrillDebris': 0x10, EFFECT + 'CurrentParticle': 0x10,
+               EFFECT + 'X3FrostTrail': 0x10, ENEMY + 'X3MovementTrail': 0x10,
+               ENEMY + 'MetaCapsuleMount': 0x16, MOTOR: 0x1E, **dict.fromkeys(SHARDS, 0x2B),
+               ENEMY + 'TrapperLight': 0x2D, PALETTE: 0x33, TRAIL: 0x34, EFFECT + 'X3FrostFragment': 0x37},
+    'event': {LOCK: 0, SCROLL: 4}
+}
+
+DYNAMIC = {
+    ('event', CROSSING): range(0x15, 0x1B),
+    ('weapon', BUSTER): (0, 1, 3, 6),
+    ('weapon', CROSS): (0x1F, 0x20),
+    ('weapon', DRILL): (0x0E, 0x17),
+    ('weapon', FROST): (0x0D, 0x16, 0x21),
+}
+
+
+def dispatch(pool, actor):
+    kind = actor['type']
+    if kind in STATIC.get(pool, {}):
+        return STATIC[pool][kind]
+    selector = (actor.get('nativeActor') or {}).get('dispatch')
+    if type(selector) is int and selector in DYNAMIC.get((pool, kind), ()):
+        return selector
+    return None
+
+
+def word(slot, offset):
+    return int.from_bytes(slot[offset:offset+2], 'little')
+
+
+def event(actor, slot, details):
+    # x3-event-00.md: the cached rectangle and retirement scratch overwrite
+    # both marker words. x3-event-04.md and x3-event-14.md retain the marker.
+    kind = actor['type']
+    marker = None if kind == LOCK and slot[1] else [word(slot, i) << 16 for i in (5, 8)]
+    fields = dict(marker=(marker, actor['position']))
+    if kind in (CROSSING, SCROLL):
+        fields['side'] = (slot[2] if slot[1] == 2 else None, details.get('side'))
+    if kind == CROSSING:
+        fields.update(forward=(slot[11] & 15, details.get('forward')),
+                      backward=(slot[11] >> 4, details.get('backward')))
+    return fields
+
+
+def image(actor, details, sequences=('Original',)):
+    # These adapters set a single frame by native image number and stop
+    # the atlas clock. Never substitute its timer for the controller clock.
+    if 'animationFrame' in details:
+        return details['animationFrame']
+    animation = actor.get('animation') or {}
+    if animation.get('sequence') in sequences:
+        return animation.get('frame')
+    return None
+
+
+def script(slot, details):
+    return dict(animationRemaining=(slot[19], details.get('animationRemaining')),
+                animationScript=(word(slot, 20), details.get('animationScript')),
+                animationFlags=(slot[15], details.get('animationFlags')))
+
+
+def weapon(actor, slot, details):
+    kind = actor['type']
+    fields = dict(velocity=velocity(actor, slot))
+    if kind in (BUSTER, FROST, DRILL):
+        fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
+    if kind in (BUSTER, ORB, CROSS):
+        control = details.get('controller') or {}
+        fields.update(routine=(slot[1], control.get('routine')), state=(slot[2], control.get('state')))
+        if kind != CROSS:
+            fields['substate'] = (slot[3], control.get('substate'))
+        if kind != BUSTER:
+            fields.update(variant=(slot[11], control.get('variant')), damageFlags=(slot[48], control.get('damageFlags')))
+        if kind == ORB:
+            # x3-pool-f7a8-1d.md. The core and orbiters share +38.
+            fields['renderClass'] = (slot[18], control.get('renderClass'))
+            if slot[11]:
+                fields.update(patternTimer=(slot[56], control.get('patternTimer')),
+                              patternIndex=(slot[55], control.get('patternIndex')))
+            else:
+                fields['accelerationTimer'] = (slot[56], control.get('accelerationTimer'))
+        elif kind == CROSS:
+            fields['timer'] = (slot[55], control.get('timer'))
+        # A buster can be in preparation with no animation yet.
+        if control.get('animationScript'):
+            fields.update(script(slot, control))
+            fields['animationFrame'] = (slot[23] & 127, control.get('animationFrame'))
+        return fields
+
+    fields['animationFrame'] = (slot[23] & 127, image(actor, details))
+    if kind == FROST:
+        # $01:BC09 decrements the held shield's word. Ordinary ice and
+        # the $21 child only use a byte. The water float also uses DEC.b.
+        timer = word(slot, 58) if slot[10] == 0x16 and slot[2] != 10 else slot[58]
+        fields.update(routine=(slot[1], details.get('routine')), phase=(slot[2], details.get('phase')),
+                      timer=(timer, details.get('timer')),
+                      animationRemaining=(slot[19], details.get('animationRemaining')))
+    elif kind == DRILL:
+        if slot[10] == 0x17:
+            # The charge projects a direct image. Its retained script
+            # registers need not describe that image (x3-tornado-fang.md).
+            fields.update(age=(slot[55], details.get('age')),
+                          contacts=(slot[59], details.get('contacts')),
+                          graphicsClock=(slot[58], details.get('graphicsClock')))
+        else:
+            # x3-pool-f7a8-0e.md. +03 is a byte offset, not a row number.
+            row = details.get('motionRow')
+            fields.update(phase=(slot[2], details.get('phase')), admission=(slot[58], details.get('admission')),
+                          motionOffset=(slot[3], row * 5 if type(row) is int else None),
+                          motionTimer=(slot[59], details.get('motionTimer')), timer=(slot[55], details.get('timer')),
+                          contactsRemaining=(slot[39], details.get('contactsRemaining')),
+                          disabled=(slot[48], details.get('disabled')),
+                          animationRemaining=(slot[19], details.get('animationRemaining')),
+                          animationScript=(word(slot, 20), details.get('animationScript')))
+    return fields
+
+
+def effect(actor, slot, details):
+    kind = actor['type']
+    fields = {}
+    # extract_x23_movie_checks.py checks the shatter motion, flicker, and
+    # detached trail. X3SmallEffectImport restores the motor's separate clock.
+    if kind in SHARDS or kind in (TRAIL, EFFECT + 'X3FrostFragment', EFFECT + 'CurrentParticle'):
+        fields['velocity'] = velocity(actor, slot)
+    if kind in SHARDS or kind in (MOTOR, EFFECT + 'X3FrostFragment', EFFECT + 'X3FrostTrail',
+                                  EFFECT + 'CurrentParticle', EFFECT + 'X3WaterSplash'):
+        fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
+    if kind == TRAIL:
+        # X3BusterTrailEffect.Sync uses native image minus twelve.
+        frame = image(actor, details, ('Trail',))
+        fields.update(ordinal=(slot[11], details.get('ordinal')),
+                      animationFrame=(slot[23] & 127, frame + 12 if type(frame) is int else None))
+    elif kind == MOTOR:
+        fields.update(animationFrame=(slot[23] & 127, details.get('animationFrame')),
+                      animationRemaining=(slot[19], details.get('animationRemaining')))
+    elif kind in SHARDS or kind in (EFFECT + 'X3FrostFragment', EFFECT + 'X3DrillDebris',
+                                    EFFECT + 'X3FrostTrail', ENEMY + 'MetaCapsuleMount', ENEMY + 'TrapperLight'):
+        fields['animationFrame'] = (slot[23] & 127, image(actor, details))
+    # Several unrelated effects use $10. Report a different sheet separately.
+    if slot[10] == 0x10:
+        sheet = {EFFECT + 'CurrentParticle': 0x1A, EFFECT + 'X3DrillDebris': 0x13,
+                 EFFECT + 'X3FrostTrail': 0x10, ENEMY + 'X3MovementTrail': 0x17}
+        fields['sheet'] = (slot[22], sheet.get(kind))
+    return fields
+
+
+def body(actor, slot, details):
+    kind = actor['type']
+    if kind == LIFT:
+        fields = dict(animationFrame=(slot[23] & 127, image(actor, details, ('Wide', 'Narrow'))))
+        # X3LiftStart: routine four no longer encodes the travel phase.
+        if slot[1] == 2 and slot[2] in (0, 2, 4):
+            travel = details.get('travel')
+            returning = (slot[53] != 0) != (travel > 0) if type(travel) is int else None
+            fields.update(inTransit=(slot[2] != 4, details.get('inTransit')),
+                          returning=(returning, details.get('returning')), delay=(slot[54], details.get('delay')))
+        return fields
+
+    fields = dict(animationFrame=(slot[23] & 127, image(actor, details)))
+    # The dispatcher clears bit 7 before each actor visit. A skipped draw
+    # can still leave bit 0 set for contact (x3-actor-meta-capsule.md).
+    if kind in (ENEMY + 'EarthCommanderArc', ENEMY + 'MetaCapsuleShot', ENEMY + 'WallShock', SPARK):
+        fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
+    if kind in (CRAB, SENSOR, SPARK, ENEMY + 'Caterkiller', ENEMY + 'EarthCommander', ENEMY + 'WallShock',
+                ENEMY + 'MetaCapsule', ENEMY + 'MetaCapsuleShot', ENEMY + 'EarthCommanderRotor',
+                ENEMY + 'EarthCommanderArc') or kind in GUNS:
+        fields['health'] = ((slot[39] & 127) << 16, actor.get('health'))
+    if kind in (ENEMY + 'EarthCommander', ENEMY + 'EarthCommanderArc',
+                ENEMY + 'MetaCapsuleShot', ENEMY + 'HeadGunnerShot',
+                ENEMY + 'CaterkillerShot') or kind == SPARK and slot[11] == 0:
+        fields['velocity'] = velocity(actor, slot)
+    if kind in (ENEMY + 'WallShock', ENEMY + 'Caterkiller'):
+        # Vertical movement only. The horizontal word can be stale.
+        native, managed = velocity(actor, slot)
+        fields['velocityY'] = (native[1], managed[1] if isinstance(managed, list) and len(managed) == 2 else None)
+    if kind in (CRAB, SENSOR, SPARK):
+        fields.update(script(slot, details))
+    if kind == SPARK:
+        fields['variant'] = (slot[11], details.get('variant'))
+    if kind in GUNS:
+        fields.update(customer=(bool(slot[11] & 128), details.get('isCustom')),
+                      animationRemaining=(slot[19], details.get('animationRemaining')),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')))
+    # +2 is an action only in the main dispatch, not the exit reason.
+    if slot[1] == 2 and (kind in GUNS or kind in (CRAB, SENSOR)):
+        # These three bodies use X3EnemyVisibility.BeginRetirement. Their
+        # controller's submission flag is separate from Sprite.Visible.
+        fields['drawRequested'] = (bool(slot[14] & 128), details.get('submitted'))
+        fields['action'] = (slot[2], details.get('action'))
+        if kind == CRAB:
+            fields.update(attackTicks=(slot[55], details.get('attackTicks')),
+                          shellBroken=(bool(slot[58]), details.get('shellBroken')),
+                          ceilingMounted=(bool(slot[11] & 128), details.get('ceilingMounted')))
+        elif kind == SENSOR:
+            fields.update(scanTicks=(slot[52], details.get('scanTicks')),
+                          scanAngle=(slot[53], details.get('scanAngle')))
+        else:
+            fields['attackTicks'] = (slot[53], details.get('attackTicks'))
+    return fields
+
+
+def measurements(pool, actor, slot):
+    details = actor.get('nativeActor') or {}
+    if pool == 'event':
+        return event(actor, slot, details)
+    if actor['type'] == PALETTE:
+        return palette(actor, slot)
+    fields = dict(position=position(actor, slot))
+    # A fresh allocation may expose the previous owner's health, motion
+    # and animation registers. Position is still compared at admission.
+    if not slot[1] or actor['state']['spawning']:
+        return fields
+    if pool == 'weapon':
+        fields.update(weapon(actor, slot, details))
+    elif pool == 'effect':
+        fields.update(effect(actor, slot, details))
+    elif pool == 'stage':
+        # x3-pool-f49b-01.md and x3-shared-01d6cc.md. +0B bit seven
+        # suppresses launch. Its low bits alone determine pickup size.
+        large = actor['type'] in (ENTITIES + 'Items.BigAmmoRecover', ENTITIES + 'Items.BigHealthRecover')
+        fields.update(velocity=velocity(actor, slot), drawRequested=(bool(slot[14] & 128), actor['visible']),
+                      large=((slot[11] & 127) == 0, large))
+    elif pool in ('enemy', 'projectile'):
+        fields.update(body(actor, slot, details))
+    return fields

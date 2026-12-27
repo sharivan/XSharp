@@ -119,6 +119,66 @@ def verify_actors(frame, sample, scene):
     verify_x1_resources(prefix, sample, scene, base)
 
 
+def verify_idle_pose(frame, sample, scene):
+    """Check live idle cells and the outgoing image on pre-walk, quick resume and jump requests."""
+    offset = frame * STRIDE + 0xBA8
+    slot = scene[offset:offset + 24]
+    idle = slot[2:4] == bytes((0, 2))
+    if not idle and not (frame and slot[3] == 0 and slot[2] in (2, 4, 6)
+                         and scene[offset - STRIDE + 2:offset - STRIDE + 4] == bytes((0, 2))):
+        return None
+    player = sample['playerState']
+    key = 'stand' if idle else 'request'
+    pose = player[key]
+    prefix = f'Wall frame {frame}: idle {key} '
+    index = {0: 0, 1: 80, 2: 84}.get(slot[0x17])
+    require(player['dash'] is None and (not idle or player['request'] is None)
+            and pose is not None and pose['Sequence'] == 'Stand' and index is not None
+            and pose['Image'] == slot[0x17] and pose['Index'] == index, prefix + 'image or atlas cell mismatch.')
+    if idle:
+        require(pose['Ticks'] == slot[0x13] and pose['Cursor'] == int.from_bytes(slot[0x14:0x16], 'little'),
+                prefix + 'timer or cursor mismatch.')
+    return key
+
+
+# The atlas repeats each walking cell for a different length than $AF:A39E.
+# The trace records the index selected by the controller, including index zero.
+WALK_CELLS = {tick: image for image, tick in enumerate((0, 1, 3, 6, 9, 12, 14, 16, 19, 22), 3)}
+
+
+def verify_player_pose(frame, sample, scene):
+    """Resolve the first applicable player presentation in the same order as the renderer."""
+    idle = verify_idle_pose(frame, sample, scene)
+    if idle:
+        return idle
+
+    player = sample['playerState']
+    offset = frame * STRIDE + 0xBA8
+    slot = scene[offset:offset + 24]
+    image, ticks = slot[0x17], slot[0x13]
+    prefix = f'Wall frame {frame}: player pose '
+    if (dash := player.get('dash')) is not None:
+        require(dash['image'] == image and 0x36 <= image <= 0x38, prefix + 'dash image mismatch.')
+        return 'dash'
+    if (request := player.get('request')) is not None:
+        cell = (0x51 if request['Sequence'] == 'PreWalking' and request['Index'] == 0
+                else WALK_CELLS.get(request['Index']) if request['Sequence'] == 'Walking' else None)
+        require(slot[3] == 0 and request['Image'] == image == cell, prefix + 'outgoing walk image mismatch.')
+        return 'request'
+    require(all(player.get(key) is None for key in ('slide', 'landing', 'stand')), prefix + 'unexpected override.')
+    if (air := player.get('air')) is not None:
+        require(slot[2] in (6, 8) and air['Image'] == image and air['Ticks'] == ticks,
+                prefix + 'air image or timer mismatch.')
+        return 'air'
+    if (walk := player.get('walk')) is not None:
+        require(slot[2:4] == bytes((4, 2)) and WALK_CELLS.get(walk) == image and player['walkTimer'] == ticks,
+                prefix + 'walk image or timer mismatch.')
+        return 'walk'
+    require(slot[2:4] == bytes((2, 2)) and player.get('sequence') == 'PreWalking'
+            and player.get('tick') in range(5) and image == 0x51, prefix + 'missing or wrong pre-walk image.')
+    return 'prewalk'
+
+
 def verify_replay(reference, comparison, inputs):
     result = audit(reference, comparison)
     report = json.loads((comparison / 'report.json').read_text(encoding='utf-8-sig'))
@@ -130,11 +190,17 @@ def verify_replay(reference, comparison, inputs):
         rows = list(csv.DictReader(stream))
     verify_contract(rows, report, native, inputs)
     scene = (reference / 'scene.bin').read_bytes()
+    pose_samples = {}
     for frame in range(FRAMES + 1):
         path = comparison / 'actors' / f'{frame}.json'
-        verify_actors(frame, json.loads(path.read_text(encoding='utf-8-sig')), scene)
+        sample = json.loads(path.read_text(encoding='utf-8-sig'))
+        verify_actors(frame, sample, scene)
+        pose = verify_player_pose(frame, sample, scene)
+        pose_samples[pose] = pose_samples.get(pose, 0) + 1
+    require(pose_samples == dict(stand=563, request=27, prewalk=32, walk=381, air=104, dash=43),
+            f'Incomplete wall player pose coverage {pose_samples}.')
     result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=FRAMES + 1,
-                  checkedResourceSamples=FRAMES + 1)
+                  checkedResourceSamples=FRAMES + 1, checkedPlayerPoses=pose_samples)
     return result
 
 

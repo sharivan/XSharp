@@ -60,7 +60,11 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
                 Damage = 0;
                 return;
             }
-            charge.Begin(gun,Direction==Direction.RIGHT,image);
+            if (WeaponSlots is { } slots)
+                charge.Begin(gun, Direction == Direction.RIGHT, image, slots.RetainedVelocity(this),
+                    slots.Pool.ReadRetainedWord(Index, 0x14), slots.Pool.ReadRetainedByte(Index, 0x13));
+            else
+                charge.Begin(gun, Direction == Direction.RIGHT, image);
             // The first recorded held frame already has age 1.
             charge.Step(gun,Direction==Direction.RIGHT,image,true,PlayerOwner.WallSliding);
             PlayCue(0x44);
@@ -153,10 +157,37 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         PlayCue(0x45);
     }
 
+    // $02:D933 frees the slot without clearing its motion or animation
+    // registers. Publish even the invisible movement before routine 0A.
+    private void PublishDrillRecord()
+    {
+        if (WeaponSlots is not { } slots) return;
+        if (Charged)
+        {
+            PublishWeaponRecord(charge.HitboxAddress, charge.GraphicsClock);
+            if (!charge.Alive || charge.Attached) return;
+            var state = charge.Snapshot;
+            WriteMotion(state.Vx, state.NativeVy, state.Animation, state.Remaining);
+        }
+        else
+        {
+            PublishWeaponRecord(X3TornadoFangControl.HitboxAddress, normal.Admission);
+            var state = normal.Snapshot;
+            WriteMotion(state.Vx, state.NativeVy, state.Animation, state.Remaining);
+        }
+
+        void WriteMotion(short vx, short vy, ushort cursor, byte remaining)
+        {
+            slots.Pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)vx));
+            slots.Pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)vy));
+            slots.Pool.WriteRetainedWord(Index, 0x14, cursor);
+            slots.Pool.WriteRetainedByte(Index, 0x13, remaining);
+        }
+    }
+
     private void Sync()
     {
-        if (Charged) PublishWeaponRecord(charge.HitboxAddress, charge.GraphicsClock);
-        else PublishWeaponRecord(X3TornadoFangControl.HitboxAddress, normal.Admission);
+        PublishDrillRecord();
         Origin=Charged?charge.Origin:normal.Origin;Velocity=Charged?charge.Velocity:normal.Velocity;
         Damage=(Charged?charge.Alive:normal.CanDamage)?BaseDamage:0;Visible=Charged?charge.Visible:normal.Visible;
         PaletteName=BaseEngine.TornadoFangSheet;

@@ -8,6 +8,7 @@ public readonly record struct X1HighwayWork(int Columns, int PlayerParts, bool C
     int Traffic, int Exhaust, int FullShots, int TileRequests)
 {
     internal const int DispatchBudget = 267500;
+    internal int AdditionalClocks { get; init; }
 
     // When both halves of the cars, riders and fragments are accounted
     // for individually, use the same pass for dispatch and decoding.
@@ -20,7 +21,7 @@ public readonly record struct X1HighwayWork(int Columns, int PlayerParts, bool C
     // Rates estimated from the decoder progress on adjacent sweeps. One
     // controller can consume time even when every OBJ is horizontally culled.
     internal int Available => MainClocks is int cost ? DispatchBudget - cost : System.Math.Max(0, DispatchBudget - 22500 * Columns - 2000 * PlayerParts
-        - (Charging ? 20000 : 0) - (Falling ? 8000 : 0) - 31000 * Traffic - 6500 * Exhaust - 12000 * FullShots);
+        - (Charging ? 20000 : 0) - (Falling ? 8000 : 0) - 31000 * Traffic - 6500 * Exhaust - 12000 * FullShots - AdditionalClocks);
 }
 
 /// <summary>One sample of graphics tasks $10 and $60. Uploads share $1F25
@@ -76,27 +77,58 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
         [Tile1D, new(0x26, 132, 565, 417, [33], [12, 126, 288, 417])]
     ];
 
-    public static X1HighwayGraphics Start(int group) =>
-        group > 0 && group < Pages.Length ? new(group, 0, 0, 0, 0) : default;
+    // X1 USA Rev 1 $86:ACEE uses a stage directory before the group
+    // directory. $86:F6F7 supplies the compressed size and source and
+    // $86:F1B7 the upload list. A zero-length upload is a real task visit.
+    // See docs/parity/penguin-stage-cave/graphics.md for the extraction.
+    private static readonly Descriptor Tile4A = new(0x4A, 164, 702, 542, [41]);
+    private static readonly Descriptor Tile09 = new(0x09, 80, 282, 176, [20]);
+    private static readonly Descriptor[][] PenguinPages =
+    [
+        [],
+        [Tile4A, Tile09],
+        [new(0x25, 128, 557, 416, [0]), new(0x92, 128, 657, 496, [0]),
+            new(0x3C, 128, 346, 253, [0]), new(0x7C, 60, 304, 149, [0]), Tile4A, Tile1F, Tile09],
+        [Tile4A, new(0x58, 64, 338, 179, [16]), new(0x02, 312, 1639, 1480, [32, 0, 32, 0, 14])],
+        [new(0x5F, 208, 689, 573, [52]), new(0x49, 768, 3398, 3254, [64, 0, 64, 0, 64]),
+            new(0x8B, 108, 540, 415, [27]), new(0x36, 48, 263, 101, [12])],
+        [new(0x81, 176, 802, 699, [44]), new(0x85, 320, 1232, 1103, [64, 0, 16]),
+            new(0x19, 44, 236, 69, [11])]
+    ];
+
+    // Older transfer snapshots belong to the highway, stage zero.
+    public int Stage { get; init; }
+
+    private static Descriptor[] Queue(int stage, int group) => stage switch
+    {
+        0 when group > 0 && group < Pages.Length => Pages[group],
+        8 when group > 0 && group < PenguinPages.Length => PenguinPages[group],
+        _ => []
+    };
+
+    public static X1HighwayGraphics Start(int group) => Start(0, group);
+    public static X1HighwayGraphics Start(int stage, int group) =>
+        Queue(stage, group).Length > 0 ? new(group, 0, 0, 0, 0) { Stage = stage } : default;
     public bool Active => Group != 0;
 
     // A main pass which was delayed by the decoder must finish before
     // task $60 continues. No new controller tick runs in that interval.
     public int SuspendedClocks { get; init; }
-    private const int ResumeBudget = 335000; // Full NTSC interval minus estimated NMI work.
+    internal const int ResumeBudget = 335000; // Full NTSC interval minus estimated NMI work.
 
     public X1GraphicsSample CompletedDecode() => Active && Upload == 1
-        ? new(Group, Pages[Group][Page].Key, false, 0) : default;
+        ? new(Group, Queue(Stage, Group)[Page].Key, false, 0) : default;
 
     public bool IsValid()
     {
         if (!Active)
             return this == default;
-        if ((uint)Group >= Pages.Length || (uint)Page > Pages[Group].Length || (uint)PreviousTiles > 255)
+        var pages = Queue(Stage, Group);
+        if (pages.Length == 0 || (uint)Page > pages.Length || (uint)PreviousTiles > 255)
             return false;
-        if (Page == Pages[Group].Length)
+        if (Page == pages.Length)
             return Upload == 0 && Progress == 0 && SuspendedClocks == 0;
-        var descriptor = Pages[Group][Page];
+        var descriptor = pages[Page];
         if (SuspendedClocks != 0)
             return SuspendedClocks is > 0 and < ResumeBudget && Upload == 0 && Progress > 0 &&
                 descriptor.NextPoll(Progress) == Progress;
@@ -108,10 +140,11 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
     {
         sample = default;
         overrun = false;
-        if (!Active || Page == Pages[Group].Length)
+        var pages = Queue(Stage, Group);
+        if (!Active || Page == pages.Length)
             return default; // $80:B10B consumes the terminator after the final upload.
 
-        var job = Pages[Group][Page];
+        var job = pages[Page];
         int tiles = work.TileRequests;
         if (Upload == 0)
         {
@@ -126,7 +159,7 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
                 if (nextPoll > Progress + clocks)
                 {
                     sample = new(Group, job.Key, true, tiles);
-                    return new(Group, Page, nextPoll, 0, tiles) { SuspendedClocks = nextPoll - Progress - clocks };
+                    return this with { Progress = nextPoll, PreviousTiles = tiles, SuspendedClocks = nextPoll - Progress - clocks };
                 }
             }
             int done = Progress + System.Math.Max(0, clocks);
@@ -135,7 +168,11 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
             bool decoding = done < job.LastPoll;
             overrun = !decoding && done < job.Total;
             sample = new(Group, job.Key, done < job.Total, tiles);
-            return new(Group, Page, decoding ? done : 0, decoding ? 0 : 1, tiles);
+            return this with
+            {
+                Progress = decoding ? done : 0, Upload = decoding ? 0 : 1,
+                PreviousTiles = tiles, SuspendedClocks = 0
+            };
         }
 
         // $80:B18B checks before a transfer, not after adding its length.
@@ -147,7 +184,8 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
             next++;
         }
         sample = new(Group, job.Key, false, tiles);
-        return next > job.Transfers.Length ? new(Group, Page + 1, 0, 0, tiles)
-            : new(Group, Page, 0, next, tiles);
+        return next > job.Transfers.Length
+            ? this with { Page = Page + 1, Upload = 0, PreviousTiles = tiles }
+            : this with { Upload = next, PreviousTiles = tiles };
     }
 }

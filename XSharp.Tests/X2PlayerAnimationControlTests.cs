@@ -109,11 +109,27 @@ public sealed class X2PlayerAnimationControlTests
     }
 
     [Fact]
+    public void StationaryPreWalkRequestAdvancesIdleBeforeInstallingTheTurnRow()
+    {
+        var control = Create();
+        control.Step(Input(P.STAND, P.PRE_WALK, moved: false, landed: true) with { DirectionHeld = true });
+        Assert.Equal(new X2PlayerAnimationState(3, 0, 0, 0xA4D1), control.State);
+        Assert.Empty(control.LastTransfers);
+        control.Step(Input(P.PRE_WALK, P.PRE_WALK, landed: true));
+        Assert.Equal(new X2PlayerAnimationState(7, 128, 81, 0xA5E9), control.State);
+        Assert.NotEmpty(control.LastTransfers);
+        control.Step(Input(P.PRE_WALK, P.PRE_WALK, landed: true));
+        Assert.Equal(6, control.State.Remaining);
+        Assert.Empty(control.LastTransfers);
+    }
+
+    [Fact]
     public void WalkingInitializationKeepsTheTurnUntilTheFollowingControlUpdate()
     {
         var control = Create();
-        control.Step(Input(P.STAND, P.PRE_WALK, moved: false, landed: true));
+        control.Step(Input(P.STAND, P.PRE_WALK, landed: true));
         var turn = control.State;
+        Assert.Equal(new X2PlayerAnimationState(7, 128, 81, 0xA5E9), turn);
         control.Step(Input(P.PRE_WALK, P.WALK, moved: false, landed: true));
         Assert.Equal(turn, control.State);
         control.Step(Input(P.WALK, P.WALK, landed: true));
@@ -209,6 +225,25 @@ public sealed class X2PlayerAnimationControlTests
         Assert.Equal(new X2PlayerAnimationState(2, 0, 54, 0xA622), control.State);
         control.Step(Input(P.WALK, P.WALK, landed: true));
         Assert.Equal(new X2PlayerAnimationState(1, 0, 3, 0xA4F7), control.State);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void APreparedWalkingJumpWithoutAnAdmittedDashRetainsItsAnimation(bool pressed, bool blocked)
+    {
+        var control = Create();
+        control.Step(Input(P.WALK, P.WALK, landed: true));
+        var walk = control.State;
+        control.Step(Input(P.WALK, P.JUMP, vy: -1363, moved: false) with
+        {
+            DashPressed = pressed,
+            PreviousFacingBlocked = blocked
+        });
+        Assert.Equal(walk, control.State);
+        Assert.Empty(control.LastTransfers);
+        control.Step(Input(P.JUMP, P.JUMP, beforeVy: -1363, vy: -1299));
+        Assert.Equal(new X2PlayerAnimationState(3, 0, 23, 0xA517), control.State);
     }
 
     [Fact]

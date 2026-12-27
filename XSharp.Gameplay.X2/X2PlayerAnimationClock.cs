@@ -2,6 +2,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
 
+[Serializable]
 public readonly record struct X2PlayerAnimationState(byte Remaining, byte Flags, byte FrameFlags, ushort ScriptAddress);
 
 /// <summary>Player sprite-00 animation, shared script aliases and pending graphics flag; no visual/audio device.</summary>

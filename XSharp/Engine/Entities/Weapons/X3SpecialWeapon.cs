@@ -28,15 +28,16 @@ public abstract class X3SpecialWeapon : Weapon
         !ArmControlReleased(player) && !player.TakingDamage && !player.Dying && !player.NoClip &&
         !player.IsCaptured && !player.CrossingBossDoor && Engine.SelectedSpecialWeapon?.Id == weaponId;
 
-    protected bool HasWeaponSlot => weaponPool?.Target != null;
-    protected SnesObjectSlot NativeSlot => weaponPool?.Target is { } slots &&
+    protected SnesObjectPoolController WeaponSlots => weaponPool?.Target;
+    protected bool HasWeaponSlot => WeaponSlots != null;
+    protected SnesObjectSlot NativeSlot => WeaponSlots is { } slots &&
         slots.Pool.TryGetOwnedSlot(Index, out var slot) ? slot : default;
-    protected ushort? RetainedHitbox => weaponPool?.Target?.Pool.ReadRetainedWord(Index, 0x20);
+    protected ushort? RetainedHitbox => WeaponSlots?.Pool.ReadRetainedWord(Index, 0x20);
 
     // $02:D933 leaves both fields intact. Only replace what this state writes.
     protected void PublishWeaponRecord(ushort? hitbox, byte? counter)
     {
-        if (weaponPool?.Target is not { } slots) return;
+        if (WeaponSlots is not { } slots) return;
         if (hitbox.HasValue) slots.Pool.WriteRetainedWord(Index, 0x20, hitbox.Value);
         if (counter.HasValue) slots.Pool.WriteRetainedByte(Index, 0x3A, counter.Value);
     }

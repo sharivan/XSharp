@@ -1,18 +1,25 @@
 """Replay each certified BizHawk movie against every reviewed original scene state."""
 import argparse
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import zipfile
+
+from movie_identity import inspect_movie
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = 'docs/parity/verified-movies.json'
 FLAGS = ('fullSceneParityPassed', 'wholeSceneParity', 'automaticWholeSceneParity')
 DOMAINS = ('player', 'entities', 'camera', 'other')
+FRAME_META = ('frame', 'complete', 'assisted', 'unmapped')
+FRAME_FIELDS = frozenset(DOMAINS + FRAME_META)
+REVIEW_FIELDS = {'movie', 'movieSha256', 'game', 'inputs', 'core', 'romSha1', 'originalSha256',
+                 'entityInventorySha256', 'complete', 'assisted', 'unmapped'}
+ABSENCES = ('nonSpatial', 'nonAnimated', 'noHealth', 'noTimers')
 GAMES = ('x1', 'x2', 'x3')
 
 
@@ -41,16 +48,21 @@ def collection(root):
     # Keep the reviewed list independent of the reports. Dropping a reference
     # or adding an unregistered success must break the regression run.
     paths = json.loads((root / REGISTRY).read_text(encoding='utf-8-sig'), object_pairs_hook=unique_fields)['references']
-    require(isinstance(paths, list) and len(set(paths)) == len(paths), 'Invalid or duplicate reference')
+    require(isinstance(paths, list) and all(isinstance(name, str) for name in paths)
+            and len(set(paths)) == len(paths), 'Invalid or duplicate reference')
     found = {}
     for path in (root / 'docs').rglob('*.json'):
         name = path.relative_to(root).as_posix()
-        report = json.loads(path.read_text(encoding='utf-8-sig'),
-                            object_pairs_hook=unique_fields if name in paths else None)
+        # An unregistered report can also hide a positive claim in a duplicate key.
+        report = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_fields)
         if claims(report):
             found[name] = report
     require(set(found) == set(paths), f'Unregistered or missing whole-scene evidence: {set(found) ^ set(paths)}')
-    return [found[path] for path in paths]
+    cases = [found[path] for path in paths]
+    for case in cases:
+        check_metadata(case)
+    require(len({case['movieSha256'] for case in cases}) == len(cases), 'Duplicate certified movie')
+    return cases
 
 
 def digest(value):
@@ -58,15 +70,74 @@ def digest(value):
     return hashlib.sha256(raw).hexdigest()
 
 
-def check_actor(actor, context):
+def complete(record, context):
+    require(record.get('complete') is True and record.get('assisted') is False
+            and record.get('unmapped') == [], context + ': incomplete, assisted or unmapped')
+
+
+def check_metadata(reference):
+    require(isinstance(reference, dict), 'Invalid reference')
+    name = reference.get('movie')
+    require(reference.get('game') in GAMES and isinstance(name, str) and name.lower().endswith('.bk2')
+            and Path(name).name == name and not any(c in name for c in '/\\:'), 'Invalid game or movie')
+    require(type(reference.get('inputs')) is int and reference['inputs'] > 0, 'Invalid input count')
+    for key in ('movieSha256', 'originalSha256'):
+        require(isinstance(reference.get(key), str) and re.fullmatch('[a-f0-9]{64}', reference[key]),
+                'Invalid ' + key)
+    require(isinstance(reference.get('core'), str) and reference['core'].strip()
+            and isinstance(reference.get('romSha1'), str) and re.fullmatch('[A-F0-9]{40}', reference['romSha1']),
+            'Invalid BK2 core or ROM revision')
+    complete(reference, name)
+
+
+def check_exact(value, context):
+    # Never round a fractional position, clock, or an extension field into an
+    # integer. This includes nested game-specific fields outside our minimum set.
+    if isinstance(value, dict):
+        for key, item in value.items():
+            require(key.strip(), context + ': empty state key')
+            check_exact(item, context + '.' + key)
+    elif isinstance(value, list):
+        for item in value:
+            check_exact(item, context)
+    else:
+        require(type(value) in (int, bool) or (isinstance(value, str) and value.strip()),
+                context + ': expected exact value')
+
+
+def vector(value, length):
+    return isinstance(value, list) and len(value) == length and all(type(v) is int for v in value)
+
+
+def has_state(value, numeric=False):
+    # A controller action, clock or transition can legitimately be zero.
+    if isinstance(value, (list, dict)):
+        fields = value.values() if isinstance(value, dict) else value
+        return any(has_state(item, numeric) for item in fields)
+    return type(value) is int or (not numeric and isinstance(value, str) and bool(value.strip()))
+
+
+def check_actor(actor, context, absent=()):
+    spatial = 'nonSpatial' not in absent
     require(isinstance(actor, dict), context)
-    for field in ('position', 'state'):
+    for field in ('position', 'velocity'):
         value = actor.get(field)
-        # Zero is a valid action or coordinate. Empty containers and blank
-        # strings provide no evidence even if both exporters agree on them.
-        if isinstance(value, str):
-            value = value.strip()
-        require(value is not None and (not isinstance(value, (list, dict, str)) or value), context)
+        require(vector(value, 2) if spatial else value == 'none', context + ': invalid ' + field)
+    require(has_state(actor.get('state')), context + ': invalid state')
+    require(type(actor.get('visible')) is bool and (spatial or not actor['visible']), context + ': invalid visible')
+    health = actor.get('health')
+    require(health == 'none' if 'noHealth' in absent else type(health) is int, context + ': invalid health')
+    timers = actor.get('timers')
+    timed = isinstance(timers, dict) and timers and all(type(n) is int for n in timers.values())
+    require(timers == 'none' if 'noTimers' in absent else timed, context + ': invalid timers')
+    animation = actor.get('animation')
+    if 'nonAnimated' not in absent:
+        # A rendered image can repeat in two sequence cells with different clocks.
+        require(isinstance(animation, dict) and type(animation.get('sequence')) in (int, str)
+                and type(animation.get('frame')) is int and type(animation.get('timer')) is int,
+                context + ': invalid animation sequence, frame or timer')
+    else:
+        require(animation == 'none', context + ': unexpected animation')
 
 
 def load_inventory(reference, root):
@@ -85,58 +156,94 @@ def load_inventory(reference, root):
     return frames
 
 
-def verify(reference, stream, root=ROOT):
-    expected = reference['frames']
-    require(len(expected) == reference['inputs'] + 1, 'Reference must include frame zero and every input')
-    inventory = load_inventory(reference, root)
-    for n, target in enumerate(expected):
+def check_frame(record, n, context):
+    require(isinstance(record, dict) and type(record.get('frame')) is int and record['frame'] == n,
+            context + ' frame order')
+
+
+def check_observation(record, n, context):
+    check_frame(record, n, context)
+    complete(record, context)
+    extra = record.keys() - FRAME_FIELDS
+    require(not extra, f'{context}: uncompared fields {sorted(extra)}')
+
+
+def identities(values, context):
+    require(isinstance(values, list) and all(isinstance(key, str) and key.strip() for key in values)
+            and len(set(values)) == len(values), context + ': invalid inventory identities')
+    return set(values)
+
+
+def check_scene(row, inventory, context):
+    check_actor(row.get('player'), context + ': player')
+    expected = identities(inventory.get('entities'), context)
+    exemptions = {key: identities(inventory.get(key, []), context) for key in ABSENCES}
+    require(all(ids <= expected for ids in exemptions.values()), context + ': invalid inventory exemptions')
+    entities = row.get('entities')
+    require(isinstance(entities, dict), context + ': expected entities by stable identity')
+    actual = entities.keys()
+    if expected != actual:
+        raise ValueError(f'{context}: entities mismatch, missing {sorted(expected - actual)}, '
+                         f'unexpected {sorted(actual - expected)}')
+    for identity, entity in entities.items():
+        absent = {key for key, ids in exemptions.items() if identity in ids}
+        check_actor(entity, context + ': ' + identity, absent)
+
+    camera = row.get('camera')
+    require(isinstance(camera, dict) and vector(camera.get('position'), 2)
+            and all(vector(camera.get(k), 4) for k in ('bounds', 'requestedBounds'))
+            and all(has_state(camera.get(k)) for k in ('state', 'target', 'transition')),
+            context + ': incomplete camera')
+    other = row.get('other')
+    require(isinstance(other, dict) and type(other.get('rng')) is int
+            and has_state(other.get('timing'), numeric=True) and has_state(other.get('level'))
+            and (type(other.get('triggers')) is int or isinstance(other.get('triggers'), (list, dict))),
+            context + ': incomplete other state')
+    for key in DOMAINS:
+        check_exact(row[key], context + ': ' + key)
+
+
+def observations(reference, stream, inventory, side):
+    for n, census in enumerate(inventory):
+        context = f"Frame {n} of {reference['movie']}: {side}"
         line = next(stream, None)
-        require(line is not None, f'Missing frame {n}')
-        context = f"Frame {n} of {reference['movie']}"
+        require(line is not None, context + ': missing frame')
         try:
             row = json.loads(line, object_pairs_hook=unique_fields)
         except ValueError as error:
             raise ValueError(f'{context}: {error}') from error
-        for side, record in [('original', target), ('engine', row), ('inventory', inventory[n])]:
-            require(isinstance(record, dict) and type(record.get('frame')) is int and record['frame'] == n,
-                    context + ': ' + side + ' frame order')
-            if side != 'inventory':
-                require(record.get('complete') is True and record.get('assisted') is False
-                        and record.get('unmapped') == [], context + ': ' + side + ' incomplete, assisted or unmapped')
-        check_actor(row['player'], context + ': missing player state')
-        identities = inventory[n].get('entities')
-        require(isinstance(identities, list) and all(isinstance(key, str) and key.strip() for key in identities)
-                and len(set(identities)) == len(identities), context + ': invalid inventory identities')
-        require(isinstance(row['entities'], dict), context + ': expected entities by stable identity')
-        actual = row['entities'].keys()
-        expected_ids = set(identities)
-        if expected_ids != actual:
-            raise ValueError(f'{context}: entities mismatch, missing {sorted(expected_ids - actual)}, '
-                             f'unexpected {sorted(actual - expected_ids)}')
-        for identity, entity in row['entities'].items():
-            check_actor(entity, context + ': missing state for ' + identity)
-        check_actor(row['camera'], context + ': missing camera state')
-        require({'bounds', 'requestedBounds', 'target', 'transition'} <= row['camera'].keys(),
-                context + ': incomplete camera')
-        require(isinstance(row['other'], dict) and row['other'], context + ': missing other state')
+        check_observation(row, n, context)
+        check_frame(census, n, context + ' inventory')
+        check_scene(row, census, context)
+        yield row
+    require(next(stream, None) is None, f'Unexpected {side} frames after movie end')
+
+
+def verify(reference, stream, root=ROOT):
+    check_metadata(reference)
+    expected = reference.get('frames')
+    require(isinstance(expected, list) and len(expected) == reference['inputs'] + 1,
+            'Reference must include frame zero and every input')
+    inventory = load_inventory(reference, root)
+    for n, row in enumerate(observations(reference, stream, inventory, 'engine')):
+        context = f"Frame {n} of {reference['movie']}"
+        target = expected[n]
+        check_observation(target, n, context + ': original')
         for key in DOMAINS:
-            require(digest(row[key]) == target[key], context + ': ' + key + ' mismatch')
-    require(next(stream, None) is None, 'Unexpected frames after movie end')
+            require(digest(row[key]) == target.get(key), context + ': ' + key + ' mismatch')
 
 
-def run_case(reference, movies, output, root=ROOT):
+def replay(reference, movies, output, root):
     game, name = reference['game'], reference['movie']
-    require(game in GAMES and Path(name).name == name and name.lower().endswith('.bk2'), 'Invalid game or movie')
     movie = movies / name
-    require(hashlib.sha256(movie.read_bytes()).hexdigest() == reference['movieSha256'], f'Wrong movie: {name}')
-    with zipfile.ZipFile(movie) as archive:
-        # Match Bk2MovieFile.ReadInput's line trimming, including indented
-        # controls and CR-only line breaks. Count independently of the adapter.
-        with io.TextIOWrapper(archive.open('Input Log.txt'), encoding='utf-8-sig') as log:
-            inputs = sum(line.lstrip().startswith('|') for line in log)
-    require(inputs > 0 and inputs == reference['inputs'], f'Wrong input count: {name}')
-    require(reference['fullSceneParityPassed'] is True and reference['assisted'] is False
-            and reference['unmapped'] == [] and reference['complete'] is True, f'Incomplete evidence: {name}')
+    try:
+        identity = inspect_movie(movie)
+    except zipfile.BadZipFile as error:
+        raise ValueError(f'Wrong movie: {name}') from error
+    require(identity['movieSha256'] == reference['movieSha256'], f'Wrong movie: {name}')
+    require(identity['inputs'] == reference['inputs'], f'Wrong input count: {name}')
+    require(all(identity[k] == reference[k] for k in ('game', 'core', 'romSha1')),
+            f'Wrong BK2 game, ROM revision or core: {name}')
     # Only a game-specific production adapter receives the BK2. Never pass it
     # the expected frames, cadence or other original traces during playback.
     adapter = root / 'tools/parity' / f'run_{game}_full_scene.py'
@@ -147,7 +254,39 @@ def run_case(reference, movies, output, root=ROOT):
                    cwd=root, env={**os.environ, 'XSHARP_MUTE_AUDIO': '1'}, check=True)
     with actual.open(encoding='utf-8-sig') as stream:
         verify(reference, stream, root)
-    print(f'PASS {name} ({inputs + 1} states)')
+    print(f"PASS {name} ({reference['inputs'] + 1} states)")
+
+
+def run_case(reference, movies, output, root=ROOT):
+    check_metadata(reference)
+    require(reference.get('fullSceneParityPassed') is True, 'Uncertified movie')
+    replay(reference, movies, output, root)
+
+
+def review_case(manifest, original, movies, output, root=ROOT):
+    """Build an unregistered report from a reviewed original and a fresh production replay."""
+    reference = json.loads(manifest.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_fields)
+    check_metadata(reference)
+    # Never publish arbitrary capture metadata or inherit a previous verdict.
+    require(reference.keys() == REVIEW_FIELDS, 'Invalid review manifest fields')
+    inventory = load_inventory(reference, root)
+    source = hashlib.sha256()
+    frames = []
+    with original.open('rb') as stream:
+        def lines():
+            for line in stream:
+                source.update(line)
+                yield line
+
+        for row in observations(reference, lines(), inventory, 'original'):
+            frame = {key: row[key] for key in FRAME_META}
+            frame.update((key, digest(row[key])) for key in DOMAINS)
+            frames.append(frame)
+    require(source.hexdigest() == reference['originalSha256'], 'Original capture digest mismatch')
+    reference['frames'] = frames
+    replay(reference, movies, output, root)
+    reference['fullSceneParityPassed'] = True
+    return reference
 
 
 def main():

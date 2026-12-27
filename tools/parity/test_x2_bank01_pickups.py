@@ -171,6 +171,44 @@ class X2Bank01Pickups(unittest.TestCase):
                 self.assertEqual(0x08C673 in p.trace, miss and (selector == 1 or tick == 34))
             self.assertEqual((p.byte(ITEM + 38), p.byte(ITEM + 3)), (239, 1))
 
+    def test_placed_health_reuses_vertical_contact_through_setup(self):
+        # Keep the placement and flat terrain fixed while varying only the
+        # released record. The floor tile starts at Y=128.
+        for fraction, contact, settled in ((186, 4, 40), (40, 4, 150), (186, 0, 150)):
+            with self.subTest(fraction=fraction, contact=contact):
+                p = flat(self.image, 2, 128)
+                p.put(ITEM + 8, 120, 2)
+                p.put(ITEM + 7, fraction)
+                p.put(ITEM + 43, contact)
+                for _ in range(3):
+                    step(p)
+                    self.assertEqual(p.byte(ITEM + 43), contact)
+                self.assertEqual((p.byte(ITEM + 2), p.byte(ITEM + 7)), (2, fraction + 55))
+                step(p)
+                self.assertEqual((p.byte(ITEM + 2), p.byte(ITEM + 3)), (4, 0) if contact else (2, 1))
+                step(p)
+                self.assertEqual((p.word(ITEM + 8), p.byte(ITEM + 7)), (121, settled))
+                self.assertEqual(p.word(ITEM + 28), 65536 - (55 if contact else 110))
+                self.assertEqual(0x08C673 in p.trace, bool(contact))
+
+        for contact in (4, 8):
+            with self.subTest(empty=True, contact=contact):
+                p = flat(self.image, 2, 128)
+                p.put(ITEM + 43, contact)
+                for _ in range(3):
+                    step(p)
+                if contact == 8:
+                    self.assertNotIn(0xD919, p.trace)
+                    self.assertNotIn(0xD859, p.trace)
+                    self.assertEqual((p.byte(ITEM + 2), p.byte(ITEM + 7)), (2, 0))
+                    step(p)
+                    self.assertEqual((p.byte(ITEM + 7), p.byte(ITEM + 43) & 8), (55, 0))
+                else:
+                    step(p)
+                    self.assertEqual((p.byte(ITEM + 2), p.byte(ITEM + 7)), (4, 110))
+                    step(p)
+                    self.assertEqual((p.byte(ITEM + 2), p.byte(ITEM + 7), p.word(ITEM + 28)), (2, 110, 0))
+
     def test_ceiling_skips_integration_while_fall_clamp_happens_after_motion(self):
         for selector in (1, 2):
             p = flat(self.image, selector, 0)

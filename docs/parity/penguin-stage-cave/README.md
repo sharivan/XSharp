@@ -3,7 +3,9 @@
 The retained BizHawk 2.11 reference replays the user's BSNESv115+ Rev 1
 savestate on its matching core. The capture ran muted on a private desktop.
 No observed emulator lag flags. Logic counter $0B9C repeats at local inputs
-469 and 472. These are not skipped by the autonomous engine comparison.
+469 and 472. The default comparison runs without the transfer model.
+See [object graphics and stage timing](graphics.md) for the opt-in
+scheduler, independent workload tests and source evidence.
 
 The end of the opening and this movie's frame zero share all 8192 captured
 WRAM bytes. Chain the inputs without restoring XSharp at the boundary.
@@ -61,7 +63,8 @@ Upward tracking at 736 places the player at screen Y 96, while downward
 tracking uses Y 128. Applying this vertical band in strict X1 prevents
 two premature bat respawns. Explicit level tracking bounds take precedence.
 
-Motion, camera and RNG match through local input 468. At 469 and 472
+In the baseline without transfer timing, motion, camera and RNG match
+through local input 468. At 469 and 472
 video counter $0B9E advances while $0B9C, player X and RNG hold. These
 are the only two such steps in the capture. WRAM $0E68..$1D07 also
 remains byte-identical across each step. XSharp

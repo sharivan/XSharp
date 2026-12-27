@@ -31,6 +31,7 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
         owner = Engine.Entities.GetReferenceTo(ship);
         Origin = center;
         Spawn();
+        Visible = false;
         if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
         {
             var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16);
@@ -54,6 +55,7 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
         Animating = false;
         Visible = false;
         Invincible = true;
+        Health = 1;
         gravity = 56;
         speed = 0;
         prepared = false;
@@ -72,7 +74,9 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
         }
         if (!prepared)
         {
-            prepared = Visible = true;
+            // $82:E5E1 initializes without submitting. $82:E62A patches the
+            // road and reaches $82:808F on the following dispatch.
+            prepared = true;
             CollisionData = CollisionData.SOLID;
             return;
         }
@@ -88,6 +92,12 @@ internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayControll
         // $82:E66B keeps the capped fall speed even after snapping to the
         // landing surface. The next occupant of $1628 inherits this word.
         Velocity = (0, FixedSingle.FromSubpixels(speed));
+        // The wide display test controls only submission. A hidden deck
+        // still carries its rider, lands and publishes the foreground edit.
+        var view = Engine.WorldCameraLeftTop;
+        Visible = !landed && (Engine.Camera is not { } camera ||
+            BeeBladerRotorMotion.InDrawWindow(Origin, view.X.Floor(), view.Y.Floor(),
+                camera.Width.Floor(), camera.Height.Floor()));
         if (carry)
             rider.Origin += (0, y.Floor() - before);
         if (landed)

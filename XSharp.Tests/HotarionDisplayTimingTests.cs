@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
@@ -15,6 +16,82 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void HotarionMatchesTheStage06ActorAndAllDeliveredWindowsOnTheEarlyExit()
+    {
+        // The stage 06 job ($60), not the early intro upload. The camera is
+        // one pixel farther right than in the separate 1248 control below.
+        using var reference = JsonDocument.Parse(File.ReadAllBytes(
+            Path.Combine(AppContext.BaseDirectory, "Fixtures/Hotarion/glow.json")));
+        var lamp = reference.RootElement.GetProperty("lamp");
+        Assert.Equal("60", lamp.GetProperty("route").GetProperty("job").GetProperty("resource").GetString());
+        var frames = lamp.GetProperty("frames").EnumerateArray()
+            .Where(row => row.GetProperty("frame").GetInt32() is >= 2767 and <= 2842).ToArray();
+        Assert.Equal(76, frames.Length);
+
+        Prepare(typeof(Firefly));
+        engine.Camera.SetOrigin((384, 384), false);
+        Vector view = engine.Camera.LeftTop;
+        Target().Origin = view + (128, 128);
+        Firefly body = engine.Entities.Create<Firefly>(new { Origin = view + (277, 41) });
+        body.Spawn();
+        body.CreateResources();
+        body.NotifySpawn();
+        body.PostSpawn();
+        var mask = Assert.Single(engine.Entities.OfType<LightMask>());
+        mask.NotifySpawn();
+        mask.PostSpawn();
+
+        int total = 0;
+        for (int visit = 0; visit < frames.Length; visit++)
+        {
+            var sample = frames[visit];
+            Assert.Equal(2767 + visit, sample.GetProperty("frame").GetInt32());
+            if (visit > 0)
+            {
+                mask.PreThink();
+                if (!body.MarkedToRemove) StepHotarion(body);
+                mask.DoFrame();
+                mask.PostThink();
+            }
+
+            var actor = sample.GetProperty("actor");
+            if (actor.ValueKind == JsonValueKind.Object)
+            {
+                var control = body.OriginalControl;
+                var cpu = sample.GetProperty("cpu");
+                Assert.True(control.Alive && !body.MarkedToRemove);
+                Assert.Equal(view + (actor.GetProperty("x").GetInt32(), actor.GetProperty("y").GetInt32()), body.Origin);
+                Assert.Equal(actor.GetProperty("step").GetByte(), control.LightPhase);
+                Assert.Equal(actor.GetProperty("frameByte").GetInt32() & 0x7F, control.Animation.Frame);
+                Assert.Equal(control.Animation.Frame, body.CurrentAnimation.CurrentFrame);
+                Assert.Equal(actor.GetProperty("buffer").GetByte() != 0, control.BufferBank);
+                Assert.Equal(cpu.GetProperty("inset").GetInt32(), control.ClosingInset);
+                Assert.Equal(cpu.GetProperty("hp").GetInt32(), body.Health.Floor());
+                if (control.Closing)
+                {
+                    Assert.False(body.Visible);
+                    Assert.Equal(0, body.ContactDamage.Floor());
+                }
+            }
+            else Assert.True(body.MarkedToRemove);
+
+            var windows = new PowerPlantWindows();
+            windows.Begin(sample.GetProperty("subtract").GetInt32());
+            mask.CollectWindows(windows, 256, 224);
+            var expected = sample.GetProperty("bands").EnumerateArray().Select(band =>
+                new PowerPlantBand(band[2].GetInt32(), band[0].GetInt32(), band[3].GetInt32() + 1, band[1].GetInt32() + 1));
+            var actual = windows.Bands.ToArray();
+            Assert.Equal(expected, actual);
+            int pixels = actual.Sum(b => (b.Right - b.Left) * (b.Bottom - b.Top));
+            Assert.Equal(sample.GetProperty("protected").GetInt32(), pixels);
+            total += pixels;
+        }
+        Assert.Equal(384290, total);
+        Assert.True(mask.MarkedToRemove);
+    }
+
+
     // X1 USA, da44bd2a docs/parity/cloud-reviews/linux-x1-light.json, hot.observations.
     // Hash each inclusive pair in display order (224 rows, FF/00 when inactive).
     [Theory]

@@ -8,17 +8,20 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../docs/parity/penguin-fight/native/frames.csv" Link="Fixtures/X1/penguin-fight.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/penguin-fight/native/scene.bin.gz" Link="Fixtures/X1/penguin-fight.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-cave/native/scene.bin.gz" Link="Fixtures/X1/penguin-cave.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/axemax-fix/projectile-follow-up.json" Link="Fixtures/X1/basic-buster-projectiles.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/axemax-penguin-window.json" Link="Fixtures/X1/axemax-penguin-window.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/ground-contact-fixture.json" Link="Fixtures/X1/penguin-ground-contact.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/hotarion-window-fixtures.json" Link="Fixtures/Hotarion/windows.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/cloud-reviews/linux-x1-glow.json" Link="Fixtures/Hotarion/glow.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/drill-launches.csv" Link="Fixtures/X3/drill-launches.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-launches.csv" Link="Fixtures/X3/frost-launches.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/crablaster.csv" Link="Fixtures/X3/crablaster.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/crablaster-shell.csv" Link="Fixtures/X3/crablaster-shell.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/drill-debris.csv" Link="Fixtures/X3/drill-debris.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/health-recovery.csv" Link="Fixtures/X3/health-recovery.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/native-x3-heart-timing/native.csv" Link="Fixtures/X3/heart-timing.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/projectiles.csv" Link="Fixtures/X3/projectiles.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-fragments.csv" Link="Fixtures/X3/frost-fragments.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-trail.csv" Link="Fixtures/X3/frost-trail.csv" CopyToOutputDirectory="PreserveNewest" />
@@ -122,6 +125,9 @@
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../docs/parity/native-ice-handoff/native.csv" Link="Fixtures/X3/native-ice-handoff.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/native-charge-switch/native.csv" Link="Fixtures/X2/native-charge-switch.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel" Link="Fixtures/X2/06.xlevel" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel" Link="Fixtures/X2/08.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpDemo/Assets/Levels/Penguin.xlevel" Link="Fixtures/Penguin.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />

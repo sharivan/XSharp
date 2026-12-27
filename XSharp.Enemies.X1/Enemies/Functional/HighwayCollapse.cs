@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -11,8 +12,10 @@ namespace XSharp.Enemies.X1;
 /// <summary>Highway segment. The foreground is solid until the warning expires.</summary>
 [Entity("func_collapsing_road")]
 [NativeSoundGame(OriginalGame.X1)]
-public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController
+public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new { mode = Motion?.Mode, delay = Motion?.Delay };
+
     public override byte? OriginalObjectPalette => 7;
 
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
@@ -116,7 +119,9 @@ public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObser
                 player.Origin += m.PlayerDisplacement;
             Origin = m.Origin;
             Velocity = (0, FixedSingle.FromSubpixels(-m.Upward));
-            Visible = m.Falling;
+            // $82:E79A uses $82:80B4 for submission. Movement and rider
+            // contact continue until the wider $82:806E test below fails.
+            Visible = m.Falling && RoadAttacker.InDisplayWindow(Engine, Origin);
         }
 
         // $82:806E uses the preceding camera before this update's scroll.

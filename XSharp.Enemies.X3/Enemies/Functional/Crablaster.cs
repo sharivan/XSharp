@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
@@ -12,8 +13,15 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
-public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
+public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        action = ActionCode, submitted, AttackTicks, ShellBroken, CeilingMounted,
+        animationFrame = OriginalAnimation.Frame, animationRemaining = AnimationTicks,
+        animationFlags = OriginalAnimation.Flags, animationScript = OriginalAnimation.ScriptAddress
+    };
+
     private bool submitted;
     bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;
@@ -237,12 +245,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
         shot.Side = side;
         shot.Origin = side == 0 ? Origin : Origin + (side * 16, UpsideDown ? 10 : -10);
         if (pool != null)
-        {
-            if (!pool.TryReserveUntilDeath(shot, out var slot))
-                throw new System.InvalidOperationException("Crablaster projectile slot changed during allocation.");
-            shot.Origin = slot.ApplyFractions(shot.Origin);
-            shot.SlotAddress = slot.Address;
-        }
+            shot.ReserveSlot(pool);
         shot.Spawn();
         if (side != 0) PlayNativeSound(0x38, "Crablaster spark shot");
     }
@@ -313,21 +316,39 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
 }
 
 /// <summary>X3 USA $04:F02E..F23C. Side zero denotes the attached discharge.</summary>
-public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact
+public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        variant = Side == 0 ? 1 : 0,
+        animationFrame = OriginalAnimation.Frame, animationRemaining = AnimationTicks,
+        animationFlags = OriginalAnimation.Flags, animationScript = OriginalAnimation.ScriptAddress
+    };
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 9;
     public bool ExcludeFromShieldScan => Side == 0;
     public override bool OwnsWeaponCollisionPass => Side == 0 && Engine.DispatchPlayerBeforeActors;
+    public override bool OwnsPlayerCollisionPass => Side != 0 && SlotAddress != 0;
+    public bool DefersPlayerRecoil => OwnsPlayerCollisionPass;
     public override EnemyDefinition Definition => Crablaster.Data;
     public EntityReference<Crablaster> Owner { get; set; }
     public int Side { get; set; }
     // $00:DC59 visits $1318 before $00:DCC0 visits the owner.
     internal ushort SlotAddress { get; set; }
+
+    internal void ReserveSlot(SnesObjectPoolController pool)
+    {
+        pool.ReserveX3Projectile(this);
+        // Retain the original controller field for older snapshots.
+        SlotAddress = CameraEventSlotAddress;
+    }
+
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
     private int lifetime, drillTicks;
     private long initializedFrame;
     private bool retiring;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool sparkSubmitted;
     protected override bool AutomaticallyRetireOffscreen => SlotAddress == 0;
     public int AnimationTicks => OriginalAnimation.Remaining;
 
@@ -348,6 +369,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         drillTicks = 0;
         initializedFrame = Engine.FrameCounter;
         retiring = false;
+        sparkSubmitted = false;
         lifetime = 144;
         UpsideDown = Owner.Target?.UpsideDown == true;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
@@ -393,6 +415,14 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
             {
                 Retire();
                 return;
+            }
+            // $04:F100..F118 checks the moved spark after terrain and before
+            // writing +0E. The last 48 updates ($04:F1A9) omit player contact.
+            if (OwnsPlayerCollisionPass && lifetime >= 48)
+            {
+                if (sparkSubmitted)
+                    X3EnemyContact.CheckPlayer(this, Hitbox);
+                sparkSubmitted = X3ProjectileSlots.InDrawWindow(Origin);
             }
             if (lifetime < 48)
                 Visible = lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;

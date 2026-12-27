@@ -72,6 +72,11 @@ public sealed class EarthCommander : EarthCommanderReceiver
 
     protected override void UpdateController()
     {
+        // $07:9971..99B2 initializes a streamed body and allocates its
+        // rotor. The first hover step and volley decrement belong to mode 02.
+        if (SpawnOnCameraColumn && CameraEventSlotAddress != 0 && FrameCounter == 0)
+            return;
+
         // $07:9B5E distinguishes weapon defeat, the end of the run and
         // silent retirement. The blast and release never share a dispatch.
         if (Retiring)
@@ -136,7 +141,9 @@ public sealed class EarthCommander : EarthCommanderReceiver
                 Origin += Velocity;
                 // $07:9C9D checks home minus current, $02:DA99 player minus body.
                 if (homeY - Origin.Y.Floor() is >= -48 and < 48) return;
-                if (vy > 0 && Engine.Player is { } player)
+                // $07:9A19 skips the sweep for negative native VY. This
+                // engine stores positive Y downward, before the reversal below.
+                if (vy <= 0 && Engine.Player is { } player)
                 {
                     int distance = player.Origin.X.Floor() - Origin.X.Floor();
                     if (distance is >= -64 and < 64)

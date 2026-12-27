@@ -1,0 +1,30 @@
+using System;
+using XSharp.Engine.Content;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    /// <summary>
+    /// Optional X2 $01:FDC2..FDC9 streamed graphics requests, in dispatch order.
+    /// Observers own their timing state. Importing ObjectTile does not issue a request.
+    /// </summary>
+    public event Action<int, int> X2ObjectGraphicsRequested;
+
+    internal void NotifyX2ObjectGraphicsRequest(int selector)
+    {
+        if (X2ObjectGraphicsRequested != null && CurrentGame == OriginalGame.X2 &&
+            PlayerPhysics is MegaManX2PhysicsProfile && UpdatePlayerPhysicsBeforeActors)
+            X2ObjectGraphicsRequested?.Invoke(CurrentStage, selector);
+    }
+
+    /// <summary>Each streamed $01:FDEC command reaches $00:B236 INC $A1.</summary>
+    public event Action<int, int> X2StagePaletteRequested;
+
+    internal void NotifyX2StagePaletteRequest(int selector)
+    {
+        if (X2StagePaletteRequested != null && CurrentGame == OriginalGame.X2 &&
+            PlayerPhysics is MegaManX2PhysicsProfile && UpdatePlayerPhysicsBeforeActors)
+            X2StagePaletteRequested?.Invoke(CurrentStage, selector);
+    }
+}

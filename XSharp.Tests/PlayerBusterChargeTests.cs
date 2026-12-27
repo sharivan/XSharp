@@ -115,9 +115,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Empty(cues);
     }
 
-    private Probe PrepareNativeChargeHost()
+    private void PrepareNativeChargeResources()
     {
-        engine.PlayerBuster = BusterProfile.X3;
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var effects = new Sheet();
         foreach (string name in new[] { "ChargingLevel1", "ChargingLevel2" })
@@ -137,6 +136,12 @@ public sealed partial class LadderGapPhysicsTests
         actions[typeof(X1ArmMuzzleWeapon).AssemblyQualifiedName!] = new PrecacheAction(typeof(X1ArmMuzzleWeapon)) { Called = true };
         foreach (var type in new[] { typeof(Weapon), typeof(NativeX3Buster), typeof(ChargingEffect), typeof(X3ArmOrbWeapon), typeof(X3CrossShotWeapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(X2StoredBuster), typeof(X2PurpleBuster), typeof(X1ArmBusterWeapon), typeof(X3BusterTrailEffect) })
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+    }
+
+    private Probe PrepareNativeChargeHost()
+    {
+        engine.PlayerBuster = BusterProfile.X3;
+        PrepareNativeChargeResources();
         var player = CapturePlayer();
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         return player;

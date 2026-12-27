@@ -115,6 +115,7 @@ internal static class EditorCatalog
                 (OriginalGame.X1, 0x10, _) => "SineFaller",
                 (OriginalGame.X2, 0x09, _) => "Scriver",
                 (OriginalGame.X2, 0x5B, _) => "Aclanda",
+                (OriginalGame.X2, 0x2F, 1) => "RabbitRideArmor",
                 (OriginalGame.X2, 0x62, _) => "LiftPlatform",
                 (OriginalGame.X1, 0x2D, _) => "BattonM501",
                 (OriginalGame.X1, 0x68, _) => "MadPecker",
@@ -178,6 +179,10 @@ internal static class EditorCatalog
         {
             string game = item.Definition?.Defaults["game"]?.ToString() ?? item.Defaults["game"]?.ToString() ?? "";
             string ns = item.Schema?.Type.Namespace ?? "";
+            if (item.ClassName == "vehicle_rabbit_ride_armor")
+                return "X2/Objects";
+            if (item.ClassName == "enemy_rideroid_g")
+                return "X2/Enemies";
             if (game.Length != 0)
                 return game + (ns.Contains("Boss") ? "/Bosses" : ns.Contains("Objects") ? "/Objects" : "/Enemies");
             if (item.ClassName.StartsWith("boss_"))
@@ -210,8 +215,24 @@ internal static class EditorCatalog
     private static CatalogItem Native(Type actor, string game, int id, int subtype)
     {
         string prefix = actor.Namespace?.Contains("Boss") == true ? "boss_" : actor.Namespace?.Contains("Objects") == true
-            ? actor.Name is "RideArmor" or "MineCart" ? "vehicle_" : "func_" : "enemy_";
+            ? actor.Name is "RideArmor" or "RabbitRideArmor" or "MineCart" ? "vehicle_" : "func_" : "enemy_";
         string name = prefix + System.Text.RegularExpressions.Regex.Replace(actor.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
+        if (actor.Name is "RabbitRideArmor" or "RideroidG")
+        {
+            bool vehicle = actor.Name == "RabbitRideArmor";
+            var schema = EntitySchema.Describe(name, actor);
+            if (!vehicle)
+                schema = schema with { Properties = schema.Properties.Where(p => p.Name != "ArmorOnly").ToArray() };
+            return new(name, name, game, schema, new())
+            {
+                Definition = new()
+                {
+                    Name = name,
+                    RuntimeClass = name,
+                    Defaults = new() { [vehicle ? "OffsetFromApproach" : "StartsMounted"] = false }
+                }
+            };
+        }
         if (actor.Name is "Aclanda" or "GunVolt" or "Scriver")
         {
             if (actor.Name == "GunVolt") name = "enemy_gunvolt";
@@ -254,6 +275,13 @@ internal static class EditorCatalog
         string game = entity.Properties["game"]?.ToString() ?? project.Metadata["game"]?.ToString() ?? "X1";
         string? id = entity.Properties["id"]?.ToString();
         int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);
+        if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "47")
+            return subtype switch
+            {
+                1 => catalog.FirstOrDefault(c => c.ClassName == "vehicle_rabbit_ride_armor"),
+                0 or 0x80 => catalog.FirstOrDefault(c => c.ClassName == "enemy_rideroid_g"),
+                _ => null
+            };
         if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "41")
             return catalog.FirstOrDefault(c => c.ClassName == "enemy_gunvolt");
         if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "91" && (subtype & 15) == 0)
@@ -278,6 +306,21 @@ internal static class EditorCatalog
     }
     internal static void ResolveImportedClasses(LevelProject project, IReadOnlyList<CatalogItem> catalog)
     {
+        // Earlier editor saves used one Rideroid G adapter for all three
+        // placements. Expand that definition before splitting its instances.
+        var legacyPilot = project.EntityClasses.FirstOrDefault(c => c.Name == "enemy_rideroid_g" &&
+            c.RuntimeClass == "original_object" && c.Defaults["id"]?.ToString() == "47" &&
+            string.Equals(c.Defaults["game"]?.ToString(), "X2", StringComparison.OrdinalIgnoreCase));
+        if (legacyPilot != null)
+        {
+            foreach (var entity in project.Entities.Where(e => e.ClassName == legacyPilot.Name))
+            {
+                entity.Properties = EntityClassKeyValues.RuntimeProperties(entity, legacyPilot);
+                entity.RuntimeProperties = new();
+                entity.ClassName = "original_object";
+            }
+            project.EntityClasses.Remove(legacyPilot);
+        }
         foreach (var entity in project.Entities.Where(e => e.ClassName == "original_object"))
         {
             var properties = entity.Properties;
@@ -299,6 +342,18 @@ internal static class EditorCatalog
             if (item?.Definition == null)
                 continue;
             entity.ClassName = item.ClassName;
+            if (item.ClassName is "vehicle_rabbit_ride_armor" or "enemy_rideroid_g")
+            {
+                if (item.ClassName == "vehicle_rabbit_ride_armor")
+                    properties["OffsetFromApproach"] ??= true;
+                else
+                    properties["StartsMounted"] ??= LevelSettingsEditor.Number(properties["subid"]) == 0x80;
+                foreach (string key in new[] { "game", "id", "subid" })
+                    properties.Remove(key);
+                if (project.EntityClasses.All(c => c.Name != item.ClassName))
+                    project.EntityClasses.Add(LevelProject.Clone(item.Definition));
+                continue;
+            }
             if (item.ClassName is "enemy_gunvolt" or "enemy_aclanda" or "enemy_scriver")
             {
                 int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);

@@ -1,0 +1,149 @@
+"""Online actor diagnostics for validated low-WRAM movie states.
+
+Each occupied slot is counted once per frame, including frame zero and
+non-drawing controllers. A match means unique active address and selector
+only. Neither subtype identity nor complete actor state is implied.
+"""
+from collections import Counter, defaultdict
+from importlib import import_module
+
+from verified_movies import require
+
+
+def profile(game):
+    require(game in ('x1', 'x2', 'x3'), 'Unknown movie actor layout')
+    return import_module('movie_scene_actors_' + game)
+
+
+def exact(expected, actual):
+    """A bool and the same integer are distinct, even inside a vector."""
+    if type(expected) is not type(actual):
+        return False
+    if isinstance(expected, (tuple, list)):
+        return len(expected) == len(actual) and all(exact(a, b) for a, b in zip(expected, actual))
+    return type(expected) in (bool, int, str) and expected == actual
+
+
+def claims(actor):
+    """Independent sources may describe the same allocation. Never pick between conflicts."""
+    details = actor.get('nativeActor')
+    require(details is None or isinstance(details, dict), 'Invalid actor metadata')
+    slots = set()
+    for source in (actor, details or {}):
+        owned = source.get('ownedSlots')
+        if owned is not None:
+            require(isinstance(owned, list) and all(type(a) is int and 0 < a < 8192 for a in owned),
+                    'Invalid actor slot ownership')
+            slots.update(owned)
+    if actor['slot']:
+        slots.add(actor['slot'])
+    return slots
+
+
+class ActorComparison:
+    def __init__(self, game, observer=None):
+        self.layout = profile(game)
+        self.observer = observer
+        self.managed = Counter()
+        self.states = 0
+        self.pools = {}
+        self.slots = {}
+        for name, start, end, size in self.layout.POOLS:
+            require(name not in self.pools and 0 <= start < end <= 8192 and
+                    size > 10 and (end-start) % size == 0, 'Invalid actor pool')
+            self.pools[name] = dict(start=start, endExclusive=end, stride=size, occupied=0,
+                                    unlinked=0, ambiguous=0, unmappedSelector=0, selectorMismatch=0,
+                                    matched=0, matchedHidden=0, matchedLogical=0, matchedPending=0,
+                                    emptyLinked=0, first={}, metrics={})
+            for address in range(start, end):
+                require(address not in self.slots, 'Overlapping actor pools')
+                self.slots[address] = (name, size) if (address-start) % size == 0 else None
+        self.slots = {key: value for key, value in self.slots.items() if value is not None}
+
+    def observe(self, frame, actors, memory):
+        require(frame == self.states and len(memory) == 8192, 'Expected the next complete actor state')
+        links = defaultdict(list)
+        for key, actor in actors.items():
+            state = actor['state']
+            addresses = claims(actor)
+            removing = state.get('removing', False)
+            require(type(removing) is bool, 'Invalid actor removal flag')
+            # Kill can release the slot before the pending birth is cleaned up.
+            if removing or not (state['spawning'] or state['alive']):
+                self.managed['inactive'] += 1
+                if addresses:
+                    self.managed['inactiveWithSlot'] += 1
+                continue
+            self.managed['eligible'] += 1
+            if not addresses:
+                self.managed['withoutSlot'] += 1
+            if len(addresses) > 1:
+                self.managed['conflictingSlots'] += 1
+            for address in addresses:
+                if address not in self.slots:
+                    self.managed['outsidePoolLinks'] += 1
+                else:
+                    links[address].append((key, actor, len(addresses)))
+        for address, (name, size) in self.slots.items():
+            owners = links.get(address, ())
+            if memory[address] or owners:
+                self._observe_slot(frame, name, address, memory[address:address+size], owners)
+        self.states += 1
+
+    def _observe_slot(self, frame, name, address, slot, owners):
+        pool = self.pools[name]
+        context = dict(frame=frame, pool=name, address=address,
+                       nativeSelector=slot[10] if slot[0] else None)
+        if len(owners) == 1:
+            key, actor, count = owners[0]
+            context.update(key=key, type=actor['type'])
+        else:
+            context['claims'] = len(owners)
+        values = {}
+        if not slot[0]:
+            outcome = 'emptyLinked'
+        else:
+            pool['occupied'] += 1
+            if not owners:
+                outcome = 'unlinked'
+            elif len(owners) != 1 or count != 1:
+                outcome = 'ambiguous'
+            else:
+                selector = self.layout.dispatch(name, actor)
+                require(selector is None or type(selector) is int and 0 <= selector <= 255,
+                        'Invalid managed actor selector')
+                context['managedSelector'] = selector
+                if selector is None:
+                    outcome = 'unmappedSelector'
+                elif slot[10] != selector:
+                    outcome = 'selectorMismatch'
+                else:
+                    outcome = 'matched'
+                    pool['matchedHidden'] += int(actor['visible'] is False)
+                    pool['matchedLogical'] += int(actor['visible'] is None)
+                    pool['matchedPending'] += int(actor['state']['spawning'])
+                    for field, (expected, actual) in self.layout.measurements(name, actor, slot).items():
+                        record = pool['metrics'].setdefault(field, dict(equal=0, different=0, unavailable=0))
+                        if expected is None or actual is None:
+                            status = 'unavailable'
+                            if 'firstUnavailable' not in record:
+                                record['firstUnavailable'] = context.copy()
+                        elif exact(expected, actual):
+                            status = 'equal'
+                        else:
+                            status = 'different'
+                            if 'firstDifference' not in record:
+                                record['firstDifference'] = dict(context, native=expected, managed=actual)
+                        record[status] += 1
+                        if self.observer is not None:
+                            values[field] = dict(status=status, native=expected, managed=actual)
+        pool[outcome] += 1
+        pool['first'].setdefault(outcome, context)
+        if self.observer is not None:
+            self.observer(dict(context, outcome=outcome, fields=values))
+
+    def report(self):
+        return dict(states=self.states, wholeSceneParity=False, managed=dict(self.managed), pools=self.pools,
+                    scope='Partial actor fields only. Matched means one active managed owner at the '
+                          'same pool address with the same dispatcher selector. This does not prove '
+                          'subtype, generation, lifecycle or complete state parity.')

@@ -28,10 +28,13 @@ public sealed class X2WallSlideDustControl
         age = System.Math.Min(age + 1, 8);
         if (age < 8 || submerged || (logicCounter & 3) != 0 || !freeSlot)
             return null;
-        int jitter = draw() & 3;
+        int dx = HorizontalOffset(wallOnRight, draw());
         // C19C copies the native slide-facing flag (away from the retained wall).
         // The engine's visual direction may already have changed with current input.
-        return new(new Vector(unresolvedPlayerPosition.X.Floor() + (wallOnRight ? 12 : -12) + jitter,
+        return new(new Vector(unresolvedPlayerPosition.X.Floor() + dx,
             unresolvedPlayerPosition.Y.Floor() + 12), !wallOnRight);
     }
+
+    internal static int HorizontalOffset(bool wallOnRight, ushort sample) =>
+        (wallOnRight ? 12 : -12) + (sample & 3);
 }

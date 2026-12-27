@@ -48,6 +48,19 @@ public sealed class X1StageOpeningTests
     }
 
     [Fact]
+    public void OnlyUninterruptedDecoderAndUploadWorkContinuesThePreviousOpeningScan()
+    {
+        var states = Enumerable.Range(0, 234).Select(i => new X1StageOpening(233 - i)).ToArray();
+        // The common page reaches the last poll with one more video interval
+        // of work. The upload begins on a new scan, including its first tick.
+        Assert.Equal(new[] { 5 }.Concat(Enumerable.Range(51, 18)),
+            Enumerable.Range(0, states.Length).Where(i => states[i].ContinuesTask));
+        Assert.False(XSharp.Engine.Timing.X1TransferBudget.IntroGraphicsContinuesTask(-1));
+        Assert.False(XSharp.Engine.Timing.X1TransferBudget.IntroGraphicsContinuesTask(41));
+        Assert.False(XSharp.Engine.Timing.X1TransferBudget.IntroGraphicsContinuesTask(69));
+    }
+
+    [Fact]
     public void EveryReadyEntryResumesWithItsExactCursorAndDuration()
     {
         byte[] memory = new byte[8192];
