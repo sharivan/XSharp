@@ -11,11 +11,12 @@ public readonly record struct OutputTargetResult(OutputTargetKind Kind, IReadOnl
 
 /// <summary>
 /// Authored connections for a single editor snapshot. Runtime-only selectors never
-/// invent placements. MapDocument replaces entity objects on edit, undo and redo.
+/// invent placements. Rebuild when IsCurrent reports a document change.
 /// </summary>
 public sealed class ProjectOutputIndex
 {
     private readonly LevelProject project;
+    private readonly long entityIndexRevision;
     private readonly ProjectEntity[] entities;
     private readonly EntityClassDefinition[] definitions;
     private readonly Dictionary<string, EntityClassDefinition> classes;
@@ -31,6 +32,7 @@ public sealed class ProjectOutputIndex
     public ProjectOutputIndex(LevelProject project, Func<ProjectEntity, Type?>? typeLookup = null)
     {
         this.project = project;
+        entityIndexRevision = project.EntityIndexRevision;
         this.typeLookup = typeLookup;
         entities = project.Entities.ToArray();
         definitions = project.EntityClasses.ToArray();
@@ -44,8 +46,9 @@ public sealed class ProjectOutputIndex
         }
     }
 
-    /// <summary>For MapDocument edits. Callers mutating a project in place must build a fresh index.</summary>
+    /// <summary>For MapDocument edits. Direct project mutations outside its commands need a fresh index.</summary>
     public bool IsCurrent(LevelProject current) => ReferenceEquals(project, current) &&
+        entityIndexRevision == current.EntityIndexRevision &&
         entities.SequenceEqual(current.Entities) && definitions.SequenceEqual(current.EntityClasses);
 
     public IEnumerable<(ProjectEntity Source, EntityOutput Output, OutputTargetResult Target)> Connections()
@@ -73,23 +76,8 @@ public sealed class ProjectOutputIndex
     }
 
     /// <summary>Look up a single effective key without compiling potentially invalid sibling keyvalues.</summary>
-    public JsonNode? Property(ProjectEntity entity, string name, string? alias = null)
-    {
-        bool TryRead(JsonObject values, out JsonNode? value)
-        {
-            if (values.TryGetPropertyValue(name, out value)) return true;
-            foreach (var pair in values)
-                if (pair.Key.Equals(name, StringComparison.OrdinalIgnoreCase) ||
-                    pair.Key.Equals(alias, StringComparison.OrdinalIgnoreCase))
-                {
-                    value = pair.Value;
-                    return true;
-                }
-            return false;
-        }
-        if (TryRead(entity.Properties, out var value) || TryRead(entity.RuntimeProperties, out value)) return value;
-        return classes.TryGetValue(entity.ClassName, out var definition) && TryRead(definition.Defaults, out value) ? value : null;
-    }
+    public JsonNode? Property(ProjectEntity entity, string name, string? alias = null) =>
+        EntityClassKeyValues.EffectiveProperty(entity, classes.GetValueOrDefault(entity.ClassName), name, alias);
 
     public string TargetName(ProjectEntity entity) => names.TryGetValue(entity, out string? cached)
         ? cached : Property(entity, "targetname") is JsonValue v && v.TryGetValue<string>(out var text) ? text ?? "" : "";

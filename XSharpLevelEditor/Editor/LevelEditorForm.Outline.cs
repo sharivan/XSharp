@@ -110,7 +110,7 @@ public partial class LevelEditorForm
 
     private void RenderOutline(bool keepScroll)
     {
-        string[] terms = outlineSearch.Text.Replace(',', ' ').Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries);
+        string[] terms = outlineSearch.Text.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries);
         bool filtering = terms.Length != 0;
         var direct = new HashSet<Guid>();
         var visibleRows = new HashSet<Guid>();

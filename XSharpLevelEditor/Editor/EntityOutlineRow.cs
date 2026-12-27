@@ -4,10 +4,8 @@ using XSharp.LevelEditing;
 namespace XSharp.Editor;
 
 /// <summary>One row per placement. Links describe the authored startup graph, never later SetParent outputs.</summary>
-internal sealed record EntityOutlineRow(Guid Id, Guid? ParentId, string ClassName, string Label, string ToolTip)
+internal sealed record EntityOutlineRow(Guid Id, Guid? ParentId, string ClassName, string Label, string ToolTip, string SearchText)
 {
-    internal string SearchText { get; } = $"{Label}  @{Id:N}  @{Id:D}";
-
     private readonly record struct Link(Guid? ParentId, string Selector, string? Warning = null);
 
     internal static IReadOnlyList<EntityOutlineRow> Build(LevelProject project, ProjectOutputIndex index)
@@ -32,7 +30,9 @@ internal sealed record EntityOutlineRow(Guid Id, Guid? ParentId, string ClassNam
             if (link.Warning != null) label += $"  [{link.Warning}]";
             string tip = $"{label}\nID  {entity.Id}";
             if (link.Selector.Length != 0) tip += $"\nParent  {link.Selector}";
-            rows.Add(new(entity.Id, link.ParentId, entity.ClassName, label, tip));
+            // Support pasted compact coordinates without treating commas in names as spaces.
+            string search = FormattableString.Invariant($"{label}  @{entity.Id:N}  @{entity.Id:D}  ({entity.X:0.##},{entity.Y:0.##})");
+            rows.Add(new(entity.Id, link.ParentId, entity.ClassName, label, tip, search));
             foreach (var child in children[entity.Id].Reverse()) stack.Push(child);
         }
         return rows;

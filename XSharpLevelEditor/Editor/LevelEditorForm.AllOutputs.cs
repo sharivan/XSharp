@@ -8,7 +8,7 @@ public partial class LevelEditorForm
     private sealed record AllOutputRow(ProjectEntity Source, EntityOutput Output, OutputTargetResult Target,
         string Label, string Status, string SearchText);
 
-    private enum OutputAction { Source, Target, Edit }
+    private enum OutputAction { Source, Target, Edit, TargetOrEdit }
 
     private MapDocument? allOutputsDocument;
     private ProjectOutputIndex? allOutputsIndex;
@@ -155,7 +155,7 @@ public partial class LevelEditorForm
     {
         var previous = CurrentAllOutput;
         var position = allOutputsGrid.CurrentCellAddress;
-        string[] terms = allOutputsSearch.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] terms = allOutputsSearch.Text.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries);
         IEnumerable<AllOutputRow> rows = allOutputRows;
         if (terms.Length > 0)
         {
@@ -240,7 +240,7 @@ public partial class LevelEditorForm
         allOutputsGrid.CurrentCell = allOutputsGrid[e.ColumnIndex, e.RowIndex];
         var column = allOutputsGrid.Columns[e.ColumnIndex];
         Safe(() => OpenAllOutput(column == allSourceColumn ? OutputAction.Source :
-            column == allTargetColumn && allOutputsTarget.Enabled ? OutputAction.Target : OutputAction.Edit));
+            column == allTargetColumn ? OutputAction.TargetOrEdit : OutputAction.Edit));
     }
 
     private void OpenAllOutput(OutputAction action)
@@ -249,6 +249,9 @@ public partial class LevelEditorForm
         // An edit may still be waiting on BeginInvoke. Never use an obsolete row ordinal.
         RefreshAllOutputs();
         if (CurrentAllOutput is not { } row || row.Output.Id != selected.Output.Id) return;
+        // The enabled state may still describe the selector before a pending edit.
+        if (action == OutputAction.TargetOrEdit)
+            action = row.Target.Matches.Count == 0 ? OutputAction.Edit : OutputAction.Target;
         var entity = row.Source;
         string? targetStatus = null;
         if (action == OutputAction.Target)
