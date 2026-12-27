@@ -25,6 +25,7 @@ public sealed class X2EnemyDebris : Sprite
     }
 
     private byte fragmentSubtype;
+    public override byte? OriginalObjectPalette => fragmentSubtype is >= 0x60 and <= 0x63 ? (byte)6 : base.OriginalObjectPalette;
     public byte FragmentSubtype
     {
         get => fragmentSubtype;
@@ -36,6 +37,7 @@ public sealed class X2EnemyDebris : Sprite
                 6 or 7 => (Slidame.Data.Key, Slidame.Data.Key),
                 >= 39 and <= 42 => (GarakutaRobot.Data.Key, GarakutaRobot.Data.Key),
                 >= 0x38 and <= 0x40 => (RideroidG.Data.Key, RideroidG.Data.Key),
+                >= 0x60 and <= 0x63 => (X2LavaVent.Sheet, null),
                 >= 0x64 and <= 0x66 => (SeaCanthller.Data.Key, SeaCanthller.Data.Key),
                 >= 0x94 and <= 0x99 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
                 >= 22 => ("Aclanda", "aclandaPalette"),
@@ -76,6 +78,8 @@ public sealed class X2EnemyDebris : Sprite
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
         DefaultDirection = Direction.LEFT;
+        if (FragmentSubtype is >= 0x60 and <= 0x63)
+            motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         SyncMotion();
     }
 

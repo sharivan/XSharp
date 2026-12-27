@@ -114,6 +114,28 @@ internal sealed class X2DebrisMotion
         }
     }
 
+    internal void InitializeLava(Vector origin, byte subtype, Func<ushort> draw)
+    {
+        Origin = origin;
+        Counter = 0;
+        VelocityX = Horizontal[(draw() & 14) >> 1];
+        VelocityY = Vertical[(draw() & 14) >> 1];
+        Animation = new LavaDebrisAnimation();
+        // $06:ECB8 maps both leading selectors to the same assembly.
+        Animation.Set((byte)(subtype is 0x60 or 0x61 ? 3 : subtype - 0x5E));
+    }
+
+    private sealed class LavaDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] parts =
+        [
+            new(0xE3EF, [new(16, 0x80, 6)], 0),
+            new(0xE3F4, [new(16, 0x80, 7)], 0),
+            new(0xE3F9, [new(16, 0x80, 8)], 0)
+        ];
+        protected override X2AnimationScript Script(byte id) => parts[id - 3];
+    }
+
     internal void InitializeRabbit(Vector origin, byte subtype, short horizontal, short upward)
     {
         if (subtype is < 0x38 or > 0x40)

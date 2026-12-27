@@ -7,8 +7,21 @@ namespace XSharp.Enemies.X2;
 
 public sealed partial class X2ActorDispatcher : IX2VolcanoControllerImporter
 {
+    internal bool CanAdmitLavaChild()
+    {
+        PrepareEarlyPools();
+        return HasFreeEnemySlot;
+    }
+
     internal static bool AdmitCameraMarker(BaseEngine engine, Entity marker)
     {
+        if (marker is X2LavaRise lava)
+        {
+            IX2CameraActorSlotSource slots = X2EnemyFactories.EnsureDispatcher(engine);
+            if (!slots.TryReserveCameraActorUntilDeath(lava, out var record)) return false;
+            lava.Reserve(record);
+            return true;
+        }
         if (marker is CentipedeAlarmActor alarm)
         {
             IX2CameraActorSlotSource slots = X2EnemyFactories.EnsureDispatcher(engine);

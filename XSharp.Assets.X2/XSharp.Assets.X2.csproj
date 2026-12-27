@@ -24,6 +24,7 @@
     <StageEffectGame Include="StagScenery" />
     <StageEffectGame Include="StagPillar" />
     <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
+    <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
