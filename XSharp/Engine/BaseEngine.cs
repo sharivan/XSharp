@@ -7043,6 +7043,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         FreezeSprites(-1, null, exceptions);
     }
 
+    internal void PrepareDoorRoom(IBossRoomPreparation room)
+    {
+        room.PrepareRoom();
+        // Only extend the door's own freeze. Another scripted freeze may
+        // have replaced it since the panel started opening.
+        if (FreezingSprites && FreezingSpritesFrames == -1 && OnFreezeSpritesComplete == null &&
+            Player is { CrossingBossDoor: true } player && freezingSpriteExceptions.Contains(player) &&
+            room.DoorController is { } controller)
+            freezingSpriteExceptions.Add(controller);
+    }
+
     // A scripted transition can be removed before reaching its release
     // callback. Leave a replacement freeze and its completion action alone.
     internal void CancelSpriteFreezeFor(Sprite participant)

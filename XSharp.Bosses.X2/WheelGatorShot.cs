@@ -21,7 +21,7 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
     public byte? ShieldResponse => 0;
     public bool ExcludeFromShieldScan => Projectile?.Damage != 2;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => Projectile?.Role == null ? 2 : 1;
+    public override int ControllerPriority => Projectile?.Role == null ? 2 : -2;
 
     [Precache]
     internal static void Precache() { } // Shared owner atlas.

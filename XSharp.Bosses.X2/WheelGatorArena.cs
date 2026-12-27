@@ -12,12 +12,16 @@ namespace XSharp.Bosses.X2;
 public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidContactSource
 {
     private EntityReference<WheelGator>? owner;
-    private bool pendingWave, supporting;
+    private bool pendingWave, supporting, waitingForCamera;
     private int switchDelay;
 
     public Body.Arena Control { get; private set; } = new();
     public bool WaveActive => Control.WaveActive;
     public byte Sample(int x) => Control.Sample(x);
+
+    // The ordinary projectile pool reads the previous ring. The arena
+    // then scrolls it before the body checks support or posts a pulse.
+    public override int ControllerPriority => -1;
 
     private int Left => Origin.X.Floor() - 128;
     private int Top => Origin.Y.Floor() - 104;
@@ -48,8 +52,14 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         pendingWave = supporting = false;
         switchDelay = 0;
         Control = new();
-        Control.Advance();
+        waitingForCamera = AheadOfCamera;
+        if (!waitingForCamera) Control.Advance();
     }
+
+    // Opening the panel registers the pair. Event $45 gets its first
+    // service only when the camera actually passes its placement column.
+    private bool AheadOfCamera => Engine.Player is { CrossingBossDoor: true } &&
+        Engine.Camera.Right.Floor() <= Origin.X.Floor();
 
     internal Body.Input Prepare(Body body, Body.Input input) =>
         input with { WaveActive = WaveActive, WaveSample = Sample(body.X) };
@@ -78,14 +88,22 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         base.OnThink();
         supporting = false;
         var player = Engine.Player;
-        if (owner?.Target is not { Alive: true } boss || player is { CrossingBossDoor: true })
+        if (owner?.Target is not { MarkedToRemove: false } boss)
             return;
+        if (waitingForCamera)
+        {
+            if (AheadOfCamera) return;
+            waitingForCamera = false;
+            Control.Advance();
+            return;
+        }
 
-        // $05:863D skips only the triggering edge, then ignores more edges during the cooldown.
+        // $08:BECC decrements before $05:863D checks the edge. The fourth
+        // visit can therefore suppress movement again, even on a side swap.
+        if (switchDelay > 0) switchDelay--;
         bool suppress = switchDelay == 0 && player != null &&
             (player.PressedLWeaponSwitch || player.PressedRWeaponSwitch);
         if (suppress) switchDelay = 4;
-        else if (switchDelay > 0) switchDelay--;
         Control.Advance(pendingWave, suppress);
         pendingWave = false;
 
@@ -122,7 +140,7 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
 
     public void RenderSceneOverlay(IRenderTarget target)
     {
-        if (!Alive || MarkedToRemove) return;
+        if (!Alive || MarkedToRemove || waitingForCamera) return;
         Span<byte> samples = stackalloc byte[112];
         for (int i = 0; i < samples.Length; i++) samples[i] = Sample(Left + 16 + i * 2);
         if (Engine.DrawGatorOil((Left, Top), samples)) return;

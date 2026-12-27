@@ -43,6 +43,9 @@ public interface IBossRoomPreparation
 {
     void PrepareRoom();
 
+    /// <summary>Room actor that continues to run before the boss is admitted.</summary>
+    Sprite DoorController => null;
+
     /// <summary>Optional landing origin for a dynamic floor while actors are frozen.</summary>
     int? DoorLandingY(Vector target);
 }
@@ -567,7 +570,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (SinglePanel)
             SetCrossingSpeed();
         if (StartBossBattle && Engine.Boss is IBossRoomPreparation room)
-            room.PrepareRoom();
+            Engine.PrepareDoorRoom(room);
         previousFocus = sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
         PlayerCrossingEvent?.Invoke(this);
     }

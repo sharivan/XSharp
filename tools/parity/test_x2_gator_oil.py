@@ -3,6 +3,7 @@
 import hashlib
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -10,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game, read
 from native_cx4_segments import SegmentProbe
 from native_resource_streams import probe
+from test_x2_gator_wave import samples
 
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the local X2 USA image")
@@ -35,6 +37,26 @@ class GatorOil(unittest.TestCase):
         # The transfer after command 0C updates 160 tiles, leaving the last row alone.
         self.assertIn(bytes.fromhex("a0a022078700"), read(self.image, 0x00D2C6, 48))
         self.assertTrue(all(tiles.word(0x7F0000 + i) == 0xFF00 for i in range(2560, 3072, 2)))
+
+    def test_managed_wave_fixtures_cover_every_lane_and_support_visit(self):
+        expected = {
+            "approach": "95F7426E58424A1E89C61AB8B509311AC1F63883A6D4CFC7CC3CAA84B96F1B26",
+            "crossing": "23504E97A3CBEF6B71943D584813F3B69B7A3752D0FFB48BA5C4DC4F7C56D2F7",
+            "waiting": "23504E97A3CBEF6B71943D584813F3B69B7A3752D0FFB48BA5C4DC4F7C56D2F7",
+            "held": "DBDC1366E1685F25073663C31CE8A0BA660EA9B1815DA00CD5FBE585AD5C86D7",
+            "three": "DBDC1366E1685F25073663C31CE8A0BA660EA9B1815DA00CD5FBE585AD5C86D7",
+            "four": "2C50027D71C18901CFB1A48DADE8B8394D62E0A8AC38C02845C56D0CAEEF85C6",
+            "five": "EE3E22967D6FB15E69A5CCCAF1E9F116CED5DC9FD019BBA8165C145AA78A3954",
+            "swap": "2C50027D71C18901CFB1A48DADE8B8394D62E0A8AC38C02845C56D0CAEEF85C6",
+        }
+        actual = {}
+        for route, visits in samples(self.image).items():
+            digest = hashlib.sha256()
+            for row in visits:
+                # Profile, height, velocity, projected Y, wave flag and all 128 samples.
+                digest.update(struct.pack("<13i", *row[5:8], row[9], row[10], *row[11:]))
+            actual[route] = digest.hexdigest().upper()
+        self.assertEqual(expected, actual)
 
     def test_cx4_plane_matches_managed_projection(self):
         self.assertEqual(read(self.image, 0x01E331, 7).hex(), "bfe09f2f9d006a")

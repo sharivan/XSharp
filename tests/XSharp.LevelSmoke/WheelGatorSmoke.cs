@@ -46,7 +46,10 @@ internal static class WheelGatorSmoke
             "Incorrect scroll or early admission.");
         Until(() => door.State == BossDoorState.READY && boss.Alive && engine.BossBattle, 300, "No room admission.");
         int admitted = frame;
-        Require(player.Origin.Y.Floor() == 1472, "X passed through the oil during the door freeze.");
+        // Checkpoint 3. The room service has been moving since the camera
+        // passed the source, including the visits before $3C wakes.
+        Require(player.Origin.Y.Floor() == 1469 && boss.Surface.Sample(player.Origin.X.Floor()) == 253,
+            "The oil and X did not reach the admission sample together.");
         Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && player.InputLocked &&
             !player.CrossingBossDoor && boss.Health == 0 && camera.LeftTop.Y == 1280 && !player.DeadByAbiss, "Incorrect boss or room lock.");
 

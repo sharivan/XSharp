@@ -23,7 +23,7 @@ public partial class CommonEnemyIntegrationTests
         var room = engine.Entities.Create<WheelGatorArena>(new { Origin = new Vector(128, 104) }).Target;
         var boss = engine.Entities.Create<WheelGator>(new { Origin = room.Origin }).Target;
         Set("boss", engine.Entities.GetReferenceTo<Boss>(boss));
-        boss.PrepareRoom();
+        engine.PrepareDoorRoom(boss);
         Assert.Same(room, boss.Surface);
         room.NotifySpawn();
         room.PostSpawn();
@@ -60,6 +60,89 @@ public partial class CommonEnemyIntegrationTests
             Enumerable.Range(1, 3).Select(i => unchecked((uint)palette.GetColor(i).ToRgba())));
         var rect = Assert.IsType<Box>(call.Arguments[3]);
         Assert.Equal(new Box(16, 176, 224, 48), rect);
+    }
+
+    [Fact]
+    public void GatorOilStartsWhenTheSourceCrossesTheCameraBoundary()
+    {
+        var player = PrepareX2Captive();
+        player.StartBossDoorCrossing();
+        var exceptions = new EntitySet<Sprite>();
+        Set("freezingSpriteExceptions", exceptions);
+        engine.FreezeSprites(player);
+        engine.Camera.SetOrigin(-1, 128, false);
+        var room = PrepareGatorRoom();
+        Assert.True(exceptions.ContainsOnly(2, player, room));
+        Assert.False(engine.Boss.Alive);
+        room.PreThink();
+        room.DoFrame();
+        Assert.Equal(0, room.Control.Height256);
+        engine.Camera.SetOrigin(1, 128, false);
+        room.PreThink();
+        room.DoFrame();
+        Assert.Equal(65536, room.Control.Height256);
+        engine.Camera.SetOrigin(3, 128, false);
+        room.PreThink();
+        room.DoFrame();
+        Assert.Equal((65581, 45), (room.Control.Height256, room.Control.Velocity));
+        engine.FreezeSprites(8, player);
+        engine.PrepareDoorRoom(Assert.IsType<WheelGator>(engine.Boss));
+        Assert.True(exceptions.ContainsOnly(1, player));
+    }
+
+    [Theory]
+    [InlineData("approach", "95F7426E58424A1E89C61AB8B509311AC1F63883A6D4CFC7CC3CAA84B96F1B26")]
+    [InlineData("crossing", "23504E97A3CBEF6B71943D584813F3B69B7A3752D0FFB48BA5C4DC4F7C56D2F7")]
+    [InlineData("waiting", "23504E97A3CBEF6B71943D584813F3B69B7A3752D0FFB48BA5C4DC4F7C56D2F7")]
+    [InlineData("held", "DBDC1366E1685F25073663C31CE8A0BA660EA9B1815DA00CD5FBE585AD5C86D7")]
+    [InlineData("three", "DBDC1366E1685F25073663C31CE8A0BA660EA9B1815DA00CD5FBE585AD5C86D7")]
+    [InlineData("four", "2C50027D71C18901CFB1A48DADE8B8394D62E0A8AC38C02845C56D0CAEEF85C6")]
+    [InlineData("five", "EE3E22967D6FB15E69A5CCCAF1E9F116CED5DC9FD019BBA8165C145AA78A3954")]
+    [InlineData("swap", "2C50027D71C18901CFB1A48DADE8B8394D62E0A8AC38C02845C56D0CAEEF85C6")]
+    public void GatorOilMatchesEverySampleDuringApproachAndSwitches(string route, string expected)
+    {
+        // The independent projection uses the original checkpoint 3 sensor at (3867,1492).
+        // Shift the room by a whole page to keep the host inside the test partition.
+        var player = PrepareX2Captive();
+        engine.Camera.SetOrigin(128, 128, false);
+        var room = PrepareGatorRoom();
+        var body = Assert.IsType<WheelGator>(engine.Boss);
+        if (route == "crossing") player.StartBossDoorCrossing();
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(body, route != "waiting");
+        var pending = typeof(WheelGatorArena).GetField("pendingWave", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int first = route is "waiting" or "crossing" or "approach" ? 204 : 680;
+        int end = route switch { "waiting" or "crossing" => 350, "approach" => 680, _ => 730 };
+        using var bytes = new MemoryStream();
+        using var writer = new BinaryWriter(bytes);
+        var samples = new byte[128];
+        for (int visit = 204; visit < end; visit++)
+        {
+            player.Origin = (27, 212);
+            player.PushKeys(visit == 680 ? Keys.LWS : route switch
+            {
+                "held" when visit > 680 && visit < 688 => Keys.LWS,
+                "three" when visit == 683 => Keys.LWS,
+                "four" when visit == 684 => Keys.LWS,
+                "five" when visit == 685 => Keys.LWS,
+                "swap" when visit == 684 => Keys.RWS,
+                _ => Keys.NONE
+            });
+            if (visit == 541) pending.SetValue(room, true);
+            room.PreThink();
+            room.DoFrame();
+            if (visit == 349)
+                Assert.Equal((65071, 18, 253, 189), (room.Control.Height256, room.Control.Velocity,
+                    (int)room.Sample(27), player.Origin.Y.Floor()));
+            if (visit < first) continue;
+            writer.Write(room.Control.Profile);
+            writer.Write(room.Control.Height256);
+            writer.Write(room.Control.Velocity);
+            writer.Write(1280 + player.Origin.Y.Floor());
+            writer.Write(room.WaveActive ? 1 : 0);
+            for (int i = 0; i < samples.Length; i++) samples[i] = room.Sample(2 * i);
+            writer.Write(SHA256.HashData(samples));
+        }
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 
     [Fact]
