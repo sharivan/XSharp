@@ -6,16 +6,17 @@ using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
+using RiderEnemy = XSharp.Enemies.X2.RoadRider;
 
 namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private (RoadRider, Player) StartRoadRider(bool full = false)
+    private (RiderEnemy, Player) StartRoadRider(bool full = false)
     {
-        Prepare(typeof(RoadRider));
+        Prepare(typeof(RiderEnemy));
         PrepareEventSpawning();
-        PrepareFacingSprite<RoadRider>("X2 Road Rider Pilot", "Original", 15);
+        PrepareFacingSprite<RiderEnemy>("X2 Road Rider Pilot", "Original", 15);
         Floor();
         var player = Target();
         player.Origin = (84, 100);
@@ -24,7 +25,7 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < (full ? 40 : 2); i++)
             Assert.True(pool.TryAllocate(2000 + i, out _));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 63L);
-        return ((RoadRider)Spawn(typeof(RoadRider)), player);
+        return ((RiderEnemy)Spawn(typeof(RiderEnemy)), player);
     }
 
     private static void AdvanceRider(Entity actor)
