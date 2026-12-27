@@ -5,6 +5,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -91,6 +92,7 @@ internal sealed class OstrichRamp : X2RoomEnemy, IPlayerSolidContactSource
             case Phase.Intact:
                 FirstX2Weapon()?.Hit(this);
                 // $29:9878 runs even if the preceding hit was lethal.
+                RideChaser.ActiveBody(Engine)?.CheckWall(Hitbox);
                 contact = X2MovingSolid.Probe(Engine.Player, PixelOrigin + (0, -32), 8, 35, out var push, out _);
                 if (contact != Direction.NONE) Engine.Player.Origin += push;
                 break;

@@ -1,0 +1,393 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
+
+namespace XSharp.Objects.X2;
+
+/// <summary>Stage fragments live with the optional X2 enemy dispatcher.</summary>
+public interface IRideChaserEffects
+{
+    void BreakVehicle(Vector origin);
+}
+
+/// <summary>X2 $0CC8 selector 1. The Cheval visits its controller before
+/// the player, then the weapon scan reads the completed integer movement.</summary>
+public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, IMovieActorState
+{
+    private enum Phase { Setup, Idle, Start, Drive, Rise, Fall, Turn, Terminal }
+    private Phase phase;
+    private int age, horizontal, upward, grade, previousGrade, shotTimer, pitch, pitchAge;
+    private bool floor, side, ceiling, extraSide, airborne, uphill, tilt;
+    private Keys held, pressed;
+    private EntityReference<Player> rider;
+    private SteppedShakeControl shake = new();
+    [NotSerializable] private bool advancedBeforePlayer;
+
+    public Player Rider => rider;
+    public bool Boosted { get; private set; }
+    public Vector IntegerDisplacement { get; private set; }
+    public bool CameraShakeActive => shake.Active;
+    public Vector CameraShakeOffset => new(shake.Offset, 0);
+    public override byte? OriginalObjectPalette => 7;
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        pool = "vehicle", dispatch = 1, ownedSlots = new[] { 0x0CC8 }, facingRight = Direction == Direction.RIGHT,
+        controller = new
+        {
+            phase = phase.ToString(), age, mounted = Rider != null, horizontal, upward, grade, previousGrade,
+            floor, side, extraSide, ceiling, airborne, uphill, Boosted, pitch, pitchAge, shotTimer,
+            shakeRemaining = shake.Remaining
+        }
+    };
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override Box GetHitbox() => new(-13, -11, 26, 22);
+    Box? IPlayerVehicle.RiderHitbox => GetHitbox();
+    protected override void DoPhysics() { }
+
+    public static RideChaser? ActiveBody(BaseEngine engine) =>
+        engine.Entities.OfType<RideChaser>().FirstOrDefault(body =>
+            (body.Alive || body.Spawning) && !body.MarkedToRemove);
+
+    [Precache]
+    internal static void Precache()
+    {
+        RideChaserVisuals.Precache(Engine);
+        Engine.PrecacheEntityAssets<RideChaserAttack>();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.RIGHT;
+        if (Engine.GetSpriteSheetByName(RideChaserVisuals.Sheet)?.GetFrameSequence("Original") == null) return;
+        SpriteSheetName = PaletteName = RideChaserVisuals.Sheet;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Animating = Visible = KillOnOffscreen = CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Direction = Direction.RIGHT;
+        Health = 10;
+        phase = Phase.Setup;
+        age = horizontal = upward = shotTimer = pitch = 0;
+        pitchAge = 16;
+        floor = side = ceiling = extraSide = airborne = uphill = tilt = Boosted = false;
+        held = pressed = Keys.NONE;
+        rider = null;
+        shake = new();
+    }
+
+    protected override bool OnPreThink()
+    {
+        advancedBeforePlayer = false;
+        return base.OnPreThink();
+    }
+
+    void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
+    {
+        if (!Engine.UpdatePlayerPhysicsBeforeActors || advancedBeforePlayer || !Alive ||
+            MarkedToRemove || Engine.Paused || Engine.FreezingSprites) return;
+        held = player.Keys;
+        pressed = held & ~player.LastKeys;
+        Advance(beforePlayer: true);
+        advancedBeforePlayer = true;
+    }
+
+    void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
+
+    public void ReadRiderInput(Player player, Keys input, Keys edge)
+    {
+        if (Rider != player || advancedBeforePlayer) return;
+        held = input;
+        pressed = edge;
+    }
+
+    public void RiderDetached(Player player)
+    {
+        // $02:A000 already latched both input words. The same jump edge
+        // can still reach $02:A67A after $02:A77F released the rider.
+        if (Rider == player) rider = null;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!advancedBeforePlayer && !MarkedToRemove && !Engine.Paused && !Engine.FreezingSprites)
+            Advance(beforePlayer: false);
+    }
+
+    protected override void OnDeath()
+    {
+        Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(0x553)));
+        base.OnDeath();
+    }
+
+    private void Advance(bool beforePlayer)
+    {
+        var before = Origin;
+        IntegerDisplacement = Vector.NULL_VECTOR;
+        if (Rider == null) held = pressed = Keys.NONE;
+        if (phase == Phase.Setup)
+        {
+            Resolve(before);
+            previousGrade = grade;
+            phase = Phase.Idle;
+            return;
+        }
+        if (phase == Phase.Terminal)
+        {
+            Finish(beforePlayer);
+            return;
+        }
+        if (unchecked((ushort) (PixelOrigin.X.Floor() - Engine.Camera.Left.Floor() + 128)) >= 512 ||
+            unchecked((ushort) (PixelOrigin.Y.Floor() - Engine.Camera.Top.Floor() + 128)) >= 480)
+        {
+            Kill();
+            return;
+        }
+
+        // $02:A074 saves the previous union, including contacts added
+        // by actors in the later enemy scan.
+        bool hitWall = side || extraSide;
+        extraSide = false;
+        if (grade != previousGrade && phase is not (Phase.Turn or Phase.Rise))
+            StartPitch(grade != 4);
+        if (held.HasUp() && pressed.HasJump()) Release(beforePlayer);
+        switch (phase)
+        {
+            case Phase.Idle:
+                if (age == 0) age = 1;
+                else TryBoard(Engine.Player);
+                break;
+            case Phase.Start:
+                if (age++ == 0) break;
+                if (horizontal is < -512 or >= 512) Enter(Phase.Drive);
+                Drive();
+                break;
+            case Phase.Drive:
+                Ground();
+                break;
+            case Phase.Rise:
+            case Phase.Fall:
+                Air();
+                break;
+            case Phase.Turn:
+                Turn();
+                break;
+        }
+        pressed = Keys.NONE;
+        previousGrade = grade;
+        Resolve(before);
+        SynchronizeRider();
+        if (hitWall) Enter(Phase.Terminal);
+        ClampHull();
+        IntegerDisplacement = PixelOrigin - before.RoundToFloor();
+        Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+        Show();
+    }
+
+    private void Enter(Phase next)
+    {
+        phase = next;
+        age = 0;
+    }
+
+    private int Facing => Direction.GetHorizontalSignal();
+
+    private void Drive() =>
+        Origin = RideChaserDrive.Advance(Origin, grade, Direction, Boosted, ref horizontal, upward, out uphill);
+
+    private void Ground()
+    {
+        RideChaserTrail.Request(this, false);
+        if (!floor)
+        {
+            Enter(Phase.Fall);
+            return;
+        }
+        Fire();
+        Reverse();
+        Boosted = held.HasDash();
+        if (Boosted) RideChaserTrail.Request(this, true);
+        if (Boosted && horizontal is >= -1536 and < 1536) horizontal += Facing * 128;
+        if ((ILogicClockSource.GetTick(this) & 15) == 0) Cue(Boosted ? (byte) 0x77 : (byte) 0x76);
+        if (grade == 4 && previousGrade != 4 && uphill)
+        {
+            upward = RideChaserDrive.CrestSpeed(previousGrade, horizontal);
+            Enter(Phase.Rise);
+        }
+        if (pressed.HasJump())
+        {
+            upward = 0x56A;
+            StartPitch(false);
+            Enter(Phase.Rise);
+        }
+        if (shotTimer != 0) shotTimer--;
+        Drive();
+    }
+
+    private void Air()
+    {
+        airborne = true;
+        Fire();
+        if (phase == Phase.Rise && ceiling)
+            Enter(Phase.Fall);
+        else
+        {
+            if (phase == Phase.Fall && floor)
+            {
+                airborne = false;
+                upward = 0;
+                // $02:A1E5 selects $2000, a negative horizontal increment.
+                horizontal -= 32;
+                Enter(Phase.Drive);
+            }
+            else upward -= 64;
+            Origin += (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+            if (phase == Phase.Rise && upward < 0) Enter(Phase.Fall);
+            // $02:A1FD clamps only the speed stored for the next pass.
+            if (phase == Phase.Fall && upward < -0x580) upward = -0x580;
+        }
+        Reverse();
+    }
+
+    private void Reverse()
+    {
+        if (!(Facing > 0 ? held.HasLeft() : held.HasRight())) return;
+        if (horizontal is < -512 or >= 512) horizontal -= Facing * 96;
+        else if (!airborne) Enter(Phase.Turn);
+    }
+
+    private void Turn()
+    {
+        if (age == 0)
+        {
+            shotTimer = 0;
+            Cue(0x75);
+        }
+        if (++age == 48)
+        {
+            Direction = Facing > 0 ? Direction.LEFT : Direction.RIGHT;
+            Enter(Phase.Drive);
+            StartPitch(grade != 4);
+        }
+        horizontal -= Facing * 8;
+        Origin += (FixedSingle.FromSubpixels(horizontal), 0);
+        if (Facing * horizontal < 0) horizontal = 0;
+    }
+
+    private void Fire()
+    {
+        if (!pressed.HasShot() || Rider is not { } player) return;
+        shotTimer = 16;
+        RideChaserAttack.Launch(this, player, false, pitch);
+    }
+
+    private void Resolve(Vector before)
+    {
+        Origin = RideChaserDrive.ResolveTerrain(Origin, before, upward, airborne, Terrain,
+            out side, out floor, out ceiling, out grade);
+    }
+
+    private CollisionData Terrain(Vector point) =>
+        Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+
+    private void ClampHull()
+    {
+        if (Engine.NoCameraConstraints || Engine.Camera.NoConstraints) return;
+        var limits = Engine.CameraConstraintsBox;
+        if (limits.Width < 32) return;
+        int x = PixelOrigin.X.Floor();
+        Origin += (System.Math.Clamp(x, limits.Left.Floor() + 16, limits.Right.Floor() - 16) - x, 0);
+    }
+
+    private static bool Overlap(Box a, Box b) =>
+        a.Left <= b.Right && b.Left <= a.Right && a.Top <= b.Bottom && b.Top <= a.Bottom;
+
+    public void CheckWall(Box wall)
+    {
+        if (phase is not (Phase.Setup or Phase.Terminal) &&
+            Overlap(Hitbox.RoundOriginToFloor(), wall.RoundOriginToFloor())) extraSide = true;
+    }
+
+    private void TryBoard(Player player)
+    {
+        if (player is not { Alive: true, MarkedToRemove: false } || player.Health <= 0 ||
+            player.TakingDamage || player.CrossingBossDoor || player.ScriptedWalking ||
+            !Overlap(Hitbox.RoundOriginToFloor(), player.Hitbox.RoundOriginToFloor()) ||
+            !player.MountVehicle(this)) return;
+        rider = Engine.Entities.GetReferenceTo(player);
+        Enter(Phase.Start);
+        SynchronizeRider();
+        Cue(0x75);
+        Cue(3);
+    }
+
+    private void SynchronizeRider()
+    {
+        if (Rider is not { } player) return;
+        player.Origin = PixelOrigin + (player.Origin - player.PixelOrigin);
+        player.Direction = phase == Phase.Turn && age >= 24
+            ? Facing > 0 ? Direction.LEFT : Direction.RIGHT
+            : Direction;
+    }
+
+    private void Release(bool beforePlayer)
+    {
+        if (Rider is not { } player || player.Health <= 0) return;
+        RideChaserAttack.Launch(this, player, true, 0);
+        Vector launch = (0, -FixedSingle.FromSubpixels(0x553));
+        var steering = FixedSingle.FromSubpixels(System.Math.Max(0x178, System.Math.Abs(horizontal)));
+        if (beforePlayer) player.DismountVehicleBeforeUpdate(launch, steering);
+        else player.DismountVehicle(launch, steering);
+    }
+
+    private void Finish(bool beforePlayer)
+    {
+        if (age == 0)
+        {
+            Visible = false;
+            Engine.Entities.OfType<IRideChaserEffects>().FirstOrDefault()?.BreakVehicle(PixelOrigin);
+            Release(beforePlayer);
+            Cue(0x29);
+            shake.Begin(30, 3, 1);
+        }
+        shake.Advance();
+        if (age++ > 30) Kill();
+    }
+
+    internal void Cue(byte id) => Engine.PlayNativeSound(OriginalGame.X2, id, "Ride Chaser", GetType().FullName);
+
+    private void StartPitch(bool ascending)
+    {
+        tilt = ascending;
+        pitchAge = (ascending ? pitch : 2 - pitch) * 8;
+    }
+
+    private void Show()
+    {
+        if (CurrentAnimation == null) return;
+        if (pitchAge < 16) pitchAge++;
+        pitch = tilt ? pitchAge / 8 : 2 - pitchAge / 8;
+        int pose = phase == Phase.Turn && age > 0
+            ? age switch { < 7 => 6, < 15 => 7, < 24 => 8, < 30 => 9, _ => 10 }
+            : pitch + (shotTimer == 0 ? 0 : 3);
+        SetCurrentAnimationByName("Original", RideChaserVisuals.Image(pose, Rider != null));
+        Visible = InsideDrawWindow(this);
+    }
+
+    internal static bool InsideDrawWindow(Entity actor) =>
+        unchecked((ushort) (actor.PixelOrigin.X.Floor() - Engine.Camera.Left.Floor() + 32)) < 320 &&
+        unchecked((ushort) (actor.PixelOrigin.Y.Floor() - Engine.Camera.Top.Floor() + 16)) < 256;
+}

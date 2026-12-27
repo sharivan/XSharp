@@ -33,13 +33,19 @@ internal sealed class X2DebrisMotion
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
-            and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x99))
+            and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x99)
+            and not (>= 0xA0 and <= 0xA4) and not (>= 0xF7 and <= 0xF9))
             throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin;
         Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        if (subtype is >= 0x8B and <= 0x92)
+        if (subtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
+        {
+            Animation = new ChevalDebrisAnimation();
+            Animation.Set((byte) (subtype >= 0xF7 ? 2 + subtype - 0xF7 : 5 + subtype - 0xA0));
+        }
+        else if (subtype is >= 0x8B and <= 0x92)
         {
             Animation = new CannonDriverDebrisAnimation();
             Animation.Set((byte) CannonDriver.Data.Art.OriginalAnimation.Read(0x06EB64 + (subtype - 0x8B) * 4 + 2, true));
@@ -77,6 +83,18 @@ internal sealed class X2DebrisMotion
         {
             Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
             Animation.Set((byte) (subtype >= 22 ? subtype - 5 : subtype - 1));
+        }
+    }
+
+    // $06:EBB8 and $06:ED14. Group $78 selectors 2..4 use the
+    // pilot's sheet. Group $22 selectors 5..9 use the vehicle's.
+    [Serializable]
+    private sealed class ChevalDebrisAnimation : X2AnimationCursor
+    {
+        protected override X2AnimationScript Script(byte id)
+        {
+            int address = id < 5 ? 0xDCB3 + 5 * (id - 2) : 0xB48F + 5 * (id - 5);
+            return new((ushort)address, [new(16, 0x80, (byte)(id < 5 ? id : id + 4))], 0);
         }
     }
     [Serializable]

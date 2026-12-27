@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -32,6 +33,8 @@ public sealed class RoadRider : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<RoadRiderPilot>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
+        RideChaserTrail.PrecacheVisuals(Engine);
     }
 
     protected override void OnCreate()
@@ -75,7 +78,14 @@ public sealed class RoadRider : ContentEnemy
             Kill();
             return;
         }
-        motion.Advance(PlayerX, Terrain);
+        // $02:A991 copies the live speed column only while X is mounted.
+        var chaser = Engine.Player?.MountedVehicle as RideChaser;
+        if (motion.Phase == RoadRiderPhase.Driving)
+        {
+            RideChaserTrail.Request(this, false);
+            if (motion.GroundContact && chaser != null) RideChaserTrail.Request(this, true);
+        }
+        motion.Advance(PlayerX, Terrain, chaser?.Boosted == true);
         Sync();
         if (motion.Crashed)
             Break();
@@ -89,6 +99,12 @@ public sealed class RoadRider : ContentEnemy
         // Selectors 0 and 2 each loop a single assembly ($2F:B46F and B474).
         SetCurrentAnimationByName("Original", motion.Frame);
         Animating = false;
+    }
+
+    protected override void OnBroke()
+    {
+        X2ActorDispatcher.BreakChaser(PixelOrigin, Direction);
+        base.OnBroke();
     }
 
     protected override Box GetHitbox() => new(-13, -11, 26, 22);

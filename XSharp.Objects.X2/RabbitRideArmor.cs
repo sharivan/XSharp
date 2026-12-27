@@ -80,7 +80,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     // $03:97DE checks the singleton when the event fires. Count a queued
     // allocation immediately, but never count a dormant level placement.
     public static bool SlotOccupied(BaseEngine engine) =>
-        OriginalSlot(engine)?.HasImportedVehicle == true || ActiveBody(engine) != null;
+        OriginalSlot(engine)?.HasImportedVehicle == true || ActiveBody(engine) != null || RideChaser.ActiveBody(engine) != null;
 
     public static RabbitRideArmor? ActiveBody(BaseEngine engine) =>
         engine.Entities.OfType<RabbitRideArmor>().FirstOrDefault(armor =>

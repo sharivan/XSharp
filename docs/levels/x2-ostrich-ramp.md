@@ -36,5 +36,7 @@ intermediate folder. No source artwork changes.
 
 The shipped records have distinct nonnegative subtype indices. Their
 placement owners retain the conversion during the current level.
-Persistence across stage reloads, exact VRAM transfer order, the ride
-contact and live input movies still require separate checks.
+The [Ride Chaser](x2-ride-chaser.md) also receives the side flags from
+an intact wall. The inclusive edge test uses the vehicle descriptor.
+Persistence across stage reloads, exact VRAM transfer order and live
+input movies still require separate checks.

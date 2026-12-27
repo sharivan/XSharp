@@ -105,6 +105,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 dispatch = debris.FragmentSubtype switch
                 {
                     >= 6 and <= 10 or >= 0x94 and <= 0x99 => 0x2B,
+                    >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9 => 0x2B,
                     // Sea Canthller $03:974A..9754 sets $2B before $01:F12A repurposes +0B.
                     >= 0x64 and <= 0x66 => 0x2B,
                     >= 22 and <= 28 or >= 39 and <= 42 => 0x37,

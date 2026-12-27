@@ -15,6 +15,7 @@ public sealed class X2ObjectsModule : IGameContentModule
             PlaceRabbit(engine, origin, offsetFromApproach: true));
         registry.RegisterEntityFactory("vehicle_rabbit_ride_armor", (engine, origin) =>
             PlaceRabbit(engine, origin, offsetFromApproach: false));
+        registry.RegisterEntityFactory("vehicle_ride_chaser", RideChaserRequest.PlaceMarker);
         registry.Register(OriginalGame.X2, 0x62, (engine, subtype, origin) =>
         {
             LiftPlatform platform = engine.Entities.Create<LiftPlatform>(new

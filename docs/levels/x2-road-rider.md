@@ -14,8 +14,11 @@ facing and maps machine poses zero and two to pilot poses zero and one.
 The animation is updated on the late small-effect pass. On a multiple
 of 64 the player side, including equality on the right, and the pilot's
 facing select a forward throw or a backward lob. Both use a separate
-projectile record. The machine retains its existing terrain motion and
-does not own the throw timer.
+projectile record. The pilot owns the throw timer. The machine samples
+the [Ride Chaser](x2-ride-chaser.md) speed column while X is mounted.
+Both use the same signed descent comparison and optional trail slots.
+On breakup the machine requests the common 19 fragments before its
+three pilot-specific pieces.
 
 The first test run failed nine new cases and passed the 22 earlier
 Road Rider controls. `X2RoadRiderPilotTests` checks sheet pixels, pivots,

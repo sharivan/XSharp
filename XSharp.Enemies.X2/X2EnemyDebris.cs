@@ -34,7 +34,12 @@ public sealed class X2EnemyDebris : Sprite
     }
 
     private byte fragmentSubtype;
-    public override byte? OriginalObjectPalette => fragmentSubtype is >= 0x60 and <= 0x63 ? (byte)6 : base.OriginalObjectPalette;
+    public override byte? OriginalObjectPalette => fragmentSubtype switch
+    {
+        >= 0x60 and <= 0x63 or >= 0xF7 and <= 0xF9 => 6,
+        >= 0xA0 and <= 0xA4 => 7,
+        _ => base.OriginalObjectPalette
+    };
     public byte FragmentSubtype
     {
         get => fragmentSubtype;
@@ -50,6 +55,8 @@ public sealed class X2EnemyDebris : Sprite
                 >= 0x64 and <= 0x66 => (SeaCanthller.Data.Key, SeaCanthller.Data.Key),
                 >= 0x85 and <= 0x88 => (CrystalBlock.SheetName, CrystalBlock.SheetName),
                 >= 0x94 and <= 0x99 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
+                >= 0xA0 and <= 0xA4 => (RoadRider.Data.Key, RoadRider.Data.Key),
+                >= 0xF7 and <= 0xF9 => (RoadRiderPilot.Sheet, null),
                 >= 0xEF and <= 0xF1 => (IceBlock.SheetName, IceBlock.SheetName),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
@@ -78,7 +85,15 @@ public sealed class X2EnemyDebris : Sprite
         // The producing actor has already precached its content sheet.
         SpriteSheetName = "Scriver";
         PaletteName = "scriverPalette";
-        SetAnimationNames("Original");
+    }
+
+    protected override void OnCreateResources()
+    {
+        // The factory assigns the subtype and hence the source sheet
+        // after OnCreate. A missing optional sheet must not drop a slot.
+        if (!ResourcesCreated && SpriteSheet?.GetFrameSequence("Original") != null)
+            SetAnimationNames("Original");
+        base.OnCreateResources();
     }
 
     protected override void OnSpawn()
@@ -89,6 +104,8 @@ public sealed class X2EnemyDebris : Sprite
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
         DefaultDirection = Direction.LEFT;
+        if (FragmentSubtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
+            InitializeNative(FragmentSubtype);
         if (FragmentSubtype is >= 0x60 and <= 0x63)
             motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         if (FragmentSubtype is >= 0xEF and <= 0xF1)
@@ -113,7 +130,8 @@ public sealed class X2EnemyDebris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (FragmentSubtype is >= 0x85 and <= 0x88 && nativeSlot.Address != 0)
+        if (FragmentSubtype is >= 0x85 and <= 0x88 or >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9 &&
+            nativeSlot.Address != 0)
         {
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
             if (motion.ReflectFromFloor(pool.ReadRetainedWord(Index, 0x0C)))
@@ -126,7 +144,8 @@ public sealed class X2EnemyDebris : Sprite
             return;
         }
         SyncMotion();
-        Visible = motion.RequestsDraw(nativeSlot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Visible = CurrentAnimation != null &&
+            motion.RequestsDraw(nativeSlot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
     }
 
     private void SyncMotion()

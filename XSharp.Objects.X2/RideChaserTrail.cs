@@ -1,0 +1,92 @@
+using XSharp.Engine;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Objects.X2;
+
+/// <summary>$02:A82B and $02:A832. Both allocations are independent
+/// and precede movement. The late pass first initializes the script,
+/// then tracks integer displacement on subsequent visits.</summary>
+public sealed class RideChaserTrail : Sprite, IMovieActorState
+{
+    private SnesObjectSlot slot;
+    private EntityReference<Sprite> owner;
+    private Vector previous;
+    private Direction facing;
+    private bool boost;
+    private int age;
+    public override byte? OriginalObjectPalette => 7;
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        pool = "scene", dispatch = 0x10, facingRight = facing == Direction.RIGHT,
+        ownedSlots = slot.Address == 0 ? null : new[] { slot.Address },
+        controller = new { action = 0x14, subtype = boost ? 0x1F : 0x20, age }
+    };
+    protected override bool ContactsEnabledByDefault => false;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics() { }
+
+    public static void Request(Sprite source, bool alternate)
+    {
+        if ((ILogicClockSource.GetTick(source) & 7) != 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+        if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<RideChaserTrail>(out var reference)) return;
+        var effect = reference.Target;
+        if (!pool.TryReserveUntilDeath(effect, out effect.slot))
+            throw new InvalidOperationException("The checked Ride Chaser trail slot became unavailable.");
+        effect.owner = Engine.Entities.GetReferenceTo(source);
+        effect.boost = alternate;
+        effect.facing = source.Direction;
+        effect.Origin = effect.slot.ApplyFractions(source.Origin);
+        effect.Spawn();
+    }
+
+    public static void PrecacheVisuals(BaseEngine engine) => RideChaserVisuals.Precache(engine);
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.RIGHT;
+        if (Engine.GetSpriteSheetByName(RideChaserVisuals.Sheet)?.GetFrameSequence("Trail") == null) return;
+        SpriteSheetName = PaletteName = RideChaserVisuals.Sheet;
+        SetAnimationNames("Trail");
+        InitialAnimationName = "Trail";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Direction = facing;
+        Visible = Animating = KillOnOffscreen = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.FreezingSprites || Engine.Paused) return;
+        if (owner?.Target is { } body)
+        {
+            if (age != 0) Origin += body.PixelOrigin - previous;
+            previous = body.PixelOrigin;
+        }
+        if (age++ == 0) return;
+        // The script's final flagged entry is displayed for one visit.
+        // $03:EC15 releases on entry to the following visit.
+        ReadOnlySpan<byte> poses = boost ? [3, 3, 4, 4, 3, 3, 4, 4, 4] : [0, 0, 1, 1, 2, 2, 2];
+        if (age > poses.Length)
+        {
+            Kill();
+            return;
+        }
+        if (CurrentAnimation == null) return;
+        SetCurrentAnimationByName("Trail", poses[age - 1]);
+        Visible = RideChaser.InsideDrawWindow(this);
+    }
+}

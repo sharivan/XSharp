@@ -188,6 +188,13 @@ internal static class LevelEntityLoader
             {
                 int type = record.GetProperty("type").GetInt32();
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 7 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x35 && record.GetProperty("subtype").GetByte() == 0x40)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("vehicle_ride_chaser", engine, marker, out _));
+                    continue;
+                }
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 7 && type == 1 &&
                     record.GetProperty("id").GetInt32() == 0x32 && record.GetProperty("subtype").GetByte() == 0 &&
                     StagePaletteWrites.Read(package.Entries["level.json"], true).Enabled)
                 {

@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -23,6 +24,7 @@ internal sealed class RoadRiderMotion
     internal int Frame { get; private set; }
     internal int Age { get; private set; }
     internal bool Crashed { get; private set; }
+    internal bool GroundContact => onFloor;
 
     private int horizontal, upward;
     private bool onFloor, ceiling, side, uphill;
@@ -46,7 +48,7 @@ internal sealed class RoadRiderMotion
         previousGrade = grade;
     }
 
-    internal void Advance(int playerX, Func<Vector, CollisionData> terrain)
+    internal void Advance(int playerX, Func<Vector, CollisionData> terrain, bool boost = false)
     {
         if (Crashed)
             return;
@@ -60,7 +62,7 @@ internal sealed class RoadRiderMotion
                 if (!onFloor)
                     Phase = RoadRiderPhase.Falling;
                 else
-                    Drive(playerX);
+                    Drive(playerX, boost);
                 break;
             case RoadRiderPhase.Rising:
                 Frame = 2;
@@ -95,7 +97,7 @@ internal sealed class RoadRiderMotion
         Origin += Velocity;
     }
 
-    private void Drive(int playerX)
+    private void Drive(int playerX, bool boost)
     {
         int sign = Facing == Direction.RIGHT ? 1 : -1;
         // AA45 applies its extra correction only after passing the player.
@@ -107,100 +109,17 @@ internal sealed class RoadRiderMotion
             Frame = grade == 4 ? 0 : 2;
             if (grade == 4 && uphill)
             {
-                // A381..A3C9, CX4 command 05 with the grade divisor at 06:B324.
-                int divisor = previousGrade < 2 ? 236 : 251;
-                upward = (0x10000 / divisor * System.Math.Abs(horizontal)) >> 8;
+                upward = RideChaserDrive.CrestSpeed(previousGrade, horizontal);
                 Phase = RoadRiderPhase.Rising;
             }
         }
 
-        // A4CA..A5E2, normal-speed column of $06:B2FC..B323.
-        // Flat terrain integrates before clamping. Descents clamp before integration.
-        uphill = grade != 4 && ((grade & 1) == 0) == (sign > 0);
-        if (grade == 4)
-        {
-            horizontal += sign * 0x20;
-            Origin += Velocity;
-            horizontal = sign * System.Math.Min(sign * horizontal, 0x400);
-            return;
-        }
-
-        if (uphill)
-        {
-            int threshold = grade < 2 ? 0x380 : 0x3C0;
-            horizontal += horizontal < sign * threshold ? 0x20 : -0x20;
-        }
-        else
-        {
-            int limit = grade < 2 ? 0x480 : 0x440;
-            horizontal = sign * horizontal >= limit ? sign * limit : horizontal + sign * 0x20;
-        }
-        Origin += Velocity;
+        Origin = RideChaserDrive.Advance(Origin, grade, Facing, boost, ref horizontal, upward, out uphill);
     }
 
-    // $06:B2F3, terrain center (0,0), half extents (12,12), side inset 11.
-    // CD5E resolves sides before the vertical probes and retains both subpixels.
     private void ResolveTerrain(Vector before, bool airborne, Func<Vector, CollisionData> terrain)
     {
-        int x = Origin.X.Floor(), y = Origin.Y.Floor();
-        var fraction = Origin - Origin.RoundToFloor();
-        side = onFloor = ceiling = false;
-        grade = 4;
-        if (x != before.X.Floor())
-        {
-            int edge = x > before.X.Floor() ? 12 : -12;
-            int probe = x + edge;
-            if (Solid(probe, y) || Solid(probe, y - 1) || Solid(probe, y + 1))
-            {
-                x += edge < 0 ? 16 - (probe & 15) : -(probe & 15) - 1;
-                side = true;
-            }
-        }
-
-        int dy = y - before.Y.Floor();
-        if (dy < 0 || dy == 0 && upward > 0)
-        {
-            int top = y - 12;
-            if (Solid(x, top) || Solid(x - 12, top) || Solid(x + 12, top))
-            {
-                y += 16 - (top & 15);
-                ceiling = true;
-            }
-        }
-        else
-        {
-            int probe = y + 12 + (airborne ? 0 : 4);
-            ReadOnlySpan<int> offsets = [0, -12, 12];
-            foreach (int offset in offsets)
-            {
-                int sample = probe;
-                var tile = terrain((x + offset, sample));
-                int material = (int) tile & 63;
-                // A slope base redirects the center sample to the map above it.
-                bool slopeBase = material is 0x39 or 0x3A;
-                if (slopeBase && offset == 0)
-                {
-                    sample -= 16;
-                    tile = terrain((x, sample));
-                    material = (int) tile & 63;
-                }
-                int height = 0;
-                if (material is >= 1 and <= 12)
-                {
-                    if (offset != 0 || !SnesSlopeSurface.TryGetHeight(tile, x & 15, out height) ||
-                        !slopeBase && (sample & 15) < height)
-                        continue;
-                    grade = material switch { <= 2 => 0, <= 4 => 1, <= 8 => 2, _ => 3 };
-                }
-                else if (material != (int) CollisionData.TOP_LADDER && material < 0x33)
-                    continue;
-                y = (sample & ~15) + height - 13;
-                onFloor = true;
-                break;
-            }
-        }
-        Origin = new Vector(x, y) + fraction;
-
-        bool Solid(int px, int py) => ((int) terrain((px, py)) & 63) >= 0x33;
+        Origin = RideChaserDrive.ResolveTerrain(Origin, before, upward, airborne, terrain,
+            out side, out onFloor, out ceiling, out grade);
     }
 }

@@ -9,5 +9,9 @@
     <EmbeddedResource Include="Assets/Objects/*" />
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Vehicles/X2/Rabbit Ride Armor.png"
                       LogicalName="XSharp.Objects.X2.Assets.Objects.RabbitRideArmor.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Vehicles/X2/Cheval Ride Chaser.png"
+                      LogicalName="XSharp.Objects.X2.Assets.Objects.Cheval.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Vehicles/X2/ride-chaser.png"
+                      LogicalName="XSharp.Objects.X2.Assets.Objects.RideChaser.png" />
   </ItemGroup>
 </Project>
