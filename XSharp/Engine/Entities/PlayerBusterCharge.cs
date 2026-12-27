@@ -34,6 +34,9 @@ public partial class Player
     /// <summary>Raw X2/X3 charge clock for actors that sample the counter independently of input and charge phase.</summary>
     public byte? NativeWeaponChargeCounter => UsesNativeCharge ? NativeBusterChargeState.Counter : null;
 
+    /// <summary>Display level at player +$5B, sampled separately from the charge clock.</summary>
+    public byte NativeBusterChargePaletteLevel => UsesNativeCharge ? NativeBusterChargeState.PaletteLevel : (byte)0;
+
     internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
     internal byte AppliedChargePalette => UsesX1Charge ? X1Charge.AppliedPaletteIndex : NativeCharge.AppliedPaletteIndex;
     internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state, byte? appliedPalette = null)

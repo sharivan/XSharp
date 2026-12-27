@@ -14,6 +14,8 @@ public sealed class X2EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X2EnemyRoster.Register(registry);
+        registry.Register(OriginalGame.X2, 0x33, RaiderKiller.Create, typeof(RaiderKiller));
+        registry.Register(OriginalGame.X2, 0x3D, TargetingScanner.Create, typeof(TargetingScanner));
         registry.RegisterSubtype(OriginalGame.X2, 0x1C, 0, GreenhousePlatform.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x58, 1, Tubamail.PlaceDescending);
         registry.Register(OriginalGame.X2, 0x54, BleckerFloor.Create, typeof(BleckerFloor));

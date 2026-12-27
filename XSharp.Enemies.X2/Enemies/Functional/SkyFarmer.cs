@@ -1,5 +1,4 @@
 using XSharp.Enemies.Common;
-using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
@@ -79,7 +78,7 @@ public sealed class SkyFarmer : ContentEnemy
         switch (flight)
         {
             case Flight.Begin:
-                Velocity = ((Aim(target) & 16) == 0 ? 3 : -3, 0);
+                Velocity = ((X2AimedVelocity.Angle(Origin, target) & 16) == 0 ? 3 : -3, 0);
                 flight = Flight.Patrol;
                 break;
 
@@ -118,10 +117,10 @@ public sealed class SkyFarmer : ContentEnemy
                 break;
 
             case Flight.Aim:
-                int angle = Aim(target);
+                int angle = X2AimedVelocity.Angle(Origin, target);
                 targetY = target.Y.Floor();
                 escapeLeft = (angle & 16) != 0;
-                Velocity = ApproachVelocity(angle);
+                Velocity = X2AimedVelocity.Velocity(angle);
                 animationTick = 0;
                 ShowFrame(1);
                 flight = Flight.Approach;
@@ -178,34 +177,6 @@ public sealed class SkyFarmer : ContentEnemy
         bool Solid(int px, int py) =>
             (Engine.World.ForegroundLayout.GetMapFrom(new Vector(px, py) + Consts.WORLD_OFFSET)?.CollisionData
                 ?? CollisionData.NONE).IsSolidBlock();
-    }
-
-    private int Aim(Vector target) => NativeAim32.Select((ushort) Origin.X.Floor(), (ushort) Origin.Y.Floor(),
-        (ushort) target.X.Floor(), (ushort) target.Y.Floor(), Octant);
-
-    // $06:B04F folds the four slope steps around each octant boundary.
-    private static byte Octant(int index)
-    {
-        int step = index & 7;
-        int angle = (index & 8) == 0 ? step : 8 - step;
-        if ((index & 16) != 0)
-            angle = 16 - angle;
-        if ((index & 32) != 0)
-            angle = -angle;
-        return (byte) (angle & 31);
-    }
-
-    private static Vector ApproachVelocity(int angle)
-    {
-        // $06:F324 is symmetric. Values are signed 8.8, positive up in the source.
-        static int Component(int direction)
-        {
-            ReadOnlySpan<int> quarter = [0, 99, 195, 284, 361, 425, 472, 501, 512];
-            int step = direction & 15;
-            int value = quarter[step <= 8 ? step : 16 - step];
-            return (direction & 16) == 0 ? value : -value;
-        }
-        return new(FixedSingle.FromSubpixels(Component(angle)), FixedSingle.FromSubpixels(-Component(angle + 8)));
     }
 
     private void AdvanceFlight()

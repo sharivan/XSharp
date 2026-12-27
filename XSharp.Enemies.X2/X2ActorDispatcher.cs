@@ -26,6 +26,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     private ContentObjectSlotPool enemySlots = null!;
     private ContentObjectSlotPool projectileSlots = null!;
     [XSharp.Serialization.NotSerializable] private bool poolsPreparedBeforeSpawn;
+    // $1F59 survives the stage 05 scanner's exit and resets with the stage pool.
+    [XSharp.Serialization.NamedSnapshotOnly] internal byte CompletedScans;
     private byte initialLogicCounter;
     private long initialLogicFrame;
     private List<FragmentRequest> pendingFragments = [];
@@ -46,6 +48,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         {
             InitializeRabbitPool();
             TubamailCount = 0;
+            CompletedScans = 0;
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
@@ -62,6 +65,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         projectileSlots.ImportInitialState(lowWram);
         InitializeRabbitPool(lowWram);
         TubamailCount = lowWram[0x1F61];
+        CompletedScans = Engine.CurrentStage == 5 && lowWram[0x1FAD] == 5 && lowWram[0x1F59] <= 3
+            ? lowWram[0x1F59] : (byte)0;
         AlignLogicClock(lowWram[0x9CC]);
     }
 
