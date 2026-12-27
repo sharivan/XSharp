@@ -200,6 +200,17 @@ class SceneComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'X2 animation'):
             self.compare()
 
+    def test_x2_landing_request_keeps_its_own_image_and_timer_before_idle(self):
+        self.fixture('x2')
+        self.rows[0]['player']['state']['player'].update(
+            landing=dict(image=29, ticks=3), request=dict(image=29))
+        self.samples[0x9D8 + 0x13] = 3
+        self.samples[0x9D8 + 0x17] = 29
+        self.write()
+        result = self.compare()
+        self.assertEqual(result['metrics']['image']['equal'], 3)
+        self.assertEqual(result['metrics']['imageTimer']['equal'], 3)
+
     def test_subpixels_and_stored_vs_physical_velocity(self):
         self.rows[0]['player']['position'][0] += 1
         self.rows[1]['player']['velocity'][0] += 2

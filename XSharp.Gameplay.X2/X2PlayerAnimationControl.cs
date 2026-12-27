@@ -232,6 +232,9 @@ public sealed class X2PlayerAnimationControl
             return Mode.WallKick;
         return input.After switch
         {
+            // $08:970C requests $02/00 then idle still runs $B957. Only
+            // $9753 initializes the turn script once pre-walk itself runs.
+            PlayerState.PRE_WALK when input.Before == PlayerState.STAND && !input.Moved => Mode.Idle,
             PlayerState.PRE_WALK => Mode.Turn,
             PlayerState.WALK => Mode.Walk,
             PlayerState.JUMP or PlayerState.GOING_UP =>

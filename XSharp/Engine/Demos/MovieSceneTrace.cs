@@ -228,7 +228,9 @@ public sealed class MovieSceneTrace
             armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             request = x.MovementRequestPresentation, wall = x.WallSlidePresentation,
-            stand = x.X1StandPresentation, air = x.AirPresentation,
+            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
+            air = x.AirPresentation, landing = x.X2LandingPresentation,
+            ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
         };
     }

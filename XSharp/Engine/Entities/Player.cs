@@ -1110,10 +1110,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
         if (WallJumping || state != PlayerState.FALL)
         {
-            // The original returns from the wall-kick controller into $08/00 without moving or clearing speeds.
+            // X2 $08:9856 and $9B26 take the +$5E:08 branch to $BA25.
+            // The $08/00 request keeps the outgoing script, position and speeds.
+            byte? heldImage = Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection
+                ? AirPresentation?.Image : null;
             WallJumping = false;
             jumping = false;
             SetState(PlayerState.FALL, 0);
+            if (heldImage.HasValue && Falling)
+                x1RequestImage = heldImage;
             skipCeilingContactMotion = true;
             return true;
         }
@@ -1184,6 +1189,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
         if (Physics.UseOriginalLandingTiming && state == PlayerState.LAND && this.state != state)
             landingFramesRemaining = Physics.LandingDuration;
+        if (OnLadderOnly && state is PlayerState.FALL or PlayerState.TOP_LADDER_CLIMB)
+            HoldX2MovingLadderPose();
         if (Physics is StrictMegaManXPhysicsProfile && this.state != state)
             CaptureX1RequestImage(state);
         else if (this.state != state && UsesOriginalWalkClock)
@@ -1853,6 +1860,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (!Engine.Paused)
         {
+            BeginX2StandingPresentation();
+            BeginX2LadderPresentation();
             x1RequestImage = null;
             horizontalDashRequestPose = null;
         }
@@ -2302,6 +2311,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         // walking input. Its idle request retains incoming speed.
                         WalkingResumeUpdatesRemaining = 0;
                         SetStandState(0, false);
+                        HoldX2LandingPose();
                         skipIdleTransitionMotion = true;
                         // The buffered idle input must still request walking on
                         // the following update before initialization can move.
@@ -3069,6 +3079,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void RequestOriginalLadderMount(Vector mountOrigin, bool beforeMotion)
     {
+        HoldX2LadderMountPose();
         var previousAnimation = CurrentAnimation;
         jumping = false;
         WallJumping = false;
@@ -3222,6 +3233,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 break;
             case TopLadderClimbPhase.FINISH:
                 SetStandState();
+                HoldX2TopLadderPose();
                 skipIdleTransitionMotion = true;
                 break;
         }

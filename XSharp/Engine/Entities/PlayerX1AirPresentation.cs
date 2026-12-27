@@ -4,6 +4,7 @@ public partial class Player
 {
     private const int X1RiseScriptAge = 8;
 
+    [XSharp.Serialization.Serializable]
     public readonly record struct X1AirPose(byte Image, byte Ticks, string Sequence, int Index);
 
     // X2 $2F:A5EE/$A601, X3 $3F:D018/$D02B. The impulse step
@@ -42,17 +43,28 @@ public partial class Player
                     !(wallScript && WallJumpAge == 1 && Falling))
                     return null;
             }
+            // ConsumeCeilingContact returns before either air clock advances.
+            // The next update clears the request and starts the falling row.
+            bool heldRise = false;
+            if (Physics is MegaManX2PhysicsProfile && Falling && !initializeFallAfterTransition &&
+                x1FallGunAge == 0 && Velocity.Y < 0 && x1RequestImage is byte held)
+            {
+                if (held is 0x2A or 0x2B or 0x2F or 0x30)
+                    return WallKickPose(wallJumpFrameCounter, Shooting);
+                heldRise = held is >= 0x17 and <= 0x19 or >= 0x20 and <= 0x22;
+            }
+
             int age;
-            if (Falling && !initializeFallAfterTransition)
+            if (Falling && !initializeFallAfterTransition && !heldRise)
                 age = x1FallGunAge;
-            else if (jumping && (NormalJumping || GoingUp))
+            else if (heldRise || jumping && (NormalJumping || GoingUp))
                 age = JumpScriptAge;
             else
                 return null;
             if (age <= 0)
                 return null;
 
-            int pose = (Falling ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
+            int pose = (Falling && !heldRise ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
             (string sequence, int index) = pose switch
             {
                 0 => (Shooting ? "ShootJumping" : "Jumping", 0),

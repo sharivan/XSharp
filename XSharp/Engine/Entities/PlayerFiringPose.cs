@@ -14,16 +14,28 @@ public partial class Player
         {
             // X2 $08:9CCC -> $B9C8 prepares the jump before $B930 can
             // decrement +$50. Walking jumps that already moved still tick.
-            // The wall-kick release at $9B8B also returns before $B930.
+            // Wall-kick release at $9B8B and landing completion at $99B0
+            // also return before $B930.
             if (Physics is MegaManX2PhysicsProfile && Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
                 Engine.SelectedSpecialWeapon == null &&
-                (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 || X2WallKickFallRequest))
+                (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 ||
+                 X2WallKickFallRequest || X2LandingIdleRequest))
                 return;
 
             if (++shotFrameCounter > Consts.SHOT_DURATION)
             {
+                bool restartIdle = X2StandingBuster && !x1RequestImage.HasValue;
                 Shooting = false;
                 RefreshAnimation();
+                // $08:B95F selects the idle row and returns before an
+                // animation advance. Never carry the shot's atlas index.
+                if (restartIdle && CurrentAnimationName == "Stand")
+                    HoldX2StandingCell();
+            }
+            else if (shotFrameCounter == 1 && X2StandingBuster && !x1RequestImage.HasValue)
+            {
+                // $08:B79A also restarts the firing row on a second shot.
+                HoldX2StandingCell();
             }
         }
     }

@@ -26,6 +26,11 @@ FAMILIES = {0: ('STAND',), 2: ('PRE_WALK',), 4: ('WALK',), 6: ('JUMP', 'GOING_UP
 X1 = {**FAMILIES, 10: ('LAND',), 14: ('TAKING_DAMAGE',)}
 X23 = {**FAMILIES, 0x10: ('WALL_JUMP',), 0x12: ('WALL_SLIDE',),
        0x14: ('PRE_DASH', 'DASH'), 0x20: ('POST_DASH',)}
+# X2-specific landing, ladder and teleport families are also used by the
+# CSV-only reader. See physics-ladders.md, physics-top-ladder-descent.md
+# and LevelAnimationSmoke.RunX2Opening.
+X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
+      0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
           'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
@@ -117,6 +122,41 @@ def open_binary(path):
     return gzip.open(path, 'rb') if path.suffix.lower() == '.gz' else path.open('rb')
 
 
+# Player.cs builds these atlas rows. Each entry holds the exclusive frame
+# limit, atlas cell and X2 sprite-00 image ($2F:A464/A46C/A477/A482).
+# Require both the sequence and its actual cell to identify the reviewed sheet.
+X2_LADDER_ROWS = {
+    'PreLadderClimbing': ((8, 89, 67),),
+    'LadderMoving': ((8, 90, 71), (11, 91, 70), (14, 92, 69), (22, 93, 68), (25, 94, 69), (28, 95, 70)),
+    'TopLadderClimbing': ((4, 97, 72), (8, 98, 73)),
+    'TopLadderDescending': ((4, 99, 73), (8, 100, 72)),
+}
+
+
+def x2_ladder_pose(animation, player):
+    sequence = animation['sequence']
+    frame = animation.get('frame')
+    if type(frame) is not int or frame < 0 or type(animation.get('cell')) is not int:
+        return None, None
+    for end, cell, image in X2_LADDER_ROWS[sequence]:
+        if frame >= end:
+            continue
+        if animation.get('cell') != cell:
+            return None, None
+        # The mount stops the atlas and runs a separate counter. The
+        # controller also distinguishes the last top cell from its marker.
+        ticks = player.get('ladderTicks')
+        if sequence == 'PreLadderClimbing' or (ticks is not None and sequence != 'LadderMoving'):
+            return image, ticks
+        # Older rows omit the phase. A completed climb still reports an
+        # animating atlas at frame 7, while descent stops on that frame.
+        if frame == 7 and 'ladderTicks' not in player and (
+                sequence == 'TopLadderClimbing' or sequence == 'TopLadderDescending' and not animation.get('animating')):
+            return image, None
+        return image, animation.get('timer')
+    return None, None
+
+
 def managed_pose(actor, game):
     """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
     x = actor['state']['player']
@@ -125,11 +165,13 @@ def managed_pose(actor, game):
         return x['armorImage'], arm.get('remaining') if arm.get('active') else None
     if x.get('dashImage') is not None:
         return x['dashImage'], None
-    for name in ('request', 'wall', 'stand', 'air'):
+    for name in ('landing', 'ladderRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
     animation = actor.get('animation') or {}
     sequence = animation.get('sequence')
+    if game == 'x2' and sequence in X2_LADDER_ROWS:
+        return x2_ladder_pose(animation, x)
     walk = (0, 1, 3, 6, 9, 12, 14, 16, 19, 22)
     if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
         return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
@@ -147,6 +189,23 @@ def managed_pose(actor, game):
 
 def raw_position(data, address):
     return [int.from_bytes(data[address+k:address+k+3], 'little') << 8 for k in (4, 7)]
+
+
+def x2_controller_fields(state, substate, controller):
+    """Compare the active dispatcher and the retained Player.State separately."""
+    family = X2.get(state)
+    if state == 0x22 and substate in (0, 2, 4):
+        family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
+    if not family:
+        return {}
+    # Player.WallJumpAge is zero outside a live kick. On updates one and
+    # two the controller is already running while SetState(WALL_JUMP) waits
+    # for update three. On the exit request GOING_UP already applies.
+    age = controller.get('wallJumpAge', 0)
+    require(type(age) is int and age >= 0, 'Invalid wall jump age')
+    raw = controller.get('controllerName')
+    active = 'WALL_JUMP' if age in (1, 2) else raw
+    return {'controllerFamily': (family, active), 'rawStateFamily': (family, raw)}
 
 
 def measurements(game, data, row):
@@ -179,9 +238,12 @@ def measurements(game, data, row):
         observed['velocity'] = ([word(slot+26, True) << 8, -word(slot+28, True) << 8],
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
-        family = (X1 if first else X23).get(data[slot+2])
-        if family:
-            observed['controllerFamily'] = (family, x.get('controllerName'))
+        if game == 'x2':
+            observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
+        else:
+            family = (X1 if first else X23).get(data[slot+2])
+            if family:
+                observed['controllerFamily'] = (family, x.get('controllerName'))
         image, timer = managed_pose(player, game)
         observed['image'] = (data[slot+0x17] & 127, image)
         observed['imageTimer'] = (data[slot+0x13], timer)
@@ -200,7 +262,8 @@ def score(metrics, frame, observed):
         if actual is None:
             record['unavailable'] += 1
             record.setdefault('firstUnavailable', frame)
-        elif (actual in expected if key == 'controllerFamily' else type(actual) is type(expected) and actual == expected):
+        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily')
+              else type(actual) is type(expected) and actual == expected):
             record['equal'] += 1
         else:
             record['different'] += 1
@@ -286,6 +349,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
+    if identity['game'] == 'x2':
+        metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     animation = None
     observations = Counter()
     digest = hashlib.sha256()

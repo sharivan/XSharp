@@ -532,3 +532,38 @@ phases yields both observed `$B25E` entry times. These input phases still depend
 on preceding main, camera, actor and CX4 work. Other slots, interrupt delivery,
 tile uploads, audio and other palette producers remain host responsibilities.
 No automatic hold decision is made from a selector, queue size or decoded length.
+
+## Camera tile upload work
+
+`X2CameraTileQueue` models the separate tile queue at `$7E:F000`. An active layer
+compares the old and new coordinates after clearing their low three bits at
+`$B3D7..B3F8`. A changed X column emits two 64-byte descriptors. A changed Y
+row emits 18 blocks, split into pairs of descriptors at the 16-block scene
+boundaries. Each descriptor also occupies four header bytes in `$A6`. The
+normal handler receives `Sizes` once, followed by `Clear` after consumption.
+
+`X2TrackingCameraWorkPlanner.AppendForeground` measures active routine 2
+without shake from `$CF26` to `$CF29`. It includes player tracking, clamping,
+the existing bounds controller's branch costs and the foreground queue call.
+Read the controller before calling `CompleteUpdate`. Damage on a fall is
+outside this path. If `$1F42` is clear, `$CF29..CF2C` adds 194 intrinsic clocks.
+`AppendHalfSpeedBackground` runs active background routine 2 with `+12` clear
+from `$CF2C` to `$CF2F`, including its own layer. Calling `AppendLayer` again
+for either layer would count the CPU work and transfers twice.
+
+The [two critical measurements](parity/gap-graphics-workload-phases.csv) have
+identical camera travel. Player Y selects different target, speed and clamp
+branches, yielding 35,166 and 34,886 intrinsic clocks in the foreground.
+Both background calls require 32,230. The physical clock with refresh accounts
+for the observed 36,246 and 35,926 foreground intervals and both 33,190
+background intervals. These regression tests import only the initial
+`$CF26` phase for each interval.
+
+With `XSHARP_TEST_X2_GAP_SCENE` pointing to the
+[pinned private low-WRAM capture](parity/gap-scene-source.json), the camera
+regressions check 4,186 transitions against foreground and background
+coordinates, effective bounds and `$A6`. The inputs are the initial cameras,
+player positions and requested bounds. A second check from camera endpoints
+alone produces the 52 observed normal NMI tile lists. The queues total 2,434
+descriptors and 106,048 payload bytes. The scene supplies consecutive samples
+and therefore cannot independently establish when an update is admitted.

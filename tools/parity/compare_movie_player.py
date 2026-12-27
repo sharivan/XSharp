@@ -11,10 +11,7 @@ from verified_movies import ROOT, require
 
 
 HEADER = 'frame,lag,stage,mode,mode_substate,x,y,vx,vy,gravity,state,substate,health,camera_x,camera_y'.split(',')
-FIELDS = ('position', 'velocity', 'motion', 'health', 'camera', 'stage', 'controllerFamily')
-# See physics-ladders.md, physics-top-ladder-descent.md and LevelAnimationSmoke.RunX2Opening.
-FAMILIES = {**scene.X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
-            0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
+FIELDS = ('position', 'velocity', 'motion', 'health', 'camera', 'stage', 'controllerFamily', 'rawStateFamily')
 
 
 def receipts(root=ROOT):
@@ -47,14 +44,6 @@ def read_frames(path, identity, pins):
     return first, samples, digest
 
 
-def x2_controller_name(controller):
-    # Player.WallJumpAge counts the active kick before SetState(WALL_JUMP)
-    # runs on update three. At the exit request GOING_UP already applies.
-    age = controller.get('wallJumpAge', 0)
-    require(type(age) is int and age >= 0, 'Invalid wall jump age')
-    return 'WALL_JUMP' if age in (1, 2) else controller.get('controllerName')
-
-
 def measurements(sample, row, ready):
     """Keep recorded coordinates during READY but do not call the undispatched $00 an idle pose."""
     camera, actor = row['camera'], row['player']
@@ -73,12 +62,8 @@ def measurements(sample, row, ready):
         if speed is not None:
             out['motion'] = (pos + vel, actor['position'] + speed)
         out['health'] = ((sample['health'] & 127) << 16, actor['health'])
-        state, sub = sample['state'], sample['substate']
-        family = FAMILIES.get(state)
-        if state == 0x22 and sub in (0, 2, 4):
-            family = ('SPAWN_END',) if sub == 4 else ('SPAWN',)
-        if family and not ready:
-            out['controllerFamily'] = (family, x2_controller_name(ctrl))
+        if not ready:
+            out.update(scene.x2_controller_fields(sample['state'], sample['substate'], ctrl))
     return out
 
 

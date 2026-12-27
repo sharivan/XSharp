@@ -128,6 +128,9 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
+            if ((X2LandingPresentation ?? X2LadderRequestPresentation) is { } held &&
+                RenderX1Cell(animation, target, held.Sequence, held.Index))
+                return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
                 RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request)))
                 return;
