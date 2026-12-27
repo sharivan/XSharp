@@ -3,11 +3,16 @@ using XSharp.Engine.Content;
 namespace XSharp.Objects.X1;
 
 /// <summary>Optional X1 infrastructure and vehicles, independently of enemy/boss modules.</summary>
-public sealed class X1ObjectsModule : IGameContentModule
+public sealed partial class X1ObjectsModule : IGameContentModule
 {
     public string Id => "XSharp.Objects.X1";
+    static partial void RegisterOceanControllers(EnemyContentRegistry registry);
+
     public void Register(EnemyContentRegistry registry)
     {
+        RegisterOceanControllers(registry);
+        registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x80, X1Anglerge.Create);
+        registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x82, X1Anglerge.Create);
         registry.RegisterX1VehicleImporter<RideArmor>(RideArmor.TryImport, RideArmor.SupportsMountedStart);
         registry.RegisterSubtype(OriginalGame.X1, 0x2F, 1, (engine, subtype, origin) =>
         {

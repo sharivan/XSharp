@@ -12,6 +12,12 @@ public interface IX1StageObject { }
 /// <summary>Optional content controllers sharing the X1 type 2 event slots.</summary>
 public interface IX1CameraEventController { }
 
+/// <summary>Camera-placed effects reserve a small-effect record at admission.</summary>
+public interface IX1CameraEffectPlacement
+{
+    bool TryReserveEffectSlot();
+}
+
 /// <summary>A non-hostile placement whose camera record can occupy a transient enemy slot.</summary>
 public interface ICameraEnemyMarker
 {
@@ -225,6 +231,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 if (!controller)
                     entity.Origin = slot.ApplyFractions(position);
+            }
+            else if (entity is IX1CameraEffectPlacement effect)
+            {
+                if (!effect.TryReserveEffectSlot()) continue;
             }
             else if (entity is Logical.PaletteAnimation { UseControllerSlot: false } && entity.UseX1CameraEventSlot)
             {

@@ -51,7 +51,11 @@ public abstract partial class BaseEngine
 
     /// <summary>Find the first free effect index before drawing RNG. The caller
     /// must publish NativeSlot and queue Spawn before requesting another slot.</summary>
-    public int? FindFreeX1SmallEffectSlot(int capacity)
+    public int? FindFreeX1SmallEffectSlot(int capacity) => FindFreeX1SmallEffectSlot(capacity, -1);
+
+    /// <summary>During X1 $81:F569..F5E0, the next record's first word
+    /// temporarily contains a contact descriptor. Do not allocate it.</summary>
+    public int? FindFreeX1SmallEffectSlot(int capacity, int excludedSlot)
     {
         if (capacity < 1 || capacity > Consts.MAX_ENTITIES)
             throw new ArgumentOutOfRangeException(nameof(capacity));
@@ -62,7 +66,7 @@ public abstract partial class BaseEngine
             ? Entities.OfType<SnesObjectPoolController>().FirstOrDefault(c => c.StartAddress == 0x1928)?.Pool
             : null;
         for (int slot = 0; slot < capacity; slot++)
-            if (!occupied.Contains(slot) && (pool == null || slot >= 31 || pool.IsVacant(slot))) return slot;
+            if (slot != excludedSlot && !occupied.Contains(slot) && (pool == null || slot >= 31 || pool.IsVacant(slot))) return slot;
         return null;
     }
 }

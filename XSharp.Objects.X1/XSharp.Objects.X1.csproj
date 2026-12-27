@@ -8,4 +8,5 @@
     <ProjectReference Include="../XSharp.Objects.Common/XSharp.Objects.Common.csproj" />
     <EmbeddedResource Include="Assets/Objects/*" />
   </ItemGroup>
+  <Import Project="../build/X1OceanResources.targets" />
 </Project>

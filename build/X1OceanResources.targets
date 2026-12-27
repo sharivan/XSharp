@@ -1,0 +1,98 @@
+<Project>
+  <Import Project="X1ActorResources.targets" />
+  <!-- Normalize the 13 looping pose scripts and the duration/turn pairs
+       used by the linked $0F missiles. Do not ship CPU instructions. -->
+  <UsingTask TaskName="ReadX1AnglergePrograms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 0x8000;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 0x8000 + (a & 0x7FFF);
+        int table = offset(BitConverter.ToInt32(rom, offset(0xAFA000 + 3 * 0x33)) & 0xFFFFFF);
+        using (var data = new MemoryStream())
+        {
+            for (int selector = 0; selector < 13; selector++)
+            {
+                int first = table + BitConverter.ToUInt16(rom, table + 2 * selector);
+                int cursor = first;
+                long length = data.Position;
+                data.WriteByte(0);
+                while (true)
+                {
+                    int duration = rom[cursor++], flags = rom[cursor++];
+                    byte pose = rom[cursor++];
+                    if (duration == 0 || pose >= 67 || data.Position - length + duration > 256)
+                        throw new InvalidDataException("Invalid X1 Anglerge script.");
+                    for (int t = 0; t < duration; t++) data.WriteByte(pose);
+                    if (flags == 0) continue;
+                    if (flags != 0x80 || cursor + BitConverter.ToInt16(rom, cursor) != first)
+                        throw new InvalidDataException("Unexpected Anglerge animation loop.");
+                    break;
+                }
+                long stop = data.Position;
+                data.Position = length;
+                data.WriteByte((byte)(stop - length - 1));
+                data.Position = stop;
+            }
+            data.Write(rom, offset(0x86C1B3), 252);
+            byte[] bytes = data.ToArray();
+            using (var hash = SHA256.Create())
+                if (BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "") !=
+                    "A93C17BD0A34FCE54D29C3D4DA39D6918D9F92672C5A2F64CEEDF46DA607ED11")
+                    throw new InvalidDataException("Unexpected X1 Anglerge programs.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, bytes);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X1OceanSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1OceanSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- X1/01 object sets 0..7. Graphics and palette are the stage resource
+         selectors, independent of the assembly ID and gameplay family. -->
+    <X1OceanPose Include="1A" Group="26" Graphics="24" Palette="50" Count="16"
+                 Digest="B5AF7C56B78658786842EE4475FD27130773EB46BFAFC52A6AA4EE785DCDE1F4" />
+    <X1OceanPose Include="30" Group="48" Graphics="46" Palette="140" Count="21"
+                 Digest="2293C288C86EC28FCEDF648ED4C603597C02911B37891A7ED6B3BBB300AD564E" />
+    <X1OceanPose Include="33" Group="51" Graphics="49" Palette="146" Count="67"
+                 Digest="88073C4C8E3006C8CA6E1AF6CB060FF72806D01370096DAB4496A56761EDCE28" />
+    <X1OceanPose Include="39" Group="57" Graphics="56" Palette="154" Count="6"
+                 Digest="CCD2FA7BCF9324E9C49A673A2B08FAE33E59B5BC3C007423793D35DBB7CD1748" />
+    <X1OceanPose Include="81" Group="129" Graphics="121" Palette="344" Count="8"
+                 Digest="7045DE9A26330EE0B357ED6E3E5D00645D67456D3F1BD096488F2A1A2312865F" />
+  </ItemGroup>
+  <Target Name="ExtractX1OceanSprites"
+          Inputs="$(X1OceanSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Ocean.%(X1OceanPose.Identity).bin">
+    <ReadX1ActorSprites Source="$(X1OceanSource)" Group="%(X1OceanPose.Group)"
+                        Graphics="%(X1OceanPose.Graphics)" Palette="%(X1OceanPose.Palette)"
+                        Count="%(X1OceanPose.Count)" Digest="%(X1OceanPose.Digest)"
+                        Destination="$(IntermediateOutputPath)X1Ocean.%(X1OceanPose.Identity).bin" />
+  </Target>
+  <Target Name="ExtractX1AnglergePrograms"
+          Inputs="$(X1OceanSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X1Ocean.Anglerge.bin">
+    <ReadX1AnglergePrograms Source="$(X1OceanSource)" Destination="$(IntermediateOutputPath)X1Ocean.Anglerge.bin" />
+  </Target>
+  <Target Name="IncludeX1OceanSprites" BeforeTargets="PrepareForBuild"
+          DependsOnTargets="ExtractX1OceanSprites;ExtractX1AnglergePrograms">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Ocean.Anglerge.bin" LogicalName="X1Ocean.Anglerge.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Ocean.Anglerge.bin" />
+    </ItemGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Ocean.%(X1OceanPose.Identity).bin"
+                        LogicalName="X1Ocean.%(X1OceanPose.Identity).bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Ocean.%(X1OceanPose.Identity).bin" />
+    </ItemGroup>
+  </Target>
+</Project>

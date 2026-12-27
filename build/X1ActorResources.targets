@@ -1,0 +1,87 @@
+<Project>
+  <!-- Keep original media in the existing X1 source. Only the tile groups,
+       palettes and part geometry used by these actors enter the intermediate
+       build directory. The runtime uses the shared NativeObjectArt reader. -->
+  <UsingTask TaskName="ReadX1ActorSprites" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Group ParameterType="System.Int32" Required="true" />
+      <Graphics ParameterType="System.Int32" Required="true" />
+      <Palette ParameterType="System.Int32" Required="true" />
+      <Count ParameterType="System.Int32" Required="true" />
+      <Digest ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 0x8000;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 0x8000 + (a & 0x7FFF);
+        Func<int, int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        Func<int, int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        using (var output = new BinaryWriter(data))
+        {
+            int graphics = 0x86F6F7 + 5 * Graphics;
+            int size = word(graphics), cursor = offset(pointer(graphics + 2));
+            if (size == 0 || size % 32 != 0) throw new InvalidDataException("Partial X1 actor tile.");
+            var tiles = new byte[size];
+            // Eight decoded bytes per X1 control byte, MSB first.
+            for (int row = 0; row < size / 8; row++)
+            {
+                int mask = rom[cursor++];
+                byte repeated = rom[cursor++];
+                for (int bit = 7; bit >= 0; bit--)
+                    tiles[8 * row + (7 - bit)] = (mask & (1 << bit)) != 0 ? rom[cursor++] : repeated;
+            }
+            // $80:B171 scatters compact rows into VRAM. In particular,
+            // resource $38 uploads two twelve-tile strips a page apart.
+            int script = offset(0x86F1B7 + word(0x86F1B7 + 2 * Graphics));
+            int sent = 0, extent = 0;
+            var page = new byte[8192];
+            while (true)
+            {
+                if (rom[script] == 255) script++;
+                int length = rom[script++] * 16;
+                int dest = rom[script++], start = ((dest & 127) - 96) * 512;
+                if (length == 0 || sent + length > size || start < 0 || start + length > page.Length)
+                    throw new InvalidDataException("Invalid X1 actor transfer.");
+                Array.Copy(tiles, sent, page, start, length);
+                extent = Math.Max(extent, start + length);
+                sent += length;
+                if ((dest & 128) != 0) break;
+            }
+            if (sent != size) throw new InvalidDataException("Incomplete X1 actor transfer.");
+            output.Write((ushort)Count);
+            output.Write((ushort)extent);
+            output.Write(page, 0, extent);
+            int descriptor = 0x860001 + word(0x868133 + Palette);
+            output.Write(rom, offset(0x850000 | word(descriptor)), 32);
+            int poses = pointer(0x8D8000 + 3 * Group);
+            for (int pose = 0; pose < Count; pose++)
+            {
+                int part = offset(pointer(poses + 3 * pose));
+                byte parts = rom[part++];
+                if (parts == 0 || parts > 128) throw new InvalidDataException("Invalid X1 actor pose.");
+                output.Write(parts);
+                // X1 stores X,Y,tile,flags. The shared decoder expects flags first.
+                for (int i = 0; i < parts; i++, part += 4)
+                {
+                    output.Write(rom[part + 3]);
+                    output.Write(rom, part, 3);
+                }
+            }
+            var bytes = data.ToArray();
+            using (var hash = SHA256.Create())
+                if (BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "") != Digest)
+                    throw new InvalidDataException("Unexpected X1 actor sprite group " + Group.ToString("X2"));
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, bytes);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+</Project>
