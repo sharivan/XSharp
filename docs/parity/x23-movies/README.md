@@ -1546,6 +1546,25 @@ each decoded pose on a common origin against independent 4bpp decoding.
 This covers the source images. It does not establish full rendered
 scene parity or prediction of video holds.
 
+### Leaving an airborne X3 vehicle during recoil
+
+An occupied vehicle can accept Up and a new Jump while an impact still
+pushes the chassis. The [falling action](../native-code/x3/x3-shared-039d79.md)
+tests the chord at $03:9DB9 before support, inhibition and firing. The
+ascending path can take a punch first. The swimming Frog can request its
+volley and still accept the chord.
+
+The first visit to action $16 reads support again and releases the
+pilot even if damage arrived after the request. The pilot starts at
+the last seat position. The chassis applies [its own kick](../native-code/x3/x3-shared-03a554.md)
+after the action. The following empty fall clears the remaining motion.
+
+Run the managed filter `FullyQualifiedName~X3RideArmorRecoilExit`. The
+13 cases cover all four model families, including shot priority, a held
+jump without a new edge, and a hit between the request and release.
+They exercise controller order derived from the reviewed routines.
+An independent recording of each combined input and impact is still pending.
+
 ### X3 lift contact with a vehicle
 
 The US ROM tests two actors. At $07:E483 the waiting lift probes X,
