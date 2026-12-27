@@ -148,7 +148,7 @@ class VehicleMainTests(unittest.TestCase):
         seen = []
         for a in capture():
             for p in range(0x1928, 0x1D08, 32):
-                # Selector $0C also follows this parent on landing.
+                # Selector $0C follows the same parent on jump entry.
                 if (a[p] and a[p + 10] == 0x2C and a[p + 11] == 0x0D and
                         decode.word(a, p + 12) == 0xE18 and a[p + 14] & 128):
                     cooldown = a[0xE3E]

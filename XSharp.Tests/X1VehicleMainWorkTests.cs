@@ -7,6 +7,19 @@ namespace XSharp.Tests;
 
 public sealed class X1VehicleMainWorkTests
 {
+    [Fact]
+    public void RejectedHitOverlayDoesNotChargeTheVehicleForAnotherSprite()
+    {
+        var stage = new X1JammingerMainWork();
+        var work = new X1VehicleMainWork();
+        // An odd cooldown skips the body submission. Filling the effect
+        // pool can deny $83:CD18 without changing the damage timer.
+        work.Armor(12, 128, 128, 119);
+        Assert.Equal(34000, work.ExtraClocks(stage, 0));
+        work.DamageFlash(35, 128, true);
+        Assert.Equal(34000 + 1500 + 1800 + 6 * 1640, work.ExtraClocks(stage, 0));
+    }
+
     [Theory]
     [InlineData("penguin-stage-post-capsule", 71, new int[0])]
     [InlineData("penguin-stage-ride-armor", 104, new[] { 145, 151, 156, 177, 188 })]
@@ -105,6 +118,9 @@ public sealed class X1VehicleMainWorkTests
                 work.TakeoffDust(image, x, visible);
             else if (row[p + 10] == 0x30)
                 work.TombotLoad(image, x, visible);
+            else if (row[p + 10] == 0x2C && row[p + 11] == 13 && Word(row, p + 12) == 0x0E18 &&
+                (Word(row, p + 20) != 0xC3ED || row[p + 19] != 2))
+                work.DamageFlash(image, x, visible);
         }
         return work;
     }

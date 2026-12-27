@@ -255,25 +255,25 @@
           "velocity",
           "weaponEnergy",
           "weaponMask",
+          "x1BusterShooting",
           "x1ChargeCue",
           "x1ChargePaletteIndex",
           "x1ChargePaletteLevel",
           "x1ChargedBusterActive",
+          "x1Facing",
           "x1WalkingResume"
         ],
         "equal": {
           "rawStateFamily": "0-128,131-150,153-174,177-205,208-228,318-418",
           "x1ActionTimer": "54-66,74-77,130-141,152-163,176-187,207-218,324-326",
-          "x1BusterShooting": "67-122,142-150,164-174,188-205,219-228,318-323,327-418",
           "x1DashTimer": "81-111",
-          "x1Facing": "67-122,142-150,164-174,188,190-205,219-228,318-323,327-418",
           "x1PreviousScroll": "0-229,318-418",
           "x1SavedControllerFamily": "229-317",
-          "x1SlideTimer": "124-128"
+          "x1SlideTimer": "124-128",
+          "x1WallSide": "124-129"
         },
         "measured": {
           "rawStateFamily": "0-418",
-          "x1Facing": "67-122,142-150,164-174,188-205,219-228,318-323,327-418",
           "x1PreviousScroll": "0-418"
         }
       },
@@ -422,6 +422,7 @@
       "fields": {
         "full": [
           "armorMask",
+          "bounds",
           "brightness",
           "camera",
           "chargeClock",
@@ -460,12 +461,8 @@
           "x1WalkingResume"
         ],
         "equal": {
-          "bounds": "1-1149",
           "x1ActionTimer": "117-120,214-217,435-438,612-615,691-694,742-745,797-803,834-837,921-924,968-974",
           "x1DashTimer": "746-754,791-795,850-851,961-966"
-        },
-        "measured": {
-          "bounds": "0-1149"
         }
       },
       "actors": {
@@ -537,6 +534,293 @@
             ]
           }
         }
+      }
+    },
+    {
+      "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
+      "movieSha256": "b07b5f5e0f75fc2255b466495661c29752b6adc700ddecbe0a209702fe4a1866",
+      "sceneSha256": "937cf9bce087c8d7fdca41892e83345bc1a027424be81b2ff899ac75fd457642",
+      "stage": "X1/00",
+      "checkpoint": 0,
+      "states": 704,
+      "fields": {
+        "full": [
+          "armorMask",
+          "bounds",
+          "brightness",
+          "camera",
+          "chargeClock",
+          "chargePaletteTimer",
+          "chargePhase",
+          "checkpoint",
+          "controllerFamily",
+          "health",
+          "healthCapacity",
+          "heartTankCount",
+          "image",
+          "imageTimer",
+          "invincibilityTimer",
+          "lives",
+          "logicCounter",
+          "motionCameraHealthRng",
+          "position",
+          "rawStateFamily",
+          "requestedBounds",
+          "resourceKey",
+          "rng",
+          "selectedWeaponOffset",
+          "stage",
+          "subTanks",
+          "taskCounter",
+          "velocity",
+          "weaponMask",
+          "x1BusterShooting",
+          "x1ChargeCue",
+          "x1ChargePaletteIndex",
+          "x1ChargePaletteLevel",
+          "x1ChargedBusterActive",
+          "x1Facing",
+          "x1PreviousScroll",
+          "x1WalkingResume"
+        ],
+        "equal": {
+          "x1ActionTimer": "527-529,609-614"
+        }
+      },
+      "actors": {
+        "child/0D": {
+          "count": 542,
+          "owner": "XSharp.Bosses.X1.BeeBladerShot",
+          "fields": {
+            "full": [
+              "health",
+              "lifecycle",
+              "parameter",
+              "phase",
+              "position",
+              "velocity",
+              "visible"
+            ],
+            "equal": {
+              "image": "1-4,6-13,15-20,22-31,33-42,44-50,52-61,63-72,74-80,82-91,93-102,104-110,112-121,123-132,134-140,142-152,154-164,166-173,175-185,187-197,199-206,208-218,220-230,232-239,241-251,253-263,265-272,274-284,286-296,298-305,307-317,319-329,331-338,340-349,351-360,362-368,370-379,381-390,392-398,400-409,411-420,422-428,430-439,441-450,452-458,460-468,470-478,480-485,487-495,497-505,507-513,515-524,526-541"
+            }
+          }
+        },
+        "effect/02": {
+          "count": 318,
+          "fields": {
+            "full": [
+              "animationFrame",
+              "explosionAge",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/09": {
+          "count": 210,
+          "fields": {
+            "full": [
+              "impactAge",
+              "lifecycle",
+              "parameter",
+              "position",
+              "sourceShot",
+              "visible"
+            ]
+          }
+        },
+        "effect/0B": {
+          "count": 34,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/1F": {
+          "count": 298,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/22": {
+          "count": 110,
+          "owner": "XSharp.Enemies.X1.HighwayCollapseEffect",
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "attributes",
+              "gravity",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "palette",
+              "parameter",
+              "phase",
+              "position",
+              "sheet",
+              "velocity",
+              "visible"
+            ]
+          }
+        },
+        "effect/25": {
+          "count": 46,
+          "owner": "XSharp.Bosses.X1.HighwayImpactDebris",
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "animationFrame",
+              "attributes",
+              "gravity",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "phase",
+              "position",
+              "sheet",
+              "velocity",
+              "visible"
+            ]
+          }
+        },
+        "enemy/22": {
+          "count": 358,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "visible"
+            ],
+            "equal": {
+              "health": "1-357",
+              "image": "1-357",
+              "velocity": "1-357"
+            }
+          }
+        },
+        "enemy/27": {
+          "count": 33,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position"
+            ],
+            "equal": {
+              "health": "1-12,14-32",
+              "image": "1-12,14-32",
+              "velocity": "1-12,14-32"
+            }
+          }
+        },
+        "event/00": {
+          "count": 806,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "phase",
+              "region"
+            ],
+            "equal": {
+              "position": "48,87"
+            }
+          }
+        },
+        "event/11": {
+          "count": 704,
+          "fields": {
+            "full": [
+              "gap",
+              "left",
+              "level",
+              "parameter",
+              "phase",
+              "wait"
+            ]
+          }
+        },
+        "item/08": {
+          "count": 57,
+          "owner": "XSharp.Bosses.X1.BeeBladerDeck",
+          "fields": {
+            "full": [
+              "health",
+              "lifecycle",
+              "phase",
+              "position",
+              "velocity",
+              "visible"
+            ],
+            "equal": {
+              "gravity": "1-56",
+              "image": "1-56"
+            }
+          }
+        },
+        "shot/00": {
+          "count": 372,
+          "fields": {
+            "full": [
+              "direction",
+              "gunPose",
+              "lemonState",
+              "lifecycle",
+              "position",
+              "velocity",
+              "visible"
+            ],
+            "equal": {
+              "pendingImpact": "89,95,117,119,128,136,140,148,152,158,161,165,177,201,211,213-225,227,230"
+            }
+          }
+        },
+        "shot/01": {
+          "count": 40,
+          "fields": {
+            "full": [
+              "direction",
+              "gunPose",
+              "lifecycle",
+              "position",
+              "semiCell",
+              "semiClock",
+              "semiState",
+              "velocity",
+              "visible"
+            ]
+          }
+        },
+        "shot/03": {
+          "count": 27,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "velocity",
+              "visible"
+            ]
+          }
+        }
+      },
+      "nativeOnly": {
+        "event/1B": 3
       }
     }
   ]

@@ -129,7 +129,9 @@ public class TurnCannonShot : Enemy
         {
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
             pool.WriteRetainedWord(Index, 26, unchecked((ushort)(Velocity.X.RawValue >> 8)));
-            pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+            // $87:9ABB and $83:A692 only write/integrate horizontal speed.
+            if (UsesDiagonalSlot || Engine.CurrentGame != Content.OriginalGame.X1)
+                pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
         }
         base.OnDeath();
     }

@@ -79,7 +79,11 @@ internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1H
         effect.Origin = origin;
         effect.sourceMap = sourceMap;
         Engine.RetainX1SmallEffectPosition(effect, slot);
-        effect.Motion = new(effect.Origin, debris, variant, right ? (byte)0x40 : (byte)0,
+        // $82:EA5C passes the road's +11 and +18 to fragments. The
+        // stationary impact starts with just its own horizontal flip.
+        byte attributes = debris ? HighwayCollapse.ObjectAttributes : right ? (byte)0x40 : (byte)0;
+        byte palette = debris ? HighwayCollapse.ObjectTileBase : (byte)0;
+        effect.Motion = new(effect.Origin, debris, variant, attributes, palette,
             retainedVelocity: effect.Velocity, retainedGravity: Engine.RetainedX1EffectGravity(effect));
         effect.ConfigurePresentation();
         effect.Spawn();

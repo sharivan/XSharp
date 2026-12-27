@@ -356,12 +356,24 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(metrics['camera']['firstDifference']['frame'], 1)
         self.assertEqual(metrics['motionCameraHealthRng']['equal'], 2)
 
-    def test_other_camera_layouts_keep_their_own_measurement(self):
-        for game in ('x2', 'x3'):
-            self.fixture(game)
-            self.rows[0]['camera']['foreground'] = [13 << 16, 33 << 16]
-            self.write()
-            self.assertEqual(self.compare()['metrics']['camera']['equal'], 3)
+    def test_x2_compares_the_post_clamp_pulse_without_selecting_the_closer_coordinate(self):
+        self.fixture('x2')
+        # $00:E104 adds the surviving pulse to $1E5D. The anchor stays put.
+        struct.pack_into('<H', self.samples, 0x1E5D, 15)
+        self.rows[0]['camera']['foreground'] = [15 << 16, 31 << 16]
+        self.rows[1]['camera']['foreground'] = [(13 << 16) + 1, 31 << 16]
+        # Legacy row 2 has only the anchor.
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(metrics['camera']['equal'], 2)
+        self.assertEqual(metrics['camera']['firstDifference']['frame'], 1)
+        self.assertEqual(metrics['motionCameraHealthRng']['equal'], 2)
+
+    def test_x3_camera_keeps_its_own_measurement(self):
+        self.fixture('x3')
+        self.rows[0]['camera']['foreground'] = [13 << 16, 33 << 16]
+        self.write()
+        self.assertEqual(self.compare()['metrics']['camera']['equal'], 3)
 
     def test_invalid_foreground_cannot_fall_back_to_tracking_position(self):
         self.rows[1]['camera']['foreground'] = [13 << 16]

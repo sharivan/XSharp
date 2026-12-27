@@ -342,6 +342,9 @@ def item_fields(actor, slot, details, fields):
     elif code == 9:
         fields['mode'] = slot[1], details.get('mode')
         fields['delay'] = slot[47], details.get('delay')
+        fields['attributes'] = slot[17], details.get('attributes')
+        fields['palette'] = slot[24], details.get('palette')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         fields['verticalVelocity'] = vertical(actor, slot)
     elif code == 0x0B:
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
@@ -528,6 +531,10 @@ def measurements(pool, actor, slot):
             fields['parameter'] = slot[11], parameter
             if slot[11] != parameter:
                 return fields
+        if pool == 'item':
+            # The reservation uses twice the parent subtype. Custom geometry
+            # without an original placement leaves this field unavailable.
+            fields['parameter'] = slot[11], details.get('parameter')
         if not missile:
             fields['phase'] = slot[1], details.get('phase')
             fields['velocity'] = velocity(actor, slot)

@@ -22,6 +22,24 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     [Property] public int DeckSurfaceY { get; set; }
     [Property] public int LandingSurfaceY { get; set; } = 592;
 
+    // The exported placement stores the two surface coordinates. The
+    // native ship passes twice its subtype to the stage dispatcher.
+    internal static (int CenterX, int SurfaceY) DeckPlacement(Vector origin, bool lower) =>
+        (origin.X.Floor() - 132, origin.Y.Floor() + (lower ? 80 : 48));
+
+    internal byte? DeckParameter
+    {
+        get
+        {
+            if (GetConfigurationValue<Vector?>(nameof(Origin), null) is not { } anchor)
+                return null;
+            var placement = (DeckCenterX, DeckSurfaceY);
+            if (placement == DeckPlacement(anchor, false)) return 0;
+            if (placement == DeckPlacement(anchor, true)) return 2;
+            return null;
+        }
+    }
+
     [Output("OnDeckBreak")] public event EntityEvent DeckBreak;
     [Output("OnDeckLand")] public event EntityEvent DeckLand;
     public delegate void WreckEvent(BeeBlader source, [XSharp.Engine.IO.OutputValue] int remainingRecoil);

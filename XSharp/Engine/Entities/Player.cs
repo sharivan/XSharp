@@ -1138,6 +1138,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
         if (WallJumping || state != PlayerState.FALL)
         {
+            RefreshX2ChainOnCeilingRequest();
             // X2 $08:9856 and $9B26 take the +$5E:08 branch to $BA25.
             // The $08/00 request keeps the outgoing script, position and speeds.
             byte? heldImage = Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection

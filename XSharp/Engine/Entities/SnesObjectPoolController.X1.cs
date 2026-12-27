@@ -24,6 +24,10 @@ public sealed partial class SnesObjectPoolController
                 RetainJamminger(body);
                 RetainX1Placement(body, 3, 0x36, 0);
                 break;
+            case (0x0E68, 64, 15) when actor is Enemies.Tombot.Tombot
+                { Igloo: not null, FrameCounter: 0, OriginalControl: { Phase: 4, Alive: false } } child:
+                RetainX1TombotBirth(child);
+                break;
             case (0x1228, 64, 8) when actor is BusterWeapon shot:
                 RetainX1Buster(shot);
                 break;
@@ -93,13 +97,42 @@ public sealed partial class SnesObjectPoolController
             Pool.WriteRetainedByte(owner, 0x27, (byte)actor.Health.Floor());
         Pool.WriteRetainedByte(owner, 0x34, body.Counter);
         Pool.WriteRetainedByte(owner, 0x35, actor.PendingContact ? (byte)1 : (byte)0);
-        // $83:DE1F..DE4F first assign these when pursuit starts slowing.
+        // $83:DDB3 calls $82:827D. It sets the resistance and clears both
+        // acceleration bytes. Only $83:DE1F..DE4F writes the quadrant.
+        Pool.WriteRetainedByte(owner, 0x28, 3);
+        Pool.WriteRetainedWord(owner, 0x1E, (ushort)(body.SlowdownUpward | body.SlowdownHorizontal << 8));
         if (body.Phase is 4 or 6 or 8 || body.SlowdownHorizontal != 0 || body.SlowdownUpward != 0)
-        {
-            Pool.WriteRetainedWord(owner, 0x1E, (ushort)(body.SlowdownUpward | body.SlowdownHorizontal << 8));
             Pool.WriteRetainedByte(owner, 0x36, body.Quadrant);
-        }
         Pool.WriteRetainedWord(owner, 0x37, body.HomeX);
+    }
+
+    // $87:E41C..E440 can create a child already beyond the viewport.
+    // $83:E450..E4EF still initializes its record before $E437 releases
+    // it in the very same dispatcher. A later chase has other fields.
+    private void RetainX1TombotBirth(Enemies.Tombot.Tombot child)
+    {
+        int owner = child.Index;
+        var body = child.OriginalControl;
+        Selector(child, 0x3A, body.Right ? 0x13 : 0x12);
+        Pool.WriteRetainedByte(owner, 0x11, body.Right ? (byte)0x69 : (byte)0x29);
+        Pool.WriteRetainedByte(owner, 0x12, 6);
+        RetainX1Image(child, body.Animation.Remaining, body.Animation.ScriptAddress, 0x64, body.Animation.Frame | 0x80);
+        Pool.WriteRetainedWord(owner, 0x1A, unchecked((ushort)body.Horizontal));
+        Pool.WriteRetainedWord(owner, 0x1C, unchecked((ushort)body.Upward));
+        Pool.WriteRetainedWord(owner, 0x1E, 0);
+        Pool.WriteRetainedWord(owner, 0x20, 0xD16A);
+        PreviousWords(child, child.Origin);
+        Pool.WriteRetainedByte(owner, 0x26, 2);
+        Pool.WriteRetainedByte(owner, 0x27, 1);
+        Pool.WriteRetainedByte(owner, 0x28, 1);
+        Pool.WriteRetainedByte(owner, 0x30, 0);
+        Pool.WriteRetainedByte(owner, 0x33, 8);
+        Pool.WriteRetainedByte(owner, 0x34, body.Counter);
+        Pool.WriteRetainedByte(owner, 0x35, 0);
+        Pool.WriteRetainedByte(owner, 0x37, 0);
+        Pool.WriteRetainedByte(owner, 0x39, 0);
+        Pool.WriteRetainedByte(owner, 0x3B, 0);
+        Pool.WriteRetainedWord(owner, 0x3C, unchecked((ushort)child.Origin.X.Floor()));
     }
 
     private void RetainX1Buster(BusterWeapon shot)
@@ -161,24 +194,34 @@ public sealed partial class SnesObjectPoolController
 
     private void RetainTurnCannonShot(TurnCannonShot shot)
     {
-        // $87:9A26/$9A5B select independent horizontal and diagonal entries.
+        // $87:9AA4 assigns $13/$05. $87:9AF1 writes only $27. The
+        // diagonal dispatcher uses literal five and keeps the prior +$0B.
         int owner = shot.Index;
-        if (shot.Velocity.Y == 0)
+        bool diagonal = shot.Velocity.Y != 0;
+        if (diagonal)
+            Pool.WriteRetainedByte(owner, 0x0A, 0x27);
+        else
+            Selector(shot, 0x13, 5);
+        Pool.WriteRetainedByte(owner, 0x16, 0x8D);
+        Pool.WriteRetainedWord(owner, 0x20, 0xCA57);
+        if (!shot.Alive || shot.FrameCounter < 1) return;
+
+        // $83:A65C and $83:AE48 initialize the same combat fields.
+        Pool.WriteRetainedByte(owner, 0x12, 2);
+        Pool.WriteRetainedWord(owner, 0x26, 0x0202);
+        Pool.WriteRetainedByte(owner, 0x28, 1);
+        // Both clocks start at 96. The horizontal path owns +$39.
+        int left = (int)System.Math.Max(0, 97 - shot.FrameCounter);
+        if (!diagonal)
         {
-            Pool.WriteRetainedByte(owner, 0x0A, 0x13);
+            if (shot.FrameCounter <= 97)
+                Pool.WriteRetainedByte(owner, 0x39, (byte)left);
             return;
         }
 
-        Pool.WriteRetainedByte(owner, 0x0A, 0x27);
-        if (shot.Velocity.Y < 0)
-            Pool.WriteRetainedByte(owner, 0x0B, shot.Velocity.X < 0 ? (byte)3 : (byte)4);
-        if (!shot.Alive || shot.FrameCounter < 1) return;
-        // $83:AE65 decrements the timer first. Expiry precedes movement.
-        int left = (int)System.Math.Max(0, 97 - shot.FrameCounter);
+        // $83:AE65 decrements before moving. Expiry skips the motion.
         Pool.WriteRetainedByte(owner, 0x38, (byte)left);
-        Pool.WriteRetainedByte(owner, 0x12, 2);
         RetainX1Image(shot, 8, 0xDD4D, 0x8D, 0x86);
-        Pool.WriteRetainedWord(owner, 0x20, 0xCA57);
         PreviousWords(shot, left == 0 ? shot.Origin : shot.LastOrigin);
     }
 
@@ -299,6 +342,31 @@ public sealed partial class SnesObjectPoolController
                 if (!actor.Alive) return;
                 Pool.WriteRetainedByte(owner, 0x18, 0);
                 RetainX1Image(actor, pulse.Remaining, pulse.Cursor, 0x60, pulse.Image | 0x80);
+                break;
+            case Enemies.Tombot.TombotTakeoffDust takeoff:
+                // $83:E785 copies the emitter's attributes. $82:F905
+                // keeps its priority and facing, then checks the old
+                // marker before advancing the animation.
+                Selector(actor, 0x31, 0);
+                if (!actor.Alive) return;
+                Pool.WriteRetainedByte(owner, 0x11, (byte)((takeoff.SourceAttributes & 0x70) | 4));
+                Pool.WriteRetainedByte(owner, 0x12, 0);
+                Pool.WriteRetainedByte(owner, 0x18, 0);
+                Pool.WriteRetainedByte(owner, 0x1F, 0);
+                var smoke = takeoff.OriginalControl.Animation;
+                RetainX1Image(actor, smoke.Remaining, smoke.ScriptAddress, 0x17, smoke.Frame | 0x80);
+                break;
+            case Enemies.Tombot.TombotLoad load:
+                // $88:EA48 replaces the spawn sequence with the display
+                // toggle. $83:E749 stores only +1E, leaving +1F intact.
+                var fragment = load.OriginalControl;
+                bool front = load.Fragment == XSharp.Gameplay.X1.X1TombotEffectKind.FrontFragment;
+                Selector(actor, 0x30, actor.Alive ? (fragment.Parity ? 1 : 0) : (front ? 6 : 5));
+                Pool.WriteRetainedByte(owner, 0x11, load.SourceAttributes);
+                Pool.WriteRetainedByte(owner, 0x12, front ? (byte)6 : (byte)4);
+                if (!actor.Alive) return;
+                var image = fragment.Animation;
+                RetainX1Image(actor, image.Remaining, image.ScriptAddress, 0x64, image.Frame | 0x80);
                 break;
             case X1DashDust dust:
                 Selector(actor, 0x31, 0);

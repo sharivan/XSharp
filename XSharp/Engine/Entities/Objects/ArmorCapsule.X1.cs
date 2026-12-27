@@ -74,12 +74,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), box, (ushort)player.Origin.X.Floor(),
             (ushort)player.Origin.Y.Floor(), x1PlayerBox(player)).Touching;
         var reserved = new List<X1ArmorCapsuleParticleEffect>(4);
-        bool Allocate()
-        {
-            if (PlayerScene == null) return false;
-            if (!Engine.Entities.TryCreate<X1ArmorCapsuleParticleEffect>(out var child, new { SceneOwner = PlayerScene })) return false;
-            reserved.Add(child.Target); return true;
-        }
+        bool Allocate() => X1CapsuleEffectSlots.TryReserveParticle(PlayerScene, reserved);
         var update = x1Control.Advance(new(InteractionSuppressed: suppressed,
             OuterContact: Contact(X1CapsuleWorldData.Colliders[8]), InnerContact: Contact(X1CapsuleWorldData.Colliders[9]),
             CameraSettled: !CameraTarget.HasValue || x1CameraSettled,
@@ -186,8 +181,8 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }
             return;
         }
-        if (step.DialogueMessage is { } message && Engine.Entities.TryCreate<X1CapsuleDialogueHUD>(out var hud,
-            new { Stage = X1Stage, InitialMessageId = (byte?)(DialogueMessage ?? message), Layer = 0 }))
+        if (step.DialogueMessage is { } message && X1CapsuleEffectSlots.TryOpenWindow(X1Stage,
+            (byte)(DialogueMessage ?? message), out var hud))
         { x1Dialogue = hud; hud.Target.Spawn(); source.DialogueSource = hud.Target; }
         if (step.CreatePortrait && x1Dialogue?.Target is { } text &&
             Engine.Entities.TryCreate<X1CapsulePortraitHUD>(out var face, new { Stage = X1Stage, DialogueSource = text, Layer = 1 }))

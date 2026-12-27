@@ -6,6 +6,11 @@ public partial class Player
     [XSharp.Serialization.NamedSnapshotOnly] private Direction? x1RecoilEntryFacing;
     [XSharp.Serialization.NamedSnapshotOnly] private byte x1PreWalkRestartOffset;
 
+    // $81:9496 loads +$50 with 16. The active controller counts down
+    // through zero. A neutral pose can have stale storage after import.
+    internal int? X1BusterPoseTimer => UsesStrictX1BusterControl && Shooting
+        ? Consts.SHOT_DURATION - shotFrameCounter : null;
+
     private bool UsesX1RecoilScript => Physics is StrictMegaManXPhysicsProfile &&
         Engine.PlayerArmorEquipment.Body?.Game != Content.OriginalGame.X1 &&
         !IsCaptured && !EncounterHeld && !X1VictoryActive;

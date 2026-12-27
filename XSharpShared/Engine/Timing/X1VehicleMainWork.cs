@@ -43,14 +43,6 @@ public struct X1VehicleMainWork
         // Aggregate incremental cost of the split controllers, measured
         // before completing X's assembly. Includes the armor terrain pass.
         clocks += 34000;
-        // $83:80A0 allocates small $2C, selector $0D. Its animation follows
-        // $0E18 at $83:FA16 independently of the body's damage blink.
-        if (damageCooldown is >= 100 and <= 119)
-        {
-            int cell = System.Math.Min(9, (120 - damageCooldown) / 2);
-            clocks += 1500;
-            sprites.Submit(cell % 5 == 4 ? 4 : 6, x);
-        }
         // $83:8100 tests +26 bit zero before calling $82:808F.
         if ((damageCooldown & 1) != 0 || x is < -96 or >= 352 || y is < -80 or >= 304)
             return;
@@ -63,6 +55,15 @@ public struct X1VehicleMainWork
                 clocks += count * 1100;
         }
         sprites.Submit(accepted, x);
+    }
+
+    // $83:F9F4..FA32 follows the vehicle independently of its blink.
+    // Only an admitted, initialized follower can reach this dispatch.
+    public void DamageFlash(int image, int x, bool visible)
+    {
+        clocks += 1500;
+        if (visible)
+            sprites.Submit(image == 39 ? 4 : 6, x);
     }
 
     public void AirLegs(int image, int x)
@@ -118,11 +119,14 @@ public struct X1VehicleMainWork
             sprites.Submit(image == 23 ? 6 : 3, x);
     }
 
+    public readonly int ExtraClocks(in X1JammingerMainWork stage, int priorTiles) =>
+        clocks + sprites.Clocks(0, 0) + stage.ExtraClocks(priorTiles, receivers);
+
     public readonly bool Overruns(in X1JammingerMainWork stage, int columns, int playerParts, int priorTiles)
     {
         if (!HasVacantArmor)
             return false;
         var quiet = new X1HighwayWork(columns, playerParts, false, false, 0, 0, 0, 0);
-        return clocks + sprites.Clocks(0, 0) + stage.ExtraClocks(priorTiles, receivers) > quiet.Available;
+        return ExtraClocks(stage, priorTiles) > quiet.Available;
     }
 }

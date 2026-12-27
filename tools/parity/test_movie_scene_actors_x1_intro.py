@@ -30,7 +30,7 @@ class IntroMovieSceneTests(unittest.TestCase):
             self.assertIsNone(dispatch('effect', entity(PIECE, details=dict(kind=kind))))
 
     def test_reserved_deck_checks_signed_stale_words_and_does_not_submit(self):
-        deck = entity(BOSS + 'BeeBladerDeck', pending=True, details=dict(phase=0))
+        deck = entity(BOSS + 'BeeBladerDeck', pending=True, details=dict(phase=0, parameter=2))
         data = record(8, phase=0, parameter=2, size=48)
         data[4:10] = bytes.fromhex('00 70 0a d4 68 02')
         data[28:30] = bytes.fromhex('00 fb')
@@ -39,8 +39,13 @@ class IntroMovieSceneTests(unittest.TestCase):
         pool = observe(0x1628, data, deck)['pools']['item']
         self.assertEqual(1, pool['matchedPending'])
         fields = pool['metrics']
-        self.assertEqual({'phase', 'position', 'velocity', 'health', 'lifecycle', 'visible'}, set(fields))
+        self.assertEqual({'phase', 'position', 'velocity', 'health', 'lifecycle', 'visible', 'parameter'}, set(fields))
         self.assertTrue(all(m['equal'] == 1 for m in fields.values()))
+        deck['nativeActor']['parameter'] = 0
+        self.assertEqual(1, observe(0x1628, data, deck)['pools']['item']['metrics']['parameter']['different'])
+        deck['nativeActor']['parameter'] = None
+        self.assertEqual(1, observe(0x1628, data, deck)['pools']['item']['metrics']['parameter']['unavailable'])
+        deck['nativeActor']['parameter'] = 2
         deck.update(position=[3312 << 16, 424 << 16], velocity=[0, 0], health=0, visible=True)
         fields = observe(0x1628, data, deck)['pools']['item']['metrics']
         for field in ('position', 'velocity', 'health', 'visible'):
@@ -48,7 +53,7 @@ class IntroMovieSceneTests(unittest.TestCase):
 
     def test_deck_initialization_and_hidden_fall_still_check_gravity(self):
         for phase, gravity in ((2, 56), (4, 0)):
-            deck = entity(BOSS + 'BeeBladerDeck', details=dict(phase=phase, gravity=gravity))
+            deck = entity(BOSS + 'BeeBladerDeck', details=dict(phase=phase, gravity=gravity, parameter=0))
             deck.update(health=1 << 16, animation=dict(frame=0))
             data = record(8, phase=phase, size=48)
             data[30], data[39] = gravity, 1
@@ -83,6 +88,25 @@ class IntroMovieSceneTests(unittest.TestCase):
         data[11] = 0
         fields = observe(0x1428, data, missile)['pools']['child']['metrics']
         self.assertEqual(1, fields['parameter']['different'])
+
+    def test_road_and_its_moving_chip_keep_the_same_presentation_bytes(self):
+        road = entity('XSharp.Enemies.X1.HighwayCollapse',
+                      details=dict(mode=4, delay=0, attributes=0x2E, palette=0x40))
+        chip = entity(ROAD, details=dict(debris=True, phase=1, variant=4, attributes=0x2E, palette=0x40,
+                                         sheet=0x37, image=2, remaining=7, cursor=0xBEAA, flags=128, gravity=72))
+        for name, actor, address, data in (
+                ('item', road, 0x1658, record(9, phase=4, size=48)),
+                ('effect', chip, 0x1948, record(0x23, phase=1, parameter=4, size=32))):
+            data[17], data[24] = 0x2E, 0x40
+            data[15], data[19], data[22], data[23], data[30] = 128, 7, 0x37, 0x82, 72
+            data[20:22] = bytes.fromhex('aa be')
+            fields = observe(address, data, actor)['pools'][name]['metrics']
+            for field, offset in (('attributes', 17), ('palette', 24), ('visible', 14)):
+                self.assertEqual(1, fields[field]['equal'])
+                data[offset] ^= 0x80
+                wrong = observe(address, data, actor)['pools'][name]['metrics']
+                self.assertEqual(1, wrong[field]['different'])
+                data[offset] ^= 0x80
 
     def test_hidden_effects_still_check_script_and_slot_data(self):
         for code, name, identity in ((0x22, ROAD, dict(debris=False)), (0x23, ROAD, dict(debris=True)),

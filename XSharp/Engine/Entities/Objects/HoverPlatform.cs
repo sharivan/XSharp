@@ -180,6 +180,7 @@ public class HoverPlatform : Sprite, IFSMEntity<HoverPlatformState>, IControllab
         if (NativeMotion)
         {
             pausedAtDispatch = Paused = false;
+            X1ObjectSlotResources.Initialize(this);
             if (TurnCannon is { } cannon && EnemySlots.TryReserveUntilDeath(cannon, out var child))
             {
                 cannon.CameraEventSlotAddress = child.Address;
@@ -246,7 +247,9 @@ public class HoverPlatform : Sprite, IFSMEntity<HoverPlatformState>, IControllab
         {
             Direction = Direction.Oposite();
             Velocity = (SPEED * Direction.GetHorizontalSignal(), 0);
-            if (TurnCannon is not { Alive: true })
+            if (TurnCannon is { Alive: true } mounted)
+                X1ObjectSlotResources.SetMountedFacing(mounted, Direction);
+            else
                 State = HoverPlatformState.TURNING;
         }
 

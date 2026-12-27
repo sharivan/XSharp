@@ -284,6 +284,20 @@ namespace XSharp.Engine
             SnesObjectPoolController.GetOrCreate(this, 0x1D08, 16, 16, OriginalGame.X1)
                 .Pool.RestoreVacantRecords(ram);
 
+        private byte x2OpeningLogicCounter;
+
+        internal void AlignX2LogicClock(byte counter)
+        {
+            x2OpeningLogicCounter = counter;
+            foreach (var receiver in Entities.OfType<IX2LogicClockReceiver>())
+                receiver.AlignLogicClock(counter);
+        }
+
+        // READY holds $09CC. Both teleport dispatches increment it while
+        // FrameCounter is stationary. Subsequent ticks use the normal clock.
+        internal void AdvanceX2OpeningClock() =>
+            AlignX2LogicClock(unchecked((byte)(x2OpeningLogicCounter + 1)));
+
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
             ResetX1Transfers();
@@ -378,10 +392,8 @@ namespace XSharp.Engine
             }
             if (start.Game == OriginalGame.X2 && (start.PlayerInitialized || start.ReadyFrames > 0))
             {
-                // The two teleport dispatches following READY run with the world clock suspended.
-                byte counter = unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0)));
-                foreach (var receiver in Entities.OfType<IX2LogicClockReceiver>())
-                    receiver.AlignLogicClock(counter);
+                byte counter = ram[0x9CC];
+                AlignX2LogicClock(counter);
                 if (!start.LoadingCheckpoint)
                 {
                     RestoreX2EnemySlots(ram);
@@ -413,7 +425,8 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestoreX1EnemyPlacements(start);
-            RestartImportedCameraEvents(restored, enemies != null && start.PlayerInitialized ? ram : default);
+            RestartImportedCameraEvents(restored, start.PlayerInitialized &&
+                (enemies != null || start.Game == OriginalGame.X2) ? ram : default);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
@@ -515,7 +528,7 @@ namespace XSharp.Engine
         }
 
         internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored,
-            ReadOnlySpan<byte> x1Scene = default)
+            ReadOnlySpan<byte> scene = default)
         {
             // The restored viewport replaces the checkpoint before sample zero.
             // Retire the old lines without advancing any gameplay callbacks.
@@ -525,16 +538,21 @@ namespace XSharp.Engine
                 // The first pass could not touch a checkpoint-owned slot.
                 // Restore newly free storage and any proven saved owners
                 // before scanning the imported camera's first column.
-                if (UseOriginalObjectSlots && !x1Scene.IsEmpty)
+                if (UseOriginalObjectSlots && !scene.IsEmpty)
                 {
-                    RestoreVacantX1Events(x1Scene);
-                    RestoreX1CameraLocks(x1Scene);
+                    RestoreVacantX1Events(scene);
+                    RestoreX1CameraLocks(scene);
                 }
             }
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
                 RetireDistantImportedTriggers();
+            // Skip only the initial enemy scan. Weapons, triggers and stage
+            // objects keep their own import policies. $00:DB58 can rearm a
+            // retired enemy, so subsequent camera bands must still see it.
+            bool emptyEnemies = EmptyX2EnemyBankAtRestoredCamera(scene);
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
-                spawner.RestartScan(restored.Count == 0 ? null : entity => !restored.Contains(entity.GetType()));
+                spawner.RestartScan(restored.Count == 0 && !emptyEnemies ? null : entity =>
+                    !(emptyEnemies && entity.UseX2CameraEventSlot) && !restored.Contains(entity.GetType()));
         }
     }
 }

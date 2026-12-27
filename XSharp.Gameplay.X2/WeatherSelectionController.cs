@@ -7,17 +7,22 @@ namespace XSharp.Gameplay.X2;
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
 /// Only the reviewed low-band transitions publish applied weather.
 /// </summary>
-public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource
+public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver
 {
     private X2WeatherTransition transition = new();
     private byte initialCounter;
     private long initialFrame;
     public byte? AppliedWeather => transition.AppliedWeather;
 
+    public void AlignLogicClock(byte counter)
+    {
+        initialCounter = counter;
+        initialFrame = Engine.FrameCounter;
+    }
+
     public void RestoreWeather(ReadOnlySpan<byte> lowRam, byte logicCounter)
     {
-        initialCounter = logicCounter;
-        initialFrame = Engine.FrameCounter;
+        AlignLogicClock(logicCounter);
         transition = X2WeatherTransition.Restore(lowRam);
         // The cached region is independent of both the next PRNG draw and
         // the queue code. Do not draw a candidate while importing a state.

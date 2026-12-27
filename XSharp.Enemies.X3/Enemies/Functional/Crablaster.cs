@@ -342,6 +342,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         pool.ReserveX3Projectile(this);
         // Retain the original controller field for older snapshots.
         SlotAddress = CameraEventSlotAddress;
+        // $07:B930 reserves the spark without a draw request.
+        if (Side != 0 && SlotAddress != 0) Visible = false;
     }
 
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
@@ -370,6 +372,9 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         initializedFrame = Engine.FrameCounter;
         retiring = false;
         sparkSubmitted = false;
+        // Sprite.OnSpawn resets visibility. $04:F058..F093 only sets up
+        // the lateral spark, leaving +0E clear until the first move.
+        if (Side != 0 && SlotAddress != 0) Visible = false;
         lifetime = 144;
         UpsideDown = Owner.Target?.UpsideDown == true;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
@@ -418,14 +423,19 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
             }
             // $04:F100..F118 checks the moved spark after terrain and before
             // writing +0E. The last 48 updates ($04:F1A9) omit player contact.
-            if (OwnsPlayerCollisionPass && lifetime >= 48)
+            if (OwnsPlayerCollisionPass && lifetime >= 48 && sparkSubmitted)
+                X3EnemyContact.CheckPlayer(this, Hitbox);
+
+            // $04:F114 and $04:F1DE submit through $02:D636. Leaving the
+            // draw window hides the image while the spark keeps moving.
+            bool draw = lifetime >= 48 || lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;
+            if (SlotAddress != 0)
             {
-                if (sparkSubmitted)
-                    X3EnemyContact.CheckPlayer(this, Hitbox);
-                sparkSubmitted = X3ProjectileSlots.InDrawWindow(Origin);
+                sparkSubmitted = draw && X3ProjectileSlots.InDrawWindow(Origin);
+                if (Visible != sparkSubmitted) Visible = sparkSubmitted;
             }
-            if (lifetime < 48)
-                Visible = lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;
+            else if (lifetime < 48)
+                Visible = draw;
         }
         AdvanceOriginalAnimation();
         // $04:F17A suppresses this draw and restarts the loop on clock 3.

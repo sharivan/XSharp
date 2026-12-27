@@ -9,9 +9,13 @@ public partial class Player
     private bool X2StandingBuster =>
         Standing && Shooting && Physics is MegaManX2PhysicsProfile &&
         Engine.PlayerProfile.UsesLegacyVisualProjection &&
-        Engine.PlayerBuster is Players.MegaManX2BusterProfile && !HasNativeArmUpgrade &&
-        Engine.SelectedSpecialWeapon == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
-        CurrentAnimationName == "Shooting";
+        Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
+        !IsCaptured && !EncounterHeld && !ScriptedWalking && CurrentAnimationName == "Shooting" &&
+        // After Strike Chain retracts, $08:96C6 also selects $2F:A540
+        // while +$6F is zero, even with the X2 arm upgrade equipped.
+        (Engine.SelectedSpecialWeapon == null ? !HasNativeArmUpgrade :
+            Engine.SelectedSpecialWeapon.Id == BaseEngine.StrikeChainWeaponId &&
+            !NativeArmFiringState.Active && !Engine.HasPlayerFiringPoseSource(this));
 
     private void BeginX2StandingPresentation()
     {

@@ -43,6 +43,8 @@ public sealed partial class RideArmorControl
     // The last recoil step restores the stored speed after applying zero DX.
     public short MovementX { get; private set; }
     public bool LandingThisFrame { get; private set; }
+    [field: XSharp.Serialization.NotSerializable]
+    internal RideArmorEmission Emission { get; private set; }
     public bool EjectThisFrame
     {
         get; private set;
@@ -81,6 +83,7 @@ public sealed partial class RideArmorControl
         Facing = direction < 0 ? -1 : 1;
         MovementX = VelocityX = VelocityY = 0;
         Health = 16;
+        Emission = RideArmorEmission.None;
         Mounted = LandingThisFrame = MoveThisFrame = EjectThisFrame = Destroyed = OverheatPulse = false;
         enter = true;
         DamageCooldown = 0;
@@ -119,6 +122,7 @@ public sealed partial class RideArmorControl
     public void Step(Keys held, Keys pressed, bool landed, bool ceiling, bool wall)
     {
         SoundCommands.Clear();
+        Emission = RideArmorEmission.None;
         LandingThisFrame = MoveThisFrame = EjectThisFrame = OverheatPulse = false;
         if (Destroyed)
             return;
@@ -146,6 +150,7 @@ public sealed partial class RideArmorControl
         if (beginKnockback)
         {
             beginKnockback = false;
+            Emission = RideArmorEmission.Hit;
             savedX = VelocityX;
             VelocityX = knockback;
             VelocityY = 0;
@@ -156,6 +161,8 @@ public sealed partial class RideArmorControl
             knockback = (short) (knockback > 0 ? System.Math.Max(0, knockback - 0x40) : System.Math.Min(0, knockback + 0x40));
             VelocityX = knockback;
             Move(landed ? 0 : Gravity);
+            if (landed)
+                Emission = RideArmorEmission.RecoilDust;
             if (knockback == 0)
                 VelocityX = savedX;
             return;
@@ -203,6 +210,9 @@ public sealed partial class RideArmorControl
                 }
                 break;
             case RideArmorState.Mount:
+                // $83:84FF checks bit zero before advancing the closing cell.
+                if (!ended && (Animation.Flags & 1) != 0)
+                    Emission = RideArmorEmission.Board;
                 if (landed)
                     VelocityY = 0;
                 if (ended)
@@ -360,6 +370,8 @@ public sealed partial class RideArmorControl
                 Move(Gravity);
                 break;
             case RideArmorState.Dash:
+                // $83:83EA attempts the puff before checking for jump, punch or exit.
+                Emission = entering ? RideArmorEmission.StartDash : RideArmorEmission.Dash;
                 if (action && ExitRequested(held, pressed))
                     return;
                 if (action && pressed.HasJump())
@@ -454,6 +466,10 @@ public sealed partial class RideArmorControl
         if (State == RideArmorState.Jump)
             SoundCommands.Add(0x38); // $83828E.
         LandingThisFrame = State == RideArmorState.Land;
+        if (LandingThisFrame)
+            Emission = RideArmorEmission.Land;
+        else if (State == RideArmorState.Jump)
+            Emission = RideArmorEmission.Jump;
         if (LandingThisFrame)
             SoundCommands.Add(0x39); // $8382FB.
         if (State == RideArmorState.Dash)

@@ -41,6 +41,7 @@ public sealed class SeaCanthller : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheEntityAssets<SeaCanthllerEncounter>();
         Engine.PrecacheEntityAssets<SeaCanthllerPart>();
         Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
@@ -86,6 +87,10 @@ public sealed class SeaCanthller : ContentEnemy
             base.UpdateController();
             return;
         }
+        // $07:D776 ends at $D7BE. In the original slot pass, the first
+        // visit initializes this body. $D7BF claims its parts one pass later.
+        if (Engine.UseOriginalObjectSlots && FrameCounter == 0)
+            return;
         active.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(), Health <= 0);
         Origin = active.Route.Origin;
         Velocity = active.Route.Velocity;
@@ -122,7 +127,7 @@ public sealed class SeaCanthller : ContentEnemy
     }
 }
 
-internal sealed class SeaCanthllerEncounter : Entity
+internal sealed class SeaCanthllerEncounter : Entity, IPlayerControlSource, IPlayerPoseEffect
 {
     private const string SourceRevision = "637079014421563283CDED6AEAA0604597B2E33C";
     private readonly List<EntityReference<SeaCanthllerPart>> parts = [];
@@ -135,6 +140,8 @@ internal sealed class SeaCanthllerEncounter : Entity
     private bool partsSpawned;
     private bool applyNativeMaps;
     private int volleyCount;
+    [NamedSnapshotOnly] private EntityReference<Player>? waitingPlayer;
+    [NamedSnapshotOnly] private X2PlayerWaitControl? gateWait;
 
     private static readonly int[] VolleyX = [-10, -4, 3]; // $06:CCEA
 
@@ -193,6 +200,18 @@ internal sealed class SeaCanthllerEncounter : Entity
 
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var update = Route.Advance(playerX, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue, broken);
+        if (broken || update.Player == SeaCanthllerRoute.PlayerRequest.Release)
+        {
+            gateWait = null;
+            waitingPlayer = null;
+        }
+        else if (update.Player == SeaCanthllerRoute.PlayerRequest.Wait && Engine.Player is { } player && CanWait(player))
+        {
+            // $08:DCDD posts $9E for the next player pass. It does not
+            // replace physical input, grant invulnerability or move X here.
+            waitingPlayer = Engine.Entities.GetReferenceTo(player);
+            gateWait = new();
+        }
         if (applyNativeMaps && update.Gate is { } gate)
             MoveGate(gate);
         switch (update.Sound)
@@ -216,6 +235,20 @@ internal sealed class SeaCanthllerEncounter : Entity
         if (update.Drops is { Count: > 0 } drops)
             SpawnAmmoDrops(Engine, drops);
     }
+
+    private static bool CanWait(Player player) => player.Physics is MegaManX2PhysicsProfile &&
+        player.Alive && player.Health > 0 && !player.Dying && !player.PlayerSpawning && !player.Teleporting &&
+        !player.NoClip && !player.IsCaptured && player.MountedVehicle == null && !player.CrossingBossDoor;
+
+    // $08:DCFC defers the request while $42 owns +$A5 bit 4.
+    // $08:B505 consumes the pending bit on the last Shoryuken step.
+    public bool ControlsPlayer(Player player) => gateWait != null && ReferenceEquals(player, waitingPlayer?.Target) &&
+        CanWait(player) && !player.Shoryukening && !player.TakingDamage;
+
+    public PlayerControlFrame AdvancePlayerControl(Player player) => X2PlayerWaitAdapter.Advance(player, gateWait!);
+
+    public PlayerPoseOverlay? GetPlayerPose(Player player) =>
+        ControlsPlayer(player) ? X2PlayerWaitAdapter.SelectPose(Engine, gateWait!) : null;
 
     internal static void SpawnAmmoDrops(BaseEngine engine, IReadOnlyList<SeaCanthllerRoute.AmmoDrop> drops)
     {

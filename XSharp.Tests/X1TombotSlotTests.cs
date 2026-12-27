@@ -45,6 +45,17 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(body.MarkedToRemove);
         Assert.True(slots.Pool.IsVacant(index));
         Assert.Equal(14, slots.Pool.FreeCount);
+        Assert.True(slots.Pool.TryAllocateAt(9001, index, out _));
+        Assert.Equal(0x123A, slots.Pool.ReadRetainedWord(9001, 0x0A));
+        Assert.Equal(0x29, slots.Pool.ReadRetainedByte(9001, 0x11));
+        Assert.Equal(0x1006, slots.Pool.ReadRetainedWord(9001, 0x12));
+        Assert.Equal(0xCE75, slots.Pool.ReadRetainedWord(9001, 0x14));
+        Assert.Equal(0x8064, slots.Pool.ReadRetainedWord(9001, 0x16));
+        Assert.Equal(0x0100, slots.Pool.ReadRetainedWord(9001, 0x1C));
+        Assert.Equal(0xD16A, slots.Pool.ReadRetainedWord(9001, 0x20));
+        Assert.Equal(544, slots.Pool.ReadRetainedWord(9001, 0x22));
+        Assert.Equal(138, slots.Pool.ReadRetainedWord(9001, 0x24));
+        Assert.Equal(544, slots.Pool.ReadRetainedWord(9001, 0x3C));
     }
 
     [Fact]
@@ -73,6 +84,7 @@ public partial class CommonEnemyIntegrationTests
         ram[0x1928 + 7] = 17;
         ram[0x1988 + 4] = 128;
         ram[0x1988 + 7] = 81;
+        ram[0x1928 + 0x1F] = ram[0x1988 + 0x1F] = 0xBE;
         pool.RestoreVacantRecords(ram);
         Tombot body = engine.Entities.Create<Tombot>(new
         {
@@ -98,7 +110,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(pool.TryAllocateAt(9000, 0, out var afterDust));
         Assert.Equal(new Vector(0.5, FixedSingle.FromSubpixels(81)), afterDust.ApplyFractions(Vector.NULL_VECTOR));
         Assert.Equal(0x180, pool.ReadRetainedWord(9000, 0x1C));
-        Assert.Equal(0x10, pool.ReadRetainedByte(9000, 0x1E));
+        Assert.Equal(0x0031, pool.ReadRetainedWord(9000, 0x0A));
+        Assert.Equal(0x74, pool.ReadRetainedByte(9000, 0x11));
+        Assert.Equal(0x0200, pool.ReadRetainedWord(9000, 0x12));
+        Assert.Equal(0xAE52, pool.ReadRetainedWord(9000, 0x14));
+        Assert.Equal(0x9F17, pool.ReadRetainedWord(9000, 0x16));
+        Assert.Equal(0x0010, pool.ReadRetainedWord(9000, 0x1E));
 
         var load = engine.Entities.OfType<TombotLoad>().Single(e => e.Fragment == X1TombotEffectKind.FrontFragment);
         Assert.Equal(3, load.NativeSlot);
@@ -122,6 +139,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(pool.TryAllocateAt(9001, 3, out var afterLoad));
         Assert.Equal(new Vector(0.5, FixedSingle.FromSubpixels(1)), afterLoad.ApplyFractions(Vector.NULL_VECTOR));
         Assert.Equal(unchecked((ushort)-0x2A0), pool.ReadRetainedWord(9001, 0x1C));
-        Assert.Equal(0x30, pool.ReadRetainedByte(9001, 0x1E));
+        Assert.Equal(0x0130, pool.ReadRetainedWord(9001, 0x0A));
+        Assert.Equal(0x79, pool.ReadRetainedByte(9001, 0x11));
+        Assert.Equal(0x0206, pool.ReadRetainedWord(9001, 0x12));
+        Assert.Equal(0xCEDE, pool.ReadRetainedWord(9001, 0x14));
+        Assert.Equal(0x9664, pool.ReadRetainedWord(9001, 0x16));
+        // Dust clears the gravity word, fragments only write the low byte.
+        Assert.Equal(0xBE30, pool.ReadRetainedWord(9001, 0x1E));
     }
 }

@@ -71,10 +71,12 @@ passes and the 71 prior vacant passes during the approach to the cockpit.
 ## Scope and limits
 
 The estimator covers $4A images 12, 26, 27 and 28. The occupied controller,
-the initial setup image, overheating and racing a full effect pool need
-separate evidence. The damage effect is estimated from the $0D selector
-lifetime in the capture, assuming allocation succeeded. It contributes no
-gameplay actor. The first and last pieces of an interrupted list, cleanup,
+the initial setup image and overheating need separate evidence.
+The $0D effect contributes after initialization only when it actually
+received a small-effect record. Its $4F images 35 through 38 submit six
+parts each and image 39 submits four. A full pool suppresses the effect
+without changing the vehicle's damage timer. The first and last pieces
+of an interrupted list, cleanup,
 collision branches and the Igloo population count introduce uncertainty in
 the clock estimate. The measured remainder includes that uncertainty.
 The current model estimates whether another video update is required.

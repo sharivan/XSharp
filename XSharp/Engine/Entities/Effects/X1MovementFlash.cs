@@ -26,7 +26,6 @@ public sealed class X1MovementFlash : SpriteEffect, IX1SmallPoolEffect
             return null;
         flash.NativeSlot = slot;
         flash.WallKick = wallKick;
-        flash.Direction = player.Direction;
         flash.Origin = player.PixelOrigin;
         if (wallKick)
             flash.Origin += (player.Direction == Direction.LEFT ? -14 : 14, player.WallKickFlashOffset());
@@ -34,6 +33,9 @@ public sealed class X1MovementFlash : SpriteEffect, IX1SmallPoolEffect
             flash.owner = Engine.Entities.GetReferenceTo<Player>(player);
         Engine.RetainX1SmallEffectPosition(flash, slot);
         flash.Spawn();
+        // $81:9C77 captures facing at emission. Entity.Spawn resets to
+        // the default direction before the deferred display dispatcher.
+        flash.Direction = player.Direction;
         return flash;
     }
 

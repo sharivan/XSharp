@@ -166,6 +166,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
         base.OnPostSpawn();
         initializedFrame = Engine.FrameCounter;
         OriginalControl.Initialize(Origin);
+        X1ObjectSlotResources.Initialize(this);
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), false);
         Sync();

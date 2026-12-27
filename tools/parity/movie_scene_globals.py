@@ -9,7 +9,7 @@ FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invinc
           'healthCapacity', 'lives', 'heartTankCount',
           'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset',
           'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue',
-          'x1Facing', 'x1WallSide', 'x1BusterShooting', 'x1ChargedBusterActive')
+          'x1Facing', 'x1WallSide', 'x1BusterShooting', 'x1BusterTimer', 'x1ChargedBusterActive')
 
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
 # BizHawkImport and the StageOpening tests. The weapon address is the flag
@@ -176,6 +176,11 @@ def _x1_player(data, slot, player, mapped):
     require(('direction' not in state or _integer(state['direction'], 0, 15)) and
             all(k not in controller or type(controller[k]) is bool for k in ('shooting', 'chargedBusterActive')),
             'Invalid X1 facing or firing state')
+    x1 = controller.get('x1')
+    require(x1 is None or isinstance(x1, dict), 'Invalid X1 controller details')
+    timer = (x1 or {}).get('busterTimer')
+    require(timer is None or (_integer(timer, 0, 16) and controller.get('shooting') is True),
+            'Invalid X1 firing timer')
     result = {}
     # $81:890D enters $14/02 immediately. $81:9709 requests $20/00
     # before $81:89A0 initializes $20/01. Both dash rows select the
@@ -215,6 +220,10 @@ def _x1_player(data, slot, player, mapped):
         selector = data[slot+0x6F]
         if reviewed and selector in (0, 0x22) and 'shooting' in controller:
             result['x1BusterShooting'] = (selector == 0, controller['shooting'])
+            # +$50 belongs to the firing controller. Other scripts can
+            # leave zero, $FF, or a suspended value in the same byte.
+            if selector == 0 and timer is not None:
+                result['x1BusterTimer'] = (data[slot+0x50], timer)
         if 'chargedBusterActive' in controller:
             result['x1ChargedBusterActive'] = (data[slot+0x7D] != 0, controller['chargedBusterActive'])
     return result

@@ -1,16 +1,41 @@
 namespace XSharp.Engine.Entities;
 public partial class Player
 {
+    private bool UsesX2ChainFiringTimer => Physics is MegaManX2PhysicsProfile &&
+        Engine.SelectedSpecialWeapon?.Id == BaseEngine.StrikeChainWeaponId;
+
+    private void RefreshX2ChainOnCeilingRequest()
+    {
+        // The rise controller processes the injected Shot before $08:9856
+        // takes the ceiling branch. The fall request bypasses $B930.
+        if (UsesX2ChainFiringTimer && Shooting && (NormalJumping || GoingUp) &&
+            !WallJumping && Engine.HasPlayerFiringPoseSource(this))
+            shotFrameCounter = 0;
+    }
+
     private void AdvanceWeaponFiringPoseClock()
     {
-        if(Engine.HasPlayerFiringPoseSource(this))
+        bool x2Chain = UsesX2ChainFiringTimer;
+        bool preparingJump = NormalJumping && jumping && !WallJumping && JumpScriptAge == 0;
+        // $08:980C stops walking and $08:9717 resumes it. Both return
+        // through a state setter. $08:9CCC likewise prepares a ground
+        // jump before the firing timer can advance.
+        bool holdChainTimer = x2Chain && (preparingJump || X2WalkingIdleRequest ||
+            WalkingOnly && initializeWalkingAfterTransition && WalkingResumeUpdatesRemaining > 0 &&
+            !skipDashTransitionMotion);
+        if (Engine.HasPlayerFiringPoseSource(this))
         {
-            // X2 C43E synthesizes Shot while Strike Chain's1F35 ownership is
-            // active. Retain the pose without synthesizing another projectile.
-            shotFrameCounter=0;
-            if(!Shooting){Shooting=true;RefreshAnimation();}
+            // $08:C43E synthesizes Shot while $1F35 holds the chain.
+            // $08:B76B reloads +$50 to $10. A normal controller tail
+            // ($08:B930/$B957) immediately consumes the first tick.
+            shotFrameCounter = x2Chain && !holdChainTimer ? 1 : 0;
+            if (!Shooting)
+            {
+                Shooting = true;
+                RefreshAnimation();
+            }
         }
-        else if (Shooting)
+        else if (Shooting && !holdChainTimer)
         {
             // X2 $08:9CCC -> $B9C8 prepares the jump before $B930 can
             // decrement +$50. Walking jumps that already moved still tick.
@@ -21,8 +46,7 @@ public partial class Player
             {
                 if (shotFrameCounter == 0)
                     CaptureX2WalkResumeShot();
-                if (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 ||
-                    X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue)
+                if (preparingJump || X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue)
                     return;
             }
 

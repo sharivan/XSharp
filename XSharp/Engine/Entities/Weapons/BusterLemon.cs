@@ -247,6 +247,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
         {
             Damage = 0;
+            AdvanceX1ShotExclusion(); // $81:A2BA / $81:A53B
             ushort address = X1ShotAddress;
             Kill();
             X1LemonImpact.Emit(pendingImpact ?? Origin, address);
@@ -270,6 +271,9 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             BeginX2Impact(enemy, enemy.Health <= damage);
             return;
         }
+
+        if (UsesX1Impact && UsesX1ShotSlot)
+            RetainX1ShotContact(enemy, damage);
 
         // X1 dash shots enter routine 06 on a lethal hit. Other receivers
         // overlapping that same shot can still resolve it until the next update.

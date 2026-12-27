@@ -42,6 +42,7 @@ public class HeartTank : PlacedTankItem
         if (!NativeTiming || HasCollectionCarrier) return;
         if (FrameCounter == 0)
         {
+            X1ObjectSlotResources.Initialize(this);
             Visible = InTankViewport();
             return;
         }
@@ -59,6 +60,15 @@ public class HeartTank : PlacedTankItem
             return;
         }
         AdvanceTankMotion(ref floorContact, ref supported);
+    }
+
+    internal void RetainX1Grant(int remaining)
+    {
+        // $81:EB37 restarts the clock at four. $81:EB58 spends one
+        // point even if reaching 32 forced an early restoration.
+        if (OwnedX1PickupPool() is { } pool && pool.TryGetOwnedSlot(Index, out var slot) &&
+            slot.Address == CameraEventSlotAddress)
+            pool.WriteRetainedWord(Index, 0x26, (ushort)(4 | remaining << 8));
     }
 
     protected override void OnCollecting(Player player)

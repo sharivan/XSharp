@@ -233,7 +233,7 @@ public sealed class MovieSceneTrace
             {
                 heartHold = engine.AcquiringX1HeartTank, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,
-                ladderTicks = x.X1LadderClockOverride,
+                busterTimer = x.X1BusterPoseTimer, ladderTicks = x.X1LadderClockOverride,
                 preWalkTicks = x.X1PreWalkTicks, preWalkFiring = x.X1PreWalkFiringPresentation,
                 recoil = x.X1RecoilPresentation, recoilFacing = (int?)x.X1RecoilFacing, dashTicks = dash?.Ticks
             } : null,
@@ -308,9 +308,9 @@ public sealed class MovieSceneTrace
         var follow = camera.FollowSnapshot;
         return new
         {
-            // The X1 scroll registers include the current vertical pulse. Keep the
-            // tracking position separate so a shake is neither hidden nor added twice.
-            position = Raw(camera.LeftTop), foreground = Raw(engine.WorldCameraLeftTop),
+            // The X1 and X2 scroll registers include the post-clamp pulse. Keep
+            // the tracking position independent of the foreground and render cache.
+            position = Raw(camera.LeftTop), foreground = Raw(engine.ObserveForegroundScroll()),
             velocity = Raw(camera.Velocity),
             bounds = Edges(engine.CameraConstraintsBox),
             requestedBounds = requested.HasValue ? Edges(requested.Value) : null,

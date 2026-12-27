@@ -84,10 +84,14 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    [Fact]
-    public void X1PlacedHeartKeepsItsSlotThroughTheFrozenUpdatesAndTheRestorePass()
+    [Theory]
+    [InlineData(16, 89, 0)]
+    [InlineData(30, 89, 0)]
+    [InlineData(31, 85, 1)]
+    public void X1PlacedHeartKeepsItsSlotThroughTheFrozenUpdatesAndTheRestorePass(int initial, int restore, int unspent)
     {
         var (heart, player, slots) = SpawnX1Heart();
+        engine.HealthCapacity = initial;
         var fading = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!;
         if (fading.GetValue(engine) == null)
             fading.SetValue(engine, Activator.CreateInstance(fading.PropertyType));
@@ -101,19 +105,23 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(heart.Visible && !heart.MarkedToRemove);
         Assert.Equal(22, heart.CurrentAnimation.CurrentFrame);
         var screen = typeof(BaseEngine).GetMethod("HandleScreenEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        for (int update = 1; update <= 89; update++)
+        for (int update = 1; update <= restore; update++)
         {
             engine.BeginEntityUpdateFrame();
             screen.Invoke(engine, null);
             if (!engine.Freezing) TickRecoveryActor(heart);
-            Assert.Equal(update < 89, engine.Freezing);
+            Assert.Equal(update < restore, engine.Freezing);
             Assert.False(heart.MarkedToRemove || heart.Visible);
             Assert.False(slots.Pool.IsVacant(0));
             Assert.Equal(22, heart.CurrentAnimation.CurrentFrame);
             Assert.Equal(update < 84 ? 11 : update < 88 ? 12 : 13, (int)player.Health);
+            if (update is 84 or 88)
+                Assert.Equal(update == 84 ? 0x0104 : 0x0004, slots.Pool.ReadRetainedWord(heart.Index, 0x26));
         }
         TickRecoveryActor(heart);
         Assert.True(heart.MarkedToRemove);
         Assert.True(slots.Pool.IsVacant(0));
+        Assert.Equal(4, slots.Pool.VacantRecord(0)[0x26]);
+        Assert.Equal(unspent, slots.Pool.VacantRecord(0)[0x27]);
     }
 }

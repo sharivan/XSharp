@@ -105,6 +105,10 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
             return;
         }
         x1ShotPool = shots;
+        // $81:A56C resets the common receiver-scan gate. The integer
+        // contact words survive allocation until an actual hit.
+        if (this is (BusterLemon or BusterSemiCharged) && shots.Pool.UsesNativeSlots && Engine.CurrentGame == OriginalGame.X1)
+            shots.Pool.WriteRetainedByte(Index, 0x30, 0);
         Origin = slot.ApplyFractions(Origin);
         // X1 $83:8C4E does not write the speed words until full charge
         // launches. The muzzle follows the player independently of them.
@@ -112,6 +116,29 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
             Velocity = new Vector(
                 FixedSingle.FromSubpixels(unchecked((short)shots.Pool.ReadRetainedWord(Index, 0x1A))),
                 FixedSingle.FromSubpixels(-unchecked((short)shots.Pool.ReadRetainedWord(Index, 0x1C))));
+    }
+
+    // $84:9E69..9EDC writes the point on both branches. A lethal
+    // semi-charge can keep flying and replace it on its next contact.
+    private protected void RetainX1ShotContact(Enemy target, FixedSingle damage)
+    {
+        if (damage <= 0 || target.Broke || target.Invincible || Engine.CurrentGame != OriginalGame.X1 ||
+            x1ShotPool?.Target is not { Pool.UsesNativeSlots: true } shots || !shots.Pool.TryGetOwnedSlot(Index, out _))
+            return;
+        var point = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(target), GetContactBox(target), Origin);
+        shots.Pool.WriteRetainedWord(Index, 0x33, unchecked((ushort)point.X.Floor()));
+        shots.Pool.WriteRetainedWord(Index, 0x35, unchecked((ushort)point.Y.Floor()));
+        if (target.Health > damage)
+            AdvanceX1ShotExclusion();
+    }
+
+    // The response dispatcher increments +$30 independently of the
+    // receiver's immediate increment for a surviving target.
+    private protected void AdvanceX1ShotExclusion()
+    {
+        if (x1ShotPool?.Target is { Pool.UsesNativeSlots: true } shots && Engine.CurrentGame == OriginalGame.X1 &&
+            shots.Pool.TryGetOwnedSlot(Index, out _))
+            shots.Pool.WriteRetainedByte(Index, 0x30, unchecked((byte)(shots.Pool.ReadRetainedByte(Index, 0x30) + 1)));
     }
 
     protected override void OnDeath()

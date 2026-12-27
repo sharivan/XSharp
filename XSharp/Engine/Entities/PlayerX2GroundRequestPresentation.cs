@@ -75,8 +75,11 @@ public partial class Player
         // resume at $9717, returning before idle's animation advance.
         bool resumeWalk = next == PlayerState.WALK && Physics.UseOriginalWalkingResumeTiming &&
             WalkingResumeUpdatesRemaining > 0;
+        // A continuing Strike Chain charge advances +$57, but has no
+        // shot edge or release to replace the outgoing idle cell.
+        bool heldChain = resumeWalk && PressingShot && Engine.SelectedSpecialWeapon?.Id == BaseEngine.StrikeChainWeaponId;
         bool walkRequest = Physics.UseOriginalWalkingStartTiming && !PressedJump && !PressedDash &&
-            ((next == PlayerState.PRE_WALK || resumeWalk) && !Shooting && !PressedShot && !charging ||
+            ((next == PlayerState.PRE_WALK || resumeWalk) && !Shooting && !PressedShot && (!charging || heldChain) ||
              resumeWalk && X2StandingBuster);
         if (!Standing || !(walkRequest || next == PlayerState.JUMP && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
             next == PlayerState.TOP_LADDER_DESCEND && Physics.UseOriginalLadderTiming))

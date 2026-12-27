@@ -37,16 +37,28 @@ public abstract partial class BaseEngine
     private void RefreshEntityCameraShake()
     {
         effectScrollPending = false;
-        entityCameraShakeOffset = Vector.NULL_VECTOR;
-        entityBackgroundShakeOffset = Vector.NULL_VECTOR;
+        (entityCameraShakeOffset, entityBackgroundShakeOffset) = SampleEntityCameraShake();
+    }
+
+    // A logical movie tick can finish before Render or without drawing at
+    // all. Observe the live pulse without consuming the pending effect pass.
+    internal Vector ObserveForegroundScroll() => Editing ? Camera.LeftTop :
+        Camera.LeftTop + HeadImpactShakeOffset + SampleEntityCameraShake().Foreground;
+
+    private (Vector Foreground, Vector Background) SampleEntityCameraShake()
+    {
+        var foreground = Vector.NULL_VECTOR;
+        var background = Vector.NULL_VECTOR;
         foreach (var entity in aliveEntities)
             if (entity.Alive && !entity.MarkedToRemove && !IsInterfaceEntity(entity) && entity is ICameraShakeSource source)
             {
                 var offset = source.CameraShakeOffset;
-                entityCameraShakeOffset += offset;
-                if (source.ShakeBackground) entityBackgroundShakeOffset += offset;
+                foreground += offset;
+                if (source.ShakeBackground) background += offset;
             }
+        return (foreground, background);
     }
+
     internal void BeginHeadImpactShake()
     {
         headImpactShake.Begin();

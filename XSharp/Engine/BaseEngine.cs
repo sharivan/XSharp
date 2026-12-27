@@ -2361,7 +2361,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
         {
             if (Demo.ImportingX3Ready) AdvanceX3OpeningEffects();
-            else if (Demo.ImportingX2Ready) AdvanceX2OpeningPalettes(Demo.ReadyRemaining);
+            else if (Demo.ImportingX2Ready)
+            {
+                AdvanceX2OpeningClock();
+                AdvanceX2OpeningPalettes(Demo.ReadyRemaining);
+            }
             else Player.AdvanceImportedTeleportClock();
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)

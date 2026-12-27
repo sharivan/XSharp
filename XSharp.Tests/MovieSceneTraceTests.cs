@@ -28,6 +28,14 @@ public sealed class MovieSceneTraceTests : IDisposable
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
 
+    public sealed class Pulse : Entity, ICameraShakeSource
+    {
+        public Vector Offset { get; set; }
+        public Vector CameraShakeOffset => Offset;
+        public bool ShakeBackground => false;
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
     public sealed class Hidden : Sprite
     {
         protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -58,7 +66,8 @@ public sealed class MovieSceneTraceTests : IDisposable
         SetField("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
         SetField("spriteSheetsByName", new Dictionary<string, int>());
         SetField("spawnedEntities", new EntitySet<Entity>());
-        SetField("precacheActions", new[] { typeof(Camera), typeof(Player), typeof(Logic), typeof(Hidden) }
+        SetField("aliveEntities", new EntitySet<Entity>());
+        SetField("precacheActions", new[] { typeof(Camera), typeof(Player), typeof(Logic), typeof(Hidden), typeof(Pulse) }
             .ToDictionary(t => t.AssemblyQualifiedName!, t => new PrecacheAction(t) { Called = true }));
 
         Camera camera = Engine.Entities.Create<Camera>(new
@@ -116,7 +125,6 @@ public sealed class MovieSceneTraceTests : IDisposable
         {
             bool result = HoldTask();
             int frame = Engine.Demo.Position;
-            SetField("entityCameraShakeOffset", new Vector(0, frame == 2 ? 2 : 0));
             player.CurrentAnimation.CurrentFrame = frame;
             if (frame == 2)
             {
@@ -167,7 +175,7 @@ public sealed class MovieSceneTraceTests : IDisposable
             Assert.Equal(10 << 16, view.GetProperty("position")[0].GetInt32());
             Assert.Equal(20 << 16, view.GetProperty("position")[1].GetInt32());
             Assert.Equal(10 << 16, view.GetProperty("foreground")[0].GetInt32());
-            Assert.Equal((frame == 2 ? 22 : 20) << 16, view.GetProperty("foreground")[1].GetInt32());
+            Assert.Equal(20 << 16, view.GetProperty("foreground")[1].GetInt32());
             Assert.Equal(501 << 16, view.GetProperty("bounds")[2].GetInt32());
             var other = row.GetProperty("other");
             Assert.Equal(123, other.GetProperty("rng").GetInt32());
@@ -176,6 +184,33 @@ public sealed class MovieSceneTraceTests : IDisposable
             Assert.Equal(0, other.GetProperty("timing").GetProperty("engineFrame").GetInt64());
         }
         host.Protected().Verify<bool>("OnFrame", Times.Exactly(movie.FrameCount));
+    }
+
+    [Fact]
+    public void HeadlessForegroundTracksLivePulsesWithoutChangingTheRenderOrEffectCache()
+    {
+        Pulse source = Engine.Entities.Create<Pulse>(new { CheckTouchingEntities = false });
+        source.Alive = true;
+        SetField("aliveEntities", new EntitySet<Entity> { source });
+        // Deliberately leave a stale render sample. No graphics or post-camera
+        // effect pass runs between these end-of-input observations.
+        SetField("entityCameraShakeOffset", new Vector(5, 7));
+        SetField("effectScrollPending", true);
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            source.Offset = Engine.Demo.Position == 2 ? new Vector(2, 0) : Vector.NULL_VECTOR;
+            return result;
+        });
+        Assert.Equal(4, Write());
+        var views = Rows().Select(row => row.GetProperty("camera")).ToArray();
+        Assert.All(views, view => Assert.Equal(10 << 16, view.GetProperty("position")[0].GetInt32()));
+        Assert.Equal(new[] { 10 << 16, 10 << 16, 12 << 16, 10 << 16 },
+            views.Select(view => view.GetProperty("foreground")[0].GetInt32()));
+        Assert.All(views, view => Assert.Equal(20 << 16, view.GetProperty("foreground")[1].GetInt32()));
+        Assert.Equal(new Vector(5, 7), Engine.WorldShakeOffset);
+        Assert.Equal(Engine.Camera.LeftTop, Engine.EffectCameraLeftTop);
     }
 
     [Theory]

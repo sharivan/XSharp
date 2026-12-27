@@ -57,6 +57,20 @@ display updates while visible and eleven hidden updates before landing.
 Moving the rider, landing and publishing map changes continue while the
 deck is hidden.
 
+The parameter for `$08` comes from the original placement. A deck 132
+pixels left of the ship's starting X has parameter zero at a 48-pixel
+surface offset and two at 80 pixels. Other configurations leave the
+parameter unavailable. The position of the moving ship does not identify
+the original event.
+
+The landing probe uses the position before the surface correction. In
+both releases the center misses, then the sample 111 pixels to the left
+encounters material `$3B`. The vertical offset is 23 pixels and the
+grounding byte permits four extra pixels in the second encounter. Both
+releases leave `$91/$17` as the signed offsets and retain the integer
+position from before the last movement in `+$22/+$24`. The pickup and
+first deck left distinct positions there at the earlier setup dispatch.
+
 For detached object `$09`, `$82:E79A` advances motion and contact.
 `$82:806E` retires the actor outside a 64-pixel margin. The narrower
 `$82:80B4` draw test allows 32 extra pixels horizontally and 16
@@ -78,12 +92,19 @@ inherits zero from a vacant slot. All subsequent reservations in these
 two clips inherit one HP. The original has 59 and 53 hidden reservations
 respectively, then 542 and 489 submitted flight or impact observations.
 
+The highway initializer `$82:E73E` loads the slab's object attributes
+and tile base from `$7F:8335` and `$7F:8235`. The burst at `$82:EA5C`
+copies both bytes to each fragment before dispatch. The falling-road
+recording has `$2E` at `+$11` and `$40` at `+$18` across all 1,941
+initialized slab and 3,880 moving fragment observations. Stationary
+impacts instead receive the facing bit and initialize their own attributes.
+
 The [movie scene comparison](../movie-scene-trace.md) additionally checks
 unique ownership and dispatch in the stage, child and small-effect pools.
 It distinguishes stationary impacts and moving road fragments (`$22/$23`)
 from deck and wreck debris (`$24/$25`) using each controller's own type and
 motion data. Hidden effects still have a script cursor, timer, flags and
 velocity. Older managed traces without these identifiers cannot distinguish
-the two dispatches of each effect class. The deck's subtype, the missile
-steering states and the rendered pixels remain outside these checks.
+the two dispatches of each effect class. Missile steering states and
+rendered pixels remain outside these checks.
 Historical receipts predate the new reservation checks.

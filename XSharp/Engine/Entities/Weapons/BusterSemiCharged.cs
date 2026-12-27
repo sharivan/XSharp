@@ -117,6 +117,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         if (pendingX1Impact is Vector point)
         {
             pendingX1Impact = null;
+            AdvanceX1ShotExclusion(); // $81:A3DB
             Origin = WithX1ShotFractions(point);
             SetState(SemiChargedState.HITTING);
             x1ImpactTicks = 10;
@@ -249,6 +250,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
+        if (InitialX1GunPose.HasValue && UsesX1ShotSlot)
+            RetainX1ShotContact(enemy, damage);
         if (!enemy.Broke && enemy.Health > damage)
         {
             Damage = 0;

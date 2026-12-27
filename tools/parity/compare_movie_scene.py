@@ -283,9 +283,9 @@ def measurements(game, data, row):
     camera, player, other = row['camera'], row['player'], row['other']
     observed = {}
     if camera:
-        # X1 Rev 1 $80:E184 mutates $1E50 after follow and clamping. Preserve
-        # the old tracking measurement for legacy exports without this field.
-        scroll = camera.get('foreground', camera['position']) if first else camera['position']
+        # X1 Rev 1 $80:E184 writes $1E50 and X2 $00:E104 writes $1E5D
+        # after clamping. Legacy exports supply only the tracking position.
+        scroll = camera.get('foreground', camera['position']) if game in ('x1', 'x2') else camera['position']
         observed['camera'] = ([word(view) << 16, word(view + 3) << 16], scroll)
         if not first:
             # X2SceneMemory and X3CameraBoundsController store top-left limits in WRAM.
