@@ -116,10 +116,31 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case X2EnemyExplosion explosion:
                 controller = explosion.OriginalState;
                 break;
-            case Tubamail when ownedSlots != null:
+            case TubamailLaunch { Alive: true } jet:
+                pool = "effect";
+                dispatch = 0x10;
+                controller = new
+                {
+                    subtype = 0x25, state = 0x16,
+                    animationRemaining = jet.Pose.Remaining, animationFlags = jet.Pose.Flags,
+                    animationFrame = jet.Pose.Frame, animationScript = jet.Pose.ScriptAddress
+                };
+                break;
+            case CannonDriverAmbient { IsTubamailTrail: true, Motion: { } trail }:
+                pool = "effect";
+                dispatch = 0x10;
+                controller = new
+                {
+                    subtype = 0x14, state = 0x10,
+                    animationRemaining = trail.Animation.Remaining, animationFlags = trail.Animation.Flags,
+                    animationFrame = trail.Animation.Frame, animationScript = trail.Animation.ScriptAddress
+                };
+                break;
+            case Tubamail child when ownedSlots != null:
                 // The child shares $57's graphics definition but runs the $58 handler.
                 pool = "enemy";
                 dispatch = 0x58;
+                controller = child.FallingState;
                 break;
             case ContentEnemy enemy when ownedSlots != null && enemy.Definition.ActorType == actor.GetType() &&
                     string.Equals(enemy.Definition.Art.Game, "X2", StringComparison.OrdinalIgnoreCase):

@@ -7,13 +7,15 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Silent upward introductory smoke with its own common-effect graphics/palette.</summary>
+/// <summary>Common $10/$14 smoke for Cannon Driver and falling Tubamail.</summary>
 internal sealed class CannonDriverAmbient : Sprite
 {
     internal static EnemyDefinition Data { get; } = new(typeof(CannonDriverAmbient), new(EnemyMotion.Stationary), nativeAnimation: true);
     internal CannonDriverAmbientMotion Motion { get; private set; } = null!;
     private SnesObjectSlot slot;
     private bool initialized;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction? trailing;
+    internal bool IsTubamailTrail => trailing.HasValue;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
@@ -28,8 +30,9 @@ internal sealed class CannonDriverAmbient : Sprite
         slot = allocated;
         initialized = false;
     }
-    internal void Emit(Vector origin)
+    internal void Emit(Vector origin, Direction? flightDirection = null)
     {
+        trailing = flightDirection;
         Origin = slot.ApplyFractions(origin.RoundToFloor());
         Spawn();
     }
@@ -60,20 +63,22 @@ internal sealed class CannonDriverAmbient : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        Motion.Advance();
+        Motion.Advance(Velocity);
         if (Motion.Finished)
         {
             Kill();
             return;
         }
         Sync();
-        Visible = Motion.RequestsDraw && X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        var camera = Engine.Camera.EventScroll;
+        Visible = Motion.RequestsDraw && X2ActorCulling.IsInsideDrawWindow(
+            Origin.X.Floor(), Origin.Y.Floor(), camera.X.Floor(), camera.Y.Floor());
     }
     private void Sync()
     {
         Origin = Motion.Origin;
-        Velocity = (0, -1.5);
-        Direction = Direction.LEFT;
+        Direction = trailing ?? Direction.LEFT;
+        Velocity = IsTubamailTrail ? (-Direction.GetHorizontalSignal(), -0.5) : (0, -1.5);
         SetCurrentAnimationByName("Original", Motion.Animation.Frame);
         Animating = false;
     }
@@ -90,8 +95,8 @@ internal sealed class CannonDriverAmbient : Sprite
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
         if (initialized && slot.Address != 0)
         {
-            pool.WriteRetainedWord(Index, 0x1A, 0);
-            pool.WriteRetainedWord(Index, 0x1C, 384);
+            pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)(Velocity.X.RawValue >> 8)));
+            pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)-(Velocity.Y.RawValue >> 8)));
         }
         pool.Release(Index, Origin);
         base.OnDeath();

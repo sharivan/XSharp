@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -24,6 +25,9 @@ public sealed class TubamailS : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<CannonDriverAmbient>();
+        Engine.PrecacheEntityAssets<TubamailLaunch>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
     }
 
     [NamedSnapshotOnly] private TubamailSlot slot;
@@ -126,7 +130,7 @@ public sealed class TubamailS : OriginalAnimatedEnemy
 
 /// <summary>Original object 58, $08:F89B..FAA5. Rises from a generator or descends from
 /// a placement, then holds for sixteen ticks before accelerating horizontally.</summary>
-internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
+internal sealed partial class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
     void ISerializableListener.OnDeserialized(Serializer serializer) =>
         IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
@@ -152,13 +156,14 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
     [field: NamedSnapshotOnly] internal bool SetupOnRelease { get; set; }
     public override bool InitializeInCurrentUpdate => SetupOnRelease;
     public override int ControllerPriority => slot.Priority;
-    protected override bool AutomaticallyRetireOffscreen => slot.Priority == 0;
+    protected override bool AutomaticallyRetireOffscreen => slot.Priority == 0 && !(NativeX2 && falling);
 
     private byte mode, timer;
     private short vx, vy;
     private ushort homeY;
     private static ushort NativeY(FixedSingle y) => unchecked((ushort) y.Floor());
     private bool falling;
+    internal bool JetActive => !falling || fallStep == FallStep.Setup;
     [Precache]
     internal static void Precache()
     {
@@ -174,6 +179,8 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         mode = timer = 0;
         vx = vy = 0;
         falling = false;
+        fallStep = FallStep.Setup;
+        retiring = false;
         FaceToPlayer();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(2);
@@ -188,6 +195,10 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         if (!falling && !slot.Begin(this, SetupOnRelease))
             return;
         AdvanceChild();
+        // $08:F8FA samples the post-motion receiver. The lethal visit
+        // still submits the child before $08:FA04 runs on the next pass.
+        if (!falling && OwnsWeaponCollisionPass)
+            X2RoomEnemy.FirstX2Weapon(this)?.Hit(this);
         if (!MarkedToRemove)
             slot.Submit(this);
     }
@@ -196,6 +207,11 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
     {
         if (falling)
         {
+            if (NativeX2)
+            {
+                AdvanceFall();
+                return;
+            }
             vx = (short) System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
             vy -= 8;
             MoveOriginal(vx, vy);
@@ -246,6 +262,7 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
                 // $08:F9B5 loads both speeds before the stationary countdown.
                 Velocity = (FixedSingle.FromSubpixels(vx), 0);
                 timer = 16;
+                if (NativeX2) TubamailLaunch.Attach(this);
                 mode = 3;
                 return;
             case 3:
@@ -265,6 +282,13 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         falling = true;
         Invincible = true;
         ContactDamage = 0;
+        if (NativeX2)
+        {
+            HitResponse = HitResponse.IGNORE;
+            InitializeHealth(0);
+            timer = 0;
+            return false;
+        }
         timer = 20;
         if (vx == 0)
         {
@@ -274,11 +298,12 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         CheckCollisionWithWorld = true;
         return false;
     }
-    // The native periodic helper owns the death audio. Keep the existing final visual/drop
-    // adapter without adding the generic unconditional explosion cue on the terminal update.
     protected override void OnExplode()
     {
-        Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
+        if (NativeX2)
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(PixelOrigin);
+        else
+            Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
     }
 
     protected override Box GetHitbox()

@@ -4,7 +4,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Small type10/subtype14/state10: end test, animation, upward movement, draw ($03:EBC3).</summary>
+/// <summary>Small type10/subtype14/state10: end test, animation, signed movement, draw ($03:EBC3).</summary>
 [XSharp.Serialization.Serializable]
 internal sealed class CannonDriverAmbientMotion
 {
@@ -27,7 +27,9 @@ internal sealed class CannonDriverAmbientMotion
         var data = CannonDriverAmbient.Data.Art.OriginalAnimation;
         Animation.Set(data.Table, 0, data.Read);
     }
-    internal void Advance()
+    internal void Advance() => Advance((0, -1.5));
+
+    internal void Advance(Vector velocity)
     {
         RequestsDraw = false;
         if (Finished)
@@ -39,7 +41,10 @@ internal sealed class CannonDriverAmbientMotion
         }
         var data = CannonDriverAmbient.Data.Art.OriginalAnimation;
         Animation.Advance(data.Table & 0xFF0000, data.Read);
-        Origin = (Origin.X, FixedSingle.FromRawValue(unchecked(((Origin.Y.RawValue >> 8) - 384) << 8)));
+        // $03:EBC3 calls the signed common integrator, including on
+        // the transition that sets the terminal animation flag.
+        Origin = (FixedSingle.FromSubpixels((Origin.X.RawValue + velocity.X.RawValue) >> 8),
+            FixedSingle.FromSubpixels((Origin.Y.RawValue + velocity.Y.RawValue) >> 8));
         RequestsDraw = true;
     }
 }

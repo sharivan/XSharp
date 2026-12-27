@@ -52,6 +52,9 @@ LIGHTNING = X2 + 'X2RightodLightning'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
+TUBAMAIL = X2 + 'Tubamail'
+TUBAMAIL_JET = X2 + 'TubamailLaunch'
+TUBAMAIL_SMOKE = X2 + 'CannonDriverAmbient'
 GAS_PIPE = X2 + 'GasPipe'
 GAS_ACTION = {(0, 0): 'Waiting', (0, 2): 'Emitting', (2, 0): 'Igniting', (2, 2): 'Burning', (2, 4): 'Closing'}
 SEA_BODY = X2 + 'SeaCanthller'
@@ -93,6 +96,12 @@ def dispatch(pool, actor):
         # adapter can establish that this is the family-zero $04 path.
         selector = details.get('dispatch')
         return 4 if type(selector) is int and selector == 4 else None
+    if pool == 'effect' and kind in (TUBAMAIL_JET, TUBAMAIL_SMOKE):
+        # Other uses of CannonDriverAmbient need their own motion context.
+        subtype = 0x25 if kind == TUBAMAIL_JET else 0x14
+        if details.get('dispatch') == 0x10 and (details.get('controller') or {}).get('subtype') == subtype:
+            return 0x10
+        return None
     if pool == 'effect' and kind == WATER_BAND and details.get('dispatch') == 0x20:
         return 0x20
     if pool == 'effect' and kind == BREATH and details.get('dispatch') == 0x0C and details.get('selector') == 3:
@@ -356,6 +365,27 @@ def measurements(pool, actor, slot):
     if kind == PALETTE:
         return palette(actor, slot, compare_phase=True)
     fields = dict(position=position(actor, slot))
+    if pool == 'enemy' and kind == TUBAMAIL:
+        # Before $08:FA16 the countdown can still belong to the launch.
+        # Historical traces never published the fall controller.
+        if control:
+            fields.update(fallRoutine=(slot[1], control.get('routine')),
+                          fallStep=(slot[2], control.get('step')),
+                          drawRequested=(bool(slot[14] & 128), actor['visible']))
+            if slot[1] in (4, 6) and slot[2] in (2, 4):
+                fields.update(fallRemaining=(slot[0x34], control.get('remaining')),
+                              velocity=velocity(actor, slot))
+        return fields
+    if pool == 'effect' and kind in (TUBAMAIL_JET, TUBAMAIL_SMOKE):
+        fields['smokeAction'] = (slot[2], control.get('state'))
+        # $03:EAC3 consumes the subtype on the setup visit.
+        if slot[1] == 1:
+            fields.update(animation(slot, control))
+            fields.update(drawRequested=(bool(slot[14] & 128), actor['visible']),
+                          facingRight=(bool(slot[17] & 64), details.get('facingRight')))
+            if kind == TUBAMAIL_SMOKE:
+                fields['velocity'] = velocity(actor, slot)
+        return fields
     if pool == 'effect' and kind == WATER_BAND:
         if slot[1] in (2, 4):
             fields['waterReference'] = (word(slot, 20), details.get('waterReference'))
