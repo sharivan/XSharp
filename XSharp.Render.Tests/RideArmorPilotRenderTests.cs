@@ -16,7 +16,7 @@ using static XSharp.Render.Tests.StageRenderProbe;
 
 namespace XSharp.Render.Tests;
 
-public sealed class RideArmorPilotRenderTests
+public sealed partial class RideArmorPilotRenderTests
 {
     // Use the final gameplay layer so the normal actor list, water and HUD
     // cannot occlude a bad pixel. Rendering still uses the real host and sheets.
@@ -72,13 +72,7 @@ public sealed class RideArmorPilotRenderTests
                 {
                     // Admit the real sensor and boarding script without advancing
                     // unrelated enemies or allowing the level marker to spawn twice.
-                    for (int step = 0; step < 100 && x2.Phase != RabbitRideArmorState.Standing; step++)
-                    {
-                        x2.PreThink();
-                        x2.DoFrame();
-                        x2.PostThink();
-                    }
-                    Assert.Equal(RabbitRideArmorState.Standing, x2.Phase);
+                    BoardRabbit(x2);
                     Assert.Equal(0, x2.Control.Image);
                     Assert.Same(player, x2.Rider);
                     Verify("Rabbit", 125, 132);
@@ -103,6 +97,8 @@ public sealed class RideArmorPilotRenderTests
                         Assert.Null(x3.PilotImage);
                     }
                 }
+
+                VerifyActions(engine, armor, origin, atlas, background, Read, Pair);
 
                 var normal = engine.GetPaletteByName("x1NormalPalette");
                 var shared = new XSharp.Graphics.Color[normal.Count];
@@ -137,6 +133,7 @@ public sealed class RideArmorPilotRenderTests
                     Assert.False(player.Visible);
                     Assert.Equal(0, armor.CurrentAnimation.CurrentFrame);
                     var anchor = engine.WorldVectorToScreen(armor.PixelOrigin, false);
+                    var idle = rabbit ? new PilotCrop(355, 22, -9, -37) : new PilotCrop(355, 22, -12, -35);
                     var bare = new Dictionary<Direction, int[]>();
                     foreach (var facing in new[] { Direction.LEFT, Direction.RIGHT })
                     {
@@ -148,7 +145,7 @@ public sealed class RideArmorPilotRenderTests
                         {
                             engine.EquipArmor(equipment);
                             var expected = Composite(atlas, chassis, background, (int)anchor.X, (int)anchor.Y,
-                                rabbit, facing, equipment, visible);
+                                idle, facing, equipment, visible);
                             var actual = Read(Pair);
                             Check(expected, actual, $"{model} {facing} {equipment}");
                             // X2 OBJ1 color 1 is absent from the shared palette.
@@ -213,11 +210,13 @@ public sealed class RideArmorPilotRenderTests
         yield return (new ArmorLoadout { Helmet = native, Arms = native }, helmetPixels, rabbit ? 5 : 0);
     }
 
-    // Independently sample image 0 of the supplied right-facing atlas.
-    // $0D:A5AD and $0D:A3C7 put its head at (-3,-34) and (0,-36)
-    // respectively when facing right. The helmet may use one extra top row.
+    // $0D:A5AD (X3) and $0D:A3C7 (X2) place the pilot head. Record the
+    // source X and width in the right-facing atlas, then the top-left pixel
+    // relative to the vehicle origin. Include the extra row for tall helmets.
+    private readonly record struct PilotCrop(int Left, int Width, int OffsetX, int OffsetY);
+
     private static int[] Composite(Bitmap atlas, int[] chassis, int[] background, int anchorX, int anchorY,
-        bool rabbit, Direction facing, ArmorLoadout equipment, int expectedVisible)
+        PilotCrop crop, Direction facing, ArmorLoadout equipment, int expectedVisible)
     {
         static int Column(ArmorPartEquipment? part) => part?.Game switch
         {
@@ -229,29 +228,30 @@ public sealed class RideArmorPilotRenderTests
         int[] expected = (int[])chassis.Clone();
         int visible = 0;
         for (int y = 0; y < 19; y++)
-        for (int x = 0; x < 22; x++)
+        for (int x = 0; x < crop.Width; x++)
         {
-            int dx = x - 9 - (rabbit ? 0 : 3);
+            int dx = x + crop.OffsetX;
             int px = anchorX + (facing == Direction.RIGHT ? dx : -dx - 1);
-            int py = anchorY + y - (rabbit ? 37 : 35);
+            int py = anchorY + y + crop.OffsetY;
             int pixel = py * 256 + px;
             if (chassis[pixel] != background[pixel]) continue;
-            var color = atlas.GetPixel(355 + x + Column(equipment.Helmet), (equipment.Helmet == null ? 305 : 674) + y);
+            var color = atlas.GetPixel(crop.Left + x + Column(equipment.Helmet), (equipment.Helmet == null ? 305 : 674) + y);
             if (equipment.Arms != null)
             {
-                var arm = atlas.GetPixel(355 + x + Column(equipment.Arms), 1043 + y);
+                var arm = atlas.GetPixel(crop.Left + x + Column(equipment.Arms), 1043 + y);
                 if (arm.A != 0) color = arm;
             }
             if (equipment.Body != null)
             {
-                var chest = atlas.GetPixel(355 + x + Column(equipment.Body), 1781 + y);
+                var chest = atlas.GetPixel(crop.Left + x + Column(equipment.Body), 1781 + y);
                 if (chest.A != 0) color = chest;
             }
             if (color.A == 0) continue;
             expected[pixel] = color.ToArgb() & 0xFFFFFF;
             visible++;
         }
-        Assert.Equal(expectedVisible, visible);
+        if (visible != expectedVisible)
+            Assert.Fail($"{crop} {facing} expected {expectedVisible} visible pixels, got {visible}.");
         return expected;
     }
 
