@@ -166,6 +166,7 @@ public abstract partial class BaseEngine
 
     internal void BuildPlayerArmorGraphics(SpriteSheet source, SpriteSheet armor)
     {
+        var x2Colors = armor.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8 ? PrepareX2AtlasColors() : null;
         var explosion = source.GetFrameSequence("DyingExplosion");
         var excluded = explosion == null ? new HashSet<SpriteSheet.Frame>() :
             new(Enumerable.Range(0, explosion.Count).Select(i => explosion[i]));
@@ -182,19 +183,23 @@ public abstract partial class BaseEngine
                 foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
                     if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box, cell))
                     {
-                        var image = armor.AddFrame(box, frame.Hitbox);
+                        var image = game == OriginalGame.X2 && x2Colors != null
+                            ? AddX2AtlasFrame(armor, armor.CurrentTexture, box, frame.Hitbox, x2Colors)
+                            : armor.AddFrame(box, frame.Hitbox);
                         image.SourceBox = box;
                         layers.Add((part, game), image);
                     }
-            if (layers.Count != 0)
-                playerArmorFrames[frame] = layers;
+            if (layers.Count == 0)
+                continue;
+            playerArmorFrames[frame] = layers;
+            if (x2Colors != null && source.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8)
+                layers[(ArmorParts.None, OriginalGame.X2)] = AddX2AtlasFrame(armor, source.CurrentTexture, frame.SourceBox, frame.Hitbox, x2Colors);
         }
     }
 
     internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, int frameIndex)
     {
-        var equipment = PlayerArmorEquipment;
-        if (equipment.Parts == ArmorParts.None)
+        if (PlayerArmorEquipment.Parts == ArmorParts.None && PlayerProfile.SourceGame != OriginalGame.X2)
             return false;
         var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
         if (frameIndex < 0 || frameIndex >= sequence.Count)
@@ -205,9 +210,15 @@ public abstract partial class BaseEngine
     internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame,
         Direction? presentationDirection = null)
     {
-        if (!TryGetPlayerArmorLayers(frame, PlayerArmorEquipment, out var layers))
+        var equipment = PlayerArmorEquipment;
+        bool layered = TryGetPlayerArmorLayers(frame, equipment, out var layers);
+        var baseFrame = layers.Base;
+        if (equipment.Helmet == null && PlayerProfile.SourceGame == OriginalGame.X2 &&
+            playerArmorFrames.TryGetValue(frame, out var atlas) && atlas.TryGetValue((ArmorParts.None, OriginalGame.X2), out var blue))
+            baseFrame = blue;
+        else if (!layered)
             return false;
-        animation.Render(target, layers.Base, presentationDirection: presentationDirection);
+        animation.Render(target, baseFrame, presentationDirection: presentationDirection);
         if (layers.Arms != null)
             animation.Render(target, layers.Arms, presentationDirection: presentationDirection);
         if (layers.Legs != null)

@@ -43,8 +43,15 @@ public abstract partial class BaseEngine
         }
     }
 
-    internal Palette? X2RideArmorPilotPalette(PlayerEntity player) =>
-        x2PilotPalette?.Apply(WorldSpritePalette(player));
+    internal Palette? RideArmorPilotColors(PlayerEntity player, OriginalGame? game)
+    {
+        var palette = WorldSpritePalette(player);
+        // Unlike the regular X2 layers, the cockpit keeps both shared
+        // whites and reserves a separate brown swatch in the private row.
+        if (palette?.Name == X2BusterPalette)
+            palette = GetPaletteByName(PlayerProfile.NormalPaletteName);
+        return game == OriginalGame.X2 ? x2PilotPalette?.Apply(palette) ?? palette : palette;
+    }
 
     private void DisposeRideArmorPilotGraphics()
     {

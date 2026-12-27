@@ -27,7 +27,7 @@ public partial class Player
         void Draw(SpriteSheet.Frame? frame, ArmorPartEquipment? part)
         {
             if (frame == null) return;
-            var palette = part?.Game == OriginalGame.X2 ? Engine.X2RideArmorPilotPalette(this) : null;
+            var palette = Engine.RideArmorPilotColors(this, part?.Game);
             animation.Render(target, frame, pivot, direction, palette);
         }
     }

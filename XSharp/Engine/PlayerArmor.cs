@@ -86,12 +86,24 @@ public abstract partial class BaseEngine
           Body: { Game: OriginalGame.X3, Enhanced: true }, Legs: { Game: OriginalGame.X3, Enhanced: true } } &&
         SelectedSpecialWeapon?.Id is null or HyperChargeWeaponId;
 
-    //04:B70A..B719 overrides ordinary/Hyper Charge palettes with resource01B8.
-    internal string NormalPlayerPalette => SelectedSpecialWeapon?.PlayerPaletteName is { } weaponPalette ? weaponPalette : UsesX3HyperChipPalette &&
-        GetPaletteByName(X3CapsulePalettes.PlayerKey(0x1B8)) != null ? X3CapsulePalettes.PlayerKey(0x1B8) :
-        PlayerArmorParts.HasFlag(ArmorParts.Body)
-        ? PlayerArmor.BodyPaletteName ?? PlayerProfile.NormalPaletteName
-        : PlayerProfile.NormalPaletteName;
+    internal string NormalPlayerPalette
+    {
+        get
+        {
+            if (SelectedSpecialWeapon?.PlayerPaletteName is { } weaponPalette)
+                return weaponPalette;
+            // $04:B70A..B719 overrides ordinary and Hyper Charge palettes.
+            if (UsesX3HyperChipPalette && GetPaletteByName(X3CapsulePalettes.PlayerKey(0x1B8)) != null)
+                return X3CapsulePalettes.PlayerKey(0x1B8);
+            if (PlayerArmorParts.HasFlag(ArmorParts.Body) && PlayerArmor.BodyPaletteName is { } body)
+                return body;
+            if (PlayerProfile is { SourceGame: OriginalGame.X2, UsesLegacyVisualProjection: true } &&
+                PlayerProfile.NormalPaletteName == Players.PlayerProfile.X2.NormalPaletteName &&
+                precachedPalettesByName?.ContainsKey(X2BusterPalette) == true)
+                return X2BusterPalette;
+            return PlayerProfile.NormalPaletteName;
+        }
+    }
 
     public bool TryGrantArmor(ArmorParts part)
     {

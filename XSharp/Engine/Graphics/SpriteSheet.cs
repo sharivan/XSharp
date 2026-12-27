@@ -291,9 +291,11 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
     public abstract Frame AddFrame(Box boudingBox, Box hitbox);
 
     // Retain ownership of an already indexed texture just like a precached crop.
-    internal Frame AddPreparedFrame(ITexture texture, Box box)
+    internal Frame AddPreparedFrame(ITexture texture, Box box) => AddPreparedFrame(texture, box, Consts.HITBOX);
+
+    internal Frame AddPreparedFrame(ITexture texture, Box box, Box hitbox)
     {
-        var frame = CreateFrame(frames.Count, box - box.Origin, Consts.HITBOX, texture, true);
+        var frame = CreateFrame(frames.Count, box - box.Origin, hitbox, texture, true);
         frame.SourceBox = box;
         frames.Add(frame);
         return frame;

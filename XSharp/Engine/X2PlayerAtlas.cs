@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using PlayerEntity = XSharp.Engine.Entities.Player;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private const string X2BusterPalette = "X2 Buster Player";
+
+    // X2 $100 at $05:B100 uses $048E in slot 1. Every normal weapon
+    // choice retains that shade. Both whites in the shared RGB artwork
+    // stand for index 13 in this family. Native X2 pose and dash sheets
+    // already carry their own indices and must not pass through here.
+    private static readonly Color X2ArmorShade = new(112, 32, 8, 255);
+
+    private Dictionary<int, byte> PrepareX2AtlasColors()
+    {
+        var row = (Color[])PlayerEntity.PALETTE.Clone();
+        row[1] = X2ArmorShade;
+        PrecachePalette(X2BusterPalette, row, raiseExceptionIfNameAlreadyExists: false);
+        var colors = new Dictionary<int, byte>();
+        for (int i = 0; i < row.Length; ++i)
+            colors.TryAdd(row[i].ToBgra(), (byte)i);
+        colors[PlayerEntity.PALETTE[1].ToBgra()] = 13;
+        return colors;
+    }
+
+    private SpriteSheet.Frame AddX2AtlasFrame(SpriteSheet sheet, ITexture source, Box crop, Box hitbox,
+        Dictionary<int, byte> colors)
+    {
+        int left = crop.Left.Floor(), top = crop.Top.Floor();
+        int width = crop.Width.Floor(), height = crop.Height.Floor();
+        if (left < 0 || top < 0 || left + width > source.Width || top + height > source.Height)
+            throw new System.IO.InvalidDataException("X2 player crop exceeds the source atlas.");
+        var texture = CreateEmptyTexture(width, height, Format.L8);
+        try
+        {
+            var input = source.LockRectangle();
+            try
+            {
+                var output = texture.LockRectangle();
+                try
+                {
+                    for (int y = 0; y < height; ++y)
+                    {
+                        var row = input.DataPointer + (top + y) * input.Pitch + left * 4;
+                        for (int x = 0; x < width; ++x)
+                            Marshal.WriteByte(output.DataPointer, y * output.Pitch + x,
+                                colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * x)));
+                    }
+                }
+                finally { texture.UnlockRectangle(); }
+            }
+            finally { source.UnlockRectangle(); }
+            return sheet.AddPreparedFrame(texture, crop, hitbox);
+        }
+        catch
+        {
+            texture.Dispose();
+            throw;
+        }
+    }
+}
