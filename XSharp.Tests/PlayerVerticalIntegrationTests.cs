@@ -94,6 +94,18 @@ public sealed class PlayerVerticalIntegrationTests
     }
 
     [Theory]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    public void DetachedRecoilUsesTheCapturedGravityWithoutAPresentationHost(string profile)
+    {
+        var player = new Probe();
+        player.CapturePhysics(PlayerPhysicsProfile.FromName(profile));
+        Set(player, "state", PlayerState.TAKING_DAMAGE);
+        player.Velocity = (0, FixedSingle.FromSubpixels(-128));
+        Assert.Equal(FixedSingle.FromSubpixels(-64), player.Integrate().Y);
+    }
+
+    [Theory]
     [InlineData(PlayerState.FALL, false, 109)]
     [InlineData(PlayerState.GOING_UP, false, 109)]
     [InlineData(PlayerState.JUMP, true, 64)]

@@ -4,7 +4,7 @@ public partial class Player
 {
     // X3 $04:8664 selects $7A. With the body upgrade $866D halves
     // the impulse and chooses the separate $83 script instead.
-    private bool UsesX23RecoilClock => Engine.UpdatePlayerPhysicsBeforeActors &&
+    private bool UsesX23RecoilClock => Engine is { UpdatePlayerPhysicsBeforeActors: true, PlayerProfile: not null } &&
         !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         (UsesX3GroundPresentation && !X3VictoryActive ||
          Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X2 &&
