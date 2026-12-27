@@ -36,8 +36,21 @@ public partial class Player
          TopLadderDescending && topLadderDescentPhase == TopLadderDescentPhase.INITIALIZE)
             ? x2GroundRequest : null;
 
+    private X1AirPose X2InitialWalkCell() => Shooting
+        ? new X1AirPose(13, X1FiringWalkDurations[0], "ShootWalking", 0)
+        : new X1AirPose(3, X1WalkingDurations[0], "Walking", 0);
+
     private void CaptureX2WalkResumeShot()
     {
+        // An accepted shot in the outgoing landing action precedes
+        // $97C9. Movement already selected idle on a blocked walk.
+        if (x2ControllerGroundPose is 14 or 16 && X2WalkingIdleRequest &&
+            x2GroundRequest is { Sequence: "Walking" } && UsesX2BaseCharge)
+        {
+            PublishX2WalkRequest(X2InitialWalkCell());
+            return;
+        }
+
         // $08:96E9 calls $B79A on the outgoing idle action. A successful
         // launch installs $2F:A540 with all five ticks before $9717 returns.
         // UpdateWeaponInput runs after managed movement selected WALK.
@@ -69,7 +82,7 @@ public partial class Player
             x2PreWalkRestartOffset = 0;
             // $08:970E falls through to $9747. Advance the outgoing
             // shot once. $A543 loops its two-tick cell on expiration.
-            if (UsesX2PreWalkBuster && ReadX2GroundGunPose() == 0 && X2StandingBusterPresentation is { } idleShot)
+            if (UsesX2PreWalkBuster && ReadX2GroundGunPose() == 0 && X2IdleShotBeforeAdvance is { } idleShot)
             {
                 x2GroundRequest = idleShot.Ticks == 1
                     ? new X1AirPose(50, 2, "Shooting", 4)
@@ -90,6 +103,19 @@ public partial class Player
             !PressedShot && X2PreWalkTicks is byte ticks)
         {
             x2GroundRequest = new X1AirPose(81, ticks, "PreWalking", CurrentAnimation.CurrentFrame);
+            return;
+        }
+
+        // $08:99C5 dispatches WALK on the same landing visit. Its row
+        // binds at $97C9, then $97F7 requests idle before the first tick.
+        // TryMoveLeft/Right go directly from LAND to STAND on that path.
+        if (next == PlayerState.STAND && Landing && landingFramesRemaining > 0 &&
+            UsesX2LandingPresentation && Physics.UseOriginalWalkingStopTiming && UsesX2BaseCharge &&
+            !IsCaptured && !EncounterHeld && !ScriptedWalking && !PressedJump &&
+            (PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ||
+             PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0))
+        {
+            x2GroundRequest = X2InitialWalkCell();
             return;
         }
 
@@ -120,7 +146,7 @@ public partial class Player
 
         // $08:96F8 -> $B9C8 and $972D -> $BAD2 both leave the outgoing
         // idle row untouched. Read its exact frame before SetState swaps it.
-        if (X2StandingBusterPresentation is { } shot)
+        if (X2IdleShotBeforeAdvance is { } shot)
         {
             x2GroundRequest = new X1AirPose(shot.Image, shot.Ticks, shot.Sequence, CurrentAnimation.CurrentFrame);
             return;

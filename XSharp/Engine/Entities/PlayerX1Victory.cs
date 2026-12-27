@@ -62,12 +62,13 @@ public partial class Player
     internal void BeginBossDefeatHold(bool nativeExit)
     {
         CancelBusterCharge();
-        EndFiringPose();
         ResetExternalVelocity();
         bool supported = HasFloorContact;
         // The native wait retains the landing impulse for the exit controller.
         // Never feed that impulse back into regular motion during the freeze.
         defeatControllerSpeed = nativeExit && supported ? Velocity : null;
+        if (!X1DefeatLanding)
+            EndFiringPose();
         // The physical stop is immediate. The first restricted boss
         // visit must still see the action that completed this update.
         if (nativeExit && UsesX1ActionHolds && Health > 0)
@@ -119,7 +120,7 @@ public partial class Player
     {
         StartTeleporting(false);
         victoryPhase = X1VictoryPhase.Depart;
-        victoryTimer = 8;
+        victoryTimer = X1DepartureVisits;
     }
 
     // USA Rev 1 $81:8BB1. This controller continues while $0B9C and the
@@ -154,12 +155,21 @@ public partial class Player
                 Velocity = (right ? Physics.WalkingSpeed : -Physics.WalkingSpeed, ControllerVelocity.Y);
                 defeatControllerSpeed = null;
                 SetState(PlayerState.WALK, 0);
+                if (UsesX1ExitScript)
+                {
+                    // $81:8C12 selects $2B without consuming a tick.
+                    initializeWalkingAfterTransition = false;
+                    x1WalkGunFrame = 0;
+                    x1WalkGunRemaining = X1WalkingDurations[0];
+                }
                 victoryPhase = X1VictoryPhase.Walk;
                 break;
             case X1VictoryPhase.Walk:
                 if (System.Math.Abs(Origin.X.Floor() - center) >= 2)
                 {
                     PlaceWithoutCollision(Origin + Velocity.XVector);
+                    if (UsesX1ExitScript)
+                        AdvanceOriginalGunClock(); // $81:8C82 moves before ticking the row.
                     break;
                 }
                 SetStandState(0, false);

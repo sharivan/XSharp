@@ -41,12 +41,15 @@ public partial class Player
     private bool X1DoorStandHeld => doorFloorReached && UsesX1ActionHolds &&
         (CrossingBossDoor && doorLanding || HoldDoorLanding || resumeDoorIdle);
 
+    // A frozen block and the grounded boss exit both use $1E.
+    private bool X1ForcedWait => UsesX1ActionHolds && InputLocked && ForcedState == PlayerState.STAND;
+
     public X1StandPose? X1StandPresentation
     {
         get
         {
             if (Physics is not StrictMegaManXPhysicsProfile || !Standing || IsCaptured || X1VictoryActive || ScriptedWalking ||
-                x1StandScript == StandScript.None || x1StandHeld != (EncounterHeld || X1DoorStandHeld) || x1RequestImage.HasValue)
+                x1StandScript == StandScript.None || x1StandHeld != (EncounterHeld || X1DoorStandHeld || X1ForcedWait) || x1RequestImage.HasValue)
                 return null;
 
             byte image = StandCells(x1StandScript)[2 * x1StandEntry + 1];
@@ -135,7 +138,7 @@ public partial class Player
         if (Physics is not StrictMegaManXPhysicsProfile || Engine.Paused)
             return;
         bool door = X1DoorStandHeld;
-        bool held = EncounterHeld || door;
+        bool held = EncounterHeld || door || X1ForcedWait;
         bool closing = door && CrossingBossDoor;
         // The owner can replace locomotion with its own presentation, as
         // during Vile's post-capture conversation. Do not run two scripts.

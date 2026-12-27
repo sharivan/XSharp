@@ -20,7 +20,8 @@ public partial class Player
     private void BeginX2StandingPresentation()
     {
         bool resume = x2StandCellHeld;
-        bool enteringIdle = X2LandingIdleRequest || X2WalkingIdleRequest;
+        bool slideEntry = X2SlideIdleRequest;
+        bool enteringIdle = X2LandingIdleRequest || X2WalkingIdleRequest || slideEntry;
         x2StandCellHeld = false;
         x2GroundRequest = null;
         if (!Standing)
@@ -37,7 +38,9 @@ public partial class Player
         bool dashStopEntry = Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } &&
             Engine.PlayerProfile.UsesLegacyVisualProjection && horizontalDashRequestPose == 46 &&
             !IsCaptured && !EncounterHeld && !ScriptedWalking && !Shooting && CurrentAnimationName == "Stand";
-        if (dashStopEntry)
+        // $08:9C29 also leaves the outgoing slide visible for this
+        // dispatch. Start idle on the following visit at $96C6.
+        if (dashStopEntry || slideEntry && CurrentAnimationName == "Stand")
             CurrentAnimation.StartFromBegin();
         else if (teleportEntry || enteringIdle && X2StandingBuster)
             HoldX2StandingCell();
@@ -67,6 +70,14 @@ public partial class Player
         ? new X1StandPose(49, (byte)(5 - System.Math.Min(CurrentAnimation.CurrentFrame, shotFrameCounter)),
             "Shooting", 0, 0xA540)
         : null;
+
+    // BeginX2StandingPresentation holds frame zero on a fresh idle
+    // bind. A request at $08:96F8 precedes the first $9747 advance,
+    // so the controller still reads all five ticks of $2F:A540.
+    private X1StandPose? X2IdleShotBeforeAdvance =>
+        x2StandCellHeld && X2StandingBuster && UsesX2BaseCharge && !x1RequestImage.HasValue
+            ? new X1StandPose(49, 5, "Shooting", 0, 0xA540)
+            : X2StandingBusterPresentation;
 
     internal X1StandPose? X2StandingBusterPresentation
     {
