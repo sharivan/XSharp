@@ -94,6 +94,12 @@ public abstract partial class BaseEngine
                     break;
                 case BusterSemiCharged shot:
                     int shotParts = shot.Hitting || shot.Exploding ? 6 : 8;
+                    if (shot.Hitting && shot.InitialX1GunPose.HasValue && shot.X1ImpactTicks > 0)
+                    {
+                        var impact = X1StageGraphicsWork.SemiChargeImpactPose(shot.X1ImpactTicks);
+                        shotParts = impact.Parts;
+                        tiles += impact.Tiles;
+                    }
                     main.Shot(shotParts, x, shot.Visible);
                     work.Shot(shotParts, x);
                     break;

@@ -32,6 +32,16 @@ public struct X1StageGraphicsWork
             shots.Shot(parts, x);
     }
 
+    // $AF:AB60, assembly $0E. Image zero loads 16 tiles on entry,
+    // including the two consecutive entries at $AB66 and $AB69.
+    // Image one uses six pieces without another upload.
+    public static (int Parts, int Tiles) SemiChargeImpactPose(int remaining) => remaining switch
+    {
+        10 or 4 or 2 => (4, 16),
+        9 or 3 or 1 => (4, 0),
+        _ => (6, 0)
+    };
+
     // $AF:A4BB and $AF:A4C9. Entry consumes one tick of the first
     // two-tick cell. A repeated image still requests DMA on reload.
     public static (int Parts, int Tiles) GroundDashPose(int age, bool postDash)
