@@ -68,8 +68,10 @@ public sealed partial class RabbitRideArmor : IPlayerUpdateObserver
             Rider.DismountVehicle(velocity, speed);
     }
 
-    // $08:CE41 adds the full horizontal radius for the last floor sample.
+    // $08:CE12/CE2F/CE46 stop at the first contact. The active shape
+    // supplies the horizontal radius, including its positive endpoint.
     protected override bool UseInclusiveWorldFloorProbes => true;
+    protected override bool UseThreePointWorldFloorProbes => true;
 
     public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN ||
         base.Landed && (Phase != RabbitRideArmorState.Falling || WasLanded ||

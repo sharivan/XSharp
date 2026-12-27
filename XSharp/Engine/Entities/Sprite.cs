@@ -524,6 +524,9 @@ public abstract partial class Sprite : Entity, IRenderable
     /// <summary>Opt into an inclusive rightmost world-floor pixel; body and solid-sprite probes retain their dimensions.</summary>
     protected internal virtual bool UseInclusiveWorldFloorProbes => false;
 
+    /// <summary>On an inclusive world floor, sample the center and two feet. Only the center accepts slopes.</summary>
+    protected internal virtual bool UseThreePointWorldFloorProbes => false;
+
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
     protected bool WasLanded { get; set; } = false;
 
