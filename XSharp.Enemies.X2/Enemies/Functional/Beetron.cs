@@ -31,7 +31,8 @@ public sealed partial class Beetron : ContentEnemy
         get;
     } = new(typeof(Beetron),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal,
-            Health: 12, Damage: 3, Speed: 1.25, Range: 192, Period: 90, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
+            Health: 12, Damage: 3, Speed: 1.25, Range: 192, Period: 90, Active: 40, JumpSpeed: 4, ShotSpeed: 3),
+        nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
@@ -103,6 +104,7 @@ public sealed partial class Beetron : ContentEnemy
                 if (deckContact != Direction.NONE)
                 {
                     // $07:D21E. The first contact cancels vertical motion.
+                    jetDirection = 0xFF;
                     flightPhase = FlightPhase.Lift;
                     Velocity = Vector.NULL_VECTOR;
                 }
@@ -114,8 +116,15 @@ public sealed partial class Beetron : ContentEnemy
                 AdvanceLift();
                 break;
             case FlightPhase.Windup:
+                if (phaseUpdatesRemaining == WindupUpdates)
+                {
+                    // $07:D32F selects the two independent spin-up scripts.
+                    firstCompanion?.Target?.Request(0x09);
+                    secondCompanion?.Target?.Request(0x0F);
+                }
                 if (--phaseUpdatesRemaining == 0)
                 {
+                    secondCompanion?.Target?.Request(0x0E);
                     flightPhase = FlightPhase.Charge;
                     phaseUpdatesRemaining = ChargeUpdates;
                 }
@@ -143,6 +152,10 @@ public sealed partial class Beetron : ContentEnemy
                     Velocity = (Velocity.X + ChargeAcceleration, 0);
                 else
                 {
+                    // $07:D440..D476 rotates the jet down as the drill stops.
+                    secondCompanion?.Target?.Request(0x10);
+                    firstCompanion?.Target?.Request(0x0B);
+                    jetDirection = 0xFF;
                     flightPhase = FlightPhase.Align;
                     Velocity = Vector.NULL_VECTOR;
                 }
@@ -199,6 +212,7 @@ public sealed partial class Beetron : ContentEnemy
 
         if (offset.X < 0 || offset.Y.Abs >= 8)
         {
+            SelectJet(offset.Y < 0);
             FixedSingle acceleration = offset.Y < 0 ? -AlignmentAcceleration : AlignmentAcceleration;
             Velocity = (0, Velocity.Y + acceleration);
             return;

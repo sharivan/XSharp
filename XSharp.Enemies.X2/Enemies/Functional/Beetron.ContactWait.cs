@@ -66,6 +66,7 @@ public sealed partial class Beetron
 
         // $07:D17F. Position the body and start tracking on the next visit.
         WaitingForContact = false;
+        jetDirection = 1; // $07:D196 seeds the prior selector before the first comparison.
         Origin = (Origin.X, Engine.Camera.EventScroll.Y.Floor() - 32 + (Origin.Y - Origin.Y.Floor()));
         Velocity = Vector.NULL_VECTOR;
         Visible = Animating = CheckTouchingEntities = true;
@@ -97,7 +98,7 @@ public sealed partial class Beetron
 }
 
 /// <summary>Type-1 partner of Beetron with an independent small-slot clock.</summary>
-public sealed partial class X2BeetronCompanion : Entity
+public sealed partial class X2BeetronCompanion : Sprite
 {
     private EntityReference<Beetron>? owner;
     private bool alternating;

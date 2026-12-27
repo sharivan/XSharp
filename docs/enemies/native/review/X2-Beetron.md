@@ -33,3 +33,35 @@ map changes, partner pressure, platform edges and displacement, and the
 missed-charge route. The existing review and import tests remain active.
 The complete visual sequence, fragments and rendered frame timing still
 need a Windows comparison.
+
+## Stage 04 drill and jets
+
+The two type 1 slots were updating the waiting clocks without submitting
+any sprites. Both now use the existing group $32 assemblies, palette and
+pivots. The drill uses poses 12 through 19. The jet uses poses 20 through
+29. Both inherit horizontal mirroring from the right-facing placement.
+No second collision response or new actor slot accompanies either effect.
+
+* $07:D17F..D1AC releases both draw gates. $07:D5E0 copies only the
+  integer coordinates, preserving each small slot's fractions.
+* $03:EB98..EBAF consumes a pending selector instead of advancing it on
+  that visit. Hidden clocks keep advancing. $00:D859 culls only the draw.
+  The [animation graph](../../../parity/native-animation-graph/x2.json)
+  records $2F:E762, including the nonzero loops in $09, $0B, $0F and $10.
+* $07:D25F and $07:D2A3 switch the vertical jet only on a direction
+  change. $07:D32F starts the drill and rotates the exhaust. $07:D359
+  selects horizontal thrust and $07:D440 requests recovery.
+* $07:D532 releases the jet. Once gravity starts, $07:D5B3 shows the
+  drill on odd logic counter values until the remaining link retires.
+
+`X2BeetronThrusterTests` covers imported clocks, the hidden entry,
+vertical requests, rotating and horizontal exhaust, drill spin-up,
+independent fractions, removal and the falling blink. The body still
+uses the existing flight phases. Comparing its windup, recoil and the
+rendered overlap of all three assemblies with the same Windows run
+remains open.
+
+The actor trace now retains `cell` and `remaining` during tracking.
+`test_movie_scene_beetron_x2.py` checks active clocks, poses and draw
+requests independently and keeps the historical logical-only records
+at their previous partial coverage.

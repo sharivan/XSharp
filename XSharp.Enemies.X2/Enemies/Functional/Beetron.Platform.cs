@@ -59,6 +59,7 @@ public sealed partial class Beetron : IPlayerSolidContactSource
     private void AdvanceLift()
     {
         bool above = Origin.Y.Floor() < spawnPoint.Y.Floor() - 320;
+        SelectJet(flightPhase == FlightPhase.Lift || !above);
         if (flightPhase == FlightPhase.Lift && above)
         {
             flightPhase = FlightPhase.Adjust;

@@ -306,6 +306,12 @@ def measurements(pool, actor, slot):
         if slot[1] == 1 and slot[2] == 12 and slot[3] == 0:
             fields.update(idleCell=(slot[23] & 127, control.get('cell')),
                           idleRemaining=(slot[19], control.get('remaining')))
+        elif slot[1] == 1 and slot[2] == 12 and slot[3] == 1 and type(actor.get('visible')) is bool:
+            # $03:EB98 replaces or advances the script before submitting it.
+            # Earlier logical-only traces carry no active pose or draw state.
+            fields.update(activeCell=(slot[23] & 127, control.get('cell')),
+                          activeRemaining=(slot[19], control.get('remaining')),
+                          drawRequested=(bool(slot[14] & 128), actor['visible']))
         return fields
     if kind == VOLCANO_TRANSFER:
         # $01:ACB9. Pending duplicates retain the previous owner's timer.

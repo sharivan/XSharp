@@ -49,3 +49,37 @@ class WaitingBeetronComparisonTests(unittest.TestCase):
         result = self.compare()['effect']['metrics']
         self.assertEqual(result['tracking']['different'], 1)
         self.assertEqual(result['idleCell']['equal'], 1)
+
+    def test_active_cells_counts_and_draw_requests_vary_independently(self):
+        for address, cell, remaining, drawn in ((0x1A18, 17, 2, True), (0x1A38, 26, 1, False)):
+            row = memoryview(self.ram)[address:address+32]
+            row[3] = 1
+            row[14] = 0x81 if drawn else 0
+            row[19] = remaining
+            row[23] = cell | 128
+            actor = self.actors[str(address)]
+            actor['visible'] = drawn
+            actor['nativeActor']['controller'].update(tracking=True, cell=cell, remaining=remaining)
+        pool = self.compare()['effect']
+        self.assertEqual(pool['matchedHidden'], 1)
+        for name in ('tracking', 'activeCell', 'activeRemaining', 'drawRequested'):
+            self.assertEqual(pool['metrics'][name]['equal'], 2)
+        self.ram[0x1A18+23] ^= 1
+        self.ram[0x1A38+19] += 1
+        self.ram[0x1A38+14] = 0x81
+        fields = self.compare()['effect']['metrics']
+        self.assertEqual(fields['tracking']['equal'], 2)
+        for name in ('activeCell', 'activeRemaining', 'drawRequested'):
+            self.assertEqual(fields[name]['different'], 1)
+            self.assertEqual(fields[name]['equal'], 1)
+
+    def test_logical_only_active_links_retain_the_original_partial_comparison(self):
+        for address in (0x1A18, 0x1A38):
+            self.ram[address + 3] = 1
+            self.actors[str(address)]['nativeActor']['controller'].update(tracking=True, cell=None, remaining=None)
+        pool = self.compare()['effect']
+        self.assertEqual(pool['matchedLogical'], 2)
+        self.assertEqual(pool['metrics']['tracking']['equal'], 2)
+        self.assertNotIn('idleCell', pool['metrics'])
+        self.assertNotIn('activeCell', pool['metrics'])
+        self.assertNotIn('drawRequested', pool['metrics'])

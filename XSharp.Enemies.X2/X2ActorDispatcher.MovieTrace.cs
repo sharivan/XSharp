@@ -78,11 +78,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 dispatch = 0x2A;
                 break;
             case X2BeetronCompanion partner:
-                controller = new
-                {
-                    partner.Tracking, cell = partner.Tracking ? (int?)null : partner.IdleCell,
-                    remaining = partner.Tracking ? (int?)null : partner.Remaining
-                };
+                controller = new { partner.Tracking, partner.Cell, remaining = partner.ClockRemaining };
                 break;
             case X2VolcanoTransfer transfer when ownedSlots != null:
                 pool = "enemy";
