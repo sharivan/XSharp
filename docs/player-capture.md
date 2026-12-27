@@ -33,6 +33,14 @@ visibility when released. Pause input remains available. The API keeps existing
 `InputLocked` policy under its original owner instead of using it to suppress
 both weapons and movement.
 
+Visible owners may implement `ICaptureActionPolicy` to keep player actions
+available while controlling the position. Sky Claw and Thunder Slimer's
+ground trap read facing and fresh escape input. Turning, walking, jumping
+and dashing can change the held pose without moving the anchor.
+`CaptureBlocksWeaponInput` keeps independent world weapons unavailable
+to hidden captives and owners that have not enabled these actions.
+Gulpfer retains its existing internal weapon reception path.
+
 `ReleaseCapture` restores the saved flags and state at the current position.
 Its optional velocity replaces the saved velocity. Owner removal, debug no-clip,
 death and respawn also clean up ownership, preventing an invisible or immobile

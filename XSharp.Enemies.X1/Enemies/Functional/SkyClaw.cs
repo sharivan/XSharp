@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 USA87:C387. Native patrol/dive, owned capture and independent blast/fragments.</summary>
-public sealed class SkyClaw : ContentEnemy, IX1SkyClawServices
+public sealed class SkyClaw : ContentEnemy, IX1SkyClawServices, ICaptureActionPolicy
 {
     public static EnemyDefinition Data { get; } = new(typeof(SkyClaw), new(EnemyMotion.Dive, Health:2, Damage:2), nativeAnimation:true)
     { PlacementParameters=(source,origin)=>new { Origin=origin, EmergesFromBelow=(source&128)!=0,
@@ -107,13 +107,18 @@ public sealed class SkyClaw : ContentEnemy, IX1SkyClawServices
     bool IX1SkyClawServices.PlayerFacesRight=>Engine.Player?.Direction==Direction.RIGHT;
     bool IX1SkyClawServices.NewPlayerInput=>Engine.Player is {} p && (p.Keys&~p.LastKeys)!=Keys.NONE;
     bool IX1SkyClawServices.PlayerSideBlocked=>Engine.Player?.WorldCollider is {} c && (c.BlockedLeft || c.BlockedRight);
-    bool IX1SkyClawServices.CapturePlayer()=>Engine.Player?.TryCapture(this)==true;
+    bool ICaptureActionPolicy.AllowsPlayerActions => true;
+    bool IX1SkyClawServices.CapturePlayer()
+    {
+        if (Engine.Player is not { } player || !player.TryCapture(this)) return false;
+        // Keep the initial grab pose. Subsequent visits only place X.
+        player.State = PlayerState.TAKING_DAMAGE;
+        return true;
+    }
     void IX1SkyClawServices.PlaceCapturedPlayer(Vector origin,int frame)
     {
         if(Engine.Player is not {} p || p.CaptureOwner!=this)return;
-        p.State=PlayerState.TAKING_DAMAGE;
-        p.SetCapturedPose(this,origin,false,false);
-        p.CurrentAnimation?.Start(frame); p.Animating=false;
+        p.SetCapturedPose(this, origin, hidden: false, allowWeapons: true);
     }
     void IX1SkyClawServices.ReleasePlayer()
     {

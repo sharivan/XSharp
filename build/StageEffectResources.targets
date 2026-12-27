@@ -190,6 +190,17 @@
                 decompress(offset(pointer(entry + 2)), map);
                 data.Write(map, 0, map.Length);
             }
+            else if (Game == "ThunderSlimerPalette")
+            {
+                // $011C writes two object rows. Keep the existing package
+                // intact and validate the second transfer independently.
+                int program = 0x860000 | word(0x868133 + word(0x86B327 + 3));
+                int row = program + 4;
+                if (rom[offset(program)] != 16 || rom[offset(program + 3)] != 0x80 ||
+                    rom[offset(row)] != 16 || rom[offset(row + 3)] != 0x90 || rom[offset(row + 4)] != 0)
+                    throw new InvalidDataException("Unexpected Thunder Slimer palette program.");
+                data.Write(rom, offset(0x850000 | word(row + 1)), 32);
+            }
             else if (Game == "X1" || Game == "ThunderSlimer")
             {
                 // $86:B30D and $86:B320 bind gfx $73 to palette $014E.
@@ -264,6 +275,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
+                : Game == "ThunderSlimerPalette" ? "D0779C8ACE8A59009CC8115C4AD1D6E10569D42971D80A93DBA98AA05B990B1A"
                 : Game == "VoltKurageil" ? "388A621B9514BA12745D13AA81E70CFC55D1FEBADDB07879950C38088093C1FD"
                 : Game == "VileKangaroo" ? "A732DE9320FF21053B211F63145C2174AA0D6BBB57087A4AA91C34E7F3AC2A87"
                 : Game == "VileRider" ? "E3069C87A494AD4F002A582CD05D45F2D90B2454C86D2100FA447343F764F15E"
@@ -292,7 +304,7 @@
     </Task>
   </UsingTask>
   <ItemGroup>
-    <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
+    <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
     <StageEffectGame Update="Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />

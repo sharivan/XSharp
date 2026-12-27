@@ -68,7 +68,8 @@ public sealed class ThunderSlimerTests
     public void LightningSelectsTheOriginalFramesAndContactMarkers(int selector, int frame, int flags)
     {
         using var stream = typeof(ThunderSlimerTests).Assembly.GetManifestResourceStream("Objects/X1/ThunderSlimer.bin");
-        var art = BaseEngine.ReadSlimer(stream!);
+        using var palette = typeof(ThunderSlimerTests).Assembly.GetManifestResourceStream("Objects/X1/ThunderSlimerPalette.bin");
+        var art = BaseEngine.ReadSlimer(stream!, palette!);
         Assert.Equal(32, art.Body.Frames.Length);
         Assert.Equal(24, art.Goo.Frames.Length);
         int Read(int address, bool single)

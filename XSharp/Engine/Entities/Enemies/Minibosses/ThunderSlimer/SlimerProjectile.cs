@@ -4,18 +4,23 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Engine.Entities.Enemies.Minibosses.ThunderSlimer;
 
 // X1 $81:B49C (lightning) and $83:A8BD (slime). The bolt extends its
 // contact box through animation flags. The slime has independent motion.
-internal sealed class SlimerProjectile : Enemy
+internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy
 {
-    private enum State { Bolt, Rising, Falling, Bounce, Settle, Pool, Grabbing, Holding, Burst }
+    private enum State { Bolt, Rising, Falling, Bounce, Settle, Pool, Grabbing, Holding, Burst, Turn }
     private State state;
     private EntityReference<ThunderSlimer> owner;
     internal ThunderSlimer Shooter => owner?.Target;
     internal bool Goo => state != State.Bolt;
+    bool ICaptureActionPolicy.AllowsPlayerActions => Goo;
+    [NamedSnapshotOnly] private bool entering;
+    [NamedSnapshotOnly] private bool flat;
+    [NamedSnapshotOnly] private byte airborne;
     private bool outage, dissipating;
     private int timer, bounces, mask;
     private short dx, up;
@@ -49,6 +54,7 @@ internal sealed class SlimerProjectile : Enemy
         if (index >= 0)
         {
             shot.state = State.Rising;
+            shot.airborne = 1;
             shot.dx = (short)((index < 2 ? index - 2 : index - 1) * 256);
             shot.up = 0x2F5;
         }
@@ -82,7 +88,7 @@ internal sealed class SlimerProjectile : Enemy
 
     protected override Box GetHitbox()
     {
-        if (Goo) return new(-7, -7, 14, 14);
+        if (Goo) return flat ? new(-9, 0, 18, 10) : new(-7, -7, 14, 14);
         return BoltBox(mask);
     }
 
@@ -121,66 +127,147 @@ internal sealed class SlimerProjectile : Enemy
             Kill();
             return;
         }
+
+        var previous = Origin;
         var player = Engine.Player;
-        bool last = (animation.Flags & 128) != 0;
+        if ((state is State.Grabbing or State.Holding) &&
+            (player is not { Alive: true, Dying: false, NoClip: false, GodMode: false } ||
+             player.CaptureOwner != this || (player.Health.Floor() & 0x7F) == 0))
+        {
+            Burst();
+            Display();
+            return;
+        }
+
+        // $83:A934 runs a single action, then the body contact pass.
+        // $83:86F1 clears the entry latch without running the new action.
+        AdvanceGoo(player);
+        if (MarkedToRemove) return;
+        Velocity = new(FixedSingle.FromSubpixels(dx), FixedSingle.FromSubpixels(-up));
+        if (state is not (State.Grabbing or State.Holding or State.Burst) &&
+            player is { Alive: true } && IntersectsHitboxes(player) && player.TryCapture(this))
+            Request(airborne != 0 ? State.Grabbing : State.Holding);
+        Display();
+        // $83:A971 rebuilds contacts after player placement. +$2F is
+        // also used by the attachment choice on the following visit.
+        var result = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
+            up, 64, airborne, dx > 0, new(0, 0, 7, 7, 3), ThunderSlimer.Material);
+        contact = result.Contact;
+        airborne = result.Airborne;
+        PlaceWithoutCollision(result.Origin);
+    }
+
+    private void Request(State next)
+    {
+        state = next;
+        entering = true;
+    }
+
+    private void AdvanceGoo(Player player)
+    {
+        bool entry = entering;
+        entering = false;
         switch (state)
         {
             case State.Rising:
+                if (entry) { airborne++; Select(1); }
+                if (up < 0) { Request(State.Falling); return; }
+                Move();
+                break;
             case State.Falling:
-            case State.Grabbing:
-                if (state == State.Rising && up < 0) { state = State.Falling; up = 0; }
-                if (state != State.Rising && (contact & 4) != 0)
+                if (entry) { airborne++; up = 0; }
+                if ((contact & 4) != 0)
                 {
-                    if (state == State.Grabbing) { Hold(); break; }
-                    Select(4);
-                    state = State.Bounce;
-                    bounces++;
+                    airborne = 0;
+                    Request(State.Bounce);
+                    return;
                 }
-                else
-                {
-                    Move();
-                    if ((contact & 3) != 0) { dx = (short)-dx; Select(3); }
-                }
+                Move();
+                break;
+            case State.Turn:
+                if (entry) Select(3);
+                if (LastCell) { Request(up < 0 ? State.Falling : State.Rising); return; }
                 break;
             case State.Bounce:
-                if (last)
+                if (entry) { bounces++; Select(4); }
+                if (LastCell)
                 {
-                    if (bounces < 2) { up = (short)(-up / 2); state = State.Rising; Select(1); }
-                    else { state = State.Settle; Select(5); }
+                    if (bounces < 2)
+                    {
+                        up = (short)(unchecked((ushort)-up) >> 1);
+                        Request(State.Rising);
+                    }
+                    else Request(State.Settle);
+                    return;
                 }
                 break;
             case State.Settle:
-                if (last) { state = State.Pool; Select(6); timer = 90; }
+                if (entry) Select(5);
+                if (LastCell) { Request(State.Pool); return; }
                 break;
             case State.Pool:
+                if (entry) { Select(6); timer = 90; flat = true; }
                 if (--timer == 0) { Kill(); return; }
                 break;
+            case State.Grabbing:
+                if (entry)
+                {
+                    // $83:AAB5 changes only the integer position words.
+                    dx = up = 0;
+                    PlaceWithoutCollision(ReplacePixels(Origin, player.Origin + (0, 8)));
+                    Select(8);
+                }
+                else if ((contact & 4) != 0)
+                {
+                    airborne = 0;
+                    Request(State.Holding);
+                    return;
+                }
+                else Move();
+                PlacePlayer(player);
+                return;
             case State.Holding:
-                timer -= player != null && (player.Keys & ~player.LastKeys) != 0 ? 6 : 1;
-                if (timer <= 0) Burst();
+                if (entry)
+                {
+                    flat = true;
+                    PlaceWithoutCollision(ReplacePixels(Origin, (player.Origin.X, Origin.Y)));
+                    timer = 120;
+                    Select(7);
+                }
+                // $83:AA94 branches on DEC reaching zero. The optional
+                // subtraction tests the sign bit only, even on exact zero.
+                timer = unchecked((byte)(timer - 1));
+                if (timer == 0) { Burst(); return; }
+                if ((player.Keys & ~player.LastKeys) != Keys.NONE)
+                {
+                    timer = unchecked((byte)(timer - 5));
+                    if ((timer & 128) != 0) { Burst(); return; }
+                }
+                PlacePlayer(player);
                 break;
             case State.Burst:
-                if (last) { Kill(); return; }
+                if (LastCell) { Kill(); return; }
                 break;
         }
-        if (state is State.Grabbing or State.Holding)
-        {
-            if (player == null || player.GodMode || player.NoClip ||
-                !player.SetCapturedPose(this, Origin - (0, 8), false, true)) Burst();
-        }
-        else if (state != State.Burst && player is { Alive: true } && IntersectsHitboxes(player) && player.TryCapture(this))
-        {
-            if (state is State.Rising or State.Falling)
-            {
-                state = State.Grabbing;
-                PlaceWithoutCollision(player.Origin + (0, 8));
-                dx = up = 0;
-                Select(8);
-            }
-            else Hold();
-        }
+
         animation.Advance(0xAF0000, Engine.ReadSlimerAnimation);
-        Display();
+        if ((state is State.Rising or State.Falling) && (contact & 3) != 0)
+        {
+            dx = (short)-dx;
+            Request(State.Turn);
+        }
+    }
+
+    private bool LastCell => (animation.Flags & 128) != 0;
+    private static Vector ReplacePixels(Vector original, Vector source) =>
+        source.RoundToFloor() + (original - original.RoundToFloor());
+
+    private void PlacePlayer(Player player)
+    {
+        // $83:AB38 leaves the player's own subpixels intact.
+        if (!player.SetCapturedPose(this, ReplacePixels(player.Origin, Origin - (0, 8)),
+            hidden: false, allowWeapons: true))
+            Burst();
     }
 
     private bool OutsideCamera()
@@ -192,20 +279,10 @@ internal sealed class SlimerProjectile : Enemy
 
     private void Move()
     {
-        up = (short)System.Math.Max(-768, up - 64);
-        Velocity = new(FixedSingle.FromRawValue(dx << 8), FixedSingle.FromRawValue(-up << 8));
-        var result = X1EnemyTerrain.Resolve(Origin + Velocity, (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
-            up, 64, 0, dx > 0, new(0, 0, 7, 7, 3), ThunderSlimer.Material);
-        contact = result.Contact;
-        PlaceWithoutCollision(result.Origin);
-    }
-
-    private void Hold()
-    {
-        state = State.Holding;
-        timer = 120;
-        Select(7);
-        PlaceWithoutCollision((Engine.Player.Origin.X, Origin.Y));
+        up -= 64;
+        PlaceWithoutCollision(Origin + new Vector(FixedSingle.FromSubpixels(dx), FixedSingle.FromSubpixels(-up)));
+        // $83:AB4A caps the stored fall speed after this displacement.
+        if (up < -768) up = -768;
     }
 
     private void Burst()

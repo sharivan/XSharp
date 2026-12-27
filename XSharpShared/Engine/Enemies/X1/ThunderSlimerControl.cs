@@ -81,10 +81,18 @@ public sealed class ThunderSlimerControl
         {
             case SlimerPhase.SealApproach:
                 if (map == 3) patch = ++map;
+                else if (map == 7)
+                {
+                    // $84:AE77 queues the setup. $84:AE84 moves the body
+                    // and falls through to the first action one visit later.
+                    pose = 0;
+                    Phase = SlimerPhase.Waiting;
+                    goto case SlimerPhase.Waiting;
+                }
                 else if (--Timer == 0)
                 {
                     Timer = 8;
-                    if (++map == 7) { Phase = SlimerPhase.Waiting; sound = 0x20; pose = 0; }
+                    if (++map == 7) sound = 0x20;
                     else patch = map;
                 }
                 break;

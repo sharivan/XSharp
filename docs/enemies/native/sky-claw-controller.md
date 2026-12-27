@@ -30,10 +30,12 @@ up2 for21 updates including its final state-change update. Capture requires X
 strictly more than16 pixels below and overlap with the independent mouth box.
 Player immunity/unavailable-state and exclusive-owner checks remain in the host.
 
-Capture uses the existing entity-owned API. X remains visible, physical input
-is retained for escape, weapons are suppressed and the engine's hurt pose is
-selected. Native pose-selector bits map to this engine pose; full original
-player pose/hurt-immunity/contact timing is not certified by this port. The held
+Capture uses the existing entity-owned API. The initial grab selects the hurt
+pose. During the carry, X remains visible and can turn, shoot and attempt a
+movement action. $87:C6B1 samples facing and places X after player dispatch.
+The X1HeldSkyClaw tests check buster allocation and jump input while the
+owner retains movement. Exact native pose, immunity and contact timing still
+require a live comparison. The held
 position assigns integer X +/-6 by player facing and Y+16, preserving player
 fractions. Ordinary capture rises2 pixels once; emergence capture rises2 for
 8 updates. Carry then moves horizontally1.5 for up to60 updates. Fifteen **newly

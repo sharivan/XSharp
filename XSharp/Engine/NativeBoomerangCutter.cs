@@ -23,7 +23,7 @@ public abstract partial class BaseEngine
 
     private bool FireCutter(Player player, bool charged)
     {
-        if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null) return false;
+        if (player == null || player.Dying || player.NoClip || player.CaptureBlocksWeaponInput || player.MountedVehicle != null) return false;
         var active = ActivePlayerWeapons(player).OfType<X1BoomerangCutterWeapon>().ToArray();
         if (active.Length >= X1BoomerangCutterData.Limit || active.Any(w => w.Charged)) return false;
         var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;

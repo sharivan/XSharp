@@ -4,8 +4,10 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X1;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -73,6 +75,9 @@ public sealed class ThunderSlimer : Enemy
 
     private void ReleaseRoom()
     {
+        // $84:B38A resumes ordinary half-speed BG2 tracking on cleanup.
+        foreach (var follow in Engine.Entities.OfType<BackgroundFollow>())
+            follow.ReleaseHeldAnchor(this);
         if (!ownsCamera) return;
         ownsCamera = false;
         Engine.Player?.EndEncounterHold(this);
@@ -115,7 +120,7 @@ public sealed class ThunderSlimer : Enemy
             outage, Health < 24, player.IsCaptured, (byte)clock), RandomByte, Material);
         if (step.Map >= 0) Patch(step.Map);
         if (step.Sound >= 0) Sound(step.Sound);
-        if (before == SlimerPhase.Waiting && Control.Phase == SlimerPhase.Camera) LockRoom(player);
+        if (before != SlimerPhase.Camera && Control.Phase == SlimerPhase.Camera) LockRoom(player);
         if (before == SlimerPhase.SealRoom && Control.Active) player.EndEncounterHold(this);
         if (Control.Phase == SlimerPhase.Removed)
         {
@@ -131,22 +136,31 @@ public sealed class ThunderSlimer : Enemy
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
         Visible = Control.Phase != SlimerPhase.Dying || (clock & 1) == 0;
-        ContactDamage = Control.Active ? 5 : 0;
+        // $84:AEA1 installs the contact descriptor during setup.
+        // +$30 still inhibits weapon responses through the room seal.
+        ContactDamage = Control.Phase == SlimerPhase.Dying ? 0 : 5;
         HitResponse = Control.Active ? HitResponse.ACCEPT : HitResponse.IGNORE;
         if (step.Spark) SlimerSpark.Emit(Origin);
         if (step.Lightning) SlimerProjectile.Emit(this, -1, outage);
         if (Control.Exploding && (clock & 3) == 0)
             Engine.CreateExplosionEffect(Origin + (RandomByte() % 64 - 32, RandomByte() % 64 - 32), ExplosionEffectSound.NONE);
 
-        // $84:B629 checks the damage since the previous 64-update sample.
+        // $84:B636 bypasses the HP comparison on zero. Otherwise the
+        // subtraction is unsigned and wraps through the low byte.
         if (Control.Phase != SlimerPhase.Dying && (clock & 63) == 0)
         {
-            if ((RandomByte() & 3) != 0 && previousHealth - Health.Floor() >= 3 &&
+            int hp = Health.Floor() & 127;
+            if (((RandomByte() & 3) == 0 || unchecked((byte)(previousHealth - hp)) >= 3) &&
                 !Engine.Entities.OfType<SlimerProjectile>().Any(p => p.Shooter == this && p.Goo && (p.Alive || p.Spawning)))
                 for (int i = 3; i >= 0; i--)
                     if (!SlimerProjectile.Emit(this, i, outage)) break;
-            previousHealth = Health.Floor();
+            previousHealth = hp;
         }
+
+        if (Control.Phase != SlimerPhase.Dying && Engine.CurrentGame == OriginalGame.X1 &&
+            BackgroundLayout.FindScroll() is BackgroundFollow follow &&
+            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(follow)))
+            follow.PublishHeldAnchor(this, (72, 1112));
     }
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)

@@ -15,6 +15,8 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [NamedSnapshotOnly] private int riseRemaining;
     [NamedSnapshotOnly] private int riseStep;
     [NamedSnapshotOnly] private bool interruptedRise;
+    [NamedSnapshotOnly] private EntityReference heldAnchor;
+    [NamedSnapshotOnly] private Vector? pendingPivot;
     // X2 $00:E01D starts a rise without clearing $1EAA. A hidden page can
     // retain an earlier hold after a crossing rejected by $04:DD40.
     [NamedSnapshotOnly] internal bool TransitionHeld;
@@ -36,6 +38,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [Input]
     public void Reset()
     {
+        ClearHeldAnchor();
         hidden = false;
         TransitionHeld = false;
         riseRemaining = 0;
@@ -54,6 +57,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 
     internal void RiseTo(Vector page, int distance, int step)
     {
+        ClearHeldAnchor();
         Mode = BackgroundFollowMode.Hold;
         interruptedRise = false;
         BackgroundCameraPosition = page;
@@ -66,6 +70,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 
     internal void Change(Vector offset, BackgroundFollowMode mode, bool clearPendingRise)
     {
+        ClearHeldAnchor();
         // X2 $04:DCC3 and $03:F734 change the tracking mode without clearing
         // $1F3A. $03:F66A explicitly clears it, even after an interruption.
         interruptedRise = !clearPendingRise && (interruptedRise || Rising);
@@ -79,6 +84,29 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     {
         if (Enabled && !Rising && !interruptedRise && Engine.Camera != null)
             BackgroundCameraPosition = Engine.Camera.LeftTop.RoundToFloor() + offset;
+    }
+
+    // X1 $84:B3F3 publishes an actor slot only while the page is held
+    // and no rise is in progress. $80:D55D consumes one publication
+    // after the foreground camera has moved.
+    internal void PublishHeldAnchor(Entity body, Vector pivot)
+    {
+        if (!Enabled || Rising || interruptedRise || Mode != BackgroundFollowMode.Hold) return;
+        heldAnchor = Engine.Entities.GetReferenceTo(body);
+        pendingPivot = pivot;
+    }
+
+    internal void ReleaseHeldAnchor(Entity body)
+    {
+        if (heldAnchor?.Target != body) return;
+        TransitionHeld = false;
+        Change(Offset, BackgroundFollowMode.Half);
+    }
+
+    private void ClearHeldAnchor()
+    {
+        heldAnchor = null;
+        pendingPivot = null;
     }
 
     // $80:DF1E. X1 modes $02, $04, $0C and $0E are the checkpoint and
@@ -95,6 +123,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             _ => BackgroundFollowMode.Unchanged
         };
         if (mode == BackgroundFollowMode.Unchanged) return;
+        ClearHeldAnchor();
         Mode = mode;
         Offset = offset;
         BackgroundCameraPosition = position;
@@ -115,6 +144,8 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     protected override void OnThink()
     {
         base.OnThink();
+        var pivot = pendingPivot;
+        pendingPivot = null;
         if (!Enabled || Engine.Camera == null) return;
         if (Rising)
         {
@@ -123,6 +154,9 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             BackgroundCameraPosition -= new Vector(0, dy);
             return;
         }
+        if (pivot.HasValue && Mode == BackgroundFollowMode.Hold &&
+            heldAnchor?.Target is { Alive: true, MarkedToRemove: false } body)
+            ApplyCameraAnchor(pivot.Value - body.Origin.RoundToFloor());
         TrackCamera();
     }
 

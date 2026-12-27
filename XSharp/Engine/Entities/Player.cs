@@ -5316,7 +5316,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         captureState = state;
         captureDirection = stateDirection;
         captureAnimationFrame = CurrentAnimation?.CurrentFrame ?? 0;
-        captureHidden = captureAllowWeapons = false;
+        captureHidden = false;
+        captureAllowWeapons = owner is ICaptureActionPolicy { AllowsPlayerActions: true };
         Static = true;
         Animating = false;
         Velocity = Vector.NULL_VECTOR;
@@ -5421,6 +5422,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (captureAllowWeapons)
             {
+                if (!CaptureBlocksWeaponInput)
+                    UpdateCapturedActions();
                 UpdateWeaponInput();
                 UpdateBusterChargeEffects();
             }

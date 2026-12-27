@@ -28,7 +28,7 @@ public abstract partial class BaseEngine
 
     private bool FireIce(Player player, bool charged)
     {
-        if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
+        if (player == null || player.Dying || player.NoClip || player.CaptureBlocksWeaponInput || player.MountedVehicle != null ||
             ActivePlayerWeapons(player).OfType<X1ShotgunIceWeapon>().Any()) return false;
         var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
         var origin = X1ShotgunIceControl.Muzzle(player.Origin, player.X1ArmGunPose / 2, direction == Direction.RIGHT);
