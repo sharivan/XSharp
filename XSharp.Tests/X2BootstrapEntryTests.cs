@@ -146,6 +146,111 @@ public sealed class X2BootstrapEntryTests
     }
 
     [Fact]
+    public void ShortDiagnosticHoldsThePhysicalLatchAcrossAllMaskedRamWork()
+    {
+        var entry = Diagnostic(Keys.JUMP); // Port one B cannot select the detailed route.
+        var boot = entry.Control!;
+        long start = entry.Clock.MasterCycles;
+        entry.BeginDiagnosticReadback(secondPadBHeld: false);
+        var diagnostic = Assert.IsType<X2BootstrapDiagnosticClock>(entry.DiagnosticClock);
+        Assert.Equal(start + 3520 + 2 * 40, entry.Clock.MasterCycles);
+        Assert.Equal(X2BootstrapStop.Field, entry.Stop);
+        Assert.Equal(19, boot.NmiCount);
+        Assert.Equal(0, diagnostic.SecondaryOffset);
+        Assert.Equal(2, boot.SlotState);
+        Assert.False(boot.DisplaySignalPending);
+        Assert.Throws<InvalidOperationException>(() => entry.BeginDiagnosticReadback(false));
+        Assert.Throws<InvalidOperationException>(() => entry.AdvanceMaskedDisplay());
+        Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
+
+        Assert.Equal(Keys.JUMP, boot.Pad.Held);
+        entry.AdvanceField(Keys.NONE);
+        Assert.Equal((2, 0), ((int) diagnostic.SecondaryOffset, (int) diagnostic.Check));
+        Assert.Equal(7472910, entry.Clock.MasterCycles);
+        entry.AdvanceField(Keys.RIGHT);
+        Assert.Equal((4, 1), ((int) diagnostic.SecondaryOffset, (int) diagnostic.Check));
+        Assert.Equal(7916548, entry.Clock.MasterCycles);
+        entry.AdvanceField(Keys.START);
+        Assert.Equal(X2BootstrapStop.MaskedDisplay, entry.Stop);
+        Assert.Equal((4, 2), ((int) diagnostic.SecondaryOffset, (int) diagnostic.Check));
+        Assert.Equal(12660980, diagnostic.RemainingRamCycles);
+        Assert.Equal(8526320, entry.Clock.MasterCycles);
+        Assert.Equal(new X2OpeningPad(Keys.START, Keys.RIGHT, Keys.START), boot.Pad);
+        var pad = boot.Pad;
+
+        int masked = 0;
+        while (entry.Stop == X2BootstrapStop.MaskedDisplay && masked < 40)
+        {
+            Assert.True(boot.DisplaySignalPending);
+            Assert.Equal(3, boot.SlotState);
+            Assert.Equal(X2BootstrapService.Diagnostic, boot.Service);
+            Assert.Equal((225, 0), (entry.Clock.Scanline, entry.Clock.HorizontalMasterCycles));
+            long clock = entry.Clock.MasterCycles;
+            Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.JUMP));
+            Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
+            Assert.Equal(clock, entry.Clock.MasterCycles);
+            entry.AdvanceMaskedDisplay();
+            masked++;
+            Assert.Equal(22, boot.PassCount);
+            Assert.Equal(22, boot.NmiCount);
+            Assert.Equal(pad, boot.Pad);
+        }
+
+        Assert.Equal(37, masked);
+        Assert.Equal(21572356, entry.Clock.MasterCycles);
+        Assert.Equal(0, diagnostic.RemainingRamCycles);
+        Assert.Equal(6, diagnostic.SecondaryOffset);
+        Assert.Equal(X2BootstrapStop.Field, entry.Stop);
+        Assert.False(boot.DisplaySignalPending);
+        Assert.Equal(2, boot.SlotState);
+        Assert.Throws<InvalidOperationException>(() => entry.AdvanceMaskedDisplay());
+        entry.AdvanceField(Keys.START | Keys.RIGHT);
+        Assert.Equal(23, boot.PassCount);
+        Assert.Equal(23, boot.NmiCount);
+        Assert.Equal(new X2OpeningPad(Keys.START | Keys.RIGHT, Keys.START, Keys.RIGHT), boot.Pad);
+        Assert.Equal(21762558, entry.Clock.MasterCycles);
+        Assert.Equal(X2BootstrapStop.DiagnosticCommand, entry.Stop);
+        Assert.Equal(6, diagnostic.Check);
+        Assert.Equal(6, diagnostic.SecondaryOffset);
+        Assert.Equal((byte) 0x5C, diagnostic.PendingCommand);
+        Assert.True(boot.DisplaySignalPending);
+        Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.NONE));
+        Assert.Throws<InvalidOperationException>(() => entry.BeginDiagnosticReadback(false));
+        Assert.Throws<InvalidOperationException>(() => entry.ResumeDiagnostic());
+        Assert.Equal(21762558, entry.Clock.MasterCycles);
+
+        entry.Clock.AdvanceCpuWork(2000); // Synthetic external remainder through $CE63.
+        entry.ResumeDiagnostic();
+        Assert.Null(entry.DiagnosticClock);
+        Assert.Equal(X2BootstrapStop.Field, entry.Stop);
+        Assert.Equal(23, boot.NmiCount);
+    }
+
+    [Fact]
+    public void ShortDiagnosticRequiresItsOriginalPassAndExplicitOrdinaryRoute()
+    {
+        var entry = Diagnostic();
+        long start = entry.Clock.MasterCycles;
+        Assert.Throws<NotSupportedException>(() => entry.BeginDiagnosticReadback(secondPadBHeld: true));
+        Assert.Equal(X2BootstrapStop.Diagnostic, entry.Stop);
+        Assert.Equal(start, entry.Clock.MasterCycles);
+        Assert.Null(entry.DiagnosticClock);
+        entry.Clock.AdvanceCpuWork(2);
+        Assert.Throws<InvalidOperationException>(() => entry.BeginDiagnosticReadback(false));
+        Assert.Equal(start + 2, entry.Clock.MasterCycles);
+
+        entry = Diagnostic();
+        entry.Control!.YieldDiagnostic();
+        Assert.Throws<InvalidOperationException>(() => entry.BeginDiagnosticReadback(false));
+        Assert.Equal(start, entry.Clock.MasterCycles);
+        entry = Diagnostic();
+        entry.BeginDiagnosticReadback(false);
+        entry.Clock.AdvanceCpuWork(2);
+        Assert.Equal(X2BootstrapStop.ClockChanged, entry.Stop);
+        Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.NONE));
+    }
+
+    [Fact]
     public void OnlyTheOpaqueServiceMayAdvanceTheClockExternally()
     {
         var changed = new X2BootstrapEntry();
@@ -313,14 +418,20 @@ public sealed class X2BootstrapEntryTests
     private static X2OpeningListRequest First => new(0x0F, new(0x1CC180, 0xA00), new byte[0xB40], 0xA00);
     private static X2OpeningListRequest Second => new(0x24, new(0x1EBD79, 0x480), new byte[0x510], 0x480);
 
-    private static X2BootstrapEntry Diagnostic()
+    internal static X2BootstrapEntry WithLiteralLists()
     {
         var entry = new X2BootstrapEntry();
         entry.AdvanceReset();
         entry.AdvanceReset();
         entry.SupplyLists(First, Second, 0);
+        return entry;
+    }
+
+    private static X2BootstrapEntry Diagnostic(Keys sample = Keys.NONE)
+    {
+        var entry = WithLiteralLists();
         for (int n = 0; entry.Stop == X2BootstrapStop.Field && n < 32; n++)
-            entry.AdvanceField(Keys.NONE);
+            entry.AdvanceField(sample);
         Assert.Equal(X2BootstrapStop.Diagnostic, entry.Stop);
         return entry;
     }

@@ -2,8 +2,9 @@
 
 The [startup controller](x2-bootstrap-control.md) can use a continuous
 nominal clock from power-on through the first call at `$CE5B`. The driver
-stops with the caller's display post still pending. The following service
-requires a separate host. These classes have no dependency on a capture,
+stops with the caller's display post still pending. The ordinary diagnostic
+can continue through the first three checks under the direct readback
+assumption below. These classes have no dependency on a capture,
 movie index, renderer, audio device or emulator process.
 
 ## Connected entry and explicit stops
@@ -19,7 +20,9 @@ directly before the handoff. Missing input leaves the entry at that boundary.
 | StartupLists | Bind both lists and the retained word via SupplyLists, or call BeginLists with the first physical pad sample. |
 | ListRequest | Supply the single request for PendingList and the retained word via SupplyList. The current field has already consumed its sample. |
 | Field | Call AdvanceField with one pad sample. A poll during a synchronous transfer keeps the current pass. |
-| Diagnostic | Account for the service, its elapsed time, any actual polls and any yields on the current clock and controller. Call ResumeDiagnostic only on a normal external return at $CE63 in an admitted pass. |
+| Diagnostic | Supply the complete service externally or call BeginDiagnosticReadback with the current second-controller B state. The latter requires the ordinary route and faithful local write readback. |
+| MaskedDisplay | Consume the physical input row. Call AdvanceMaskedDisplay once, without a pad poll or a new task admission. |
+| DiagnosticCommand | The first Cx4 command, its reply and the remainder of the diagnostic are external. Call ResumeDiagnostic only on a normal external return at $CE63 in an admitted pass. |
 | ReadMarker, RecheckMarker | Supply the live marker before the visits reaching $822D and $8246 respectively. The intervening hold consumes no speculative marker read. |
 | Header | Supply the count of unequal bytes in the 32-byte comparison and the resulting setting command. HeaderKnown is false until this decision. |
 | CommandReady | Supply a controller sample and the readiness result for PendingCommand together. A negative response preserves the queue head. |
@@ -140,6 +143,49 @@ line 225 origin to determine the [automatic read divider](https://raw.githubuser
 Each unsuccessful comparison adds 66 intrinsic clocks. Both planners leave
 vector entry, the relocated jump and RTI to their caller.
 
+## Ordinary diagnostic with direct readback
+
+At `Diagnostic`, the host may continue to own the entire service. It must
+account for time, yields and polls, then call `ResumeDiagnostic` at the
+return to `$CE63`. Alternatively, [the ordinary diagnostic clock](../../XSharp.Gameplay.X2/X2BootstrapDiagnosticClock.cs)
+assumes an immediately readable register and RAM write, with no device
+waits or read faults. It uses the live clock, pad, post and slot-zero task.
+The [selector](native-code/x2/x2-shared-13f800.md) consults the held B
+button on port two at initialization. A port-one B press cannot select
+detailed output. A host with port-two B held must handle the detailed
+route externally. The single-player BK2 reader rejects active port-two
+buttons.
+
+The [first three checks](native-code/x2/x2-shared-13f8b7.md) use the
+[short prefix and suffix](native-code/x2/x2-shared-13fa57.md). An
+ordinary success appends no report. A counted wait and empty scheduler
+tail cost 1,798 intrinsic clocks. Initialization before that wait costs
+1,722 clocks. After scheduler admission the prefix through masking costs
+762 clocks and the successful suffix before the wait costs 658 clocks.
+
+| Check | Intrinsic work between the two gates |
+| --- | ---: |
+| Ten register rows and terminator | 2,398 |
+| Sixteen triplets with sixteen patterns | 86,186 |
+| 3,072 RAM addresses with sixteen patterns | 12,994,622 |
+
+One matching RAM pattern takes 260 clocks. Each final untaken loop branch
+saves six. The RAM check runs to each physical display edge with the NMI
+enable bit clear. The pass, pending post and pad remain unchanged through
+these edges. The last piece enables interrupts and yields before a new
+ordinary poll. Neither input history nor a fixed field count enters the
+calculation.
+
+With literal-only test lists, the first masked edge is at 8,526,320
+master clocks. There are 12,660,980 intrinsic clocks of RAM work left.
+The 37 unpolled intervals include the interval finishing that work. The
+next read admits check six, which stops at `$13:F9FD` before the call for
+[command $5C](native-code/x2/x2-shared-13f9ef.md). The nominal clock there
+is 21,762,558 for the synthetic streams. No busy duration or matching
+response is inferred. The private low-WRAM comparison checks the mask and
+status bytes through observation 61. Observation 62 has advanced past the
+call, so only the shared admission, pad and check selection are compared.
+
 ## Continuing after a host return
 
 The [cold continuation](../../XSharp.Gameplay.X2/X2BootstrapColdClock.cs)
@@ -184,7 +230,9 @@ diagnostic still require their own timing assumptions.
 
 ## Outstanding timing dependencies
 
-The diagnostic's masked interval, yields and return are external.
+After the direct readback checks, Cx4 command timing, results, later
+yields and the return are external. The detailed route and faulty device
+readback also require an external service.
 The [port transfer work](../../XSharp.Gameplay.X2/X2PortTransferWork.cs)
 tracks [CPU comparisons](native-code/x2/x2-service-008457.md), byte counts
 and bank crossings from the [reviewed framing](native-port-transfers/x2.md).
@@ -208,4 +256,5 @@ These bounds suppose immediate success on every comparison. They exclude
 outer calls and selector work. A failed ready comparison adds 180 clocks,
 other retries add 52. The low-WRAM samples omit the port echoes and high-WRAM
 header. The assisted test therefore still supplies service boundaries after
-`$CE5B`. End-to-end independent playback remains unverified.
+`$CE5B`, separately from the ordinary diagnostic test. End-to-end
+independent playback remains unverified.
