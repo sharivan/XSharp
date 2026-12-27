@@ -94,7 +94,7 @@ public sealed partial class TiledMapImporter
         var graphics = new TiledGraphics(tileWidth, tileHeight, atlases);
         WriteLayers(project, graphics, x, y);
         var objectWarnings = new List<string>();
-        var objectReader = new TiledObjects(project, objectWarnings);
+        var objectReader = new TiledObjects(project, objectWarnings, objectTiles);
         foreach (var (layer, state) in objects)
             objectReader.Import(layer, state.X - x, state.Y - y, state.Visible);
         objectReader.Finish();

@@ -90,6 +90,12 @@ the property `runtimeClass` set to `logic_timer`. The object's name supplies
 `targetname` unless overridden. Use typed custom properties for entity
 keyvalues. Object references can point to other layers.
 
+- A tile placed as an object uses its anchor as a point. It
+  [inherits its class and custom properties from the tile](https://doc.mapeditor.org/en/stable/manual/custom-properties/#tile-property-inheritance).
+  The object's own class and properties take precedence. Tile properties
+  `solid` and `collision` apply to the grid only. Painting the same tile on a
+  tile layer never creates an entity. Include any needed class defaults in
+  the map or tileset. The importer does not load a `.tiled-project` file.
 - `spawn`, `player_spawn` and `info_player_start` set the initial spawn and
   checkpoint zero. `checkpoint` adds a restart point. Use `checkpointId` or
   `id` to specify a unique consecutive number from 0 to 255. Otherwise new
@@ -106,7 +112,8 @@ keyvalues. Object references can point to other layers.
 
 The importer retains the original object groups in `metadata.tiledObjectLayers`.
 Hidden, untyped, unrecognized, rotated, template, text and unsupported shaped
-objects remain inactive with warnings. Tile objects use their anchor position.
+objects remain inactive with warnings. Inherited tile definitions are stored
+in `metadata.tiledObjectTiles` by global ID with the flip flags removed.
 File properties and templates never load external resources.
 
 ## Headless use and limits
@@ -127,5 +134,6 @@ The map may reference up to 256 tilesets and 256 layers including groups.
 The project permits 4,096 cells per axis and 1,048,576 cells per layer.
 Both the source grids, including chunk gaps, and the assembled project
 grids have separate totals of 4,194,304 cells. Object layer metadata is
-limited to 4 MiB and 16,384 source objects. Runtime limits include 1,788
+limited to 4 MiB, including inherited definitions counted per placement,
+and 16,384 source objects. Runtime limits include 1,788
 entities and 4,096 outputs.

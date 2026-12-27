@@ -238,6 +238,26 @@ public sealed class TiledMapImporterTests : IDisposable
         Assert.Equal(0u, preview.Pixels(mist.Cells[1])[15]);
     }
 
+    [Theory]
+    [InlineData("\"capsule\":true", 0)]
+    [InlineData("\"template\":\"shape.tx\"", 0)]
+    [InlineData("\"rotation\":0", 0x3B)]
+    public void OnlyAnExplicitRectangleCanBecomeFullTileCollision(string shape, int expected)
+    {
+        TiledTestPng.Write(Path.Combine(folder, "colors.png"), 16, 16, (_, _) => 0xFF112233u);
+        string tileset = $$$"""
+            [{"firstgid":1,"tilewidth":16,"tileheight":16,"image":"colors.png",
+              "tiles":[{"id":0,"objectgroup":{"objects":[
+                {"x":0,"y":0,"width":16,"height":16,{{{shape}}}}]}}]}]
+            """;
+        var result = Import("""{"type":"tilelayer","width":2,"height":1,"data":[1,0]}""", tileset);
+        var layer = Assert.Single(result.Project.Layers);
+        var preview = new TilemapPreview(ProjectStorage.ReadAssets(result.Project, ProjectFile), layer.Tilemap);
+        Assert.Equal(expected, preview.Collision(layer.Cells[0]));
+        if (expected == 0)
+            Assert.Contains(result.Warnings, warning => warning.Contains("Collision shapes"));
+    }
+
     [Fact]
     public void ExternalAtlasCanUseSiblingFolderWithinSelectedMapRoot()
     {
