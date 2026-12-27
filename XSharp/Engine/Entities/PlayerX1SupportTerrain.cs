@@ -5,14 +5,24 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    // Rev 1 $80:D25B runs the enemy slots before the player's final
-    // $80:D268 map pass. Jamminger's $84:A081 sees the integrated X
-    // and the integer Y already transferred by earlier controllers.
-    internal Vector X1PursuitTarget => Physics is StrictMegaManXPhysicsProfile &&
-        Engine.UpdatePlayerPhysicsBeforeActors && CheckCollisionWithWorld && !NoClip &&
-        ((resolvedWallContact & Direction.LEFT) != 0 && WorldCollider.BlockedLeft ||
-         (resolvedWallContact & Direction.RIGHT) != 0 && WorldCollider.BlockedRight)
-            ? new(RequestedPhysicsOrigin.X, Origin.Y) : Origin;
+    /// <summary>Player coordinates at the X1 enemy aim pass. Rev 1
+    /// $80:D25B dispatches enemies before the final $80:D268 map probe.</summary>
+    public Vector X1PursuitTarget
+    {
+        get
+        {
+            if (Physics is not StrictMegaManXPhysicsProfile || !Engine.UpdatePlayerPhysicsBeforeActors ||
+                !CheckCollisionWithWorld || NoClip)
+                return Origin;
+
+            bool blocked = (resolvedWallContact & Direction.LEFT) != 0 && WorldCollider.BlockedLeft ||
+                (resolvedWallContact & Direction.RIGHT) != 0 && WorldCollider.BlockedRight;
+            // On landing the muzzle and the aim helper both see the integrated
+            // height. Preserve transfers already applied by other controllers.
+            return new(blocked ? RequestedPhysicsOrigin.X : Origin.X,
+                Falling && x1GunBeforeFloorCorrection ? RequestedPhysicsOrigin.Y : Origin.Y);
+        }
+    }
 
     /// <summary>Run the X1 upper map probe after a controller has lifted
     /// the rider. The ordinary physics sweep ran before this displacement.</summary>
