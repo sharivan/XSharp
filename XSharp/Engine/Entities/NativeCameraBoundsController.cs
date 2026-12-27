@@ -19,6 +19,11 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     public override int ControllerPriority => int.MaxValue;
     public X2CameraLimits EffectiveBounds => control.Effective;
     public X2CameraLimits RequestedBounds => control.Requested;
+
+    // A trigger may have queued the next request while regular follow is suspended.
+    internal Box? TraceRequestedBounds => hasPendingRequest ? pendingRequest :
+        initialized ? ToWorldBox(control.Requested, Engine.Camera) : null;
+    internal bool HasPendingBoundsRequest => hasPendingRequest;
     protected override Box GetHitbox()
     {
         return Box.EMPTY_BOX;

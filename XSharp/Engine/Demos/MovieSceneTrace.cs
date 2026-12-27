@@ -1,0 +1,350 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Demos;
+
+/// <summary>
+/// One diagnostic JSON line at the imported state and after every BK2 input.
+/// This is a managed observation, not a complete SNES state mapping.
+/// </summary>
+public sealed class MovieSceneTrace
+{
+    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static readonly string[] Unmapped =
+    [
+        "partial savestate import", "native actor identity and inactive slots",
+        "actor-specific memory", "presentation overrides", "remaining global state"
+    ];
+
+    private readonly BaseEngine engine;
+    private readonly DemoMovie movie;
+    private readonly string movieSha256;
+    private readonly Stream output;
+    private readonly Dictionary<int, (Entity Owner, int Generation, string Key)> identities = [];
+    private int frame;
+
+    private MovieSceneTrace(BaseEngine engine, DemoMovie movie, string movieSha256, Stream output)
+    {
+        this.engine = engine;
+        this.movie = movie;
+        this.movieSha256 = movieSha256;
+        this.output = output;
+    }
+
+    /// <summary>Validate the decoded start before either stage selection or replay can advance the host.</summary>
+    public static BizHawkStart RequireStartup(DemoMovie movie)
+    {
+        ArgumentNullException.ThrowIfNull(movie);
+        if (movie.FrameCount == 0)
+            throw new InvalidDataException("A movie trace requires at least one input.");
+        if (movie is { Source: DemoSource.BizHawk, Start: DemoStart.CoreState, BizHawk: { } state })
+            return state;
+
+        throw new InvalidDataException(movie.Start switch
+        {
+            DemoStart.PowerOn => "Unsupported BizHawk power-on start. The trace host cannot run reset and title logic through to gameplay.",
+            DemoStart.SaveRam => "A BizHawk save RAM start lacks the core state required to trace a stage.",
+            DemoStart.CoreState => "The trace importer could not decode the embedded BizHawk core state.",
+            DemoStart.XSharpSnapshot => "An XSharp snapshot cannot supply the BizHawk core state required for tracing.",
+            _ => "The recording contains inputs only. Tracing requires a supported BizHawk core state."
+        });
+    }
+
+    /// <summary>Select the pre-import package checkpoint from the original core state.</summary>
+    public static int StartupCheckpoint(BizHawkStart start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        if (start.LoadingCheckpoint)
+            return 0;
+        int address = start.Game switch
+        {
+            OriginalGame.X1 => 0x1F81,
+            OriginalGame.X2 => 0x1FB4,
+            OriginalGame.X3 => 0x1FB5,
+            _ => throw new InvalidDataException("Unknown checkpoint layout.")
+        };
+        int checkpoint = start.LowRam.Span[address];
+        // The highway has only two packaged entry points. Its final segment
+        // remains in the second room (the same routing as X1MovieParity).
+        return start.Game == OriginalGame.X1 && start.Stage == 0 && checkpoint == 2 ? 1 : checkpoint;
+    }
+
+    /// <summary>
+    /// Requires a muted, scripted host in the corresponding stage. Optional
+    /// stage startup runs before the import and consumes no movie inputs.
+    /// Reads only the supplied BK2. The caller owns the UTF-8 JSONL output stream.
+    /// Returns the number of states written, including frame zero.
+    /// </summary>
+    public static int Replay(BaseEngine engine, string moviePath, Stream output, int startupLimit = 0)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(output);
+        if (!output.CanWrite)
+            throw new ArgumentException("The movie trace requires a writable stream.", nameof(output));
+        using var file = File.OpenRead(moviePath);
+        string hash = Convert.ToHexStringLower(SHA256.HashData(file));
+        file.Position = 0;
+        var movie = Bk2MovieFile.Read(file);
+        var start = RequireStartup(movie);
+        if (engine.Demo.Active)
+            throw new InvalidOperationException("Stop the active demo before tracing a movie.");
+        if (engine.CurrentGame != start.Game || engine.CurrentStage != start.Stage)
+            throw new InvalidDataException($"Expected {start.Game} stage {start.Stage}.");
+        WaitForStand(engine, startupLimit);
+        // No capture, controller substitution, prefix, or state alignment after import.
+        engine.Demo.StartPartialPlayback(movie);
+        try
+        {
+            return WriteFrames(engine, movie, hash, output);
+        }
+        finally
+        {
+            engine.Demo.StopPlayback();
+        }
+    }
+
+    internal static void WaitForStand(BaseEngine engine, int startupLimit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(startupLimit);
+        var samples = new System.Text.StringBuilder();
+        for (int tick = 0; ; tick++)
+        {
+            var x = engine.Player;
+            if (x is { Alive: true, Dying: false, State: PlayerState.STAND })
+                return;
+            // Keep a bounded record of the checkpoint bootstrap on failure.
+            // Do not sample contacts or run any extra updates for diagnostics.
+            if (tick == startupLimit || tick <= 400 && tick % 10 == 0 || tick % 120 == 0 && tick <= 2400)
+                samples.AppendLine(FormattableString.Invariant(
+                    $"tick={tick} engine={engine.FrameCounter} checkpoint={engine.CurrentCheckpoint?.Point} ready={engine.ReadyHUD?.Alive} alive={x?.Alive} hp={x?.Health} state={x?.State} anim={x?.CurrentAnimationName}@{x?.CurrentAnimation?.CurrentFrame} pos={x?.Origin} speed={x?.Velocity} collision={x?.CheckCollisionWithWorld} locked={x?.InputLocked} camera={engine.Camera?.LeftTop} bounds={engine.CameraConstraintsBox}"));
+            if (tick == startupLimit)
+                throw new InvalidDataException($"Player did not reach a standing state within {startupLimit} startup ticks before movie import.{Environment.NewLine}{samples}");
+            engine.AdvanceMovieLogic();
+        }
+    }
+
+    internal static int WriteFrames(BaseEngine engine, DemoMovie movie, string hash, Stream output)
+    {
+        var demo = engine.Demo;
+        if (demo.Mode != DemoMode.Playback || demo.Position != 0 || demo.FrameCount != movie.FrameCount ||
+            demo.CapturedHolds != 0 || demo.CapturedScriptedInputs != 0)
+            throw new InvalidDataException("Expected an unassisted movie at input zero.");
+
+        var trace = new MovieSceneTrace(engine, movie, hash, output);
+        trace.WriteState(null);
+        engine.DemoFrameCompleted += trace.AfterInput;
+        try
+        {
+            for (int expected = 1; expected <= movie.FrameCount; expected++)
+            {
+                engine.AdvanceMovieLogic();
+                if (trace.frame != expected || demo.Position != expected ||
+                    demo.Mode != (expected == movie.FrameCount ? DemoMode.Completed : DemoMode.Playback))
+                    throw new InvalidDataException($"Expected one completed update for movie input {expected}.");
+            }
+            return trace.frame + 1;
+        }
+        finally
+        {
+            engine.DemoFrameCompleted -= trace.AfterInput;
+        }
+    }
+
+    private void AfterInput(DemoFrame sample)
+    {
+        // DemoFrame uses a zero-based input index. The initial state occupies
+        // row zero in the export, including when the first input is neutral.
+        if (frame >= movie.FrameCount || sample.MovieFrame != frame || engine.Demo.Position != frame + 1 ||
+            sample.Input != movie[frame] || sample.EngineFrame != engine.FrameCounter)
+            throw new InvalidDataException($"Unexpected input or completion order at movie frame {frame + 1}.");
+        frame++;
+        WriteState(sample.Input);
+    }
+
+    // Registry indices are reused. Keep an identity through visibility changes,
+    // and issue a new generation even for same-class replacement in one update.
+    private string Identity(Entity actor)
+    {
+        if (actor == null) return null;
+        int index = actor.Index;
+        identities.TryGetValue(index, out var previous);
+        if (ReferenceEquals(previous.Owner, actor))
+            return previous.Key;
+        int generation = previous.Generation + 1;
+        string key = FormattableString.Invariant($"entity:{index}:{generation}");
+        identities[index] = (actor, generation, key);
+        return key;
+    }
+
+    private static int[] Raw(Vector point) => [point.X.RawValue, point.Y.RawValue];
+
+    private static int[] Edges(Box box) =>
+        [box.Left.RawValue, box.Top.RawValue, box.Right.RawValue, box.Bottom.RawValue];
+
+    private static object AnimationState(Sprite sprite, Animation animation)
+    {
+        if (animation == null) return null;
+        int index = animation.CurrentFrame;
+        var sequence = animation.FrameSequenceName == null ? null :
+            sprite.SpriteSheet?.GetFrameSequence(animation.FrameSequenceName);
+        int? cell = null, remaining = null;
+        if (sequence != null && (uint)index < (uint)sequence.Count)
+        {
+            // The atlas expands durations into consecutive references. This is
+            // the sheet clock. A native pose countdown can differ on the same tick.
+            cell = sequence[index].Index;
+            int end = index + 1;
+            while (end < sequence.Count && ReferenceEquals(sequence[index], sequence[end])) end++;
+            remaining = end - index;
+        }
+        return new
+        {
+            sequence = animation.FrameSequenceName, frame = index, timer = remaining, cell,
+            name = animation.Name, visible = animation.Visible, animating = animation.Animating,
+            mirrored = animation.Mirrored, flipped = animation.Flipped, offset = Raw(animation.Offset)
+        };
+    }
+
+    private static object PlayerControllerState(Player x)
+    {
+        var dash = x.HorizontalDashPresentation;
+        return new
+        {
+            controller = (int)x.State, controllerName = x.State.ToString(), controllerVelocity = Raw(x.ControllerVelocity),
+            x.InputLocked, x.Freezed, x.Shooting, x.ChargedBusterActive, x.WallJumpAge,
+            physicalKeys = (int)x.PhysicalKeys, keys = (int)x.Keys, lastKeys = (int)x.LastKeys,
+            mounted = x.MountedVehicle?.Index,
+            charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
+            arm = x.NativeArmFiringState,
+            armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
+            dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
+            request = x.MovementRequestPresentation, wall = x.WallSlidePresentation,
+            stand = x.X1StandPresentation, air = x.AirPresentation,
+            walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
+        };
+    }
+
+    private object Actor(Entity actor, MovieSceneActors.Frame actors = null)
+    {
+        if (actor == null) return null;
+        var sprite = actor as Sprite;
+        var state = actor.StateCount > 0 && actor.CurrentStateID >= 0
+            ? actor.GetStateByID(actor.CurrentStateID) : null;
+        return new
+        {
+            type = actor.GetType().FullName, index = actor.Index, slot = actor.CameraEventSlotAddress,
+            ownedSlots = actors?.OwnedSlots(actor), nativeActor = actors?.State(actor),
+            position = Raw(actor.Origin), velocity = sprite == null ? null : Raw(sprite.Velocity),
+            visible = sprite?.Visible, health = sprite?.Health.RawValue,
+            state = new
+            {
+                id = actor.CurrentStateID, sub = state?.CurrentSubStateID,
+                direction = (int)actor.Direction, parent = actor.Parent?.Index,
+                alive = actor.Alive, dead = actor.Dead, spawning = actor.Spawning,
+                removing = actor.MarkedToRemove, respawnable = actor.Respawnable,
+                hiddenNext = sprite?.InvisibleOnNextFrame, invincible = sprite?.Invincible,
+                player = actor is Player x ? PlayerControllerState(x) : null
+            },
+            timers = new
+            {
+                age = actor.FrameCounter, spawn = actor.SpawnFrame, death = actor.DeathFrame,
+                kill = actor.frameToKill, state = state?.FrameCounter, sub = state?.CurrentSubState?.FrameCounter,
+                invincibility = sprite?.RemainingInvincibilityFrames
+            },
+            animation = AnimationState(sprite, sprite?.CurrentAnimation),
+            layers = sprite is { MultiAnimation: true } ? sprite.Animations.Select(a => AnimationState(sprite, a)) : null
+        };
+    }
+
+    private object CameraState(Camera camera)
+    {
+        if (camera == null) return null;
+        var limits = engine.Entities.OfType<NativeCameraBoundsController>()
+            .FirstOrDefault(c => c.Alive && !c.MarkedToRemove);
+        Box? requested = limits?.TraceRequestedBounds;
+        var follow = camera.FollowSnapshot;
+        return new
+        {
+            position = Raw(camera.LeftTop), velocity = Raw(camera.Velocity),
+            bounds = Edges(engine.CameraConstraintsBox),
+            requestedBounds = requested.HasValue ? Edges(requested.Value) : null,
+            target = Identity(camera.FocusOn),
+            state = new
+            {
+                size = Raw(camera.Size), origin = Raw(camera.Origin), previousScroll = Raw(camera.PreviousScroll),
+                unconstrained = engine.NoCameraConstraints || camera.NoConstraints,
+                focus = (engine.CameraFocusScreenBounds ?? camera.NativeFocusScreenBounds) is { } focus ? Edges(focus) : null
+            },
+            transition = new
+            {
+                moving = camera.Moving, speed = camera.SmoothSpeed.RawValue, distance = Raw(follow.Distance),
+                pendingRequest = limits?.HasPendingBoundsRequest, pulse = follow.Pulse.RawValue,
+                requestedTop = follow.RequestedTop?.RawValue, requestedBottom = follow.RequestedBottom?.RawValue,
+                top = follow.Top?.RawValue, bottom = follow.Bottom?.RawValue,
+                left = follow.Left << 16, right = follow.Right << 16
+            }
+        };
+    }
+
+    private void WriteState(Keys? keys)
+    {
+        var player = engine.Player;
+        var camera = engine.Camera;
+        var entities = new Dictionary<string, object>(engine.Entities.Count, StringComparer.Ordinal);
+        var triggers = new Dictionary<string, object>(StringComparer.Ordinal);
+        var actors = new MovieSceneActors.Frame(engine);
+        // Include dormant placements, pending spawns, hidden sprites and logical
+        // controllers. The live set and the draw lists are both narrower.
+        foreach (var actor in engine.Entities)
+        {
+            string key = Identity(actor);
+            if (ReferenceEquals(player, actor) || ReferenceEquals(camera, actor))
+                continue;
+            entities.Add(key, Actor(actor, actors));
+            if (actor is BaseTrigger trigger)
+                triggers.Add(key, new
+                {
+                    enabled = trigger.Enabled, contacts = trigger.TouchingEntities.Select(e => e?.Index).Order().ToArray()
+                });
+        }
+        if (entities.Count + (player == null ? 0 : 1) + (camera == null ? 0 : 1) != engine.Entities.Count)
+            throw new InvalidDataException($"Inconsistent managed entity inventory at movie frame {frame}.");
+
+        var row = new
+        {
+            frame, complete = false, assisted = false, unmapped = Unmapped,
+            movieSha256, inputs = movie.FrameCount, input = (int?)keys, core = movie.Core,
+            player = Actor(player), entities, camera = CameraState(camera),
+            other = new
+            {
+                rng = engine.RNG.Value,
+                globals = engine.ObserveMovieSceneGlobals(),
+                timing = new
+                {
+                    engineFrame = engine.FrameCounter, paused = engine.Paused, ready = engine.Demo.ReadyRemaining,
+                    dispatched = engine.Demo.PlayerDispatched, freeze = engine.Freezing, freezeClock = engine.FreezingFrameCounter,
+                    freezeFrames = engine.FreezingFrames, spriteFreeze = engine.FreezingSprites,
+                    spriteFreezeClock = engine.FreezingSpritesFrameCounter, spriteFreezeFrames = engine.FreezingSpritesFrames
+                },
+                level = new
+                {
+                    game = engine.CurrentGame.ToString(), stage = engine.CurrentStage, checkpoint = engine.CurrentCheckpoint?.Point,
+                    player = engine.PlayerProfile.Name, physics = engine.PlayerPhysics.Name, buster = engine.PlayerBuster.Name,
+                    originalSlots = engine.UseOriginalObjectSlots
+                },
+                triggers
+            }
+        };
+        JsonSerializer.Serialize(output, row, Json);
+        output.WriteByte((byte)'\n');
+    }
+}

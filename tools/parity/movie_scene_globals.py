@@ -1,0 +1,173 @@
+"""Partial, offline comparison of live movie globals against a checked low-WRAM row."""
+from math import gcd
+
+from verified_movies import require
+
+
+FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invincibilityTimer',
+          'chargePhase', 'chargeClock', 'chargePaletteTimer', 'resourceKey', 'healthCapacity', 'lives', 'heartTankCount',
+          'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset')
+
+# Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
+# BizHawkImport and the StageOpening tests. The weapon address is the flag
+# byte of the first Maverick weapon. Native slot zero is the buster.
+#       logic   intensity lives   equipment reserves  weapons  player  READY   first script
+_LAYOUT = {
+    'x1': (0xB9C, 0xB3, 0x1F80, 0x1F99, 0x1F83, 0x1F88, 0xBA8, 0x1CE8, 0xAF76),
+    'x2': (0x9CC, 0xB4, 0x1FB3, 0x1FD0, 0x1FB6, 0x1FBB, 0x9D8, 0x1CF8, 0xC7D1),
+    'x3': (0x9CC, 0xB4, 0x1FB4, 0x1FD1, 0x1FB7, 0x1FBC, 0x9D8, 0x1CF8, 0xAAC4),
+}
+
+
+def _integer(value, lo=0, hi=255):
+    return type(value) is int and lo <= value <= hi
+
+
+def _charge(game, player):
+    state = player['state']['player']
+    selected = state.get('x1Charge' if game == 'x1' else 'charge') or {}
+    return (selected.get('phase'), selected.get('countdown' if game == 'x1' else 'counter'),
+            selected.get('paletteTimer'))
+
+
+def validate(other, player, frame):
+    """Old traces legitimately lack the entire globals section, never synthesize it."""
+    message = f'Invalid diagnostic globals at frame {frame}'
+    timing = other['timing']
+    require(('ready' not in timing or type(timing['ready']) is int) and
+            ('paused' not in timing or type(timing['paused']) is bool), message)
+    if player and 'timers' in player:
+        timers = player['timers']
+        require(isinstance(timers, dict) and ('invincibility' not in timers or
+                type(timers['invincibility']) is int), message)
+    if 'globals' not in other:
+        return
+    values = other['globals']
+    game = other['level']['game'].lower()
+    require(isinstance(values, dict) and {'logicCounter', 'taskCounter', 'inventory'} <= values.keys() and
+            all(values[k] is None or _integer(values[k]) for k in ('logicCounter', 'taskCounter')) and
+            (game == 'x3' or values['taskCounter'] is None) and _integer(values.get('brightness'), 0, 15) and
+            type(values.get('healthCapacity')) is int and type(values.get('chargeMapped')) is bool, message)
+    resource = values.get('resourceKey')
+    require(resource is None or (game == 'x1' and isinstance(resource, list) and len(resource) == 3 and
+                                 all(type(n) is int for n in resource)), message)
+    if values['chargeMapped']:
+        require(player and all(_integer(n) for n in _charge(game, player)), message)
+    inv = values['inventory']
+    if inv is None:
+        return
+    require(isinstance(inv, dict) and {'selectedWeaponOffset', 'weaponEnergy', 'chipMask', 'rideArmorMask'} <= inv.keys()
+            and type(inv.get('lives')) is int and type(inv.get('heartTankCount')) is int and inv['heartTankCount'] >= 0
+            and _integer(inv.get('armorMask'), 0, 15) and _integer(inv.get('weaponMask')) and
+            all(_integer(inv[k], 0, 15) if game == 'x3' else inv[k] is None for k in ('chipMask', 'rideArmorMask'))
+            and isinstance(inv.get('subTanks'), list) and len(inv['subTanks']) == 4 and
+            all(_integer(n, -1, 31) for n in inv['subTanks']), message)
+    offset = inv['selectedWeaponOffset']
+    require(offset is None or (_integer(offset, 0, 16) and offset % 2 == 0), message)
+    energy = inv['weaponEnergy']
+    if game == 'x1':
+        require(energy is None, message)
+        return
+    require(isinstance(energy, list) and len(energy) == 8 and all(
+        item is None or (inv['weaponMask'] & (1 << i) and isinstance(item, list) and len(item) == 2 and
+                         all(type(v) is int and v >= 0 for v in item) and item[1] > 0)
+        for i, item in enumerate(energy)), message)
+
+
+def _ready_remaining(game, data, slot, first_script):
+    """Read a live allocated READY slot. Ignore preallocation and stale bytes after release."""
+    if game == 'x1':
+        if data[0xD3:0xD5] != bytes((2, 1)) or data[0xBA9] != 0:
+            return None
+    elif game == 'x2':
+        if data[0xD0:0xD4] != bytes((2, 4, 2, 1)) or data[0x9D9] or not 1 <= data[0x1FAD] <= 8 or data[0x1FB2]:
+            return None
+    elif data[0xD1:0xD4] != bytes((4, 2, 1)) or data[0x9D9] or data[0x1FAE] != 5 or data[0x1FB5]:
+        return None
+    if not data[slot] or data[slot+10] != 10:
+        return None
+    if data[slot+1] == 0:
+        return 164
+    if data[slot+1] != 1 or data[slot+0x16] != 0x19:
+        return None
+    # StageReadySequence uses 25 three-byte instructions and one terminal revisit.
+    step, extra = divmod(int.from_bytes(data[slot+0x14:slot+0x16], 'little') - first_script, 3)
+    ticks = data[slot+0x13]
+    durations = (2,) * 12 + (10,) + (8,) * 12
+    if extra or not 0 <= step <= len(durations):
+        return None
+    if step == len(durations):
+        return 1 if ticks == 8 else None
+    delay = data[slot+12] if step == 0 else 0
+    if not 1 <= ticks <= durations[step] or delay > 32 or (delay and ticks != 2):
+        return None
+    return 1 + delay + ticks + sum(durations[step+1:])
+
+
+def _fraction(value, units):
+    common = gcd(value, units)
+    return [value // common, units // common]
+
+
+def measurements(game, data, row):
+    logic, intensity, lives, equipment, tanks, flags, slot, ready, cursor = _LAYOUT[game]
+    other, player = row['other'], row['player']
+    values = other.get('globals', {})
+    observed = {}
+    remaining = _ready_remaining(game, data, ready, cursor)
+    if remaining is not None:
+        observed['readyRemaining'] = (remaining, other['timing'].get('ready'))
+    live = data[slot+1] == 2 and player and player['state']['alive']
+    if live:
+        # X1 recoil, X2 intro-door and X3 player-state probes identify +$6B.
+        # MakeInvincible(0) has no finite native countdown counterpart.
+        timer = player.get('timers', {}).get('invincibility')
+        active = player['state'].get('invincible')
+        if timer is not None and ((active is False and timer == 0) or (active is True and timer > 0)):
+            observed['invincibilityTimer'] = (data[slot+0x6B], timer)
+        if values.get('chargeMapped'):
+            phase, clock, palette = _charge(game, player)
+            observed['chargePhase'] = (data[slot+0x58], phase)
+            observed['chargeClock'] = (data[slot+0x57], clock)
+            observed['chargePaletteTimer'] = (data[slot+0x5A], palette)
+    if not values:
+        return observed
+    observed['logicCounter'] = (data[logic], values['logicCounter'])
+    if game == 'x3':
+        observed['taskCounter'] = (data[0x9CB], values['taskCounter'])
+    if not other['timing'].get('paused'):
+        observed['brightness'] = (data[intensity] & 15, values['brightness'])
+    # BizHawkStart.X1Resources excludes pending object, background and palette transfers.
+    if (game == 'x1' and live and data[0x1F7A] == other['level']['stage'] and data[0xD2] == data[0xD3] == 4
+            and not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4))):
+        observed['resourceKey'] = (list(data[0x1F08:0x1F0B]), values.get('resourceKey'))
+    observed['healthCapacity'] = (data[equipment+1] << 16, values['healthCapacity'])
+    inv = values['inventory']
+    if inv is None:
+        return observed
+    observed['lives'] = (data[lives], inv['lives'])
+    observed['heartTankCount'] = (data[equipment+3].bit_count(), inv['heartTankCount'])
+    observed['armorMask'] = (data[equipment] & 15, inv['armorMask'])
+    if game == 'x3':
+        observed['chipMask'] = (data[0x1FD7] >> 4, inv['chipMask'])
+        observed['rideArmorMask'] = (data[0x1FD7] & 15, inv['rideArmorMask'])
+    mask = 15 if game == 'x1' else 31
+    observed['subTanks'] = ([b & mask if b & 128 else -1 for b in data[tanks:tanks+4]], inv['subTanks'])
+    owned = sum(1 << i for i in range(8) if data[flags+2*i] & 64)
+    observed['weaponMask'] = (owned, inv['weaponMask'])
+    if live and data[slot+0x33] in range(0, 17, 2):
+        observed['selectedWeaponOffset'] = (data[slot+0x33], inv['selectedWeaponOffset'])
+    # Compare exact reduced fractions only for the same nonempty set of slots.
+    # The high flags are independent of energy. Missing scales are unavailable.
+    if game != 'x1' and owned and owned == inv['weaponMask']:
+        native, managed = [], []
+        for index, amount in enumerate(inv['weaponEnergy']):
+            if owned & (1 << index):
+                if amount is None:
+                    break
+                high = flags + 2 * index
+                native.append(_fraction(((data[high] & 63) << 8) | data[high-1], 256))
+                managed.append(_fraction(*amount))
+        else:
+            observed['weaponEnergy'] = (native, managed)
+    return observed

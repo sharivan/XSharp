@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
@@ -12,8 +13,15 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
-public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
+public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        action = ActionCode, submitted, AttackTicks, ShellBroken, CeilingMounted,
+        animationFrame = OriginalAnimation.Frame, animationRemaining = AnimationTicks,
+        animationFlags = OriginalAnimation.Flags, animationScript = OriginalAnimation.ScriptAddress
+    };
+
     private bool submitted;
     bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;
@@ -313,8 +321,15 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
 }
 
 /// <summary>X3 USA $04:F02E..F23C. Side zero denotes the attached discharge.</summary>
-public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact
+public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        variant = Side == 0 ? 1 : 0,
+        animationFrame = OriginalAnimation.Frame, animationRemaining = AnimationTicks,
+        animationFlags = OriginalAnimation.Flags, animationScript = OriginalAnimation.ScriptAddress
+    };
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 9;
     public bool ExcludeFromShieldScan => Side == 0;

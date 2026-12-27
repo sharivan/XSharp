@@ -8,7 +8,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
-public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2ProjectileSlotSource
+public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2ProjectileSlotSource
 {
     private static readonly short[] PararoidDebrisHorizontal = [-292, -170, -170, -134, 134, 170, 170, 292];
     private static readonly short[] PararoidDebrisUpward = [918, 1176, 1176, 1386, 1386, 918, 918, 918];

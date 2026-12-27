@@ -1,0 +1,110 @@
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.AxeMax;
+using XSharp.Engine.Entities.Enemies.BombBeen;
+using XSharp.Engine.Entities.Enemies.Flammingle;
+using XSharp.Engine.Entities.Enemies.GunVolt;
+using XSharp.Engine.Entities.Enemies.RayBit;
+using XSharp.Engine.Entities.Enemies.Snowball;
+using XSharp.Engine.Entities.Enemies.SnowShooter;
+using XSharp.Engine.Entities.Enemies.Tombot;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Entities.Weapons;
+
+namespace XSharp.Engine.Demos;
+
+internal static partial class MovieSceneActors
+{
+    // The native clock belongs to the controller. CurrentAnimation.CurrentFrame
+    // indexes expanded host frames and does not in general identify a WRAM pose.
+    private static object X1Script(NativeSpriteAnimation animation) => new
+    {
+        image = animation.Frame, animation.Remaining, cursor = animation.ScriptAddress, animation.Flags
+    };
+
+    private static object X1(Entity actor) => actor switch
+    {
+        // See X1IntroCameraLocks. An active camera lock no longer stores its
+        // placement coordinates, but its region index remains in the record.
+        CameraLockTrigger region when region.X1RegionIndex.HasValue => new { region = region.X1RegionIndex },
+        ChangeDynamicPropertyTrigger line when
+            line.Orientation is SplitterTriggerOrientation.HORIZONTAL or SplitterTriggerOrientation.VERTICAL &&
+            line.Property is DynamicProperty.OBJECT_TILE or DynamicProperty.BACKGROUND_TILE or DynamicProperty.PALETTE =>
+            DynamicPropertyState(line),
+        CheckpointTriggerOnce marker when marker.Activation != CheckpointActivation.Touch => new
+        {
+            activation = marker.Activation.ToString(), target = marker.Checkpoint?.Point
+        },
+        HighwayLight { Control: var light } => new
+        {
+            light.Phase, light.Level, light.Left, light.Gap, light.Wait, light.Parameter
+        },
+        BusterLemon lemon => new { lemon.DashLemon },
+        HeartTank heart => new { heart.Collected },
+        SmallHealthRecover small => new { small.Collected },
+        BigHealthRecover big => new { big.Collected },
+        X1LemonImpact impact => new { impact.SourceShot },
+        X1MovementFlash flash => new { flash.WallKick, flash.Image, flash.Remaining, flash.Cursor, flash.Flags },
+        X1ExpandingSmoke smoke => new { smoke.Image, smoke.Remaining, smoke.Cursor, smoke.Flags },
+        X1HurtPulse pulse => new { pulse.Image, pulse.Remaining, pulse.Cursor, pulse.Flags },
+
+        // X1 enemies have distinct phase and timer layouts. Export their
+        // values directly, including controllers whose sprite is hidden.
+        Jamminger { OriginalControl: var body } => new
+        {
+            body.Phase, body.Subphase, body.Counter, script = X1Script(body.Animation)
+        },
+        Spiky { OriginalControl: var wheel } => new
+        {
+            wheel.Phase, wheel.Subphase, wheel.SlopePhase, wheel.Grade, wheel.Contact, wheel.Below,
+            wheel.Side, wheel.Airborne, wheel.Gravity, wheel.DeathCounter, wheel.Destruction,
+            wheel.SuppressDrop, script = X1Script(wheel.Animation)
+        },
+        GunVolt { OriginalControl: var cannon } => new
+        {
+            cannon.Phase, cannon.Image, cannon.Remaining, cannon.IdleTicks, cannon.History,
+            cannon.RemainingMissiles, cannon.Pattern
+        },
+        // The root stays at the log pile after dispatch. The enemy slot
+        // now contains the lumberjack's position, HP and action clock.
+        AxeMax { Alive: true, Spawning: false, Lumberjack: { Alive: true, MarkedToRemove: false } worker } axe => new
+        {
+            bodyPosition = new[] { worker.Origin.X.RawValue, worker.Origin.Y.RawValue },
+            bodyHealth = worker.Health.RawValue, worker.OriginalControl.Phase, worker.OriginalControl.Subphase,
+            actionTimer = worker.OriginalControl.Timer, regenerationTimer = axe.TrunkBase?.NativeRegeneration.Timer
+        },
+        BombBeenBomb { Alive: true, Spawning: false, CurrentStateID: >= 0 } bomb => new
+        {
+            phase = bomb.OriginalPhase, image = bomb.OriginalImage,
+            fuseStage = bomb.OriginalFuseStage, fuseRemaining = bomb.OriginalFuseRemaining
+        },
+        BombBeen bee => new
+        {
+            phase = bee.OriginalPhase, image = bee.OriginalImage, counter = bee.OriginalRemaining,
+            history = bee.OriginalHistory, salvo = bee.OriginalSalvo, aimLeft = bee.OriginalAimLeft
+        },
+        Flammingle { OriginalControl: var bird } => new
+        {
+            bird.Routine, bird.Phase, bird.Subphase, bird.PendingFeedback, script = X1Script(bird.Animation)
+        },
+        RayBit { OriginalControl: var rabbit } => new { rabbit.Phase, script = X1Script(rabbit.Animation) },
+        Tombot { OriginalControl: var flyer } => new { flyer.Phase, script = X1Script(flyer.Animation) },
+        SnowShooter { OriginalControl: var shooter } => new
+        {
+            shooter.Phase, shooter.Counter, script = X1Script(shooter.Animation)
+        },
+        Snowball { OriginalControl.Snapshot: var ball } => new
+        {
+            ball.Phase, ball.Image, ball.Remaining, ball.Gravity, ball.Contact, ball.GroundTick, ball.GrowthStep
+        },
+        Igloo { OriginalSpawner: var spawner } => new { spawner.Phase, spawner.Remaining, spawner.SpawnCounter },
+        FlammingleShot flame => new { script = X1Script(flame.OriginalControl.Animation) },
+        RayBitShot blast => new { script = X1Script(blast.OriginalControl.Animation) },
+        SnowShooterShot snow => new { script = X1Script(snow.OriginalControl.Animation) },
+        _ => null
+    };
+}

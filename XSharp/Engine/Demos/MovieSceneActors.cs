@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Parity;
+
+namespace XSharp.Engine.Demos;
+
+/// <summary>Optional content can expose its own read-only, integer movie diagnostics.</summary>
+public interface IMovieActorState
+{
+    object DescribeMovieActor();
+}
+
+/// <summary>An optional dispatcher can report privately owned slots without exposing the mutable pools.</summary>
+public interface IMovieActorSource
+{
+    object? DescribeMovieActor(Entity actor);
+}
+
+internal static partial class MovieSceneActors
+{
+    // Pool's getter initializes a missing pool with the current compatibility
+    // settings. Reading the existing backing field avoids doing that during
+    // diagnostics and leaves both positional and named snapshot layouts intact.
+    private static readonly FieldInfo PoolStorage = typeof(SnesObjectPoolController)
+        .GetField("<Pool>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
+        ?? throw new MissingFieldException(nameof(SnesObjectPoolController), nameof(SnesObjectPoolController.Pool));
+
+    internal static ContentObjectSlotPool InitializedPool(SnesObjectPoolController controller) =>
+        (ContentObjectSlotPool)PoolStorage.GetValue(controller);
+
+    internal sealed class Frame
+    {
+        private readonly OriginalGame game;
+        private readonly ContentObjectSlotPool[] pools;
+        private readonly IMovieActorSource[] sources;
+
+        internal Frame(BaseEngine engine)
+        {
+            game = engine.CurrentGame;
+            pools = engine.Entities.OfType<SnesObjectPoolController>()
+                .Where(c => c.BelongsToGame(game)).Select(InitializedPool)
+                .Where(p => p is { UsesNativeSlots: true }).ToArray();
+            sources = engine.Entities.OfType<IMovieActorSource>().ToArray();
+        }
+
+        internal List<ushort> OwnedSlots(Entity actor)
+        {
+            List<ushort> owned = null;
+            if (actor.Alive || actor.Spawning)
+                foreach (var pool in pools)
+                    if (pool.TryGetOwnedSlot(actor.Index, out var slot))
+                        (owned ??= []).Add(slot.Address);
+            return owned;
+        }
+
+        internal object State(Entity actor) =>
+            actor.Alive || actor.Spawning ? Describe(game, actor, sources) : null;
+    }
+
+    internal static object Describe(OriginalGame game, Entity actor, IMovieActorSource[] sources = null)
+    {
+        object result = (actor as IMovieActorState)?.DescribeMovieActor();
+        if (sources != null)
+            foreach (var source in sources)
+                if (source.DescribeMovieActor(actor) is { } value)
+                {
+                    if (result != null)
+                        throw new InvalidOperationException($"Multiple movie state providers for {actor.GetType().Name}.");
+                    result = value;
+                }
+        return result ?? (game switch
+        {
+            OriginalGame.X1 => X1(actor),
+            OriginalGame.X2 => X2(actor),
+            OriginalGame.X3 => X3(actor),
+            _ => null
+        });
+    }
+
+    // Mirror the program directory and units in MoviePaletteImport.RestoreMoviePalettes.
+    private static object Palette(PaletteAnimation actor, ReadOnlySpan<ushort> starts)
+    {
+        const string prefix = "animations/palette-";
+        string name = actor.Program;
+        if (string.IsNullOrEmpty(name) || !string.IsNullOrWhiteSpace(actor.AlternateProgram) ||
+            name.Length != prefix.Length + 7 || !name.StartsWith(prefix, StringComparison.Ordinal) ||
+            !name.EndsWith(".json", StringComparison.Ordinal) ||
+            !byte.TryParse(name.AsSpan(prefix.Length, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id) ||
+            id >= starts.Length)
+            return null;
+        bool running = actor.Remaining > 0;
+        return new
+        {
+            program = id,
+            instruction = running ? starts[id] + 3 * actor.AnimationFrame : (int?)null,
+            remaining = running ? actor.Remaining : (int?)null
+        };
+    }
+
+    private static int? ObservedSide(SplitterTrigger trigger) =>
+        trigger.LastObservedSide(BaseEngine.Engine?.Player) switch
+        {
+            SplitterTriggerDirection.FORWARD => 0,
+            SplitterTriggerDirection.BACKWARD => 2,
+            _ => null
+        };
+
+    private static object DynamicPropertyState(ChangeDynamicPropertyTrigger trigger) => new
+    {
+        dispatch = 0x15 + (trigger.Orientation == SplitterTriggerOrientation.HORIZONTAL ? 3 : 0) + (int)trigger.Property,
+        trigger.Forward, trigger.Backward, side = ObservedSide(trigger)
+    };
+
+    private static object X2(Entity actor) => actor switch
+    {
+        ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),
+        // $04:DDB0. The cursor advances past the current write. Negative
+        // Remaining is the initial delay, positive values include this tick.
+        PaletteAnimation p when p.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18 => new
+        {
+            start = 2 * p.StartFrame,
+            cursor = 2 * (p.AnimationFrame + (p.Remaining > 0 ? 1 : 0)),
+            timer = p.Remaining > 0 ? p.Remaining - 1 : -p.Remaining
+        },
+        PaletteAnimation p => Palette(p, BaseEngine.X2PaletteStarts),
+        _ => null
+    };
+}

@@ -133,6 +133,14 @@ class LowWramTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed audit"):
             check.sea_script(self.folder, dict(check.sea_reference(), captureScriptSha256Lf="1"*64), 6086)
 
+    def test_only_json_line_endings_are_normalized_in_fixture_set(self):
+        data = b'{}\r\n'
+        for name in ("movies.json", "capture.csv", "scene.bin"):
+            path = self.folder / name
+            path.write_bytes(data)
+            expected = b'{}\n' if name == "movies.json" else data
+            self.assertEqual(check.fixture_digest(path), sha256(expected).hexdigest().upper())
+
     def test_checked_in_receipt_agrees_with_each_reference(self):
         base = check.ROOT / "docs/parity"
         doc = json.loads((base/"cloud-reviews/linux-wram.json").read_bytes())
@@ -172,7 +180,7 @@ class LowWramTests(unittest.TestCase):
         self.assertEqual(len(doc["fixtureHashes"]), 18)
         for name, value in doc["fixtureHashes"].items():
             self.assertEqual(Path(name).name, name)
-            self.assertEqual(check.digest(base / "x23-movies" / name), value)
+            self.assertEqual(check.fixture_digest(base / "x23-movies" / name), value)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,420 @@
+using System.IO.Compression;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Util;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class MovieSceneTraceTests : IDisposable
+{
+    public sealed class Logic : Entity, ILogicClockSource
+    {
+        public byte LogicCounter => 177;
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    public sealed class Hidden : Sprite
+    {
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    private sealed class TestSheet : SpriteSheet
+    {
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
+    private readonly Mock<BaseEngine> host = new();
+    private BaseEngine Engine => host.Object;
+    private readonly Player player;
+    private readonly DemoMovie movie = new([Keys.RIGHT, Keys.NONE, Keys.JUMP | Keys.SHOT]);
+    private readonly MemoryStream output = new();
+    private readonly string movieHash = new('a', 64);
+
+    public MovieSceneTraceTests()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, Engine);
+        typeof(BaseEngine).GetProperty("Entities")!.SetValue(Engine, new EntityFactory());
+        typeof(BaseEngine).GetProperty("RNG")!.SetValue(Engine, new RNG(123));
+        SetField("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
+        SetField("spriteSheetsByName", new Dictionary<string, int>());
+        SetField("spawnedEntities", new EntitySet<Entity>());
+        SetField("precacheActions", new[] { typeof(Camera), typeof(Player), typeof(Logic), typeof(Hidden) }
+            .ToDictionary(t => t.AssemblyQualifiedName!, t => new PrecacheAction(t) { Called = true }));
+
+        Camera camera = Engine.Entities.Create<Camera>(new
+        {
+            Width = (FixedSingle)256, Height = (FixedSingle)224, CheckTouchingEntities = false
+        });
+        SetField("camera", Engine.Entities.GetReferenceTo(camera));
+        ((Entity)camera).Origin = (138, 148);
+        Engine.CameraConstraintsBox = new Box(1, 2, 500, 320);
+        player = Engine.Entities.Create<Player>(new { CheckTouchingEntities = false });
+        SetField("player", Engine.Entities.GetReferenceTo(player));
+        player.Alive = true;
+        player.Origin = new Vector(FixedSingle.FromSubpixels(514), FixedSingle.FromSubpixels(1027));
+        player.Velocity = new Vector(FixedSingle.FromSubpixels(-3), FixedSingle.FromSubpixels(5));
+        player.Health = 16;
+        player.SpriteSheet = new TestSheet();
+        player.SpriteSheet.AddFrameSquence("Diagnostic").AddFrame(0, 0, 8, 8, count: 4);
+        player.CurrentAnimation = player.Animations.Create("Diagnostic", Vector.NULL_VECTOR, 1, 1);
+    }
+
+    private void SetField(string name, object value) =>
+        typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Engine, value);
+
+    // Model accepted NMI inputs without advancing the gameplay clock. Use the
+    // real controller cursor, end-of-update notification and serialization.
+    private bool HoldTask(Keys? replacement = null)
+    {
+        Assert.True(Engine.Demo.TryResolveInput(Keys.DOWN, out var input));
+        SetField("lastDemoInput", replacement ?? input);
+        SetField("demoFramePending", true);
+        return false;
+    }
+
+    private int Write() => MovieSceneTrace.WriteFrames(Engine, movie, movieHash, output);
+
+    private JsonElement[] Rows() => Encoding.UTF8.GetString(output.ToArray())
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Select(s => JsonSerializer.Deserialize<JsonElement>(s)).ToArray();
+
+    [Fact]
+    public void ExportIncludesInitialStateAndEachConsumedInputEvenOnRepeatedGameplayTicks()
+    {
+        Logic control = Engine.Entities.Create<Logic>(new { CheckTouchingEntities = false });
+        control.Spawn();
+        Hidden hidden = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        hidden.Visible = false;
+        hidden.Alive = true;
+        hidden.CameraEventSlotAddress = 0x1200;
+        int index = hidden.Index;
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            int frame = Engine.Demo.Position;
+            player.CurrentAnimation.CurrentFrame = frame;
+            if (frame == 2)
+            {
+                Engine.Entities.Remove(hidden);
+                Hidden replacement = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+                Assert.Equal(index, replacement.Index);
+            }
+            return result;
+        });
+
+        Assert.Equal(4, Write());
+        Assert.Equal(DemoMode.Completed, Engine.Demo.Mode);
+        Assert.True(output.CanWrite);
+        var rows = Rows();
+        Assert.Equal(4, rows.Length);
+        for (int frame = 0; frame < rows.Length; frame++)
+        {
+            var row = rows[frame];
+            Assert.Equal(frame, row.GetProperty("frame").GetInt32());
+            Assert.False(row.GetProperty("complete").GetBoolean());
+            Assert.False(row.GetProperty("assisted").GetBoolean());
+            Assert.NotEmpty(row.GetProperty("unmapped").EnumerateArray());
+            Assert.Equal(movieHash, row.GetProperty("movieSha256").GetString());
+            Assert.Equal(movie.FrameCount, row.GetProperty("inputs").GetInt32());
+            if (frame == 0)
+                Assert.Equal(JsonValueKind.Null, row.GetProperty("input").ValueKind);
+            else
+                Assert.Equal((int)movie[frame - 1], row.GetProperty("input").GetInt32());
+            var x = row.GetProperty("player");
+            Assert.Equal(514 * 256, x.GetProperty("position")[0].GetInt32());
+            Assert.Equal(1027 * 256, x.GetProperty("position")[1].GetInt32());
+            Assert.Equal(-3 * 256, x.GetProperty("velocity")[0].GetInt32());
+            Assert.Equal(-3 * 256, x.GetProperty("state").GetProperty("player").GetProperty("controllerVelocity")[0].GetInt32());
+            Assert.Equal(5 * 256, x.GetProperty("velocity")[1].GetInt32());
+            Assert.Equal("Diagnostic", x.GetProperty("animation").GetProperty("sequence").GetString());
+            Assert.Equal(frame, x.GetProperty("animation").GetProperty("frame").GetInt32());
+            Assert.Equal(4 - frame, x.GetProperty("animation").GetProperty("timer").GetInt32());
+            var actors = row.GetProperty("entities");
+            Assert.Equal(2, actors.EnumerateObject().Count());
+            Assert.True(actors.GetProperty($"entity:{control.Index}:1").GetProperty("state").GetProperty("spawning").GetBoolean());
+            var sprite = actors.GetProperty($"entity:{index}:{(frame < 2 ? 1 : 2)}");
+            if (frame < 2)
+            {
+                Assert.False(sprite.GetProperty("visible").GetBoolean());
+                Assert.Equal(0x1200, sprite.GetProperty("slot").GetInt32());
+            }
+            var view = row.GetProperty("camera");
+            Assert.Equal(10 << 16, view.GetProperty("position")[0].GetInt32());
+            Assert.Equal(20 << 16, view.GetProperty("position")[1].GetInt32());
+            Assert.Equal(501 << 16, view.GetProperty("bounds")[2].GetInt32());
+            var other = row.GetProperty("other");
+            Assert.Equal(123, other.GetProperty("rng").GetInt32());
+            Assert.Equal(0, other.GetProperty("timing").GetProperty("engineFrame").GetInt64());
+        }
+        host.Protected().Verify<bool>("OnFrame", Times.Exactly(movie.FrameCount));
+    }
+
+    [Theory]
+    [InlineData("offset")]
+    [InlineData("stalled")]
+    [InlineData("wrong-input")]
+    [InlineData("double-input")]
+    [InlineData("lost-notification")]
+    public void TraceRejectsAChangedOrIncompleteInputTimeline(string failure)
+    {
+        Engine.Demo.StartInputPlayback(movie, failure == "offset" ? 1 : 0);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            if (failure == "stalled") return false;
+            if (failure == "double-input") HoldTask();
+            HoldTask(failure == "wrong-input" ? Keys.UP : null);
+            if (failure == "lost-notification") SetField("demoFramePending", false);
+            return false;
+        });
+        Assert.Throws<InvalidDataException>(() => Write());
+        Assert.Equal(failure == "offset" ? 0 : 1, Rows().Length);
+        Engine.Demo.StopPlayback();
+        // A failed export must detach its observer from the shared engine.
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() => HoldTask());
+        output.SetLength(0);
+        Assert.Equal(movie.FrameCount + 1, Write());
+        Assert.Equal(movie.FrameCount + 1, Rows().Length);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1, 7, 0x1F81, 1, 1)]
+    [InlineData(OriginalGame.X1, 8, 0x1F81, 2, 2)]
+    [InlineData(OriginalGame.X1, 0, 0x1F81, 2, 1)]
+    [InlineData(OriginalGame.X2, 4, 0x1FB4, 1, 1)]
+    [InlineData(OriginalGame.X3, 5, 0x1FB5, 2, 2)]
+    public void StartupUsesTheSavedCheckpointAndThePackagedIntroRoom(
+        OriginalGame game, int stage, int address, int checkpoint, int expected)
+    {
+        byte[] ram = new byte[8192];
+        ram[game == OriginalGame.X1 ? 0xBA9 : 0x9D9] = 2;
+        ram[address] = (byte)checkpoint;
+        var recorded = DemoMovieTests.SavedMovie((byte)stage, "|..|............|", ram, cx4Game: game);
+        var start = MovieSceneTrace.RequireStartup(recorded);
+        Assert.Same(recorded.BizHawk, start);
+        Assert.Equal(expected, MovieSceneTrace.StartupCheckpoint(start));
+        Assert.Equal(checkpoint, start.LowRam.Span[address]);
+    }
+
+    [Theory]
+    [InlineData(null, "", DemoStart.PowerOn, "power-on")]
+    [InlineData(null, "StartsFromSavestate False\nStartsFromSaveRam False", DemoStart.PowerOn, "power-on")]
+    [InlineData("SaveRam.bin", "StartsFromSaveRam True", DemoStart.SaveRam, "save RAM")]
+    [InlineData("Core", "", DemoStart.CoreState, "decode")]
+    public void UnsupportedStartsFailBeforeHostTicksOrInputConsumption(
+        string? entry, string flags, DemoStart expected, string diagnostic)
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            using (var stream = File.Create(path))
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
+            {
+                void Add(string name, string text)
+                {
+                    using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+                    writer.Write(text);
+                }
+
+                Add("Header.txt", $"Platform SNES\nCore BSNESv115+\n{flags}\n");
+                Add("Input Log.txt", "[Input]\n|..|............|\n|..|.....S......|\n[/Input]\n");
+                if (entry != null)
+                    Add(entry, "unsupported");
+            }
+
+            var recorded = Bk2MovieFile.Read(path);
+            Assert.Equal(expected, recorded.Start);
+            Assert.Equal(2, recorded.FrameCount);
+            var error = Assert.Throws<InvalidDataException>(() => MovieSceneTrace.Replay(Engine, path, output, 1));
+            Assert.Contains(diagnostic, error.Message);
+            Assert.Equal(0, output.Length);
+            Assert.Equal(DemoMode.Idle, Engine.Demo.Mode);
+            host.Protected().Verify<bool>("OnFrame", Times.Never());
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void AStalledCheckpointReportsStartupStateWithoutConsumingAnyInput()
+    {
+        player.Alive = false;
+        host.Protected().Setup<bool>("OnFrame").Returns(false);
+        var error = Assert.Throws<InvalidDataException>(() => MovieSceneTrace.WaitForStand(Engine, 11));
+        Assert.Contains("11 startup ticks", error.Message);
+        Assert.Contains("tick=0 ", error.Message);
+        Assert.Contains("tick=11 ", error.Message);
+        Assert.Contains("alive=False", error.Message);
+        Assert.Contains("camera=", error.Message);
+        Assert.Equal(DemoMode.Idle, Engine.Demo.Mode);
+        Assert.Equal(0, Engine.Demo.Position);
+        host.Protected().Verify<bool>("OnFrame", Times.Exactly(11));
+    }
+
+    [Fact]
+    public void InputOnlyArchiveCannotBeReportedAsAnImportedMovie()
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            using (var file = File.Create(path))
+                Bk2MovieFile.Write(file, movie);
+            var error = Assert.Throws<InvalidDataException>(() => MovieSceneTrace.Replay(Engine, path, output));
+            Assert.Contains("inputs only", error.Message);
+            Assert.Equal(0, output.Length);
+            Assert.Equal(DemoMode.Idle, Engine.Demo.Mode);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void GlobalsObserveLiveCountersAndInventoryWithoutInitializingAMenu()
+    {
+        var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
+        var session = manager.Context;
+        Assert.Equal(OriginalGame.X1, Engine.CurrentGame);
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X1";
+        using var package = LevelPackageTests.Archive(fixture);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(Engine, LevelPackage.Read(package));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!.SetValue(Engine, new LevelResourceState(6, 1, 2));
+        Engine.HealthCapacity = 21;
+        Engine.SceneBrightness = 13;
+        Engine.LimitFrameBrightness(7);
+        session.ArmorEquipment = new() { Arms = new(OriginalGame.X1) };
+        session.Lives = 3;
+        session.HeartTanks.Add("collector");
+        session.SubTanks.UnionWith(["empty", "full"]);
+        session.SubTankOrder.AddRange(["empty", "full"]);
+        session.SubTankEnergy.Add("full", 14);
+        Engine.RegisterSpecialWeapon(new("shotgun_ice", "Ice", 28, 1) { SourceGame = OriginalGame.X1 }, _ => false);
+        session.WeaponEnergy.Add("shotgun_ice", 1);
+        session.SelectedWeaponId = "shotgun_ice";
+        player.AlignX1LogicClock(250);
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            if (Engine.Demo.Position == 2)
+            {
+                session.Lives--;
+                session.SelectedWeaponId = null;
+                session.WeaponEnergy.Clear();
+                session.SubTankEnergy["empty"] = 3;
+                Engine.HealthCapacity++;
+                player.AlignX1LogicClock(0);
+            }
+            return result;
+        });
+
+        Assert.Equal(4, Write());
+        var rows = Rows();
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var globals = rows[i].GetProperty("other").GetProperty("globals");
+            Assert.Equal(i < 2 ? 250 : 0, globals.GetProperty("logicCounter").GetInt32());
+            Assert.Equal(JsonValueKind.Null, globals.GetProperty("taskCounter").ValueKind);
+            Assert.Equal((i < 2 ? 21 : 22) << 16, globals.GetProperty("healthCapacity").GetInt32());
+            Assert.Equal(7, globals.GetProperty("brightness").GetInt32());
+            Assert.Equal(new[] { 6, 1, 2 }, globals.GetProperty("resourceKey").EnumerateArray().Select(n => n.GetInt32()));
+            var inventory = globals.GetProperty("inventory");
+            Assert.Equal(i < 2 ? 3 : 2, inventory.GetProperty("lives").GetInt32());
+            Assert.Equal(1, inventory.GetProperty("heartTankCount").GetInt32());
+            Assert.Equal(2, inventory.GetProperty("armorMask").GetInt32());
+            Assert.Equal(i < 2 ? 128 : 0, inventory.GetProperty("weaponMask").GetInt32());
+            Assert.Equal(i < 2 ? 16 : 0, inventory.GetProperty("selectedWeaponOffset").GetInt32());
+            Assert.Equal(new[] { i < 2 ? 0 : 3, 14, -1, -1 },
+                inventory.GetProperty("subTanks").EnumerateArray().Select(x => x.GetInt32()));
+            Assert.Equal(JsonValueKind.Null, inventory.GetProperty("chipMask").ValueKind);
+        }
+        Assert.Null(session.NativeX1Reserves);
+        Assert.Equal(new[] { "empty", "full" }, session.SubTankOrder);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, "crystal_hunter")]
+    [InlineData(OriginalGame.X3, "acid_burst")]
+    public void GlobalsRequireUniqueX2ClockAndKeepTheX3TaskClockIndependent(OriginalGame game, string id)
+    {
+        var runtime = new Mock<IRomLevelRuntime>();
+        runtime.SetupGet(x => x.Type).Returns((byte)game);
+        SetField("mmx", runtime.Object);
+        var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
+        Engine.RegisterSpecialWeapon(new(id, id, 7168, 256) { SourceGame = game, EnergyUnitsPerPoint = 256 }, _ => false);
+        manager.Context.WeaponEnergy.Add(id, 257);
+        manager.Context.SelectedWeaponId = id;
+        manager.Context.RideArmors = RideArmorModels.Hawk | RideArmorModels.Frog;
+        manager.Context.ArmorEquipment = new() { Body = new(game, game == OriginalGame.X3) };
+        player.AlignX3LogicClock(93);
+        player.AlignX3TaskClock(125);
+        Logic first = Engine.Entities.Create<Logic>(new { CheckTouchingEntities = false });
+        Logic second = Engine.Entities.Create<Logic>(new { CheckTouchingEntities = false });
+        first.Alive = second.Alive = false;
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            first.Alive = true;
+            second.Alive = Engine.Demo.Position == 2;
+            return result;
+        });
+
+        Assert.Equal(4, Write());
+        var rows = Rows();
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var globals = rows[i].GetProperty("other").GetProperty("globals");
+            var inventory = globals.GetProperty("inventory");
+            Assert.Equal(1, inventory.GetProperty("weaponMask").GetInt32());
+            Assert.Equal(2, inventory.GetProperty("selectedWeaponOffset").GetInt32());
+            Assert.Equal(new[] { 257, 256 },
+                inventory.GetProperty("weaponEnergy")[0].EnumerateArray().Select(n => n.GetInt32()));
+            Assert.Equal(4, inventory.GetProperty("armorMask").GetInt32());
+            Assert.False(globals.GetProperty("chargeMapped").GetBoolean());
+            if (game == OriginalGame.X3)
+            {
+                Assert.Equal(93, globals.GetProperty("logicCounter").GetInt32());
+                Assert.Equal(125, globals.GetProperty("taskCounter").GetInt32());
+                Assert.Equal(4, inventory.GetProperty("chipMask").GetInt32());
+                Assert.Equal(12, inventory.GetProperty("rideArmorMask").GetInt32());
+            }
+            else
+            {
+                if (i is 0 or 2)
+                    Assert.Equal(JsonValueKind.Null, globals.GetProperty("logicCounter").ValueKind);
+                else
+                    Assert.Equal(177, globals.GetProperty("logicCounter").GetInt32());
+                Assert.Equal(JsonValueKind.Null, globals.GetProperty("taskCounter").ValueKind);
+                Assert.Equal(JsonValueKind.Null, inventory.GetProperty("rideArmorMask").ValueKind);
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        output.Dispose();
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    }
+}

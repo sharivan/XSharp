@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -11,8 +12,10 @@ namespace XSharp.Enemies.X1;
 /// <summary>Highway segment. The foreground is solid until the warning expires.</summary>
 [Entity("func_collapsing_road")]
 [NativeSoundGame(OriginalGame.X1)]
-public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController
+public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new { mode = Motion?.Mode, delay = Motion?.Delay };
+
     public override byte? OriginalObjectPalette => 7;
 
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)

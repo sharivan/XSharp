@@ -30,6 +30,12 @@ public class Camera : Entity
     private int followRight;
     private int previousFocusX;
 
+    // Preserve both limits while X1 moves the effective edge toward a request.
+    internal (FixedSingle? RequestedTop, FixedSingle? RequestedBottom, FixedSingle? Top, FixedSingle? Bottom,
+        int? Left, int? Right, Vector Distance, FixedSingle Pulse) FollowSnapshot =>
+        (requestedTop, requestedBottom, followTop, followBottom, followLeft, followLeft.HasValue ? followRight : null,
+            moveDistance, previousVerticalPulse);
+
     public bool NoConstraints
     {
         get;

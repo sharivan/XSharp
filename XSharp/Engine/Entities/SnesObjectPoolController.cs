@@ -18,6 +18,7 @@ public sealed class SnesObjectPoolController : Entity
 {
     // The same WRAM range can serve unrelated roles in different games.
     private OriginalGame? addressSpace;
+    internal bool BelongsToGame(OriginalGame game) => addressSpace == null || addressSpace == game;
     public int StartAddress
     {
         get; set;

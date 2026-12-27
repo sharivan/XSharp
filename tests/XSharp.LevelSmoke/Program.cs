@@ -20,6 +20,9 @@ internal static class Program
                 return UiBindingsSmoke.Run(uiBindings[19..]);
             if (args.Any(arg => arg.StartsWith("--native-sdl=")))
                 return SdlNativePauseMenuSmoke.Run(args);
+            var movieTrace = MovieSceneTraceSmoke.Parse(args);
+            if (movieTrace != null)
+                movieTrace.ResolveLevel(args);
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort) 0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
@@ -75,7 +78,9 @@ internal static class Program
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke && !args.Contains("--session-inventory");
             GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
-            using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
+            using Form form = movieTrace == null ? new Form() : new MovieSceneTraceSmoke.TraceWindow();
+            form.ClientSize = new System.Drawing.Size(768, 672);
+            form.ShowInTaskbar = false;
             if (args.Contains("--native-responsive"))
                 form.ClientSize = new System.Drawing.Size(1280, 720);
             dynamic init = new ExpandoObject();
@@ -228,6 +233,8 @@ internal static class Program
             }
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
+            if (movieTrace != null)
+                return movieTrace.Run(engine);
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
             if (args.Contains("--demo-initial-armor"))
@@ -1923,6 +1930,13 @@ internal static class Program
     private sealed class ScriptedLevelEngine : DX9Engine
     {
         private bool sceneUnavailable;
+
+        public override void ShowErrorMessage(string message)
+        {
+            if (Control is MovieSceneTraceSmoke.TraceWindow)
+                throw new InvalidOperationException(message);
+            base.ShowErrorMessage(message);
+        }
 
         protected override bool BeginScene()
         {

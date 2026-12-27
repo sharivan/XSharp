@@ -26,6 +26,18 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
     public bool Detached { get; set; }
+    // Pending weapon allocations have no initialized animation script yet.
+    internal (byte Routine, byte Phase, int Timer, byte Image, byte Remaining)? TraceController
+    {
+        get
+        {
+            if (Charged)
+                return charge.Alive ? (charge.Routine, charge.Phase, charge.Timer, charge.Image, charge.Remaining) : null;
+            if (!normal.Alive) return null;
+            var state = normal.Snapshot;
+            return (state.Routine, state.Phase, state.Timer, normal.Image, state.Remaining);
+        }
+    }
     internal override bool DelaysWeaponPassUntilAfterItems => Charged && !Detached;
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;

@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Owns the X2 player weapon pool and firing pose clock; independent of enemy assemblies.</summary>
-public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver
+public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver
 {
     private ContentObjectSlotPool? unrestrictedPool;
     private ContentObjectSlotPool Pool => SnesObjectPoolController.X2PlayerWeapons(Engine)?.Pool ??

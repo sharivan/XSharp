@@ -79,6 +79,40 @@ public sealed class X2CheckpointTeleportTests
     }
 
     [SourceFact]
+    public void OriginalX2ReadyAndGameplayUseDifferentActorPasses()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        Assert.Equal(UsaSha1, rom.Sha1);
+
+        // READY dispatches the small pool, advances the camera and leaves
+        // the phase only after the last small object (the banner) is gone.
+        Call(0x0098B9, 0xD008);
+        Assert.Equal(0x1818, rom.Number(0x00D00B, 2));
+        Assert.Equal(0x1D18, rom.Number(0x00D026, 2));
+        Call(0x0098BC, 0xDDDC);
+        Call(0x0098BF, 0xDEDC);
+        Call(0x0098C4, 0xD25A);
+        Assert.Equal(0x1CF8, rom.Number(0x0098C8, 2));
+        Assert.Equal(0xD0, rom.Number(0x0098CA)); // Branch over the phase change.
+        Assert.Equal(4, rom.Number(0x0098CD));
+        Assert.Equal(0xD2, rom.Number(0x0098CF));
+
+        // The ordinary pass starts X before projectiles and enemies.
+        Call(0x0098FF, 0xCE73);
+        Assert.Equal(0x089428, rom.Number(0x00CEA5, 3));
+        Call(0x00CED4, 0xD15A);
+        Assert.Equal(0x1318, rom.Number(0x00D15D, 2));
+        Call(0x00CEEE, 0xD1C1);
+        Assert.Equal(0x0D18, rom.Number(0x00D1C4, 2));
+
+        void Call(int address, int routine)
+        {
+            Assert.Equal(0x20, rom.Number(address));
+            Assert.Equal(routine, rom.Number(address + 1, 2));
+        }
+    }
+
+    [SourceFact]
     public void OriginalCheckpointDirectoryAndTeleportInstructionsMatchTheImportedRecords()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
