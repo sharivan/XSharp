@@ -61,7 +61,8 @@ public sealed class X2BusterControl
     }
     // The firing script still owns the image and the contact box on the
     // marker visit. The next dispatch installs the flight script.
-    public bool Preparing => id is 1 or 3 && routine == 2 && (state == 0 || state == 2 && substate == 0);
+    public bool Preparing => id is 1 or 3 && (routine == 2 || routine == 6 && CanDamage) &&
+        (state == 0 || state == 2 && substate == 0);
 
     public Box Hitbox => right ? RightFacingHitbox : RightFacingHitbox.Mirror(Vector.NULL_VECTOR);
 
@@ -127,6 +128,18 @@ public sealed class X2BusterControl
         canDamage = false;
         ImpactPoint = contact;
     }
+
+    /// <summary>$08:DB28..DB34 leaves +$30 clear on depletion. A weapon
+    /// notification precedes the HP change, so resume only after the receiver
+    /// actually reached zero. The following weapon visit still owns phase 6.</summary>
+    public bool ConfirmDepletion()
+    {
+        if (!Alive || routine != 6 || canDamage)
+            return false;
+        canDamage = true;
+        return true;
+    }
+
     /// <summary>Reflection enters native routine4. Lemons bounce; semi/full
     /// charges use their stationary selector3 burst at the overlap contact.</summary>
     public bool Reflect()

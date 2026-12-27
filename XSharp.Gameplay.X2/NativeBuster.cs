@@ -136,4 +136,12 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3);
         base.OnDeath();
     }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        if (victim is Enemy && victim.Health == 0 && SnesObjectPoolController.HasX2PlayerWeaponSlot(this) &&
+            control.ConfirmDepletion())
+            Damage = Engine.PlayerBuster.GetDamage(BusterKind, IsDashBuster);
+        base.OnHurt(victim, damage);
+    }
 }

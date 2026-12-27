@@ -136,4 +136,12 @@ public sealed class X2StoredBuster : BusterWeapon
         Engine.RefreshChargedBusterOwnership(PlayerOwner, this);
         base.OnDeath();
     }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        if (victim is Enemy && victim.Health == 0 && SnesObjectPoolController.HasX2PlayerWeaponSlot(this) &&
+            control.ConfirmDepletion())
+            Damage = BaseDamage;
+        base.OnHurt(victim, damage);
+    }
 }

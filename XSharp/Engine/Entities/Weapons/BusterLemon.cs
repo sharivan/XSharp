@@ -385,4 +385,12 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (GetState<LemonState>() == LemonState.EXPLODING)
             KillOnNextFrame();
     }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        if (x2Control != null && victim is Enemy && victim.Health == 0 &&
+            SnesObjectPoolController.HasX2PlayerWeaponSlot(this) && x2Control.ConfirmDepletion())
+            Damage = BaseDamage;
+        base.OnHurt(victim, damage);
+    }
 }

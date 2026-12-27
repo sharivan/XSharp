@@ -245,4 +245,19 @@ public sealed partial class SnesObjectPoolController : Entity
         controller.Spawn();
         return controller;
     }
+
+    /// <summary>Check a live X2 player weapon without creating a pool.
+    /// X3 uses the same addresses in a separate address space.</summary>
+    public static bool HasX2PlayerWeaponSlot(Weapons.Weapon shot)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2 ||
+            Engine.Player == null || shot.Shooter != Engine.Player ||
+            shot is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 })
+            return false;
+        for (var e = Engine.Entities.FirstEntity; e != null; e = e.next)
+            if (e is SnesObjectPoolController { addressSpace: OriginalGame.X2,
+                StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots)
+                return slots.Pool.TryGetOwnedSlot(shot.Index, out _);
+        return false;
+    }
 }
