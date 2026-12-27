@@ -6,6 +6,11 @@ Choose **File > New project...** (**Ctrl+N**) and save `Room.xproject`.
 The starter room includes ground, a spawn and a checkpoint. Keep `Room.assets`
 beside the project.
 
+If a project file changes on disk while you edit, a save can stop to protect
+the other version. Choose **File > Save as...** and a new project name to keep
+your edits. Before reopening the original, compare the two versions. If the
+editor reports a backup path, keep that file until you finish the comparison.
+
 ## Wire the timer
 
 1. Open **View > Entity toolbox** (**Ctrl+Alt+X**). Type `logic_timer`,

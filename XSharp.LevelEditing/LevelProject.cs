@@ -11,6 +11,9 @@ public sealed class LevelProject
     internal const int MaxEntities = 1788;
     // Custom document commands can update connections without replacing their owners.
     internal long EntityIndexRevision { get; set; }
+    // Keep the on-disk version paired with the bytes that were deserialized.
+    // Resolving editor classes and opening assets can take place much later.
+    [JsonIgnore] internal (string Path, byte[] Version)? SourceManifest { get; set; }
     public string Format { get; set; } = "xsharp.level-project";
     public int Version { get; set; } = 1;
     public string Name { get; set; } = "Untitled";

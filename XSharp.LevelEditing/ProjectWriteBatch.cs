@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace XSharp.LevelEditing;
 
 /// <summary>
@@ -7,7 +9,10 @@ namespace XSharp.LevelEditing;
 /// </summary>
 internal sealed class ProjectWriteBatch : IDisposable
 {
-    private sealed record Pending(string Target, string Temporary, string? Backup);
+    private sealed record Pending(string Target, string Temporary, string? Backup, byte[]? Expected)
+    {
+        internal byte[] Written { get; set; } = [];
+    }
     private readonly List<Pending> files = [];
     private readonly Stack<string> createdDirectories = [];
     private bool committed;
@@ -20,17 +25,27 @@ internal sealed class ProjectWriteBatch : IDisposable
         createdDirectories.Push(path);
     }
 
-    internal void Stage(string target, bool replace, Action<Stream> write)
+    internal byte[] Stage(string target, bool replace, Action<Stream> write, byte[]? expected = null)
     {
         if (Directory.Exists(target) || !replace && File.Exists(target))
             throw new IOException($"Choose a different project name. '{target}' is already in use.");
         string directory = Path.GetDirectoryName(target)!;
         EnsureDirectory(directory);
         string staging = Path.Combine(directory, "." + Guid.NewGuid().ToString("N"));
-        var file = new Pending(target, staging + ".tmp", replace ? staging + ".bak" : null);
+        if (replace) expected ??= ProjectStorage.Fingerprint(target);
+        var file = new Pending(target, staging + ".tmp", replace ? staging + ".bak" : null, expected);
         using var stream = new FileStream(file.Temporary, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
         files.Add(file);
         write(stream);
+        stream.Flush(flushToDisk: true);
+        stream.Position = 0;
+        return file.Written = SHA256.HashData(stream);
+    }
+
+    private static void RequireVersion(string path, byte[] version, string target)
+    {
+        if (!version.AsSpan().SequenceEqual(ProjectStorage.Fingerprint(path)))
+            throw new IOException($"The data for '{target}' changed during save. Use Save As or reopen the project.");
     }
 
     internal void Commit()
@@ -42,9 +57,23 @@ internal sealed class ProjectWriteBatch : IDisposable
             {
                 if (Directory.Exists(file.Target))
                     throw new IOException($"Cannot publish a file at the directory '{file.Target}'.");
+                RequireVersion(file.Temporary, file.Written, file.Target);
                 if (file.Backup == null) File.Move(file.Temporary, file.Target);
-                else File.Replace(file.Temporary, file.Target, file.Backup);
+                else
+                {
+                    RequireVersion(file.Target, file.Expected!, file.Target);
+                    try { File.Replace(file.Temporary, file.Target, file.Backup); }
+                    catch
+                    {
+                        // A failed exchange may already have moved the destination aside.
+                        if (File.Exists(file.Backup)) published++;
+                        throw;
+                    }
+                }
                 published++;
+                // Check the actual displaced file too. A writer can replace it
+                // between the preflight check and the atomic exchange.
+                if (file.Backup != null) RequireVersion(file.Backup, file.Expected!, file.Target);
             }
             committed = true;
         }
@@ -56,8 +85,16 @@ internal sealed class ProjectWriteBatch : IDisposable
                 var file = files[--published];
                 try
                 {
-                    if (file.Backup == null) File.Delete(file.Target);
-                    else File.Move(file.Backup, file.Target, true);
+                    if (file.Backup != null && !File.Exists(file.Target))
+                        File.Move(file.Backup, file.Target);
+                    else
+                    {
+                        // Preserve a third-party edit and the original backup
+                        // if the published file changed before rollback.
+                        RequireVersion(file.Target, file.Written, file.Target);
+                        if (file.Backup == null) File.Delete(file.Target);
+                        else File.Move(file.Backup, file.Target, true);
+                    }
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
