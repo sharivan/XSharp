@@ -42,9 +42,11 @@ LIGHTNING = X2 + 'X2RightodLightning'
 BUSTER = GAMEPLAY + 'NativeBuster'
 LEMON = ENTITIES + 'Weapons.BusterLemon'
 CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
+CHARGE_PARTICLE = ENTITIES + 'Effects.ChargingEffect'
 SPARK = ENTITIES + 'Effects.X2LemonImpact'
 BUSTER_SELECTORS = {BUSTER: (0, 1, 3, 6), LEMON: (0, 6), CHARGE: (1, 3)}
 STATIC = {
+    'pool0B48': {CHARGE_PARTICLE: 1},
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16,
               LIGHTNING: 0x2B},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4, WIND: 0x19},
@@ -195,6 +197,14 @@ def measurements(pool, actor, slot):
         return palette(actor, slot)
     fields = dict(position=position(actor, slot))
     if kind == TARGET:
+        return fields
+    if pool == 'pool0B48' and kind == CHARGE_PARTICLE:
+        # $2A:C16B steps the same 22-cell sequence on entry and promotion.
+        # Read the actual rendered stage and cell independently of X's clock.
+        fields.update(initialized=(slot[1] == 1, actor['state']['alive'] and not actor['state']['spawning']),
+                      particleStage=(slot[22] - 0x6E, details.get('particleStage')),
+                      particleImage=(slot[23] & 127, details.get('particleImage')),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')))
         return fields
     if pool == 'stage' and kind == VERTICAL_DOOR:
         # $01:DFB6 stores the original integer X in +1A. The next word

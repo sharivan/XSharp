@@ -29,6 +29,35 @@ class X2ActorsTests(unittest.TestCase):
         slot[10] = selector
         return slot
 
+    def test_x2_particle_compares_its_real_slot_and_rendered_cell_with_retained_fractions(self):
+        slot = self.slot(1, routine=1, length=32)
+        slot[0] = 255
+        slot[4:10] = bytes((29, 140, 0, 33, 60, 0))
+        slot[17], slot[22], slot[23] = 64, 0x6F, 0x90
+        actor = entity('XSharp.Engine.Entities.Effects.ChargingEffect',
+                       particleStage=1, particleImage=16, facingRight=True)
+        actor.update(position=[(140 * 256 + 29) << 8, (60 * 256 + 33) << 8])
+        result = self.compare('pool0B48', 0x0B68, slot, actor)
+        self.assertEqual(result['matched'], 1)
+        self.assertEqual(set(result['metrics']),
+                         {'position', 'initialized', 'particleStage', 'particleImage', 'facingRight'})
+        self.assertTrue(all(field['equal'] == 1 for field in result['metrics'].values()))
+        actor['position'][0] += 1
+        slot[1], slot[17], slot[22], slot[23] = 0, 0, 0x70, 0x91
+        fields = self.compare('pool0B48', 0x0B68, slot, actor)['metrics']
+        self.assertTrue(all(field['different'] == 1 for field in fields.values()))
+        slot[10] = 7
+        self.assertEqual(self.compare('pool0B48', 0x0B68, slot, actor)['selectorMismatch'], 1)
+
+    def test_x2_particle_identity_still_requires_a_real_slot_owner(self):
+        memory = bytearray(8192)
+        memory[0x0B48:0x0B68] = self.slot(1, routine=1, length=32)
+        particle = entity('XSharp.Engine.Entities.Effects.ChargingEffect',
+                          particleStage=1, particleImage=1, facingRight=True)
+        audit = ActorComparison('x2')
+        audit.observe(0, {'particle': particle}, memory)
+        self.assertEqual(audit.report()['pools']['pool0B48']['unlinked'], 1)
+
     def test_vertical_door_checks_real_owner_phase_parameter_and_subpixels(self):
         slot = self.slot(7, routine=0, length=48)
         slot[11] = 0x87

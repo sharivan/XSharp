@@ -173,16 +173,18 @@ def _x1_player(data, slot, player, mapped):
             all(k not in controller or type(controller[k]) is bool for k in ('shooting', 'chargedBusterActive')),
             'Invalid X1 facing or firing state')
     result = {}
-    # Only the ordinary stand, start, walk, rise and fall rows were
-    # reviewed. Read the applied flip bit, not the pending +$69 latch.
-    ordinary = data[slot+2] in (0, 2, 4, 6, 8)
-    if ordinary and 'direction' in state:
+    # $81:890D enters $14/02 immediately. $81:9709 requests $20/00
+    # before $81:89A0 initializes $20/01. Both dash rows select the
+    # buster set via +$6F. +$11 contains the applied flip, +$69 a request.
+    action, phase = data[slot+2], data[slot+3]
+    reviewed = action in (0, 2, 4, 6, 8) or (action, phase) in ((0x14, 2), (0x20, 0), (0x20, 1))
+    if reviewed and 'direction' in state:
         result['x1Facing'] = (4 if data[slot+0x11] & 64 else 1, state['direction'])
     if mapped and data[slot+0x33] == 0:
         # $81:9536 and $81:9560 switch back to row +$22 on underflow.
         # The charge freeze reads a separate ownership count at +$7D.
         selector = data[slot+0x6F]
-        if ordinary and selector in (0, 0x22) and 'shooting' in controller:
+        if reviewed and selector in (0, 0x22) and 'shooting' in controller:
             result['x1BusterShooting'] = (selector == 0, controller['shooting'])
         if 'chargedBusterActive' in controller:
             result['x1ChargedBusterActive'] = (data[slot+0x7D] != 0, controller['chargedBusterActive'])

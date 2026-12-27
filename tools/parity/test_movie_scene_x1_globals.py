@@ -138,6 +138,42 @@ class X1GlobalTests(unittest.TestCase):
         self.assertEqual(result['x1BusterShooting'], (False, True))
         self.assertEqual(result['x1ChargedBusterActive'], (True, False))
 
+    def test_dash_and_recovery_use_the_applied_flip_and_live_buster_set(self):
+        self.charge()
+        player = self.row['player']['state']
+        for action, phase in ((0x14, 2), (0x20, 0), (0x20, 1)):
+            for right in (False, True):
+                for shooting in (False, True):
+                    with self.subTest(action=action, phase=phase, right=right, shooting=shooting):
+                        self.data[0xBAA:0xBAC] = bytes((action, phase))
+                        self.data[0xBA8+0x11] = 0x40 if right else 0
+                        self.data[0xBA8+0x69] = 0 if right else 0x40
+                        self.data[0xBA8+0x6F] = 0 if shooting else 0x22
+                        player['direction'] = 1 if right else 4
+                        player['player']['shooting'] = not shooting
+                        observed = self.observe()
+                        self.assertEqual(observed['x1Facing'], (4 if right else 1, player['direction']))
+                        self.assertEqual(observed['x1BusterShooting'], (shooting, not shooting))
+
+    def test_dash_observations_exclude_unknown_phases_and_other_weapons(self):
+        self.charge()
+        player = self.row['player']['state']
+        player['direction'] = 4
+        player['player']['shooting'] = True
+        for action, phase in ((0x14, 0), (0x14, 4), (0x20, 2)):
+            self.data[0xBAA:0xBAC] = bytes((action, phase))
+            observed = self.observe()
+            self.assertNotIn('x1Facing', observed)
+            self.assertNotIn('x1BusterShooting', observed)
+        self.data[0xBAA:0xBAC] = bytes((0x14, 2))
+        self.data[0xBA8+0x33] = 2
+        observed = self.observe()
+        self.assertIn('x1Facing', observed)
+        self.assertNotIn('x1BusterShooting', observed)
+        self.data[0xBA8+0x33] = 0
+        self.data[0xBA8+0x6F] = 1
+        self.assertNotIn('x1BusterShooting', self.observe())
+
     def test_x1_firing_observations_require_a_known_row_and_supported_weapon(self):
         self.charge()
         state = self.row['player']['state']

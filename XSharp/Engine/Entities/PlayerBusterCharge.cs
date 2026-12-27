@@ -91,10 +91,12 @@ public partial class Player
         bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
+        byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
             (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || TakingDamage || InputLocked,
             canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
+        AdmitX2ChargeParticle(previousPhase);
         if (restoring && stored && result.StopSound)
             NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
@@ -183,7 +185,9 @@ public partial class Player
             chargingEffect = null;
             return;
         }
-        if (ChargingEffect == null)
+        // X2's bounded player effect has a single request on entry to
+        // phase four. Palette and presentation updates cannot retry it.
+        if (ChargingEffect == null && !UsesX2ChargeSlots)
             chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }

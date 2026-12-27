@@ -12,6 +12,34 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void X1KuwangerWallImportRestoresBothVerticalPairsBeforeTheFirstFollow()
+    {
+        // Warm-up leaves the camera tracking the checkpoint's limits.
+        // A movie start can already be in a different vertical region.
+        PinnedX1Player(240);
+        using var scene = OpenWallScene();
+        var ram = new byte[8192];
+        scene.ReadExactly(ram);
+        int Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
+
+        var camera = engine.Camera;
+        Assert.Equal(2, ram[0x1E49]);
+        Assert.NotEqual((FixedSingle)Word(0x1E5A), camera.FollowSnapshot.Top);
+        var y = engine.RestoreX1CameraState(ram, Word(0x1E4D), Word(0x1E50), Word(0xBAD));
+        Assert.Equal(Word(0x1E50), y);
+        Assert.Equal((FixedSingle)Word(0x1E68), engine.CameraConstraintsBox.Top);
+        Assert.Equal(Word(0x1E6E) + camera.Height, engine.CameraConstraintsBox.Bottom);
+
+        // X1 $80:E134/E160 clamps against +$14/+$12. +$26/+$20
+        // are the requested limits, independently saved and restored.
+        var follow = camera.FollowSnapshot;
+        Assert.Equal((FixedSingle)Word(0x1E5A), follow.Top);
+        Assert.Equal(Word(0x1E5C) + camera.Height, follow.Bottom);
+        Assert.Equal((FixedSingle)Word(0x1E68), follow.RequestedTop);
+        Assert.Equal(Word(0x1E6E) + camera.Height, follow.RequestedBottom);
+    }
+
+    [Fact]
     public void X1KuwangerWallIdleAndRequestsFollowTheSavedBlinkClock()
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(
@@ -21,6 +49,7 @@ public sealed partial class LadderGapPhysicsTests
         using var scene = OpenWallScene();
         var ram = new byte[8192];
         int idle = 0, requests = 0, dashExits = 0, dash = 0, preWalk = 0, walkRequests = 0;
+        int dashControls = 0;
         bool wasIdle = false, wasStopping = false;
         for (int f = 0; f < rows.Length; f++)
         {
@@ -36,6 +65,12 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(slot[2] == 0x14 && slot[3] == 2 ? (int?)slot[0x52] : null, timers?.DashTimer);
             bool activeCountdown = slot[2] == 2 && slot[3] == 2 || slot[2] == 0x20 && slot[3] == 1;
             Assert.Equal(activeCountdown ? (int?)slot[0x4E] : null, timers?.ActionTimer);
+            if (slot[2] is 0x14 or 0x20)
+            {
+                Assert.Equal((slot[0x11] & 64) != 0 ? Direction.RIGHT : Direction.LEFT, player.Direction);
+                Assert.Equal(slot[0x6F] == 0, player.Shooting);
+                dashControls++;
+            }
             int cursor = BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]);
             if (cursor is >= 0xA4BB and <= 0xA4CC)
             {
@@ -88,6 +123,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(10, requests);
         Assert.Equal(2, dashExits);
         Assert.Equal(43, dash);
+        Assert.Equal(39, dashControls);
         Assert.Equal(32, preWalk);
         Assert.Equal(17, walkRequests);
     }

@@ -2457,7 +2457,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (Freezing)
             {
-                if (AcquiringX2HeartTank) AdvanceOpeningPalettes();
+                if (AcquiringX2HeartTank)
+                {
+                    AdvanceOpeningPalettes();
+                    Player?.ChargingEffect?.AdvanceX2RestrictedPass();
+                }
                 return false;
             }
 

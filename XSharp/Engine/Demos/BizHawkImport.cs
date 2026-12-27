@@ -116,6 +116,7 @@ namespace XSharp.Engine
             int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
             int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
             int? opening = null;
+            (int Top, int Bottom, int? FocusY)? vertical = null;
             // $88:95C6 starts closing the view after the camera update.
             // The next left edge can already be two pixels ahead of the view.
             bool closing = follow && x < left && left - x <= 2 && left <= right &&
@@ -139,6 +140,11 @@ namespace XSharp.Engine
                 int targetBottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6E..]);
                 if (follow && targetTop <= top && targetBottom >= bottom)
                 {
+                    // Retain the effective pair used by this follow. The
+                    // world box publishes the request, which can be much wider.
+                    if (Camera.Height == 224)
+                        vertical = (top, bottom, ram[0xBA9] == 2
+                            ? BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBB0..]) : null);
                     top = targetTop;
                     bottom = targetBottom;
                 }
@@ -150,7 +156,7 @@ namespace XSharp.Engine
                 ? new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6A..]),
                     BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6C..]))
                 : null;
-            Camera.RestoreX1Follow(opening, right, focusX, previousScroll);
+            Camera.RestoreX1Follow(opening, right, focusX, previousScroll, vertical);
             return y;
         }
 
@@ -298,6 +304,8 @@ namespace XSharp.Engine
                 SnesObjectPoolController.X3StageObjects(this)?.Pool.RestoreVacantRecords(ram);
             }
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
+            if (start.Game == OriginalGame.X2 && !start.LoadingCheckpoint && start.PlayerInitialized)
+                player.RestoreX2ChargeParticle(ram, SpawnImportedActor);
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             var shake = start.LoadingCheckpoint ? Vector.NULL_VECTOR : start.Game switch
             {

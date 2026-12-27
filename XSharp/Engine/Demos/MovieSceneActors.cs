@@ -143,6 +143,12 @@ internal static partial class MovieSceneActors
                 animationScript = spark.OriginalAnimation.Address
             }
         },
+        ChargingEffect { HasX2ParticleSlot: true } particles => new
+        {
+            particleStage = particles.NativeParticleStage,
+            particleImage = particles.NativeParticleImage,
+            facingRight = particles.Direction == Direction.RIGHT
+        },
         Entities.Objects.X2VerticalDoor door => new
         {
             door.StartsBossBattle, door.KeepsSlotOffscreen, phase = door.Phase.ToString()

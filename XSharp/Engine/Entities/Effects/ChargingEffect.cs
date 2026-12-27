@@ -5,7 +5,7 @@ using XSharp.Graphics;
 
 namespace XSharp.Engine.Entities.Effects;
 
-public class ChargingEffect : SpriteEffect
+public partial class ChargingEffect : SpriteEffect
 {
     #region StaticFields
     public static readonly Color[] CHARGE_EFFECT_PALETTE =
@@ -111,7 +111,7 @@ public class ChargingEffect : SpriteEffect
     }
     private OriginalGame? NativeGame => SoundGame;
     public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true || Charger?.UsesX1Charge == true;
-    public byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
+    public byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter + initialParticlePhase);
     internal int NativeParticleStage
     {
         get; private set;
@@ -142,7 +142,10 @@ public class ChargingEffect : SpriteEffect
 
     // X1 $81:A209 copies the integrated player coordinates into the particle
     // slot before the map collision pass at $80:D268 pushes X out of the floor.
+    // X2 $2A:C1C5 copies both integrated words before terrain pushout.
+    // The slot's fractional bytes survive every visit, including birth.
     private XSharp.Math.Fixed.Geometry.Vector NativeOrigin =>
+        HasX2ParticleSlot ? X2ParticleOrigin :
         (NativeGame == OriginalGame.X1 && Charger.Physics is StrictMegaManXPhysicsProfile
             ? Charger.ArmAttachmentOrigin : Charger.Origin).RoundToFloor();
 
@@ -154,7 +157,8 @@ public class ChargingEffect : SpriteEffect
             charger = value;
             if (value != null)
             {
-                Origin = value.UsesNativeCharge || value.UsesX1Charge ? value.Origin.RoundToFloor() : value.Hitbox.Center;
+                Origin = HasX2ParticleSlot ? NativeOrigin :
+                    value.UsesNativeCharge || value.UsesX1Charge ? value.Origin.RoundToFloor() : value.Hitbox.Center;
                 Direction = value.Direction;
             }
         }
@@ -188,7 +192,9 @@ public class ChargingEffect : SpriteEffect
         base.OnSpawn();
 
         Origin = NativeGame.HasValue ? NativeOrigin : Charger.Hitbox.Center;
-        Parent = Charger;
+        // The X2 dispatcher samples the player directly. Parenting would
+        // also apply subsequent fractional displacement to the shared slot.
+        if (!HasX2ParticleSlot) Parent = Charger;
         Direction = Charger.Direction;
 
         SoundGame = Charger.NativeChargeSoundGame;
@@ -202,6 +208,15 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnThink()
     {
+        // $2A:C185 releases the slot during this pass, before the next
+        // gameplay update can ask for another player effect.
+        if (HasX2ParticleSlot && (Charger is not { Alive: true, MarkedToRemove: false } owner ||
+            owner.Health <= 0 || owner.NativeBusterChargeState.Phase < 4))
+        {
+            Kill();
+            return;
+        }
+
         bool native = SoundGame.HasValue;
         if (!soundPlayed && !native)
         {
@@ -230,5 +245,7 @@ public class ChargingEffect : SpriteEffect
         else
             Engine.StopSound(2, "X Charge");
         base.OnDeath();
+        x2ParticleSlot = default;
+        initialParticlePhase = 0;
     }
 }

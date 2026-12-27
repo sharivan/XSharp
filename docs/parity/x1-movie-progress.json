@@ -1,0 +1,543 @@
+{
+  "schema": "xsharp-x1-movie-progress-v1",
+  "pools": [
+    [
+      "enemy",
+      3688,
+      4648,
+      64
+    ],
+    [
+      "shot",
+      4648,
+      5160,
+      64
+    ],
+    [
+      "child",
+      5160,
+      5672,
+      64
+    ],
+    [
+      "item",
+      5672,
+      6440,
+      48
+    ],
+    [
+      "effect",
+      6440,
+      7432,
+      32
+    ],
+    [
+      "event",
+      7432,
+      7688,
+      16
+    ]
+  ],
+  "cases": [
+    {
+      "movie": "X1 Intro Stage (Jamminger area).bk2",
+      "movieSha256": "8a93ee0452b40a0efd1f636c039860beb8c0f5445c7a9ad32a231b14e81f237f",
+      "sceneSha256": "047f3abaa79453c34b47cd2c1e09980d8d99cdc8e368fbe549c49a815028b1f3",
+      "stage": "X1/00",
+      "checkpoint": 1,
+      "states": 350,
+      "fields": {
+        "full": [
+          "armorMask",
+          "bounds",
+          "brightness",
+          "camera",
+          "chargeClock",
+          "chargePaletteTimer",
+          "chargePhase",
+          "checkpoint",
+          "controllerFamily",
+          "health",
+          "healthCapacity",
+          "heartTankCount",
+          "image",
+          "imageTimer",
+          "invincibilityTimer",
+          "lives",
+          "logicCounter",
+          "motionCameraHealthRng",
+          "position",
+          "rawStateFamily",
+          "requestedBounds",
+          "resourceKey",
+          "rng",
+          "selectedWeaponOffset",
+          "stage",
+          "subTanks",
+          "taskCounter",
+          "velocity",
+          "weaponMask",
+          "x1BusterShooting",
+          "x1ChargeCue",
+          "x1ChargePaletteIndex",
+          "x1ChargePaletteLevel",
+          "x1ChargedBusterActive",
+          "x1Facing",
+          "x1PreviousScroll",
+          "x1WalkingResume"
+        ]
+      },
+      "actors": {
+        "effect/02": {
+          "count": 66,
+          "fields": {
+            "full": [
+              "animationFrame",
+              "explosionAge",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/09": {
+          "count": 7,
+          "fields": {
+            "full": [
+              "impactAge",
+              "lifecycle",
+              "parameter",
+              "position",
+              "sourceShot",
+              "visible"
+            ]
+          }
+        },
+        "enemy/36": {
+          "count": 215,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position"
+            ],
+            "equal": {
+              "animationCursor": "1-14,16-34,36-46,48-69,71-214",
+              "animationFlags": "1-14,16-34,36-46,48-69,71-214",
+              "counter": "1-14,16-34,36-46,48-69,71-214",
+              "health": "1-14,16-34,36-46,48-69,71-214",
+              "homeX": "1-14,16-34,36-46,48-69,71-214",
+              "image": "1-14,16-34,36-46,48-69,71-214",
+              "imageTimer": "1-14,16-34,36-46,48-69,71-214",
+              "pendingContact": "1-14,16-34,36-46,48-69,71-214",
+              "phase": "1-14,16-34,36-46,48-69,71-214",
+              "quadrant": "34,67-69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103-128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166",
+              "slowdownHorizontal": "34,67-69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103-128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166",
+              "slowdownUpward": "34,67-69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103-128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166",
+              "subphase": "1-14,16-34,36-46,48-69,71-214",
+              "velocity": "1-14,16-34,36-46,48-69,71-214",
+              "visible": "1-14,16-34,36-46,48-69,71-214"
+            }
+          }
+        },
+        "event/11": {
+          "count": 350,
+          "fields": {
+            "full": [
+              "gap",
+              "left",
+              "level",
+              "parameter",
+              "phase",
+              "wait"
+            ]
+          }
+        },
+        "event/15": {
+          "count": 81,
+          "fields": {
+            "full": [
+              "backward",
+              "forward",
+              "lifecycle",
+              "phase",
+              "position",
+              "side"
+            ]
+          }
+        },
+        "item/01": {
+          "count": 39,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "velocity"
+            ],
+            "equal": {
+              "animationFrame": "1-38",
+              "collected": "1-38",
+              "drawEnabled": "1-38",
+              "small": "1-38"
+            }
+          }
+        },
+        "shot/00": {
+          "count": 103,
+          "fields": {
+            "full": [
+              "direction",
+              "gunPose",
+              "lemonState",
+              "lifecycle",
+              "position",
+              "velocity",
+              "visible"
+            ],
+            "equal": {
+              "pendingImpact": "102"
+            }
+          }
+        },
+        "shot/01": {
+          "count": 80,
+          "fields": {
+            "full": [
+              "direction",
+              "gunPose",
+              "lifecycle",
+              "position",
+              "semiCell",
+              "semiClock",
+              "semiState",
+              "velocity",
+              "visible"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "movie": "Iceless.bk2",
+      "movieSha256": "690c286e9d5c13ba36126c255edea7d624f21da3d5d95ecb71fc28fd42df753f",
+      "sceneSha256": "875310e5544f4bc8bd4856375918cb7233ce9c19f60780625a5877ccc6377ed2",
+      "stage": "X1/07",
+      "checkpoint": 1,
+      "states": 419,
+      "fields": {
+        "full": [
+          "armorMask",
+          "bounds",
+          "brightness",
+          "camera",
+          "chargeClock",
+          "chargePaletteTimer",
+          "chargePhase",
+          "checkpoint",
+          "controllerFamily",
+          "health",
+          "healthCapacity",
+          "heartTankCount",
+          "image",
+          "imageTimer",
+          "invincibilityTimer",
+          "lives",
+          "logicCounter",
+          "motionCameraHealthRng",
+          "position",
+          "requestedBounds",
+          "resourceKey",
+          "rng",
+          "selectedWeaponOffset",
+          "stage",
+          "subTanks",
+          "taskCounter",
+          "velocity",
+          "weaponEnergy",
+          "weaponMask",
+          "x1ChargeCue",
+          "x1ChargePaletteIndex",
+          "x1ChargePaletteLevel",
+          "x1ChargedBusterActive",
+          "x1WalkingResume"
+        ],
+        "equal": {
+          "rawStateFamily": "0-128,131-150,153-174,177-205,208-228,318-418",
+          "x1ActionTimer": "54-66,74-77,130-141,152-163,176-187,207-218,324-326",
+          "x1BusterShooting": "67-122,142-150,164-174,188-205,219-228,318-323,327-418",
+          "x1DashTimer": "81-111",
+          "x1Facing": "67-122,142-150,164-174,188,190-205,219-228,318-323,327-418",
+          "x1PreviousScroll": "0-229,318-418",
+          "x1SavedControllerFamily": "229-317",
+          "x1SlideTimer": "124-128"
+        },
+        "measured": {
+          "rawStateFamily": "0-418",
+          "x1Facing": "67-122,142-150,164-174,188-205,219-228,318-323,327-418",
+          "x1PreviousScroll": "0-418"
+        }
+      },
+      "actors": {
+        "child/27": {
+          "count": 20,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "velocity"
+            ]
+          }
+        },
+        "effect/09": {
+          "count": 40,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/0B": {
+          "count": 15,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/10": {
+          "count": 12,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/31": {
+          "count": 150,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "verticalVelocity",
+              "visible"
+            ]
+          }
+        },
+        "enemy/16": {
+          "count": 190,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "velocity"
+            ]
+          }
+        },
+        "enemy/17": {
+          "count": 101,
+          "fields": {
+            "full": [
+              "direction",
+              "lifecycle",
+              "position"
+            ]
+          }
+        },
+        "enemy/3D": {
+          "count": 419,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "phase",
+              "position",
+              "velocity"
+            ]
+          }
+        },
+        "event/15": {
+          "count": 297,
+          "fields": {
+            "full": [
+              "backward",
+              "forward",
+              "lifecycle",
+              "phase",
+              "position"
+            ],
+            "equal": {
+              "side": "1-296"
+            }
+          }
+        },
+        "item/0B": {
+          "count": 160,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "position",
+              "velocity"
+            ],
+            "equal": {
+              "animationFrame": "1-159",
+              "collected": "1-159",
+              "visible": "1-159"
+            }
+          }
+        }
+      }
+    },
+    {
+      "movie": "X Physics Collision Regresion in XSharp.bk2",
+      "movieSha256": "4c4ac7fd9d7ba1c6521a0aa514e1a8f3fea57d5cc7961e41d7eee962eb0a4e40",
+      "sceneSha256": "1cf145d23c7b29941b51a8006c872d9ea16756266bce2484242700009e9288e9",
+      "stage": "X1/07",
+      "checkpoint": 0,
+      "states": 1150,
+      "fields": {
+        "full": [
+          "armorMask",
+          "brightness",
+          "camera",
+          "chargeClock",
+          "chargePaletteTimer",
+          "chargePhase",
+          "checkpoint",
+          "controllerFamily",
+          "health",
+          "healthCapacity",
+          "heartTankCount",
+          "image",
+          "imageTimer",
+          "invincibilityTimer",
+          "lives",
+          "logicCounter",
+          "motionCameraHealthRng",
+          "position",
+          "rawStateFamily",
+          "requestedBounds",
+          "resourceKey",
+          "rng",
+          "selectedWeaponOffset",
+          "stage",
+          "subTanks",
+          "taskCounter",
+          "velocity",
+          "weaponEnergy",
+          "weaponMask",
+          "x1BusterShooting",
+          "x1ChargeCue",
+          "x1ChargePaletteIndex",
+          "x1ChargePaletteLevel",
+          "x1ChargedBusterActive",
+          "x1Facing",
+          "x1PreviousScroll",
+          "x1WalkingResume"
+        ],
+        "equal": {
+          "bounds": "1-1149",
+          "x1ActionTimer": "117-120,214-217,435-438,612-615,691-694,742-745,797-803,834-837,921-924,968-974",
+          "x1DashTimer": "746-754,791-795,850-851,961-966"
+        },
+        "measured": {
+          "bounds": "0-1149"
+        }
+      },
+      "actors": {
+        "effect/0B": {
+          "count": 11,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "visible"
+            ]
+          }
+        },
+        "effect/31": {
+          "count": 175,
+          "fields": {
+            "full": [
+              "animationCursor",
+              "animationFlags",
+              "image",
+              "imageTimer",
+              "lifecycle",
+              "parameter",
+              "position",
+              "verticalVelocity",
+              "visible"
+            ]
+          }
+        },
+        "enemy/3D": {
+          "count": 1150,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "phase",
+              "position",
+              "velocity"
+            ]
+          }
+        },
+        "event/00": {
+          "count": 1060,
+          "fields": {
+            "full": [
+              "lifecycle",
+              "phase",
+              "region"
+            ],
+            "equal": {
+              "position": "0-1"
+            }
+          }
+        },
+        "event/18": {
+          "count": 1150,
+          "fields": {
+            "full": [
+              "backward",
+              "forward",
+              "lifecycle",
+              "phase",
+              "position",
+              "side"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

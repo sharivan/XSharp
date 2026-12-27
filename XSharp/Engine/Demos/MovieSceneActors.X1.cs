@@ -126,6 +126,6 @@ internal static partial class MovieSceneActors
         FlammingleShot flame => new { script = X1Script(flame.OriginalControl.Animation) },
         RayBitShot blast => new { script = X1Script(blast.OriginalControl.Animation) },
         SnowShooterShot snow => new { script = X1Script(snow.OriginalControl.Animation) },
-        _ => null
+        _ => X1Registration(actor)
     };
 }
