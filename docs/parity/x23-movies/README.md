@@ -1380,12 +1380,41 @@ whose interpretation depends on the pool.
 * In four samples task zero has yielded ($30/$31 = 02/01, $013C = 998E).
   Ignore stale return addresses below that continuation. Catfish opening
   832 and Frost Shield 827 advance on the following sample. Frost Shield
-  2910 and 4011 hold. The sampled stack alone cannot resolve interrupt
-  timing in the scheduler after yield.
+  2910 and 4011 hold. The earlier sample alone cannot distinguish
+  these outcomes.
 * At Catfish opening 537 the returns $8DE2/$8F22 identify the loop at
   $03:8F10. Index $0E is 1 of 3, so the word at $0802 selects $0D58.
   $03:8F70 builds a CX4 sprite record. Seeing event $26 here does not
   establish that one object alone exhausted the budget.
+
+#### Interrupt context in the next sample
+
+Run `python -B -m unittest discover -s tools/parity -p test_x3_nmi_context.py`.
+The synthetic controls and [WRAM receipts](../movie-wram-receipts.json) run
+without private data. Set `XSHARP_TEST_X3_CAPTURES` to the six recordings'
+parent directory to check each `scene-memory.bin` against its digest.
+
+The [NMI handler](../native-code/x3/x3-interrupts.md) saves registers
+before the call at $7E:203A. The return word $203C, DB=$06 and D=$0000
+locate the saved context on task zero's stack ($0100..013F). A fresh
+signature appears at an address absent in the preceding sample. Across
+11,210 active-player observations, all 36 holds have one new signature.
+None of the 11,174 advances do. Nineteen advances retain an old signature.
+
+* In 11 cases, including climb 154 to 155 and 160 to 161, S=$0134,
+  A=$00B1, X=1, Y=0 and P=$B5 place the interrupt after the
+  [CX4 command-zero wrapper](../native-code/x3/x3-service-7e26a0.md)
+  restored $4200. **$03:8DF0 is inferred.** Its JSL overwrote the saved
+  PC with return $03:8DF3. The [consumer](../native-code/x3/x3-shared-05a216.md)
+  saw $1F69 zero, so after that call A low would be zero and Z set.
+* Of 23 [sprite visits](../native-code/x3/x3-shared-00dd55.md), six retain
+  a complete packing PC, 13 only its low byte and four neither byte.
+* Frost Shield 2911 and 4012 preserve **PC=$00:817F** and A=S=$0138.
+  The [scheduler](../native-code/x3/x3-boot-scheduler.md) had saved the
+  task stack and had yet to clear $09CE at $00:812E.
+
+This check reads the following observation. It cannot predict device
+timing or supply a playback clock.
 
 #### Scroll transfers and sprite work at the task boundary
 
