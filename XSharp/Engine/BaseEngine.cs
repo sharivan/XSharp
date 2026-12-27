@@ -6716,6 +6716,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         DyingEffectActive = false;
         respawning = true;
+        // The next life starts on Buster. A checkpoint retry keeps the
+        // ammunition already spent, including fractional weapon units.
+        if (GameManager?.Context is { } inventory)
+            inventory.SelectedWeaponId = null;
 
         FadingControl.Reset();
         FadingControl.Start(Color.Black, 28, FadingFlags.COLORS, FadingFlags.COLORS, LoadLevel);

@@ -497,8 +497,27 @@ public class DemoGameManager : GameManager
 public sealed class LevelTestGameManager : GameManager
 {
     private SessionContext context = new();
+    private string stageId;
     public override SessionContext Context => context;
     public LevelTestGameManager(LevelDefinition level) : base("XSharp.LevelSandbox", new[] { level }, level.Id) { }
+
+    public override void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
+    {
+        base.OnLevelLoaded(engine, level);
+        // A transporter borrows a different map and returns to the same
+        // stage. Checkpoint reloads and variant changes also keep the loadout.
+        if (Context.VileOrigin != null) return;
+        if (stageId != null && stageId != level.Id)
+        {
+            // The old player has been unloaded. Set up the new inventory
+            // before the HUD, palette and player are created.
+            Context.SelectedWeaponId = null;
+            foreach (var weapon in engine.UnlockedSpecialWeapons)
+                if (weapon.ArmorAbility == null)
+                    Context.WeaponEnergy[weapon.Id] = weapon.EnergyCapacity;
+        }
+        stageId = level.Id;
+    }
 
     public override void OnPlayerTeleportCompleted(BaseEngine engine)
     {

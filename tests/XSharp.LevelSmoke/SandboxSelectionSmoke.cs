@@ -159,14 +159,25 @@ internal static class SandboxSelectionSmoke
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 1,
             "The X2 stage and checkpoint did not load.");
         CheckTheme(OriginalGame.X2, 0x14);
+        const string burner = BaseEngine.SpeedBurnerWeaponId;
+        if (!originalSession.WeaponEnergy.ContainsKey(burner))
+            Require(engine.TryUnlockWeapon(burner), "Could not unlock Speed Burner for stage selection.");
+        Require(engine.TrySelectWeapon(burner) && engine.TrySetWeaponEnergy(burner, 1),
+            "Could not establish a depleted equipped weapon.");
+        var arsenal = engine.UnlockedSpecialWeapons.Where(weapon => weapon.ArmorAbility == null).ToArray();
         SelectStage(owner, OriginalGame.X2, 2, 0);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 0,
             "The selected checkpoint did not reload its stage.");
         CheckTheme(OriginalGame.X2, 0x14);
+        Require(engine.SelectedSpecialWeapon?.Id == burner && engine.GetWeaponEnergy(burner) == 1,
+            "Selecting a checkpoint reset the loadout.");
         SelectStage(owner, OriginalGame.X3, 0, 0);
         Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentStage == 0 && engine.CurrentCheckpoint?.Point == 0,
             "The X3 stage did not load.");
         CheckTheme(OriginalGame.X3, 0x12);
+        Require(engine.SelectedSpecialWeapon == null && originalSession.SelectedWeaponId == null &&
+            arsenal.All(weapon => engine.GetWeaponEnergy(weapon.Id) == weapon.EnergyCapacity),
+            "Changing stages must select the buster and refill owned weapons.");
         for (int i = 0; i < 8; i++)
             BaseEngine.RunSingleFrame();
         Require(ReferenceEquals(originalSession, engine.GameManager.Context), "Stage selection replaced the sandbox session.");
