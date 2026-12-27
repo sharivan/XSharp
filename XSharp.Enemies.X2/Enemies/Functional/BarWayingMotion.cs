@@ -152,10 +152,13 @@ internal sealed class BarWayingTipMotion
     internal int Frame => Linked ? 15 : 15 + animationTick / 2;
     internal bool Linked { get; private set; }
 
-    internal BarWayingTipMotion(Vector anchor, bool inverted)
+    internal BarWayingTipMotion(Vector anchor, bool inverted, bool bodyPivot = false)
     {
         sign = inverted ? 1 : -1;
-        Origin = anchor + (0, sign * 48);
+        // $04:9684..9691. BIT $10 reads the sign of +$11. The initial
+        // pivot is behind the body in the direction opposite travel.
+        // Directly spawned extensions retain their external mount anchor.
+        Origin = anchor + (0, sign * (bodyPivot ? -48 : 48));
         Velocity = (0, sign * 3.5);
     }
 
@@ -166,10 +169,17 @@ internal sealed class BarWayingTipMotion
         if (!stopped)
         {
             halfPixels += 7;
+            int previous = Origin.Y.Floor();
             Origin += Velocity;
-            var probe = Origin + (0, sign < 0 ? -63 : 64);
+            int edge = sign < 0 ? -63 : 64;
+            var probe = Origin.RoundToFloor() + (0, edge);
             if (solid(probe) || solid(probe + (-12, 0)) || solid(probe + (12, 0)))
             {
+                // $04:979B precedes terrain correction. Back out a crossed
+                // tile boundary without reducing the extension accumulator.
+                int boundary = (probe.Y.Floor() & ~15) + (sign < 0 ? 16 : 0);
+                if ((boundary - edge - previous) * sign > 0)
+                    Origin = (Origin.X, boundary - edge + (Origin.Y - Origin.Y.Floor()));
                 Velocity = Vector.NULL_VECTOR;
                 stopped = true;
             }

@@ -458,8 +458,8 @@ Allocate one linked extension or retry without advancing the deployment state.
 04:9682   8  16   REP #$20          ; Use word A with the slot address still in X.
 04:9684  16  16   LDA #$0030
 04:9687  16  16   BIT $10           ; Word BIT reads the sign bit of +$11.
-04:9689  16  16   BPL $04:968E      ; Inverted bodies retain positive 48.
-04:968B  16  16   LDA #$FFD0        ; Other bodies use negative 48.
+04:9689  16  16   BPL $04:968E      ; Upright bodies retain positive 48 when bit 7 of +$11 is clear.
+04:968B  16  16   LDA #$FFD0        ; Inverted bodies use negative 48. The tip starts above its parent.
 04:968E  16  16   CLC
 04:968F  16  16   ADC $08
 04:9691  16  16   STA $0008,X       ; Store the vertically displaced integer coordinate.

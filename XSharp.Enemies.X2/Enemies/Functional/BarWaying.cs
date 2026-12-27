@@ -1,9 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -18,6 +20,7 @@ public sealed class BarWaying : ContentEnemy
         PlacementParameters = (source, origin) => new
         {
             Origin = origin,
+            UsesNativePlacement = true,
             Sentry = (source & 15) == 2,
             UnsupportedPlacement = (source & 15) is not (0 or 2),
             CeilingMounted = (source & 128) != 0,
@@ -32,6 +35,11 @@ public sealed class BarWaying : ContentEnemy
     public bool Sentry { get; set; }
     public bool CeilingMounted { get; set; }
     public bool StartsRight { get; set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool UsesNativePlacement { get; set; }
+
+    public override bool OwnsWeaponCollisionPass => UsesNativePlacement && !UnsupportedPlacement;
+    public override bool ReflectCrystalHunter => true;
 
     private BarWayingMotion motion;
     private EntityReference<BarWayingExtension>? tip;
@@ -80,6 +88,18 @@ public sealed class BarWaying : ContentEnemy
             Health += 6;
         }
         Sync();
+        // $04:9549 scans the body after the deployment action selected
+        // the current descriptor. The separate tip only tests the player.
+        if (OwnsWeaponCollisionPass) X2RoomEnemy.FirstX2Weapon(this)?.Hit(this);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        // $04:94E4 selects row three ($06:F4C8).
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } weapon)
+            return RideroidG.WeaponDamage(weapon.NativeWeaponIndex, false) ?? 0;
+        return base.GetWeaponDamage(attacker, damage);
     }
 
     private void Sync()
@@ -94,11 +114,15 @@ public sealed class BarWaying : ContentEnemy
 
     private bool Extend()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+        var slots = UsesNativePlacement && Engine.UseOriginalObjectSlots ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (slots is { HasFreeEnemySlot: false } || !Engine.Entities.TryCreate<BarWayingExtension>(out var link))
             return false;
-        var child = Engine.Entities.Create<BarWayingExtension>().Target;
-        child.Initialize(this);
-        tip = Engine.Entities.GetReferenceTo(child);
+        var child = link.Target;
+        SnesObjectSlot slot = default;
+        if (slots != null && !slots.AllocateLinkedEnemy(child, out slot))
+            throw new InvalidOperationException("The checked Bar Waying tip slot became unavailable.");
+        child.Initialize(this, slot);
+        tip = link;
         child.Spawn();
         return true;
     }
@@ -141,10 +165,26 @@ internal sealed class BarWayingExtension : ContentEnemy
     [Precache]
     internal static void Precache() { } // Shares the body sheet.
 
-    internal void Initialize(BarWaying parent)
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort slotAddress;
+    public override int ControllerPriority => slotAddress == 0 ? 0 : 100 + (slotAddress - 0xD18) / 64;
+    public override bool OwnsWeaponCollisionPass => true;
+
+    // $00:D3D7 packs the body (queue $0800, selector six) before the
+    // extension ($00:D3EE, queue $0840). Draw the shaft behind the cap.
+    protected override int GetSpawnPriority(IReadOnlyList<Sprite> sprites)
+    {
+        if (body?.Target is { } parent)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] == parent) return i;
+        return base.GetSpawnPriority(sprites);
+    }
+
+    internal void Initialize(BarWaying parent, SnesObjectSlot slot)
     {
         body = Engine.Entities.GetReferenceTo(parent);
-        Motion = new(parent.Origin, parent.CeilingMounted);
+        slotAddress = slot.Address;
+        var anchor = slotAddress == 0 ? parent.Origin : slot.ApplyFractions(parent.PixelOrigin);
+        Motion = new(anchor, parent.CeilingMounted, parent.UsesNativePlacement);
         Origin = Motion.Origin;
     }
 
@@ -200,6 +240,26 @@ internal sealed class BarWayingExtension : ContentEnemy
         }
         SetCurrentAnimationByName("Original", Motion.Frame);
         Animating = false;
+    }
+
+    protected override void OnDeath()
+    {
+        if (slotAddress != 0)
+        {
+            slotAddress = 0;
+            X2EnemyFactories.EnsureDispatcher(Engine).ReleaseEnemySlot(this);
+        }
+        base.OnDeath();
+    }
+
+    internal Box PlayerDamageBox => PixelOrigin + new Box(-4, UpsideDown ? -48 : -64, 8, 112);
+
+    protected override void OnContactDamage(Player player)
+    {
+        // $04:97DC first checks the narrow $C59D/$C5A2 descriptor, then
+        // restores the broad $C589/$C593 shape for player blocking.
+        if (Motion.Linked && player.IntersectsHitbox(PlayerDamageBox))
+            base.OnContactDamage(player);
     }
 
     protected override Box GetHitbox() => UpsideDown ? new(-12, -64, 24, 112) : new(-12, -63, 24, 110);

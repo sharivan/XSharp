@@ -76,7 +76,9 @@ internal abstract class X2RoomEnemy : Enemy, IX2PlacedEnemy
 
     // $08:D79A terminates at the first eligible overlap, even on
     // reflection. A numbered shot outranks an unnumbered one.
-    protected Weapon? FirstX2Weapon()
+    protected Weapon? FirstX2Weapon() => FirstX2Weapon(this);
+
+    internal static Weapon? FirstX2Weapon(Enemy target)
     {
         if (Engine.Player == null) return null;
         Weapon? selected = null;
@@ -85,7 +87,7 @@ internal abstract class X2RoomEnemy : Enemy, IX2PlacedEnemy
         {
             if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player ||
                 shot is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 } ||
-                !shot.CanHit(this)) continue;
+                !shot.CanHit(target)) continue;
             int order = ushort.MaxValue;
             if (SnesObjectPoolController.HasX2PlayerWeaponSlot(shot) &&
                 SnesObjectPoolController.X2PlayerWeapons(Engine).Pool.TryGetOwnedSlot(shot.Index, out var slot))
