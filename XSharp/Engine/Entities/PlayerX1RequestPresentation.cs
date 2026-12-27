@@ -54,8 +54,16 @@ public partial class Player
     internal byte? X2WallSlideTicks => Physics is MegaManX2PhysicsProfile && WallSlidePresentation.HasValue
         ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
 
-    // X1 $AF:A49D/A4B0 and X2 $2F:A5F6/A609 have three six-tick cells, looping the last one.
-    // $08:9BEA advances the script before testing jump or wall release.
+    private bool UsesX3WallSlideTiming =>
+        Physics is MegaManX3PhysicsProfile { UseOriginalWallSlideTiming: true } &&
+        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 && Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    internal byte? X3WallSlideTicks => UsesX3WallSlideTiming && WallSlidePresentation.HasValue
+        ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
+
+    // X1 $AF:A49D/A4B0, X2 $2F:A5F6/A609 and X3 $3F:D033 (firing)
+    // loop the last of three six-tick cells. $08:9BEA and $04:89A3
+    // advance the script before testing jump or wall release.
     private byte? WallSlideTicks(int age) =>
         Physics.UseOriginalWallSlideTiming && age > 0
             ? (byte)(6 - age % 6) : null;
@@ -64,7 +72,8 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
-        if (x2GroundRequest is { } held && (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
+        if ((x2GroundRequest ?? ReadX3GroundRequest(next)) is { } held &&
+            (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
         {
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;
@@ -76,7 +85,7 @@ public partial class Player
         {
             var air = AirPresentation;
             x1RequestImage = air?.Image;
-            if (Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true })
+            if (Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true } || UsesX3WallSlideTiming)
                 x2MovementRequestTicks = air?.Ticks;
             return;
         }
@@ -84,7 +93,7 @@ public partial class Player
         {
             int age = wallSlideFrameCounter + 1;
             x1RequestImage = WallSlideCell(age).Image;
-            x2MovementRequestTicks = Physics is MegaManX2PhysicsProfile ? WallSlideTicks(age) : null;
+            x2MovementRequestTicks = Physics is MegaManX2PhysicsProfile || UsesX3WallSlideTiming ? WallSlideTicks(age) : null;
             return;
         }
         // X2/X3: the last pre-walk tick keeps $51 or its firing
@@ -257,8 +266,18 @@ public partial class Player
         X1WallSlidePresentation is { } pose && WallAtlasDirection(pose) is { } side
             ? (pose.Index == 0 ? side : side.Oposite()) : null;
 
-    private X1RequestPose WallSlideCell(int age) =>
-        WallSlideCell((byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2)));
+    private X1RequestPose WallSlideCell(int age)
+    {
+        byte image = (byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2));
+        // $01:BED4..BEE6 rewrites the player's +$17 on drill sustain,
+        // after $04:89A3 selected the firing row. The first slide cell,
+        // original facing, countdown and other weapons remain unchanged.
+        if (image is 0x2D or 0x2E && UsesX3WallSlideTiming && PressingShot &&
+            Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
+            Engine.ActiveTornadoFangPose(this, sustainOnly: true).HasValue)
+            image -= 5;
+        return WallSlideCell(image);
+    }
 
     private static X1RequestPose WallSlideCell(byte image) =>
         new(image, image >= 0x2C ? "ShootWallSliding" : "WallSliding",
@@ -266,8 +285,22 @@ public partial class Player
 
     public X1RequestPose? X1WallSlidePresentation => Physics is StrictMegaManXPhysicsProfile ? WallSlidePresentation : null;
 
+    // $08:9C20 -> $BA47 requests $10/00 after the slide has handled
+    // its gun and clock. A direct kick from fall instead keeps the air
+    // cell. Write both fields even on a re-kick so an old fall cannot leak.
+    private void RequestX2WallKick()
+    {
+        var air = Falling ? AirPresentation : null;
+        SetState(PlayerState.WALL_JUMP, 0);
+        if (!X2WallKickRequest)
+            return;
+        x1RequestImage = air?.Image;
+        x2MovementRequestTicks = air?.Ticks;
+    }
+
     internal X1RequestPose? WallSlidePresentation =>
-        UsesOriginalWallPresentation && WallSliding && WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
+        UsesOriginalWallPresentation && (WallSliding || wallKickFromSlide && X2WallKickRequest) &&
+        WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 
     private static X1RequestPose? RequestPose(byte image) => image switch

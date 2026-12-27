@@ -210,8 +210,35 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             ? CanHit(enemy) : base.CheckTouching(entity);
 
     public override bool CanHit(Enemy enemy) => UsesX1Impact
-        ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, TargetBox(enemy))
+        ? Damage > 0 && TryGetX1ReceiverBox(enemy, out _)
         : base.CanHit(enemy);
+
+    private bool TryGetX1ReceiverBox(Enemy enemy, out Box region)
+    {
+        var shot = Hitbox;
+        if (enemy is IX1BusterTarget || enemy.HitboxPartCount <= 1)
+        {
+            region = TargetBox(enemy);
+            return X2BusterControl.Intersects(shot, region);
+        }
+
+        // The active receiver's individual box feeds both the overlap test
+        // and the midpoint calculation. Its union only bounds the search.
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+        {
+            region = enemy.GetHitboxPart(i);
+            if (X2BusterControl.Intersects(shot, region))
+                return true;
+        }
+        region = enemy.Hitbox;
+        return false;
+    }
+
+    private Vector X1ContactPoint(Enemy enemy)
+    {
+        TryGetX1ReceiverBox(enemy, out var region);
+        return X2BusterControl.ContactPoint(region, Hitbox, Origin);
+    }
 
     protected override void OnFrame()
     {
@@ -272,8 +299,15 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             return;
         }
 
-        if (UsesX1Impact && UsesX1ShotSlot)
-            RetainX1ShotContact(enemy, damage);
+        if (UsesX1Impact)
+        {
+            // $84:9ECE..9EE0 writes the point to +33/+35 on each accepted
+            // hit. $84:A524 reads those words next update. The projectile's
+            // drawing and later receivers still use its unmoved +05/+08.
+            pendingImpact = X1ContactPoint(enemy);
+            if (UsesX1ShotSlot)
+                RetainX1ShotContact(enemy, damage, pendingImpact);
+        }
 
         // X1 dash shots enter routine 06 on a lethal hit. Other receivers
         // overlapping that same shot can still resolve it until the next update.
@@ -286,6 +320,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             return;
         }
 
+        // A survivor after a lethal hit also excludes the pellet from any
+        // further scans, even though its impact routine is already pending.
+        if (UsesNativeDashImpact && State == LemonState.EXPLODING)
+            Damage = 0;
         Explode(enemy);
     }
 
@@ -311,13 +349,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             Damage = 0;
 
             if (UsesX1Impact && entity is Enemy enemy)
-            {
-                var point = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin);
-                if (!DashLemon)
-                    pendingImpact = point;
-                else if (enemy.Health > BaseDamage)
-                    Origin = WithX1ShotFractions(point);
-            }
+                pendingImpact ??= X1ContactPoint(enemy);
             else if (entity != null)
             {
                 Box otherHitbox = entity.Hitbox;

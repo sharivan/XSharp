@@ -12,6 +12,7 @@ public sealed class X1EnemiesModule : IGameContentModule
         registry.RegisterX1ActorImporter<RoadAttackerCarrier>(RoadAttackerCarrier.TryImportCarrier,
             RoadAttackerCarrier.SupportsEncounterHold);
         registry.RegisterX1ActorImporter<RoadAttacker>(RoadAttacker.TryImportPair);
+        registry.RegisterX1ActorImporter<SkyClawBlast>(SkyClawBlast.TryImport);
         registry.RegisterX1EffectImporter<RoadAttackerDebris>(0x0F, RoadAttackerDebris.Import);
         registry.RegisterX1EffectImporter<HighwayCollapseEffect>(0x22, HighwayCollapseEffect.ImportImpact,
             (origin, variant, flags) => HighwayCollapseEffect.Emit(origin, false, variant, (flags & 0x40) != 0));

@@ -118,7 +118,7 @@ public sealed partial class SnesObjectPoolController : Entity
         if (Pool.UsesNativeSlots && actor is Sprite sprite &&
             (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect ||
                 addressSpace == null && StartAddress == 0x1518 && actor is Items.Item { X2HealthRecovery: true } ||
-                addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3PlacedPickup: true }))
+                addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3StagePickup: true }))
         {
             // The X2 stage allocator leaves vertical contact flags for
             // the next pickup's rising and falling terrain probes.
@@ -128,13 +128,19 @@ public sealed partial class SnesObjectPoolController : Entity
                 int contact = (health.X2HealthFloorContact ? 4 : 0) | (health.X2HealthCeilingContact ? 8 : 0);
                 Pool.WriteRetainedByte(actor.Index, 0x2B, (byte)((flags & ~12) | contact));
             }
+            if (addressSpace == OriginalGame.X3 && actor is Items.Item { X3LaunchedHealth: true } drop)
+                Pool.WriteRetainedByte(actor.Index, 0x2B, drop.X3HealthContact);
             if (actor is IX1GravityPoolEffect effect)
                 Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);
             Pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(sprite.Velocity.X.RawValue >> 8)));
             Pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-sprite.Velocity.Y.RawValue >> 8)));
         }
         if (Pool.UsesNativeSlots && Engine.CurrentGame == OriginalGame.X1 && BelongsToGame(OriginalGame.X1))
+        {
+            if (TryReleaseX1Region(actor))
+                return;
             origin = RetainX1Record(actor, origin);
+        }
         Pool.Release(actor.Index, origin);
     }
 

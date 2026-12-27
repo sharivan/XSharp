@@ -75,7 +75,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     internal bool DeployAtStation(Player pilot, RideArmorModels model, Vector spawn)
     {
         if (Rider != pilot && !pilot.MountVehicle(this)) return false;
-        rider = Engine.Entities.GetReferenceTo(pilot);
+        AttachPilot(pilot);
         Model = model;
         motion.Reset();
         Origin = spawn;
@@ -250,7 +250,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (body.Right < sensor.Left || body.Left > sensor.Right ||
             body.Bottom < sensor.Top || body.Top > sensor.Bottom || !player.MountVehicle(this))
             return;
-        rider = Engine.Entities.GetReferenceTo(player);
+        AttachPilot(player);
         Enter(ChimeraState.Boarding);
         SelectPilotPose(RidePose.Board);
         SynchronizeRider();
@@ -645,6 +645,10 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         bool preparingFrog = Model == RideArmorModels.Frog &&
             (age < 8 && Phase is (ChimeraState.FrogHop or ChimeraState.Jumping) ||
              age == 0 && Phase == ChimeraState.Swimming);
+        // $03:986D..987B launches the swim volley before testing Up + Jump.
+        // A full pool still reaches the exit test without selecting an air pose.
+        if (Phase == ChimeraState.Swimming && age > 0 && !busy && pressed.HasShot())
+            FirePair();
         if (Rider != null && !preparingFrog && held.HasUp() && pressed.HasJump())
         {
             if (!kangaroo && age == 8 && Phase is (ChimeraState.FrogHop or ChimeraState.Jumping))
@@ -660,17 +664,10 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         int horizontal = held.HasLeft() ? -1 : held.HasRight() ? 1 : 0;
         if (Model == RideArmorModels.Frog && Phase is ChimeraState.Swimming or ChimeraState.FrogHop or ChimeraState.Jumping)
         {
-            if (pressed.HasShot() && !busy)
+            if (Phase != ChimeraState.Swimming && age >= 8 && !busy && pressed.HasShot())
             {
-                if (Phase == ChimeraState.Swimming)
-                {
-                    if (age > 0) FirePair(); // $03:986D bypasses the air selector.
-                }
-                else if (age >= 8)
-                {
-                    if (FirePair()) BeginAirShot();
-                    return;
-                }
+                if (FirePair()) BeginAirShot();
+                return;
             }
             UpdateFrogLeap(age, horizontal);
             return;

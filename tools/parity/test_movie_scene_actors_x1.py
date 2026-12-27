@@ -38,7 +38,7 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         self.assertEqual(0x3D, dispatch('enemy', entity('XSharp.Objects.X1.BoomerKuwangerElevator')))
         self.assertEqual(0x16, dispatch('enemy', entity('Objects.HoverPlatform')))
         self.assertEqual(0x17, dispatch('enemy', entity('Enemies.TurnCannon.TurnCannon')))
-        self.assertEqual(0x27, dispatch('child', entity('Enemies.TurnCannon.TurnCannonShot')))
+        self.assertIsNone(dispatch('child', entity('Enemies.TurnCannon.TurnCannonShot')))
         self.assertIsNone(dispatch('child', entity('Enemies.TurnCannon.TurnCannon')))
         self.assertIsNone(dispatch('enemy', entity('XSharp.Unrelated.TurnCannon')))
         self.assertIsNone(dispatch('enemy', entity('Enemies.SpikyProxy', details={'selector': 0x15})))
@@ -49,6 +49,61 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
             shot = entity('Weapons.BusterLemon', details={'dashLemon': dash})
             self.assertEqual(expected, dispatch('shot', shot))
             self.assertIsNone(dispatch('effect', shot))
+
+    def test_turn_cannon_requires_an_observed_velocity_vector_for_dispatch(self):
+        shot = entity('Enemies.TurnCannon.TurnCannonShot')
+        for velocity in (None, 1, [5], [False, 0], [0, 1.5], [0, 0], [1, 0, 0]):
+            shot['velocity'] = velocity
+            self.assertIsNone(dispatch('child', shot))
+        for velocity, selector in (([2 << 16, 0], 0x13), ([-2 << 16, 0], 0x13),
+                                   ([0x17000, 0x17000], 0x27), ([-0x17000, -0x17000], 0x27)):
+            shot['velocity'] = velocity
+            self.assertEqual(selector, dispatch('child', shot))
+            self.assertIsNone(dispatch('enemy', shot))
+
+    def test_turn_cannon_horizontal_owns_x_and_parameter_but_not_the_old_vertical_word(self):
+        shot = entity('Enemies.TurnCannon.TurnCannonShot', pending=True)
+        shot['velocity'] = [-2 << 16, 0]
+        slot = record(0x13, phase=0, parameter=5)
+        slot[26:30] = bytes.fromhex('00 FE 70 01')
+        slot[0x38:0x3A] = bytes((77, 29))
+        pool = observe(0x1428, slot, shot)['pools']['child']
+        self.assertEqual(1, pool['matchedPending'])
+        self.assertEqual(1, pool['metrics']['horizontalVelocity']['equal'])
+        self.assertEqual(1, pool['metrics']['parameter']['equal'])
+        self.assertNotIn('velocity', pool['metrics'])
+        self.assertNotIn('shotAge', pool['metrics'])
+        shot['state'].update(alive=True, spawning=False)
+        shot['timers'] = dict(age=68)
+        slot[1] = 2
+        fields = measurements('child', shot, slot)
+        self.assertEqual((68, 68), fields['shotAge'])
+        slot[0x39] = 28
+        slot[26] = 1
+        fields = measurements('child', shot, slot)
+        self.assertEqual((69, 68), fields['shotAge'])
+        self.assertEqual((-0x1FF00, -0x20000), fields['horizontalVelocity'])
+        slot[11] = 0
+        fields = measurements('child', shot, slot)
+        self.assertEqual((0, 5), fields['parameter'])
+        self.assertNotIn('shotAge', fields)
+
+    def test_turn_cannon_diagonal_owns_both_axes_and_the_other_timer(self):
+        shot = entity('Enemies.TurnCannon.TurnCannonShot')
+        shot.update(velocity=[0x17000, -0x17000], timers=dict(age=1))
+        slot = record(0x27, parameter=3)
+        slot[26:30] = bytes.fromhex('70 01 70 01')
+        slot[0x38:0x3A] = bytes((96, 0xF0))
+        fields = measurements('child', shot, slot)
+        self.assertNotIn('parameter', fields)
+        self.assertEqual((shot['velocity'], shot['velocity']), fields['velocity'])
+        self.assertEqual((1, 1), fields['shotAge'])
+        slot[0x38] = 0
+        self.assertIsNone(measurements('child', shot, slot)['shotAge'][0])
+        slot[10] = 0x13
+        pool = observe(0x1468, slot, shot)['pools']['child']
+        self.assertEqual(1, pool['selectorMismatch'])
+        self.assertFalse(pool['metrics'])
 
     def test_hidden_dust_first_dispatch_and_last_slot_are_observed_exactly(self):
         dust = entity('Effects.X1DashDust', details=dict(image=3, remaining=6, cursor=0xAE40, flags=0))
@@ -148,6 +203,27 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         wrong = measurements('effect', impact, slot)
         self.assertEqual((0, 1), wrong['parameter'])
         self.assertNotIn('sourceShot', wrong)
+
+    def test_lift_contact_delay_release_motor_and_arrival_are_independent(self):
+        slot = record(0x3D)
+        for phase, step, controller, aboard in ((0, 0, 0, False), (2, 0, 2, True), (2, 2, 3, False),
+                                                (2, 4, 3, True), (4, 0, 4, False), (4, 1, 4, False)):
+            slot[2:4] = bytes((phase, step))
+            slot[0x2C] = 4 if aboard else 0
+            slot[0x33:0x36] = bytes((0, 63, 16))
+            lift = entity('XSharp.Objects.X1.BoomerKuwangerElevator', details=dict(
+                phase=controller, step=step, supported=aboard, delay=0, motorDelay=63, motorInterval=16))
+            fields = measurements('enemy', lift, slot)
+            for field in ('phase', 'step', 'supported'):
+                self.assertEqual(fields[field][0], fields[field][1], field)
+            if phase == 2:
+                self.assertEqual((63, 63), fields['motorDelay'])
+                self.assertEqual((16, 16), fields['motorInterval'])
+            slot[0x2C] ^= 4
+            slot[3] ^= 2
+            fields = measurements('enemy', lift, slot)
+            self.assertEqual((not aboard, aboard), fields['supported'])
+            self.assertEqual((step ^ 2, step), fields['step'])
 
     def test_legacy_frames_remain_partial_and_wrong_selectors_have_no_field_credit(self):
         lift = entity('XSharp.Objects.X1.BoomerKuwangerElevator')
@@ -276,6 +352,46 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         metrics = observe(0x1D08, data, marker)['pools']['event']['metrics']
         for key in ('phase', 'activation', 'target'):
             self.assertEqual(1, metrics[key]['equal'], key)
+
+    def test_tortoise_projectiles_and_deferred_blast_use_distinct_pools(self):
+        for pool, name, selector in (
+            ('enemy', 'Enemies.MegaTortoise.MegaTortoise', 0x5B),
+            ('child', 'Enemies.MegaTortoise.X1MegaTortoiseBomb', 0x25),
+            ('enemy', 'XSharp.Enemies.X1.SkyClawBlast', 0x4A),
+        ):
+            actor = entity(name, details=dict(phase=2, subphase=0, counter=27,
+                script=dict(cursor=0xB6BE, flags=1, image=2, remaining=4)))
+            self.assertEqual(selector, dispatch(pool, actor))
+            self.assertIsNone(dispatch('enemy' if pool == 'child' else 'child', actor))
+            data = record(selector)
+            data[15], data[19], data[20], data[21], data[23] = 1, 4, 0xBE, 0xB6, 0x82
+            data[0x34] = 27
+            fields = measurements(pool, actor, data)
+            for key in ('phase', 'animationFlags', 'image', 'imageTimer', 'animationCursor',
+                        'visible', 'velocity', 'position', 'health'):
+                self.assertEqual(*fields[key], key)
+            if selector == 0x5B:
+                self.assertEqual((27, 27), fields['counter'])
+            data[20] += 3
+            self.assertEqual((0xB6C1, 0xB6BE), measurements(pool, actor, data)['animationCursor'])
+        pending = entity('Enemies.MegaTortoise.X1MegaTortoiseBomb', pending=True)
+        fields = measurements('child', pending, record(0x25, phase=0))
+        self.assertIn('velocity', fields)
+        self.assertNotIn('animationCursor', fields)
+
+    def test_tortoise_launch_is_effect_10_variant_28_and_owns_a_separate_clock(self):
+        actor = entity('Enemies.MegaTortoise.X1MegaTortoiseLaunch',
+                       details=dict(cursor=0xE1AA, remaining=3, image=8, flags=0))
+        self.assertEqual(0x10, dispatch('effect', actor))
+        data = record(0x10, phase=1, parameter=0x28, size=32)
+        data[19:24] = bytes.fromhex('03 aa e1 98 88')
+        fields = measurements('effect', actor, data)
+        self.assertEqual((0x28, 0x28), fields['parameter'])
+        self.assertEqual((0xE1AA, 0xE1AA), fields['animationCursor'])
+        data[11] = 14
+        fields = measurements('effect', actor, data)
+        self.assertEqual((14, 0x28), fields['parameter'])
+        self.assertNotIn('animationCursor', fields)
 
     def test_repeated_explosion_images_do_not_collapse_the_script_age(self):
         blast = entity('Effects.X1SmallExplosionEffect')

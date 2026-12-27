@@ -72,6 +72,8 @@ public sealed partial class RideArmorControl
     [XSharp.Serialization.NotSerializable]
     public List<byte> SoundCommands { get; } = [];
     private bool enter = true, buttonDash;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool boardingContact;
     private short airSpeed = WalkSpeed;
     private short knockback, savedX;
     private bool beginKnockback;
@@ -89,7 +91,7 @@ public sealed partial class RideArmorControl
         DamageCooldown = 0;
         tapTimer = tapDirection = dashTimer = overheatInterval = overheatTimer = destroyTimer = 0;
         RiderSelector = 0;
-        buttonDash = beginKnockback = false;
+        buttonDash = beginKnockback = boardingContact = false;
         airSpeed = WalkSpeed;
         knockback = savedX = 0;
         Animation = new();
@@ -97,11 +99,16 @@ public sealed partial class RideArmorControl
     }
     public void Mount()
     {
+        // $83:8170..8187 sets the pilot selector and the body dispatcher,
+        // then returns from Empty. The body still holds the open cell.
+        boardingContact = State == RideArmorState.Empty;
         Mounted = true;
+        RiderSelector = 9;
         Change(RideArmorState.Mount);
     }
     public void Detach()
     {
+        boardingContact = false;
         Mounted = false;
     }
     public void TakeDamage(int amount, int away = 1)
@@ -146,6 +153,13 @@ public sealed partial class RideArmorControl
                 destroyTimer = 30;
                 return;
             }
+        }
+        if (boardingContact)
+        {
+            // $83:84DD enters on the next body visit. In particular its
+            // initial $84:8EEA must not consume a tick on the overlap visit.
+            boardingContact = false;
+            return;
         }
         if (beginKnockback)
         {

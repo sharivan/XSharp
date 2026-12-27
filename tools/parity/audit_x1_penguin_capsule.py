@@ -1,5 +1,6 @@
 """Check the initial capsule camera and scene handoff against a retained trace."""
 import argparse
+from collections import Counter
 import csv
 import json
 from pathlib import Path
@@ -40,6 +41,85 @@ def audit_capsule_boundary(memory, snapshot):
     actual = [(a['x'] * 256, a['y'] * 256) for a in snapshot(85)['actors']
               if a['type'] == 'X1FullCharge' and (a['Alive'] or a['Spawning'])]
     require(actual == [expected], f'First full charge position {actual} vs {expected}')
+
+
+def hologram_scripts():
+    source = Path(__file__).resolve().parents[2] / 'docs/parity/x1-capsule-hologram-source.json'
+    return json.loads(source.read_bytes())['animations']
+
+
+def verify_holograms(memory, frame, sample, scripts, coverage):
+    """Match live $5C records, including the HUD portrait, against their own animation programs."""
+    prefix = f'Frame {frame}: '
+    base = frame * 8192
+    slots = {address for address in range(0xE68, 0x1228, 64)
+             if memory[base + address] and memory[base + address + 10] == 0x5C}
+    phases = {(2, 0, 0): 1, (2, 0, 1): 2, (2, 2, 0): 3, (2, 2, 1): 4,
+              (2, 4, 0): 5, (2, 4, 1): 6, (2, 6, 0): 7, (2, 6, 1): 8,
+              (4, 4, 1): 9, (4, 6, 1): 9}
+    for key in ('holograms', 'portraits'):
+        for actor in sample[key]:
+            if actor['MarkedToRemove']:
+                continue
+            address = actor['nativeSlot']
+            require(address in slots, prefix + f'unexpected {key} record at ${address:04X}')
+            slots.remove(address)
+            offset = base + address
+            label = prefix + f'${address:04X} '
+            state = actor['state']
+            portrait = key == 'portraits'
+            require(state and actor['Alive'] and not actor['Spawning'], label + 'missed initialization')
+            require(memory[offset + 11] == int(portrait) and state['IsPortrait'] == portrait,
+                    label + 'wrong $5C form')
+            phase = phases.get(tuple(memory[offset + 1:offset + 4]))
+            require(phase == state['Phase'], label + f"phase {state['Phase']}, expected {phase}")
+            require(actor['Visible'] == bool(memory[offset + 14] & 128), label + 'visibility differs')
+            if not portrait:
+                require((state['BlinkRemaining'], int(state['BlinkHidden'])) ==
+                        tuple(memory[offset + 52:offset + 54]), label + 'blink clock differs')
+                sprites = [s for s in sample['actors'] if s['type'] == 'X1ArmorCapsuleHologramEffect'
+                           and s['Index'] == actor['Index']]
+                position = tuple(int.from_bytes(memory[offset + k:offset + k + 3], 'little') for k in (4, 7))
+                require([(s['x'] * 256, s['y'] * 256) for s in sprites] == [position],
+                        label + 'hologram location differs')
+            coverage[key] += 1
+            if phase in (1, 7):
+                require(state['Animation'] == state['Entry'] == -1, label + 'premature script')
+                continue
+            require(state['Animation'] >= 0 and state['Entry'] >= 0, label + 'missing script')
+            entry = scripts[state['Animation']]['entries'][state['Entry']]
+            expected = (int.from_bytes(memory[offset + 20:offset + 22], 'little'), memory[offset + 19],
+                        memory[offset + 23] & 127, memory[offset + 15])
+            actual = (int(entry['address'], 16) & 65535, state['AnimationRemaining'], entry['image'], entry['flags'])
+            require(actual == expected, label + f'cursor/timer/image/flags {actual} vs {expected}')
+            if actor['Visible']:
+                require(actor['image'] == expected[2], label + 'selected image differs')
+    require(not slots, prefix + f'missing $5C records {slots}')
+
+
+def verify_window(memory, frame, sample, coverage):
+    """A resource wait and a missing reservation are distinct even before the HUD is visible."""
+    base = frame * 8192
+    slots = [p for p in range(0x1928, 0x1D08, 32) if memory[base + p] and memory[base + p + 10] == 0x2A]
+    windows = [s for s in sample['capsuleScenes'] if s['windowSlot']]
+    require([s['windowSlot'] for s in windows] == slots, f'Frame {frame}: dialogue slot differs')
+    for state, slot in zip(windows, slots):
+        offset = base + slot
+        phase = {(0, 0): 0, (0, 1): 1, (1, 0): 2, (1, 2): 3, (1, 4): 4, (1, 6): 5}.get(
+            tuple(memory[offset + 1:offset + 3]))
+        window = state['window']
+        require(window and window['Phase'] == phase, f'Frame {frame}: window phase differs')
+        if phase == 0:
+            require(memory[base + 0x1F25], f'Frame {frame}: expected a pending image transfer')
+        if phase >= 2:
+            require((window['HalfWidth'], window['HalfHeight']) == tuple(memory[offset + 26:offset + 28]),
+                    f'Frame {frame}: window geometry differs')
+        coverage['windows'] += 1
+
+
+def require_scene_coverage(coverage):
+    require(coverage == {'holograms': 730, 'portraits': 473, 'windows': 655},
+            f'Incomplete capsule scene coverage {coverage}')
 
 
 def audit_capsule(reference, engine):
@@ -85,8 +165,13 @@ def audit_capsule(reference, engine):
     # The captured body occupies the same enemy slot throughout this movie.
     source = Path(__file__).resolve().parents[2] / 'docs/parity/x1-capsule-world-source.json'
     animations = json.loads(source.read_bytes())['animations']
+    scripts = hologram_scripts()
+    coverage = Counter()
     for frame in range(len(rows)):
-        scenes = snapshot(frame)['capsuleScenes']
+        sample = snapshot(frame)
+        verify_holograms(memory, frame, sample, scripts, coverage)
+        verify_window(memory, frame, sample, coverage)
+        scenes = sample['capsuleScenes']
         require(len(scenes) == 1, f'Frame {frame}: expected one active capsule')
         body = scenes[0]['body']
         animation, entry = body['Animation'], body['Entry']
@@ -97,21 +182,18 @@ def audit_capsule(reference, engine):
                 and ram(frame, 0xE7B) == body['AnimationRemaining'],
                 f'Frame {frame}: capsule animation entry or timer differs')
 
+    require_scene_coverage(coverage)
+
     # Body at $0E68, hologram at $0EA8. Confirm the trace itself before checking the replay.
     require([ram(f, 0xE6B) for f in (158, 159, 160, 161)] == [0, 0, 2, 4],
             'Unexpected reference camera wait')
     require([ram(f, 0xEA8) for f in (166, 167, 168)] == [0, 1, 1]
+            and [ram(f, 0xEA9) for f in (167, 168)] == [2, 2]
             and [ram(f, 0xEAB) for f in (167, 168)] == [0, 1],
             'Unexpected reference hologram initialization')
     for frame, phase in ((158, 3), (159, 3), (160, 4), (161, 5)):
         require(snapshot(frame)['capsuleScenes'][0]['body']['Phase'] == phase,
                 f'Frame {frame}: camera wait or opening began on the wrong update')
-    queued = snapshot(167)['holograms']
-    require(len(queued) == 1 and queued[0]['Spawning'] and queued[0]['state'] is None,
-            'Frame 167: expected a queued child with no controller update')
-    active = snapshot(168)['holograms']
-    require(len(active) == 1 and active[0]['Alive'] and active[0]['state']['Phase'] == 1,
-            'Frame 168: expected the first hologram controller update')
 
     for frame in range(1, len(rows)):
         row = rows[frame]

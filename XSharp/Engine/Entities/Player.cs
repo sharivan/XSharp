@@ -434,15 +434,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     // $84:9A24 stores the supporting probe before the boots can break the
     // contacted tile. $81:9DC8 indexes $86:BACF when the effect appears.
-    private int X1WallProbeOffset(Direction side)
+    private int X1WallProbeOffset(Direction side) => X1WallProbe(side, 14).Offset;
+
+    private (CollisionData Material, int Offset) X1WallProbe(Direction side, int reach)
     {
         if (SolidWallJumpSide != Direction.NONE)
-            return 0;
+            return default;
         // The probe already indexes the original 16-pixel cell grid.
         // WORLD_OFFSET is only needed when asking for a world-space box.
         var point = PixelOrigin;
         var layout = Engine.World.ForegroundLayout;
-        int x = (point.X.Floor() + (side == Direction.LEFT ? -14 : 14)) >> 4;
+        int x = (point.X.Floor() + (side == Direction.LEFT ? -reach : reach)) >> 4;
         int y = point.Y.Floor();
         foreach (int offset in (System.ReadOnlySpan<int>)[8, -1, -18])
         {
@@ -451,10 +453,33 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 continue;
             if (tile.CollisionData == CollisionData.UNCLIMBABLE_SOLID ||
                 offset == 8 && tile.CollisionData == CollisionData.BREAKABLE)
-                return 0;
-            return offset == 8 ? 18 : offset == -1 ? 0 : -16;
+                return default;
+            return (tile.CollisionData, offset == 8 ? 18 : offset == -1 ? 0 : -16);
         }
-        return 0;
+        return default;
+    }
+
+    [XSharp.Serialization.NotSerializable]
+    private bool skipX1SpikeKickMotion;
+
+    private bool RequestX1SpikeRecoil(Direction wall)
+    {
+        // X1 Rev 1 $81:858B checks clearance, then $84:9A24 uses the
+        // $86:A552 descriptor's half-width 7 plus 8. This can reach $3E
+        // from beyond the ordinary side mask even with no horizontal input.
+        if (Physics is not StrictMegaManXPhysicsProfile || !Falling || WallJumping ||
+            !CheckCollisionWithWorld || PressingLeft || PressingRight ||
+            X1WallProbe(wall, 15).Material != CollisionData.NON_LETHAL_SPIKE)
+            return false;
+
+        // $81:9686 requests $0E/00 only. Keep the old facing, velocity
+        // and position until the recoil initializer loads the impulse.
+        var incoming = Velocity;
+        DoHurtAnimation();
+        pendingFrozenRecoil = Velocity;
+        Velocity = incoming;
+        skipX1SpikeKickMotion = true;
+        return true;
     }
 
     // $81:9C15..9C6F checks both points below the previous player origin.
@@ -660,6 +685,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     /// <summary>Elapsed controller updates in the active wall jump; zero outside that sequence.</summary>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
+
+    private bool UsesX2WallKickDispatch => Physics is MegaManX2PhysicsProfile { UseOriginalWallJumpTiming: true };
+    private bool X2WallKickRequest => state == PlayerState.WALL_JUMP && WallJumpAge == 1 && UsesX2WallKickDispatch;
 
     /// <summary>Native idle resume counter; a slide can also retain the wall-kick direction byte here.</summary>
     public int WalkingResumeUpdatesRemaining
@@ -964,6 +992,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     // $04:8441 requests idle. The next dispatch ($04:82D0) loads the
     // idle cell and returns before the +4F decrement at $04:8326.
+    // Legacy field name. Walk, landing and post-dash all request $00/00
+    // before the X3 controller can install the first idle cell.
     [XSharp.Serialization.NamedSnapshotOnly] private bool x3WalkIdlePending;
     [XSharp.Serialization.NotSerializable] private bool x3IdleInitializing;
     [XSharp.Serialization.NotSerializable] private bool releasedAscentThisStep;
@@ -1291,6 +1321,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
+        // $08:BA54 changes the action only. $08:9AC9 binds the kick
+        // animation on the following visit, after the outgoing row fired.
+        if (state == PlayerState.WALL_JUMP && X2WallKickRequest)
+            return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
             state = PlayerState.DASH;
         return animations[(int) state, shooting && !(spawning || teleporting || TopLadderClimbing || TopLadderDescending || PreLadderClimbing || PreWalking || TakingDamage || Dying || VictoryPosing) ? 1 : state == PlayerState.STAND && Tired ? 2 : 0];
@@ -1636,6 +1670,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         frameCounter = 0;
         WalkingResumeUpdatesRemaining = 0;
         x3WalkIdlePending = x3IdleInitializing = false;
+        x3StandingShotAge = null;
         landingFramesRemaining = 0;
         initializeWalkingAfterTransition = false;
         idleWallTurnPending = false;
@@ -2439,7 +2474,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         // walking input. Its idle request retains incoming speed.
                         WalkingResumeUpdatesRemaining = 0;
                         SetStandState(0, false);
-                        HoldX2LandingPose();
+                        HoldLandingPose();
                         skipIdleTransitionMotion = true;
                         // The buffered idle input must still request walking on
                         // the following update before initialization can move.
@@ -2800,6 +2835,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 if (!IsDamageImmune)
                                 {
+                                    if (RequestX1SpikeRecoil(wallJumpDir))
+                                        return;
+
                                     if (wallJumpDir == Direction.RIGHT)
                                     {
                                         if (TouchingLethalSpikeRight)
@@ -3042,7 +3080,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     Direction = (WalkingResumeUpdatesRemaining & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
                                 if (wallJumpFrameCounter == 2 && UsesX1MovementEffects)
                                     Engine.StartWallKickEffect(this);
-                                else if (wallJumpFrameCounter == 3)
+                                else if (wallJumpFrameCounter == (UsesX2WallKickDispatch ? 2 : 3))
                                 {
                                     SetState(PlayerState.WALL_JUMP, 0);
                                 }
@@ -3241,7 +3279,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerContact = x2Contact;
             bool wasShooting = Shooting;
             UpdateWeaponInput();
-            if (dashPose == 46 && Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && Physics.UseOriginalDashStopTiming)
+            if (dashPose == 46 && UsesGroundDashClock && Physics.UseOriginalDashStopTiming)
                 AdvanceDashStopClock(wasShooting);
             x2ControllerContact = null;
             x2ControllerDashPose = null;
@@ -3250,7 +3288,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ControllerGunPose = null;
             if (!firstFallKick)
                 AdvanceOriginalGunClock();
+            if (WallJumpAge == 1 && UsesX2WallKickDispatch)
+                RequestX2WallKick();
             AdvanceX1StandPresentation();
+            AdvanceX3StandingPresentation(wasShooting);
 
             if (PressedStart)
                 Engine.PauseGame();
@@ -3690,6 +3731,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         // The native idle-request update retains incoming speed even when a
         // shot changes the pose. Physics consumes the existing transition latch.
+        x3StandingShotAge = null;
         SetStandState(0, !(Standing && skipIdleTransitionMotion));
     }
 
@@ -3888,10 +3930,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StartVictoryPosing()
     {
+        EnterVictoryPose();
+        PlaySound("X Upgrade Complete");
+    }
+
+    private void EnterVictoryPose()
+    {
         Invincible = true;
         InputLocked = true;
         SetState(PlayerState.VICTORY, 0);
-        PlaySound("X Upgrade Complete");
     }
 
     public void StartTeleporting(bool withVictoryPose)
@@ -4185,6 +4232,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             WalkingResumeUpdatesRemaining = 0;
             SetStandState(0, false);
+            // $04:8B60 requests idle before the animation tick.
+            if (UsesX3GroundPresentation)
+                x3WalkIdlePending = true;
             skipDashTransitionMotion = true;
         }
     }
@@ -4451,6 +4501,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
             capsuleFloorPosition = null;
+        if (skipX1SpikeKickMotion)
+        {
+            skipX1SpikeKickMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         if (pendingFrozenRecoil is Vector impulse)
         {
             pendingFrozenRecoil = null;

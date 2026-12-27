@@ -545,7 +545,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     public void OnCameraUpdated()
     {
         if (SharesCameraScan(Engine)) return;
-        var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
+        var scroll = Engine.Camera.EventScroll;
+        var bands = scanner.Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
         if (bands.Length == 0) return;
         var candidates = Engine.Entities.OfType<IX2PlacedEnemy>().Where(p => p.UsesNativeStreaming);
         foreach (var placement in XSharp.Engine.Levels.CameraEventScanner.InScanOrder(bands, candidates,

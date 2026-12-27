@@ -34,6 +34,8 @@ X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
 # and LevelAnimationSmoke.RunX2Opening.
 X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
       0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
+# X3 $04:85B8 dispatches landing. Other X2-specific actions stay separate.
+X3 = {**X23, 0x0A: ('LAND',)}
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
           'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
@@ -168,7 +170,7 @@ def managed_pose(actor, game):
         arm = x.get('arm', {})
         return x['armorImage'], arm.get('remaining') if arm.get('active') else None
     if x.get('dashImage') is not None:
-        return x['dashImage'], clocks.get('dashTicks')
+        return x['dashImage'], x.get('x3DashTicks') if game == 'x3' else clocks.get('dashTicks')
     if game == 'x1':
         for name in ('recoil', 'preWalkFiring'):
             pose = clocks.get(name)
@@ -189,7 +191,7 @@ def managed_pose(actor, game):
     if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
         return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
     if sequence == 'PreWalking':
-        return 0x51, clocks.get('preWalkTicks')
+        return 0x51, x.get('x3PreWalkTicks') if game == 'x3' else clocks.get('preWalkTicks')
     # X2 $2F:A4D1..A4F2 and X3 $3F:CEBD use twelve idle cells.
     # The final X2 loop marker follows the twelfth entry at $2F:A4F5.
     if sequence == 'Stand' and game in ('x2', 'x3'):
@@ -312,9 +314,7 @@ def measurements(game, data, row):
         elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
         else:
-            family = X23.get(data[slot+2])
-            if family:
-                observed['controllerFamily'] = (family, x.get('controllerName'))
+            observed.update(controller_fields(X3.get(data[slot+2]), x))
         image, timer = managed_pose(player, game)
         observed['image'] = (data[slot+0x17] & 127, image)
         observed['imageTimer'] = (data[slot+0x13], timer)
@@ -431,8 +431,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
-    if identity['game'] in ('x1', 'x2'):
-        metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
         metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
         for name in X1_TIMERS:

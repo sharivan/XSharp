@@ -7,6 +7,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Flammingle;
+using XSharp.Engine.Entities.Enemies.MegaTortoise;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
@@ -366,6 +367,8 @@ namespace XSharp.Engine
             {
                 if (X1FlammingleImport.Restore(this, enemies, ram, SpawnImportedActor))
                     restored.Add(typeof(Flammingle));
+                if (X1MegaTortoiseImport.Restore(this, enemies, ram, SpawnImportedActor))
+                    restored.Add(typeof(MegaTortoise));
                 if (RestoreX1Jammingers(enemies, ram))
                     restored.Add(typeof(Jamminger));
                 foreach (var (type, import) in Content.GetX1ActorImporters(preparedEntityAssets))
@@ -425,8 +428,9 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestoreX1EnemyPlacements(start);
-            RestartImportedCameraEvents(restored, start.PlayerInitialized &&
-                (enemies != null || start.Game == OriginalGame.X2) ? ram : default);
+            bool x2Scene = start.Game == OriginalGame.X2 && (start.PlayerInitialized ||
+                start.ReadyFrames > 0 && !start.LoadingCheckpoint);
+            RestartImportedCameraEvents(restored, x2Scene || start.PlayerInitialized && enemies != null ? ram : default);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
@@ -546,13 +550,14 @@ namespace XSharp.Engine
             }
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
                 RetireDistantImportedTriggers();
-            // Skip only the initial enemy scan. Weapons, triggers and stage
-            // objects keep their own import policies. $00:DB58 can rearm a
-            // retired enemy, so subsequent camera bands must still see it.
+            // Filter the initial population only. A later camera crossing
+            // can still admit a retired enemy or a dormant palette program.
             bool emptyEnemies = EmptyX2EnemyBankAtRestoredCamera(scene);
+            bool emptyPalettes = EmptyX2ReadyPaletteBank(scene);
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
-                spawner.RestartScan(restored.Count == 0 && !emptyEnemies ? null : entity =>
-                    !(emptyEnemies && entity.UseX2CameraEventSlot) && !restored.Contains(entity.GetType()));
+                spawner.RestartScan(restored.Count == 0 && !emptyEnemies && !emptyPalettes ? null : entity =>
+                    !(emptyEnemies && entity.UseX2CameraEventSlot) &&
+                    !(emptyPalettes && IsX2SmallPalettePlacement(entity)) && !restored.Contains(entity.GetType()));
         }
     }
 }

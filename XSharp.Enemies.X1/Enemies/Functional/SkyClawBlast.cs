@@ -9,12 +9,12 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>Native enemy4A: own group25 blast with three-point contact only on flagged frames.</summary>
-public sealed class SkyClawBlast : ContentEnemy
+public sealed partial class SkyClawBlast : ContentEnemy
 {
     public static EnemyDefinition Data { get; }=new(typeof(SkyClawBlast),new(EnemyMotion.Stationary,Health:3,Damage:3),nativeAnimation:true);
     public override EnemyDefinition Definition=>Data;
     public override bool UsesGenericController=>false;
-    public X1SkyClawBlastControl OriginalControl { get; }=new();
+    public X1SkyClawBlastControl OriginalControl { get; private set; }=new();
     public override bool InitializeInCurrentUpdate=>true;
     protected override bool AutomaticallyRetireOffscreen=>false;
     private long initializedFrame;
@@ -28,14 +28,27 @@ public sealed class SkyClawBlast : ContentEnemy
     }
     protected override void OnPostSpawn()
     {
-        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;OriginalControl.Initialize();
-        if(InsideRetirementWindow())PlayNativeSound(0x23,"Sky Claw deferred blast");Sync();
+        base.OnPostSpawn();
+        initializedFrame = Engine.FrameCounter;
+        if (importedVisibility is bool submitted)
+        {
+            importedVisibility = null;
+            Sync();
+            Visible = submitted;
+            return;
+        }
+        OriginalControl.Initialize();
+        if (InsideRetirementWindow()) PlayNativeSound(0x23, "Sky Claw deferred blast");
+        Sync();
+        // $87:C746 returns before $82:80B4 on the initialization visit.
+        if (CameraEventSlotAddress != 0) Visible = false;
     }
     protected override bool OnPreThink()
     {
         // $87:C747 checks contact before advancing the script. Entity.DoFrame
         // dispatches both new and sustained overlaps before UpdateController.
-        ContactDamage=Engine.FrameCounter!=initializedFrame && OriginalControl.Damaging ? 3 : 0;
+        bool submitted = CameraEventSlotAddress == 0 || Visible;
+        ContactDamage = submitted && Engine.FrameCounter != initializedFrame && OriginalControl.Damaging ? 3 : 0;
         return base.OnPreThink();
     }
     protected override void OnStartTouch(Entity entity)

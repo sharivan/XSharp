@@ -26,6 +26,11 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     private byte message, mouth, visible;
     private bool printing;
     private long initializedFrame;
+    [field: NamedSnapshotOnly]
+    internal long? HologramTransferFrame { get; set; }
+    // Both $5C actors read the previous text signals before the window
+    // advances them, regardless of the host's entity allocation order.
+    public override int ControllerPriority => HologramTransferFrame.HasValue ? 1 : base.ControllerPriority;
     [NotSerializable] private uint[] pixels;
     [NotSerializable] private int[] row;
     public int Stage { get; set; } = 2;
@@ -89,7 +94,8 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         if (TextTaskRunsFirst) AdvanceText(input);
         if (window is { Active: true })
         {
-            var step = window.Advance(new(TextRunning: text?.Active == true));
+            var step = window.Advance(new(ResourceBusy: HologramTransferFrame == Engine.FrameCounter,
+                TextRunning: text?.Active == true));
             if (step.RequestTextMapClear) canvas = new(X1CapsuleDialoguePresentation.Get(Engine).Font,
                 X1CapsuleDialoguePresentation.Get(Engine).Palette);
             if (step.Mask is { } geometry) mask = geometry;

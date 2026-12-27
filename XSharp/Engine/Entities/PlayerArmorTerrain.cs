@@ -99,7 +99,8 @@ public partial class Player
         bool animating = Animating;
         // The walk request still displays its outgoing cell. X3 initializes
         // the standing script on the following visit without advancing it.
-        bool holdIdle = (x3WalkIdlePending || x3IdleInitializing) && Standing && !Shooting;
+        bool holdIdle = (x3WalkIdlePending || x3IdleInitializing) && Standing &&
+            (!Shooting || UsesX3GroundPresentation);
         if (armorHeadMotionStopped || GigaCrushInvulnerable || holdIdle)
             Animating = false;
         try

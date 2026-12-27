@@ -23,7 +23,11 @@ public partial class Player
         bool holdChainTimer = x2Chain && (preparingJump || X2WalkingIdleRequest ||
             WalkingOnly && initializeWalkingAfterTransition && WalkingResumeUpdatesRemaining > 0 &&
             !skipDashTransitionMotion);
-        if (Engine.HasPlayerFiringPoseSource(this))
+        // $01:BEB4 rejects sustain as soon as Shot is released. The
+        // actor still carries last frame's attachment during player input.
+        bool releasedDrill = !PressingShot && UsesX3GroundPresentation &&
+            Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId;
+        if (!releasedDrill && Engine.HasPlayerFiringPoseSource(this))
         {
             // $08:C43E synthesizes Shot while $1F35 holds the chain.
             // $08:B76B reloads +$50 to $10. A normal controller tail
@@ -35,7 +39,7 @@ public partial class Player
                 RefreshAnimation();
             }
         }
-        else if (Shooting && !holdChainTimer)
+        else if (Shooting && !holdChainTimer && !HoldX3GroundFiringTimer)
         {
             // X2 $08:9CCC -> $B9C8 prepares the jump before $B930 can
             // decrement +$50. Walking jumps that already moved still tick.

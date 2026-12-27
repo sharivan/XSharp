@@ -94,6 +94,8 @@ def _actor(memory, address, pool, slot):
 
     code, parameter = slot[10:12]
     kind = _family(pool, code, parameter)
+    if pool == 'event' and code == 0x1B and parameter == 0 and phase in (0, 1) and slot[12] in (1, 2):
+        kind = 'X1ForegroundEdit'
     held = pool in GATE and bool(memory[GATE[pool]])
     # $80:D2C1 never admits the vehicle's controller on a restricted pass,
     # even with bit 7 set. $80:D4C0 can revisit the shot bank via $1F14.
@@ -116,6 +118,11 @@ def _actor(memory, address, pool, slot):
         # x1-event-11. Phase zero is ordinary play, phase one the death
         # fade. $82:FD4D..FD83 use scratch words in place of coordinates.
         row.update(pending=False, level=slot[4], left=word(slot, 5), gap=word(slot, 7), wait=slot[9])
+        return row
+    if kind == 'X1ForegroundEdit':
+        # $83:FE75 writes one byte at +$0C. The stale high byte can make
+        # a patch number resemble an aligned placement pointer at $FA02.
+        row.update(position=[word(slot, k, True) << 16 for k in (5, 8)], mode=parameter, patch=slot[12])
         return row
     if kind == 'ChargingEffect':
         # $81:A209 copies the player pixel words before terrain pushout.

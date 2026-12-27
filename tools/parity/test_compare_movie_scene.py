@@ -29,6 +29,9 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(scene.managed_pose(player, 'x2'), (56, 2))
         for game in ('x1', 'x3'):
             self.assertEqual(scene.managed_pose(player, game), (56, None))
+        dash.update(x3DashTicks=1)
+        self.assertEqual(scene.managed_pose(player, 'x3'), (56, 1))
+        self.assertEqual(scene.managed_pose(player, 'x2'), (56, 2))
         dash.update(dashImage=57, dashSequence='ShootPostDashing', dashTicks=6)
         self.assertEqual(scene.managed_pose(player, 'x2'), (57, 6))
         dash.update(armorImage=101)
@@ -43,6 +46,22 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(scene.managed_pose(actor, 'x3'), (81, None))
         p.update(groundRequest=dict(image=1, ticks=4, sequence='Stand', index=80))
         self.assertEqual(scene.managed_pose(actor, 'x2'), (1, 4))
+
+    def test_x3_startup_prefers_the_request_and_keeps_its_own_clock(self):
+        p = {'controllerName': 'PRE_WALK', 'preWalkTicks': 3, 'x3PreWalkTicks': 7}
+        actor = {'state': {'player': p}, 'animation': {'sequence': 'PreWalking', 'frame': 1}}
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (81, 7))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (81, 3))
+        p.update(request=dict(image=1, ticks=4, sequence='Stand', index=80))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (1, 4))
+
+    def test_x3_landing_and_kick_keep_the_raw_family_observation(self):
+        self.assertEqual(('LAND',), scene.X3[0x0A])
+        self.assertNotIn(0x24, scene.X3)
+        for age in (1, 2, 3):
+            observed = scene.controller_fields(scene.X3[0x10], dict(wallJumpAge=age, controllerName='WALL_SLIDE'))
+            self.assertEqual((('WALL_JUMP',), 'WALL_SLIDE'), observed['rawStateFamily'])
+            self.assertEqual((('WALL_JUMP',), 'WALL_JUMP' if age < 3 else 'WALL_SLIDE'), observed['controllerFamily'])
 
     def test_x2_stand_follows_the_twelve_recorded_atlas_cells(self):
         elapsed = 0

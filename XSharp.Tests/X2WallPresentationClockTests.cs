@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using Xunit;
 
@@ -18,6 +19,45 @@ public sealed partial class LadderGapPhysicsTests
         serializer.Resolve();
         Assert.Equal(stream.Length, stream.Position);
         return restored;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2KickAndShotUseTheOutgoingSlideMuzzleBeforeTheKickRow(bool left)
+    {
+        using var sheet = X2LadderSheet();
+        engine.PlayerBuster = BusterProfile.X2;
+        var shots = new List<(byte? Pose, Direction Facing)>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => shots.Add((p.CaptureX2GunPose(), p.X2ShotDirection)));
+        var player = PrepareAirWall(false, left);
+        player.Fall();
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
+        for (int i = 0; i < 7; i++)
+            player.Tick(toward, true);
+        Assert.Equal((byte)1, player.X2WallSlideTicks);
+        var origin = player.Origin;
+        player.Tick(toward | Keys.JUMP | Keys.SHOT, true);
+        // $08:9BD9 tests the gun before $9BEA advances the slide. The
+        // sixth tick changes the displayed cell and flips the firing side.
+        var shot = Assert.Single(shots);
+        Assert.Equal((byte)48, shot.Pose);
+        Assert.Equal(left ? Direction.RIGHT : Direction.LEFT, shot.Facing);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
+        Assert.Equal(origin, player.Origin);
+        Assert.True(player.WallSlidePresentation is { Image: 45 });
+        Assert.Equal((byte)6, player.X2WallSlideTicks);
+        CheckX2StandingCell(player, sheet, "ShootWallSliding", 5);
+
+        player.Tick(Keys.JUMP, true);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
+        Assert.Equal(origin, player.Origin);
+        Assert.Null(player.WallSlidePresentation);
+        Assert.True(player.AirPresentation is { Image: 47, Ticks: 3 });
+        CheckX2StandingCell(player, sheet, "ShootWallJumping", 0);
     }
 
     [Theory]
@@ -90,9 +130,21 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(x3 ? (byte?)null : (byte)4, player.X2WallSlideTicks);
         player.Tick(Keys.RIGHT | Keys.JUMP, true);
         Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(x3 ? PlayerState.WALL_SLIDE : PlayerState.WALL_JUMP, player.State);
+        Assert.Equal("ShootWallSliding", player.CurrentAnimationName);
+        if (!x3)
+        {
+            var restored = RestoreX2Clock(player);
+            Assert.Equal(PlayerState.WALL_JUMP, restored.State);
+            Assert.False(restored.WallSliding);
+            Assert.Equal(player.WallSlidePresentation, restored.WallSlidePresentation);
+            Assert.Equal(player.X2WallSlideTicks, restored.X2WallSlideTicks);
+        }
         Assert.Equal(x3 ? (byte?)null : (byte)3, player.X2WallSlideTicks);
         CheckX2StandingCell(player, sheet, "ShootWallSliding", 0);
         player.Tick(Keys.JUMP, true);
+        Assert.Equal(x3 ? PlayerState.WALL_SLIDE : PlayerState.WALL_JUMP, player.State);
+        Assert.Equal(x3 ? "ShootWallSliding" : "ShootWallJumping", player.CurrentAnimationName);
         Assert.Null(player.X2WallSlideTicks);
         Assert.True(player.AirPresentation is { Image: 47, Ticks: 3 });
     }

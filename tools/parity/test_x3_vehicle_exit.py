@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
 from test_x3_frog_motion import follow, foreground, wet_frog
 from test_x3_player_requests import scene
-from test_x3_vehicle_controls import (DASH, JUMP, LEFT, RIGHT, UP, VEHICLE, boarded, position,
+from test_x3_vehicle_controls import (DASH, JUMP, LEFT, RIGHT, SHOT, UP, VEHICLE, boarded, position,
                                       stage_vehicle, vehicle_visit)
 
 
@@ -55,6 +55,20 @@ class X3VehicleExitTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
+
+    def test_boarding_clears_the_previous_blink_and_selects_the_equipped_helmet(self):
+        base = stage_vehicle(self.image, 0)
+        vehicle_visit(base)
+        for mask in (0, 1, 14, 15):
+            with self.subTest(equipment=mask):
+                p = deepcopy(base)
+                p.put(0x1FD1, mask)
+                p.put(0x0A43, 60)
+                p.put(0x09E6, 0)
+                self.assertEqual(vehicle_visit(p), (20, 0))
+                self.assertIn(0x03A170, p.trace)
+                self.assertEqual((p.byte(0x0A43), p.byte(0x09E6), p.byte(0x09EE)), (0, 1, 0x6A + (mask & 1)))
+                self.assertEqual([p.byte(a) for a in (0x0AF8, 0x0B18, 0x0B38)], [0x6C] * 3)
 
     def test_overlap_restarts_boarding_before_both_advances(self):
         p = stage_vehicle(self.image, 0)
@@ -245,6 +259,32 @@ class X3VehicleExitTests(unittest.TestCase):
             visit(p, RIGHT, RIGHT)
             self.assertEqual(p.word(0x0CCA), 0x0116 if age < 25 else 0)
             self.assertEqual(p.byte(0x0CDF) & 127, (0, 3, 2, 1)[age // 8])
+
+    def test_swimming_volley_tests_the_count_once_before_the_exit_chord(self):
+        base = wet_frog(foreground(self.image, 4, 4), 384, 1759)
+        vehicle_visit(base, DASH, DASH)
+        for _ in range(3):
+            vehicle_visit(base)
+        self.assertEqual(base.word(0x0CCA), 0x0224)
+        for count, jump, expected in ((0, JUMP, 2), (5, JUMP, 7), (6, JUMP, 6), (5, 0, 7)):
+            with self.subTest(active=count, jump_edge=jump):
+                p = deepcopy(base)
+                # Supply only the prior count. Both weapon slots stay free.
+                p.put(VEHICLE + 0x4D, count)
+                held = UP | SHOT | JUMP
+                state = vehicle_visit(p, held, SHOT | jump)
+                self.assertEqual(state, (22, 0) if jump else (36, 2))
+                self.assertEqual(p.byte(VEHICLE + 0x4D), expected)
+                self.assertLess(p.trace.index(0x03A2F7), p.trace.index(0x03A25C))
+                self.assertEqual(0x03A301 in p.trace, count < 6)
+                if count < 6:
+                    self.assertLess(p.trace.index(0x03A301), p.trace.index(0x03A25C))
+                    self.assertEqual((p.word(0x10E2), p.word(0x1122)), (0x124, 0x24))
+                self.assertNotIn(0x03A1E3, p.trace)
+                if jump:
+                    self.assertEqual(position(p), position(base))
+                    vehicle_visit(p, held)
+                    self.assertIn(0x03A1E3, p.trace)
 
     def test_wet_frog_keeps_the_stroke_for_the_exit_then_falls(self):
         base = pilot(wet_frog(foreground(self.image, 4, 4), 384, 1759))

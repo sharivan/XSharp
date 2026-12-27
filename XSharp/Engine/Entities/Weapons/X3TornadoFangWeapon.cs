@@ -39,6 +39,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public X3TornadoFangControl.State OrdinaryState=>normal.Snapshot;
     public X3ChargedTornadoFangControl.State ChargedState=>charge.Snapshot;
     public override bool InitializeInCurrentUpdate=>true;
+    internal bool SustainingFiringPose => Charged && charge.Attached && initializedFrame != Engine.FrameCounter;
     public bool HoldsFiringPose(Player player)=>Charged && player==PlayerOwner && charge.Attached &&
         Engine.SelectedSpecialWeapon?.Id==BaseEngine.TornadoFangWeaponId && !player.Dying && !player.TakingDamage &&
         !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured &&

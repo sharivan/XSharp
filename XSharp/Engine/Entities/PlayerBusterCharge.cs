@@ -163,6 +163,9 @@ public partial class Player
 
         // These action requests bypass the +$50 decrements at $04:A61B
         // and $A5E0. Charge and palette still run on each visit.
+        if (HoldX3GroundFiringTimer)
+            return true;
+
         // Kick request ($A77D), impulse ($8896) and exit ($8926).
         if (WallJumping)
             return wallJumpFrameCounter is 1 or 6 || wallJumpFrameCounter == Physics.WallJumpDuration + 1;

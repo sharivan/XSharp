@@ -41,6 +41,12 @@ public sealed partial class SnesObjectPoolController
             case (0x1928, 32, 31):
                 RetainX1Effect(actor);
                 break;
+            case (0x1D08, 16, 16) when actor is Logical.X1ForegroundEdit edit:
+                // $83:FE75 stores the patch in a single byte. +0D, +04
+                // and +07 survive from the preceding controller.
+                Selector(actor, 0x1B, edit.Mode);
+                Pool.WriteRetainedByte(actor.Index, 0x0C, edit.Patch);
+                return slot.ApplyFractions(origin);
             case (0x1D08, 16, 16) when actor is ChangeDynamicPropertyTrigger line &&
                 line.Orientation is SplitterTriggerOrientation.VERTICAL or SplitterTriggerOrientation.HORIZONTAL &&
                 line.Property is DynamicProperty.OBJECT_TILE or DynamicProperty.BACKGROUND_TILE or DynamicProperty.PALETTE &&
@@ -210,19 +216,14 @@ public sealed partial class SnesObjectPoolController
         Pool.WriteRetainedByte(owner, 0x12, 2);
         Pool.WriteRetainedWord(owner, 0x26, 0x0202);
         Pool.WriteRetainedByte(owner, 0x28, 1);
-        // Both clocks start at 96. The horizontal path owns +$39.
+        // Both clocks start at 96. $83:A696 advances script five once
+        // per horizontal move. $83:AE69 keeps the initial image clock.
         int left = (int)System.Math.Max(0, 97 - shot.FrameCounter);
-        if (!diagonal)
-        {
-            if (shot.FrameCounter <= 97)
-                Pool.WriteRetainedByte(owner, 0x39, (byte)left);
-            return;
-        }
-
-        // $83:AE65 decrements before moving. Expiry skips the motion.
-        Pool.WriteRetainedByte(owner, 0x38, (byte)left);
-        RetainX1Image(shot, 8, 0xDD4D, 0x8D, 0x86);
-        PreviousWords(shot, left == 0 ? shot.Origin : shot.LastOrigin);
+        Pool.WriteRetainedByte(owner, diagonal ? 0x38 : 0x39, (byte)left);
+        int moves = diagonal ? 0 : System.Math.Min(95, 96 - left);
+        RetainX1Image(shot, 8 - moves % 8, 0xDD4D, 0x8D, 0x86);
+        // Both setup and expiry leave the pre-dispatch origin in place.
+        PreviousWords(shot, shot.FrameCounter == 1 || left == 0 ? shot.Origin : shot.LastOrigin);
     }
 
     private void RetainX1Pickup(Item item, Vector origin)

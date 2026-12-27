@@ -1000,6 +1000,7 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true)]
     public void ChargedFangStopsWallDescentOnlyAfterDrillContact(bool full)
     {
+        engine.PlayerProfile = PlayerProfile.X3;
         var player = PrepareTornadoFang();
         player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
         for (int y = 128; y < 448; y += 16)
@@ -1021,7 +1022,8 @@ public sealed partial class LadderGapPhysicsTests
         shot.NotifySpawn();
         shot.PostSpawn();
         var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(shot, -1L);
+        var launchFrame = typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        launchFrame.SetValue(shot, -1L);
         player.Tick(approach);
         Assert.True(player.Falling);
         Assert.Equal(Direction.RIGHT, player.ResolvedWallContact);
@@ -1050,6 +1052,23 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(player.WallSliding);
             think.Invoke(shot, null);
             Assert.Equal(i <= 5 ? 12 : i <= 11 ? 13 : 15, shot.ChargedState.Image);
+            // $01:BEE6 changes the visible player image after contact
+            // selection. Keep the firing row available to other sockets.
+            Assert.Equal(i <= 5 ? 44 : i <= 11 ? 45 : 46, player.X3ContactShot!.Value.Image);
+            var shown = Assert.IsType<Player.X1RequestPose>(player.WallSlidePresentation);
+            Assert.Equal(i <= 5 ? 44 : i <= 11 ? 40 : 41, shown.Image);
+            Assert.Equal(i <= 5 ? "ShootWallSliding" : "WallSliding", shown.Sequence);
+            Assert.Equal(i <= 5 ? 0 : i <= 11 ? 5 : 11, shown.Index);
+            Assert.Equal(6 - i % 6, player.X3WallSlideTicks!.Value);
+            if (i == 6)
+            {
+                // Initialization skips the sustain-only $09EF rewrite.
+                launchFrame.SetValue(shot, engine.FrameCounter);
+                Assert.True(player.WallSlidePresentation is { Image: 45, Sequence: "ShootWallSliding" });
+                Assert.Equal(6, player.X3WallSlideTicks!.Value);
+                launchFrame.SetValue(shot, -1L);
+                Assert.Equal(shown, player.WallSlidePresentation);
+            }
             Assert.True(X3ChargedTornadoFangControl.TryAttachment(player.RequestedPhysicsOrigin,
                 (byte)(i <= 5 ? 44 : i <= 11 ? 40 : 41), i <= 5, out var expectedGun, out _));
             Assert.Equal(expectedGun, shot.Origin);
@@ -1069,6 +1088,7 @@ public sealed partial class LadderGapPhysicsTests
         }
         shot.Kill();
         player.Tick(toward);
+        Assert.True(player.WallSlidePresentation is { Image: 46, Sequence: "ShootWallSliding" });
         Assert.Equal(player.Physics.WallSlideSpeed, player.Velocity.Y);
     }
 

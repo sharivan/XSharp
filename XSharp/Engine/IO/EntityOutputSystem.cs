@@ -86,6 +86,11 @@ public sealed partial class EntityOutputSystem
     // already had its turn. Direct calls between updates are a separate case.
     internal bool DeliveringImmediateFrameOutput => afterControllers && dispatching != null &&
         connectionsById.TryGetValue(dispatching.Connection, out var connection) && connection.Delay == 0;
+    // Stable across delayed delivery, including when the emitting entity
+    // retires before the end-of-update output pass.
+    internal long NextOutputSequence => order;
+    internal long? ImmediateOutputSequence => DeliveringImmediateFrameOutput ? dispatching.Order : null;
+
     private long order, budgetFrame = -1;
     private int budget, generation;
 

@@ -26,11 +26,11 @@ public abstract partial class BaseEngine
     }
 
     // EntityAssetDependencies treats concrete entity return types as factories during player precache.
-    internal byte? ActiveTornadoFangPose(Player player)
+    internal byte? ActiveTornadoFangPose(Player player, bool sustainOnly = false)
     {
         foreach (var entity in Entities)
             if (entity is X3TornadoFangWeapon fang && (fang.Alive || fang.Spawning) &&
-                !fang.MarkedToRemove && fang.HoldsFiringPose(player))
+                !fang.MarkedToRemove && (!sustainOnly || fang.SustainingFiringPose) && fang.HoldsFiringPose(player))
                 return fang.ChargedState.Image;
         return null;
     }

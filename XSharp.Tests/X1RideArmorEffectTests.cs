@@ -176,16 +176,32 @@ public sealed partial class LadderGapPhysicsTests
     {
         var (_, armor, _) = PrepareArmorEffects(native);
         var seed = engine.RNG.Value;
+        armor.Control.Reset(-1);
         armor.Control.Mount();
-        for (int visit = 0; visit < 64 && armor.Control.State == RideArmorState.Mount; visit++)
+        // The overlap visit only updates the pilot. The $14 handler first
+        // runs on the next visit ($0E18 +03 goes from zero to one).
+        TickArmorEffect(armor);
+        Assert.Equal(RideArmorState.Mount, armor.Control.State);
+        Assert.Equal(9, armor.Control.RiderSelector);
+        Assert.Equal(26, armor.Control.Animation.Frame);
+        Assert.Equal(8, armor.Control.Animation.Remaining);
+        int closingVisit = 0;
+        for (int visit = 1; visit < 64 && armor.Control.State == RideArmorState.Mount; visit++)
         {
             bool closes = (armor.Control.Animation.Flags & 1) != 0;
             bool empty = !engine.Entities.OfType<RideArmorEffect>().Any();
             TickArmorEffect(armor);
             var trails = engine.Entities.OfType<RideArmorEffect>().ToArray();
             Assert.Equal(closes, empty && trails.Length == 1);
+            if (closes) closingVisit = visit;
+            if (visit == 8) Assert.Equal(27, armor.Control.Animation.Frame);
+            if (visit == 16) Assert.Equal(28, armor.Control.Animation.Frame);
+            if (visit == 24) Assert.Equal(1, armor.Control.Animation.Flags);
+            if (visit == 32) Assert.Equal(20, armor.Control.Animation.Frame);
             Assert.Empty(engine.Entities.OfType<RideArmorDust>());
         }
+        Assert.Equal(25, closingVisit);
+        Assert.Equal(RideArmorState.Idle, armor.Control.State);
         Assert.Equal(11, Assert.Single(engine.Entities.OfType<RideArmorEffect>()).Selector);
         Assert.Equal(seed, engine.RNG.Value);
     }

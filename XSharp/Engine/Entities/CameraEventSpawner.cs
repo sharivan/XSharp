@@ -169,7 +169,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     private void Scan(System.Predicate<Entity> include)
     {
         if (Engine.IsInterfaceEntity(this)) return;
-        var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
+        var scroll = Engine.Camera.EventScroll;
+        var bands = scanner.Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
         if (bands.Length == 0)
             return;
         var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning &&

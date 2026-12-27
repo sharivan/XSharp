@@ -102,11 +102,11 @@ class LaunchTests(unittest.TestCase):
                     self.assertEqual(run['x1TransferTiming'], ack)
                 (self.root / 'Test with spaces.jsonl.gz').unlink()
 
-    def test_ground_jump_extension_is_explicit_and_requires_a_confirmed_x3_profile(self):
-        for game, ack in (('x1', False), ('x2', False), ('x3', True), ('x3', False)):
+    def test_original_ground_jumps_require_confirmation_on_x2_and_x3_only(self):
+        for game, ack in (('x1', False), ('x2', True), ('x2', False), ('x3', True), ('x3', False)):
             with self.subTest(game=game, ack=ack):
                 def invoke(command, **kwargs):
-                    self.assertEqual('--original-ground-jumps' in command, game == 'x3')
+                    self.assertEqual('--original-ground-jumps' in command, game in ('x2', 'x3'))
                     trace = next(a.split('=', 1)[1] for a in command if a.startswith('--trace-output='))
                     Path(trace).write_bytes(b'mock')
                     log = f'MovieStart=CoreState\nMovieStage={game.upper()}/08\nMovieCheckpoint=0\n'
@@ -116,7 +116,7 @@ class LaunchTests(unittest.TestCase):
 
                 with patch.object(host.subprocess, 'run', side_effect=invoke):
                     run = self.run_one(game, ground=True)
-                if game == 'x3' and not ack:
+                if game in ('x2', 'x3') and not ack:
                     self.assertNotEqual(run['exitCode'], 0)
                     self.assertIn('ground', run['reason'].lower())
                     (self.root / 'Test with spaces.failure.json').unlink()

@@ -1979,6 +1979,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     if (heart.NativeTiming && heart.Collected)
                         heart.Visible = false;
 
+            // $01:D88B keeps the recovered item's slot during the area
+            // hold. Its last submitted pose survives only the pickup tick.
+            if (FreezingFrameCounter == 1 && UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+                foreach (var item in aliveEntities.OfType<Item>())
+                    if (item.X3LaunchedHealth && item.Collected)
+                        item.Visible = false;
+
             if (FreezingFrames > 0 && FreezingFrameCounter >= FreezingFrames)
             {
                 Freezing = false;
@@ -2130,7 +2137,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
-        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }) &&
+        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
+            or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
         CanUpdateGameplayEntity(e)).ToArray();
 
     private void RetireX1Splitters(Entity[] participants)
@@ -2164,7 +2172,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // A stable snapshot permits observers to allocate the following update's actors.
         var participants = CameraParticipants();
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        {
             RetireX1Splitters(participants);
+            // $80:D39B dispatches edits before the entering-column scan.
+            // A finishing edit can free a slot for that very scan.
+            foreach (var edit in participants.OfType<XSharp.Engine.Entities.Logical.X1ForegroundEdit>()
+                .OrderBy(edit => edit.CameraEventSlotAddress))
+            {
+                edit.Dispatch();
+                if (edit.MarkedToRemove && removedEntities.Remove(edit))
+                    RemoveEntity(edit);
+            }
+        }
         foreach (var entity in participants)
             if (entity is ICameraUpdateObserver observer)
                 observer.OnCameraUpdated();
@@ -2181,8 +2200,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool x3 = Player != null && PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3;
         if (!x3RecoveryReleased)
             x3LateWeaponPass = x3 && HasLateWeaponPass();
-        // Keep ordinary priority and stable ordering. Within priority zero,
-        // process HP drops after normal shots but before the late X3 pool.
+        // Leave space for the X3 item and type-2 passes between explicit
+        // controller priorities. Equal priorities retain their stable order.
         long Priority(Entity entity)
         {
             int priority = entity.ControllerPriority;
@@ -2193,6 +2212,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18)
                 return 3 + ((entity.CameraEventSlotAddress - 0x1D18) >> 4);
             if (!x3) return 0;
+            // $00:D9BE..D9C8 scans $1518 between the earlier enemy
+            // projectiles and the ordinary body pass, in slot order.
+            if (entity is (SmallHealthRecover or BigHealthRecover) && UsesX3StageSlots &&
+                entity.CameraEventSlotAddress is >= 0x1518 and < 0x1818)
+                return -16 + (entity.CameraEventSlotAddress - 0x1518) / 48;
             if (entity is SmallHealthRecover or BigHealthRecover or HeartTank) return 1;
             return x3LateWeaponPass && IsPlayerWeapon(entity) ? 2 : 0;
         }
@@ -2536,7 +2560,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!loadingLevel)
         {
             World?.OnFrame();
-            if (CrystalHunterAllowsUpdate(Camera)) Camera?.DoFrame();
+            if (!IsRecoveryPassHeld(Camera) && CrystalHunterAllowsUpdate(Camera)) Camera?.DoFrame();
 
             if (removedEntities.Count > 0)
             {
@@ -3463,7 +3487,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     CompleteEntityPostThink(Player);
             }
 
-            if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
+            if (!IsRecoveryPassHeld(Camera) && CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
 
             // A tank starts its hold after the player has already moved.
             // Admit this last band now. Its actors must wait for dispatch.
@@ -6085,6 +6109,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Origin = origin
         });
 
+        entity.ConfigureX1Placement(subid);
         entity.Place(false);
         return Entities.GetReferenceTo(entity);
     }
@@ -6652,26 +6677,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         FadingControl.Start(Color.White, 132, ReloadLevelTransition);
     }
 
-    public SmallHealthRecover DropSmallHealthRecover(Vector origin, int durationFrames)
+    public SmallHealthRecover DropSmallHealthRecover(Vector origin, int durationFrames) =>
+        DropHealthRecover<SmallHealthRecover>(origin, durationFrames);
+
+    public BigHealthRecover DropBigHealthRecover(Vector origin, int durationFrames) =>
+        DropHealthRecover<BigHealthRecover>(origin, durationFrames);
+
+    private T DropHealthRecover<T>(Vector origin, int durationFrames) where T : Item, new() =>
+        UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && durationFrames == ITEM_DURATION_FRAMES
+            ? Item.DropX3Health<T>(this, origin)
+            : SpawnUnreservedHealth<T>(origin, durationFrames);
+
+    // A source with its own slot allocator must not also consume an X3
+    // stage slot when used in a mixed-content level.
+    private T SpawnUnreservedHealth<T>(Vector origin, int durationFrames) where T : Item, new()
     {
-        SmallHealthRecover drop = Entities.Create<SmallHealthRecover>(new
-        {
-            Origin = origin,
-            DurationFrames = durationFrames
-        });
-
-        drop.Spawn();
-        return drop;
-    }
-
-    public BigHealthRecover DropBigHealthRecover(Vector origin, int durationFrames)
-    {
-        BigHealthRecover drop = Entities.Create<BigHealthRecover>(new
-        {
-            Origin = origin,
-            DurationFrames = durationFrames
-        });
-
+        T drop = Entities.Create<T>(new { Origin = origin, DurationFrames = durationFrames }).Target;
         drop.Spawn();
         return drop;
     }

@@ -82,6 +82,11 @@ python -B -m unittest discover -s tools/parity -p test_x1_jamminger_diagnostics.
 
 ## Intro actor checks
 
+- [Foreground edits](x1-intro/event-reservations.md) use event $1B with
+  relative mode zero. For patches 1 and 2 the live record carries integer
+  positions, phase, mode and a single patch byte. A leftover high byte can
+  make patch 2 look like placement $FA02. The inventory never decodes this
+  as a placement, and an authored MapPatch listener cannot own the record.
 - [Highway light](native-code/x1/x1-event-11.md) event $11 stays active
   at phase zero. Its level, left anchor, right gap, wait and working
   parameter remain observable without a sprite or a placement claim.

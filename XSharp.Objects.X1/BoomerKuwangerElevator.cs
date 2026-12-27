@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.Common;
@@ -13,9 +14,19 @@ namespace XSharp.Objects.X1;
 
 /// <summary>X1 USA $87:ADD8..AF5C. Stage elevator formerly represented by the empty
 /// core BKElevator class. Native floor pivot, boarding delay and altitude-dependent speed.</summary>
-public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorState
+public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorState, IPlayerSolidContactSource, ICameraShakeSource
 {
-    object IMovieActorState.DescribeMovieActor() => new { phase, delay, motorDelay, motorInterval };
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        phase, delay, motorDelay, motorInterval,
+        step = phase switch
+        {
+            3 => motorInterval == 64 ? 2 : 4,
+            4 when arrivalCuePlayed => 1,
+            _ => 0
+        },
+        supported = UsesLateContact ? (bool?)supported : null
+    };
 
     public static OriginalObjectDefinition Data { get; } = new(typeof(BoomerKuwangerElevator));
     public override OriginalObjectDefinition Definition => Data;
@@ -24,6 +35,32 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     private byte phase, delay;
     private byte motorDelay, motorInterval;
     private bool arrivalCuePlayed;
+    private bool supported;
+    private SteppedShakeControl shake = new();
+    public Vector CameraShakeOffset => (0, shake.Offset);
+    public bool CameraShakeActive => shake.Active;
+    private bool UsesLateContact => Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.Player is { Physics: StrictMegaManXPhysicsProfile } &&
+        Engine.CurrentLevelPackage is not { NativeControllersEnabled: false } &&
+        RouteOrigin.X.Floor() == 0x580 && RouteOrigin.Y.Floor() == 0x1180;
+
+    // The ordinary sprite sweep would end FALL before the elevator dispatch,
+    // align the rider to the platform fraction and move both a second time.
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        supported && UsesLateContact && player == Engine.Player ? new(Direction.DOWN) : default;
+
+    public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        if (UsesLateContact && player == Engine.Player)
+            solids.Add(this);
+    }
+
+    protected override void DoPhysics()
+    {
+        if (!UsesLateContact)
+            base.DoPhysics();
+    }
+
     public bool Arrived => phase == 4;
     [Precache]
     internal static void Precache()
@@ -35,6 +72,8 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     {
         base.OnSpawn();
         phase = delay = 0;
+        supported = false;
+        shake = new();
         Origin = RouteOrigin;
         motorDelay = motorInterval = 64;
         arrivalCuePlayed = false;
@@ -51,14 +90,36 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     protected override void OnThink()
     {
         base.OnThink();
+        bool late = UsesLateContact;
+        if (late && Engine.Camera is { } camera)
+        {
+            // $82:806E gates the controller with the earlier scroll. The
+            // presentation window is wider and does not restart the motor.
+            int x = Origin.X.Floor() - camera.Left.Floor();
+            int y = Origin.Y.Floor() - camera.Top.Floor();
+            if (x is < -64 or >= 320 || y is < -64 or >= 288)
+            {
+                supported = false;
+                AdvanceShake(shake.Offset);
+                return;
+            }
+        }
+
+        int previousPulse = shake.Offset;
+        supported = late && HasControllerContact();
         switch (phase)
         {
             case 0:
-                if (HasRider())
+                if (late ? supported : HasRider())
                 {
                     phase = 2;
                     delay = 60;
                     motorDelay = motorInterval = 64;
+                    if (late)
+                    {
+                        CloseEntrance();
+                        RequestCameraWindow(arrival: false);
+                    }
                     Engine.PlayNativeSound(OriginalGame.X1, 0x5E, "Kuwanger elevator boarding", GetType().FullName); // $87:AE31
                 }
                 break;
@@ -67,6 +128,9 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
                     phase = 3;
                 break;
             case 3:
+                // $87:AE76 enters the first speed lookup on the same visit.
+                if (late && motorInterval == 64)
+                    shake.Begin(16, 3, 1);
                 // $87:AE80 decrements 34 before reloading it from 35. The first pulse
                 // takes 64 movement updates; AEDA then sets every subsequent interval to 16.
                 if (--motorDelay == 0)
@@ -81,7 +145,9 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
                 if (raw == 0)
                 {
                     phase = 4;
-                    Origin = (Origin.X, DestinationY);
+                    // $87:AE99 selects settlement without snapping Y yet.
+                    if (!late)
+                        Origin = (Origin.X, DestinationY);
                     Velocity = Vector.NULL_VECTOR;
                 }
                 else
@@ -91,11 +157,106 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
                 if (!arrivalCuePlayed)
                 {
                     arrivalCuePlayed = true;
+                    if (late)
+                    {
+                        // $87:AEBD replaces only the integer Y, one dispatch
+                        // after speed zero. A supported rider receives +1.
+                        Origin += (0, DestinationY.Floor() - Origin.Y.Floor());
+                        shake.Begin(16, 1, 4);
+                        RequestCameraWindow(arrival: true);
+                    }
                     Engine.PlayNativeSound(OriginalGame.X1, 0x5D, "Kuwanger elevator arrival", GetType().FullName); // $87:AEB4
                 }
                 break;
         }
+        if (!late)
+            return;
+
+        // $87:AF10 first aligns the player's integer anchor to old Y - 32.
+        // $82:C70E adds the platform's integer delta. Combining them leaves
+        // both fractions and the player's independent velocity untouched.
+        if (Velocity != Vector.NULL_VECTOR)
+            Origin += Velocity;
+        if (supported)
+        {
+            var player = Engine.Player;
+            int delta = Origin.Y.Floor() - 32 - player.Origin.Y.Floor();
+            if (delta != 0)
+            {
+                player.Origin += (0, delta);
+                if (delta < 0)
+                    player.ResolveX1CarriedCeiling();
+            }
+        }
+        AdvanceShake(previousPulse);
     }
+
+    private void AdvanceShake(int previous)
+    {
+        shake.Advance();
+        if (previous != 0 || shake.Offset != 0)
+            Engine.Camera?.CarryVerticalShake(previous, shake.Offset);
+    }
+
+    private void CloseEntrance()
+    {
+        // X1 Rev 1 $87:AE2B calls stage command zero. Its pointer at
+        // $84:B953 selects the two vertical strips at $84:C870.
+        var layout = Engine.World.ForegroundLayout;
+        if (Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 7 ||
+            layout.Width < 0x520 || layout.Height < 0x1160 || layout.GetMapByID(0x375) == null)
+            return;
+
+        // Resolve the source IDs against the prepared atlas before writing
+        // either column. An edited stage can omit the original tilemap.
+        ReadOnlySpan<int> ids = [0x370, 0x372, 0x374, 0xE4, 0x371, 0x373, 0x375, 0xE8];
+        var maps = new XSharp.Engine.World.Map[ids.Length];
+        try
+        {
+            for (int i = 0; i < ids.Length; i++)
+            {
+                maps[i] = Engine.ResolveLevelMap("ForegroundTilemap", ids[i]);
+                if (maps[i] == null)
+                    return;
+            }
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return;
+        }
+
+        Vector top = Consts.WORLD_OFFSET + (0x500, 0x1120);
+        for (int i = 0; i < maps.Length; i++)
+            layout.SetMapLocal(top + ((i >> 2) * 16, (i & 3) * 16), maps[i]);
+    }
+
+    private void RequestCameraWindow(bool arrival)
+    {
+        if (Engine.Camera is not { Width: var width, Height: var height } camera ||
+            width != 256 || height != 224 || camera.FocusOn != Engine.Player)
+            return;
+
+        // $87:AE44..AE5C and $87:AEC2..AED4. Keep the opposite vertical
+        // edge and convert the maximum camera origins to world edges.
+        var bounds = Engine.CameraConstraintsBox;
+        camera.RequestX1FollowWindow(arrival
+            ? new Box(bounds.Left, bounds.Top, 0x600 + width - bounds.Left, 0xA00 + height - bounds.Top)
+            : new Box(0x500, 0xA00, width, bounds.Bottom - 0xA00), arrival ? 96 : 128);
+    }
+
+    private bool HasControllerContact()
+    {
+        if (Engine.Player is not { Alive: true, Dying: false, NoClip: false, CheckCollisionWithSolidSprites: true } player ||
+            player.Health <= 0)
+            return false;
+
+        // $87:AF19..AF45 uses the player anchor, not the dash hitbox or
+        // velocity. The limits are $0520 inclusive and $05DF exclusive.
+        int x = player.Origin.X.Floor();
+        int distance = player.Origin.Y.Floor() - Origin.Y.Floor();
+        return x is >= 0x520 and < 0x5DF && distance is >= -32 and <= 45;
+    }
+
     // X1 $87:ADD8 sets only the integer parts of X/Y. Both endpoints
     // retain the saved subpixels. At $87:AEA2 subphase 1 has already
     // emitted the arrival cue and released the rider.

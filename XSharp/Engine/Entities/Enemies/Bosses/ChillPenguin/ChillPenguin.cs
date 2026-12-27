@@ -1078,6 +1078,22 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         }
     }
 
+    // $81:B61C has already selected idle in +$17. The last completed
+    // shadow OAM still contains the gesture until this actor pass returns.
+    // The outgoing animation is stopped, so its cursor remains available.
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (!Engine.Editing && battlePending && Engine.AwaitingMusicReturn(this) &&
+            animation == CurrentAnimation && Animations["Introducing"] is { } intro &&
+            (uint)intro.CurrentFrame < (uint)intro.SequenceLength)
+        {
+            var row = intro.SpriteSheet.GetFrameSequence(intro.FrameSequenceName);
+            animation.Render(target, row[intro.CurrentFrame], intro.DrawOrigin);
+            return;
+        }
+        base.RenderAnimation(target, animation);
+    }
+
     protected override void OnPostRender()
     {
         // State dispatch selects a script. Its first tick loads the initial

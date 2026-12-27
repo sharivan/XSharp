@@ -123,9 +123,17 @@ public sealed class X1FlammingleControl
             unchecked((ushort)(Origin.Y.Floor()-top+16))<height+32;
     public X1FlammingleDeathEffects DeathEffects(Func<ushort> random)
     {
-        int dx=X1FlammingleData.DeathX(random()&3),dy=X1FlammingleData.DeathY(random()&3);
-        return new(new Vector(unchecked((ushort)(Origin.X.Floor()+dx)),unchecked((ushort)(Origin.Y.Floor()-dy))),
-            new Vector(unchecked((ushort)(Origin.X.Floor()+dx)),unchecked((ushort)(Origin.Y.Floor()+dy))));
+        int first = random() & 3;
+        int second = random() & 3;
+        int x = Origin.X.Floor();
+        int y = Origin.Y.Floor();
+        // $81:C1D9..E0 (Rev 1 $81:C1E3..EA) pushes X,Y and pulls X,Y.
+        // The offset indices exchange places after the first allocation.
+        return new(
+            new Vector(unchecked((ushort)(x + X1FlammingleData.DeathX(first))),
+                       unchecked((ushort)(y - X1FlammingleData.DeathY(second)))),
+            new Vector(unchecked((ushort)(x + X1FlammingleData.DeathX(second))),
+                       unchecked((ushort)(y + X1FlammingleData.DeathY(first)))));
     }
     private Box WorldBox(Box box)=>Origin+(Right?box.Mirror(Vector.NULL_VECTOR):box);
     private static Box ReadBox(int address)

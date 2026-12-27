@@ -95,11 +95,39 @@ For Rev 1 the stage byte at `$84:B8AC` selects the pointer list at
 and 21 ordered map writes respectively. All six exported replacement
 lists matched those offsets and map IDs.
 
+## Managed relative edit
+
+The deck landing and wreck settlement paths in
+[BeeBlader](../../../XSharp.Bosses.X1/BeeBlader.cs) request the relative
+mode through [X1ForegroundEdit](../../../XSharp/Engine/Entities/Logical/X1ForegroundEdit.cs).
+With original slots enabled, the request reserves the first vacant event
+before the emitter retires. A failed allocation drops the request. The
+direct deck break and unbounded paths keep their existing output behavior.
+
+The first visit runs in the camera event pass. The existing end-of-update
+level queue delivers the authored map writes. The request retains just the
+immediate map commands in its emission range. It reuses the resolved
+positions, tilemaps and replacement data on the second visit, without
+raising outputs again. Release precedes the camera column scan. The retained
+record keeps the old bytes at +4, +7 and +$0D. Reads from the movie observer
+never dispatch an edit.
+
+[Controller tests](../../../XSharp.Tests/X1ForegroundEditTests.cs) cover
+pool exhaustion, first-free selection, reuse, retirement of the emitter,
+a nonzero offset, and a second independent output. The
+[reader tests](../../../tools/parity/test_movie_scene_x1_foreground_edit.py)
+check owner type, phase, patch number, mode and integer position. The
+[direct capture test](../../../tools/parity/test_x1_intro_foreground_edits.py)
+uses XSHARP_TEST_X1_INTRO_CAPTURES as described in
+[buster transitions](buster-transitions.md).
+
 ## Evidence limits
 
-The 185 carrier and five patch observations establish original ownership
-and phase. Pool exhaustion, a nonzero wreck offset, the negative-mode
-branch to `$84:8000` and importing either event mid-lifetime are outside
-these samples. Low WRAM does not show the final foreground map or VRAM.
-The ROM and export comparison checks the patch data only. It does not
-establish engine dispatch order, pixel equality or whole-scene parity.
+The original five occupied edit observations cover the ordinary relative
+path. Pool exhaustion and a nonzero wreck offset have synthetic coverage.
+The negative-mode branch to `$84:8000` and importing an edit mid-lifetime
+remain unverified. Low WRAM does not show the final foreground map or
+VRAM. The ROM and export comparison checks patch data only. Applying
+the first write through the existing level queue leaves its exact timing
+within the update unverified. These checks cannot establish pixel equality
+or whole-scene parity.

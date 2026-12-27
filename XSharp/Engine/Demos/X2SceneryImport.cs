@@ -34,17 +34,43 @@ public abstract partial class BaseEngine
             s.CheckpointHorizontalOrigin && s.SampleBeforeCameraUpdate &&
             s.CameraScale == new Vector(0, 0.5f) && s.Speed == new Vector(1, 0) &&
             s.WrapSize == new Vector(8192, 0));
-        var shake = Entities.OfType<ScreenShake>().FirstOrDefault(s =>
-            s.Alive && !s.MarkedToRemove && s.Enabled && !IsInterfaceEntity(s) &&
-            s.UseSourceLogicClock && !s.AffectBackground && s.ClockOffset == 0 &&
-            s.RepeatInterval == 64 && s.MaximumPlayerX == 0xF00 && s.Duration == 32 &&
-            s.DurationVariationMask == 31 && s.Period == 1 && s.Amplitude == new Vector(2, 0));
-        return (scroll, shake);
+        return (scroll, Entities.OfType<ScreenShake>().FirstOrDefault(IsX2ScrollShake));
+    }
+
+    private bool IsX2ScrollShake(ScreenShake s) =>
+        s.Alive && !s.MarkedToRemove && s.Enabled && !IsInterfaceEntity(s) &&
+        s.UseSourceLogicClock && !s.AffectBackground && s.ClockOffset == 0 &&
+        s.RepeatInterval == 64 && s.MaximumPlayerX == 0xF00 && s.Duration == 32 &&
+        s.DurationVariationMask == 31 && s.Period == 1 && s.Amplitude == new Vector(2, 0);
+
+    // Only the stage's $16 controller writes the foreground register used
+    // for event streaming. Other map shakes remain presentation effects.
+    internal Vector X2EventCameraPulse()
+    {
+        if (CurrentGame == OriginalGame.X2 && CurrentStage == 8 && !Editing && aliveEntities is not null)
+            foreach (var entity in aliveEntities)
+                if (entity is ScreenShake shake && IsX2ScrollShake(shake))
+                    return shake.CameraShakeOffset;
+        return Vector.NULL_VECTOR;
     }
 
     internal Vector RestoreX2Scenery(ReadOnlySpan<byte> ram)
     {
-        if (CurrentGame != OriginalGame.X2 || CurrentStage != 8 || !HasX2ScrollActor(ram))
+        if (CurrentGame != OriginalGame.X2 || ram.Length < 8192) return Vector.NULL_VECTOR;
+        var pulse = RestoreX2GatorScenery(ram);
+        // The follow mode's saved origin can differ from the new position
+        // on either axis, including a pulse published on the previous tick.
+        Vector? previous = ram[0x1E59] == 2 && Camera?.Width == 256
+            ? new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E7A..]),
+                BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E7C..]))
+            : null;
+        Camera?.RestoreX2Scroll(previous, pulse);
+        return pulse;
+    }
+
+    private Vector RestoreX2GatorScenery(ReadOnlySpan<byte> ram)
+    {
+        if (CurrentStage != 8 || !HasX2ScrollActor(ram))
             return Vector.NULL_VECTOR;
         var (scroll, shake) = X2ScrollControllers();
 

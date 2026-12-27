@@ -959,6 +959,44 @@ These tests inject pickup contact and check admission, not the full path
 to each drop. X1/X2 retain their existing recovery timing. The player tests drive
 the horizontal dash and recovery controllers independently of the trace.
 
+### X3 enemy health drops and recovery dispatch
+
+The X3 USA Frost Shield reference in [movies.json](movies.json) starts
+with a free stage slot at $1518. At 291 the Crablaster's row-seven drop
+writes the integer position (1952,1168). The slot retains Y fraction C4,
+downward speed 110 and the earlier floor flag. The
+[health handler](../native-code/x3/x3-shared-01d6cc.md) submits the first
+pose at 292. At 293 it sets upward speed 757 and skips submission.
+The apex at 307 retains the last 13 subpixels of downward travel. Contact
+at 324 selects one more integration at 325. The grounded pose begins at
+326, with Y 1179 + 170/256 and stored downward speed 990.
+
+At 348 and 349, the player's integer X moves from 1939 to 1942. Distance
+ten reaches the small pickup. [The recovery transaction](../native-code/x3/x3-sub-tanks.md)
+keeps the slot until the first retirement pass at 359. The
+[dispatcher](../native-code/x3/x3-actor-meta-capsule.md) samples the
+projectile, item and enemy gates in that order, at $00:D9B1, $00:D9BE
+and $00:D9CB. The [restricted passes](../native-code/x3/x3-actor-drill-waying.md)
+can redraw a positive slot without running its controller.
+
+| Frame | Left spark $1358 | Commander $0D98 | Camera X |
+| --- | --- | --- | --- |
+| 348 | 1856 + 10/256 | 1077 + 57/256 | 1811 |
+| 349 | 1854 + 161/256 | 1077 + 57/256 | 1811 |
+| 358 | 1854 + 161/256 | 1078 + 9/256 | 1814 |
+| 359 | 1853 + 56/256 | 1078 + 217/256 | 1814 |
+
+The spark column is X and the Commander column is Y. $00:DA08 reads the
+new scroll gate after the item. The rotor can follow its owner on release
+even while its own animation stays held.
+
+`X3EnemyHealthDropTests.cs` checks launch, apex, landing, the first contact
+and synthetic ceiling, capacity and timeout controls. It supplies the
+reward size, prior slot bytes, a translated flat floor and the last two
+player samples. `X3RecoveryDispatchTests.cs` isolates admission using positive
+slots and the real recovery clock. These checks leave the reward roll,
+negative-header exceptions, restricted redraw and whole-scene parity open.
+
 ## Attachment sampling for charged X3 weapons
 
 Both charged CSV files include requestedX/Y and actorX/Y in whole pixels.

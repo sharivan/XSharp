@@ -48,7 +48,7 @@ public abstract partial class Item : Sprite
         DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
     internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
-    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth;
+    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth || x3LaunchedHealth;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
@@ -258,66 +258,6 @@ public abstract partial class Item : Sprite
             dy >= -margin && dy < camera.Height.Floor() + margin;
     }
 
-    // X3 $01:D6CC..D81F. A placed health pickup skips the upward launch
-    // but still runs initialization, speed setup and the apex transition.
-    private void AdvanceX3PlacedHealth()
-    {
-        if (Collected || collectionCarrier is not null) return;
-        Animating = false;
-        if (FrameCounter == 0)
-        {
-            Visible = InRecoveryWindow(32);
-            return;
-        }
-        if (KillOnOffscreen && !InRecoveryWindow(64))
-        {
-            RetireForProximity();
-            return;
-        }
-        if (FrameCounter == 1)
-        {
-            Velocity = Vector.NULL_VECTOR;
-            Visible = false;
-            return;
-        }
-
-        Vector previous = Origin;
-        bool grounded = DurationFrameCounter >= 2;
-        if (!grounded)
-        {
-            Velocity += new Vector(0, 0x37 / 256.0);
-            Origin += Velocity;
-            if (Velocity.Y > 5) Velocity = (0, 5);
-        }
-        Visible = InRecoveryWindow(32);
-        if (FrameCounter == 2)
-        {
-            Velocity = Vector.NULL_VECTOR;
-            return;
-        }
-
-        // The previous contact selects the wider probe and allows one
-        // last integration. Support then holds both the fraction and speed.
-        var terrain = ProbeRecoveryTerrain(previous, DurationFrameCounter != 0);
-        if ((terrain.Contact & 4) == 0)
-        {
-            DurationFrameCounter = 0;
-            if (grounded)
-            {
-                Velocity = Vector.NULL_VECTOR;
-                return;
-            }
-        }
-        else
-        {
-            if (DurationFrameCounter == 2) OnLanded();
-            // The shared idle sequence already omits the first spent tick.
-            Animating = DurationFrameCounter >= 3;
-            if (DurationFrameCounter < 3) DurationFrameCounter++;
-        }
-        CheckRecoveryContact();
-    }
-
     protected override void OnPostRender()
     {
         base.OnPostRender();
@@ -375,7 +315,7 @@ public abstract partial class Item : Sprite
         // until the X2 launch visit or X3 $01:D72A / $01:E8AF setup.
         if (X2HealthRecovery && CameraEventSlotAddress != 0)
             Velocity = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16).RetainedVelocity(this);
-        if (X3PlacedPickup && CameraEventSlotAddress != 0 &&
+        if (X3StagePickup && CameraEventSlotAddress != 0 &&
             SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             Velocity = objects.RetainedVelocity(this);
         Collected = false;
@@ -425,9 +365,9 @@ public abstract partial class Item : Sprite
             OnCollecting(player);
             if (RemoveAfterCollection)
             {
-                if (UseX1RecoveryMotion || X2HealthRecovery)
+                if (UseX1RecoveryMotion || X2HealthRecovery || x3LaunchedHealth)
                 {
-                    // X1 $81:DFB5/$81:E012 and X2 $01:D570..D586
+                    // X1 $81:DFB5/$81:E012, X2 $01:D570..D586 and X3 $01:D809
                     // submit the last pose before checking contact.
                     // The pickup branch skips animation and frees the slot
                     // on the following update. Attached pickups use touch.
@@ -435,7 +375,9 @@ public abstract partial class Item : Sprite
                         Animating = false;
                     else
                         Visible = false;
-                    KillOnNextFrame();
+                    // X3 holds the stage slot until the recovery gate opens.
+                    if (!x3LaunchedHealth || !Engine.Freezing)
+                        KillOnNextFrame();
                 }
                 else
                     Kill();
@@ -459,9 +401,9 @@ public abstract partial class Item : Sprite
             return;
         }
 
-        if (X3PlacedHealth)
+        if (X3PlacedHealth || x3LaunchedHealth)
         {
-            AdvanceX3PlacedHealth();
+            AdvanceX3Health();
             return;
         }
 

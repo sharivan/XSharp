@@ -28,7 +28,9 @@ public sealed class X1CapsulePortraitHUD : HUD
         }
     }
     public X1ArmorCapsuleHologramControl.State? ControlState => control?.Snapshot;
-    public override bool InitializeInCurrentUpdate => true;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool InitializeOnAllocation { get; set; } = true;
+    public override bool InitializeInCurrentUpdate => InitializeOnAllocation;
     protected override void OnCreate()
     {
         base.OnCreate(); SetAnimationNames("Original"); InitialAnimationName = "Original";

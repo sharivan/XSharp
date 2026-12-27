@@ -147,7 +147,9 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
     public override Box GetHitboxPart(int index)
     {
         if(!Alive)return base.GetHitboxPart(index);
-        Box box=index switch {0=>OriginalControl.LocalBaseBox,1=>OriginalControl.LocalHeadBox,_=>throw new System.ArgumentOutOfRangeException(nameof(index))};
+        // $81:C09A/C0B9 (Rev 1) tests the animated head before the base.
+        // This order controls the retained contact when both regions overlap.
+        Box box=index switch {0=>OriginalControl.LocalHeadBox,1=>OriginalControl.LocalBaseBox,_=>throw new System.ArgumentOutOfRangeException(nameof(index))};
         box+=Origin;if(Direction!=DefaultDirection)box=box.Mirror(Origin);
         if(UpsideDown)box=box.Flip(Origin);
         if(Rotation!=NinetyRotation.ANGLE_0)box=box.Rotate(Origin,Rotation);

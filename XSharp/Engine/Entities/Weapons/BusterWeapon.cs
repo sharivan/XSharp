@@ -120,12 +120,12 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     // $84:9E69..9EDC writes the point on both branches. A lethal
     // semi-charge can keep flying and replace it on its next contact.
-    private protected void RetainX1ShotContact(Enemy target, FixedSingle damage)
+    private protected void RetainX1ShotContact(Enemy target, FixedSingle damage, Vector? contact = null)
     {
         if (damage <= 0 || target.Broke || target.Invincible || Engine.CurrentGame != OriginalGame.X1 ||
             x1ShotPool?.Target is not { Pool.UsesNativeSlots: true } shots || !shots.Pool.TryGetOwnedSlot(Index, out _))
             return;
-        var point = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(target), GetContactBox(target), Origin);
+        var point = contact ?? XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(target), GetContactBox(target), Origin);
         shots.Pool.WriteRetainedWord(Index, 0x33, unchecked((ushort)point.X.Floor()));
         shots.Pool.WriteRetainedWord(Index, 0x35, unchecked((ushort)point.Y.Floor()));
         if (target.Health > damage)

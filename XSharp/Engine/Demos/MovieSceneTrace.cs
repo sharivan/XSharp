@@ -239,13 +239,15 @@ public sealed class MovieSceneTrace
             } : null,
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
-            request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks),
-            wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks),
-            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
-            air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation,
+            x3DashTicks = x.Physics is MegaManX3PhysicsProfile ? dash?.Ticks : null,
+            request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks ?? x.X3MovementRequestTicks),
+            wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks ?? x.X3WallSlideTicks),
+            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation ?? x.X3StandingShotPresentation,
+            air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation ?? x.X3LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             groundRequest = x.X2GroundRequestPresentation,
-            preWalkTicks = x.X2PreWalkTicks, walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
+            preWalkTicks = x.X2PreWalkTicks, x3PreWalkTicks = x.X3PreWalkTicks,
+            walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
         };
     }
 

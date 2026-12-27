@@ -69,6 +69,10 @@ internal static class X1CapsuleEffectSlots
         if (!TrySelect(out var pool, out int slot) ||
             !Engine.Entities.TryCreate(out hud, new { Stage = stage, InitialMessageId = (byte?)message, Layer = 0 }))
             return false;
+        // $88:A844 selects the world hologram's next image just before it
+        // opens this window. $84:9018..20 bills the object transfer to
+        // $1F25. The window's $83:F525 resource check sees that same request.
+        hud.Target.HologramTransferFrame = Engine.FrameCounter;
         if (pool == null) return true;
 
         // $83:F74A stores a message ID and a rectangle where sprite

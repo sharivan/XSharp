@@ -67,10 +67,10 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
             player.Heal(BIG_HEALTH_RECOVER_AMOUNT);
         else if (!full)
         {
-            // X2 $01:D576 already submitted this visit's pose before
+            // X2 $01:D576 and X3 $01:D809 submit this visit's pose before
             // collection. Its first countdown is on the next visit. Automatic
             // touch callbacks run before OnThink and consume one update here.
-            bool insideController = X2HealthRecovery && !HasCollectionCarrier;
+            bool insideController = (X2HealthRecovery || X3LaunchedHealth) && !HasCollectionCarrier;
             DurationFrameCounter = -ReserveCueDelay - (insideController ? 0 : 1);
             KillOnOffscreen = false;
             if (insideController)
@@ -85,11 +85,11 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
 
     protected override void OnThink()
     {
-        if (!Collected)
+        if (!Collected || X3LaunchedHealth && DurationFrameCounter >= 0)
             base.OnThink();
         else
         {
-            if (X2HealthRecovery)
+            if (X2HealthRecovery || X3LaunchedHealth)
                 Visible = false;
             if (++DurationFrameCounter == 0)
             {

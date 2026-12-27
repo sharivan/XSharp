@@ -165,9 +165,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     }
     private void x1CreateHologram()
     {
-        // Leave initialization to the next controller pass, after the body has opened.
-        if (!Engine.Entities.TryCreate<X1ArmorCapsuleHologramEffect>(out var child, new
-            { Stage = X1Stage, Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
+        if (!X1CapsuleSceneSlots.TryCreateHologram(this, X1Stage, out var child)) return;
         x1Hologram = child; child.Target.NativeRequest += x1OnHologramRequest; child.Target.Spawn();
     }
     private void x1OnHologramRequest(X1ArmorCapsuleHologramEffect source, X1ArmorCapsuleHologramControl.Update step)
@@ -185,7 +183,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             (byte)(DialogueMessage ?? message), out var hud))
         { x1Dialogue = hud; hud.Target.Spawn(); source.DialogueSource = hud.Target; }
         if (step.CreatePortrait && x1Dialogue?.Target is { } text &&
-            Engine.Entities.TryCreate<X1CapsulePortraitHUD>(out var face, new { Stage = X1Stage, DialogueSource = text, Layer = 1 }))
+            X1CapsuleSceneSlots.TryCreatePortrait(source, text, out var face))
         { x1Portrait = face; face.Target.Spawn(); }
         if (step.RestorePlayerAndCamera && !x1Captured)
         { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }

@@ -38,20 +38,25 @@ public partial class Player
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2HeldDashTicks;
     [XSharp.Serialization.NamedSnapshotOnly] private byte? x2PostDashAge;
 
-    // X1 $AF:A4BB/A4D1 and X2 $2F:A614/A62A advance 2,1,1 and repeat the
-    // final two-tick cell. $08:B76F and $B93F retain +$13 on row changes.
-    private byte? ActiveDashTicks => Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && Dashing &&
+    private bool UsesGroundDashClock =>
+        Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) || UsesX3GroundPresentation;
+
+    // X1 $AF:A4BB/A4D1, X2 $2F:A614/A62A and X3 $3F:D03E/D06E
+    // advance 2,1,1 and repeat the final two-tick cell. Row changes
+    // retain +$13 through X2 $08:B93F and X3 $04:A5D9.
+    private byte? ActiveDashTicks => UsesGroundDashClock && Dashing &&
         dashFrameCounter > 0 ? (byte)(dashFrameCounter >= 4 && (dashFrameCounter & 1) == 0 ? 2 : 1) : null;
 
     private byte? GroundDashTicks(byte pose)
     {
-        if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) || !Physics.UseOriginalDashStopTiming ||
+        if (!UsesGroundDashClock || !Physics.UseOriginalDashStopTiming ||
             armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
             return null;
         if (pose != 46)
             return horizontalDashRequestPose.HasValue ? x2HeldDashTicks : ActiveDashTicks;
 
-        // $AF:A4C9 and $2F:A622/A638 hold the same image for two then six ticks.
+        // X1 $AF:A4C9, X2 $2F:A622/A638 and X3 $3F:D066/D096 hold
+        // the same image for two then six ticks.
         return x2PostDashAge switch
         {
             0 => 2,
@@ -72,7 +77,10 @@ public partial class Player
         }
         // $08:9D9B binds the stop row. $B79A restarts it on accepted fire.
         // $9DB8, $9DC1 and $9DCA request a new action before $B957.
-        if (dashFrameCounter == 1 || Shooting && shotFrameCounter <= 1)
+        // X3 $04:8B48 binds the stop row before testing the exit.
+        // A sustained drill holds +$50 without reloading this row.
+        bool held = Physics is MegaManX3PhysicsProfile && wasShooting && shotFrameCounter == 0;
+        if (dashFrameCounter == 1 || Shooting && shotFrameCounter <= 1 && !held)
             x2PostDashAge = 0;
         if (!PostDashing)
             return;
@@ -171,8 +179,21 @@ public partial class Player
             return;
         if (GigaCrushInvulnerable && Engine.RenderGigaCrushPlayer(animation, target, GigaCrush.Image))
             return;
-        if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))
-            return;
+        if (TryGetNativeArmorPose(out var pose))
+        {
+            if (Engine.RenderNativePlayerArmor(animation, target, pose))
+                return;
+            // $3F:D25F ends on $33/$34 image 40. It shares the normal
+            // fall's image 27 transfer at $05:D082. Its chest differs, so
+            // limit this projection to the matching X3 layers.
+            if (animation == CurrentAnimation && pose is { Game: OriginalGame.X3, Upward: true, Image: 40 } &&
+                Engine.PlayerArmorEquipment is
+                {
+                    Legs.Game: OriginalGame.X3, Body: null,
+                    Helmet: null or { Game: OriginalGame.X3 }, Arms: null or { Game: OriginalGame.X3 }
+                } && RenderX1Cell(animation, target, "Falling", 4))
+                return;
+        }
         if (animation == CurrentAnimation)
         {
             if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
@@ -183,7 +204,7 @@ public partial class Player
             if (X1RecoilPresentation is { } recoil &&
                 RenderX1Cell(animation, target, recoil.Sequence, recoil.Index, X1RecoilFacing))
                 return;
-            if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation ??
+            if ((X2LandingPresentation ?? X3LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation ??
                 X1PreWalkFiringPresentation) is { } held &&
                 RenderX1Cell(animation, target, held.Sequence, held.Index))
                 return;
@@ -192,7 +213,8 @@ public partial class Player
                 return;
             if (X1LandingPresentation is { } landing && RenderX1Cell(animation, target, landing.Sequence, landing.Index))
                 return;
-            if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
+            if ((X1StandPresentation ?? X3StandingShotPresentation) is { } stand &&
+                RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))
                 return;

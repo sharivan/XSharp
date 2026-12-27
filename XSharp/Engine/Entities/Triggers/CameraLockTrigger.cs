@@ -30,10 +30,18 @@ public class CameraLockTrigger : BaseTrigger
             RetireForProximity();
     }
 
-    internal bool OutsideCameraRegion(int x, int y)
+    internal bool OutsideCameraRegion(int x, int y) => OutsideCameraScroll(x, y).HasValue;
+
+    internal int? OutsideCameraScroll(int x, int y)
     {
+        // X1 $81:F722 stops at the first failed axis. The last pair of
+        // comparison words survives the event's release.
         var box = Hitbox;
-        return box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320;
+        if (box.Right < x - 64 || box.Left >= x + 320)
+            return x;
+        if (box.Bottom < y - 64 || box.Top >= y + 320)
+            return y;
+        return null;
     }
 
     internal bool TryRetireForCamera()

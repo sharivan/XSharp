@@ -92,19 +92,25 @@ public partial class Player
             x2GroundRequest = new X1AirPose(shot.Image, shot.Ticks, shot.Sequence, CurrentAnimation.CurrentFrame);
             return;
         }
+        x2GroundRequest = IdleRequestCell(next == PlayerState.PRE_WALK);
+    }
+
+    private X1AirPose? IdleRequestCell(bool advance)
+    {
         if (CurrentAnimationName != "Stand" ||
             CurrentAnimation.SpriteSheet.GetFrameSequence("Stand") is not { Count: 172 } row)
-            return;
+            return null;
         int frame = CurrentAnimation.CurrentFrame;
         if ((uint)frame >= row.Count)
-            return;
-        // A pre-walk request falls through $08:970E to $9747. The idle
-        // clock advances once, even if that selects a different blink cell.
-        if (next == PlayerState.PRE_WALK)
+            return null;
+        // A pre-walk request falls through X2 $08:970E to $9747 and
+        // X3 $04:833A to $8376. The idle clock advances once, even
+        // when that selects a different blink cell.
+        if (advance)
             frame = (frame + 1) % row.Count;
         int end = frame + 1;
         while (end < row.Count && ReferenceEquals(row[frame], row[end]))
             end++;
-        x2GroundRequest = new X1AirPose(StandingAtlasImage(frame), (byte)(end - frame), "Stand", frame);
+        return new X1AirPose(StandingAtlasImage(frame), (byte)(end - frame), "Stand", frame);
     }
 }

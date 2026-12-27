@@ -22,7 +22,9 @@ ITEM = CORE + 'Items.'
 TRIGGER = CORE + 'Triggers.'
 WEAPON = CORE + 'Weapons.'
 LIGHT = CORE + 'Logical.HighwayLight'
+EDIT = CORE + 'Logical.X1ForegroundEdit'
 FLASH = EFFECT + 'X1MovementFlash'
+TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
 CHECKPOINT = TRIGGER + 'CheckpointTriggerOnce'
@@ -48,6 +50,7 @@ SELECTORS = {
         X1 + 'IntroDialoguePortrait': 0x3C,
         OBJECT + 'BoomerKuwangerElevator': 0x3D, X1 + 'SlideCannon': 0x3F, X1 + 'SlideCannonBase': 0x3F,
         X1 + 'RayField': 0x42, X1 + 'RayFieldBeam': 0x43, X1 + 'RayTrap': 0x44,
+        X1 + 'SkyClawBlast': 0x4A,
         CORE + 'Objects.ArmorCapsule': 0x4D, ENEMY + 'RayBit.RayBit': 0x51,
         ENEMY + 'SnowShooter.SnowShooter': 0x53, ENEMY + 'Snowball.Snowball': 0x54,
         ENEMY + 'Igloo': 0x57, ENEMY + 'MegaTortoise.MegaTortoise': 0x5B,
@@ -61,7 +64,7 @@ SELECTORS = {
         X1 + 'CrusherHead': 9, X1 + 'RoadAttackerShot': 0x0A, ENEMY + 'BombBeen.BombBeenBomb': 0x0B,
         BOSS + 'BeeBladerShot': 0x0D,
         X1 + 'IntroStunShot': 0x16, X1 + 'RayTrapLaser': 0x1C, ENEMY + 'RayBit.RayBitShot': 0x22,
-        ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'TurnCannon.TurnCannonShot': 0x27
+        ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'MegaTortoise.X1MegaTortoiseBomb': 0x25
     },
     'item': {
         ITEM + 'BigAmmoRecover': 1, ITEM + 'SmallAmmoRecover': 1,
@@ -71,13 +74,13 @@ SELECTORS = {
     'effect': {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
-        X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10,
+        X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
         X1 + 'IntroArmorFragment': 0x2B, X1 + 'IntroArmorFlash': 0x2C,
         X1 + 'IntroBoardingClamp': 0x2D, EFFECT + 'X1DashDust': 0x31
     },
-    'event': {LOCK: 0, CHECKPOINT: 0x0B, LIGHT: 0x11}
+    'event': {LOCK: 0, CHECKPOINT: 0x0B, LIGHT: 0x11, EDIT: 0x1B}
 }
 
 
@@ -85,6 +88,14 @@ def dispatch(pool, actor):
     """Resolve the managed dispatch independently of WRAM, without suffix guesses."""
     name = actor['type']
     details = actor.get('nativeActor') or {}
+    if pool == 'child' and name == ENEMY + 'TurnCannon.TurnCannonShot':
+        # TurnCannonShot.UsesDiagonalSlot uses the managed Y speed. The
+        # original horizontal admission leaves its old WRAM Y word intact.
+        speed = actor.get('velocity')
+        if not (isinstance(speed, list) and len(speed) == 2 and
+                all(type(v) is int for v in speed) and any(speed)):
+            return None
+        return 0x27 if speed[1] else 0x13
     if pool == 'shot' and name == WEAPON + 'BusterLemon':
         dash = details.get('dashLemon')
         return (6 if dash else 0) if type(dash) is bool else None
@@ -119,6 +130,12 @@ def event_fields(actor, slot, details):
         return {key: (value, details.get(key)) for key, value in (
             ('phase', slot[1]), ('level', slot[4]), ('left', word(slot, 5)),
             ('gap', word(slot, 7)), ('wait', slot[9]), ('parameter', slot[11]))}
+    if name == EDIT:
+        # $83:FE75 writes only +$0C. The high byte, +4 and +7 can
+        # belong to a previous camera region or splitter.
+        return {'lifecycle': lifecycle(actor, slot), 'phase': (slot[1], details.get('phase')),
+                'position': ([word(slot, k, True) << 16 for k in (5, 8)], actor['position']),
+                'mode': (slot[11], details.get('mode')), 'patch': (slot[12], details.get('patch'))}
     # $81:F6B8 replaces a live region's position with a pointer and bounds.
     # Other type 2 records retain integer positions, with no subpixel fields.
     active_phase = 1 if name == CHECKPOINT else 2
@@ -204,6 +221,19 @@ def penguin_fields(actor, slot, fields):
 
 def enemy_fields(actor, slot, details, fields):
     code = slot[10]
+    if code in (0x4A, 0x5B):
+        # $87:C70A and $87:EBFE. The temporary explosion reuses stale
+        # parameter and placement bytes. Only the body has a wait counter.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['velocity'] = velocity(actor, slot)
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['phase'] = slot[1], details.get('phase')
+        clock(fields, slot, details.get('script') or {})
+        if code == 0x5B:
+            fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+            fields['subphase'] = slot[2], details.get('subphase')
+            fields['counter'] = slot[0x34], details.get('counter')
+        return
     if code == 0x3D:
         # $87:AE31..AEB4. Managed phase 3 is the moving substate of native
         # phase 2. The delay and motor clocks are initialized upon boarding.
@@ -214,7 +244,10 @@ def enemy_fields(actor, slot, details, fields):
             fields['boardingDelay'] = slot[0x33], details.get('delay')
             fields['motorDelay'] = slot[0x34], details.get('motorDelay')
             fields['motorInterval'] = slot[0x35], details.get('motorInterval')
-            fields['step'] = slot[3], {2: 0, 3: 4}.get(phase) if type(phase) is int else None
+        # +$03 = 2 is the delay-expired update before movement. Phase 4
+        # has its own settlement latch. Do not derive either from velocity.
+        fields['step'] = slot[3], details.get('step')
+        fields['supported'] = bool(slot[0x2C] & 4), details.get('supported')
         return
 
     if code in (2, 4, 0x0F, 0x11, 0x15, 0x19, 0x22, 0x27, 0x29, 0x36, 0x51, 0x53, 0x54, 0x57):
@@ -359,7 +392,21 @@ def item_fields(actor, slot, details, fields):
 
 def child_fields(actor, slot, details, fields):
     code = slot[10]
-    if code in (3, 0x22, 0x23):
+    if code in (0x13, 0x27):
+        # $83:A674 / $83:AE5C initialize 96 on dispatch one. The zero
+        # remainder retires the record, so no live age follows from zero.
+        left = slot[0x39 if code == 0x13 else 0x38]
+        age = 97 - left if 1 <= left <= 96 else None
+        fields['shotAge'] = age, (actor.get('timers') or {}).get('age')
+    elif code == 0x25:
+        # $83:AD88 initializes these fields on the first projectile visit.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['phase'] = slot[1], details.get('phase')
+        fields['subphase'] = slot[2], details.get('subphase')
+        fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        clock(fields, slot, details.get('script') or {})
+    elif code in (3, 0x22, 0x23):
         fields['velocity'] = velocity(actor, slot)
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         clock(fields, slot, details.get('script') or {})
@@ -418,7 +465,7 @@ def effect_fields(actor, slot, details, fields):
         return
     if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x31):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if name in (FLASH, EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
+    if name in (FLASH, TORTOISE_LAUNCH, EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
                 ENEMY + 'TurnCannon.TurnCannonSmoke'):
         clock(fields, slot, details)
     if code == 2 and slot[11] == 5:
@@ -560,18 +607,26 @@ def measurements(pool, actor, slot):
                     ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
-                    X1 + 'IntroArmorFlash': 0x0D, X1 + 'CrusherBurst': 0}.get(name)
+                    X1 + 'IntroArmorFlash': 0x0D, X1 + 'CrusherBurst': 0,
+                    TORTOISE_LAUNCH: 0x28}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected
             if slot[11] != expected:
                 return fields
+    elif pool == 'child' and code == 0x13:
+        # $87:9AAB stores five at admission. The diagonal constructor
+        # uses script five directly and leaves +0B unmodified.
+        fields['horizontalVelocity'] = horizontal(actor, slot)
+        fields['parameter'] = slot[11], 5
+        if slot[11] != 5:
+            return fields
     elif pool == 'child' and code == 8:
         fields['part'] = slot[12], 2 if name == ENEMY + 'AxeMax.AxeMaxTrunkBase' else 3
     elif pool == 'enemy' and code == 0x2D:
         fields['bone'] = bool(slot[11]), name == X1 + 'BattonBone'
 
     # These adapters explicitly keep the old speed until the first dispatch.
-    if ((pool == 'child' and code in (8, 0x0B, 0x27)) or (pool == 'item' and code in (1, 2, 0x0B))
+    if ((pool == 'child' and code in (8, 0x0B, 0x25, 0x27)) or (pool == 'item' and code in (1, 2, 0x0B))
             or (pool == 'enemy' and code == 0x16) or name == EFFECT + 'X1BossSmoke'):
         fields['velocity'] = velocity(actor, slot)
     if not slot[1] or actor['state']['spawning']:

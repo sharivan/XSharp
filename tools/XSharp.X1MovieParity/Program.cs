@@ -531,12 +531,20 @@ internal static partial class Program
             }).ToArray();
         var holograms = engine.Entities.OfType<XSharp.Engine.Entities.Effects.X1ArmorCapsuleHologramEffect>()
             .Where(effect => effect.Alive || effect.Spawning || effect.MarkedToRemove)
-            .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove, state = effect.ControlState })
+            .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove,
+                nativeSlot = (ushort)NativeSlot.GetValue(effect)!, effect.Visible, image = effect.CurrentAnimation?.CurrentFrame,
+                state = effect.ControlState })
+            .ToArray();
+        var portraits = engine.Entities.OfType<XSharp.Engine.Entities.HUD.X1CapsulePortraitHUD>()
+            .Where(face => face.Alive || face.Spawning || face.MarkedToRemove)
+            .Select(face => new { face.Index, face.Alive, face.Spawning, face.MarkedToRemove,
+                nativeSlot = (ushort)NativeSlot.GetValue(face)!, face.Visible, image = face.CurrentAnimation?.CurrentFrame,
+                state = face.ControlState })
             .ToArray();
         string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory, $"{frame}.json"), JsonSerializer.Serialize(new
         {
-            frame, actors, capsuleScenes, holograms, playerState, controllers,
+            frame, actors, capsuleScenes, holograms, portraits, playerState, controllers,
             objectTile = engine.ObjectTile, backgroundTile = engine.BackgroundTile, palette = engine.Palette
         }));
     }
