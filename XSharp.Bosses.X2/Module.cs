@@ -8,6 +8,9 @@ public sealed class X2BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X2";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X2, 0x5A, (engine, variant, origin) =>
+            engine.CurrentStage == 9 && variant == 0 ? engine.CreateBoss<Violen>(origin)?.Target : null,
+            typeof(Violen));
         registry.Register(OriginalGame.X2, 0x61, (engine, variant, origin) =>
             engine.CurrentStage == 10 && variant == 0 ? engine.CreateBoss<SergesTank>(origin)?.Target : null,
             typeof(SergesTank));
