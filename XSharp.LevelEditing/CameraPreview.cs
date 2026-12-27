@@ -249,13 +249,6 @@ public sealed class CameraPreview
             (View.Y - LevelSettingsEditor.Number(camera?["y"])) / 2 + LevelSettingsEditor.Number(background?["y"]), Width, Height);
     }
     public bool RepeatsBackground(LevelProject project) => scrolling ? repeat : ((int)LevelSettingsEditor.Number(CurrentCheckpoint(project)?["scroll"]) & 16) != 0;
-    public static IEnumerable<ProjectEntity> ResolveTarget(LevelProject project, ProjectEntity source, string target)
-    {
-        if (target.Equals("!self", StringComparison.OrdinalIgnoreCase) || target.Equals("!caller", StringComparison.OrdinalIgnoreCase)) return [source];
-        if (string.IsNullOrWhiteSpace(target) || EntitySelector.IsProcedural(target)) return [];
-        if (Guid.TryParse(target.TrimStart('@'), out var id)) return project.Entities.Where(e => e.Id == id);
-        var match = EntitySelector.CreateMatcher(target);
-        // Outputs dispatch by targetname; class fallback is not enabled by runtime I/O.
-        return project.Entities.Where(e => !string.IsNullOrEmpty(e.TargetName) && match(e.TargetName));
-    }
+    public static IEnumerable<ProjectEntity> ResolveTarget(LevelProject project, ProjectEntity source, string? target) =>
+        new ProjectOutputIndex(project).Resolve(source, target).Matches;
 }

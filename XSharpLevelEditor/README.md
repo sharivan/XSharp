@@ -18,6 +18,15 @@ available under `Examples/ChillPenguin`.
 
 - Paint with Pencil, Line, Rectangle, Fill or Terrain. Right-click picks a tile;
   the wheel zooms and middle drag pans. Ctrl+Z/Y undo and redo document edits.
+- Use the menu beside **Select** to choose a target. **Automatic** picks visible
+  entities first. **Tiles only** lets you start on a sprite, trigger or resize
+  handle. Click for one cell or drag a rectangle on the active layer. Drag
+  inside to move it, or Shift+drag to start a new rectangle. Esc cancels the
+  drag or clears the selection. **Entities only** leaves tiles untouched when
+  clicking or dragging in empty space.
+- With the map focused, Ctrl+C copies tiles and Ctrl+X cuts them. Ctrl+V pastes
+  at the pointer and activates **Move**. Drag the pasted area to adjust its
+  position and restore the tiles it covered. Hold V for temporary Move.
 - Choose tile and entity categories above their searchable palettes. Double-click
   a tile to edit indexed pixels, palette colors, quadrants and collision.
 - **Level > New terrain set** and **Edit terrain patterns** define the sixteen
@@ -25,9 +34,26 @@ available under `Examples/ChillPenguin`.
 - **Level > Load dev tiles (MegaManLove)** imports the bundled development
   library, source image and notices. Switching a populated layer's tilemap asks
   before clearing it; that operation is undoable.
-- Select a catalog entity, choose the Entity tool and click the map. Select the
-  placed entity to edit Properties and Outputs. The Input column is an editable
-  dropdown: suggestions do not prevent custom input names.
+- Open **Toolbox** from **View > Entity toolbox** (Ctrl+Alt+X). Click **Engine**,
+  **X1**, **X2** or **X3** to filter the list, or open the arrow on each button
+  to pick a component by category. The category box narrows a search. Words
+  can match both a group and a class, for example `x1 ride armor`. **All**
+  clears both filters.
+- Click a component once or press Enter on a search result, then click the
+  map to place it. The editor switches to Foreground when needed and returns
+  to Select after placement. Esc or the toolbox pointer cancels placement.
+  The main **Entity** tool reuses the highlighted class.
+- Select a placed entity to edit Properties and Outputs. The Input column
+  offers suggestions and accepts custom input names.
+- **All Outputs** beside the diagnostics below the map lists every authored
+  connection, including unnamed or disabled sources and incomplete rows.
+  Search by name, class, selector, parameter, status or ID. Click a column
+  header to sort ascending, descending or back into project order.
+  Double-click **Source** or **Target** to center the entity. Repeat **Next
+  target** to visit each match. **Edit output** or Enter opens the selected
+  connection in the Outputs inspector. Ctrl+F focuses search and Ctrl+Enter
+  visits a target. The status reports initial source flags and static target
+  matches. Dynamic selectors and forwarded replies resolve at runtime.
 - Ctrl+S saves source and external assets. Ctrl+B builds a runtime package.
   F5 builds and starts a separate **muted** LevelSandbox process.
 - **Level > Metadata / music / spawn** opens visual settings in the right-hand
@@ -36,6 +62,19 @@ available under `Examples/ChillPenguin`.
   **Edit bounds** enables eight resize handles; drag inside to move, outside to
   draw a replacement. **Fit limits** frames the region. Ctrl uses one-pixel
   precision and Esc cancels the current drag. All changes support undo/redo.
+
+**View > Document Outline** (Ctrl+Alt+T) lists every placed entity, including
+hidden and disabled ones. Search by name, class, position or GUID. Matching
+rows keep their ancestors for context. F3 and Shift+F3 cycle through matches,
+Esc clears the search and Ctrl+F returns to the search box from the tree.
+Selecting a row updates the map and inspector. A map pick reveals the matching
+row, clearing the filter if necessary. Double-click a row or press Enter to
+show entities, switch to the foreground and center the selection.
+
+The tree follows authored `Parent` / `parentname` references. When more than
+one placement matches, it shows the first in map order and flags the ambiguity.
+Missing, invalid, runtime-only or cyclic links are labeled at the root. Browsing
+leaves the stored references unchanged.
 
 Use **Level > Choose music...**, the **Choose music...** settings button, or the
 ellipsis on `music > file` to open the searchable audio library. Filter by

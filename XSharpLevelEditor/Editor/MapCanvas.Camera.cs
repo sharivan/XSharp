@@ -216,6 +216,12 @@ internal sealed partial class MapCanvas
             Invalidate();
             return true;
         }
+        if (keyData == Keys.Escape && !drawing && !panning && (ActiveTool is MapTool.Select or MapTool.Move) && !Selection.IsEmpty)
+        {
+            ClearTileSelection();
+            Invalidate();
+            return true;
+        }
         return base.ProcessCmdKey(ref msg, keyData);
     }
 }

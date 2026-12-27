@@ -16,7 +16,7 @@ internal sealed class EntitySprites : IDisposable
     internal sealed record Image(Bitmap Bitmap, double PivotX, double PivotY);
     internal bool IsSplitter(ProjectEntity entity, LevelProject project) =>
         EditorCatalog.Resolve(entity, project, catalog)?.Schema?.Type is { } type && typeof(XSharp.Engine.Entities.Triggers.SplitterTrigger).IsAssignableFrom(type);
-    internal IEnumerable<ProjectEntity> ReferenceTargets(ProjectEntity entity, LevelProject project)
+    internal IEnumerable<ProjectEntity> ReferenceTargets(ProjectEntity entity, LevelProject project, ProjectOutputIndex? index = null)
     {
         var schema = EditorCatalog.Resolve(entity, project, catalog)?.Schema;
         if (schema == null) yield break;
@@ -33,7 +33,8 @@ internal sealed class EntitySprites : IDisposable
                 continue;
             // During teleport lookup the caller is the actor touching the volume.
             if (marker && string.Equals(selector, "!caller", StringComparison.OrdinalIgnoreCase)) continue;
-            foreach (var target in CameraPreview.ResolveTarget(project, entity, selector))
+            index ??= new ProjectOutputIndex(project);
+            foreach (var target in index.Resolve(entity, selector, classFallback: false).Matches)
             {
                 yield return target;
                 if (marker || filter) break;

@@ -76,6 +76,7 @@ internal sealed partial class MapCanvas
     }
     internal void NewProjectView()
     {
+        outputIndex = null;
         movablePaste = null; layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
     }
     private void MovePreview(Point world)
@@ -224,24 +225,43 @@ internal sealed partial class MapCanvas
         if (!checkpoint || !backwardOnly) Arrow(1);
         if (!checkpoint || backwardOnly) Arrow(-1);
     }
+    private ProjectOutputIndex? outputIndex;
+
+    internal ProjectOutputIndex OutputIndex()
+    {
+        var project = Document!.Project;
+        if (outputIndex == null || !outputIndex.IsCurrent(project))
+            outputIndex = new ProjectOutputIndex(project, entity => EntitySchema?.Invoke(entity)?.Type);
+        return outputIndex;
+    }
+
     private void DrawRelationships(ViewportGraphics g)
     {
         if (!ShowConnections || !ShowEntities || IsBackground || Document == null || SelectedEntity is not Guid selected) return;
         using var pen = new Pen(Color.LimeGreen, 1.5f / Zoom);
         using var arrow = new AdjustableArrowCap(4, 5); pen.CustomEndCap = arrow;
+        var index = OutputIndex();
         foreach (var source in Document.Project.Entities)
-            foreach (var target in source.Outputs.SelectMany(o => CameraPreview.ResolveTarget(Document.Project, source, o.Target))
-                .Concat(EntitySprites?.ReferenceTargets(source, Document.Project) ?? []).DistinctBy(e => e.Id))
+            foreach (var target in source.Outputs.SelectMany(o => index.ResolveConnection(source, o).Matches)
+                .Concat(EntitySprites?.ReferenceTargets(source, Document.Project, index) ?? []).DistinctBy(e => e.Id))
             {
                 if (source.Id != selected && target.Id != selected) continue;
                 var a = EntityCenter(source); var b = EntityCenter(target);
-                if (source.Id == target.Id) g.DrawArc(pen, a.X - 16, a.Y - 24, 32, 24, 20, 320);
-                else g.DrawLine(pen, a, b);
+                if (source.Id == target.Id)
+                {
+                    float radius = MathF.Max(16, 16 / Zoom);
+                    g.DrawArc(pen, a.X - radius, a.Y - 1.5f * radius, 2 * radius, 1.5f * radius, 20, 320);
+                }
+                else g.DrawLine(pen, a, ConnectionTip(target, a, b));
             }
     }
     private PointF EntityCenter(ProjectEntity entity)
     {
-        if (CameraPreview.TriggerBounds(entity) is { } bounds) return new((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
-        return new((float)entity.X, (float)entity.Y);
+        if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region)
+        {
+            var bounds = DragPreview(entity.Id, region);
+            return new((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
+        }
+        return dragEntity.HasValue && SelectedEntity == entity.Id ? dragEntity.Value : new((float)entity.X, (float)entity.Y);
     }
 }

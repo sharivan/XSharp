@@ -12,10 +12,11 @@ public partial class LevelEditorForm
         if (!canvasFocused) return false;
         Action? action = keys switch
         {
+            Keys.Escape when canvas.ActiveTool == MapTool.Entity => () => SelectTool(MapTool.Select),
             Keys.Delete => DeleteSelection,
             Keys.Control | Keys.C => canvas.Copy,
             Keys.Control | Keys.V => canvas.Paste,
-            Keys.Control | Keys.X => () => { canvas.Copy(); canvas.EraseSelection(); },
+            Keys.Control | Keys.X => canvas.Cut,
             Keys.Control | Keys.D => DuplicateEntity,
             Keys.Control | Keys.Z => () => document?.Undo(),
             Keys.Control | Keys.Y => () => document?.Redo(),
