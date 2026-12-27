@@ -54,6 +54,15 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, births);
         Assert.False(engine.spawnedEntities.Contains(body));
         TickCroaker(body);
+        Assert.Equal(defer, body.UsesCameraDispatch);
+        if (defer)
+        {
+            // Camera admission retains the $07:A65E initializer. It returns
+            // before action zero can reserve the companion on the next pass.
+            Assert.Equal(CroakerHopperAction.Allocate, body.Action);
+            Assert.Empty(engine.Entities.OfType<CroakerHopperCompanion>());
+            TickCroaker(body);
+        }
         Assert.Single(engine.Entities.OfType<CroakerHopperCompanion>());
     }
 }

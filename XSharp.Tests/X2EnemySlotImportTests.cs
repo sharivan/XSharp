@@ -148,6 +148,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
         CompleteImportedEnemy(body);
         TickCroaker(body);
+        Assert.True(body.UsesCameraDispatch);
+        Assert.Equal(CroakerHopperAction.Allocate, body.Action);
+        Assert.Empty(engine.Entities.OfType<CroakerHopperCompanion>());
+        TickCroaker(body);
         var child = Assert.Single(engine.Entities.OfType<CroakerHopperCompanion>());
         if (!pendingChild) CompleteImportedEnemy(child);
         return (body, child);

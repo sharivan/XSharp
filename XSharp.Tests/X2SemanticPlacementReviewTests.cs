@@ -80,8 +80,16 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(sign > 0, morgun.StartsRight);
         Assert.Equal(sign > 0 ? Direction.RIGHT : Direction.LEFT, morgun.Direction);
         StepMorgun(morgun);
+        Assert.Equal(1, morgun.ControllerAge);
         Assert.Equal(origin, morgun.Origin);
+        // $02:B976 returns after setup. $02:BC0F draws the action before
+        // the first walk step, including when the facing came from the map.
         StepMorgun(morgun);
+        Assert.Equal(2, morgun.ControllerAge);
+        Assert.Equal(origin, morgun.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, morgun.Velocity);
+        StepMorgun(morgun);
+        Assert.Equal(3, morgun.ControllerAge);
         Vector velocity = (FixedSingle.FromSubpixels(sign * 144), FixedSingle.FromSubpixels(504));
         Assert.Equal(velocity, morgun.Velocity);
         Assert.Equal(origin + velocity, morgun.Origin);
