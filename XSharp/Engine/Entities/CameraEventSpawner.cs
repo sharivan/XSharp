@@ -264,6 +264,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 if (!door.TryReserve(position)) continue;
             }
+            else if (entity is X2CrabShutter shutter)
+            {
+                if (!shutter.TryReserve(position)) continue;
+            }
+            else if (entity is X2WaterDescent drain)
+            {
+                if (!drain.TryReserve(position)) continue;
+            }
             else if (entity is Items.Item pickup && Engine.UseOriginalObjectSlots &&
                 (pickup.X2PlacedHealth || pickup.X2PlacedHeart || pickup.X2PlacedLife))
             {

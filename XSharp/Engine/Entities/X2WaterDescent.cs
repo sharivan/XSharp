@@ -1,4 +1,5 @@
 using System;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
@@ -28,6 +29,18 @@ internal sealed class X2WaterDescent : Entity, IDynamicWaterSource, ICameraShake
 
     [Precache] internal static void Precache() { }
 
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(name == nameof(Origin) && CameraEventSlotAddress != 0) && base.RestorePropertyOnSpawn(name);
+
+    internal bool TryReserve(Vector position)
+    {
+        if (!Engine.UseOriginalObjectSlots) return true;
+        if (!X2VerticalDoor.StageObjects(Engine).TryReserveUntilDeath(this, out var slot)) return false;
+        CameraEventSlotAddress = slot.Address;
+        Origin = slot.ApplyFractions(position);
+        return true;
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -45,6 +58,10 @@ internal sealed class X2WaterDescent : Entity, IDynamicWaterSource, ICameraShake
         if (Engine.Paused || phase == Phase.Rejected) return;
         if (phase == Phase.Finished)
         {
+            // $2A:F5BD releases the record one visit after the last write.
+            // The separate room waterline and the shake continue to run.
+            if (CameraEventSlotAddress != 0)
+                X2VerticalDoor.StageObjects(Engine).ReleaseSlot(this, Origin);
             shake.Advance();
             return;
         }
@@ -55,23 +72,31 @@ internal sealed class X2WaterDescent : Entity, IDynamicWaterSource, ICameraShake
         if (dx is < -64 or >= 320 || dy is < -64 or >= 288) // $00:D813
         {
             Cancel();
+            RetireForProximity();
             return;
         }
 
         int x = player.Origin.X.Floor();
         if (phase == Phase.Outside)
         {
-            // $2A:F544 saves the requested maximum before comparing the placed X.
+            // The envelope at $00:D813 is a retirement test. $2A:F544
+            // reads the requested maximum only after the entering camera
+            // column allocated this object, after the previous room's lock.
             savedRight = Engine.CameraConstraintsBox.Right;
             foreach (var entity in Engine.Entities)
                 if (entity is NativeCameraBoundsController { Alive: true, MarkedToRemove: false } bounds &&
-                    bounds.RequestedBounds.MaxX > 0)
+                    bounds.TraceRequestedBounds is Box requested)
                 {
-                    savedRight = bounds.RequestedBounds.MaxX + camera.Width;
+                    savedRight = requested.Right;
                     break;
                 }
 
             phase = x < Origin.X.Floor() ? Phase.Waiting : Phase.Rejected;
+            if (phase == Phase.Rejected)
+            {
+                Kill();
+                return;
+            }
         }
         if (phase == Phase.Waiting && x >= 3105) // $2A:F56B uses a constant independent of marker X.
         {

@@ -215,10 +215,19 @@ internal static class LevelEntityLoader
                     continue;
                 }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
+                    record.GetProperty("id").GetInt32() == 0x0F && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Entities.Create<Entities.Objects.X2CrabShutter>(new { Origin = marker })
+                        .Target.Place(respawnable: false));
+                    continue;
+                }
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage == 3 &&
                     record.GetProperty("id").GetInt32() == 0x10)
                 {
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
-                    result.Add(engine => engine.Entities.Create<Entities.X2WaterDescent>(new { Origin = marker }).Target.Spawn());
+                    result.Add(engine => engine.Entities.Create<Entities.X2WaterDescent>(new { Origin = marker })
+                        .Target.Place(respawnable: false));
                     continue;
                 }
                 if (type == 0 && package.Game == Content.OriginalGame.X3 && package.Stage is 2 or 5 or 6 or 9 &&

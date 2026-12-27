@@ -137,8 +137,26 @@ maximum scroll limit is restored. The stepped shake uses 240 camera
 updates, amplitude two and period two, including the activation update.
 The last line remains available until the encounter takes ownership.
 
+The two [passage shutters](../parity/native-code/x2/x2-pool-f59a-0f.md)
+and the drain all use the camera column scanner and, when enabled, the
+same 16 stage slots at `$1518`. The expanded rectangle at `$00:D813`
+decides retirement. Using it to start the drain during a lower approach
+saved the previous room's right boundary (3072). Restoring that maximum
+after setting a minimum of 2976 left only 96 pixels for a 256-pixel view.
+The entering column instead sees the destination request. The drain
+releases its record on the visit after the last water write.
+
+Records 113 and 125 each check an inclusive 8 by 20 half-extent at
+X minus 16, open from the bottom, then wait for X plus 80 and close
+from the top. Each pass writes at 2, 10 and 18 visits after the contact.
+Map 10 clears the solid map 3. `test_x2_crab_shutters.py` checks both
+packaged placements and the original writes. `X2CrabShutterTests` checks
+edge and near-miss contacts. `X2CrabDrainCameraTests` exercises upper and
+lower approaches, both camera policies, ownership, release and forward
+movement. The actual controller sequence still needs a Windows replay.
+
 The managed hold uses the existing encounter ownership API. Leaving the
-expanded activation rectangle or disabling the controller during a custom
+expanded retirement rectangle or disabling the controller during a custom
 warp releases its own hold to prevent a stranded player. Native uninterrupted
 descent and the documented managed cancellation path are distinct cases.
 
