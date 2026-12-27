@@ -373,7 +373,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(pose.Mirrored);
             Assert.Equal((pose.DrawOrigin + pose.CurrentFrameBoundingBox).Mirror(pose.DrawOrigin), pose.DrawBox);
         });
-        Assert.Equal(32, (parts.Single(part => part.Part == 4).Hitbox.Center.X - body.PixelOrigin.X).Floor());
+        // This direct spawn has already submitted the part. $03:90DC
+        // sets bit 6 and the contact scan negates the descriptor's X.
+        // SeaCanthllerLinkedTests checks the earlier, unsubmitted record.
+        Assert.Equal(new[] { 45, 24, -1, -26, -32, 8, 46, -11 },
+            parts.OrderBy(part => part.Part).Select(part => (part.Hitbox.Center.X - body.PixelOrigin.X).Floor()));
 
         encounter.Route.Attack = 2;
         var turret = parts.Single(part => part.Part == 2);
