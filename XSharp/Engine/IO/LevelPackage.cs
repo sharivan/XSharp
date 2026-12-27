@@ -189,6 +189,16 @@ public sealed class LevelPackage
                     throw new InvalidDataException("Invalid legacy resource state path.");
                 resourceIndex.Add(new(int.Parse(values[0]), int.Parse(values[1]), int.Parse(values[2])), name);
             }
+
+        // Early X1/00 exports omitted the carrier's controller-only OBJ 8.
+        // The archive stores map graphics here. The actor module supplies
+        // OBJ art separately. Bind only the known arrival map when both
+        // adjacent sets share its snapshot, never replacing an authored set.
+        if (resourceIndex.TryGetValue(new(7, 1, 3), out var arrivalMap) &&
+            resourceIndex.TryGetValue(new(9, 1, 3), out var after) && arrivalMap == after &&
+            !resourceIndex.Keys.Any(state => state.ObjectTile == 8) &&
+            JsonLevelLoader.HasLegacyIntroCarrier(this))
+            resourceIndex.Add(new(8, 1, 3), arrivalMap);
     }
 
     public static LevelPackage Read(string path)

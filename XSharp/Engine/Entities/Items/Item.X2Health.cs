@@ -12,7 +12,7 @@ public abstract partial class Item
     internal bool X2HealthFloorContact { get; private set; }
     internal bool X2HealthCeilingContact { get; private set; }
 
-    private void ReadX2HealthContact(byte flags)
+    private protected void ReadX2HealthContact(byte flags)
     {
         X2HealthFloorContact = (flags & 4) != 0;
         X2HealthCeilingContact = (flags & 8) != 0;
@@ -20,6 +20,12 @@ public abstract partial class Item
 
     internal bool X2PlacedHealth => this is (SmallHealthRecover or BigHealthRecover) &&
         SpawnOnNear && DurationFrames == 0 && !UseX1RecoveryMotion && Engine.CurrentGame == OriginalGame.X2;
+
+    internal bool X2PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
+        DurationFrames == 0 && Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2 &&
+        Engine.PlayerProfile.SourceGame == OriginalGame.X2;
+
+    internal bool X2StagePickup => X2HealthRecovery || X2PlacedHeart;
 
     internal bool X2HealthRecovery => x2LaunchedHealth || X2PlacedHealth;
 
@@ -70,7 +76,7 @@ public abstract partial class Item
     }
 
     protected override bool RestorePropertyOnSpawn(string name) =>
-        !(name == nameof(Origin) && CameraEventSlotAddress != 0 && X2HealthRecovery) &&
+        !(name == nameof(Origin) && CameraEventSlotAddress != 0 && X2StagePickup) &&
         base.RestorePropertyOnSpawn(name);
 
     internal void ResumeSupportedX2Health(Vector velocity)

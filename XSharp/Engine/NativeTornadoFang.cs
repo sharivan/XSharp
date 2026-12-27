@@ -35,6 +35,9 @@ public abstract partial class BaseEngine
         return null;
     }
 
+    internal bool HasChargedTornadoFang(Player player) =>
+        ActivePlayerWeapons(player).Any(shot => shot is X3TornadoFangWeapon { Charged: true });
+
     // $04:B7C5..B7FE admits a held drill before looking for space in
     // $10D8..$1317. Slot exhaustion must not act like an energy veto.
     internal bool CanStartChargedTornadoFang(Player player) =>

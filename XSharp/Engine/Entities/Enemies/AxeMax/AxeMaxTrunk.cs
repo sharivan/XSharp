@@ -123,19 +123,43 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
             State = AxeMaxTrunkState.IDLE;
     }
 
-    // $81:B2B6 uses the narrow $86:C0CE body, then $86:C0D2 for side flags.
-    // Equal penetration pushes horizontally. Only the integer position changes.
-    internal static Vector RisingDisplacement(Vector log, Vector player, Box hitbox)
+    // Rev 1 $81:B2C8..B35C. The narrow $86:C0CE body supplies the
+    // displacement. The second $86:C0D2 probe can only set a side bit.
+    // Both use integer centers, leaving the two fractional bytes intact.
+    internal static Vector RisingDisplacement(Vector log, Vector player, Box hitbox) =>
+        ResolveBody(log, player, hitbox, out _);
+
+    internal static Vector ResolveBody(Vector log, Vector player, Box hitbox, out Direction sides)
     {
-        var contact = X3CapsuleCollisionControl.Intersect((ushort)log.X.Floor(), (ushort)log.Y.Floor(),
-            new(0, -4, 10, 7), (ushort)player.X.Floor(), (ushort)player.Y.Floor(),
-            new((short)(hitbox.Center.X.Floor() - player.X.Floor()), (short)(hitbox.Center.Y.Floor() - player.Y.Floor()),
-                (byte)(hitbox.Width.Floor() / 2), (byte)(hitbox.Height.Floor() / 2)));
-        if (!contact.Touching)
-            return Vector.NULL_VECTOR;
-        if (contact.DepthX <= contact.DepthY)
-            return (contact.SignedX, 0);
-        return (0, contact.SignedY < 0 ? contact.SignedY + 1 : contact.SignedY);
+        var receiver = new X3CapsuleCollisionControl.Rectangle(
+            (short)(hitbox.Center.X.Floor() - player.X.Floor()), (short)(hitbox.Center.Y.Floor() - player.Y.Floor()),
+            (byte)(hitbox.Width.Floor() / 2), (byte)(hitbox.Height.Floor() / 2));
+        ushort x = (ushort)log.X.Floor(), y = (ushort)log.Y.Floor();
+        ushort px = (ushort)player.X.Floor(), py = (ushort)player.Y.Floor();
+        var narrow = X3CapsuleCollisionControl.Intersect(x, y, new(0, -4, 10, 7), px, py, receiver);
+        sides = Direction.NONE;
+        int dx = 0, dy = 0;
+        if (narrow.Touching)
+        {
+            if (narrow.DepthX <= narrow.DepthY)
+            {
+                dx = narrow.SignedX;
+                sides = dx < 0 ? Direction.RIGHT : Direction.LEFT;
+            }
+            else if (narrow.SignedY < 0)
+            {
+                dy = narrow.SignedY + 1;
+                sides = Direction.DOWN;
+            }
+            else
+                sides = Direction.UP; // $81:B2EE skips displacement below the log.
+        }
+
+        var wide = X3CapsuleCollisionControl.Intersect(x, y, new(0, 0, 13, 7),
+            unchecked((ushort)(px + dx)), unchecked((ushort)(py + dy)), receiver);
+        if (wide.Touching)
+            sides |= wide.SignedX < 0 ? Direction.RIGHT : Direction.LEFT;
+        return (dx, dy);
     }
 
     private void OnStartThrown(EntityState state, EntityState lastState)

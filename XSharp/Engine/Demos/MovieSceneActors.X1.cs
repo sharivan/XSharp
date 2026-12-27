@@ -30,6 +30,28 @@ internal static partial class MovieSceneActors
     private static int[] X1ImpactPoint(XSharp.Math.Fixed.Geometry.Vector? point) =>
         point is { } p ? new[] { p.X.Floor(), p.Y.Floor() } : null;
 
+    private static object X1ShotRecord(BusterWeapon shot)
+    {
+        if (shot.X1ShotPool is not { StartAddress: 0x1228, SlotSize: 64, Capacity: 8 } owner ||
+            !owner.BelongsToGame(XSharp.Engine.Content.OriginalGame.X1) ||
+            InitializedPool(owner) is not { UsesNativeSlots: true } pool || !pool.TryGetOwnedSlot(shot.Index, out _))
+            return null;
+
+        int Word(int offset) => unchecked((short)pool.ReadRetainedWord(shot.Index, offset));
+        // $80:D439 snapshots +5/+8 before dispatch. The first visit still
+        // sees the previous occupant's pixel words, before muzzle setup.
+        var previous = shot.LastOrigin;
+        return new
+        {
+            status = pool.ReadRetainedByte(shot.Index, 0),
+            scanExclusion = pool.ReadRetainedByte(shot.Index, 0x30),
+            previousPixels = shot.FrameCounter == 1
+                ? new[] { Word(5), Word(8) }
+                : new[] { previous.X.Floor(), previous.Y.Floor() },
+            contactWords = new[] { Word(0x33), Word(0x35) }
+        };
+    }
+
     private static object X1(Entity actor) => actor switch
     {
         // See X1IntroCameraLocks. An active camera lock no longer stores its
@@ -54,12 +76,13 @@ internal static partial class MovieSceneActors
         BusterLemon lemon => new
         {
             lemon.DashLemon, shooter = ((Weapon) lemon).Shooter?.Index, gunPose = lemon.InitialX1GunPose,
-            pendingImpact = X1ImpactPoint(lemon.PendingX1Impact)
+            pendingImpact = X1ImpactPoint(lemon.PendingX1Impact), shotRecord = X1ShotRecord(lemon)
         },
         BusterSemiCharged semi => new
         {
             shooter = ((Weapon) semi).Shooter?.Index, gunPose = semi.InitialX1GunPose,
-            pendingImpact = X1ImpactPoint(semi.PendingX1Impact), impactTicks = semi.X1ImpactTicks
+            pendingImpact = X1ImpactPoint(semi.PendingX1Impact), impactTicks = semi.X1ImpactTicks,
+            contactAge = semi.X1ContactAge, pierced = semi.X1Pierced, shotRecord = X1ShotRecord(semi)
         },
         BigAmmoRecover big => new { big.Collected },
         SmallAmmoRecover small => new { small.Collected },

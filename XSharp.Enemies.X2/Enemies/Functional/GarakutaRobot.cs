@@ -69,10 +69,26 @@ public sealed class GarakutaRobot : ContentEnemy
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
     }
+    protected override bool AutomaticallyRetireOffscreen => false;
+
     protected override void UpdateController()
     {
         var current = EnsureControl();
         var motion = current.Motion;
+        if (motion.Mode == 4)
+        {
+            RetireForProximity();
+            return;
+        }
+        // $07:A42D checks live bodies before motion. $07:A57F releases
+        // the body and its linked pieces on the next dispatcher visit.
+        if (motion.Mode == 2 && KillOnOffscreen && X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            motion.RetireForCamera();
+            Visible = CheckTouchingEntities = false;
+            return;
+        }
         byte before = motion.Health;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor(), dispatcher.CurrentLogicCounter,

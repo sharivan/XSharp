@@ -213,33 +213,6 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         ? Damage > 0 && TryGetX1ReceiverBox(enemy, out _)
         : base.CanHit(enemy);
 
-    private bool TryGetX1ReceiverBox(Enemy enemy, out Box region)
-    {
-        var shot = Hitbox;
-        if (enemy is IX1BusterTarget || enemy.HitboxPartCount <= 1)
-        {
-            region = TargetBox(enemy);
-            return X2BusterControl.Intersects(shot, region);
-        }
-
-        // The active receiver's individual box feeds both the overlap test
-        // and the midpoint calculation. Its union only bounds the search.
-        for (int i = 0; i < enemy.HitboxPartCount; i++)
-        {
-            region = enemy.GetHitboxPart(i);
-            if (X2BusterControl.Intersects(shot, region))
-                return true;
-        }
-        region = enemy.Hitbox;
-        return false;
-    }
-
-    private Vector X1ContactPoint(Enemy enemy)
-    {
-        TryGetX1ReceiverBox(enemy, out var region);
-        return X2BusterControl.ContactPoint(region, Hitbox, Origin);
-    }
-
     protected override void OnFrame()
     {
         if (x2Control != null && Alive && !MarkedToRemove && nativeInitializationFrame != Engine.FrameCounter)

@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
@@ -114,6 +115,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(lemon.Damage > 0);
         Assert.Equal(new Vector(87.75, 118.25), charge.Origin);
 
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1228, 64, 8).Pool;
+        Assert.Equal(1, pool.ReadRetainedByte(charge.Index, 0x30));
+        Assert.Equal(102, pool.ReadRetainedWord(charge.Index, 0x33));
+        Assert.Equal(107, pool.ReadRetainedWord(charge.Index, 0x35));
+
         // 355..368. The earlier slot changes to the saved contact and no
         // longer blocks the scan. The pellet is eligible on that same update.
         for (int age = 0; age < 14; age++)
@@ -122,6 +128,7 @@ public partial class CommonEnemyIntegrationTests
             TickRecoveryActor(lemon);
             TickRecoveryActor(igloo);
             Assert.True(charge.Exploding);
+            Assert.Equal(2, pool.ReadRetainedByte(charge.Index, 0x30));
             Assert.False(charge.MarkedToRemove);
             Assert.Equal(new Vector(102.75, 107.25), charge.Origin);
             Assert.Equal(new Vector(8, 2.5), charge.Velocity);

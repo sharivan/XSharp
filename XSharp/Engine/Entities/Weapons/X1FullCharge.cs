@@ -1,7 +1,7 @@
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
-using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
@@ -64,6 +64,7 @@ public sealed class X1FullCharge : BusterCharged
         if (pendingImpact is Vector point)
         {
             pendingImpact = null;
+            AdvanceX1ShotExclusion(); // $83:8CFF and $83:8D56
             Origin = WithX1ShotFractions(point);
             if (reflectedImpact)
             {
@@ -93,6 +94,7 @@ public sealed class X1FullCharge : BusterCharged
             Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
             if (FrameCounter == 1)
             {
+                SetX1ShotExclusion(0); // $83:8C7D
                 Visible = true;
                 Damage = BaseDamage;
             }
@@ -111,6 +113,7 @@ public sealed class X1FullCharge : BusterCharged
             {
                 Damage = 0;
                 Visible = false;
+                SetX1ShotExclusion(4); // $83:8C98
                 KillOnNextFrame();
             }
         }
@@ -167,9 +170,21 @@ public sealed class X1FullCharge : BusterCharged
         PlayReflectionSound();
     }
 
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        // $84:9E99..9EDE also records a lethal contact while the shot
+        // continues flying. Only a survivor enters the impact routine.
+        if (UsesX1ShotSlot)
+            RetainX1ShotContact(enemy, damage);
+        base.OnHit(enemy, damage);
+    }
+
     protected override void BeginImpact(Enemy enemy)
     {
-        pendingImpact = X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin);
+        var point = X1ContactPoint(enemy);
+        pendingImpact = point;
+        if (reflectedImpact && UsesX1ShotSlot)
+            RetainX1ShotPoint(point, true); // $84:9F00
     }
 
     protected override void OnAnimationEnd(Animation animation)

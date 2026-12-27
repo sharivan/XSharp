@@ -34,57 +34,74 @@ public abstract partial class BaseEngine
         return match;
     }
 
-    private bool RestoreX2DynamicLines(ReadOnlySpan<byte> ram)
+    private void RestoreX2CameraTriggers(ReadOnlySpan<byte> ram, HashSet<Type> restored)
     {
         if (!HasStationaryX2MovieCamera(ram) || Player == null)
-            return false;
-        var lines = Entities.OfType<ChangeDynamicPropertyTrigger>().Where(line => line.SpawnOnNear &&
-            line.SpawnOnCameraColumn && !line.MarkedToRemove && !IsInterfaceEntity(line)).ToArray();
-        if (lines.Length == 0) return false;
+            return;
 
-        // Validate the entire set before replacing any checkpoint reservation.
-        // An ambiguous placement or a different controller keeps the normal scan.
-        var saved = new List<(ChangeDynamicPropertyTrigger Line, ushort Address)>();
+        bool Streamed(BaseTrigger trigger) => trigger.SpawnOnNear && trigger.SpawnOnCameraColumn &&
+            !trigger.MarkedToRemove && !IsInterfaceEntity(trigger);
+        var lines = Entities.OfType<ChangeDynamicPropertyTrigger>().Where(Streamed).ToArray();
+        var regions = Entities.OfType<CameraLockTrigger>().Where(region =>
+            region.CameraEntryOffset.HasValue && Streamed(region)).ToArray();
+
+        // A line and a lock can exchange slots between the checkpoint scan
+        // and the imported view. Validate all affected owners before release.
+        var saved = new List<(BaseTrigger Trigger, ushort Address)>();
+        var types = new HashSet<Type>();
         for (ushort address = 0x1D18; address < 0x1E18; address += 16)
         {
             var record = ram.Slice(address, 16);
-            if (record[0] == 0 || record[10] is < 0x15 or > 0x1A)
+            if (record[0] == 0)
                 continue;
-            if (record[0] != 1 || record[1] is not (0 or 2) || record[2] is not (0 or 2) ||
-                (record[1] == 0 && record[2] != 0))
-                return false;
-            var line = MatchX2DynamicLine(lines, record);
-            if (line == null || saved.Any(pair => pair.Line == line))
-                return false;
-            saved.Add((line, address));
+            BaseTrigger trigger;
+            if (record[10] == 0 && regions.Length != 0)
+                trigger = MatchX2CameraLock(regions, record);
+            else if (record[10] is >= 0x15 and <= 0x1A && lines.Length != 0)
+            {
+                if (record[2] is not (0 or 2) || (record[1] == 0 && record[2] != 0))
+                    return;
+                trigger = MatchX2DynamicLine(lines, record);
+            }
+            else
+                continue;
+
+            if (record[0] != 1 || record[1] is not (0 or 2) || trigger == null ||
+                saved.Any(pair => pair.Trigger == trigger))
+                return;
+            saved.Add((trigger, address));
+            types.Add(trigger.GetType());
         }
-        if (saved.Count == 0) return false;
+        if (saved.Count == 0) return;
+
+        var old = lines.Cast<BaseTrigger>().Concat(regions).Where(trigger =>
+            types.Contains(trigger.GetType()) && (trigger.Alive || trigger.Spawning)).ToArray();
         var slots = SnesObjectPoolController.GetOrCreate(this, 0x1D18, 16, 16, OriginalGame.X2);
         foreach (var (_, address) in saved)
             if (!slots.Pool.IsVacant((address - 0x1D18) / 16) &&
-                !lines.Any(line => (line.Alive || line.Spawning) && line.CameraEventSlotAddress == address))
-                return false;
+                !old.Any(trigger => trigger.CameraEventSlotAddress == address))
+                return;
 
-        foreach (var line in lines)
-            if (line.Alive || line.Spawning)
-            {
-                line.RetireForProximity();
-                if (removedEntities.Remove(line)) RemoveEntity(line);
-            }
-        foreach (var (line, address) in saved)
+        foreach (var trigger in old)
+        {
+            trigger.RetireForProximity();
+            if (removedEntities.Remove(trigger)) RemoveEntity(trigger);
+        }
+        foreach (var (trigger, address) in saved)
         {
             var record = ram.Slice(address, 16);
-            if (!slots.TryRestoreUntilDeath(line, address, record))
-                throw new InvalidDataException("The imported X2 dynamic line slot already has an owner.");
+            if (!slots.TryRestoreUntilDeath(trigger, address, record))
+                throw new InvalidDataException("The imported X2 camera trigger slot already has an owner.");
             if (record[1] == 0)
-                line.Spawn();
+                trigger.Spawn();
             else
             {
-                SpawnImportedActor(line);
-                line.RestoreObservedSide(Player, record[2] == 0
-                    ? SplitterTriggerDirection.FORWARD : SplitterTriggerDirection.BACKWARD);
+                SpawnImportedActor(trigger);
+                if (trigger is ChangeDynamicPropertyTrigger line)
+                    line.RestoreObservedSide(Player, record[2] == 0
+                        ? SplitterTriggerDirection.FORWARD : SplitterTriggerDirection.BACKWARD);
             }
         }
-        return true;
+        restored.UnionWith(types);
     }
 }

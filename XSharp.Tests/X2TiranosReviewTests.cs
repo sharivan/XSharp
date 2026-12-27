@@ -1,6 +1,7 @@
 using XSharp.Enemies.X2;
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -9,7 +10,8 @@ namespace XSharp.Tests;
 
 public class X2TiranosReviewTests
 {
-    private static bool Floor(int x, int y) => y >= 192;
+    private static CollisionData Tile(bool solid) => solid ? CollisionData.SOLID : CollisionData.NONE;
+    private static CollisionData Floor(int x, int y) => Tile(y >= 192);
 
     private static TiranosMotion Land()
     {
@@ -27,7 +29,7 @@ public class X2TiranosReviewTests
     [InlineData(64, 128)]
     public void PlacementLeavesTheFootAboveTheFloorAndCarriesTheSlotFraction(int initial, int landed)
     {
-        static bool Ground(int x, int y) => y >= 640;
+        static CollisionData Ground(int x, int y) => Tile(y >= 640);
         var motion = new TiranosMotion((768, 616 + FixedSingle.FromSubpixels(initial)), Direction.LEFT);
         for (int i = 0; i < 10; i++)
         {
@@ -46,11 +48,11 @@ public class X2TiranosReviewTests
         var motion = new TiranosMotion((100, 100), Direction.LEFT);
         for (int tick = 1; tick <= 64; tick++)
         {
-            motion.Advance(null, (_, _) => false, 0);
+            motion.Advance(null, (_, _) => CollisionData.NONE, 0);
             Assert.Equal(FixedSingle.FromSubpixels(tick * 32), motion.Velocity.Y);
         }
         var before = motion.Origin;
-        motion.Advance(null, (_, _) => false, 0);
+        motion.Advance(null, (_, _) => CollisionData.NONE, 0);
         Assert.Equal(before + (0, FixedSingle.FromSubpixels(2080)), motion.Origin);
         Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(2080)), motion.Velocity);
         Assert.Equal(TiranosPhase.Fall, motion.Phase);
@@ -80,7 +82,7 @@ public class X2TiranosReviewTests
         motion.Advance(null, (x, y) =>
         {
             probes.Add(x);
-            return y == 192 && x == supportedX;
+            return Tile(y == 192 && x == supportedX);
         }, 0);
         Assert.Equal(TiranosPhase.Patrol, motion.Phase);
         Assert.Equal(new Vector(100, 175.125), motion.Origin);
@@ -97,9 +99,9 @@ public class X2TiranosReviewTests
         // $08:CF7D moves the probe out of the wall before the turn begins.
         int start = right ? 1106 : 1069;
         var motion = new TiranosMotion((start, 736), right ? Direction.RIGHT : Direction.LEFT);
-        motion.Advance(null, (_, y) => y >= 752, 0);
+        motion.Advance(null, (_, y) => Tile(y >= 752), 0);
         Assert.Equal(TiranosPhase.Patrol, motion.Phase);
-        motion.Advance(null, (x, y) => y >= 752 || y == 735 + offset && (right ? x >= 1120 : x < 1056), 0);
+        motion.Advance(null, (x, y) => Tile(y >= 752 || y == 735 + offset && (right ? x >= 1120 : x < 1056)), 0);
         Assert.Equal(TiranosPhase.Turn, motion.Phase);
         Assert.Equal(new Vector(start + 0.5, 735.125), motion.Origin);
         Assert.Equal(new Vector(right ? 1.5 : -1.5, 0), motion.Velocity);
@@ -109,7 +111,7 @@ public class X2TiranosReviewTests
     public void MissingSupportTurnsOnTheFinalPoseAndResumesAtTheOldSpeed()
     {
         var motion = Land();
-        motion.Advance(null, (x, y) => x < 109 && y >= 192, 0);
+        motion.Advance(null, (x, y) => Tile(x < 109 && y >= 192), 0);
         Assert.Equal(TiranosPhase.Turn, motion.Phase);
         Assert.Equal(0, motion.Frame);
         var stopped = motion.Origin;
@@ -127,13 +129,24 @@ public class X2TiranosReviewTests
     }
 
     [Fact]
+    public void X2TiranosWatchUsesNonzeroMaterialAtTheSixPixelProbe()
+    {
+        var motion = Land();
+        motion.Advance((132, 179), Floor, 0);
+        motion.Advance((132, 179), (x, y) =>
+            x == 107 && y == 199 ? CollisionData.TOP_LADDER : CollisionData.NONE, 0);
+        Assert.Equal(TiranosPhase.Prepare, motion.Phase);
+        Assert.False(CollisionData.TOP_LADDER.IsSolidBlock());
+    }
+
+    [Fact]
     public void LosingTheStandingProbeCancelsPreparationAndRestoresWalkingAfterLanding()
     {
         var motion = Land();
         motion.Advance((132, 179), Floor, 0);
-        motion.Advance((132, 179), (_, _) => false, 0);
+        motion.Advance((132, 179), (_, _) => CollisionData.NONE, 0);
         Assert.Equal(TiranosPhase.Drop, motion.Phase);
-        motion.Advance((132, 179), (_, _) => false, 0);
+        motion.Advance((132, 179), (_, _) => CollisionData.NONE, 0);
         Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(32)), motion.Velocity);
         for (int visit = 2; visit <= 4; visit++)
         {

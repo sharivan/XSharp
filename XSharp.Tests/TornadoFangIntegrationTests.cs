@@ -878,10 +878,7 @@ public sealed partial class LadderGapPhysicsTests
         player.PushKeys(held);
         player.Tick(held);
 
-        Assert.Equal(0, player.NativeBusterChargeState.Phase);
-        Assert.Equal(0, player.NativeBusterChargeState.PaletteLevel);
-        Assert.Equal(0, player.NativeBusterChargeState.FirstStored);
-        Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
+        Assert.Equal(new SnesBusterChargeControl.State(0, 2, 0, 0, 12), player.NativeBusterChargeState);
         Assert.False(player.Shooting);
         Assert.Empty(FangShots());
         Assert.False(pool.HasFree);
@@ -900,7 +897,51 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(held);
         Assert.True(pool.HasFree);
         Assert.Empty(FangShots());
-        Assert.Equal(2, player.NativeBusterChargeState.Phase);
+        Assert.Equal(new SnesBusterChargeControl.State(1, 2, 0, 0, 12), player.NativeBusterChargeState);
+    }
+
+    [Theory]
+    [InlineData(false, 12)]
+    [InlineData(true, 14)]
+    public void ChargedFangGatesTheRearmedClockThroughCleanup(bool dry, byte selector)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        player.RestoreNativeBusterCharge(new(140, 8, 1, 1, selector, 1, 1));
+        player.PushKeys(Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        var rearmed = new SnesBusterChargeControl.State(0, 2, 0, 0, selector);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        var shot = Assert.Single(FangShots());
+        Assert.True(shot.Charged);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.True(shot.ChargedState.Attached);
+
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3TornadoFangWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", flags)!;
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        if (dry)
+            Assert.True(engine.TrySetWeaponEnergy(BaseEngine.TornadoFangWeaponId, 0));
+        var input = dry ? Keys.SHOT : Keys.NONE;
+        TickOnlyWeaponInput(player, input);
+        think.Invoke(shot, null);
+        Assert.False(shot.ChargedState.Attached);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+
+        // Player precedes the $0A cleanup visit. Only the next player pass
+        // sees +$7D clear, after the attachment and firing pose have ended.
+        TickOnlyWeaponInput(player, input);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        think.Invoke(shot, null);
+        Assert.True(shot.MarkedToRemove);
+        TickOnlyWeaponInput(player, input);
+        Assert.Equal(dry ? rearmed with { Counter = 1 } : rearmed with { Phase = 0 }, player.NativeBusterChargeState);
+        Assert.Empty(FangShots());
     }
 
     [Theory]

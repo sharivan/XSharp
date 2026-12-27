@@ -350,6 +350,23 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     public PlayerInputOverlay GetInputOverlay(Player player) => playerOwned && ReferenceEquals(player, owner?.Target)
         ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
 
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        // Both body controllers apply integer corrections after the player
+        // moves. During X2 acquisition a second sweep against the two child
+        // boxes would first discard the fraction just integrated by $08:A73E.
+        if (Game == OriginalGame.X1 && ReferenceEquals(player, x1Owner?.Target))
+        {
+            if (x1Ceiling?.Target is { } upper) solids.Add(upper);
+            if (x1Floor?.Target is { } lower) solids.Add(lower);
+        }
+        else if (Game == OriginalGame.X2 && x2Captured && ReferenceEquals(player, x2Owner?.Target))
+        {
+            if (x2Ceiling?.Target is { } upper) solids.Add(upper);
+            if (x2Floor?.Target is { } lower) solids.Add(lower);
+        }
+    }
+
     public PlayerSolidContact GetPlayerSolidContact(Player player) => Game == OriginalGame.X1
         ? X1SolidContact(player) : Game == OriginalGame.X2 ? X2SolidContact(player) : ReferenceEquals(player, owner?.Target)
         ? new(playerBlockingSides, playerWallJumpSide) : default;

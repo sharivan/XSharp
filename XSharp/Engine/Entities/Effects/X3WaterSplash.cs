@@ -16,11 +16,13 @@ internal sealed class X3WaterSplash : SpriteEffect
     private const int Script = 0xAB1C;
     private int elapsed;
     private long initialized;
+    [XSharp.Serialization.NotSerializable] private int importedBreathPhase;
 
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
 
     internal int Selector { get; set; }
+    internal int? BreathPhase => Selector == 3 && elapsed > 0 ? (elapsed - 1) % 20 + 1 : null;
 
     [Precache]
     internal new static void Precache()
@@ -74,6 +76,15 @@ internal sealed class X3WaterSplash : SpriteEffect
         // $01:F64F branches directly to $01:F677 on initialization.
         if (Selector != 0 && CurrentAnimation != null)
             SetCurrentAnimationByName(Selector == 1 ? "Exit" : "Bubble", 0);
+        if (importedBreathPhase != 0)
+        {
+            // The imported position already includes the most recent move.
+            elapsed = importedBreathPhase;
+            importedBreathPhase = 0;
+            Velocity = (0, FixedSingle.FromSubpixels(-320));
+            Present(CurrentParticle.Image(19 + elapsed) - 7, true);
+            return;
+        }
         elapsed = 0;
         AdvanceSplash();
     }
@@ -107,7 +118,7 @@ internal sealed class X3WaterSplash : SpriteEffect
             var probe = Origin + (0, -3 - Engine.WaterTideOffset);
             if (!(Engine.World.ForegroundLayout.GetMapAtCell(probe.Y.Floor() >> 4, probe.X.Floor() >> 4)?.CollisionData
                     is Collision.CollisionData.WATER or Collision.CollisionData.WATER_SURFACE || InDynamicWater(Origin)) ||
-                Engine.Camera is { } view && !CurrentParticle.InView(Origin, view, 32))
+                Engine.Camera is { } view && !InSubmissionWindow(view, rising: true))
             {
                 Kill();
                 return;
@@ -126,8 +137,7 @@ internal sealed class X3WaterSplash : SpriteEffect
         if (CurrentAnimation != null)
             CurrentAnimation.Offset = (0, Engine.WaterTideOffset);
         int image = Image(++elapsed);
-        if (image < 0 || Engine.Camera is { } camera &&
-            !X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32))
+        if (image < 0 || Engine.Camera is { } camera && !InSubmissionWindow(camera, rising: false))
         {
             Kill();
             return;
@@ -135,10 +145,48 @@ internal sealed class X3WaterSplash : SpriteEffect
         Present(image, true);
     }
 
+    private bool InSubmissionWindow(Camera camera, bool rising)
+    {
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X2)
+        {
+            // $01:EBF5 -> $00:D859 tests the integer center, with
+            // horizontal and vertical margins of 32 and 16 respectively.
+            int x = Origin.X.Floor() - camera.Left.Floor();
+            int y = Origin.Y.Floor() - camera.Top.Floor();
+            return unchecked((ushort) (x + 32)) < 320 && unchecked((ushort) (y + 16)) < 256;
+        }
+        return rising ? CurrentParticle.InView(Origin, camera, 32) :
+            X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
+    }
+
     private void Present(int image, bool submitted)
     {
         Visible = submitted && CurrentAnimation != null;
         if (CurrentAnimation != null && image >= 0) CurrentAnimation.CurrentFrame = image;
+    }
+
+    internal static bool TryReadX2Breath(ReadOnlySpan<byte> row, out int phase)
+    {
+        phase = 0;
+        if (row.Length != 32 || row[0] != 1 || row[1] != 1 || row[10] != 0x0C || row[11] != 3 ||
+            row[14] != 0x81 || row[19] is < 1 or > 5 || row[22] != 0x1A ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[26..]) != 0 ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[28..]) != 320 ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[30..]) != 0) return false;
+
+        // $2F:C869 starts a repeating sequence of four five-tick poses.
+        // Recover the position in the loop without inferring an age.
+        int offset = BinaryPrimitives.ReadUInt16LittleEndian(row[20..]) - 0xC869;
+        if (offset is not (0 or 3 or 6 or 9) || row[15] != (offset == 9 ? 0x80 : 0) ||
+            (row[23] & 127) != CurrentParticle.Image(20 + 5 * (offset / 3))) return false;
+        phase = 5 * (offset / 3) + 6 - row[19];
+        return true;
+    }
+
+    internal void PrepareX2Breath(int phase)
+    {
+        Selector = 3;
+        importedBreathPhase = phase;
     }
 
     internal static bool TryRead(ReadOnlySpan<byte> row, out int age)

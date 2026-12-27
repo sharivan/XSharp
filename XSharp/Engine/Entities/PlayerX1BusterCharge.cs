@@ -159,6 +159,21 @@ public partial class Player
             StartX1StandingRequest(PlayerState.PRE_WALK);
     }
 
+    // USA Rev 1 $81:8295 calls $81:97D2 before the door actions.
+    // +$6E blocks input at $81:983B, after +$5A and +$82 advance.
+    // Do not consume Shot, the stored countdown or the firing pose.
+    private void AdvanceX1DoorCharge()
+    {
+        if (Engine.Paused || !InputLocked || Engine.CurrentGame != OriginalGame.X1 ||
+            !UsesStrictX1BusterControl || nativeX1Charge is not { Charging: true } charge)
+            return;
+        charge.Step(held: false, arms: HasX1ArmUpgrade, canEmit: false,
+            frozen: shootingCharged || Health <= 0, controlLocked: true, visible: Visible);
+        // The normal tail still applies the palette while crossing.
+        if (doorLanding || HoldDoorLanding)
+            UpdateX1ChargeEffects();
+    }
+
     private void UpdateX1ChargeEffects()
     {
         var state = X1BusterChargeState;

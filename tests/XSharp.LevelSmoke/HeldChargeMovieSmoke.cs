@@ -173,6 +173,55 @@ internal static class HeldChargeMovieSmoke
             Check(guns.Length == count, "gunner count", $"{guns.Length} vs {count}");
         }
 
+        void CheckEnemyAmmo()
+        {
+            var drops = engine.Entities.OfType<BigAmmoRecover>()
+                .Where(d => (d.Alive || d.Spawning) && !d.MarkedToRemove).ToArray();
+            var pool = engine.Entities.OfType<SnesObjectPoolController>()
+                .SingleOrDefault(p => p.StartAddress == 0x1518)?.Pool;
+            int count = 0;
+            for (int address = 0x1518; address < 0x1818; address += 48)
+            {
+                if (sample[address + 10] != 1 || sample[address + 11] != 0) continue;
+                if (sample[address] == 0)
+                {
+                    // This unused slot bridges the end of Neons and the next
+                    // recording's Heart Tank allocation. Retained fields only.
+                    ReadOnlySpan<byte> vacant = pool == null ? default : pool.VacantRecord((address - 0x1518) / 48);
+                    Check(vacant.Length == 48 && vacant.Slice(4, 6).SequenceEqual(sample.AsSpan(address + 4, 6)) &&
+                        vacant.Slice(26, 4).SequenceEqual(sample.AsSpan(address + 26, 4)) &&
+                        vacant[0x27] == sample[address + 0x27] && vacant[0x2B] == sample[address + 0x2B],
+                        "ammo residue", $"{address:X4} expected Y+{sample[address + 7]:X2}, VY={Word(address + 28):X4}");
+                    continue;
+                }
+                count++;
+                var drop = drops.SingleOrDefault(d => pool != null && pool.TryGetOwnedSlot(d.Index, out var slot) &&
+                    slot.Address == address);
+                if (drop == null)
+                {
+                    Check(false, "ammo slot", $"{address:X4}");
+                    continue;
+                }
+                var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
+                    FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
+                var velocity = new Vector(FixedSingle.FromSubpixels((short)Word(address + 26)),
+                    FixedSingle.FromSubpixels(-(short)Word(address + 28)));
+                Check(drop.Origin == origin && drop.Velocity == velocity, "ammo motion",
+                    $"{address:X4} {drop.Origin}/{drop.Velocity} vs {origin}/{velocity}");
+                bool pending = sample[address + 1] == 0;
+                Check(drop.Spawning == pending && drop.Collected == (sample[address + 2] == 6) &&
+                    drop.Visible == ((sample[address + 14] & 128) != 0), "ammo state",
+                    $"{address:X4} pending={drop.Spawning}, collected={drop.Collected}, visible={drop.Visible}");
+                if (pending || drop.Spawning) continue;
+                // The native four-entry script and the host sequence both hold each image for two ticks.
+                int entry = (Word(address + 0x14) - 0x8554) / 3;
+                int cursor = 2 * entry + 2 - sample[address + 0x13];
+                Check(drop.CurrentAnimation.CurrentFrame == cursor, "ammo pulse",
+                    $"{address:X4} {drop.CurrentAnimation.CurrentFrame} vs {cursor}");
+            }
+            Check(drops.Length == count, "ammo count", $"{drops.Length} vs {count}");
+        }
+
         void CheckX3Shots(Weapon[] active)
         {
             int count = sample[0xA0D];
@@ -402,8 +451,15 @@ internal static class HeldChargeMovieSmoke
                 Check(x.X3TaskCounter == sample[0x9CB] && x.X3LogicCounter == sample[0x9CC], "clocks",
                     $"{x.X3TaskCounter:X2}/{x.X3LogicCounter:X2} vs {sample[0x9CB]:X2}/{sample[0x9CC]:X2}");
                 LevelAnimationSmoke.CheckCatfishDashDust(engine, sample, frame);
+                LevelAnimationSmoke.CheckCatfishWallKickFlash(engine, sample, frame);
+                LevelAnimationSmoke.CheckCatfishMovementDust(engine, sample, frame);
                 LevelAnimationSmoke.CheckCatfishLifts(engine, sample, frame);
-                if (neonRoute) CheckImportedGunners();
+                if (neonRoute)
+                {
+                    CheckImportedGunners();
+                    LevelAnimationSmoke.CheckCatfishNeonEnemies(engine, sample, frame);
+                }
+                if (neonRoute || heartRoute) CheckEnemyAmmo();
                 // +$50 belongs to ordinary firing poses. A stored arm script
                 // has its own clock, so compare from activation through expiry.
                 if (sample[0xA28] != 0xFF || previousGunTimer)

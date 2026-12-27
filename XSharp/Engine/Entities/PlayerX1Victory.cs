@@ -42,6 +42,14 @@ public partial class Player
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     private int? introExitCenter;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte? x1IntroExitClock;
+
+    // $80:8995 steps down twice per level, then $80:89B6 forces blank.
+    // The host's continuous fade includes the hold before those last steps.
+    internal static int X1IntroFadeBrightness(long remaining) =>
+        (int)System.Math.Clamp((remaining - 1) / 2, 0, 15);
+
     internal bool IsExitingX1Intro => introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Fade;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
 
@@ -69,6 +77,9 @@ public partial class Player
     public void BeginX1IntroExit()
     {
         defeatControllerSpeed = ControllerVelocity;
+        // $88:A6F5 requests the exit on the last $80:9A6A gameplay
+        // dispatch. The walk and rise continue without advancing $0B9C.
+        x1IntroExitClock = X1LogicCounter;
         introExitCenter = Engine.Camera.Center.X.Floor();
         InputLocked = Invincible = true;
         Shooting = false;
@@ -89,6 +100,7 @@ public partial class Player
         // $81:8258 also skips the request when action $1A is already active.
         if (Health <= 0 || X1VictoryActive) return;
         introExitCenter = null;
+        x1IntroExitClock = null;
         InputLocked = Invincible = true;
         Shooting = false;
         victoryPhase = X1VictoryPhase.Request;

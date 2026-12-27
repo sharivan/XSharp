@@ -269,7 +269,7 @@ def enemy_fields(actor, slot, details, fields):
         fields['velocity'] = velocity(actor, slot)
     if code in (4, 0x0F, 0x11, 0x12, 0x15, 0x19, 0x36, 0x3A, 0x3C, 0x51, 0x53, 0x54):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if code in (4, 0x11, 0x12, 0x15, 0x17, 0x3A, 0x51, 0x53):
+    if code in (4, 0x11, 0x12, 0x15, 0x17, 0x36, 0x3A, 0x51, 0x53):
         fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
     if code in (4, 0x11, 0x15, 0x36, 0x3A, 0x51, 0x53):
         clock(fields, slot, details.get('script') or {})
@@ -347,6 +347,12 @@ def enemy_fields(actor, slot, details, fields):
         fields['velocity'] = velocity(actor, slot)
         fields['image'] = slot[23] & 127, details.get('image')
         fields['submitted'] = bool(slot[14] & 128), details.get('submitted')
+        fields['action'] = slot[2], details.get('action')
+        fields['step'] = slot[3], details.get('step')
+        if (slot[2], slot[3]) in ((10, 4), (2, 4), (6, 2), (6, 4)):
+            fields['allyWait'] = slot[0x34], details.get('wait')
+        if slot[2] == 6 and slot[3] in (8, 10):
+            fields['speechRemaining'] = slot[19], details.get('speechRemaining')
     elif code == 0x3C:
         # $87:ABAE installs the speaker before selecting its first script.
         # At phase zero the animation bytes still belong to the last owner.
@@ -515,6 +521,15 @@ def effect_fields(actor, slot, details, fields):
         fields['velocity'] = velocity(actor, slot)
         if code in (0x0F, 0x2D):
             fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        if code == 0x2D:
+            # $83:FA36 installs the script immediately. +$0B is residue,
+            # while +$02 and +$10 are the live clamp phase and countdown.
+            fields['phase'] = slot[2], details.get('phase')
+            fields['clampTimer'] = slot[16], details.get('timer')
+            fields['controllerImage'] = slot[23] & 127, details.get('image')
+            fields['imageTimer'] = slot[19], details.get('remaining')
+            fields['animationCursor'] = word(slot, 20), details.get('cursor')
+            fields['animationFlags'] = slot[15], details.get('flags')
     elif name == EFFECT + 'X1LemonImpact':
         # $84:A524 writes a pointer here, not a horizontal velocity.
         fields['sourceShot'] = word(slot, 26), details.get('sourceShot')
@@ -561,19 +576,93 @@ def semi_fields(actor, slot, details, fields):
     fields['semiCell'] = cell, pose
     if native in (0, 1):
         fields['semiClock'] = [cursor, slot[19], slot[15]], script
+    return pose - 7 if state == 2 and pose is not None else pose, script
+
+
+def semi_dispatch(actor, details, state, age):
+    # $81:A320 restores the previous action after a lethal hit. Neither
+    # the saved point nor the scan exclusion can identify that one visit.
+    if state == 2:
+        ticks = details.get('impactTicks')
+        if type(ticks) is int and 1 <= ticks <= 10:
+            return 8, 4 if ticks == 1 else 2, 0
+        return None, None, None
+    if state not in (0, 1) or not (1 <= age <= 10 if state == 0 else age > 10):
+        return None, None, None
+    if details.get('pendingImpact') is not None:
+        return 8, 0, 0  # $84:9E7F clears both the action and latch.
+    kill = actor['timers'].get('kill')
+    if actor.get('visible') is False and type(kill) is int and kill > 0:
+        return 8, 4, int(age not in (1, 10))  # $81:A331 leaves +3 alone.
+    pierced = details.get('pierced')
+    phase = (6 if pierced else 2) if type(pierced) is bool else None
+    # $81:A352 selects free flight before $81:A371 initializes it.
+    return phase, 2 if age >= 10 else 0, int(age not in (1, 10))
+
+
+def shot_record_fields(actor, slot, details, fields, image, script):
+    # $80:D439 saves the previous integer words. $84:9ED3..9EDC only
+    # replaces the contact words on a hit, so they can outlive the shooter.
+    record = details.get('shotRecord') or {}
+    fields['status'] = slot[0], record.get('status')
+    fields['scanExclusion'] = slot[48], record.get('scanExclusion')
+    for name, at in (('previousPixels', 0x22), ('contactWords', 0x33)):
+        fields[name] = [word(slot, at, True), word(slot, at + 2, True)], record.get(name)
+
+    state = actor['state'].get('id')
+    age = (actor.get('timers') or {}).get('age')
+    basic = type(details.get('gunPose')) is int and type(state) is int and type(age) is int and age > 0
+    phase = action = step = pointer = table = None
+    if not basic:
+        image = script = None
+    elif slot[10] == 1:
+        table = 14
+        phase, action, step = semi_dispatch(actor, details, state, age)
+        # $81:A368 follows the descriptor selected by the actual hitbox.
+        # It remains latched during the terminal sequence.
+        contact = details.get('contactAge')
+        if type(contact) is int and 0 <= contact <= 10 and state in (0, 1, 2):
+            pointer = 0xBE31 if contact == 10 else 0xBE21 + 4 * min(3, contact // 2)
+    else:
+        table, pointer = 8, 0xBE1D
+        speed = actor.get('velocity')
+        if (isinstance(speed, list) and len(speed) == 2 and type(speed[1]) is int and speed[1] == 0
+                and state in (0, 1)):
+            # $81:A28F advances once per visible flight visit. Reflection
+            # uses $81:A294 and has no comparable uninterrupted clock.
+            tick = (age - 1) % 4
+            image = 12 if tick < 2 else 4
+            script = [0xA855 if tick < 2 else 0xA858, 2 - (tick & 1), 0 if tick < 2 else 128]
+            exclusion = record.get('scanExclusion')
+            if state == 0:
+                phase = 2
+            elif details.get('pendingImpact') is not None and type(exclusion) is int:
+                phase = {0: 6, 1: 8}.get(exclusion)
+
+    fields['parameter'] = slot[11], 0 if basic else None  # $81:93EB / $81:947B
+    fields['phase'] = slot[1], phase
+    if slot[10] == 1:
+        fields['action'] = slot[2], action
+        fields['step'] = slot[3], step
+    fields['hitboxPointer'] = word(slot, 32), pointer
+    fields['animationTable'] = slot[22], table
+    cursor, remaining, flags = script or (None, None, None)
+    clock(fields, slot, dict(image=image, cursor=cursor, remaining=remaining, flags=flags))
 
 
 def buster_fields(actor, slot, details, fields):
     # $81:941E stores an already doubled byte offset, as in X1ArmBusterControl.GunPose.
     fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
     fields['gunPose'] = slot[0x3C], details.get('gunPose')
+    image = script = None
     if slot[10] == 0:
         fields['lemonState'] = {2: 0, 4: 0, 6: 1, 8: 1}.get(slot[1]), actor['state'].get('id')
         pending = slot[1] in (6, 8)
     else:
-        semi_fields(actor, slot, details, fields)
+        image, script = semi_fields(actor, slot, details, fields)
         # $81:A3C4. The immediate offscreen release (8, 4) has no contact.
         pending = slot[1] == 8 and slot[2] == 0
+    shot_record_fields(actor, slot, details, fields, image, script)
     if pending:
         fields['pendingImpact'] = [word(slot, k, True) for k in (0x33, 0x35)], details.get('pendingImpact')
 

@@ -168,13 +168,16 @@ def _actor(memory, address, pool, slot):
         # x1-actor-36, $83:DD67..DF7E. Slowdown reads the axis bytes in
         # reverse order. The contact latch belongs to the following update.
         row.update(subphase=action, velocity=_velocity(slot), health=(slot[39] & 127) << 16,
+                   direction=4 if slot[17] & 64 else 1,
                    counter=slot[52], pendingContact=bool(slot[53]), homeX=word(slot, 55))
         if phase == 4:
             row.update(quadrant=slot[54], slowdownHorizontal=slot[31], slowdownUpward=slot[30])
     elif kind in BUSTERS.values():
         # x1-pool-f6a5-00/01. The +3C offset is already in bytes.
         row.update(velocity=_velocity(slot), direction=4 if slot[17] & 64 else 1,
-                   scanExclusion=slot[48], gunPose=slot[60])
+                   hitboxPointer=word(slot, 0x20), previousPixels=[word(slot, k, True) for k in (0x22, 0x24)],
+                   scanExclusion=slot[48], contactWords=[word(slot, k, True) for k in (0x33, 0x35)],
+                   gunPose=slot[60])
         if code == 1:
             row.update(action=action, step=step)
     elif kind in AMMO:

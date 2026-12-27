@@ -100,6 +100,9 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        // $83:DDB3 takes the unmirrored $58 attributes from $82:827D.
+        // Pursuit changes the velocity without changing bit 6 of +$11.
+        DefaultDirection = Direction.LEFT;
         PaletteName = "jammingerPalette"; SpriteSheetName = "Jamminger";
         SetAnimationNames("Idle", "Laughing1", "Laughing2");
         SetupStateArray<JammingerState>();
@@ -114,6 +117,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
     internal void RestoreActiveBody(X1JammingerControl control, System.ReadOnlySpan<byte> record)
     {
         OriginalControl = control;
+        Direction = (record[0x11] & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
         Health = record[0x27] & 127;
         pendingContact = record[0x35] != 0;
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),

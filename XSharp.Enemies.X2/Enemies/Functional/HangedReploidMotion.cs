@@ -81,6 +81,7 @@ internal sealed class HangedReploidMotion
     // $01:C0DD switches to the death dispatcher with state 2 and leaves
     // step 2 intact. The live hanging controller uses state 2, step 0.
     private bool BodyCleanupPending => State == 2 && Step == 2;
+    internal bool CleanupPending => BodyCleanupPending || HeadCleanupPending;
 
     internal static bool PollsHeadFirst(byte state, byte step) => state == 8 && step is 6 or 8;
 
@@ -115,7 +116,7 @@ internal sealed class HangedReploidMotion
         Action<Vector>? checkHangingShots = null, bool supportAvailable = true)
     {
         Age++;
-        if (BodyCleanupPending || HeadCleanupPending)
+        if (CleanupPending)
         {
             // $01:C291 scatters the torso. $01:C294 retires the head directly.
             // Both bypass the live controller and its animation tick.

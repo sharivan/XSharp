@@ -102,7 +102,8 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
             Engine.TrySelectWeapon(null);
         if (retainChargeBytes && player.UsesNativeCharge && player.NativeChargeGame == OriginalGame.X2)
             player.RestoreNativeBusterCharge(new(charge.Counter, 0, 0, 0, charge.PaletteIndex));
-        player.EndFiringPose();
+        // $29:9522 captures X after the outgoing player image was selected.
+        // The first $08:A73E dispatch replaces it with the wait pose.
         player.Origin = (centerX.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
         wait = new(); celebration = null; forcedHeld = forcedPressed = Keys.NONE;
         Phase = ScenePhase.AcquisitionWait;
@@ -197,6 +198,8 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
         if (wait?.Active == true)
         {
+            if (Phase == ScenePhase.AcquisitionWait && wait.Snapshot.Phase == X2PlayerWaitControl.Phase.Pending)
+                player.EndFiringPose();
             var step = wait.Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y),
                 Q8(player.Underwater ? player.Physics.WaterMaximumFallSpeed : player.Physics.MaximumFallSpeed)));
             return new(new(FixedSingle.FromSubpixels(step.VelocityX), FixedSingle.FromSubpixels(step.VelocityY)),

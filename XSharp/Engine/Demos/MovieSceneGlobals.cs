@@ -2,7 +2,10 @@ using System;
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Games;
+using XSharp.Engine.Menus;
+using XSharp.Engine.Players;
 
 namespace XSharp.Engine;
 
@@ -14,14 +17,18 @@ public abstract partial class BaseEngine
     {
         var game = CurrentGame;
         var x = Player;
+        var password = game == OriginalGame.X1 ? IntroPasswordScreen : null;
         var session = GameManager?.Context;
         int? opening = Demo.Opening?.Brightness ?? Demo.X2Opening?.Brightness ?? Demo.X3Opening?.Brightness;
         var resources = CurrentResourceState;
+        var selected = SelectedSpecialWeapon;
+        int? offset = null;
+        var inventory = session == null ? null : ObserveMovieInventory(game, session, selected, out offset);
         return new
         {
             logicCounter = game switch
             {
-                OriginalGame.X1 => x?.X1LogicCounter,
+                OriginalGame.X1 => x?.X1LogicCounter ?? password?.StageClock,
                 OriginalGame.X2 => ObserveMovieX2Clock(x),
                 OriginalGame.X3 => x?.X3LogicCounter,
                 _ => null
@@ -33,17 +40,52 @@ public abstract partial class BaseEngine
                 _ => null
             },
             // Compare the logic update, before the one-update presentation delay.
-            brightness = opening.HasValue ? System.Math.Min(SceneBrightness, opening.Value) : GameplayBrightness,
+            brightness = password != null ? password.Brightness :
+                game == OriginalGame.X1 && x is { IsExitingX1Intro: true } && FadingControl is { Fading: true } fade
+                    ? XSharp.Engine.Entities.Player.X1IntroFadeBrightness(fade.FadingFrames - fade.FadingTick)
+                    : opening.HasValue ? System.Math.Min(SceneBrightness, opening.Value) : GameplayBrightness,
+            x1Password = password == null ? null : ObserveMoviePassword(password),
             healthCapacity = HealthCapacity.RawValue,
             resourceKey = game == OriginalGame.X1 && CurrentLevelPackage != null ?
                 new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
-            chargeMapped = x != null && session is { SelectedWeaponId: null } &&
-                (game == OriginalGame.X1 ? x.UsesX1Charge && x.OriginalX1ChargeRules :
-                    x.UsesNativeCharge && x.NativeChargeGame == game),
+            chargeMapped = CanObserveMovieCharge(x, game, selected, offset),
             x2BaseCharge = game == OriginalGame.X2 && session is { SelectedWeaponId: null }
                 ? x?.ObserveMovieX2BaseCharge() : null,
-            inventory = session == null ? null : ObserveMovieInventory(game, session)
+            inventory
         };
+    }
+
+    // The original gameplay slots now have different owners. Read the
+    // controller and its actual live HUDs without creating a layout or
+    // consuming input, RNG, or presentation ticks.
+    private object ObserveMoviePassword(X1PasswordScreen screen) => new
+    {
+        screen.Age, screen.Phase, screen.ForcedBlank, screen.Brightness, screen.Ready,
+        screen.AcceptsInput, screen.MusicRequested, screen.Finished,
+        choices = Enumerable.Range(0, X1PasswordScreen.Count).Select(i => (int)screen.Choice(i)).ToArray(),
+        slots = Entities.OfType<X1PasswordSlotHUD>()
+            .Where(slot => screen.Ready && slot.Alive && !slot.MarkedToRemove)
+            .OrderBy(slot => slot.Slot)
+            .Select(slot => new
+            {
+                slot.Slot, slot.Index, slot.Digit, slot.Figure, slot.Flipped, palette = slot.PaletteIndex,
+                digitX = slot.DigitPosition.X, digitY = slot.DigitPosition.Y,
+                figureX = slot.FigurePosition.X, figureY = slot.FigurePosition.Y
+            }).ToArray()
+    };
+
+    private bool CanObserveMovieCharge(Player player, OriginalGame game, SpecialWeaponDefinition selected, int? offset)
+    {
+        if (player == null || !offset.HasValue) return false;
+        if (game == OriginalGame.X1)
+            return offset == 0 && player.UsesX1Charge && player.OriginalX1ChargeRules;
+        if (!player.UsesNativeCharge || player.NativeChargeGame != game) return false;
+        if (offset == 0) return true;
+
+        // Ordinary armed specials and the two X2 tools share the buster
+        // clock. Hyper Charge uses a separate controller.
+        return PlayerArmorEquipment.Arms?.Game == game && (selected.ArmorAbility == null
+            ? selected.ChargeGame == game : CarriesX2ArmCharge(selected));
     }
 
     // ILogicClockSource.GetTick falls back to the simulation clock. There is no
@@ -64,7 +106,16 @@ public abstract partial class BaseEngine
         return value;
     }
 
-    private object ObserveMovieInventory(OriginalGame game, SessionContext session)
+    // The native selector also addresses equipment actions beyond the eight
+    // Maverick words. A custom weapon reusing an action ID has no such slot.
+    private static bool MatchesMovieArmorAction(OriginalGame game, SpecialWeaponDefinition weapon) =>
+        weapon.ArmorAbility is { } part && part.Game == game && (game, weapon.Id, part.Slot, part.Enhanced) is
+            (OriginalGame.X2, GigaCrushWeaponId, ArmorParts.Body, false) or
+            (OriginalGame.X2, ItemTracerWeaponId, ArmorParts.Helmet, false) or
+            (OriginalGame.X3, HyperChargeWeaponId, ArmorParts.Arms, true);
+
+    private object ObserveMovieInventory(OriginalGame game, SessionContext session,
+        SpecialWeaponDefinition selected, out int? selectedWeaponOffset)
     {
         var equipment = PlayerArmorEquipment;
         // Native Arms and Body bits are in the opposite order from ArmorParts.
@@ -81,8 +132,14 @@ public abstract partial class BaseEngine
             OriginalGame.X3 => X3MenuWeaponIds,
             _ => throw new ArgumentOutOfRangeException(nameof(game))
         };
-        var selected = SelectedSpecialWeapon;
-        int? selectedWeaponOffset = session.SelectedWeaponId == null ? 0 : null;
+        selectedWeaponOffset = session.SelectedWeaponId == null ? 0 : null;
+        if (selected?.SourceGame == game)
+        {
+            int index = Array.IndexOf(ids, selected.Id);
+            if (index >= 0 && (index < 8 ? selected.ArmorAbility == null : MatchesMovieArmorAction(game, selected)))
+                selectedWeaponOffset = 2 * (index + 1);
+        }
+
         int weaponMask = 0;
         var weaponEnergy = new int[8][];
         for (int index = 0; index < 8; index++)
@@ -91,8 +148,6 @@ public abstract partial class BaseEngine
             if (!session.WeaponEnergy.TryGetValue(id, out int energy))
                 continue;
             weaponMask |= 1 << index;
-            if (selected?.Id == id && selected.SourceGame == game)
-                selectedWeaponOffset = 2 * (index + 1);
             if (specialWeapons.TryGetValue(id, out var weapon) && weapon.Definition.SourceGame == game)
                 weaponEnergy[index] = [energy, weapon.Definition.EnergyUnitsPerPoint];
         }

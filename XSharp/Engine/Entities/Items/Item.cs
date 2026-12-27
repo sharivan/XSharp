@@ -48,7 +48,7 @@ public abstract partial class Item : Sprite
         DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
     internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
-    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth || x3LaunchedHealth;
+    private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth || X3LaunchedRecovery;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
@@ -367,10 +367,18 @@ public abstract partial class Item : Sprite
                 if (weapon == null || weapon.AcceptEnergyDrops && Engine.GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
                     OwnedX1PickupPool()?.WriteRetainedByte(Index, 0x27, this is SmallAmmoRecover ? (byte)2 : (byte)8);
             }
+            if (X3LaunchedAmmo && player.Health > 0)
+            {
+                // $01:D54F leaves the pickup amount in +27 on the immediate path.
+                var weapon = Engine.SelectedSpecialWeapon;
+                if (weapon == null || weapon.AcceptEnergyDrops && Engine.GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
+                    SnesObjectPoolController.X3StageObjects(Engine)?.Pool.WriteRetainedByte(Index, 0x27,
+                        this is SmallAmmoRecover ? (byte)2 : (byte)8);
+            }
             OnCollecting(player);
             if (RemoveAfterCollection)
             {
-                if (UseX1RecoveryMotion || X2HealthRecovery || x3LaunchedHealth)
+                if (UseX1RecoveryMotion || X2HealthRecovery || X3LaunchedRecovery)
                 {
                     // X1 $81:DFB5/$81:E012, X2 $01:D570..D586 and X3 $01:D809
                     // submit the last pose before checking contact.
@@ -381,7 +389,7 @@ public abstract partial class Item : Sprite
                     else
                         Visible = false;
                     // X3 holds the stage slot until the recovery gate opens.
-                    if (!x3LaunchedHealth || !Engine.Freezing)
+                    if (!X3LaunchedRecovery || !Engine.Freezing)
                         KillOnNextFrame();
                 }
                 else
@@ -407,9 +415,9 @@ public abstract partial class Item : Sprite
             return;
         }
 
-        if (X3PlacedHealth || x3LaunchedHealth)
+        if (X3PlacedHealth || X3LaunchedRecovery)
         {
-            AdvanceX3Health();
+            AdvanceX3Recovery();
             return;
         }
 

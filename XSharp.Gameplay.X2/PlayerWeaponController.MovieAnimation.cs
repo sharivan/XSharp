@@ -86,6 +86,8 @@ public sealed partial class PlayerWeaponController
         private int updates;
         private readonly int restarts;
         private bool awaitingSpawn;
+        private bool observingPlayer;
+        private bool lastInputObserved;
 
         internal MovieAnimation(MovieAnimation previous)
         {
@@ -121,9 +123,14 @@ public sealed partial class PlayerWeaponController
             }
         }
 
-        internal void BeforeUpdate(Player player)
+        internal void BeforeUpdate(Player player, DemoController demo)
         {
-            if (control == null) return;
+            // TryResolveInput changes Playback to Completed when it returns
+            // the final input, before the player dispatch for that input.
+            bool final = demo.Mode == DemoMode.Completed && demo.Position > 0;
+            observingPlayer = demo.Mode == DemoMode.Playback || final && !lastInputObserved;
+            lastInputObserved = final;
+            if (!observingPlayer || control == null) return;
             before = player.State;
             origin = player.Origin;
             speed = player.Velocity.Y;
@@ -132,15 +139,26 @@ public sealed partial class PlayerWeaponController
 
         internal void AfterMotion(Player player, IEnumerable<Entity> entities)
         {
+            if (!observingPlayer) return;
+            observingPlayer = false;
             if (control == null || (awaitingSpawn && (!player.Alive || player.State == PlayerState.NONE)))
                 return;
             awaitingSpawn = false;
             shots.Clear();
-            // The player has allocated this update's busters. Their pool pass
-            // follows these observers. Read the pose sampled by SpawnBasicShot
-            // without moving, initializing or replacing a weapon.
+            // Newly reserved weapons are still pending. A live chain
+            // synthesizes another gun request before its own pool pass,
+            // including the dispatch in which the hook retracts.
             foreach (var entity in entities)
             {
+                if (entity is X2StrikeChainWeapon { MarkedToRemove: false } hook &&
+                    ReferenceEquals(hook.Shooter, player))
+                {
+                    if (hook.Spawning)
+                        shots.Add(control.QueueStrikeChainPose());
+                    else if (hook.Alive && hook.HoldsFiringPose(player))
+                        control.QueueStrikeChainPose();
+                    continue;
+                }
                 if (entity is not BusterWeapon { Spawning: true, MarkedToRemove: false, X2LaunchPose: byte pose } shot ||
                     !ReferenceEquals(shot.Shooter, player))
                     continue;

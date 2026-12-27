@@ -66,6 +66,24 @@ Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.
 
+### Charge during the two doors
+
+USA Rev 1 $81:8295 calls $81:97D2 before dispatching the player action.
+For a living player without a blocking charged projectile, $81:9803 tests
++$5B and +$0E, then $81:980B decrements +$5A. On expiration the timer
+reloads to two and $81:9835 toggles bit 1 of +$82. Only then does $81:983B
+return for a nonzero +$6E. The palette keeps advancing while input,
+the countdown, the charge phase and the sound latch remain held.
+
+The outer door records a level-three charge from ending 556 through
+810. The inner door records level two at Fight 84 and holds it through
+547. The focused player regression starts with each contact's charge
+state and checks every subsequent sample, including the two music
+calls and decoder repeat in Fight. It uses a stationary floor and
+supplies those known dispatch gaps. The independent scheduler tests
+cover their causes. This checks the charge registers, not displayed
+palette colors, particle submissions or the full movie.
+
 ### Battle cue at the last HP increment
 
 On USA Rev 1 the retained low-WRAM stack at $0126 contains

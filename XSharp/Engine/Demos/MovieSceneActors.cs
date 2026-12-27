@@ -87,7 +87,7 @@ internal static partial class MovieSceneActors
     }
 
     // Mirror the program directory and units in MoviePaletteImport.RestoreMoviePalettes.
-    private static object Palette(PaletteAnimation actor, ReadOnlySpan<ushort> starts)
+    private static object Palette(PaletteAnimation actor, ReadOnlySpan<ushort> starts, bool x2 = false)
     {
         const string prefix = "animations/palette-";
         string name = actor.Program;
@@ -97,13 +97,17 @@ internal static partial class MovieSceneActors
             !byte.TryParse(name.AsSpan(prefix.Length, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id) ||
             id >= starts.Length)
             return null;
-        bool running = actor.Remaining > 0;
-        return new
-        {
-            program = id,
-            instruction = running ? starts[id] + 3 * actor.AnimationFrame : (int?)null,
-            remaining = running ? actor.Remaining : (int?)null
-        };
+        bool running = actor.Remaining > 0 && (!x2 || !actor.Spawning);
+        int? instruction = running ? starts[id] + 3 * actor.AnimationFrame : null;
+        int? remaining = running ? actor.Remaining : null;
+        if (!x2)
+            return new { program = id, instruction, remaining };
+
+        // X2 $01:F1C6 checks duplicates before $01:F1F7 enters the gate.
+        // The pending reset has a negative count. A zero count waits for
+        // the first in-bounds visit at $01:F202 to start the program.
+        int phase = actor.Spawning || actor.Remaining < 0 ? 0 : running ? 4 : 2;
+        return new { program = id, phase, instruction, remaining };
     }
 
     private static int? ObservedSide(SplitterTrigger trigger) =>
@@ -132,6 +136,10 @@ internal static partial class MovieSceneActors
         {
             dispatch = charge.OriginalState.Id, facingRight = charge.Direction == Direction.RIGHT, controller = charge.OriginalState
         },
+        X2WaterBand when BaseEngine.Engine?.Player is { X2WaterActive: true } water =>
+            new { dispatch = 0x20, water.WaterReference },
+        X3WaterSplash { Selector: 3 } bubble =>
+            new { dispatch = 0x0C, bubble.Selector, bubble.BreathPhase },
         X2StrikeChainWeapon hook when hook.Control.Alive => StrikeChain(hook),
         X2StrikeChainSegment link when link.Alive => StrikeChain(link),
         X2LemonImpact spark when spark.Alive => new
@@ -161,6 +169,10 @@ internal static partial class MovieSceneActors
             door.StartsBossBattle, door.KeepsSlotOffscreen, phase = door.Phase.ToString()
         },
         ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),
+        CheckpointTriggerOnce marker when marker.Activation != CheckpointActivation.Touch => new
+        {
+            activation = marker.Activation.ToString(), target = marker.Checkpoint?.Point
+        },
         // $04:DDB0. The cursor advances past the current write. Negative
         // Remaining is the initial delay, positive values include this tick.
         PaletteAnimation p when p.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18 => new
@@ -169,7 +181,7 @@ internal static partial class MovieSceneActors
             cursor = 2 * (p.AnimationFrame + (p.Remaining > 0 ? 1 : 0)),
             timer = p.Remaining > 0 ? p.Remaining - 1 : -p.Remaining
         },
-        PaletteAnimation p => Palette(p, BaseEngine.X2PaletteStarts),
+        PaletteAnimation p => Palette(p, BaseEngine.X2PaletteStarts, x2: true),
         _ => null
     };
 }

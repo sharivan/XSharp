@@ -48,9 +48,10 @@ internal sealed class DiskBoyMotion
         get;
     }
     internal NativeSpriteAnimation Animation { get; } = new();
-    internal DiskBoyMotion(Vector origin, int playerX)
+    internal DiskBoyMotion(Vector origin, int playerX, byte retainedBand = 0)
     {
         Origin = origin;
+        ProximityBand = retainedBand;
         Facing = playerX >= origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
         Set(0);
     }

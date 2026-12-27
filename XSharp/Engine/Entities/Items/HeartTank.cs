@@ -4,14 +4,14 @@ using XSharp.Serialization;
 
 namespace XSharp.Engine.Entities.Items;
 
-public class HeartTank : PlacedTankItem
+public partial class HeartTank : PlacedTankItem
 {
     [NamedSnapshotOnly] private bool floorContact;
     [NamedSnapshotOnly] private bool supported;
     [NamedSnapshotOnly] private bool retiring;
 
     protected override bool UseOriginalTiming => Engine.PlayerProfile.UseOriginalX1HeartTankTiming;
-    protected override bool RemoveAfterCollection => !NativeTiming ||
+    protected override bool RemoveAfterCollection => !NativeTiming || X2PlacedHeart ||
         (X3PlacedHeart ? HasCollectionCarrier : !Engine.AcquiringX1HeartTank);
 
     #region Precache
@@ -33,13 +33,20 @@ public class HeartTank : PlacedTankItem
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        floorContact = supported = retiring = false;
+        floorContact = X2PlacedHeart && X2HealthFloorContact;
+        supported = retiring = x2OpeningHeart = false;
+        x2HeartVisit = 0;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
         if (!NativeTiming || HasCollectionCarrier) return;
+        if (X2PlacedHeart)
+        {
+            AdvanceX2Heart();
+            return;
+        }
         if (FrameCounter == 0)
         {
             X1ObjectSlotResources.Initialize(this);

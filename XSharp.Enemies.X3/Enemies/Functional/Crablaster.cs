@@ -34,6 +34,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     public override EnemyDefinition Definition => Data;
     // $07:B714 calls $04:CB74 after the action, outside the drill stun dispatch.
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    public override bool OwnsPlayerCollisionPass =>
+        Engine.UpdatePlayerPhysicsBeforeActors && Engine.PlayerProfile.SourceGame == OriginalGame.X3;
     public bool CeilingMounted { get; set; }
 
     private enum Phase { Walk, Rest, Volley, Discharge, BreakShell }
@@ -205,6 +207,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         }
         if (submitted && !IgnoreShots && OwnsWeaponCollisionPass)
             CheckFirstX3Weapon();
+
+        // $07:B733 and $B73F leave before $B745 on a lethal hit or a
+        // shell-break request. A surviving hit can still touch the player
+        // on this pass. Only later $0A visits skip both collision scans.
+        if (submitted && OwnsPlayerCollisionPass && !pendingDeath && phase != Phase.BreakShell)
+            X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void BeginWalk()
@@ -300,12 +308,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         switch (dropRow)
         {
-            case 5 when roll >= 226: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 5 when roll >= 178: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 5 when roll >= 226: Engine.DropX3AmmoRecover(Origin, large: true); break;
+            case 5 when roll >= 178: Engine.DropX3AmmoRecover(Origin, large: false); break;
             case 7 when roll >= 128: Engine.DropBigHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
             case 7: Engine.DropSmallHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 8 when roll >= 128: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 8: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 8 when roll >= 128: Engine.DropX3AmmoRecover(Origin, large: true); break;
+            case 8: Engine.DropX3AmmoRecover(Origin, large: false); break;
         }
     }
 

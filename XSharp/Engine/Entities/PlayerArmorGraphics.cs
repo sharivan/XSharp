@@ -44,15 +44,32 @@ public partial class Player
     // X1 $AF:A4BB/A4D1, X2 $2F:A614/A62A and X3 $3F:D03E/D06E
     // advance 2,1,1 and repeat the final two-tick cell. Row changes
     // retain +$13 through X2 $08:B93F and X3 $04:A5D9.
-    private byte? ActiveDashTicks => UsesGroundDashClock && Dashing &&
-        dashFrameCounter > 0 ? (byte)(dashFrameCounter >= 4 && (dashFrameCounter & 1) == 0 ? 2 : 1) : null;
+    private static byte DashCellTicks(int elapsed) =>
+        (byte)(elapsed == 0 || elapsed >= 4 && (elapsed & 1) == 0 ? 2 : 1);
 
-    private byte? GroundDashTicks(byte pose)
+    private byte? ActiveDashTicks => UsesGroundDashClock && Dashing &&
+        dashFrameCounter > 0 ? DashCellTicks(dashFrameCounter) : null;
+
+    private bool UsesX3HorizontalAirClock =>
+        UsesX3GroundPresentation && ArmorAirDashState is { Game: OriginalGame.X3, Upward: false };
+
+    private byte? HorizontalDashTicks(byte pose)
     {
-        if (!UsesGroundDashClock || !Physics.UseOriginalDashStopTiming ||
-            armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
+        if (!UsesGroundDashClock || !Physics.UseOriginalDashStopTiming)
             return null;
-        if (pose != 46)
+        if (armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
+        {
+            if (!UsesX3HorizontalAirClock)
+                return null;
+            // $04:8B18 and $8B20 skip $A5D9 on release or underflow.
+            // The last movement sets +$52 to $FF but holds cell 16.
+            if (pose != 46)
+            {
+                int timer = ArmorAirDashState.Timer;
+                return DashCellTicks(timer == byte.MaxValue ? 16 : 16 - timer);
+            }
+        }
+        else if (pose != 46)
             return horizontalDashRequestPose.HasValue ? x2HeldDashTicks : ActiveDashTicks;
 
         // X1 $AF:A4C9, X2 $2F:A622/A638 and X3 $3F:D066/D096 hold
@@ -66,7 +83,7 @@ public partial class Player
         };
     }
 
-    private void AdvanceDashStopClock(bool wasShooting)
+    private void AdvanceDashStopClock(bool wasShooting, bool entering, bool advancing)
     {
         // X1 $81:89E0 keeps the outgoing stop cell. Its firing rebind
         // has not been verified, so leave that countdown unavailable.
@@ -78,11 +95,13 @@ public partial class Player
         // $08:9D9B binds the stop row. $B79A restarts it on accepted fire.
         // $9DB8, $9DC1 and $9DCA request a new action before $B957.
         // X3 $04:8B48 binds the stop row before testing the exit.
+        // Air recovery $04:8B9D binds the same row. $8BB3 skips
+        // the tick when steering or timeout requests fall.
         // A sustained drill holds +$50 without reloading this row.
         bool held = Physics is MegaManX3PhysicsProfile && wasShooting && shotFrameCounter == 0;
-        if (dashFrameCounter == 1 || Shooting && shotFrameCounter <= 1 && !held)
+        if (entering || Shooting && shotFrameCounter <= 1 && !held)
             x2PostDashAge = 0;
-        if (!PostDashing)
+        if (!advancing)
             return;
         if (wasShooting && !Shooting)
             x2PostDashAge = 0; // $B95F rebinds the idle row without advancing.
@@ -114,7 +133,7 @@ public partial class Player
                 44 => Shooting ? "ShootDashing" : "Dashing",
                 _ => Shooting ? "ShootPreDashing" : "PreDashing"
             };
-            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, GroundDashTicks(pose.Value));
+            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, HorizontalDashTicks(pose.Value));
         }
     }
 
@@ -138,8 +157,14 @@ public partial class Player
         }
     }
 
-    internal bool TryGetNativeArmorPose(out NativeArmorPose pose)
+    internal bool TryGetNativeArmorPose(out NativeArmorPose pose) =>
+        TryGetNativeArmorPose(out pose, out _);
+
+    internal bool TryGetNativeArmorPose(out NativeArmorPose pose, out byte? x3Ticks)
     {
+        // Active arm shots already expose their script through the
+        // arm controller. Other X3 poses can outlive that controller.
+        x3Ticks = null;
         if (nativeArmFiring?.Active == true)
         {
             pose = new(nativeArmFiring.Game, nativeArmFiring.Snapshot.UsesUpwardSheet, nativeArmFiring.Image);
@@ -150,6 +175,8 @@ public partial class Player
                 WallJumpAge == 1 && UsesX3ArmInterruptions) && RequestPose(outgoing) == null))
         {
             pose = new(NativeChargeGame, false, outgoing);
+            if (UsesX3GroundPresentation && NativeChargeGame == OriginalGame.X3)
+                x3Ticks = x2MovementRequestTicks;
             return true;
         }
         if (armorAirDashControl is { Upward: true } vertical &&
@@ -158,6 +185,8 @@ public partial class Player
             // $04:8BCA keeps the vertical sheet through recovery and the
             // $08/00 steering or expiry request. The gun reads the same cell.
             pose = new(OriginalGame.X3, true, vertical.UpwardGunImage);
+            if (UsesX3GroundPresentation && vertical.UpwardGunTicks != 0)
+                x3Ticks = vertical.UpwardGunTicks;
             return true;
         }
         pose = default;

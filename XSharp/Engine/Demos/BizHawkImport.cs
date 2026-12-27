@@ -229,20 +229,32 @@ namespace XSharp.Engine
                 if (game != OriginalGame.X1 || ids.Contains(id) && specialWeapons[id].Definition.SourceGame == game)
                     session.WeaponEnergy.Remove(id);
 
-            // Only the eight Maverick slots belong to the inventory.
-            // Armor actions remain under EquipArmor's control.
+            // $08:BECC (X2) and $04:AFF0 (X3) cycle past the eight Maverick
+            // slots. EquipArmor grants the remaining actions before this pass.
             int selected = loadingCheckpoint ? 0 : ram[game == OriginalGame.X1 ? 0xBDB : 0xA0B];
-            for (int slot = 1; slot <= 8; slot++)
+            for (int slot = 1; slot <= ids.Length; slot++)
             {
                 int offset = slot * 2;
                 int record = BinaryPrimitives.ReadUInt16LittleEndian(ram[(baseAddress + offset)..]);
                 string id = ids[slot - 1];
                 if ((record & 0x4000) == 0 || !specialWeapons.TryGetValue(id, out var weapon) ||
-                    weapon.Definition.SourceGame != game || !TryUnlockWeapon(id))
+                    weapon.Definition.SourceGame != game)
+                    continue;
+                if (slot <= 8)
+                {
+                    if (!TryUnlockWeapon(id)) continue;
+                }
+                else if (!MatchesMovieArmorAction(game, weapon.Definition) ||
+                    !IsEquipmentActionAvailable(weapon.Definition) || !session.WeaponEnergy.ContainsKey(id))
                     continue;
 
-                int energy = (record & 0x3FFF) * weapon.Definition.EnergyUnitsPerPoint / 256;
-                TrySetWeaponEnergy(id, System.Math.Min(energy, weapon.Definition.EnergyCapacity));
+                // Item Tracer is reusable. Giga Crush and Hyper Charge have
+                // fractional meters at $1FCA and $1FCB respectively.
+                if (id != ItemTracerWeaponId)
+                {
+                    int energy = (record & 0x3FFF) * weapon.Definition.EnergyUnitsPerPoint / 256;
+                    TrySetWeaponEnergy(id, System.Math.Min(energy, weapon.Definition.EnergyCapacity));
+                }
                 if (selected == offset) TrySelectWeapon(id);
             }
         }
@@ -413,6 +425,8 @@ namespace XSharp.Engine
                     RestoreOpenX2Capsule(ram);
                     if (!start.LoadingCheckpoint)
                     {
+                        if (start.ReadyFrames == 0)
+                            RestoreX2WaterEffects(ram);
                         X2HealthImport.Restore(this, ram, SpawnImportedActor);
                         if (UseOriginalObjectSlots)
                         {
@@ -552,7 +566,7 @@ namespace XSharp.Engine
             else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
             {
                 RetireDistantImportedTriggers();
-                if (RestoreX2DynamicLines(scene)) restored.Add(typeof(ChangeDynamicPropertyTrigger));
+                RestoreX2CameraTriggers(scene, restored);
             }
             // Filter the initial population only. A later camera crossing
             // can still admit a retired enemy or a dormant palette program.
@@ -801,7 +815,10 @@ namespace XSharp.Engine.Entities
 
             // Charge, palette and stock are independent. In particular a
             // second shot can still be stored when the charge phase is zero.
-            bool stock = HasNativeArmUpgrade && (Engine.SelectedSpecialWeapon == null || slot[0x58] is 8 or 10);
+            // X2 $08:BF56 also preserves both markers on an idle special
+            // when the first one is present. The saved bytes are post-switch.
+            bool stock = HasNativeArmUpgrade && (Engine.SelectedSpecialWeapon == null ||
+                game == OriginalGame.X2 && Engine.UsesSpecialChargeClock || slot[0x58] is 8 or 10);
             bool saber = game == OriginalGame.X3 && Engine.PlayerHasZSaber &&
                 Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
             if (slot[0x58] == 12 && !saber)

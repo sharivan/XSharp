@@ -365,10 +365,10 @@ internal sealed class JsonLevelLoader
 
     private static readonly LevelResourceState IntroCarrierResources = new(7, 1, 3);
 
-    private static bool HasLegacyIntroCarrier(LevelPackage root)
+    internal static bool HasLegacyIntroCarrier(LevelPackage root)
     {
-        var level = root.Entries["level.json"];
-        if (root.Game != Content.OriginalGame.X1 || root.Stage != 0 || !root.NativeControllersEnabled ||
+        if (!root.Entries.TryGetValue("level.json", out var level) ||
+            root.Game != Content.OriginalGame.X1 || root.Stage != 0 || !root.NativeControllersEnabled ||
             !level.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != "X1/00" ||
             !level.TryGetProperty("sourceSha1", out var sha) || sha.ValueKind != JsonValueKind.String ||
             sha.GetString() is not (X1StageBackdropData.SourceSha1 or "C65216760BA99178100A10D98457CF11496C2097") ||

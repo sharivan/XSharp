@@ -2316,6 +2316,14 @@ public partial class CommonEnemyIntegrationTests
             carrier.DoFrame();
             carrier.PostThink();
             carrier.OnCameraUpdated();
+            // This fixture drives the individual actors without the engine's
+            // effect sweep. The passenger reads the prior clamp countdown.
+            foreach (var clamp in engine.Entities.OfType<IntroBoardingClamp>().Where(c => c.Alive && !c.MarkedToRemove))
+            {
+                clamp.PreThink();
+                clamp.DoFrame();
+                clamp.PostThink();
+            }
         }
         int speechSounds = 0;
         engine.NativeSoundRequested += sound =>

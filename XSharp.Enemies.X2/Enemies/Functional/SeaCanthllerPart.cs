@@ -38,6 +38,8 @@ internal sealed class SeaCanthllerPart : Enemy
     }
     private enum SetupPhase : byte { Ready, WaitingForGraphics, FirstDraw }
     [XSharp.Serialization.NamedSnapshotOnly] private SetupPhase setup;
+    internal NativeSpriteAnimation? ActivePartAnimation =>
+        Alive && setup != SetupPhase.WaitingForGraphics ? animation : null;
     private bool broken;
     [XSharp.Serialization.NotSerializable] private long detachedFrame = -1;
     private bool preparingBubble;

@@ -10,6 +10,7 @@
     <None Include="../docs/parity/movie-wram-receipts.json" Link="Fixtures/movie-wram-receipts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-fight/native/frames.csv" Link="Fixtures/X1/penguin-fight.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-fight/native/scene.bin.gz" Link="Fixtures/X1/penguin-fight.bin.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/penguin-stage-ending/native/scene.bin.gz" Link="Fixtures/X1/penguin-ending.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-cave/native/scene.bin.gz" Link="Fixtures/X1/penguin-cave.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/axemax-fix/projectile-follow-up.json" Link="Fixtures/X1/basic-buster-projectiles.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/axemax-penguin-window.json" Link="Fixtures/X1/axemax-penguin-window.json" CopyToOutputDirectory="PreserveNewest" />

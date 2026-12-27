@@ -141,6 +141,10 @@ public partial class LevelWriter
 
     internal void AddOriginalEvent(byte type, byte id, byte subtype, ushort x, ushort y, byte match, byte flags)
     {
+        // $88:9614 selects the passenger's OBJ set at alignment, outside
+        // the checkpoint and dynamic-property event streams.
+        if (loader.Type == 0 && Stage == 0 && type == 2 && id == 0x0E)
+            objects.Add(8);
         // X1 $88:EBDD requests set 10 inside the fortress encounter.
         // None of this level's splitters or checkpoints select it.
         if (loader.Type == 0 && Stage == 9 && type == 2 && id == 0x0C)

@@ -43,7 +43,8 @@ internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
         Health = 2;
         ContactDamage = 2;
         HitResponse = HitResponse.REFLECT;
-        Motion = new(Owner.Target.Motion.Origin, Owner.Target.Motion.Facing);
+        var body = Owner.Target.Motion;
+        Motion = new(body.Origin, slot.Address != 0 ? Direction : body.Facing);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
@@ -52,7 +53,7 @@ internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        Sync();
+        Sync(preserveReference: slot.Address != 0);
     }
     protected override void OnThink()
     {
@@ -69,9 +70,12 @@ internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
         if (Motion.Finished)
             Kill();
     }
-    private void Sync()
+    private void Sync(bool preserveReference = false)
     {
-        Origin = Motion.Origin;
+        // $00:D1AA records the integer origin before dispatch. Publishing
+        // the spawn pose twice must not overwrite that first reference.
+        if (!preserveReference || Origin != Motion.Origin)
+            Origin = Motion.Origin;
         Velocity = Motion.Velocity;
         Direction = Motion.Facing;
         Visible = Motion.RequestsDraw(X2EnemyFactories.EnsureDispatcher(Engine).CurrentLogicCounter);

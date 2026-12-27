@@ -344,7 +344,7 @@ internal sealed class RoadAttackerArrival(Vector origin)
     private static ReadOnlySpan<sbyte> ReleaseOffsets => [4, 4, 5, 3, -1, 1, -1];
     private static ReadOnlySpan<byte> LandingImages => [16, 0, 13, 14, 15, 14, 13];
 
-    internal void Advance(Func<X1TerrainSample, byte> sample)
+    internal void Advance(Func<X1TerrainSample, byte> sample, int? clampRemaining = null)
     {
         if (Ready || Aborted)
             return;
@@ -377,7 +377,7 @@ internal sealed class RoadAttackerArrival(Vector origin)
                     Step = 1;
                     timer = 4;
                 }
-                if (--timer != 0)
+                if (clampRemaining is int ticks ? ticks != 1 : --timer != 0)
                     break;
                 Position += (0, ReleaseOffsets[pose++]);
                 timer = pose < 5 ? 4 : 2;

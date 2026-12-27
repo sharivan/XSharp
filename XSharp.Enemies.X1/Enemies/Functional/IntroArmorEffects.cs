@@ -2,6 +2,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Players;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
@@ -36,12 +37,20 @@ public sealed partial class RoadAttackerCarrier
             FixedSingle.FromSubpixels(X1CapsuleDialogueWindowControl.TargetHalfWidth)));
     }
 
+    private EntityReference<IntroBoardingClamp> boardingClamp;
+    private IntroBoardingClampControl ActiveClamp =>
+        boardingClamp?.Target is { Alive: true, MarkedToRemove: false } clamp &&
+        clamp.Passenger?.Target is { } body && body == passenger?.Target ? clamp.Control : null;
+
     // $88:9750 samples the ship before its final movement on both passes.
+    // $88:9773 and $88:96A7 attach this specific clamp to the passenger.
     private void DeployClamp(Vector origin)
     {
+        boardingClamp = null;
         if (NextEffectSlot() is not int slot)
             return;
-        var clamp = Engine.Entities.Create<IntroBoardingClamp>().Target;
+        boardingClamp = Engine.Entities.Create<IntroBoardingClamp>();
+        var clamp = boardingClamp.Target;
         clamp.NativeSlot = slot;
         clamp.Passenger = passenger;
         clamp.Origin = origin;
@@ -368,10 +377,15 @@ internal sealed partial class IntroArmorFlash : IntroArmorEffect
 // Both passenger transfers use $83:FA36, independent of the faster car delivery clamp.
 // Extend for 84 half-steps, open, wait for the armor or timeout, then
 // close and retract. The carrier signals boarding separately.
-internal sealed class IntroBoardingClamp : IntroArmorEffect, IX1MovingPoolEffect
+internal sealed class IntroBoardingClamp : IntroArmorEffect, IX1MovingPoolEffect, IMovieActorState
 {
     internal EntityReference<RoadAttackerPassenger> Passenger;
-    private int elapsed, closing;
+    internal IntroBoardingClampControl Control { get; private set; }
+
+    object IMovieActorState.DescribeMovieActor() => Control == null ? null : new
+    {
+        Control.Phase, Control.Timer, Control.Image, Control.Remaining, Control.Cursor, Control.Flags
+    };
 
     protected override void OnCreate()
     {
@@ -387,6 +401,7 @@ internal sealed class IntroBoardingClamp : IntroArmorEffect, IX1MovingPoolEffect
     {
         base.OnSpawn();
         // $83:FA4A explicitly clears the Y fraction but leaves X alone.
+        Control = new();
         Origin = (Origin.X, Origin.Y.Floor());
         Velocity = (0, FixedSingle.FromSubpixels(128));
     }
@@ -394,37 +409,24 @@ internal sealed class IntroBoardingClamp : IntroArmorEffect, IX1MovingPoolEffect
     protected override void OnThink()
     {
         base.OnThink();
-        if (Passenger?.Target is not { Alive: true, MarkedToRemove: false } && closing == 0)
+        if (Passenger?.Target is not { Alive: true, MarkedToRemove: false } && Control.Phase < 6)
         {
             Kill();
             return;
         }
-        elapsed++;
-        int image = 0;
-        if (elapsed <= 84)
-            Origin += Velocity;
-        else if (elapsed < 111)
-        {
-            int opening = elapsed - 84;
-            image = opening < 20 ? opening / 4 : opening is 22 or 23 ? 4 : 5;
-        }
-        else if (closing == 0 && elapsed < 171 && Passenger.Target.Combat is not { Phase: 0x20, Step: >= 2 })
-            image = 5;
-        else if (++closing <= 17)
-            image = System.Math.Max(0, 3 - (closing - 1) / 4);
-        else
-        {
+
+        int displacement = Control.Advance();
+        if (Control.Phase == 8)
             Velocity = (0, -1);
-            if (closing > 18)
-                Origin += Velocity;
-            if (closing == 60)
-            {
-                Kill();
-                return;
-            }
+        if (displacement != 0)
+            Origin += (0, FixedSingle.FromSubpixels(displacement));
+        if (Control.Finished)
+        {
+            Kill();
+            return;
         }
-        SetCurrentAnimationByName("Original", image);
+        SetCurrentAnimationByName("Original", Control.Image);
         Animating = false;
-        Visible = true;
+        Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
     }
 }

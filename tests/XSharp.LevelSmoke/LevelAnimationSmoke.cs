@@ -2167,6 +2167,11 @@ internal static class LevelAnimationSmoke
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
     }
 
+    private static int CatfishDustFrame(byte image) => (image & 127) switch
+    {
+        3 => 0, 4 => 4, 5 => 9, 6 => 14, 7 => 17, 31 => 20, _ => -1
+    };
+
     internal static void CheckCatfishDashDust(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         // Other users of this shared pool are only partially mapped. Match
@@ -2188,12 +2193,75 @@ internal static class LevelAnimationSmoke
                 e.Velocity == new Vector(0, FixedSingle.FromSubpixels(-speed)))
                 ?? throw new InvalidDataException($"Missing dash dust at {sample}, launch {x},{y}, speed {speed}.");
             particles.Remove(particle);
-            int frame = (data[23] & 127) switch { 3 => 0, 4 => 4, 5 => 9, 6 => 14, 7 => 17, 31 => 20, _ => -1 };
+            int frame = CatfishDustFrame(data[23]);
             Require(particle.Visible == ((data[14] & 0x80) != 0) && particle.CurrentAnimation?.CurrentFrame == frame &&
                 particle.Direction == ((data[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT),
                 $"Dash dust at {sample} has visible={particle.Visible}, pose {particle.CurrentAnimation?.CurrentFrame}, direction {particle.Direction}.");
         }
         Require(particles.Count == 0, $"Unexpected active dash dust at {sample}.");
+    }
+
+    internal static void CheckCatfishWallKickFlash(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        // Emission overwrites integer words only. Earlier users of the same
+        // slot may still differ between the managed and captured effect pools.
+        var flashes = engine.Entities.OfType<X3WallKickFlash>()
+            .Where(e => e.Alive && !e.MarkedToRemove).ToList();
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var data = ram.Slice(slot, 32);
+            if (data[0] == 0 || data[10] != 0x10 || data[11] != 0 || data[22] != 0x17) continue;
+            int cursor = BinaryPrimitives.ReadUInt16LittleEndian(data[20..]);
+            if (cursor is not (0xAA1B or 0xAA1E)) continue;
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(data[5..]);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(data[8..]);
+            var flash = flashes.SingleOrDefault(e => e.Origin.X.Floor() == x && e.Origin.Y.Floor() == y)
+                ?? throw new InvalidDataException($"Missing wall kick flash at {sample}, slot {slot:X4}, origin {x},{y}.");
+            flashes.Remove(flash);
+            Require(flash.Visible == ((data[14] & 128) != 0) && flash.Cursor == cursor &&
+                flash.Remaining == data[19] && flash.CurrentAnimation?.CurrentFrame == (data[23] & 127) &&
+                flash.Direction == ((data[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT),
+                $"Wall kick flash at {sample} has visible={flash.Visible}, cursor={flash.Cursor:X4}/{flash.Remaining}, " +
+                $"image={flash.CurrentAnimation?.CurrentFrame}, direction={flash.Direction}.");
+        }
+        Require(flashes.Count == 0, $"Unexpected active wall kick flash at {sample}.");
+    }
+
+    internal static void CheckCatfishMovementDust(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        // Group $17 uses the same images for stationary player dust and
+        // rising projectile exhaust. The latter moves on the birth visit.
+        var particles = engine.Entities.OfType<SpriteEffect>()
+            .Where(e => e.Alive && !e.MarkedToRemove && (e is X3WallSlideDust or XSharp.Enemies.X3.X3MovementTrail))
+            .ToList();
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var data = ram.Slice(slot, 32);
+            if (data[0] == 0 || data[10] != 0x10 || data[22] != 0x17) continue;
+            int cursor = BinaryPrimitives.ReadUInt16LittleEndian(data[20..]);
+            if (cursor is < 0xA98E or > 0xA9A0) continue;
+            int age = (cursor switch
+            {
+                0xA98E => 6, 0xA991 => 11, 0xA994 => 16, 0xA997 => 19,
+                0xA99A => 22, 0xA99D => 24, 0xA9A0 => 26, _ => -1
+            }) - data[19];
+            bool rising = data[2] == 0x10;
+            int speed = rising ? BinaryPrimitives.ReadInt16LittleEndian(data[28..]) : 0;
+            Require(age is >= 0 and <= 24 && (rising ? speed == 80 : data[2] == 0),
+                $"Movement dust at {sample} in {slot:X4} has age {age} and speed {speed}.");
+            var rise = FixedSingle.FromSubpixels(speed * age);
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(data[5..]);
+            int y = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(data[8..]), data[7]) + rise).Floor();
+            var dust = particles.SingleOrDefault(e => e.Origin.X.Floor() == x && (e.Origin.Y + rise).Floor() == y &&
+                e.Velocity == new Vector(0, FixedSingle.FromSubpixels(-speed)))
+                ?? throw new InvalidDataException($"Missing movement dust at {sample}, launch {x},{y}, speed {speed}, age {age}.");
+            particles.Remove(dust);
+            int frame = CatfishDustFrame(data[23]);
+            Require(dust.Visible == ((data[14] & 128) != 0) && dust.CurrentAnimation?.CurrentFrame == frame &&
+                (rising || dust.Direction == ((data[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT)),
+                $"Movement dust at {sample} in {slot:X4} has visible={dust.Visible}, image={dust.CurrentAnimation?.CurrentFrame}.");
+        }
+        Require(particles.Count == 0, $"Unexpected active movement dust at {sample}.");
     }
 
     internal static void CheckCatfishLifts(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
@@ -2280,7 +2348,39 @@ internal static class LevelAnimationSmoke
         Require(lights.Count == 0, $"Unexpected Trapper light at {sample}.");
     }
 
-    private static void CheckCatfishProjectiles(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    internal static void CheckCatfishNeonEnemies(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        // An unwanted Head Gunner shot also changes the fractions inherited
+        // by the next left spark. Check the empty interval and both releases.
+        CheckCatfishProjectiles(engine, ram, sample, checkSparkClock: true);
+
+        var bodies = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>()
+            .Where(c => (c.Alive || c.Spawning) && !c.MarkedToRemove).ToList();
+        var pool = engine.Entities.OfType<SnesObjectPoolController>().SingleOrDefault(p => p.StartAddress == 0x0D18)?.Pool;
+        for (int slot = 0x0D18; slot < 0x10D8; slot += 64)
+        {
+            var data = ram[slot..];
+            if (data[0] == 0 || data[10] != 0x11) continue;
+            var body = bodies.SingleOrDefault(c => pool != null && pool.TryGetOwnedSlot(c.Index, out var owned) && owned.Address == slot)
+                ?? throw new InvalidDataException($"Missing Crablaster at {sample} in slot {slot:X4}.");
+            bodies.Remove(body);
+            var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(data[5..]), data[4]),
+                FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(data[8..]), data[7]));
+            Require(body.Origin == origin && body.Spawning == (data[1] == 0) && body.CeilingMounted == ((data[11] & 128) != 0),
+                $"Crablaster at {sample} in slot {slot:X4} has origin {body.Origin} and pending={body.Spawning}.");
+            if (body.Spawning) continue;
+            var target = (IX3WeaponTarget)body;
+            Require(body.Health == (data[39] & 127) && body.AttackTicks == data[0x37] &&
+                target.Submitted == ((data[14] & 128) != 0) &&
+                (data[1] == 4 ? !target.ActiveForTargeting : body.ActionCode == data[2]) &&
+                body.AnimationTicks == data[19] && body.CurrentAnimation?.CurrentFrame == (data[23] & 127),
+                $"Crablaster at {sample} has HP={body.Health}, action={body.ActionCode}, timer={body.AttackTicks}, " +
+                $"pose={body.CurrentAnimation?.CurrentFrame}/{body.AnimationTicks}, submitted={target.Submitted}.");
+        }
+        Require(bodies.Count == 0, $"Unexpected Crablaster at {sample}.");
+    }
+
+    private static void CheckCatfishProjectiles(BaseEngine engine, ReadOnlySpan<byte> ram, int sample, bool checkSparkClock = false)
     {
         var rounds = engine.Entities.OfType<Sprite>()
             .Where(e => e is XSharp.Enemies.X3.CrablasterShot or XSharp.Enemies.X3.HeadGunnerShot)
@@ -2304,6 +2404,9 @@ internal static class LevelAnimationSmoke
                 FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(data[28..])));
             Require(shot.Velocity == velocity && shot.CurrentAnimation?.CurrentFrame == (data[23] & 127),
                 $"Projectile at {sample} in slot {slot:X4} has velocity {shot.Velocity} and image {shot.CurrentAnimation?.CurrentFrame}.");
+            if (checkSparkClock && shot is XSharp.Enemies.X3.CrablasterShot spark)
+                Require(spark.AnimationTicks == data[19] && spark.Visible == ((data[14] & 128) != 0),
+                    $"Spark at {sample} in slot {slot:X4} has timer={spark.AnimationTicks}, visible={spark.Visible}.");
             if (data[1] == 4)
                 Require(!shot.Visible && !shot.CheckTouchingEntities, $"Projectile still active at {sample} in slot {slot:X4}.");
         }
@@ -2448,6 +2551,8 @@ internal static class LevelAnimationSmoke
             if (compareControllers)
             {
                 CheckCatfishDashDust(engine, ram, i);
+                CheckCatfishWallKickFlash(engine, ram, i);
+                CheckCatfishMovementDust(engine, ram, i);
                 CheckCatfishLifts(engine, ram, i);
                 CheckCatfishSensors(engine, ram, i);
                 CheckCatfishRecovery(engine, ram, i);

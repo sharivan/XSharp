@@ -53,10 +53,10 @@ The check reopens all four BK2s, native state streams and managed traces. It com
 
 | Baseline | Frame fields equal / measured | Slots with matching selector / occupied | Pool and selector pairs with field coverage | Actor fields equal / measured |
 | --- | ---: | ---: | ---: | ---: |
-| Jamminger | 12,950 / 12,950 | 941 / 941 | 8 | 7,880 / 7,880 |
-| Iceless | 15,936 / 16,121 | 1,404 / 1,404 | 10 | 7,233 / 7,233 |
-| Collision | 43,768 / 43,768 | 3,546 / 3,546 | 5 | 16,345 / 16,345 |
-| Second Bee | 26,057 / 26,057 | 3,955 / 3,958 | 15 | 23,305 / 23,305 |
+| Jamminger | 13,024 / 13,024 | 941 / 941 | 8 | 10,446 / 10,446 |
+| Iceless | 16,173 / 16,173 | 1,404 / 1,404 | 10 | 8,089 / 8,089 |
+| Collision | 43,768 / 43,768 | 3,546 / 3,546 | 5 | 18,645 / 18,645 |
+| Second Bee | 26,374 / 26,374 | 3,958 / 3,958 | 16 | 28,401 / 28,401 |
 
 All 2,623 states had matching player position, controller velocity, health, projected image and timer, controller family, facing, buster firing state, foreground scroll, requested and effective camera bounds, RNG, stage and checkpoint. The collision check includes effective bounds at frame zero. Iceless includes facing at frame 189 and wall side on frames 124–129. The second Bee recording includes the action timer on frames 527–529 and 609–614. Frame totals include the combined motion, camera, health and RNG metric. Diagnostic projections can overlap and do not establish rendered pixel equality.
 
@@ -66,19 +66,20 @@ Frame field indices are movie frames. Each actor pool and hexadecimal selector h
 
 ## Second Bee actor coverage
 
-The Second Bee totals include 755 occupied slots and 6,921 matching fields for the following four selectors. Each occurrence must retain the recorded managed `owner` type, unique active address and independent [X1 selector mapping](../../tools/parity/movie_scene_actors_x1.py). An owner of the right type with an unknown selector fails.
+The Second Bee totals include 758 occupied slots and 6,993 matching fields for the following five selectors. Each occurrence must retain the recorded managed `owner` type, unique active address and independent [X1 selector mapping](../../tools/parity/movie_scene_actors_x1.py). An owner of the right type with an unknown selector fails.
 
 | Pool and selector | Managed type | Occupied slots | Matching fields | Coverage |
 | --- | --- | ---: | ---: | --- |
 | `child/0D` | `BeeBladerShot` | 542 | 4,283 | Seven fields on every observation plus 489 images |
-| `item/08` | `BeeBladerDeck` | 57 | 454 | Six fields on every observation plus gravity and image on occurrences 1–56 |
+| `item/08` | `BeeBladerDeck` | 57 | 511 | Seven fields on every observation plus gravity and image on occurrences 1–56 |
+| `event/1B` | `X1ForegroundEdit` | 3 | 15 | Lifecycle, phase, position, mode and patch |
 | `effect/22` | `HighwayCollapseEffect` | 110 | 1,540 | Fourteen fields per observation including palette |
 | `effect/25` | `HighwayImpactDebris` | 46 | 644 | Fourteen fields per observation including animation frame |
 
 The shot and deck comparisons include position, stored velocity, health, phase, lifecycle and visibility. The source mapping excludes images during reservation. Both effect selectors include animation cursor, flags, image and timer.
 
-## Remaining gaps
+## Scope and remaining gaps
 
-Only Second Bee uses `nativeOnly`. The three occupations of `event/1B` at WRAM `$1D38` on frames 659, 660 and 685 protect the native inventory only. A newly resolved link may pass. A conflicting selector, ambiguous owner, missing required owner or link to an empty slot fails. Per-selector outcomes show which links have gained coverage.
+All 9,849 occupied observations require a unique managed owner at the native address with a matching dispatcher selector. This includes the foreground edits at WRAM `$1D38` on frames 659, 660 and 685 of Second Bee. The [independent census](x1-native-census.md) also records changes to inactive storage. The progress check covers 99,339 frame fields and 65,581 actor fields. It includes the shot animation cursor and flags, Jamminger facing during active updates, and both the saved scroll and raw player controller on every Iceless frame.
 
-The 185 measured frame differences are all in Iceless. The previous scroll differs on frames 230–317 and the raw controller family differs on 97 frames. Hidden, logical and pending counts describe managed ownership. Unlinked entities, inactive slot bytes, unprojected actor state, remaining globals and completeness of the initial import remain outside this guarantee. Review additional coverage against independent native captures.
+The four recordings remain outside the verified collection. Address and selector alone cannot establish uninterrupted identity between samples. Exact ownership of other logical controllers, inactive state, unmapped actor fields, global state and complete savestate import still require independent review.

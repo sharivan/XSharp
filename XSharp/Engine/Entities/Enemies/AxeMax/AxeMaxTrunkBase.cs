@@ -10,7 +10,7 @@ using XSharp.Util;
 
 namespace XSharp.Engine.Entities.Enemies.AxeMax;
 
-public class AxeMaxTrunkBase : Sprite
+public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
 {
     #region StaticFields
     public static readonly Box HITBOX = ((0, 0), (-13, -11), (13, 6));
@@ -137,6 +137,7 @@ public class AxeMaxTrunkBase : Sprite
     {
         base.OnSpawn();
 
+        playerContact = Direction.NONE;
         KillOnOffscreen = false;
         CheckCollisionWithWorld = false;
         CollisionData = CollisionData.SOLID;
@@ -176,9 +177,43 @@ public class AxeMaxTrunkBase : Sprite
         trunk.Spawn();
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Direction playerContact;
+
+    private static bool OwnsContact(Player player) =>
+        Engine.UpdatePlayerPhysicsBeforeActors && Engine.CurrentGame == OriginalGame.X1 &&
+        player.Physics is StrictMegaManXPhysicsProfile;
+
+    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
+        OwnsContact(player) ? new(playerContact) : default;
+
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        // Let the projectile dispatcher resolve the integrated player
+        // position. The wide artwork must not stop the earlier player sweep.
+        if (OwnsContact(player))
+            solids.Add(this);
+    }
+
+    private void ResolvePlayerContact()
+    {
+        playerContact = Direction.NONE;
+        if (Engine.Player is not { Alive: true, NoClip: false, CheckCollisionWithSolidSprites: true,
+            PlayerSpawning: false, Dying: false, IsCaptured: false, MountedVehicle: null } player ||
+            !OwnsContact(player))
+            return;
+
+        var movement = AxeMaxTrunk.ResolveBody(Origin, player.Origin, player.Hitbox, out playerContact);
+        if (movement != Vector.NULL_VECTOR)
+            player.Origin += movement;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
+
+        if (!Engine.Paused)
+            ResolvePlayerContact();
 
         // A hit removes the log synchronously. Count the new gap in this
         // update's regeneration clock and visit the next log at the same index.

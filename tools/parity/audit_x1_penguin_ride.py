@@ -95,6 +95,34 @@ def verify_ride_dispatches(memory, actors, native_clear, samples):
     require(waits == [145, 151, 156, 177, 188], 'Unexpected ride dispatch windows')
 
 
+def landing_shake_y(memory, frame):
+    # Rev 1 $84:A341 initializes length, vertical amplitude and phase.
+    start = frame * 8192
+    return memory[start + 0x1E83] if memory[start + 0x1E7A] and not memory[start + 0x1E85] else 0
+
+
+def ride_camera_differences(memory, rows, frame_origin, *, render=True):
+    """Return the first differing Ride sample for each camera, starting at zero."""
+    first = dict(tracking_camera_x=None, tracking_camera_y=None)
+    if render:
+        first.update(render_camera_x=None, render_camera_y=None)
+    for i, row in enumerate(rows):
+        # The captured foreground already contains the landing pulse. The
+        # tracking reference removes only the native pulse, independent of
+        # the host's RideArmor or its reported camera offsets.
+        foreground_x = int(row['original_camera_x'])
+        foreground_y = int(row['original_camera_y'])
+        expected = dict(tracking_camera_x=foreground_x,
+                        tracking_camera_y=foreground_y - landing_shake_y(memory, frame_origin + i))
+        if render:
+            expected.update(render_camera_x=foreground_x, render_camera_y=foreground_y)
+        for key, value in expected.items():
+            field = key.replace('tracking_', 'xsharp_')
+            if first[key] is None and int(row[field]) != value:
+                first[key] = i
+    return first
+
+
 def verify(reference, engine, *, scheduled=False, write_lifetimes=True):
     if scheduled:
         verify_approach(reference, engine, scheduled=True, write_lifetimes=False)
@@ -111,7 +139,8 @@ def verify(reference, engine, *, scheduled=False, write_lifetimes=True):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     if scheduled:
-        for frame, row in enumerate(rows):
+        require(len(rows) == metadata['frames'] + 1, 'Incomplete joined camera trace')
+        for frame, row in enumerate(rows[:2341]):
             require((row['render_camera_x'], row['render_camera_y']) ==
                     (row['original_camera_x'], row['original_camera_y']),
                     f'Joined frame {frame}: effective camera differs')
@@ -136,9 +165,14 @@ def verify_ride_prefix(reference, engine, rows, *, scheduled=False, write_lifeti
     with (reference / 'frames.csv').open(newline='') as stream:
         trace = list(csv.DictReader(stream))[2341:2946]
     require(len(rows) == len(trace) == 605, 'Incomplete Ride Armor trace')
-    for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
+    for field in ('x', 'y', 'vx', 'vy', 'rng', 'health'):
         first = next((i for i, r in enumerate(rows) if r['original_'+field] != r['xsharp_'+field]), None)
         print(field, first)
+    cameras = ride_camera_differences(memory, rows, 2341, render=scheduled)
+    for field, first in cameras.items():
+        print(field, first)
+    for field, first in cameras.items():
+        require(first is None, f'Ride frame {first}: {field} differs')
     vehicle, = [a for a in actors['xsharp'] if a['kind'] == 'RideArmor']
     native_clear = next(i for i, r in enumerate(trace) if r['vehicle'] == '0')
     require(vehicle['despawn'] == native_clear, f"Vehicle removed at {vehicle['despawn']}, expected {native_clear}")
@@ -177,9 +211,7 @@ def verify_ride_prefix(reference, engine, rows, *, scheduled=False, write_lifeti
                     'Dismount must start the airborne player update immediately')
         require(armor['nativePhase'] == int(trace[i]['vehicle_state']), f'Ride frame {i}: controller state differs')
         require(armor['vehicleFrame'] == (int(trace[i]['vehicle_frame']) & 0x7f), f'Ride frame {i}: animation differs')
-        # Rev 1 $84:A341 initializes length, vertical amplitude and phase.
-        start = (2341 + i) * 8192
-        offset = memory[start + 0x1E83] if memory[start + 0x1E7A] and not memory[start + 0x1E85] else 0
+        offset = landing_shake_y(memory, 2341 + i)
         require(armor['shakeY'] == offset, f'Ride frame {i}: landing shake differs')
         error = int(row['original_camera_y']) - int(row['xsharp_camera_y']) - armor['shakeY']
         require(error == 0, f'Ride frame {i}: displayed camera differs by {error}')

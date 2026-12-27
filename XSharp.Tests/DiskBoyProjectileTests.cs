@@ -30,9 +30,10 @@ public sealed class DiskBoyProjectileTests
                 }
                 if (r[0] != previous)
                     model.Advance((r[26], r[27]));
-                int[] expected = [r[6], r[7], r[4], r[8], r[9], r[12], r[13], r[14] & 127, r[15]];
-                int[] actual = [Raw(model.Origin.X),Raw(model.Origin.Y),model.State,unchecked((ushort)Raw(model.Velocity.X)),
-                unchecked((ushort)-Raw(model.Velocity.Y)),model.Animation.ScriptAddress,model.Animation.Remaining,model.Animation.Frame,model.Animation.Flags];
+                int[] expected = [r[6], r[7], r[4], r[8], r[9], r[10], r[12], r[13], r[14] & 127, r[15]];
+                int[] actual = [Raw(model.Origin.X), Raw(model.Origin.Y), model.State, unchecked((ushort)Raw(model.Velocity.X)),
+                    unchecked((ushort)-Raw(model.Velocity.Y)), model.Gravity, model.Animation.ScriptAddress,
+                    model.Animation.Remaining, model.Animation.Frame, model.Animation.Flags];
                 Assert.True(expected.SequenceEqual(actual), $"Disk frame {r[0]} expected [{string.Join(',', expected)}], actual [{string.Join(',', actual)}]");
                 previous = r[0];
                 compared++;

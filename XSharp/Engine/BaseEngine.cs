@@ -1983,7 +1983,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // hold. Its last submitted pose survives only the pickup tick.
             if (FreezingFrameCounter == 1 && UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
                 foreach (var item in aliveEntities.OfType<Item>())
-                    if (item.X3LaunchedHealth && item.Collected)
+                    if (item.X3LaunchedRecovery && item.Collected)
                         item.Visible = false;
 
             if (FreezingFrames > 0 && FreezingFrameCounter >= FreezingFrames)
@@ -2140,7 +2140,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
         (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
-            or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
+            or CameraLockTrigger { UsesX2EventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
         CanUpdateGameplayEntity(e)).ToArray();
 
     private void RetireX1Splitters(Entity[] participants)
@@ -2188,12 +2188,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && UseOriginalObjectSlots)
         {
-            // $01:FD29 checks the newly published scroll before $00:DC59
+            // $01:FD29 and $02:EB99 test the published scroll before $00:DC59
             // admits the entering band. Its first claim can reuse this slot.
             foreach (var entity in participants)
-                if (entity is ChangeDynamicPropertyTrigger { UsesX2EventSlot: true } line &&
-                    line.TryRetireForCamera() && removedEntities.Remove(line))
-                    RemoveEntity(line);
+                if ((entity is ChangeDynamicPropertyTrigger { UsesX2EventSlot: true } line && line.TryRetireForCamera() ||
+                     entity is CameraLockTrigger { UsesX2EventSlot: true } region && region.TryRetireForCamera()) &&
+                    removedEntities.Remove(entity))
+                    RemoveEntity(entity);
         }
         foreach (var entity in participants)
             if (entity is ICameraUpdateObserver observer)
@@ -2375,6 +2376,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // A new X1 task scan precedes READY and gameplay admission.
         Demo.AdvanceX1TaskClock();
         AdvanceNativePauseMusic();
+        if (Demo.AdvanceX3PauseReturn(Player, keys))
+            return false;
 
         // READY holds the world. The two teleport dispatches advance X1's
         // logic phase even though ordinary controllers have not started yet.
@@ -3658,7 +3661,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (drawWater) RenderWaterColors(waterPalette);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
-        int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness;
+        int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness
+            ?? Demo.PresentedX3PauseReturnBrightness;
         int brightness = NativePauseStageBrightness ?? (openingBrightness.HasValue
             ? System.Math.Min(SceneBrightness, openingBrightness.Value) : GameplayBrightness);
         nativePauseStageBrightnessApplied = brightness < 15 &&
@@ -5403,6 +5407,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             var flash = X1MovementFlash.Emit(player, wallKick: true);
             return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
         }
+        if (player.UsesX3WallKickFlash)
+        {
+            var flash = X3WallKickFlash.Emit(player);
+            return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
+        }
         WallKickEffect effect = Entities.Create<WallKickEffect>(new
         {
             Player = player
@@ -6716,7 +6725,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private T DropHealthRecover<T>(Vector origin, int durationFrames) where T : Item, new() =>
         UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && durationFrames == ITEM_DURATION_FRAMES
-            ? Item.DropX3Health<T>(this, origin)
+            ? Item.DropX3Recovery<T>(this, origin)
             : SpawnUnreservedHealth<T>(origin, durationFrames);
 
     // A source with its own slot allocator must not also consume an X3
@@ -6726,6 +6735,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         T drop = Entities.Create<T>(new { Origin = origin, DurationFrames = durationFrames }).Target;
         drop.Spawn();
         return drop;
+    }
+
+    /// <summary>Ammo from the X3 enemy drop table shares its slot and launch clock with health.</summary>
+    public Item DropX3AmmoRecover(Vector origin, bool large)
+    {
+        // X1 and Strike Chain drops can also appear on an X3 map with
+        // their own slot allocators. Keep their existing entry points separate.
+        if (!UseOriginalObjectSlots || CurrentGame != XSharp.Engine.Content.OriginalGame.X3)
+            return large ? DropBigAmmoRecover(origin, ITEM_DURATION_FRAMES) : DropSmallAmmoRecover(origin, ITEM_DURATION_FRAMES);
+        return large ? Item.DropX3Recovery<BigAmmoRecover>(this, origin) : Item.DropX3Recovery<SmallAmmoRecover>(this, origin);
     }
 
     public SmallAmmoRecover DropSmallAmmoRecover(Vector origin, int durationFrames)

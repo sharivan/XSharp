@@ -261,7 +261,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 if (!door.TryReserve(position)) continue;
             }
-            else if (entity is Items.Item { X2PlacedHealth: true } health && Engine.UseOriginalObjectSlots)
+            else if (entity is Items.Item health && Engine.UseOriginalObjectSlots &&
+                (health.X2PlacedHealth || health.X2PlacedHeart))
             {
                 if (!health.TryReserveX2Health(position)) continue;
             }

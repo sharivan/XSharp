@@ -57,7 +57,12 @@ public partial class Player
     {
         var speed = Velocity;
         var previous = LastVelocity;
+        var before = Origin;
         base.DoPhysics();
+        // X2 $08:9499 still visits the water controller after a scripted
+        // player dispatch, including a stationary gate wait.
+        if (Physics is MegaManX2PhysicsProfile && Engine.CurrentGame == Content.OriginalGame.X2)
+            AdvanceWaterEffects(before);
         if (!Dying && !TakingDamage)
         {
             if (Velocity != speed) Velocity = speed;

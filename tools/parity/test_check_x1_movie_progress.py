@@ -219,10 +219,10 @@ class ProgressTests(unittest.TestCase):
                 'bounds', 'x1Facing', 'x1BusterShooting'}
         # States, selector-confirmed slots, selector groups, frame equal/measured and actor equal/measured.
         expected = {
-            'X1 Intro Stage (Jamminger area).bk2': (350, 941, 8, 12950, 12950, 7880, 7880),
-            'Iceless.bk2': (419, 1404, 10, 15936, 16121, 7233, 7233),
-            'X Physics Collision Regresion in XSharp.bk2': (1150, 3546, 5, 43768, 43768, 16345, 16345),
-            'X1 Intro Stage (ultil second Bee Blade).bk2': (704, 3955, 15, 26057, 26057, 23305, 23305),
+            'X1 Intro Stage (Jamminger area).bk2': (350, 941, 8, 13024, 13024, 10446, 10446),
+            'Iceless.bk2': (419, 1404, 10, 16173, 16173, 8089, 8089),
+            'X Physics Collision Regresion in XSharp.bk2': (1150, 3546, 5, 43768, 43768, 18645, 18645),
+            'X1 Intro Stage (ultil second Bee Blade).bk2': (704, 3958, 16, 26374, 26374, 28401, 28401),
         }
 
         def counts(scope, length):
@@ -256,14 +256,16 @@ class ProgressTests(unittest.TestCase):
                               *counts(case['fields'], case['states']), equal, measured), expected[case['movie']])
             if case['movie'] == 'Iceless.bk2':
                 self.assertEqual(case['fields']['equal']['x1WallSide'], '124-129')
+                self.assertTrue({'rawStateFamily', 'x1PreviousScroll'} <= set(case['fields']['full']))
             if case['movie'] == 'X1 Intro Stage (ultil second Bee Blade).bk2':
                 self.assertEqual(case['fields']['equal']['x1ActionTimer'], '527-529,609-614')
                 self.assertEqual(case['actors']['event/00']['fields']['equal']['position'], '48,87')
-                self.assertEqual(case['nativeOnly'], {'event/1B': 3})
+                self.assertNotIn('nativeOnly', case)
                 # Keep the owner, selector and equality floors together for all 755 new links.
                 reviewed = {
                     'child/0D': (542, 'XSharp.Bosses.X1.BeeBladerShot', 4283),
-                    'item/08': (57, 'XSharp.Bosses.X1.BeeBladerDeck', 454),
+                    'item/08': (57, 'XSharp.Bosses.X1.BeeBladerDeck', 511),
+                    'event/1B': (3, 'XSharp.Engine.Entities.Logical.X1ForegroundEdit', 15),
                     'effect/22': (110, 'XSharp.Enemies.X1.HighwayCollapseEffect', 1540),
                     'effect/25': (46, 'XSharp.Bosses.X1.HighwayImpactDebris', 644),
                 }

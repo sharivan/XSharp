@@ -83,7 +83,11 @@ internal static class Program
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke && !args.Contains("--session-inventory");
-            GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
+            GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level)
+            {
+                InitialCheckpoint = point,
+                ShowX1IntroPassword = movieTrace?.ShowX1IntroPassword == true
+            };
             using Form form = movieTrace == null ? new Form() : new MovieSceneTraceSmoke.TraceWindow();
             form.ClientSize = new System.Drawing.Size(768, 672);
             form.ShowInTaskbar = false;

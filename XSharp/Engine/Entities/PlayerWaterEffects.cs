@@ -105,6 +105,10 @@ public partial class Player : IEntitySnapshotListener
             waterFollower = X1WaterFollower.Start(this);
     }
 
+    // $08:C135 checks +$71 only while submerged. A dry interval
+    // preserves the partial count until the next qualified visit.
+    internal void RestoreX2Breath(byte ticks) => breathTicks = ticks < 60 ? ticks : 0;
+
     internal bool EmitSurfaceBubble(Vector at) => EmitWaterEffect(at, 0x83);
 
     private bool SplashAt(int x, int surfaceY, bool exiting)

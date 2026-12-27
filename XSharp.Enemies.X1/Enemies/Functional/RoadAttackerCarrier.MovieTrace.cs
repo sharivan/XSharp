@@ -6,10 +6,16 @@ namespace XSharp.Enemies.X1;
 
 public sealed partial class RoadAttackerCarrier : IMovieActorState, IMovieActorSource
 {
-    // The window is a small-pool HDMA task, not a sprite. Only the panel
-    // currently driven by this controller can describe those task fields.
+    // The carrier drives both the ally and the HDMA dialogue task.
+    // Read their controls only from the current owning references.
     object IMovieActorSource.DescribeMovieActor(Entity actor)
     {
+        if (actor is XSharp.NPCs.X1.Zero support && ally?.Target == actor && rescue != null)
+            return new
+            {
+                image = support.IntroImage, submitted = support.IntroSubmitted,
+                action = rescue.AllyPhase, step = rescue.AllyStep, wait = rescue.AllyWait, support.SpeechRemaining
+            };
         if (actor is not Dialogue || conversation?.Target != actor || WindowState is not { } state)
             return null;
         return new { window = state.Phase.ToString(), state.IntroFarewell, state.HalfWidth, state.HalfHeight };

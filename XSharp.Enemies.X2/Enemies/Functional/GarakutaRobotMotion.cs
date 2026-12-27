@@ -64,6 +64,9 @@ internal sealed class GarakutaRobotMotion
         Set(2);
     }
 
+    // $07:A48E enters the release routine without breaking another layer.
+    internal void RetireForCamera() => Mode = 4;
+
     /// <returns>True on the terminal third break. Each earlier break starts another body layer.</returns>
     internal bool BreakLayer()
     {

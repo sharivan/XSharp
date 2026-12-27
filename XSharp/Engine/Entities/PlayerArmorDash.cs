@@ -106,10 +106,13 @@ public partial class Player
         x2ControllerDashPose = dashPose;
         if (!AirDashing)
             horizontalDashRequestPose = dashPose;
+        bool wasShooting = Shooting;
         try
         {
             if (updateWeaponInput)
                 UpdateWeaponInput();
+            if (dashPose == 46 && UsesX3HorizontalAirClock)
+                AdvanceDashStopClock(wasShooting, ArmorAirDashState.RecoveryRemaining == 7, RecoveringAirDash);
         }
         finally
         {

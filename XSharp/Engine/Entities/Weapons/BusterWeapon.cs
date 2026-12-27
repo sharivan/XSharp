@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Players;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -42,13 +43,40 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     protected virtual Box GetContactBox(Enemy enemy) => Hitbox;
 
-    private bool TouchesClosedHitbox(Enemy enemy)
+    private protected bool TryGetX1ReceiverBox(Enemy enemy, out Box region)
     {
         var shot = GetContactBox(enemy);
-        if (UsesClosedX1Contact && enemy is IX1BusterTarget target)
-            return XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, target.BusterHitbox);
+        if (enemy is IX1BusterTarget || enemy.HitboxPartCount <= 1)
+        {
+            region = TargetBox(enemy);
+            return X2BusterControl.Intersects(shot, region);
+        }
+
+        // The active receiver's individual box feeds both the overlap test
+        // and the midpoint calculation. Its union only bounds the search.
         for (int i = 0; i < enemy.HitboxPartCount; i++)
-            if (XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, enemy.GetHitboxPart(i)))
+        {
+            region = enemy.GetHitboxPart(i);
+            if (X2BusterControl.Intersects(shot, region))
+                return true;
+        }
+        region = enemy.Hitbox;
+        return false;
+    }
+
+    private protected Vector X1ContactPoint(Enemy enemy)
+    {
+        TryGetX1ReceiverBox(enemy, out var region);
+        return X2BusterControl.ContactPoint(region, GetContactBox(enemy), Origin);
+    }
+
+    private bool TouchesClosedHitbox(Enemy enemy)
+    {
+        if (UsesClosedX1Contact)
+            return TryGetX1ReceiverBox(enemy, out _);
+        var shot = GetContactBox(enemy);
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+            if (X2BusterControl.Intersects(shot, enemy.GetHitboxPart(i)))
                 return true;
         return false;
     }
@@ -60,6 +88,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     protected Vector X1GunAnchor => Shooter is Player player ? player.X1GunAnchor : Shooter.Origin;
 
     private EntityReference<SnesObjectPoolController> x1ShotPool;
+    internal SnesObjectPoolController X1ShotPool => x1ShotPool?.Target;
 
     protected ushort X1ShotAddress =>
         x1ShotPool?.Target is { Pool.UsesNativeSlots: true } shots && shots.Pool.TryGetOwnedSlot(Index, out var slot)
@@ -105,10 +134,10 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
             return;
         }
         x1ShotPool = shots;
-        // $81:A56C resets the common receiver-scan gate. The integer
-        // contact words survive allocation until an actual hit.
-        if (this is (BusterLemon or BusterSemiCharged) && shots.Pool.UsesNativeSlots && Engine.CurrentGame == OriginalGame.X1)
-            shots.Pool.WriteRetainedByte(Index, 0x30, 0);
+        // $83:8C52 excludes full charge until the first visible muzzle.
+        // $81:A576 clears the gate immediately for lemons and semi-charges.
+        // Neither path resets the integer contact words.
+        SetX1ShotExclusion(this is X1FullCharge ? (byte)2 : (byte)0);
         Origin = slot.ApplyFractions(Origin);
         // X1 $83:8C4E does not write the speed words until full charge
         // launches. The muzzle follows the player independently of them.
@@ -122,14 +151,26 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     // semi-charge can keep flying and replace it on its next contact.
     private protected void RetainX1ShotContact(Enemy target, FixedSingle damage, Vector? contact = null)
     {
-        if (damage <= 0 || target.Broke || target.Invincible || Engine.CurrentGame != OriginalGame.X1 ||
-            x1ShotPool?.Target is not { Pool.UsesNativeSlots: true } shots || !shots.Pool.TryGetOwnedSlot(Index, out _))
+        if (damage > 0 && !target.Broke && !target.Invincible)
+            RetainX1ShotPoint(contact ?? X1ContactPoint(target), target.Health > damage);
+    }
+
+    private protected void RetainX1ShotPoint(Vector point, bool exclude)
+    {
+        if (Engine.CurrentGame != OriginalGame.X1 || X1ShotPool is not { Pool.UsesNativeSlots: true } shots ||
+            !shots.Pool.TryGetOwnedSlot(Index, out _))
             return;
-        var point = contact ?? XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(target), GetContactBox(target), Origin);
         shots.Pool.WriteRetainedWord(Index, 0x33, unchecked((ushort)point.X.Floor()));
         shots.Pool.WriteRetainedWord(Index, 0x35, unchecked((ushort)point.Y.Floor()));
-        if (target.Health > damage)
+        if (exclude)
             AdvanceX1ShotExclusion();
+    }
+
+    private protected void SetX1ShotExclusion(byte value)
+    {
+        if (Engine.CurrentGame == OriginalGame.X1 && X1ShotPool is { Pool.UsesNativeSlots: true } shots &&
+            shots.Pool.TryGetOwnedSlot(Index, out _))
+            shots.Pool.WriteRetainedByte(Index, 0x30, value);
     }
 
     // The response dispatcher increments +$30 independently of the

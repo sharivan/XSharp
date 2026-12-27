@@ -28,6 +28,13 @@ public partial class Player
 
     private bool SelectDashLemon()
     {
+        // X2 $08:B86F..B879 also tests +$63. Both X2 buster adapters
+        // retain the dash pellet through contact until $01:88C5 retires it.
+        if (Engine.PlayerBuster is Players.MegaManX2BusterProfile)
+            return baseHSpeed == Physics.DashSpeed && !Engine.Entities.OfType<Weapon>().Any(shot =>
+                shot is INativeWeaponAttack { WeaponGame: Content.OriginalGame.X2, NativeWeaponIndex: 6 } &&
+                shot.Shooter == this && shot.Alive && !shot.MarkedToRemove);
+
         if (!UsesStrictX1BusterControl)
             return baseHSpeed == Physics.DashSpeed;
 

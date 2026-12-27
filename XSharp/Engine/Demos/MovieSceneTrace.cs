@@ -109,6 +109,26 @@ public sealed class MovieSceneTrace
         }
     }
 
+    // $80:9BCC..9BF0 enters the display controller on the normal Intro
+    // route. $80:F090 is implemented for the starting inventory only.
+    public static bool SupportsX1IntroPassword(BizHawkStart start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        if (start.Game != OriginalGame.X1 || start.Stage != 0 || start.HealthCapacity != 16)
+            return false;
+        var ram = start.LowRam.Span;
+        if (ram[0x1F7B] != 0 || ram[0x1FA0] != 0x16 || (ram[0x1F7E] & 0x80) != 0 ||
+            ram[0x1F99] != 0 || ram[0x1F9C] != 0)
+            return false;
+        for (int i = 0; i < 4; i++)
+            if ((ram[0x1F83 + i] & 0x80) != 0)
+                return false;
+        for (int i = 0; i < 8; i++)
+            if ((ram[0x1F88 + 2 * i] & 0x40) != 0)
+                return false;
+        return true;
+    }
+
     internal static void WaitForStand(BaseEngine engine, int startupLimit)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(startupLimit);
@@ -226,7 +246,8 @@ public sealed class MovieSceneTrace
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
             x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
-            armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
+            armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
+            x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
                 heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
@@ -285,18 +306,20 @@ public sealed class MovieSceneTrace
 
     internal static Box? X1CameraRequest(IEnumerable<Entity> entities, Box published, Camera camera)
     {
-        XSharp.Math.Fixed.FixedSingle? left = null;
+        Box? requested = null;
         foreach (var entity in entities)
         {
             if (!entity.Alive || entity.MarkedToRemove ||
-                entity is not IHorizontalCameraPin { RequestedCameraLeft: { } target })
+                entity is not IHorizontalCameraPin { RequestedCameraLeft: { } target } pin)
                 continue;
-            if (left.HasValue && left.Value != target)
+            // Region controllers still own both vertical edges. An opening
+            // request can be wider than the viewport before a later pin.
+            var right = pin.RequestedCameraRight ?? target + camera.Width;
+            if (requested is { } prior && (prior.Left != target || prior.Right != right))
                 throw new InvalidDataException("Multiple active controllers claim different horizontal camera pins.");
-            left = target;
+            requested = new Box(target, published.Top, right - target, published.Height);
         }
-        // The region controllers still own both vertical edges.
-        return left is { } x ? new Box(x, published.Top, camera.Width, published.Height) : null;
+        return requested;
     }
 
     private object CameraState(Camera camera)
@@ -377,7 +400,8 @@ public sealed class MovieSceneTrace
                 },
                 level = new
                 {
-                    game = engine.CurrentGame.ToString(), stage = engine.CurrentStage, checkpoint = engine.CurrentCheckpoint?.Point,
+                    game = engine.CurrentGame.ToString(), stage = engine.CurrentStage,
+                    checkpoint = engine.CurrentCheckpoint?.Point ?? engine.IntroPasswordScreen?.StageCheckpoint,
                     player = engine.PlayerProfile.Name, physics = engine.PlayerPhysics.Name, buster = engine.PlayerBuster.Name,
                     originalSlots = engine.UseOriginalObjectSlots, x1TransferTiming = engine.UseX1TransferTiming
                 },

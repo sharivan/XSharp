@@ -49,7 +49,9 @@ public partial class Player
     private void CaptureX2GroundRequest(PlayerState next)
     {
         x2GroundRequest = null;
-        if (Physics is not MegaManX2PhysicsProfile)
+        // An admitted dash already replaced the idle or pre-walk row at
+        // $08:9C88 before that controller requested the jump.
+        if (Physics is not MegaManX2PhysicsProfile || next == PlayerState.JUMP && PressedUnblockedDash)
             return;
 
         // $08:9781, $978C, $9795, $979D and $97A6 all leave pre-walk

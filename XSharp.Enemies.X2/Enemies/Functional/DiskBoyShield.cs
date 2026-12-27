@@ -47,7 +47,7 @@ internal sealed class DiskBoyShield : Enemy
         base.OnSpawn();
         Health = 1;
         ContactDamage = 2;
-        Motion = new(slot.ApplyFractions(Vector.NULL_VECTOR), Owner.Target.Motion.Facing);
+        Motion = new(slot.ApplyFractions(Origin), Owner.Target.Motion.Facing);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;

@@ -1,11 +1,14 @@
 """Check all covered X2 Moth slope-jump fields offline. This does not verify the whole scene."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import re
 import sys
 
 import compare_movie_scene as scene
+from movie_scene_actors import exact
+import movie_scene_actors_x2 as x2
 from verified_movies import require
 
 
@@ -18,6 +21,7 @@ FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoin
           'controllerFamily', 'rawStateFamily', 'image', 'imageTimer', 'bounds', 'requestedBounds',
           'motionCameraHealthRng', 'logicCounter', 'brightness', 'invincibilityTimer', 'healthCapacity',
           'lives', 'heartTankCount', 'armorMask', 'subTanks', 'weaponMask', 'weaponEnergy')
+ANIMATION_FIELDS = ('image', 'frameFlags', 'timer', 'flags', 'scriptAddress', 'cachedFrame', 'dispatch')
 # Managed PlayerState values through the last action visited by this recording.
 ACTIONS = ('SPAWN', 'SPAWN_END', 'STAND', 'PRE_WALK', 'WALK', 'JUMP', 'GOING_UP', 'FALL',
            'LAND', 'PRE_DASH', 'DASH', 'POST_DASH', 'WALL_SLIDE', 'WALL_JUMP')
@@ -88,14 +92,95 @@ class Timeline:
         self.previous = keys
 
 
+# Required comparisons per occupied slot. Each count includes every native
+# sample of that selector. Other pools and other fields remain diagnostic.
+VISUAL = 'position drawRequested facingRight animationRemaining animationFlags animationFrame animationScript'
+CLOCKS = ('paletteInstruction', 'paletteRemaining')
+ACTORS = {
+    ('pool0AE8', 0): (1707, x2.armor.FOLLOWER, 'activation initialization ordinal drawGate baseSheet attributes '
+                      'sheet scratch18 field19 position image pending submitted'),
+    ('pool0B48', 1): (330, x2.CHARGE_PARTICLE, 'initialized position facingRight particleStage particleImage'),
+    ('pool0B48', 3): (477, x2.LINK, VISUAL + ' initialized segmentIndex charged displayedFrame slotAddress hookOwner'),
+    ('effect', 0x33): (933, x2.PALETTE, 'position paletteProgram palettePhase'),
+    ('effect', 0x31): (325, x2.GAMEPLAY + 'NativeDashDust', VISUAL + ' velocity'),
+    ('effect', 0x10): (12, x2.GAMEPLAY + 'NativeWallKickDust', VISUAL),
+    ('effect', 0x0F): (87, x2.SUPPORT, VISUAL + ' anchorY verticalStep supportRemaining'),
+    ('effect', 0x0B): (30, x2.GAMEPLAY + 'NativeDashSpark', VISUAL),
+}
+SLOTS = {pool: range(start, end, stride) for pool, start, end, stride in x2.POOLS
+         if pool in ('pool0AE8', 'pool0B48', 'effect')}
+
+
+class ActorProgress:
+    def __init__(self):
+        self.seen = set()
+        self.counts = Counter()
+        self.totals = Counter()
+        self.palette_phases = Counter()
+
+    def __call__(self, row):
+        pool = row['pool']
+        if pool not in SLOTS:
+            return
+        frame, address, selector = row['frame'], row['address'], row['nativeSelector']
+        where = f'{pool} frame {frame} slot {address}'
+        require(type(frame) is int and 0 <= frame < STATES and type(address) is int and address in SLOTS[pool]
+                and (frame, address) not in self.seen and type(selector) is int and (pool, selector) in ACTORS,
+                f'Unexpected actor at {where}')
+        _, kind, required = ACTORS[pool, selector]
+        require(matches(row, dict(outcome='matched', managedSelector=selector, type=kind)),
+                f'Incorrect actor match at {where}')
+        fields = row['fields']
+        names = required.split()
+        if kind == x2.PALETTE:
+            phase = fields.get('palettePhase', {}).get('native')
+            require(type(phase) is int and phase in (0, 2, 4), f'Unknown palette phase at {where}')
+            self.palette_phases[phase] += 1
+            if phase == 4:
+                names.extend(CLOCKS)
+            else:
+                # Before initialization +$13..15 belong to the previous slot owner.
+                require(all(k not in fields for k in CLOCKS), f'Inactive palette clock at {where}')
+        for name in names:
+            item = fields.get(name, {})
+            require(item.get('status') == 'equal' and exact(item['native'], item['managed']),
+                    f'Incorrect {name} at {where}')
+            self.totals[pool, name] += 1
+        self.seen.add((frame, address))
+        self.counts[pool, selector] += 1
+
+    def report(self, receipt, result):
+        require(self.counts == {key: spec[0] for key, spec in ACTORS.items()}, 'Incomplete actor samples')
+        require(self.palette_phases == {0: 3, 2: 42, 4: 888}, 'Unexpected palette activity')
+        counts = Counter()
+        for (pool, _), samples in self.counts.items():
+            counts[pool] += samples
+        for source in (receipt, result):
+            actors = source['actorComparison']
+            require(matches(actors, dict(states=STATES, wholeSceneParity=False)), 'Invalid actor receipt')
+            for pool, count in counts.items():
+                require(matches(actors['pools'][pool], dict(matched=count, occupied=count, emptyLinked=0,
+                        ambiguous=0, unlinked=0, selectorMismatch=0, unmappedSelector=0)), f'Incomplete {pool}')
+            for (pool, field), total in self.totals.items():
+                score = actors['pools'][pool]['metrics'].get(field)
+                require(matches(score, dict(equal=total, different=0, unavailable=0)),
+                        f'Changed {pool} {field} scores')
+        return dict(actorSamples=dict(counts), activePaletteClocks=self.palette_phases[4])
+
+
 def compare_receipt(receipt, result):
     require(matches(result, dict(status='compared', sceneSha256=WRAM, traceSha256=receipt['traceSha256'],
                                  wholeSceneParity=False, observedStates=STATES, comparedStates=STATES))
             and result['unmapped'] == receipt['unmapped'], 'Changed trace or native evidence')
-    for key in FIELDS:
-        for source in (result, receipt):
-            score = source['metrics'].get(key)
-            require(matches(score, dict(equal=STATES, different=0, unavailable=0)), f'{key} regressed: {score}')
+    for source in (result, receipt):
+        script = source.get('x2PlayerAnimation')
+        require(matches(script, dict(status='compared', updates=STATES-1, restarts=0, shots=3)),
+                'Missing X2 animation observer, update or launch')
+        for group, owner, fields in (('scene', source, FIELDS), ('animation', script, ANIMATION_FIELDS)):
+            for key in fields:
+                score = owner['metrics'].get(key)
+                require(matches(score, dict(equal=STATES, different=0, unavailable=0)),
+                        f'{group}.{key} regressed: {score}')
 
 
 def check(movies, run, captures):
@@ -103,14 +188,16 @@ def check(movies, run, captures):
     entry = one(scene.document(scene.ROOT / 'docs/parity/movie-coverage.json')['movies'])
     receipt, sources = validate(scene.inspect_movie(movie), entry, scene.document(run / 'report.json'))
     timeline = Timeline()
+    actors = ActorProgress()
     trace = run / (movie.stem + '.jsonl.gz')
     require(not (run / (movie.stem + '.failure.json')).exists(), 'Conflicting failure receipt')
-    result = scene.compare(movie, trace, entry, captures, observer=timeline)
+    result = scene.compare(movie, trace, entry, captures, observer=timeline, actor_observer=actors)
     require(timeline.count == STATES, 'Incomplete timeline')
     compare_receipt(receipt, result)
     return dict(schema='xsharp-x2-moth-progress-v1', wholeSceneParity=False, movie=MOVIE, states=STATES,
                 movieSha256=BK2, sceneSha256=WRAM, traceSha256=result['traceSha256'], sources=sources,
-                equalFields=FIELDS, unmapped=result['unmapped'])
+                equalFields=FIELDS, equalAnimationFields=ANIMATION_FIELDS, unmapped=result['unmapped'],
+                **actors.report(receipt, result))
 
 
 def main():

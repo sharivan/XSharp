@@ -64,6 +64,16 @@ public partial class Player
             CancelGigaCrush();
             return false;
         }
+        // $08:9602 runs $BBD1 before every $08:9E21 visit. The active
+        // weapon locks switching (+$35) independently of the charge gates
+        // (+$6E and +$7D), even while the rest of the world is frozen.
+        if (Engine.SelectedSpecialWeapon is { Id: BaseEngine.GigaCrushWeaponId } selected &&
+            Engine.CarriesX2ArmCharge(selected))
+        {
+            AdvanceSpecialChargeClock(repeat: false, frozen: InputLocked || shootingCharged, canFire: false);
+            UpdateBusterChargeEffects();
+        }
+
         bool entering = GigaCrush.Phase == 0;
         // The input update queued state58 before completing ordinary motion.
         // Its entry consumes that completed position/facing on the next update.

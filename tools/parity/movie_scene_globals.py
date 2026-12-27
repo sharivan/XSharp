@@ -2,6 +2,7 @@
 from math import gcd
 
 from verified_movies import require
+from x1_password_screen import intro_password
 
 
 FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invincibilityTimer',
@@ -20,6 +21,11 @@ _LAYOUT = {
     'x2': (0x9CC, 0xB4, 0x1FB3, 0x1FD0, 0x1FB6, 0x1FBB, 0x9D8, 0x1CF8, 0xC7D1),
     'x3': (0x9CC, 0xB4, 0x1FB4, 0x1FD1, 0x1FB7, 0x1FBC, 0x9D8, 0x1CF8, 0xAAC4),
 }
+
+
+# The shoulder selectors extend past the eight weapon-energy measurements.
+# X2 $08:BECC includes Giga Crush and Item Tracer. X3 $04:AFF0 includes Hyper Charge.
+_LAST_SELECTION = {'x1': 16, 'x2': 20, 'x3': 18}
 
 
 def _integer(value, lo=0, hi=255):
@@ -74,7 +80,7 @@ def validate(other, player, frame):
             and isinstance(inv.get('subTanks'), list) and len(inv['subTanks']) == 4 and
             all(_integer(n, -1, 31) for n in inv['subTanks']), message)
     offset = inv['selectedWeaponOffset']
-    require(offset is None or (_integer(offset, 0, 16) and offset % 2 == 0), message)
+    require(offset is None or (_integer(offset, 0, _LAST_SELECTION[game]) and offset % 2 == 0), message)
     energy = inv['weaponEnergy']
     if game == 'x1' and energy is None:  # Older traces predate the reviewed X1 word layout.
         return
@@ -121,7 +127,7 @@ def _fraction(value, units):
 
 def _x1_camera(data, camera):
     """X1 scroll work area $1E48. The two limit pairs can move independently."""
-    if not camera or data[0x1E49] != 2:
+    if not camera or data[0x1E49] != 2 or intro_password(data):
         return {}
     state = camera.get('state')
     if (not isinstance(state, dict) or state.get('size') != [256 << 16, 224 << 16] or
@@ -300,8 +306,12 @@ def measurements(game, data, row):
     observed['subTanks'] = ([b & mask if b & 128 else -1 for b in data[tanks:tanks+4]], inv['subTanks'])
     owned = sum(1 << i for i in range(8) if data[flags+2*i] & 64)
     observed['weaponMask'] = (owned, inv['weaponMask'])
-    if live and data[slot+0x33] in range(0, 17, 2):
-        observed['selectedWeaponOffset'] = (data[slot+0x33], inv['selectedWeaponOffset'])
+    selected = data[slot+0x33]
+    # For the additional equipment slots, require the same high-byte bit
+    # checked by the native shoulder selectors. flags points to slot one.
+    if (live and selected in range(0, _LAST_SELECTION[game]+1, 2) and
+            (selected <= 16 or data[flags+selected-2] & 64)):
+        observed['selectedWeaponOffset'] = (selected, inv['selectedWeaponOffset'])
     # Compare exact reduced fractions only for the same nonempty set of slots.
     # The high flags are independent of energy. Missing scales are unavailable.
     if inv['weaponEnergy'] is not None and owned and owned == inv['weaponMask']:

@@ -82,6 +82,8 @@ public sealed class HangedReploid : ContentEnemy
         control.Spawn();
         return control;
     }
+    protected override bool AutomaticallyRetireOffscreen => false;
+
     protected override void UpdateController()
     {
         // The first actor update runs initialization. The live dispatcher
@@ -89,6 +91,11 @@ public sealed class HangedReploid : ContentEnemy
         if (FrameCounter == 0)
             return;
         var owner = EnsureControl();
+        if (owner.Defeat == HangedReploidDefeat.CameraRetirement)
+        {
+            RetireForProximity();
+            return;
+        }
         if (owner.Defeat != HangedReploidDefeat.None)
         {
             AdvanceDefeat(owner);
@@ -152,6 +159,15 @@ public sealed class HangedReploid : ContentEnemy
             // generic Break path and produce a second explosion/drop transaction.
             Health = 0;
             Break();
+        }
+        else if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                     Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            // $01:BE35 checks after the current action and animation. $01:BE3B
+            // unlinks the support now but leaves the body for $01:C294.
+            Support?.Kill();
+            owner.Defeat = HangedReploidDefeat.CameraRetirement;
+            Visible = CheckTouchingEntities = false;
         }
     }
     [NotSerializable] private bool checkingStoredShots;
@@ -228,7 +244,6 @@ public sealed class HangedReploid : ContentEnemy
 
     protected override void OnDeath()
     {
-        // $01:BE3B clears the small slot immediately on camera retirement.
         Support?.Kill();
         base.OnDeath();
     }

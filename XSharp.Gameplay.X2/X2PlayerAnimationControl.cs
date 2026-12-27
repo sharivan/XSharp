@@ -64,6 +64,18 @@ public sealed class X2PlayerAnimationControl
         pendingShots = [.. pendingShots, (byte) (poseIndex / 2)];
     }
 
+    internal byte QueueStrikeChainPose()
+    {
+        // $08:C43E injects Shot while the hook is attached. $B781
+        // takes the phase from the outgoing script before motion. A
+        // renewed request sets the pending bit even on a repeated image.
+        int phase = mode is Mode.Walk or Mode.Rising or Mode.Falling or Mode.Landing or
+            Mode.Dash or Mode.Wall or Mode.WallKick ? clock.State.Flags & 15 : 0;
+        byte pose = (byte)(2 * (Base(mode) + phase));
+        QueueShot(pose);
+        return pose;
+    }
+
     public void Step(X2PlayerAnimationInput input)
     {
         bool idleInitialization = input.Before == PlayerState.STAND && mode != Mode.Idle;
@@ -106,10 +118,11 @@ public sealed class X2PlayerAnimationControl
         }
         else if (input.After == PlayerState.JUMP && !input.Moved && input.Before is not (PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL))
         {
-            // $08:BBB8 admits a fresh dash before full walking control can
-            // launch. $08:9C88 selects the dash sequence before $08:BA14
-            // requests the jump, then returns without advancing its first cell.
-            if (input.Before == PlayerState.WALK && input.DashPressed && !input.PreviousFacingBlocked)
+            // $08:BB49 admits a fresh dash from $00/$02/$04/$0A. $9C88
+            // selects that sequence before $9CCC prepares the jump, then
+            // returns without advancing the first cell.
+            if (input.Before is (PlayerState.STAND or PlayerState.PRE_WALK or PlayerState.WALK or PlayerState.LAND) &&
+                input.DashPressed && !input.PreviousFacingBlocked)
             {
                 mode = Mode.Dash;
                 clock.Set((byte) (Base(mode) + bias));
@@ -118,7 +131,16 @@ public sealed class X2PlayerAnimationControl
             advance = false;
         }
         else if (input.WallJumping && input.WallJumpAge < 2)
+        {
+            // The first wall dispatch may already request the kick.
+            // It still binds and advances the slide before takeoff.
+            if (input.Before == PlayerState.WALL_SLIDE && mode != Mode.Wall)
+            {
+                mode = Mode.Wall;
+                clock.Set((byte)(Base(mode) + bias));
+            }
             advance = mode == Mode.Wall;
+        }
         else if (input.After == PlayerState.STAND && input.Before is PlayerState.PRE_WALK or PlayerState.WALK or PlayerState.LAND or PlayerState.POST_DASH or PlayerState.TOP_LADDER_CLIMB)
             advance = false;
         else if (mode == Mode.WallKick && (!input.WallJumping || input.WallJumpAge >= 14))

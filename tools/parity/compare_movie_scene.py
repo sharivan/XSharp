@@ -12,6 +12,8 @@ import zlib
 
 from movie_identity import inspect_movie
 import movie_scene_globals
+from movie_scene_x1_password import PasswordComparison
+from x1_password_screen import intro_password
 from verified_movies import ROOT, require, unique_fields
 
 
@@ -168,7 +170,11 @@ def managed_pose(actor, game):
     clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
     if x.get('armorImage') is not None:
         arm = x.get('arm', {})
-        return x['armorImage'], arm.get('remaining') if arm.get('active') else None
+        if arm.get('active'):
+            return x['armorImage'], arm.get('remaining')
+        ticks = x.get('x3ArmorTicks') if game == 'x3' else None
+        require(ticks is None or type(ticks) is int and 0 < ticks <= 255, 'Invalid X3 armor clock')
+        return x['armorImage'], ticks
     if x.get('dashImage') is not None:
         return x['dashImage'], x.get('x3DashTicks') if game == 'x3' else clocks.get('dashTicks')
     if game == 'x1':
@@ -303,7 +309,9 @@ def measurements(game, data, row):
     slot, view = (0xBA8, 0x1E4D) if first else (0x9D8, 0x1E5D)
     camera, player, other = row['camera'], row['player'], row['other']
     observed = {}
-    if camera:
+    # $80:EFBE now uses the camera direct page for a menu controller.
+    # Compare the actual viewport and both HUD banks in PasswordComparison.
+    if camera and not (first and intro_password(data)):
         # X1 Rev 1 $80:E184 writes $1E50 and X2 $00:E104 writes $1E5D
         # after clamping. Legacy exports supply only the tracking position.
         scroll = camera.get('foreground', camera['position']) if game in ('x1', 'x2') else camera['position']
@@ -457,6 +465,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         for name in X1_TIMERS:
             metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
     animation = None
+    password = PasswordComparison() if source and identity['game'] == 'x1' else None
     observations = Counter()
     digest = hashlib.sha256()
     engine_digest = hashlib.sha256()
@@ -485,6 +494,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                 require(len(data) == SIZE, f'Native length mismatch at frame {frame}')
                 digest.update(data)
                 score(metrics, frame, measurements(identity['game'], data, row))
+                if password is not None:
+                    password.observe(frame, row, data, score)
             inventory(row['entities'], data, identity['game'], observations)
             if frame == 0 and identity['game'] == 'x2':
                 import movie_x2_animation
@@ -509,6 +520,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                   traceSha256=engine_digest.hexdigest())
     if animation is not None:
         result['x2PlayerAnimation'] = animation.report()
+    if password is not None and password.states:
+        result['x1Password'] = password.report()
     if source:
         result.update(sceneSha256=pin, metrics=metrics, actorComparison=actor_comparison.report())
     else:

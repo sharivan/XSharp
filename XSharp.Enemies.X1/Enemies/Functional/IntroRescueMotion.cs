@@ -57,6 +57,8 @@ internal sealed class IntroRescueMotion
     internal bool HitThisUpdate => impact == 1;
     internal bool StunActive => impact <= 1;
     internal bool Standing => AllyPhase == 6;
+    // +$34 also holds residue outside these three waits.
+    internal int? AllyWait => (AllyPhase, AllyStep) is (10 or 2, 4) or (6, 2 or 4) ? wait : null;
     internal bool MusicRequested { get; private set; }
 
     // $88:A639..A677 runs independently of the carrier, including
@@ -118,7 +120,8 @@ internal sealed class IntroRescueMotion
         Ally = new Vector(left - 48, 431) + fraction;
     }
 
-    internal void Advance(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain, int? cameraRight = null)
+    internal void Advance(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain, int? cameraRight = null,
+        IntroBoardingClampControl clamp = null)
     {
         MusicRequested = Pan = Fired = false;
         if (ShotActive)
@@ -146,7 +149,7 @@ internal sealed class IntroRescueMotion
             impact++;
             if (!Player.Ready)
                 Player.Advance(terrain);
-            Escape(armor, terrain);
+            Escape(armor, terrain, clamp);
         }
 
         // $88:A566..A618. The charge animation emits once, then holds
@@ -237,7 +240,47 @@ internal sealed class IntroRescueMotion
         }
     }
 
-    private void Escape(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain)
+    // $83:D5A9 writes one to the open clamp's counter. $83:D5D4 then
+    // samples its previous image timer for each displacement at $86:CFFD.
+    internal void AdvanceBoarding(IntroArmorCombat armor, IntroBoardingClampControl clamp)
+    {
+        if (armor.Step == 0)
+        {
+            if (clamp == null || clamp.RequestClosure())
+                armor.Step = 2;
+            if (--armor.ImageTime == 0)
+                armor.Pose(armor.Image == 31 ? 52 : 31, 2);
+            return;
+        }
+        if (armor.Step == 2)
+        {
+            armor.Step = 4;
+            armor.Pose(27, 8);
+            lift = 0;
+        }
+
+        // Keep the independent motion path for standalone callers and
+        // maps where no effect could be allocated. Never borrow a slot.
+        if (clamp == null)
+        {
+            if (++lift % 4 != 0)
+                return;
+        }
+        else
+        {
+            if (clamp.Remaining != 1)
+                return;
+            lift += 4;
+        }
+        armor.Position -= (0, lift switch { 4 => 5, 8 or 12 => 4, _ => 0 });
+        if (lift == 16)
+        {
+            armor.Phase = 0x22;
+            armor.Step = lift = 0;
+        }
+    }
+
+    private void Escape(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain, IntroBoardingClampControl clamp)
     {
         // $83:D512..D63A. Recoil runs after the phase and does not
         // overwrite the velocity left by the walk.
@@ -280,27 +323,7 @@ internal sealed class IntroRescueMotion
                     armor.Pose(armor.Image == 31 ? 52 : 31, 2);
                 break;
             case 0x20:
-                if (armor.Step == 0)
-                {
-                    armor.Step = 2;
-                    armor.ImageTime--;
-                }
-                else if (armor.Step == 2)
-                {
-                    armor.Step = 4;
-                    armor.Pose(27, 8);
-                    lift = 1;
-                }
-                else if (++lift % 4 == 0)
-                {
-                    // $86:CFFA, one displacement per clamp animation cycle.
-                    armor.Position -= (0, lift switch { 4 => 5, 8 or 12 => 4, _ => 0 });
-                    if (lift == 16)
-                    {
-                        armor.Phase = 0x22;
-                        armor.Step = lift = 0;
-                    }
-                }
+                AdvanceBoarding(armor, clamp);
                 break;
             case 0x22:
                 armor.Step = 1;

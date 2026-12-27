@@ -114,6 +114,40 @@ The check reads the ordinary firing timer on all 82 active updates and
 the four updates when the timer expires. Stored arm shots use a
 separate animation script.
 
+### Neons enemies and the Heart Tank slot
+
+The opening ends with Head Gunner already active in $0D18. The next
+recording starts with X to the left of this right-facing gun. A new
+spawn would point left and restart the 48-tick timer. The recorded
+body keeps nine ticks through 120 because $07:C717 pauses the timer
+when X is behind it. Submission ends at 102, retirement begins at
+121 and the slot clears at 122. The optional X3 module restores only
+a uniquely matched, undamaged reinforced subtype $00 in its idle
+horizontal cycle. The record gives no absolute age.
+
+The ceiling Crablaster takes $0D18 at 123. No Head Gunner shot should
+reuse the vacant projectile slots. At 172 the two sparks inherit X/Y
+fractions $88/$0E and $39/$C9. Their first move follows initialization
+at 173. The right spark retires at 213 and frees $1358 at 214. The
+left retires at 231 and frees $1318 at 232. The smoke also checks
+the Crablaster action, timer, HP, image and submission through defeat.
+
+Crablaster leaves large ammo in $1518 at 196. The drop retains Y fraction $70 and native VY $FEED
+through initialization. $01:D447 sets upward speed $02F5 at 198.
+The ceiling correction at 202 leaves the velocity intact. $01:D465
+consumes contact bit 3 at 203, clearing velocity without drawing or
+advancing the pulse. The first falling update is 204. X has no
+special weapon selected at 207. Collection leaves eight units at +$27
+and the last pose on screen. The slot clears at 208.
+
+All 48 bytes of this vacant native record match from 208 through 701
+and from Heart Tank 0 through 44. The smoke compares the retained
+coordinates, velocities, credit and terrain contact on these 539
+observations. The next item inherits Y fraction $E8 and native VY
+$FF24 from the ammo pickup. These checks cover the observed handoff.
+They leave the selected-weapon refill clock and other enemy drop
+sources outside this comparison.
+
 ### Catfish Heart Tank
 
 In the heart tank recording the change at 115 follows a pickup, with HP
@@ -1696,6 +1730,42 @@ from walking. The level checks use integer launch coordinates, speed,
 facing, visibility and animation cell. X3DashDustTests isolates retained
 fractions and the allocation budget. Other users of the shared effect
 pool can still change slot selection.
+
+#### Head Gunner exhaust and stationary wall dust
+
+The four horizontal Head Gunner shots release 20 puffs. At 812 the shot
+at X=1693 emits the first one at (1682, 2464). The integer Y and retained
+slot fraction receive the first upward movement of 80 subpixels on that
+visit. The 20 puffs last 24 dispatches each. Held samples 878, 881, 884,
+887, 891 and 895 preserve two, two, three, four, five and six puffs
+respectively. This accounts for all 502 occupied records through 990.
+The post-camera draw bounds include 464 records and exclude 38. Using
+the previous camera would give five different results.
+
+The Heart Tank wall particle at 73 uses the same $A98E script with
+stationary motion and a hidden birth. It occupies 25 records. The
+paired checks reconstruct integer launch coordinates from the signed
+velocity, script cursor and timer and compare visibility and image on
+each visit. The slot fraction is outside this comparison.
+
+#### Wall kick flash
+
+X3 saves the supporting wall probe in +$81 at $04:CA7F. The first
+$10/02 visit calls $04:B5FB through $04:8873. It allocates a small effect
+and copies integer coordinates with X shifted 14 pixels toward the wall.
+The saved bottom, middle and top probes select Y offsets +18, 0 and
+−16 at $06:B3B1. A full pool skips the flash. The $10/0E request starts
+hidden on sheet $17 at $AA1B, displays image zero on the next two
+updates and expires after $AA1E. The managed jump sound keeps its
+existing timing.
+
+There are 11 births in the opening, 14 in the climb, two in Heart Tank
+and seven in Neons. Neons 50 starts at (1080, 2156), displays at 51
+and 52, and releases at 53. The paired checks compare the integer
+position, side, visibility, image, cursor and timer for all 102 records
+and reject extra active flashes. X3WallKickFlashTests covers the retained
+slot fractions, all three probe heights, capacity and an X2 stage. The
+display uses the existing WallKickEffect graphic.
 
 #### Catfish placed health pickups
 

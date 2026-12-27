@@ -85,7 +85,7 @@ public sealed class Tiranos : ContentEnemy
         }
 
         Vector? target = Engine.Player?.PixelOrigin;
-        bool launch = motion.Advance(target, Solid, ActiveShots());
+        bool launch = motion.Advance(target, Material, ActiveShots());
         Sync();
         if (launch)
             Fire(target ?? Origin);
@@ -139,9 +139,9 @@ public sealed class Tiranos : ContentEnemy
             base.DropItems();
     }
 
-    private bool Solid(int x, int y) =>
-        (Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData
-            ?? CollisionData.NONE).IsSolidBlock();
+    private CollisionData Material(int x, int y) =>
+        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData
+            ?? CollisionData.NONE;
 
     private void Sync()
     {

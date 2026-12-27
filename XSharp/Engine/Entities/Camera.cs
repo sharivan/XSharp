@@ -31,6 +31,25 @@ public class Camera : Entity
         currentVerticalPulse = current;
     }
 
+    // A world shake is added after clamping. Preserve that preceding
+    // scroll for $80:DE42/46 without applying the pulse to tracking again.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Vector previousX1ScrollPulse;
+
+    public void CarryX1ScrollPulse(Vector previous) => previousX1ScrollPulse = previous;
+
+    /// <summary>Store both effective edges of a moving pin after the
+    /// camera pass. The new limits affect movement on the next update.</summary>
+    public void PublishX1HorizontalPin(IHorizontalCameraPin owner)
+    {
+        if (!followLeft.HasValue || owner.RequestedCameraLeft == null ||
+            FocusOn is not Player player || !UsesX1HorizontalFollow(player))
+            return;
+        var effective = Engine.CameraConstraintsBox;
+        if (effective.Width == Width)
+            followLeft = followRight = effective.Left.Floor();
+    }
+
     /// <summary>Apply an actor's pre-scroll request, retaining the current
     /// limits until this update has followed and clipped the player.</summary>
     public void RequestX1FollowWindow(Box bounds, int upperFocus)
@@ -486,12 +505,13 @@ public class Camera : Entity
             // $80:DE42/DE46 save the preceding foreground scroll. Impact
             // clocks have already advanced. The ride supplies its prior
             // offset separately for the follow calculation below.
-            PreviousScroll += previousX1Impact + new Vector(0, previousVerticalPulse);
+            PreviousScroll += previousX1Impact + previousX1ScrollPulse + new Vector(0, previousVerticalPulse);
             previousX1Impact = Engine.HeadImpactShakeOffset;
         }
         if (FocusOn != null)
             MoveToFocus();
         previousVerticalPulse = 0;
+        previousX1ScrollPulse = Vector.NULL_VECTOR;
 
         Vector velocity = Velocity;
         moveDistance -= (velocity.X.Abs, velocity.Y.Abs);
@@ -556,6 +576,7 @@ public class Camera : Entity
         x1RegionBottom = null;
         x1FocusOffset = 0;
         currentVerticalPulse = previousVerticalPulse = 0;
+        previousX1ScrollPulse = Vector.NULL_VECTOR;
         previousX1Impact = Engine.HeadImpactShakeOffset;
         if (previousScroll is Vector saved)
             PreviousScroll = saved;

@@ -37,13 +37,14 @@ def verify_sample_slot(memory, sample, frame, address):
                         vy=-int.from_bytes(slot[28:30], 'little', signed=True) / 256)
         if pool == 'enemy':
             expected.update(health=slot[0x27] & 127)
+        if pool == 'shot' or expected['type'] in ('Jamminger', 'Flammingle', 'Tombot', 'Igloo'):
+            expected.update(Visible=bool(slot[14] & 128), direction='RIGHT' if slot[17] & 64 else 'LEFT')
         if expected['type'] == 'Jamminger':
-            expected.update(Visible=bool(slot[14] & 128), jamminger=dict(
+            expected.update(jamminger=dict(
                 phase=slot[1], subphase=slot[2], timer=slot[0x34], image=slot[23] & 127,
                 cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
         elif expected['type'] == 'Tombot':
-            expected.update(Visible=bool(slot[14] & 128), direction='RIGHT' if slot[17] & 64 else 'LEFT',
-                            tombot=dict(phase=slot[1], subphase=slot[2], timer=slot[0x34], interval=slot[0x35],
+            expected.update(tombot=dict(phase=slot[1], subphase=slot[2], timer=slot[0x34], interval=slot[0x35],
                                         angle=slot[0x36], turnPending=bool(slot[0x37]), image=slot[23] & 127,
                                         cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
     for key, value in expected.items():
@@ -57,24 +58,23 @@ def verify_slot_reuse(memory, actors, *, assisted, scheduled=False):
         verify_reused_slot(memory, actors, frame, 0x1228)
     if not (assisted or scheduled):
         return
-    # All six pursuits, including the three occupied records held at post 197.
-    # Check both neighbors of each occupied interval to catch early admission
-    # and late retirement independently of the next camera placement.
-    spans = set()
-    for frame in range(1610, 2342):
-        for address in range(0x0E68, 0x1228, 64):
+    # All six pursuits, the stationary bodies that reuse their records, and
+    # every shot slot (including the gap between contacts). A surviving
+    # charge consumes its saved point on the update after its receiver hit.
+    pursuits = 0
+    for frame in range(1609, 2342):
+        sample = json.loads((actors / f'{frame}.json').read_bytes())
+        for address in range(0x0E68, 0x1428, 64):
             offset = frame * 8192 + address
-            if memory[offset] and memory[offset + 10] == 0x36:
-                spans.add((frame, address))
-    require(len(spans) == 267, 'Unexpected post-capsule Jamminger sample count')
-    for frame, address in sorted({(i + d, addr) for i, addr in spans for d in (-1, 0, 1)}):
-        verify_reused_slot(memory, actors, frame, address)
-    # Stationary placements immediately before and after the two pursuits
-    # sharing $0EE8 expose the retained fractions across both lethal updates.
-    for local in (181, 182, 183, 184, 215, 216, 388, 389, 390):
-        verify_reused_slot(memory, actors, 1609 + local, 0x0EE8)
-    for local in range(379, 386):
-        verify_reused_slot(memory, actors, 1609 + local, 0x1228)
+            if address < 0x1228 and memory[offset]:
+                # The capsule and the handoff to the fixed vehicle have
+                # separate layouts. Their existence is checked by event.
+                kind = memory[offset + 10]
+                if kind in (0x4D, 0x2F):
+                    continue
+                pursuits += kind == 0x36
+            verify_sample_slot(memory, sample, frame, address)
+    require(pursuits == 267, 'Unexpected post-capsule Jamminger sample count')
 
 
 def verify_timing(report, scheduled, repeats):

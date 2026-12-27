@@ -142,7 +142,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(region.Spawning);
         Scroll(1024);
         Assert.True(region.Spawning);
-        FinishSpawn(region);
+        engine.CompleteGameplaySpawns();
         Assert.Equal(new Vector(1280, 608), region.Origin);
         Assert.Equal(new Vector(1280, 600), region.Hitbox.Center);
         Assert.Equal(limited ? 0x1D18 : 0, region.CameraEventSlotAddress);
@@ -153,9 +153,19 @@ public partial class CommonEnemyIntegrationTests
         Scroll(1377);
         region.PreThink();
         region.DoFrame();
-        Assert.True(region.MarkedToRemove);
+        if (limited)
+        {
+            Assert.False(region.MarkedToRemove);
+            engine.NotifyCameraUpdated();
+            Assert.True(region.KilledOnOffscreen);
+            Assert.False(region.MarkedToRemove || region.Alive);
+        }
+        else
+        {
+            Assert.True(region.MarkedToRemove);
+            FinishRemoval(region);
+        }
         Assert.Equal(0, region.CameraEventSlotAddress);
-        FinishRemoval(region);
         Scroll(1312);
         Assert.False(region.Spawning);
         Scroll(1311);

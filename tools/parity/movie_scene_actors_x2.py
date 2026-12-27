@@ -1,7 +1,8 @@
 """X2 USA. Reviewed projections from X2SceneMemory and the three XSharp.MovieParity audits."""
 from movie_scene_actor_fields import palette, position, velocity
 from movie_scene_strike_chain_x2 import (HOOK, LINK, hook_selector, strike_chain,
-                                         related_measurements as related_measurements)
+                                         related_measurements as strike_chain_measurements)
+from movie_scene_event_links_x2 import lock_marker
 import movie_scene_armor_x2 as armor
 
 # All non-player dispatcher ranges. Class-specific status bytes are not generic.
@@ -23,12 +24,14 @@ ACLANDA = ENTITIES + 'Enemies.Aclanda'
 SHOT = ENTITIES + 'Enemies.AclandaProjectile'
 BIG_HEALTH = ENTITIES + 'Items.BigHealthRecover'
 SMALL_HEALTH = ENTITIES + 'Items.SmallHealthRecover'
+HEART_TANK = ENTITIES + 'Items.HeartTank'
 VERTICAL_DOOR = ENTITIES + 'Objects.X2VerticalDoor'
 SINKING_PLATFORM = ENTITIES + 'Objects.X2SinkingPlatform'
 DOOR_PHASES = {0: 'Pending', 2: 'Contact', 4: 'Opening', 6: 'Crossing', 8: 'Closing', 12: 'Inactive'}
 PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 TARGET = ENTITIES + 'Logical.ItemTracerTarget'
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
+CHECKPOINT = ENTITIES + 'Triggers.CheckpointTriggerOnce'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 X2 = 'XSharp.Enemies.X2.'
 DEBRIS = X2 + 'X2EnemyDebris'
@@ -47,24 +50,28 @@ LIGHTNING = X2 + 'X2RightodLightning'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
+SEA_BODY = X2 + 'SeaCanthller'
+SEA_PART = X2 + 'SeaCanthllerPart'
 BUSTER = GAMEPLAY + 'NativeBuster'
 LEMON = ENTITIES + 'Weapons.BusterLemon'
 CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
 CHARGE_PARTICLE = ENTITIES + 'Effects.ChargingEffect'
 SPARK = ENTITIES + 'Effects.X2LemonImpact'
+WATER_BAND = 'XSharp.Engine.X2WaterBand'
+BREATH = ENTITIES + 'Effects.X3WaterSplash'
 BUSTER_SELECTORS = {BUSTER: (0, 1, 3, 6), LEMON: (0, 6), CHARGE: (1, 3)}
 STATIC = {
     'pool0B48': {CHARGE_PARTICLE: 1, LINK: 3},
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16,
               LIGHTNING: 0x2B},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4, WIND: 0x19},
-    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, VERTICAL_DOOR: 7, SINKING_PLATFORM: 0x12},
+    'stage': {BIG_HEALTH: 2, SMALL_HEALTH: 2, HEART_TANK: 0x0B, VERTICAL_DOOR: 7, SINKING_PLATFORM: 0x12},
     'effect': {BEETRON_LINK: 0x10, PALETTE: 0x33, TARGET: 0x3B, WEATHER: 0x19, OBSERVER: 0x21,
                'XSharp.Enemies.X2.X2EnemyExplosion': 2, SUPPORT: 0x0F,
                GAMEPLAY+'NativeWallSlideDust': 0x10, GAMEPLAY+'NativeWallKickDust': 0x10,
                GAMEPLAY+'NativeDashDust': 0x31, GAMEPLAY+'NativeDashSpark': 0x0B,
                GAMEPLAY+'NativeImpactSpark': 9, SPARK: 9},
-    'event': {LOCK: 0, PALETTE: 0x12},
+    'event': {LOCK: 0, CHECKPOINT: 0x0B, PALETTE: 0x12},
 }
 
 
@@ -77,6 +84,10 @@ def dispatch(pool, actor):
     if kind in STATIC.get(pool, {}):
         return STATIC[pool][kind]
     details = actor.get('nativeActor') or {}
+    if pool == 'effect' and kind == WATER_BAND and details.get('dispatch') == 0x20:
+        return 0x20
+    if pool == 'effect' and kind == BREATH and details.get('dispatch') == 0x0C and details.get('selector') == 3:
+        return 0x0C
     if kind in (HOOK, LINK):
         return hook_selector(details) if pool == 'weapon' and kind == HOOK else None
     if details.get('pool') == pool and pool in ('enemy', 'projectile'):
@@ -104,16 +115,37 @@ def animation(slot, control):
                 animationScript=(word(slot, 20), control.get('animationScript')))
 
 
+def related_measurements(pool, actor, address, memory, links):
+    if pool == 'event' and actor['type'] == LOCK and memory[address+1] == 2:
+        marker = lock_marker(memory[0x1FAD], memory[address+11], word(memory, address+12), word(memory, address+4))
+        return dict(marker=(marker, actor['position']))
+    return strike_chain_measurements(pool, actor, address, memory, links)
+
+
 def event(actor, slot, details):
-    # Type 2 marker admission writes integer words only. Camera lock and sunset
-    # controllers subsequently repurpose these bytes. See x2-event-{00,12,15}.md.
+    # Camera locks and sunset controllers repurpose the integer marker words.
+    # The lock's preserved source link is resolved only after ownership checks.
     kind = actor['type']
-    marker = [word(slot, 5) << 16, word(slot, 8) << 16] if not slot[1] or kind == CROSSING else None
+    marker = [word(slot, 5) << 16, word(slot, 8) << 16] if not slot[1] or kind in (CROSSING, CHECKPOINT) else None
     fields = dict(marker=(marker, actor['position']))
+    if kind in (LOCK, CROSSING, CHECKPOINT):
+        phase = 1 if kind == CHECKPOINT else 2
+        fields['phase'] = slot[1], 0 if actor['state']['spawning'] else phase
     if kind == CROSSING:
+        # $01:FD39 samples the first side only on dispatch. An explicitly
+        # unsampled side differs from an observed forward side (also byte 0).
+        native = slot[2] if slot[1] == 2 else None
+        if slot[1] == slot[2] == 0:
+            native = 'Unobserved'
+        managed = details.get('side')
+        if actor['state']['spawning'] and not actor['state']['alive'] and 'side' in details and managed is None:
+            managed = 'Unobserved'
         fields.update(forward=(slot[11] & 15, details.get('forward')),
-                      backward=(slot[11] >> 4, details.get('backward')),
-                      side=(slot[2] if slot[1] == 2 else None, details.get('side')))
+                      backward=(slot[11] >> 4, details.get('backward')), side=(native, managed))
+    elif kind == CHECKPOINT:
+        modes = ('PastX', 'PastY', 'AtOrBeforeX', 'AtOrBeforeY')
+        fields.update(activation=(modes[slot[11] >> 6], details.get('activation')),
+                      target=(slot[11] & 63, details.get('target')))
     elif kind == PALETTE:
         fields.update(sunsetStart=(slot[11], details.get('start')),
                       sunsetTimer=(word(slot, 4) if slot[1] else None, details.get('timer')),
@@ -125,12 +157,23 @@ def linked_controller(actor, slot, details, control):
     """Reviewed x2-actor-disk-boy08, -hanged-reploid and -garakuta-robot records."""
     kind = actor['type']
     fields = dict(position=position(actor, slot))
-    if kind == ROBOT:
+    if kind in (ROBOT, HANGING):
         fields['routine'] = (slot[1], control.get('mode'))
-    # The dispatchers reuse the action bytes for setup and defeat. A child
-    # reservation can also precede the controller's first position write.
+    if kind == DISK:
+        # $05:8E65 copies the facing and +37 at reservation. The disk
+        # keeps its slot XY until the projectile dispatcher runs $05:9004.
+        state = actor['state']
+        routine = {(False, True): 0, (True, False): 2}.get((state['alive'], state['spawning']))
+        # $05:8E72 copies the assembly. DiskBoy08.animations.json maps
+        # the loaded script table at $2F:F2BC to group $7D.
+        table = control.get('animationTable')
+        assembly = 0x7D if type(table) is int and table == 0x2FF2BC else None
+        fields.update(routine=(slot[1], routine), owner=(word(slot, 0x37), control.get('owner')),
+                      assembly=(slot[22], assembly), drawRequested=(bool(slot[14] & 128), actor['visible']))
     if slot[1] != 2:
-        if kind in (SHIELD, DISK, PIECE) and not slot[1]:
+        if kind == DISK:
+            fields['facingRight'] = (bool(slot[17] & 64), details.get('facingRight'))
+        if kind in (SHIELD, PIECE) and not slot[1]:
             fields['position'] = (None, actor['position'])
         return fields
     if kind != PIECE:
@@ -143,7 +186,7 @@ def linked_controller(actor, slot, details, control):
         fields['action'] = (slot[2], control.get('state'))
     if kind not in (PIECE, DISK):
         fields['step'] = (slot[3], control.get('step'))
-    if kind in (SHIELD, DISK, PIECE):
+    if kind in (SHIELD, PIECE):
         fields['owner'] = (word(slot, 0x37), control.get('owner'))
     # $01:BE59 installs the one-way link only after the small-slot
     # request succeeds. Action zero can retain an unrelated old value.
@@ -157,8 +200,19 @@ def linked_controller(actor, slot, details, control):
         if slot[2] == 2:
             fields['timer'] = (slot[0x35], control.get('timer'))
     elif kind == DISK:
-        fields['lifetime'] = (slot[0x3A], control.get('lifetime'))
-        if slot[2] == 4:
+        # $00:D1AA saves integer XY before dispatch, including setup.
+        # $06:D5EB is centered on the disk, half extents 8 and 4.
+        previous = [int.from_bytes(slot[k:k+2], 'little', signed=True) for k in (0x22, 0x24)]
+        box = [-8 << 16, -4 << 16, 16 << 16, 8 << 16] if word(slot, 0x20) == 0xD5EB else None
+        atlas = actor.get('animation') or {}
+        fields.update(reference=(previous, control.get('reference')), lifetime=(slot[0x3A], control.get('lifetime')),
+                      gravity=(slot[0x1E], control.get('gravity')), brake=(slot[0x1F], control.get('brake')),
+                      contactDamage=(slot[0x26] << 16, control.get('contactDamage')),
+                      hitbox=(box, control.get('hitbox')),
+                      displayedFrame=(slot[23] & 127, atlas.get('frame') if atlas.get('sequence') == 'Original' else None))
+        # $05:910B initializes +39 only on entering the vertical phase.
+        # $05:911C decrements it to zero on the transition to aimed flight.
+        if slot[2] in (4, 6):
             fields['wait'] = (slot[0x39], control.get('wait'))
     elif kind == ROBOT:
         fields.update(layer=(slot[0x36], control.get('layer')),
@@ -186,6 +240,29 @@ def measurements(pool, actor, slot):
         return armor.measurements(actor, slot)
     if pool == 'event':
         return event(actor, slot, details)
+    if pool == 'enemy' and kind == SEA_BODY:
+        # $07:D7AD initializes the six-loss budget at +3F. The ordinary
+        # body HP byte is a different field. Gate commands clear +3B.
+        fields = dict(position=position(actor, slot))
+        if slot[1] == 2:
+            fields.update(partBudget=(slot[0x3F] << 16, actor.get('health')),
+                          routeCursor=(word(slot, 0x35), control.get('cursor')),
+                          attack=(slot[0x3B], control.get('attack')),
+                          attackCooldown=(slot[0x3C], control.get('attackCooldown')),
+                          velocity=velocity(actor, slot))
+        return fields
+    if pool == 'enemy' and kind == SEA_PART:
+        # $07:D7DA..D7F0 publishes coordinates, subtype and owner. While
+        # $03:90D0 waits, the HP byte and animation belong to the old record.
+        fields = dict(position=position(actor, slot), subtype=(slot[11], control.get('subtype')),
+                      owner=(word(slot, 0x33), control.get('owner')),
+                      initialized=(slot[1] != 0, control.get('initialized')))
+        if slot[1] == 2:
+            fields['health'] = ((slot[39] & 127) << 16, actor.get('health'))
+            fields.update(animation(slot, control))
+            if slot[11] == 1 and slot[2] == 8:
+                fields['sweepPhase'] = (slot[3], control.get('sweepPhase'))
+        return fields
     if kind == BEETRON and slot[1] == 0 and slot[2] == 4:
         # $07:D170. The body waits with two independently allocated links.
         return dict(position=position(actor, slot), waiting=(True, control.get('waiting')),
@@ -239,8 +316,22 @@ def measurements(pool, actor, slot):
     if kind in (DISK_BOY, SHIELD, DISK, HANGING, ROBOT, PIECE):
         return linked_controller(actor, slot, details, control)
     if kind == PALETTE:
-        return palette(actor, slot)
+        return palette(actor, slot, compare_phase=True)
     fields = dict(position=position(actor, slot))
+    if pool == 'effect' and kind == WATER_BAND:
+        if slot[1] in (2, 4):
+            fields['waterReference'] = (word(slot, 20), details.get('waterReference'))
+        return fields
+    if pool == 'effect' and kind == BREATH:
+        fields['subtype'] = (slot[11], details.get('selector'))
+        if slot[1] == 1 and slot[11] == 3:
+            # $2F:C869 loops through four five-tick poses. Only a phase
+            # inside the loop is recoverable from the script cursor.
+            pose, rem = divmod(word(slot, 20) - 0xC869, 3)
+            valid = slot[22] == 0x1A and not rem and 0 <= pose < 4 and 1 <= slot[19] <= 5
+            phase = pose * 5 + 6 - slot[19] if valid else None
+            fields.update(velocity=velocity(actor, slot), breathPhase=(phase, details.get('breathPhase')))
+        return fields
     if kind == TARGET:
         return fields
     if pool == 'pool0B48' and kind == CHARGE_PARTICLE:
@@ -271,14 +362,18 @@ def measurements(pool, actor, slot):
                       startsBossBattle=(bool(slot[11] & 128), details.get('startsBossBattle')),
                       keepsSlotOffscreen=(slot[11] == 0x87, details.get('keepsSlotOffscreen')))
         return fields
-    if pool == 'stage' and kind in (BIG_HEALTH, SMALL_HEALTH):
-        # $01:D452 and D5A4 mask the placement bit. The slot retains its
-        # position fractions and speed words even during allocation.
-        small = bool(slot[11] & 127)
-        fields.update(velocity=velocity(actor, slot), smallPickup=(small, kind == SMALL_HEALTH))
+    if pool == 'stage' and kind in (BIG_HEALTH, SMALL_HEALTH, HEART_TANK):
+        # $01:E345 and $01:D439 share position fractions and retained
+        # velocity words even before the initialization visit.
+        fields['velocity'] = velocity(actor, slot)
         hidden = actor['state'].get('hiddenNext')
         if slot[1] and type(hidden) is bool and type(actor['visible']) is bool:
             fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'] and not hidden)
+        if kind == HEART_TANK:
+            return fields
+        # $01:D452 and D5A4 mask the placement bit on ordinary health.
+        small = bool(slot[11] & 127)
+        fields['smallPickup'] = (small, kind == SMALL_HEALTH)
         # The supported animation repeats its middle image. Its cursor
         # and two-visit countdown distinguish all eight ticks of the loop.
         cell, remainder = divmod(word(slot, 20) - (0xBB6F if small else 0xBB5C), 3)

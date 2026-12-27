@@ -9,6 +9,8 @@ public abstract partial class BaseEngine
 {
     internal void AdvanceX2OpeningEffects(int remaining)
     {
+        if (remaining is -1 or -2 && CurrentGame == OriginalGame.X2 && UseOriginalObjectSlots)
+            AdvanceX2OpeningHearts();
         AdvanceX2OpeningPalettes(remaining);
         if (remaining >= StageReadySequence.Allocated || CurrentGame != OriginalGame.X2 || CurrentStage != 2)
             return;

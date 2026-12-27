@@ -187,8 +187,6 @@ public sealed partial class SnesObjectPoolController
                 if (shot.FrameCounter > 10 && !semi.Hitting && !semi.Exploding)
                 {
                     Pool.WriteRetainedWord(owner, 0x20, 0xBE31);
-                    if (!shot.Visible)
-                        Pool.WriteRetainedByte(owner, 0x30, 4);
                     int tick = (int)((shot.FrameCounter - 10) % 6);
                     int cell = tick switch { 0 or 1 => 0, 2 => 1, 3 or 4 => 2, _ => 3 };
                     RetainX1Image(shot, tick is 0 or 3 ? 2 : 1, 0xAB52 + 3 * cell, 14, cell == 3 ? 5 : 4 + cell);

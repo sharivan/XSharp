@@ -19,6 +19,9 @@ class MothProgressTests(unittest.TestCase):
         self.receipt = dict(self.identity, sceneSha256=gate.WRAM, traceSha256='a'*64, status='compared',
                             observedStates=569, comparedStates=569, wholeSceneParity=False, unmapped=['actors'],
                             metrics={k: dict(equal=569, unavailable=0, different=0) for k in gate.FIELDS})
+        self.script_fields = ('image', 'frameFlags', 'timer', 'flags', 'scriptAddress', 'cachedFrame', 'dispatch')
+        self.receipt['x2PlayerAnimation'] = dict(status='compared', updates=568, restarts=0, shots=3,
+            metrics={k: dict(equal=569, different=0, unavailable=0) for k in self.script_fields})
         self.report = dict(schema='xsharp-movie-scene-diagnostic-v1', wholeSceneParity=False,
                            launches=[launch], movies=[self.receipt], hostSha256='b'*64,
                            assets={'XSharp.Assets.X2.dll': 'c'*64}, levels={'X2/01': 'd'*64})
@@ -71,6 +74,23 @@ class MothProgressTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 gate.compare_receipt(self.receipt, {**self.receipt, key: value})
 
+    def test_projected_images_cannot_certify_the_separate_animation_script(self):
+        for key, wrong in (('status', 'unsupported'), ('updates', 567), ('restarts', 1), ('shots', 0),
+                           ('metrics', {})):
+            changed = deepcopy(self.receipt)
+            changed['x2PlayerAnimation'][key] = wrong
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                gate.compare_receipt(self.receipt, changed)
+        for field in self.script_fields:
+            changed = deepcopy(self.receipt)
+            changed['x2PlayerAnimation']['metrics'][field].update(equal=568, different=1)
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.compare_receipt(changed, self.receipt)
+        missing = deepcopy(self.receipt)
+        del missing['x2PlayerAnimation']
+        with self.assertRaises(ValueError):
+            gate.compare_receipt(self.receipt, missing)
+
     def test_green_counts_without_observed_frames_fail(self):
         with patch.object(gate.scene, 'document', side_effect=[{'movies': [self.entry]}, self.report]), \
                 patch.object(gate.scene, 'inspect_movie', return_value=self.identity), \
@@ -122,6 +142,51 @@ class MothProgressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             timeline(1, good)
 
+    def test_actor_rows_require_unique_native_slots_and_typed_field_values(self):
+        fields = dict(initialized=True, position=[64, 0], facingRight=False, particleStage=2, particleImage=0)
+        row = dict(frame=41, address=0xB48, pool='pool0B48', outcome='matched', nativeSelector=1,
+                   managedSelector=1, type='XSharp.Engine.Entities.Effects.ChargingEffect',
+                   fields={k: dict(status='equal', native=v, managed=v) for k, v in fields.items()})
+        actors = gate.ActorProgress()
+        actors(row)
+        with self.assertRaises(ValueError):
+            actors(row)
+        for key, wrong in (('address', 0xB49), ('frame', 569), ('nativeSelector', 3), ('managedSelector', True),
+                           ('outcome', 'ambiguous'), ('type', 'Other'), ('fields', {})):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                gate.ActorProgress()({**row, key: wrong})
+        for key, wrong in (('position', [64, False]), ('particleStage', 3), ('particleImage', None)):
+            sample = deepcopy(row)
+            sample['fields'][key]['managed'] = wrong
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                gate.ActorProgress()(sample)
+        # A fully matched actor row cannot stand in for all occupied slots.
+        with self.assertRaises(ValueError):
+            actors.report({}, {})
+
+    def test_only_live_palette_phases_have_clocks(self):
+        fields = dict(position=[0, 0], paletteProgram=3, palettePhase=2)
+        row = dict(frame=316, address=0x18B8, pool='effect', outcome='matched', nativeSelector=0x33,
+                   managedSelector=0x33, type='XSharp.Engine.Entities.Logical.PaletteAnimation',
+                   fields={k: dict(status='equal', native=v, managed=v) for k, v in fields.items()})
+        gate.ActorProgress()(row)
+        row['fields']['palettePhase'].update(native=0, managed=0)
+        gate.ActorProgress()(row)
+        row['fields']['palettePhase'].update(native=4, managed=4)
+        with self.assertRaises(ValueError):
+            gate.ActorProgress()(row)
+        for key in ('paletteInstruction', 'paletteRemaining'):
+            row['fields'][key] = dict(status='equal', native=1, managed=1)
+        gate.ActorProgress()(row)
+        for field in ('paletteInstruction', 'paletteRemaining', 'paletteProgram', 'palettePhase'):
+            sample = deepcopy(row)
+            sample['fields'][field].update(managed=None, status='unavailable')
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.ActorProgress()(sample)
+        row['fields']['palettePhase'].update(native=2, managed=2)
+        with self.assertRaises(ValueError):
+            gate.ActorProgress()(row)
+
 
 @unittest.skipUnless(os.environ.get('XSHARP_X2_MOTH_RUN'), 'Set XSHARP_X2_MOTH_RUN to check private traces')
 class LocalMothProgressTests(unittest.TestCase):
@@ -130,6 +195,9 @@ class LocalMothProgressTests(unittest.TestCase):
                             [Path(p) for p in os.environ['XSHARP_PROGRESS_CAPTURES'].split(os.pathsep) if p])
         self.assertFalse(result['wholeSceneParity'])
         self.assertEqual(result['states'], 569)
+        self.assertEqual(len(result['equalAnimationFields']), 7)
+        self.assertEqual(result['actorSamples'], {'pool0AE8': 1707, 'pool0B48': 807, 'effect': 1387})
+        self.assertGreaterEqual(result['activePaletteClocks'], 888)
 
 
 if __name__ == '__main__':

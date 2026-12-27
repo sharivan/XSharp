@@ -60,6 +60,10 @@ public sealed class CroakerHopper : ContentEnemy
         return 0;
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool cameraOwner;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool cameraExitPending;
+    internal bool UsesCameraDispatch => cameraOwner;
+    protected override bool AutomaticallyRetireOffscreen => !cameraOwner;
     public bool Mobile { get; set; } = true;
     private bool hasConditionOverride;
     private CroakerHopperCondition conditionOverride;
@@ -113,6 +117,8 @@ public sealed class CroakerHopper : ContentEnemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        cameraOwner = ControllerPriority != 0;
+        cameraExitPending = false;
         age = remaining = hops = 0;
         alternateChoices = combined = false;
         linked = null;
@@ -140,11 +146,36 @@ public sealed class CroakerHopper : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (cameraOwner)
+        {
+            // $07:A65E..A6A6 initializes and returns. Action zero is a
+            // later visit, and a full companion bank retries that action.
+            if (age == 1)
+            {
+                if (Condition == CroakerHopperCondition.Suppressed)
+                    RetireForProximity();
+                return;
+            }
+            if (cameraExitPending)
+            {
+                // $07:AB32..AB3F releases the child before rearming the row.
+                RetireForProximity();
+                return;
+            }
+            // $07:A6A7 tests the previous camera before advancing AI or pose.
+            if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+            {
+                CheckTouchingEntities = Visible = false;
+                cameraExitPending = true;
+                return;
+            }
+        }
         Vector target = Engine.Player?.PixelOrigin ?? PixelOrigin;
         switch (Action)
         {
             case CroakerHopperAction.Allocate:
-                if (Condition == CroakerHopperCondition.Suppressed)
+                if (!cameraOwner && Condition == CroakerHopperCondition.Suppressed)
                 {
                     Kill();
                     return;
@@ -417,8 +448,17 @@ public sealed class CroakerHopper : ContentEnemy
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
+        // $07:A9A0 attempts all three entries separately. A full bank
+        // skips only this vector and the launch sound still occurs.
+        IX2ProjectileSlotSource? pool = Engine.CurrentGame == OriginalGame.X2 && Engine.UseOriginalObjectSlots
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (pool is { HasFreeProjectileSlot: false })
+            return;
         var shot = Engine.Entities.Create<CroakerHopperProjectile>().Target;
-        shot.Initialize(PixelOrigin + (0, -10), Direction, horizontal, upward);
+        XSharp.Engine.Parity.SnesObjectSlot slot = default;
+        if (pool != null && !pool.ReserveProjectile(shot, out slot))
+            throw new InvalidOperationException("Croaker Hopper projectile allocation changed during the volley.");
+        shot.Initialize(PixelOrigin + (0, -10), Direction, horizontal, upward, slot);
         shot.Spawn();
     }
 

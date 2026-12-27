@@ -98,6 +98,7 @@ public partial class Player
             if ((PreviousHorizontalContact & side) != 0 && GetWallJumpDir() == side)
             {
                 byte wallRequestImage = NativeArmFiring.Image;
+                byte wallRequestTicks = NativeArmFiring.Snapshot.Remaining;
                 if (UsesX3ArmInterruptions)
                     QueueX3InterruptedArm();
                 else if (!NativeArmFiring.Emitted)
@@ -111,11 +112,14 @@ public partial class Player
                 // $08:C664 / $04:B900 only request $12/00. The slide
                 // script replaces the outgoing arm cell on the next tick.
                 x1RequestImage = wallRequestImage;
+                if (UsesX3ArmInterruptions)
+                    x2MovementRequestTicks = wallRequestTicks;
                 PlaySound("X Land");
                 return;
             }
         }
         byte outgoingImage = NativeArmFiring.Image;
+        byte outgoingTicks = NativeArmFiring.Snapshot.Remaining;
         var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
             HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this),
             allowUnsupportedJump:Engine.IsNeonJumpEnabled(NativeArmFiring.Game,NativeArmFiring.UpwardDash));
@@ -151,6 +155,8 @@ public partial class Player
                 // Keep the arm image for the request. The next fall update
                 // enters $2F:A530 / $3F:CF2A directly, skipping two cells.
                 x1RequestImage = outgoingImage;
+                if (UsesX3GroundPresentation && NativeChargeGame == Content.OriginalGame.X3)
+                    x2MovementRequestTicks = outgoingTicks;
                 x1FallGunAge = X1RiseScriptAge;
             }
             // X2 $08:ADF6 and X3 $04:98EE/$04:9A42 process direction and

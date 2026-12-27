@@ -52,6 +52,7 @@ public partial class Player
             return false;
 
         byte outgoing = NativeArmFiring.Image;
+        byte outgoingTicks = NativeArmFiring.Snapshot.Remaining;
         QueueX3InterruptedArm();
         NativeArmFiring.Cancel();
         NativeArmFallRemainder = false;
@@ -60,6 +61,7 @@ public partial class Player
         // $04:A77D requests $10/00. Age one retains the previous image,
         // origin and both speeds, as on the regular wall kick path.
         x1RequestImage = outgoing;
+        x2MovementRequestTicks = outgoingTicks;
         wallKickFromSlide = false;
         WallJumping = true;
         BreakArmorBootTerrain(side);

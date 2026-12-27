@@ -39,6 +39,10 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public X3TornadoFangControl.State OrdinaryState=>normal.Snapshot;
     public X3ChargedTornadoFangControl.State ChargedState=>charge.Snapshot;
     public override bool InitializeInCurrentUpdate=>true;
+    // $01:BE99 increments $1F35. Receivers see the incoming attachment
+    // before the late player-weapon pass moves it. The release request
+    // keeps the latch until $01:BF5B frees the slot on the next visit.
+    internal override bool DelaysWeaponPassUntilAfterItems => Charged;
     internal bool SustainingFiringPose => Charged && charge.Attached && initializedFrame != Engine.FrameCounter;
     public bool HoldsFiringPose(Player player)=>Charged && player==PlayerOwner && charge.Attached &&
         Engine.SelectedSpecialWeapon?.Id==BaseEngine.TornadoFangWeaponId && !player.Dying && !player.TakingDamage &&

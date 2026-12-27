@@ -324,7 +324,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             XSharp.Engine.Entities.Effects.X1BossSmoke.EmitWithRandomDrift(actor.Combat.Position.RoundToFloor() + (17, -11));
         if (actor.Combat.Phase == 0x1C && player.X1LogicPhase == 0)
             EmitRecoilDust(actor.Combat);
-        rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor());
+        rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor(), ActiveClamp);
         actor.SyncEscape(rescue);
         if (rescue.HitThisUpdate)
         {
@@ -392,15 +392,21 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             if (exitTicks == 0)
             {
                 WaitingForDialogue();
+                rescue.AllyPhase = 8;
+                rescue.AllyStep = 0;
                 exitTicks++;
                 return;
             }
-            if (exitTicks <= 7)
+            if (rescue.AllyStep != 4)
             {
+                rescue.AllyStep = 2;
                 support.ShowImage(System.Math.Min(11 + exitTicks, 17));
                 // $88:A6DA arms VY one update before the first lift.
                 if (exitTicks == 7)
+                {
+                    rescue.AllyStep = 4;
                     support.Velocity = (support.Velocity.X, -XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
+                }
             }
             else if (!exitRequested)
             {
@@ -426,7 +432,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         rescue.AdvanceFarewell();
         bool uploading = rescue.MusicRequested && Engine.RequestX1IntroMusic(this, 0x26);
         if (dialogueText != null)
-            support.Converse(dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
+            support.Converse(rescue, dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
         else
             support.ShowImage(rescue.AllyImage, suspend: uploading);
         if (!uploading)

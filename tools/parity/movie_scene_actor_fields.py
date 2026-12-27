@@ -13,14 +13,18 @@ def velocity(actor, slot):
              for k, factor in ((26, 256), (28, -256))], actor.get('velocity'))
 
 
-def palette(actor, slot):
+def palette(actor, slot, *, compare_phase=False):
     """X2 / X3 MoviePaletteImport.RestoreMoviePalettes decodes active program pointers."""
     details = actor.get('nativeActor') or {}
+    fields = dict(position=position(actor, slot), paletteProgram=(slot[11], details.get('program')))
+    if compare_phase:
+        fields['palettePhase'] = (slot[1], details.get('phase'))
+        # X2 $01:F202 commits phase 4 before $08:C965/$08:C985 initialize
+        # the cursor and countdown. Earlier bytes belong to the previous slot user.
+        if slot[1] in (0, 2):
+            return fields
     active = slot[1] == 4
-    return {
-        'position': position(actor, slot),
-        'paletteProgram': (slot[11], details.get('program')),
-        'paletteInstruction': (int.from_bytes(slot[20:22], 'little') if active else None,
-                               details.get('instruction')),
-        'paletteRemaining': (slot[19] if active else None, details.get('remaining')),
-    }
+    fields['paletteInstruction'] = (int.from_bytes(slot[20:22], 'little') if active else None,
+                                    details.get('instruction'))
+    fields['paletteRemaining'] = (slot[19] if active else None, details.get('remaining'))
+    return fields

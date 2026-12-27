@@ -1307,7 +1307,9 @@ Install page-zero scratch and preserve the actor base in X.
 
 ### 08:CB76
 
-Point-material lookup. The body tests zero directly while TiranosMotion takes a Boolean from the engine.
+Point-material lookup. Both $03:C8D5 in patrol and $03:C9B2 while stopped compare the material with zero. TiranosMotion takes the collision value directly. Its separate side and foot tests still require a solid block.
+
+In the Gator Capsule capture, the patrol probe at Y=759 crosses the ladder top at (1072,752). The level 08 package gives material $13 on visits 567 through 576. Treating that cell as empty begins a turn at X=1094.5. The captured turn begins at 585 with X=1069.5, after the left side reaches the solid wall. The following semi-charged and dash hits occur at 588 and 589. The next enemy visit runs the drop at 590.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -1351,7 +1353,7 @@ Point-material lookup. The body tests zero directly while TiranosMotion takes a 
 08:CBBF  16  16   LDA $09C4
 08:CBC2  16  16   STA $12
 08:CBC4  16  16   LDA [$10],Y       ; Read material through the long indirect pointer.
-08:CBC6  16  16   AND #$00FF        ; Keep exactly the low byte. Tiranos tests zero directly. The managed Solid callback instead uses IsSolidBlock.
+08:CBC6  16  16   AND #$00FF        ; Keep the low material byte for the zero test.
 08:CBC9  16  16   PLP               ; Restore byte mode before returning to the caller.
 ```
 
@@ -2054,6 +2056,7 @@ Example of a negative write to the conditional mode.
 - `XSharp.Enemies.X2/Enemies/Functional/TiranosMotion.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/TiranosProjectile.cs`
 - `XSharp.Tests/X2TiranosReviewTests.cs`
+- `XSharp.Tests/X2TiranosMaterialTests.cs`
 - `XSharp.Enemies.X2/X2ActorCulling.cs`
 - `XSharp.Enemies.X2/X2ActorDispatcher.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
@@ -2065,4 +2068,4 @@ Example of a negative write to the conditional mode.
 - Event records and the $2C factory establish possible creation paths. Whether each event loads, which selector wins and whether a free slot exists require a trace. The $1F72 sign and the stage that activates it are separate from the initial $017A store.
 - Ordinary forward passes are traced. Alternate passes, pauses, preemption by an earlier actor and same-frame reuse require checking actual scheduler and pool state. The same-ID owner reuse hazard is a code path, not an observed failure.
 - The near-player branch through $03:C8F3 can restore a wide accumulator into $03:C864. Capture processor status and $1F73 before interpreting the negative branch on this path. The demonstrated $01 and $FF stores to $1F72 establish possible values, with no proof of simultaneous producer activity.
-- Compare raw material with IsSolidBlock on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded.
+- Compare the full foot and wall solver on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded.
