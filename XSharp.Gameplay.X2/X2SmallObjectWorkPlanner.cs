@@ -89,10 +89,14 @@ public static class X2SmallObjectWorkPlanner
         return 330 + Draw(x, y, priorityFull) + AdvanceAnimation(before);
     }
 
-    /// <summary>ID $10 subtype $0E. $03:EAC3 initializes sheet $17 animation 6.</summary>
+    /// <summary>ID $10 subtype $0E, using the common wall handler.</summary>
     public static int WallKickDust(X2WallDustOriginalState before, int x, int y, bool priorityFull = false)
+        => WallDust(before, x, y, priorityFull);
+
+    /// <summary>$03:EAC3 selects sheet $17 animation 0 ($0D) or 6 ($0E).</summary>
+    public static int WallDust(X2WallDustOriginalState before, int x, int y, bool priorityFull = false)
     {
-        // Y=$38 makes all four loads from $06:E7EF..E7F2 carry to the next page.
+        // Y=$34 or $38 makes all four loads from $06:E7EF..E7F2 carry to the next page.
         if (before == default)
             return 620 + 4 * 6 + 1178;
         // $EB28 tests the marker before advancing or requesting priority two.

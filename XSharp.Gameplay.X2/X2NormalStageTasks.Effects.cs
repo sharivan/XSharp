@@ -40,8 +40,8 @@ public sealed partial class X2NormalStageTasks
     {
         int slot = (address - 0x1818) / 32;
         bool dust = memory[address + 10] == 0x31;
-        bool flash = memory[address + 10] == 0x10;
-        byte sheet = dust || flash ? (byte) 0x17 : (byte) 0x60;
+        bool wall = memory[address + 10] == 0x10;
+        byte sheet = dust || wall ? (byte) 0x17 : (byte) 0x60;
         if (memory[address + 22] != sheet || memory[address + 18] != (dust ? 0 : 2) ||
             (dust && Word(memory, address + 30) != 16))
             throw new NotSupportedException("Unexpected X2 small effect variant.");
@@ -54,8 +54,11 @@ public sealed partial class X2NormalStageTasks
             Flags11 = memory[address + 17],
             Visible = memory[address + 14] != 0
         };
-        effect.Animation.Restore(sheet, flash ? (byte) 6 : memory[address + 11],
-            Word(memory, address + 20), memory[address + 19]);
+        // $EACB zeroes the subtype on both wall effects. Recover it
+        // from the live script and let Restore validate the entry.
+        ushort script = Word(memory, address + 20);
+        byte id = wall && script >= X2WaterVaporData.Get(6).Address ? (byte) 6 : memory[address + 11];
+        effect.Animation.Restore(sheet, id, script, memory[address + 19]);
         if (effect.Animation.Flags != memory[address + 15] || effect.State.AnimationFrame != memory[address + 23])
             throw new InvalidDataException("Inconsistent X2 small animation.");
         effects[slot] = effect;
@@ -91,6 +94,14 @@ public sealed partial class X2NormalStageTasks
                 Flags11 = flash.Flags11, Animation = new(0x17, 6)
             };
         }
+        if (work.WallDust is X2WallSlideParticle particle)
+        {
+            effects[particle.Slot] = new()
+            {
+                Id = 0x10, Initial = true, X = particle.X, YRaw = (particle.Y << 8) | fractionsY[particle.Slot],
+                Flags11 = particle.Flags11, Animation = new(0x17, 0)
+            };
+        }
         occupied = work.SmallSlots;
     }
 
@@ -121,7 +132,7 @@ public sealed partial class X2NormalStageTasks
             int dx = task.X - Gameplay.CameraX, dy = y - Gameplay.CameraY;
             bool full = dust ? count == 32 : sparkCount == 32;
             handlers[visited++] = dust ? X2SmallObjectWorkPlanner.DashDust(before, dx, dy, full)
-                : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallKickDust(before, dx, dy, full)
+                : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallDust(before, dx, dy, full)
                 : X2SmallObjectWorkPlanner.DashSpark(before, dx, dy, dashing, full);
             if (retire)
             {

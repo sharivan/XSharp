@@ -92,7 +92,8 @@ public sealed class X2NormalGameplayClock
             new(p[0x7F], p[0x80], p[0x54], p[0x51], p[0x52], p[0x75], p[0x4E], p[0x4F], p[0x53]),
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
-            new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56]), (memory[0x1FD0] & 8) != 0);
+            new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
+            (memory[0x1FD0] & 8) != 0);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
     }
@@ -136,8 +137,10 @@ public sealed class X2NormalGameplayClock
         Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
         LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
         var work = X2PlayerDispatchWorkPlanner.MeasureNormal(Player,
-            new(Held, Pressed, LogicCounter, smallSlots), readTile);
+            new(Held, Pressed, LogicCounter, smallSlots, Seed), readTile);
         Charge(work.IntrinsicMasterCycles);
+        if (work.WallDust is X2WallSlideParticle particle)
+            Seed = particle.Seed;
         Loader.Queue.Append(work.Transfers);
         Player = work.Player;
         Phase = X2NormalGameplayPhase.Terrain;
@@ -185,12 +188,15 @@ public sealed class X2NormalGameplayClock
             (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
         bool slide = Player.Mode == 0x12 && contacts == (Player.Timers.StepTime == 0x40 ||
             Player.Substate == 0 && (Player.Flags11 & 0x40) != 0 ? 1 : 2);
+        bool lostSlide = Player.Mode == 0x12 && Player.Substate == 2 && contacts == 0;
+        bool fallSide = Player.Mode == 8 && Player.Substate == 2 && Player.Motion.VelocityY <= 0 &&
+            Player.Motion.VelocityX != 0 && Player.Contacts2B == 0 && contacts == (Player.Motion.VelocityX > 0 ? 1 : 2);
         bool kick = Player.Mode == 0x10 && Player.Substate == 0 && contacts == 0;
         bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
             Player.Contacts2B == 0 && contacts == 8;
         bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
-        if ((work.X != X && !rising && !slide) || (work.Y != Y && !landing && !ceiling) ||
-            (!landing && !rising && !slide && !kick && !ceiling && !clearCeiling &&
+        if ((work.X != X && !rising && !slide && !fallSide) || (work.Y != Y && !landing && !ceiling) ||
+            (!landing && !rising && !slide && !lostSlide && !fallSide && !kick && !ceiling && !clearCeiling &&
                 contacts != (launch ? 0 : Player.Contacts2B)))
             throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
 

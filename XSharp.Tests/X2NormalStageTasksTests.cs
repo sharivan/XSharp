@@ -112,6 +112,35 @@ public sealed class X2NormalStageTasksTests
         Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));
     }
 
+    [SourceFact]
+    public void AResumedWallSlotUsesItsLiveScriptAfterTheSubtypeWasCleared()
+    {
+        using var stream = File.OpenRead(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_GAP_SCENE")!);
+        byte[] memory = new byte[X2SceneMemory.BytesPerFrame];
+        stream.ReadExactly(memory);
+        const int slot = 11;
+        int a = 0x1818 + slot * 32;
+        memory.AsSpan(a, 32).Clear();
+        memory[a] = 1;
+        memory[a + 1] = 1;
+        memory[a + 10] = 0x10;
+        memory[a + 17] = 0x64;
+        memory[a + 18] = 2;
+        memory[a + 22] = 0x17;
+        X2WallDustOriginalState[] poses = [new(6, 0, 0x83, 0xC69B), new(2, 0, 0x80, 0xC728)];
+        foreach (var pose in poses)
+        {
+            memory[a + 19] = pose.AnimationRemaining;
+            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(a + 20), pose.AnimationScript);
+            memory[a + 23] = pose.AnimationFrame;
+            var tasks = new X2NormalStageTasks(new(), memory, Buttons, new(4, 0, 0, 0, 0, 0, 13, 13, 24, 171));
+            var effect = Restore(tasks).ReadEffect(slot);
+            Assert.NotNull(effect);
+            Assert.Equal(pose, effect.Value.Animation);
+            Assert.False(effect.Value.Visible);
+        }
+    }
+
     [Fact]
     public void InvalidInitialPoolAndModeAreRejectedBeforeRunningTheClock()
     {

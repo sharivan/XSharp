@@ -21,12 +21,14 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
 /// <summary>
 /// Live native held and pressed words, incremented $09CC and occupied two-byte
 /// slot headers starting at $1818. Bit zero is the first of 40 small slots.
+/// Seed is the post-admission seed. Only an actual slide particle requires it.
 /// </summary>
-public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed, byte LogicCounter, ulong SmallSlots);
+public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed, byte LogicCounter, ulong SmallSlots,
+    ushort? Seed = null);
 
 public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2PlayerDispatchState Player,
     ulong SmallSlots, int? DustSlot, int? SparkSlot, IReadOnlyList<X2SpriteTileTransfer> Transfers,
-    X2WallKickFlash? WallKick = null);
+    X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null);
 
 /// <summary>
 /// Optional X2 USA $00:CEA4 JSL $08:9428 through return to $00:CEA8.
@@ -92,7 +94,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
         bool landing = falling && player.Contacts2B == 4 && player.DashBoost55 != 0 &&
             direction == (right ? Right : Left) && player.Descriptor20 == 0xA153 && player.Timers.WalkGrace == 0;
-        if (falling && !landing && (player.Contacts2B & (4 | (direction >> 8))) != 0)
+        bool fallSlide = falling && player.Substate == 2 && player.Contacts2B == (right ? 1 : 2) &&
+            direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
+        if (falling && !landing && !fallSlide && (player.Contacts2B & (4 | (direction >> 8))) != 0)
             throw new NotSupportedException("Unreviewed X2 landing or wall contact.");
         // $9938 tests the retained side bit after jump release. The next
         // slide visit requires the same contact and held direction.
@@ -101,7 +105,11 @@ public static partial class X2PlayerDispatchWorkPlanner
             ((player.Substate == 0 || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
             player.Descriptor20 != 0xA153 || player.Motion.GravityY != 64))
             throw new NotSupportedException("Unsupported X2 jump contact or turn.");
-        if (sliding && (player.Contacts2B != (right ? 1 : 2) || direction != (right ? Right : Left) ||
+        // $9BED can turn the pose away from the wall. The retained side
+        // is +4E until the kick or fall, irrespective of the pose bit.
+        bool wallRight = player.Substate == 0 ? right : player.Timers.StepTime == 0x40;
+        if (sliding && ((player.Contacts2B != (wallRight ? 1 : 2) &&
+            (player.Substate != 2 || player.Contacts2B != 0)) || direction != (wallRight ? Right : Left) ||
             player.SideTile2D == 0x36 || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("Expected a supported X2 wall slide.");
         bool ceiling = player.Substate == 4 && player.Contacts2B == 8;
@@ -202,6 +210,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             if (player.Substate == 0)
                 clocks += InitializeFall(ref player, ref motion, right, animation);
+            if (fallSlide)
+                clocks += BeginSlide(ref player);
             clocks += Fall(ref motion, direction);
             if (direction != 0)
                 player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (direction == Right ? 0x40 : 0)) };
@@ -219,7 +229,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         player = player with { Motion = motion, Timers = timers, Animation = animation.State,
             CachedFrame = (byte) (animation.State.FrameFlags & 127) };
-        return new(clocks, player, slots, dust, spark, transfers, flash);
+        X2WallSlideParticle? particle = null;
+        if (sliding && player.Mode == 0x12)
+            clocks += SlideDust(player, input, ref slots, out particle);
+        return new(clocks, player, slots, dust, spark, transfers, flash, particle);
     }
 
     private static int Facing(short vx, byte slope, bool right)
@@ -458,10 +471,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             clocks += InitializeFall(ref player, ref motion, right, animation);
             if ((player.Contacts2B & (direction >> 8)) != 0)
             {
-                // $9938..9949 via $BA57 selects the wall routine before
-                // executing the rest of this visit's fall movement.
-                player = player with { Mode = 0x12, Substate = 0, DashBoost55 = 0 };
-                clocks += 356;
+                clocks += BeginSlide(ref player);
             }
             return clocks + Fall(ref motion, direction);
         }
