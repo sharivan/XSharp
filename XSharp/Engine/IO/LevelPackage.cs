@@ -200,6 +200,14 @@ public sealed partial class LevelPackage
             !resourceIndex.Keys.Any(state => state.ObjectTile == 8) &&
             JsonLevelLoader.HasLegacyIntroCarrier(this))
             resourceIndex.Add(new(8, 1, 3), arrivalMap);
+
+        // The same exporter missed X1/05 boarding's OBJ 7. A fresh export
+        // shares this map across OBJ 6, 7 and 8 for the arrival palette.
+        if (resourceIndex.TryGetValue(new(6, 0, 1), out var airportMap) &&
+            resourceIndex.TryGetValue(new(8, 0, 1), out var next) && airportMap == next &&
+            !resourceIndex.Keys.Any(state => state.ObjectTile == 7) &&
+            JsonLevelLoader.HasLegacyAirportBoarding(this))
+            resourceIndex.Add(new(7, 0, 1), airportMap);
     }
 
     public static LevelPackage Read(string path)

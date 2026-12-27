@@ -186,6 +186,15 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (package.Game == Content.OriginalGame.X1 && package.Stage == 5 && type == 0 &&
+                    (record.GetProperty("id").GetInt32(), record.GetProperty("subtype").GetByte()) is
+                        (0x10, 0) or (0x16, 0x16))
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    string factory = record.GetProperty("id").GetInt32() == 0x10 ? "logic_airport_platform" : "logic_airport_gate";
+                    result.Add(engine => engine.Content.TryCreateEntity(factory, engine, marker, out _));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 1 && type is 0 or 1 &&
                     (type, record.GetProperty("id").GetInt32()) is (0, 0x0C) or (1, 0x16) &&
                     record.GetProperty("subtype").GetByte() == 0)

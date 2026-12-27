@@ -26,6 +26,12 @@ public sealed class X1BossesModule : IGameContentModule
             ship.Place(respawnable: false);
             return ship;
         }, typeof(BeeBlader));
+        registry.RegisterSubtype(OriginalGame.X1, 0x48, 0, (engine, _, origin) =>
+        {
+            EagleBoarding deck = engine.Entities.Create<EagleBoarding>(new { Origin = origin, SpawnOnCameraColumn = true });
+            deck?.Place(respawnable: false);
+            return deck;
+        });
         registry.RegisterEntityFactory("logic_storm_eagle_room", (engine, origin) =>
         {
             EagleRoom room = engine.Entities.Create<EagleRoom>(new { Origin = origin });

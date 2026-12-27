@@ -1,0 +1,215 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+// $87:C07A owns boarding from either entrance. Event $20 independently
+// admits Storm Eagle on the checkpoint route.
+namespace XSharp.Bosses.X1;
+
+public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidContactSource, ICameraShakeSource, IMovieActorState
+{
+    public enum Step { Setup, Waiting, Folding, Moving, Arrival, Settling, Opening, Loading, Handoff, Release }
+
+    private const int ArenaLeft = 0x1760;
+    private static readonly (int Duration, Vector Delta)[] route = [(64, (0, -1)), (80, (-2, 0)), (68, (0, -1))];
+    private int elapsed, delay, segment, command;
+    private X1HorizontalShakeControl horizontal = new(), vertical = new();
+    public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
+    public Step Phase { get; private set; }
+    public bool BoardingStarted => Phase >= Step.Folding;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    public PlayerSolidContact GetPlayerSolidContact(Player player) => player == Engine.Player &&
+        player.IsEncounterHeldBy(this) ? new(Direction.DOWN) { CarriesUp = Velocity.Y < 0 } : default;
+    object IMovieActorState.DescribeMovieActor() => new { Phase, elapsed, delay, segment, command, CameraShakeOffset };
+
+    [Precache]
+    internal static void Precache()
+    {
+        Engine.PrecacheX1Airport(0x29);
+        Engine.PrecacheEntityAssets<Eagle>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X1);
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.RIGHT;
+        MirrorAnimationFromDirection = false;
+        SpawnFacedToPlayer = false;
+        SpriteSheetName = X1AirportPrograms.BoardingSheet;
+        SetAnimationNames("Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Direction = Direction.RIGHT;
+        KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        Visible = Animating = false;
+        Velocity = Vector.NULL_VECTOR;
+        horizontal = new();
+        vertical = new();
+        elapsed = delay = segment = command = 0;
+        Phase = Step.Setup;
+    }
+
+    // Facing right mirrors the signed horizontal offset of $86:D29C.
+    protected override Box GetHitbox() => new(-38, Phase < Step.Moving ? 15 : -1, 86, 16);
+    protected override void DoPhysics() { }
+    public override FixedSingle GetGravity() => 0;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.Paused || Engine.Player is not { } player) return;
+        horizontal.Advance();
+        vertical.Advance();
+        switch (Phase)
+        {
+            case Step.Setup:
+                // $87:C09E replaces both integer words, retaining the slot fractions.
+                Origin += new Vector(0x1840, 0x160) - PixelOrigin;
+                Present();
+                Phase = Step.Waiting;
+                break;
+            case Step.Waiting:
+                Board(player);
+                break;
+            case Step.Folding:
+                if (elapsed == 0)
+                    vertical.Begin(16, 3, 1);
+                int marker = Present();
+                if ((marker & 128) == 0)
+                {
+                    ReadOnlySpan<int> drop = [0, 5, 9, 13];
+                    player.Origin += (0, Origin.Y.Floor() - drop[marker] - player.Origin.Y.Floor());
+                    break;
+                }
+                EagleRoom.SetBounds(Origin, ArenaLeft, ArenaLeft);
+                delay = route[segment].Duration;
+                Phase = Step.Moving;
+                break;
+            case Step.Moving:
+                // Predecrement, then immediately apply the replacement row.
+                if (--delay == 0)
+                {
+                    if (++segment == route.Length)
+                    {
+                        Velocity = Vector.NULL_VECTOR;
+                        Phase = Step.Arrival;
+                        break;
+                    }
+                    delay = route[segment].Duration;
+                }
+                Velocity = route[segment].Delta;
+                Origin += Velocity;
+                if (player.IsEncounterHeldBy(this))
+                    player.Origin += Velocity;
+                Visible = Origin.Y.Floor() >= 0x120;
+                break;
+            case Step.Arrival:
+                EagleRoom.SetBounds(Origin, ArenaLeft, ArenaLeft, 47);
+                horizontal.Begin(120, 5, 2);
+                delay = 60;
+                Phase = Step.Settling;
+                break;
+            case Step.Settling:
+                if (--delay != 0) break;
+                delay = 1;
+                command = 10;
+                Phase = Step.Opening;
+                break;
+            case Step.Opening:
+                if (--delay != 0) break;
+                Engine.PlayNativeSound(OriginalGame.X1, 0x21, "Airport launch", GetType().FullName);
+                Engine.AirportPrograms.ApplyMap(Engine, command, Vector.NULL_VECTOR);
+                if (++command <= 20)
+                    delay = 6;
+                else
+                {
+                    delay = 60;
+                    Phase = Step.Loading;
+                }
+                break;
+            case Step.Loading:
+                if (--delay != 0) break;
+                if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(
+                    Engine.CurrentResourceState with { ObjectTile = 7 }) == true)
+                    Engine.ObjectTile = 7;
+                Phase = Step.Handoff;
+                break;
+            case Step.Handoff:
+                player.EndEncounterHold(this);
+                if (StartBoss())
+                    player.InputLocked = player.Invincible = true;
+                Phase = Step.Release;
+                break;
+            case Step.Release:
+                Kill();
+                break;
+        }
+    }
+
+    private int Present()
+    {
+        if (Phase == Step.Folding) elapsed++;
+        var frame = Engine.AirportPrograms.Frame(X1AirportPrograms.Sequence.Fold, elapsed);
+        SetCurrentAnimationByName("Original", frame.Pose);
+        Animating = false;
+        Visible = true;
+        return frame.Command;
+    }
+
+    private void Board(Player player)
+    {
+        if (!player.Alive || player.Dying || player.InputLocked || player.NoClip) return;
+        var box = player.Hitbox.RoundOriginToFloor();
+        var solid = Hitbox.RoundOriginToFloor();
+        var y = box.Bottom - solid.Top;
+        // $82:D7F9 compares the inclusive vertical penetration with eight.
+        if (y < 0 || y >= 7 || box.Right < solid.Left || box.Left > solid.Right)
+            return;
+        player.BeginEncounterHold(this);
+        if (!player.IsEncounterHeldBy(this)) return;
+        player.Origin -= (0, FixedSingle.Min(y, 2));
+        if (Engine.Checkpoints.Count > 2)
+            Engine.RecordRespawnCheckpoint(Engine.Checkpoints[2]);
+        foreach (var actor in Engine.Entities)
+            if (actor != this && actor.Alive && actor is (Enemy or Weapon))
+                actor.Kill();
+        Phase = Step.Folding;
+    }
+
+    private bool StartBoss()
+    {
+        var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0xE68, 64, 15) : null;
+        if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<Eagle>(out var result))
+            return false;
+        var boss = result.Target;
+        boss.Origin = PixelOrigin;
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(boss, out var slot))
+                throw new InvalidOperationException("Lost Storm Eagle enemy slot.");
+            boss.Origin = slot.ApplyFractions(Origin);
+        }
+        boss.Spawn();
+        return true;
+    }
+
+    protected override void OnDeath()
+    {
+        Engine.Player?.EndEncounterHold(this);
+        base.OnDeath();
+    }
+}

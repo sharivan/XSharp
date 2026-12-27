@@ -1,0 +1,125 @@
+<Project>
+  <Import Project="X1ActorResources.targets" />
+  <UsingTask TaskName="ReadX1AirportPrograms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 0x8000;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 0x8000 + (a & 0x7FFF);
+        Func<int, int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        using (var data = new MemoryStream())
+        using (var output = new BinaryWriter(data))
+        {
+            // $84:8000 uses the stage displacement then a word pointer
+            // for each program. Expand only the foreground writes in X1/05.
+            int directory = 0x84B8A2 + rom[offset(0x84B8A2 + 5)];
+            for (int program = 0; program <= 20; program++)
+            {
+                int start = 0x840000 | word(directory + 2 * program);
+                if (rom[offset(start)] != 1) throw new InvalidDataException("Unexpected airport map layer.");
+                for (int at = start + 1, run = 0; ; at += 7, run++)
+                {
+                    int flags = rom[offset(at)];
+                    if ((flags & 127) == 0) break;
+                    if (run >= 16) throw new InvalidDataException("Unterminated airport map.");
+                    int x = word(at + 1), y = word(at + 3);
+                    int source = 0x840000 | ((start + word(at + 5)) & 65535);
+                    for (int cell = 0; cell < ((flags & 127) >> 1); cell++)
+                    {
+                        output.Write((ushort)x);
+                        output.Write((ushort)y);
+                        output.Write((ushort)word(source + 2 * cell));
+                        if ((flags & 1) != 0) y += 16;
+                        else x += 16;
+                    }
+                }
+                output.Write(ushort.MaxValue);
+            }
+            // Opening strip selected by parameter $16, then the fixed closing column.
+            output.Write(rom, offset(0x86D913 + 0x16 * 12), 12);
+            output.Write(rom, offset(0x86DBB6), 6);
+            foreach (int group in new[] { 0x1B, 0x29, 0x5B, 0x5C })
+            {
+                int selectors = group == 0x1B ? 2 : group == 0x5B ? 1 : 3;
+                int table = offset(BitConverter.ToInt32(rom, offset(0xAFA000 + group * 3)) & 0xFFFFFF);
+                for (int i = 0; i < selectors; i++)
+                {
+                    int cursor = table + BitConverter.ToUInt16(rom, table + 2 * i);
+                    long length = data.Position;
+                    output.Write((byte)0);
+                    while (true)
+                    {
+                        int ticks = rom[cursor++];
+                        byte command = rom[cursor++], pose = rom[cursor++];
+                        if (ticks == 0 || data.Position + 2 * ticks - length > 511)
+                            throw new InvalidDataException("Invalid airport pose script.");
+                        for (int frame = 0; frame < ticks; frame++)
+                        {
+                            output.Write(pose);
+                            output.Write(command);
+                        }
+                        if ((command & 128) != 0) break;
+                    }
+                    long end = data.Position;
+                    data.Position = length;
+                    output.Write((byte)((end - length - 1) / 2));
+                    data.Position = end;
+                }
+            }
+            byte[] bytes = data.ToArray();
+            using (var hash = SHA256.Create())
+                if (BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "") !=
+                    "4485BD9517BFE5E1A1EC8F067048A63B4F6BCF05FBEF2B7677BA46DE8C8BA0AB")
+                    throw new InvalidDataException("Unexpected airport map or animation programs.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, bytes);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X1AirportSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1AirportSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <X1AirportPose Include="1B" Group="27" Graphics="25" Palette="52" Count="9"
+                   Digest="EE1A18C751A15FBC8847C7A5860C9D522A4DD1B1CEFDC89156DDB341E4FE3A98" />
+    <X1AirportPose Include="29" Group="41" Graphics="38" Palette="128" Count="10"
+                   Digest="EFD7647B278FA36C914D57E4B0171F15228EBC650233FC09A954A2F8A98F2031" />
+    <X1AirportPose Include="5B" Group="91" Graphics="90" Palette="280" Count="8"
+                   Digest="9A0D31D5728640B0BF2D1257C53CD1C9D82E760587D9C8EBB2B9548CE9EF6216" />
+    <X1AirportPose Include="5C" Group="92" Graphics="91" Palette="282" Count="19"
+                   Digest="DE01C64C6717F9BE9FDE5B7A667F5AFB9C75CEEC2D4B9F341B888923C5854185" />
+  </ItemGroup>
+  <Target Name="ExtractX1AirportSprites"
+          Inputs="$(X1AirportSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Airport.%(X1AirportPose.Identity).bin">
+    <ReadX1ActorSprites Source="$(X1AirportSource)" Group="%(X1AirportPose.Group)"
+                        Graphics="%(X1AirportPose.Graphics)" Palette="%(X1AirportPose.Palette)"
+                        Count="%(X1AirportPose.Count)" Digest="%(X1AirportPose.Digest)"
+                        Destination="$(IntermediateOutputPath)X1Airport.%(X1AirportPose.Identity).bin" />
+  </Target>
+  <Target Name="ExtractX1AirportPrograms"
+          Inputs="$(X1AirportSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X1Airport.Programs.bin">
+    <ReadX1AirportPrograms Source="$(X1AirportSource)" Destination="$(IntermediateOutputPath)X1Airport.Programs.bin" />
+  </Target>
+  <Target Name="IncludeX1AirportSprites" BeforeTargets="PrepareForBuild"
+          DependsOnTargets="ExtractX1AirportSprites;ExtractX1AirportPrograms">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Airport.Programs.bin" LogicalName="Objects/X1/Airport.Programs.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Airport.Programs.bin" />
+    </ItemGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Airport.%(X1AirportPose.Identity).bin"
+                        LogicalName="Objects/X1/Airport.%(X1AirportPose.Identity).bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Airport.%(X1AirportPose.Identity).bin" />
+    </ItemGroup>
+  </Target>
+</Project>

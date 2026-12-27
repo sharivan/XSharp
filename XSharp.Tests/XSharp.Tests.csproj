@@ -248,4 +248,5 @@
   <Import Project="../build/X2BubbleSplash.targets" />
   <Import Project="../build/X3WeaponPoseResources.targets" />
   <Import Project="../build/X3ProjectileResources.targets" />
+  <Import Project="../build/X1AirportResources.targets" />
 </Project>

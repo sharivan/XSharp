@@ -210,6 +210,14 @@ internal sealed class JsonLevelLoader
                 (6767, 256), (6639, 256), (3319, 0), (0, -128), 0, 10));
             checkpointResources.Add(IntroCarrierResources);
         }
+        else if (checkpoints.Count == 2 && HasLegacyAirportBoarding(root) &&
+            root.AvailableResourceStates.Contains(AirportBoardingResources))
+        {
+            // At $87:C0E3 the boarding platform selects the physical record at $86:A9FC.
+            checkpoints.Add(engine => engine.AddCheckpoint(2, new Box(6656, 0, 768, 271),
+                (6800, 0), (6672, 0), (768, 0), (0, 0), 16, 18));
+            checkpointResources.Add(AirportBoardingResources);
+        }
         entities = LevelEntityLoader.Prepare(package);
         _ = Spawn;
         _ = Camera;
@@ -377,6 +385,35 @@ internal sealed class JsonLevelLoader
         if (!double.IsFinite(number) || System.Math.Abs(number) > 65536)
             throw new System.IO.InvalidDataException("Invalid level position.");
         return number;
+    }
+
+    private static readonly LevelResourceState AirportBoardingResources = new(7, 0, 1);
+
+    internal static bool HasLegacyAirportBoarding(LevelPackage root)
+    {
+        if (root.Game != Content.OriginalGame.X1 || root.Stage != 5 || !root.NativeControllersEnabled ||
+            !root.Entries.TryGetValue("level.json", out var level) ||
+            !level.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != "X1/05" ||
+            !level.TryGetProperty("sourceSha1", out var sha) || sha.ValueKind != JsonValueKind.String ||
+            sha.GetString() != X1StageBackdropData.SourceSha1 ||
+            !root.Entries.TryGetValue("checkpoints/checkpoints.json", out var points) || points.GetArrayLength() != 2 ||
+            !root.Entries.TryGetValue("resources/index.json", out var states) ||
+            states.EnumerateArray().Any(state => NumberIs(state, "objectTile", 7)) ||
+            !root.Entries.TryGetValue("events/native.json", out var events) ||
+            !root.Entries.TryGetValue("entities/entities.json", out var entities))
+            return false;
+
+        static bool NumberIs(JsonElement item, string name, int value) =>
+            item.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.Number &&
+            field.TryGetInt32(out var actual) && actual == value;
+
+        return entities.EnumerateArray().Any(e => e.GetProperty("ClassName").GetString() == "original_object" &&
+            e.TryGetProperty("Properties", out var props) && NumberIs(props, "id", 0x48) && NumberIs(props, "subid", 0) &&
+            props.TryGetProperty("origin", out var origin) &&
+            events.EnumerateArray().Any(m => NumberIs(m, "type", 3) && NumberIs(m, "id", 0x48) && NumberIs(m, "subtype", 0) &&
+                m.TryGetProperty("x", out var x) && x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out int left) &&
+                m.TryGetProperty("y", out var y) && y.ValueKind == JsonValueKind.Number && y.TryGetInt32(out int top) &&
+                Position(origin) == new Vector(left, top)));
     }
 
     private static readonly LevelResourceState IntroCarrierResources = new(7, 1, 3);

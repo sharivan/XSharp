@@ -3,6 +3,7 @@ using System.Globalization;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
+using Sequence = XSharp.Engine.X1AirportPrograms.Sequence;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -61,13 +62,20 @@ public sealed class PathPlatform : Sprite
     public int InitialFrames { get; set; }
     public int DeckOffset { get; set; }
     public int DeckHalfHeight { get; set; } = 5;
-    private int segment, remaining;
+    private int segment, remaining, elapsed;
+    private Sequence sequence;
+    private bool Airport => SpriteSheetName is X1AirportPrograms.CircuitSheet or X1AirportPrograms.LiftSheet;
     [XSharp.Serialization.NotSerializable]
     internal (Vector Velocity, int Frames, int? EndX)[] Steps;
 
     [Precache]
     internal static void Precache()
     {
+        if (Engine.AssetExistsForPrecache(X1AirportPrograms.Resource))
+        {
+            Engine.PrecacheX1Airport(0x5B);
+            Engine.PrecacheX1Airport(0x5C);
+        }
         var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Storm Eagle Platform 1.png");
         var sequence = sheet.AddFrameSquence("Moving");
@@ -116,20 +124,56 @@ public sealed class PathPlatform : Sprite
         KillOnOffscreen = false;
     }
 
+    protected override void OnCreated()
+    {
+        base.OnCreated();
+        // The package encodes the original deck shapes. The elevated
+        // circuit deck uses $5B in both $0E and $14. The low $0F lift
+        // shares $5C with $10. Preserve other authored platforms.
+        if (Engine.CurrentGame != Content.OriginalGame.X1 || Engine.AirportPrograms == null || DeckHalfHeight != 5)
+            return;
+        SpriteSheetName = DeckOffset switch
+        {
+            -13 => X1AirportPrograms.CircuitSheet,
+            -5 => X1AirportPrograms.LiftSheet,
+            _ => Sheet
+        };
+    }
+
     protected override Box GetHitbox() => (Vector.NULL_VECTOR, (-24, DeckOffset - DeckHalfHeight), (24, DeckOffset + DeckHalfHeight));
     public override FixedSingle GetGravity() => 0;
 
     protected override void OnSpawn()
     {
-        InitialAnimationName = "Moving";
+        InitialAnimationName = Airport ? "Original" : "Moving";
         base.OnSpawn();
         CheckCollisionWithWorld = false;
         CollisionData = CollisionData.SOLID;
         Steps ??= ParseRoute(Route, StartSegment, InitialFrames);
         segment = StartSegment;
         remaining = InitialFrames > 0 ? InitialFrames : Steps[segment].Frames;
-        if (CurrentAnimation != null)
+        if (Airport)
+        {
+            Animating = false;
+            elapsed = 0;
+            SelectPose(Steps[segment].Velocity);
+        }
+        else if (CurrentAnimation != null)
             CurrentAnimation.Offset = (0, DeckOffset - DeckHalfHeight + DeckPivot);
+    }
+
+    private void SelectPose(Vector motion)
+    {
+        var desired = SpriteSheetName == X1AirportPrograms.CircuitSheet ? Sequence.Circuit :
+            motion.Y < 0 ? Sequence.Ascend : motion.Y > 0 ? Sequence.Descend : Sequence.Wait;
+        if (sequence != desired)
+        {
+            sequence = desired;
+            elapsed = 0;
+        }
+        if (CurrentAnimation != null)
+            SetCurrentAnimationByName("Original", Engine.AirportPrograms.Frame(sequence, elapsed).Pose);
+        Animating = false;
     }
 
     protected override void OnThink()
@@ -137,6 +181,11 @@ public sealed class PathPlatform : Sprite
         base.OnThink();
         Steps ??= ParseRoute(Route, StartSegment, InitialFrames);
         Velocity = Steps[segment].Velocity;
+        if (Airport)
+        {
+            SelectPose(Velocity);
+            elapsed++;
+        }
         // Compare the integer position after this tick, without snapping away its fraction.
         bool finished;
         if (Steps[segment].EndX is int limit)
