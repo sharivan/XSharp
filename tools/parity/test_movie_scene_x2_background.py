@@ -1,0 +1,90 @@
+"""Independent BG2 controls for the X2 movie comparator, using synthetic rows only."""
+import copy
+import struct
+import unittest
+
+import test_compare_movie_scene as fixtures
+
+
+class X2BackgroundTests(unittest.TestCase):
+    keys = ('x2BackgroundMode', 'x2BackgroundScroll', 'x2BackgroundOffset')
+
+    def setUp(self):
+        self.case = fixtures.SceneComparisonTests()
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.case.fixture('x2')
+        self.followers = []
+        for frame, row in enumerate(self.case.rows):
+            base = 8192 * frame
+            self.case.samples[base + 0xD0:base + 0xD3] = bytes((2, 4, 2 if frame == 0 else 4))
+            self.case.samples[base + 0x1E99] = 2
+            struct.pack_into('<H', self.case.samples, base + 0x1E9D, 64)
+            struct.pack_into('<Hhh', self.case.samples, base + 0x1EA0, 136 + 16 * frame, -32, 128)
+            actor = row['entities']['entity:4:1']
+            actor.update(type='XSharp.Engine.Entities.Logical.BackgroundFollow',
+                         state=dict(alive=True, spawning=False, removing=False),
+                         nativeActor=dict(enabled=True, selected=True, backgroundVisible=True, mode='Half',
+                                          rising=False, scroll=[64 << 16, (136 + 16 * frame) << 16],
+                                          offset=[-32 << 16, 128 << 16]))
+            self.followers.append(actor)
+
+    def metrics(self):
+        self.case.write()
+        result = self.case.compare()
+        self.assertFalse(result['wholeSceneParity'])
+        return result['metrics']
+
+    def test_each_field_can_diverge_without_changing_the_foreground_metric(self):
+        metrics = self.metrics()
+        for key in self.keys:
+            self.assertEqual(metrics[key]['equal'], 3)
+        self.followers[0]['nativeActor']['mode'] = 'Full'
+        self.followers[1]['nativeActor']['scroll'][1] += 1
+        self.followers[2]['nativeActor']['offset'][0] = 32 << 16
+        metrics = self.metrics()
+        self.assertEqual(metrics['camera']['equal'], 3)
+        for frame, key in enumerate(self.keys):
+            self.assertEqual(metrics[key]['firstDifference']['frame'], frame)
+            self.assertEqual(metrics[key]['equal'], 2)
+        self.assertEqual(metrics[self.keys[2]]['firstDifference']['native'], [-32 << 16, 128 << 16])
+
+    def test_historical_missing_duplicate_and_scripted_ownership_are_unavailable(self):
+        self.followers[0].pop('nativeActor')
+        self.case.rows[1]['entities']['entity:7:1'] = copy.deepcopy(self.followers[1])
+        self.followers[2]['nativeActor']['selected'] = False
+        metrics = self.metrics()
+        for key in self.keys:
+            self.assertEqual(metrics[key]['unavailable'], 3)
+            self.assertEqual(metrics[key]['different'], 0)
+
+    def test_unrelated_task_stage_or_mode_does_not_claim_a_secondary_camera(self):
+        self.case.samples[0xD1] = 2
+        self.case.samples[8192 + 0x1FAD] = 1
+        self.case.samples[2 * 8192 + 0x1E99] = 0xFE
+        metrics = self.metrics()
+        for key in self.keys:
+            self.assertEqual(metrics[key]['unavailable'], 3)
+
+    def test_dormant_disabled_and_retiring_controls_do_not_claim_pixels(self):
+        self.followers[0]['state']['spawning'] = True
+        self.followers[1]['nativeActor']['enabled'] = False
+        self.followers[2]['state']['removing'] = True
+        metrics = self.metrics()
+        for key in self.keys:
+            self.assertEqual(metrics[key]['unavailable'], 3)
+
+    def test_held_and_rising_pages_do_not_claim_tracking_offsets(self):
+        for i, selector in enumerate((0x0C, 6)):
+            self.case.samples[8192 * i + 0x1E99] = selector
+            self.followers[i]['nativeActor'].update(mode='Hold', rising=bool(i))
+        self.case.samples[2 * 8192 + 0x1EAA] = 12
+        metrics = self.metrics()
+        self.assertEqual(metrics[self.keys[0]]['equal'], 3)
+        self.assertEqual(metrics[self.keys[1]]['equal'], 3)
+        self.assertEqual(metrics[self.keys[2]]['unavailable'], 3)
+
+    def test_malformed_present_values_do_not_coerce_to_pixels(self):
+        self.followers[1]['nativeActor']['offset'] = [False, 128 << 16]
+        with self.assertRaisesRegex(ValueError, 'X2 background'):
+            self.metrics()

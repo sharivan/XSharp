@@ -729,6 +729,9 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    if identity['game'] == 'x2':
+        for field in movie_scene_globals.X2_BACKGROUND_FIELDS:
+            metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
         metrics['x1PlayerActive'] = dict(equal=0, different=0, unavailable=0)
         metrics['x1RideArmorCursor'] = dict(equal=0, different=0, unavailable=0)

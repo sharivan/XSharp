@@ -126,6 +126,15 @@ internal static partial class MovieSceneActors
 
     private static object X2(Entity actor) => actor switch
     {
+        // The BG2 registers are independent of actor pool ownership. A
+        // scripted source may take priority while this follower stays alive.
+        BackgroundFollow follow => new
+        {
+            follow.Enabled, follow.BackgroundVisible, follow.Rising, mode = follow.Mode.ToString(),
+            selected = ReferenceEquals(World.BackgroundLayout.FindScroll(), follow),
+            scroll = new[] { follow.BackgroundCameraPosition.X.RawValue, follow.BackgroundCameraPosition.Y.RawValue },
+            offset = new[] { follow.Offset.X.RawValue, follow.Offset.Y.RawValue }
+        },
         Entities.Items.LifeUp { X2PlacedLife: true, CameraEventSlotAddress: not 0 } life => new
         {
             dispatch = 4,

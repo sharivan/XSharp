@@ -12,6 +12,8 @@ FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invinc
           'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue',
           'x1Facing', 'x1WallSide', 'x1BusterShooting', 'x1BusterTimer', 'x1ChargedBusterActive')
 
+X2_BACKGROUND_FIELDS = ('x2BackgroundMode', 'x2BackgroundScroll', 'x2BackgroundOffset')
+
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
 # BizHawkImport and the StageOpening tests. The weapon address is the flag
 # byte of the first Maverick weapon. Native slot zero is the buster.
@@ -243,11 +245,56 @@ def _x1_player(data, slot, player, mapped):
     return result
 
 
+def _x2_background(data, row):
+    """$00:DEDC. A follower projects registers independently of actor slots."""
+    # Stage select reuses the camera direct page, including $1E99.
+    if (data[0xD0:0xD2] != bytes((2, 4)) or data[0xD2] not in (2, 4) or
+            data[0x1FAD] != row['other'].get('level', {}).get('stage')):
+        return {}
+    mode = {2: 'Half', 6: 'Rise', 12: 'Hold'}.get(data[0x1E99])
+    if not mode:
+        return {}
+
+    selected = []
+    for actor in row.get('entities', {}).values():
+        if actor.get('type') != 'XSharp.Engine.Entities.Logical.BackgroundFollow':
+            continue
+        info = actor.get('nativeActor')
+        if info is None or (isinstance(info, dict) and 'selected' not in info):
+            continue  # Older traces cannot prove which source owned the layer.
+        message = 'Invalid X2 background observation'
+        require(isinstance(info, dict) and type(info['selected']) is bool, message)
+        state = actor.get('state', {})
+        if (not info['selected'] or state.get('alive') is not True or state.get('removing') or
+                state.get('spawning') or info.get('enabled') is not True):
+            continue
+        require(type(info.get('rising')) is bool and isinstance(info.get('mode'), str) and
+                all(isinstance(info.get(key), list) and len(info[key]) == 2 and
+                    all(_integer(value, -2**31, 2**31-1) for value in info[key])
+                    for key in ('scroll', 'offset')), message)
+        selected.append(info)
+    if len(selected) != 1:
+        return {}
+
+    def raw(*addresses):
+        return [int.from_bytes(data[i:i+2], 'little', signed=True) << 16 for i in addresses]
+
+    info = selected[0]
+    observed = {'x2BackgroundMode': (mode, 'Rise' if info['rising'] else info['mode']),
+                'x2BackgroundScroll': (raw(0x1E9D, 0x1EA0), info['scroll'])}
+    # $00:E07B and $00:E085 consume signed offsets on the tracking path.
+    if mode == 'Half' and data[0x1EAA] == 0:
+        observed['x2BackgroundOffset'] = raw(0x1EA2, 0x1EA4), info['offset']
+    return observed
+
+
 def measurements(game, data, row):
     logic, intensity, lives, equipment, tanks, flags, slot, ready, cursor = _LAYOUT[game]
     other, player = row['other'], row['player']
     values = other.get('globals', {})
     observed = _x1_camera(data, row.get('camera')) if game == 'x1' else {}
+    if game == 'x2':
+        observed.update(_x2_background(data, row))
     remaining = _ready_remaining(game, data, ready, cursor)
     if remaining is not None:
         observed['readyRemaining'] = (remaining, other['timing'].get('ready'))

@@ -72,3 +72,24 @@ These checks cover selected source pixels, palette writes and camera state.
 Compare final framebuffers on Windows during READY, after teleport and
 through the checkpoint transitions. Full-frame comparison of the live
 camera, X and every visible and invisible actor remains open.
+
+### Comparing a movie
+
+An X2 `BackgroundFollow` entry in the scene trace includes its mode, rise
+flag, enabled and visible flags, scroll and offset in signed 16.16 units.
+The `selected` flag identifies the source returned by the renderer. The
+entry claims no native actor slot. A boss, a scripted scroll or an inactive
+follower may leave no eligible background observation.
+
+The offline comparator reports `x2BackgroundMode` and
+`x2BackgroundScroll` for a unique live source in the corresponding
+stage during READY or play. It recognizes selectors $02, $06 and $0C.
+`x2BackgroundOffset` also requires half-speed tracking and an open
+previous-position gate. Older traces missing these fields retain
+unavailable observations. Each comparison is independent of the primary
+camera and the combined motion, camera, health and RNG metric.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_movie_scene_x2_background)
+XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2BackgroundTrace|FullyQualifiedName~X2CentipedeOpening|FullyQualifiedName~X2ArmorAdmissionTests'
+```
