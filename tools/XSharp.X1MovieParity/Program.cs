@@ -204,7 +204,8 @@ internal static partial class Program
                 initialCharge=new X1BusterChargeControl.State(scene[initialOffset+0xBFF],phase,
                     scene[initialOffset+0xC03],scene[initialOffset+0xC02],scene[initialOffset+0xC2A],phase==4);
                 if(phase!=0)
-                    typeof(Player).GetMethod("RestoreX1BusterCharge",Private)!.Invoke(player,[initialCharge]);
+                    player.RestoreX1BusterCharge(initialCharge,
+                        Player.MovieChargePalette(OriginalGame.X1, scene.AsSpan(initialOffset, 0x2000)));
                 if(initial["state"]==42)
                     typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
                         .Invoke(player,[PlayerState.LADDER,direction,-1]);
