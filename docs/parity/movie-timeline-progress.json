@@ -91,7 +91,7 @@
       "states": 2839,
       "movieSha256": "01cce25637469e648859d1370aefa7f3320c503441d8dd8e14ead6d09e38ad66",
       "sceneSha256": "58caa46e81c397ff5a3c12b2e746b6d4eb975525edcb1004133681da44d625d6",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Penguin Stage (non stop ostrich).bk2",
@@ -131,7 +131,7 @@
       "states": 2745,
       "movieSha256": "7d33f023a878eec99d46f5118c79130d6e64cf7bed6c31a272645ef7e3a47be0",
       "sceneSha256": "bde56202c5682849f3b26274502c6453d6eb7116f152b6169595b29af56e72d9",
-      "fields": ["controllerFamily", "image", "imageTimer"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Tornado Fang.bk2",
@@ -141,7 +141,7 @@
       "states": 2036,
       "movieSha256": "3ca0bbe55d844f1bca5c9f328c78258362b48a656b5d0d848ce0784a64ed822f",
       "sceneSha256": "2daf55675739638ac12762e83ff28794c4a9173baa2cab07cd8e3faecd4157d4",
-      "fields": ["position", "velocity", "camera", "controllerFamily"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "X Physics Collision Regresion in XSharp.bk2",
