@@ -1,0 +1,475 @@
+{
+  "id": "x3-shared-00af4a",
+  "game": "X3",
+  "title": "Seventeen post-scroll requests, the two task gates and the final window crossing",
+  "summary": "$00:AF4A (headerless file offset $002F4A). Mode six with $D2=$D3=2 resumes at even phase $D4=4. The object selector starts at $13 and the command counter at $69. Fifteen of seventeen iterations start the object loader. All seventeen register a message task, wait for it to retire, ramp a row of 16 colors in both directions and recheck the command counter after clearing the actor lifetime byte. DBR=$06, D zero, M8/X8, decimal clear at the indexed call. $AEC6 restores P after each handler, including the two that leave the index registers wide. See also the separate allocator and action at $00:B12E and $02:F456.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorsePalette.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00AEC1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Read the remaining words of the mode-six phase table after the two initial phases.",
+      "notes": {
+        "00AEC1": "Byte offset loaded once per outer update after both scroll records advance.",
+        "00AEC3": "Use program bank zero. P was saved by the preceding PHP."
+      }
+    },
+    {
+      "at": "00AF4A",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Install two records. Save the incoming data bank once for the pair.",
+      "notes": {
+        "00AF4A": "Widen both A and the indices before either MVN.",
+        "00AF56": "Fourteen bytes to $00:08D1..08DE. A is a count minus one.",
+        "00AF62": "Eleven bytes to $00:0952..095C. Destination bank zero remains in DBR.",
+        "00AF65": "Restore the saved DBR before later absolute WRAM and ROM access.",
+        "00AF6A": "Set $C9 to two and clear both $C5 and $C6.",
+        "00AF7D": "Advance by two. There is no implicit scaling in the dispatch.",
+        "00AF83": "First wait is 120 visits. Start with byte offset zero at $E1.",
+        "00AF89": "First object selector. The loader will read this field again when it runs.",
+        "00AF8E": "Starting low seven bits for the other task."
+      }
+    },
+    {
+      "at": "00AF91",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Delay before the optional object task.",
+      "notes": {
+        "00AF91": "Byte decrement. An artificial zero reload takes 256 visits.",
+        "00AF9A": "BPL reads N after CMP. Normal $13..21 request the task, $22 and $23 skip it.",
+        "00AF9C": "Use the shared object task registration at $40.",
+        "00AFA6": "Both paths load the same next wait."
+      }
+    },
+    {
+      "at": "00AFA9",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Freeze the timer while task $40 is active, then issue the second task.",
+      "notes": {
+        "00AFAC": "All nonzero values hold the countdown, including the suspended status.",
+        "00AFAE": "The first idle visit already decrements.",
+        "00AFB6": "Preserve the target colors before clearing the live source.",
+        "00AFBB": "Write the request parameter before the command call.",
+        "00AFC2": "Pass $E9..F9 to the task registrar. No text data is needed for this contract.",
+        "00AFC6": "Both byte selectors advance even when phase six skipped the object worker.",
+        "00AFCD": "The 240-visit hold starts counting only in phase fourteen."
+      }
+    },
+    {
+      "at": "00AFD0",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Allocate on the first visit with worker $60 idle.",
+      "notes": {
+        "00AFD3": "A busy worker stops both the phase advance and the table cursor.",
+        "00AFDB": "Pass the old even byte offset in A, with $DF already incremented.",
+        "00AFDE": "Every outcome consumes two bytes of cursor, including allocation failure."
+      }
+    },
+    {
+      "at": "00AFE3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Call the existing 16-color converger for the live row at $0480.",
+      "notes": {
+        "00AFE5": "Byte offset $0180 into the $0300 and $7F:C940 bases.",
+        "00AFEA": "Sixteen words. Write the high count byte too.",
+        "00AFF4": "Carry remains set on the last modifying poll. Continue on an entirely equal entry.",
+        "00AFFA": "M8/X16 here. The indexed caller restores X8."
+      }
+    },
+    {
+      "at": "00AFFB",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Hold the row and suspend with the old target still in place.",
+      "notes": {
+        "00AFFB": "Independent of the number of preceding convergence polls.",
+        "00B001": "Set bit two of $A3 without disturbing its other requests.",
+        "00B004": "Real yield before the target changes. The same phase remains selected across the grant.",
+        "00B007": "Clear the target on resume. The phase then advances to sixteen."
+      }
+    },
+    {
+      "at": "00B00F",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Poll toward zero before retiring the actor and checking the post-increment command.",
+      "notes": {
+        "00B01C": "Same row, same count and the target is now zero.",
+        "00B020": "No retirement on a modifying poll.",
+        "00B022": "Release all actors bound to $00DE before the ordinary scan.",
+        "00B026": "Both the loop and the final wait take 120 more visits.",
+        "00B02C": "Unsigned comparison here. $79 repeats and $7A leaves.",
+        "00B02E": "Disable the first descriptor and clear $C9 only for the exit path.",
+        "00B036": "Select phase eighteen."
+      }
+    },
+    {
+      "at": "00B03A",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "The ordinary path repeats at phase six.",
+      "notes": {
+        "00B03C": "Do not repeat the descriptor copies or reseed the counters.",
+        "00B03E": "Shared exit including a poll that still has work."
+      }
+    },
+    {
+      "at": "00B03F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Close the window in the same update that exhausts the last countdown.",
+      "notes": {
+        "00B041": "Nonzero still skips both configuration and the first step.",
+        "00B047": "Clear $08D8 before reinstalling the short descriptor.",
+        "00B04D": "The previously reviewed $B050 adds four to the top and subtracts four from the bottom."
+      }
+    },
+    {
+      "at": "00B04F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return early during the last wait.",
+      "notes": {
+        "00B04F": "No window step."
+      }
+    },
+    {
+      "at": "00B069",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "The negative difference at $B064 selects this exit, including a nonwrapping crossing.",
+      "notes": {
+        "00B069": "Word comparison, then explicitly restore byte A.",
+        "00B06D": "$AEC7 tests bit seven after PLP. The outer sequence advances to $D3=4 and skips the normal scan pair."
+      }
+    },
+    {
+      "at": "00B1A9",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Copy 32 bytes, then clear 34 bytes at the source.",
+      "notes": {
+        "00B1B5": "Move $0480..049F to $7F:CAC0..CADF. DBR becomes $7F.",
+        "00B1B8": "Restore DBR before the absolute indexed clears.",
+        "00B1BF": "Include $04A0..04A1 in addition to the copied region.",
+        "00B1C4": "Seventeen word writes, descending by two through offset zero."
+      }
+    },
+    {
+      "at": "00B1C9",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Clear 34 bytes at the target after the hold.",
+      "notes": {
+        "00B1D1": "Long addressing, starting at $7F:CAE0 and ending at $7F:CAC0.",
+        "00B1D7": "As at the source, the clear includes the word beyond the converger."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$D4",
+      "size": 1,
+      "meaning": "Even byte offset. The first two words precede this part of the table.",
+      "refs": [
+        "00AEC1",
+        "00AF7D",
+        "00AFF6",
+        "00B036",
+        "00B03C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$DF",
+      "size": 1,
+      "meaning": "Command counter, compared after increment for both admission and exit.",
+      "refs": [
+        "00AF8E",
+        "00AFBE",
+        "00AFC9",
+        "00B028"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$E0",
+      "size": 1,
+      "meaning": "Reuse for the 120, 60, 240 and final 120 waits.",
+      "refs": [
+        "00AF83",
+        "00AF91",
+        "00AFA6",
+        "00AFAE",
+        "00AFCD",
+        "00AFFB",
+        "00B026",
+        "00B03F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$E1",
+      "size": 1,
+      "meaning": "Even actor selector offset entering the admission routine.",
+      "refs": [
+        "00AF85",
+        "00AFD9",
+        "00AFDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Object task key, incremented even on the two skipped requests.",
+      "refs": [
+        "00AF89",
+        "00AF95",
+        "00AFC6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$40",
+      "size": 1,
+      "meaning": "Object worker status stops the second countdown.",
+      "refs": [
+        "00AFA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$60",
+      "size": 1,
+      "meaning": "Message worker status stops actor admission.",
+      "refs": [
+        "00AFD0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0480",
+      "size": 34,
+      "meaning": "Live row and the extra cleared word. Only 16 words participate in the comparison.",
+      "refs": [
+        "00B1B5",
+        "00B1BF",
+        "00AFF0",
+        "00B01C"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CAC0",
+      "size": 34,
+      "meaning": "Target row and extra cleared word.",
+      "refs": [
+        "00B1B5",
+        "00B1D1",
+        "00AFF0",
+        "00B01C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Negative byte forces the outer transition.",
+      "refs": [
+        "00B06D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00AEE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00AF4A",
+      "use": "00AEC3",
+      "meaning": "Phase four copies two descriptors and seeds the loop."
+    },
+    {
+      "at": "00AEE4",
+      "width": 2,
+      "bank": "00",
+      "target": "00AF91",
+      "use": "00AEC3",
+      "meaning": "Phase six registers object work on the first fifteen passes."
+    },
+    {
+      "at": "00AEE6",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFA9",
+      "use": "00AEC3",
+      "meaning": "Phase eight waits for object idle and counts another sixty visits."
+    },
+    {
+      "at": "00AEE8",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFD0",
+      "use": "00AEC3",
+      "meaning": "Phase ten defers allocation until the message worker is idle."
+    },
+    {
+      "at": "00AEEA",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFE3",
+      "use": "00AEC3",
+      "meaning": "Phase twelve ramps from zero to the saved row."
+    },
+    {
+      "at": "00AEEC",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFFB",
+      "use": "00AEC3",
+      "meaning": "Phase fourteen holds, yields and blacks the target."
+    },
+    {
+      "at": "00AEEE",
+      "width": 2,
+      "bank": "00",
+      "target": "00B00F",
+      "use": "00AEC3",
+      "meaning": "Phase sixteen ramps down before deciding whether to loop."
+    },
+    {
+      "at": "00AEF0",
+      "width": 2,
+      "bank": "00",
+      "target": "00B03F",
+      "use": "00AEC3",
+      "meaning": "Phase eighteen waits and takes the first closing step."
+    },
+    {
+      "at": "00AEF2",
+      "width": 2,
+      "bank": "00",
+      "target": "00B050",
+      "use": "00AEC3",
+      "meaning": "Phase twenty moves the limits toward one another."
+    },
+    {
+      "at": "00AF9D",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "00AF9C",
+      "meaning": "Register the current object task."
+    },
+    {
+      "at": "00AFB7",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1A9",
+      "use": "00AFB6",
+      "meaning": "Save target colors."
+    },
+    {
+      "at": "00AFC3",
+      "width": 3,
+      "target": "00E97B",
+      "use": "00AFC2",
+      "meaning": "Register the message task."
+    },
+    {
+      "at": "00AFDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00B12E",
+      "use": "00AFDB",
+      "meaning": "Admit the phase-specific actor or actors."
+    },
+    {
+      "at": "00AFF1",
+      "width": 3,
+      "target": "02E016",
+      "use": "00AFF0",
+      "meaning": "Converge upward to the saved row."
+    },
+    {
+      "at": "00B005",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B004",
+      "meaning": "Suspend the main task."
+    },
+    {
+      "at": "00B008",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1C9",
+      "use": "00B007",
+      "meaning": "Clear target colors."
+    },
+    {
+      "at": "00B01D",
+      "width": 3,
+      "target": "02E016",
+      "use": "00B01C",
+      "meaning": "Converge to zero."
+    },
+    {
+      "at": "00B04B",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "00B04A",
+      "meaning": "Set the closing window configuration."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_slots.py checks copied ranges, active and idle workers, carry on the last changing poll, two extra cleared bytes, the suspension boundary and the 29th closing step from 0 and 224. The first 28 steps still call $03:B97C, including equality at 112. A synthetic target with bit 15 set cannot be reached by adjusting only the three color components.",
+    "Optional --complete follows test_x3_final_return from the same supplied countdown visit. Grant 261 enters $AF4A, grant 381 starts the first object job, grants 450 through 8361 register 17 message tasks and 458 through 8365 reach the allocation gate. The last release is written at 8608. Grant 8756 crosses the bounds and 8757 enters $00:B071 after 27,177,061 scheduler instructions. Those are grants with the same mapped worker input, copied queue consumers and display drain assumptions. They are not hardware frames.",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorsePalette.cs also compares before stepping, but its gate is the liquid attack and a body timer. This sequence calls the service once per eligible update without that gate. Do not infer a mode-six host implementation from the boss-specific helper. Device timing and the visible result remain separate."
+  ],
+  "dataReads": [
+    {
+      "at": "068972",
+      "use": "00AF56",
+      "count": 14,
+      "stride": 1,
+      "meaning": "First control record selected at phase four."
+    },
+    {
+      "at": "068980",
+      "use": "00AF62",
+      "count": 11,
+      "stride": 1,
+      "meaning": "Second control record ending just before the actor selector table."
+    }
+  ]
+}

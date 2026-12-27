@@ -123,6 +123,26 @@ from injected indices. See the [X2 wall kick](../native-slidame-kick/README.md),
 
 The X2 Croaker Hopper tests trace [admission with weather effects](../native-croaker-weather/README.md)
 and [the two jump sequences](../native-croaker-hop/README.md).
+
+The [Flame Mammoth control](../native-mammoth-stun/README.md) isolates the
+duration of landing stun. See also the [X2 companion toss](../native-croaker-toss/README.md)
+and the X3 [port lists](../native-kurageil-ports/README.md),
+[display timing](../native-kurageil-display/README.md) and
+[controller cleanup](../native-kurageil-cleanup/README.md).
+
+The [Croaker Hopper volley](../native-croaker-volley/README.md) tracks
+fractional positions at the next throw. The companion's
+[return and retreat](../native-croaker-retreat/README.md) also track when
+contact and draw requests stop.
+
+See [X2 charge timing](../native-croaker-hit/README.md),
+[damage inside weapon contact callbacks](../native-croaker-callbacks/README.md) and the
+[X3 contact and terrain samples](../native-column-contacts/README.md)
+for the three falling columns and the suspended Hangerter.
+
+Check [X1 checkpoint support](../native-spawn-delay/README.md),
+[X2 Sole Solar's light response](../native-solar-light/README.md)
+and [X3 Hangerter release](../native-hangerter-contact/README.md).
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

@@ -40,6 +40,10 @@ STANDARD = (
     "mandrill_ice", "slidame_defeat", "x3_capsule_contact",
     "slidame_kick", "x3_hornet_cleanup", "x3_pause_clock",
     "croaker_weather", "croaker_hop",
+    "mammoth_stun", "croaker_toss", "kurageil_cleanup",
+    "croaker_volley", "croaker_retreat",
+    "croaker_hit",
+    "spawn_delay", "solar_light", "hangerter_contact",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

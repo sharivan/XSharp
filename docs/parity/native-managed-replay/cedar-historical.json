@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 33,
+  "changed": 0,
+  "families": {
+    "mammoth_stun": {
+      "cases": 4,
+      "fixtureSha256": "9ea4518fdaf3068560a48a4b40955040573962fdd5471d91e9a459e2d36e2f69",
+      "recordedSha256": "f96f0f7b8ecfa9424929ca2712dff8a18fbc4a4f7577142ad64e752d8a7a1af5",
+      "measuredSha256": "f96f0f7b8ecfa9424929ca2712dff8a18fbc4a4f7577142ad64e752d8a7a1af5",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "croaker_toss": {
+      "cases": 9,
+      "fixtureSha256": "8f5d11bacdfb7b375c9ecc11b926a4c2658d606fb6142beeaf4b35e0286cb756",
+      "recordedSha256": "f533585cac77167a9577571cff3d7c48cefda6b229f0ca9d389649fb6ee58c19",
+      "measuredSha256": "f533585cac77167a9577571cff3d7c48cefda6b229f0ca9d389649fb6ee58c19",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "kurageil_cleanup": {
+      "cases": 20,
+      "fixtureSha256": "2bae9e3f512febc1627e8745c2217e2c0227e929983044bc982ae9a3f87426b3",
+      "recordedSha256": "f1a244e1c8f3024f5046f6ed0862b9aa0863cb974ce744982a261d607c196b74",
+      "measuredSha256": "f1a244e1c8f3024f5046f6ed0862b9aa0863cb974ce744982a261d607c196b74",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

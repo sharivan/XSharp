@@ -1,6 +1,6 @@
 # X2 — Sole Solar rider motion, linked slots and attack phases
 
-X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Enemy $1A uses two distinct small effect links and a separate eight-slot projectile pool. The lower seven contact bits determine whether tracking follows the player or oscillates with a rider. A contact correction precedes movement, then an integer position delta transfers to the player. Beam and seeker attacks latch light at opening but accumulate charge from the live index. The death path attempts five debris allocations and descends for 64 calls. The range exit bypasses this sequence. Parsing all 13 event streams at $29:D3D1 with the seven-byte type 3 layout located seven records, all in stage 2. Placement byte 2 selects seekers at $29:DB1C, $29:DD4D and $29:DD6C. Byte zero selects the beam at $29:DB24, $29:DB3A, $29:DB5F and $29:DD5C. These are placed records, not an execution trace. XSharp tests the nonzero variant with 1, which takes the same branch. The regular enemy scheduler forces M8/X8 at $00:D1C7. The local REP and SEP instructions select word arithmetic and slot pointers as required. Width-preserving helpers have one representative decode at joins. The 32 signed velocity pairs at $06:F224 match the quarter-wave reconstruction in SoleSolarSeeker.cs.
+X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Enemy $1A uses two distinct small effect links and a separate eight-slot projectile pool. The lower seven contact bits determine whether tracking follows the player or oscillates with a rider. A contact correction precedes movement, then an integer position delta transfers to the player. Beam and seeker attacks latch light at opening but accumulate charge from the live index. The death path attempts five debris allocations and descends for 64 calls. The range exit bypasses this sequence. Parsing all 13 event streams at $29:D3D1 with the seven-byte type 3 layout located seven records, all in stage 2. Placement byte 2 selects seekers at $29:DB1C, $29:DD4D and $29:DD6C. Byte zero selects the beam at $29:DB24, $29:DB3A, $29:DB5F and $29:DD5C. These are placed records, not an execution trace. XSharp tests the nonzero variant with 1, which takes the same branch. The regular enemy scheduler forces M8/X8 at $00:D1C7. The local REP and SEP instructions select word arithmetic and slot pointers as required. Width-preserving helpers have one representative decode at joins. The 32 signed velocity pairs at $06:F224 match the quarter-wave reconstruction in SoleSolarSeeker.cs. The stage 02 switch test runs two of these records through $07:AE25 (file $03AE25) after a Crystal Hunter hit. The published light at $1F53 changes after the actor pass. A beam cancels while a seeker burst finishes at the slower rate.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -98,6 +98,15 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `07:B34C` | `79 B3` | `07` | `07:B379` | `07:B34B` | Apply signed vertical endpoint guards. |
 | `07:B353` | `57 B3` | `07` | `07:B357` | `07:B352` | Synchronize links after tracking. |
 | `07:B2A5` | `57 B3` | `07` | `07:B357` | `07:B2A4` | Synchronize remaining links during death descent. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:C52F` | `03452F` | `07:B0FD` | 3 | 1 | 1 | 3 | Budget of 3, 2 or 1 seeker attempts. Byte X takes saved strength 0..2 at alignment. |
+| `06:C533` | `034533` | `07:AFF9` | 3 | 1 | 1 | 3 | Charge increments 6, 3 and 1 from live light. Word X takes 0..2 with $1F54 zero in the measured stage path. |
 
 ## Annotated 65C816 instructions
 
@@ -684,7 +693,7 @@ Acquire the mandatory stem before activation.
 07:AEAF   8   8   SEP #$20
 07:AEB1   8   8   REP #$10          ; Use a word slot index.
 07:AEB3   8  16   JSL $00DA97       ; Search the 40-slot effect pool.
-07:AEB7   8  16   BEQ $07:AEBC      ; Z set gives the free slot in X. On failure return without advancing the state.
+07:AEB7   8  16   BEQ $07:AEBC      ; Z set gives the free slot in X. On failure return without advancing the state. Weather occupies $1818. The first successful request receives $1838 and later the charge uses $1858. The small-object pass consumes subtypes $09 and $0A at $03:EACB, clearing +$0B in each record.
 07:AEB9   8  16   SEP #$10          ; Narrow the index on failure.
 07:AEBB   8   8   RTS
 ```
@@ -758,7 +767,7 @@ Test absolute horizontal distance in integer pixels.
 07:AF14  16   8   INC A
 07:AF15  16   8   CMP #$0080        ; Compare magnitude with 128.
 07:AF18  16   8   SEP #$20
-07:AF1A   8   8   BCC $07:AF1F      ; Exactly 128 remains dormant.
+07:AF1A   8   8   BCC $07:AF1F      ; Exactly 128 remains dormant. All seven stage 02 records pass ±127 and stay dormant at ±128 in the horizontal sweep with light zero. Equal X faces right at light 1.
 07:AF1C   8   8   SEP #$20
 07:AF1E   8   8   RTS
 ```
@@ -878,7 +887,7 @@ Latch light and facing before requesting the charge effect.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 07:AF86   8   8   LDA $1F53
-07:AF89   8   8   STA $1F           ; Remember the current light as attack strength.
+07:AF89   8   8   STA $1F           ; Remember the current light as attack strength. On visit 142 the scene already holds 1. D=$0D18 saves that strength for both placements, independent of the later write of 2.
 07:AF8B   8   8   JSR $B398         ; Sample facing again.
 07:AF8E   8   8   REP #$10
 07:AF90   8  16   JSL $00DA97       ; Request a second small slot.
@@ -930,7 +939,7 @@ Check the light threshold again while charging.
 07:AFD8   8   8   SEP #$20
 07:AFDA   8   8   REP #$10          ; Widen the index registers.
 07:AFDC   8  16   JSR $B3C2         ; The light test only reads the low byte.
-07:AFDF   8  16   BCC $07:AFE8      ; If bright enough, advance the accumulator.
+07:AFDF   8  16   BCC $07:AFE8      ; If bright enough, advance the accumulator. On visit 203, live light 2 passes only the nonzero placement gate. The beam instead keeps charge 180, enters retraction and clears its charge link on 204.
 07:AFE1   8  16   LDA #$0A
 07:AFE3   8  16   STA $02           ; Otherwise select retraction.
 07:AFE5   8  16   STZ $03           ; Clear its nested phase.
@@ -951,7 +960,7 @@ Accumulate charge or enter tracking.
 07:AFF3   8  16   LDX $1F53         ; X is 16-bit here. The index spans $1F53 and $1F54.
 07:AFF6   8  16   LDA $3C
 07:AFF8   8  16   CLC
-07:AFF9   8  16   ADC $C533,X       ; Add the current rate from DB:$C533,X to the byte accumulator.
+07:AFF9   8  16   ADC $C533,X       ; Add the current rate from DB:$C533,X to the byte accumulator. The first 60 additions of 3 on visits 143..202 finish before $07:FC1E publishes 2. With the seeker placement, 76 more additions of 1 complete the charge on 278. M8/X16, DBR=$06. The final ADC has C=1 and stores zero before branching.
 07:AFFC   8  16   STA $3C           ; Store the wrapped result.
 07:AFFE   8  16   BCS $07:B003      ; Carry skips movement and releases the effect.
 07:B000   8  16   JMP $B2D2         ; The no-carry path tracks with current contact.
@@ -967,7 +976,7 @@ Release the charge slot before choosing a weapon.
 07:B005  16  16   LDX $35           ; Read the retained charge slot pointer.
 07:B007  16  16   STZ $0000,X       ; Clear active and lifecycle bytes.
 07:B00A  16  16   STZ $0002,X       ; Clear the two nested bytes.
-07:B00D  16  16   STZ $35           ; Drop the pointer.
+07:B00D  16  16   STZ $35           ; Drop the pointer. On visit 278 +$35 and the header at $1858 become zero, while the stem remains active. No tracking on this visit.
 07:B00F  16  16   SEP #$20
 07:B011   8  16   LDA $0B
 07:B013   8  16   BNE $07:B01C      ; Nonzero placement branches to the seeker group.
@@ -1173,7 +1182,7 @@ Load the burst budget from the saved light.
 07:B0F7   8   8   JSL $08C690       ; Select sequence six.
 07:B0FB   8   8   LDX $1F           ; Use the byte latched on opening, not the current rate index.
 07:B0FD   8   8   LDA $C52F,X       ; Read 3, 2 or 1 at DB:$C52F plus strength.
-07:B100   8   8   STA $3B           ; Remember attempts remaining.
+07:B100   8   8   STA $3B           ; Remember attempts remaining. On 279 X=1 selects $06:C530 with M8/X8. Live light 2 has no effect on the two-shot budget.
 07:B102   8   8   LDA #$02
 07:B104   8   8   STA $03           ; Wait for the opening marker.
 07:B106   8   8   RTS
@@ -1209,7 +1218,7 @@ Check the seeker cap before the launch flag.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:B117   8   8   LDA $3E
+07:B117   8   8   LDA $3E           ; The switched route reaches frame 16 with a launch marker on 304 and 324. It requests command $13 on 305 and 325 after successful reservations.
 07:B119   8   8   CMP #$05
 07:B11B   8   8   BCS $07:B18A      ; At least five outstanding seekers ends the burst even without a marker.
 07:B11D   8   8   LDA $0F
@@ -1409,7 +1418,7 @@ Check base height before descending.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:B1FD   8   8   REP #$20
+07:B1FD   8   8   REP #$20          ; After a cancelled beam the body descends one pixel per visit on 275..338 and returns to dormancy on 339.
 07:B1FF  16   8   LDA $08
 07:B201  16   8   CMP $37
 07:B203  16   8   SEP #$20
@@ -1987,12 +1996,23 @@ Return to the body wrapper.
 - `XSharp.Tests/X2SoleSolarReviewTests.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 - `docs/enemies/native/conversion-progress.json`
+- `tools/parity/test_x2_solar_light.py`
+- `tools/parity/native_solar_light.py`
+- `tools/parity/test_x2_croaker_weather.py`
+- `tools/parity/native_notes/x2-actor-20.json`
+- `tools/parity/native_notes/x2-pool-f653-19.json`
+- `XSharp.Gameplay.X2/WeatherSelectionController.cs`
+- `XSharp.Gameplay.X2/X2WeatherSelection.cs`
+- `XSharp.Enemies.Common/ContentEnemyRegistration.cs`
+- `XSharp.Tests/CommonEnemyIntegrationTests.cs`
 
 ## Open questions
 
-- The stage 2 records confirm placement, without proving camera admission, live weather updates or spawn order. Absolute table reads assume DBR $06 per the X2 source receipts. The charge rate reads a 16-bit index at $1F53, unlike its one-byte gate. Rates 6, 3 and 1 require a zero high byte at $1F54. No invariant on that byte was established here.
+- test_x2_solar_light.py admits weather and the stage 02 switch at count 0. A Crystal Hunter request at (695,854) on count 2 queues the transition. At count 20 each fork admits a plant and centers the camera, with a stationary target at body+(48,−64). This is visit 0. From this point the test runs the weapons, projectiles and actors before the small-object pass. The approach and normal camera admission are still open.
 - SoleSolar.Track uses relative player height even while contact would select the native oscillator. During continued contact at base Y, a clear +$1A permits one more downward step. With bright light and zero fraction the body reaches base + 1, then changes direction on a stationary call. The upper turn at base - 64 is stationary as well. These are static boundary cases.
 - The C# HasSpace predicate uses a global count. The ROM searches separate 40-slot and eight-slot pools. The host does not maintain both linked effects or transfer the rider displacement through this controller. The seeker host counts matching live references. Native retirement defers the decrement to a later call through the stored slot base.
 - Destruction clears the linked charge slot but retains +$35. If the freed slot is reused, synchronization can still write to it during the first 63 descent steps, and final cleanup can clear it again. The stem is also dereferenced without a null check. Neither reuse nor an absent stem on these retirement paths was observed in play.
-- Static data and C# comparison only. No new emulator capture, integration test, visual timing or collision trace. The routine that establishes the stage light and the external services affecting damage, terrain and retirement were not fully followed.
+- The staged visits measure the weather queue and the two actor paths. $1F54 remains zero throughout these samples. The synthetic high-byte control reaches $07:AFF9 with X=$0101 and stops before reading outside the verified three rates. The runs do not establish a global invariant, complete video output or continuous gameplay.
 - The physical event table has 13 reviewed stage streams. Stage 2 spans $29:DACD through $29:DE04 inclusive. The four beam records are at pixel positions (1032,904), (1224,952), (1304,952), (4744,432). The three seeker records are at (904,952), (4608,424), (4912,392). Reaching those records in play was not tested.
+- WeatherSelectionController returns candidate 2 in region 6 throughout the two runs. The CPU reads applied light 1 on visit 1, 0 on 2..118, 1 on 119..202 and 2 on 203..340. With the previous publication supplied before each body update, native_solar_light.py finds all 11 fields equal for both 340-visit sequences, including frame, launch marker, charge byte, phase and command. The fixture advances the body and weather selector, without integrating host projectiles.
+- In the 62966228 control with no external light writes, SoleSolar keeps the default Bright. The opening latch first differs on visit 142, charge on 143 and phase on 185. The host fires seekers on 212, 232 and 252 and beams on 206 and 305. The CPU requests only the two seekers. Supplying each end-of-visit light too early changes the final +3 to +1 for the seeker and delays its launch to 307, while the beam aborts on 202.

@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "files": 3427,
+    "sha256": "5f4bcd8a8cee20db17fb0d903ef177c70d14ad254ceb5b2a14b1c38a07045d2e"
+  },
+  "cases": 8,
+  "changed": 0,
+  "families": {
+    "croaker_hit": {
+      "cases": 8,
+      "fixtureSha256": "93c3db323f200c6d43b51a1c82625fe52373c95e7f0fa8e4e42a10387c9a3367",
+      "recordedSha256": "975d598b4fdeaf39b9bd33ee8d1deca049242a39f1c9363276b7e142b8a70888",
+      "measuredSha256": "975d598b4fdeaf39b9bd33ee8d1deca049242a39f1c9363276b7e142b8a70888",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

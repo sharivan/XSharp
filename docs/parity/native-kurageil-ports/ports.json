@@ -1,0 +1,2611 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "ranges": [
+    {
+      "kind": "cleanupRoles",
+      "fileOffset": "03497F",
+      "address": "06:C97F",
+      "length": 5,
+      "sha256": "bf1a8ae82ab080801532ab502a5b84879aebc7f5c356eee30148d67bff3f2bd4"
+    },
+    {
+      "kind": "directory",
+      "fileOffset": "034984",
+      "address": "06:C984",
+      "length": 20,
+      "sha256": "ee2e0297ec45bfb4ff3c14f284350ea8242221374073e09e97f4358b6e97ddc5"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034998",
+      "address": "06:C998",
+      "length": 57,
+      "sha256": "5dee47e546cf1dcf7e2cdfafbe7a3188531f6c0e0025c5a99b67f86b43d4084e"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "0349D1",
+      "address": "06:C9D1",
+      "length": 57,
+      "sha256": "62e0329014253090203bcb4251a8b2680195842f663e48ae5894505ea5b174ae"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034A0A",
+      "address": "06:CA0A",
+      "length": 87,
+      "sha256": "82c82fa24c4197b621e3c113dd51d6bc6892379e9c2990fb26244da8b621e7dc"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034A61",
+      "address": "06:CA61",
+      "length": 87,
+      "sha256": "26be2eba90db65edd21396f9b9c90dccdf9c4cf9da1d1c01efa840aec4cb098d"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034AB8",
+      "address": "06:CAB8",
+      "length": 80,
+      "sha256": "f943c0e8c3e7eb8ad9c42593f8691f9708ed9eb16c25fc97b567b82635738d25"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034B08",
+      "address": "06:CB08",
+      "length": 57,
+      "sha256": "9fe8a85264683bfaa0568e584e7be1445aa11e85ec670f44ac91926ac1b8d9a0"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034B41",
+      "address": "06:CB41",
+      "length": 57,
+      "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034B7A",
+      "address": "06:CB7A",
+      "length": 87,
+      "sha256": "e22660c951a043ec7dc9542f9f38206115cde0e9f18d38e666651651dd897f5c"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034BD1",
+      "address": "06:CBD1",
+      "length": 87,
+      "sha256": "a29c4e361ad23309cd984a8dbc03ecd3dff53a3cbe69d76bc802998b91015672"
+    },
+    {
+      "kind": "portList",
+      "fileOffset": "034C28",
+      "address": "06:CC28",
+      "length": 80,
+      "sha256": "540edfa9f14cfe0150ca3af47231014bf77e9cc6da0313a331401727b0d38160"
+    }
+  ],
+  "trials": {
+    "1-normal": {
+      "role": 1,
+      "dx": -8,
+      "dy": -1,
+      "end": "normal",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          1,
+          2
+        ],
+        [
+          165,
+          4,
+          1,
+          2
+        ],
+        [
+          213,
+          6,
+          1,
+          2
+        ],
+        [
+          325,
+          8,
+          1,
+          2
+        ],
+        [
+          392,
+          0,
+          0,
+          2
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 0,
+            "directory": "06:C984",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034998",
+              "address": "06:C998",
+              "length": 57,
+              "sha256": "5dee47e546cf1dcf7e2cdfafbe7a3188531f6c0e0025c5a99b67f86b43d4084e"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5d4055931d097ee4429b0ee2c9246cbbdeb0924c2ce237cf68cf70a12b601d11",
+            "61816b5b906b8ffa467997052e1941ce8d44844c65cf266823624048a093e9c4",
+            "f61f7de5902f4cdaf271563b832fdc37f311d051ca35158c4571cb1608bf28e5",
+            "65303d04268f995ea26370f7bb5e399c3bb57ab4c67e0bd8e85c40e4d10155a4",
+            "ff280474630ddd84457ca235890ceb00dfd79729ee406746587e35954d355f35",
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 392,
+          "request": {
+            "selector": 5,
+            "directory": "06:C98E",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B08",
+              "address": "06:CB08",
+              "length": 57,
+              "sha256": "9fe8a85264683bfaa0568e584e7be1445aa11e85ec670f44ac91926ac1b8d9a0"
+            }
+          },
+          "pageHistory": [
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb",
+            "cd540a2865730ed6bc2b983436d14417b2191eded791192bcc4ffa25e976ec2f",
+            "0a5f83049a25483abfcac7de69ddb9b53cf777e1e2c2f8886ab127bcfe09c276",
+            "fd6975f78ca99074af0a37bf40a36cf7309cb9bd405c21414f34fcd549cbb8d4",
+            "4601552b8737d0778174b57b6cabba02947da487ba85b369982e71fb5dfa6896",
+            "6b52f6d94374509b74df17438adea8e47c38fdfe706cd1268e1844961c911241",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "1-at": {
+      "role": 1,
+      "dx": -8,
+      "dy": -1,
+      "end": "at",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          0,
+          1,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 5,
+            "directory": "06:C98E",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B08",
+              "address": "06:CB08",
+              "length": 57,
+              "sha256": "9fe8a85264683bfaa0568e584e7be1445aa11e85ec670f44ac91926ac1b8d9a0"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "1-next": {
+      "role": 1,
+      "dx": -8,
+      "dy": -1,
+      "end": "next",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          1,
+          2
+        ],
+        [
+          99,
+          0,
+          1,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 0,
+            "directory": "06:C984",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034998",
+              "address": "06:C998",
+              "length": 57,
+              "sha256": "5dee47e546cf1dcf7e2cdfafbe7a3188531f6c0e0025c5a99b67f86b43d4084e"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5d4055931d097ee4429b0ee2c9246cbbdeb0924c2ce237cf68cf70a12b601d11",
+            "61816b5b906b8ffa467997052e1941ce8d44844c65cf266823624048a093e9c4",
+            "f61f7de5902f4cdaf271563b832fdc37f311d051ca35158c4571cb1608bf28e5",
+            "65303d04268f995ea26370f7bb5e399c3bb57ab4c67e0bd8e85c40e4d10155a4",
+            "ff280474630ddd84457ca235890ceb00dfd79729ee406746587e35954d355f35",
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 99,
+          "request": {
+            "selector": 5,
+            "directory": "06:C98E",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B08",
+              "address": "06:CB08",
+              "length": 57,
+              "sha256": "9fe8a85264683bfaa0568e584e7be1445aa11e85ec670f44ac91926ac1b8d9a0"
+            }
+          },
+          "pageHistory": [
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb",
+            "cd540a2865730ed6bc2b983436d14417b2191eded791192bcc4ffa25e976ec2f",
+            "0a5f83049a25483abfcac7de69ddb9b53cf777e1e2c2f8886ab127bcfe09c276",
+            "fd6975f78ca99074af0a37bf40a36cf7309cb9bd405c21414f34fcd549cbb8d4",
+            "4601552b8737d0778174b57b6cabba02947da487ba85b369982e71fb5dfa6896",
+            "6b52f6d94374509b74df17438adea8e47c38fdfe706cd1268e1844961c911241",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "1-after": {
+      "role": 1,
+      "dx": -8,
+      "dy": -1,
+      "end": "after",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          1,
+          2
+        ],
+        [
+          100,
+          0,
+          1,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 0,
+            "directory": "06:C984",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034998",
+              "address": "06:C998",
+              "length": 57,
+              "sha256": "5dee47e546cf1dcf7e2cdfafbe7a3188531f6c0e0025c5a99b67f86b43d4084e"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5d4055931d097ee4429b0ee2c9246cbbdeb0924c2ce237cf68cf70a12b601d11",
+            "61816b5b906b8ffa467997052e1941ce8d44844c65cf266823624048a093e9c4",
+            "f61f7de5902f4cdaf271563b832fdc37f311d051ca35158c4571cb1608bf28e5",
+            "65303d04268f995ea26370f7bb5e399c3bb57ab4c67e0bd8e85c40e4d10155a4",
+            "ff280474630ddd84457ca235890ceb00dfd79729ee406746587e35954d355f35",
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 100,
+          "request": {
+            "selector": 5,
+            "directory": "06:C98E",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22795,
+                6
+              ],
+              [
+                10,
+                22826,
+                6
+              ],
+              [
+                20,
+                22857,
+                8
+              ],
+              [
+                32,
+                22889,
+                8
+              ],
+              [
+                44,
+                22922,
+                6
+              ],
+              [
+                54,
+                22955,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B08",
+              "address": "06:CB08",
+              "length": 57,
+              "sha256": "9fe8a85264683bfaa0568e584e7be1445aa11e85ec670f44ac91926ac1b8d9a0"
+            }
+          },
+          "pageHistory": [
+            "22cc641581513a5beacc388d2294b47f983a23a939ec1eacc6714253019c9fbb",
+            "cd540a2865730ed6bc2b983436d14417b2191eded791192bcc4ffa25e976ec2f",
+            "0a5f83049a25483abfcac7de69ddb9b53cf777e1e2c2f8886ab127bcfe09c276",
+            "fd6975f78ca99074af0a37bf40a36cf7309cb9bd405c21414f34fcd549cbb8d4",
+            "4601552b8737d0778174b57b6cabba02947da487ba85b369982e71fb5dfa6896",
+            "6b52f6d94374509b74df17438adea8e47c38fdfe706cd1268e1844961c911241",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "2-normal": {
+      "role": 2,
+      "dx": 0,
+      "dy": -1,
+      "end": "normal",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          2,
+          2
+        ],
+        [
+          165,
+          4,
+          2,
+          2
+        ],
+        [
+          213,
+          6,
+          2,
+          2
+        ],
+        [
+          325,
+          8,
+          2,
+          2
+        ],
+        [
+          392,
+          0,
+          0,
+          2
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 1,
+            "directory": "06:C986",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "0349D1",
+              "address": "06:C9D1",
+              "length": 57,
+              "sha256": "62e0329014253090203bcb4251a8b2680195842f663e48ae5894505ea5b174ae"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "fa37209a3fc7b75f51bf323992812f4a97e54bfc493b30ddc8e99712c42d641e",
+            "fd78c2f2ccc9945134219f9ac62b703b88f6534e310607010497b9133d7210eb",
+            "1a5845ecc0ca96868c6372b9c21194ed82eb44dd052b97a2042d6a1c8bb12839",
+            "f7b7e424806b3a01d261e6d7ace12966c9e9fc0d8d93bb9ec1257bd09df96e50",
+            "79b4483f3f3b4c480caa1400be5aaa55f866c27a8777b0470f3c4e1cf0f690d7",
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 392,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd",
+            "d2fb67c18315041cb46a14612378d6425fa38ccc1b5f8bb36078b6fa3d24c987",
+            "659e498dbfb22aa23466e4d83a5747cec0dc9ed3e9e7ab4f10dfacc0290d0c7c",
+            "1561b315fdd76726bb80ec3470e090d50d91429b4c82eef5a2e90233234c1406",
+            "a22194162059b44bc55e1d6d2231b3e78f36002b3781aee4a34e11416e003b5c",
+            "f35bcee551fc3d28902443fb3ffa9f44380997ff7c8b70c0b4e84b4153d33b0c",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "2-at": {
+      "role": 2,
+      "dx": 0,
+      "dy": -1,
+      "end": "at",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          0,
+          2,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "2-next": {
+      "role": 2,
+      "dx": 0,
+      "dy": -1,
+      "end": "next",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          2,
+          2
+        ],
+        [
+          99,
+          0,
+          2,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 1,
+            "directory": "06:C986",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "0349D1",
+              "address": "06:C9D1",
+              "length": 57,
+              "sha256": "62e0329014253090203bcb4251a8b2680195842f663e48ae5894505ea5b174ae"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "fa37209a3fc7b75f51bf323992812f4a97e54bfc493b30ddc8e99712c42d641e",
+            "fd78c2f2ccc9945134219f9ac62b703b88f6534e310607010497b9133d7210eb",
+            "1a5845ecc0ca96868c6372b9c21194ed82eb44dd052b97a2042d6a1c8bb12839",
+            "f7b7e424806b3a01d261e6d7ace12966c9e9fc0d8d93bb9ec1257bd09df96e50",
+            "79b4483f3f3b4c480caa1400be5aaa55f866c27a8777b0470f3c4e1cf0f690d7",
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 99,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd",
+            "d2fb67c18315041cb46a14612378d6425fa38ccc1b5f8bb36078b6fa3d24c987",
+            "659e498dbfb22aa23466e4d83a5747cec0dc9ed3e9e7ab4f10dfacc0290d0c7c",
+            "1561b315fdd76726bb80ec3470e090d50d91429b4c82eef5a2e90233234c1406",
+            "a22194162059b44bc55e1d6d2231b3e78f36002b3781aee4a34e11416e003b5c",
+            "f35bcee551fc3d28902443fb3ffa9f44380997ff7c8b70c0b4e84b4153d33b0c",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "2-after": {
+      "role": 2,
+      "dx": 0,
+      "dy": -1,
+      "end": "after",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          2,
+          2
+        ],
+        [
+          100,
+          0,
+          2,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 1,
+            "directory": "06:C986",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "0349D1",
+              "address": "06:C9D1",
+              "length": 57,
+              "sha256": "62e0329014253090203bcb4251a8b2680195842f663e48ae5894505ea5b174ae"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "fa37209a3fc7b75f51bf323992812f4a97e54bfc493b30ddc8e99712c42d641e",
+            "fd78c2f2ccc9945134219f9ac62b703b88f6534e310607010497b9133d7210eb",
+            "1a5845ecc0ca96868c6372b9c21194ed82eb44dd052b97a2042d6a1c8bb12839",
+            "f7b7e424806b3a01d261e6d7ace12966c9e9fc0d8d93bb9ec1257bd09df96e50",
+            "79b4483f3f3b4c480caa1400be5aaa55f866c27a8777b0470f3c4e1cf0f690d7",
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 19
+        },
+        {
+          "visit": 100,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "1f1537f6fc175a3f3b9568716d20faaa0900491215c568cb739afdd4dba2d0cd",
+            "d2fb67c18315041cb46a14612378d6425fa38ccc1b5f8bb36078b6fa3d24c987",
+            "659e498dbfb22aa23466e4d83a5747cec0dc9ed3e9e7ab4f10dfacc0290d0c7c",
+            "1561b315fdd76726bb80ec3470e090d50d91429b4c82eef5a2e90233234c1406",
+            "a22194162059b44bc55e1d6d2231b3e78f36002b3781aee4a34e11416e003b5c",
+            "f35bcee551fc3d28902443fb3ffa9f44380997ff7c8b70c0b4e84b4153d33b0c",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 19,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "3-normal": {
+      "role": 3,
+      "dx": 30,
+      "dy": 0,
+      "end": "normal",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          3,
+          2
+        ],
+        [
+          129,
+          4,
+          3,
+          2
+        ],
+        [
+          305,
+          6,
+          3,
+          2
+        ],
+        [
+          386,
+          8,
+          3,
+          2
+        ],
+        [
+          417,
+          0,
+          0,
+          2
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 4,
+            "directory": "06:C98C",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034AB8",
+              "address": "06:CAB8",
+              "length": 80,
+              "sha256": "f943c0e8c3e7eb8ad9c42593f8691f9708ed9eb16c25fc97b567b82635738d25"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "09676a0f8c98a33fe485b00a2c3eae6755565433fe04bce1121aa2af2e993a67",
+            "985407547a202f02f415dcc23bce7248635e1b99462340cab3d40426db491695",
+            "598e61367a340b42863926bf836017a3f2d556063f0f2fd6a0e3378b7e10f20c",
+            "f5e2ae6a45734f6c6c140917db55b7fedff6a15a83b2ec007d853ced19764cb2",
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 417,
+          "request": {
+            "selector": 9,
+            "directory": "06:C996",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034C28",
+              "address": "06:CC28",
+              "length": 80,
+              "sha256": "540edfa9f14cfe0150ca3af47231014bf77e9cc6da0313a331401727b0d38160"
+            }
+          },
+          "pageHistory": [
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e",
+            "8c478511ded757225e2c4373f97219abe788664f383cf1aa83d3ed352f217e03",
+            "bf39e5d023f1870189ab195eefc57e8bb8785bc2f14b68a397df5ebe3c571f2d",
+            "58e513fe8e57cfaaeb54ff6c5fb98980dd5a6de5580b0f8f2bdef840f00448d7",
+            "8c3126ee657aaabad6461065f05132a57e084b246b1c42a31b391f0bf11cd1ff",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "3-at": {
+      "role": 3,
+      "dx": 30,
+      "dy": 0,
+      "end": "at",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          0,
+          3,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 9,
+            "directory": "06:C996",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034C28",
+              "address": "06:CC28",
+              "length": 80,
+              "sha256": "540edfa9f14cfe0150ca3af47231014bf77e9cc6da0313a331401727b0d38160"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "3-next": {
+      "role": 3,
+      "dx": 30,
+      "dy": 0,
+      "end": "next",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          3,
+          2
+        ],
+        [
+          99,
+          0,
+          3,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 4,
+            "directory": "06:C98C",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034AB8",
+              "address": "06:CAB8",
+              "length": 80,
+              "sha256": "f943c0e8c3e7eb8ad9c42593f8691f9708ed9eb16c25fc97b567b82635738d25"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "09676a0f8c98a33fe485b00a2c3eae6755565433fe04bce1121aa2af2e993a67",
+            "985407547a202f02f415dcc23bce7248635e1b99462340cab3d40426db491695",
+            "598e61367a340b42863926bf836017a3f2d556063f0f2fd6a0e3378b7e10f20c",
+            "f5e2ae6a45734f6c6c140917db55b7fedff6a15a83b2ec007d853ced19764cb2",
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 99,
+          "request": {
+            "selector": 9,
+            "directory": "06:C996",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034C28",
+              "address": "06:CC28",
+              "length": 80,
+              "sha256": "540edfa9f14cfe0150ca3af47231014bf77e9cc6da0313a331401727b0d38160"
+            }
+          },
+          "pageHistory": [
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e",
+            "8c478511ded757225e2c4373f97219abe788664f383cf1aa83d3ed352f217e03",
+            "bf39e5d023f1870189ab195eefc57e8bb8785bc2f14b68a397df5ebe3c571f2d",
+            "58e513fe8e57cfaaeb54ff6c5fb98980dd5a6de5580b0f8f2bdef840f00448d7",
+            "8c3126ee657aaabad6461065f05132a57e084b246b1c42a31b391f0bf11cd1ff",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "3-after": {
+      "role": 3,
+      "dx": 30,
+      "dy": 0,
+      "end": "after",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          3,
+          2
+        ],
+        [
+          100,
+          0,
+          3,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 4,
+            "directory": "06:C98C",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034AB8",
+              "address": "06:CAB8",
+              "length": 80,
+              "sha256": "f943c0e8c3e7eb8ad9c42593f8691f9708ed9eb16c25fc97b567b82635738d25"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "09676a0f8c98a33fe485b00a2c3eae6755565433fe04bce1121aa2af2e993a67",
+            "985407547a202f02f415dcc23bce7248635e1b99462340cab3d40426db491695",
+            "598e61367a340b42863926bf836017a3f2d556063f0f2fd6a0e3378b7e10f20c",
+            "f5e2ae6a45734f6c6c140917db55b7fedff6a15a83b2ec007d853ced19764cb2",
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 100,
+          "request": {
+            "selector": 9,
+            "directory": "06:C996",
+            "length": 84,
+            "words": 32,
+            "transfers": [
+              [
+                0,
+                23182,
+                8
+              ],
+              [
+                12,
+                23212,
+                16
+              ],
+              [
+                32,
+                23244,
+                16
+              ],
+              [
+                52,
+                23277,
+                12
+              ],
+              [
+                68,
+                23309,
+                12
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034C28",
+              "address": "06:CC28",
+              "length": 80,
+              "sha256": "540edfa9f14cfe0150ca3af47231014bf77e9cc6da0313a331401727b0d38160"
+            }
+          },
+          "pageHistory": [
+            "44b478e7666633ff9cd4a7ba4e25b3fe922ec94eecbb808b0dc639c4c622074e",
+            "8c478511ded757225e2c4373f97219abe788664f383cf1aa83d3ed352f217e03",
+            "bf39e5d023f1870189ab195eefc57e8bb8785bc2f14b68a397df5ebe3c571f2d",
+            "58e513fe8e57cfaaeb54ff6c5fb98980dd5a6de5580b0f8f2bdef840f00448d7",
+            "8c3126ee657aaabad6461065f05132a57e084b246b1c42a31b391f0bf11cd1ff",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "4-normal": {
+      "role": 4,
+      "dx": -64,
+      "dy": 48,
+      "end": "normal",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          4,
+          2
+        ],
+        [
+          221,
+          4,
+          4,
+          2
+        ],
+        [
+          258,
+          0,
+          0,
+          2
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 2,
+            "directory": "06:C988",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A0A",
+              "address": "06:CA0A",
+              "length": 87,
+              "sha256": "82c82fa24c4197b621e3c113dd51d6bc6892379e9c2990fb26244da8b621e7dc"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "9e474eeceef2f8dfa1bfb02ec8293b79333f26c8f9d8eb719f068d7b9a475f01",
+            "235c3eb50de6b2e2d64fbfac4568aacfaa7604a88b9104442190d63799f6e6c6",
+            "d28e49d1461c0f5f754426033d7280802232f880375ee43cd1b13c3902fa7c0c",
+            "8b4d4142b327ab9d9e0ea64ca1fcc5df265976363852b99c3ca13c4180ebd5c2",
+            "7b414b16fa0dd01dd70dfbda39347f3d2f7f19178b23b1694cd7b42b177dccad",
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 258,
+          "request": {
+            "selector": 7,
+            "directory": "06:C992",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B7A",
+              "address": "06:CB7A",
+              "length": 87,
+              "sha256": "e22660c951a043ec7dc9542f9f38206115cde0e9f18d38e666651651dd897f5c"
+            }
+          },
+          "pageHistory": [
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a",
+            "d977a9119cc480c430d1d297f9f5cdf4d87611eb5a3a8afca15f392e7a38f22a",
+            "91df0b0dd5452c1a3560a4b513988b6621747e0ba2049a594de516a9be7b73c7",
+            "de05cb07ca788e960f39dc999bbbf871c25bbc67ee53d1e9c7241716840276d3",
+            "adcc39c4c50227a4c64d098fce2a85be79d812304170955253b8ccb2ec91dde4",
+            "0e12fcd67cb9bd4755e116dec8824512a7560addf72b87b49d23a815dd393468",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "4-at": {
+      "role": 4,
+      "dx": -64,
+      "dy": 48,
+      "end": "at",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          0,
+          4,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 7,
+            "directory": "06:C992",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B7A",
+              "address": "06:CB7A",
+              "length": 87,
+              "sha256": "e22660c951a043ec7dc9542f9f38206115cde0e9f18d38e666651651dd897f5c"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "4-next": {
+      "role": 4,
+      "dx": -64,
+      "dy": 48,
+      "end": "next",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          4,
+          2
+        ],
+        [
+          99,
+          0,
+          4,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 2,
+            "directory": "06:C988",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A0A",
+              "address": "06:CA0A",
+              "length": 87,
+              "sha256": "82c82fa24c4197b621e3c113dd51d6bc6892379e9c2990fb26244da8b621e7dc"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "9e474eeceef2f8dfa1bfb02ec8293b79333f26c8f9d8eb719f068d7b9a475f01",
+            "235c3eb50de6b2e2d64fbfac4568aacfaa7604a88b9104442190d63799f6e6c6",
+            "d28e49d1461c0f5f754426033d7280802232f880375ee43cd1b13c3902fa7c0c",
+            "8b4d4142b327ab9d9e0ea64ca1fcc5df265976363852b99c3ca13c4180ebd5c2",
+            "7b414b16fa0dd01dd70dfbda39347f3d2f7f19178b23b1694cd7b42b177dccad",
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 99,
+          "request": {
+            "selector": 7,
+            "directory": "06:C992",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B7A",
+              "address": "06:CB7A",
+              "length": 87,
+              "sha256": "e22660c951a043ec7dc9542f9f38206115cde0e9f18d38e666651651dd897f5c"
+            }
+          },
+          "pageHistory": [
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a",
+            "d977a9119cc480c430d1d297f9f5cdf4d87611eb5a3a8afca15f392e7a38f22a",
+            "91df0b0dd5452c1a3560a4b513988b6621747e0ba2049a594de516a9be7b73c7",
+            "de05cb07ca788e960f39dc999bbbf871c25bbc67ee53d1e9c7241716840276d3",
+            "adcc39c4c50227a4c64d098fce2a85be79d812304170955253b8ccb2ec91dde4",
+            "0e12fcd67cb9bd4755e116dec8824512a7560addf72b87b49d23a815dd393468",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "4-after": {
+      "role": 4,
+      "dx": -64,
+      "dy": 48,
+      "end": "after",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          4,
+          2
+        ],
+        [
+          100,
+          0,
+          4,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 2,
+            "directory": "06:C988",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A0A",
+              "address": "06:CA0A",
+              "length": 87,
+              "sha256": "82c82fa24c4197b621e3c113dd51d6bc6892379e9c2990fb26244da8b621e7dc"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "9e474eeceef2f8dfa1bfb02ec8293b79333f26c8f9d8eb719f068d7b9a475f01",
+            "235c3eb50de6b2e2d64fbfac4568aacfaa7604a88b9104442190d63799f6e6c6",
+            "d28e49d1461c0f5f754426033d7280802232f880375ee43cd1b13c3902fa7c0c",
+            "8b4d4142b327ab9d9e0ea64ca1fcc5df265976363852b99c3ca13c4180ebd5c2",
+            "7b414b16fa0dd01dd70dfbda39347f3d2f7f19178b23b1694cd7b42b177dccad",
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 100,
+          "request": {
+            "selector": 7,
+            "directory": "06:C992",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22990,
+                4
+              ],
+              [
+                8,
+                23016,
+                16
+              ],
+              [
+                28,
+                23048,
+                16
+              ],
+              [
+                48,
+                23080,
+                14
+              ],
+              [
+                66,
+                23112,
+                14
+              ],
+              [
+                84,
+                23148,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B7A",
+              "address": "06:CB7A",
+              "length": 87,
+              "sha256": "e22660c951a043ec7dc9542f9f38206115cde0e9f18d38e666651651dd897f5c"
+            }
+          },
+          "pageHistory": [
+            "166ea7b1d854f64639928b344209c0b6ffaa7f9f28bd0a421b5f3b8b4bdee90a",
+            "d977a9119cc480c430d1d297f9f5cdf4d87611eb5a3a8afca15f392e7a38f22a",
+            "91df0b0dd5452c1a3560a4b513988b6621747e0ba2049a594de516a9be7b73c7",
+            "de05cb07ca788e960f39dc999bbbf871c25bbc67ee53d1e9c7241716840276d3",
+            "adcc39c4c50227a4c64d098fce2a85be79d812304170955253b8ccb2ec91dde4",
+            "0e12fcd67cb9bd4755e116dec8824512a7560addf72b87b49d23a815dd393468",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "5-normal": {
+      "role": 5,
+      "dx": 64,
+      "dy": 48,
+      "end": "normal",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          5,
+          2
+        ],
+        [
+          221,
+          4,
+          5,
+          2
+        ],
+        [
+          258,
+          0,
+          0,
+          2
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 3,
+            "directory": "06:C98A",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22992,
+                4
+              ],
+              [
+                8,
+                23024,
+                16
+              ],
+              [
+                28,
+                23056,
+                16
+              ],
+              [
+                48,
+                23089,
+                14
+              ],
+              [
+                66,
+                23121,
+                14
+              ],
+              [
+                84,
+                23154,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A61",
+              "address": "06:CA61",
+              "length": 87,
+              "sha256": "26be2eba90db65edd21396f9b9c90dccdf9c4cf9da1d1c01efa840aec4cb098d"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5a6eb5d053b967516edbf4c6eb3ead7fa60ff19e22369d93d3440e1aac75662d",
+            "2f6077497a032a747e5b526f61489b5a58f2a78e4bee681342222f85df9ce726",
+            "f5851f7f2efe412fb739f0f08273e12187d7767277109d007f9140c0233115d8",
+            "1a878fa8c0f630f2b69916246d914ed9551e58eaa5006f79c315e0cac03aae90",
+            "4cd70967d71b0de71960f76996f8c1b857b3a4518e5d4b9311971a35b316d647",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 258,
+          "request": {
+            "selector": 8,
+            "directory": "06:C994",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22992,
+                4
+              ],
+              [
+                8,
+                23024,
+                16
+              ],
+              [
+                28,
+                23056,
+                16
+              ],
+              [
+                48,
+                23089,
+                14
+              ],
+              [
+                66,
+                23121,
+                14
+              ],
+              [
+                84,
+                23154,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034BD1",
+              "address": "06:CBD1",
+              "length": 87,
+              "sha256": "a29c4e361ad23309cd984a8dbc03ecd3dff53a3cbe69d76bc802998b91015672"
+            }
+          },
+          "pageHistory": [
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "f367ff2b55d7aafe1d842f9e3f55dee0aca4fa48ce7ff7bdffa3a9880100ca4f",
+            "d05fec36829c546283ef7feaf69ce1c8575395b2d77c86725e33e93e7e58ad04",
+            "6997ed97981446da679bacbdb1a0cef0e221874b80ba2953e52f53c9043e93da",
+            "2ee47b1147aa516eb1ac2d09303152bee8835c470f14bd8a7fb5430f3ce32de9",
+            "570675c796e6977180def1f36133ce820eb3aa6b45d24a02295c5fc50018296a",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "5-at": {
+      "role": 5,
+      "dx": 64,
+      "dy": 48,
+      "end": "at",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          0,
+          5,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 0
+        }
+      ]
+    },
+    "5-next": {
+      "role": 5,
+      "dx": 64,
+      "dy": 48,
+      "end": "next",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          5,
+          2
+        ],
+        [
+          99,
+          0,
+          5,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 3,
+            "directory": "06:C98A",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22992,
+                4
+              ],
+              [
+                8,
+                23024,
+                16
+              ],
+              [
+                28,
+                23056,
+                16
+              ],
+              [
+                48,
+                23089,
+                14
+              ],
+              [
+                66,
+                23121,
+                14
+              ],
+              [
+                84,
+                23154,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A61",
+              "address": "06:CA61",
+              "length": 87,
+              "sha256": "26be2eba90db65edd21396f9b9c90dccdf9c4cf9da1d1c01efa840aec4cb098d"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5a6eb5d053b967516edbf4c6eb3ead7fa60ff19e22369d93d3440e1aac75662d",
+            "2f6077497a032a747e5b526f61489b5a58f2a78e4bee681342222f85df9ce726",
+            "f5851f7f2efe412fb739f0f08273e12187d7767277109d007f9140c0233115d8",
+            "1a878fa8c0f630f2b69916246d914ed9551e58eaa5006f79c315e0cac03aae90",
+            "4cd70967d71b0de71960f76996f8c1b857b3a4518e5d4b9311971a35b316d647",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 99,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 30
+        }
+      ]
+    },
+    "5-after": {
+      "role": 5,
+      "dx": 64,
+      "dy": 48,
+      "end": "after",
+      "centerX": 4608,
+      "steps": [
+        [
+          98,
+          2,
+          5,
+          2
+        ],
+        [
+          100,
+          0,
+          5,
+          4
+        ]
+      ],
+      "requests": [
+        {
+          "visit": 98,
+          "request": {
+            "selector": 3,
+            "directory": "06:C98A",
+            "length": 92,
+            "words": 34,
+            "transfers": [
+              [
+                0,
+                22992,
+                4
+              ],
+              [
+                8,
+                23024,
+                16
+              ],
+              [
+                28,
+                23056,
+                16
+              ],
+              [
+                48,
+                23089,
+                14
+              ],
+              [
+                66,
+                23121,
+                14
+              ],
+              [
+                84,
+                23154,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034A61",
+              "address": "06:CA61",
+              "length": 87,
+              "sha256": "26be2eba90db65edd21396f9b9c90dccdf9c4cf9da1d1c01efa840aec4cb098d"
+            }
+          },
+          "pageHistory": [
+            "ce50f040aeb40be2bcd4137fc72c42bb1732615d9d80019b60fa3ffb940e4dfb",
+            "5a6eb5d053b967516edbf4c6eb3ead7fa60ff19e22369d93d3440e1aac75662d",
+            "2f6077497a032a747e5b526f61489b5a58f2a78e4bee681342222f85df9ce726",
+            "f5851f7f2efe412fb739f0f08273e12187d7767277109d007f9140c0233115d8",
+            "1a878fa8c0f630f2b69916246d914ed9551e58eaa5006f79c315e0cac03aae90",
+            "4cd70967d71b0de71960f76996f8c1b857b3a4518e5d4b9311971a35b316d647",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79"
+          ],
+          "modifiedWords": 30,
+          "againstIdle": 30
+        },
+        {
+          "visit": 100,
+          "request": {
+            "selector": 6,
+            "directory": "06:C990",
+            "length": 62,
+            "words": 19,
+            "transfers": [
+              [
+                0,
+                22802,
+                6
+              ],
+              [
+                10,
+                22835,
+                6
+              ],
+              [
+                20,
+                22867,
+                8
+              ],
+              [
+                32,
+                22899,
+                8
+              ],
+              [
+                44,
+                22931,
+                6
+              ],
+              [
+                54,
+                22963,
+                4
+              ]
+            ],
+            "source": {
+              "kind": "portList",
+              "fileOffset": "034B41",
+              "address": "06:CB41",
+              "length": 57,
+              "sha256": "335ab0fceaf0b7726473ec286e0e996286d67018a08aaed675836cca2d04b14f"
+            }
+          },
+          "pageHistory": [
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79",
+            "86aeaa691945bd47c930d88aab7c58c00c7b6c89c1ab0a38b00141e8c1572f79"
+          ],
+          "modifiedWords": 0,
+          "againstIdle": 30
+        }
+      ]
+    }
+  }
+}

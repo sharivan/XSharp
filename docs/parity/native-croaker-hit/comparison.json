@@ -1,0 +1,1216 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs": "dc183437f47fc0c94c85cefa6135460e46f47cb4d52f287605e3deadc2f52e1f",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs": "691d5da59df460787c15e04b2f30f2a63eda08bb585352ac70634aa432aaa663",
+    "XSharp/Engine/Entities/Weapons/BusterWeapon.cs": "18dff3ee64e63fc5aca337ee573c2c617e091f82637308fc5cf9308cd9626ae3",
+    "XSharp/Engine/Entities/Weapons/BusterCharged.cs": "98307197df8cd9dfb0811aa13ecee83593560ddcc3a3d05e58c4da03247a49eb",
+    "XSharp/Engine/Entities/Weapons/BusterSemiCharged.cs": "abd4ddbb22f6701b3435b696daadece1b0a50a63daef5413cbd3282f0f0e7c47",
+    "XSharp/Engine/Entities/Weapons/X2StoredBuster.cs": "5ebe11ccca9ee3c7c746cc19b85ac05bc5030e997c541ac0fced9f26ebb07575",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs": "3879e966053ebd46aac07510dadd3c06e4210b343ea9a155fb9427b90ef91ab1",
+    "XSharp/Engine/Players/BusterProfile.cs": "171601902df83c8a9deb734b9cc5715ee3b3bd2127be55bc750971700b83c4d4",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp.Tests/X2CameraEnemyPoolTests.cs": "87e963388867ab058595702de0d7ab6aba64272b2ae8e68a05bf86c40eda08d5",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/native_damage_rows.py": "66c99a7f7aa559fbcb93080465059d41a3b67fbd4339c6434f020b5075f23570",
+    "tools/parity/test_x2_bank08_charge_switch.py": "a24734df8f00e744625a15ff85c93e19f8ba77651f0d1b117a158d142df503a4",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_croaker_toss.py": "bfe8e738ce1ed8f761cf23089ec30851d25aea62ba43c229ace34312838993e2",
+    "tools/parity/test_x2_croaker_retreat.py": "88dfd89b81979c429117281c6f9375cd63111c5920125b66dfb6c1b448f79c7c",
+    "tools/parity/test_x2_croaker_hit.py": "a9d9a480f156d843ff1bf3e8f4ba5aa77b3a806ca8a1e8644b882ec1c435fcb7",
+    "tools/parity/native_croaker_hit.py": "b861bf4061ffb32c34ba7b3ce89a8bd7807d18ed5ee3d6ca2cc30806dbe7ddea",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-hit-0--16-0-0": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [],
+        "bodyFinal": 0,
+        "childFinal": 3,
+        "lastChild": 44
+      },
+      "managed": {
+        "bodyLoss": [
+          4,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 416,
+            "ownerY": 949
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 416,
+            "ownerY": 949
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 416,
+            "ownerY": 949
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 416,
+            "ownerY": 949
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 416,
+            "ownerY": 949
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 2,
+        "bodyHP": 1,
+        "shotX": 22,
+        "shotY": 2,
+        "childHP": 15,
+        "childLive": 9,
+        "childY256": 9
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 4,
+          "cpu": 12,
+          "managed": 4
+        },
+        "shotX": {
+          "visit": 4,
+          "cpu": 432,
+          "managed": 424
+        },
+        "shotY": {
+          "visit": 12,
+          "cpu": 946,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 36,
+          "cpu": 3,
+          "managed": 0
+        },
+        "childLive": {
+          "visit": 36,
+          "cpu": 1,
+          "managed": 0
+        },
+        "childY256": {
+          "visit": 36,
+          "cpu": 242880,
+          "managed": -1
+        }
+      }
+    },
+    "croaker-hit-1--16-0-0": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          35
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 34
+      },
+      "managed": {
+        "bodyLoss": [
+          4,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 33,
+        "bodyHP": 1,
+        "shotX": 22,
+        "shotY": 2,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 4,
+          "cpu": 12,
+          "managed": 4
+        },
+        "shotX": {
+          "visit": 4,
+          "cpu": 656,
+          "managed": 648
+        },
+        "shotY": {
+          "visit": 12,
+          "cpu": 882,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 3
+        },
+        "childLive": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childY256": {
+          "visit": 35,
+          "cpu": -1,
+          "managed": 226368
+        }
+      }
+    },
+    "croaker-hit-1--32-0-0": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          37
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 36
+      },
+      "managed": {
+        "bodyLoss": [
+          4,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 885
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 885
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 885
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 885
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 885
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 35,
+        "bodyHP": 1,
+        "shotX": 22,
+        "shotY": 2,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 4,
+          "cpu": 12,
+          "managed": 4
+        },
+        "shotX": {
+          "visit": 4,
+          "cpu": 640,
+          "managed": 648
+        },
+        "shotY": {
+          "visit": 12,
+          "cpu": 882,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 36,
+          "cpu": 3,
+          "managed": 0
+        },
+        "childLive": {
+          "visit": 36,
+          "cpu": 1,
+          "managed": 0
+        },
+        "childY256": {
+          "visit": 36,
+          "cpu": 226496,
+          "managed": -1
+        }
+      }
+    },
+    "croaker-hit-1--16-4-0": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          35
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 34
+      },
+      "managed": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 8,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 33,
+        "shotX": 21,
+        "shotY": 1,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "shotX": {
+          "visit": 5,
+          "cpu": 656,
+          "managed": 648
+        },
+        "shotY": {
+          "visit": 13,
+          "cpu": 882,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 3
+        },
+        "childLive": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childY256": {
+          "visit": 35,
+          "cpu": -1,
+          "managed": 226368
+        }
+      }
+    },
+    "croaker-hit-1--16-5-0": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          35
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 34
+      },
+      "managed": {
+        "bodyLoss": [
+          6,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 8,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "5": {
+            "damage": 8,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 885
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 33,
+        "bodyHP": 1,
+        "shotX": 20,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 5,
+          "cpu": 4,
+          "managed": 12
+        },
+        "shotX": {
+          "visit": 6,
+          "cpu": 656,
+          "managed": 648
+        },
+        "childHP": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 3
+        },
+        "childLive": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childY256": {
+          "visit": 35,
+          "cpu": -1,
+          "managed": 226368
+        }
+      }
+    },
+    "croaker-hit-1--16-0-1": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          35
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 34
+      },
+      "managed": {
+        "bodyLoss": [
+          4,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 887
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 888
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 890
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 1023
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 640,
+            "ownerY": 1028
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 33,
+        "bodyHP": 1,
+        "shotX": 22,
+        "shotY": 2,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 4,
+          "cpu": 12,
+          "managed": 4
+        },
+        "shotX": {
+          "visit": 4,
+          "cpu": 656,
+          "managed": 648
+        },
+        "shotY": {
+          "visit": 12,
+          "cpu": 882,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 3
+        },
+        "childLive": {
+          "visit": 35,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childY256": {
+          "visit": 35,
+          "cpu": -1,
+          "managed": 226368
+        }
+      }
+    },
+    "croaker-hit-1--32-0-1": {
+      "cpu": {
+        "bodyLoss": [
+          5,
+          35
+        ],
+        "childLoss": [
+          37
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 36
+      },
+      "managed": {
+        "bodyLoss": [
+          4,
+          35
+        ],
+        "childLoss": [
+          36
+        ],
+        "bodyFinal": 0,
+        "childFinal": 0,
+        "lastChild": 35,
+        "weapon": {
+          "4": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 887
+          },
+          "5": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 888
+          },
+          "6": {
+            "damage": 0,
+            "canHit": 0,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 890
+          },
+          "35": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 1,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 1023
+          },
+          "36": {
+            "damage": 5,
+            "canHit": 1,
+            "touching": 0,
+            "storedRoutine": -1,
+            "ownerX": 624,
+            "ownerY": 1028
+          }
+        }
+      },
+      "differingFields": {
+        "childGate": 35,
+        "bodyHP": 1,
+        "shotX": 22,
+        "shotY": 2,
+        "childHP": 1,
+        "childLive": 1,
+        "childY256": 1
+      },
+      "firstDifference": {
+        "childGate": {
+          "visit": 2,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyHP": {
+          "visit": 4,
+          "cpu": 12,
+          "managed": 4
+        },
+        "shotX": {
+          "visit": 4,
+          "cpu": 640,
+          "managed": 648
+        },
+        "shotY": {
+          "visit": 12,
+          "cpu": 882,
+          "managed": -1
+        },
+        "childHP": {
+          "visit": 36,
+          "cpu": 3,
+          "managed": 0
+        },
+        "childLive": {
+          "visit": 36,
+          "cpu": 1,
+          "managed": 0
+        },
+        "childY256": {
+          "visit": 36,
+          "cpu": 226496,
+          "managed": -1
+        }
+      }
+    },
+    "croaker-hit-edges": {
+      "cpu": {
+        "4": {
+          "damaged": []
+        },
+        "5": {
+          "damaged": [
+            -24,
+            -23,
+            -22,
+            -21,
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        "6": {
+          "damaged": [
+            -24,
+            -23,
+            -22,
+            -21,
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        }
+      },
+      "managed": {
+        "4": {
+          "damaged": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "canHit": [],
+          "touching": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "5": {
+          "damaged": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "canHit": [],
+          "touching": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "6": {
+          "damaged": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "canHit": [],
+          "touching": [
+            -20,
+            -19,
+            -18,
+            -17,
+            -16,
+            -15,
+            -14,
+            -13,
+            -12,
+            -11,
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs": "dc183437f47fc0c94c85cefa6135460e46f47cb4d52f287605e3deadc2f52e1f",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.X2/X2ActorCulling.cs": "f2b99db7aa3733a012ff2d185955aff86491c84dd5278b200e16d4bbeebc6317",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs": "2924abe3c38a4a1110e71f1f8f42359314d6090d57b2da33c3121ddb21460665",
+    "XSharpShared/Engine/Parity/SnesObjectSlotPool.cs": "45d123b835d0abd974e96991dfb1432e48ab71010428fb4677690e9357591e47",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs": "039205977092d0a35b4f08bd62b7877c396fbc577ff871c83053b9253363289c",
+    "XSharp.Tests/X2CameraEnemyPoolTests.cs": "87e963388867ab058595702de0d7ab6aba64272b2ae8e68a05bf86c40eda08d5",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_croaker_toss.py": "bfe8e738ce1ed8f761cf23089ec30851d25aea62ba43c229ace34312838993e2",
+    "tools/parity/test_x2_croaker_retreat.py": "88dfd89b81979c429117281c6f9375cd63111c5920125b66dfb6c1b448f79c7c",
+    "tools/parity/native_croaker_retreat.py": "50979d5b933aae2fea64716b204832b060185d8645442abfd8f1d0e90500d0b7",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-retreat-39": {
+      "cpu": {
+        "firstContact": 22,
+        "firstOrphan": 204,
+        "lastChild": 213,
+        "departureRolls": 46,
+        "finalSeed": 929,
+        "requests": [
+          203,
+          215
+        ],
+        "minFree": 35
+      },
+      "managed": {
+        "firstContact": 203,
+        "firstOrphan": 203,
+        "lastChild": 212,
+        "departureRolls": 0,
+        "finalSeed": 5974,
+        "requests": [],
+        "minFree": 39
+      },
+      "differingFields": {
+        "contacts": 182,
+        "rng": 193,
+        "draws": 23,
+        "free": 193,
+        "orphan": 2,
+        "y": 11,
+        "vy": 11,
+        "commands": 2,
+        "child": 1,
+        "x": 1
+      },
+      "firstDifference": {
+        "contacts": {
+          "tick": 22,
+          "cpu": 1,
+          "managed": 0
+        },
+        "rng": {
+          "tick": 24,
+          "cpu": 10837,
+          "managed": 23069
+        },
+        "draws": {
+          "tick": 24,
+          "cpu": 3,
+          "managed": 1
+        },
+        "free": {
+          "tick": 24,
+          "cpu": 38,
+          "managed": 39
+        },
+        "orphan": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 1
+        },
+        "y": {
+          "tick": 203,
+          "cpu": 226304,
+          "managed": 226368
+        },
+        "vy": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 64
+        },
+        "commands": {
+          "tick": 203,
+          "cpu": 1,
+          "managed": 0
+        },
+        "child": {
+          "tick": 213,
+          "cpu": 1,
+          "managed": 0
+        },
+        "x": {
+          "tick": 213,
+          "cpu": 167936,
+          "managed": -1
+        }
+      }
+    },
+    "croaker-retreat-1": {
+      "cpu": {
+        "firstContact": 22,
+        "firstOrphan": 204,
+        "lastChild": 213,
+        "departureRolls": 12,
+        "finalSeed": 10861,
+        "requests": [
+          203,
+          215
+        ],
+        "minFree": 0
+      },
+      "managed": {
+        "firstContact": 203,
+        "firstOrphan": 203,
+        "lastChild": 212,
+        "departureRolls": 0,
+        "finalSeed": 5974,
+        "requests": [],
+        "minFree": 1
+      },
+      "differingFields": {
+        "contacts": 182,
+        "rng": 193,
+        "draws": 6,
+        "free": 152,
+        "orphan": 2,
+        "y": 11,
+        "vy": 11,
+        "commands": 2,
+        "child": 1,
+        "x": 1
+      },
+      "firstDifference": {
+        "contacts": {
+          "tick": 22,
+          "cpu": 1,
+          "managed": 0
+        },
+        "rng": {
+          "tick": 24,
+          "cpu": 10837,
+          "managed": 23069
+        },
+        "draws": {
+          "tick": 24,
+          "cpu": 3,
+          "managed": 1
+        },
+        "free": {
+          "tick": 24,
+          "cpu": 0,
+          "managed": 1
+        },
+        "orphan": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 1
+        },
+        "y": {
+          "tick": 203,
+          "cpu": 226304,
+          "managed": 226368
+        },
+        "vy": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 64
+        },
+        "commands": {
+          "tick": 203,
+          "cpu": 1,
+          "managed": 0
+        },
+        "child": {
+          "tick": 213,
+          "cpu": 1,
+          "managed": 0
+        },
+        "x": {
+          "tick": 213,
+          "cpu": 167936,
+          "managed": -1
+        }
+      }
+    },
+    "croaker-retreat-0": {
+      "cpu": {
+        "firstContact": 22,
+        "firstOrphan": 204,
+        "lastChild": 213,
+        "departureRolls": 0,
+        "finalSeed": 5974,
+        "requests": [
+          203,
+          215
+        ],
+        "minFree": 0
+      },
+      "managed": {
+        "firstContact": 203,
+        "firstOrphan": 203,
+        "lastChild": 212,
+        "departureRolls": 0,
+        "finalSeed": 5974,
+        "requests": [],
+        "minFree": 0
+      },
+      "differingFields": {
+        "contacts": 182,
+        "orphan": 2,
+        "y": 11,
+        "vy": 11,
+        "commands": 2,
+        "child": 1,
+        "x": 1
+      },
+      "firstDifference": {
+        "contacts": {
+          "tick": 22,
+          "cpu": 1,
+          "managed": 0
+        },
+        "orphan": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 1
+        },
+        "y": {
+          "tick": 203,
+          "cpu": 226304,
+          "managed": 226368
+        },
+        "vy": {
+          "tick": 203,
+          "cpu": 0,
+          "managed": 64
+        },
+        "commands": {
+          "tick": 203,
+          "cpu": 1,
+          "managed": 0
+        },
+        "child": {
+          "tick": 213,
+          "cpu": 1,
+          "managed": 0
+        },
+        "x": {
+          "tick": 213,
+          "cpu": 167936,
+          "managed": -1
+        }
+      }
+    }
+  }
+}

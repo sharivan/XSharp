@@ -1,0 +1,378 @@
+{
+  "id": "x3-shared-00b12e",
+  "game": "X3",
+  "title": "Actor 66 action 20, seventeen table positions and the shared release pointer",
+  "summary": "$00:B12E (headerless file offset $00312E). The phase-ten JSR at $00:AFDB supplies A=$E1, an even byte offset, with D zero and DBR=$06. $DF has already advanced. The first position attempts two actors. Thirteen other positions attempt one actor each. The sentinel at zero-based index ten raises the shared lifetime byte but allocates nothing. The last two positions do not touch the pointer table. Family-three selector $66 reaches $02:F263 via $80:FAFB and $80:FD05. Reuse the documented initialization there, then follow active action $20 into $02:F456 (file $017456).",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-dispatch/x3.md",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00B12E",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Validate the post-increment command before reading a 16-bit optional pointer.",
+      "notes": {
+        "00B12E": "Force byte A and indices. The even cursor is already an offset into a word table.",
+        "00B135": "Save cursor divided by two separately for subtype selection.",
+        "00B13C": "BPL after an eight-bit subtraction. Normal $79 and $7A bypass every load. This is not BCS.",
+        "00B13E": "Raise the shared byte before testing the sentinel or checking slot availability.",
+        "00B142": "DBR $06, byte Y, word A. Zero is a valid pointer value for an actor without a transfer.",
+        "00B148": "At offset $14 the word is $FFFF. Skip the allocator.",
+        "00B14A": "The callee returns M8/X8 whether or not it succeeds."
+      }
+    },
+    {
+      "at": "00B14D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Attempt another allocation only for the first position.",
+      "notes": {
+        "00B14D": "Reload the original byte. There is no check of the previous allocator result.",
+        "00B154": "Replace only the subtype index. The pointer-table cursor stays zero.",
+        "00B157": "Request subtype $3E, including after a failed $2F request."
+      }
+    },
+    {
+      "at": "00B15A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Normalize all exits.",
+      "notes": {
+        "00B15A": "The $FFFF branch can enter with M16. The width mask has a fixed one-byte operand."
+      }
+    },
+    {
+      "at": "00B15D",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Test the word-header allocator and initialize a successful record.",
+      "notes": {
+        "00B15D": "The first call can arrive with M16. The second is M8.",
+        "00B15F": "$02:D8A7 scans $0D18 through $1098 inclusive, stride $40. X16 on return.",
+        "00B163": "Z clear on exhaustion. A header with only the high byte nonzero is unavailable.",
+        "00B165": "Increment the low header byte only. No call to a general slot reset here.",
+        "00B16F": "Supply a zero high byte to the following TAY with X16.",
+        "00B178": "Add $2F to the ordinal, not the original even offset.",
+        "00B184": "Supply $FF in +10 and $60 in +11 before actor initialization.",
+        "00B189": "Write only +02. A stale +03 can suppress the one-time upload.",
+        "00B191": "World X=56.",
+        "00B197": "World Y=1856.",
+        "00B19A": "Reuse the original cursor even on the second request.",
+        "00B1A3": "Pointer to a shared lifetime byte, not a copy of its current value."
+      }
+    },
+    {
+      "at": "00B1A6",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Normalize allocation success and failure.",
+      "notes": {
+        "00B1A6": "M16/X16 on the store path and M8/X16 on exhaustion. Return M8/X8 in both."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Resolve the active action on the next family-three scan.",
+      "notes": {
+        "02F2A7": "D is the actor. $02:F263 has initialized +01, consumed +0B and kept +02.",
+        "02F2A9": "Use X=$20 with no scaling, independent of the subtype."
+      }
+    },
+    {
+      "at": "02F456",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Check the pointed byte before upload or visibility work.",
+      "notes": {
+        "02F45A": "Read the low WRAM pointer as a word.",
+        "02F45C": "Read the pointed byte through the current DBR.",
+        "02F461": "Release clears words +00, +02 and +0E. It leaves +31 intact."
+      }
+    },
+    {
+      "at": "02F465",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Choose between a transfer, a retry and the common visibility path.",
+      "notes": {
+        "02F469": "Both bytes of +31 must be zero to bypass this first gate.",
+        "02F46F": "Once +03 is nonzero, bypass the busy test too.",
+        "02F474": "If busy, postpone without consuming +17 or +03.",
+        "02F476": "No call to the visibility gate on this visit."
+      }
+    },
+    {
+      "at": "02F477",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Consume the transfer opportunity once and tail-enter the positioning test.",
+      "notes": {
+        "02F477": "The helper switches to bank $05 and reads the selected entry through (+31),Y only on a pending pose.",
+        "02F47B": "Count the attempt even when no transfer was queued.",
+        "02F47D": "$02:D636 checks camera-relative coordinates. Entry alone proves no visible pixels."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Original byte cursor, used again to install +31.",
+      "refs": [
+        "00B130",
+        "00B14D",
+        "00B170",
+        "00B19A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Subtype ordinal. The second request overrides this with fifteen.",
+      "refs": [
+        "00B135",
+        "00B154",
+        "00B174"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DE",
+      "size": 1,
+      "meaning": "Nonzero keeps all actors alive. Cleared by phase sixteen on its first all-equal poll.",
+      "refs": [
+        "00B13E",
+        "00B1A3",
+        "02F45C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Nonzero postpones the transfer attempt only for a nonzero pointer and zero latch.",
+      "refs": [
+        "02F471"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action $20, selected on every active scan.",
+      "refs": [
+        "00B189",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time attempt latch. Initialized by prior clearing of the slot, not by $B189.",
+      "refs": [
+        "02F46D",
+        "02F47B"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate.",
+      "refs": [
+        "00B191"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate.",
+      "refs": [
+        "00B197"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type $66 followed by the subtype consumed on initialization.",
+      "refs": [
+        "00B16A",
+        "00B17A"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute WRAM offset pointing to $00DE.",
+      "refs": [
+        "00B1A3",
+        "02F45A"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Optional transfer directory in bank $05. Zero bypasses the upload.",
+      "refs": [
+        "00B19D",
+        "02F467",
+        "02F469"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F2CC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F456",
+      "use": "02F2A9",
+      "meaning": "Action $20 of the shared family-three handler."
+    },
+    {
+      "at": "00B14B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B15D",
+      "use": "00B14A",
+      "meaning": "Try the selected subtype."
+    },
+    {
+      "at": "00B158",
+      "width": 2,
+      "bank": "00",
+      "target": "00B15D",
+      "use": "00B157",
+      "meaning": "Second request at the first index."
+    },
+    {
+      "at": "00B160",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "00B15F",
+      "meaning": "Find an empty word header."
+    },
+    {
+      "at": "02F462",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F461",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "02F478",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "02F477",
+      "meaning": "Try the pose transfer."
+    },
+    {
+      "at": "02F47E",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F47D",
+      "meaning": "Check camera-relative eligibility."
+    },
+    {
+      "at": "06898D",
+      "width": 2,
+      "bank": "05",
+      "target": "05F0DD",
+      "use": "00B19A",
+      "meaning": "Position 1, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "068991",
+      "width": 2,
+      "bank": "05",
+      "target": "05F34E",
+      "use": "00B19A",
+      "meaning": "Position 3, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "068993",
+      "width": 2,
+      "bank": "05",
+      "target": "05F5B0",
+      "use": "00B19A",
+      "meaning": "Position 4, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "068995",
+      "width": 2,
+      "bank": "05",
+      "target": "05F128",
+      "use": "00B19A",
+      "meaning": "Position 5, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "068999",
+      "width": 2,
+      "bank": "05",
+      "target": "05F23C",
+      "use": "00B19A",
+      "meaning": "Position 7, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "06899D",
+      "width": 2,
+      "bank": "05",
+      "target": "05F505",
+      "use": "00B19A",
+      "meaning": "Position 9, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "0689A1",
+      "width": 2,
+      "bank": "05",
+      "target": "05F1D7",
+      "use": "00B19A",
+      "meaning": "Position 11, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    },
+    {
+      "at": "0689A3",
+      "width": 2,
+      "bank": "05",
+      "target": "05F3EB",
+      "use": "00B19A",
+      "meaning": "Position 12, selected again at the successful slot and interpreted by $04:BCA2 in bank $05."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_slots.py scans the installed records, tests zero, one and two slots for the initial pair, and checks a busy gate, artificial stale latch and suppressed marker. In isolation the eight nonzero entries produce $A4 deltas of 16, 16, 32, 32, 32, 24, 0 and 40 bytes. At index eleven the attempt still sets +03. The helper returns through visibility even with no queued work.",
+    "In the --complete grant history, $02:F456 removes the first two actors at $0D18 and $0D58 when the release is written on grant 763. Thirteen later records reuse $0D18. The eight calls to $04:BCA2 with this slot occur one to four grants after the allocation visit, depending on the shared busy byte.",
+    "XSharp.Enemies.X3/Roster.cs registers stage enemies and subtype overrides. No explicit $66 action-$20 registration was found there. This CPU path constructs records directly inside a scene, independent of a stage placement. Check for a separate scene owner before drawing conclusions about engine behavior."
+  ],
+  "dataReads": [
+    {
+      "at": "06898B",
+      "use": "00B142",
+      "count": 15,
+      "stride": 2,
+      "meaning": "Fifteen words. Six zero entries, eight optional bank-$05 pointers and one sentinel."
+    }
+  ]
+}

@@ -1,0 +1,753 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs": "dc183437f47fc0c94c85cefa6135460e46f47cb4d52f287605e3deadc2f52e1f",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs": "039205977092d0a35b4f08bd62b7877c396fbc577ff871c83053b9253363289c",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_croaker_toss.py": "bfe8e738ce1ed8f761cf23089ec30851d25aea62ba43c229ace34312838993e2",
+    "tools/parity/native_croaker_toss.py": "60f105d3c1047a7a7557cf224ac6a561e784cecc9481c3d959c08d59e43f8247",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-toss-64-base": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "differentVisits": 137,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        },
+        "returned": {
+          "visit": 130,
+          "cpu": 1,
+          "managed": 0
+        },
+        "recovering": {
+          "visit": 131,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-toss-64-clear": {
+      "cpu": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": {}
+    },
+    "croaker-toss-64-carry": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 228352,
+          "132": 230400
+        }
+      },
+      "differentVisits": 99,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        },
+        "returned": {
+          "visit": 130,
+          "cpu": 1,
+          "managed": 0
+        },
+        "recovering": {
+          "visit": 131,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-toss-64-lower": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227616,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230528,
+          "98": 229408,
+          "130": 227616,
+          "131": 230400,
+          "132": 230400
+        }
+      },
+      "differentVisits": 98,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        }
+      }
+    },
+    "croaker-toss--64-base": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "differentVisits": 137,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        },
+        "returned": {
+          "visit": 130,
+          "cpu": 1,
+          "managed": 0
+        },
+        "recovering": {
+          "visit": 131,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-toss--64-clear": {
+      "cpu": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230400,
+          "98": 229280,
+          "130": 227232,
+          "131": 228224,
+          "132": 230400
+        }
+      },
+      "differentVisits": 0,
+      "firstDifference": {}
+    },
+    "croaker-toss--64-carry": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          131
+        ],
+        "recoveries": [
+          43,
+          132
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230528,
+          "98": 229408,
+          "130": 227360,
+          "131": 228352,
+          "132": 230400
+        }
+      },
+      "differentVisits": 99,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        },
+        "returned": {
+          "visit": 130,
+          "cpu": 1,
+          "managed": 0
+        },
+        "recovering": {
+          "visit": 131,
+          "cpu": 1,
+          "managed": 0
+        }
+      }
+    },
+    "croaker-toss--64-lower": {
+      "cpu": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230528,
+          "92": 230528,
+          "98": 229408,
+          "130": 227616,
+          "131": 230432,
+          "132": 230432
+        }
+      },
+      "managed": {
+        "returns": [
+          42,
+          130
+        ],
+        "recoveries": [
+          43,
+          131
+        ],
+        "ready": [
+          1,
+          90,
+          179
+        ],
+        "childY": {
+          "42": 228224,
+          "43": 230400,
+          "92": 230528,
+          "98": 229408,
+          "130": 227616,
+          "131": 230400,
+          "132": 230400
+        }
+      },
+      "differentVisits": 98,
+      "firstDifference": {
+        "childY": {
+          "visit": 43,
+          "cpu": 230528,
+          "managed": 230400
+        }
+      }
+    },
+    "croaker-toss-64-edges": {
+      "nearCPU": 792,
+      "nearManaged": 792,
+      "differentNear": [],
+      "returnedCPU": 403,
+      "returnedManaged": 348,
+      "cpuOnly": [
+        [
+          -15,
+          0
+        ],
+        [
+          -15,
+          1
+        ],
+        [
+          -15,
+          2
+        ],
+        [
+          -15,
+          3
+        ],
+        [
+          -15,
+          4
+        ],
+        [
+          -15,
+          5
+        ],
+        [
+          -15,
+          6
+        ],
+        [
+          -15,
+          7
+        ],
+        [
+          -15,
+          8
+        ],
+        [
+          -15,
+          9
+        ],
+        [
+          -15,
+          10
+        ],
+        [
+          -15,
+          11
+        ],
+        [
+          -15,
+          12
+        ],
+        [
+          -14,
+          12
+        ],
+        [
+          -13,
+          12
+        ],
+        [
+          -12,
+          12
+        ],
+        [
+          -11,
+          12
+        ],
+        [
+          -10,
+          12
+        ],
+        [
+          -9,
+          12
+        ],
+        [
+          -8,
+          12
+        ],
+        [
+          -7,
+          12
+        ],
+        [
+          -6,
+          12
+        ],
+        [
+          -5,
+          12
+        ],
+        [
+          -4,
+          12
+        ],
+        [
+          -3,
+          12
+        ],
+        [
+          -2,
+          12
+        ],
+        [
+          -1,
+          12
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          15,
+          3
+        ],
+        [
+          15,
+          4
+        ],
+        [
+          15,
+          5
+        ],
+        [
+          15,
+          6
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          15,
+          8
+        ],
+        [
+          15,
+          9
+        ],
+        [
+          15,
+          10
+        ],
+        [
+          15,
+          11
+        ],
+        [
+          15,
+          12
+        ]
+      ],
+      "managedOnly": []
+    }
+  }
+}

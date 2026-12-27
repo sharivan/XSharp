@@ -1,0 +1,83 @@
+{
+  "inputs": {
+    "files": 3427,
+    "sha256": "6d5f0866c3ad2b918165e583d7b31be1d42a94fcbf2d7489ac8d0db78f3cfb7e"
+  },
+  "cases": 8,
+  "changed": 8,
+  "families": {
+    "croaker_hit": {
+      "cases": 8,
+      "fixtureSha256": "93c3db323f200c6d43b51a1c82625fe52373c95e7f0fa8e4e42a10387c9a3367",
+      "recordedSha256": "975d598b4fdeaf39b9bd33ee8d1deca049242a39f1c9363276b7e142b8a70888",
+      "measuredSha256": "13e5908af5cef12ddc0ff64daa7ee9e33bf7d7d00a2b7d44b667119bff5614f0",
+      "changed": 8,
+      "firstChanges": {
+        "croaker-hit-0--16-0-0": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 4,
+          "measured": 12
+        },
+        "croaker-hit-1--16-0-0": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 4,
+          "measured": 12
+        },
+        "croaker-hit-1--32-0-0": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 4,
+          "measured": 12
+        },
+        "croaker-hit-1--16-4-0": {
+          "path": [
+            3,
+            9
+          ],
+          "recorded": 8,
+          "measured": 0
+        },
+        "croaker-hit-1--16-5-0": {
+          "path": [
+            3,
+            9
+          ],
+          "recorded": 8,
+          "measured": 0
+        },
+        "croaker-hit-1--16-0-1": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 4,
+          "measured": 12
+        },
+        "croaker-hit-1--32-0-1": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 4,
+          "measured": 12
+        },
+        "croaker-hit-edges": {
+          "path": [
+            0,
+            9
+          ],
+          "recorded": 8,
+          "measured": 0
+        }
+      }
+    }
+  }
+}

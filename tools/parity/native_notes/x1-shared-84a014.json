@@ -2,7 +2,7 @@
   "id": "x1-shared-84a014",
   "game": "X1",
   "title": "Sigma terminal ramp, player action $34 and camera exit",
-  "summary": "X1 USA v1.0, $84:A014 at headerless file offset $022014. The encounter requests action $34 when an odd-clock increment reaches 24, seven increments before the ramp stops. The player tests the previous marker before ticking selector $49. On visit nine of an uninterrupted player sequence it requests equal camera bounds, installs selector $47 and immediately ticks that selector. Vertical movement begins one visit later. This follows the actor-side handoff in x1-actor-65.",
+  "summary": "X1 USA v1.0, $84:A014 at headerless file offset $022014. The encounter requests action $34 when an odd-clock increment reaches 24, seven increments before the ramp stops. The player tests the previous marker before ticking selector $49. On visit nine of an uninterrupted player sequence it requests equal camera bounds, installs selector $47 and immediately ticks that selector. Vertical movement begins one visit later. This follows the actor-side handoff in x1-actor-65. The final window is a distinct gate before this action. The integrated CPU control below advances the real text task on its own stack and tests when the player and stage logic can observe each change.",
   "sources": [
     "docs/parity/native-code/x1/x1-actor-65.md",
     "docs/parity/native-code/x1/x1-player-states.md",
@@ -11,7 +11,19 @@
     "docs/parity/native-code/x1/x1-service-8196dc.md",
     "XSharp/Engine/BaseEngine.cs",
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
-    "tools/parity/test_x1_bank03.py"
+    "tools/parity/test_x1_bank03.py",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/native-code/x1/x1-service-83f67e.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-shared-80e9d8.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-80a1ca.md",
+    "tools/parity/test_x1_sigma_handoff.py",
+    "tools/parity/test_x1_sigma_window.py",
+    "tools/parity/native_cartridge.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs"
   ],
   "blocks": [
     {
@@ -507,6 +519,10 @@
   "gaps": [
     "Regression case. Begin the ramp on an odd clock and alternate parity. Actor update 47 requests the action. Player visit eight publishes the negative marker but has not launched. Visit nine writes both limit pairs. Starting at relative integer Y 112 with zero fraction and valid X, the seventeenth vertical step at visit 26 reaches Y -70 and selects $18.",
     "BaseEngine associates $65 with JediSigma. JediSigma.OnDying assigns its DYING state. That method does not specify the odd-clock ramp, the previous-marker decision or the precise player exit test. Compare the complete scene controller before assigning a gameplay discrepancy.",
-    "The probes separate actor and player visits and hold the camera fixed. Capture their relative ordering, the actual camera limits after the shared camera service and the consumer of $1F23. No corresponding X2 or X3 encounter is inferred."
+    "Reuse the stage $0C fall of test_x1_sigma_handoff, including both floor programs. At t106 allow one small record at $1928. Supply the active player at (128,176) with standing contact, action $1E, camera (0,0), and the existing $1F19 restriction. Each visit uses $80:E559, $81:8136 up to $81:8167, the actor fragment $80:D267 up to $80:D2A0, then a separate stage poll at $80:9AA6. The queue resets and $0B9C = t mod 256 are supplied. The stage poll omits the intervening camera and display services.",
+    "The scheduler opportunity for slot $30 follows those fragments. $80:8061 supplies the two stack tops $013F and $01FF from the DBR $86 table. The posted worker enters $80:E6C7 via $80:80AB and the scheduler restores its suspended continuations. Start held from t106 gives an open request at t106, worker launch at t196 with selector $1E, and prompt requests at t207, t251 and t292. $80:E833 accepts them at t208, t252 and t293 with $0BDE=$1000 and zero rising bits. With no buttons the first prompt instead appears at t458. Right at t459 and raw $2000 at t460 keep waiting. Raw $0010 at t461 is accepted with the default bindings.",
+    "The worker clears its status at t331. The window sees zero at t332. The scene bit at $1F2C clears at t421 after the boss has polled it. At t422 the boss observes that edge, writes four to $1F7B, clears the color ramp and releases the small record in the following scan. At t424 the mask-seven emitter can take this free slot. Its $84:A46D store requests one zero byte at $70:1000. The image header at $00:FFD8 declares no SRAM. The test does not retain the write and stops before the read at $84:A471.",
+    "A separate control fills that slot after t422, leaving all small records reserved. The odd-clock ramp reaches 24 at t469 after the player has already run. The first player visit at t470 arms the wait. The marker appears at t477. Launch is t478, and 23 movement visits take Y from 176 to −17642/256. At t501 the player stores $FF at $1F23 and selects action $18. With nonzero HP and no alternate-route flag, the stage poll selects phase 8 that same visit and stops before $80:9AF9. This case reaches the original request, not the next mode.",
+    "BaseEngine maps X1 actor $65 to JediSigma, whose OnDying selects DYING. The reviewed WolfSigma class declares no additional body behaviour. Verify the final window, actor and handoff on a managed campaign path before inferring parity. Actual camera movement, the free-slot device response, intervening stage changes and display-frame timing remain open. The independent post-exit control starts at $80:9C09 in x1-shared-80a1ca."
   ]
 }

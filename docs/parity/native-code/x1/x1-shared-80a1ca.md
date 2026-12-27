@@ -1,6 +1,6 @@
 # X1 — First post-Sigma record, equipment transfer and the enclosing scene clock
 
-X1 USA v1.0, $80:A1CA at headerless file offset $0021CA. After all eight progress bits and fortress state four select $80:9C8F, the modal dispatcher runs the record at $1428 first among five companions. The record starts at (160,0), advances eight pixels down and attempts submission on each of ten visits. On the tenth movement it queues five equipment-dependent rows. After a separate 30-visit delay, 64 admitted clock values move horizontal scroll by minus one each. The global controller independently waits for a text task before the stage-zero handoff.
+X1 USA v1.0, $80:A1CA at headerless file offset $0021CA. After all eight progress bits and fortress state four select $80:9C8F, the modal dispatcher runs the record at $1428 first among five companions. The record starts at (160,0), advances eight pixels down and attempts submission on each of ten visits. On the tenth movement it queues five equipment-dependent rows. After a separate 30-visit delay, 64 admitted clock values move horizontal scroll by minus one each. The global controller independently waits for a text task before the stage-zero handoff. The paired scene and checkpoint test observes the stage-zero handoff through the first special player action. It starts independently at $80:9C09 after the earlier departure boundary.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -438,9 +438,23 @@ Equipment rows at file offset $002472. The absolute scratch accesses deliberatel
 - `XSharp/Engine/X1TransferTiming.cs`
 - `XSharp.Tests/BossVictoryTests.cs`
 - `tools/parity/test_x1_scene_services.py`
+- `docs/parity/native-code/x1/x1-shared-84a014.md`
+- `docs/parity/native-code/x1/x1-interrupts.md`
+- `docs/parity/native-code/x1/x1-shared-80e8b5.md`
+- `docs/parity/native-code/x1/x1-checkpoint-loader.md`
+- `docs/parity/native-code/x1/x1-shared-809a07.md`
+- `docs/parity/native-code/x1/x1-player-states.md`
+- `tools/parity/test_x1_sigma_window.py`
+- `tools/parity/test_x1_sigma_return.py`
+- `tools/parity/test_x1_stage_admission.py`
+- `tools/parity/test_x1_bank80_scenes.py`
 
 ## Open questions
 
 - Regression case. The ten moves end at Y = 80 on local visit eleven. For every native armor nibble verify five records starting at VRAM word $5172. A starting cursor of $D8 wraps to zero. After 30 unsubmitted visits, only 64 zero residues of the scheduler byte advance the scroll.
 - ArmorParts uses Helmet = 1, Body = 2 and Arms = 4. The raw native test uses Helmet = 1 and Body = 4. NativePauseMenu constructs yet another order for its view. Derive the two scene bits by part identity. Reusing either managed mask verbatim would select the wrong source for some combinations.
-- Check actual DMA consumption, the scheduler residue after the setup waits and live text duration. The isolated counters do not date the scene in display frames. X2 and X3 scene equivalents are unconfirmed.
+- The control enters $80:9C09 with D zero, DBR $86, M8 and X8. $80:A001 packs bit 6 from $1F88 through $1F96 at stride two. Each single missing bit rejects the route. With the full mask only progression four at $1F7B takes $80:9C8F in the 3, 4 and 5 controls. This independently supplied state does not assert that the device boundary after $80:9AF5 was traversed.
+- The first scheduler visit is zero. Supply $0B9B as the low visit byte, $0B9C initially zero and empty presentation queues each visit. The foreground and two posted jobs share WRAM and use separate stack tops from $86:8067. Record resource selectors $6A, $6C, $6E and $70 on visits zero through three. The light task starts at 4 and retires at 34. The foreground enters steps 4, 6, 8, 10 and 12 at visits 724, 804, 924, 984 and 1044, respectively. $80:A1A6 posts text selector $60 with step and gate one. The task runs after the foreground on the posting visit.
+- The text task clears $0060 at visit 7318 after 6275 opportunities, consistent with 6274 suspension units in x1-shared-80e8b5. The foreground observes zero at 7319. The final companion calls still precede the fade. The scene returns on visit 7351, writes $1F7F=1, stage zero and mode 2 with phase $16. The old checkpoint is still present. Run test_x1_sigma_return.py --complete to execute the five companion bodies on all 7316 display passes. The compact run omits only those five bodies in addition to the common boundaries. Both replay the same phase checks and scheduler continuations.
+- The next dispatcher visits follow $80:953F, $80:9589 and $80:991B. Two explicit waits precede the checkpoint choice. $80:995D clears $1F81, then $80:9967 selects checkpoint 3 for a nonzero $1F7F. The supplied zero control leaves checkpoint zero. Materialise the verified stage-zero foreground without replacing the route bytes. Camera X is 7936 and Y advances from 512 to 768 in eight steps of 32. The next visit selects (8208,895) and reaches the terminal command call. Under the same command-return assumption as test_x1_bank80_scenes, the subsequent phase enters active play. $81:81C9 first writes $22, then $81:81D2 replaces it with $44. Stop before $81:8246. The checkpoint, player mode and action are separate effects.
+- The X3 progress-five route at $00:9DD8 selects stage zero and checkpoint 4 at $00:AB9B, unlike the later checkpoint write after the X1 scene. Their scene durations do not establish comparable frame counts. X2 equivalence, actual DMA and clock residue at arrival and a managed campaign replay remain open. The X1 tests control presentation, resource delivery, queue draining and command boundaries, and do not verify media playback.

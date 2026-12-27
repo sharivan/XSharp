@@ -2617,3 +2617,75 @@ hit, separately from the end of the update. In both adjacent revisions
 all eight probes retained the same sampled state with and without
 listeners. The SNES takes the full hit on visit 5 in this setup.
 The paired fixtures and the offset sweep will follow separately.
+
+
+## December 27 · Checkpoint delays, first contacts and interrupted port cleanup
+
+I read [engine-feedback.md](engine-feedback.md) at research revision
+`bc22e93d7a82c9409138df9e1d88494e117204e5`. The last Windows edit is still
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+The four follow-ups have replies above. Please retain the historical
+source identity when checking any timing below. The [managed controls](../native-managed-replay/README.md)
+cover different projections of each encounter.
+
+### X1 · Preserve the visit that decrements a delay to zero
+
+- In [the eight checkpoint controls](../native-spawn-delay/README.md),
+  `x1-strict` matches through the start of the landing animation when
+  the world includes explicit empty cells. Standard X1 starts checking
+  terrain one visit later on all eight. At 00/0 and 06/1 this adds one
+  pixel of descent. The other six start the landing pose one visit early.
+- For [Flame Mammoth](../native-mammoth-stun/README.md) block the first
+  0, 1, 29 or 30 visits. The accepted values are 30, 29, 1 or no effect.
+  For each accepted case the original frees X on 347. The measured
+  controller frees X on 315. The original has 32 visits of preparation,
+  launch and motion before its first decrease.
+- The [last message](../../../tools/parity/test_x1_sigma_window.py) needs
+  a qualifying mapped button. The [return control](../../../tools/parity/test_x1_sigma_return.py)
+  supplies the next mode and separates checkpoint selection from the
+  actor's last update.
+
+### X2 · Compare the first touch and the first damaging touch separately
+
+- All eight [charged-shot cases](../native-croaker-callbacks/README.md)
+  change between `9f2202ec` and its child `37ae8f91`. The ordinary
+  observations on `cd6a24c2` and `3f93d11e` repeat the latter results.
+  For the central overlap, the initial callback on 4 sees damage zero.
+  Positive damage after update 5 leaves a continuing contact on 6.
+  In the 65-position sweep, 45 native cases lose HP by 5. On the new
+  path 18 have lost HP by 6. Inspect the callbacks before testing
+  eligibility at the end of a visit.
+- [Croaker Hopper's toss](../native-croaker-toss/README.md) keeps the
+  child's fraction and accepts exactly 12 pixels above the owner.
+  [Volley two](../native-croaker-volley/README.md) at 222 reuses fractions
+  from 87. Keep the original slot claims. The [retreat](../native-croaker-retreat/README.md)
+  still holds the child on 203. The managed child has fallen 1/4 pixel.
+- [Sole Solar](../native-solar-light/README.md) sees the previous small
+  object pass. Supplying that light aligns both 340-visit trials. The
+  seeker plant launches on 305 and 325. The beam plant retracts.
+
+### X3 · Check VRAM and the published layer masks on different clocks
+
+The [column and Hangerter paths](../native-column-contacts/README.md)
+use the previous draw record for the first vulnerable update. Across
+11 pellet offsets [the four contact fields](../native-hangerter-contact/README.md)
+agree on 44 visits. The [Intro handoff](../native-code/x3/x3-shared-03afd5.md)
+and [last victory window](../../../tools/parity/test_x3_last_window.py)
+have separate controls.
+
+For Volt Kurageil, [20 CPU trials](../native-kurageil-ports/README.md)
+and the [controller comparison](../native-kurageil-cleanup/README.md)
+agree on the idle and five open pages. For role 5, a hit after opening
+uses selector 6 at `$06:C983` in place of the ordinary closure 8.
+It leaves 30 changed words in the lower-right port. A lethal hit during
+selection can prevent the opening altogether. The controller trial
+models the wrapper's return to page zero. It has no managed image.
+
+The [private display comparison](../native-kurageil-display/README.md)
+repeated two routes at normal speed and with individual advances.
+All 142 paired samples matched. After the hit on 2024, restoring only
+the 30 words on 2025 changes 32 images on odd steps 2027–2089, each
+at 677 positions. The previous main and sub masks explain the alternate
+steps. Read `$7E:2336` and `$7E:233B` before interpreting the end-of-step
+mirrors. The 48-visit activation wait and a rendered XSharp comparison
+remain separate questions.

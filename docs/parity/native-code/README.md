@@ -16,10 +16,12 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 85,618 distinct instruction addresses covering 193,623 bytes, 11,193 pointer locations and 11,000 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 85,722 distinct instruction addresses covering 193,862 bytes, 11,202 pointer locations and 11,021 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
+| [Action $22 times the descending beam, terrain probe and landing](x1/x1-shared-8189f0.md) | 36 | 10 | 4 |
+| [Action $36 waits for a rebound before consuming the boss stagger timer](x1/x1-shared-81923f.md) | 73 | 11 | 6 |
 | [Actor $23 creates a timed type 2 emitter](x1/x1-event-12.md) | 267 | 23 | 35 |
 | [Actor $48 short return after a long call in either accumulator width](x1/x1-shared-80fb33.md) | 72 | 7 | 10 |
 | [Actor $6A and the shared three-child limit of creator $68](x1/x1-actor-6a.md) | 270 | 28 | 42 |
@@ -1202,7 +1204,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 101,866 distinct instruction addresses covering 229,314 bytes, 13,601 pointer locations and 11,319 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 102,303 distinct instruction addresses covering 230,349 bytes, 13,693 pointer locations and 11,365 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1217,6 +1219,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Actor $60, paired CX4 records and the dynamic event $20 retry](x3/x3-shared-05a216.md) | 160 | 16 | 13 |
 | [Actor $64 alternate contact, tracking and the clear-bit checkpoint route](x3/x3-shared-03b80e.md) | 110 | 15 | 35 |
 | [Actor $64 dialogue requests with a higher, wider window](x3/x3-shared-03afba.md) | 100 | 10 | 7 |
+| [Actor 66 action 20, seventeen table positions and the shared release pointer](x3/x3-shared-00b12e.md) | 72 | 11 | 15 |
 | [Actor overlap search with an explicit self exclusion](x3/x3-shared-04cbc4.md) | 34 | 7 | 1 |
 | [Air punch preserves facing and can keep a live weapon on landing](x3/x3-shared-039ada.md) | 75 | 10 | 8 |
 | [Airborne second arm shot after the emission check](x3/x3-shared-049b0b.md) | 17 | 4 | 6 |
@@ -1247,7 +1250,6 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Blast Hornet tests the previous weapon box, then the lower and upper player boxes](x3/x3-shared-399e0f.md) | 123 | 5 | 10 |
 | [Blast Hornet tracker display clock, target lock and expiry](x3/x3-shared-08a2fa.md) | 132 | 15 | 22 |
 | [Blast Hornet's linked wing effect in the $F527 pool](x3/x3-pool-f527-1d.md) | 387 | 16 | 45 |
-| [Blizzard Buffalo defeat and the two stage exit timers](x3/x3-boss-victory.md) | 562 | 48 | 80 |
 | [Blizzard Buffalo entry prepares two disabled window channels](x3/x3-shared-03cfd9.md) | 50 | 10 | 4 |
 | [Blizzard Buffalo grab, wall priority and contact damage after a slam](x3/x3-blizzard-buffalo.md) | 256 | 26 | 20 |
 | [Blizzard Buffalo projectile $20, ordinary ice and beam](x3/x3-pool-f8d8-20.md) | 776 | 33 | 58 |
@@ -1255,6 +1257,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Blizzard Buffalo, decisions before the second charge or grab](x3/x3-shared-03caa7.md) | 98 | 10 | 12 |
 | [Blizzard Buffalo, impact priority, charge recovery and later contact](x3/x3-shared-03cb75.md) | 37 | 6 | 7 |
 | [Blizzard Buffalo, loading gate, approach and health clock](x3/x3-shared-03c8b8.md) | 82 | 14 | 11 |
+| [Blizzard Buffalo, the stage $0D window and the two stage exit timers](x3/x3-boss-victory.md) | 562 | 48 | 80 |
 | [Blizzard Buffalo, three throw attempts and the final wait](x3/x3-shared-03cbbb.md) | 30 | 4 | 10 |
 | [Blocking display fade, task countdown and forced blank at $00:8641](x3/x3-shared-008641.md) | 586 | 19 | 55 |
 | [Body armor damage, chip requests and the barrier effect](x3/x3-armor-shield.md) | 390 | 35 | 43 |
@@ -1303,6 +1306,8 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Checkpoint buffer geometry and the two helmet resource gates](x3/x3-shared-00a21d.md) | 56 | 7 | 8 |
 | [Checkpoint direction and one-time admission](x3/x3-event-0b.md) | 239 | 23 | 14 |
 | [Checkpoint lookup, camera initialization and delayed top limit](x3/x3-checkpoint-loader.md) | 272 | 27 | 22 |
+| [Checkpoint three and the two fixed actors paired with stage 00 event $19](x3/x3-shared-03afd5.md) | 99 | 13 | 42 |
+| [Checkpoint-four reload, overwritten right limit and the first two scroll records](x3/x3-shared-00ade2.md) | 128 | 9 | 14 |
 | [Cold task continuation and the first stage-zero DMA source](x3/x3-shared-0081e2.md) | 101 | 9 | 24 |
 | [Conditional player action $74, horizontal input latch and two release paths](x3/x3-shared-0486f8.md) | 123 | 12 | 22 |
 | [Contact-triggered ascent, shake and return](x3/x3-actor-05.md) | 279 | 22 | 28 |
@@ -1605,7 +1610,8 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Selective slot cleanup at doors, Ride Armor stations and capsules](x3/x3-service-04d4c9.md) | 163 | 20 | 7 |
 | [Semi-charged shot anchor, flight and two response paths](x3/x3-pool-f7a8-01.md) | 391 | 29 | 24 |
 | [Seven-bit task cancellation at stage and menu transitions](x3/x3-shared-0081c0.md) | 396 | 16 | 36 |
-| [Seven-step transfer with a separate task caller](x3/x3-actor-6b.md) | 112 | 10 | 15 |
+| [Seven-step transfer with a separate task caller](x3/x3-actor-6b.md) | 118 | 13 | 21 |
+| [Seventeen post-scroll requests, the two task gates and the final window crossing](x3/x3-shared-00af4a.md) | 145 | 10 | 18 |
 | [Shared $F527 follower for IDs $28 and $29](x3/x3-pool-f527-28.md) | 242 | 20 | 27 |
 | [Shared 15-word rotation and the separate completion poll](x3/x3-shared-13f7d6.md) | 373 | 32 | 98 |
 | [Shared boss and projectile reaction at $02:DDFE](x3/x3-shared-02ddfe.md) | 398 | 22 | 100 |

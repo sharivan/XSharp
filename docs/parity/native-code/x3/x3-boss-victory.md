@@ -1,6 +1,6 @@
-# X3 — Blizzard Buffalo defeat and the two stage exit timers
+# X3 — Blizzard Buffalo, the stage $0D window and the two stage exit timers
 
-Static X3 USA review, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Blizzard Buffalo reports ordinary completion by incrementing $1F36 after the shared defeat worker posts a negative status. The stage $0C route writes $80 directly and marks a rematch bit instead. Under the normal active-stage gates, a positive byte starts a 480-count stage deadline and can request player action $1A. Its grounded branch sets facing and a signed speed but substate 4 unconditionally skips the center walk. The player delay is 32 or 248 dispatches. The intervening substate 6 leaves its value intact. The optional route requires nonzero $1F39, $1FAF different from 5, a stage other than $0C, and either stage ID at least 9 or zero $1FD5. Three separate evaluations control the timer, command and optional animation. The player rises only after a marker, then reports $FF outside the extended viewport. Either a negative status during stage selector 8 or expiry of its independent deadline advances to selector $0A.
+X3 USA review, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Blizzard Buffalo reports ordinary completion by incrementing $1F36 after the shared defeat worker posts a negative status. The stage $0C route writes $80 directly and marks a rematch bit instead. Under the normal active-stage gates, a positive byte starts a 480-count stage deadline and can request player action $1A. Its grounded branch sets facing and a signed speed but substate 4 unconditionally skips the center walk. The player delay is 32 or 248 dispatches. The intervening substate 6 leaves its value intact. The optional route requires nonzero $1F39, $1FAF different from 5, a stage other than $0C, and either stage ID at least 9 or zero $1FD5. Three separate evaluations control the timer, command and optional animation. The player rises only after a marker, then reports $FF outside the extended viewport. Either a negative status during stage selector 8 or expiry of its independent deadline advances to selector $0A. In stage $0D the completion store at $03:B970 (headerless offset $01B970) precedes the player. The same visit installs action $1A, then starts the deadline. Both tested histories reach $00:9D72 (file $001D72) 44 calls later with 436 remaining.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -24,7 +24,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Low WRAM | $1F36 | 1 | Shared stage status. Zero holds active play. Positive signed values request player exit. $80 takes the alternate route from active play. $FF from the rising player satisfies the negative test in the waiting route. | `03:CD9F`, `04:D8EF`, `04:81D0`, `00:9C7B`, `04:9E97`, `00:9D6D` |
 | Low WRAM | $1F24 | 1 | A nonzero value blocks the player update at $00:D98B. The stage routine clears it on either nonzero status path. | `00:D986`, `00:D989`, `00:9C86`, `00:9C8E` |
 | Low WRAM | $1F39 | 1 | Long-address gate byte in bank zero. Read independently at timer selection, optional command and countdown expiry. | `04:9DB7`, `04:9DF4`, `04:9E20` |
-| Low WRAM | $1FAF | 1 | Progression byte. Exactly 5 suppresses each optional decision. | `04:9DBD`, `04:9DFA`, `04:9E26` |
+| Low WRAM | $1FAF | 1 | Progression byte. Exactly 5 suppresses each optional decision. Stage $0D stores 5 at $03:B975 on the same visit as the positive status. | `04:9DBD`, `04:9DFA`, `04:9E26` |
 | Low WRAM | $1FAE | 1 | Stage ID. Zero bypasses the grounded facing calculation. Stage $0C selects the rematch gate and independently suppresses the player optional phase. | `04:D8CF`, `04:9D5A`, `04:9DC4`, `04:9E01`, `04:9E2D` |
 | Low WRAM | $1FD5 | 1 | Nonzero suppresses the optional phase only for stage IDs below 9. Stage zero also consults this byte. | `04:9DCF`, `04:9E0C`, `04:9E3B` |
 | Low WRAM | $1E5D | 2 | Integer camera X in pixels used by the initial direction comparison and final bounds test. | `04:9D67`, `02:D58F` |
@@ -55,7 +55,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Bank-zero stage controller | +$D1 | 1 | Outer mode selector. Offset 4 enters the stage controller. | `00:99F9`, `00:99FB` |
 | Bank-zero stage controller | +$D2 | 1 | Stage selector. Active 4 tests health before transition status. Offset 8 polls for a negative status with a timeout. Offset $0A dispatches after either condition. | `00:9AD6`, `00:9C67`, `00:9C84`, `00:9C8C`, `00:9D74` |
 | Bank-zero stage controller | +$D3 | 1 | Nested selector cleared on entry to offset $0A before the new table is indexed. | `00:9D76`, `00:9D79` |
-| Bank-zero stage controller | +$D6 | 2 | Independent stage deadline initialized to 480 by the positive completion path. The zero-health branch writes only the low byte for a different state. | `00:9C6B`, `00:9C93`, `00:9C97`, `00:9D61` |
+| Bank-zero stage controller | +$D6 | 2 | Independent stage deadline initialized to 480 by the positive completion path. The zero-health branch writes only the low byte for a different state. The first decrement follows the status visit. With one remaining neither the fixed slot nor the player runs before selector $0A. | `00:9C6B`, `00:9C93`, `00:9C97`, `00:9D61` |
 
 ## Pointers
 
@@ -635,12 +635,12 @@ A nonzero transition status selects one of two stage-controller routes.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-00:9C7B   8   8   LDA $1F36
+00:9C7B   8   8   LDA $1F36         ; After the player and $00:DD59. In the two $0D histories $1F36 is already positive and $09DA already holds action $1A.
 00:9C7E   8   8   BEQ $00:9C99      ; Zero returns without changing the selector.
 00:9C80   8   8   BPL $00:9C8A      ; A positive byte selects the waiting path.
 00:9C82   8   8   LDA #$0E
 00:9C84   8   8   STA $D2           ; Negative status goes directly to selector $0E.
-00:9C86   8   8   STZ $1F24         ; Clear the shared byte before returning.
+00:9C86   8   8   STZ $1F24         ; Clear $1F24. The status itself is still negative here.
 00:9C89   8   8   RTS
 ```
 
@@ -652,7 +652,7 @@ A positive request sets a separate 480-count deadline.
 ; Source    M   X   Instruction       Interpretation
 00:9C8A   8   8   LDA #$08
 00:9C8C   8   8   STA $D2           ; Install stage-control selector 8.
-00:9C8E   8   8   STZ $1F24         ; Clear the same shared byte as the negative path.
+00:9C8E   8   8   STZ $1F24         ; Clear $1F24. In the $0D case $1F36 remains one until the next window pass.
 00:9C91   8   8   LDA #$E0
 00:9C93   8   8   STA $D6           ; Write low byte $E0.
 00:9C95   8   8   LDA #$01
@@ -672,7 +672,7 @@ Stage selector 8 has a deadline independent of the player animation.
 00:9D65   8   8   BEQ $00:9D72      ; Expiry skips both calls and advances unconditionally.
 00:9D67   8   8   JSR $D957         ; Run the first stage service only with time remaining.
 00:9D6A   8   8   JSR $DD59         ; Run the second before sampling the transition status.
-00:9D6D   8   8   LDA $1F36
+00:9D6D   8   8   LDA $1F36         ; Sample after both services. The window clears the previous signal first, so the player can publish $FF later in the same pass.
 00:9D70   8   8   BPL $00:9D78      ; While status is nonnegative and time remains, keep the current stage selector.
 00:9D72   8   8   LDA #$0A
 00:9D74   8   8   STA $D2           ; Either a negative status or timeout sets selector $0A.
@@ -767,7 +767,7 @@ Set up the victory request in byte mode.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-04:A86C   8   8   SEP #$30          ; Both register widths are eight bits before loading the selector.
+04:A86C   8   8   SEP #$30          ; Both register widths are eight bits. The $0D fixed slot ran before this player dispatch. Request only, no initialization until the next visit.
 04:A86E   8   8   LDA #$1A
 04:A870   8   8   JMP $B900         ; Tail jump to the shared store with A = $1A.
 ```
@@ -1088,7 +1088,7 @@ Substate $0E moves before sampling the extended viewport.
 04:9E8F   8   8   JSL $02D58A       ; Check both integer coordinates.
 04:9E93   8   8   BCC $04:9E8B      ; An in-bounds result returns via the preceding RTS.
 04:9E95   8   8   LDA #$FF
-04:9E97   8   8   STA $1F36         ; Write $FF on exit. The signed request gate at $04:81D5 will now bypass the victory request.
+04:9E97   8   8   STA $1F36         ; Write $FF on exit. With stage $0D and camera Y=1536 the first upper exit is integer Y=1471 or lower. A later position adjustment cannot retract this write.
 04:9E9A   8   8   JMP $A855         ; Tail jump to the post-departure action request.
 ```
 
@@ -1341,11 +1341,30 @@ Report a successful reservation.
 - `docs/parity/native-code/x3/x3-player-states.md`
 - `docs/parity/native-code/x3/x3-toxic-seahorse.md`
 - `docs/parity/native-code/x3/x3-vertical-dash.md`
+- `docs/parity/native-code/x3/x3-shared-03b6c8.md`
+- `docs/parity/native-code/x3/x3-shared-03b89f.md`
+- `docs/parity/native-code/x3/x3-shared-0095dc.md`
+- `docs/parity/native-code/x3/x3-shared-04b4bc.md`
+- `docs/parity/native-code/x3/x3-shared-04a09e.md`
+- `docs/parity/native-code/x3/x3-additional-checkpoints-00.md`
+- `docs/parity/native-code/x3/x3-shared-00abde.md`
+- `tools/parity/test_x3_final_intervention.py`
+- `tools/parity/test_x3_player_requests.py`
+- `tools/parity/test_x2_scripted_actions.py`
+- `tools/parity/test_x1_sigma_handoff.py`
+- `XSharp/Engine/Entities/PlayerX3Victory.cs`
+- `XSharp.Tests/X3VictoryTimingTests.cs`
+- `XSharp.Tests/X3BossVictoryTests.cs`
 
 ## Open questions
 
-- All instructions here are at X3 USA ROM bus addresses. The ordinary data bank $06 is assumed for the motion and setup rows. Direct page is $09D8 in the player handler and the current slot during actor processing. The stage dispatch uses the low-page convention. Local normalization and saved-status wrappers support the byte entry widths. No emulator, managed test or gameplay replay was run.
+- All instructions here are at X3 USA ROM bus addresses. The ordinary data bank $06 is assumed for the motion and setup rows. Direct page is $09D8 in the player handler and the current slot during actor processing. The stage dispatch uses the low-page convention. Local normalization and saved-status wrappers support the byte entry widths. The original Blizzard Buffalo reading is static. The new stage $0D controls run the CPU in Probe with supplied stage services and clocks. No live video or managed execution is inferred from those controls.
 - The common worker observes $0058 at exactly 5 and later with bit 7 set. Its external producer, the timing of auxiliary updates and the durations until each animation marker are not resolved. The three 60-count phases and two exit counters measure handler visits. They alone do not predict elapsed frames.
 - The no-walk finding applies to the table entry at $04:9D06. Its destination branches over the center-distance test directly to timer selection. This establishes the sequence through that entry without claiming that unrelated callers can never move the player. The facing and velocity writes still matter.
-- In XSharp the X3 physics profile inherits WalkToCenterAfterBossDefeat = false. BaseEngine.BeginBossVictory stops movement, faces the player toward screen center and schedules departure after 390 updates on that default path. BossVictoryTests checks turning in place. Neither this host delay nor that test establishes the native 32 or 248 decrements, the independent stage timeout, the stage-zero facing exception or the marker timing. A custom game manager may choose its own route.
+- In XSharp, BaseEngine.IsX3VictoryRoom selects the X3-specific handler for stages 1 through 8 with UsesX3Defeat and the X3 player profile. PlayerX3Victory has a 480-count deadline and separate request, pose and departure phases. Stage $0D falls outside that predicate. The host fallback in BeginBossVictory uses 390 updates. Neither that fallback nor a room test establishes which host path, if any, consumes the fixed slot signal for $0D. Verify the order of the fixed slot relative to the player before reusing the ordinary room clock. A custom manager can choose its own path.
 - The example boss and ordinary health gates do not prove identical entry conditions for every boss. The alternate $1F37 handler, zero-health recovery, rematch continuation beyond selection, command consumers, final level routing and offscreen presentation remain outside this note.
+- Regression. test_x3_last_window.py starts with isolated owner coordinates and a free or saturated actor pool. D=$0CC8, DBR=$06 and byte A/X at the window. Mode $12 has selector $18 or $2C and +$0C points to $0D18. Start at t=0 when $03:B867 first runs. With body (2702,1651) or (2683,1679) the horizontal phase ends at t=36 or 33. The vertical phase ends at t=71 or 69 with all four bounds 0,255,0,255 and byte +$3C=240. Failure to allocate the linked $64/$01 child leaves both deadlines unchanged in this fixed-slot control.
+- The first $03:B965 is one visit later. Each visit sets bit 7 of $1F5F, decrements the byte and tail-calls $04:B4BC. On zero, $03:B970 stores 1 in $1F36 and $03:B975 stores 5 in $1FAF. The next $03:B867 clears the signal and the next decrement wraps to 255. The positive visit S runs $04:A86C, $00:DD59 and $00:9C7B in that order. Subsequent stage calls enter $00:9D5F with D=0. At S+1, +2 and +3 player +$03 becomes 4, 6 and 8. Delay 32 survives +3. Progress 5 suppresses the optional phase despite $1F39=1. Departure starts at +35 and the marker launches at +43.
+- Optional --complete resumes the placement 19 histories of test_x3_final_intervention.py at actor passes 2783 and 2618. The common approach starts at (2032,1695) with supplied camera bounds. Hold $1FB2 bit 0, change only bit 6 at the second timer boundary and supply mapped bit 7 only to the text worker. Save a fresh pre-pass context before entering the window. Supply normal stage state with $00:9A40, $1F39=1 and the test health limit. Run the full $00:9C28 and $00:9D5F calls from there, draining the modeled queues. These are CPU visits with no duration assigned in video frames.
+- The earlier action $34 has already switched to $18 at Y=1471 by t=63 or 28. Its separate exit path at $04:A0F8 can consume bit 5 of $1F5F without publishing $FF. S is t=311 or 309. The first motion after the later launch takes Y from 1471 to 1460, sets $1F36=$FF and reaches selector $0A at t=355 or 353. A supplied last-count visit with the player still standing at Y=1695 instead takes 21 integrations, exits at S+64 with Y=1471 and leaves 416 counts. A one-subpixel boundary test isolates the integer comparison from the subsequent $04:B58A adjustment.
+- Keep the three progress fields separate. test_x1_sigma_handoff.py follows the X1 $1F7B=4 transition. test_x2_scripted_actions.py tests X2 $1FAE=5 and stage 5 checkpoint 7. Here $1FAE is still $0D and $1FAF becomes 5. The subsequent X3 redirect to stage zero is a separate checkpoint edge. This test stops at selector $0A.

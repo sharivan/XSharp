@@ -1,0 +1,2410 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/IO/JsonLevelLoader.cs": "023dfbbb9a7941f2fe3245945d8d590bcefbdab8140053d8ee57526b78ad6bfe",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp/Engine/World/Scene.cs": "64de047864e2b02216f11bd6e2e71cc6e1c736e300b0bd1e5ea77b2a607c9fd8",
+    "XSharp/Engine/World/Block.cs": "36127dd63eaa5a67104ebad2e2dd246bf0f2bf2d8865340123ad523732d8e49f",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharpShared/Engine/Functions.cs": "3465795dd8cfb87b898136a679a0c11a6e3d6bd50591c16429a9932925027a53",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs": "86efedaae2254dc21816a4c9ac8009a89f6c5b24c9a73c1f10b35273d847cb5b",
+    "XSharpShared/Engine/MegaManXPhysicsProfile.cs": "fa5dd3c22b0258b00acad12d5678fac976d89fa7af54be78db4488333133657f",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs": "3a155bc8ad5050810a09e492ce94e36d7fd2f48028dd11008bab5f54e54b8549",
+    "XSharpShared/Math/Fixed/FixedSingle.cs": "feeacf4d82d0b47c27a95372f96ecae6861df9da2d1d7701282b88b70f415e6f",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel": "3cc981ea04ee59ac60174fdc593fbc027f19668f90a9d77db897d0ac733eebf0",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel": "e57ce8838ac2c204b2b95921158e53b92bf2f063c8362c414ca2e93cadd0b85e",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel": "16660959de3651a4ee6a0a9106f52218966bbd6ff516b4931b2571a7a51f9a20",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel": "1e699680c1eb54aef8f57f3560a094b15c77a45d26a906006df760722ba19b88",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_checkpoints.py": "07e27e1763e8be62e004f9e4248bd44ea9d4395ef563eed97d870a099036b937",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "tools/parity/test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "tools/parity/test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
+    "tools/parity/test_x1_player_stagger.py": "1470b6cdfe23029685d7c054d698067210b763e585bab1bbefa0952890b2de4f",
+    "tools/parity/test_x1_spawn_delay.py": "32ed22a0e220dc79b3cc58e1dfe303581e6f37a6aa584f20d2250bff8f5edbd0",
+    "tools/parity/native_spawn_delay.py": "699614c54833f41fcf772c9de91da4bed176fd5854314ea0c875740be62fed70",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "spawn_delay_0_0_14_0_0": {
+      "stage": 0,
+      "point": 0,
+      "delay": 14,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 15,
+        "firstFloor": 15,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 0
+      },
+      "paired": 16,
+      "firstDifference": 14,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 1,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_0_0_14_0_1": {
+      "stage": 0,
+      "point": 0,
+      "delay": 14,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 16,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_0_0_14_1_0": {
+      "stage": 0,
+      "point": 0,
+      "delay": 14,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 15,
+        "firstFloor": 15,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 0
+      },
+      "paired": 16,
+      "firstDifference": 14,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 1,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_0_0_14_1_1": {
+      "stage": 0,
+      "point": 0,
+      "delay": 14,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 14,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 16,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_0_0_0_0_0": {
+      "stage": 0,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 0,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 15,
+        "firstWorld": 1,
+        "firstFloor": 14,
+        "firstLanding": 14,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 15,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_0_0_0_0_1": {
+      "stage": 0,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 0,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 1,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 16,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_0_0_0_1_0": {
+      "stage": 0,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 0,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 15,
+        "firstWorld": 1,
+        "firstFloor": 14,
+        "firstLanding": 14,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 15,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_0_0_0_1_1": {
+      "stage": 0,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 0,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 1,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 16,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_0_8_0_0": {
+      "stage": 6,
+      "point": 0,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 19,
+        "firstWorld": 9,
+        "firstFloor": 18,
+        "firstLanding": 18,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 19,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_0_8_0_1": {
+      "stage": 6,
+      "point": 0,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 20,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_0_8_1_0": {
+      "stage": 6,
+      "point": 0,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 19,
+        "firstWorld": 9,
+        "firstFloor": 18,
+        "firstLanding": 18,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 19,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_0_8_1_1": {
+      "stage": 6,
+      "point": 0,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 20,
+        "firstWorld": 8,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 20,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_0_0_0_0": {
+      "stage": 6,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 4,
+        "firstWorld": 0,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 2,
+        "firstLanding": 2,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "paired": 3,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_0_0_0_1": {
+      "stage": 6,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 4,
+        "firstWorld": 0,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 4,
+        "firstWorld": 1,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "paired": 4,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_0_0_1_0": {
+      "stage": 6,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 4,
+        "firstWorld": 0,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 2,
+        "firstLanding": 2,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "paired": 3,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_0_0_1_1": {
+      "stage": 6,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 4,
+        "firstWorld": 0,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 4,
+        "firstWorld": 1,
+        "firstFloor": 2,
+        "firstLanding": 3,
+        "finalY256": 3840,
+        "finalVY256": 2048
+      },
+      "paired": 4,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_8_0_0": {
+      "stage": 6,
+      "point": 1,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 9,
+        "firstFloor": 9,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 0
+      },
+      "paired": 10,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 1,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_8_0_1": {
+      "stage": 6,
+      "point": 1,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 10,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_8_1_0": {
+      "stage": 6,
+      "point": 1,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 9,
+        "firstFloor": 9,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 0
+      },
+      "paired": 10,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 1,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_8_1_1": {
+      "stage": 6,
+      "point": 1,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 10,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_0_0_0": {
+      "stage": 6,
+      "point": 1,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_0_0_1": {
+      "stage": 6,
+      "point": 1,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_1_0_1_0": {
+      "stage": 6,
+      "point": 1,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_1_0_1_1": {
+      "stage": 6,
+      "point": 1,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_2_8_0_0": {
+      "stage": 6,
+      "point": 2,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 8,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 15,
+        "firstWorld": 9,
+        "firstFloor": 14,
+        "firstLanding": 14,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 15,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_2_8_0_1": {
+      "stage": 6,
+      "point": 2,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 8,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 14336,
+        "finalVY256": 0
+      },
+      "paired": 10,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 6,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 2,
+        "counter": 0,
+        "world": 0,
+        "support": 2,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_2_8_1_0": {
+      "stage": 6,
+      "point": 2,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 16,
+        "firstWorld": 8,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 15,
+        "firstWorld": 9,
+        "firstFloor": 14,
+        "firstLanding": 14,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 15,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_2_8_1_1": {
+      "stage": 6,
+      "point": 2,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 16,
+        "firstWorld": 8,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 16,
+        "firstWorld": 8,
+        "firstFloor": 14,
+        "firstLanding": 15,
+        "finalY256": 28416,
+        "finalVY256": 2048
+      },
+      "paired": 16,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_2_0_0_0": {
+      "stage": 6,
+      "point": 2,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_2_0_0_1": {
+      "stage": 6,
+      "point": 2,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    },
+    "spawn_delay_6_2_0_1_0": {
+      "stage": 6,
+      "point": 2,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_6_2_0_1_1": {
+      "stage": 6,
+      "point": 2,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_8_0_0": {
+      "stage": 7,
+      "point": 0,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 20,
+        "firstLanding": 21,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 21,
+        "firstWorld": 9,
+        "firstFloor": 20,
+        "firstLanding": 20,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "paired": 21,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_8_0_1": {
+      "stage": 7,
+      "point": 0,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 20,
+        "firstLanding": 21,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 8,
+        "firstLanding": null,
+        "finalY256": 12032,
+        "finalVY256": 0
+      },
+      "paired": 22,
+      "firstDifference": 8,
+      "differentPairedTicks": 14,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 14,
+        "vy256": 14,
+        "counter": 0,
+        "world": 0,
+        "support": 12,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_8_1_0": {
+      "stage": 7,
+      "point": 0,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 20,
+        "firstLanding": 21,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 21,
+        "firstWorld": 9,
+        "firstFloor": 20,
+        "firstLanding": 20,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "paired": 21,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_8_1_1": {
+      "stage": 7,
+      "point": 0,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 20,
+        "firstLanding": 21,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 22,
+        "firstWorld": 8,
+        "firstFloor": 20,
+        "firstLanding": 21,
+        "finalY256": 40704,
+        "finalVY256": 2048
+      },
+      "paired": 22,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_0_0_0_0": {
+      "stage": 7,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 8,
+        "firstWorld": 0,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 7,
+        "firstWorld": 1,
+        "firstFloor": 6,
+        "firstLanding": 6,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "paired": 7,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_0_0_1": {
+      "stage": 7,
+      "point": 0,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 8,
+        "firstWorld": 0,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 8,
+        "firstWorld": 1,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "paired": 8,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_0_0_1_0": {
+      "stage": 7,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 8,
+        "firstWorld": 0,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 7,
+        "firstWorld": 1,
+        "firstFloor": 6,
+        "firstLanding": 6,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "paired": 7,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_0_0_1_1": {
+      "stage": 7,
+      "point": 0,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 8,
+        "firstWorld": 0,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 8,
+        "firstWorld": 1,
+        "firstFloor": 6,
+        "firstLanding": 7,
+        "finalY256": 12032,
+        "finalVY256": 2048
+      },
+      "paired": 8,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_1_18_0_0": {
+      "stage": 7,
+      "point": 1,
+      "delay": 18,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 23,
+        "firstWorld": 19,
+        "firstFloor": 22,
+        "firstLanding": 22,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "paired": 23,
+      "firstDifference": 18,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_1_18_0_1": {
+      "stage": 7,
+      "point": 1,
+      "delay": 18,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "paired": 24,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_1_18_1_0": {
+      "stage": 7,
+      "point": 1,
+      "delay": 18,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 23,
+        "firstWorld": 19,
+        "firstFloor": 22,
+        "firstLanding": 22,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "paired": 23,
+      "firstDifference": 18,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_1_18_1_1": {
+      "stage": 7,
+      "point": 1,
+      "delay": 18,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 24,
+        "firstWorld": 18,
+        "firstFloor": 22,
+        "firstLanding": 23,
+        "finalY256": 44800,
+        "finalVY256": 2048
+      },
+      "paired": 24,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_1_0_0_0": {
+      "stage": 7,
+      "point": 1,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 10,
+        "firstWorld": 0,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 9,
+        "firstWorld": 1,
+        "firstFloor": 8,
+        "firstLanding": 8,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 9,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_1_0_0_1": {
+      "stage": 7,
+      "point": 1,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 10,
+        "firstWorld": 0,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 1,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 10,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_1_0_1_0": {
+      "stage": 7,
+      "point": 1,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 10,
+        "firstWorld": 0,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 9,
+        "firstWorld": 1,
+        "firstFloor": 8,
+        "firstLanding": 8,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 9,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_1_0_1_1": {
+      "stage": 7,
+      "point": 1,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 10,
+        "firstWorld": 0,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 10,
+        "firstWorld": 1,
+        "firstFloor": 8,
+        "firstLanding": 9,
+        "finalY256": 16128,
+        "finalVY256": 2048
+      },
+      "paired": 10,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_2_8_0_0": {
+      "stage": 7,
+      "point": 2,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 13,
+        "firstWorld": 9,
+        "firstFloor": 12,
+        "firstLanding": 12,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "paired": 13,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_2_8_0_1": {
+      "stage": 7,
+      "point": 2,
+      "delay": 8,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "paired": 14,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_2_8_1_0": {
+      "stage": 7,
+      "point": 2,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 13,
+        "firstWorld": 9,
+        "firstFloor": 12,
+        "firstLanding": 12,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "paired": 13,
+      "firstDifference": 8,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_2_8_1_1": {
+      "stage": 7,
+      "point": 2,
+      "delay": 8,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 14,
+        "firstWorld": 8,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 24320,
+        "finalVY256": 2048
+      },
+      "paired": 14,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_2_0_0_0": {
+      "stage": 7,
+      "point": 2,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 6,
+        "firstWorld": 0,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 5,
+        "firstWorld": 1,
+        "firstFloor": 4,
+        "firstLanding": 4,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "paired": 5,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_2_0_0_1": {
+      "stage": 7,
+      "point": 2,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 6,
+        "firstWorld": 0,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 6,
+        "firstWorld": 1,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "paired": 6,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_7_2_0_1_0": {
+      "stage": 7,
+      "point": 2,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 6,
+        "firstWorld": 0,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 5,
+        "firstWorld": 1,
+        "firstFloor": 4,
+        "firstLanding": 4,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "paired": 5,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_7_2_0_1_1": {
+      "stage": 7,
+      "point": 2,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 6,
+        "firstWorld": 0,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 6,
+        "firstWorld": 1,
+        "firstFloor": 4,
+        "firstLanding": 5,
+        "finalY256": 7936,
+        "finalVY256": 2048
+      },
+      "paired": 6,
+      "firstDifference": 0,
+      "differentPairedTicks": 1,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_11_5_12_0_0": {
+      "stage": 11,
+      "point": 5,
+      "delay": 12,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 20,
+        "firstWorld": 12,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 19,
+        "firstWorld": 13,
+        "firstFloor": 18,
+        "firstLanding": 18,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 19,
+      "firstDifference": 12,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_11_5_12_0_1": {
+      "stage": 11,
+      "point": 5,
+      "delay": 12,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 20,
+        "firstWorld": 12,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 14,
+        "firstWorld": 12,
+        "firstFloor": 12,
+        "firstLanding": 13,
+        "finalY256": 22528,
+        "finalVY256": 0
+      },
+      "paired": 14,
+      "firstDifference": 12,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 6,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 2,
+        "counter": 0,
+        "world": 0,
+        "support": 2,
+        "substate": 1
+      }
+    },
+    "spawn_delay_11_5_12_1_0": {
+      "stage": 11,
+      "point": 5,
+      "delay": 12,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 20,
+        "firstWorld": 12,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 19,
+        "firstWorld": 13,
+        "firstFloor": 18,
+        "firstLanding": 18,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 19,
+      "firstDifference": 12,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 1,
+        "support": 0,
+        "substate": 1
+      }
+    },
+    "spawn_delay_11_5_12_1_1": {
+      "stage": 11,
+      "point": 5,
+      "delay": 12,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 20,
+        "firstWorld": 12,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 20,
+        "firstWorld": 12,
+        "firstFloor": 18,
+        "firstLanding": 19,
+        "finalY256": 36608,
+        "finalVY256": 2048
+      },
+      "paired": 20,
+      "firstDifference": null,
+      "differentPairedTicks": 0,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 0,
+        "vy256": 0,
+        "counter": 0,
+        "world": 0,
+        "support": 0,
+        "substate": 0
+      }
+    },
+    "spawn_delay_11_5_0_0_0": {
+      "stage": 11,
+      "point": 5,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_11_5_0_0_1": {
+      "stage": 11,
+      "point": 5,
+      "delay": 0,
+      "layout": "sparse",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    },
+    "spawn_delay_11_5_0_1_0": {
+      "stage": 11,
+      "point": 5,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 2,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 1,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 0,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 0
+      }
+    },
+    "spawn_delay_11_5_0_1_1": {
+      "stage": 11,
+      "point": 5,
+      "delay": 0,
+      "layout": "explicit",
+      "profile": "x1-strict",
+      "native": {
+        "samples": 2,
+        "firstWorld": 0,
+        "firstFloor": 0,
+        "firstLanding": 1,
+        "finalY256": -256,
+        "finalVY256": 2048
+      },
+      "managed": {
+        "samples": 3,
+        "firstWorld": 1,
+        "firstFloor": 1,
+        "firstLanding": 2,
+        "finalY256": 0,
+        "finalVY256": 0
+      },
+      "paired": 2,
+      "firstDifference": 0,
+      "differentPairedTicks": 2,
+      "unpairedTicks": 1,
+      "fields": {
+        "tick": 0,
+        "dx256": 0,
+        "dy256": 2,
+        "vy256": 1,
+        "counter": 0,
+        "world": 1,
+        "support": 1,
+        "substate": 1
+      }
+    }
+  }
+}

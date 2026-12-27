@@ -347,6 +347,37 @@ def birch_controls(series):
     return unchanged_controls(series, "birch", "Weather admission and Croaker Hopper jump timing", names, 29)
 
 
+def cedar_controls(series):
+    names = {
+        "mammoth_stun": "X1 landing stun and delayed admission",
+        "croaker_toss": "X2 companion throw and inclusive return edge",
+        "kurageil_cleanup": "X3 port opening, closure and defeat",
+    }
+    return unchanged_controls(series, "cedar", "Landing stun, toss returns and port cleanup", names, 33)
+
+
+def maple_controls(series):
+    names = {
+        "croaker_volley": "X2 Croaker Hopper projectile reuse",
+        "croaker_retreat": "X2 Croaker Hopper retreat and child contact",
+    }
+    return unchanged_controls(series, "maple", "Croaker Hopper volley and retreat", names, 15)
+
+
+def croaker_controls(series):
+    from native_croaker_callbacks import profiles
+    return profiles(dict(series, integration=read("anchor-integration")))
+
+
+def elm_controls(series):
+    names = {
+        "spawn_delay": "X1 support at the checkpoint delay boundary",
+        "solar_light": "X2 Sole Solar and the previous light level",
+        "hangerter_contact": "X3 Hangerter and ordinary Buster contact",
+    }
+    return unchanged_controls(series, "elm", "Checkpoint delay, light changes and hanger release", names, 83)
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -503,6 +534,10 @@ def guide():
     lines.extend(fern_controls(series))
     lines.extend(grove_controls(series))
     lines.extend(birch_controls(series))
+    lines.extend(cedar_controls(series))
+    lines.extend(maple_controls(series))
+    lines.extend(croaker_controls(series))
+    lines.extend(elm_controls(series))
     lines.extend(anchor_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "

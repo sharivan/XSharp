@@ -1,0 +1,819 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "docs/parity/native-column-contacts/observed.json": "527ea3ce27bc21ab6a07770d892fe2271167b5b65df32a5b64f89b03816e6e36",
+    "tools/parity/native_column_contacts.py": "94d5161ed813b71fec82e7d210ba2db4a945a669641e9c8cd6f8add996e88a5e",
+    "tools/parity/native_hangerter_contact.py": "c9db06e43dd72898ed315ca95b02365031d450a5f2250db4ea7eff371bd09a16",
+    "tools/parity/test_x3_column_contacts.py": "31b4ff86e6603258a9050f2723d5f339d26c324f4e6f1f234a86393bfe97fca0",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_actor_headers.py": "1ca063c17b0582b375bfdc05dddd7617f5456ba7d4dfc52e3e759f8fcaacca21",
+    "tools/parity/native_kurageil_ports.py": "1a84cc327189ff3c08425c1ddf1f3f940c4c1331a046342aa2501db1f4615ed0",
+    "tools/parity/test_x3_drill_shaft.py": "3b9d48d4ebfc566b326ed59efdae3899f34b5f7365e7a33841edc4391fea3cc5",
+    "tools/parity/native_x23_contact_boxes.py": "a30dfcd0d3eb4377412c4da1ead83ce3a1824583cb4eb563bed81b076d227d69",
+    "tools/parity/native_contact_watch.py": "5ca834479f0131742b1db677cada8fe871c4c7c3d5c6a561fba8efae70d2f792",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/BusterProfileTests.cs": "ed7ed4995afa1a7f1d1c3af221b775b712d51836bec83845e1606699f704fba6",
+    "XSharp.Tests/PlayerArmFiringTests.cs": "70c72d45d501799d94592703016e1730024abbf6204e227f29e04234d15cad92",
+    "XSharp.Tests/X3HangerterReviewTests.cs": "4cd089a80607ab06d0df112e2603c7ccd5d69abf33c83a850ad2cbdd654a1221",
+    "XSharp.Tests/X3BladyReviewTests.cs": "aa94297a5a6887c417c198af513a25b192eb582d7172693ea41b9406b0b00e53",
+    "XSharp.Tests/X3VictoroidCombatTests.cs": "28f7fd8f7231ad65c6cc4ff2bfb5efb99b9ce3de45a6ce03ef0e5e62f4fda2d7",
+    "XSharp.Tests/ImportedFacingTests.cs": "ef73d9254418fd6f4858d90b038a89240ca9027a3fbd549d91ccc7c10ab348e2",
+    "XSharp.Enemies.X3/Assets/Enemies/Hangerter.json": "e5d6601e30ec444277b10f5ca5bbc86d19143fb0d04ed21413f54107d40d4e39",
+    "XSharp.Enemies.X3/Enemies/Functional/Hangerter.cs": "4859b4d34ad2b1dac3d5da867a8c45ce09091ba3196e6d1d91e4fa9c8db0e89f",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs": "0c655a3a9bcd6dc05ee339e9d95637dd65c2f5d7875615987b913b0747a9be67",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs": "12c2cbd7817963228ed59ed9bde75490f5f329442f18a74f9b8d47f3e84fa76d",
+    "XSharp.Enemies.X3/X3EnemyDamageData.g.cs": "29f1e5e5260a522aeeb08c4a8a512e4d1dc62c2f29edd98efe5de32651a84079",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Weapons/NativeX3Buster.cs": "6c92b60bc5915a42d7f1c59bbc22abe5234e557e31f6702411d532095cc95924",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs": "691d5da59df460787c15e04b2f30f2a63eda08bb585352ac70634aa432aaa663",
+    "XSharp/Engine/Players/X3BusterControl.cs": "2d453588c681951b25835becad592fb4386885a13ab6246d0e7075a3e1ba2bc5",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs": "87913d87459f03cc2e5839547c771d408ce64f31dbe64f437b28e1d0510b91d4",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "center": {
+      "offset": [
+        0,
+        0
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "right": {
+      "offset": [
+        28,
+        0
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "past_right": {
+      "offset": [
+        29,
+        0
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "left": {
+      "offset": [
+        -28,
+        0
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "past_left": {
+      "offset": [
+        -29,
+        0
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "top": {
+      "offset": [
+        0,
+        -13
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "above": {
+      "offset": [
+        0,
+        -14
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "bottom": {
+      "offset": [
+        0,
+        13
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "below": {
+      "offset": [
+        0,
+        14
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "corner": {
+      "offset": [
+        -28,
+        13
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "outside": {
+      "offset": [
+        28,
+        -14
+      ],
+      "original": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "controller": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "differences": [],
+      "eligibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "age": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  }
+}
