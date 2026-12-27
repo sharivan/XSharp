@@ -54,13 +54,16 @@ internal sealed partial class MapCanvas
         return clipped.Width > 0 && clipped.Height > 0 ? clipped : Rectangle.Empty;
     }
 
-    internal void CancelPendingTileGesture()
+    internal bool CancelPendingSelectionGesture()
     {
-        // Undo or another edit may invalidate the snapshot while the mouse is held.
-        if (movingTiles || selectingForMove) CancelPointerGesture();
+        // Undo, duplication or focus changes can invalidate the snapshot or
+        // redirect a still-held mouse button to a different placement.
+        if (!movingTiles && !selectingForMove && !entityDragDelta.HasValue && resizeBounds == null) return false;
+        CancelPointerGesture();
+        return true;
     }
 
-    private void ClearTileSelection()
+    internal void ClearTileSelection()
     {
         movablePaste = null;
         Selection = Rectangle.Empty;

@@ -83,6 +83,13 @@ public partial class LevelEditorForm
         Need(form.catalogList.Items.Count == 0 && canvas.Tool == MapTool.Select && !document.Dirty,
             "a hidden selection was still armed.");
 
+        form.ChooseSelectionTarget(SelectionTarget.Tiles);
+        canvas.ViewAt(0, 0);
+        var tile = new MouseEventArgs(MouseButtons.Left, 1, 64, 64, 0);
+        Event(canvas, "OnMouseDown", tile);
+        Event(canvas, "OnMouseUp", tile);
+        Need(!canvas.Selection.IsEmpty, "the pre-placement tile selection was not established.");
+        form.entitiesItem.Checked = false;
         commands.Single(c => c.Tag is CatalogItem { ClassName: "vehicle_ride_armor" }).PerformClick();
         Need(canvas.Tool == MapTool.Entity && form.catalogList.SelectedItem is CatalogItem { ClassName: "vehicle_ride_armor" },
             "the menu command did not reveal and arm its class.");
@@ -93,6 +100,12 @@ public partial class LevelEditorForm
         Need(form.Selected is { ClassName: "vehicle_ride_armor", X: 136, Y: 64 } && canvas.Tool == MapTool.Select
             && document.Project.EntityClasses.Single(c => c.Name == "vehicle_ride_armor").Defaults["subid"]?.ToString() == "1",
             "map placement lost snapping, selection, the adapter definition or the single-use tool.");
+        Need(canvas.ShowEntities && canvas.Selection.IsEmpty && canvas.SelectionTarget == SelectionTarget.Automatic &&
+            form.selectAutomaticItem.Checked, "placing a component left it hidden or kept a stale tile selection.");
+        form.DispatchCanvasShortcut(Keys.Delete, true);
+        Need(document.Project.Entities.Count == 0, "Delete after placement targeted tiles instead of the new component.");
+        document.Undo();
+        Need(document.Project.Entities.Count == 1, "undo did not restore the deleted component.");
         document.Undo();
         Need(!document.Dirty && document.Project.Entities.Count == 0 && document.Project.EntityClasses.All(c => c.Name != "vehicle_ride_armor"),
             "undo did not remove the entity and its class in one step.");
@@ -110,5 +123,9 @@ public partial class LevelEditorForm
         Key(form.catalogSearch, Keys.Escape);
         Need(form.catalogList.Items.Count == items.Count && canvas.Tool == MapTool.Select && !document.Dirty,
             "clearing search did not restore the list or changed the project.");
+        Key(form.catalogList, Keys.Enter);
+        form.LoadProject(projectPath);
+        Need(form.canvas.Tool == MapTool.Select && form.catalogPointer.Checked && !form.document!.Dirty,
+            "an armed component survived opening a different document.");
     }
 }

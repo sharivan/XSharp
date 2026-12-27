@@ -125,5 +125,92 @@ public partial class LevelEditorForm
         Click(inside);
         Need(form.Selected?.Id == marker.Id, "A fractional trigger edge could not be cycled at high zoom.");
         Need(!document.Dirty, "Overlap selection created additional edits.");
+
+        // Entity drags are previews. A shortcut must not commit the old preview on release.
+        canvas.ZoomAt(Point.Empty, 2 / canvas.Zoom);
+        canvas.ViewAt(0, 0);
+        center = Screen(128, 128);
+        var destination = Screen(152, 144);
+        void StartDrag()
+        {
+            canvas.ViewAt(0, 0);
+            Mouse("OnMouseDown", center);
+            Mouse("OnMouseMove", destination);
+            Need(form.Selected?.Id == front.Id && form.Selected.X == 128, "The drag did not start on the front marker.");
+        }
+        StartDrag();
+        typeof(MapCanvas).GetMethod("ProcessCmdKey", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(canvas, [new Message(), Keys.Escape]);
+        Mouse("OnMouseUp", destination);
+        Need(!document.Dirty && form.Selected?.X == 128, "Escape committed an entity drag.");
+        StartDrag();
+        typeof(MapCanvas).GetMethod("OnLostFocus", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(canvas, [EventArgs.Empty]);
+        Mouse("OnMouseUp", destination);
+        Need(!document.Dirty, "Losing focus committed an entity drag.");
+
+        document.UpdateEntity(front.Id, e => e.Properties["targetname"] = "before-drag");
+        StartDrag();
+        form.DispatchCanvasShortcut(Keys.Control | Keys.Z, true);
+        Mouse("OnMouseUp", destination);
+        Need(!document.Dirty && document.CanRedo && form.Selected?.X == 128,
+            "An entity drag made a new edit after undo.");
+        StartDrag();
+        form.UpdatePositionPresentation(new Point(220, 80));
+        form.DispatchCanvasShortcut(Keys.Control | Keys.D, true);
+        Mouse("OnMouseUp", destination);
+        Need(form.Selected is { X: 220, Y: 80 } && form.Selected.Id != front.Id,
+            "A pending entity drag moved the newly duplicated entity.");
+        document.Undo();
+        Need(!document.Dirty, "Duplicating during a drag took more than one undo.");
+
+        // Only an integral offset is applied. Keep both authored coordinates as doubles.
+        canvas.ViewAt(0, 0);
+        Click(center);
+        Click(center);
+        Click(center);
+        Mouse("OnMouseDown", center);
+        Mouse("OnMouseMove", destination);
+        Mouse("OnMouseUp", destination);
+        Need(form.Selected?.Id == back.Id && form.Selected.X == back.X + 24 && form.Selected.Y == back.Y + 16,
+            "A drag rounded a fractional entity position to the preview's float precision.");
+        document.Undo();
+        Need(!document.Dirty, "Undo did not restore the fractional entity.");
+
+        // An outline/output reveal centers the map and clears the previous click cycle.
+        // The selected point is drawn on top and must remain the subject of a drag.
+        form.SelectEntity(back.Id);
+        form.RevealSelectedEntity();
+        var revealed = Screen(128, 128);
+        var moved = Screen(152, 144);
+        Mouse("OnMouseDown", revealed);
+        Need(form.Selected?.Id == back.Id, "A revealed marker was replaced by a different entity on mouse-down.");
+        Mouse("OnMouseMove", moved);
+        Mouse("OnMouseUp", moved);
+        Need(form.Selected?.Id == back.Id && form.Selected.X == back.X + 24 &&
+            document.Project.Entities.Single(e => e.Id == front.Id).X == front.X,
+            "Dragging a revealed point moved the entity behind it.");
+        document.Undo();
+        Click(revealed);
+        Need(!document.Dirty && form.Selected?.Id == front.Id, "A drag preference changed ordinary overlap click order.");
+
+        // The handle's screen location can be more than half a world pixel from either integer.
+        document.UpdateEntity(box.Id, e => e.MoveTo(256.5, 128.5));
+        form.SelectEntity(box.Id);
+        canvas.ZoomAt(Point.Empty, 16 / canvas.Zoom);
+        canvas.CenterAt(265.5, 137.5);
+        point = new Point(canvas.Width / 2, canvas.Height / 2);
+        var corner = new Point(point.X + 8 * 16, point.Y + 8 * 16);
+        Mouse("OnMouseDown", point);
+        Mouse("OnMouseMove", corner);
+        Mouse("OnMouseUp", corner);
+        Need(form.Selected?.Id == box.Id && form.Selected.Properties.ContainsKey("Bounds") && form.Selected.X == 256.5,
+            "A visible resize handle could not be grabbed at a fractional position.");
+        document.Undo();
+        Mouse("OnMouseDown", point);
+        Mouse("OnMouseMove", corner);
+        form.DispatchCanvasShortcut(Keys.Control | Keys.Z, true);
+        Mouse("OnMouseUp", corner);
+        Need(!document.Dirty && document.CanRedo && form.Selected?.X == 256 && !form.Selected.Properties.ContainsKey("Bounds"),
+            "Undo failed to cancel an entity resize preview.");
     }
 }

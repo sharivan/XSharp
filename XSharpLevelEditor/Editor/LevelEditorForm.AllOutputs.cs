@@ -31,6 +31,10 @@ public partial class LevelEditorForm
         outputTabs.SelectedIndexChanged += (_, _) => RefreshAllOutputs();
         allOutputsSearch.TextBox.PlaceholderText = "Name, class, input, ID...";
         allOutputsSearch.TextChanged += (_, _) => ApplyOutputView();
+        allOutputsSearch.TextBox.PreviewKeyDown += (_, e) =>
+        {
+            if (e.KeyCode is Keys.Enter or Keys.Escape) e.IsInputKey = true;
+        };
         allOutputsSearch.KeyDown += (_, e) =>
         {
             if (e.KeyCode is not (Keys.Enter or Keys.Escape)) return;
@@ -55,6 +59,10 @@ public partial class LevelEditorForm
             if (e.Button == MouseButtons.Left) SortAllOutputs(e.ColumnIndex);
         };
         allOutputsGrid.CellDoubleClick += AllOutputsDoubleClick;
+        allOutputsGrid.PreviewKeyDown += (_, e) =>
+        {
+            if (e.KeyData == Keys.Enter || e.KeyData == (Keys.Control | Keys.Enter)) e.IsInputKey = true;
+        };
         allOutputsGrid.KeyDown += (_, e) =>
         {
             if (e.KeyData == (Keys.Control | Keys.F)) { allOutputsSearch.Focus(); allOutputsSearch.SelectAll(); }
@@ -242,6 +250,7 @@ public partial class LevelEditorForm
         RefreshAllOutputs();
         if (CurrentAllOutput is not { } row || row.Output.Id != selected.Output.Id) return;
         var entity = row.Source;
+        string? targetStatus = null;
         if (action == OutputAction.Target)
         {
             var matches = row.Target.Matches;
@@ -252,14 +261,15 @@ public partial class LevelEditorForm
                     if (matches[i].Id == canvas.SelectedEntity) { next = (i + 1) % matches.Count; break; }
             entity = matches[next];
             lastOutputVisited = row.Output.Id;
-            state.Text = $"Target {next + 1} of {matches.Count} · {SourceLabel(entity)}";
+            targetStatus = $"Target {next + 1} of {matches.Count} · {SourceLabel(entity)}";
         }
         else lastOutputVisited = null;
 
-        viewportTabs.SelectedTab = foregroundView;
         tabs.SelectedTab = entitiesTab;
         SelectEntity(entity.Id);
-        CenterOnSelection();
+        // Keep keyboard focus in the overview for repeated Ctrl+Enter navigation.
+        RevealSelectedEntity(focusCanvas: false);
+        if (targetStatus != null) state.Text = targetStatus;
         propertyTabs.SelectedTab = action == OutputAction.Edit ? outputsTab : propertiesTab;
         if (action != OutputAction.Edit) return;
         var editRow = outputs.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => r.Tag is Guid id && id == row.Output.Id);

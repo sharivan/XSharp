@@ -51,7 +51,11 @@ public partial class LevelEditorForm
             {
               "type":"map", "orientation":"orthogonal", "width":2, "height":1,
               "tilewidth":16, "tileheight":16, "backgroundcolor":"#112233",
-              "layers":[{"name":"Ground","type":"tilelayer","width":2,"height":1,"data":[0,0]}],
+              "layers":[
+                {"name":"Background","type":"tilelayer","width":2,"height":1,"visible":false,"data":[0,0]},
+                {"name":"Clouds","type":"tilelayer","width":2,"height":1,"data":[0,0]},
+                {"name":"Foreground","type":"tilelayer","width":2,"height":1,"data":[0,0]}
+              ],
               "tilesets":[]
             }
             """;
@@ -94,6 +98,11 @@ public partial class LevelEditorForm
         Need(imported.Project.Width == 2 && imported.Project.Height == 1
             && imported.Project.Layers.Single(layer => layer.Name == "ForegroundLayout").Cells.SequenceEqual(new[] { -1, -1 }),
             "The Tiled test map did not preserve its dimensions or empty cells.");
+        Need(imported.Project.Layers[0].Name == "BackgroundLayout" && form.canvas.Layer?.Name == "ForegroundLayout"
+            && form.viewportTabs.SelectedTab == form.foregroundView && !form.canvas.IsBackground,
+            "Tiled layer order changed or the editor opened on the hidden background instead of the gameplay layer.");
+        Need(form.canvas.BackgroundForPreview() == imported.Project.Layers[0],
+            "A hidden background base suppressed a visible Tiled background grid in Preview.");
         Need(MapDocument.Open(destination).Project.Metadata["game"]?.ToString() == "X3"
             && File.ReadAllText(map) == source && File.ReadAllBytes(previous).SequenceEqual(original),
             "Tiled import failed to persist the game or modified an input file.");
@@ -102,5 +111,12 @@ public partial class LevelEditorForm
         Need(form.reportedDiagnostics.Any(d => d.Source == map && d.Severity == DiagnosticSeverity.Warning)
             && !form.reportedDiagnostics.Any(d => d.Source == map && d.Severity == DiagnosticSeverity.Error),
             "Tiled map warnings were lost or a failed attempt leaked into the new project's Output.");
+        var clouds = imported.Project.Layers.Single(layer => layer.Name == "Clouds");
+        imported.Edit("Hide clouds", () => clouds.Visible = true, () => clouds.Visible = false);
+        Need(form.canvas.BackgroundForPreview() == null, "Preview kept an entirely hidden Tiled background.");
+        imported.Undo();
+        form.LoadProject(destination);
+        Need(form.canvas.Layer?.Name == "ForegroundLayout" && form.canvas.BackgroundForPreview() != null,
+            "Reopening a Tiled project lost its gameplay tab or its visible background grid.");
     }
 }

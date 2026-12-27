@@ -65,12 +65,14 @@ public partial class LevelEditorForm
         Need(tree.SelectedNode == Node(child) && form.outlineSearch.Text.Length == 0,
             "Picking the same entity again did not reveal it outside the current filter.");
         form.outlineSearch.Text = "@" + leaf.Id.ToString("N");
+        form.ChooseSelectionTarget(SelectionTarget.Tiles);
         form.layers.SelectedItem = "BackgroundLayout";
         Need(canvas.IsBackground, "The outline smoke could not open the background.");
         var enter = new KeyEventArgs(Keys.Enter);
         form.OutlineKeyDown(form.outlineSearch, enter);
         Need(enter.SuppressKeyPress && form.Selected?.Id == leaf.Id && tree.SelectedNode == Node(leaf) &&
             canvas.ShowEntities && !canvas.IsBackground && canvas.Tool == MapTool.Select &&
+            canvas.SelectionTarget == SelectionTarget.Automatic && form.selectAutomaticItem.Checked &&
             canvas.Offset == new PointF(canvas.Width / 2f - (float) leaf.X * canvas.Zoom, canvas.Height / 2f - (float) leaf.Y * canvas.Zoom),
             "Enter did not reveal the direct match on the foreground canvas.");
 

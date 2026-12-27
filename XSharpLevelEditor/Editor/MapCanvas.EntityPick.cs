@@ -8,7 +8,7 @@ internal sealed partial class MapCanvas
     // Only advance through the stack when the button is released without dragging.
     private sealed record EntityPick(Point Anchor, Guid[] Order, int Pressed, int Released)
     {
-        public bool IsRepeat => Pressed != Released;
+        public bool ChangesOnRelease => Pressed != Released;
         public Guid Result => Order[Released];
     }
 
@@ -18,9 +18,17 @@ internal sealed partial class MapCanvas
     private static bool SamePickPoint(Point a, Point b) =>
         System.Math.Abs(a.X - b.X) <= 3 && System.Math.Abs(a.Y - b.Y) <= 3;
 
-    // Preview coordinates are floats. Rounding a fractional project coordinate to
-    // the preview's precision on mouse-down must not turn a click into an edit.
-    private bool EntityDragMoved => dragEntity is { } p && (p.X != (float)oldX || p.Y != (float)oldY);
+    // Keep the snapped offset separate from the viewport's single-precision preview.
+    // Moving a marker must preserve the authored subpixel part of both coordinates.
+    private PointF? EntityDragPreview => entityDragDelta is Point delta
+        ? new((float)(oldX + delta.X), (float)(oldY + delta.Y)) : null;
+
+    private Point EntityDragOffset(Point origin, Point screen)
+    {
+        int snap = ModifierKeys == Keys.Control ? 1 : 8;
+        int Units(int pixels) => (int)System.Math.Round(pixels / (double)Zoom / snap) * snap;
+        return new(Units(screen.X - origin.X), Units(screen.Y - origin.Y));
+    }
 
     private ProjectEntity? BeginEntityPick(Point screen)
     {
@@ -31,12 +39,19 @@ internal sealed partial class MapCanvas
         // Flooring world coordinates can shift a fractional hit edge by almost 16 screen pixels.
         var world = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
         var project = Document.Project;
-        var hits = project.Entities.Where(entity =>
-            EntityBounds(entity, EntitySprites?.Get(entity, project), (float)entity.X, (float)entity.Y).Contains(world)).ToArray();
-        if (hits.Length < 2 || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
-            return hits.LastOrDefault();
+        var hits = new List<ProjectEntity>();
+        int activeMarker = -1;
+        foreach (var entity in project.Entities)
+        {
+            var bounds = VisualBounds(entity, EntitySprites?.Get(entity, project), (float)entity.X, (float)entity.Y, out bool point);
+            if (!bounds.Contains(world)) continue;
+            if (point && entity.Id == SelectedEntity) activeMarker = hits.Count;
+            hits.Add(entity);
+        }
+        if (hits.Count < 2 || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
+            return activeMarker >= 0 && ModifierKeys == Keys.Control ? hits[activeMarker] : hits.LastOrDefault();
 
-        int top = hits.Length - 1;
+        int top = hits.Count - 1;
         var order = hits.Select(entity => entity.Id).ToArray();
         if (previous != null && previous.Result == SelectedEntity && SamePickPoint(previous.Anchor, screen)
             && previous.Order.SequenceEqual(order))
@@ -49,7 +64,10 @@ internal sealed partial class MapCanvas
             // The selected handle may belong to an entity behind the front item.
             int first = resizeBounds != null && SelectedEntity is Guid id ? Array.IndexOf(order, id) : top;
             if (first < 0) return null;
-            pendingEntityPick = new(screen, order, first, first);
+            // The selected point is painted last, including after an outline
+            // reveal. Drag that visible icon, but keep normal click order on release.
+            int pressed = resizeBounds == null && activeMarker >= 0 ? activeMarker : first;
+            pendingEntityPick = new(screen, order, pressed, first);
         }
 
         return hits[pendingEntityPick.Pressed];
@@ -72,6 +90,6 @@ internal sealed partial class MapCanvas
             return;
 
         lastEntityPick = pick;
-        if (pick.IsRepeat) PublishEntityPick(pick.Result);
+        if (pick.ChangesOnRelease) PublishEntityPick(pick.Result);
     }
 }

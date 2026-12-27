@@ -76,6 +76,7 @@ internal sealed partial class MapCanvas
     }
     internal void NewProjectView()
     {
+        if (Tool == MapTool.Entity) Tool = MapTool.Select;
         outputIndex = null;
         movablePaste = null; layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
     }
@@ -128,9 +129,17 @@ internal sealed partial class MapCanvas
         return new BackgroundRepeat((pixels + SCENE_SIZE - 1) / SCENE_SIZE).Width;
     }
 
+    internal TileLayer? BackgroundForPreview()
+    {
+        if (Document == null) return null;
+        var layers = Document.Project.Layers;
+        // The base layout sets the camera transform even if only a decorative grid is visible.
+        return layers.Any(l => l.ParentLayout == "BackgroundLayout" && l.Visible)
+            ? layers.FirstOrDefault(l => l.Name == "BackgroundLayout") : null;
+    }
     private void DrawBackgroundPreview(ViewportGraphics g)
     {
-        if (Document == null || Images == null || Document.Project.Layers.FirstOrDefault(l => l.Name == "BackgroundLayout" && l.Visible) is not { } background) return;
+        if (Document == null || Images == null || BackgroundForPreview() is not { } background) return;
         var source = Preview.BackgroundSource(Document.Project); var view = Preview.View;
         var saved = g.Save();
         g.SetClip(Rect(view), CombineMode.Intersect);
@@ -189,8 +198,8 @@ internal sealed partial class MapCanvas
     internal bool IsSplitter(ProjectEntity entity) => entity.ClassName is "trigger_splitter" or "trigger_checkpoint_splitter" or "trigger_change_dynamic_property" || Document != null && EntitySprites?.IsSplitter(entity, Document.Project) == true;
     private CameraRegion DragPreview(Guid id, CameraRegion region)
     {
-        if (dragEntity is not { } target || SelectedEntity != id) return region;
-        return region with { X = region.X + target.X - oldX, Y = region.Y + target.Y - oldY };
+        if (entityDragDelta is not Point delta || SelectedEntity != id) return region;
+        return region with { X = region.X + delta.X, Y = region.Y + delta.Y };
     }
 
     internal (PointF Start, PointF End, bool Horizontal) SplitterLine(ProjectEntity entity)
@@ -199,7 +208,7 @@ internal sealed partial class MapCanvas
         bool horizontal = orientation?.Equals("horizontal", StringComparison.OrdinalIgnoreCase) == true;
         var box = CameraPreview.TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
         box = DragPreview(entity.Id, box);
-        var origin = dragEntity.HasValue && SelectedEntity == entity.Id ? dragEntity.Value : new PointF((float)entity.X, (float)entity.Y);
+        var origin = SelectedEntity == entity.Id && EntityDragPreview is PointF preview ? preview : new PointF((float)entity.X, (float)entity.Y);
         return horizontal ? (new((float)box.X, origin.Y), new((float)(box.X + box.Width), origin.Y), true)
             : (new(origin.X, (float)box.Y), new(origin.X, (float)(box.Y + box.Height)), false);
     }
@@ -240,20 +249,50 @@ internal sealed partial class MapCanvas
         if (!ShowConnections || !ShowEntities || IsBackground || Document == null || SelectedEntity is not Guid selected) return;
         using var pen = new Pen(Color.LimeGreen, 1.5f / Zoom);
         using var arrow = new AdjustableArrowCap(4, 5); pen.CustomEndCap = arrow;
-        var index = OutputIndex();
-        foreach (var source in Document.Project.Entities)
-            foreach (var target in source.Outputs.SelectMany(o => index.ResolveConnection(source, o).Matches)
-                .Concat(EntitySprites?.ReferenceTargets(source, Document.Project, index) ?? []).DistinctBy(e => e.Id))
+        foreach (var (source, target) in RelationshipsFor(selected))
+        {
+            var a = EntityCenter(source); var b = EntityCenter(target);
+            if (source.Id == target.Id)
             {
-                if (source.Id != selected && target.Id != selected) continue;
-                var a = EntityCenter(source); var b = EntityCenter(target);
-                if (source.Id == target.Id)
-                {
-                    float radius = MathF.Max(16, 16 / Zoom);
-                    g.DrawArc(pen, a.X - radius, a.Y - 1.5f * radius, 2 * radius, 1.5f * radius, 20, 320);
-                }
-                else g.DrawLine(pen, a, ConnectionTip(target, a, b));
+                float radius = MathF.Max(16, 16 / Zoom);
+                g.DrawArc(pen, a.X - radius, a.Y - 1.5f * radius, 2 * radius, 1.5f * radius, 20, 320);
             }
+            else g.DrawLine(pen, a, ConnectionTip(target, a, b));
+        }
+    }
+
+    internal IEnumerable<(ProjectEntity Source, ProjectEntity Target)> RelationshipsFor(Guid selectedId)
+    {
+        if (Document == null) yield break;
+        var project = Document.Project;
+        var selected = project.Entities.FirstOrDefault(entity => entity.Id == selectedId);
+        if (selected == null) yield break;
+
+        var index = OutputIndex();
+        // Incoming arrows only need a membership check. Hundreds of sources can
+        // share a wildcard list, so test it once per draw, not once per output.
+        var incoming = new Dictionary<IReadOnlyList<ProjectEntity>, bool>();
+        bool IncludesSelection(ProjectEntity source, EntityOutput output)
+        {
+            var matches = index.ResolveConnection(source, output).Matches;
+            if (matches.Count <= 1) return matches.Count == 1 && matches[0] == selected;
+            if (!incoming.TryGetValue(matches, out bool found))
+                incoming.Add(matches, found = matches.Contains(selected));
+            return found;
+        }
+
+        foreach (var source in project.Entities)
+        {
+            IEnumerable<ProjectEntity> References() => EntitySprites?.ReferenceTargets(source, project, index) ?? [];
+            if (source == selected)
+            {
+                var targets = source.Outputs.Select(o => index.ResolveConnection(source, o).Matches)
+                    .Distinct().SelectMany(list => list).Concat(References());
+                foreach (var target in targets.DistinctBy(entity => entity.Id)) yield return (source, target);
+            }
+            else if (source.Outputs.Any(o => IncludesSelection(source, o)) || References().Contains(selected))
+                yield return (source, selected);
+        }
     }
     private PointF EntityCenter(ProjectEntity entity)
     {
@@ -262,6 +301,6 @@ internal sealed partial class MapCanvas
             var bounds = DragPreview(entity.Id, region);
             return new((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
         }
-        return dragEntity.HasValue && SelectedEntity == entity.Id ? dragEntity.Value : new((float)entity.X, (float)entity.Y);
+        return SelectedEntity == entity.Id && EntityDragPreview is PointF preview ? preview : new((float)entity.X, (float)entity.Y);
     }
 }

@@ -88,6 +88,8 @@ public static class LevelSettingsEditor
                 ["camera"] = p.Metadata["camera"]?.DeepClone() ?? ProjectTemplate.Position(0, 0),
                 ["boundingBox"] = Box(new(0, 0, p.Width * 16, p.Height * 16))
             };
+            if (!duplicate.HasValue && p.Metadata["tiled"] is JsonObject)
+                checkpoint["scroll"] = TiledMapImporter.WorldAlignedScroll;
             checkpoint["id"] = id;
             p.Checkpoints.Add(checkpoint);
         });

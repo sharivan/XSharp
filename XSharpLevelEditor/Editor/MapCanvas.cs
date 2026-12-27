@@ -79,7 +79,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     private Point start, last, screenStart;
     private PointF initialOffset;
     private bool drawing, panning;
-    private PointF? dragEntity;
+    private Point? entityDragDelta;
     private double oldX, oldY;
     public MapCanvas()
     {
@@ -152,10 +152,10 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         foreach (var entity in Document.Project.Entities.Where(_ => !IsBackground && ShowEntities))
         {
             float x = (float) entity.X, y = (float) entity.Y;
-            if (dragEntity.HasValue && SelectedEntity == entity.Id)
+            if (SelectedEntity == entity.Id && EntityDragPreview is PointF preview)
             {
-                x = dragEntity.Value.X;
-                y = dragEntity.Value.Y;
+                x = preview.X;
+                y = preview.Y;
             }
             if (IsSplitter(entity) && TriggerBounds) continue; // The directional line is its editor representation.
             var image = EntitySprites?.Get(entity, Document.Project);
@@ -294,12 +294,12 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 return;
             }
             ClearTileSelection();
-            if (pendingEntityPick?.IsRepeat != true) PublishEntityPick(hit?.Id);
+            if (pendingEntityPick?.ChangesOnRelease != true) PublishEntityPick(hit?.Id);
             if (hit != null)
             {
                 oldX = hit.X;
                 oldY = hit.Y;
-                dragEntity = new((float) hit.X, (float) hit.Y);
+                entityDragDelta = Point.Empty;
             }
             else
             {
@@ -357,11 +357,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             last = cell;
             return;
         }
-        if (dragEntity.HasValue)
+        if (entityDragDelta.HasValue)
         {
-            int snap = ModifierKeys == Keys.Control ? 1 : 8;
-            dragEntity = new((float) (oldX + System.Math.Round((e.X - screenStart.X) / Zoom / snap) * snap), (float) (oldY + System.Math.Round((e.Y - screenStart.Y) / Zoom / snap) * snap));
-            if (EntityDragMoved) ResetEntityPick();
+            var delta = EntityDragOffset(screenStart, e.Location);
+            entityDragDelta = delta;
+            if (!delta.IsEmpty) ResetEntityPick();
         }
         else if (Tool is MapTool.Pencil or MapTool.Erase or MapTool.Terrain)
             TryEdit(() => PaintAt(last, cell));
@@ -387,11 +387,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         {
             TryEdit(() =>
             {
-                if (dragEntity.HasValue && SelectedEntity.HasValue)
+                if (entityDragDelta is Point delta && SelectedEntity is Guid id)
                 {
-                    var p = dragEntity.Value;
-                    if (EntityDragMoved)
-                        Document.UpdateEntity(SelectedEntity.Value, t => t.MoveTo(p.X, p.Y), "Move entity");
+                    entityDragDelta = null;
+                    if (!delta.IsEmpty)
+                        Document.UpdateEntity(id, t => t.MoveTo(oldX + delta.X, oldY + delta.Y), "Move entity");
                 }
                 else if (Layer != null && Tool == MapTool.Line)
                     Document.Line(Layer.Name, start.X, start.Y, last.X, last.Y, Tile);
@@ -401,7 +401,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             });
         }
         drawing = false;
-        dragEntity = null;
+        entityDragDelta = null;
         Capture = false;
         FinishEntityPick(pick, e);
         UpdateToolPresentation();
@@ -476,9 +476,6 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     {
         return KeyValue(entity, "upside_down") is bool upsideDown ? upsideDown : entity.Properties.FirstOrDefault(p => p.Key.Equals("Flipped", StringComparison.OrdinalIgnoreCase)).Value?.GetValue<bool>() == true;
     }
-
-    private RectangleF EntityBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y) =>
-        VisualBounds(entity, image, x, y, out _);
 
     private RectangleF VisualBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y, out bool point)
     {

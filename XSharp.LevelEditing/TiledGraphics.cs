@@ -13,7 +13,7 @@ internal sealed record TiledAtlas(uint FirstGid, string Name, byte[] Png, int Ti
 internal sealed class TiledGraphics
 {
     private const uint Horizontal = 0x80000000, Vertical = 0x40000000, Diagonal = 0x20000000;
-    private const uint GidMask = 0x0FFFFFFF; // Tiled retains bit 29 after switching from a hexagonal map.
+    internal const uint GidMask = 0x0FFFFFFF; // Tiled retains bit 29 after switching from a hexagonal map.
     private const int Side = 16, Area = Side * Side;
     private readonly int tileWidth, tileHeight;
     private readonly record struct Atlas(TiledAtlas Source, int Width, int Columns, int Count, uint[] Pixels);

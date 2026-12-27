@@ -140,5 +140,35 @@ public partial class LevelEditorForm
                     Need(Pixel(48 + x - (int)sprite.PivotX, 48 + y - (int)sprite.PivotY) == ink.ToArgb(),
                         "A fallback icon replaced or displaced a game sprite.");
         Need(!doc.Dirty, "Rendering or selecting an editor icon changed the document.");
+
+        // Startup references bind the first match (including parentname), while
+        // branch groups and ordinary output events can legitimately fan out.
+        var first = new ProjectEntity { ClassName = "logic_branch", Properties = new() { ["targetname"] = "branch_a" } };
+        var second = new ProjectEntity { ClassName = "logic_branch", Properties = new() { ["targetname"] = "branch_b" } };
+        var child = new ProjectEntity { ClassName = "logic_timer", Properties = new() { ["parentname"] = "branch_*" } };
+        var listener = new ProjectEntity { ClassName = "logic_branch_listener", Properties = new() { ["Branch01"] = "logic_branch" } };
+        doc.Project.Entities = [first, second, child, listener];
+        Need(canvas.RelationshipsFor(child.Id).SequenceEqual(new[] { (child, first) }) &&
+            canvas.RelationshipsFor(second.Id).SequenceEqual(new[] { (listener, second) }),
+            "The connection overlay disagreed with the outline or discarded a branch group.");
+        doc.UpdateEntity(child.Id, e => { e.Properties.Clear(); e.Properties["Parent"] = "!caller"; });
+        Need(!canvas.RelationshipsFor(child.Id).Any(), "A startup reference invented an event caller.");
+        doc.Undo();
+        Need(canvas.RelationshipsFor(first.Id).Count() == 2 && !doc.Dirty, "Undo did not restore incoming references.");
+
+        // Dense fan-out should yield only edges touching the selection, once in
+        // authored order, even when every source shares a repeated wildcard.
+        doc.Project.Entities = Enumerable.Range(0, 1788).Select(i => new ProjectEntity
+        {
+            ClassName = "logic_timer", Properties = new() { ["targetname"] = "node" + i },
+            Outputs = [new() { Target = "node*" }, new() { Target = "node*" }]
+        }).ToList();
+        var nodes = doc.Project.Entities;
+        var chosen = nodes[nodes.Count / 2];
+        var edges = canvas.RelationshipsFor(chosen.Id).ToArray();
+        Need(edges.Length == 2 * nodes.Count - 1 &&
+            edges.Where(edge => edge.Source == chosen).Select(edge => edge.Target).SequenceEqual(nodes) &&
+            edges.Where(edge => edge.Target == chosen).Select(edge => edge.Source).SequenceEqual(nodes),
+            "Dense wildcard relationships lost, duplicated or reordered incoming/outgoing links.");
     }
 }

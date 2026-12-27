@@ -10,6 +10,8 @@ public sealed partial class TiledMapImporter
 {
     internal const int MaxSourceBytes = 32 * 1024 * 1024;
     internal const int MaxSourceCells = 4 * 1024 * 1024;
+    // BackgroundLayout and CameraPreview otherwise apply half-speed parallax.
+    internal const int WorldAlignedScroll = 0x02;
     private const string Foreground = "ForegroundLayout";
     private const string Background = "BackgroundLayout";
 
@@ -65,7 +67,8 @@ public sealed partial class TiledMapImporter
     private TiledMapImportResult Create(string projectPath, string game)
     {
         ReadLayers(map.GetProperty("layers"), new LayerState());
-        var (x, y, width, height) = Bounds();
+        var atlases = ReadAtlases();
+        var (x, y, width, height) = Bounds(atlases);
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(mapPath), Width = width, Height = height };
         source["tileWidth"] = tileWidth;
         source["tileHeight"] = tileHeight;
@@ -88,7 +91,6 @@ public sealed partial class TiledMapImporter
             }
         });
         ReadSettings(project);
-        var atlases = ReadAtlases();
         var graphics = new TiledGraphics(tileWidth, tileHeight, atlases);
         WriteLayers(project, graphics, x, y);
         var objectWarnings = new List<string>();
@@ -96,6 +98,9 @@ public sealed partial class TiledMapImporter
         foreach (var (layer, state) in objects)
             objectReader.Import(layer, state.X - x, state.Y - y, state.Visible);
         objectReader.Finish();
+        // A spawn can replace checkpoint zero. Apply the Tiled default to every final checkpoint.
+        foreach (var checkpoint in project.Checkpoints)
+            checkpoint!["scroll"] = WorldAlignedScroll;
 
         var sheet = graphics.Build("Tiled");
         if (graphics.HasPartialAlpha)

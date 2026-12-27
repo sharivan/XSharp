@@ -143,7 +143,8 @@ public partial class LevelEditorForm : Form
         layers.Items.Clear();
         foreach (var layer in document.Project.Layers)
             layers.Items.Add(layer.Name);
-        layers.SelectedIndex = 0;
+        // Tiled lists backdrops first. Open the playable grid without reordering the source.
+        layers.SelectedItem = project.Metadata["tiled"] != null ? "ForegroundLayout" : project.Layers[0].Name;
         updating = false;
         LayerChanged(this, EventArgs.Empty);
         RefreshDocument();
@@ -233,7 +234,7 @@ public partial class LevelEditorForm : Form
     }
     private void DocumentChanged()
     {
-        canvas.CancelPendingTileGesture();
+        canvas.CancelPendingSelectionGesture();
         if (canvas.PreviewCamera) canvas.ResetAnimation();
         // Defer rebuilding controls until an active PropertyGrid/DataGridView edit has returned.
         if (IsHandleCreated && !IsDisposed && !documentRefreshQueued)
@@ -289,7 +290,7 @@ public partial class LevelEditorForm : Form
         if (tool == MapTool.Entity) Safe(ActivateCatalogItem);
         else SelectTool(tool);
     }
-    private void ChooseSelectionTarget(SelectionTarget target)
+    private void ChooseSelectionTarget(SelectionTarget target, bool focusCanvas = true)
     {
         canvas.SelectionTarget = target;
         selectAutomaticItem.Checked = target == SelectionTarget.Automatic;
@@ -301,14 +302,14 @@ public partial class LevelEditorForm : Form
             SelectionTarget.Entities => selectEntitiesItem.Text,
             _ => selectAutomaticItem.Text
         };
-        SelectTool(MapTool.Select);
+        SelectTool(MapTool.Select, focusCanvas);
     }
-    private void SelectTool(MapTool tool)
+    private void SelectTool(MapTool tool, bool focusCanvas = true)
     {
         canvas.Tool = tool;
         if (tool == MapTool.CameraPreview) cameraPreviewItem.Checked = true;
         UpdateToolPresentation();
-        canvas.Focus();
+        if (focusCanvas) canvas.Focus();
     }
     private void UpdatePositionPresentation(Point point)
     {
@@ -466,7 +467,7 @@ public partial class LevelEditorForm : Form
         }
         document.AddEntity(entity, item.Definition);
         SelectEntity(entity.Id);
-        SelectTool(MapTool.Select);
+        RevealSelectedEntity(center: false);
     });
     }
 
@@ -492,6 +493,21 @@ public partial class LevelEditorForm : Form
     {
         if (document?.Project.Metadata["spawn"] is { } p)
             canvas.CenterAt(LevelSettingsEditor.Number(p["x"]), LevelSettingsEditor.Number(p["y"]));
+    }
+    private void RevealSelectedEntity(bool center = true, bool focusCanvas = true)
+    {
+        if (Selected is not { } entity) return;
+        if (canvas.IsBackground) layers.SelectedItem = "ForegroundLayout";
+        entitiesItem.Checked = true;
+        // An explicit reveal or placement transfers editing to this entity. A
+        // previous tile region must not remain the recipient of Delete or Cut.
+        canvas.ClearTileSelection();
+        var target = canvas.SelectionTarget == SelectionTarget.Tiles ? SelectionTarget.Automatic : canvas.SelectionTarget;
+        ChooseSelectionTarget(target, focusCanvas);
+        if (!center) return;
+        if (canvas.TriggerBounds && CameraPreview.TriggerBounds(entity) is { } box)
+            canvas.CenterAt(box.X + box.Width / 2, box.Y + box.Height / 2);
+        else CenterOnSelection();
     }
     private void CenterOnSelection()
     {
@@ -573,7 +589,7 @@ public partial class LevelEditorForm : Form
                 o.Output = TextAt(0);
                 o.Target = TextAt(1);
                 o.Input = TextAt(2);
-                if (o.Parameter != null || e.ColumnIndex == 3 || TextAt(3).Length != 0)
+                if (o.Parameter != null || TextAt(3).Length != 0)
                     o.Parameter = TextAt(3);
                 o.Delay = delay;
                 o.Once = row.Cells[5].Value is true;

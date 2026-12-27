@@ -64,6 +64,81 @@ public sealed class TiledMapImporterTests : IDisposable
         Assert.Equal(File.ReadAllBytes(Path.Combine(folder, "colors.png")), assets[definitions.SourceImage!]);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BackgroundTracksForegroundAtEveryCheckpointAndAfterCameraMovement(bool explicitSpawn)
+    {
+        TiledTestPng.Write(Path.Combine(folder, "colors.png"), 16, 16, (_, _) => 0xFF112233u);
+        var cells = new int[32 * 24];
+        cells[10 * 32 + 13] = 1;
+        string data = JsonSerializer.Serialize(cells);
+        string spawn = explicitSpawn ? """
+            {"id":1,"class":"spawn","point":true,"x":128,"y":144,
+             "properties":[{"name":"cameraX","type":"int","value":64},{"name":"cameraY","type":"int","value":32}]},
+            """ : "";
+        File.WriteAllText(MapFile, $$$"""
+            {
+              "orientation":"orthogonal","width":32,"height":24,"tilewidth":16,"tileheight":16,"tilesets":{{{Tileset}}},
+              "layers":[
+                {"name":"Background","type":"tilelayer","width":32,"height":24,"data":{{{data}}}},
+                {"name":"Foreground","type":"tilelayer","width":32,"height":24,"data":{{{data}}}},
+                {"type":"objectgroup","objects":[{{{spawn}}}
+                  {"id":2,"class":"checkpoint","point":true,"x":160,"y":128,
+                   "properties":[{"name":"cameraX","type":"int","value":32},{"name":"cameraY","type":"int","value":16}]}]}
+              ]
+            }
+            """);
+        TiledMapImporter.Import(MapFile, ProjectFile);
+        var document = MapDocument.Open(ProjectFile);
+        Assert.Equal(2, LevelSettingsEditor.AddCheckpoint(document));
+        var project = document.Project;
+        var camera = new CameraPreview();
+        for (int id = 0; id < project.Checkpoints.Count; id++)
+        {
+            camera.Reset(project, id);
+            Assert.Equal(camera.View, camera.BackgroundSource(project));
+            camera.MoveTarget(project, 272, 196);
+            Assert.Equal(new CameraRegion(144, 84, 256, 224), camera.View);
+            Assert.Equal(camera.View, camera.BackgroundSource(project));
+            Assert.False(camera.RepeatsBackground(project));
+        }
+
+        var entries = ProjectCompiler.Compile(project, document.Assets);
+        using var checkpoints = JsonDocument.Parse(entries["checkpoints/checkpoints.json"]);
+        Assert.All(checkpoints.RootElement.EnumerateArray(), point => Assert.Equal(2u, point.GetProperty("scroll").GetUInt32()));
+    }
+
+    [Fact]
+    public void InfiniteChunkCanStartHalfACellBeforeASolidRegion()
+    {
+        TiledTestPng.Write(Path.Combine(folder, "colors.png"), 8, 8, (_, _) => 0xFF112233u);
+        File.WriteAllText(MapFile, """
+            {
+              "orientation":"orthogonal","infinite":true,"tilewidth":8,"tileheight":8,"width":0,"height":0,
+              "tilesets":[{"firstgid":1,"tilewidth":8,"tileheight":8,"image":"colors.png",
+                "tiles":[{"id":0,"properties":[{"name":"solid","type":"bool","value":true}]}]}],
+              "layers":[
+                {"name":"Foreground","type":"tilelayer","offsetx":3,"offsety":5,"chunks":[
+                  {"x":-4,"y":-4,"width":4,"height":4,"data":[0,0,0,0, 0,2147483649,1,0, 0,1,1,0, 0,0,0,0]}]},
+                {"type":"objectgroup","objects":[{"id":1,"class":"spawn","point":true,"x":-14,"y":-12}]}
+              ]
+            }
+            """);
+        TiledMapImporter.Import(MapFile, ProjectFile);
+        var document = MapDocument.Open(ProjectFile);
+        var project = document.Project;
+        Assert.Equal((3, 3), (project.Width, project.Height));
+        Assert.Equal(-37, project.Metadata["tiled"]!["originX"]!.GetValue<int>());
+        Assert.Equal(-35, project.Metadata["tiled"]!["originY"]!.GetValue<int>());
+        Assert.Equal(23, LevelSettingsEditor.Number(project.Metadata["spawn"]!["x"]));
+        Assert.Equal(23, LevelSettingsEditor.Number(project.Metadata["spawn"]!["y"]));
+        var layer = Assert.Single(project.Layers);
+        int solid = Assert.Single(layer.Cells, id => id >= 0);
+        Assert.Equal(solid, layer.Cells[4]);
+        Assert.Equal(0x3B, new TilemapPreview(document.Assets, layer.Tilemap).Collision(solid));
+    }
+
     [Fact]
     public void InfiniteChunksKeepGapsAndNegativeOriginsAcrossGroupsAndLayers()
     {

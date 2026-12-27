@@ -14,7 +14,7 @@ public partial class LevelEditorForm
         string path = Path.Combine(root, "AllOutputs.xproject");
         ProjectTemplate.Create(path, "All outputs", 32, 16);
         var project = ProjectStorage.Load(path);
-        var self = new EntityOutput { Output = "OnTimer", Target = "!self", Input = "Enable", Delay = 10, MaxFireCount = 3 };
+        var self = new EntityOutput { Output = "OnTimer", Target = "!self", Input = "Enable", Parameter = null, Delay = 10, MaxFireCount = 3 };
         var group = new EntityOutput { Output = "OnTimer", Target = "gate_*", Input = "Enable", Delay = 2, Once = true, OverrideParameter = true };
         var source = new ProjectEntity { ClassName = "logic_timer", X = 80, Y = 112,
             Properties = new() { ["Enabled"] = false }, Outputs = [self, group] };
@@ -67,13 +67,25 @@ public partial class LevelEditorForm
         Need(form.allDelayColumn.HeaderCell.SortGlyphDirection == SortOrder.None && form.CurrentAllOutput?.Output.Id == group.Id,
             "Third click did not restore project order.");
         form.OpenSettings(false);
-        form.allOutputsTarget.PerformClick();
-        Need(form.Selected?.Id == first.Id && form.tabs.SelectedTab == form.entitiesTab && form.propertyTabs.SelectedTab == form.propertiesTab,
-            "Target navigation did not exit Settings and inspect the first match.");
+        form.ChooseSelectionTarget(SelectionTarget.Tiles);
+        form.SelectTool(MapTool.Entity);
+        form.entitiesItem.Checked = false;
+        var key = new KeyEventArgs(Keys.Control | Keys.Enter);
+        typeof(DataGridView).GetMethod("OnKeyDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(grid, [key]);
+        Need(key.SuppressKeyPress && form.Selected?.Id == first.Id && form.tabs.SelectedTab == form.entitiesTab &&
+            form.propertyTabs.SelectedTab == form.propertiesTab && form.canvas.ShowEntities && form.canvas.Tool == MapTool.Select &&
+            form.canvas.SelectionTarget == SelectionTarget.Automatic && form.selectAutomaticItem.Checked &&
+            form.state.Text.StartsWith("Target 1 of 2", StringComparison.Ordinal),
+            "Keyboard target navigation did not reveal the first match or left another tool active.");
         form.allOutputsTarget.PerformClick();
         Need(form.Selected?.Id == second.Id, "Repeated navigation did not visit the next wildcard match.");
         form.allOutputsSource.PerformClick();
         Need(form.Selected?.Id == source.Id && !document.Dirty, "Source navigation changed authored data.");
+        form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allParameterColumn.Index, 0));
+        Need(form.outputs.IsCurrentCellInEditMode && form.outputs.EndEdit() && !document.Dirty &&
+            document.Project.Entities.Single(e => e.Id == source.Id).Outputs[0].Parameter == null,
+            "Inspecting a null parameter authored a blank value or created an undo entry.");
         form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allInputColumn.Index, 1));
         Need(form.propertyTabs.SelectedTab == form.outputsTab && form.outputs.CurrentRow?.Tag is Guid id && id == group.Id &&
             form.outputs.EditingControl is InputChoiceControl, "Edit did not open the exact output in the target-aware inspector.");

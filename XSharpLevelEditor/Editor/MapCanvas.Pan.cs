@@ -30,7 +30,7 @@ internal sealed partial class MapCanvas
         ResetEntityPick();
         Document?.EndStroke();
         drawing = panning = false;
-        dragEntity = null;
+        entityDragDelta = null;
         if (Capture) Capture = false;
         UpdateToolPresentation();
         Invalidate();
@@ -90,7 +90,7 @@ internal sealed partial class MapCanvas
     {
         ResetEntityPick();
         ReleaseTemporaryPan(); ReleaseTemporaryMove();
-        if (movingTiles || selectingForMove) CancelPointerGesture();
+        CancelPendingSelectionGesture();
         if (panning) CancelPointerGesture();
         base.OnLostFocus(e);
     }

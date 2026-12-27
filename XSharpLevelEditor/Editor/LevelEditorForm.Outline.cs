@@ -38,6 +38,10 @@ public partial class LevelEditorForm
         {
             if (e.KeyCode is Keys.Enter or Keys.Escape or Keys.Down or Keys.Up) e.IsInputKey = true;
         };
+        outlineTree.PreviewKeyDown += (_, e) =>
+        {
+            if (e.KeyCode is Keys.Enter or Keys.Escape) e.IsInputKey = true;
+        };
         outlineSearch.KeyDown += OutlineKeyDown;
         outlineTree.KeyDown += OutlineKeyDown;
         outlineSearch.TextChanged += (_, _) => Safe(() => RenderOutline(false));
@@ -187,13 +191,7 @@ public partial class LevelEditorForm
     {
         if (node?.Tag is not Guid id || document == null || !document.Project.Entities.Any(e => e.Id == id)) return;
         if (canvas.SelectedEntity != id) SelectEntity(id);
-        if (!reveal || Selected is not { } entity) return;
-        if (canvas.IsBackground) layers.SelectedItem = "ForegroundLayout";
-        entitiesItem.Checked = true;
-        SelectTool(MapTool.Select);
-        if (canvas.TriggerBounds && CameraPreview.TriggerBounds(entity) is { } box)
-            canvas.CenterAt(box.X + box.Width / 2, box.Y + box.Height / 2);
-        else CenterOnSelection();
+        if (reveal) RevealSelectedEntity();
     }
 
     private void RememberExpansion(TreeNode? node, bool expanded)

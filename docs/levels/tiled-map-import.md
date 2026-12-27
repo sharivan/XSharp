@@ -35,8 +35,9 @@ automatically regenerate the indexed resources.
   zlib or gzip. TMX also accepts individual `tile` elements. Resave zstd
   layers in a supported encoding.
 - Negative chunk coordinates and gaps are preserved. Infinite grids become
-  finite at the combined tile layer bounds. Finite maps expand to retain
-  offset layers, keeping the original grid aligned. Object positions share
+  finite at the combined tile layer bounds, with up to 15 pixels of extra
+  padding on the left and top to align collision cells. Finite maps expand
+  to retain offset layers and keep the original grid aligned. Objects share
   the same translation. The original pixel origin and layer names are in
   `metadata.tiled`. Object placement alone does not enlarge the grid.
 - Layer groups flatten in source order. Visibility, locking, opacity and
@@ -56,6 +57,13 @@ that is below actors. If needed it creates an empty foreground. Layers
 before an explicit foreground normally become background grids. The native
 renderer draws each base layout before its extra grids, with separate
 passes for graphics below and above actors.
+
+The editor opens the foreground tab even when the first Tiled layer is a
+background. In Camera Preview, visible background grids remain visible when
+their base grid is hidden. Imported checkpoints and new checkpoints use
+`scroll` bit `0x02` to keep both layouts aligned as the camera moves. This
+matches [Tiled's default parallax factor of 1](https://doc.mapeditor.org/en/stable/manual/layers/#parallax-scrolling-factor).
+Custom parallax factors produce a warning and use the same default.
 
 | Where | Custom property | Effect |
 | --- | --- | --- |

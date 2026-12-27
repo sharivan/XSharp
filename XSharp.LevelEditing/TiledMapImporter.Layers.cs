@@ -66,7 +66,30 @@ public sealed partial class TiledMapImporter
         }
     }
 
-    private (int X, int Y, int Width, int Height) Bounds()
+    private void AlignInfiniteOrigin(IReadOnlyList<TiledAtlas> atlases, ref long left, ref long top)
+    {
+        var collisionGids = new HashSet<uint>();
+        foreach (var atlas in atlases)
+            if (atlas.Collisions is { } codes)
+                foreach (int id in codes.Keys)
+                    collisionGids.Add(atlas.FirstGid + (uint)id);
+        if (collisionGids.Count == 0) return;
+
+        // The first occupied collision pixel in row order must be a native cell's
+        // top-left corner. A chunk edge or an offset decoration need not be one.
+        foreach (var grid in grids)
+        {
+            int index = Array.FindIndex(grid.Gids, raw => collisionGids.Contains(raw & TiledGraphics.GidMask));
+            if (index < 0) continue;
+            long x = grid.X + (long)(index % grid.Width) * tileWidth;
+            long y = grid.Y + (long)(index / grid.Width) * tileHeight;
+            left -= (left - x) & 15L;
+            top -= (top - y) & 15L;
+            return; // Convert still rejects partial or conflicting collision coverage.
+        }
+    }
+
+    private (int X, int Y, int Width, int Height) Bounds(IReadOnlyList<TiledAtlas> atlases)
     {
         bool infinite = Flag(map, "infinite");
         int width = Integer(map, "width", 0), height = Integer(map, "height", 0);
@@ -85,7 +108,9 @@ public sealed partial class TiledMapImporter
         }
         // An offset decoration extending one pixel to the left must not
         // split a solid foreground cell across the new 16-pixel boundary.
-        if (!infinite)
+        if (infinite)
+            AlignInfiniteOrigin(atlases, ref left, ref top);
+        else
         {
             left &= ~15L;
             top &= ~15L;
@@ -100,7 +125,7 @@ public sealed partial class TiledMapImporter
             Warn($"The map was expanded to keep all offset layers. Source origin is ({left}, {top}) pixels.");
         if (tileWidth != 16 || tileHeight != 16 || (right - left) % 16 != 0 || (bottom - top) % 16 != 0)
             Warn("The source pixels were composed into 16 × 16 cells. Empty edge pixels are transparent.");
-        return ((int)left, (int)top, (int)columns, (int)rows);
+        return (checked((int)left), checked((int)top), (int)columns, (int)rows);
     }
 
     private void WriteLayers(LevelProject project, TiledGraphics graphics, int originX, int originY)
