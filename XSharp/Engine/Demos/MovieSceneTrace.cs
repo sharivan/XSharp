@@ -345,6 +345,8 @@ public sealed class MovieSceneTrace
             {
                 size = Raw(camera.Size), origin = Raw(camera.Origin), previousScroll = Raw(camera.PreviousScroll),
                 unconstrained = engine.NoCameraConstraints || camera.NoConstraints,
+                x1DoorScroll = engine.CurrentGame == OriginalGame.X1 && !engine.NoCameraConstraints &&
+                    camera.NoConstraints && camera.X1DoorScrollActive,
                 focus = (engine.CameraFocusScreenBounds ?? camera.NativeFocusScreenBounds) is { } focus ? Edges(focus) : null
             },
             transition = new

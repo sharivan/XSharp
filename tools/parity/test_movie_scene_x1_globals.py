@@ -68,6 +68,24 @@ class X1GlobalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.observe()
 
+    def test_forward_door_has_its_own_limits_while_free_cameras_still_have_none(self):
+        state = self.camera['state']
+        state['unconstrained'] = True
+        self.assertEqual({}, self.observe())
+        state['x1DoorScroll'] = True
+        self.camera['target'] = None
+        fields = self.observe()
+        for name in ('requestedBounds', 'bounds', 'x1PreviousScroll'):
+            self.assertEqual(*fields[name])
+        state['previousScroll'][0] += 2 << 16
+        self.assertNotEqual(*self.observe()['x1PreviousScroll'])
+        self.camera['target'] = 'entity:0:1'
+        self.assertEqual({}, self.observe())
+        self.camera['target'] = None
+        state['x1DoorScroll'] = 1
+        with self.assertRaises(ValueError):
+            self.observe()
+
     def test_reversed_native_limits_do_not_hide_a_valid_other_pair(self):
         struct.pack_into('<H', self.data, 0x1E56, 132)
         result = self.observe()

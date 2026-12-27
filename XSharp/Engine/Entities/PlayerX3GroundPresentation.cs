@@ -28,12 +28,16 @@ public partial class Player
         x3NeutralRecoilExpiry = !Shooting;
     }
 
+    // $04:8435 requests fall before the walk tail at $8458. Both
+    // +$13 and +$50 keep their incoming values on this request.
+    private bool X3WalkOffEdge => WalkingOnly && Physics.UseOriginalGroundSupportLossTiming && !Landed;
+
     // $04:85F6, $8441 and $8B60 request idle, then $82F4 installs
     // the new row. Neither dispatch reaches $A5E0 or $A61B.
     // A dash jump also returns through $04:A74A..A758 before a
     // countdown tick. The next visit dispatches the moving ascent.
     private bool HoldX3GroundFiringTimer => UsesX3GroundPresentation &&
-        (TakingDamage && UsesX3RecoilScript || Standing && (x3WalkIdlePending || x3IdleInitializing) ||
+        (TakingDamage && UsesX3RecoilScript || X3WalkOffEdge || Standing && (x3WalkIdlePending || x3IdleInitializing) ||
          NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 && horizontalDashRequestPose.HasValue ||
          X3FiringStartup && CurrentAnimation.CurrentFrame == 4);
 
@@ -117,7 +121,8 @@ public partial class Player
             return new X1AirPose(81, ticks, "PreWalking", CurrentAnimation.CurrentFrame);
         if (PreWalking && next == PlayerState.WALK && X3StandingShotPresentation is { } startup)
             return new X1AirPose(startup.Image, startup.Ticks, startup.Sequence, startup.Index);
-        if (WalkingOnly && next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming)
+        if (WalkingOnly && next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming ||
+            next == PlayerState.FALL && X3WalkOffEdge)
         {
             byte remaining = x1WalkGunRemaining;
             if (remaining == 0)

@@ -535,6 +535,17 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(), request);
     }
 
+    // Rev 1 $81:E798 hands fixed forward doors to the ordinary X1
+    // scroll pass. A custom far edge or a different viewport keeps
+    // the authored crossing policy.
+    private bool UsesX1DoorScroll(Camera camera) =>
+        Engine.CurrentGame == OriginalGame.X1 && IsVerticalDoor && Style == BossDoorStyle.Standard &&
+        CrossDirection == BossDoorDirection.FORWARD && MaximumScroll == 0 &&
+        Engine.Player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: true } &&
+        Origin.X + 8 >= camera.Left && camera.CanBeginX1DoorScroll;
+
+    [XSharp.Serialization.NamedSnapshotOnly] private bool pendingX1Scroll;
+
     internal void OnStartPlayerCrossing()
     {
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPEN);
@@ -546,7 +557,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var camera = Engine.Camera;
         Engine.Player.Animating = true;
         camera.StopMoving();
-        LockDestination(camera);
+        // The last opening animation tick selects OPEN. The first
+        // controller visit below makes the X1 request and writes VX.
+        pendingX1Scroll = UsesX1DoorScroll(camera);
+        if (!pendingX1Scroll)
+            LockDestination(camera);
         // X2 $01:DD65 / X3 $01:E191 install speed on the last opening
         // update. The room controller first integrates it on the next update.
         if (SinglePanel)
@@ -568,6 +583,21 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         {
             Engine.Player.EndX1DoorHold();
             Engine.RNG.NextValue();
+            if (pendingX1Scroll)
+            {
+                pendingX1Scroll = false;
+                // An output may have changed the camera since the panel opened.
+                if (UsesX1DoorScroll(camera))
+                    camera.BeginX1DoorScroll(Engine.Player);
+                LockDestination(camera);
+                // $81:E7AB returns here even if the scroll already equals
+                // the target. The next visit integrates X before testing it.
+                if (camera.X1DoorScrollActive)
+                {
+                    SetCrossingSpeed();
+                    return;
+                }
+            }
         }
         // X2 $01:DD7D and X3 $01:E1BC integrate once, even on equality.
         // Player physics may have run already, depending on the player profile.
@@ -596,6 +626,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
         if (!SinglePanel)
             SetCrossingSpeed();
+        if (camera.X1DoorScrollActive)
+            return;
         var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
         var focus = sampledFocus;
         sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();

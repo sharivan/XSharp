@@ -50,6 +50,19 @@ public partial class Player
     private byte? ActiveDashTicks => UsesGroundDashClock && Dashing &&
         dashFrameCounter > 0 ? DashCellTicks(dashFrameCounter) : null;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x1DoorDashTicks;
+
+    // Rev 1 $81:8B4D returns during opening. $81:8B4E reaches $84:8EEA
+    // while scrolling with +$2F clear. These neutral sustained cells
+    // ($AF:A4C4 and $AF:A3D7) loop on the same image.
+    private void AdvanceX1DoorScrollPose()
+    {
+        if (x1DoorDashTicks is byte remaining)
+            x1DoorDashTicks = remaining == 1 ? (byte)2 : (byte)1;
+        else if (Falling && !Shooting && x1FallGunAge >= 8)
+            AdvanceOriginalGunClock();
+    }
+
     private bool UsesX3HorizontalAirClock =>
         UsesX3GroundPresentation && ArmorAirDashState is { Game: OriginalGame.X3, Upward: false };
 
@@ -114,7 +127,8 @@ public partial class Player
         get
         {
             if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) ||
-                !Engine.PlayerProfile.UsesLegacyVisualProjection || TakingDamage || Dying || CrossingBossDoor || NoClip || WallSliding || WallJumping)
+                !Engine.PlayerProfile.UsesLegacyVisualProjection || TakingDamage || Dying || NoClip || WallSliding || WallJumping ||
+                CrossingBossDoor && !x1DoorDashTicks.HasValue)
                 return null;
             var pose = horizontalDashRequestPose ?? ReadHorizontalDashPose();
             if (pose == null)
@@ -133,7 +147,8 @@ public partial class Player
                 44 => Shooting ? "ShootDashing" : "Dashing",
                 _ => Shooting ? "ShootPreDashing" : "PreDashing"
             };
-            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, HorizontalDashTicks(pose.Value));
+            var ticks = CrossingBossDoor ? x1DoorDashTicks : HorizontalDashTicks(pose.Value);
+            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence, ticks);
         }
     }
 

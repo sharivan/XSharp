@@ -131,7 +131,15 @@ def _x1_camera(data, camera):
         return {}
     state = camera.get('state')
     if (not isinstance(state, dict) or state.get('size') != [256 << 16, 224 << 16] or
-            state.get('unconstrained') is not False or 'focus' not in state or state['focus'] is not None):
+            'focus' not in state or state['focus'] is not None):
+        return {}
+    # A standard forward door takes over the two scroll edges while
+    # ordinary tracking is suspended. Never assume this for a free camera.
+    door = state.get('x1DoorScroll', False)
+    require(type(door) is bool, 'Invalid X1 door scroll flag')
+    if state.get('unconstrained') is not door:
+        return {}
+    if door and ('target' not in camera or camera['target'] is not None):
         return {}
 
     def word(address):
