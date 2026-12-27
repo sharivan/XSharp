@@ -8,7 +8,7 @@ using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-public sealed partial class RideroidG
+public sealed partial class RideroidG : IX2BusterTarget
 {
     [NamedSnapshotOnly] private long resistanceThrough = -1;
 
@@ -24,6 +24,11 @@ public sealed partial class RideroidG
             x - radius <= target.Right && target.Left <= x + radius &&
             y - 7 <= target.Bottom && target.Top <= y + 7;
     }
+
+    // $03:985A makes one weapon query, after the pilot's action.
+    ushort? IX2BusterTarget.DeferredBusterSlot(Weapon shot) =>
+        motion != null && Engine.Player?.MountedVehicle is RabbitRideArmor armor
+            ? armor.DeferredBusterSlot(this, shot) : null;
 
     public override bool ReflectCrystalHunter => !ArmorOnly;
 

@@ -13,6 +13,13 @@ public interface IX1BusterTarget
     Box BusterHitbox { get; }
 }
 
+/// <summary>A receiver can combine a numbered X2 buster with another native
+/// weapon after motion. Null leaves the ordinary touch path in control.</summary>
+public interface IX2BusterTarget
+{
+    ushort? DeferredBusterSlot(Weapon shot);
+}
+
 /// <summary>Shared projectile behavior for all buster profiles. Profile selection is load-time,
 /// so changing stage content never changes an in-flight shot's source art or audio.</summary>
 public abstract class BusterWeapon : Weapon, INativeWeaponAttack
@@ -34,6 +41,8 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     protected override bool CheckTouching(Entity entity)
     {
+        if (entity is IX2BusterTarget target && target.DeferredBusterSlot(this).HasValue)
+            return false;
         if (UsesClosedContact && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
             return TouchesClosedHitbox(enemy);
         return base.CheckTouching(entity);
