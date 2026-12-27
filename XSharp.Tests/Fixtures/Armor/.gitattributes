@@ -13,3 +13,25 @@ x1-arm-history.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,c
 x2-wall-arm-fire.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x2-charge-particles.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x3-charge-particles.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# These pinned Windows captures have LF blobs in the index. Reconstitute
+# the exact byte stream from the corresponding receipt on every checkout.
+x1-arm-trails.csv text eol=crlf
+x1-armor-terrain.csv text eol=crlf
+x1-charge-particles.csv text eol=crlf
+x1-terrain-stage1-armor-terrain.csv text eol=crlf
+x1-terrain-stage1-terrain-debris-births.csv text eol=crlf
+x1-terrain-stage1-terrain-debris-spawns.csv text eol=crlf
+x1-terrain-stage1-terrain-debris.csv text eol=crlf
+x1-terrain-stage2-armor-terrain.csv text eol=crlf
+x1-terrain-stage2-terrain-debris-births.csv text eol=crlf
+x1-terrain-stage2-terrain-debris-spawns.csv text eol=crlf
+x1-terrain-stage2-terrain-debris.csv text eol=crlf
+x1-terrain-stage2-terrain-shake-reads.csv text eol=crlf
+x2-giga-crush-code.csv text eol=crlf
+x2-giga-crush-updates.csv text eol=crlf
+x2-giga-crush.csv text eol=crlf
+x3-buster-trail-parents.csv text eol=crlf
+x3-buster-trails.csv text eol=crlf
+x3-head-recovery-effect.csv text eol=crlf
+x3-head-recovery.csv text eol=crlf
