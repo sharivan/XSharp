@@ -44,7 +44,10 @@ public sealed class X3BusterControl
         animationInitialized ? (ushort) (Script.Address + entry * 3) : (ushort) 0, hitboxAddress);
 
     /// <param name="position">Gun position including the native slot's retained fractional bytes.</param>
-    public void Initialize(byte weaponId, bool facingRight, Vector position)
+    public void Initialize(byte weaponId, bool facingRight, Vector position) =>
+        Initialize(weaponId, facingRight, position, null);
+
+    internal void Initialize(byte weaponId, bool facingRight, Vector position, Vector? retainedVelocity)
     {
         if (weaponId is not (0 or 1 or 3 or 6))
             throw new ArgumentOutOfRangeException(nameof(weaponId));
@@ -55,8 +58,18 @@ public sealed class X3BusterControl
         state = substate = 0;
         x = position.X.RawValue >> 8;
         y = position.Y.RawValue >> 8;
-        vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
-        vy = 0;
+        // $01:8FB2 and $01:901F anchor the full charge to the gun.
+        // Neither writes +$1A/+$1C. Only $01:9054 replaces VX on launch.
+        if (id == 3 && retainedVelocity is Vector previous)
+        {
+            vx = unchecked((short)(previous.X.RawValue >> 8));
+            vy = unchecked((short)(-previous.Y.RawValue >> 8));
+        }
+        else
+        {
+            vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+            vy = 0;
+        }
         canDamage = id != 3;
         animationInitialized = false;
         entry = remaining = 0;
