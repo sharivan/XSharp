@@ -472,7 +472,7 @@ internal static class LevelEntityLoader
                     if ((!sourceGame.HasValue || sourceGame == engine.CurrentGame) && !engine.StageObjectEnabled(id))
                         return;
                     Entity actor;
-                    if (volcanoTransfer && engine.UseOriginalObjectSlots && engine.CurrentGame == Content.OriginalGame.X2 &&
+                    if (volcanoTransfer && engine.CurrentGame == Content.OriginalGame.X2 &&
                         engine.Content.TryCreateEntity("logic_x2_volcano_transfer", engine, position, out var transfer))
                         actor = transfer;
                     else if (sourceGame.HasValue)

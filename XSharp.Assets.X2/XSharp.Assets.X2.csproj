@@ -22,6 +22,8 @@
     <DashGame Include="X2" />
     <StageEffectGame Include="X2" />
     <StageEffectGame Include="StagScenery" />
+    <StageEffectGame Include="StagPillar" />
+    <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>

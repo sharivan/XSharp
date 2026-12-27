@@ -56,6 +56,56 @@
                     data.Write(page, 0, size);
                 }
             }
+            else if (Game == "StagLavaSurface" || Game == "StagLavaRise")
+            {
+                // Reconstruct the map recipes before the atlas coalesces
+                // the initially empty characters in $4000 and $4100.
+                bool rising = Game == "StagLavaRise";
+                int first = rising ? 0x310 : 0x300;
+                int size = rising ? 1024 : 480;
+                int maps = pointer(0x0689D5 + 4 * 3);
+                int end = pointer(0x0689D5 + 5 * 3);
+                int count = (offset(end) - offset(maps)) / 8;
+                if (count <= 0 || count > 1024) throw new InvalidDataException("Invalid Flame Stag map range.");
+                for (ushort i = 0; i < count; i++)
+                {
+                    int at = maps + 8 * i;
+                    for (int j = 0; j < 4; j++)
+                    {
+                        int cell = word(at + 2 * j) & 1023;
+                        if (cell < first || cell >= first + size / 32) continue;
+                        data.Write(BitConverter.GetBytes(i), 0, 2);
+                        data.Write(rom, offset(at), 8);
+                        break;
+                    }
+                }
+                int program = rising ? 0x0585B9 : 0x0585A1;
+                for (int page = 0; page < 3; page++)
+                {
+                    int row = program + word(program + 2 * page);
+                    if (rom[offset(row)] * 16 != size || word(row + 4) != (rising ? 0xC100 : 0xC000))
+                        throw new InvalidDataException("Invalid volcano image transfer.");
+                    data.Write(rom, offset(pointer(row + 1)), size);
+                }
+            }
+            else if (Game == "StagPillar")
+            {
+                // $02:DF80 selects $58. All three stage load sets write
+                // the same two 24-unit rows to OBJ tile $48.
+                foreach (int row in new[] { 0x2AB7F9, 0x2AB812, 0x2AB83D })
+                    if (rom[offset(row)] != 0x58 || word(row + 1) != 0x0480 ||
+                        word(row + 3) != 0x00E0 || rom[offset(row + 5)] != 64)
+                        throw new InvalidDataException("Unexpected Flame Stag pillar resource.");
+                int colors = 0x060000 | word(0x06825A);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[768];
+                decompress(offset(pointer(0x06FA01 + 5 * 0x58)), tiles);
+                data.Write(tiles, 0, 384);
+                data.Write(new byte[128], 0, 128);
+                data.Write(tiles, 384, 384);
+                int pose = offset(pointer(pointer(0x0D8000 + 3 * 0x52)));
+                data.Write(rom, pose, 1 + rom[pose] * 4);
+            }
             else if (Game == "CentipedeSpotlight" || Game == "CentipedeFloor")
             {
                 // Stage 05 load set 00. Only the first two scatter rows
@@ -409,6 +459,9 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
+                : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
+                : Game == "StagLavaSurface" ? "4B5CCD61B690272ECC1974A2340A3A85A0F1C402048F0416B31660C5B67053A3"
+                : Game == "StagLavaRise" ? "DC09CBEFCB69B9581E131CE2E2E939E6554AFA984F71130FA54DDA1B85D4F8BB"
                 : Game == "CentipedeSpotlight" ? "241598167D00E5AA6B06D495BA0680F065148353B7B86904D5A165AA927F7B84"
                 : Game == "CentipedeFloor" ? "B6DD77A369A23BF679BC8D4D212CC2F02F144F5DFE79D473A1E78FC7889984CD"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
@@ -455,6 +508,8 @@
     <StageEffectGame Update="VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

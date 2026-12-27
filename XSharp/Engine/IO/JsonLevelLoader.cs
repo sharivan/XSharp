@@ -17,7 +17,7 @@ using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.IO;
 
-internal sealed class JsonLevelLoader
+internal sealed partial class JsonLevelLoader
 {
     private readonly LevelPackage package;
     internal bool NativeWaterControllersEnabled => package.NativeControllersEnabled;
@@ -702,7 +702,11 @@ internal sealed class JsonLevelLoader
             graphics.Add(state, layers);
         }
         SelectGraphics(engine, resourceRoot == null ? package.DefaultResources : engine.CurrentResourceState);
-        if (HasStagScenery) engine.PrepareStagScenery();
+        if (HasStagScenery)
+        {
+            engine.PrepareStagScenery();
+            PrepareVolcanoTransfers(engine);
+        }
     }
 
     private Palette PreparePalette(BaseEngine engine, JsonElement source)
@@ -827,7 +831,7 @@ internal sealed class JsonLevelLoader
             try
             {
                 if (allocate || !atlas.Pixels.AsSpan().SequenceEqual(activeGraphics[i].Atlas.Pixels))
-                    Upload(texture, atlas);
+                    Upload(texture, atlas.Pixels);
             }
             catch
             {
@@ -863,15 +867,19 @@ internal sealed class JsonLevelLoader
             engine.BackgroundPalette = null;
         }
         activeGraphics = layers;
+        // A resource selection can replace an atlas while a timed page
+        // is live. Reapply just the two independent character ranges.
+        UploadVolcanoTiles(engine, rising: false);
+        UploadVolcanoTiles(engine, rising: true);
     }
 
-    private static void Upload(ITexture texture, LevelAtlas atlas)
+    private static void Upload(ITexture texture, byte[] pixels)
     {
         var rectangle = texture.LockRectangle();
         try
         {
             for (int row = 0; row < LevelAtlas.Height; row++)
-                Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
+                Marshal.Copy(pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
         }
         finally
         {

@@ -9,11 +9,18 @@ namespace XSharp.Enemies.X2;
 /// Stage 04 scenery animation. $01:ACB9 uses an enemy slot for timed
 /// transfers, with no enemy body, contact, damage or sprite requests.
 /// </summary>
-public sealed class X2VolcanoTransfer : Entity, ICameraEnemyMarker
+public sealed class X2VolcanoTransfer : X2VolcanoAnimation, ICameraEnemyMarker
+{
+    bool ICameraEnemyMarker.RequiresEnemySlot => true;
+    bool ICameraEnemyMarker.HasPendingEnemySlot => nativeSlot != 0;
+}
+
+/// <summary>Transfers run in either slot policy. Only the bounded form owns an enemy-pool record.</summary>
+public class X2VolcanoAnimation : Entity
 {
     internal enum TransferPhase { Pending, Cycling, Releasing }
 
-    private ushort nativeSlot;
+    protected ushort nativeSlot;
     internal TransferPhase Phase { get; private set; }
     internal int Page { get; private set; }
     internal int Remaining { get; private set; }
@@ -23,16 +30,20 @@ public sealed class X2VolcanoTransfer : Entity, ICameraEnemyMarker
     [XSharp.Serialization.NotSerializable]
     public event Action<int>? TransferRequested;
 
-    bool ICameraEnemyMarker.RequiresEnemySlot => true;
-    bool ICameraEnemyMarker.HasPendingEnemySlot => nativeSlot != 0;
     public override int ControllerPriority => nativeSlot == 0 ? 0 : 100 + (nativeSlot - 0x0D18) / 64;
     protected override bool ContactsEnabledByDefault => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
     internal static Entity PlaceNative(BaseEngine engine, Vector origin)
     {
-        X2EnemyFactories.EnsureDispatcher(engine);
-        var actor = engine.Entities.Create<X2VolcanoTransfer>(new { Origin = origin }).Target;
+        X2VolcanoAnimation actor;
+        if (engine.UseOriginalObjectSlots)
+        {
+            X2EnemyFactories.EnsureDispatcher(engine);
+            actor = engine.Entities.Create<X2VolcanoTransfer>(new { Origin = origin }).Target;
+        }
+        else
+            actor = engine.Entities.Create<X2VolcanoAnimation>(new { Origin = origin }).Target;
         actor.Place(false);
         return actor;
     }
@@ -60,6 +71,12 @@ public sealed class X2VolcanoTransfer : Entity, ICameraEnemyMarker
         nativeSlot = 0;
     }
 
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        if (nativeSlot == 0) Restore(TransferPhase.Pending, 0, 0, false);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -67,8 +84,8 @@ public sealed class X2VolcanoTransfer : Entity, ICameraEnemyMarker
         {
             // $01:ACC4 compares the full identity, including pending and
             // releasing owners. Both reviewed markers use this same program.
-            if (Engine.Entities.OfType<X2VolcanoTransfer>().Any(other =>
-                other != this && other.nativeSlot != 0 && !other.MarkedToRemove))
+            if (Engine.Entities.OfType<X2VolcanoAnimation>().Any(other => other != this &&
+                (other.nativeSlot != 0 || other.Alive || other.Spawning) && !other.MarkedToRemove))
             {
                 RetireForProximity();
                 return;
@@ -101,6 +118,7 @@ public sealed class X2VolcanoTransfer : Entity, ICameraEnemyMarker
         if (RequestPending)
         {
             RequestPending = false;
+            Engine.UpdateX2VolcanoTiles(Page, rising: false);
             TransferRequested?.Invoke(Page);
         }
     }

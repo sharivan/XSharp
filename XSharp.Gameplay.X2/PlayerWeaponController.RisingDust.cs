@@ -6,7 +6,10 @@ namespace XSharp.Gameplay.X2;
 
 public sealed partial class PlayerWeaponController : IX2DustEmitter
 {
-    void IX2DustEmitter.EmitRisingDust(Vector origin)
+    void IX2DustEmitter.EmitRisingDust(Vector origin) => EmitRisingDust(origin, pillar: false);
+    void IX2DustEmitter.EmitPillarDust(Vector surface) => EmitRisingDust(surface, pillar: true);
+
+    private void EmitRisingDust(Vector origin, bool pillar)
     {
         if (!EnableNativeDust || Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
@@ -19,8 +22,11 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
         NativeWallSlideDust dust = Engine.Entities.Create<NativeWallSlideDust>();
         if (!pool.TryAllocate(dust.Index, out var slot))
             throw new InvalidOperationException("Small object allocation changed during rising dust emission.");
-        int x = origin.X.Floor() + (Engine.RNG.NextValue() & 15) - 8;
-        int y = origin.Y.Floor() + (Engine.RNG.NextAccumulatorValue() & 31) - 16;
+        // $02:E097 draws once for a 32-pixel span. The pillar supplies
+        // its surface height independently of the current sinking anchor.
+        int radius = pillar ? 16 : 8;
+        int x = origin.X.Floor() + (Engine.RNG.NextValue() & (2 * radius - 1)) - radius;
+        int y = origin.Y.Floor() + (pillar ? 0 : (Engine.RNG.NextAccumulatorValue() & 31) - 16);
         dust.Origin = (x, y);
         dust.AssignSlot(slot, rising: true);
         dust.Spawn();

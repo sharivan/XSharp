@@ -1,14 +1,12 @@
-using XSharp.Engine;
-using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
-namespace XSharp.Enemies.X2;
+namespace XSharp.Engine.Entities;
 
 /// <summary>The shared $08:CC7F correction, followed by the optional
 /// $08:D651 wall test. Physics uses integer centers but retains subpixels.</summary>
-internal static class X2MovingSolid
+public static class X2MovingSolid
 {
-    internal static Direction Probe(Player? player, Vector center, int radiusX, int radiusY,
+    public static Direction Probe(Player? player, Vector center, int radiusX, int radiusY,
         out Vector push, out Direction wall)
     {
         push = Vector.NULL_VECTOR;

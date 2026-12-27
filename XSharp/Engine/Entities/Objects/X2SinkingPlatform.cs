@@ -1,35 +1,84 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Objects;
 
-/// <summary>
-/// X2 stage four, type zero $12. The non-contact pass owns a stage record
-/// and advances the shared generator. It does not install a solid or a sprite.
-/// </summary>
-internal sealed class X2SinkingPlatform : Entity
+/// <summary>The bounded form owns a type-zero record and can resume an imported slot.</summary>
+internal sealed class X2SinkingPlatform : X2StagPillar { }
+
+/// <summary>X2 stage four, type zero $12. Both slot policies use $02:DF75.</summary>
+internal class X2StagPillar : Sprite, IPlayerSolidContactSource, ICameraShakeSource
 {
-    internal enum PlatformPhase { Pending, Waiting, ContactUnresolved, Releasing }
+    private const string Sheet = "X2 Stag Pillar";
+    private const int LavaSurface = 0x06B0;
+    internal enum PlatformPhase { Pending, Waiting, ContactUnresolved, Releasing, Holding, Descending }
 
     internal const int SetupOffset = 88;
     internal PlatformPhase Phase { get; private set; }
     internal int PeriodicTicks { get; private set; }
     internal Vector StoredVelocity { get; private set; }
     internal bool DrawRequested { get; private set; }
+    internal int Remaining { get; private set; }
+    private Direction contact;
+    private SteppedShakeControl shake = new();
+
+    public override byte? OriginalObjectPalette => 4;
+    public bool CameraShakeActive => shake.Active;
+    public Vector CameraShakeOffset => new(shake.Offset, 0);
+    public PlayerSolidContact GetPlayerSolidContact(Player player) => new(contact);
 
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+        const string path = "Objects/X2/StagPillar.bin";
+        if (Engine.AssetExistsForPrecache(path))
+            Engine.PrecacheObjectBank(path, [Sheet], 28, 1, 0, maxHeight: 176);
+    }
 
     internal static void PlaceNative(BaseEngine engine, Vector origin)
     {
-        if (!engine.UseOriginalObjectSlots || engine.CurrentGame != OriginalGame.X2)
-            return;
-        engine.Entities.Create<X2SinkingPlatform>(new { Origin = origin }).Target.Place();
+        if (engine.CurrentGame != OriginalGame.X2) return;
+        if (engine.UseOriginalObjectSlots)
+            engine.Entities.Create<X2SinkingPlatform>(new { Origin = origin }).Target.Place();
+        else
+            engine.Entities.Create<X2StagPillar>(new { Origin = origin }).Target.Place();
     }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        MirrorAnimationFromDirection = false;
+        if (Engine.GetSpriteSheetByName(Sheet)?.GetFrameSequence("Original") == null) return;
+        SpriteSheetName = Sheet;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = Animating = false;
+        CheckCollisionWithSolidSprites = CheckCollisionWithWorld = CheckTouchingEntities = false;
+        if (CameraEventSlotAddress == 0)
+        {
+            Phase = PlatformPhase.Pending;
+            StoredVelocity = Vector.NULL_VECTOR;
+            DrawRequested = false;
+        }
+        Velocity = StoredVelocity;
+        contact = Direction.NONE;
+        shake.Begin(0, 3, 1);
+        Remaining = 0;
+        Visible = DrawRequested && CurrentAnimation != null;
+    }
+
+    protected override void DoPhysics() { }
 
     protected override bool RestorePropertyOnSpawn(string name) =>
         !(name == nameof(Origin) && CameraEventSlotAddress != 0) && base.RestorePropertyOnSpawn(name);
@@ -69,14 +118,18 @@ internal sealed class X2SinkingPlatform : Entity
         {
             // The restricted pass only retests previously submitted records.
             DrawRequested = DrawRequested && InSubmissionWindow();
+            Visible = DrawRequested && CurrentAnimation != null;
             return;
         }
-        DrawRequested = false;
+        Visible = DrawRequested = false;
+        contact = Direction.NONE;
+        shake.Advance();
         if (Phase == PlatformPhase.Releasing)
         {
             // $02:E05A clears the lifecycle words on a separate type-zero
             // pass. The last countdown is still present in the vacant slot.
-            StageObjects(Engine).Pool.WriteRetainedByte(Index, 47, (byte)PeriodicTicks);
+            if (CameraEventSlotAddress != 0)
+                StageObjects(Engine).Pool.WriteRetainedByte(Index, 47, (byte)PeriodicTicks);
             RetireForProximity();
             return;
         }
@@ -85,10 +138,13 @@ internal sealed class X2SinkingPlatform : Entity
             // $02:DF80 preserves both fractions. These words survive release
             // and may be observed by a subsequent health item before setup.
             Origin += new Vector(0, SetupOffset);
-            StoredVelocity = Vector.NULL_VECTOR;
-            var pool = StageObjects(Engine).Pool;
-            pool.WriteRetainedWord(Index, 26, 0);
-            pool.WriteRetainedWord(Index, 28, 0);
+            StoredVelocity = Velocity = Vector.NULL_VECTOR;
+            if (CameraEventSlotAddress != 0)
+            {
+                var pool = StageObjects(Engine).Pool;
+                pool.WriteRetainedWord(Index, 26, 0);
+                pool.WriteRetainedWord(Index, 28, 0);
+            }
             ReloadPeriod();
             Phase = PlatformPhase.Waiting;
             return;
@@ -103,19 +159,77 @@ internal sealed class X2SinkingPlatform : Entity
             Phase = PlatformPhase.Releasing;
             return;
         }
-        if (Phase == PlatformPhase.ContactUnresolved) return;
-        if (--PeriodicTicks == 0) ReloadPeriod();
+        if (Phase == PlatformPhase.ContactUnresolved)
+        {
+            if (player.SpriteCollider == null) return;
+            Phase = PlatformPhase.Waiting;
+        }
+        if (--PeriodicTicks == 0)
+        {
+            Engine.PlayNativeSound(OriginalGame.X2, 0x70, "Pillar pulse", nameof(X2StagPillar));
+            ReloadPeriod();
+        }
 
-        // $06:E6BA is centered six pixels above the anchor, with radii
-        // (16,90). Stop claiming the waiting branch at possible overlap.
-        // No player correction, rider carry or falling effects are supplied.
-        if (System.Math.Abs(dx) <= 22 &&
-            System.Math.Abs(dy + 6 + (player.Dashing ? 5 : -1)) <= 90 + (player.Dashing ? 8 : 14))
+        // $06:E6BA is centered six pixels above the anchor. Keep the
+        // unresolved marker for a replay without a player collider.
+        if (Phase == PlatformPhase.Waiting && !player.CheckCollisionWithSolidSprites && Overlaps(player) &&
+            player.SpriteCollider == null)
         {
             Phase = PlatformPhase.ContactUnresolved;
             return;
         }
+        contact = X2MovingSolid.Probe(player, Origin + (0, -6), 16, 90, out var push, out _);
+        if (contact != Direction.NONE) player.Origin += push;
+        // The second probe at $02:DFDA includes side contact after the
+        // first correction. Either contribution enables $08:CD2E.
+        bool carry = contact == Direction.DOWN ||
+            player is { Alive: true, Dying: false, MarkedToRemove: false, NoClip: false, CheckCollisionWithSolidSprites: true }
+            && Overlaps(player);
+        var before = PixelOrigin;
+        MovePillar(carry);
+        if (carry) player.Origin += PixelOrigin - before;
         DrawRequested = InSubmissionWindow();
+        Visible = DrawRequested && CurrentAnimation != null;
+    }
+
+    private bool Overlaps(Player player) =>
+        System.Math.Abs(player.Origin.X.Floor() - Origin.X.Floor()) <= 22 &&
+        System.Math.Abs(player.Origin.Y.Floor() + (player.Dashing ? 5 : -1) - Origin.Y.Floor() + 6)
+            <= 90 + (player.Dashing ? 8 : 14);
+
+    private void MovePillar(bool contactNow)
+    {
+        switch (Phase)
+        {
+            case PlatformPhase.Waiting:
+                if (!contactNow) return;
+                Remaining = 10;
+                Phase = PlatformPhase.Holding;
+                return;
+            case PlatformPhase.Holding:
+                if (Remaining != 0)
+                {
+                    Remaining--;
+                    return;
+                }
+                StoredVelocity = Velocity = (0, 1);
+                Remaining = (LavaSurface + 96 - Origin.Y.Floor()) & 255;
+                shake.Begin((byte)Remaining, 3, 1);
+                Phase = PlatformPhase.Descending;
+                return;
+            case PlatformPhase.Descending:
+                if (Remaining == 0)
+                {
+                    Phase = PlatformPhase.Releasing;
+                    return;
+                }
+                if ((--Remaining & 63) == 0)
+                    Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Pillar descent", nameof(X2StagPillar));
+                Origin += StoredVelocity;
+                if ((ILogicClockSource.GetTick(this) & 1) != 0)
+                    IX2DustEmitter.RequestPillarDust(this, new Vector(Origin.X, LavaSurface));
+                return;
+        }
     }
 
     // $00:D834 queues the object using the camera before this update's

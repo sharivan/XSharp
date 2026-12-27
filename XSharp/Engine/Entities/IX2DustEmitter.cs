@@ -6,8 +6,13 @@ namespace XSharp.Engine.Entities;
 public interface IX2DustEmitter
 {
     void EmitRisingDust(Vector origin);
+    void EmitPillarDust(Vector surface);
 
-    static void RequestRisingDust(Entity owner)
+    static void RequestRisingDust(Entity owner) => Find(owner)?.EmitRisingDust(owner.Origin);
+
+    static void RequestPillarDust(Entity owner, Vector surface) => Find(owner)?.EmitPillarDust(surface);
+
+    private static IX2DustEmitter Find(Entity owner)
     {
         var engine = Entity.Engine;
         var layout = engine.EntityLayout(owner);
@@ -16,8 +21,8 @@ public interface IX2DustEmitter
             if (actor is not IX2DustEmitter emitter || !actor.Alive || actor.MarkedToRemove ||
                 !ReferenceEquals(layout, engine.EntityLayout(actor)))
                 continue;
-            emitter.EmitRisingDust(owner.Origin);
-            return;
+            return emitter;
         }
+        return null;
     }
 }

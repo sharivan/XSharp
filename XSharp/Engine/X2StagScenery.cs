@@ -8,6 +8,9 @@ public abstract partial class BaseEngine
 {
     private const string StagPlane = "Objects/X2/StagScenery.bin";
 
+    /// <summary>Apply one of the independent $05:85A1 and $05:85B9 image requests.</summary>
+    public void UpdateX2VolcanoTiles(int page, bool rising) => customLevel?.UpdateVolcanoTiles(this, page, rising);
+
     // $00:9DFD changes BGMODE to 1. The direct staging service reads both
     // map descriptors from the same address, so a single 256x256 page wraps
     // horizontally and vertically. The 2bpp pixels index the live map palette.

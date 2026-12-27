@@ -241,6 +241,8 @@
     <StageEffectGame Include="X1;X2;X3;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil;ThunderSlimer;ThunderSlimerPalette" />
     <StageEffectGame Include="LaunchWhirlpool" />
     <StageEffectGame Include="StagScenery" />
+    <StageEffectGame Include="StagPillar" />
+    <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>
