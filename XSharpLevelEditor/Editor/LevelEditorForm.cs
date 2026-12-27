@@ -533,7 +533,7 @@ public partial class LevelEditorForm : Form
             return;
         if (canvas.EntitySelectionCount > 1)
         {
-            var copies = document.DuplicateEntities(canvas.SelectedEntityIds, canvasPosition.X, canvasPosition.Y);
+            var copies = document.DuplicateEntities(canvas.SelectedEntityIds, canvasPosition.X, canvasPosition.Y, canvas.EntitySchema);
             canvas.SelectEntities(copies);
             return;
         }

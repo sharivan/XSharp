@@ -87,7 +87,7 @@ public sealed class EntityRenamePlan
                 bool numeric = ushort.TryParse(output.Parameter, out _);
                 var key = (matches, output.Input, numeric);
                 if (!parameterTypes.TryGetValue(key, out var payload))
-                    parameterTypes[key] = payload = InspectInput(matches, output.Input, numeric, schemas);
+                    parameterTypes[key] = payload = InspectInput(matches, output.Input, numeric, e => schemas[e.Id]);
                 if (payload.Entity)
                 {
                     bool exact = Track(entity, output.Parameter, EntityReferenceKind.InputParameter, member, output.Id);
@@ -100,15 +100,15 @@ public sealed class EntityRenamePlan
         }
     }
 
-    private readonly record struct Payload(bool Entity, bool Other, bool Checkpoint);
+    internal readonly record struct Payload(bool Entity, bool Other, bool Checkpoint);
 
-    private static Payload InspectInput(IReadOnlyList<ProjectEntity> targets, string inputName, bool numeric,
-        IReadOnlyDictionary<Guid, EntityClassSchema?> schemas)
+    internal static Payload InspectInput(IReadOnlyList<ProjectEntity> targets, string inputName, bool numeric,
+        Func<ProjectEntity, EntityClassSchema?> schemaFor)
     {
         bool typed = false, other = false, checkpoint = false;
         foreach (var receiver in targets)
         {
-            var input = schemas[receiver.Id]?.Inputs.FirstOrDefault(i =>
+            var input = schemaFor(receiver)?.Inputs.FirstOrDefault(i =>
                 i.Name.Equals(inputName, StringComparison.OrdinalIgnoreCase)).Method;
             var parameters = input?.GetParameters() ?? [];
             var values = parameters.Where(p => p.ParameterType != typeof(EntityIOContext)).ToArray();
@@ -125,16 +125,16 @@ public sealed class EntityRenamePlan
         return new(typed, other, checkpoint);
     }
 
-    private readonly record struct Field(string Name, string? Alias, bool Checkpoint);
+    internal readonly record struct Field(string Name, string? Alias, bool Checkpoint);
 
-    private static IEnumerable<Field> ReferenceFields(EntityClassSchema schema)
+    internal static IEnumerable<Field> ReferenceFields(EntityClassSchema schema, bool includeNamePatterns = true)
     {
         foreach (var property in schema.Properties)
         {
             if (property.Name == nameof(Entity.Parent)) continue;
             // Only the engine's declared entity fields and these string selectors are links.
             bool selector = schema.Type == typeof(TriggerTeleport) && property.Name is "Target" or "Landmark" ||
-                (typeof(EntryTrigger).IsAssignableFrom(schema.Type) || schema.Type == typeof(FilterActivatorName)) &&
+                (typeof(EntryTrigger).IsAssignableFrom(schema.Type) || includeNamePatterns && schema.Type == typeof(FilterActivatorName)) &&
                     property.Name == "FilterName" ||
                 schema.Type == typeof(FilterMulti) && property.Name is "Filter01" or "Filter02" or "Filter03" or "Filter04" or "Filter05";
             if (!selector && !typeof(Entity).IsAssignableFrom(property.PropertyType)) continue;
@@ -145,7 +145,7 @@ public sealed class EntityRenamePlan
 
     // Use the actual spelling of an inherited key for the placement override. Shared
     // defaults and opaque adapter data must survive rename and undo unchanged.
-    private static string KeyOf(JsonNode? node, string fallback) => node?.Parent is JsonObject owner
+    internal static string KeyOf(JsonNode? node, string fallback) => node?.Parent is JsonObject owner
         ? owner.First(pair => ReferenceEquals(pair.Value, node)).Key : fallback;
 
     private static bool HasAliases(JsonObject values, string name, string? alias, string? referenced = null)

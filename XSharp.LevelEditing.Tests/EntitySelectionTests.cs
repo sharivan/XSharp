@@ -72,6 +72,37 @@ public sealed class EntitySelectionTests
     }
 
     [Fact]
+    public void InheritedParentIdsGetPlacementOverridesWithoutChangingDefaultsOrImportData()
+    {
+        var parent = new ProjectEntity();
+        var fromClass = new ProjectEntity { ClassName = "child" };
+        var fromImport = new ProjectEntity { ClassName = "child" };
+        var overridden = new ProjectEntity { ClassName = "child", Properties = new() { ["Parent"] = "outside" } };
+        string token = "@" + parent.Id.ToString("N");
+        fromImport.RuntimeProperties["parentname"] = parent.Id.ToString();
+        var document = Map(parent, fromClass, fromImport, overridden);
+        document.Project.EntityClasses.Add(new() { Name = "child", RuntimeClass = "logic_timer", Defaults = new() { ["Parent"] = token } });
+        string before = Snapshot(document);
+        var ids = document.DuplicateEntities([parent.Id, fromClass.Id, fromImport.Id, overridden.Id], 64, 48);
+        var entities = document.Project.Entities;
+        var index = new ProjectOutputIndex(document.Project);
+        string Parent(int i) => index.Property(entities[i], "Parent", "parentname")!.ToString();
+        Assert.Equal("@" + ids[0].ToString("N"), Parent(5));
+        Assert.Equal(ids[0].ToString(), Parent(6));
+        Assert.Equal("outside", Parent(7));
+        Assert.Equal(token, Parent(1));
+        Assert.Equal(parent.Id.ToString(), entities[6].RuntimeProperties["parentname"]!.ToString());
+        Assert.Equal(token, document.Project.EntityClasses[0].Defaults["Parent"]!.ToString());
+        var runtime = EntityClassKeyValues.RuntimeProperties(entities[6], document.Project.EntityClasses[0]);
+        Assert.Equal(ids[0].ToString(), runtime["Parent"]!.ToString());
+        string after = Snapshot(document);
+        document.Undo();
+        Assert.Equal(before, Snapshot(document));
+        document.Redo();
+        Assert.Equal(after, Snapshot(document));
+    }
+
+    [Fact]
     public void AGroupMoveAndDeleteEachPublishOneChangeAndUndoWithoutReorderingNeighbors()
     {
         var a = new ProjectEntity { X = 16.5, Y = 24 };

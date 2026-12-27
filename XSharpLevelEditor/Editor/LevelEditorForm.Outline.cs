@@ -190,7 +190,9 @@ public partial class LevelEditorForm
     private void ActivateOutlineNode(TreeNode? node, bool reveal)
     {
         if (node?.Tag is not Guid id || document == null || !document.Project.Entities.Any(e => e.Id == id)) return;
-        if (canvas.SelectedEntity != id) SelectEntity(id);
+        // Explicit navigation targets one row, even when the active member of
+        // a group is the only match left in the filtered outline.
+        if (canvas.SelectedEntity != id || canvas.EntitySelectionCount > 1) SelectEntity(id);
         if (reveal) RevealSelectedEntity();
     }
 

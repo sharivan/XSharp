@@ -93,6 +93,21 @@ public partial class LevelEditorForm
         Key(Keys.Control | Keys.Z);
         Need(Group() && Shift(stack) && Group(front) && Shift(stack) && Group(front, middle) && !document.Dirty,
             "A single duplicate left a stale ID in the next Shift selection.");
+        // The editor supplies the runtime schema for selector-valued string fields.
+        document.UpdateEntity(trigger, e =>
+        {
+            e.ClassName = "trigger_teleport";
+            e.Properties["Target"] = "@" + front.ToString("N");
+            e.Properties["Landmark"] = middle.ToString();
+        });
+        canvas.SelectEntities([trigger, front]);
+        Key(Keys.Control | Keys.D);
+        var teleport = placements[^1];
+        Need(teleport.ClassName == "trigger_teleport" && teleport.Properties["Target"]!.ToString() == "@" + placements[^2].Id.ToString("N") &&
+            teleport.Properties["Landmark"]!.ToString() == middle.ToString(),
+            "Duplicating a teleport retained its original destination or changed an external landmark.");
+        Key(Keys.Control | Keys.Z);
+        Key(Keys.Control | Keys.Z);
         form.ChooseSelectionTarget(SelectionTarget.Tiles);
         Need(!Shift(stack) && Group() && !document.Dirty, "Tiles only retained or repicked entities.");
     }

@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using XSharp.Engine.IO;
 
 namespace XSharp.LevelEditing;
 
@@ -57,18 +58,33 @@ public sealed partial class MapDocument
     }
 
     /// <summary>Place the last pick at (x, y) and return the new IDs in the original pick order.</summary>
-    public Guid[] DuplicateEntities(IReadOnlyList<Guid> ids, double x, double y)
+    public Guid[] DuplicateEntities(IReadOnlyList<Guid> ids, double x, double y) =>
+        DuplicateEntities(ids, x, y, null);
+
+    /// <summary>Use the editor's class bindings to identify entity-valued properties and input parameters.</summary>
+    public Guid[] DuplicateEntities(IReadOnlyList<Guid> ids, double x, double y,
+        Func<ProjectEntity, EntityClassSchema?>? schemaFor)
     {
-        var (_, copies) = SelectionRows(ids);
+        var (indices, copies) = SelectionRows(ids);
         var anchor = copies.Single(e => e.Id == ids[^1]);
         double originX = anchor.X, originY = anchor.Y;
         var keys = copies.ToDictionary(e => e.Id, _ => Guid.NewGuid());
         var result = ids.Select(id => keys[id]).ToArray();
-        foreach (var copy in copies)
+        var schemas = new Dictionary<Guid, EntityClassSchema?>();
+        EntityClassSchema? Schema(ProjectEntity source)
         {
+            if (!schemas.TryGetValue(source.Id, out var schema))
+                schemas[source.Id] = schema = schemaFor?.Invoke(source);
+            return schema;
+        }
+        var index = new ProjectOutputIndex(Project, e => Schema(e)?.Type);
+        for (int i = 0; i < copies.Length; i++)
+        {
+            var copy = copies[i];
             copy.MoveTo(x + (copy.X - originX), y + (copy.Y - originY));
+            // Resolve !self and explicit output targets against the original placements.
+            RebindSelectionLinks(Project.Entities[indices[i]], copy, keys, index, Schema);
             copy.Id = keys[copy.Id];
-            RebindSelectionLinks(copy, keys);
         }
         LevelProject.ValidateEntities([.. Project.Entities, .. copies], Project.EntityClasses);
         int start = Project.Entities.Count;
@@ -78,7 +94,8 @@ public sealed partial class MapDocument
         return result;
     }
 
-    private static void RebindSelectionLinks(ProjectEntity copy, IReadOnlyDictionary<Guid, Guid> keys)
+    private static void RebindSelectionLinks(ProjectEntity source, ProjectEntity copy, IReadOnlyDictionary<Guid, Guid> keys,
+        ProjectOutputIndex index, Func<ProjectEntity, EntityClassSchema?> schemaFor)
     {
         // Rewrite explicit, internal GUID references only. Names and patterns can
         // intentionally address many placements. Opaque adapter data stays intact.
@@ -90,17 +107,28 @@ public sealed partial class MapDocument
             if (!Guid.TryParse(value, out var id) || !keys.TryGetValue(id, out var replacement)) return null;
             return (prefixed ? "@" : "") + replacement.ToString(value.Length == 32 ? "N" : "D");
         }
-        foreach (var (key, value) in copy.Properties.ToArray())
-            if ((key.Equals("parent", StringComparison.OrdinalIgnoreCase) ||
-                key.Equals("parentname", StringComparison.OrdinalIgnoreCase)) &&
-                value is JsonValue node && node.TryGetValue<string>(out var text) && Remap(text) is { } parent)
-                copy.Properties[key] = parent;
+        void RebindProperty(string name, string? alias)
+        {
+            // Inherited links need a local override on the copy. Preserve the
+            // source spelling so that the runtime merge replaces the same key.
+            var value = index.Property(copy, name, alias);
+            if (value is JsonValue node && node.TryGetValue<string>(out var text) && Remap(text) is { } replacement)
+                copy.Properties[EntityRenamePlan.KeyOf(node, name)] = replacement;
+        }
+        RebindProperty("Parent", "parentname");
+        if (schemaFor(source) is { } schema)
+            foreach (var field in EntityRenamePlan.ReferenceFields(schema, includeNamePatterns: false))
+                RebindProperty(field.Name, field.Alias);
         foreach (var output in copy.Outputs)
         {
-            output.Id = Guid.NewGuid();
+            // Mixed broadcasts can also deliver the parameter as ordinary text.
+            if (Remap(output.Parameter) is { } parameter &&
+                (string.Equals(output.Input, "SetParent", StringComparison.OrdinalIgnoreCase) ||
+                 EntityRenamePlan.InspectInput(index.ResolveConnection(source, output).Matches, output.Input, false, schemaFor)
+                     is { Entity: true, Other: false }))
+                output.Parameter = parameter;
             if (Remap(output.Target) is { } target) output.Target = target;
-            if (string.Equals(output.Input, "SetParent", StringComparison.OrdinalIgnoreCase) &&
-                Remap(output.Parameter) is { } parameter) output.Parameter = parameter;
+            output.Id = Guid.NewGuid();
         }
     }
 }
