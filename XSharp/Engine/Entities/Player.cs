@@ -4331,7 +4331,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // $08:9BB9 prepares slide speeds before $9C23 consumes the old floor
             // contact and requests idle. Its first idle update clears them later.
             if (wallSlideFrameCounter == 0)
+            {
                 PrepareOriginalWallSlideSpeeds();
+                // $08:9BC4 resets +$5C even when the floor ends the slide.
+                if (Physics is MegaManX2PhysicsProfile)
+                    baseHSpeed = Physics.WalkingSpeed;
+            }
             SetStandState(0, false);
             skipIdleTransitionMotion = true;
             return;
@@ -4414,6 +4419,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
         !UsesX1CarriedCeiling && !HasSlopeSupportForFloorAdjustment && !SinkingInMud;
 
+    // X2 $08:9938..995A selects the slide and integrates both speeds
+    // before $08:CD75..CD78 can publish a new side and floor together.
+    // The fall keeps its VX and its decision until the next controller visit.
+    private bool X2FallDefersLanding =>
+        Physics is MegaManX2PhysicsProfile && Falling && UsesDeferredWorldFloorContact;
+
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         // Wind can push an idle request against a wall without consuming
         // the velocity retained by its outgoing controller.
@@ -4421,7 +4432,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
         !(Physics.UseOriginalDashStopTiming && (Dashing || PostDashing)) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
-          !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
+          !NoClip && !TakingDamage && !Dying && (!Landed || X2FallDefersLanding) && !OnLadder);
 
     private FixedSingle supportMomentumX;
     private bool carriedBySupport;
@@ -4572,7 +4583,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             ResolveWallSlideFloorSnap();
         RememberGodRecoveryGround();
         if (armorAirDashMotionPrepared || !Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
-            CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
+            CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed && !X2FallDefersLanding ||
+            WallJumping || WallSliding || Velocity.Y <= 0)
             return;
 
         if (wall == Direction.NONE)
@@ -4654,7 +4666,24 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider)
     {
-        return Physics.UseOriginalWallSlideTiming && WallSliding && collider == worldCollider;
+        if (!Physics.UseOriginalWallSlideTiming || collider != worldCollider)
+            return false;
+        if (WallSliding)
+            return true;
+        if (Physics is not MegaManX2PhysicsProfile || !Falling)
+            return false;
+
+        // $08:CE4C..CEA2 uses the integrated Y for the side probes before
+        // the floor pass. A descending lower probe can enter a new solid
+        // row where testing the old Y would put the leading foot on top.
+        var delta = RequestedPhysicsOrigin.RoundToFloor() - Origin.RoundToFloor();
+        if (delta.X == 0 || delta.Y <= 0)
+            return false;
+        var side = delta.X < 0 ? collider.LeftCollider : collider.RightCollider;
+        var lower = new Vector(side.Left + delta.X, side.Bottom - STEP_SIZE);
+        var next = Functions.GetMapCellFromPos(lower + delta.YVector);
+        return next.Row != Functions.GetMapCellFromPos(lower).Row &&
+            Engine.World.ForegroundLayout.GetMapAtCell(next.Row, next.Col)?.CollisionData.IsSolidBlock() == true;
     }
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
