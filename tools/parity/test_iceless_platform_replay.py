@@ -12,6 +12,77 @@ class IcelessPlatformTests(unittest.TestCase):
         source = Path(__file__).resolve().parents[2] / 'docs/parity/iceless/native/scene.bin.gz'
         cls.scene = gzip.decompress(source.read_bytes())
 
+    def test_top_climb_holds_its_second_cell_through_the_idle_request(self):
+        player = dict(air=None, WallJumpAge=0, dash=None, request=None, stand=None, walk=None,
+                      sequence='TopLadderClimbing', state='TOP_LADDER_CLIMB')
+        sample = dict(playerState=player)
+        for frame, tick in ((54, 0), (61, 3), (62, 4), (66, 7)):
+            player['tick'] = tick
+            self.assertEqual('climb', verify_player_pose(frame, sample, self.scene))
+            player['tick'] = tick ^ 4
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'climb'):
+                verify_player_pose(frame, sample, self.scene)
+
+        pose = dict(Image=0x49, Sequence='TopLadderClimbing', Index=4)
+        player.update(state='STAND', sequence='Stand', tick=1, request=pose)
+        self.assertEqual('request', verify_player_pose(67, sample, self.scene))
+        for bad in (None, dict(pose, Image=0), dict(pose, Sequence='Stand'), dict(pose, Index=0)):
+            player['request'] = bad
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'climb'):
+                verify_player_pose(67, sample, self.scene)
+        player.update(request=None, stand=dict(Image=0, Ticks=79))
+        self.assertEqual('stand', verify_player_pose(68, sample, self.scene))
+
+    def test_ladder_poses_and_preparation_are_checked_even_when_the_state_changes(self):
+        player = dict(air=None, WallJumpAge=0, dash=None, request=None, stand=None, slide=None, walk=None)
+        sample = dict(playerState=player)
+        for frame, state, sequence, tick, kind in (
+                (0, 'LADDER', 'LadderMoving', 0, 'ladder'),
+                (53, 'TOP_LADDER_CLIMB', 'LadderMoving', 0, 'ladder'),
+                (74, 'PRE_WALK', 'PreWalking', 1, 'prewalk'),
+                (77, 'PRE_WALK', 'PreWalking', 4, 'prewalk')):
+            player.update(state=state, sequence=sequence, tick=tick)
+            self.assertEqual(kind, verify_player_pose(frame, sample, self.scene))
+            player['sequence'] = 'Stand'
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'ladder|pre-walk'):
+                verify_player_pose(frame, sample, self.scene)
+
+    def test_slide_and_kick_cover_the_request_initialization_and_impulse(self):
+        player = dict(air=None, WallJumpAge=0, dash=None, request=None, stand=None, walk=None, slide=None)
+        sample = dict(playerState=player)
+        player['request'] = dict(Image=0x19, Sequence='GoingUp', Index=0)
+        self.assertEqual('request', verify_player_pose(123, sample, self.scene))
+        player['request'] = None
+        for frame, image, index in ((124, 0x27, 0), (128, 0x27, 0), (129, 0x28, 5)):
+            player['slide'] = dict(Image=image, Sequence='WallSliding', Index=index)
+            self.assertEqual('slide', verify_player_pose(frame, sample, self.scene))
+            player['slide']['Index'] = 11
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'slide'):
+                verify_player_pose(frame, sample, self.scene)
+        player['slide'] = None
+        for frame, age, image, ticks in ((130, 2, 0x2A, 3), (133, 5, 0x2B, 255), (134, 6, 0x2B, 255),
+                                         (141, 13, 0x2B, 248), (151, 1, 0x1A, 3), (175, 1, 0x19, 1)):
+            player.update(WallJumpAge=age, air=dict(Image=image, Ticks=ticks))
+            self.assertEqual('air', verify_player_pose(frame, sample, self.scene))
+            player['air']['Ticks'] -= 1
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'timer'):
+                verify_player_pose(frame, sample, self.scene)
+
+    def test_landing_uses_the_three_tick_cell_and_the_held_idle_request(self):
+        player = dict(air=None, WallJumpAge=0, dash=None, request=None, stand=None, walk=None)
+        sample = dict(playerState=player)
+        for frame, image, index, ticks, cursor in (
+                (324, 0x1C, 0, 2, 0xA3DC), (325, 0x1C, 0, 1, 0xA3DC), (326, 0x1D, 2, 3, 0xA3DF)):
+            pose = dict(Image=image, Ticks=ticks, Cursor=cursor, Sequence='Landing', Index=index)
+            player['landing'] = pose
+            self.assertEqual('landing', verify_player_pose(frame, sample, self.scene))
+            for field in ('Image', 'Index', 'Ticks', 'Cursor'):
+                with self.subTest(frame=frame, field=field), self.assertRaisesRegex(ValueError, 'landing'):
+                    player['landing'] = dict(pose, **{field: pose[field] + 1})
+                    verify_player_pose(frame, sample, self.scene)
+        player.update(landing=None, request=dict(Image=0x1D, Sequence='Landing', Index=2))
+        self.assertEqual('request', verify_player_pose(327, sample, self.scene))
+
     def test_rising_cell_starts_full_after_kicks_but_counts_immediately_on_fall(self):
         for frame, ticks in ((142, 4), (164, 4), (188, 4), (219, 4), (146, 3), (229, 2), (318, 2)):
             player = dict(air=dict(Image=0x19, Ticks=ticks), WallJumpAge=14 if ticks == 4 else 0,

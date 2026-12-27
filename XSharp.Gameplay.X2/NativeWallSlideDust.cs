@@ -15,14 +15,20 @@ public class NativeWallSlideDust : SpriteEffect
     private NativeAnimation animation;
     private SnesObjectSlot slot;
     protected virtual byte AnimationId => 0;
-    protected virtual byte AnimationSheet => 23;
+    private const byte WallEffectSheet = 0x17;
+    protected virtual byte AnimationSheet => WallEffectSheet;
+
+    // Dispatch $10 also hosts unrelated effects. Only the wall slide and kick
+    // animations on sheet $17 are represented by this adapter.
+    public static bool SupportsOriginalSlot(ReadOnlySpan<byte> slot) =>
+        slot.Length == 32 && slot[0] != 0 && slot[10] == 0x10 && slot[22] == WallEffectSheet;
     protected virtual bool AdvanceAnimationOnSpawn => false;
     protected virtual bool EndsBeforeAnimationAdvance => true;
     public virtual byte NativeDispatchId => 0x10;
     protected virtual string VisualAnimation => "WallSlideEffect";
     protected virtual int VisualFrame => System.Math.Min(animation.Frame == 31 ? 5 : animation.Frame - 3, 5);
     public NativeWallSlideDust() : this(0) { }
-    protected NativeWallSlideDust(byte animationId) : this(23, animationId) { }
+    protected NativeWallSlideDust(byte animationId) : this(WallEffectSheet, animationId) { }
     protected NativeWallSlideDust(byte sheet, byte animationId) => animation = new(sheet, animationId);
     public bool FacingRight
     {

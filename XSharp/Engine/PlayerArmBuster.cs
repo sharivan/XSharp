@@ -32,11 +32,11 @@ public abstract partial class BaseEngine
         owner.shootingCharged = Entities.OfType<BusterWeapon>().Any(weapon => weapon != ending && weapon.Shooter == owner &&
             !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning) && weapon.BusterKind != XSharp.Engine.Content.PlayerWeaponKind.Lemon);
     }
-    internal bool FireX3StoredArmShot(Player owner, bool second, byte level, byte image)
+    internal bool FireX3StoredArmShot(Player owner, bool second, byte level, byte image, Direction? facing = null)
     {
         if (level == 0 || !CanAllocateX3ArmPart(owner))
             return false;
-        var direction = owner.NativeArmShotDirection;
+        var direction = facing ?? owner.NativeArmShotDirection;
         bool right = direction == Direction.RIGHT;
         if (!X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, image, right, out Vector origin))
             return false;

@@ -16,6 +16,10 @@ internal sealed class X3RideArmorMotion
 
     internal bool Flooded => waterTimer >= 0;
     internal bool Submerged { get; private set; }
+    // $03:A216 compares the complete +$34 word. A dry left leap stores
+    // -$130. A swimming stroke keeps the class from before it started.
+    internal bool FastFrogExit => frogSpeed != 0x130;
+    internal void BeginFrogGround(bool walking) => frogSpeed = walking ? 0x40 : 0x130;
 
     internal X3RideArmorMotion() => Reset();
 
@@ -54,14 +58,17 @@ internal sealed class X3RideArmorMotion
         model == RideArmorModels.Hawk && !jump;
 
     // $03:98DA and $03:9913 lock dry horizontal velocity to the launch facing.
-    internal Vector Leap(int facing, bool hop)
+    internal Vector Leap(int facing, bool hop) => FrogImpulse(facing, hop, swimming: false);
+
+    private Vector FrogImpulse(int facing, bool hop, bool swimming)
     {
-        frogSpeed = hop ? 0x178 : 0x130;
-        return new(FixedSingle.FromSubpixels(facing * frogSpeed), FixedSingle.FromSubpixels(hop ? -0x340 : -0x553));
+        int stride = hop ? 0x178 : 0x130;
+        if (!swimming) frogSpeed = Submerged ? stride : facing * stride;
+        return new(FixedSingle.FromSubpixels(facing * stride), FixedSingle.FromSubpixels(hop ? -0x340 : -0x553));
     }
 
     internal FixedSingle Steer(FixedSingle launchSpeed, int horizontal) =>
-        Submerged ? FixedSingle.FromSubpixels(horizontal * frogSpeed) : launchSpeed;
+        Submerged ? FixedSingle.FromSubpixels(horizontal * System.Math.Abs(frogSpeed)) : launchSpeed;
 
     // $03:982B, $03:9840 and $03:98A5. Repeated strokes are only available
     // during descent. A new stroke renews the window but not the stroke count.
@@ -74,7 +81,7 @@ internal sealed class X3RideArmorMotion
     private Vector Stroke(int facing)
     {
         thrustTicks = 16;
-        return Leap(facing, true);
+        return FrogImpulse(facing, hop: true, swimming: true);
     }
 
     internal bool Swim(int facing, bool dashEdge, ref Vector velocity)

@@ -1,4 +1,5 @@
 using System.Reflection;
+using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
@@ -73,12 +74,6 @@ public sealed partial class LadderGapPhysicsTests
     public void ReflectedFrostShieldEmitsOneImpactAtSavedContact(bool charged)
     {
         var player = PrepareFrostShield();
-        var sheet = new Sheet();
-        sheet.AddFrameSquence("Impact").AddFrame(new Box(0, 0, 12, 12), Box.EMPTY_BOX, 1, false);
-        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
-        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
-        names[BaseEngine.X3WeaponEffects] = sheets.Count;
-        sheets.Add(sheet);
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var shot = Assert.Single(FrostShots());
         Assert.Equal(charged, shot.DelaysWeaponPassUntilAfterItems);
@@ -224,6 +219,137 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(row[3] == 1, shot.Direction == Direction.RIGHT);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[8]),
             FixedSingle.FromSubpixels(row[9])), shot.Origin + offset);
+    }
+
+    [Theory]
+    [InlineData(12)] // Recorded Crablaster.
+    [InlineData(15)] // Exact damage, still lethal.
+    [InlineData(16)] // A surviving receiver selects a different weapon routine.
+    public void OrdinaryFrostShieldReplaysCrablasterAndCatfishFloor(int health)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareCrablasterHost();
+        RegisterFrostShield();
+        string root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3");
+        new JsonLevelLoader(LevelPackage.Read(Path.Combine(root, "Catfish.xlevel"))).ApplyGeometry(engine);
+        engine.Camera.Size = (256, 224);
+        IEnumerable<int[]> Rows(string file) => File.ReadLines(Path.Combine(root, file))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray());
+
+        var launch = Rows("frost-launches.csv").Single(row => row[0] == 168);
+        var flight = Rows("projectiles.csv").Where(row => row[0] == 168).ToArray();
+        Assert.Equal(174, flight.Length);
+        ImportX3WeaponSlots([launch]);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        void SetFrame(int frame, int cameraX)
+        {
+            clock.SetValue(engine, (long)frame + 13); // $09CC = 181 at launch.
+            engine.Camera.LeftTop = (cameraX, 1024);
+        }
+
+        SetFrame(168, flight[0][14]);
+        PositionX3FiringPlayer(player, launch, Vector.NULL_VECTOR);
+        Assert.True(engine.TryFireSelectedWeapon(player, false));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var control = (X3FrostShieldControl)typeof(X3FrostShieldWeapon)
+            .GetField("normal", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(shot)!;
+        void AdvanceShot()
+        {
+            shot.PreThink();
+            shot.DoFrame();
+            shot.PostThink();
+        }
+
+        // Supply the stream boundary and slot origin only. The body's own
+        // weapon pass must find the shot on its first volley, after motion.
+        Crablaster body = null;
+        foreach (var row in flight)
+        {
+            int frame = row[2];
+            SetFrame(frame, row[14]);
+            AdvanceShot();
+            if (frame == 242)
+            {
+                body = SpawnCrablaster(new Vector(FixedSingle.FromSubpixels(499943), FixedSingle.FromSubpixels(299031)));
+                Assert.Equal(12, body.Health.Floor());
+                body.Health = health;
+            }
+            if (frame is >= 243 and <= 290)
+            {
+                body.PreThink();
+                body.DoFrame();
+                body.PostThink();
+                Assert.Equal(frame == 290 ? 48 : 290 - frame, body.AttackTicks);
+                Assert.Equal(frame == 290 ? System.Math.Max(0, health - 15) : health, body.Health.Floor());
+            }
+            var state = control.Snapshot;
+            if (frame == 290)
+            {
+                Assert.Equal(2, engine.Entities.OfType<CrablasterShot>().Count());
+                Assert.Equal(health <= 15, shot.Damage > 0);
+                Assert.Equal(new Vector(1930, 1163), control.ReflectionOrigin); // +33/+35
+                if (health > 15)
+                {
+                    Assert.Equal((8, 0, 1), ((int)state.Routine, (int)state.Phase, (int)state.Disabled));
+                    Assert.False(control.CanDamage);
+                    Assert.Empty(engine.Entities.OfType<X3WeaponImpact>());
+                    SetFrame(291, row[14]);
+                    AdvanceShot();
+                    Assert.Equal(10, control.Snapshot.Routine);
+                    Assert.Equal(8, control.Snapshot.Disabled);
+                    var impact = Assert.Single(engine.Entities.OfType<X3WeaponImpact>());
+                    Assert.Equal(new Vector(1930, 1163), impact.Origin);
+                    Assert.Equal(shot.Layer, impact.Layer);
+                    Assert.Empty(engine.Entities.OfType<X3FrostFragment>());
+                    SetFrame(292, row[14]);
+                    AdvanceShot();
+                    Assert.True(shot.MarkedToRemove);
+                    Assert.False(control.Alive);
+                    Assert.Same(impact, Assert.Single(engine.Entities.OfType<X3WeaponImpact>()));
+                    return;
+                }
+            }
+            int[] actual = [state.X, state.Y, state.Vx, state.NativeVy, state.Phase,
+                shot.CurrentAnimation.CurrentFrame, state.Disabled, shot.Visible ? 1 : 0, state.Routine];
+            int[] expected = [.. row[7..14], row[16], row[17]];
+            Assert.True(actual.SequenceEqual(expected),
+                $"Frost Shield at {frame} expected {string.Join(',', expected)}, got {string.Join(',', actual)}");
+        }
+        Assert.Equal(4, engine.Entities.OfType<X3FrostFragment>().Count());
+
+        // First Catfish floor contact at 342. The stationary actor keeps
+        // both fractions and its stored velocities through the size change.
+        var recovery = Rows("health-recovery.csv").Where(row => row[0] == 349)
+            .ToDictionary(row => row[1], row => row[5]);
+        for (int frame = 342; frame <= 502; frame++)
+        {
+            // Use a fixed in-range camera until the recorded culling boundary.
+            SetFrame(frame, frame switch { 501 => 1580, 502 => 1576, _ => 1787 });
+            if (recovery.GetValueOrDefault(frame - 1) == 0) AdvanceShot();
+            var state = control.Snapshot;
+            Assert.Equal((frame, 478172, 301760, -212, -864),
+                (frame, state.X, state.Y, (int)state.Vx, (int)state.NativeVy));
+            Assert.Equal(frame < 363 ? 6 : frame < 417 ? 8 : 10, state.Phase);
+            if (frame is 342 or 343 or 362 or 363 or 416 or 417)
+            {
+                var pose = frame switch
+                {
+                    342 => (24, 4), 343 => (24, 3), 362 => (26, 1),
+                    363 => (35, 2), 416 => (38, 1), _ => (40, 2)
+                };
+                Assert.Equal(pose, (shot.CurrentAnimation.CurrentFrame, (int)state.Remaining));
+            }
+            if (frame >= 417) Assert.Equal(240 - (frame - 417), state.Timer);
+            Assert.Equal(frame < 502, shot.Visible);
+            Assert.Equal(frame == 502 ? 10 : 2, state.Routine);
+        }
+        SetFrame(503, 1573);
+        AdvanceShot();
+        Assert.True(shot.MarkedToRemove);
+        Assert.False(control.Alive);
     }
 
     [Fact]
@@ -795,9 +921,15 @@ public sealed partial class LadderGapPhysicsTests
     private Probe PrepareFrostShield()
     {
         var player=PrepareNativeChargeHost();player.Origin=(100,100);
-        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
             new DemoGameManager("fang",new LevelDefinition("test",()=>new MemoryStream())));
+        RegisterFrostShield();
+        return player;
+    }
+
+    private void RegisterFrostShield()
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var sheets=(List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",flags)!.GetValue(engine)!;
         var names=(Dictionary<string,int>)typeof(BaseEngine).GetField("spriteSheetsByName",flags)!.GetValue(engine)!;
         foreach(var (name,count) in new[]{(BaseEngine.FrostShieldSheet,63)})
@@ -806,17 +938,25 @@ public sealed partial class LadderGapPhysicsTests
             for(int i=0;i<count;i++)sequence.AddFrame(new Box(0,0,32,32),Box.EMPTY_BOX,1,i==0);
             names[name]=sheets.Count;sheets.Add(sheet);
         }
+        // Sprite.Spawn resolves the Impact sequence synchronously for both
+        // a surviving receiver and an explicitly reflected shot.
+        var effects = new Sheet();
+        effects.AddFrameSquence("Impact").AddFrame(new Box(0, 0, 12, 12), Box.EMPTY_BOX, 1, false);
+        names[BaseEngine.X3WeaponEffects] = sheets.Count;
+        sheets.Add(effects);
+
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
         actions[typeof(Enemy).AssemblyQualifiedName!] = new PrecacheAction(typeof(Enemy)) { Called = true };
         actions[typeof(XSharp.Enemies.Common.EnemyShot).AssemblyQualifiedName!] =
             new PrecacheAction(typeof(XSharp.Enemies.Common.EnemyShot)) { Called = true };
         actions[typeof(ShieldProjectileProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(ShieldProjectileProbe)) { Called = true };
         actions[typeof(X3FrostShieldWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X3FrostShieldWeapon)){Called=true};
+        actions[typeof(X3FrostFragment).AssemblyQualifiedName!] = new(typeof(X3FrostFragment)) { Called = true };
+        actions[typeof(X3WeaponImpact).AssemblyQualifiedName!] = new(typeof(X3WeaponImpact)) { Called = true };
         engine.RegisterSpecialWeapon(new("frost_shield","Frost Shield",7168,256)
         {SourceGame=OriginalGame.X3,ChargeGame=OriginalGame.X3,ChargedShotCost=768,MinimumShotEnergy=256,EnergyUnitsPerPoint=256,NativeEnergyCosts=true},
             new(p=>Fire(p,false)){ChargedFire=p=>Fire(p,true)});
         engine.TryUnlockWeapon("frost_shield");engine.TrySelectWeapon("frost_shield");
-        return player;
         bool Fire(Player p,bool charged)=>(bool)typeof(BaseEngine).GetMethod("FireFrostShield",flags)!.Invoke(engine,[p,charged])!;
     }
     private X3FrostShieldWeapon[] FrostShots()=>engine.Entities.OfType<X3FrostShieldWeapon>().Where(w=>!w.MarkedToRemove&&(w.Alive||w.Spawning)).ToArray();

@@ -305,6 +305,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             rescue = new(actor.Combat, player.Origin, Engine.Camera.Left.Floor(), fraction);
             ally.Target.Origin = rescue.Ally;
             ally.Target.Spawn();
+            ally.Target.Visible = false;
             return;
         }
 
@@ -342,6 +343,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             }
         }
         support.Origin = rescue.Ally;
+        support.Velocity = rescue.AllyVelocity;
+        support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (rescue.Fired)
             blast = IntroRescueShot.Launch(rescue);
         else if (blast?.Target is { MarkedToRemove: false } projectile)
@@ -389,15 +392,22 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
                 return;
             }
             if (exitTicks <= 7)
+            {
                 support.ShowImage(System.Math.Min(11 + exitTicks, 17));
+                // $88:A6DA arms VY one update before the first lift.
+                if (exitTicks == 7)
+                    support.Velocity = (support.Velocity.X, -XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
+            }
             else if (!exitRequested)
             {
-                support.Origin -= (0, XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
-                if (support.Origin.Y.Floor() < Engine.Camera.Top.Floor() - 32)
+                // $88:A6F5 reads the previous $0E before advancing only Y.
+                // Even the final, already hidden update still moves the NPC.
+                if (!support.Visible)
                 {
                     Engine.Player.RequestX1IntroExit();
                     exitRequested = true;
                 }
+                support.Origin += (0, support.Velocity.Y);
             }
             else
             {
@@ -405,6 +415,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
                 exitTicks = -1;
                 return;
             }
+            support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
             exitTicks++;
             return;
         }
@@ -414,6 +425,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             support.Converse(dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
         else if (!uploading)
             support.ShowImage(rescue.AllyImage);
+        if (!uploading)
+            support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (carrierStep < 24)
             return;
         if (conversation is null)

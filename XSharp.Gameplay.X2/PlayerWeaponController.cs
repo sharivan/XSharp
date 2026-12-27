@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Owns the X2 player weapon pool and firing pose clock; independent of enemy assemblies.</summary>
-public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver
+public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver, IX2WeaponImpactEmitter
 {
     private ContentObjectSlotPool? unrestrictedPool;
     private ContentObjectSlotPool Pool => SnesObjectPoolController.X2PlayerWeapons(Engine)?.Pool ??
@@ -147,19 +147,23 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
         Pool.Release(weapon.Index, weapon.Origin);
     }
 
-    internal void SpawnImpact(NativeBuster weapon, Vector contact)
+    internal void SpawnImpact(NativeBuster weapon, Vector contact) => SpawnImpact(weapon.NativeSlotAddress, contact);
+
+    public void SpawnImpact(ushort weaponSlotAddress, Vector contact)
     {
-        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-        if (!small.HasFree)
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
-        NativeImpactSpark effect = Engine.Entities.Create<NativeImpactSpark>(new
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree || !Engine.Entities.TryCreate<NativeImpactSpark>(out var created, new
         {
             Origin = new Vector(contact.X.Floor(), contact.Y.Floor()),
-            WeaponSlotAddress = weapon.NativeSlotAddress,
+            WeaponSlotAddress = weaponSlotAddress,
             FacingRight = false
-        });
+        }))
+            return;
+        var effect = created.Target;
         if (!small.TryAllocate(effect.Index, out var nativeSlot))
-            throw new InvalidOperationException("Small object allocation changed during buster impact.");
+            throw new InvalidOperationException("Small object allocation changed during weapon impact.");
         effect.AssignSlot(nativeSlot);
         effect.Spawn();
     }

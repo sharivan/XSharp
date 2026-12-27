@@ -35,6 +35,7 @@ public sealed partial class ArmorCapsule
     private EntityReference<CapsuleSolid> x2Ceiling, x2Floor;
     private EntityReference x2SavedCameraFocus;
     private Box x2SavedCameraBounds;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<NativeCameraBoundsController> x2SceneCamera;
     private bool x2CameraOwned, x2Captured, x2SolidsOpen;
     private long x2InitializedFrame;
     private Direction x2PlayerBlockingSides, x2PlayerWallJumpSide;
@@ -59,11 +60,29 @@ public sealed partial class ArmorCapsule
         }
         x2Advance();
     }
+    // A partial movie import may start after Light has already left. Restore
+    // the open animation and both collision shapes without running scene events.
+    internal void RestoreOpenX2(int entry, byte remaining)
+    {
+        x2Control.Restore(x2Control.Snapshot with
+        {
+            Phase = X2ArmorCapsuleWorldControl.Phase.Open, Animation = 2, Entry = entry,
+            AnimationRemaining = remaining
+        });
+        x2InitializedFrame = Engine.FrameCounter;
+        x2PlayerBlockingSides = x2PlayerWallJumpSide = Direction.NONE;
+        Visible = true;
+        SetCurrentAnimationByName("Original", X2CapsuleWorldData.Animations[2][entry].Image);
+        Animating = false;
+        x2SyncSolids(true);
+    }
+
     private void x2Advance()
     {
         Player player = x2Owner;
         if (player == null) { x2Owner = Engine.Entities.GetReferenceTo(Engine.Player); player = x2Owner; }
-        if (x2Captured && (player == null || !player.Alive || player.Dying || player.MarkedToRemove)) { Kill(); return; }
+        if (x2Control.Snapshot.Phase == X2ArmorCapsuleWorldControl.Phase.Acquiring &&
+            (player == null || !player.Alive || player.Dying || player.MarkedToRemove)) { Kill(); return; }
         bool suppressed = player == null || !player.Alive || player.Dying || player.MarkedToRemove ||
             player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
         x2PlayerBlockingSides = x2PlayerWallJumpSide = Direction.NONE;
@@ -86,7 +105,9 @@ public sealed partial class ArmorCapsule
         }
         var update = x2Control.Advance(new(InteractionSuppressed: suppressed,
             OuterContact: Contact(X2CapsuleWorldData.Colliders[8]), InnerContact: Contact(X2CapsuleWorldData.Colliders[9]),
-            CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+            // $29:94A0 waits for two identical scroll positions.
+            CameraSettled: !CameraTarget.HasValue || (x2SceneCamera?.Target != null
+                ? Engine.Camera.LeftTop == Engine.Camera.PreviousScroll : Engine.Camera.LeftTop == CameraTarget.Value),
             MaterialAtRiseProbe: (byte)((int)(Engine.World.ForegroundLayout.GetMapFrom(
                 Origin + new Vector(0, 44) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE) & 0x3F)), Allocate, Engine.RNG.NextValue);
         if (update.Remove) { Kill(); return; }
@@ -105,7 +126,6 @@ public sealed partial class ArmorCapsule
         {
             if (!x2EnsurePlayerScene(player)) return;
             x2Captured = true;
-            player.Origin = (Origin.X.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
             X2PlayerScene?.RequestCaptureAt(Origin.X);
         }
         if (update.Acquisition is { } acquisition)
@@ -131,7 +151,17 @@ public sealed partial class ArmorCapsule
         x2SavedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); x2CameraOwned = true;
         if (CameraTarget is { } target)
         {
-            Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            var bounds = new Box(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            // $29:9445 saves the four requests before pinning both axes.
+            // The native camera consumes this change in the same update.
+            var controller = NativeCameraBoundsController.FindX2(Engine);
+            if (controller != null && controller.TrySetSceneBounds(bounds, out var saved))
+            {
+                x2SceneCamera = Engine.Entities.GetReferenceTo(controller);
+                x2SavedCameraBounds = saved;
+                return;
+            }
+            Engine.CameraConstraintsBox = bounds;
             Engine.Camera.MoveToLeftTop(target);
         }
     }
@@ -139,7 +169,12 @@ public sealed partial class ArmorCapsule
     {
         X2PlayerScene?.Release();
         if (!x2CameraOwned) return;
-        Engine.CameraConstraintsBox = x2SavedCameraBounds; Engine.Camera.FocusOn = x2SavedCameraFocus?.Target;
+        if (Engine.Camera.FocusOn != x2SavedCameraFocus?.Target)
+            Engine.Camera.FocusOn = x2SavedCameraFocus?.Target;
+        // $29:B50D restores those requests before the camera pass.
+        if (x2SceneCamera?.Target?.TrySetSceneBounds(x2SavedCameraBounds, out _) != true)
+            Engine.CameraConstraintsBox = x2SavedCameraBounds;
+        x2SceneCamera = null;
         x2CameraOwned = false;
     }
     private void x2CreateHologram()

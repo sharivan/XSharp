@@ -26,6 +26,14 @@ internal static class SeaCanthllerSmoke
             BaseEngine.RunSingleFrame();
             body = engine.Entities.OfType<SeaCanthller>().SingleOrDefault(e => e.Alive);
         }
+        if (engine.UseOriginalObjectSlots && body is { ControllerAge: 1 })
+        {
+            // Later slots run $03:90D0 in the allocation pass, without a draw.
+            var initialized = Parts(engine);
+            Require(initialized.Length == 8 && initialized.All(part => !part.Visible && part.PixelOrigin == body.PixelOrigin),
+                "Native Sea Canthller initialization submitted a part before its active update.");
+            BaseEngine.RunSingleFrame();
+        }
         Require(body is { ControllerAge: 2 } && (body.Origin.X.RawValue >> 8) == 33279 &&
             body.Origin.Y == 1200 && body.Health == 6,
             $"The imported startup did not establish the encounter's origin and part count. Age {body?.ControllerAge}, " +

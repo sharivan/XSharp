@@ -15,6 +15,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     private EntityReference<Enemy> captured;
     private long initializedFrame;
     private Direction contact;
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector? pendingImpact;
     private FixedSingle playerStartX,requestedPlayerSpeed;
     public bool Upward {get;set;}
     public bool LimitedCrystalLifetime {get;set;}
@@ -33,6 +34,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;Layer=PlayerOwner.Layer;
         KillOnOffscreen=false;CheckCollisionWithWorld=true;CheckCollisionWithSolidSprites=false;AutoAdjustOnTheFloor=false;
         Origin = LaunchOrigin(Direction);
+        pendingImpact = null;
         ReflectionSoundGame=OriginalGame.X2;captured=null;control.Begin(Origin,Direction==Direction.RIGHT,Upward);Sync();
     }
     protected override void OnPostSpawn(){base.OnPostSpawn();Sync();}
@@ -50,6 +52,23 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
         if(PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.Dying){Kill();return;}
         if(Engine.FrameCounter!=initializedFrame)
         {
+            // $01:8DAE calls $08:E167 on the next weapon pass. A full effect
+            // pool still retires the shot. The target can already have moved.
+            if (pendingImpact is { } point)
+            {
+                pendingImpact = null;
+                foreach (var actor in Engine.Entities)
+                {
+                    if (actor is IX2WeaponImpactEmitter emitter && actor.Alive && !actor.MarkedToRemove &&
+                        ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(actor)))
+                    {
+                        emitter.SpawnImpact(WeaponSlot.Address, point);
+                        break;
+                    }
+                }
+                Kill();
+                return;
+            }
             var speed=Engine.UpdatePlayerPhysicsBeforeActors?requestedPlayerSpeed:PlayerOwner.Velocity.X;
             // The host resolves a solid contact before the weapon dispatcher.
             // Retain the requested motion/sweep so that collision cannot erase
@@ -116,7 +135,15 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
             captured=Engine.Entities.GetReferenceTo(enemy);enemy.BindCrystal(this);
             control.Capture(enemy.Origin,LimitedCrystalLifetime);Damage=0;
         }
-        else {base.OnHit(enemy,damage);control.Retire();Damage=0;}
+        else
+        {
+            base.OnHit(enemy,damage);
+            // Routine 06 reads the integer contact stored by $08:DB67/$08:DB6D.
+            if (damage > 0 && enemy.Health <= damage)
+                pendingImpact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+            control.Retire();
+            Damage=0;
+        }
     }
     public override void Reflect(){control.Reflect();Damage=0;PlayReflectionSound();}
     protected override Box GetHitbox()=>control.Hitbox;

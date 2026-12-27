@@ -116,10 +116,29 @@ is pending on update 122 and active from update 123 to the end. These
 remains to the right of the line. This clip does not exercise the reverse
 switch to 8.
 
-The player pose check covers 286 of 419 samples. It compares the image
-for 96 standing, 3 request, 2 walking, 32 dash and 153 airborne samples.
-Standing, walking and airborne poses also check the remaining timer.
-Unmapped poses and final rendered pixels still need separate review.
+The earlier player pose check covered 286 samples. The replay now
+requires an image or matching atlas cell at all 419 samples. The expected
+counts are 54 ladder, 13 top climb, 96 standing, 5 outgoing requests,
+4 pre-walk, 2 walking, 32 dash, 6 wall slide, 204 airborne and 3 landing.
+Airborne includes the wall-kick script. Standing, walking, airborne
+and landing samples also check the remaining timer. The landing check
+includes the script cursor. An image ID or atlas index does not establish
+pixel composition, facing of every layer or the video buffer's timing.
+
+The [ladder receipt](../ladder-source.json) shows the Rev 1 branch at
+`81:8DAA` requesting idle after testing the end marker. On 53 the request
+still shows the ladder's first image `47`. Updates 54–61 show `48`, then
+62–66 show `49`. The request at 67 changes the state to `00/00` while
+retaining image `49`, timer `FF` and cursor `A319`. Idle initializes at
+68. The renderer uses the second top-climb cell during the request.
+
+The [landing receipt](../landing-source.json) starts the countdown at
+`81:8609` in Rev 1. The [script graph](../../native-animation-graph/x1.md)
+and the recorded player slot show three ticks per cell. Updates 324–326
+read image/timer pairs `1C/02`, `1C/01`, `1D/03`. The shared atlas has
+two ticks per cell. The strict X1 renderer selects the image from the
+controller countdown so the atlas cannot advance it early. On 327 the
+idle request still shows `1D`.
 
 On updates 142, 164, 188 and 219 the wall kick enters the rising pose
 without moving. X1 USA Rev 1 `81:8806` (USA 1.0 `81:87FC`) decrements

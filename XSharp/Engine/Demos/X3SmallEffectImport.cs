@@ -24,10 +24,11 @@ public abstract partial class BaseEngine
         }
     }
 
-    private void AdvanceOpeningPalettes()
+    private void AdvanceOpeningPalettes(bool includeControllers = true)
     {
         foreach (var actor in Entities.OfType<PaletteAnimation>())
-            if (actor.Alive && !actor.MarkedToRemove && !IsInterfaceEntity(actor))
+            if (actor.Alive && !actor.MarkedToRemove && !IsInterfaceEntity(actor) &&
+                (includeControllers || !actor.UseControllerSlot))
                 actor.AdvanceSequence();
     }
 

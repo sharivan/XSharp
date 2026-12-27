@@ -22,6 +22,29 @@ def verify(reference, engine):
     verify_ending_prefix(reference, engine, rows)
 
 
+def check_snow_shooter_shots(i, sample, actors):
+    # $87:DFCD reserves a slot and writes both speeds. The projectile's
+    # $87:8968 initializer and the first displacement are separate visits.
+    shots = [a for a in actors if a['type'] == 'SnowShooterShot' and not a['MarkedToRemove']
+             and (a['Alive'] or a['Spawning'])]
+    slots = [s for s in range(0x1428, 0x1628, 64) if sample[s] and sample[s+10] == 0x23]
+    require(sorted(a['nativeSlot'] for a in shots) == slots, f'Ending shot allocation at {i}')
+    for shot in shots:
+        s = shot['nativeSlot']
+        active = bool(sample[s+1])
+        require(shot['Alive'] == active and shot['Spawning'] != active and
+                shot['Visible'] == bool(sample[s+14] & 128), f'Ending shot activation at {i}')
+        if active:
+            require(shot['health'] == (sample[s+39] & 127), f'Ending shot HP at {i}')
+        require(shot['direction'] == ('RIGHT' if sample[s+17] & 64 else 'LEFT'), f'Ending shot facing at {i}')
+        for axis, offset in [('x', 4), ('y', 7)]:
+            require(shot[axis] * 256 == int.from_bytes(sample[s+offset:s+offset+3], 'little'),
+                    f'Ending shot {axis} at {i}')
+        for axis, offset, sign in [('vx', 26, 1), ('vy', 28, -1)]:
+            expected = sign * int.from_bytes(sample[s+offset:s+offset+2], 'little', signed=True)
+            require(shot[axis] * 256 == expected, f'Ending shot {axis} at {i}')
+
+
 def verify_ending_prefix(reference, engine, rows):
     require(len(rows) == 3784, 'Expected the full approach through the boss room')
     verify_ride_prefix(reference, engine, rows)
@@ -55,6 +78,7 @@ def verify_ending_prefix(reference, engine, rows):
                 native.append((int.from_bytes(block[slot+4:slot+7], 'little'),
                                int.from_bytes(block[slot+7:slot+10], 'little')))
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())
+        check_snow_shooter_shots(i, block, snapshot['actors'])
         actual = [(a['x']*256, a['y']*256) for a in snapshot['actors']
                   if a['type'] == 'Snowball' and (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
         require(sorted(native) == sorted(actual), f'Ending frame {i}: Snowball origins differ')
@@ -72,6 +96,9 @@ def verify_ending_prefix(reference, engine, rows):
         require([(a['active'], a['despawn']) for a in snowballs] ==
                 [(142, 216), (272, 360), (357, 427), (423, 498), (447, 541)],
                 f'{side} snowball lifetimes differ')
+        shots = [a for a in actors[side] if a['kind'] == 'SnowShooterShot']
+        require([(a['spawn'], a['active'], a['despawn']) for a in shots] == [(302, 303, 327)],
+                f'{side} Snow Shooter projectile lifetime changed')
         shooters = [a for a in actors[side] if a['kind'] == 'SnowShooter' and a['spawn'] is not None and a['spawn'] <= 555]
         require([(a['spawn'], a['despawn']) for a in shooters] ==
                 [(191, 221), (230, 365), (271, 324), (365, 419), (455, 505)],

@@ -30,11 +30,14 @@ internal sealed class SeaCanthllerPart : Enemy
 
     private readonly NativeSpriteAnimation animation = new();
     internal EntityReference<SeaCanthller> Body { get; set; } = null!;
+    public override int ControllerPriority => Body?.Target?.LinkedPriority(this) ?? 0;
+    public override bool InitializeInCurrentUpdate => Body?.Target is { } parent && ControllerPriority > parent.ControllerPriority;
     internal int Part
     {
         get; set;
     }
     private bool broken;
+    [XSharp.Serialization.NotSerializable] private long detachedFrame = -1;
     private bool preparingBubble;
     [XSharp.Serialization.NotSerializable]
     private SeaCanthllerSearchlight? searchlight;
@@ -44,6 +47,8 @@ internal sealed class SeaCanthllerPart : Enemy
         base.OnCreate();
         SpriteSheetName = SeaCanthller.Data.Key;
         PaletteName = SeaCanthller.Data.Key;
+        // $03:90DC forces the part facing before the player can affect its hitbox.
+        SpawnFacedToPlayer = false;
         DefaultDirection = Direction.RIGHT;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
@@ -56,8 +61,10 @@ internal sealed class SeaCanthllerPart : Enemy
         ContactDamage = 3;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
-        SpawnFacedToPlayer = false;
         SetAnimation(Pieces[Part].Start);
+        // $03:90D0 initializes later slots during this pass without drawing.
+        if (InitializeInCurrentUpdate)
+            Visible = false;
     }
 
     protected override void OnThink()
@@ -65,6 +72,14 @@ internal sealed class SeaCanthllerPart : Enemy
         base.OnThink();
         if (Body.Target is not { Alive: true, MarkedToRemove: false } body)
         {
+            Kill();
+            return;
+        }
+        // $03:973D marks detached pieces for $03:946B on the next visit.
+        // A weapon can invoke OnBreak before this controller in the same update.
+        if (broken && Pieces[Part].Broken < 0 && SimulationFrame != detachedFrame)
+        {
+            Follow(body);
             Kill();
             return;
         }
@@ -82,23 +97,32 @@ internal sealed class SeaCanthllerPart : Enemy
                     FindSearchlight()?.Stop();
                     break;
                 case SeaCanthllerRoute.PartPhase.Follow:
-                    Origin = body.PixelOrigin;
-                    Visible = (X2EnemyFactories.EnsureDispatcher(Engine).CurrentLogicCounter & 1) != 0;
-                    break;
                 case SeaCanthllerRoute.PartPhase.Release:
-                    Kill();
+                    Follow(body);
+                    if (encounter.Route.LinkedParts == SeaCanthllerRoute.PartPhase.Release)
+                        Kill();
+                    else
+                        Visible = (X2EnemyFactories.EnsureDispatcher(Engine).CurrentLogicCounter & 1) != 0;
                     break;
             }
             return;
         }
 
-        // $03:9487 copies the two integer coordinates from the parent slot.
-        Origin = body.PixelOrigin;
+        Follow(body);
+        if (FrameCounter == 0 && InitializeInCurrentUpdate)
+            Visible = true;
         if (!broken && encounter != null)
             UpdateAttack(encounter);
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xFF0000, art.Read);
         ApplyPose();
+    }
+
+    private void Follow(SeaCanthller body)
+    {
+        // $03:9487 copies the integer words on both the active and exit
+        // paths. The child's own +04/+07 fractions survive until slot reuse.
+        Origin = Engine.UseOriginalObjectSlots ? body.PixelOrigin + (Origin - PixelOrigin) : body.PixelOrigin;
     }
 
     private void UpdateAttack(SeaCanthllerEncounter encounter)
@@ -144,24 +168,50 @@ internal sealed class SeaCanthllerPart : Enemy
             return false;
         broken = true;
         FindSearchlight()?.Stop();
-        Body.Target?.LosePart();
-        X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin + ExplosionOffsets[Part]);
+        var body = Body.Target;
+        body?.LosePart();
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(PixelOrigin + ExplosionOffsets[Part]);
         int selector = Pieces[Part].Broken;
-        if (selector < 0)
-            Kill();
+        if (selector >= 0)
+            SetAnimation(selector);
         else
         {
-            HitResponse = HitResponse.IGNORE;
-            ContactDamage = 0;
-            SetAnimation(selector);
+            detachedFrame = SimulationFrame;
+            if (body != null)
+                Detach(body.Velocity);
         }
         return false;
+    }
+
+    private void Detach(Vector parentVelocity)
+    {
+        // $03:9741 requests scene $2B from the same pool as the explosion,
+        // after restoring the undisplaced integer position. Failure is final.
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!pool.HasFree)
+            return;
+        var fragment = Engine.Entities.Create<X2EnemyDebris>(new
+        {
+            FragmentSubtype = (byte) (Part + 0x5F),
+            Direction = Direction.RIGHT
+        }).Target;
+        if (!pool.TryAllocate(fragment.Index, out var slot))
+            throw new InvalidOperationException("Sea Canthller debris allocation changed.");
+        fragment.AssignNativeSlot(slot);
+        fragment.InitializeSeaCanthller(PixelOrigin, parentVelocity);
+        fragment.Spawn();
     }
 
     protected override void OnDeath()
     {
         FindSearchlight()?.Stop();
         searchlight = null;
+        if (Engine.UseOriginalObjectSlots)
+            Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault()?.ReleaseEnemySlot(this);
         base.OnDeath();
     }
 

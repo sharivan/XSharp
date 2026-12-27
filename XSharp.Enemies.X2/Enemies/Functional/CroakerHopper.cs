@@ -38,7 +38,26 @@ public sealed class CroakerHopper : ContentEnemy
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     public bool Mobile { get; set; } = true;
-    public CroakerHopperCondition Condition { get; set; }
+    private bool hasConditionOverride;
+    private CroakerHopperCondition conditionOverride;
+
+    // $07:A65E checks admission. $07:A745 samples again only on a decision,
+    // so a weather change does not interrupt a volley already in progress.
+    public CroakerHopperCondition Condition
+    {
+        get => hasConditionOverride ? conditionOverride : IX2WeatherSource.Read(this) switch
+        {
+            0 => CroakerHopperCondition.Retreat,
+            1 => CroakerHopperCondition.FireOnly,
+            2 => CroakerHopperCondition.Suppressed,
+            _ => CroakerHopperCondition.Active
+        };
+        set
+        {
+            conditionOverride = value;
+            hasConditionOverride = true;
+        }
+    }
     internal CroakerHopperAction Action { get; private set; }
     internal CroakerHopperPose Pose { get; private set; } = new();
 
@@ -161,9 +180,10 @@ public sealed class CroakerHopper : ContentEnemy
     // $07:A745. Placement zero bypasses the scene and proximity choices.
     private void Decide(Vector target)
     {
-        if (!Mobile || Condition == CroakerHopperCondition.FireOnly)
+        var condition = Condition;
+        if (!Mobile || condition == CroakerHopperCondition.FireOnly)
             ChangeAction(CroakerHopperAction.Volley);
-        else if (Condition == CroakerHopperCondition.Retreat)
+        else if (condition == CroakerHopperCondition.Retreat)
             ChangeAction(CroakerHopperAction.Retreat);
         else if (Distance(Origin.X, target.X) < 64 && Distance(Origin.Y, target.Y) < 48)
             ChangeAction(Distance(Origin.X, homeX) >= 128 ? CroakerHopperAction.Hop : CroakerHopperAction.DoubleHop);
@@ -260,7 +280,7 @@ public sealed class CroakerHopper : ContentEnemy
                     Pose.Set(4);
                     remaining = 4;
                     hops = 2;
-                    step = Step.WaitingForMarker;
+                    step = Step.Windup;
                 }
                 else
                 {
@@ -275,13 +295,16 @@ public sealed class CroakerHopper : ContentEnemy
                     Launch(0x180, 0x300);
                 }
                 break;
-            case Step.WaitingForMarker:
-                if (Pose.Marker)
-                    step = Step.Windup;
-                break;
             case Step.Windup:
+                // $07:AA50 counts down before pose 6 replaces pose 4.
                 if (--remaining == 0)
                     Launch(0x2A0, 0x200);
+                break;
+            case Step.WaitingForMarker:
+                // Both jump tables select $07:AAF4. This visit only changes
+                // the substate. Gravity and displacement begin on the next one.
+                if (Pose.Marker)
+                    step = Step.Airborne;
                 break;
             case Step.Airborne:
                 Velocity += (0, FixedSingle.FromSubpixels(64));
@@ -302,7 +325,7 @@ public sealed class CroakerHopper : ContentEnemy
                     // A wall-stopped first leap leaves the second leap vertical.
                     Velocity = (Velocity.X, -2);
                     Pose.Set(6);
-                    step = Step.Airborne;
+                    step = Step.WaitingForMarker;
                 }
                 else if (twice)
                     step = Step.WaitForReturn;
@@ -323,7 +346,7 @@ public sealed class CroakerHopper : ContentEnemy
     {
         Velocity = (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * horizontal), FixedSingle.FromSubpixels(-upward));
         Pose.Set(6);
-        step = Step.Airborne;
+        step = Step.WaitingForMarker;
     }
 
     private void Volley(Vector target)

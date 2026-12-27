@@ -1158,6 +1158,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetHitbox()
     {
+        if (MountedVehicle is IPlayerVehicle { RiderHitbox: { } riderBox })
+            return riderBox;
         return Dashing || ArmorAirDashUsesDashPose ? DASHING_HITBOX : HITBOX;
     }
 
@@ -1552,6 +1554,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         nativeChargeControl = null;
         nativeX1Charge = null;
         nativeArmFiring?.Cancel();
+        RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;
         armorAirDashControl?.Cancel(resetBudget: true);
@@ -1559,6 +1562,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ReleaseCaptureCore(false);
         mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.
         pendingFrozenRecoil = null;
+        pendingX3ProjectileRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
         iceSlopeSpeed = iceFloorSpeed = 0;
@@ -1863,6 +1867,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             BeginX2StandingPresentation();
             BeginX2LadderPresentation();
             x1RequestImage = null;
+            x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
         }
         protectedDuringActorPass = startedRecoilProtection = false;
@@ -1923,6 +1928,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         releasedAscentThisStep = false;
         bool originalLandingComplete = false;
         base.OnThink();
+        if (!Engine.Paused && pendingX3ProjectileRecoil is Direction recoilDirection)
+        {
+            pendingX3ProjectileRecoil = null;
+            DoHurtAnimationCore(recoilDirection, true, null);
+            // The first $0E update prepares the impulse but does not move.
+            if (TakingDamage)
+                pendingFrozenRecoil = Velocity;
+        }
         jumpEntryGunPose = GetX1JumpEntryGunPose();
         AdvanceCommandDash();
         if (UpdateCapturedControl())
@@ -1932,6 +1945,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (InputLocked && ForcedState == PlayerState.STAND && Standing)
             return;
+        bool vehicleLaunch = false;
         if (MountedVehicle is { } vehicle)
         {
             armorAirDashControl?.Cancel();
@@ -1949,7 +1963,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
                 if (!Engine.Paused)
                     ((IPlayerVehicle) vehicle).ReadRiderInput(this, Keys, pressed);
-                return;
+                if (MountedVehicle != null || !jumping)
+                    return;
+                // X3 $03:A1E3 posts $86 before $04:845C runs. Steering and
+                // release belong to this update, even on a one-tick pulse.
+                vehicleLaunch = true;
             }
         }
         if (UpdateTriadCast() || UpdateRayCast() || UpdateGigaCrush())
@@ -2696,13 +2714,25 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // accepts Jump on the slide's first controller update.
                                 if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
                                     PrepareOriginalWallSlideSpeeds();
+                                // $04:890B exits before $04:8922 can advance the
+                                // current kick. Its cell remains visible for $10/00.
+                                if (WallJumping && Physics is MegaManX3PhysicsProfile &&
+                                    Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
+                                    wallJumpFrameCounter >= 6 && wallJumpFrameCounter <= Physics.WallJumpDuration)
+                                {
+                                    x3RepeatedKickAge = (byte)wallJumpFrameCounter;
+                                    x3RepeatedKickShooting = Shooting;
+                                }
                                 wallKickFromSlide = WallSliding;
                                 if (UsesX1MovementEffects)
                                     x1WallKickOffset = X1WallProbeOffset(wallJumpDir);
                                 WallJumping = true;
                                 BreakArmorBootTerrain(wallJumpDir);
                                 wallJumpFrameCounter = 0;
-                                Direction = wallJumpDir;
+                                // X1 $81:9690 stores the wall in +4F on the request.
+                                // The outgoing fall can still face away from it.
+                                if (Physics is not StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
+                                    Direction = wallJumpDir;
                                 // $08:BA4D..BA50 reuses idle's +4F counter as the
                                 // retained wall-facing direction. A slide that reaches
                                 // the floor can return to idle with that byte intact.
@@ -2864,7 +2894,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (jumping)
                     {
-                        jumpingFrames++;
+                        // DismountVehicle already counted the launch pose.
+                        if (!vehicleLaunch) jumpingFrames++;
 
                         if (WallJumping)
                         {
@@ -2872,6 +2903,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                             if (wallJumpFrameCounter < 7)
                             {
+                                // $81:8729..8737 commits the saved side immediately
+                                // before the wall effect, on the first $10/02 visit.
+                                if (wallJumpFrameCounter == 2 && Physics is StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
+                                    Direction = (WalkingResumeUpdatesRemaining & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
                                 if (wallJumpFrameCounter == 2 && UsesX1MovementEffects)
                                     Engine.StartWallKickEffect(this);
                                 else if (wallJumpFrameCounter == 3)
@@ -2945,7 +2980,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else
                         {
-                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
+                            var jumpAction = vehicleLaunch
+                                ? (PressingJump ? GroundJumpAction.Wait : GroundJumpAction.Release)
+                                : GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
                             if (jumpAction == GroundJumpAction.Prepare)
                             {
                                 // The original prepares the speed now, but its jump substate returns before moving.
@@ -4365,9 +4402,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // keeps the incoming speed even outside a forced pose (TAScar 637).
     private Vector? pendingFrozenRecoil;
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Direction? pendingX3ProjectileRecoil;
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (TakingDamage || Dying || IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
+        if (TakingDamage || pendingX3ProjectileRecoil.HasValue || Dying ||
+            IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
@@ -4379,6 +4420,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             damage = ApplyArmorDamage(damage);
             if (damage == 0)
                 return false;
+        }
+        // $04:CD74 sets +30 during the actor pass. The next player update
+        // consumes it. HP and protection apply now, with the old pose and speed.
+        if (damage > 0 && Health > damage && hyperCue == null && Engine.UpdatePlayerPhysicsBeforeActors &&
+            Physics is MegaManX3PhysicsProfile && attacker is INativeProjectileContact { DefersPlayerRecoil: true } &&
+            attacker.KnockPlayerOnHurt && MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
+        {
+            pendingX3ProjectileRecoil = direction;
+            return true;
         }
         Vector incoming = Velocity;
         DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true, hyperCue);
@@ -4402,6 +4452,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool OnBreak()
     {
+        pendingX3ProjectileRecoil = null;
         ReleaseCaptureCore(false);
         Invincible = true;
         WallJumping = false;
@@ -4410,6 +4461,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Freezed = true;
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();
+        RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;
         charging = false;
@@ -4462,6 +4514,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();
+        RestorePendingX3ArmRequest(0);
         nativeArmMotionPrepared = false;
         NativeArmFallRemainder = false;
         if (NativeChargeSoundGame is { } chargeGame)
@@ -4658,7 +4711,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return true;
     }
 
-    public void DismountVehicle(Vector launchVelocity)
+    public void DismountVehicle(Vector launchVelocity) =>
+        DismountVehicle(launchVelocity, launchVelocity.X.Abs);
+
+    /// <summary>Some vehicles launch vertically and supply a separate air steering speed.</summary>
+    public void DismountVehicle(Vector launchVelocity, FixedSingle airSpeed)
     {
         Sprite vehicle = mountedVehicle;
         if (vehicle == null)
@@ -4682,7 +4739,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             jumping = launchVelocity.Y < 0;
             jumpingFrames = 2;
             immediateWalkingJump = false;
-            baseHSpeed = launchVelocity.X != 0 ? launchVelocity.X.Abs : Physics.WalkingSpeed;
+            baseHSpeed = airSpeed != 0 ? airSpeed.Abs : Physics.WalkingSpeed;
             MakeInvincible(64);
         }
         ((IPlayerVehicle) vehicle).RiderDetached(this);

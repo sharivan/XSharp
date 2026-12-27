@@ -5,10 +5,22 @@ namespace XSharp.Gameplay.X2;
 
 /// <summary>
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
-/// Candidate output is simulation state; weather effects and the native transition queue remain separate.
+/// Only the reviewed low-band transitions publish applied weather.
 /// </summary>
-public sealed class WeatherSelectionController : Entity
+public sealed class WeatherSelectionController : Entity, IX2WeatherSource
 {
+    private X2WeatherTransition transition = new();
+    private byte initialCounter;
+    private long initialFrame;
+    public byte? AppliedWeather => transition.AppliedWeather;
+
+    public void RestoreWeather(ReadOnlySpan<byte> lowRam, byte logicCounter)
+    {
+        initialCounter = logicCounter;
+        initialFrame = Engine.FrameCounter;
+        transition = X2WeatherTransition.Restore(lowRam);
+    }
+
     public override bool UpdateAfterCamera => true;
     protected override Box GetHitbox()
     {
@@ -31,6 +43,9 @@ public sealed class WeatherSelectionController : Entity
         base.OnSpawn();
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
+        transition = new();
+        initialCounter = 0;
+        initialFrame = Engine.FrameCounter;
         Candidate = 0;
         Region = byte.MaxValue;
         CandidateDefined = false;
@@ -46,5 +61,7 @@ public sealed class WeatherSelectionController : Entity
             Engine.RNG.NextValue, out byte candidate, out byte region);
         Candidate = candidate;
         Region = region;
+        byte counter = unchecked((byte) (initialCounter + Engine.FrameCounter - initialFrame));
+        transition.Advance(region, candidate, counter);
     }
 }

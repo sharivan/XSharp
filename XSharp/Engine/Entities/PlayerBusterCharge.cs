@@ -75,12 +75,20 @@ public partial class Player
             UpdateHyperChargeInput();
             return;
         }
-        bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+        // $04:8207 dispatches charge before $04:8213 consumes the saved
+        // action. $18 cannot start a shot. A released arm still consumes
+        // its first stock ($04:ACF3/$04:AD60), preserving the second.
+        bool restoring = Engine.ResumingX3HeartTank && NativeChargeGame == OriginalGame.X3;
+        bool stored = NativeBusterChargeState.Phase is 8 or 10;
+        bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            shootingCharged || Engine.SaberWeaponsActive || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
+            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || TakingDamage || InputLocked,
+            canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
+        if (restoring && stored && result.StopSound)
+            NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound)
@@ -129,6 +137,18 @@ public partial class Player
         }
     }
 
+    private void ApplyNativeChargePalette()
+    {
+        PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
+            NativeCharge.PlayerPaletteLevel switch
+            {
+                3 => BaseEngine.SaberReadyPalette,
+                4 => "chargeLevel4Palette",
+                2 => "chargeLevel2Palette",
+                _ => "chargeLevel1Palette"
+            };
+    }
+
     private void UpdateNativeChargeEffects()
     {
         if (Engine.NativeHyperChargeSelected)
@@ -144,14 +164,7 @@ public partial class Player
             chargingEffect = null;
             return;
         }
-        PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
-            NativeCharge.PlayerPaletteLevel switch
-            {
-                3=>BaseEngine.SaberReadyPalette,
-                4 => "chargeLevel4Palette",
-                2 => "chargeLevel2Palette",
-                _ => "chargeLevel1Palette"
-            };
+        ApplyNativeChargePalette();
         if (state.Phase < 4 || state.Phase == 12)
         {
             ChargingEffect?.KillOnNextFrame();

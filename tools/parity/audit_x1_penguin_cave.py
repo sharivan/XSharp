@@ -64,39 +64,79 @@ def verify_second_bat_drop(scene, actors):
             require(actor[axis] * 256 == expected, f'Cave frame {local}: {kind} {axis} differs')
 
 
-def verify_spiky(reference, engine):
-    """Separate timing-assisted diagnostic. Never substitute it for the unassisted report."""
+def verify_timing_mode(report, scheduled):
+    expected_holds = 0 if scheduled else 2
+    require(report.get('transferTiming', False) is scheduled and
+            report['nativeCadenceAssistance'] is not scheduled and
+            report['heldUpdates'] == expected_holds and
+            report['timingAssistance'] == dict(enabled=not scheduled, heldUpdates=expected_holds),
+            'Expected autonomous transfer timing' if scheduled else 'Expected two assisted holds')
+
+
+def verify_graphics_dispatches(scene, actors):
+    """Check real controller visits through both task windows, including their terminators."""
+    def ages(frame):
+        rows = json.loads((actors/f'{frame}.json').read_bytes())['actors']
+        return {(row['type'], row['Index']): row['actorFrame'] for row in rows
+                if row['type'] in ('Player', 'BattonBone') and row['Alive'] and not row['MarkedToRemove']}
+
+    checked, holds = 0, []
+    for local in range(1, 2839):
+        frame = 991 + local
+        previous, current = (frame - 1) * 8192, frame * 8192
+        if not (scene[previous + 0x40] or scene[current + 0x40]):
+            continue
+        step = (scene[current + 0xB9C] - scene[previous + 0xB9C]) & 255
+        before, after = ages(frame - 1), ages(frame)
+        shared = before.keys() & after.keys()
+        require(step in (0, 1) and sum(kind == 'Player' for kind, _ in shared) == 1,
+                f'Cave frame {local}: missing player or invalid source clock')
+        if step == 0:
+            holds.append(local)
+            require(before == after and any(kind == 'BattonBone' for kind, _ in shared),
+                    f'Cave frame {local}: controller changed during decoder tail')
+        for key in shared:
+            require(after[key] - before[key] == step, f'Cave frame {local}: {key} dispatch mismatch')
+        checked += 1
+    require(checked == 29 and holds == [469, 472], 'Unexpected cave object transfer windows')
+
+
+def verify_spiky(reference, engine, *, scheduled=False):
+    """Run the same detailed checks, retaining the timing provenance of each replay."""
     report = json.loads((engine/'report.json').read_bytes())
-    require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict'
-            and report['timingAssistance'] == {'enabled': True, 'heldUpdates': 2},
-            'Expected a muted strict X1 diagnostic with two held updates')
+    require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict',
+            'Expected a muted strict X1 replay')
+    verify_timing_mode(report, scheduled)
+    mode = 'Scheduled' if scheduled else 'Assisted'
     scene = (reference/'scene.bin').read_bytes()
+    if scheduled:
+        verify_graphics_dispatches(scene, engine/'actors')
     with (engine/'comparison.csv').open(encoding='utf-8-sig') as stream:
         rows = list(csv.DictReader(stream))[833:]
-    require(len(rows) == 2839, 'Missing assisted cave rows')
+    require(len(rows) == 2839, f'Missing {mode.lower()} cave rows')
     for i, row in enumerate(rows):
         for field in ('health', 'rng'):
-            require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
+            require(row['original_'+field] == row['xsharp_'+field], f'{mode} frame {i}: {field} mismatch')
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
-            require(int(row[field]) == 0, f'Assisted frame {i}: {field} mismatch')
+            require(int(row[field]) == 0, f'{mode} frame {i}: {field} mismatch')
         for field in ('camera_x', 'camera_y'):
-            require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
+            require(row['original_'+field] == row['xsharp_'+field], f'{mode} frame {i}: {field} mismatch')
 
     for i, native, state in [(714, 4, 'WALK'), (747, 8, 'FALL'), (1727, 6, 'GOING_UP')]:
         row = rows[i]
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
-                == (native, 2, state), f'Assisted frame {i}: player state')
+                == (native, 2, state), f'{mode} frame {i}: player state')
     for i in range(1848, 2751):
         row = rows[i]
         action = (30, 0) if i == 1848 else (30, 4) if i < 2749 else (0, 2 * (i - 2749))
         require((int(row['original_state']), int(row['original_substate'])) == action
                 and row['xsharp_state'] == ('FALL' if i == 1848 else 'STAND'),
-                f'Assisted frame {i}: capsule wait transition')
+                f'{mode} frame {i}: capsule wait transition')
     events = audit_lifetimes(scene, engine/'actors', rows, frame_origin=991)['events']
     for field, count in [('spawn', 70), ('active', 70), ('despawn', 71)]:
         event = events[field]
         require(event['original'] == event['sameFrame'] == event['xsharp'] == count,
-                f'Assisted cave {field} regressed')
+                f'{mode} cave {field} regressed')
 
     for start, removed in [(411, 812), (848, 1582)]:
         index = None
@@ -104,13 +144,13 @@ def verify_spiky(reference, engine):
             frame = 991 + i
             actors = json.loads((engine/'actors'/f'{frame}.json').read_bytes())['actors']
             address = frame * 8192 + 0xE68
-            require(scene[address] and scene[address+10] == 0x2D, f'Assisted frame {i}: native bat')
+            require(scene[address] and scene[address+10] == 0x2D, f'{mode} frame {i}: native bat')
             if index is None:
                 index, = [a['Index'] for a in actors if a['type'] == 'BattonBone' and a['Spawning']]
             bat = next(a for a in actors if a['Index'] == index)
             for axis, offset in [('x', 4), ('y', 7)]:
                 expected = int.from_bytes(scene[address+offset:address+offset+3], 'little')
-                require(bat[axis] * 256 == expected, f'Assisted frame {i}: bat {axis}')
+                require(bat[axis] * 256 == expected, f'{mode} frame {i}: bat {axis}')
 
     for i in range(695, 736):
         frame = 991 + i
@@ -119,17 +159,17 @@ def verify_spiky(reference, engine):
             address = frame * 8192 + slot
             live = [a for a in actors if a['type'] == kind and (a['Alive'] or a['Spawning'])
                     and not a['MarkedToRemove']]
-            require(len(live) == int(bool(scene[address])), f'Assisted frame {i}: {kind} lifetime')
+            require(len(live) == int(bool(scene[address])), f'{mode} frame {i}: {kind} lifetime')
             if not live:
                 continue
             actor = live[0]
             for axis, offset in [('x', 4), ('y', 7)]:
                 expected = int.from_bytes(scene[address+offset:address+offset+3], 'little')
-                require(actor[axis] * 256 == expected, f'Assisted frame {i}: {kind} {axis}')
+                require(actor[axis] * 256 == expected, f'{mode} frame {i}: {kind} {axis}')
             if kind == 'Spiky':
-                require(actor['Alive'] == (i > 696), f'Assisted frame {i}: activation')
+                require(actor['Alive'] == (i > 696), f'{mode} frame {i}: activation')
                 if i > 696:
-                    require(actor['health'] == scene[address+0x27] & 0x7F, f'Assisted frame {i}: shell HP')
+                    require(actor['health'] == scene[address+0x27] & 0x7F, f'{mode} frame {i}: shell HP')
 
 
 def audit_cave(reference, engine):
@@ -174,6 +214,8 @@ def audit_cave(reference, engine):
     verify_ledge(cave)
     verify_first_bat(scene, engine/'actors')
     verify_second_bat_drop(scene, engine/'actors')
+    if report.get('transferTiming'):
+        verify_spiky(reference, engine, scheduled=True)
     for side in ('original', 'xsharp'):
         capsule = [(r['x'], r['y'], r['spawn'], r['active']) for r in timing[side] if r['kind'] == 'ArmorCapsule']
         require(capsule == [(2528, 624, 1727, 1728)], f'{side}: capsule activation diverged: {capsule}')

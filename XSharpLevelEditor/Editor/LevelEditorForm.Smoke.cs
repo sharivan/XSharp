@@ -196,6 +196,7 @@ public partial class LevelEditorForm
             throw new InvalidOperationException(string.Join("\n", form.entitySprites.Diagnostics));
         if (drawn < 100)
             throw new InvalidOperationException("Incomplete entity sprite presentation coverage: " + drawn);
+        RunRabbitPlacementSmoke(form);
         var scriver = form.catalog.Single(c => c.ClassName == "enemy_scriver");
         var enemy = new ProjectEntity { ClassName = scriver.ClassName, X = 240, Y = 80 };
         form.document.AddEntity(enemy, scriver.Definition);
@@ -271,6 +272,54 @@ public partial class LevelEditorForm
         form.document.Save(visual);
         form.document.Save();
         form.document.Build(Path.Combine(Path.GetTempPath(), "xsharp-editor-named-classes-smoke.xlevel"));
+    }
+
+    private static void RunRabbitPlacementSmoke(LevelEditorForm form)
+    {
+        const string rabbit = "vehicle_rabbit_ride_armor", pilot = "enemy_rideroid_g";
+        var map = new LevelProject
+        {
+            Metadata = new() { ["game"] = "X2" },
+            Entities =
+            [
+                new() { ClassName = "original_object", Properties = new() { ["id"] = 47, ["subid"] = 0 } },
+                new() { ClassName = "original_object", Properties = new() { ["id"] = 47, ["subid"] = 1 } },
+                new() { ClassName = "original_object", Properties = new() { ["id"] = 47, ["subid"] = 128 } },
+                new() { ClassName = pilot, RuntimeProperties = new() { ["subid"] = 1 }, X = 800, Y = 1696 },
+                new() { ClassName = "original_object", Properties = new() { ["id"] = 47, ["subid"] = 2 } }
+            ],
+            EntityClasses =
+            [
+                new() { Name = pilot, RuntimeClass = "original_object", Defaults = new() { ["game"] = "X2", ["id"] = 47, ["subid"] = 0 } }
+            ]
+        };
+        var vehicle = form.catalog.Single(c => c.ClassName == rabbit);
+        if (vehicle.Group != "X2/Objects" || vehicle.Definition?.RuntimeClass != rabbit ||
+            vehicle.Definition.Defaults["OffsetFromApproach"]?.GetValue<bool>() != false)
+            throw new InvalidOperationException("A newly authored Rabbit must use its exact position.");
+        EditorCatalog.ResolveImportedClasses(map, form.catalog);
+        EditorCatalog.ResolveImportedClasses(map, form.catalog);
+        if (!map.Entities.Select(e => e.ClassName).SequenceEqual(new[] { pilot, rabbit, pilot, rabbit, "original_object" }) ||
+            map.Entities[3].X != 800 || map.Entities[3].Y != 1696 || map.Entities[4].Properties["subid"]?.GetValue<int>() != 2)
+            throw new InvalidOperationException("X2 pilot and vehicle imports lost their roles or markers.");
+        foreach (var entity in map.Entities.Take(4))
+        {
+            var definition = map.EntityClasses.Single(c => c.Name == entity.ClassName);
+            var values = EntityClassKeyValues.RuntimeProperties(entity, definition);
+            if (definition.RuntimeClass != entity.ClassName || new[] { "game", "id", "subid" }.Any(values.ContainsKey) ||
+                (entity.ClassName == rabbit ? values["OffsetFromApproach"]?.GetValue<bool>() != true :
+                 values["StartsMounted"]?.GetValue<bool>() != (entity == map.Entities[2])))
+                throw new InvalidOperationException("An X2 placement lost its semantic properties.");
+        }
+        var image = form.entitySprites!.Get(map.Entities[1], map);
+        var idle = XSharp.Objects.X2.RabbitRideArmorVisuals.Idle;
+        if (image == null || image.Bitmap.Width != idle.Width || image.Bitmap.Height != idle.Height ||
+            image.PivotX != idle.PivotX || image.PivotY != idle.PivotY || image.Bitmap.GetPixel(0, 0).A != 0)
+            throw new InvalidOperationException("Rabbit preview lost the idle frame, pivot or transparency.");
+        var onFoot = form.entitySprites.Get(map.Entities[0], map);
+        var mounted = form.entitySprites.Get(map.Entities[2], map);
+        if (onFoot == null || mounted == null || onFoot.Bitmap.Height >= mounted.Bitmap.Height)
+            throw new InvalidOperationException("Rideroid G preview does not reflect StartsMounted.");
     }
 
     private sealed class AudioPropertyProbe : XSharp.Engine.Entities.Logical.LogicalEntity

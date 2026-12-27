@@ -8,10 +8,22 @@ namespace XSharp.Engine.Entities.Logical;
 
 /// <summary>SNES-style stepped presentation shake. Collision and HUD coordinates stay unchanged.</summary>
 [Entity("env_shake")]
-public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
+public sealed class ScreenShake : LogicalEntity, ICameraShakeSource, IX2LogicClockReceiver
 {
     private SteppedShakeControl clock = new();
     private bool visiblePulse;
+    // Keep the existing positional entity snapshot layout. Like imported
+    // palette colors, the source phase travels in the saved property map.
+    [NotStartupable]
+    public int ImportedLogicPhase
+    {
+        get => GetConfigurationValue(nameof(ImportedLogicPhase), -1);
+        private set
+        {
+            if (value != ImportedLogicPhase) SetConfigurationValue(nameof(ImportedLogicPhase), value);
+        }
+    }
+
     [Property] public byte Duration { get; set; } = 32;
     [Property] public byte DurationVariationMask { get; set; }
     [Property] public byte Period { get; set; } = 1;
@@ -49,6 +61,7 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
     protected override void OnSpawn()
     {
         StopShake();
+        ImportedLogicPhase = -1;
         KillOnOffscreen = false;
         base.OnSpawn();
     }
@@ -58,14 +71,30 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         if (StartOnSpawn) StartShake();
         base.FireSpawnOutput();
     }
+    // Standalone maps can have the stage controllers without an enemy
+    // dispatcher. Resume the imported phase on the same gameplay clock.
+    void IX2LogicClockReceiver.AlignLogicClock(byte counter)
+    {
+        if (UseSourceLogicClock && !Engine.IsInterfaceEntity(this))
+            ImportedLogicPhase = unchecked((byte)(counter - SimulationFrame));
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
+        AdvanceCycle();
+    }
+
+    internal void AdvanceCycle()
+    {
         if (!Enabled) return;
         if (RepeatInterval > 0 && Engine.Player is { Alive: true, MarkedToRemove: false } player &&
             player.Origin.X < MaximumPlayerX && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player)))
         {
-            long tick = UseSourceLogicClock ? ILogicClockSource.GetTick(this) : SimulationFrame;
+            int phase = ImportedLogicPhase;
+            long tick = !UseSourceLogicClock ? SimulationFrame :
+                phase < 0 || Engine.IsInterfaceEntity(this) ? ILogicClockSource.GetTick(this) :
+                unchecked((byte)(SimulationFrame + phase));
             if ((tick + ClockOffset) % RepeatInterval == 0) StartShake();
         }
         // The stage actor requests first; the following camera pass consumes

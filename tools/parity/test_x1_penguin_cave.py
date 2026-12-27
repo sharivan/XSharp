@@ -5,13 +5,29 @@ import json
 from pathlib import Path
 import unittest
 
-from audit_x1_penguin_cave import verify_ledge
+from audit_x1_penguin_cave import verify_ledge, verify_timing_mode
 from audit_x1_lifetimes import native_actors
 
 ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-cave'
 
 
 class CaveReferenceTests(unittest.TestCase):
+    def test_autonomous_graphics_cannot_be_replaced_by_assisted_holds(self):
+        def report(timing, assisted, holds):
+            return dict(transferTiming=timing, nativeCadenceAssistance=assisted, heldUpdates=holds,
+                        timingAssistance=dict(enabled=assisted, heldUpdates=holds))
+
+        scheduled = report(True, False, 0)
+        assisted = report(False, True, 2)
+        verify_timing_mode(scheduled, True)
+        verify_timing_mode(assisted, False)
+        for data in (assisted, report(False, False, 0), report(True, True, 2),
+                     report(True, False, 2), dict(scheduled, timingAssistance=assisted['timingAssistance'])):
+            with self.assertRaises(ValueError):
+                verify_timing_mode(data, True)
+        with self.assertRaises(ValueError):
+            verify_timing_mode(scheduled, False)
+
     def test_capsule_is_allocated_before_the_floor_enters_view(self):
         scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
         for i, top, expected in [(1726, 658, []), (1727, 655, [False]), (1728, 652, [True])]:

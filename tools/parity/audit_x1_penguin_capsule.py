@@ -8,6 +8,40 @@ from audit_movie_motion import require
 from audit_x1_lifetimes import audit_lifetimes
 
 
+def audit_capsule_boundary(memory, snapshot):
+    # A checkpoint warmup can leave the right image with the wrong script
+    # entry. Check through the first blink, before locomotion takes over.
+    for frame in range(40):
+        player = 8192 * frame + 0xBA8
+        pose = snapshot(frame)['playerState']['stand']
+        expected = (int.from_bytes(memory[player + 20:player + 22], 'little'),
+                    memory[player + 19], memory[player + 23] & 127)
+        actual = (pose['Cursor'], pose['Ticks'], pose['Image']) if pose else None
+        require(actual == expected, f'Frame {frame}: idle cursor/ticks/image {actual} vs {expected}')
+
+    start = snapshot(0)
+    selectors = tuple(start[key] for key in ('objectTile', 'backgroundTile', 'palette'))
+    require(selectors == tuple(memory[0x1F08:0x1F0B]), 'Initial package selectors differ')
+    # The active regions share a viewport but are separated by a vacant
+    # controller. A fresh admission scan alone packs both at the front.
+    regions = [(address, bool(memory[address + 1])) for address in range(0x1D08, 0x1E08, 16)
+               if memory[address] and memory[address + 10] == 0]
+    actual = sorted((c['slot'], c['Alive']) for c in start['controllers']
+                    if c['type'] == 'CameraLockTrigger')
+    require(len(regions) == 2 and actual == regions, f'Initial camera regions {actual} vs {regions}')
+
+    # The release writes integer words only. Its vacant slot already had
+    # fractional X at the cut, independent of the player's new position.
+    shot = 85 * 8192 + 0x1228
+    require(not memory[0x1228] and memory[0x122C] and memory[shot]
+            and memory[shot + 4] == memory[0x122C], 'Expected a reused first shot slot')
+    expected = tuple(int.from_bytes(memory[shot + offset:shot + offset + 3], 'little')
+                     for offset in (4, 7))
+    actual = [(a['x'] * 256, a['y'] * 256) for a in snapshot(85)['actors']
+              if a['type'] == 'X1FullCharge' and (a['Alive'] or a['Spawning'])]
+    require(actual == [expected], f'First full charge position {actual} vs {expected}')
+
+
 def audit_capsule(reference, engine):
     report = json.loads((engine / 'report.json').read_bytes())
     require(report['muted'] and report['initialCameraBounds'] and report['firstComparedFrame'] == 0
@@ -33,6 +67,7 @@ def audit_capsule(reference, engine):
     require(not shots(1), 'Frame 1: inherited Shot was treated as a new press')
     require(shots(85) == ['X1FullCharge'], 'Frame 85: expected a full buster release')
 
+    audit_capsule_boundary(memory, snapshot)
     lifetimes = audit_lifetimes(memory, engine / 'actors', rows)
     def projectiles(side):
         return sorted((a['kind'], a['spawn'], a['active'], a['despawn'])

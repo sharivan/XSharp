@@ -90,7 +90,8 @@ public partial class Player
             return true;
         }
         if (x1RequestImage is byte outgoing && HasNativeArmUpgrade &&
-            (PreservingNativeArmFall || WallSliding && wallSlideFrameCounter == 0 && RequestPose(outgoing) == null))
+            (PreservingNativeArmFall || (WallSliding && wallSlideFrameCounter == 0 ||
+                WallJumpAge == 1 && UsesX3ArmInterruptions) && RequestPose(outgoing) == null))
         {
             pose = new(NativeChargeGame, false, outgoing);
             return true;
@@ -133,6 +134,8 @@ public partial class Player
                 return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
                 RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request)))
+                return;
+            if (X1LandingPresentation is { } landing && RenderX1Cell(animation, target, landing.Sequence, landing.Index))
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;

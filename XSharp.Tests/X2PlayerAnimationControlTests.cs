@@ -227,6 +227,25 @@ public sealed class X2PlayerAnimationControlTests
         Assert.Equal(new X2PlayerAnimationState(1, 0, 3, 0xA4F7), control.State);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void APreparedWalkingJumpWithoutAnAdmittedDashRetainsItsAnimation(bool pressed, bool blocked)
+    {
+        var control = Create();
+        control.Step(Input(P.WALK, P.WALK, landed: true));
+        var walk = control.State;
+        control.Step(Input(P.WALK, P.JUMP, vy: -1363, moved: false) with
+        {
+            DashPressed = pressed,
+            PreviousFacingBlocked = blocked
+        });
+        Assert.Equal(walk, control.State);
+        Assert.Empty(control.LastTransfers);
+        control.Step(Input(P.JUMP, P.JUMP, beforeVy: -1363, vy: -1299));
+        Assert.Equal(new X2PlayerAnimationState(3, 0, 23, 0xA517), control.State);
+    }
+
     [Fact]
     public void JumpPreparationDoesNotConsumeTheShootingTimeout()
     {

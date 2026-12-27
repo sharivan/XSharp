@@ -190,21 +190,20 @@ internal sealed class SeaCanthllerSearchlight : Sprite
         if (camera == null)
             return;
         int left = camera.Left.Floor(), top = camera.Top.Floor();
-        int sourceX = Origin.X.Floor() - left, sourceY = Origin.Y.Floor() - top;
-        int angle = control.DrawHeading - 128;
+        // X2 $03:95C5 / $03:95E9. The draw angle belongs to this pass even
+        // when acquisition or release has already selected the next heading.
+        int center = (control.DrawHeading - 128) & 255;
         int spread = control.Narrow ? 0 : 16;
-        double slope1 = System.Math.Tan((angle - spread) * System.Math.PI / 256);
-        double slope2 = System.Math.Tan((angle + spread) * System.Math.PI / 256);
-        int edgeWidth = control.Narrow ? 2 : 1;
+        Span<byte> pages = stackalloc byte[2 * Cx4Window.PageSize];
+        Cx4Window.Generate(pages, left, top, Origin.X.Floor(), Origin.Y.Floor(),
+            center - spread, center + spread, control.Narrow ? 256 : 0);
         var dim = new Color(0, 0, 0, 150);
         int start = Consts.SCREEN_WIDTH, end = Consts.SCREEN_WIDTH, first = 0;
         for (int row = 0; row <= Consts.SCREEN_HEIGHT; row++)
         {
-            int distance = row - sourceY;
-            int nextStart = distance < 0 ? Consts.SCREEN_WIDTH
-                : System.Math.Clamp(sourceX + (int) System.Math.Floor(distance * slope1), 0, Consts.SCREEN_WIDTH);
-            int nextEnd = distance < 0 ? Consts.SCREEN_WIDTH
-                : System.Math.Clamp(sourceX + (int) System.Math.Floor(distance * slope2) + edgeWidth, nextStart, Consts.SCREEN_WIDTH);
+            int nextStart = pages[row], nextEnd = pages[row + Cx4Window.PageSize] + 1;
+            if (nextStart >= nextEnd)
+                nextStart = nextEnd = Consts.SCREEN_WIDTH;
             if (row < Consts.SCREEN_HEIGHT && nextStart == start && nextEnd == end)
                 continue;
             if (row > first)

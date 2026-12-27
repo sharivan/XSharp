@@ -112,7 +112,12 @@ public sealed class X3FrostShieldTests
         control.Step(Open, Air);
         short incoming = control.Snapshot.Vx;
         control.Contact();
+        // $04:CF5C retains the phase and the open gate until $01:A80E.
+        Assert.Equal(6, control.Snapshot.Routine);
+        Assert.Equal(2, control.Snapshot.Phase);
+        Assert.True(control.CanDamage);
         control.Step(Open, Air);
+        Assert.Equal(8, control.Snapshot.Disabled);
         Assert.True(control.DebrisRequested);
         Assert.Equal((byte)0x2C, control.SoundRequested);
         Assert.Equal(4, control.Snapshot.Phase);
@@ -128,8 +133,46 @@ public sealed class X3FrostShieldTests
         control.Step(Open, Floor);
         Assert.False(control.DebrisRequested);
         Assert.Equal(10, control.Snapshot.Routine);
+        Assert.False(control.Visible);
+        Assert.True(control.Alive);
         control.Step(Open, Floor);
         Assert.False(control.Alive);
+    }
+
+    [Theory]
+    [InlineData(false, 0)] [InlineData(true, 0)]
+    [InlineData(false, 13)] [InlineData(true, 13)]
+    public void OrdinaryFrostShieldTerrainStaysCompactAfterTheDamageBoxGrows(bool right, byte material)
+    {
+        var control = Begin(right, material);
+        Box sampled = Box.EMPTY_BOX;
+        X3FrostShieldControl.Terrain Supported(Vector p, Box box)
+        {
+            sampled = box;
+            return new(p, 4);
+        }
+
+        // $06:B9EA has seven pixels of damage reach, but only five for terrain.
+        control.Step(Open, Supported);
+        Assert.Equal(new Box(-5, -5, 10, 10), sampled);
+        Assert.Equal(14, control.Hitbox.Height.Floor());
+
+        Fly(control);
+        control.Step(Open, Supported);
+        int offset = (right ? 1 : -1) * (material == 0 ? 7 : 13);
+        Assert.Equal(new Vector(offset, 0), sampled.Center);
+        Assert.Equal(material == 0 ? 28 : 34, sampled.Width.Floor());
+        Assert.Equal(material == 0 ? 14 : 18, sampled.Height.Floor());
+
+        control.Contact();
+        control.Step(Open, Supported);
+        for (int i = 0; i < 300 && control.Snapshot.Phase != 10; i++)
+            control.Step(Open, Supported);
+        Assert.Equal(10, control.Snapshot.Phase);
+        control.Step(Open, Supported);
+        Assert.Equal(new Box(-5, -5, 10, 10), sampled);
+        Assert.Equal(material == 0 ? 30 : 46, control.Hitbox.Width.Floor());
+        Assert.Equal(material == 0 ? -7 : -12, control.Hitbox.Center.Y.Floor());
     }
 
     [Fact]

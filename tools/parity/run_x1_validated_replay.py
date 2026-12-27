@@ -216,11 +216,39 @@ def verify_player_pose(frame, sample, scene):
     player = sample['playerState']
     offset = frame * STRIDE + 0xBA8
     original = scene[offset:offset + 24]
+    # The continuous ladder script at $AF:A329 starts with an eight-tick cell.
+    # The top request retains it. The next update selects the exit script.
+    if original[2:4] in (bytes((0x2A, 1)), bytes((0x26, 0))):
+        state = 'LADDER' if original[2] == 0x2A else 'TOP_LADDER_CLIMB'
+        require(player['state'] == state and player['sequence'] == 'LadderMoving'
+                and all(player.get(key) is None for key in ('dash', 'request', 'slide', 'stand', 'air', 'walk', 'landing'))
+                and player['tick'] is not None and 0 <= player['tick'] < 8
+                and original[0x17] == 0x47, prefix + 'held ladder cell mismatch.')
+        return 'ladder'
+    if original[2:4] == bytes((2, 2)):
+        require(player['state'] == 'PRE_WALK' and player['sequence'] == 'PreWalking'
+                and all(player.get(key) is None for key in ('dash', 'request', 'slide', 'stand', 'air', 'walk', 'landing'))
+                and player['tick'] is not None and 0 <= player['tick'] < 5
+                and original[0x17] == 0x51, prefix + 'pre-walk cell mismatch.')
+        return 'prewalk'
+    if original[2:4] == bytes((0x26, 1)):
+        # Selector $41 at $AF:A313. Its terminal record repeats the second image.
+        tick = player['tick']
+        require(player['state'] == 'TOP_LADDER_CLIMB' and player['sequence'] == 'TopLadderClimbing'
+                and all(player[key] is None for key in ('dash', 'request', 'stand', 'air', 'walk'))
+                and tick is not None and 0 <= tick < 8
+                and original[0x17] == (0x48 if tick < 4 else 0x49), prefix + 'top climb image mismatch.')
+        return 'climb'
+    if (frame and original[2:4] == bytes((0, 0))
+            and scene[offset - STRIDE + 2:offset - STRIDE + 4] == bytes((0x26, 1))):
+        require(player['state'] == 'STAND' and player['dash'] is None and player['stand'] is None
+                and player['request'] == dict(Image=0x49, Sequence='TopLadderClimbing', Index=4)
+                and original[0x17] == 0x49, prefix + 'missing terminal climb pose on idle request.')
     # The last wall-kick update enters the rising script without moving.
     if player['WallJumpAge'] and original[2:4] == bytes((6, 2)):
         require(player['air'] is not None, prefix + 'missing wall-kick exit pose.')
-    for name in ('dash', 'request', 'stand', 'air', 'walk'):
-        item = player[name]
+    for name in ('dash', 'request', 'slide', 'landing', 'stand', 'air', 'walk'):
+        item = player.get(name)
         if item is None:
             continue
         ticks = None
@@ -231,10 +259,17 @@ def verify_player_pose(frame, sample, scene):
             image = item['image']
         else:
             image = item['Image']
-            if name in ('stand', 'air'):
+            if name in ('stand', 'air', 'landing'):
                 ticks = item['Ticks']
         require(image == original[0x17], prefix + f'{name} image mismatch.')
-        if name in ('stand', 'air', 'walk'):
+        if name == 'slide':
+            require(item['Sequence'] == 'WallSliding' and item['Index'] == {0x27: 0, 0x28: 5}.get(original[0x17]),
+                    prefix + 'slide atlas cell mismatch.')
+        if name == 'landing':
+            require(item['Sequence'] == 'Landing' and item['Index'] == {0x1C: 0, 0x1D: 2}.get(original[0x17])
+                    and item['Cursor'] == int.from_bytes(original[0x14:0x16], 'little'),
+                    prefix + 'landing atlas cell or cursor mismatch.')
+        if name in ('stand', 'air', 'walk', 'landing'):
             require(ticks == original[0x13], prefix + f'{name} timer mismatch.')
         return name
     return None
@@ -284,7 +319,8 @@ def verify_replay(reference, comparison):
             pose_samples[pose] = pose_samples.get(pose, 0) + 1
         heart_samples += verify_heart(frame, sample, scene, rows[frame])
         effect_samples += verify_small_effects(frame, sample, scene)
-    require(pose_samples == dict(stand=96, request=3, walk=2, dash=32, air=153),
+    require(pose_samples == dict(ladder=54, climb=13, stand=96, request=5, prewalk=4, walk=2,
+                                 dash=32, slide=6, air=204, landing=3),
             f'Incomplete Iceless player pose coverage {pose_samples}.')
     require(splitter_samples == 297, 'Incomplete Iceless splitter sample set.')
     require(effect_samples == 217, 'Incomplete Iceless effect sample set.')

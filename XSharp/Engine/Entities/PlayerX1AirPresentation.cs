@@ -4,10 +4,16 @@ public partial class Player
 {
     private const int X1RiseScriptAge = 8;
 
+    private bool UsesOriginalWallPresentation => Physics is StrictMegaManXPhysicsProfile ||
+        Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    [XSharp.Serialization.NamedSnapshotOnly] private byte x3RepeatedKickAge;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x3RepeatedKickShooting;
+
     [XSharp.Serialization.Serializable]
     public readonly record struct X1AirPose(byte Image, byte Ticks, string Sequence, int Index);
 
-    // X2 $2F:A5EE/$A601, X3 $3F:D018/$D02B. The impulse step
+    // X1 $AF:A495/$A4A8, X2 $2F:A5EE/$A601, X3 $3F:D018/$D02B. The impulse step
     // ($10/02 -> $10/04) preserves the timer of the newly selected cell.
     internal static X1AirPose WallKickPose(int age, bool shooting)
     {
@@ -31,16 +37,17 @@ public partial class Player
                 return null;
             if (WallJumping)
             {
-                // $08:9AC4 / $04:8876 select the wall row one visit after the request.
-                bool wallScript = Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) &&
-                    Engine.PlayerProfile.UsesLegacyVisualProjection;
-                if (wallScript && X2WallKickFallRequest)
+                // X1 $81:871B, X2 $08:9AC4 and X3 $04:8876 select the wall row
+                // one visit after the request. X1 $81:875A spends the first tick.
+                if (UsesOriginalWallPresentation && X2WallKickFallRequest)
                     return WallKickPose(WallJumpAge - 1, Shooting);
-                if (wallScript && WallJumpAge >= 2 && WallJumpAge <= Physics.WallJumpDuration)
+                if (UsesOriginalWallPresentation && WallJumpAge == 1 && x3RepeatedKickAge != 0)
+                    return WallKickPose(x3RepeatedKickAge, x3RepeatedKickShooting);
+                if (UsesOriginalWallPresentation && WallJumpAge >= 2 && WallJumpAge <= Physics.WallJumpDuration)
                     return WallKickPose(WallJumpAge, Shooting);
                 // The physics lock still holds when the rise row is selected.
                 if (!(GoingUp && wallJumpFrameCounter == Physics.WallJumpDuration + 1 && PressingJump) &&
-                    !(wallScript && WallJumpAge == 1 && Falling))
+                    !(UsesOriginalWallPresentation && WallJumpAge == 1 && Falling))
                     return null;
             }
             // ConsumeCeilingContact returns before either air clock advances.

@@ -12,6 +12,7 @@ public abstract class X2SpecialWeapon : Weapon
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
 
     private byte? launchPose;
+    protected byte? LaunchPose => launchPose;
 
     internal void SpawnInSlot(SnesObjectPoolController slots)
     {

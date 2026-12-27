@@ -157,10 +157,10 @@ public class AxeMaxTrunkBase : Sprite
         readyTrunks.Clear();
 
         for (int i = 0; i < TrunkCount; i++)
-            SpawnTrunk(i);
+            SpawnTrunk(i, initial: true);
     }
 
-    private void SpawnTrunk(int index)
+    private void SpawnTrunk(int index, bool initial)
     {
         // Each host log also creates a hurtbox. Leave a failed attempt available
         // for the existing regeneration retry instead of creating a partial log.
@@ -169,8 +169,7 @@ public class AxeMaxTrunkBase : Sprite
             return;
         AxeMaxTrunk trunk = Engine.Entities.Create<AxeMaxTrunk>();
         trunk.TrunkBase = this;
-        trunk.Origin = GetTrunkPositionFromIndex(index);
-        trunk.TrunkIndex = index;
+        trunk.PrepareFormation(index, initial);
         if (!ReserveProjectile(slots, trunk))
             throw new System.InvalidOperationException("Axe Max log allocation changed.");
         trunkPile.Add(trunk);
@@ -199,7 +198,7 @@ public class AxeMaxTrunkBase : Sprite
         if (NativeRegeneration.Advance(trunkPile.Count >= TrunkCount, throwing, trunkPile.Count > 0))
         {
             Regenerating = true;
-            SpawnTrunk(trunkPile.Count);
+            SpawnTrunk(trunkPile.Count, initial: false);
         }
         if (IsReady) Regenerating = false;
     }

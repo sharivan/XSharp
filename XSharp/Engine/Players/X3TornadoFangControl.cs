@@ -145,6 +145,10 @@ public sealed class X3ChargedTornadoFangControl
     private short vx, vy;
     private byte age, graphicsClock, graphicsPhase, image, contactClock;
     private bool right, detached;
+    // While attached, +13..+15 are opaque bytes from the previous actor.
+    // They need not point to a script in the drill's own animation table.
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort heldAnimation;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte heldRemaining;
     public bool ChargedGraphicsReady { get; private set; }
     public bool Alive { get; private set; }
     public bool Attached => Alive && !detached;
@@ -158,7 +162,7 @@ public sealed class X3ChargedTornadoFangControl
     public readonly record struct State(bool Alive, bool Attached, bool Right, int X,int Y,short Vx,short NativeVy,
         byte Age,byte GraphicsClock,byte GraphicsPhase,bool ChargedGraphicsReady,byte Image,byte ContactClock,ushort Animation,byte Remaining);
     public State Snapshot => new(Alive,Attached,right,x,y,vx,vy,age,graphicsClock,graphicsPhase,ChargedGraphicsReady,Image,contactClock,
-        detached?animation.Address:(ushort)0,detached?animation.Remaining:(byte)0);
+        detached ? animation.Address : heldAnimation, detached ? animation.Remaining : heldRemaining);
     // $01:BF1B changes the displayed image but keeps the last attached box.
     internal ushort HitboxAddress => (ushort)(0xBAEE + (image - 12) * 4);
     internal byte GraphicsClock => graphicsClock;
@@ -186,12 +190,22 @@ public sealed class X3ChargedTornadoFangControl
         y += delta.Y.RawValue >> 8;
     }
 
-    public void Begin(Vector gun,bool facingRight,byte pose=12)
+    public void Begin(Vector gun, bool facingRight, byte pose = 12) =>
+        Begin(gun, facingRight, pose, default, 0, 0);
+
+    // $01:BE69 and $01:BEB4 project the gun directly. Only the detached
+    // path at $01:BF1B initializes the speed words and starts a new script.
+    internal void Begin(Vector gun, bool facingRight, byte pose, Vector retainedVelocity,
+        ushort retainedAnimation, byte retainedRemaining)
     {
         if(Alive)throw new InvalidOperationException("Charged Tornado Fang is already active.");
         if(pose is <12 or >17)throw new ArgumentOutOfRangeException(nameof(pose));
         x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;right=facingRight;image=pose;
-        vx=vy=0;age=graphicsClock=graphicsPhase=contactClock=0;detached=false;Alive=Visible=true;
+        vx = (short)(retainedVelocity.X.RawValue >> 8);
+        vy = (short)(-retainedVelocity.Y.RawValue >> 8);
+        heldAnimation = retainedAnimation;
+        heldRemaining = retainedRemaining;
+        age=graphicsClock=graphicsPhase=contactClock=0;detached=false;Alive=Visible=true;
         EnergyDebit=0;DebrisRequested=ChargedGraphicsReady=false;
     }
     public void Step(Vector gun,bool facingRight,byte pose,bool held,bool wallContact=false)

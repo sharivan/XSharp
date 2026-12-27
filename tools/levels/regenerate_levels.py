@@ -560,7 +560,37 @@ def validate_x1_crossings(entries, stage, native, entities):
         check_action(locks[0], "OnApplyLimits", "EnableFortressBlend")
 
 
-def validate_identity(entries, game, stage, image=None, *, require_resource_index=False):
+def validate_x2_ride_armor(native, entities, *, require_named=False):
+    # X2 $03:9790 resolves the actual vehicle origin on activation. Keep
+    # the marker and the ordering of pilot and armor events intact.
+    expected = [(e["x"], e["y"], e["subtype"]) for e in native
+                if e["type"] == 3 and e["id"] == 0x2F and e["subtype"] in (0, 1, 0x80)]
+    actual = []
+    for entity in entities:
+        name, props = entity["ClassName"], entity["Properties"]
+        if name == "original_object" and props.get("id") == 0x2F and props.get("subid") in (0, 1, 0x80):
+            if require_named:
+                raise ValueError("X2 Ride Armor regeneration retained a packed placement")
+            subtype = props["subid"]
+        elif name in ("vehicle_rabbit_ride_armor", "enemy_rideroid_g"):
+            if any(key.lower() in ("id", "subid", "subtype", "armoronly") for key in props):
+                raise ValueError("X2 Ride Armor placement leaked native fields")
+            if name == "vehicle_rabbit_ride_armor":
+                if props.get("OffsetFromApproach") is not True:
+                    raise ValueError("X2 Ride Armor is missing its approach offset")
+                subtype = 1
+            else:
+                if not isinstance(props.get("StartsMounted"), bool):
+                    raise ValueError("X2 Ride Armor pilot requires a mounted state")
+                subtype = 0x80 if props["StartsMounted"] else 0
+        else:
+            continue
+        actual.append((float(props["origin"]["x"]), float(props["origin"]["y"]), subtype))
+    if actual != expected:
+        raise ValueError("X2 Ride Armor markers or pilot states disagree with native events")
+
+
+def validate_identity(entries, game, stage, image=None, *, require_resource_index=False, require_named_placements=False):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
         raise ValueError("Extracted package identity mismatch")
@@ -719,8 +749,9 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
                 elif camera is None or (int(float(camera["x"])), int(float(camera["y"]))) != (source["cameraX"], source["cameraY"]):
                     raise ValueError("Ordinary capsule camera target disagrees with source tables: " + game)
     if game == "X2" and "events/native.json" in entries:
+        validate_x2_ride_armor(native, entities, require_named=require_named_placements)
         expected = Counter((e["x"], e["y"], bool(e["subtype"] & 64), bool(e["subtype"] & 15))
-                           for e in json.loads(entries["events/native.json"]) if e["type"] == 3 and e["id"] == 9)
+                           for e in native if e["type"] == 3 and e["id"] == 9)
         actual = Counter((int(float(p["origin"]["x"])), int(float(p["origin"]["y"])), p["FacesRight"], p["WaitForProximity"])
                          for e in entities if e["ClassName"] == "enemy_scriver" for p in [e["Properties"]])
         if expected != actual:
@@ -852,7 +883,7 @@ def main():
                 entries = {name: archive.read(name) for name in archive.namelist()}
             apply_hooks(entries, identity, config)
             apply_stage_music(entries, game, stage, images[game])
-            validate_identity(entries, game, stage, images[game], require_resource_index=True)
+            validate_identity(entries, game, stage, images[game], require_resource_index=True, require_named_placements=True)
             validate_scenery_programs(entries, game, stage)
             validate_palette_programs(entries, game, stage, images[game])
             if identity == "X3/11":

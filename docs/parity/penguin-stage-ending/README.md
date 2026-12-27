@@ -54,8 +54,20 @@ is 608 during door crossing.
 Slot $0FE8 contains an initialized Snow Shooter at (6750,573) on 364.
 On 365 the same ID occupies the same slot, uninitialized at (7085,429).
 It activates on 366. The audit splits the lifetimes at this replacement.
-Before the door, all 32 mapped spawns agree. The projectile allocated
-at 302 activates one tick early. This does not validate every effect.
+Before the door, all 32 mapped spawns agree. The old projectile path
+also initialized its first shot on the allocation update.
+
+The [reviewed Snow Shooter](../../enemies/native/snow-shooter-controller.md)
+reserves projectile $23 at $87:DFCD (USA 1.0). Its own entry at
+$87:8968 initializes the actor and requests sound $34. The Rev 1
+capture shows slot $1428 allocated with phase zero and no submission
+at 302. Position (6750,589) and VX=-1024/256 are already present.
+At 303 phase $02 and the submission bit appear without displacement.
+The shot first moves at 304. The counter holds at 316. From 326 to
+327 the shot moves from X=6662 to X=6658 against camera X=6693,
+crossing the -32 margin. The cleared slot retains the last coordinate.
+The audit checks pending and active motion, slot, facing, submission,
+active HP and retirement. Other small effects remain outside this check.
 
 Position, stored velocity, both camera coordinates and HP match all 838
 ending inputs with the recorded cadence. The 3,783-input chain matches

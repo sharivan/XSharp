@@ -28,6 +28,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
         internal void DrawPose() => RenderAnimation(null!, CurrentAnimation);
 
+        internal void EnableVehicleCollisions()
+        {
+            CheckCollisionWithWorld = true;
+            CheckCollisionWithSolidSprites = true;
+            CheckTouchingEntities = true;
+        }
+
         internal void EnableDamage()
         {
             breakable = true;

@@ -15,7 +15,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, ILiftVehicle, IPlayerUpdateObserver, ICameraShakeSource, INativeWeaponAttack, IWeaponAttackIdentity
+public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPlayerUpdateObserver, ICameraShakeSource, INativeWeaponAttack, IWeaponAttackIdentity
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -105,21 +105,28 @@ public sealed class RideArmor : OriginalObjectSprite, ILiftVehicle, IPlayerUpdat
 
     public bool TryMount(Player player)
     {
+        if (AttachRider(player) is not { } head)
+            return false;
+        Control.Mount();
+        head.Spawn();
+        SynchronizeRider();
+        return true;
+    }
+
+    private RideArmorRider AttachRider(Player player)
+    {
         var storedVelocity = player.Velocity;
         if (Rider != null || Control.Overheating || Control.Destroyed || !player.MountVehicle(this))
-            return false;
+            return null;
         // $83:8747 replaces integer position only. Mounted player physics is suspended.
         player.Velocity = storedVelocity;
         rider = Engine.Entities.GetReferenceTo(player);
-        Control.Mount();
         RideArmorRider head = Engine.Entities.Create<RideArmorRider>(new
         {
             Owner = this
         });
         riderSprite = head;
-        head.Spawn();
-        SynchronizeRider();
-        return true;
+        return head;
     }
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
@@ -446,7 +453,7 @@ public sealed class RideArmor : OriginalObjectSprite, ILiftVehicle, IPlayerUpdat
     }
 }
 
-internal sealed class RideArmorRider : OriginalObjectSprite
+internal sealed partial class RideArmorRider : OriginalObjectSprite
 {
     public RideArmorRider()
     {

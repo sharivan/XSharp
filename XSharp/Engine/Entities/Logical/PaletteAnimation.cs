@@ -118,11 +118,13 @@ public sealed class PaletteAnimation : LogicalEntity
         data = definition;
     }
     [Input]
-    public void Reset()
+    public void Reset() => ResetDelay(InitialDelay);
+
+    internal void ResetDelay(int remaining)
     {
         ImportedColors = null;
         if (HorizontalStep > 0) clock.ResetHorizontal(StartFrame);
-        else clock.Reset(StartFrame, InitialDelay);
+        else clock.Reset(StartFrame, remaining);
         lastForeground = lastBackground = null;
     }
     protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);

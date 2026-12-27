@@ -83,8 +83,8 @@ public abstract partial class BaseEngine
     // and state restore also write ObjectTile, but do not start task $10.
     internal void QueueX1ObjectGraphics(int group)
     {
-        if (TimeX1Transfers && CurrentLevel == 0)
-            highwayGraphics = X1HighwayGraphics.Start(group);
+        if (TimeX1Transfers)
+            highwayGraphics = X1HighwayGraphics.Start(CurrentLevel, group);
     }
 
     private void FinishX1HighwayGraphics()
@@ -97,7 +97,11 @@ public abstract partial class BaseEngine
             priorHighwayTiles = 0;
             priorFinalExplosions = 0;
             priorDeckPlayerX = null;
-            highwayGraphics = default;
+            if (TimeX1Transfers && Player != null && Camera != null &&
+                highwayGraphics.Active && highwayGraphics.Stage == CurrentLevel)
+                FinishX1StageGraphics();
+            else
+                highwayGraphics = default;
             return;
         }
         int columns = X1HighwayWork.ChangedColumns(lastCameraLeftTop.X.Floor(), Camera.Left.Floor());

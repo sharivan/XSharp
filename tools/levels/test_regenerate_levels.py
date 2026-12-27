@@ -45,6 +45,44 @@ class RegenerationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Doppler II"):
                     validate()
 
+    def test_x2_rabbit_markers_and_pilots_match_all_thirteen_exported_stages(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2"
+        placements = []
+        for stage in range(13):
+            with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage:02}.xlevel") as archive:
+                events = json.loads(archive.read("events/native.json"))
+                entities = json.loads(archive.read("entities/entities.json"))
+                tool.validate_x2_ride_armor(events, entities)
+                placements.extend((stage, e["index"], e["subtype"], e["x"], e["y"])
+                                  for e in events if e["type"] == 3 and e["id"] == 0x2F)
+        self.assertEqual([
+            (6, 11, 1, 1088, 872), (8, 13, 0, 592, 1871), (8, 24, 1, 800, 1696),
+            (8, 25, 128, 800, 1888), (8, 31, 128, 1104, 1920), (8, 43, 128, 1296, 1920)
+        ], placements)
+
+    def test_x2_rabbit_regeneration_uses_named_actors_and_keeps_the_approach_marker(self):
+        native = [dict(type=3, id=0x2F, subtype=subtype, x=800, y=y)
+                  for subtype, y in [(0, 1600), (1, 1696), (128, 1888)]]
+        entities = [
+            dict(ClassName="enemy_rideroid_g", Properties=dict(origin=dict(x="800", y="1600"), StartsMounted=False)),
+            dict(ClassName="vehicle_rabbit_ride_armor", Properties=dict(origin=dict(x="800", y="1696"), OffsetFromApproach=True)),
+            dict(ClassName="enemy_rideroid_g", Properties=dict(origin=dict(x="800", y="1888"), StartsMounted=True)),
+        ]
+        legacy = [dict(ClassName="original_object", Properties=dict(origin=dict(x=e["x"], y=e["y"]),
+                                                                     id=e["id"], subid=e["subtype"])) for e in native]
+        tool.validate_x2_ride_armor(native, legacy)
+        tool.validate_x2_ride_armor(native, entities, require_named=True)
+        for invalid in [legacy, entities[:-1], entities + [entities[1]], entities[::-1]]:
+            with self.assertRaisesRegex(ValueError, "X2 Ride Armor"):
+                tool.validate_x2_ride_armor(native, invalid, require_named=True)
+        for index, changes in [(0, {"StartsMounted": True}), (1, {"OffsetFromApproach": False}),
+                               (1, {"origin": {"x": 832, "y": 1680}}), (1, {"subid": 1}),
+                               (2, {"StartsMounted": 1})]:
+            bad = json.loads(json.dumps(entities))
+            bad[index]["Properties"].update(changes)
+            with self.assertRaisesRegex(ValueError, "X2 Ride Armor"):
+                tool.validate_x2_ride_armor(native, bad, require_named=True)
+
     def test_x3_ride_armor_stations_keep_camera_events_separate_from_decks(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
         placements = []

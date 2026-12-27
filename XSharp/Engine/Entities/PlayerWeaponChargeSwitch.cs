@@ -9,8 +9,8 @@ public partial class Player
 {
     internal bool FrostGraphicsResident { get; set; }
 
-    /// <summary>Transfer a live charge, never a released arm stock, Saber or Hyper
-    /// Charge entitlement. Selection does not advance gameplay or emit a shot.</summary>
+    /// <summary>Transfer a compatible charge without advancing gameplay, firing
+    /// a shot or carrying a pending arm animation, Saber or Hyper Charge action.</summary>
     internal void ChangeWeaponSelection(Action select, bool preserve, bool targetCanCharge)
     {
         FrostGraphicsResident = false;
@@ -19,18 +19,19 @@ public partial class Player
         var previous = NativeBusterChargeState;
         var previousX1 = X1BusterChargeState;
         bool active = charging && (!native || previous.Phase is 2 or 4 or 6 or 8 or 10);
-        if (!preserve || !targetCanCharge || !active || Engine.NativeHyperChargeSelected ||
-            Dying || NoClip || teleporting || MountedVehicle != null)
+        bool compatible = preserve && targetCanCharge && !Engine.NativeHyperChargeSelected &&
+            !Dying && !NoClip && !teleporting && MountedVehicle == null;
+        if (!compatible || !active)
         {
-            // X2 $08:BF09..BF80 leaves the idle +57 byte alone. Only
-            // carry that byte across compatible slots, never an arm stock.
-            bool retainCounter = preserve && targetCanCharge && native && NativeChargeGame == OriginalGame.X2 &&
-                previous is { Phase: 0, Counter: > 0, FirstStored: 0, SecondStored: 0, SaberStored: 0 } &&
-                !Engine.NativeHyperChargeSelected && !Dying && !NoClip && !teleporting && MountedVehicle == null;
+            // X2 selection tests +$8E even when +$58 is idle. A lone second
+            // shot is discarded on a special, but +$57 and +$82 survive.
+            bool idleX2 = compatible && native && NativeChargeGame == OriginalGame.X2 &&
+                previous.Phase == 0 && !NativeArmFiringState.Active;
             CancelBusterCharge();
             select();
-            if (retainCounter && UsesNativeCharge && NativeChargeGame == OriginalGame.X2)
-                RestoreNativeBusterCharge(new(previous.Counter, 0, 0, 0, 0));
+            if (idleX2 && UsesNativeCharge && NativeChargeGame == OriginalGame.X2)
+                RestoreNativeBusterCharge(Engine.UsesSpecialChargeClock
+                    ? NativeCharge.TransferHeldSpecial(previous) : previous, SnesChargePalette.Normal);
             return;
         }
 
@@ -39,7 +40,8 @@ public partial class Player
         var oldGame = native ? NativeChargeGame : (OriginalGame?)null;
         // X1 consumes an extra countdown tick when entering the visible phase.
         // Mixed-game transfers retain accumulated clock time, not a percentage
-        // of differently timed charge tiers. Same-game transfers retain raw state.
+        // of differently timed charge tiers. Same-game transfers apply the
+        // selection rules to the original state before the next charge tick.
         int elapsed = x1 ? 180 - previousX1.Countdown - (previousX1.Phase == 4 ? 1 : 0) :
             native ? System.Math.Max((int)previous.Counter, previous.Phase switch { 10 => 200, 8 => 140, 6 => 80, _ => 0 }) :
             chargingFrameCounter;

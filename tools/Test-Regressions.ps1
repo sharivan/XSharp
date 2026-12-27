@@ -457,6 +457,15 @@ try {
         # The first checkpoint below the entrance places X beside Sea Canthller.
         $seaArgs = @((Join-Path $sandboxLevels 'X2/03.xlevel'), '1', '--sea-canthller') + $enemyAssets
         $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        # Cross the camera column after the checkpoint warmup, then approach on foot.
+        # The neutral Rabbit in 06 and the boarding enemy in 08 share a vehicle slot.
+        foreach ($rabbitStage in '06', '08') {
+            $rabbitArgs = @((Join-Path $sandboxLevels "X2/$rabbitStage.xlevel"), '0',
+                '--x2-rabbit', '--settings-profile=x2') + $enemyAssets
+            $rabbitProfile = @{ XSHARP_PLAYER = 'x2'; XSHARP_PHYSICS = 'x2'; XSHARP_BUSTER = 'x2' }
+            Invoke-PlayerStartupTest "x2-rabbit-$rabbitStage" $rabbitArgs $rabbitProfile
+            Invoke-PlayerStartupTest "x2-rabbit-$rabbitStage-slots" ($rabbitArgs + '--original-object-slots') $rabbitProfile
+        }
         Invoke-PlayerStartupTest 'x2-basic-buster-slots' (@(
             (Join-Path $sandboxLevels 'X2/01.xlevel'), '0', '--buster-profile', '--original-object-slots'
         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_PHYSICS = 'x2'; XSHARP_BUSTER = 'x2' }
@@ -534,6 +543,7 @@ try {
         foreach ($case in @(
             @('moth', 'X2/01', $env:XSHARP_TEST_X2_CAPTURES, 'Moth Stage (reaching the capsule)', 'x2'),
             @('catfish-heart', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (heart tank)', 'x3'),
+            @('catfish-neons', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (neons to heart tank)', 'x3'),
             @('catfish-climb', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (climbing to body armor)', 'x3')
         )) {
             if (!$case[2]) { continue }

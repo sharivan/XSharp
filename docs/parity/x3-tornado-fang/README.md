@@ -152,6 +152,37 @@ terminator. Keep these registers even though translation stops.
 $01:AC1D latches disabled=1 on 1343. Frames 1344-1346 alternate 6/8/6.
 $01:AAC5 counts down only in phase 6, allowing another latch on 1373.
 
+## Charged drill reuse of a previous weapon slot
+
+In the X3 USA recording, the first charged drill appears at frame 784.
+The previous ordinary shot at $10D8 has already moved once while invisible
+and requested routine 0A. Its next dispatch frees the slot at $02:D933.
+That routine leaves the speed words (+1A/+1C), script pointer (+14)
+and countdown (+13) intact. The same sequence occurs before frame 1820.
+
+| Final motion | Slot free | Charged interval | Stored VX | Stored VY | Cursor | Countdown |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| 752 | 753 | 784–1202 | -2304 | 0 | $8D60 | 1 |
+| 1753 | 1754 | 1820–1884 | 448 | 0 | $8D69 | 2 |
+
+`charged.asm` shows $01:BE69 initializing the gun, pose and clocks.
+$01:BEB4 keeps the drill attached by projecting the player socket.
+The retained velocities are in 1/256 pixel units with positive Y upward.
+They do not move the attached drill. The retained cursor can belong to
+an unrelated weapon. Only $01:BF1B starts the detached script and
+replaces both velocities.
+
+`TornadoFangSlot` tests exercise ordinary retirement, slot reuse and
+the first three charged updates with fixed camera edges. A second-slot
+case supplies a signed vertical speed and a different script. With
+`XSHARP_TEST_X3_CAPTURES` set, the optional record check uses
+`Tornado Fang/scene-memory.bin` from the movie manifest. It compares
+1,152 ordinary samples across all nine launches, followed by 484 charged
+samples across both uses. Recorded launch data, previous camera,
+receiver responses, player pose, requested position and Shot input
+remain external to this controller check. It does not cover full-scene
+playback or other weapon families writing the same slot.
+
 ## World-space drill contact
 
 In Tornado Fang.bk2 the ordinary shots at frames 276 and 643 reference

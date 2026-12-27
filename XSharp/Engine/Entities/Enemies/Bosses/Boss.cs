@@ -505,6 +505,9 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
                 int dy = SignedHalf(Engine.RNG.NextValue() & 15);
                 smoke.Origin = center + (dx, dy);
                 smoke.NativeSlot = slot;
+                // $84:AAB9/$84:AACD copy only the integer words. The
+                // native $09/$80 drift starts from the previous slot fractions.
+                Engine.RetainX1SmallEffectPosition(smoke, slot);
                 smoke.DriftRight = Direction == Direction.LEFT;
                 smoke.Spawn();
             }
@@ -550,8 +553,10 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         }
         NotifyDefeated();
         if (UseX1DefeatSequence)
-            KillOnNextFrame();
+            RetireX1DefeatBody();
     }
+
+    protected virtual void RetireX1DefeatBody() => KillOnNextFrame();
 
     protected virtual bool ExplosionFinished =>
         UsesX2Defeat ? ExplodingFrameCounter >= X2CompletionPoll :
@@ -609,10 +614,13 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         Explode();
     }
 
+    protected virtual bool KeepVelocityOnDefeat => false;
+
     public void Die()
     {
         Invincible = true;
-        Velocity = Vector.NULL_VECTOR;
+        if (!KeepVelocityOnDefeat)
+            Velocity = Vector.NULL_VECTOR;
         Engine.StopBossBattleOST();
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
             player.BeginBossDefeatHold(UseX1DefeatSequence);

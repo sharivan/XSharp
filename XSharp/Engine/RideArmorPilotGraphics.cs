@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using PlayerEntity = XSharp.Engine.Entities.Player;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private readonly Dictionary<(PilotCell, ArmorParts, OriginalGame), SpriteSheet.Frame> rideArmorPilotFrames = new();
+
+    private RideArmorPilotPalette? x2PilotPalette;
+
+    // X2 OBJ1 at $05:B100 uses slot 1 for #702008. The X2 pilot cells
+    // also contain both shared whites (1 and 13). Keep the extra swatch
+    // private to those crops so the ordinary player and effects retain
+    // their original 32 entries, including transparent slot 16.
+    internal sealed class RideArmorPilotPalette(Palette target, Palette normal)
+    {
+        internal Palette Target { get; } = target;
+        private Palette? source;
+        private long revision;
+
+        internal Palette? Apply(Palette? current)
+        {
+            if (current == null) return null;
+            if (current == source && current.ContentRevision == revision) return Target;
+            Span<Color> colors = stackalloc Color[17];
+            colors.Clear();
+            current.CopyColors(colors[..System.Math.Min(16, current.Capacity)]);
+            // A weapon or flash palette still owns the native color.
+            colors[16] = current == normal && colors[1] == PlayerEntity.PALETTE[1]
+                ? new Color(112, 32, 8, 255) : colors[1];
+            Target.SetColors(0, colors);
+            source = current;
+            revision = current.ContentRevision;
+            return Target;
+        }
+    }
+
+    internal Palette? X2RideArmorPilotPalette(PlayerEntity player) =>
+        x2PilotPalette?.Apply(WorldSpritePalette(player));
+
+    private void DisposeRideArmorPilotGraphics()
+    {
+        rideArmorPilotFrames.Clear();
+        x2PilotPalette?.Target.Dispose();
+        x2PilotPalette = null;
+    }
+
+    private void BuildRideArmorPilotGraphics(SpriteSheet armor)
+    {
+        DisposeRideArmorPilotGraphics();
+        if (armor.CurrentPalette is { } normal)
+        {
+            // Match the 256-wide shader lookup without registering another
+            // named palette in snapshots or allocating textures at draw time.
+            var target = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "X2 Ride Armor pilot", 17);
+            x2PilotPalette = new(target, normal);
+            x2PilotPalette.Apply(normal);
+        }
+
+        // The six upper-body cells occupy rows 306..323 of X.png. Retain
+        // row 305 for the taller helmets. Their X3 equipment column begins
+        // 946 pixels after the blue cell, one pixel before the panel offset
+        // used by the general pose cropper. The boots row is empty here.
+        foreach (var (cell, x, width, pivot) in new[]
+        {
+            (PilotCell.Narrow, 306, 18, 7),
+            (PilotCell.Middle, 330, 20, 8),
+            (PilotCell.Wide, 355, 22, 9),
+            (PilotCell.Windup, 383, 17, 8),
+            (PilotCell.StrikeX2, 405, 20, 8),
+            (PilotCell.StrikeX3, 438, 22, 10)
+        })
+        {
+            Add(ArmorParts.None, default, 0, 0);
+            foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+            {
+                int column = game switch { OriginalGame.X1 => 0, OriginalGame.X2 => 473, _ => 946 };
+                Add(ArmorParts.Helmet, game, column, 369);
+                Add(ArmorParts.Arms, game, column, 738);
+                Add(ArmorParts.Body, game, column, 1476);
+            }
+
+            void Add(ArmorParts part, OriginalGame game, int column, int row)
+            {
+                var crop = new Box(x + pivot + column, 306 + row, x + column, 305 + row, width, 19);
+                var shared = armor.CurrentPalette;
+                try
+                {
+                    if (game == OriginalGame.X2 && x2PilotPalette != null)
+                        armor.CurrentPalette = x2PilotPalette.Target;
+                    var frame = armor.AddFrame(crop, Box.EMPTY_BOX);
+                    frame.SourceBox = crop;
+                    rideArmorPilotFrames[(cell, part, game)] = frame;
+                }
+                finally { armor.CurrentPalette = shared; }
+            }
+        }
+    }
+
+    internal bool TryGetRideArmorPilotLayers(PilotCell cell, ArmorLoadout equipment, out ArmorRenderLayers result)
+    {
+        result = default;
+        if (!rideArmorPilotFrames.TryGetValue((cell, ArmorParts.None, default), out var blue))
+            return false;
+        SpriteSheet.Frame Layer(ArmorParts slot) =>
+            equipment.Get(slot) is { } part ? rideArmorPilotFrames[(cell, slot, part.Game)] : null;
+        result = new(Layer(ArmorParts.Helmet) ?? blue, Layer(ArmorParts.Arms), null, Layer(ArmorParts.Body));
+        return true;
+    }
+}

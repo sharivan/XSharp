@@ -66,7 +66,7 @@ internal sealed class RideroidGMotion
     }
 
     internal void Advance(Vector origin, Vector player, int health, bool occupied, bool floor, bool ceiling,
-        bool wall, bool incomingShot, Func<ushort> random)
+        bool wall, bool incomingShot, Func<ushort> random, int? armorX = null, Func<bool>? claimArmor = null)
     {
         Age++;
         Delta = Vector.NULL_VECTOR;
@@ -97,6 +97,9 @@ internal sealed class RideroidGMotion
             case RideroidAction.Board:
                 if (first)
                 {
+                    // $03:9944 compares the shared vehicle position at takeoff.
+                    if (armorX.HasValue)
+                        armorOnLeft = armorX.Value < origin.X.Floor();
                     Facing = armorOnLeft ? Direction.LEFT : Direction.RIGHT;
                     horizontal = (short) (Facing.GetHorizontalSignal() * 0x100);
                     upward = 0x500;
@@ -105,8 +108,12 @@ internal sealed class RideroidGMotion
                 }
                 if (!floor)
                     MoveArc();
-                else if (occupied)
+                else if (occupied || claimArmor?.Invoke() == false)
+                {
+                    // The failed claim still falls through to $03:999A on this update.
                     Change(RideroidAction.Shoot);
+                    MoveArc();
+                }
                 else
                 {
                     Mounted = true;

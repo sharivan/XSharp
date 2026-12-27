@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.IO;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine.Entities.Items;
@@ -13,6 +14,7 @@ internal static class X1DropImport
             return;
 
         var slots = SnesObjectPoolController.GetOrCreate(engine, 0x1628, 48, 16);
+        X1StageSlotMarker.Restore(engine, slots, ram, spawn);
         for (int i = 0; i < slots.Capacity; i++)
         {
             ushort address = (ushort)(slots.StartAddress + i * slots.SlotSize);

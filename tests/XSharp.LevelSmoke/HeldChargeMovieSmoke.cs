@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
@@ -73,11 +74,13 @@ internal static class HeldChargeMovieSmoke
         var charge = PlayerProperty("NativeBusterChargeState");
         var mismatches = new Dictionary<string, string>();
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
+        bool heartRoute = start.Game == OriginalGame.X3 && Word(0x9EC) == 0xCEC3;
         int samples = Word(0x9EC) switch
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
-            0xCEC3 => 115, // Catfish, wall contact and air dash up to the damage request
-            0xCEBD => 431, // Catfish, both airborne shots, three complete wall jumps and the apex
+            0xCEC3 => 209, // Catfish, Heart Tank contact, hold, re-entry and next slide
+            0xCEBD => 456, // Catfish, both shots, wall jumps and the following dash jump
+            0xCEC9 => 82,  // Catfish, idle blink, dash jump and interrupted wall kick
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -216,6 +219,7 @@ internal static class HeldChargeMovieSmoke
         // supplied to the player, camera, palette or animation controllers.
         for (; frame < samples && frame <= movie.FrameCount; frame++)
         {
+            bool previousFreeze = engine.Freezing;
             byte previousTask = sample[0x9CB];
             scene.ReadExactly(sample);
             bool released = (Word(0xA0E) & 0x4000) == 0;
@@ -246,6 +250,7 @@ internal static class HeldChargeMovieSmoke
                 8 when start.Game == OriginalGame.X2 => BaseEngine.SpinWheelWeaponId,
                 12 when start.Game == OriginalGame.X2 => BaseEngine.StrikeChainWeaponId,
                 16 when start.Game == OriginalGame.X2 => BaseEngine.SpeedBurnerWeaponId,
+                16 when start.Game == OriginalGame.X3 => BaseEngine.TornadoFangWeaponId,
                 _ => throw new InvalidDataException("Unexpected initial weapon.")
             };
             Check(engine.SelectedSpecialWeapon?.Id == weapon, "weapon", $"{engine.SelectedSpecialWeapon?.Id} vs {weapon}");
@@ -263,6 +268,9 @@ internal static class HeldChargeMovieSmoke
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
             if (start.Game == OriginalGame.X3)
             {
+                if (weapon == BaseEngine.TornadoFangWeaponId)
+                    Check(engine.GetWeaponEnergy(weapon) == (Word(0x1FC9) & 0x3FFF), "Tornado Fang energy",
+                        $"{engine.GetWeaponEnergy(weapon)} vs {Word(0x1FC9) & 0x3FFF}");
                 var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
                 if (sample[0x9DA] is 0x4E or 0x50)
                 {
@@ -273,6 +281,37 @@ internal static class HeldChargeMovieSmoke
                 else
                     Check(!firing.Active, "arm recovery", $"{firing}");
                 CheckArmShots(active);
+                if (heartRoute)
+                {
+                    Check(engine.Freezing == (sample[0x1F28] != 0), "item hold",
+                        $"held={engine.Freezing} vs {sample[0x1F28]}");
+                    Check(engine.HealthCapacity == sample[0x1FD2], "capacity",
+                        $"{engine.HealthCapacity} vs {sample[0x1FD2]}");
+                    var pool = engine.Entities.OfType<SnesObjectPoolController>()
+                        .SingleOrDefault(p => p.StartAddress == 0x1518);
+                    var heart = engine.Entities.OfType<HeartTank>().SingleOrDefault(h =>
+                        (h.Alive || h.Spawning) && !h.MarkedToRemove);
+                    bool occupied = sample[0x1518] != 0 && sample[0x1522] == 0x0B;
+                    Check((heart != null) == occupied, "heart presence", $"occupied={heart != null} vs {occupied}");
+                    if (occupied && heart != null)
+                    {
+                        Check(pool != null && pool.Pool.TryGetOwnedSlot(heart.Index, out var slot) &&
+                            slot.Address == 0x1518, "heart slot", $"expected $1518 for {heart.Index}");
+                        var expectedOrigin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(0x151D), sample[0x151C]),
+                            FixedSingle.FromPixelsAndSubPixels(Word(0x1520), sample[0x151F]));
+                        Check(heart.Origin == expectedOrigin, "heart position", $"{heart.Origin} vs {expectedOrigin}");
+                        if (sample[0x1519] != 0)
+                        {
+                            Check(heart.Alive && heart.Visible == ((sample[0x1526] & 128) != 0),
+                                "heart draw", $"alive={heart.Alive}, visible={heart.Visible} vs {sample[0x1526]:X2}");
+                            var speed = new Vector(FixedSingle.FromSubpixels((short)Word(0x1532)),
+                                FixedSingle.FromSubpixels(-(short)Word(0x1534)));
+                            Check(heart.Velocity == speed, "heart speed", $"{heart.Velocity} vs {speed}");
+                            Check(heart.Collected == (sample[0x151A] == 6), "heart contact",
+                                $"collected={heart.Collected} vs {sample[0x151A]:X2}");
+                        }
+                    }
+                }
             }
             else
                 Check(x.Shooting == released && (active.Length != 0) == released && (sample[0xA55] != 0) == released,
@@ -307,6 +346,7 @@ internal static class HeldChargeMovieSmoke
                 0x10 => x.WallJumping && sample[0x9DB] == (x.WallJumpAge == 1 ? 0 : x.WallJumpAge < 6 ? 2 : 4),
                 0x12 => x.WallSliding && ((sample[0x9DB] == 0) == (Wall.GetValue(x) == null)),
                 0x14 => x.Dashing,
+                0x18 => heartRoute && previousFreeze && x.Falling && sample[0x9DB] == 0,
                 0x20 => x.PostDashing,
                 0x4E => x.Falling && sample[0x9DB] == 2 && ((SnesArmFiringControl.State)Arm.GetValue(x)!).Active,
                 0x50 => x.Falling && ((SnesArmFiringControl.State)Arm.GetValue(x)!) is { Active: true, Second: true } shot &&
@@ -333,6 +373,11 @@ internal static class HeldChargeMovieSmoke
                 0xCEC3 => 92,
                 0xCEC6 => 96,
                 0xCEC9 => 144,
+                0xCECC => 148,
+                0xCECF => 152,
+                0xCED2 => 156,
+                0xCED5 => 160,
+                0xCED8 => 164,
                 _ => throw new InvalidDataException("Unexpected idle cursor.")
             };
             Check(shown == end - sample[0x9EB], "idle clock", $"{shown} vs {end - sample[0x9EB]}");

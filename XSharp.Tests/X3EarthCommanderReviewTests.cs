@@ -435,6 +435,74 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(2, sounds.Count);
     }
 
+    [Fact]
+    public void EarthCommanderStreamedInitializationYieldsToTheEarlierCrablasterVolley()
+    {
+        // Tornado Fang, X3 USA, $0DD8. Translate the body by (1996, 1004).
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(7); // $1318 belongs to the first rotor.
+        Target().Origin = (71.9921875, 100);
+        var body = engine.Entities.Create<EarthCommander>(new
+        {
+            Origin = new Vector(100, 100),
+            SpawnOnCameraColumn = true
+        }).Target;
+        var record = new byte[64];
+        record[0] = 1;
+        record[10] = 6;
+        Assert.True(CameraEventSpawner.X3EnemySlots.TryRestoreUntilDeath(body, 0x0DD8, record));
+        body.Spawn();
+        body.CreateResources();
+        body.NotifySpawn();
+        body.PostSpawn();
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        Assert.Equal(0x1358, rotor.CameraEventSlotAddress);
+
+        TickEarthCommander(body); // 1355. $07:99AF creates the rotor, then returns.
+        Assert.Equal(new Vector(100, 100), body.Origin);
+        Assert.Equal(new Vector(0, -0.8125), body.Velocity);
+        Assert.Equal(0, body.ControllerAge);
+        Assert.False(body.Submitted);
+        TickEarthCommander(body, 8); // 1363. The timer has just reached zero.
+        Assert.Equal(new Vector(100, 93.5), body.Origin);
+        Assert.Empty(engine.Entities.OfType<EarthCommanderArc>());
+
+        // $0D58 is dispatched earlier on 1364 and claims two spark slots.
+        Assert.True(pool.TryAllocate(3000, out var left));
+        Assert.True(pool.TryAllocate(3001, out var right));
+        Assert.Equal(0x1398, left.Address);
+        Assert.Equal(0x13D8, right.Address);
+        TickEarthCommander(body);
+        Assert.Equal(new Vector(100, 92.6875), body.Origin);
+        var arcs = engine.Entities.OfType<EarthCommanderArc>().OrderBy(a => a.CameraEventSlotAddress).ToArray();
+        Assert.Equal(2, arcs.Length);
+        Assert.Equal(0x1418, arcs[0].CameraEventSlotAddress);
+        Assert.Equal(0x1458, arcs[1].CameraEventSlotAddress);
+    }
+
+    [Fact]
+    public void EarthCommanderFirstSweepUsesTheUpperTurnAndFlooredPlayerDistance()
+    {
+        // Tornado Fang, $0D98, 1367..1370. At 1368 X is 2000.83984375
+        // and the commander is at 2000. Equal integer X selects vector $18.
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        Target().Origin = (100.83984375, 100);
+        var actor = (EarthCommander)Spawn(typeof(EarthCommander));
+        TickEarthCommander(actor, 57);
+        Assert.Equal(new Vector(100, 53.6875), actor.Origin);
+        TickEarthCommander(actor);
+        Assert.Equal(new Vector(100, 52.875), actor.Origin);
+        Assert.Equal(new Vector(0, 0.8125), actor.Velocity);
+        TickEarthCommander(actor);
+        Assert.Equal(new Vector(100, 53.6875), actor.Origin);
+        Assert.Equal(new Vector(-2, 0), actor.Velocity);
+        TickEarthCommander(actor);
+        Assert.Equal(new Vector(98, 53.6875), actor.Origin);
+    }
+
     [Theory]
     [InlineData(-65, 0)]
     [InlineData(-64, -2)]
@@ -454,6 +522,29 @@ public partial class CommonEnemyIntegrationTests
         TickEarthCommander(actor);
         Assert.Equal(new Vector(100, 52.875), actor.Origin);
         Assert.Equal(new Vector(0, 0.8125), actor.Velocity);
+        // $07:9A19 checks the incoming native speed, before reversal.
+        TickEarthCommander(actor);
+        Assert.Equal(new Vector(100, 53.6875), actor.Origin);
+        Assert.Equal(new Vector(speed, speed == 0 ? 0.8125 : 0), actor.Velocity);
+        TickEarthCommander(actor, 7);
+        Assert.Equal((FixedSingle) (100 + 7 * speed), actor.Origin.X);
+        if (speed != 0)
+        {
+            Assert.Equal(FixedSingle.FromSubpixels(System.Math.Sign(speed) * 501), actor.Velocity.X);
+            Assert.Equal(FixedSingle.FromSubpixels(99), actor.Velocity.Y);
+        }
+    }
+
+    [Fact]
+    public void EarthCommanderLowerTurnDoesNotStartASweepEvenWhenThePlayerMovesInRange()
+    {
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        var player = Target();
+        player.Origin = (164, 100); // Outside the upper turn's half-open interval.
+        var actor = (EarthCommander)Spawn(typeof(EarthCommander));
+        TickEarthCommander(actor, 58);
+        player.Origin = (100, 100);
         // The opposite edge includes -48. Reverse at integer Y = 149.
         TickEarthCommander(actor, 118);
         Assert.Equal(new Vector(100, 148.75), actor.Origin);
@@ -463,14 +554,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(0, -0.8125), actor.Velocity);
         TickEarthCommander(actor);
         Assert.Equal(new Vector(100, 148.75), actor.Origin);
-        Assert.Equal(new Vector(speed, speed == 0 ? -0.8125 : 0), actor.Velocity);
-        TickEarthCommander(actor, 7);
-        Assert.Equal((FixedSingle) (100 + 7 * speed), actor.Origin.X);
-        if (speed != 0)
-        {
-            Assert.Equal(FixedSingle.FromSubpixels(System.Math.Sign(speed) * 501), actor.Velocity.X);
-            Assert.Equal(FixedSingle.FromSubpixels(99), actor.Velocity.Y);
-        }
+        Assert.Equal(new Vector(0, -0.8125), actor.Velocity);
     }
 
     [Fact]

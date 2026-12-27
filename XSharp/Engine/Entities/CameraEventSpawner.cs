@@ -11,6 +11,12 @@ public interface IX1StageObject { }
 /// <summary>Optional content controllers sharing the X1 type 2 event slots.</summary>
 public interface IX1CameraEventController { }
 
+/// <summary>A non-hostile placement whose camera record can occupy a transient enemy slot.</summary>
+public interface ICameraEnemyMarker
+{
+    bool RequiresEnemySlot { get; }
+}
+
 /// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
@@ -233,17 +239,22 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
-            else if (entity is Items.Item { X3PlacedHealth: true } item &&
+            else if (entity is Items.Item { X3PlacedPickup: true } item &&
                 SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             {
                 if (!objects.TryReserveUntilDeath(item, out var slot)) continue;
                 item.CameraEventSlotAddress = slot.Address;
                 item.Origin = slot.ApplyFractions(position);
             }
-            else if (entity is (VerticalLift or VileLift or VileFloor or HUD.VileCountdown) && !TryReserveX3Enemy(entity))
+            else if (entity is (VerticalLift or X3GravityWellPlatform or VileLift or VileFloor or HUD.VileCountdown) &&
+                !TryReserveX3Enemy(entity))
                 continue;
-            else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)
-                || !TryReserveX3Enemy(enemy)))
+            else if (entity is ArmorCapsule capsule && !capsule.TryReserveX2CameraSlot())
+                continue;
+            else if (Engine.UseOriginalObjectSlots && entity is (Enemies.Enemy or ICameraEnemyMarker { RequiresEnemySlot: true }) &&
+                !Engine.Content.AdmitCameraEnemy(Engine, entity))
+                continue;
+            else if (entity is Enemies.Enemy enemy && !TryReserveX3Enemy(enemy))
                 continue;
             else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
                     (entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger

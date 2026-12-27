@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -153,6 +154,25 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         nativeInitialImported = true;
     }
 
+    // X2's optional implementation lives in the gameplay module, so the
+    // engine works with its shared camera contract.
+    internal static NativeCameraBoundsController FindX2(BaseEngine engine) =>
+        engine.CurrentGame == Content.OriginalGame.X2
+            ? engine.Entities.OfType<NativeCameraBoundsController>().FirstOrDefault(c => c is not X3CameraBoundsController && !c.MarkedToRemove)
+            : null;
+
+    internal void RestoreMovie(ReadOnlySpan<byte> memory)
+    {
+        var imported = new NativeCameraBoundsControl();
+        // The loader installs the limits before setting up follow speed and
+        // targets. Preserve their defaults during the interrupted READY.
+        if (memory.Length == X2SceneMemory.BytesPerFrame && memory[0x1E59] == 0)
+            imported.Initialize(X2SceneMemory.DecodeCameraLimits(memory), X2SceneMemory.DecodeRequestedCameraLimits(memory));
+        else
+            imported.ImportInitialState(memory);
+        Restore(imported);
+    }
+
     protected void Restore(NativeCameraBoundsControl imported)
     {
         control = imported;
@@ -233,17 +253,5 @@ public sealed class X3CameraBoundsController : NativeCameraBoundsController
             right = left + Engine.Camera.Width;
         if (bottom < top + Engine.Camera.Height)
             bottom = top + Engine.Camera.Height;
-    }
-
-    internal void RestoreMovie(ReadOnlySpan<byte> memory)
-    {
-        var imported = new NativeCameraBoundsControl();
-        // The loader installs the limits before setting up follow speed and
-        // targets. Preserve their defaults during the interrupted READY.
-        if (memory.Length == X2SceneMemory.BytesPerFrame && memory[0x1E59] == 0)
-            imported.Initialize(X2SceneMemory.DecodeCameraLimits(memory), X2SceneMemory.DecodeRequestedCameraLimits(memory));
-        else
-            imported.ImportInitialState(memory);
-        Restore(imported);
     }
 }

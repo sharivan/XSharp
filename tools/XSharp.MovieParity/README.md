@@ -71,6 +71,41 @@ Run `tools/parity/validate_movie_clip_inputs.py` with the same arguments for cli
 
 The report also records the first dying/non-alive frame. Playback continues through the engine's normal death/respawn behavior, so downstream errors can become large. It never repairs the run by resetting X to the reference trajectory.
 
+## Input-step evidence
+
+For references with complete low WRAM, `scene.inputStepAudit` observes each
+input after the host returns. `InputRows` counts submitted display inputs.
+`NativeUpdates` counts changes to the original eight-bit counter at `$09CC`,
+including wrap. `EngineUpdates` counts actual engine frame-counter increments.
+`FirstDifference` identifies the first frame where these increments disagree.
+The observer takes no timing decisions. A run with
+`timingAssistance.enabled=true` still uses the reference cadence.
+
+`NonUnitSteps` identifies the zero-based input row and following display frame
+when either side holds. The report retains the joypad lag flag, pending update
+signal (`$09CE`), graphics task (`$00F5`), job (`$0098`), load set (`$1F18`),
+raw player health byte (`$09FF`) and addresses of changed native slots. A slot
+counts if occupied on either side or if it is the player. These are native
+before/after observations. They cannot establish engine actor correspondence.
+
+The private original references behind the historical
+[Stag](../../docs/parity/stag-camera-request-fix-autonomous.json) and
+[Gap](../../docs/parity/gap-camera-request-fix-autonomous.json) reports show
+different boundary conditions. All nine Stag holds clear `$09CE` from FF to
+00 with `$00F5` already clear. On display frame 1276 the player health byte
+also changes from 92 to 12 hex. Gap's single hold clears `$00F5` from 01 to
+00 while `$09CE` is clear in both samples. No hold has a joypad lag flag.
+[The Gap scheduler trace](../../docs/physics-graphics-scheduler.md) identifies
+a final decompressor copy crossing an NMI. The Stag observations alone do
+not establish the cause of its holds.
+
+The small-object inventory distinguishes wall effects on sprite sheet 17
+from unresolved dispatch 10 objects using other sheets (all hexadecimal).
+Stag's persistent slots 1A18 and 1A38 use sheet 32 and request no drawing
+throughout the source. They remain mismatches and appear in the unmapped
+inventory. The player animation CSV also records the engine's `dash_pressed`
+edge for [walking jump preparation](../../docs/physics-stag-calibration.md#newly-pressed-dash-preempts-a-walking-jump).
+
 ## Initial baseline
 
 The first complete execution is preserved in `docs/parity/gap-jumps-baseline.json`. It executed all 4,186 inputs. The first mismatch was stored horizontal velocity at movie frame 71, the walking-animation transition. The first position mismatch was frame 80, where ground-jump preparation incorrectly continued a dash's horizontal displacement. The original remained stationary on that update; the engine advanced by 885/256 pixels. Later differences accumulate from these initial mismatches, so they cannot independently establish the cause of a later failed ladder-gap jump.

@@ -375,6 +375,12 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--x2-rabbit"))
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return X2RabbitSceneSmoke.Run(engine, keys => { host.Input = keys; host.RunSceneFrame(); },
+                    host.ReadStagePixels, host.ReadSpritePixels);
+            }
             if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
                 return HeadGunnerSmoke.Run(engine, args.Contains("--head-gunner-customer"),
                     ((ScriptedLevelEngine)engine).CheckRenderedSprite);

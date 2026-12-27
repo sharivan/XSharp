@@ -34,7 +34,19 @@ public sealed class BackgroundScroll : LogicalEntity, IBackgroundScrollSource
     }
     protected override void OnThink()
     {
-        base.OnThink(); if (!Enabled) return;
+        base.OnThink();
+        AdvanceScroll();
+    }
+
+    internal void RestoreScroll(Vector independent, Vector parallax)
+    {
+        scrollPosition = independent;
+        cameraPosition = parallax;
+    }
+
+    internal void AdvanceScroll()
+    {
+        if (!Enabled) return;
         SampleCamera();
         scrollPosition = Step(scrollPosition, Speed, WrapSize);
     }

@@ -55,6 +55,7 @@ public partial class Player
 
     private bool UpdateNativeArmFiringControl()
     {
+        DispatchX3InterruptedArm();
         if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed))
             NativeArmFallRemainder = false;
         bool wasActive = nativeArmFiring?.Active == true;
@@ -91,11 +92,15 @@ public partial class Player
         if (Physics.UseOriginalWallSlideTiming && NativeArmFiring.ChecksAirContact &&
             !Landed && !InputLocked)
         {
+            if (TryInterruptX3ArmWithKick())
+                return;
             Direction side = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction.NONE;
             if ((PreviousHorizontalContact & side) != 0 && GetWallJumpDir() == side)
             {
                 byte wallRequestImage = NativeArmFiring.Image;
-                if (!NativeArmFiring.Emitted)
+                if (UsesX3ArmInterruptions)
+                    QueueX3InterruptedArm();
+                else if (!NativeArmFiring.Emitted)
                     EmitNativeArmShot(NativeArmFiring.Second, wallRequestImage);
                 NativeArmFiring.Cancel();
                 NativeArmFallRemainder = false;
