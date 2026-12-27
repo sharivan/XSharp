@@ -258,6 +258,6 @@ public partial class Player
 
     // Native wall-slide flag41 turns X after the initial pose. A request made
     // before that turn can still travel toward the wall; do not erase this nuance.
-    internal Direction NativeArmShotDirection => WallSliding && NativeWallShotPhase != 0 ? Direction.Oposite() : Direction;
+    internal Direction NativeArmShotDirection => WallSliding && NativeWallShotPhase != 0 ? WallSideOrFacing.Oposite() : Direction;
     private int NativeWallShotPhase => wallSlideFrameCounter switch { < 5 => 0, < 11 => 1, _ => 2 };
 }

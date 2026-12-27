@@ -7,7 +7,7 @@ public class WallSlideEffect : SpriteEffect
 {
     private static Vector GetOrigin(Player player)
     {
-        return player.Direction switch
+        return player.WallSideOrFacing switch
         {
             Direction.LEFT => player.Hitbox.LeftTop + (-5, 25),
             Direction.RIGHT => player.Hitbox.RightTop + (5, 25),

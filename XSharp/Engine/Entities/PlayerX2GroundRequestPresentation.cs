@@ -16,7 +16,11 @@ public partial class Player
         Physics.UseOriginalWalkingStartTiming &&
         Engine.PlayerProfile.UsesLegacyVisualProjection && PreWalking && !Shooting &&
         !initializeWalkingAfterTransition && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
-        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 1 and <= 4 &&
+        CurrentAnimationName == "PreWalking" &&
+        // X1 selects the cell at $81:83B1. An immediate release at
+        // $81:83EC keeps all eight ticks before the first movement.
+        (CurrentAnimation.CurrentFrame is >= 1 and <= 4 ||
+         Physics is StrictMegaManXPhysicsProfile && CurrentAnimation.CurrentFrame == 0) &&
         CurrentAnimation.SpriteSheet.GetFrameSequence("PreWalking") is { Count: 5 }
             ? (byte)(8 - CurrentAnimation.CurrentFrame) : null;
 
@@ -25,7 +29,7 @@ public partial class Player
     internal X1AirPose? X2GroundRequestPresentation =>
         x2GroundRequest.HasValue && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         (X2WalkingIdleRequest || Walking && initializeWalkingAfterTransition ||
-         Falling && initializeFallAfterTransition && x2GroundRequest is { Sequence: "PreWalking" } ||
+         Falling && initializeFallAfterTransition && x2GroundRequest is { Sequence: "PreWalking" or "Walking" or "ShootWalking" } ||
          NormalJumping && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
          TopLadderDescending && topLadderDescentPhase == TopLadderDescentPhase.INITIALIZE)
             ? x2GroundRequest : null;
@@ -64,8 +68,10 @@ public partial class Player
             return;
         }
 
-        // $08:97F7 and $980C jump to $B9B4 before the walking script ticks.
-        if (WalkingOnly && next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming &&
+        // $08:97F7 and $980C request idle. $9800 requests fall after
+        // losing support. All three exit before the walking script ticks.
+        if (WalkingOnly && (next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming ||
+            next == PlayerState.FALL && Physics.UseOriginalGroundSupportLossTiming) &&
             WalkingPresentationIndex is int index)
         {
             x2GroundRequest = new X1AirPose((byte)((Shooting ? 13 : 3) + x1WalkGunFrame),

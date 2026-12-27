@@ -335,7 +335,7 @@ public partial class Player
         // $08:9BED..9C01 applies the newly selected cell's flip to
         // +$69. The atlas and the following preparation keep the wall.
         if (fromSlide)
-            Direction = wallSlideFrameCounter < 5 ? wall : wall.Oposite();
+            Direction = NextX2WallFacing(wall);
         x1RequestImage = air?.Image;
         x2MovementRequestTicks = air?.Ticks;
     }

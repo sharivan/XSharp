@@ -52,7 +52,11 @@ public partial class Player
             {
                 if (shotFrameCounter == 0)
                     CaptureX2WalkResumeShot();
-                if (preparingJump || X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue)
+                // Support loss still runs weapon input in the outgoing action.
+                // $08:96D7, $9795, $9800 and $9CD8 jump to $BA25 before
+                // $B957/$B930 can spend a tick of the firing pose.
+                if (preparingJump || X2WallKickFallRequest || X2LandingIdleRequest ||
+                    X2GroundRequestPresentation.HasValue || HasLostGroundSupport)
                     return;
             }
 

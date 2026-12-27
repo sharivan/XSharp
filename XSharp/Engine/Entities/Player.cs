@@ -711,6 +711,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
     public Direction WallSlideDirection => WallSliding || wallKickFromSlide && X1WallKickRequest ? stateDirection : Direction.NONE;
 
+    private bool UsesX2SlideFacing => Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true } &&
+        Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    // Attachments that were placed relative to the wall must not turn again
+    // when the X2 controller publishes the second cell's facing.
+    internal Direction WallSideOrFacing => WallSliding && UsesX2SlideFacing ? stateDirection : Direction;
+
+    private Direction NextX2WallFacing(Direction wall) =>
+        wallSlideFrameCounter < 5 ? wall : wall.Oposite();
+
     public bool WallJumpingToLeft => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
     public bool WallJumpingToRight => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
@@ -1053,6 +1063,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool UsesOriginalFloorTiming => (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact) &&
         !spawning && !teleporting && !CrossingBossDoor;
+
+    private bool HasLostGroundSupport => Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
+        !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
 
     private bool UsesDeferredWorldFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld && !OnLadder &&
         (Physics.DeferFlatFloorContact && (WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
@@ -2266,8 +2279,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             X3DashDust.Emit(this, ref x3DashDustCount);
         // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
         // $5E:04. Only the outgoing ground controller can accept this request.
-        bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
-            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
+        bool lostSupport = HasLostGroundSupport;
         // X2 startup ($08:9775), walk ($97DB) and dash ($9CBD) test Jump
         // before support. Idle checks support first ($96D1) unless a fresh
         // dash has already selected the dash controller ($BBB8..BBC1).
@@ -4351,6 +4363,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private void UpdateOriginalWallSlide()
     {
         bool towardLeft = stateDirection == Direction.LEFT;
+        // $08:9BEA advances the wall script. $9BED..9C01 publishes the
+        // new facing before checking floor or side contact. +$4E stays put.
+        if (UsesX2SlideFacing)
+            Direction = NextX2WallFacing(stateDirection);
         if (Landed)
         {
             // $08:9BB9 prepares slide speeds before $9C23 consumes the old floor

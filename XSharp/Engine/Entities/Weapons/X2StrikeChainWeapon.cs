@@ -141,7 +141,7 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
             bool invalid = player.Dying || player.TakingDamage || player.PlayerSpawning || player.TeleportSequenceActive ||
                 player.CrossingBossDoor || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
                 player.PreLadderClimbing || player.TopLadderClimbing || player.TopLadderDescending || player.VictoryPosing;
-            var facing = player.WallSliding ? player.Direction.Oposite() : player.Direction;
+            var facing = player.WallSliding ? player.WallSideOrFacing.Oposite() : player.Direction;
             // $01:9A7E samples the integrated height before world correction.
             // Keep the actual X so the rope sees any subsequent pull immediately.
             var position = currentGunPose.HasValue
