@@ -33,6 +33,8 @@ X23 = {**FAMILIES, 0x10: ('WALL_JUMP',), 0x12: ('WALL_SLIDE',),
 # climbing and moving ladder actions are projected from X1.
 X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
       0x26: ('TOP_LADDER_CLIMB',), 0x2A: ('LADDER',)}
+X1_ACTIVITY = {(False, False): 'bothInactive', (True, True): 'bothActive',
+               (False, True): 'managedOnly', (True, False): 'nativeOnly'}
 # X2-specific landing, ladder and teleport families are also used by the
 # CSV-only reader. See physics-ladders.md, physics-top-ladder-descent.md
 # and LevelAnimationSmoke.RunX2Opening.
@@ -166,6 +168,40 @@ def ladder_pose(animation, player):
     return None, None
 
 
+def x1_spawn_pose(controller, pose, *, rendered=False):
+    """Read the selected X1LandingPose, otherwise the current sheet cell."""
+    require(isinstance(pose, dict), 'Invalid X1 spawn pose')
+    sequence = pose.get('sequence')
+    frame = pose.get('index' if rendered else 'frame')
+    if type(frame) is not int:
+        return None, None
+    if controller == 'SPAWN' and sequence == 'Spawn' and frame == 0:
+        cell, image = 0, 60
+    elif controller == 'SPAWN_END' and sequence == 'SpawnEnd' and 1 <= frame <= 9:
+        # Player.AddPlayerSequences expands SpawnEnd into a beam, a
+        # double cell, four singles and a triple. Do not shift the clock.
+        cell = min(7, max(2, frame))
+        image = (61, 66, 65, 64, 63, 62)[cell - 2]
+    else:
+        return None, None
+    if rendered:
+        # RenderX1Cell uses the sequence index. A conflicting declared
+        # image cannot be confirmed by the underlying running animation.
+        if type(pose.get('image')) is not int or pose['image'] != image:
+            return None, None
+        ticks = pose.get('ticks')
+        require(ticks is None or type(ticks) is int and 1 <= ticks <= 255, 'Invalid X1 spawn clock')
+        return image, ticks
+    if type(pose.get('cell')) is not int or pose['cell'] != cell:
+        return None, None
+    if sequence == 'Spawn':
+        # The atlas repeats one tick. It does not expose the $AF:A345 hold marker.
+        return image, None
+    timer = pose.get('timer')
+    require(timer is None or type(timer) is int and 1 <= timer <= 3, 'Invalid X1 touchdown clock')
+    return image, timer
+
+
 def managed_pose(actor, game):
     """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
     x = actor['state']['player']
@@ -196,11 +232,15 @@ def managed_pose(actor, game):
         require(isinstance(pose, dict) and type(pose.get('image')) is int and 51 <= pose['image'] <= 53 and
                 type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 13, 'Invalid X3 recoil pose')
         return pose['image'], pose['ticks']
+    if game == 'x1' and x.get('controllerName') in ('SPAWN', 'SPAWN_END') and x.get('landing') is not None:
+        return x1_spawn_pose(x['controllerName'], x['landing'], rendered=True)
     for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
     animation = actor.get('animation') or {}
     sequence = animation.get('sequence')
+    if game == 'x1' and sequence in ('Spawn', 'SpawnEnd'):
+        return x1_spawn_pose(x.get('controllerName'), animation)
     # X1 $AF:A329 and $AF:A313 use the same atlas rows and durations.
     if game == 'x2' and sequence in LADDER_ROWS or (
             game == 'x1' and 'ladderTicks' in clocks and sequence in ('LadderMoving', 'TopLadderClimbing')):
@@ -283,6 +323,9 @@ def x1_suspended_owner(data):
 def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None):
     """X1 $84:9F8A saves the current action before a caller suspends the six pools."""
     family = X1.get(state)
+    # X1 $81:89FF distinguishes beam setup, descent and touchdown.
+    if state == 0x22 and substate in (0, 2, 4):
+        family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
     x1 = controller.get('x1') or {}
     hold = x1.get('heartHold')
     require(hold is None or type(hold) is bool, 'Invalid heart tank hold')
@@ -337,6 +380,18 @@ def measurements(game, data, row):
     slot, view = (0xBA8, 0x1E4D) if first else (0x9D8, 0x1E5D)
     camera, player, other = row['camera'], row['player'], row['other']
     observed = {}
+    if first:
+        # BizHawkStart.PlayerInitialized uses +1. An alive bootstrap
+        # player exists even through the last READY sample (remaining=0).
+        dispatched = other['timing'].get('dispatched')
+        if data[slot+1] in (0, 2):
+            active = dispatched if player and player['state']['alive'] else False
+            observed['x1PlayerActive'] = (data[slot+1] == 2, active)
+        # Keep legacy observations when the gate was not exported. Exclude
+        # an explicitly undispatched player from all player-derived fields.
+        if dispatched is False:
+            player = None
+            row = dict(row, player=None)
     # $80:EFBE now uses the camera direct page for a menu controller.
     # Compare the actual viewport and both HUD banks in PasswordComparison.
     if camera and not (first and intro_password(data)):
@@ -385,6 +440,9 @@ def score(metrics, frame, observed):
                 actual = None
         else:
             expected, actual = observed.get(key, (None, None))
+        if key == 'x1PlayerActive' and actual is not None:
+            category = X1_ACTIVITY[expected, actual]
+            record[category] = record.get(category, 0) + 1
         if actual is None:
             record['unavailable'] += 1
             record.setdefault('firstUnavailable', frame)
@@ -488,6 +546,8 @@ def check_domains(row, frame):
             type(other.get('timing', {}).get('engineFrame')) is int and
             type(other.get('level', {}).get('stage')) is int and isinstance(other.get('triggers'), dict),
             f'Invalid managed globals at frame {frame}')
+    if other['level'].get('game') == 'X1' and 'dispatched' in other['timing']:
+        require(type(other['timing']['dispatched']) is bool, f'Invalid X1 player dispatch at frame {frame}')
     player = row['player']
     if player is not None:
         require(isinstance(player, dict) and vector(player.get('position')) and vector(player.get('velocity'))
@@ -521,6 +581,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
+        metrics['x1PlayerActive'] = dict(equal=0, different=0, unavailable=0)
         metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
         metrics['x1WallKickSubstate'] = dict(equal=0, different=0, unavailable=0)
         for name in X1_TIMERS:
