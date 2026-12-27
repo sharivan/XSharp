@@ -8,7 +8,11 @@ public readonly record struct X2SpritePreparationResult(long IntrinsicMasterCycl
     long? NmiEntry, long NmiDuration, bool ReplacedIdle, bool AwaitingSample);
 
 public readonly record struct X2SpritePostMainResult(long EventScanEntry, long HudEntry, long ListsEntry,
-    X2SpritePreparationResult Work);
+    X2SpritePreparationResult Work)
+{
+    /// <summary>Arrival at $CF4E, immediately before RTS.</summary>
+    public long PostMainEntry { get; init; }
+}
 
 public readonly record struct X2SpriteCommandResult(long Masked, long PageSelected, int PageReads,
     long CommandStarted, int CommandReads, long Restored, int NmiCount, long LastNmiEntry);
@@ -48,10 +52,27 @@ public static class X2SpriteCommandClock
     /// Work covers the entire interval through arrival at $7E:2680.
     /// </summary>
     public static X2SpritePostMainResult PrepareFromMain(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
-        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29 = default)
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29 = default) =>
+        Prepare(clock, memory, priorityCounts, bank29, X2SpriteHdma.Origin.PostMain);
+
+    /// <summary>
+    /// Start at $CF3C after the ordinary small-object RTS with $09CE occupied.
+    /// The sixteen trigger headers and three auxiliary headers must be clear.
+    /// The camera may scan empty columns. The remaining inputs and command
+    /// boundary match PrepareFromMain. Work includes both pool scans.
+    /// </summary>
+    public static X2SpritePostMainResult PrepareAfterSmallObjects(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29 = default) =>
+        Prepare(clock, memory, priorityCounts, bank29, X2SpriteHdma.Origin.PostSmall);
+
+    private static X2SpritePostMainResult Prepare(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var hdma = X2SpriteHdma.FromPublished(clock, memory, afterPlp: true);
+        var hdma = X2SpriteHdma.FromPublished(clock, memory, origin);
+        bool afterSmall = origin == X2SpriteHdma.Origin.PostSmall;
+        if (afterSmall)
+            X2SpritePreparationClock.ValidatePostSmall(memory);
         if (memory[0x1F22] != 0 || memory[0x1F23] != 4 || Word(memory, 0x1F1F) != 0)
             throw new NotSupportedException("Expected the ordinary X2 player HUD.");
         if (memory[0x1F4F] != 0 || (memory[0xA56] & 1) != 0 || (memory[0xA13] & 0x10) != 0)
@@ -63,11 +84,11 @@ public static class X2SpriteCommandClock
         var (before, after) = QueueSizes(playerVisible, priorityCounts);
         var timing = new X2GraphicsInterruptTiming(clock);
         var preparation = new X2SpritePreparationClock(timing, hdma);
-        var (events, hud, lists) = preparation.BeforeLists(
+        var (postMain, events, hud, lists) = preparation.BeforeLists(
             Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
-            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD]);
+            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall);
         preparation.Run(before, playerVisible, after, priorityCounts);
-        return new(events, hud, lists, Report(timing, hdma));
+        return new(events, hud, lists, Report(timing, hdma)) { PostMainEntry = postMain };
 
         static ushort Word(ReadOnlySpan<byte> data, int address) =>
             BinaryPrimitives.ReadUInt16LittleEndian(data[address..]);

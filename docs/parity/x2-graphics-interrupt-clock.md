@@ -93,6 +93,39 @@ the interrupted instruction. Two uninterrupted Gap controls start at the
 earlier `$D36D` boundary. Synthetic cases vary the absolute phase, queue
 membership, player visibility and the JSL handoff.
 
+### Empty trigger and auxiliary scans
+
+[PrepareAfterSmallObjects](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
+starts at `$CF3C` after the `$D02C` RTS. In the 15 complete Basic
+intervals the live display post is `$FF`. Both ordinary pool gates are
+clear. The [trigger scan](native-code/x2/x2-event-dispatch.md) checks
+16 activation bytes in `$1D18..1E08`. The
+[auxiliary scan](native-code/x2/x2-service-08b97c.md) checks three more
+at `$0AE8`, `$0B08` and `$0B28`. Each header is zero. Only the first
+byte activates a slot. A frame-end snapshot can already have `$09CE`
+cleared, so use the live post recorded at the entry.
+
+Both [empty loops](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Pools.cs)
+set a non-page-aligned direct page for every slot. The header read has
+an extra six-clock idle. A taken iteration costs 194 clocks. The last
+iteration in each pool saves six. Together the gate, the two scans and
+PLD/PLP take 185 instructions and 4,104 intrinsic clocks. For the delayed
+pass the initial clock is 3300557554 at line 207 H=194.
+
+| Line | Instruction at halt | Halt H | CPU cycle | Synchronize | Bus | Resume | Extra clocks |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 207 | `$D077` CMP | 1118 | 8 | 2 | 56 | 6 | 64 |
+| 208 | `$D066` LDA | 1112 | 6 | 4 | 56 | 6 | 66 |
+| 209 | `$CF85` TCD | 1116 | 8 | 4 | 56 | 4 | 64 |
+
+These modeled transfers and three refreshes give the observed `$CF4E`
+arrival at 3300561972. The same interrupt and HDMA state continue through
+the rest of preparation. [Tests](../../XSharp.Tests/X2SpriteTriggerTests.cs)
+vary the masks, final transfer and interrupt phase. This entry rejects
+active headers, alternate pool gates and populated camera columns before
+charging the pool scan. Timing through the last small-object handler and
+the preceding pass still comes from the caller.
+
 ### From the main return through the HUD
 
 [PrepareFromMain](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)

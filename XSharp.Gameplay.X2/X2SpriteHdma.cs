@@ -9,6 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// </summary>
 internal sealed class X2SpriteHdma
 {
+    internal enum Origin : byte { Lists, PostMain, PostSmall }
     private const int RequestH = 1104;
     private const int VisibleLines = 224;
     private enum Transfer : byte { None, Words, Reload, End }
@@ -21,7 +22,7 @@ internal sealed class X2SpriteHdma
     private X2SpriteHdma() { }
 
     internal static X2SpriteHdma? FromPublished(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
-        bool afterPlp = false)
+        Origin origin = Origin.Lists)
     {
         if (memory.Length != X2SceneMemory.BytesPerFrame)
             throw new ArgumentException("Expected X2 low WRAM at sprite preparation.", nameof(memory));
@@ -60,11 +61,18 @@ internal sealed class X2SpriteHdma
             throw new NotSupportedException("Expected a nonempty pair of weather HDMA tables.");
         plan.transfers[line - 1] = Transfer.End;
 
-        // $D36D follows JSR (two final eight-clock accesses). $CF4E
-        // follows PLP (a six-clock idle then an eight-clock pull).
+        // The final two cycles of the preceding instruction determine
+        // whether one more cycle must elapse before the CPU is halted.
+        var (previous, last) = origin switch
+        {
+            Origin.Lists => (8, 8), // JSR $D36D
+            Origin.PostMain => (6, 8), // $CF4D PLP
+            Origin.PostSmall => (8, 6), // $D02C RTS
+            _ => throw new ArgumentOutOfRangeException(nameof(origin))
+        };
         int sinceRequest = clock.HorizontalMasterCycles - RequestH;
-        if (sinceRequest >= 0 && sinceRequest < (afterPlp ? 14 : 16) && clock.Scanline < line)
-            plan.cyclesBeforeHalt = sinceRequest < 8 ? 1 : 0;
+        if (sinceRequest >= 0 && sinceRequest < previous + last && clock.Scanline < line)
+            plan.cyclesBeforeHalt = sinceRequest < last ? 1 : 0;
         return plan;
     }
 

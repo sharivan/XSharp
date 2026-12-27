@@ -7,7 +7,7 @@ namespace XSharp.Tests;
 
 public sealed class X2SpriteHudTests
 {
-    private static byte[] State(ushort previousX, ushort x, ushort previousY = 784, ushort y = 784,
+    internal static byte[] State(ushort previousX, ushort x, ushort previousY = 784, ushort y = 784,
         byte life = 16, byte maximum = 16, bool enabled = true, bool requested = true)
     {
         var memory = X2SpriteHdmaTests.Published(enabled, requested);
@@ -24,7 +24,7 @@ public sealed class X2SpriteHudTests
     }
 
     // Minimal placement directory. The real stage also has no column $0B.
-    private static byte[] Bank(bool populated = false)
+    internal static byte[] Bank(bool populated = false)
     {
         var bank = new byte[0x8000];
         BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53D5), 0xD3F1);

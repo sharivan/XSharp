@@ -4,16 +4,19 @@ internal sealed partial class X2SpritePreparationClock
 {
     // Keep the same HDMA request and pending NMI across both JSRs. These
     // clocks are observations returned to the caller, never inputs.
-    internal (long EventScan, long Hud, long Lists) BeforeLists(
+    internal (long PostMain, long EventScan, long Hud, long Lists) BeforeLists(
         ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
         ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null)
+        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false)
     {
         int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
             out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements);
-        if (visitedRecords && hdma != null)
-            throw new NotSupportedException("HDMA during an X2 placement record needs its instruction path.");
+        if (visitedRecords && (hdma != null || afterSmall))
+            throw new NotSupportedException("This X2 clock needs empty camera columns.");
 
+        if (afterSmall)
+            EmptyPools();
+        long postMain = timing.Clock.MasterCycles;
         long start = timing.Intrinsic;
         Return(); // $CF4E
         Call(); // $9902 JSR $DC50
@@ -34,7 +37,7 @@ internal sealed partial class X2SpritePreparationClock
         Hud(life & 127, maximumLife);
         if (timing.Intrinsic - start != expected)
             throw new InvalidOperationException("Instruction work disagrees with the X2 post-main interval.");
-        return (events, hud, timing.Clock.MasterCycles);
+        return (postMain, events, hud, timing.Clock.MasterCycles);
     }
 
     // $DC50..DCE8. The planner already checked the placement stream.
