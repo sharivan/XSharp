@@ -1,6 +1,8 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
@@ -55,7 +57,7 @@ internal abstract class X2RoomEnemy : Enemy, IX2PlacedEnemy
         base.OnCreate();
         SpawnFacedToPlayer = false;
         DefaultDirection = Direction.LEFT;
-        if (Engine.GetSpriteSheetByName(Sheet)?.GetFrameSequence("Original") == null) return;
+        if (string.IsNullOrEmpty(Sheet) || Engine.GetSpriteSheetByName(Sheet)?.GetFrameSequence("Original") == null) return;
         SpriteSheetName = Sheet;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
@@ -70,6 +72,29 @@ internal abstract class X2RoomEnemy : Enemy, IX2PlacedEnemy
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;
         Velocity = Vector.NULL_VECTOR;
+    }
+
+    // $08:D79A terminates at the first eligible overlap, even on
+    // reflection. A numbered shot outranks an unnumbered one.
+    protected Weapon? FirstX2Weapon()
+    {
+        if (Engine.Player == null) return null;
+        Weapon? selected = null;
+        int first = int.MaxValue;
+        foreach (var shot in Engine.Entities.OfType<Weapon>())
+        {
+            if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player ||
+                shot is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 } ||
+                !shot.CanHit(this)) continue;
+            int order = ushort.MaxValue;
+            if (SnesObjectPoolController.HasX2PlayerWeaponSlot(shot) &&
+                SnesObjectPoolController.X2PlayerWeapons(Engine).Pool.TryGetOwnedSlot(shot.Index, out var slot))
+                order = slot.Address;
+            if (order >= first) continue;
+            first = order;
+            selected = shot;
+        }
+        return selected;
     }
 
     protected void ShowPose(int frame)

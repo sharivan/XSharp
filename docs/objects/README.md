@@ -158,10 +158,13 @@ assistance for the opening. Neither establishes an unassisted traversal.
   remains open.
 - X2 `2F` shares its ID with [Rideroid G](../enemies/native/review/X2-RideroidG.md).
   The [enemy roster](../../XSharp.Enemies.X2/Roster.cs) skips subtype 01.
-  The enemy tests cover Rideroid G. A playable Rabbit is still pending.
+  The pilot and the playable Rabbit have separate controllers and damage handling.
 - X2 `1C` drives the [Wire Sponge background and five moving supports](../levels/x2-event-review.md#moving-background-and-platforms-type-3-actor-1c).
   The optional enemy module handles the six invisible actors. The map supplies the art.
-- Ice Block `40` needs its own controller. [Crystal Block `51`](../enemies/native/review/X2-CrystalBlock.md) handles the four falling and sliding routes.
+- X2 [Ice Block `40`](../enemies/native/review/X2-IceBlock.md) and the
+  [Wheel Gator barrier `42`](../enemies/native/review/X2-WheelGatorBarrier.md)
+  share a weapon row. [Crystal Block `51`](../enemies/native/review/X2-CrystalBlock.md)
+  handles the four falling and sliding routes.
   The [breakable block review](../parity/x2-spin-wheel/drillable-blocks.md#family-audit)
   distinguishes them from the drilling targets `64` and `66`.
 

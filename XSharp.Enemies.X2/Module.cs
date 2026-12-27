@@ -19,6 +19,8 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.RegisterSubtype(OriginalGame.X2, 0x1C, 0, GreenhousePlatform.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x2E, 0, X2LavaRise.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x58, 1, Tubamail.PlaceDescending);
+        registry.Register(OriginalGame.X2, 0x40, IceBlock.Create, typeof(IceBlock));
+        registry.Register(OriginalGame.X2, 0x42, WheelGatorBarrier.Create, typeof(WheelGatorBarrier));
         registry.Register(OriginalGame.X2, 0x51, CrystalBlock.Create, typeof(CrystalBlock));
         registry.Register(OriginalGame.X2, 0x53, MagnaQuartz.Create, typeof(MagnaQuartz));
         registry.Register(OriginalGame.X2, 0x54, BleckerFloor.Create, typeof(BleckerFloor));

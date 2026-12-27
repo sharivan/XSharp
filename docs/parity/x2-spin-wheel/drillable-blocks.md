@@ -46,7 +46,8 @@ The receiver does not substitute an unrelated enemy explosion or guess RNG draws
 | --- | --- | --- |
 | Small receiver64 | `02:D218`, HP2, centered half-size9x9, row19. Increment one map word. | 17 placements in stages01/03/10 use `func_breakable`. |
 | Large receiver66 | `02:D2AA`, HP2, centered half-size17x17, same row19. Calls stage-relative map service2A:A811. | 14 placements in stage07 use `func_breakable` with four map writes. Source material1E selects recipe0B/map14; material21 selects recipe09/map32. |
-| Ice Block40 | `03:CB2C`, HP8, row15 at06:F6B5, two damage stages and falling/terrain states. Spin Wheel reflects; Speed Burner is accepted. | Retain its own controller; do not apply the static drilling preset. |
+| Ice Block40 | `03:CB2C`, HP8, row15 at06:F6B5, two damage stages and falling/terrain states. Spin Wheel and Speed Burner 0E/17 reflect. Converted ID23 deals one. | [Shared state, falling and two-stage damage](../../enemies/native/review/X2-IceBlock.md). |
+| Wheel Gator barrier42 | `03:CF68`, HP32, the same row15. | [Four-column demolition and room release](../../enemies/native/review/X2-WheelGatorBarrier.md). |
 | Crystal Block51 | `05:91CC`, multi-state motion/contact controller. | [Four motion routes and placed terrain changes](../../enemies/native/review/X2-CrystalBlock.md). |
 | Wall52 | `29:97F4`, HP15, default row0F at06:F643, timed destruction and persistent recipes07/0A. Many weapons are accepted. | Keep separate; full animation/persistence adaptation remains pending. |
 | Roader65 | `2A:DD32`, mobile enemy, HP7 and row01. | Not a terrain receiver. |

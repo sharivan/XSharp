@@ -357,25 +357,38 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
-            else if (Game == "CrystalBlock" || Game == "MagnaQuartz")
+            else if (Game == "CrystalBlock" || Game == "MagnaQuartz" ||
+                     Game == "IceBlock" || Game == "WheelGatorBarrier")
             {
-                // Stage 06 set 04. Both scatter programs write contiguous
-                // pages. The second Quartz palette colors the smaller fragments.
-                bool block = Game == "CrystalBlock";
-                int row = block ? 0x2AB9EB : 0x2AB9F7;
-                int key = rom[offset(row)];
+                // Stage 06 and 08 event resources. Only Quartz uses a
+                // second palette for its chips.
+                var (row, key, destination, selector, size, group, count) = Game switch
+                {
+                    "IceBlock" => (0x2AB9B2, 0x7B, 0x1D80, 0x13A, 1184, 0x79, 5),
+                    "CrystalBlock" => (0x2AB9EB, 0x92, 0x0500, 0x14C, 1504, 0x8B, 5),
+                    "MagnaQuartz" => (0x2AB9F7, 0x70, 0x1B00, 0x11A, 2112, 0x63, 25),
+                    "WheelGatorBarrier" => (0x2ABBEB, 0x90, 0x0480, 0x148, 640, 0x85, 1),
+                    _ => throw new InvalidDataException("Unknown stage object.")
+                };
                 int entry = 0x06FA01 + 5 * key;
-                int selector = word(row + 3);
-                if (key != (block ? 0x92 : 0x70) || word(row + 1) != (block ? 0x0500 : 0x1B00) ||
-                    selector != (block ? 0x14C : 0x11A) || word(entry + 3) != (block ? 1504 : 2112))
-                    throw new InvalidDataException("Unexpected Crystal Snail object transfer.");
+                if (rom[offset(row)] != key || word(row + 1) != destination ||
+                    word(row + 3) != selector || word(entry + 3) != size)
+                    throw new InvalidDataException("Unexpected " + Game + " object transfer.");
                 int colors = 0x060000 | word(0x06817A + selector);
-                data.Write(rom, offset(0x050000 | word(colors + 1)), block ? 32 : 64);
-                var tiles = new byte[word(entry + 3)];
+                data.Write(rom, offset(0x050000 | word(colors + 1)), Game == "MagnaQuartz" ? 64 : 32);
+                var tiles = new byte[size];
                 decompress(offset(pointer(entry)), tiles);
-                data.Write(tiles, 0, tiles.Length);
-                int table = pointer(0x0D8000 + 3 * (block ? 0x8B : 0x63));
-                for (int i = 0; i < (block ? 5 : 25); i++)
+                if (Game == "WheelGatorBarrier")
+                {
+                    // $2A:FF93 writes 12 tiles at page $60 and 8 at $61.
+                    // Leave four unused positions at the end of the first row.
+                    data.Write(tiles, 0, 384);
+                    data.Write(new byte[128], 0, 128);
+                    data.Write(tiles, 384, 256);
+                }
+                else data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * group);
+                for (int i = 0; i < count; i++)
                 {
                     int pose = offset(pointer(table + 3 * i));
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
@@ -548,6 +561,8 @@
                 : Game == "RaiderWave" ? "C67FD4646EFB10FAFC6E1275CBCE7EE7419A28551EC471B18723DF72003A46F0"
                 : Game == "RaiderKiller" ? "F312043B8D27C51D6437D86946057183FADA69DD5AE20C1250B60BE0A4900952"
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
+                : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
+                : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
                 : Game == "CrystalBlock" ? "FAA341FD65E4E6AD5D2E85960B2C3E69874ABA6C22C64A6655E7A3CC5AA085C1"
                 : Game == "MagnaQuartz" ? "6D83EB3AD534EAD08CC26A75978CF9BA9DD138EAEFA0F493240ECABDFC6327D0"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
@@ -586,7 +601,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="CrystalBlock;MagnaQuartz" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />

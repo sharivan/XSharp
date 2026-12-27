@@ -150,6 +150,26 @@ internal sealed class X2DebrisMotion
         Animation.Set((byte) (20 + subtype - 0x38));
     }
 
+    // $2B/$EF..F1. The three records at $06:ECF4 select scripts
+    // 2, 3 and 4 from assembly $79 after stripping the velocity flag.
+    internal void InitializeIce(Vector origin, byte subtype, Func<ushort> draw)
+    {
+        Origin = origin;
+        Counter = 0;
+        VelocityX = Horizontal[(draw() & 14) >> 1];
+        VelocityY = Vertical[(draw() & 14) >> 1];
+        Animation = new IceDebrisAnimation();
+        Animation.Set((byte)(subtype - 0xED));
+    }
+
+    [Serializable]
+    private sealed class IceDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Parts = Enumerable.Range(2, 3)
+            .Select(i => new X2AnimationScript((ushort)(0xD8DB + 5 * i), [new(16, 0x80, (byte)i)], 0)).ToArray();
+        protected override X2AnimationScript Script(byte id) => Parts[id - 2];
+    }
+
     // Effect $37 uses the second directory, $06:ED48..ED6B. The same
     // subtype numbers in the first directory select unrelated graphics.
     internal void InitializeCrystal(Vector origin, byte subtype, Func<ushort> draw)

@@ -6,7 +6,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>The stage 06 programs at $04:E639..E868 use the loaded
+/// <summary>The stage 06 programs at $04:E5B2..E868 use the loaded
 /// foreground atlas. Each write is local to one world cell.</summary>
 internal static class CrystalTerrain
 {
@@ -16,6 +16,19 @@ internal static class CrystalTerrain
         [[20, 24, 28, 24, 28, 34], [21, 25, 25, 25, 31, 35], [22, 26, 29, 26, 32], [23, 27, 30, 27, 33]];
     private static readonly int[][] ClosedRight =
         [[36, 40, 43, 40, 51], [37, 41, 44, 41, 52], [38, 25, 25, 25, 48, 53], [39, 42, 45, 42, 45, 54]];
+
+    // $03:CD05 uses the current integer coordinates. Selector 2 clears
+    // the footprint both on loss of support and on permanent destruction.
+    internal static void Ice(BaseEngine engine, Vector anchor, byte stage)
+    {
+        int first = 8 + 4 * stage;
+        for (int row = 0; row < 4; row++)
+        {
+            int left = first + (stage == 2 ? 0 : 2 * (row & 1));
+            Strip(engine, anchor + (-8, -24 + row * 16), (16, 0),
+                [left, stage == 2 ? 16 : left + 1], false);
+        }
+    }
 
     internal static void RemoveBlock(BaseEngine engine, Vector anchor, bool facingRight) =>
         Columns(engine, anchor - (32, 32), facingRight ? ClosedRight : Open, facingRight);

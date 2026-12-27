@@ -49,6 +49,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             InitializeRabbitPool();
             TubamailCount = 0;
             CompletedScans = 0;
+            ice = null;
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
@@ -64,6 +65,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         enemySlots.ImportInitialState(lowWram);
         projectileSlots.ImportInitialState(lowWram);
         InitializeRabbitPool(lowWram);
+        ice = Engine.CurrentStage == 6 && lowWram[0x1FAD] == 6 ? IceBlockMemory.Import(lowWram) : null;
         TubamailCount = lowWram[0x1F61];
         CompletedScans = Engine.CurrentStage == 5 && lowWram[0x1FAD] == 5 && lowWram[0x1F59] <= 3
             ? lowWram[0x1F59] : (byte)0;
