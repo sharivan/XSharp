@@ -211,6 +211,9 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Camouflaged && StingCloak.Hidden) return;
+        if (animation == CurrentAnimation && X2CapturePresentation is { } heldPose &&
+            RenderX1Cell(animation, target, heldPose.Sequence, heldPose.Index))
+            return;
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
         if(saberMotionPrepared && Engine.RenderSaberPlayer(animation,target,saberImage))return;
         if (hadoukenMotionPrepared && Engine.RenderHadouken(this, animation, target, hadoukenImage))

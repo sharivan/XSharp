@@ -5345,7 +5345,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
         Origin = origin;
         Velocity = Vector.NULL_VECTOR;
-        captureControllerSpeed = controllerVelocity;
+        captureControllerSpeed = controllerVelocity ??
+            (captiveAction == CaptiveAction.Held ? captureVelocity : null);
         captureHidden = hidden;
         captureAllowWeapons = allowWeapons;
         Visible = captureVisible && !hidden;
@@ -5392,6 +5393,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         captureOwner = null;
         captureControllerSpeed = null;
+        captiveAction = pendingCaptiveAction = CaptiveAction.None;
+        captiveAge = 0;
         Visible = captureVisible;
         Static = captureStatic;
         Animating = captureAnimating;
@@ -5427,6 +5430,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else
         {
+            AdvanceX2CapturePose();
             if (captureAllowWeapons)
             {
                 if (!CaptureBlocksWeaponInput)

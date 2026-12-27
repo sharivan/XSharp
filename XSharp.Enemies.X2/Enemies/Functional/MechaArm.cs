@@ -194,8 +194,11 @@ public sealed class MechaArm : ContentEnemy
         // $08:D865 accepts touching edges as well as penetration.
         var box = player.Hitbox.RoundOriginToFloor();
         var tip = ClawOrigin;
-        return tip.X + 2 >= box.Left && tip.X - 2 <= box.Right &&
-               tip.Y + 1 >= box.Top && tip.Y - 9 <= box.Bottom && player.TryCapture(this);
+        if (tip.X + 2 < box.Left || tip.X - 2 > box.Right ||
+            tip.Y + 1 < box.Top || tip.Y - 9 > box.Bottom || !player.TryCapture(this))
+            return false;
+        player.RequestX2CapturePose(this);
+        return true;
     }
 
     private void PlacePlayer(Player player)
@@ -205,7 +208,8 @@ public sealed class MechaArm : ContentEnemy
 
     private void ReleasePlayer()
     {
-        Engine.Player?.ReleaseCapture(this, Vector.NULL_VECTOR);
+        // $07:8DFE zeros both speed words before $08:DC3C requests falling.
+        Engine.Player?.ReleaseCaptureIntoFall(this);
     }
 
     private void ResetGrip()

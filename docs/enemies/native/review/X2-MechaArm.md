@@ -1,5 +1,17 @@
 # X2 Mecha Arm, event 05
 
+## Held player
+
+The grip previously left the incoming walking frame active. The claw posts
+$96 to +$A3 after the player visit. On the next dispatch, $08:A726 selects
+action $16 and script $6D. The stream at $2F:A528 displays $33 for eight
+updates, then repeats $34. The claw owns displacement until release. The
+normal release starts fall with zero velocity. Forced removal clears the
+pending pose as well. `test_x2_held_actions.py` checks the original script
+and `X2CapturePoseTests` exercises the player on both approach directions.
+
+## Anchor, links and claw
+
 Static review of the supplied USA revision `637079014421563283CDED6AEAA0604597B2E33C` and packet `x2/05-mecha-arm`.
 
 - $07:8AAE..8C58 sets the drop point 80 pixels to the right for a zero placement byte and left otherwise. The anchor allocates five effect-04 links and an object-07 claw with its own variant cleared. The anchor sends six cumulative signed 8.8 steering commands, clamped to three angular steps per segment.

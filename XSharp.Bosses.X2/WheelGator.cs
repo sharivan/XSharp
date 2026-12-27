@@ -189,15 +189,21 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
                 Control.CancelCapture();
                 return;
             }
-            player.ShowCapturedHurtPose(this);
+            player.RequestX2CapturePose(this);
             PlayCue(0x70);
         }
         if (player.CaptureOwner != this) return;
         if ((result.Signals & Signal.FlipPlayer) != 0)
             player.Direction = player.Direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
-        if ((result.Signals & Signal.Bite) != 0 && player.DamageCapturedWithEnergy(this, 1, out var cue))
-            PlayCue(cue ?? 0x22);
-        if ((result.Signals & Signal.Flinch) != 0) player.ShowCapturedHurtPose(this);
+        if ((result.Signals & Signal.Bite) != 0 && player.DamageCapturedWithEnergy(this, 1, out var cue) &&
+            player.Health > 0)
+        {
+            // $03:BB79 calls $08:DBE4. Its lethal branch returns before
+            // the centered feedback at $08:DC34.
+            player.RequestX2CapturePose(this, hurt: true);
+            PlayCue(cue ?? 0x0D);
+        }
+        if ((result.Signals & Signal.Flinch) != 0) player.RequestX2CapturePose(this);
         if (result.PlayerY is int y)
             player.SetCapturedPose(this, new Vector(result.PlayerX ?? player.Origin.X.Floor(), y), false, false);
         if ((result.Signals & Signal.ReleasePlayer) != 0)

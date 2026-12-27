@@ -33,8 +33,19 @@ Door effects call the centered routine `$00:8549`. Body and projectile effects c
 | 15 | 03:B7B8 | Each HP increment |
 | 21 | 03:B80C | Successful damage check before the lethal branch |
 | 70 | 03:BA92, BB22 | Capture on ascent or descent |
+| 0D | 03:BB79 via 08:DBE4..DC34 | Common damage cue for a surviving bite without a special energy response |
 | 71 / 72 | 03:BDC2 / BE0F | Charge when the low four global tick bits are clear / grind when the low two are clear |
 | 13 | 03:BF8B | Spit after the allocation attempt |
 | 4D | 03:E761 | Shared projectile setup for bait, wheels and submerged role |
+
+The player consumes action requests on the next visit. Capture posts $96 for
+the held pose. Damage posts $8E. The lethal path leaves before the common
+damage cue. A bounded run from the supplied stage 08 entrance with two missed
+ambushes reached capture at visit 1135. The three damaging bites followed
+170, 234 and 298 visits later. The observed command sequence was $70, $0D,
+$0D, $0D. The original managed sequence ended in three $22 commands.
+`test_x2_held_actions.py` and `X2CapturePoseTests` separate the hold, recoil,
+restored pose, surviving hits and lethal branch. These checks record command
+IDs with audio output disabled.
 
 Outstanding checks include measured task latency, exact wave rendering, live contact and allocation order, audible mixing and rematch return. See the [controller review](../X2-WheelGator.md) and [encounter notes](../../encounters/X2-WheelGator.md).
