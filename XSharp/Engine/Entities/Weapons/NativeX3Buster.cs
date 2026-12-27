@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -20,6 +21,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
     [Precache]
     internal new static void Precache()
     {
+        Engine.PrecacheEntityAssets<X3WeaponImpact>();
         var sheet = Engine.CreateSpriteSheet("X3 Native Charged Buster", true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X3ChargedBuster.png");
         for (int image = 0; image < 5; image++)
@@ -121,8 +123,11 @@ public sealed class NativeX3Buster : X3BusterWeapon
         {
             Vector? sharedGun = PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ? gun : null;
             var previous = control.OriginalState;
+            var impact = control.PendingLemonImpact;
             control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), sharedGun);
             RetainContactAfterVisit(previous);
+            if (impact is Vector contact)
+                Engine.EmitX3WeaponImpact(contact, Layer);
             // $01:9000 uses $09CB, independently of the host and the
             // $09CC gameplay clock. The reservation itself never emits.
             if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
@@ -219,7 +224,8 @@ public sealed class NativeX3Buster : X3BusterWeapon
             return;
         base.OnHit(enemy, damage);
         // Native integer overlap contact, with projectile fractions retained by the model.
-        Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+        int? flippedReceiverY = enemy.UpsideDown && WeaponId is 0 or 6 ? enemy.Origin.Y.Floor() : null;
+        Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin, flippedReceiverY);
         control.Hit(enemy.Health <= damage, contact);
         if (!control.CanDamage)
         {
