@@ -106,8 +106,8 @@ public abstract partial class BaseEngine
 
         RestoreX3Blocks(ram);
         slots?.Pool.RestoreVacantRecords(ram);
-        if (slots != null && platforms.Length == 1)
-            RestoreStationaryGravityPlatform(platforms[0], slots, ram);
+        if (slots != null && platforms.Length > 0)
+            RestoreStationaryGravityPlatform(platforms, slots, ram);
         foreach (var (lift, state) in records)
         {
             var row = ram.Slice(state.Address, 64);
@@ -132,31 +132,46 @@ public abstract partial class BaseEngine
         }
     }
 
-    private void RestoreStationaryGravityPlatform(X3GravityWellPlatform platform,
+    private void RestoreStationaryGravityPlatform(X3GravityWellPlatform[] platforms,
         SnesObjectPoolController slots, ReadOnlySpan<byte> ram)
     {
-        // $01:CBC5..CBE6 sets 02/00, clears both velocities, stores the
-        // original Y at +36 and installs $C5D4. +2C=$80 has no rider.
-        var home = platform.ProximitySpawnOrigin;
+        // Count every active Catfish platform before accepting any stationary
+        // row. A second owner in ascent is still a second owner.
         ushort match = 0;
+        bool ambiguous = false;
         for (ushort address = 0x0D18; address < 0x10D8; address += 64)
         {
-            var row = ram.Slice(address, 64);
-            if (row[0] == 0 || row[10] != 0x37 || row[11] != 0 ||
-                row[1] != 2 || row[2] != 0 || row[0x28] != 0x11 || row[0x2C] != 0x80 ||
-                row[0x30] != 0 || row[0x35] != 0 ||
-                BinaryPrimitives.ReadUInt32LittleEndian(row[0x1A..]) != 0 ||
-                BinaryPrimitives.ReadUInt16LittleEndian(row[0x20..]) != 0xC5D4 ||
-                BinaryPrimitives.ReadUInt16LittleEndian(row[5..]) != home.X.Floor() ||
-                BinaryPrimitives.ReadUInt16LittleEndian(row[8..]) != home.Y.Floor() ||
-                BinaryPrimitives.ReadUInt16LittleEndian(row[0x36..]) != home.Y.Floor())
+            var candidate = ram.Slice(address, 64);
+            if (candidate[0] == 0 || candidate[10] != 0x37 || candidate[11] != 0)
                 continue;
-            if (match != 0) return;
+            if (match != 0)
+            {
+                ambiguous = true;
+                break;
+            }
             match = address;
         }
+        foreach (var placement in platforms)
+            placement.UnresolvedImportedOwner = match != 0;
+        if (match == 0 || ambiguous || platforms.Length != 1) return;
+
+        // $01:CBC5..CBE6 sets 02/00, clears both velocities, stores the
+        // original Y at +36 and installs $C5D4. +2C=$80 has no rider.
+        var platform = platforms[0];
+        var home = platform.ProximitySpawnOrigin;
+        var row = ram.Slice(match, 64);
+        if (row[1] != 2 || row[2] != 0 || row[0x28] != 0x11 || row[0x2C] != 0x80 ||
+            row[0x30] != 0 || row[0x35] != 0 ||
+            BinaryPrimitives.ReadUInt32LittleEndian(row[0x1A..]) != 0 ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[0x20..]) != 0xC5D4 ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[5..]) != home.X.Floor() ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[8..]) != home.Y.Floor() ||
+            BinaryPrimitives.ReadUInt16LittleEndian(row[0x36..]) != home.Y.Floor())
+            return;
         // No fallback slot. A different address changes the inherited fractions
         // of subsequent camera events even when this owner is far offscreen.
-        if (match == 0 || !slots.TryRestoreUntilDeath(platform, match, ram.Slice(match, 64))) return;
+        if (!slots.TryRestoreUntilDeath(platform, match, row)) return;
+        platform.UnresolvedImportedOwner = false;
         EnsureImportedSpawn(platform);
         platform.Origin = (Coordinate(ram[(match + 4)..]), Coordinate(ram[(match + 7)..]));
         platform.LastOrigin = platform.Origin;
