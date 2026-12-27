@@ -32,7 +32,7 @@ public abstract partial class Item : Sprite
     {
         if (collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return;
         collectionCarrier = null;
-        if (!CenteredRecovery)
+        if (!CenteredRecovery && !X2PlacedLife)
             base.DoPhysics();
     }
 
@@ -214,12 +214,15 @@ public abstract partial class Item : Sprite
         ProbeRecoveryTerrain(previous, supported, RecoveryRadius, RecoveryRadius, 1);
 
     protected X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported, byte halfWidth, byte halfHeight, byte flags)
+        => ProbeRecoveryTerrain(previous, supported, new X1TerrainCollider(0, 0, halfWidth, halfHeight, flags));
+
+    protected X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported, X1TerrainCollider box)
     {
         var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
             (UseX1RecoveryMotion || this is HeartTank { NativeTiming: true }) ? OwnedX1PickupPool() : null;
         var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
             (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
-            new(0, 0, halfWidth, halfHeight, flags),
+            box,
             Sample,
             previousSide: pool?.ReadRetainedByte(Index, 0x2D) ?? 0);
         if (pool != null)
@@ -383,9 +386,9 @@ public abstract partial class Item : Sprite
             OnCollecting(player);
             if (RemoveAfterCollection)
             {
-                if (UseX1RecoveryMotion || X2HealthRecovery || X3LaunchedRecovery)
+                if (UseX1RecoveryMotion || X2HealthRecovery || X2PlacedLife || X3LaunchedRecovery)
                 {
-                    // X1 $81:DFB5/$81:E012, X2 $01:D570..D586 and X3 $01:D809
+                    // X1 $81:DFB5/$81:E012, X2 $01:D570..D586/$01:DA49 and X3 $01:D809
                     // submit the last pose before checking contact.
                     // The pickup branch skips animation and frees the slot
                     // on the following update. Attached pickups use touch.

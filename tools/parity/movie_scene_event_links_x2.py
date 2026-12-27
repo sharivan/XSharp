@@ -1,4 +1,4 @@
-"""Resolve X2 USA type-2 markers after their coordinates have become scratch."""
+"""Resolve X2 USA placement links independently of the actor's current position."""
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -17,7 +17,7 @@ def _streams():
 
 
 @lru_cache(maxsize=13)
-def _lock_markers(stage):
+def _markers(stage):
     # The receipt covers the original, ordered stream, including non-event
     # actors. It is independent of the managed entity definitions and trace.
     expected = _streams().get(stage)
@@ -30,9 +30,14 @@ def _lock_markers(stage):
     markers = {}
     for index, row in enumerate(json.loads(raw)):
         require(row['index'] == index, 'Unordered X2 source rows')
-        if row['type'] == 2 and row['id'] == 0:
-            markers[0xFA02 + index * 5, row['subtype']] = row['x'], row['y']
+        if (row['type'], row['id']) in ((2, 0), (0, 4)):
+            markers[0xFA02 + index * 5, row['type'], row['id'], row['subtype']] = row['x'], row['y']
     return markers
+
+
+def _marker(stage, link, family, selector, subtype):
+    point = _markers(stage).get((link, family, selector, subtype))
+    return None if point is None else [point[0] << 16, point[1] << 16]
 
 
 def lock_marker(stage, selector, link, rectangle):
@@ -40,5 +45,18 @@ def lock_marker(stage, selector, link, rectangle):
     # the marker with a bank-$02 rectangle pointer. A selector can recur.
     if not 0xEE6F <= rectangle < 0xFAE4 or link < 0xFA02 or (link - 0xFA02) % 5:
         return None
-    point = _lock_markers(stage).get((link, selector))
-    return None if point is None else [point[0] << 16, point[1] << 16]
+    return _marker(stage, link, 2, 0, selector)
+
+
+def life_marker(memory, address):
+    # $00:DD92 stores the same admission link for family zero. Reject
+    # conflicting active claims even if the other row has no managed owner.
+    if memory[address+11] != 0x80:
+        return None
+    link = int.from_bytes(memory[address+12:address+14], 'little')
+    if link < 0xFA02 or (link - 0xFA02) % 5:
+        return None
+    for other in range(0x1518, 0x1818, 0x30):
+        if other != address and memory[other] and int.from_bytes(memory[other+12:other+14], 'little') == link:
+            return None
+    return _marker(memory[0x1FAD], link, 0, 4, 0x80)

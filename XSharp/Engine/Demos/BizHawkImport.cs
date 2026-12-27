@@ -571,6 +571,7 @@ namespace XSharp.Engine
             {
                 RetireDistantImportedTriggers();
                 RestoreX2CameraTriggers(scene, restored);
+                RestoreX2PlacedLives(scene);
             }
             // Filter the initial population only. A later camera crossing
             // can still admit a retired enemy or a dormant palette program.

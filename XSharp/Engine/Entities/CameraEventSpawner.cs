@@ -264,10 +264,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 if (!door.TryReserve(position)) continue;
             }
-            else if (entity is Items.Item health && Engine.UseOriginalObjectSlots &&
-                (health.X2PlacedHealth || health.X2PlacedHeart))
+            else if (entity is Items.Item pickup && Engine.UseOriginalObjectSlots &&
+                (pickup.X2PlacedHealth || pickup.X2PlacedHeart || pickup.X2PlacedLife))
             {
-                if (!health.TryReserveX2Health(position)) continue;
+                if (!pickup.TryReserveX2Health(position)) continue;
             }
             else if (entity is Items.Item { X3PlacedPickup: true } item &&
                 SnesObjectPoolController.X3StageObjects(Engine) is { } objects)

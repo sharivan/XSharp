@@ -3,7 +3,7 @@ from movie_scene_actor_fields import palette, position, velocity
 import movie_scene_capsule_x2 as capsule
 from movie_scene_strike_chain_x2 import (HOOK, LINK, hook_selector, strike_chain,
                                          related_measurements as strike_chain_measurements)
-from movie_scene_event_links_x2 import lock_marker
+from movie_scene_event_links_x2 import life_marker, lock_marker
 import movie_scene_armor_x2 as armor
 
 # All non-player dispatcher ranges. Class-specific status bytes are not generic.
@@ -26,6 +26,7 @@ SHOT = ENTITIES + 'Enemies.AclandaProjectile'
 BIG_HEALTH = ENTITIES + 'Items.BigHealthRecover'
 SMALL_HEALTH = ENTITIES + 'Items.SmallHealthRecover'
 HEART_TANK = ENTITIES + 'Items.HeartTank'
+LIFE_UP = ENTITIES + 'Items.LifeUp'
 VERTICAL_DOOR = ENTITIES + 'Objects.X2VerticalDoor'
 SINKING_PLATFORM = ENTITIES + 'Objects.X2SinkingPlatform'
 DOOR_PHASES = {0: 'Pending', 2: 'Contact', 4: 'Opening', 6: 'Crossing', 8: 'Closing', 12: 'Inactive'}
@@ -87,6 +88,11 @@ def dispatch(pool, actor):
     if kind in STATIC.get(pool, {}):
         return STATIC[pool][kind]
     details = actor.get('nativeActor') or {}
+    if pool == 'stage' and kind == LIFE_UP:
+        # A dropped extra life has a different creator. Only the placement
+        # adapter can establish that this is the family-zero $04 path.
+        selector = details.get('dispatch')
+        return 4 if type(selector) is int and selector == 4 else None
     if pool == 'effect' and kind == WATER_BAND and details.get('dispatch') == 0x20:
         return 0x20
     if pool == 'effect' and kind == BREATH and details.get('dispatch') == 0x0C and details.get('selector') == 3:
@@ -119,6 +125,8 @@ def animation(slot, control):
 
 
 def related_measurements(pool, actor, address, memory, links):
+    if pool == 'stage' and actor['type'] == LIFE_UP:
+        return dict(marker=(life_marker(memory, address), actor['nativeActor'].get('marker')))
     if pool == 'event' and actor['type'] == LOCK and memory[address+1] == 2:
         marker = lock_marker(memory[0x1FAD], memory[address+11], word(memory, address+12), word(memory, address+4))
         return dict(marker=(marker, actor['position']))
@@ -386,14 +394,32 @@ def measurements(pool, actor, slot):
                       startsBossBattle=(bool(slot[11] & 128), details.get('startsBossBattle')),
                       keepsSlotOffscreen=(slot[11] == 0x87, details.get('keepsSlotOffscreen')))
         return fields
-    if pool == 'stage' and kind in (BIG_HEALTH, SMALL_HEALTH, HEART_TANK):
-        # $01:E345 and $01:D439 share position fractions and retained
+    if pool == 'stage' and kind in (BIG_HEALTH, SMALL_HEALTH, HEART_TANK, LIFE_UP):
+        # $01:E345, $01:D439 and $01:D91D share position fractions and retained
         # velocity words even before the initialization visit.
         fields['velocity'] = velocity(actor, slot)
         hidden = actor['state'].get('hiddenNext')
         if slot[1] and type(hidden) is bool and type(actor['visible']) is bool:
             fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'] and not hidden)
         if kind == HEART_TANK:
+            return fields
+        if kind == LIFE_UP:
+            fields.update(placedSubtype=(slot[11], 0x80), phase=(slot[1], details.get('phase')))
+            if slot[1] not in (2, 4):
+                return fields
+            fields.setdefault('drawRequested', (bool(slot[14] & 128), None))
+            fields.update(movement=(slot[2], details.get('movement')),
+                          launched=(slot[3], flag_byte(details.get('launched'))),
+                          attached=(bool(slot[40]), details.get('attached')),
+                          floor=(bool(slot[43] & 4), details.get('floor')),
+                          ceiling=(bool(slot[43] & 8), details.get('ceiling')))
+            # $01:D91D starts on the first of four visits at $2F:BB29.
+            # The second cell redirects after four more visits at $2F:BB2C.
+            cell = {0xBB29: 0, 0xBB2C: 1}.get(word(slot, 20))
+            valid = slot[22] == 0x11 and cell is not None and 1 <= slot[19] <= 4
+            pulse = actor.get('animation') or {}
+            frame = pulse.get('frame') if pulse.get('sequence') == 'LifeUp' else None
+            fields['pulseFrame'] = (4 * cell + 4 - slot[19] if valid else None, frame)
             return fields
         # $01:D452 and D5A4 mask the placement bit on ordinary health.
         small = bool(slot[11] & 127)

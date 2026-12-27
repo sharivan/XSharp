@@ -25,7 +25,14 @@ public abstract partial class Item
         DurationFrames == 0 && Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2 &&
         Engine.PlayerProfile.SourceGame == OriginalGame.X2;
 
-    internal bool X2StagePickup => X2HealthRecovery || X2PlacedHeart;
+    // All 19 exported extra lives are $04/$80. The separate $08:E060
+    // drop path does not write a placement subtype or an admission link.
+    internal bool X2PlacedLife => this is LifeUp && SpawnOnNear && SpawnOnCameraColumn &&
+        DurationFrames == 0 && !UseX1RecoveryMotion && Engine.UseOriginalObjectSlots &&
+        Engine.CurrentGame == OriginalGame.X2 && Engine.PlayerProfile.SourceGame == OriginalGame.X2 &&
+        Engine.CurrentLevelPackage?.NativeControllersEnabled != false;
+
+    internal bool X2StagePickup => X2HealthRecovery || X2PlacedHeart || X2PlacedLife;
 
     internal bool X2HealthRecovery => x2LaunchedHealth || X2PlacedHealth;
 
@@ -72,6 +79,8 @@ public abstract partial class Item
         Origin = slot.ApplyFractions(position);
         Velocity = objects.RetainedVelocity(this);
         ReadX2HealthContact(objects.Pool.ReadRetainedByte(Index, 0x2B));
+        if (X2PlacedLife)
+            Visible = false;
         return true;
     }
 
@@ -199,7 +208,7 @@ public abstract partial class Item
             CheckRecoveryContact();
     }
 
-    private bool InsideX2HealthDrawWindow()
+    private protected bool InsideX2HealthDrawWindow()
     {
         // $00:D859 has a smaller vertical than horizontal draw margin.
         var camera = Engine.Camera;

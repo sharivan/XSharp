@@ -126,6 +126,13 @@ internal static partial class MovieSceneActors
 
     private static object X2(Entity actor) => actor switch
     {
+        Entities.Items.LifeUp { X2PlacedLife: true, CameraEventSlotAddress: not 0 } life => new
+        {
+            dispatch = 4,
+            marker = new[] { life.ProximitySpawnOrigin.X.RawValue, life.ProximitySpawnOrigin.Y.RawValue },
+            phase = life.X2Phase, movement = life.X2Movement, launched = life.X2Launched,
+            attached = life.X2Attached, floor = life.X2HealthFloorContact, ceiling = life.X2HealthCeilingContact
+        },
         // Only initialized native controllers identify a shot. Direct or
         // mixed-profile uses of BusterLemon can retain generic motion.
         BusterLemon { X2OriginalState: { } state } pellet => new

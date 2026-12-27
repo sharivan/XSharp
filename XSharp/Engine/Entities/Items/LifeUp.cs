@@ -5,7 +5,7 @@ using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Items;
 
-public class LifeUp : Item
+public partial class LifeUp : Item
 {
     #region Precache
     [Precache]
@@ -28,6 +28,8 @@ public class LifeUp : Item
 
         CurrentAnimationIndex = 0;
         CurrentAnimation.StartFromBegin();
+        if (X2PlacedLife)
+            StartX2Life();
     }
 
     protected override void OnCollecting(Player player)
@@ -37,5 +39,7 @@ public class LifeUp : Item
             player.Lives++;
             Engine.PlayCollectionSound(Players.CollectionAudioAction.ExtraLife);
         }
+        else if (X2PlacedLife && player.Lives > MAX_LIVES)
+            player.Lives = MAX_LIVES; // $01:DA76 repairs a damaged counter without a cue.
     }
 }
