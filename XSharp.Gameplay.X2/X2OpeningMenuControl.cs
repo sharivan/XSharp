@@ -24,20 +24,22 @@ public enum X2OpeningMenuExit : byte
 /// </summary>
 public sealed class X2OpeningMenuControl
 {
+    private readonly X2OpeningBrightness brightness = new();
+
     public byte Phase { get; private set; } = 2;
     public bool TransitionPosted { get; private set; }
     public byte Countdown { get; private set; } = 0xFF;
     public byte Choice { get; private set; }
-    public byte Brightness { get; private set; }
-    public byte TransitionDelay { get; private set; }
-    public bool TransitionActive => TransitionDelay != 0;
+    public byte Brightness => brightness.Value;
+    public byte TransitionDelay => brightness.Delay;
+    public bool TransitionActive => brightness.Active;
     public X2OpeningMenuExit Exit { get; private set; }
 
     public X2OpeningMenuControl()
     {
         // $9149..9151 clears $B4 and posts $864D. Slot four runs later
         // in this same pass, before the first selection visit.
-        StepBrightness();
+        brightness.Rise();
     }
 
     /// <summary>
@@ -94,7 +96,7 @@ public sealed class X2OpeningMenuControl
         {
             // $91EB..91ED replaces slot four even if the rise is pending.
             TransitionPosted = true;
-            StepBrightness();
+            brightness.Fall();
             return;
         }
         else if (!TransitionActive)
@@ -104,31 +106,6 @@ public sealed class X2OpeningMenuControl
             return;
         }
 
-        if (TransitionActive && --TransitionDelay == 0)
-            StepBrightness();
-    }
-
-    // $8641/$8653, $85F7 and $8619. Only this menu writes the shadow in
-    // this interval. The task sleeps twice even after reaching zero, then
-    // writes forced blank and sleeps once more before releasing the slot.
-    private void StepBrightness()
-    {
-        if (!TransitionPosted)
-        {
-            if (Brightness == 15)
-                return;
-            Brightness++;
-            TransitionDelay = 2;
-        }
-        else if (Brightness == 0)
-        {
-            Brightness = 0x80;
-            TransitionDelay = 1;
-        }
-        else if (Brightness != 0x80)
-        {
-            Brightness--;
-            TransitionDelay = 2;
-        }
+        brightness.Advance();
     }
 }

@@ -1,8 +1,4 @@
-using System.Buffers.Binary;
-using System.Security.Cryptography;
-using System.Text.Json;
 using XSharp.Engine;
-using XSharp.Engine.Demos;
 using XSharp.Gameplay.X2;
 using Xunit;
 
@@ -131,36 +127,14 @@ public sealed class X2OpeningMenuControlTests
         Assert.Throws<InvalidOperationException>(() => menu.Advance(Keys.NONE, rng));
     }
 
-    private const string CaptureRoot = "XSHARP_TEST_X2_OPENING";
-
     // The source BK2 supplies all input. The first post-setup sample identifies
     // the comparison window. WRAM cannot set the control, RNG, pad or timing.
-    [BizHawkCaptureTheory(CaptureRoot)]
+    [BizHawkCaptureTheory(X2OpeningCapture.Root)]
     [InlineData("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C")]
     public void CapturedMenuMatchesUntilDispatchWithoutCorrectingState(string core, string revision)
     {
-        string directory = Environment.GetEnvironmentVariable(CaptureRoot)!;
-        using var metadata = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(directory, "metadata.json")));
-        var root = metadata.RootElement;
-        var scene = root.GetProperty("scene_memory");
-        using var source = File.OpenRead(Path.Combine(directory, "source.bk2"));
-        using var capture = File.OpenRead(Path.Combine(directory, "scene-memory.bin"));
-        Assert.Equal(Convert.FromHexString(root.GetProperty("movie_sha256").GetString()!), SHA256.HashData(source));
-        Assert.Equal(Convert.FromHexString(scene.GetProperty("sha256").GetString()!), SHA256.HashData(capture));
-        source.Position = capture.Position = 0;
-        var movie = Bk2MovieFile.Read(source);
-        Assert.Equal(DemoSource.BizHawk, movie.Source);
-        Assert.Equal(DemoStart.PowerOn, movie.Start);
-        Assert.Equal(core, movie.Core);
-        Assert.Equal(revision, movie.Headers["SHA1"]);
-        Assert.Equal("x2-usa-low-wram-v1", scene.GetProperty("layout").GetString());
-        Assert.Equal(0, scene.GetProperty("first_frame").GetInt32());
-        Assert.Equal(movie.FrameCount + 1, scene.GetProperty("frame_count").GetInt32());
-        byte[] ram = new byte[8192];
-        Assert.Equal(ram.Length, scene.GetProperty("bytes_per_frame").GetInt32());
-        Assert.Equal((movie.FrameCount + 1L) * ram.Length, capture.Length);
-
-        ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
+        using var capture = X2OpeningCapture.Open(core, revision);
+        byte[] ram = capture.Ram;
         static int MenuBits(Keys keys) => (keys.HasUp() ? 8 : 0) | (keys.HasDown() ? 4 : 0) |
             (keys.HasStart() ? 16 : 0) | (keys.HasSelect() ? 32 : 0);
 
@@ -168,14 +142,13 @@ public sealed class X2OpeningMenuControlTests
         var menu = new X2OpeningMenuControl();
         var pad = new X2OpeningPad();
         int previousPass = -1;
-        for (int frame = 0; frame <= movie.FrameCount; frame++)
+        while (capture.ReadNext())
         {
-            capture.ReadExactly(ram);
-            if (frame > 0)
-                pad = pad.Poll(movie[frame - 1]);
+            if (capture.Frame > 0)
+                pad = pad.Poll(capture.Input);
             if (previousPass == -1)
             {
-                if (ram[0x38] != 2 || ram[0x39] != 2 || ram[0x3B] != 0xFF || Word(0x72) != 0x864D)
+                if (ram[0x38] != 2 || ram[0x39] != 2 || ram[0x3B] != 0xFF || capture.Word(0x72) != 0x864D)
                     continue;
             }
             else
@@ -194,9 +167,9 @@ public sealed class X2OpeningMenuControlTests
             Assert.Equal(menu.Choice, ram[0x3C]);
             Assert.Equal(menu.TransitionActive ? 2 : 0, ram[0x70]);
             Assert.Equal(menu.TransitionDelay, ram[0x71]);
-            Assert.Equal(menu.TransitionPosted ? 0x865F : 0x864D, Word(0x72));
+            Assert.Equal(menu.TransitionPosted ? 0x865F : 0x864D, capture.Word(0x72));
             Assert.Equal(menu.Brightness, ram[0xB4]);
-            Assert.Equal(rng.Value, Word(0x9D6));
+            Assert.Equal(rng.Value, capture.Word(0x9D6));
             if (menu.Exit != X2OpeningMenuExit.None)
                 break;
         }

@@ -253,11 +253,11 @@ bank 2A, addressed relative to `$2A:FB02`. Only metadata is needed by these APIs
 they neither embed sprite tiles nor require a complete ROM at runtime.
 
 For Sponge, load set 5 selects resources `15,3C,2D` (hexadecimal), while set 6
-selects `19,03,3B,57`. At 2184, the new set-6 request replaces the set-5 task
-while its resource 3C is still being decompressed. The original does not finish
-the old set's final resource before beginning the replacement. Task replacement
-therefore also belongs in the future scheduler; merely queuing all region
-requests in order would model a different workload.
+selects `19,03,3B,57`. At 2184, the new set-6 request replaces the unfinished
+set-5 **upload**. The [phase trace](parity/gap-graphics-workload-phases.csv)
+puts the end of resource 3C decoding at `$00:B342` in 2183. Slot six is already
+inactive at `$8125` and at the next display start. Before slot one can queue
+3C, the new request restarts its list at 19, also bypassing 2D.
 
 `X2ObjectGraphicsTransferTask` models `$00:AE17..AEFE`: sequential decompressed
 WRAM sources, byte-sized destination-page arithmetic, the shared `$1F38` upload
@@ -490,3 +490,45 @@ makes no inference about general interrupt latency. The engine still needs
 to produce the ordinary-task and CX4 work, complete queues, interrupt delivery
 and independent dispatch phase before it can use this component for strict
 movie pacing. No normal-speed gameplay or movie clock is changed.
+
+## Optional object loader and general DMA queue
+
+`X2ObjectGraphicsLoader` joins the original streamed load-set event, slot-one
+coroutine, slot-six decoder and transfer task. On a nonempty request `$AD38`
+starts again at offset zero. `$AD6F` replaces any saved decoder, and the loader
+yields. On a later visit `$AD75` waits while `$F5` is set. Once decoding ends,
+the loader resumes the transfer script using the shared queue budget. Upload
+completion updates the tile page, requests the palette and yields once more
+before moving to the next six-byte record. An empty list releases slot one
+without registering a decoder.
+
+The optional `X2ObjectGraphicsRequested` event reports streamed X2 object-tile
+crossings to an interested native-physics host. A host with the headerless USA
+image can subscribe `loader.Request`. The listener receives stage and selector,
+including repeated crossings. Restoring an object-tile property alone does not
+create work. The observer neither owns the ROM nor drives the game's clock.
+
+`X2GraphicsTransferQueue` charges each descriptor in 32-byte units, dropping
+the low half-unit per entry. Player requests and the charged buster's flight
+updates can reach this queue before the object task. The latter selects
+`$05:9CC1` at `$01:8AF1` and invokes `$08:C9B8` at `$01:8B09` before visibility
+testing. A new animation entry can reload the same picture. `ServiceNormalNmi`
+drains the queue and posts the display signal after running the normal handler
+on the supplied clock. That work already includes refresh and DMA.
+
+The ROM-gated loader test uses the four streamed selectors, player frame
+commands and flight inputs from independent component fixtures. It checks
+all 92 initial budgets and each nonempty queue's last descriptor, 13 decoder
+registrations, 12 upload completions, 24 object entries, 13 marker/budget
+suspensions and three list terminations. Decoding runs uninterrupted in that
+test. It skips the recorded busy waits when comparing upload order. Separate
+synthetic tests exercise true suspended tasks and replacement.
+
+CPU work returned by `Visit` spans `$810A` to `$8118`. A fresh nonempty visit
+costs 2,276 intrinsic master clocks. In the two measured cases the four
+intervening slots are inactive, adding 1,008 clocks before `$812B`. Fresh
+dispatch adds 310 clocks. Applying the NTSC clock from the measured `$810A`
+phases yields both observed `$B25E` entry times. These input phases still depend
+on preceding main, camera, actor and CX4 work. Other slots, interrupt delivery,
+tile uploads, audio and other palette producers remain host responsibilities.
+No automatic hold decision is made from a selector, queue size or decoded length.
