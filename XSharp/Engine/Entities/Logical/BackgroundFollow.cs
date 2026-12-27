@@ -100,7 +100,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [Input] public void Hide() => hidden = true;
     [Input] public void Show() => hidden = false;
 
-    internal void RiseTo(Vector page, int distance, int step)
+    public void RiseTo(Vector page, int distance, int step)
     {
         ClearHeldAnchor();
         Mode = BackgroundFollowMode.Hold;
@@ -113,7 +113,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 
     public void Change(Vector offset, BackgroundFollowMode mode) => Change(offset, mode, clearPendingRise: false);
 
-    internal void Change(Vector offset, BackgroundFollowMode mode, bool clearPendingRise)
+    public void Change(Vector offset, BackgroundFollowMode mode, bool clearPendingRise)
     {
         ClearHeldAnchor();
         // X2 $04:DCC3 and $03:F734 change the tracking mode without clearing
@@ -134,7 +134,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     // X1 $84:B3F3 publishes an actor slot only while the page is held
     // and no rise is in progress. $80:D55D consumes one publication
     // after the foreground camera has moved.
-    internal void PublishHeldAnchor(Entity body, Vector pivot)
+    public void PublishHeldAnchor(Entity body, Vector pivot)
     {
         if (!Enabled || Rising || interruptedRise || Mode != BackgroundFollowMode.Hold) return;
         heldAnchor = Engine.Entities.GetReferenceTo(body);

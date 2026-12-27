@@ -144,9 +144,13 @@ public partial class CommonEnemyIntegrationTests
         TickRecoveryActor(controller);
         Assert.True(controller.ControlsBackground);
         Assert.False(controller.BackgroundVisible);
-        for (int update = 0; update < 14; update++)
+        // $1F27 holds the selector, not a six-update countdown. Each
+        // page takes one jump and sixteen return steps before the next gate.
+        for (int update = 0; update < 36; update++)
+        {
             TickRecoveryActor(controller);
-        Assert.False(controller.BackgroundVisible);
+            Assert.False(controller.BackgroundVisible);
+        }
         TickRecoveryActor(controller);
         Assert.True(controller.BackgroundVisible);
         var ship = controller.Ship;

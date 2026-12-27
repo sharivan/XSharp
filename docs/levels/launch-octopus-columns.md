@@ -58,10 +58,68 @@ Map $14A refers to it in palette 7. The original stage transfer from
 $85:D720 sets slot 116 to $5985, which both neighboring resource
 snapshots preserve. Half-adding this opaque sample to the main water
 color $5565 truncates to $5565. A large flat blue area is therefore
-expected in this specific view. These checks leave the neighboring
-ship release, actor layers and live transfer timing as separate questions.
+expected in this specific view.
 
-Run `dotnet test XSharp.Tests/XSharp.Tests.csproj --filter "FullyQualifiedName~X1Whirlpool|FullyQualifiedName~LaunchWaterHalfAdds"`.
+## Ship handoff with both controllers running
+
+The first ship controller treated the value six at $1F27 as an elapsed
+visit count and made the background visible fifteen updates after
+crossing into the region. The CPU instead writes the selector for mode
+$06 at [$80:E047](../parity/native-code/x1/x1-pool-f336-0c.md).
+Each request moves down 256 pixels, then returns by sixteen pixels on
+each of the next sixteen visits. The owner checks completion before
+the background runs, so it first sees a cleared request on the next
+visit. The two pages use adjacent X origins. The second returns to the
+first X origin before the hull resumes publishing its anchor.
+
+A controlled approach reads checkpoint 1 at (4032,287), with BG2 at
+(2016,591). It initializes the visible queues near the ship and allows
+113 earlier small-effect visits. It admits events 35 and 38, then runs
+233 visits with a supplied camera and player, beginning at player X
+5118 and 5119, then stepping from 5120 through 6040 by four. The
+camera is 128 pixels left of X and its top is 511. The foreground
+upload tail precedes $80:D55D, which consumes the moving hull's
+publication. $80:DEF1 runs before the water controller. The background
+is hidden from visits 2 through 38 and from 198 through 215 inclusive.
+
+| Visit | Player X | BG2 origin | Action |
+| ---: | ---: | --- | --- |
+| 2 | 5120 | (2445,152) | Hold the published hull position |
+| 3, 19 | 5124, 5188 | (2445,408), (2445,152) | First page |
+| 20, 36 | 5192, 5256 | (2701,408), (2701,152) | Second page |
+| 37 | 5260 | (2445,152) | Undo the horizontal shift |
+| 38, 39 | 5264, 5268 | (2589,158), (2593,158) | Publish the hull, then show it |
+| 197 | 5900 | (3225,159) | Last controlled hull visit |
+| 198 | 5904 | (3144,559) | Return to mode $0E and hide |
+| 216 | 5976 | (2924,815) | Show ordinary tracking |
+| 232 | 6040 | (2956,815) | Two-shell crossing |
+
+At the final camera (5912,511) the water is in phase 4. The actual
+queue consumers return 415 of 928 foreground cells with $1C04 and
+903 of 957 background cells with tile zero. Both match the settled
+controls. Forking either page request and exiting early interrupts
+the rise, restores horizontal half-speed tracking and allows re-entry.
+
+The C# tests drive both slot policies and a standalone controller.
+They check the scroll source selected for rendering, the visible mask,
+the two page positions, release offsets, checkpoint modes and the
+foreground shell maps. With the native slot policy they load checkpoint 1
+graphics, cross the palette line #36 and the BG tile lines #39 and #45,
+and verify the active selectors (object 5, background 2, palette 2).
+Foreground entry 116 is $5985 before half-add and $5565 after the
+operation, comparing the three 5-bit channels. The route is a
+controlled scheduler exercise.
+Windows still needs continuous player input, unrelated actors, timing
+against the display interrupts and a composite frame comparison.
+
+Run with audio disabled. The CPU controls require the supported local
+X1 USA source through `XSHARP_TEST_ROM_X1`.
+
+```sh
+export XSHARP_MUTE_AUDIO=1
+dotnet test XSharp.Tests/XSharp.Tests.csproj --filter 'FullyQualifiedName~X1Whirlpool|FullyQualifiedName~X1Ship|FullyQualifiedName~X1SinkingShip|FullyQualifiedName~LaunchWaterHalfAdds'
+python3 -B -m unittest discover -s tools/parity -p 'test_x1_launch_*.py'
+```
 Run `python -B -m unittest test_x1_launch_ocean test_native_x1_stage01_columns test_x1_stage01_emitter`
 from `tools/parity` with the supported local X1 image configured.
 Keep `XSHARP_MUTE_AUDIO=1` for gameplay checks.
