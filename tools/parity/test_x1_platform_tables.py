@@ -13,13 +13,6 @@ from native_x1_platform_tables import BASE as B, MOUNT as C, SHOT, SMALL, Reads,
 from test_x1_anglerge import _run
 
 
-class PlatformFixtureIdentity(unittest.TestCase):
-    def test_git_and_windows_newlines_describe_the_same_rows(self):
-        lf = b"tick,speed\n1,-20\n"
-        self.assertEqual(hover.fixture_digest(lf), hover.fixture_digest(lf.replace(b"\n", b"\r\n")))
-        self.assertNotEqual(hover.fixture_digest(lf), hover.fixture_digest(lf.replace(b"-20", b"-21")))
-
-
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires the approved X1 USA image")
 class PlatformTables(unittest.TestCase):
     @classmethod

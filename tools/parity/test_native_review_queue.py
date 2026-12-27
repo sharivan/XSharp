@@ -86,6 +86,66 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(tests, 1)
         self.assertEqual(set(visits), {("X1", 0x8000), ("X1", 0x8003)})
 
+    def test_trace_reuses_only_pinned_immutable_decodes_by_cartridge_and_width(self):
+        first = bytes.fromhex("A9 34 60 60")  # RTS at +2 or +3 depending on M.
+        second = bytes.fromhex("A9 56 60 60")
+        image = memoryview(first).tobytes()
+        self.assertIsNot(image, first)
+
+        class Reads(unittest.TestCase):
+            def test_repeated(self):
+                for source in (image, first, image):
+                    for m, ix in ((8, 8), (16, 8), (8, 16)):
+                        cpu = Probe(source, db=0, m=m, ix=ix)
+                        cpu.run(0x8000)
+                        self.assertEqual(cpu.a, 0x34 if m == 8 else 0x6034)
+                        item = next(iter(cpu.executed.values()))
+                        self.assertEqual((item.m, item.x), (m, ix))
+                cpu = Probe(second, db=0)
+                cpu.run(0x8000)
+                self.assertEqual(cpu.a, 0x56)
+                cpu.image = image[:-1] + b"\xEA"  # Only an unexecuted byte differs.
+                cpu.run(0x8002)
+                mutable = bytearray(first)
+                cpu.image = mutable
+                for value in (0x78, 0x9A):
+                    mutable[1] = value
+                    cpu.run(0x8000)
+                    self.assertEqual(cpu.a, value)
+
+            def test_modified(self):
+                Probe(image[:-1] + b"\xEA", db=0).run(0x8002)
+
+        module = SimpleNamespace(Reads=Reads)
+        for _ in range(2):
+            with (patch.object(queue.importlib, "import_module", return_value=module),
+                  patch.object(asm, "decode", wraps=asm.decode) as decode):
+                visits, tests = queue.trace_cases({"X1": first, "X2": second}, ["example"])
+            self.assertEqual(tests, 2)
+            self.assertEqual(visits, {(game, pc): {Reads("test_repeated").id()}
+                                      for game, pcs in (("X1", (0x8000, 0x8002, 0x8003)),
+                                                        ("X2", (0x8000, 0x8002))) for pc in pcs})
+            decodes = [call.args[1:] for call in decode.call_args_list if call.args[0] == first]
+            self.assertCountEqual(decodes, [(pc, m, ix) for m, ix in ((8, 8), (16, 8), (8, 16))
+                                            for pc in (0x8000, 0x8003 if m == 16 else 0x8002)])
+
+    def test_decode_cache_stays_in_one_case_and_keeps_custom_reads_and_comments(self):
+        class Cases(unittest.TestCase):
+            def test_one(self):
+                Probe(IMAGE, db=0).run(0x8003)
+                self.assertEqual(asm.decode(IMAGE, 0x8003, 8, 8, "note").comment, "note")
+                override = asm.decode(IMAGE, 0x8003, 8, 8, reader=lambda *args: b"\x6B")
+                self.assertEqual(override.mnemonic, "RTL")
+
+            def test_two(self):
+                Probe(IMAGE, db=0).run(0x8003)
+
+        with (patch.object(queue.importlib, "import_module", return_value=SimpleNamespace(Cases=Cases)),
+              patch.object(asm, "decode", wraps=asm.decode) as decode):
+            visits, _ = queue.trace_cases({"X1": IMAGE}, ["example"])
+        self.assertEqual(visits, {("X1", 0x8003): {Cases("test_one").id(), Cases("test_two").id()}})
+        self.assertEqual(decode.call_count, 4)
+
     def test_shared_fixtures_cannot_supply_evidence_to_adjacent_tests(self):
         class First(unittest.TestCase):
             @classmethod

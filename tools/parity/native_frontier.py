@@ -111,6 +111,7 @@ def follow_ups(batches, reviews, visits, local_flow):
     """Require a real instruction in the named review and a visit in the stated suite."""
     result = []
     seen = set()
+    titles = {}
     for group in batches:
         module = group["tests"]
         for key, owner in group["targets"].items():
@@ -128,7 +129,9 @@ def follow_ups(batches, reviews, visits, local_flow):
             if not tests:
                 raise ValueError(f"No passing probe from {module} reached {key}")
             flow = local_flow(game, pc, review)
-            title = asm.read_note(asm.SOURCE / (owner + ".json"))["title"]
+            if owner not in titles:
+                titles[owner] = asm.read_note(asm.SOURCE / (owner + ".json"))["title"]
+            title = titles[owner]
             result.append(dict(game=game, entry=entry, source=asm.label(source), fileOffset=f"{asm.offset(source):06X}",
                                m=ins.m, x=ins.x, review=owner, group=asm.text(group["title"]), title=title,
                                tests=tests, **flow))
