@@ -233,6 +233,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // latch support. Adjacency at the end of an unobstructed step is early.
         bool fallingFreely = !Control.Mounted && Control.State == RideArmorState.Fall && LiftContact != Direction.DOWN &&
             Velocity.Y > 0 && RequestedPhysicsOrigin.Y == Origin.Y;
+        bool boardingContact = Control.BoardingContact;
         Control.Step(held, pressed, !startingFall && !fallingFreely && supported, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;
         if (landingShake.Offset != 0)
@@ -249,8 +250,14 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // $80:D229 updates the fixed vehicle before the player at $80:D22C.
         // The rider consumes a selector written by THIS update's vehicle entry.
         RideArmorRider head = riderSprite;
-        if (Rider != null && head is { Alive: true })
+        // OnSpawn already consumes the $83:8181 request on contact, even
+        // if the pending sprite was admitted before the body ran.
+        if (Rider != null && head is { Alive: true } && !boardingContact)
+        {
+            if (Control.RiderPoseRequested)
+                head.SelectPose(Control.RiderSelector);
             head.Advance(Control.RiderSelector);
+        }
         if (Control.State != previousState)
             struck.Clear();
         if (Control.EjectThisFrame && Rider is { } exiting)
@@ -461,6 +468,8 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
     public RideArmorRider()
     {
     }
+    // $80:D22C runs the occupied player in the same update as admission.
+    public override bool InitializeInCurrentUpdate => true;
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmorRider));
     public override OriginalObjectDefinition Definition => Data;
     private static readonly OriginalObjectAnimationData animations = OriginalObjectAnimationData.Load(typeof(RideArmorRider));
@@ -500,13 +509,15 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
             Priority = body.Priority;
         }
     }
+    internal void SelectPose(byte next)
+    {
+        selector = next;
+        clock.Set(next, animations);
+    }
     public void Advance(byte next)
     {
         if (next != selector)
-        {
-            selector = next;
-            clock.Set(next, animations);
-        }
+            SelectPose(next);
         // $81:8E75 sets the animation if needed, then ALWAYS advances it.
         clock.Advance(animations);
         SetCurrentAnimationByName("Original", clock.Frame);
