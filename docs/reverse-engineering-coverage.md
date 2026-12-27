@@ -1,5 +1,10 @@
 # Reverse engineering coverage
 
+The [research handoff](parity/cloud-reviews/research-handoff.md) summarizes
+the results and remaining work in Portuguese. Follow the [study catalog](parity/cloud-reviews/studies.md)
+or open the routine indexes for [X1](parity/cloud-reviews/routine-index-x1.md),
+[X2](parity/cloud-reviews/routine-index-x2.md) and [X3](parity/cloud-reviews/routine-index-x3.md).
+
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
@@ -11,10 +16,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,486,753 | 94.525% | +1,291,812 | 1,487,991 | 94.604% | +1,286,776 |
-| X2 | 1,572,864 | 1,481,245 | 94.175% | +1,252,739 | 1,485,270 | 94.431% | +1,240,441 |
-| X3 | 2,097,152 | 1,937,637 | 92.394% | +1,705,431 | 1,939,032 | 92.460% | +1,703,632 |
-| Total | 5,242,880 | 4,905,635 | 93.568% | +4,249,982 | 4,912,293 | 93.695% | +4,230,849 |
+| X1 | 1,572,864 | 1,487,222 | 94.555% | +1,292,281 | 1,488,460 | 94.634% | +1,287,245 |
+| X2 | 1,572,864 | 1,481,880 | 94.215% | +1,253,374 | 1,485,905 | 94.471% | +1,241,076 |
+| X3 | 2,097,152 | 1,939,957 | 92.504% | +1,707,751 | 1,941,352 | 92.571% | +1,705,952 |
+| Total | 5,242,880 | 4,909,059 | 93.633% | +4,253,406 | 4,915,717 | 93.760% | +4,234,273 |
 
 ### Map and palette reads within the documented bytes
 
@@ -114,10 +119,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 486 | 85,722 | 193,862 | 11,202 | 11,021 | 1,874 | 2 |
+| X1 | 491 | 85,819 | 194,089 | 11,214 | 11,050 | 1,874 | 2 |
 | X2 | 688 | 102,059 | 231,940 | 13,578 | 12,277 | 1,872 | 1 |
-| X3 | 581 | 102,303 | 230,349 | 13,693 | 11,365 | 2,234 | 0 |
-| Total | 1,755 | 290,084 | 656,151 | 38,473 | 34,663 | 5,980 | 3 |
+| X3 | 587 | 102,901 | 231,816 | 13,855 | 11,432 | 2,240 | 0 |
+| Total | 1,766 | 290,779 | 657,845 | 38,647 | 34,759 | 5,986 | 3 |
 
 ### Isolated behavior and whole-scene parity
 
@@ -353,8 +358,8 @@ reproduces them.
 Run `python -B tools/parity/audit_research_symbols.py --all-local` with
 the same three images. This mode never opens another repository. It uses
 the JSON receipts above, the managed tests below, a [reviewed list of
-Markdown and object records](../tools/parity/local_research_ranges.py)
-and the tracked [code catalogs](../MegaEDXCore/Research). All gains are
+Markdown and object records](https://github.com/sharivan/XSharp/blob/master/tools/parity/local_research_ranges.py)
+and the tracked [code catalogs](https://github.com/sharivan/XSharp/tree/master/MegaEDXCore/Research). All gains are
 additional unique image bytes after the preceding columns. The snapshot
 is `09a8b17a`.
 
@@ -394,7 +399,7 @@ within already covered ranges can leave this metric unchanged.
 
 Run `python -B tools/parity/audit_research_symbols.py --xsharp-only --include-tests`
 to include gameplay code and data referenced directly by C# tests. The
-[reviewed list](../tools/parity/managed_research_ranges.py) names 40
+[reviewed list](https://github.com/sharivan/XSharp/blob/master/tools/parity/managed_research_ranges.py) names 40
 test files and the specific methods and ranges. The audit reads the
 SHA-256 assertions from those methods, verifies each slice against the
 selected USA revision and forms a union with the JSON receipts by physical

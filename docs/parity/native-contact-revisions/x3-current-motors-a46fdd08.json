@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "files": 3508,
+    "sha256": "2768a9c54fb804673434ed93cd53b41ee6799967ba507a62174f00a629845618"
+  },
+  "cases": 6,
+  "changed": 0,
+  "families": {
+    "x3_current_motors": {
+      "cases": 6,
+      "fixtureSha256": "2c144532b429cb9b9f15297a1eceaa44a73a7d354898bd20eb3b74dd52198fac",
+      "recordedSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "measuredSha256": "bd43889757498717cb13bd86ff089b83e465280e588b0277e51df05bc675e0f3",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

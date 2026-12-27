@@ -23,12 +23,17 @@
     "docs/parity/native-code/x2/x2-pool-f90d-09.md",
     "docs/parity/native-code/x2/x2-service-00851e.md",
     "tools/parity/test_x2_bank08_objects.py",
-    "tools/parity/test_x2_bank01_special.py"
+    "tools/parity/test_x2_bank01_special.py",
+    "tools/parity/test_x2_solar_chain.py",
+    "tools/parity/native_solar_chain.py",
+    "tools/parity/native_notes/x2-actor-sole-solar.json",
+    "tools/parity/native_notes/x2-boss-damage.json"
   ],
   "gaps": [
     "Phase evidence. With pose two, player (100,100), right facing and an empty terrain fixture, the charged launch marker changes the nested state from zero to two on step twelve after initialization. $01:A746 commits two. Introducing receiver ID $64 at (142,94) before step thirteen makes its earlier pass enter $08:DB7D, which selects routine four and clears the nested state. The late weapon pass restores two, clears suppression and moves the hook to (131,94) with timer 17. Energy falls from 1024 to 1008. A receiver one pixel farther gives the same motion with no debit.",
-    "The name reflection on the $A866 prefix in the earlier Strike Chain note and the sound-seven interpretation in the weapon README need revision. Receiver row $19 returns $80 for both chains at $06:F733 and $06:F73C. This goes through $08:DB7D, including spatial command $2A, and does not visit $A866. A synthetic numeric row-three receiver with one HP does select routine six via $08:DB2F. It runs $08:DFF5 with row seven, drawing once and allocating an item in the empty pool. Seeds zero and 128 produce first-slot ID/parameter pairs (2,2) and (1,1). Two HP selects routine eight with no such draw. These fixtures distinguish contact outcomes from command IDs.",
-    "X2StrikeChainControl.Step saves the incoming phase before its switch. Its Hit(true) selects six and its charged handling sets SoundRequested to seven. The native $A746 store follows the handler. A contact immediately after the transition therefore tests a different saved value. The existing ChargedImpactDebitsOneSixteenthAndResumesTheSavedPhase inserts another extension step before the contact. A focused comparison should issue Hit(true) directly after step twelve. The ordinary $80 response also selects routine four, which leads to cleanup after payment. The host maps that call to six and resumes.",
+    "The Strike Chain note and the weapon README distinguish reflection and item request from engine revision 4a500724. Receiver row $19 returns $80 for both chains at $06:F733 and $06:F73C. This goes through $08:DB7D, including spatial command $2A, and does not visit $A866. A synthetic numeric row-three receiver with one HP does select routine six via $08:DB2F. It runs $08:DFF5 with row seven, drawing once and allocating an item in the empty pool. Seeds zero and 128 produce first-slot ID/parameter pairs (2,2) and (1,1). Two HP selects routine eight with no such draw. These fixtures distinguish contact outcomes from command IDs.",
+    "In the 62966228 and 4c9a5dc3 versions, Hit(true) selected 6. The charged launch saved phase 0 before the step-12 transition. A reflection right after that step left X=125, timer 18 and a request of 7. The ordinary form resumed on selector 2. Commit 4a500724 changes both selectors and the saved phase. In that revision and 3f93d11e, the immediate reflection controls match the CPU on all twelve fields. Both select 4, the ordinary form retires after payment, and the charged form restores 2 and reaches (131,94) with timer 17 and no recovery command.",
+    "A separate limit concerns overlapping receivers. In test_x2_solar_chain.py one weapon reaches both the second Sole Solar seeker and its owner on age 24. A lethal first hit leaves +$30 clear and the second receiver can overwrite selector 6 with 8. The final selector decides the item request. In 4a500724 and 3f93d11e a one-point managed trial still closes CanDamage after the lethal hit and requests the item. The same tip reaches the body if the seeker is omitted. See native_solar_chain.py for the fixed contact centers, starting HP and independent amount control.",
     "The energy matrix covers both discount states and balances immediately below, equal to and above each debit. The discount requires armor bits zero and two. These tests measure producer order, contact, energy and allocation. A scene replay still needs to establish simultaneous object scheduling, collision placement frequency and the effect of host adapters."
   ],
   "blocks": [
@@ -52,12 +57,12 @@
       "x": 8,
       "role": "Complete the charged contact path between the existing prefix and active tail.",
       "notes": {
-        "01A866": "Routine six alone selects item row seven.",
+        "01A866": "Routine six alone selects item row seven. The final selector matters. Two lethal receivers in a controlled age-24 fork request one item. A surviving second receiver cancels the request by replacing 6 with 8 before this dispatch.",
         "01A868": "Run the drop service before the common recovery.",
         "01A86C": "Routines four and eight enter here directly.",
         "01A870": "Load the last post-dispatch phase.",
         "01A872": "Restore that phase before payment.",
-        "01A874": "Clear the receiver gate.",
+        "01A874": "Clear the receiver gate. On age 24 this clears +$30=1 after the plant took the second hit. The tip has not moved yet.",
         "01A878": "The basic charged debit is sixteen.",
         "01A87E": "Use the armor-adjusted scratch amount.",
         "01A885": "Discard both old flag bits.",

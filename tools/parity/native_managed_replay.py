@@ -44,6 +44,9 @@ STANDARD = (
     "croaker_volley", "croaker_retreat",
     "croaker_hit",
     "spawn_delay", "solar_light", "hangerter_contact",
+    "solar_rider", "solar_slots",
+    "solar_flight", "x3_current_motors",
+    "solar_chain", "capsule_admission",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

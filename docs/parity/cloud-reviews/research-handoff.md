@@ -1,0 +1,308 @@
+# Engenharia reversa de Mega Man X, X2 e X3 para SNES
+
+## Ponto de retomada
+
+A pesquisa foi interrompida a pedido do usuário em 27 de dezembro de 2026.
+A meta de interpretar integralmente as três revisões dos jogos continua aberta.
+Este balanço acompanha o mesmo material em `research/snes-trilogy-native-routines`
+e em `master`. No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio
+mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.
+
+A base de 961 análises chegou a **1.766 fichas**
+(805 a mais). Foram verificadas as faixas históricas
+e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,
+oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
+As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
+os 96 testes e as condições de entrada constam na [fila original](status.md).
+
+Os [testes posteriores](follow-ups.md) verificam **6.356 entradas**
+com 2.879 métodos. As contagens de entradas, fichas, testes e
+cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
+Uma única instrução também pode aparecer em mais de uma ficha.
+
+## Panorama por revisão
+
+| Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
+| --- | --- | ---: | ---: | ---: |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 491 | 12/12 | 2.015 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 688 | 13/13 | 1.921 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 587 | 16/16 | 2.420 |
+
+### Bytes
+
+Cada posição do arquivo entra uma única vez na união das faixas verificadas.
+Há código, tabelas, descritores e dados de função ainda desconhecida.
+A coluna adicional contém somente evidência de testes e catálogos fora da
+união documental. As duas últimas colunas subdividem o que falta depois dela.
+Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
+
+| Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 1.487.222/1.572.864 | 94,555% | 1.238 | 84.404 | 70.473 | 13.931 |
+| X2 | 1.481.880/1.572.864 | 94,215% | 4.025 | 86.959 | 65.537 | 21.422 |
+| X3 | 1.939.957/2.097.152 | 92,504% | 1.395 | 155.800 | 122.987 | 32.813 |
+| Total | 4.909.059/5.242.880 | 93,633% | 6.658 | 327.163 | 258.997 | 68.166 |
+
+Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
+mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
+inclui todas as faixas, com deslocamentos e comprimentos. A [cobertura geral](../../reverse-engineering-coverage.md)
+detalha as classes de dados e os limites de cada contagem.
+
+### Compreensão das rotinas
+
+As fichas registram instruções comentadas, endereços, larguras M/X,
+registradores, flags, campos, ponteiros, estados, tempos, dependências
+e dúvidas conforme a evidência de cada rotina. Não há um denominador
+confiável para medir toda a semântica dos jogos em porcentagem.
+Os números abaixo medem trechos anotados que os testes executaram.
+
+| Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 47.386/85.819 | 47.340 | 3.378/8.140 | 1.072 | 3.690 |
+| X2 | 62.409/102.059 | 62.326 | 4.518/8.965 | 1.087 | 3.360 |
+| X3 | 56.498/102.901 | 56.348 | 3.897/9.452 | 1.329 | 4.226 |
+
+O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
+Uma execução com entrada fornecida pode alcançar código ausente no fluxo
+normal. Testar os dois sentidos de um desvio não demonstra a interpretação
+de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
+
+| Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 301/301 | 1.147 | 11.214 | 11.050 | 0 |
+| X2 | 301/301 | 1.427 | 13.578 | 12.277 | 0 |
+| X3 | 281/281 | 1.637 | 13.855 | 11.432 | 0 |
+
+O [despacho](../native-dispatch/README.md) une os seletores indexados
+a instruções válidas. Os [eventos das fases](../native-placements/README.md)
+registram as colocações. Ambos exigem evidência adicional para afirmar que
+um ator aparece numa rota comum ou se comporta como no XSharp.
+
+### Paridade de comportamento
+
+Os [casos controlados](engine-findings.md) e os [testes em várias revisões](../native-managed-replay/README.md)
+comparam campos específicos. A homologação de uma cena exige todos os
+quadros desde o estado inicial, o jogador, a câmera e todas as entidades,
+inclusive as invisíveis e lógicas. O registro oficial está em
+`docs/parity/verified-movies.json` no XSharp. Reproduzir um filme no
+emulador ou acertar uma trajetória parcial não equivale a essa homologação.
+
+## Pendências calculadas
+
+| Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 38.433 | 46 | 2 | 0 | 0 | 1 |
+| X2 | 39.650 | 83 | 1 | 1 | 1 | 2 |
+| X3 | 46.403 | 150 | 0 | 6 | 0 | 3 |
+
+1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
+   [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
+   na ficha mantida junto ao assembly. As seções incluem também hipóteses
+   e controles negativos. Leia as evidências mais recentes antes de repetir um caso.
+2. Os [destinos em aberto](frontier.md) separam chamadas comprovadas de
+   possíveis continuações. Em [frontier.json](frontier.json), use `directGaps`,
+   `possibleSuccessors` e o campo `missing` de cada item de `followUps`.
+3. Para os testes incompletos, [execution.json](execution.json) traz
+   `partialBranches`, `candidateRuns` e a cobertura por ficha em `reviews`.
+   Os itens sem teste atribuído continuam acessíveis pelos índices acima.
+4. Para a engine, consulte os [59 casos e suas pendências](engine-checks.md), a [lista de estudos](studies.md),
+   as [medições originais](engine-findings.json), o [retorno do Windows](engine-feedback.md)
+   e as [respostas e revisões posteriores](engine-replies.md). Uma correção
+   relatada em outro checkout precisa de confirmação na revisão de destino.
+
+## Trabalho realizado e pontos de retomada por jogo
+
+O [catálogo dos estudos](studies.md) reúne os cadernos de análise e as
+observações em emulador. Os recortes abaixo identificam os pontos mais
+úteis para retomar a integração. Os números das fases e endereços seguem
+a convenção hexadecimal das fichas. As visitas são contadas a partir da
+condição inicial de cada teste. Uma visita a uma rotina pode ocorrer
+mais de uma vez por quadro.
+
+### Mega Man X
+
+- **Entrada na fase e movimento.** Foram traçadas a admissão pela câmera,
+  as condições dos checkpoints, a queda, o embarque no veículo na fase 08,
+  a passagem de portas e as poses de resgate. Nos [oito checkpoints](../native-spawn-delay/README.md)
+  com células vazias representadas, `x1-strict` concorda até a entrada na
+  animação de pouso. O perfil comum começa a consultar o terreno uma
+  atualização tarde. Conferir primeiro 00/0 e 06/1, onde há um pixel
+  adicional de queda. Nos outros seis o início da pose adianta uma visita.
+- **Fase 01.** O [inimigo segmentado](../native-code/x1/x1-shared-82c7ce.md)
+  distingue a cauda, o último segmento e a cabeça. Na amostra com X=6400,
+  os cortes de Y são 746/747 e 751/752. Foram verificados a prioridade,
+  o histórico da cauda e a derrota com o grupo de efeitos ocupado.
+  Falta conferir a rota específica do evento `14` no carregador local.
+- **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
+  usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
+  até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
+  houve seis divergências de admissão e oito de endereço reservado.
+  As contagens se sobrepõem. O objeto `PrisionCapsule` pode receber
+  uma solicitação sem reservar o espaço regular que o original exige.
+  Inverter quatro linhas do carregador também troca o chefe selecionado.
+  Falta confirmar o ciclo de vida dos objetos depois da criação em uma
+  travessia comum, inclusive quando todas as vagas estiverem ocupadas.
+- **Combate e fim de fase.** Os testes de [Flame Mammoth](../native-mammoth-stun/README.md)
+  isolam 32 visitas antes do primeiro decréscimo. Os de [Spark Mandrill](../native-mandrill-ice/README.md)
+  separam proteção, congelamento e descongelamento. A fila posterior
+  inclui o último diálogo e o retorno após Sigma. Conferir o retorno
+  completo sem fornecer a próxima modalidade ou a conclusão dos trabalhos.
+- **Água e imagem.** Os testes de [superfície e sprites](linux-x1-pools.md)
+  separam terreno, objetos e mistura de BG2. Respeitar a [correção de escopo](linux-x1-light.md#scope-correction)
+  nas capturas antigas e o [novo ensaio em Snes9x](linux-x1-glow.md).
+  As gravações de outra revisão não servem como referência desta ROM.
+
+### Mega Man X2
+
+- **Fases e cenário.** Foram levantados os despachos de eventos, os
+  limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
+  e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
+  a primeira altura compartilhada é 1263 e a leitura ocorre uma visita
+  depois. Conferir separadamente o registro de sala, a escrita do nível
+  de água e a primeira imagem que o utiliza.
+- **Croaker Hopper.** Há controles sobre clima, admissão, salto, arremesso,
+  reutilização das frações dos projéteis, retirada e contato. A comparação
+  de [chamadas de colisão](../native-croaker-callbacks/README.md) separa
+  a primeira sobreposição da primeira oportunidade de dano. Uma leitura
+  de `CanHit` ao final do passo não explica sozinha o resultado. Verificar
+  ainda os espaços ocupados, a separação inclusiva de 12 pixels e a ordem
+  dos sorteios quando o companheiro é liberado.
+- **Sole Solar.** A [máquina de estados](../native-code/x2/x2-actor-sole-solar.md)
+  foi testada com [luz anterior](../native-solar-light/README.md), [transporte do jogador](../native-solar-rider/README.md),
+  [vagas compartilhadas](../native-solar-slots/README.md), descida e
+  [voo dos projéteis](../native-solar-flight/README.md). Com três vagas de
+  efeitos, a segunda planta pode esperar 43 visitas. Após atingir X, o
+  feixe original continua e o perseguidor entra em retirada. Os dois
+  resultados se invertem no controlador medido. Revalidar o encerramento,
+  o vínculo com o efeito e a próxima alocação após cada impacto.
+- **Strike Chain.** A [comparação entre revisões](../native-contact-revisions/README.md)
+  preserva os 14 casos históricos. Depois de `4a500724`, cinco concordam
+  nos campos medidos. Aos 24 passos, com dano unitário, perseguidor com
+  um ponto e corpo com oito, a CPU ainda aplica dano ao segundo receptor.
+  O XSharp deixa o corpo com oito e solicita o item. Verificar a ordem
+  dos receptores e o dano inicial de quatro separadamente.
+- **Trabalho ainda sem ensaio completo.** O efeito em `03:EB84` foi
+  identificado para acompanhamento a partir de `08:AA1E`. A revisão
+  seguinte de Beetron não foi iniciada. Examinar primeiro as fichas e
+  os testes existentes antes de programar novas medições.
+
+### Mega Man X3
+
+- **Introdução e cenas.** A entrada controlada com Zero atravessa as
+  colunas 5856 e 5888. Os dois trabalhos de carregamento antecedem Mac e
+  [Hangerter](../native-code/x3/x3-actor-hangerter.md) na visita 327.
+  A chamada `08:B9AF` → `04:D130` em 372 precede `$09DA=$0200` em 373.
+  Retomar `test_x3_intro_return.py` a partir daí. Faltam combate, resgate
+  e troca posterior, com os limites em `08:BC25` e `03:AD9C`. Há também
+  controles do REX-2000, dos efeitos dos transportadores e das poses da
+  sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
+  foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
+- **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
+  [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
+  [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.
+  Nos [motores de correnteza](../native-x3-current-motors/README.md),
+  `02172ea5` passou a publicar `Broken` uma visita após a vida chegar
+  a zero. O impacto segue uma ou duas visitas atrasado nos seis casos.
+  Comparar as caixas e a elegibilidade antes do movimento, mantendo
+  separado o instante do evento de destruição.
+- **Seleção de fase.** O [teste das duas filas](../native-select-packets/README.md)
+  distingue a fila de um byte em `$0600` da fila de dois bytes em `$7E:F000`.
+  Com os mesmos 256 bytes preparados, a primeira publica zero e a segunda
+  pede 26 transferências. O planejador de X2 concorda com a segunda.
+  A sequência artificial de seis listas não foi observada em uma fase.
+  Em X3, as 256 máscaras de armas passaram com uma drenagem fornecida por
+  espera. A [medição no emulador](../native-x3-select-tasks/README.md)
+  confirmou a drenagem e a restauração da página direta em 20 esperas
+  de três configurações. Repetir com tarefas concorrentes ou com
+  as transferências inibidas para investigar outros atrasos.
+- **Volt Kurageil.** O [ensaio de encerramento](../native-kurageil-cleanup/README.md)
+  separa acionamento, golpe e fechamento. Após abrir a porta inferior
+  direita, o seletor 6 deixa 30 palavras que o fechamento normal 8
+  removeria. O [controle da imagem](../native-kurageil-display/README.md)
+  alterou 32 imagens alternadas em 677 posições por imagem. A máscara
+  publicada pela interrupção antecede o espelho do fim da atualização.
+  Falta comparar a saída renderizada pelo XSharp e determinar a origem
+  da espera de 48 visitas observada nessa rota.
+
+## Evidência comum e limites
+
+- **ROM e RAM.** Os [programas de objetos](../native-object-programs/README.md),
+  [tabelas de dano](../native-damage-rows/README.md), [mapas](../native-layouts/README.md),
+  [portas](../native-door-maps/README.md), [paletas](../native-stage-palettes/README.md),
+  [poses](../native-pose-programs/README.md) e [fluxos de recursos](../native-resource-streams/README.md)
+  têm relatórios próprios. Bytes opacos permanecem identificados como tais.
+  As [análises do CX4](../native-cx4-programs/README.md) distinguem os dados
+  lidos dos efeitos confirmados no jogo.
+- **BizHawk.** A verificação no Linux usou BizHawk 2.11, Lua, Xvfb,
+  áudio mudo, velocidade normal e nenhum salto de quadro. Das 39 gravações
+  particulares, as 22 de X1 eram USA Rev 1 e uma de X2 não tinha estado
+  inicial. As dez compatíveis de X2 e seis de X3 chegaram ao último comando
+  em BSNESv115+ com CX4. A [comparação de memória](linux-wram.json) indica
+  quais regiões e campos foram observados. Nos [três ensaios de 60 quadros](linux-movies.json),
+  duas execuções individuais e uma contínua por caso concordaram nos
+  61 índices, incluindo o estado inicial. Novas medições de X1 usam Snes9x.
+  Os avisos Waterbox e X11 constam dos relatórios correspondentes.
+- **Ambiente e regressões.** Na verificação de integração, a suíte externa
+  `tools/levels` dependia de manifestos musicais ausentes em 39 subcasos.
+  Em `tools/tests` a recompressão do PNG de ícones de X1 mudou os bytes
+  apesar da igualdade de todos os 3.960 pixels examinados nos três jogos.
+  [Detalhes do ambiente](engine-replies.md#december-27--windows-history-and-the-two-research-branches).
+  As duas pendências externas continuam separadas dos testes de paridade.
+- **Histórico.** As medições guardam a revisão do código avaliado. As
+  mudanças da tarefa local foram preservadas nas integrações de XSharp
+  (`d3ea953b`) e HunterBaseStudio (`8492e8e`). Os números antigos na
+  documentação descrevem seus próprios momentos. Para a revisão atual
+  use as tabelas acima e verifique as identificações de cada ensaio.
+  A pesquisa não requer alterações na engine, nas ROMs ou nas gravações.
+
+## Como retomar e conferir
+
+1. Atualize a branch de pesquisa e leia `engine-feedback.md`. A instância
+   local escreve nesse arquivo. Registre as confirmações e medições da
+   pesquisa em `engine-replies.md`. Em caso de divergência, preserve os
+   dois históricos. Confira a revisão da engine em cada comparação.
+2. No XSharp, consulte `AGENTS.md`. Comece pela ficha, pelos campos de
+   entrada e pelas ressalvas. A busca `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence`
+   mostra as faixas registradas para um deslocamento. Os nomes dos testes
+   por endereço estão em `status.json` e `frontier.json`.
+3. Para a auditoria integral, forneça os três arquivos privados pelas
+   variáveis `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` e `XSHARP_TEST_ROM_X3`.
+   A configuração desta verificação usou Python 3.14 e .NET 9. Os ensaios
+   opcionais em emulador indicam em seus próprios relatórios quais
+   diretórios privados e versões de núcleo são necessários.
+4. Execute na raiz do XSharp. A opção `--check-base` precisa do histórico
+   da revisão `62966228`. Para regenerar índices, use `--write` nos quatro
+   primeiros comandos, em ordem, e repita sem essa opção. Conclua a geração
+   antes de verificar os documentos. Os testes da fila executam novamente
+   as rotinas e podem demorar.
+
+```sh
+python -B tools/parity/annotated_routines.py
+python -B tools/parity/native_dispatch.py
+python -B tools/parity/native_review_queue.py --check-base
+python -B tools/parity/native_research_handoff.py
+python -B tools/parity/native_events.py
+python -B tools/parity/native_placements.py
+python -B tools/parity/native_camera_locks.py
+python -B tools/parity/native_checkpoints.py
+python -B tools/parity/native_managed_profiles.py
+python -B tools/parity/native_contact_revisions.py
+python -B tools/parity/native_select_packets.py
+python -B tools/parity/linux_x3_select_tasks.py
+python -B -m unittest discover -s tools/parity
+```
+
+5. Para a cópia do Studio, confira os arquivos de pesquisa rastreados
+   pelo Git. Depois de preparar as alterações no XSharp, execute os
+   comandos abaixo, ajustando o caminho do Studio se necessário.
+
+```sh
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio --apply
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio
+```
+
+O índice usa somente os relatórios verificados e as fichas locais. Pode
+ser conferido sem as ROMs com `python -B tools/parity/native_research_handoff.py`.
+Para revalidar os bytes e executar os testes de CPU são necessárias as
+imagens privadas corretas. ROMs, firmware, gravações, estados salvos,
+imagens capturadas, músicas e recursos gráficos ficam fora dos commits.

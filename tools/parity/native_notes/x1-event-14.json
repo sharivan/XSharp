@@ -11,7 +11,10 @@
     "docs/parity/native-code/x1/x1-camera-scroll.md",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
     "XSharp/Engine/IO/LevelEntityLoader.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "tools/parity/test_x1_stage01_emitter.py",
+    "tools/parity/test_x1_terminal_segment.py",
+    "tools/parity/native_notes/x1-shared-82c7ce.json"
   ],
   "blocks": [
     {
@@ -1795,9 +1798,46 @@
     }
   ],
   "gaps": [
-    "Static review. Neither room entry, slot occupancy between the two passes, nor live camera motion was replayed. The numeric actor IDs are used because the reviewed runtime routes do not resolve a placement-specific class name.",
-    "The word-table reads assume DBR $86 for the actor path. Low WRAM addresses use the usual mirrors. No continuous trace of DBR lifetime was made. The camera words are requests for screen origins. Actual clipping and smoothing belong to the camera service.",
-    "The root and its direct handoff are covered. Only attack entry, follower sampling and the route to camera restoration are traced for the spawned actors. Other attacks, terrain probes, secondary effects, damage details and graphical output require separate review.",
+    "test_x1_terminal_segment selects the two original placements with controlled camera scans, object set 6 and pinned foreground. The event clears and hands off on visits one and two. The next enemy pass initializes the head, six body slots and the tail. Player movement into these rooms, streaming of graphics and live camera smoothing remain unmeasured. The numerical IDs identify the slots independently of any managed class name.",
+    "The head initializer reads the five setup words at DBR $86, M16, X8, with X=2 on marker 46 and X=0 on marker 52. Both requested bounds pairs are verified. The probes apply the bounds explicitly and select camera positions in the resulting rectangles. This does not establish continuous DBR lifetime in every caller.",
+    "See x1-shared-82c7ce for the separate terminal defeat, the competing weapon scans and the final history request. Remaining attacks, terrain responses, presentation and successful cartridge-dependent allocation need independent checks.",
     "The root and follower allocations lack a local failure branch. Their normal path follows the clearing pass. The static exhaustion result alone does not establish that a live stage ever fills these records before the requests."
+  ],
+  "dataReads": [
+    {
+      "at": "86CCA2",
+      "use": "82BDCE",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Initial head X for event parameters 0 and 1. The zero path later takes the player X."
+    },
+    {
+      "at": "86CCA6",
+      "use": "82BDD3",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Requested minimum camera X for the two rooms."
+    },
+    {
+      "at": "86CCAA",
+      "use": "82BDD9",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Requested maximum camera X."
+    },
+    {
+      "at": "86CCAE",
+      "use": "82BDDF",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Requested minimum camera Y."
+    },
+    {
+      "at": "86CCB2",
+      "use": "82BDE5",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Requested maximum camera Y."
+    }
   ]
 }

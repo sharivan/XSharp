@@ -1,0 +1,262 @@
+{
+  "id": "x3-shared-02f2fe",
+  "game": "X3",
+  "title": "Current spray, first motion and pre-move lifetime",
+  "summary": "$02:F2FE (headerless file offset $0172FE). Stage $04 water current. Event $0E requests a $10 effect with parameter $10 and motion $08 at $39:BC14 (file $1CBC14). The ordinary effect sweep has already run. The first later sweep consumes the parameter and leaves the timer at 255. Subsequent calls check the old integer coordinates and old countdown before moving. Publication tests the new position against a narrower margin.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-0e.md",
+    "docs/parity/native-code/x3/x3-actor-drimole-w.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-12.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-actor-48.md",
+    "docs/parity/native-code/x3/x3-actor-3c.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "XSharp/Engine/Entities/Effects/CurrentParticle.cs",
+    "XSharp/Engine/Entities/Logical/CurrentParticles.cs",
+    "XSharp.Tests/CurrentParticleTests.cs",
+    "tools/parity/test_native_event_handlers.py",
+    "docs/parity/x23-movies/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "02F263",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Reused $10 root for the first-index proof. See x3-shared-07fd20 for the resource lookup between these fragments.",
+      "notes": {
+        "02F263": "D is a $20-byte small-effect slot. Entry from $00:F5FF with M8, X8 and DBR=$06.",
+        "02F265": "A nonzero initialization byte goes to the motion table on later visits.",
+        "02F267": "The first visit changes zero to one.",
+        "02F269": "The current set +$0B to $10, independently of effect ID.",
+        "02F26B": "Consume the parameter even if the external lookup is bypassed.",
+        "02F26E": "Y receives the low byte of four times the parameter. Here Y=$40.",
+        "02F270": "$06:D91E selects resource slot $18. The next reads use bank $7F explicitly.",
+        "02F275": "$FF would skip the lookup. For this request, +$11 bits 1..3 determine only the second external lookup."
+      }
+    },
+    {
+      "at": "02F296",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Remaining fields of the indexed record. No motion or queue request on this pass.",
+      "notes": {
+        "02F296": "The fourth byte is zero, selecting the $0740 pointer list on a later eligible placement.",
+        "02F29B": "Second byte selects group $1A.",
+        "02F2A0": "Third byte selects script 2.",
+        "02F2A3": "Tail transfer to the shared initialization service. It returns through the caller of $02:F263."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reused motion dispatch with the current-specific table edge.",
+      "notes": {
+        "02F2A7": "Offset eight, already a byte displacement.",
+        "02F2A9": "Program-bank word. No range test."
+      }
+    },
+    {
+      "at": "02F2FE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Two independent retirement gates before movement.",
+      "notes": {
+        "02F2FE": "Check 16-bit wrapped differences. C is clear inside X [-64,320) and Y [-64,288) relative to the camera.",
+        "02F302": "A failed coordinate test bypasses even the timer load.",
+        "02F304": "Only zero retires. Values with bit 7 set remain valid.",
+        "02F306": "Z clear admits the visit that decrements one to zero."
+      }
+    },
+    {
+      "at": "02F308",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Shared effect release.",
+      "notes": {
+        "02F308": "Clear words at +$00, +$02 and +$0E without touching the last fractions or velocities. An event can reclaim this slot later in this pass."
+      }
+    },
+    {
+      "at": "02F30C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Countdown, animation, signed motion and publication, in order.",
+      "notes": {
+        "02F30C": "Decrement without a second zero check.",
+        "02F30E": "Advance the script once. No marker test in this motion.",
+        "02F312": "The producer cleared both acceleration bytes and vertical velocity. Signed 8.8 X drift remains constant.",
+        "02F316": "Test new integer coordinates against X [-32,288) and Y [-32,256). Outside clears +$0E without retiring."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First visit sets one. Later visits bypass descriptor setup.",
+      "refs": [
+        "02F263",
+        "02F267"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion byte offset $08 from $39:BC22.",
+      "refs": [
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned remaining moves. Zero on entry goes to release. A failure of the rectangle test takes precedence.",
+      "refs": [
+        "02F304",
+        "02F30C"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two interleaved fractional byte and integer word positions, both tested without their fractions. The drift preserves Y in this case.",
+      "refs": [
+        "02F2FE",
+        "02F312",
+        "02F316"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial argument, changed from $10 to zero on the setup visit.",
+      "refs": [
+        "02F269",
+        "02F26B"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Set to $81 on placement in the smaller rectangle, independent of remaining lifetime.",
+      "refs": [
+        "02F316"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero offset into the placement table at $02:D66C.",
+      "refs": [
+        "02F299"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group selector $1A.",
+      "refs": [
+        "02F29E"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+32*n, n=0..39",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "X velocity from the selected threshold, zero Y velocity and two zero acceleration bytes.",
+      "refs": [
+        "02F312"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F2B4",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2FE",
+      "use": "02F2A9",
+      "meaning": "Effect motion $08. One entry among distinct motion implementations."
+    },
+    {
+      "at": "02F2A4",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F2A3",
+      "meaning": "Initialize the chosen pose."
+    },
+    {
+      "at": "02F2FF",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02F2FE",
+      "meaning": "Test old coordinates, margin 64."
+    },
+    {
+      "at": "02F309",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F308",
+      "meaning": "Release the effect."
+    },
+    {
+      "at": "02F30F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F30E",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "02F313",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "02F312",
+      "meaning": "Integrate drift."
+    },
+    {
+      "at": "02F317",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F316",
+      "meaning": "Test new coordinates, margin 32."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_secondaries.py crosses X3/04 marker 72, then sets player (3432+17/256,1140), camera (3200,1024), seed $08E6 and stale effect fractions 128 and 64. In the ordinary paired sweep the event runs after all 40 effects. With a free first slot it writes integer (3472,1166), word $1010 at +$0A and signed velocity -128. The new effect cannot initialize until the next pass.",
+    "With both $7F lookup bytes supplied as 55 and 35, the original $30 attributes become $33. A synthetic $3E skips only the low nibble merge. Both select 55 at +$18. These are controls on pointer use without any assumed visual result.",
+    "In the isolated continuation, setup does not publish. Each of the following 255 moves subtracts 128 subpixels and publishes to $0740 with the list drained between visits. The next visit removes the slot without moving. If integer X is exactly 64 pixels left of the camera with fraction zero, this visit still moves to a point whose integer part is one pixel farther left. Removal is next time. The right, top and bottom boundaries and the separate margin of 32 have independent controls.",
+    "With every other header word artificially occupied, start a visit with countdown zero in the first slot. The same pass releases it before $39:BC1A writes a fresh header there. Both fractions survive this reuse. The full-pool control consumes the first RNG draw only.",
+    "XSharp. CurrentParticle.OnThink and CurrentParticleTests use an initial setup visit, 255 moves at most and the same order of two margins for the native 256 by 224 viewport. The managed comparison is by source. Script assets, queue pressure during rendering, live appearance and the behavior of an altered viewport are outside this test."
+  ],
+  "dataReads": [
+    {
+      "at": "06D8DE",
+      "uses": [
+        "02F270",
+        "02F29B",
+        "02F2A0",
+        "02F296"
+      ],
+      "firstIndex": 64,
+      "count": 1,
+      "stride": 4,
+      "meaning": "The $10 current parameter selects the four bytes at $06:D91E..D921. Only this row is required for the present proof."
+    }
+  ]
+}

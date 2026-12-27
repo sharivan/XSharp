@@ -1,0 +1,247 @@
+{
+  "id": "x3-shared-01eccc",
+  "game": "X3",
+  "title": "Unused by the eight rematch pads, effect $10 action $1A",
+  "summary": "$01:ECCC (headerless file offset $00ECCC). The X3 stage $0C pads hide the player and return at $01:EC8C. The X2 counterpart calls its overlay issuer there. A similar issuer still exists in X3. Direct invocation initializes an effect whose first marker already requests removal. The active action $02:F3F6 (file $0173F6) follows player coordinates only when its marker is artificially changed in this test. No natural X3 call to $01:ECCC is established.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-shared-04b209.md",
+    "docs/parity/native-code/x3/x3-actor-notor-banger.md",
+    "docs/parity/native-code/x3/x3-shared-04b66b.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-shared-03ec5e.md",
+    "tools/parity/test_x3_gauntlet.py",
+    "tools/parity/test_x2_late_effects.py",
+    "XSharp/Engine/Entities/Objects/VileTransporter.cs",
+    "XSharp/Engine/VileStageTransfer.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01ECCC",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Direct service entry only. A short caller would supply binary arithmetic and M8/X8, with DBR=$06 for the low WRAM mirror. D is unchanged.",
+      "notes": {
+        "01ECCC": "The allocator scans 40 words at $1818 through $1CF8 in steps of $20. Free requires both bytes zero. It returns M8/X16.",
+        "01ECD0": "Z clear fails with X=$1D18. No retry, countdown or slot write on failure.",
+        "01ECD2": "Z set returns a free address. Increment the first byte, leaving the zero phase byte as found.",
+        "01ECD7": "Effect family $10 via $00:F5FF. No pose or parent link here.",
+        "01ECDC": "First-pass parameter $2C. It will be consumed once.",
+        "01ECE1": "Byte offset $1A into $02:F2AC, independent of the descriptor.",
+        "01ECE6": "Set the initial attribute byte to $30. Leave fractions, priority and previous marker untouched.",
+        "01ECE9": "Reduce both indices, truncating the returned slot address. Both routes leave Z clear, so it is too late to test for success.",
+        "01ECEB": "RTS. The preceding pad routine ends at $01:ECCB with RTL. There is no fallthrough."
+      }
+    },
+    {
+      "at": "02F263",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Shared effect setup, repeated to verify the parameter-specific table read. The resource remap path is listed in x3-shared-07fd20.",
+      "notes": {
+        "02F263": "Here D denotes the effect slot. The normal low-bank sweep reaches it through $00:DB1B and $00:F5FF.",
+        "02F265": "After the first dispatch, bypass all selection and jump to the action.",
+        "02F267": "The first dispatch sets +$01 to one.",
+        "02F26B": "Consume +$0B immediately. The two shifts make Y=$B0 for this request.",
+        "02F270": "With DBR=$06, $06:D98E selects index $8F. The resource and low attribute bits come from $7F:828F and $7F:838F.",
+        "02F275": "This row is not $FF. The emitted $30 also has bits 1..3 clear so both lookups run."
+      }
+    },
+    {
+      "at": "02F296",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Remaining descriptor fields. These are selectors, not recovered visual output.",
+      "notes": {
+        "02F296": "Priority zero.",
+        "02F29B": "Script group $82.",
+        "02F2A0": "Selector zero.",
+        "02F2A3": "Tail through $04:B967 to the sweep caller. The selection leaves +$14=$A11F, +$13=$FF and +$0F=$80. No submission here."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the active dispatch to bind the distinct action pointer.",
+      "notes": {
+        "02F2A7": "X receives byte offset $1A from the issuer. No second shift.",
+        "02F2A9": "PBR=$02 supplies the bank of the pointer and of its target."
+      }
+    },
+    {
+      "at": "02F3F6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Marker test after initialization.",
+      "notes": {
+        "02F3F6": "N follows bit 7 of +$0F. No wait for +$13 to expire.",
+        "02F3F8": "A nonnegative marker is required for either coordinate copy.",
+        "02F3FA": "The observed $80 goes here on the first active pass. Clear words at +$00,+$02,+$0E. Keep the untouched integer position and duration."
+      }
+    },
+    {
+      "at": "02F3FE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Artificial nonnegative marker. No occupancy, identity or visibility test on the fixed player record.",
+      "notes": {
+        "02F3FE": "Select 16-bit A only.",
+        "02F400": "Read integer X through the low WRAM mirror.",
+        "02F403": "Leave effect fraction +$04 unchanged.",
+        "02F405": "Read integer Y at the same fixed record.",
+        "02F408": "Leave +$07 unchanged.",
+        "02F40A": "Return to M8/X8.",
+        "02F40C": "Advance the effect script. No second marker test until the next dispatch.",
+        "02F410": "Try ordinary submission after advancing the script."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect D=$1818+$20*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation increments the low byte. The high byte gates descriptor consumption.",
+      "refs": [
+        "01ECD2",
+        "02F263",
+        "02F267"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+$20*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $1A persists through initialization.",
+      "refs": [
+        "01ECE1",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+$20*n",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10 and initial parameter $2C. Parameter cleared on first dispatch.",
+      "refs": [
+        "01ECD7",
+        "01ECDC",
+        "02F26B"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+$20*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative immediately after selecting group $82 and selector zero. Release takes precedence over copy and animation.",
+      "refs": [
+        "02F2A3",
+        "02F3F6"
+      ]
+    },
+    {
+      "base": "Small effect D=$1818+$20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial $30 allows the first descriptor lookup to merge attribute bits.",
+      "refs": [
+        "01ECE6"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X read only on the artificial nonterminal path.",
+      "refs": [
+        "02F400",
+        "02F403"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y read only on the artificial nonterminal path.",
+      "refs": [
+        "02F405",
+        "02F408"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01ECCD",
+      "width": 3,
+      "target": "02D859",
+      "use": "01ECCC",
+      "meaning": "First free small slot or Z clear. No child allocation inside the shared allocator."
+    },
+    {
+      "at": "02F2A4",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F2A3",
+      "meaning": "Initialize the script, preserving the caller widths and data bank."
+    },
+    {
+      "at": "02F2C6",
+      "width": 2,
+      "bank": "02",
+      "target": "02F3F6",
+      "use": "02F2A9",
+      "meaning": "Action $1A checks the marker before adopting the player position."
+    },
+    {
+      "at": "02F3FB",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F3FA",
+      "meaning": "Immediate release without a list request."
+    },
+    {
+      "at": "02F40D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F40C",
+      "meaning": "Script tick."
+    },
+    {
+      "at": "02F411",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F410",
+      "meaning": "Camera and queue checks."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_small_effect_steps.py reuses test_x3_gauntlet with contact and floor supplied. On all eight stage $0C placements, t26 from t0 initialization passes $01:EC82, $01:EC86, $01:EC89 and RTL $01:EC8C. The pad does not call $01:ECCC or $02:D859 before the reload request on t50. Consuming a player request separately can reach the material effect at $04:B295, ID $10 parameter $14. Do not count it as this overlay.",
+    "The word $ECCC does not occur literally in bank $01 of the selected X3 image. Relative and computed destinations remain open. The X2 stage 12 route in test_x2_late_effects has a JSR at $2A:F0AB. The last 28 bytes of the X2 issuer at $2A:F0E8 match X3 $01:ECD0, but the X2 overlay copies the player for 17 visits. The shared initialization parameters do not guarantee the same script or even a live caller.",
+    "Direct issuer controls cover free slots 0 and 39 and a pool full of nonzero phase bytes. With a free slot and the ordinary scan, +$10 is not a lifetime. The script duration $FF survives release. With $1F29 set for a pass the positive slot waits an extra scan before initialization. Forcing the marker to $00 or $7F after setup replaces only integer coordinates. Forcing $80 or $FF releases before either copy.",
+    "XSharp. VileTransporter switches from Oscillating to Hidden without requesting this actor. Its own route uses VileStageTransfer and stage 9. The absence of the X2 call in the X3 rematch pads gives no reason to transplant the X2 overlay into that managed controller. No managed rematch or video comparison is claimed."
+  ],
+  "dataReads": [
+    {
+      "at": "06D8DE",
+      "uses": [
+        "02F270",
+        "02F29B",
+        "02F2A0",
+        "02F296"
+      ],
+      "firstIndex": 176,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Effect $10 parameter $2C selects the four metadata fields at $06:D98E..D991."
+    }
+  ]
+}

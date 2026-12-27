@@ -2,7 +2,7 @@
   "id": "x2-actor-sole-solar",
   "game": "X2",
   "title": "Sole Solar rider motion, linked slots and attack phases",
-  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Enemy $1A uses two distinct small effect links and a separate eight-slot projectile pool. The lower seven contact bits determine whether tracking follows the player or oscillates with a rider. A contact correction precedes movement, then an integer position delta transfers to the player. Beam and seeker attacks latch light at opening but accumulate charge from the live index. The death path attempts five debris allocations and descends for 64 calls. The range exit bypasses this sequence. Parsing all 13 event streams at $29:D3D1 with the seven-byte type 3 layout located seven records, all in stage 2. Placement byte 2 selects seekers at $29:DB1C, $29:DD4D and $29:DD6C. Byte zero selects the beam at $29:DB24, $29:DB3A, $29:DB5F and $29:DD5C. These are placed records, not an execution trace. XSharp tests the nonzero variant with 1, which takes the same branch. The regular enemy scheduler forces M8/X8 at $00:D1C7. The local REP and SEP instructions select word arithmetic and slot pointers as required. Width-preserving helpers have one representative decode at joins. The 32 signed velocity pairs at $06:F224 match the quarter-wave reconstruction in SoleSolarSeeker.cs. The stage 02 switch test runs two of these records through $07:AE25 (file $03AE25) after a Crystal Hunter hit. The published light at $1F53 changes after the actor pass. A beam cancels while a seeker burst finishes at the slower rate.",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Enemy $1A uses two distinct small effect links and a separate eight-slot projectile pool. The lower seven contact bits determine whether tracking follows the player or oscillates with a rider. A contact correction precedes movement, then an integer position delta transfers to the player. Beam and seeker attacks latch light at opening but accumulate charge from the live index. The death path attempts five debris allocations and descends for 64 calls. The range exit bypasses this sequence. Parsing all 13 event streams at $29:D3D1 with the seven-byte type 3 layout located seven records, all in stage 2. Placement byte 2 selects seekers at $29:DB1C, $29:DD4D and $29:DD6C. Byte zero selects the beam at $29:DB24, $29:DB3A, $29:DB5F and $29:DD5C. Isolated one-pixel camera crossings admit all seven records from the stage directory. XSharp tests the nonzero variant with 1, which takes the same branch. The regular enemy scheduler forces M8/X8 at $00:D1C7. The local REP and SEP instructions select word arithmetic and slot pointers as required. Width-preserving helpers have one representative decode at joins. The 32 signed velocity pairs at $06:F224 match the quarter-wave reconstruction in SoleSolarSeeker.cs. The stage 02 switch test runs two of these records through $07:AE25 (file $03AE25) after a Crystal Hunter hit. The published light at $1F53 changes after the actor pass. A beam cancels while a seeker burst finishes at the slower rate. At the (1304,952) beam marker, $08:CC7F (file $044C7F) detects an upper rider before motion. $08:CD2E adds the integer displacement. In the bright trial, the first four beams share launch times with XSharp but all four Y origins differ. Two simultaneous plants share effect capacity. With three vacancies the first frees its charge slot at $07:B007 (file $03B007) on visit 185 and the second takes it on that pass. The second plant fires 43 visits later than in the unrestricted trial. Projectile ages below start at 1 for setup. $04:CE11 (file $024E11) continues the beam after a player hit. $02:D81B (file $01581B) retires the seeker and returns one owner credit on the next visit. During destruction at $07:B225 (file $03B225) the charge slot becomes the first fragment. The body still rewrites its integer center on 63 visits. Both range and damage paths call the same row-three drop service, with different placement outcomes. A charged Strike Chain can kill the seeker and still hit the plant on age 24. The last receiver sets the pending weapon response. Only one late debit follows.",
   "sources": [
     "docs/enemies/native/review/X2-SoleSolar.md",
     "docs/enemies/native/projectile-source.json",
@@ -20,7 +20,38 @@
     "XSharp.Gameplay.X2/WeatherSelectionController.cs",
     "XSharp.Gameplay.X2/X2WeatherSelection.cs",
     "XSharp.Enemies.Common/ContentEnemyRegistration.cs",
-    "XSharp.Tests/CommonEnemyIntegrationTests.cs"
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x2_solar_rider.py",
+    "tools/parity/native_solar_rider.py",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "tools/parity/test_x2_solar_slots.py",
+    "tools/parity/native_solar_slots.py",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharpShared/Engine/Parity/SnesObjectSlotPool.cs",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs",
+    "XSharp.Tests/X2CameraEnemyPoolTests.cs",
+    "tools/parity/test_x2_solar_flight.py",
+    "tools/parity/native_solar_flight.py",
+    "XSharp.Enemies.Common/EnemyDefinition.cs",
+    "XSharp.Enemies.X2/Assets/Enemies/SoleSolar.json",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "tools/parity/native_notes/x2-shared-01a874.json",
+    "tools/parity/native_notes/x2-boss-damage.json",
+    "tools/parity/test_x2_solar_descent.py",
+    "tools/parity/native_notes/x2-event-dispatch.json",
+    "tools/parity/native_notes/x2-service-08cc7f.json",
+    "tools/parity/native_notes/x2-actor-beetron.json",
+    "tools/parity/native_notes/x2-actor-slidame.json",
+    "tools/parity/test_x2_solar_chain.py",
+    "tools/parity/native_solar_chain.py",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs"
   ],
   "blocks": [
     {
@@ -44,6 +75,7 @@
         "00D1C7": "Force M8/X8 before checking occupancy.",
         "00D1CB": "Skip empty slots.",
         "00D1CD": "Dispatch the occupied slot through the snapshot path.",
+        "00D1D0": "$07:B246 returns M16/X16. This load then sees $1F28 as the high byte. With $1F27=0, $1F28=1 the second placed plant skips one initialization under the alternate check. The next slot sees byte reads again.",
         "00D1D3": "An external scheduler flag can switch the loop path.",
         "00D1D8": "Compute the next slot using a word.",
         "00D1DE": "The exclusive bound $10D8 yields 15 body slots."
@@ -60,7 +92,7 @@
         "00D1E9": "Set both widths to eight before inspecting the slot.",
         "00D1ED": "Skip empty slots.",
         "00D1EF": "A nonnegative slot byte takes the alternate handling path.",
-        "00D1F1": "Enter after the snapshot, retaining previous +$22 and +$24.",
+        "00D1F1": "Enter after the snapshot, retaining previous +$22 and +$24. Controlled $1F27=1 and active byte $81 pass through $00:D21B with a seeded snapshot X=123 unchanged and charge 0→6.",
         "00D1F4": "Advance through the shared scheduler check."
       },
       "count": 9
@@ -72,7 +104,7 @@
       "role": "Advance between the two body passes.",
       "notes": {
         "00D1F8": "A nonnegative +$0E skips the helper.",
-        "00D1FA": "Invoke the common helper.",
+        "00D1FA": "Invoke the common helper. A positive active header and +$0E=$81 reach $00:D834 only. With +$0E=1 even that call is skipped. Both hold the charge.",
         "00D201": "If $1F27 is clear, resume the ordinary loop.",
         "00D206": "Advance by one $40-byte body.",
         "00D20C": "Continue while the base is below $10D8.",
@@ -161,9 +193,9 @@
         "00DB4F": "Read the optional placement link.",
         "00DB51": "Skip the placement write on a null link.",
         "00DB57": "Use bank $7E for this one byte.",
-        "00DB58": "Clear the linked placement byte.",
+        "00DB58": "Clear the linked placement byte. For the first seeker record the owner is $0D18 and +$0C=$FA34 from $00:DD92. The next crossing reclaims it. An unlinked control leaves the occupancy byte unchanged.",
         "00DB5B": "Restore DBR.",
-        "00DB5C": "The destruction path joins directly here.",
+        "00DB5C": "The destruction path joins directly here. After lethal damage the row still holds 1. A repeated camera sweep skips allocation until the stage table rebuild at $00:DB8B.",
         "00DB5E": "Clear the active and lifecycle bytes.",
         "00DB60": "Clear both nested state bytes.",
         "00DB62": "Clear the status and marker pair."
@@ -220,7 +252,7 @@
       "role": "Choose the initial heading from the spawn subtype.",
       "notes": {
         "02D82D": "Set collision offset $DEAC.",
-        "02D833": "Nonnegative subtype selects heading 24.",
+        "02D833": "Nonnegative subtype selects heading 24. Left launch +$0B=8 reaches $02:D839 and starts at angle $1800. Right launch +$0B=$FF gives $0800. D=$1318, DBR=$06, M8/X8.",
         "02D837": "The rightward negative subtype uses heading 8."
       },
       "count": 9
@@ -245,7 +277,7 @@
         "02D861": "Clear the lower scratch byte.",
         "02D865": "Select assembly $15.",
         "02D86F": "Choose a direction selector from $0B through $1A.",
-        "02D875": "Set lifetime 200.",
+        "02D875": "Set lifetime 200. Age 1 initializes 200, with launch velocity still ±$0400. Age 2 selects the first flight velocity. A straight step has magnitude $0180.",
         "02D879": "Choose update phase.",
         "02D87B": "Clear the nested phase."
       },
@@ -258,7 +290,7 @@
       "role": "Steer on every fourth global update.",
       "notes": {
         "02D880": "Merge saved flags.",
-        "02D887": "If either low tick bit is set, reuse the current direction.",
+        "02D887": "If either low tick bit is set, reuse the current direction. The low tick byte is the reservation tick plus age. Bright, partial and dim seeker reservations on ticks 212, 255 and 425 give the first steering samples on ages 4, 5 and 3 respectively.",
         "02D88B": "Save the old integer heading.",
         "02D88D": "Quantize the player direction.",
         "02D894": "Difference bit 4 sets the turn direction.",
@@ -275,30 +307,30 @@
       "role": "Update the vector before terrain, movement and life checks.",
       "notes": {
         "02D8A5": "Subtract three quarters of one heading.",
-        "02D8A8": "Store the full word without wrapping here.",
+        "02D8A8": "Store the full word without wrapping here. Without player contact, the right bright launch reaches raw $FFC0 on age 76. The host stores $1FC0. The two have the same table and frame indices.",
         "02D8B0": "Only an integer heading change reloads the selector.",
         "02D8B8": "Use the new selector.",
         "02D8C0": "Mask the high byte to 32 possible headings before scaling by four.",
-        "02D8C7": "Read a signed component from the explicit bank $06 pair table.",
+        "02D8C7": "Read a signed component from the explicit bank $06 pair table. M16/X8. The age 2 through 201 path visits all 32 offsets 0, 4, …, 124. $00:D9AF adds X and subtracts the Y word.",
         "02D8CB": "Store horizontal speed.",
         "02D8D1": "Store vertical speed.",
         "02D8D5": "Clear the horizontal query offset.",
         "02D8D7": "Clear the vertical query offset.",
         "02D8D9": "Query terrain before movement.",
-        "02D8DF": "Unsigned code $33 or above ends flight.",
+        "02D8DF": "Unsigned code $33 or above ends flight. The left bright path with $1F1D=1 reads $3B at (799,897) on age 72. Motion and decrement are skipped with timer 130.",
         "02D8E1": "Move on the selected vector.",
         "02D8E7": "Set receiver byte 3.",
         "02D8E9": "Check damage.",
         "02D8ED": "Zero continues.",
-        "02D8EF": "A negative result ends flight.",
+        "02D8EF": "A negative result ends flight. A charged Strike Chain can deal one point to a two-HP seeker. A=1 clears the flag bits and continues. A=$FF on the next visit skips the player probe. The second seeker at (921 + 20/256,882 + 187/256) takes its last point from a tip at (914,878). With $08:DB31 selecting 6, +$30 of the weapon is still zero.",
         "02D8F3": "Otherwise clear bits 1 through 3.",
         "02D8F5": "Run the second contact service.",
-        "02D8F9": "Any nonzero result ends flight.",
+        "02D8F9": "Any nonzero result ends flight. Player (968,872) or (840,872) takes two points on age 29. The seeker enters retirement immediately with 173 on its timer.",
         "02D8FB": "Check camera range after movement.",
-        "02D8FF": "Range failure skips the retirement effect.",
+        "02D8FF": "Range failure skips the retirement effect. Post-move camera offsets −64..319 and −64..287 pass, inclusive. Outside the padded bounds, branch to $02:D910 directly without calling $08:E0F0.",
         "02D901": "Run the common finish.",
         "02D905": "Spend a lifetime call.",
-        "02D907": "Zero ends flight.",
+        "02D907": "Zero ends flight. With the right launch and player contact blocked, the last submission precedes expiry on age 201.",
         "02D909": "Clear the temporary receiver byte on normal return."
       },
       "count": 47
@@ -321,7 +353,7 @@
       "role": "Release the owner count in a separate lifecycle call.",
       "notes": {
         "02D919": "Read the untagged 16-bit owner pointer.",
-        "02D91B": "Decrement owner +$3E without checking owner type or identity.",
+        "02D91B": "Decrement owner +$3E without checking owner type or identity. The ordinary age 30 release reduces one to zero. Replacing the owner ID and zeroing its count in a separate control produces $FF. Natural reuse of the owner address remains open.",
         "02D91E": "Release the projectile slot."
       },
       "count": 5
@@ -345,10 +377,10 @@
         "04CE1A": "Force byte widths.",
         "04CE1E": "Store mode 6.",
         "04CE22": "Choose assembly $15.",
-        "04CE26": "Read damage from DB:$DE82 + twice the sampled light.",
+        "04CE26": "Read damage from DB:$DE82 + twice the sampled light. X8 is 0 or 2 on both tested facings. Only light 0 and 1 pass the ordinary beam gate. No reachability claim for the third record.",
         "04CE29": "Store damage. For the legal beam light levels this is 5 or 3.",
         "04CE2D": "Store $FF in the health field.",
-        "04CE32": "Use the adjacent selector, 9 or 8.",
+        "04CE32": "Use the adjacent selector, 9 or 8. Selector 9 cycles through frames 19..22 and selector 8 holds frame 18. The respective descriptors are $DEA2 and $DE98.",
         "04CE3D": "Store the corresponding collision offset from DB:$DE88.",
         "04CE41": "Clear the receiver byte.",
         "04CE45": "Set lifetime to 96.",
@@ -362,16 +394,16 @@
       "x": 8,
       "role": "Move, decrement and conditionally skip the finish call.",
       "notes": {
-        "04CE50": "Out-of-range beams retire before movement.",
+        "04CE4C": "Run the padded camera test before horizontal movement.",
+        "04CE50": "Out-of-range beams retire before movement. Fixed camera centered on (1032,904). Rightward X=1224 fails on age 48, leftward X=840 still passes before moving to 836, which fails on 49.",
         "04CE52": "Update horizontal position.",
-        "04CE56": "Call the shared interaction service.",
+        "04CE56": "Call the shared interaction service. The service returns 1 on a successful hit but the beam continues to the animation and lifetime update. The bright and partial shots hit on ages 9 and 11.",
         "04CE5A": "Advance the current sequence.",
         "04CE61": "Store the remaining lifetime.",
-        "04CE63": "Zero retires immediately.",
+        "04CE63": "Zero retires immediately. Under a camera following horizontal movement, the final four-pixel step precedes cleanup on age 97.",
         "04CE67": "At least 16 calls remaining uses the normal finish.",
-        "04CE6E": "For remaining counts 1 through 15, odd global ticks skip the finish call.",
-        "04CE70": "Enter the common finish routine.",
-        "04CE4C": "Run the padded camera test before horizontal movement."
+        "04CE6E": "For remaining counts 1 through 15, odd global ticks skip the finish call. Early and even late submissions increment $EC and set +$0E=$81. The skipped ages leave $EC=0 and +$0E=1 in the isolated projectile scan.",
+        "04CE70": "Enter the common finish routine."
       },
       "count": 15
     },
@@ -438,7 +470,7 @@
         "07AE68": "The bounds helper tests X relative to camera plus 64 against 384, then Y plus 64 against 352.",
         "07AE6C": "Carry clear permits the active update.",
         "07AE70": "Select lifecycle 4.",
-        "07AE74": "Select immediate cleanup offset 8, bypassing the debris and descent states."
+        "07AE74": "Select immediate cleanup offset 8, bypassing the debris and descent states. The live charge keeps eight HP on rejection. The next visit still submits the row-three request."
       },
       "count": 8
     },
@@ -450,7 +482,7 @@
       "notes": {
         "07AE79": "Merge the saved bits into the body flags.",
         "07AE7D": "Use the current even offset into six live states.",
-        "07AE80": "Read the shared result. The stem and charge paths can return with X16. The service forces X16 at $08:D79A and returns byte indexes on its zero-result path.",
+        "07AE80": "Read the shared result. The stem and charge paths can return with X16. The service forces X16 at $08:D79A and returns byte indexes on its zero-result path. Later on that same visit the body at (904,888) reaches $08:DAD4 with the same weapon, X=$10D8 and Y=$0139. The row-three byte $06:F4DD again yields 1. The surviving body replaces selector 6 with 8 and closes the gate at +$30.",
         "07AE84": "Zero preserves the flags.",
         "07AE86": "A negative result selects the destruction path.",
         "07AE8A": "Otherwise clear bits 1 through 3.",
@@ -465,10 +497,10 @@
       "x": 8,
       "role": "Start destruction after the negative result.",
       "notes": {
-        "07AE96": "Select lifecycle 4.",
+        "07AE96": "Select lifecycle 4. The same attack's return deals the last point at age 37. The tip is at X=890 during the read, then the row-seven request precedes payment and movement to 896.",
         "07AE9A": "Placement zero keeps the original subtype base.",
         "07AE9E": "Other placements use $AF.",
-        "07AEA0": "Start at retirement state zero."
+        "07AEA0": "Start at retirement state zero. Byte store. A fatal charged buster at visit 154 leaves +$02/03=$0200 for one visit and +$27=$80. The next retirement selector reads only the low byte."
       },
       "count": 8
     },
@@ -480,7 +512,7 @@
       "notes": {
         "07AEB1": "Use a word slot index.",
         "07AEB3": "Search the 40-slot effect pool.",
-        "07AEB7": "Z set gives the free slot in X. On failure return without advancing the state. Weather occupies $1818. The first successful request receives $1838 and later the charge uses $1858. The small-object pass consumes subtypes $09 and $0A at $03:EACB, clearing +$0B in each record.",
+        "07AEB7": "Z set gives the free slot in X. On failure return without advancing the state. Weather occupies $1818. The first successful request receives $1838 and later the charge uses $1858. The small-object pass consumes subtypes $09 and $0A at $03:EACB, clearing +$0B in each record. $00:DA97 tests 40 words at $1818 + 32n. Failure returns X=$1D18, A.low=1, Z=0 with M8/X16. Each body without a stem retries from the start on the next visit.",
         "07AEB9": "Narrow the index on failure."
       },
       "count": 6
@@ -581,7 +613,7 @@
       "x": 8,
       "role": "Process contact, rise, synchronize links and carry the rider.",
       "notes": {
-        "07AF44": "Probe contact before moving.",
+        "07AF44": "Probe contact before moving. With X at (1312,888 + 33/256), contact first succeeds on visit 53. The pre-move body Y is 917. This step carries X upward once, reaching 887 + 33/256.",
         "07AF47": "Subtract signed velocity from Y.",
         "07AF4B": "Update linked positions.",
         "07AF4E": "Count this step.",
@@ -644,10 +676,10 @@
       "x": 8,
       "role": "Latch light and facing before requesting the charge effect.",
       "notes": {
-        "07AF89": "Remember the current light as attack strength. On visit 142 the scene already holds 1. D=$0D18 saves that strength for both placements, independent of the later write of 2.",
+        "07AF89": "Remember the current light as attack strength. On visit 142 the scene already holds 1. D=$0D18 saves that strength for both placements, independent of the later write of 2. Every retry samples strength and then facing. In the delayed control the second actor changes +$1F from 0 to 1 and sets +$11 bit 6 on 185 while allocation still fails.",
         "07AF8B": "Sample facing again.",
         "07AF90": "Request a second small slot.",
-        "07AF94": "Failure leaves this phase unchanged, allowing resampling on a later eligible call."
+        "07AF94": "Failure leaves this phase unchanged, allowing resampling on a later eligible call. After placing stems at $1CB8 and $1CD8, $0D18 takes $1CF8 on 142 with Z=1. $0D58 sees Z=0 for 43 consecutive visits."
       },
       "count": 8
     },
@@ -712,7 +744,7 @@
       "role": "Release the charge slot before choosing a weapon.",
       "notes": {
         "07B005": "Read the retained charge slot pointer.",
-        "07B007": "Clear active and lifecycle bytes.",
+        "07B007": "Clear active and lifecycle bytes. On visit 185 charge wraps from 252 to 2. The two zeroed words and cleared +$35 make the same effect slot available to the second actor before the small-object pass.",
         "07B00A": "Clear the two nested bytes.",
         "07B00D": "Drop the pointer. On visit 278 +$35 and the header at $1858 become zero, while the stem remains active. No tracking on this visit.",
         "07B013": "Nonzero placement branches to the seeker group.",
@@ -752,7 +784,7 @@
       "notes": {
         "07B039": "Compute base Y minus 16.",
         "07B040": "Body Y at or above this height permits firing.",
-        "07B042": "Otherwise continue tracking."
+        "07B042": "Otherwise continue tracking. A lower target delays the second beam. Tracking runs on 285..308. It first reaches integer base−16 on 308 and accepts the height on 309."
       },
       "count": 8
     },
@@ -785,7 +817,7 @@
       "role": "Reserve a projectile and prepare the left beam.",
       "notes": {
         "07B059": "Search the eight-slot projectile pool.",
-        "07B05D": "Exhaustion still consumes the marker.",
+        "07B05D": "Exhaustion still consumes the marker. $00:DB1C searches eight words at $1318 + 64n. With zero vacancies X=$1518, A.low=1, Z=0 and M8/X16. The recovery phase still starts on 206.",
         "07B061": "Activate the allocated slot.",
         "07B066": "Projectile ID $07.",
         "07B06C": "Twice the saved strength indexes the beam records.",
@@ -810,7 +842,7 @@
         "07B0A2": "Default to -4 pixels per call.",
         "07B0AA": "Keep the negative velocity when facing left.",
         "07B0AF": "Otherwise write +4.",
-        "07B0B2": "Restore byte widths.",
+        "07B0B2": "Restore byte widths. The beam at marker $29:DB24 takes $1358 at (1024,835), velocity ($FC00,0), under unrestricted occupancy.",
         "07B0B6": "Only a successful launch submits the command."
       },
       "count": 19
@@ -821,7 +853,7 @@
       "x": 16,
       "role": "Consume the beam attempt on success or failure.",
       "notes": {
-        "07B0BA": "Failure arrives with X16, success with X8. SEP normalizes both.",
+        "07B0BA": "Failure arrives with X16, success with X8. SEP normalizes both. The normal launch comes here with X8. Reservation failure comes with X16 and skips the command.",
         "07B0BE": "Select recovery."
       },
       "count": 4
@@ -868,7 +900,7 @@
       "notes": {
         "07B0E9": "Use the same base minus 16 as the beam.",
         "07B0F0": "Pass at equality.",
-        "07B0F2": "Continue tracking below that height."
+        "07B0F2": "Continue tracking below that height. With latched strength 0 and live light 2, this branch runs on 399..432. The gate accepts base−16 plus 128/256 on 433."
       },
       "count": 8
     },
@@ -914,7 +946,7 @@
       "role": "Check the seeker cap before the launch flag.",
       "notes": {
         "07B117": "The switched route reaches frame 16 with a launch marker on 304 and 324. It requests command $13 on 305 and 325 after successful reservations.",
-        "07B11B": "At least five outstanding seekers ends the burst even without a marker.",
+        "07B11B": "At least five outstanding seekers ends the burst even without a marker. The held-flight control reaches +$3E=5 by visit 376. Even after retiring the first beam explicitly, this gate bypasses the free slot on visit 378.",
         "07B121": "Otherwise require nonzero low marker bits."
       },
       "count": 7
@@ -926,14 +958,14 @@
       "role": "Launch a seeker and install the body back-reference.",
       "notes": {
         "07B126": "Request the same projectile pool as the beam.",
-        "07B12A": "Failure takes the short-burst path.",
+        "07B12A": "Failure takes the short-burst path. Zero or one free projectile slot fails the first seeker request on 212. Two slots fail on 232, three on 252 and four fit the entire volley and the earlier beam.",
         "07B12E": "Activate the slot.",
         "07B133": "Projectile ID $08.",
         "07B136": "Default subtype $08 selects left.",
         "07B13D": "Keep this subtype when facing left.",
         "07B141": "Negative subtype $FF selects right.",
         "07B146": "Read the current direct page as a word.",
-        "07B147": "Store the body slot base at seeker +$37.",
+        "07B147": "Store the body slot base at seeker +$37. The three unrestricted shots store $0D18 in $1398+$37, $13D8+$37 and $1418+$37. All three start at (916,883), +$0A..0B=$FF08 and +$1A=$0400.",
         "07B14A": "Clear vertical motion.",
         "07B150": "Default to -4 pixels per call.",
         "07B159": "Default X is body X minus 12.",
@@ -953,7 +985,7 @@
       "x": 8,
       "role": "Consume the burst after a rejected attempt.",
       "notes": {
-        "07B18A": "Normalize both widths for cap or allocator failure.",
+        "07B18A": "Normalize both widths for cap or allocator failure. The actor cap comes here with X8, allocation failure with X16. Neither path issues the seeker command or increments +$3E.",
         "07B18E": "Force one remaining attempt.",
         "07B192": "The next interval marker will therefore close the burst."
       },
@@ -965,7 +997,8 @@
       "x": 8,
       "role": "Wait for the interval marker.",
       "notes": {
-        "07B197": "Bit 7 permits decrementing the burst budget."
+        "07B197": "Bit 7 permits decrementing the burst budget.",
+        "07B199": "With shots held, the next capped cycle waits on visits 474..482 before the negative marker. The previous failure at a launch marker closed on the next visit."
       },
       "count": 3
     },
@@ -1103,11 +1136,11 @@
       "x": 8,
       "role": "Convert the stem and invalidate the charging slot on death.",
       "notes": {
-        "07B229": "Load the saved stem slot without testing for zero.",
-        "07B22D": "Change its subtype from $09 to $1D.",
+        "07B229": "Load the saved stem slot without testing for zero. With all 40 slots reserved before admission the stem remains zero. The fatal buster control writes $1D to $06:000B.",
+        "07B22D": "Write $1D to the stem's +$0B command byte. The initial $09 set at $07:AEDA was consumed during setup. The late action $0C reads $1D at $03:EB98, selects the sequence and clears the byte at $03:EBA2.",
         "07B234": "Skip charge invalidation if no link exists.",
         "07B236": "Clear the first word of the charge slot.",
-        "07B239": "Clear the second word, leaving the parent link intact.",
+        "07B239": "Clear the second word, leaving the parent link intact. Visit 155 clears $1838..183B. Parent +$35 still reads $1838.",
         "07B23F": "Store 4 across +$3B and +$3C.",
         "07B244": "Select retirement offset 2 and clear the nested byte in one word store."
       },
@@ -1119,7 +1152,7 @@
       "x": 8,
       "role": "Attempt five debris slots on one retirement call.",
       "notes": {
-        "07B24B": "Search the small pool anew. A just-freed charge slot is a candidate even though +$35 still references it.",
+        "07B24B": "Search the small pool anew. A just-freed charge slot is a candidate even though +$35 still references it. On 156 the first success claims $1838, which carries ID $2B in the subsequent small-object pass.",
         "07B24F": "Failure skips initialization but still spends this attempt.",
         "07B251": "Activate the allocated slot.",
         "07B256": "Effect type $2B.",
@@ -1135,7 +1168,7 @@
         "07B284": "Repeat after each nonnegative result, with X16 and M8. The fifth decrement produces $FF and ends the loop.",
         "07B28B": "Set downward speed one.",
         "07B291": "Initialize 64 movement calls.",
-        "07B293": "Invoke the common retirement service.",
+        "07B293": "Invoke the common retirement service. Command $23 precedes a sixth search for ID $02 parameter 5. It needs a sixth vacancy. The $2B initializers then use two velocity draws each, leaving seed $FD9B after five fragments from $0D37.",
         "07B299": "Move to retirement offset 4."
       },
       "count": 38
@@ -1149,7 +1182,7 @@
         "07B29C": "Advance downward without a base-height test.",
         "07B2A0": "Spend one of 64 updates.",
         "07B2A2": "The last call falls into cleanup without synchronizing children.",
-        "07B2A4": "Earlier updates still use both saved links."
+        "07B2A4": "Earlier updates still use both saved links. Visits 157..219 overwrite the first fragment's center before its own update. Fractions and velocity remain live."
       },
       "count": 5
     },
@@ -1159,13 +1192,13 @@
       "x": 8,
       "role": "Clear the linked records before selecting the retirement service.",
       "notes": {
-        "07B2AA": "Read the stem slot unconditionally.",
+        "07B2AA": "Read the stem slot unconditionally. The range control with a missing stem writes zero to $06:0000..0003.",
         "07B2AC": "Clear its active word.",
         "07B2AF": "Clear the nested state word.",
         "07B2B4": "Only a nonzero charge pointer is followed.",
-        "07B2B6": "Clear the first linked word again, without verifying slot identity or ownership.",
+        "07B2B6": "Clear the first linked word again, without verifying slot identity or ownership. On 220 destruction clears the first fragment before its next update. The four other fragments still have header word $0101.",
         "07B2B9": "Clear its nested state word.",
-        "07B2C0": "Submit the common cleanup request with A = 3.",
+        "07B2C0": "Submit the common cleanup request with A = 3. One draw at $08:DFF5 selects row $06:B0AE. Range controls at rolls 219,220,243,244,255 give no item, ID 1 parameter 1 twice and ID 1 parameter 0 twice. Successful requests copy the body center to $1518 before placement release.",
         "07B2C8": "Only offset 8 takes the linked placement reset.",
         "07B2CA": "If body +$0C is nonzero, $00:DB4B also clears the byte at $7E:[+$0C]."
       },
@@ -1220,7 +1253,7 @@
       "x": 16,
       "role": "A riding player changes tracking into vertical oscillation.",
       "notes": {
-        "07B313": "Read the low byte of the horizontal word as a direction latch.",
+        "07B313": "Read the low byte of the horizontal word as a direction latch. Under bright light this latch is still clear on visit 264. It becomes 1 on 265 at Y=953 and returns to 0 on 445 at Y=888.",
         "07B319": "A nonzero latch selects the ascending branch.",
         "07B31F": "Reverse only if the body is strictly below the base in integer coordinates.",
         "07B328": "At equality still request descent.",
@@ -1234,7 +1267,7 @@
       "x": 16,
       "role": "Turn upward without moving.",
       "notes": {
-        "07B330": "Latch the ascending direction. +$1C remains zero for this call.",
+        "07B330": "Latch the ascending direction. +$1C remains zero for this call. The lower turn is stationary with +$1C=$0000. Upward motion resumes on visit 266.",
         "07B332": "Continue through the zero-speed step."
       },
       "count": 4
@@ -1258,7 +1291,7 @@
       "x": 16,
       "role": "Turn downward without moving.",
       "notes": {
-        "07B349": "Clear the direction latch at the upper endpoint."
+        "07B349": "Clear the direction latch at the upper endpoint. The upper turn is also stationary. The first downward step after it is on visit 446."
       },
       "count": 2
     },
@@ -1269,7 +1302,7 @@
       "role": "Clamp before moving, then update linked positions.",
       "notes": {
         "07B34B": "Use the current integer Y to suppress motion beyond the allowed endpoints. M8 also reaches this join on a turn.",
-        "07B34E": "Subtract signed 8.8 velocity from the 16.8 position.",
+        "07B34E": "Subtract signed 8.8 velocity from the 16.8 position. With a rider and light 1 the 8.8 velocity is $FF80. Visits changing only the fraction move neither the player nor the linked integer coordinates.",
         "07B352": "Only integer coordinates are copied into the effects.",
         "07B355": "Restore original status before returning to the contact wrapper."
       },
@@ -1298,7 +1331,7 @@
         "07B366": "Copy body X.",
         "07B36B": "Skip the second pair only for a zero charge link.",
         "07B36F": "Copy X into the charge slot.",
-        "07B374": "Copy body Y unchanged.",
+        "07B374": "Copy body Y unchanged. At X=904 the displaced fragment ends visits 157 and 158 at (906,883 + 176/256) and (906,885 + 144/256). The prior integer step is lost at each synchronization.",
         "07B377": "Restore the incoming status."
       },
       "count": 15
@@ -1321,7 +1354,7 @@
       "notes": {
         "07B37E": "The vertical sign is bit 15. Nonnegative velocity goes to the upper bound.",
         "07B384": "Keep a downward step when base Y is at least current Y, including equality.",
-        "07B386": "Cancel descent if already below the base.",
+        "07B386": "Cancel descent if already below the base. With the player below and clear of the body, integer Y reaches base+1. The first cancelled step is 265 for the bright beam and 273 for the half-speed seeker.",
         "07B388": "Restore the saved flags."
       },
       "count": 9
@@ -1379,7 +1412,7 @@
       "role": "Carry the rider after the state action.",
       "notes": {
         "07B3BB": "Ignore the initial high bit. A zero low mask skips carry.",
-        "07B3BD": "Add the integer position delta to the player. The slot reads here are byte A, with either X8 or X16 depending on the caller."
+        "07B3BD": "Add the integer position delta to the player. The slot reads here are byte A, with either X8 or X16 depending on the caller. D=$0D18, DBR=$06. The upper rider keeps the original Y fraction $21. For X=1312 his integer Y remains body Y minus 29 from visit 53 through 505."
       },
       "count": 5
     },
@@ -1415,7 +1448,7 @@
         "08CC7F": "Save both incoming widths.",
         "08CC87": "Bit 6 at $0CD8 inhibits contact.",
         "08CC8C": "A nonzero $0A3C also bypasses the test.",
-        "08CC93": "Require nonzero player health in the low seven bits.",
+        "08CC93": "Require nonzero player health in the low seven bits. $00 and $80 both bypass. $81 passes when $0CD8 bit 6 and $0A3C are clear. Player descriptor $A153 faces right in the geometry sweeps.",
         "08CC95": "Player slot base $09D8.",
         "08CC98": "Test the body and player collision records.",
         "08CC9C": "Only carry set reaches the correction logic.",
@@ -1445,7 +1478,7 @@
         "08CCBD": "Otherwise use the horizontal measure if under eight.",
         "08CCBF": "Larger side overlaps substitute seven before decrementing.",
         "08CCC6": "The signed horizontal result selects the direction.",
-        "08CCD3": "Correct player X in integer pixels.",
+        "08CCD3": "Correct player X in integer pixels. At equal origin Y, right-facing Sole Solar accepts player X deltas −18..16 and left-facing −16..18. Side displacement magnitude is min(6,17−distance from the shifted center). The tie goes left and both edges set a mask even at zero correction.",
         "08CCD7": "Merge side bit 1 or 2 into player contact.",
         "08CCDA": "Side contact alone does not set the body rider bit."
       },
@@ -1459,7 +1492,7 @@
       "notes": {
         "08CCDF": "Read the signed vertical overlap from $08:D956. For a player above the body the center difference is nonnegative and the overlap is negated.",
         "08CCE2": "Nonnegative selects the underside branch.",
-        "08CCE7": "Set bit zero in the body contact word. With the $80 seed this yields $81 in the low byte.",
+        "08CCE7": "Set bit zero in the body contact word. With the $80 seed this yields $81 in the low byte. For equal origin X on the right-facing body, relative Y −29..−23 sets bit 0. −22..18 gives side correction and 19..25 the underside. These ranges include their endpoints.",
         "08CCE9": "Prepare player contact mask 4.",
         "08CCF2": "A measure of four or greater is reduced to three.",
         "08CCF7": "Subtract one before negating the top correction.",
@@ -1476,7 +1509,7 @@
         "08CD02": "The initial high bit set by Sole Solar skips this alternate response.",
         "08CD09": "The shared path also checks the player flag.",
         "08CD0D": "Write the alternative response value only on that path.",
-        "08CD10": "Invoke its secondary service.",
+        "08CD10": "Invoke its secondary service. The direct helper control clears body +$2C and sets player +$2B bit 2. At Y=body+19 this produces requested damage $7F and leaves HP byte $80. The normal $07:B3AE wrapper preserves 16 HP and applies the same three-pixel correction.",
         "08CD14": "Resume 16-bit A for the unsigned correction.",
         "08CD1C": "Use the smaller vertical measure when below four.",
         "08CD25": "Write corrected integer player Y.",
@@ -1505,7 +1538,7 @@
         "08CD34": "Subtract the body X snapshot from current X.",
         "08CD3A": "Add this difference to the corrected player X.",
         "08CD3F": "Compute the integer Y displacement.",
-        "08CD46": "Add it to player Y without copying subpixel bytes.",
+        "08CD46": "Add it to player Y without copying subpixel bytes. On visit 53 the resolver leaves integer player Y at 888. This STA publishes 887. No independent movement of the player is modeled.",
         "08CD4B": "Restore the incoming widths."
       },
       "count": 16
@@ -2347,13 +2380,26 @@
   ],
   "gaps": [
     "test_x2_solar_light.py admits weather and the stage 02 switch at count 0. A Crystal Hunter request at (695,854) on count 2 queues the transition. At count 20 each fork admits a plant and centers the camera, with a stationary target at body+(48,−64). This is visit 0. From this point the test runs the weapons, projectiles and actors before the small-object pass. The approach and normal camera admission are still open.",
-    "SoleSolar.Track uses relative player height even while contact would select the native oscillator. During continued contact at base Y, a clear +$1A permits one more downward step. With bright light and zero fraction the body reaches base + 1, then changes direction on a stationary call. The upper turn at base - 64 is stationary as well. These are static boundary cases.",
-    "The C# HasSpace predicate uses a global count. The ROM searches separate 40-slot and eight-slot pools. The host does not maintain both linked effects or transfer the rider displacement through this controller. The seeker host counts matching live references. Native retirement defers the decrement to a later call through the stored slot base.",
-    "Destruction clears the linked charge slot but retains +$35. If the freed slot is reused, synchronization can still write to it during the first 63 descent steps, and final cleanup can clear it again. The stem is also dereferenced without a null check. Neither reuse nor an absent stem on these retirement paths was observed in play.",
+    "test_x2_solar_rider.py admits the stage 02 weather controller and the (1304,952) plant at visit 0. The player uses (1312,888 + 33/256), a stationary normal descriptor and 16 HP. Light 0 reaches the body on 22. After the rise the first charge moves down on 143..184 to Y=930. The second reaches base+1 on 264. The lower and upper turns on 265 and 445 are motionless. At X=1313 the late weather pass publishes light 3 on 106, cancelling before charge. The body lowers through 242 and the player reaches 923 + 33/256.",
+    "native_solar_slots.py exercises real XSharp body controllers with UseOriginalObjectSlots and matching reserved headers. The 62966228 and 3f93d11e runs both leave the two host pools unchanged. HasSpace tests the global count. Unrestricted phases, frames and commands agree. With two free effects the CPU remains Open on 142 while both host plants reach Charging. With zero projectile vacancies only the host emits the four commands.",
+    "test_x2_solar_descent.py builds the stage 02 table with $00:DB74 and $00:DB8B. The camera enters each target column separately from the left. Six plants take $0D18. At X=4744 another type 3 claims it first and the plant takes $0D58. Independent tests of the first two columns then center the camera and hold the player at marker+(64,−64) with applied light zero and seed $0D37. Visit 0 initializes the plant. A left-facing charged buster request at $08:B711 on 143 admits ID 3. Its hit at (marker X+24, marker Y−58) on 154 selects $06:F4CB and deals eight. Normal projectile, weapon, actor and small-object scans run through the descent. Player motion and the approach to each column are outside the trial.",
     "The staged visits measure the weather queue and the two actor paths. $1F54 remains zero throughout these samples. The synthetic high-byte control reaches $07:AFF9 with X=$0101 and stops before reading outside the verified three rates. The runs do not establish a global invariant, complete video output or continuous gameplay.",
     "The physical event table has 13 reviewed stage streams. Stage 2 spans $29:DACD through $29:DE04 inclusive. The four beam records are at pixel positions (1032,904), (1224,952), (1304,952), (4744,432). The three seeker records are at (904,952), (4608,424), (4912,392). Reaching those records in play was not tested.",
     "WeatherSelectionController returns candidate 2 in region 6 throughout the two runs. The CPU reads applied light 1 on visit 1, 0 on 2..118, 1 on 119..202 and 2 on 203..340. With the previous publication supplied before each body update, native_solar_light.py finds all 11 fields equal for both 340-visit sequences, including frame, launch marker, charge byte, phase and command. The fixture advances the body and weather selector, without integrating host projectiles.",
-    "In the 62966228 control with no external light writes, SoleSolar keeps the default Bright. The opening latch first differs on visit 142, charge on 143 and phase on 185. The host fires seekers on 212, 232 and 252 and beams on 206 and 305. The CPU requests only the two seekers. Supplying each end-of-visit light too early changes the final +3 to +1 for the seeker and delays its launch to 307, while the beam aborts on 202."
+    "In the 62966228 control with no external light writes, SoleSolar keeps the default Bright. The opening latch first differs on visit 142, charge on 143 and phase on 185. The host fires seekers on 212, 232 and 252 and beams on 206 and 305. The CPU requests only the two seekers. Supplying each end-of-visit light too early changes the final +3 to +1 for the seeker and delays its launch to 307, while the beam aborts on 202.",
+    "native_solar_rider.py exercises StepSoleSolar with the X2 player profile, an active contact receiver and the measured light. The 62966228 and 3f93d11e runs both begin touching on 48. Enemy.OnTouching requests two damage on 49. The receiver records and rejects the request. No host HP loss is inferred. The CPU keeps 16 HP and carries the player from 53. Neither side runs a free player physics trajectory.",
+    "Even supplying the managed rider with the 29 rising steps on 53..81 leaves body Y at 888 on 143 while the ROM moves to 889. Track uses relative player height. The CPU uses the direction latch under contact. Bright beam times agree at 206, 305, 404 and 503, with CPU Y origins 925, 930, 888 and 919 versus 883 each time. Blocking both contacts reproduces the first launch at Y=883. No comparison of subsequent host beam travel is implied.",
+    "test_x2_solar_slots.py admits both plants at $29:DB1C and $29:DB24 simultaneously with the weather owner and its companion. The player stays at (968,824). The unrestricted and three-effect marker-order trials run weapon, projectile, actor and small-object passes. Other admission trials isolate the actor pass under the measured light 1 through visit 21 and 0 from 22. Extra high-byte-only busy headers and the reversed order are controlled inputs.",
+    "The beam moves from 206 to 249 with three effect slots. Reversing the order keeps the beam on 206 and moves the first seeker from 212 to 255. Holding launched shots after 252 isolates the five-child guard. These controls leave natural room pressure, continuous player travel and ordinary five-seeker coexistence open. The host fixture does not advance projectiles.",
+    "test_x2_solar_flight.py reserves the first shot from the real body at (904,952) or (1032,904), then advances its projectile pool. A stationary unarmored 16 HP target is 64 pixels to either side and respectively 80 or 64 above the marker. The stage map remains intact. Contact controls use $1F1D and the timer control follows the beam with the camera.",
+    "native_solar_flight.py compares 18 scenarios. The 62966228 and 3f93d11e runs agree. In all four seeker controls without player contact, 11 fields agree with the CPU including masked heading and frame. With contact the host touches on 30, deals two on 31 and keeps flying. The CPU ends flight on 29. The host supplies only the sampled wall cell, an X2 receiver accepting the first hit and no free player updates.",
+    "The managed EnemyShot touches on 12 and deals five or three on 13, then stops. The native beam hits earlier and continues. Both blocked fixed-camera sides agree on range retirement. With a following camera both expire on 97. The host ends one four-pixel step short. Its shot sequence has source frame 18 for both strengths. This comparison excludes rendering.",
+    "In the additional X2 weapon trial, age is relative to the first bright rightward seeker. A single left-facing request at $08:B711 on age 3 admits ID $15. Row 3 column $15 reads $06:F4DD. One point on 18 and 19 retires the first seeker. On 20 the projectile pass frees $1318 and the body reclaims it at (916,883) with fractions (160,24) intact. The new seeker takes one point each on 23 and 24. The body takes hits on 24..29 and 36..37. A request of 2 or 4 with the buster instead admits ID 1 or 3, ending the first seeker on 13 or 12 respectively.",
+    "The unrestricted charge-slot reuse and 64-step descent execute for both attack variants. Separate branches force effect shortages using nonzero high header bytes, hold scheduler flags, vary the camera and bracket the range drop thresholds. Neither a missing stem nor a simultaneous high scheduler byte is inferred during ordinary play. The charged-body trial reaches the lethal branch without manually changing HP.",
+    "SoleSolar.cs has no retirement state in SoleSolarPhase. The inherited ContentEnemy.OnBroke handles a configured death child and does not implement the $1838 link writes. Compare placement lifetime, deferred item roll and debris independently before treating the generic destruction effect as equivalent. Visual output, RNG consumption by other actors and uninterrupted room traversal remain open.",
+    "The alignment trial advances the actor pool alone. X stays 64 to the right. Target Y starts 32 below the marker and moves 64 above it at 292 for the beam and 400 for the seeker. The latter receives live light 2 from 143. The underside and scheduler controls use prepared flags, including direct entry to $08:CC7F with the plant's guard removed. The shared squeeze outcome is excluded by $07:B3AE.",
+    "test_x2_solar_chain.py observes the deferred weapon scan after both receiver pools. At age 3 initialization sets $1F35 and the same visit includes the first late step. At age 24 the lethal then surviving results leave raw HP $80 and $87. The late weapon update restores phase 2 and moves left to 908. One debit of 16 follows both hits. Across ages 18..37 there are 12 receiver reads on 11 charged visits. The two row-seven requests occur on 19 and 37.",
+    "native_solar_chain.py holds the measured centers and calls XSharp CanHit and Weapon.Hit in receiver order. Both 62966228 and 3f93d11e supply four points by default, killing the first seeker on the age-18 sample. A one-point input restores its survival. With that same input at age 24 the body alone loses one point, but a lethal first contact leaves it untouched at eight. The controller no longer permits a second hit. This isolates the damage amount from eligibility. Production contact order and integrated flight remain open."
   ],
   "dataReads": [
     {
@@ -2369,6 +2415,33 @@
       "stride": 1,
       "count": 3,
       "meaning": "Charge increments 6, 3 and 1 from live light. Word X takes 0..2 with $1F54 zero in the measured stage path."
+    },
+    {
+      "at": "06DE82",
+      "uses": [
+        "04CE26",
+        "04CE2F"
+      ],
+      "stride": 2,
+      "count": 2,
+      "meaning": "Damage and frame selector byte pairs for eligible beam strengths 0 and 1, DBR=$06 and X=0,2."
+    },
+    {
+      "at": "06DE88",
+      "use": "04CE3A",
+      "stride": 2,
+      "count": 2,
+      "meaning": "Word offsets of the two collision records selected by those same X values."
+    },
+    {
+      "at": "06F224",
+      "uses": [
+        "02D8C7",
+        "02D8CD"
+      ],
+      "stride": 4,
+      "count": 32,
+      "meaning": "Horizontal and upward velocity words for 32 headings. All 32 pairs execute in one rightward bright flight with contact blocked."
     }
   ]
 }

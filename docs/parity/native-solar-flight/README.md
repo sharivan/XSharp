@@ -1,0 +1,86 @@
+# X2 Sole Solar projectile flight
+
+**The first accepted hit changes which projectile continues.** The CPU beam
+continues after damaging X. The host beam stops. The CPU seeker enters
+retirement on contact. The host seeker keeps flying. Both sides subtract
+the same HP on the first hit under the controlled receiver below.
+
+## Contact and end of flight
+
+Paired ages are CPU / XSharp. Age 1 is setup, one tick after reservation.
+The first difference covers all 11 shared fields, including source frame.
+A dash means no hit or no difference during the common lifetime.
+
+| Shot | Direction | Light | Test | First HP loss | Last age | First difference |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| Seeker | Right | 0 | Contact | 29 / 31 | 29 / 201 | 29 |
+| Seeker | Right | 0 | Blocked | — / — | 201 / 201 | — |
+| Seeker | Left | 0 | Contact | 29 / 31 | 29 / 72 | 29 |
+| Seeker | Left | 0 | Blocked | — / — | 72 / 72 | — |
+| Seeker | Right | 1 | Blocked | — / — | 201 / 201 | — |
+| Seeker | Right | 2 | Blocked | — / — | 201 / 201 | — |
+| Beam | Right | 0 | Contact | 9 / 13 | 48 / 13 | 1 |
+| Beam | Right | 0 | Blocked | — / — | 48 / 48 | 1 |
+| Beam | Right | 0 | Follow | — / — | 97 / 97 | 1 |
+| Beam | Right | 1 | Contact | 11 / 13 | 48 / 13 | 11 |
+| Beam | Right | 1 | Blocked | — / — | 48 / 48 | — |
+| Beam | Right | 1 | Follow | — / — | 97 / 97 | 97 |
+| Beam | Left | 0 | Contact | 9 / 13 | 49 / 13 | 1 |
+| Beam | Left | 0 | Blocked | — / — | 49 / 49 | 1 |
+| Beam | Left | 0 | Follow | — / — | 97 / 97 | 1 |
+| Beam | Left | 1 | Contact | 11 / 13 | 49 / 13 | 11 |
+| Beam | Left | 1 | Blocked | — / — | 49 / 49 | — |
+| Beam | Left | 1 | Follow | — / — | 97 / 97 | 97 |
+
+* **Contact** uses a stationary 16 HP target, an unarmored X descriptor on
+  the CPU and a Player subclass in the X2 host profile. Its receiver accepts
+  one hit and vetoes repeats. It retains the real entity contact callbacks
+  and health subtraction. The ROM leaves the hurt flags set. There is no
+  free player motion, recoil simulation or test of the host damage timer.
+* **Blocked** disables player contact with $1F1D on the CPU and excludes the
+  host player from contact queries. Aim still sees the player.
+* **Follow** adds horizontal camera tracking before each blocked beam update.
+  It isolates the 96-move timer from range retirement.
+
+The native beam has damage 5 or 3 and horizontal half-width 20 or 11.
+It hits on age 9 or 11. The generic host EnemyShot first touches on 12 and
+requests damage on 13, then marks itself for removal before moving. The
+bright beam selects frames 19 through 22. The host uses frame 18 at either
+strength. In Follow both stop on 97. The CPU makes the last four-pixel step,
+while the host ends one step earlier in space. Odd global ticks with 1..15
+remaining skip the native display submission after movement and decrement.
+No pixel comparison is made here.
+
+The native seeker hits on 29. Its owner count drops on 30. The host first
+touches on 30 and requests damage on 31. With contact blocked, every compared
+field agrees on all four seeker paths. Going left, a pre-move probe at
+(799,897) reads material $3B on age 72 and stops. Going right the seeker spends
+200 moves, visits all 32 heading records and submits once before expiry.
+
+## Setup and limits
+
+The [Sole Solar study](../native-code/x2/x2-actor-sole-solar.md) maps the real
+stage 02 markers. The actor starts at (904,952) for seekers or (1032,904)
+for beams. The target is 64 pixels to the indicated side and 80 or 64 pixels
+above the actor respectively. Camera center starts on the marker. Under a
+fixed light, the first beam is reserved on tick 206 or 249 and the first
+seeker on 212, 255 or 425. After that reservation only the projectile steps.
+The CPU uses the original stage map. The host supplies the single solid cell
+at (784,896) reached on the left path and leaves the other sampled cells
+empty. The observations do not establish behavior at other map boundaries.
+
+A separate CPU test starts a left-facing charged Strike Chain on age 3.
+The same weapon deals one point on ages 18 and 19, the first seeker releases
+its slot on 20 and the next seeker reuses both fractions. It is hit on 23
+and 24. The chain also damages the plant on 24..29 and 36..37. The request
+is prepared directly. This comparison leaves the host weapon path open.
+
+Run `python -B tools/parity/native_solar_flight.py` with the pinned X2 USA
+image. Add `--compare-managed` to measure matching controller sources.
+The [recording](managed.csv) columns after the case name are
+age, tick, x256, y256, vx256, vy256, frame, power, hp, active, heading, events, requested. Positions and velocities
+use 1/256 pixel, positive right and down. Heading retains the low 13 bits
+or −1 for beams. Events use bits 0..2 for touch start, continuation and end.
+Active ends at CPU retirement selection or host removal request. The
+[comparison](comparison.json) counts differing samples only through the
+earlier endpoint and records both endpoints separately.

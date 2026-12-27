@@ -1,0 +1,311 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs": "8d667e8e1517b9270aba5330176a9a0af6572f9a8fb64c4f3496a2586acb8e68",
+    "XSharp.Enemies.Common/ContentEnemy.cs": "a37dc015280666b15f7047f2fc4c531c5f2536debd2772e9a3b1e04034e402a2",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/X2SoleSolarReviewTests.cs": "a345b30807cfe81b529fa9690d0eaae999eff311820ef2d20f9cf82dbd674510",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/test_x2_solar_light.py": "a56a28715393b69b736c10f1853f9de002783eafdda75440e6e444466ff20c45",
+    "tools/parity/test_x2_solar_rider.py": "2bfb42f6698c1a405a0ab2ba10a7d9aaf410fa6dc8315591b06c03c71c047852",
+    "tools/parity/native_solar_rider.py": "d4a0278f8ae5e7b0a6674d0046cbf6f11bb0a0a00c1b8af29d526f29cedebf95",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "solar-rider-1312-0": {
+      "cpu": {
+        "launches": [
+          [
+            206,
+            925
+          ],
+          [
+            305,
+            930
+          ],
+          [
+            404,
+            888
+          ],
+          [
+            503,
+            919
+          ]
+        ],
+        "playerEnd": 229153,
+        "bodyRange": [
+          227328,
+          243968
+        ]
+      },
+      "managed": {
+        "launches": [
+          [
+            206,
+            883
+          ],
+          [
+            305,
+            883
+          ],
+          [
+            404,
+            883
+          ],
+          [
+            503,
+            883
+          ]
+        ],
+        "playerEnd": 227361,
+        "bodyRange": [
+          227328,
+          243712
+        ],
+        "firstRequest": [
+          49,
+          2
+        ],
+        "requestCount": 457,
+        "starts": [
+          48
+        ],
+        "exits": []
+      },
+      "differingFields": {
+        "playerY256": 450,
+        "bodyY256": 361,
+        "beamY": 4
+      },
+      "firstDifference": {
+        "playerY256": {
+          "visit": 53,
+          "cpu": 227105,
+          "managed": 227361
+        },
+        "bodyY256": {
+          "visit": 143,
+          "cpu": 227584,
+          "managed": 227328
+        },
+        "beamY": {
+          "visit": 206,
+          "cpu": 925,
+          "managed": 883
+        }
+      }
+    },
+    "solar-rider-1312-1": {
+      "cpu": {
+        "launches": [
+          [
+            206,
+            883
+          ]
+        ],
+        "playerEnd": 227361,
+        "bodyRange": [
+          227328,
+          243712
+        ]
+      },
+      "managed": {
+        "launches": [
+          [
+            206,
+            883
+          ]
+        ],
+        "playerEnd": 227361,
+        "bodyRange": [
+          227328,
+          243712
+        ],
+        "firstRequest": null,
+        "requestCount": 0,
+        "starts": [],
+        "exits": []
+      },
+      "differingFields": {},
+      "firstDifference": {}
+    },
+    "solar-rider-1312-2": {
+      "cpu": {
+        "launches": [
+          [
+            206,
+            925
+          ],
+          [
+            305,
+            930
+          ],
+          [
+            404,
+            888
+          ],
+          [
+            503,
+            919
+          ]
+        ],
+        "playerEnd": 229153,
+        "bodyRange": [
+          227328,
+          243968
+        ]
+      },
+      "managed": {
+        "launches": [
+          [
+            206,
+            883
+          ],
+          [
+            305,
+            883
+          ],
+          [
+            404,
+            883
+          ],
+          [
+            503,
+            883
+          ]
+        ],
+        "playerEnd": 219937,
+        "bodyRange": [
+          227328,
+          243712
+        ],
+        "firstRequest": [
+          49,
+          2
+        ],
+        "requestCount": 457,
+        "starts": [
+          48
+        ],
+        "exits": []
+      },
+      "differingFields": {
+        "bodyY256": 361,
+        "playerY256": 361,
+        "beamY": 4
+      },
+      "firstDifference": {
+        "bodyY256": {
+          "visit": 143,
+          "cpu": 227584,
+          "managed": 227328
+        },
+        "playerY256": {
+          "visit": 143,
+          "cpu": 220193,
+          "managed": 219937
+        },
+        "beamY": {
+          "visit": 206,
+          "cpu": 925,
+          "managed": 883
+        }
+      }
+    },
+    "solar-rider-1313-0": {
+      "cpu": {
+        "launches": [],
+        "playerEnd": 236321,
+        "bodyRange": [
+          227328,
+          243712
+        ]
+      },
+      "managed": {
+        "launches": [],
+        "playerEnd": 227361,
+        "bodyRange": [
+          227328,
+          243712
+        ],
+        "firstRequest": [
+          49,
+          2
+        ],
+        "requestCount": 165,
+        "starts": [
+          48
+        ],
+        "exits": [
+          214
+        ]
+      },
+      "differingFields": {
+        "playerY256": 192
+      },
+      "firstDifference": {
+        "playerY256": {
+          "visit": 53,
+          "cpu": 227105,
+          "managed": 227361
+        }
+      }
+    },
+    "solar-rider-1313-2": {
+      "cpu": {
+        "launches": [],
+        "playerEnd": 236321,
+        "bodyRange": [
+          227328,
+          243712
+        ]
+      },
+      "managed": {
+        "launches": [],
+        "playerEnd": 219937,
+        "bodyRange": [
+          227328,
+          243712
+        ],
+        "firstRequest": [
+          49,
+          2
+        ],
+        "requestCount": 136,
+        "starts": [
+          48
+        ],
+        "exits": [
+          185
+        ]
+      },
+      "differingFields": {
+        "playerY256": 67
+      },
+      "firstDifference": {
+        "playerY256": {
+          "visit": 179,
+          "cpu": 220193,
+          "managed": 219937
+        }
+      }
+    }
+  }
+}

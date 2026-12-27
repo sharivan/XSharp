@@ -378,6 +378,19 @@ def elm_controls(series):
     return unchanged_controls(series, "elm", "Checkpoint delay, light changes and hanger release", names, 83)
 
 
+def fir_controls(series):
+    names = {
+        "solar_rider": "X2 Sole Solar and rider transport",
+        "solar_slots": "X2 Sole Solar and competing effect slots",
+    }
+    return unchanged_controls(series, "fir", "Rider contacts and effect allocation", names, 16)
+
+
+def contact_revision_controls(series):
+    from native_contact_revisions import profiles
+    return profiles(dict(series, integration=read("anchor-integration")))
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -538,6 +551,8 @@ def guide():
     lines.extend(maple_controls(series))
     lines.extend(croaker_controls(series))
     lines.extend(elm_controls(series))
+    lines.extend(fir_controls(series))
+    lines.extend(contact_revision_controls(series))
     lines.extend(anchor_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "

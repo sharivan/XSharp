@@ -1647,6 +1647,9 @@ Release the steering shot.
 - `docs/parity/native-code/x3/x3-actor-3e.md`
 - `docs/parity/native-code/x3/x3-service-01802b.md`
 - `docs/parity/native-code/x3/x3-shared-13c0b2.md`
+- `docs/parity/native-code/x3/x3-shared-03bb11.md`
+- `tools/parity/test_x3_rex_events.py`
+- `tools/parity/test_x3_bank03_successors.py`
 
 ## Open questions
 
@@ -1658,3 +1661,5 @@ Release the steering shot.
 - With --complete, the first shot request is on t480. On t484 the supplied X coordinates 2847, 2848 and 2849 become 2841, 2842 and 2855 before $CC37 with body X=2848. The first two select 120 and the third selects four. The direct substate control retains equality and selects four. In the right-side fork the four attempts are on t496, 512, 528 and 544. The left path attempts seven more between t516 and t612 inclusive, spaced by 16. The later t660 attempt still sets its latch with all eight projectile slots held.
 - In the same uninterrupted enemy-only sweep, $51 reads the old count before all three children write 3 on t1800. From 1801 through 2100 it skips both action and pose progression while still checking weapons. The three children write 2 on t2100. On t2101 the zero-result branch enters defeat with 32 HP. The 120-count phase starts on t2102. With $1FB2 bit 6 clear, t2222 releases the body and changes the right camera bound from $0A60 to $0B60 while the companions are still active.
 - Use the early countdown intervention in the ordinary test only as a branch control. The longer case keeps the original timer progression. It does not run projectile, effect, player or camera controllers. Capacity pressure and X placement are test conditions. Actual map controls, frame timing, sound and simultaneous spawns remain unverified. No dedicated REX-2000 controller or $51 registration was found in the reviewed XSharp X3 roster and boss module.
+- Including the fixed actor changes that clock. See x3-shared-03b0dc and test_x3_rex_window.py --complete. After the same t108 handoff, $1F27 restricts actor processing on t109..581. The three writers reach 3 on t2273. Before they can post 2, the word expiry at $03:B193 signals removal on t2434. They retire on t2435. The linked body stays active with shared count 3 through t2697.
+- Control only. Alter the fixed word from one to zero just before the t2434 poll to bypass the transition. The children can publish 2 on t2573, the body enters defeat on t2574 and clears at t2695, exactly 473 visits later than in the earlier enemy-only test. On t2696 the fixed actor observes the inactive link and the player reaches action $66, step 4. The two controls do not establish the timing of a live defeat with weapons.

@@ -1,0 +1,1232 @@
+{
+  "id": "x3-shared-01ed81",
+  "game": "X3",
+  "title": "X2 scene handlers retained outside the ordinary X3 dispatch tables",
+  "summary": "The USA X3 image contains 836 consecutive bytes from $01:ED81 through $01:F0C4 (file $00ED81 through $00F0C4) plus the position copier at $04:D8C4 (file $0258C4). Compare the X2 opening and checkpoint routines from $2A:F1C4 through $2A:F532. X3 has different service calls, state addresses and missing sections. No ordinary X3 invocation is established. The probes distinguish two real dispatch scans from direct calls to the four candidate controllers. Entry assumptions are DBR=$06, an initialized low WRAM slot in D and 8-bit A and indexes except at explicitly marked continuations. Two X3 scans from $80:DB07 and $80:DB2C reach $80:F6C7 four times each with the first four slots populated by selectors $41..$44. None of the seven decoded X3 dispatch tables selects these starts. The corresponding X2 selectors are $2A:F1C4, $04:8000, $2A:F298 and $2A:F40D. The one-pixel camera step belongs to family zero $19 at $2A:F277 in X2 and the direct candidate $01:EE34 in X3. The X1 directory for family zero has only 23 slots. Its family one selectors $41..$44 lead to $88:E3DE, $88:D852, $88:CF4A and $83:F781.",
+  "sources": [
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-dispatch/x1.md",
+    "docs/parity/native-code/x3/x3-pool-f527-3a.md",
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-pool-f59a-19.md",
+    "docs/parity/native-code/x2/x2-pool-f653-44.md",
+    "docs/parity/native-code/x2/x2-shared-2af4f3.md",
+    "tools/parity/test_x3_unlinked_scenes.py",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-actor-3b.md"
+  ],
+  "blocks": [
+    {
+      "at": "01ED81",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional dialogue controller. File $00ED81. Count instruction starts at the supplied widths. X3 $01:ED81..EFA7, $01:EFA8..F083 and $01:F084..F0C4 align with X2 $2A:F1C4..F3EA, $2A:F40D..F4E8 and $2A:F4F2..F532. All 334 opcode bytes match. Including operands and pointers, 420 of 551, 173 of 220 and 59 of 65 bytes match. The alignment skips the X2 horizontal step at $2A:F3EB and the three reads at $2A:F4E9. The separate X3 position copier contributes five further instructions.",
+      "notes": {
+        "01ED81": "Read the even phase offset from the direct-page slot.",
+        "01ED83": "Use program bank $01 regardless of the assumed data bank."
+      }
+    },
+    {
+      "at": "01ED8C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start phase two and submit once.",
+      "notes": {
+        "01ED90": "Clear the tile byte.",
+        "01ED94": "Save attribute $39.",
+        "01ED98": "Set group $9F.",
+        "01ED9C": "Initialize selector zero.",
+        "01EDA0": "Return through the visibility service."
+      }
+    },
+    {
+      "at": "01EDA4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the action before testing animation inhibition.",
+      "notes": {
+        "01EDA6": "Index the action table without doubling the byte.",
+        "01EDAC": "Nonzero $1F51 skips just the script tick.",
+        "01EDAE": "Advance the selected pose.",
+        "01EDB2": "Submit on either path."
+      }
+    },
+    {
+      "at": "01EDBE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Examine player action and the N flag left by the player gate. At $04:D1CA zero masked HP at $09FF returns with N clear. When alive, bit $10 at $0A7D takes the $20 path with N clear. Otherwise LDA #$80 leaves N set and the intervening stores and TRB preserve it. With bit 5 of $1FB0 clear the latter case replaces the whole flag byte. An initial $C1 becomes $20.",
+      "notes": {
+        "01EDC1": "Nonzero action returns from the handler without changing +$02.",
+        "01EDC5": "Select action two even if the player service has no health to work with.",
+        "01EDC7": "Live player without flag $10 posts $9E. The flags on return depend on the service path.",
+        "01EDCB": "The local helper is now just RTS. The X2 counterpart reads three X-Hunter bytes.",
+        "01EDCE": "BPL therefore consumes the earlier service's N flag.",
+        "01EDD7": "An existing bit 5 also takes the mask path.",
+        "01EDDB": "Replace the full byte with $20. Other bits do not survive.",
+        "01EDDE": "Use request $18."
+      }
+    },
+    {
+      "at": "01EDE0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the empty, partial and complete ownership masks. The stage-clear reader uses bit 6 at $1FBC+2*i for i from seven down to zero. Under X2 the corresponding reader starts at $1FBB. With all eight set and the prior request bit set at $1FAF, X2 chooses $37 when all three Hunter bytes have bit 7. With one clear it chooses $17. X3 tests $1FB0 and selects $17 under both conditions after entering this path. The $37 instructions at $01:EDF2 and $01:EDF4 remain outside observed X3 execution.",
+      "notes": {
+        "01EDE0": "Read bit 6 in eight weapon rows and return their mask at $0000.",
+        "01EDE9": "Any missing bit selects $13.",
+        "01EDED": "RTS leaves the result of LDX #$17 in the flags.",
+        "01EDF0": "N is clear. The following $37 path has no such predecessor with N set.",
+        "01EDF4": "This branch exists in the image. Separate direct entry can exercise it."
+      }
+    },
+    {
+      "at": "01EDF6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the selected byte to the allocation wrapper.",
+      "notes": {
+        "01EDF8": "A receives the request index from X.",
+        "01EDF9": "Call the local request adapter. No success check follows."
+      }
+    },
+    {
+      "at": "01EDFE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for bit 7 of $1F3F to clear.",
+      "notes": {
+        "01EE01": "Negative continues with the display test.",
+        "01EE05": "Choose the no-op action.",
+        "01EE07": "Post player request $B4 through the shared service."
+      }
+    },
+    {
+      "at": "01EE0C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "When bit 7 is set, display mode two changes the script.",
+      "notes": {
+        "01EE11": "Any other mode holds action two.",
+        "01EE19": "Initialize selector one on the transition."
+      }
+    },
+    {
+      "at": "01EE1E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait in action four until the display mode changes again.",
+      "notes": {
+        "01EE23": "Equality targets the same RTS as action six.",
+        "01EE2B": "Resume selector zero after reverting the action to two."
+      }
+    },
+    {
+      "at": "01EE30",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common final entry of all three lifecycle tables.",
+      "notes": {
+        "01EE30": "Clear status, the local action word and visibility through the ordinary short-slot release."
+      }
+    },
+    {
+      "at": "01EE34",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical camera step. File $00EE34.",
+      "notes": {
+        "01EE38": "A zero phase increments once. Every later invocation also moves the camera.",
+        "01EE3D": "A negative status suppresses the signal but leaves the movement intact.",
+        "01EE41": "Replace the stage request byte with $80.",
+        "01EE44": "Widen A and clear carry together.",
+        "01EE49": "Store the old camera Y before adding one.",
+        "01EE4F": "The camera wraps as a 16-bit integer. The fraction is untouched.",
+        "01EE54": "Return with byte A and the caller's index width."
+      }
+    },
+    {
+      "at": "01EE55",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rising scene object. File $00EE55. Direct calls start with integer Y=180 and zero fraction. Visit 0 initializes the role. Using $1F in each color byte hides the primary on 1 and permits motion on 2. Y becomes 179.75 on 2, 172 on 33, 112 on 273 and 104.25 on 304. Submission resumes on 2. The script continues while hidden.",
+      "notes": {
+        "01EE57": "Use byte offsets zero, two and four for the lifecycle."
+      }
+    },
+    {
+      "at": "01EE60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Load group $9D, the four attribute bytes and the four initial selectors.",
+      "notes": {
+        "01EE68": "Clear the rendering inhibitor before a role runs.",
+        "01EE6C": "Index the attribute list with the undoubled role.",
+        "01EE71": "Selector for the same role. No bounds check appears here.",
+        "01EE74": "Initialize the script. No submission until the next update."
+      }
+    },
+    {
+      "at": "01EE78",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase. Only this second index needs doubling.",
+      "notes": {
+        "01EE7C": "Select the role. Two roles share the random initialization routine.",
+        "01EE7F": "Tick the script even when the role has inhibited submission.",
+        "01EE85": "A nonzero inhibitor bypasses the visibility service.",
+        "01EE87": "Submit after the role and script."
+      }
+    },
+    {
+      "at": "01EE8B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden return.",
+      "notes": {
+        "01EE8B": "Keep the slot alive."
+      }
+    },
+    {
+      "at": "01EE94",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Role zero calls the action before moving Y.",
+      "notes": {
+        "01EE96": "Read even action values zero through ten without scaling.",
+        "01EE99": "Integrate the vertical speed even after the last color step."
+      }
+    },
+    {
+      "at": "01EEAA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the hidden wait.",
+      "notes": {
+        "01EEAE": "Use the same value, two, to inhibit submission.",
+        "01EEB2": "Set the facing byte to two.",
+        "01EEB4": "Clear both speed bytes independently."
+      }
+    },
+    {
+      "at": "01EEB9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for $CB to reach the maximum low-five-bit value.",
+      "notes": {
+        "01EEC0": "Hold unless the low five bits equal 31.",
+        "01EEC6": "Allow submission in the current update.",
+        "01EECA": "Seed a separate 240-visit countdown.",
+        "01EECE": "Issue request two. Only the call is measured.",
+        "01EED7": "Start upward motion at 64/256 pixel per visit."
+      }
+    },
+    {
+      "at": "01EEDC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Darken three shadow bytes.",
+      "notes": {
+        "01EEDC": "Decrement each full byte before testing only the third one's low five bits.",
+        "01EEEA": "Repeat until the masked value reaches zero."
+      }
+    },
+    {
+      "at": "01EEF1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run two independent allocation tests. Each of the four possible clock residues admits 60 periodic requests in 240 countdown visits, 30 of each speed. The separate request for role one occurs on 210, when the old count is 64. If the supplied clock is a multiple of four there, the second request sees 63. Two free slots admit both. A single free slot admits only the link. No free slot still leaves 63 on return. Roles two and three do not clear +$0C on slot reuse.",
+      "notes": {
+        "01EEF5": "The special link uses the pre-decrement count of 64.",
+        "01EEF7": "Reserve role one first on the coincident tick.",
+        "01EEFA": "Decrement regardless of available capacity.",
+        "01EF04": "Issue request six on expiry.",
+        "01EF0B": "The two shadow bytes now hold $3F00.",
+        "01EF13": "Test the low two bits of the supplied clock on every visit, including expiry.",
+        "01EF17": "The periodic role reads the post-decrement timer."
+      }
+    },
+    {
+      "at": "01EF1B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the color step, then signal the end.",
+      "notes": {
+        "01EF1B": "Increment all three bytes.",
+        "01EF2B": "Carry clear continues while the low five bits are below 31.",
+        "01EF31": "Install action ten before publishing $80 to $1F36.",
+        "01EF36": "Return to the motion call. Action ten points here directly."
+      }
+    },
+    {
+      "at": "01EF37",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Role one follows the integer position at the link. The direct trial supplies a changing reference slot with zero status. Even this source supplies integer positions. The first negative marker is visible at the end of 57. Visit 58 observes it. Visit 59 selects phase four and 60 clears the slot.",
+      "notes": {
+        "01EF39": "Read the full owner address. There is no validation of the owner's ID.",
+        "01EF3B": "Only integer words +$05 and +$08 are copied.",
+        "01EF49": "Any nonzero action chooses the second marker test.",
+        "01EF4D": "Keep waiting while +$0F has no sign bit.",
+        "01EF53": "Issue request $1D once.",
+        "01EF59": "Restart with selector seven."
+      }
+    },
+    {
+      "at": "01EF5E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the later negative marker.",
+      "notes": {
+        "01EF60": "A clear sign bit defers the phase change.",
+        "01EF64": "Request release by the next dispatch. The active tail still runs."
+      }
+    },
+    {
+      "at": "01EF67",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Roles two and three choose a facing bit, bottom edge X and vertical speed. With camera (0,0) and state $A527 at $09D6, visit 1 draws twice and leaves $CDE3. Both roles start at (227,224). The first invisible result occurs on 66 or 44 respectively. The next visit still integrates to Y=-40. The slot clears on 68 or 46. The attributes, selectors and speed words at $06:D852..D85D (file $035852) match X2 $06:E6A2..E6AD.",
+      "notes": {
+        "01EF69": "Skip initialization after the first visit.",
+        "01EF6D": "Draw the direction byte.",
+        "01EF71": "Store either zero or two.",
+        "01EF7D": "Install camera top plus 224 as integer Y.",
+        "01EF7F": "Draw separately for the horizontal coordinate.",
+        "01EF8A": "Store camera left plus the unsigned low byte.",
+        "01EF91": "Double role two or three into byte offset four or six.",
+        "01EF93": "Read $0400 or $0600. Both are positive upward speeds.",
+        "01EF98": "Return to 8-bit A before leaving the action."
+      }
+    },
+    {
+      "at": "01EF9B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prior submission controls retirement.",
+      "notes": {
+        "01EF9D": "Any nonzero previous flag retains the active phase.",
+        "01EFA1": "Retire next time if it was zero.",
+        "01EFA3": "The final vertical step still runs."
+      }
+    },
+    {
+      "at": "01EFA8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal departure object. File $00EFA8.",
+      "notes": {
+        "01EFAA": "Use the local table with the shared release entry."
+      }
+    },
+    {
+      "at": "01EFB3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check both nibbles separately before testing a third byte.",
+      "notes": {
+        "01EFB8": "A zero low nibble permits initialization.",
+        "01EFBC": "A zero high nibble also permits it.",
+        "01EFC1": "A zero $1FD4 permits it even if both nibbles were nonzero.",
+        "01EFC3": "Reject only when all three tests were nonzero."
+      }
+    },
+    {
+      "at": "01EFC7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Read the two long metadata bytes with key $39.",
+      "notes": {
+        "01EFCB": "Copy tile selection from $7F:8239.",
+        "01EFD1": "Copy the flags from $7F:8339.",
+        "01EFDD": "Initialize selector seven in group $3A.",
+        "01EFE7": "A nonzero parameter falls into action four.",
+        "01EFEB": "The primary sets facing bit 6.",
+        "01EFEF": "Override the script with selector zero.",
+        "01EFF3": "Clear the action and immediately execute it."
+      }
+    },
+    {
+      "at": "01EFF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common action and presentation tail.",
+      "notes": {
+        "01EFF7": "Index by the already even byte at +$02.",
+        "01EFFA": "Advance after the action.",
+        "01EFFE": "Submit even if a later release has just been scheduled."
+      }
+    },
+    {
+      "at": "01F008",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a strict unsigned X boundary. With X=4096, player X=3840 holds, while 3839 arms departure. The same visit assigns speed whether the 40-slot pool has a free entry or is full. The next visit first moves to 4092. The comparison wraps in 16 bits.",
+      "notes": {
+        "01F008": "Widen A and clear carry.",
+        "01F00D": "Add 256 to player X in a wrapping word.",
+        "01F014": "Carry set, including equality, keeps the primary stationary.",
+        "01F01C": "On the first lower result load selector six.",
+        "01F022": "Clear facing bit 6.",
+        "01F024": "Search for a short slot. Return A8 and X16."
+      }
+    },
+    {
+      "at": "01F028",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Successful allocation writes one dependent object.",
+      "notes": {
+        "01F028": "A full pool bypasses allocation but retains the departure speed.",
+        "01F02D": "Write ID $44, whose regular X3 bridge returns immediately.",
+        "01F032": "Subtype one selects the link path.",
+        "01F039": "Use TDC to store the complete address of the current slot.",
+        "01F03D": "Enter the local position copier with word A and word X."
+      }
+    },
+    {
+      "at": "01F041",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Both allocator outcomes converge at REP.",
+      "notes": {
+        "01F041": "Enter here with A16 after a copy or A8 on allocation failure. REP has a fixed byte operand.",
+        "01F046": "Set horizontal speed to minus four pixels per update.",
+        "01F04A": "Integration waits for the next admitted visit."
+      }
+    },
+    {
+      "at": "01F04B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the sign of integer X.",
+      "notes": {
+        "01F04B": "Integrate horizontal position.",
+        "01F051": "A nonnegative high byte keeps the motion active.",
+        "01F055": "A negative high byte schedules phase four."
+      }
+    },
+    {
+      "at": "01F058",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The dependent object copies only integer words.",
+      "notes": {
+        "01F05A": "Use the saved address without a liveness check.",
+        "01F064": "Store the owner's Y after copying X.",
+        "01F066": "Restore both byte widths before the caller ticks the script."
+      }
+    },
+    {
+      "at": "01F069",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request wrapper with fixed scratch fields.",
+      "notes": {
+        "01F069": "Keep the incoming request byte at absolute $0008.",
+        "01F06E": "Write $7F, $C4, $80 and $1C to even scratch addresses.",
+        "01F080": "Use the shared allocator and return to the original JSL caller."
+      }
+    },
+    {
+      "at": "01F084",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without changing flags.",
+      "notes": {
+        "01F084": "X2 reads $1FD6 AND $1FD7 AND $1FD8 at $2A:F4E9. Here the two callers inherit their previous N."
+      }
+    },
+    {
+      "at": "01F085",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Post-decrement effect request.",
+      "notes": {
+        "01F085": "A zero status word in the 40-slot pool is available."
+      }
+    },
+    {
+      "at": "01F089",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Choose an unlinked role using the sign of the subtraction.",
+      "notes": {
+        "01F089": "On failure restore the narrow index width and return.",
+        "01F090": "Write ID $43.",
+        "01F096": "Read the owner's remaining count.",
+        "01F09A": "BPL keeps role two for $78 through $F7 inclusive. It does not test carry.",
+        "01F09F": "Transfer Y to A8 for the subtype write.",
+        "01F0A3": "Narrow indexes on either allocator outcome."
+      }
+    },
+    {
+      "at": "01F0A6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-decrement link request.",
+      "notes": {
+        "01F0A6": "Try to allocate before the ordinary clock gate."
+      }
+    },
+    {
+      "at": "01F0AA",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Write a role-one child and the caller address.",
+      "notes": {
+        "01F0AA": "Skip writes on failure. Both branches leave with narrow registers.",
+        "01F0B4": "Select role one.",
+        "01F0B9": "Clear the facing byte.",
+        "01F0BE": "Copy D in word mode.",
+        "01F0BF": "Save the address for the role-one follower. No owner ID accompanies it.",
+        "01F0C2": "The next routine at $01:F0C5 belongs to a separate solid object."
+      }
+    },
+    {
+      "at": "04D8C4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Position copier entered at $01:F03D with both widths 16.",
+      "notes": {
+        "04D8C4": "Load the caller's integer X from D+$05.",
+        "04D8C6": "Store it in slot X at +$05.",
+        "04D8C9": "Load integer Y. Fraction bytes are outside both transfers.",
+        "04D8CE": "Leave both widths wide for the caller's common REP."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small slot D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle. Byte offsets 0, 2 and 4 select initialization, active and release.",
+      "refs": [
+        "01ED81",
+        "01EE55",
+        "01EFA8"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action or one-shot latch chosen within the current role.",
+      "refs": [
+        "01EDA4",
+        "01EE94",
+        "01EF4F",
+        "01EFF7"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role. Doubled only for the role dispatch or the speed word.",
+      "refs": [
+        "01EE6A",
+        "01EE78",
+        "01EF91",
+        "01EFE5"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner address, then read with wide X. No generation check.",
+      "refs": [
+        "01EF39",
+        "01F03A",
+        "01F05A",
+        "01F0BF"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility. Zero can trigger a delayed release before one last move.",
+      "refs": [
+        "01EF9B",
+        "01EFA1",
+        "01EFA3"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit seven switches and then releases the follower.",
+      "refs": [
+        "01EF4B",
+        "01EF5E"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "240-visit byte timer. The special and periodic requests see different samples.",
+      "refs": [
+        "01EECA",
+        "01EEF1",
+        "01EEFA",
+        "01F096"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal displacement in 1/256 pixel units.",
+      "refs": [
+        "01F046",
+        "01F04B"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward displacement in 1/256 pixel units. The main role rises by a quarter pixel.",
+      "refs": [
+        "01EED7",
+        "01EF96",
+        "01EE99"
+      ]
+    },
+    {
+      "base": "Small slot D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Suppress submission while allowing animation and integration.",
+      "refs": [
+        "01EE68",
+        "01EE83",
+        "01EEAE",
+        "01EEC6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three color shadow bytes decremented and restored in parallel.",
+      "refs": [
+        "01EEB9",
+        "01EEDC",
+        "01EF1B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "End request written by either isolated path. No downstream stage transition is assumed.",
+      "refs": [
+        "01EE41",
+        "01EF33"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit seven selects dialogue continuation and suppresses the camera path's end request.",
+      "refs": [
+        "01EDFE",
+        "01EE3A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top copied to $1E7C before the one-pixel step.",
+      "refs": [
+        "01EE46",
+        "01EE49",
+        "01EE4F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB0",
+      "size": 1,
+      "meaning": "Bit 5 permits one branch. A new request replaces the entire byte with $20.",
+      "refs": [
+        "01EDD2",
+        "01EDDB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Two nibbles join $1FD4 in the departure gate.",
+      "refs": [
+        "01EFB3",
+        "01EFB6",
+        "01EFBA",
+        "01EFBE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01ED86",
+      "width": 2,
+      "bank": "01",
+      "target": "01ED8C",
+      "use": "01ED83",
+      "meaning": "Byte offset 0. Set the initial display state."
+    },
+    {
+      "at": "01ED88",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDA4",
+      "use": "01ED83",
+      "meaning": "Byte offset 2. Handle dialogue conditions."
+    },
+    {
+      "at": "01ED8A",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE30",
+      "use": "01ED83",
+      "meaning": "Byte offset 4. Release the slot."
+    },
+    {
+      "at": "01EDB6",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDBE",
+      "use": "01EDA6",
+      "meaning": "Byte offset 0. Wait for player action zero."
+    },
+    {
+      "at": "01EDB8",
+      "width": 2,
+      "bank": "01",
+      "target": "01EDFE",
+      "use": "01EDA6",
+      "meaning": "Byte offset 2. Handle the dialogue status."
+    },
+    {
+      "at": "01EDBA",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE1E",
+      "use": "01EDA6",
+      "meaning": "Byte offset 4. Wait for a change of display mode."
+    },
+    {
+      "at": "01EDBC",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE2F",
+      "use": "01EDA6",
+      "meaning": "Byte offset 6. Keep the tail alone."
+    },
+    {
+      "at": "01EE5A",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE60",
+      "use": "01EE57",
+      "meaning": "Byte offset 0. Load the role data."
+    },
+    {
+      "at": "01EE5C",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE78",
+      "use": "01EE57",
+      "meaning": "Byte offset 2. Update and optionally submit."
+    },
+    {
+      "at": "01EE5E",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE30",
+      "use": "01EE57",
+      "meaning": "Byte offset 4. Release the slot."
+    },
+    {
+      "at": "01EE8C",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE94",
+      "use": "01EE7C",
+      "meaning": "Byte offset 0. Drive the vertical motion and color ramp."
+    },
+    {
+      "at": "01EE8E",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF37",
+      "use": "01EE7C",
+      "meaning": "Byte offset 2. Follow the owner."
+    },
+    {
+      "at": "01EE90",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF67",
+      "use": "01EE7C",
+      "meaning": "Byte offset 4. Rise by four per update."
+    },
+    {
+      "at": "01EE92",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF67",
+      "use": "01EE7C",
+      "meaning": "Byte offset 6. Rise by six per update."
+    },
+    {
+      "at": "01EE9E",
+      "width": 2,
+      "bank": "01",
+      "target": "01EEAA",
+      "use": "01EE96",
+      "meaning": "Byte offset 0. Hide while waiting."
+    },
+    {
+      "at": "01EEA0",
+      "width": 2,
+      "bank": "01",
+      "target": "01EEB9",
+      "use": "01EE96",
+      "meaning": "Byte offset 2. Await the maximum low five bits."
+    },
+    {
+      "at": "01EEA2",
+      "width": 2,
+      "bank": "01",
+      "target": "01EEDC",
+      "use": "01EE96",
+      "meaning": "Byte offset 4. Darken until blue reaches zero."
+    },
+    {
+      "at": "01EEA4",
+      "width": 2,
+      "bank": "01",
+      "target": "01EEF1",
+      "use": "01EE96",
+      "meaning": "Byte offset 6. Count down the burst."
+    },
+    {
+      "at": "01EEA6",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF1B",
+      "use": "01EE96",
+      "meaning": "Byte offset 8. Restore the three bytes."
+    },
+    {
+      "at": "01EEA8",
+      "width": 2,
+      "bank": "01",
+      "target": "01EF36",
+      "use": "01EE96",
+      "meaning": "Byte offset 10. Return to the shared movement call."
+    },
+    {
+      "at": "01EFAD",
+      "width": 2,
+      "bank": "01",
+      "target": "01EFB3",
+      "use": "01EFAA",
+      "meaning": "Byte offset 0. Check inventory."
+    },
+    {
+      "at": "01EFAF",
+      "width": 2,
+      "bank": "01",
+      "target": "01EFF5",
+      "use": "01EFAA",
+      "meaning": "Byte offset 2. Update then submit."
+    },
+    {
+      "at": "01EFB1",
+      "width": 2,
+      "bank": "01",
+      "target": "01EE30",
+      "use": "01EFAA",
+      "meaning": "Byte offset 4. Release the slot."
+    },
+    {
+      "at": "01F002",
+      "width": 2,
+      "bank": "01",
+      "target": "01F008",
+      "use": "01EFF7",
+      "meaning": "Byte offset 0. Test horizontal separation."
+    },
+    {
+      "at": "01F004",
+      "width": 2,
+      "bank": "01",
+      "target": "01F04B",
+      "use": "01EFF7",
+      "meaning": "Byte offset 2. Move left."
+    },
+    {
+      "at": "01F006",
+      "width": 2,
+      "bank": "01",
+      "target": "01F058",
+      "use": "01EFF7",
+      "meaning": "Byte offset 4. Copy the owner position."
+    },
+    {
+      "at": "01ED9D",
+      "width": 3,
+      "target": "04B967",
+      "use": "01ED9C",
+      "meaning": "Initialize selector zero."
+    },
+    {
+      "at": "01EDA1",
+      "width": 3,
+      "target": "02D636",
+      "use": "01EDA0",
+      "meaning": "Return through the visibility service."
+    },
+    {
+      "at": "01EDAF",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01EDAE",
+      "meaning": "Advance the selected pose."
+    },
+    {
+      "at": "01EDB3",
+      "width": 3,
+      "target": "02D636",
+      "use": "01EDB2",
+      "meaning": "Submit on either path."
+    },
+    {
+      "at": "01EDC8",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "01EDC7",
+      "meaning": "Live player without flag $10 posts $9E. The flags on return depend on the service path."
+    },
+    {
+      "at": "01EDCC",
+      "width": 2,
+      "target": "01F084",
+      "use": "01EDCB",
+      "meaning": "The local helper is now just RTS. The X2 counterpart reads three X-Hunter bytes.",
+      "bank": "01"
+    },
+    {
+      "at": "01EDE1",
+      "width": 3,
+      "target": "00A493",
+      "use": "01EDE0",
+      "meaning": "Read bit 6 in eight weapon rows and return their mask at $0000."
+    },
+    {
+      "at": "01EDEE",
+      "width": 2,
+      "target": "01F084",
+      "use": "01EDED",
+      "meaning": "RTS leaves the result of LDX #$17 in the flags.",
+      "bank": "01"
+    },
+    {
+      "at": "01EDFA",
+      "width": 3,
+      "target": "01F069",
+      "use": "01EDF9",
+      "meaning": "Call the local request adapter. No success check follows."
+    },
+    {
+      "at": "01EE08",
+      "width": 3,
+      "target": "04D2D6",
+      "use": "01EE07",
+      "meaning": "Post player request $B4 through the shared service."
+    },
+    {
+      "at": "01EE1A",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EE19",
+      "meaning": "Initialize selector one on the transition."
+    },
+    {
+      "at": "01EE2C",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EE2B",
+      "meaning": "Resume selector zero after reverting the action to two."
+    },
+    {
+      "at": "01EE31",
+      "width": 3,
+      "target": "02D928",
+      "use": "01EE30",
+      "meaning": "Clear status, the local action word and visibility through the ordinary short-slot release."
+    },
+    {
+      "at": "01EE75",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EE74",
+      "meaning": "Initialize the script. No submission until the next update."
+    },
+    {
+      "at": "01EE80",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01EE7F",
+      "meaning": "Tick the script even when the role has inhibited submission."
+    },
+    {
+      "at": "01EE88",
+      "width": 3,
+      "target": "02D636",
+      "use": "01EE87",
+      "meaning": "Submit after the role and script."
+    },
+    {
+      "at": "01EE9A",
+      "width": 3,
+      "target": "02D812",
+      "use": "01EE99",
+      "meaning": "Integrate the vertical speed even after the last color step."
+    },
+    {
+      "at": "01EECF",
+      "width": 3,
+      "target": "01802B",
+      "use": "01EECE",
+      "meaning": "Issue request two. Only the call is measured."
+    },
+    {
+      "at": "01EEF8",
+      "width": 2,
+      "target": "01F0A6",
+      "use": "01EEF7",
+      "meaning": "Reserve role one first on the coincident tick.",
+      "bank": "01"
+    },
+    {
+      "at": "01EF05",
+      "width": 3,
+      "target": "01802B",
+      "use": "01EF04",
+      "meaning": "Issue request six on expiry."
+    },
+    {
+      "at": "01EF18",
+      "width": 2,
+      "target": "01F085",
+      "use": "01EF17",
+      "meaning": "The periodic role reads the post-decrement timer.",
+      "bank": "01"
+    },
+    {
+      "at": "01EF54",
+      "width": 3,
+      "target": "01802B",
+      "use": "01EF53",
+      "meaning": "Issue request $1D once."
+    },
+    {
+      "at": "01EF5A",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EF59",
+      "meaning": "Restart with selector seven."
+    },
+    {
+      "at": "01EF6E",
+      "width": 3,
+      "target": "04BE35",
+      "use": "01EF6D",
+      "meaning": "Draw the direction byte."
+    },
+    {
+      "at": "01EF80",
+      "width": 3,
+      "target": "04BE35",
+      "use": "01EF7F",
+      "meaning": "Draw separately for the horizontal coordinate."
+    },
+    {
+      "at": "01EFA4",
+      "width": 3,
+      "target": "02D812",
+      "use": "01EFA3",
+      "meaning": "The final vertical step still runs."
+    },
+    {
+      "at": "01EFC4",
+      "width": 3,
+      "target": "02D928",
+      "use": "01EFC3",
+      "meaning": "Reject only when all three tests were nonzero."
+    },
+    {
+      "at": "01EFDE",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EFDD",
+      "meaning": "Initialize selector seven in group $3A."
+    },
+    {
+      "at": "01EFF0",
+      "width": 3,
+      "target": "04B967",
+      "use": "01EFEF",
+      "meaning": "Override the script with selector zero."
+    },
+    {
+      "at": "01EFFB",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01EFFA",
+      "meaning": "Advance after the action."
+    },
+    {
+      "at": "01EFFF",
+      "width": 3,
+      "target": "02D636",
+      "use": "01EFFE",
+      "meaning": "Submit even if a later release has just been scheduled."
+    },
+    {
+      "at": "01F01D",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F01C",
+      "meaning": "On the first lower result load selector six."
+    },
+    {
+      "at": "01F025",
+      "width": 3,
+      "target": "02D859",
+      "use": "01F024",
+      "meaning": "Search for a short slot. Return A8 and X16."
+    },
+    {
+      "at": "01F03E",
+      "width": 3,
+      "target": "04D8C4",
+      "use": "01F03D",
+      "meaning": "Enter the local position copier with word A and word X."
+    },
+    {
+      "at": "01F04C",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "01F04B",
+      "meaning": "Integrate horizontal position."
+    },
+    {
+      "at": "01F081",
+      "width": 3,
+      "target": "02FCC8",
+      "use": "01F080",
+      "meaning": "Use the shared allocator and return to the original JSL caller."
+    },
+    {
+      "at": "01F086",
+      "width": 3,
+      "target": "02D859",
+      "use": "01F085",
+      "meaning": "A zero status word in the 40-slot pool is available."
+    },
+    {
+      "at": "01F0A7",
+      "width": 3,
+      "target": "02D859",
+      "use": "01F0A6",
+      "meaning": "Try to allocate before the ordinary clock gate."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D852",
+      "use": "01EE6C",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Attributes for supplied roles zero through three in DBR $06."
+    },
+    {
+      "at": "06D856",
+      "use": "01EE71",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four initial script selectors, observed only by direct entry."
+    },
+    {
+      "at": "06D856",
+      "use": "01EF93",
+      "firstIndex": 4,
+      "count": 2,
+      "stride": 2,
+      "meaning": "Two upward speed words using doubled roles two and three."
+    }
+  ],
+  "gaps": [
+    "The ordinary X3 scans for IDs $41 through $44 use four returns. ID $19 in family zero selects $01:ECEC. No ordinary X3 predecessor was found for this group. Independent indirect entry, another DBR, or a dynamically installed target remains untested. Do not add live X3 actors from these direct probes.",
+    "No external literal JSL or JML to any of the 334 aligned starts or their high-bank mirrors was found. The only apparent same-bank JSR or JMP outside the interval starts at $01:82BB. This is the operand of SEP at $01:82BA followed by BRA at $01:82BC in the checkpoint loader. This search excludes computed transfers, WRAM copies and entry at other widths. It does not prove that the code is permanently unused.",
+    "The position, lifecycle and allocation measurements use separately initialized WRAM. No stage timing, displayed message, palette appearance, sprite identity or on-screen behavior is inferred. The color bytes are WRAM shadows only.",
+    "The X2 counterpart uses different bridges, RAM and tables. X1 routes the same four numeric selectors elsewhere. Shared instruction sequences do not establish equivalent story events. The XSharp comparison is limited to its dispatch metadata. No gameplay divergence is established."
+  ]
+}

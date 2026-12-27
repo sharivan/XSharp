@@ -1050,11 +1050,15 @@ Executed from `7E:244E` after the boot copy. Relative targets in the listing use
 - `XSharpShared/Engine/Menus/NativeStageExitRules.cs`
 - `XSharp/Engine/StageProgress.cs`
 - `XSharp/Engine/NativePauseMenu.cs`
+- `tools/parity/native_select_packets.py`
+- `tools/parity/test_x3_select_packets.py`
+- `tools/parity/linux_x3_select_tasks.py`
+- `tools/parity/test_linux_x3_select_tasks.py`
 
 ## Open questions
 
 - The C# stage-to-slot array in NativeStageExitRules agrees with the inverse of the eight selectors. StageProgress can use campaign completion or the weapon dictionary keyed through X3MenuWeaponIds. That comparison establishes the index relationship only. It does not verify a host implementation of this queue, its timing or the native bit-six policy.
 - The gate is evaluated twice. Conclusions about an immediate versus delayed request assume the count, progression and prior-visit fields remain consistent across those evaluations.
 - The byte writer contains no queue-capacity check. To keep a nonwrapping byte end, selector zero requires an initial end no higher than $C7 and the other eight lists require no higher than $AF. The per-owned-bit caller yields after each list. A scheduler yield alone does not establish that the NMI consumed the buffer, especially when the ordinary transfer gate is inhibited.
-- At $C32E the queue service has restored D=$1E58 from the screen dispatcher. The visible scheduler instructions read D+$A0 and save relative to D. Actual interleaving and resumption at this site are unverified. No frame timing is inferred.
-- The directory check is limited to the nine selectors observed from these callers. Only source header lengths and offsets were inspected for the queue accounting. No payload or visual identity is reproduced.
+- At $C32E the queue service restores D=$1E58. The three controlled BizHawk pairs in docs/parity/native-x3-select-tasks show 20 waits. At $817F the word at $1E88 is $0102 and $1E8C holds $0130. Each following NMI uses D=0, requests five transfers and clears $A5 before restoring D. At $C331 S=$0135, P=$74 for bit 6 or $34 otherwise. Other pending tasks and inhibited transfers remain open.
+- The CPU controls in docs/parity/native-select-packets check all nine source streams and both selector high bits. The complete 256-mask sweep supplies one drain and a wake at $8103 per wait. Only the live trials measure actual grants. Visual identities of individual records remain open.

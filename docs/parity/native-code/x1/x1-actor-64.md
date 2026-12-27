@@ -1,6 +1,6 @@
 # X1 — Stage 09 capsule trigger, fragment burst and map change
 
-X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $64 reaches $87:ED8D. The stage 09 package contains two matching placements and BaseEngine names the X1 fallback PrisionCapsule. On entry $1F7D at least two goes straight to map action two and removal. Lower values request a small $10 child and wait for nonzero $1F40. A 32-update delay precedes removal of the saved child. The next dispatch attempts up to twenty small $2B fragments, stopping at the first failed search. Both paths use the same fixed stage map edit independent of the capsule coordinates. The normal actor and small-object loops enter with byte A and indexes. Absolute data tables use the normal data bank $86 until the map service temporarily selects $84.
+X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $64 reaches $87:ED8D. The stage 09 package contains two matching placements and BaseEngine names the X1 fallback PrisionCapsule. On entry $1F7D at least two goes straight to map action two and removal. Lower values request a small $10 child and wait for nonzero $1F40. A 32-update delay precedes removal of the saved child. The next dispatch attempts up to twenty small $2B fragments, stopping at the first failed search. Both paths use the same fixed stage map edit independent of the capsule coordinates. The normal actor and small-object loops enter with byte A and indexes. Absolute data tables use the normal data bank $86 until the map service temporarily selects $84. The $87:ED8D entry is at file $03ED8D. The displacement, velocity and subtype arrays occupy $86:D6B9..D76C (file $0356B9..03576C). test_x1_capsule_release verifies the producer, descriptor reads, capacity limits and terrain samples on both sides of the write.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -65,6 +65,19 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:F9DB` | `74 81 82` | encoded | `82:8174` | `83:F9DA` | Velocity and position integrator. |
 | `80:FBCB` | `E1 E7 83` | encoded | `83:E7E1` | `80:FBCA` | Nearby trigger-writer bridge. |
 | `84:80B4` | `6A 91` | `84` | `84:916A` | `84:80B3` | Normal layer map index helper. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:D6B9` | `0356B9` | `87:EE4B` | 20 | 2 | 2 | 40 | X displacement. Signed word added to actor X. |
+| `86:D6E1` | `0356E1` | `87:EE54` | 20 | 2 | 2 | 40 | Y displacement. Signed word added to actor Y. |
+| `86:D709` | `035709` | `87:EE5A` | 20 | 2 | 2 | 40 | Horizontal speed in 1/256 pixel per visit. |
+| `86:D731` | `035731` | `87:EE60` | 20 | 2 | 2 | 40 | Initial upward speed, before acceleration. |
+| `86:D759` | `035759` | `87:EE3D` | 20 | 1 | 1 | 20 | Descriptor selector read with byte A before Y doubles. |
+| `86:E1C1` | `0361C1` | `83:F95A`, `83:F977`, `83:F9AE`, `83:F972` | 5 | 4 | 1 + 1 + 1 + 1 | 20 | Operand `86:E025`, first byte index 412. Only indices $67..6B. Byte fields are the object metadata key, group, sequence and presentation field. The execution order is +0, +3, +1, +2. |
 
 ## Annotated 65C816 instructions
 
@@ -808,10 +821,19 @@ Return to the capsule after PLP.
 - `XSharp/Engine/Entities/Objects/PrisionCapsule.cs`
 - `docs/parity/native-code/x1/x1-proximity.md`
 - `docs/enemies/native/x1-small-explosion-slots.md`
+- `tools/parity/test_x1_capsule_release.py`
+- `tools/parity/test_x1_stage_admission.py`
+- `tools/parity/test_x1_armor_handoff.py`
+- `tools/parity/native_object_programs.py`
+- `docs/parity/native-code/x1/x1-actor-66.md`
+- `docs/parity/native-code/x1/x1-shared-83d0da.md`
 
 ## Open questions
 
 - LevelEntityLoader handles both original_object rows. BaseEngine.AddObjectEvent consults content modules before the X1 fallback. AddPrisionCapsule forwards only Origin and places a Sprite subclass with an empty constructor. That class implements none of the reviewed encounter gates, linked cleanup, fragment requests or map edits. Static routing does not establish the runtime effect of every optional module.
-- The initial small-pool failure path leaves +$35 untouched and does not retry. Delay expiry still uses the saved word without checking the slot ID or activation. Cleared, stale or reused slot contents and the resulting behavior under real pool pressure remain unresolved.
-- The actor $67 path is one concrete writer of $1F40. This byte is shared. The capsule checks only for nonzero and does not consume it. Actual writer ordering, camera admission, and whether both placements coexist in a given playthrough need a live trace.
-- The patch is established at the logical map-write level. Visible output, map refresh timing, exact changes to collision, slot contention and other revisions were not tested. No emulator or game was run.
+- test_x1_capsule_release enters the two horizontal markers at $85:9E5B and $85:9E63 separately, then fixes the camera at (2688,1280). The ordinary actor order is $67 at $0E68, $64 at $0EA8 and the dynamic $66/08 at $0EE8. Supply encounter byte $1F7D=1, object metadata set 4, a player at (2768,1423) with six HP and no body contact. The default test sets $67 to action $16 step $0E and a two-visit timer after setup at t0. On t2 the writer at $83:EE3F runs before $87:EDEB and $88:D418, so both consumers see $10. The owner clears the linked child on t34 and requests the fragments on t35.
+- Run python -B tools/parity/test_x1_capsule_release.py --complete for the longer CPU path. The accepted stun request at $84:A04D after t2 is an input. No subsequent actor or player actions are supplied. The player sets the readiness bit at $81:8ED9 on t33. The dispatch at $83:EECA selects $16 on t77 and the writer publishes $10 on t392. The child is released on t424 and its slot becomes the first fragment on t425. Player, actor, terrain and small effects are exercised in that order after the request. Camera, object mapping, queue clearing and the clock are supplied. The actor command at $80:87A2 is intercepted. No continuous input route, original hit, other actor pools, frame timing or rendering is established.
+- The probe records all 180 array bytes in the order subtype, X, Y, horizontal speed, upward speed for each fragment. At (2911,1419) the first has (2898,1390) and speeds (−448,1280), the last (2911,1444) and (−512,576). Setup in that same small-object pass uses the five descriptors at $86:E1C1..E1D4 (file $0361C1..0361D4). They share object key $96 and group $9D. No integration occurs until the next pass. After k=1 or 2 moves the Y change is −k times the initial upward speed plus 32k(k+1) in 1/256 pixel units. Ten slots reach submission on each of these passes.
+- With 0, 1, 2, 18, 19, 20, 21 or 31 vacancies after cleanup, only the first min(vacancies,20) descriptors are read. The initializer preserves fraction bytes +$04 and +$07. A different, artificial case fills all 31 slots before initialization and supplies an old +$35 pointing at $1968. The failed allocation leaves it intact. Even a signal value of one starts the wait, after which the actor clears three words of the occupied record despite its unrelated ID. This now free record takes fragment zero, and the next search fails. Actual pressure or a naturally stale pointer remains unverified.
+- Markers 49 and 54 individually enter the waiting path at $1F7D=0 or 1, and bypass it at 2 or $FF. The direct path and every capacity case issue the same eight word writes in $7E:46CA..474D from $84:BA22. With zero offsets, $84:90A0 returns zero for the 24 samples at X=2888,2904,2920,2936 and Y=1368..1448 in steps of 16, then $3B at all four points on Y=1464, both before and after. This says nothing about later refreshes, other terrain queries or simultaneous admission of the two markers.
+- Type 3 IDs $64,$66,$67 occur 2,1,1 times respectively in X1, all on stage 09. In X2 the counts are 17,14,1 with none on stage 09. The X3 event directory has none. Neither later revision repeats the 180 bytes or the tested instruction sequences exactly. This does not identify the actors by number alone.

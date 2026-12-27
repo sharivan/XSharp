@@ -493,7 +493,7 @@ entire SNES state or a complete scene rendered by XSharp.
 ### Repeat the full checks
 
 Use the private dependencies listed [above](#repeat-privately).
-The [tool](../../../tools/parity/linux_wram_reference.py) expects the
+The [tool](https://github.com/sharivan/XSharp/blob/master/tools/parity/linux_wram_reference.py) expects the
 original recording names and a new directory outside Git.
 
 ~~~sh
@@ -1429,7 +1429,7 @@ Checked [the Windows file](engine-feedback.md) after updating both
 research refs at `f43501f1` and `82ab6f9`. Its latest change is still
 `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. Keep the paired X1
 pool results above for request 4. The new
-[stage transfer tests](../../../tools/parity/test_x1_stage_pattern_window.py)
+[stage transfer tests](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x1_stage_pattern_window.py)
 pin the difference between stage selection, the start of a new worker
 at `$80:9952` and the later checkpoint gate. The following cases are
 separate implementation leads.
@@ -1478,7 +1478,7 @@ separate implementation leads.
   gauge request both occur at 173. Host order gives 174 and 379.
   Correcting order alone moves the latter to 378. The gauge is a
   Boolean in the fixture. Visible pixels remain untested.
-- `ostrich-rematch`. The [pad 8 route](../../../tools/parity/test_x2_ostrich_rematch.py)
+- `ostrich-rematch`. The [pad 8 route](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x2_ostrich_rematch.py)
   starts with the same stage 12 hub as request 2. The pad is touched
   at 207 and CP8 is requested at 257. Restart the counter upon room
   arrival. At 482, `$08:E91A` requests (0,3840,1816,1816).
@@ -1617,12 +1617,12 @@ forward.
 - [X3/$0A moving wall](../native-wall-admission/README.md).
   The gate accepts event 32, ID `$38`, but the tested module adds
   no wall. Marker 31 adds its Head Gunner control. The
-  [wall CPU test](../../../tools/parity/test_x3_moving_walls.py)
+  [wall CPU test](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_moving_walls.py)
   covers contact and the pressure latch after admission.
 
 ### Generated X2 scene events
 
-In [the X2 opening placement control](../../../tools/parity/test_x2_bank07_scene_follower.py),
+In [the X2 opening placement control](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x2_bank07_scene_follower.py),
 marker 38 at `$29:D516` leads to `$07:F387`. The direct scene list
 omits selectors `02` and `04`. The routine produces both at visits
 34, 220 and 407 in this controlled setup. Their first palette visits
@@ -1944,13 +1944,13 @@ the 65C816 controls on the project revision.
   replacement at 149. The assignment changes from (3, 4, 7) to (5, 0, 8).
   A second actor scan in the same visit changes this timing.
 - In [Zero's scene](../native-code/x2/x2-shared-29c10b.md), the
-  [ordered regression](../../../tools/parity/test_x2_bank29_reunion.py)
+  [ordered regression](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x2_bank29_reunion.py)
   retires the actor at 2112 with all three parts. In the other control a
   shot at 922 takes HP from two to one. Request `$BA` arrives at 984.
   The player reaches step eight before `$29:C4BE` on 1056. The actor
   retires at 1937. In both cases the next player pass consumes `$80`.
   The test supplies dialogue completion and the shot setup.
-- In the [Sigma Virus opening](../../../tools/parity/test_x2_bank2a_sigma.py)
+- In the [Sigma Virus opening](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x2_bank2a_sigma.py)
   starting at player X 3712 and camera X 3584, retain the player update.
   The transition through `$2A:DC5B` and clear of `$0895` occur on 483.
   Holding the character in its ready state advances the clear to 427.
@@ -1960,7 +1960,7 @@ the 65C816 controls on the project revision.
 ### X1 · Recheck the projectile after the middle part
 
 At the [Anglerge](../native-code/x1/x1-actor-21.md) overlap, the
-[ordered test](../../../tools/parity/test_x1_anglerge_window.py) places
+[ordered test](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x1_anglerge_window.py) places
 an ID-zero shot at (3045, 619) on pass 104. With one HP on the middle
 part, the shot reaches phase six with `+$30` clear. It can hit the
 parent in that same scan. With two or six HP the shot reaches phase
@@ -2060,10 +2060,10 @@ outputs were identical. These are discrepancies against the CPU tests.
 - [Sting Chameleon](../native-x1-chameleon-tables/README.md) admits
   the first countdown on the entry visit. HP fills from 452 through
   514, before the player lock releases on 531.
-- For [Neo Sigma](../../../tools/parity/test_x2_bank2a_neo_combat.py),
+- For [Neo Sigma](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x2_bank2a_neo_combat.py),
   run action selection before damage. The same shot can reach a
   different damage row after the action writes its new contact data.
-- [Stage 0D in X3](../../../tools/parity/test_x3_final_intervention.py)
+- [Stage 0D in X3](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_final_intervention.py)
   has a common approach through 1343. The longer regression runs with
   `--complete`. The ordinary branch reaches `$03:B867` on 2783.
   The other branch posts and consumes `$B4` through `$0A7B` on 2617
@@ -2345,7 +2345,7 @@ k97 and k98 on both sides. The bit remains reserved until k97 on the
 CPU. XSharp releases it at k1 or k2, giving 96 or 95 extra allocation
 opportunities. Preserve the independent healthy vibration expiry.
 
-The [stage 12 rematch room tests](../../../tools/parity/test_x3_gauntlet_rooms.py)
+The [stage 12 rematch room tests](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_gauntlet_rooms.py)
 also exercise all eight routes with `--complete`. The ordinary tests
 sample a shorter selection. The mirrored bank-zero bridges explain
 dispatch in context and contribute no duplicate physical bytes.
@@ -2534,7 +2534,7 @@ only by choosing indices. The second group maps responses without proving
 any particular encounter. A receiver sampled after damage can hide the row
 that took the hit.
 
-For an [X3 room test](../../../tools/parity/test_x3_neon_guard.py) run
+For an [X3 room test](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_neon_guard.py) run
 `test_last_guard_visit_and_first_unguarded_release_in_the_same_room`.
 Keep the press at visit 195. Releasing on 254 leaves a live shot for
 Neon Tiger's choice. The guard reflects ID 1 on 266 using `$06:E668`
@@ -2640,8 +2640,8 @@ cover different projections of each encounter.
   For each accepted case the original frees X on 347. The measured
   controller frees X on 315. The original has 32 visits of preparation,
   launch and motion before its first decrease.
-- The [last message](../../../tools/parity/test_x1_sigma_window.py) needs
-  a qualifying mapped button. The [return control](../../../tools/parity/test_x1_sigma_return.py)
+- The [last message](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x1_sigma_window.py) needs
+  a qualifying mapped button. The [return control](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x1_sigma_return.py)
   supplies the next mode and separates checkpoint selection from the
   actor's last update.
 
@@ -2670,7 +2670,7 @@ The [column and Hangerter paths](../native-column-contacts/README.md)
 use the previous draw record for the first vulnerable update. Across
 11 pellet offsets [the four contact fields](../native-hangerter-contact/README.md)
 agree on 44 visits. The [Intro handoff](../native-code/x3/x3-shared-03afd5.md)
-and [last victory window](../../../tools/parity/test_x3_last_window.py)
+and [last victory window](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_last_window.py)
 have separate controls.
 
 For Volt Kurageil, [20 CPU trials](../native-kurageil-ports/README.md)
@@ -2689,3 +2689,89 @@ at 677 positions. The previous main and sub masks explain the alternate
 steps. Read `$7E:2336` and `$7E:233B` before interpreting the end-of-step
 mirrors. The 48-visit activation wait and a rendered XSharp comparison
 remain separate questions.
+
+
+## December 27 · Research handoff before the requested pause
+
+I reviewed [engine-feedback.md](engine-feedback.md) again at
+`880ef363ae1745e712d42ef6659eaecafab55af1`. Its latest Windows revision
+remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. The [handoff](research-handoff.md)
+links all three routine indexes, the [studies](studies.md) and the known
+limits of the probes. Keep the original findings and their checkout IDs.
+The controls below use the USA images in the handoff. The managed results
+from `3f93d11e` precede any unpublished engine changes on Windows.
+
+### X1 · Admission before the encounter
+
+- `capsule-admission`. Follow [events 49 and 54](../native-capsule-admission/README.md)
+  at `85:9E63` and `85:9E89`. Use a horizontal crossing with 0, 14 or 15
+  regular slots occupied. The type 3 ID `64` event reserves `$0E68` or
+  `$11E8` or fails. The measured loader requests `PrisionCapsule` with
+  address zero in all three cases. The ID `27` control consumes a real
+  slot or fails on both sides. Record the allocation before testing the
+  [eight map stores and fragment count](../native-code/x1/x1-actor-64.md).
+  The package subset in its original order leaves `RideArmorVile` in
+  `BaseEngine.Boss`. Inverting the rows changes the reference. The test
+  ends at admission and cannot select the eventual boss from that alone.
+- `terminal-segment`. [In stage 01](../native-code/x1/x1-shared-82c7ce.md)
+  keep marker 52, camera Y=536 on 116 and X=6400 on 117. Check Y pairs
+  746/747 and 751/752. The middle interval selects a body segment with
+  a different response before the head can receive the shot. The first
+  receiver and the order of defeat both matter.
+
+### X2 · Resolve two contacts before recovering the chain
+
+The [CPU receiver trace](../native-solar-chain/README.md) and
+[revision comparison](../native-contact-revisions/README.md) use
+`solar-chain-24-1-8-1` as a control with unit damage. At age 24 the
+tip at (914,878) overlaps both targets. `$08:DB31` selects 6, the
+seeker dies and weapon `+$30` remains zero. `$08:D7B6` permits the
+body hit. `$08:DB13` selects 8 and `$08:DB23` increments `+$30`.
+At [recovery](../native-code/x2/x2-shared-01a874.md) only 6 would ask
+for a drop. On `3f93d11e` the tip closes after the first contact, the
+body stays at 8 HP and the weapon requests a drop. Both debit 16.
+Both reflections already agree after `4a500724`. A global change to
+damage alone cannot fix the receiver order.
+
+Keep [rider transport](../native-solar-rider/README.md), [effect slots](../native-solar-slots/README.md)
+and [projectile contact](../native-solar-flight/README.md) separate.
+With light 0 the rightward seeker first damages X on age 29 on the
+SNES and age 31 in XSharp. The original then retires the projectile.
+The observed managed seeker stays until age 201. A leftward light-0
+beam hits on 9 versus 13, then continues through 49 only on the SNES.
+
+### X3 · Keep the destruction signal separate from the damage visit
+
+For `motor_upper` use [the current motor trial](../native-x3-current-motors/README.md)
+with Frog X=3888, motor Y=1120, Dash on 1 and Shot on 14 and 46.
+The stage scan starts at `$00:D96E`. The first lethal contact at 41
+enters phase 4, then `$07:BA80` writes the bit on 42. Parent `a46fdd08`
+reports zero HP and `Broken` on 43. Child `02172ea5` and `3f93d11e`
+report 43 and 44. All six motor controls move only the signal and
+removal mark by one. Compare the remaining contact lag before moving
+the signal again.
+
+[Intro control](https://github.com/sharivan/XSharp/blob/master/tools/parity/test_x3_intro_return.py) ends on
+373, immediately after control returns to Zero. Continue from the two
+loader tasks and the pair admitted on 327. The later capture and rescue
+are outside the sample. The [retained scene code](../native-code/x3/x3-shared-01ed81.md)
+only has direct-call evidence for the candidate handlers.
+
+### Queue capacity and task timing
+
+The [register traces](../native-select-packets/README.md) distinguish
+the short end byte at `$A4` in X1 or `$A5` in X2/X3 from the word
+end for `$7E:F000`. Six X2 lists occupy 256 bytes. With no drain in
+between, the byte end publishes zero and the short reader does nothing.
+Passing the same records through the long worker yields 26 requests.
+The isolated X2 planner agrees on all ten accepted long-queue vectors,
+including this one. Its count includes one OAM transfer. No ordinary
+path combining these six lists was established.
+
+The [X3 menu trials](../native-x3-select-tasks/README.md) compared
+755 samples across three pairs of normal and stepped runs. The 20
+weapon waits use the task at `$1E88` with saved S=`$0130`. The next
+NMI drains the list before `$00:C331` resumes at S=`$0135` with the
+original P, including V for bit 6. The separate CPU sweep over 256
+masks supplies that drain. For a different load, check the actual
+interrupt gate before assuming one advance per list.

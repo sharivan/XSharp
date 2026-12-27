@@ -2,7 +2,7 @@
   "id": "x3-pool-f7a8-24",
   "game": "X3",
   "title": "Frog Ride Armor volley, steering and target acquisition",
-  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $24 uses a runtime pool, so there is no corresponding static event family. The swimming launcher admits the volley once, then attempts the near and far slots separately. Five active shots can become seven. The shared delay ends at tick 16. A fully wet flight first turns on tick 20, requests a target only on tick 32 and continues steering after the low seek byte expires at tick 44. A failed request skips that turn and preserves the previous aim. A dry flight first turns on tick 24. The scan filters active, submitted, mode-2 enemies with nonzero damage for column $24. For ordinary stage distances the comparison leaves the first candidate selected.",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $24 uses a runtime pool, so there is no corresponding static event family. The swimming launcher admits the volley once, then attempts the near and far slots separately. Five active shots can become seven. The shared delay ends at tick 16. A fully wet flight first turns on tick 20, requests a target only on tick 32 and continues steering after the low seek byte expires at tick 44. A failed request skips that turn and preserves the previous aim. A dry flight first turns on tick 24. The scan filters active, submitted, mode-2 enemies with nonzero damage for column $24. For ordinary stage distances the comparison leaves the first candidate selected. In stage 04 two real far shots can strike the upper and lower current motors. The 25-pixel horizontal equality case counts even with nonzero subpixels.",
   "sources": [
     "docs/levels/native-spatial-triggers.md",
     "docs/parity/native-dispatch/x3.md",
@@ -10,7 +10,11 @@
     "XSharp/Engine/Entities/Weapons/X3RideArmorShotControl.cs",
     "XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs",
     "XSharp.Tests/X3RideArmorShotTests.cs",
-    "XSharp/Engine/X3Water.cs"
+    "XSharp/Engine/X3Water.cs",
+    "XSharp/Engine/Entities/Objects/Breakable.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "docs/parity/native-code/x3/x3-event-0c.md"
   ],
   "blocks": [
     {
@@ -1380,6 +1384,59 @@
     "The managed target finder uses native targeting state where available and additional entity filters and ordering fallbacks otherwise. The ROM enumerates fifteen fixed enemy slots, using activation, submission, mode and damage-row bytes. Equivalence under different scheduling or unbound slots needs runtime evidence.",
     "The managed path also tests dynamic water. This specific native call tests stage, camera, bit 0 of $1F53 and integer Y. Whether the host supplies equivalent water state in all scenes remains unverified.",
     "Slot cleanup and launch both leave +$3A untouched. Without the original pool the managed launcher begins at zero. The unusual replacement branch at $01:CB91 copies a slot base into Y but ordinary map distances skip it. No claim is made about extreme coordinate differences.",
-    "The absolute launch and direction tables use DBR $06 as supported by the local X3 documentation and sampled values. The impact services and external receiver transitions are only identified here. Arithmetic comparisons used 16 velocity pairs, all 4096 current-sector and retained-byte combinations and 512 clock steps. No build, emulator or project tests were run."
+    "The absolute launch and direction tables use DBR $06 as supported by the local X3 documentation and sampled values. The impact services and external receiver transitions are only identified here. Arithmetic comparisons used 16 velocity pairs, all 4096 current-sector and retained-byte combinations and 512 clock steps. Those arithmetic checks were independent of the subsequent CPU and .NET tests below.",
+    "Regression. test_x3_current_motors.py runs wet Frog Dash at visit 1 and Shot at 14 and 46, testing adjacent starting X coordinates 3887, 3888 and 3889 at Y=1183. Both volleys pass $03:A323 twice. Rightward far slots D=$1118 then $1158 start at integer (start+47,1150) and (start+92,1161), with Y two pixels above the armor. Upper defeats occur at t42,41,40 respectively, all at X=4023. Lower defeats occur at t57 at X=4023,4024,4025.",
+    "The $06:BBF2 shot box and $06:BDED motor box have half extents (9,5) and (16,32). For start X=3888 at t41 the far shot reaches (4023+200/256,1140+204/256). At X separation exactly 25 the native path reaches $04:CEDC and $04:CF0E before $07:BA49. DBR=$06, row 12 read through $E4A5 and column $24 read at $E9F5 supply damage 16 against 15 HP. The next enemy visit publishes its bit. This test starts after controlled setup and does not claim a continuous input route from checkpoint.",
+    "XSharp. The numeric comparison in docs/parity/native-x3-current-motors/README.md uses the original centers and an isolated real shot and receiver. All 120 paired positions through first damage agree in Q8. At 62966228 the four equality cases first overlap one visit later. All six cases apply damage in the visit following the first managed overlap. This test omits other targets and the engine level scheduler."
+  ],
+  "dataReads": [
+    {
+      "at": "06B545",
+      "use": "03A30C",
+      "firstIndex": 1,
+      "count": 1,
+      "stride": 1,
+      "meaning": "Frog model chooses player shot ID $24."
+    },
+    {
+      "at": "06BBF6",
+      "use": "01C9C7",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Horizontal offsets −28 and −2 before a right-facing launch negates them."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "01CA67",
+        "01CA6D"
+      ],
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sector 1 X and upward speed words for the wet flight. The sector stride is eight bytes."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "01CA67",
+        "01CA6D"
+      ],
+      "firstIndex": 16,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sector 2 X and upward speed words for the wet flight. The sector stride is eight bytes."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "01CA67",
+        "01CA6D"
+      ],
+      "firstIndex": 24,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sector 3 X and upward speed words for the wet flight. The sector stride is eight bytes."
+    }
   ]
 }

@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2794 additional test methods exercise the 5793 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2879 additional test methods exercise the 6356 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -7451,5 +7451,658 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`02:FCCC`](../native-code/x3/x3-pool-f527-19.md) | `02:FCCC` | `017CCC` | 8/16 | 2 | — | Stage 00 dialogue sequencing and linked window requests |
 | X3 | [`04:D1CA`](../native-code/x3/x3-pool-f527-19.md) | `04:D1CA` | `0251CA` | 8/8 | 2 | — | Stage 00 dialogue sequencing and linked window requests |
 | X3 | [`04:D2D6`](../native-code/x3/x3-pool-f527-19.md) | `04:D2D6` | `0252D6` | 8/8 | 1 | — | Stage 00 dialogue sequencing and linked window requests |
+
+## X1 stage 08 rider restart, fractional position and exit requests
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:8E75`](../native-code/x1/x1-shared-818e75.md) | `81:8E75` | `008E75` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E77`](../native-code/x1/x1-shared-818e75.md) | `81:8E77` | `008E77` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E79`](../native-code/x1/x1-shared-818e75.md) | `81:8E79` | `008E79` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E7B`](../native-code/x1/x1-shared-818e75.md) | `81:8E7B` | `008E7B` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E7D`](../native-code/x1/x1-shared-818e75.md) | `81:8E7D` | `008E7D` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E81`](../native-code/x1/x1-shared-818e75.md) | `81:8E81` | `008E81` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`81:8E85`](../native-code/x1/x1-shared-818e75.md) | `81:8E85` | `008E85` | 8/8 | 1 | — | Action $2C replays the rider selector on a cleared step |
+| X1 | [`83:817B`](../native-code/x1/x1-ride-armor.md) | `83:817B` | `01817B` | 16/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:8181`](../native-code/x1/x1-ride-armor.md) | `83:8181` | `018181` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:84E5`](../native-code/x1/x1-ride-armor.md) | `83:84E5` | `0184E5` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:86ED`](../native-code/x1/x1-ride-armor.md) | `83:86ED` | `0186ED` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:8747`](../native-code/x1/x1-ride-armor.md) | `83:8747` | `018747` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:8673`](../native-code/x1/x1-ride-armor.md) | `83:8673` | `018673` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:8198`](../native-code/x1/x1-ride-armor.md) | `83:8198` | `018198` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:8605`](../native-code/x1/x1-ride-armor.md) | `83:8605` | `018605` | 8/8 | 1 | — | Ride Armor boarding, rider synchronization and ejection |
+| X1 | [`83:C61F`](../native-code/x1/x1-actor-armor-soldier.md) | `83:C61F` | `01C61F` | 16/16 | 1 | — | Armor Soldier boarding, pursuit and pilot fire |
+
+## X1 stage 01 hold and independent action $1C travel and equality turn
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:8B44`](../native-code/x1/x1-shared-818b44.md) | `81:8B44` | `008B44` | 8/8 | 2 | — | Action $1C gates animation during boss-door travel |
+| X1 | [`81:8B46`](../native-code/x1/x1-shared-818b44.md) | `81:8B46` | `008B46` | 8/8 | 2 | — | Action $1C gates animation during boss-door travel |
+| X1 | [`81:8B48`](../native-code/x1/x1-shared-818b44.md) | `81:8B48` | `008B48` | 8/8 | 2 | — | Action $1C gates animation during boss-door travel |
+| X1 | [`81:8B4C`](../native-code/x1/x1-shared-818b44.md) | `81:8B4C` | `008B4C` | 8/8 | 2 | — | Action $1C gates animation during boss-door travel |
+| X1 | [`81:E715`](../native-code/x1/x1-boss-door.md) | `81:E715` | `00E715` | 8/8 | 1 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`81:E767`](../native-code/x1/x1-boss-door.md) | `81:E767` | `00E767` | 8/8 | 1 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`81:E77B`](../native-code/x1/x1-boss-door.md) | `81:E77B` | `00E77B` | 8/8 | 1 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`81:E78C`](../native-code/x1/x1-boss-door.md) | `81:E78C` | `00E78C` | 8/8 | 2 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`81:E7B3`](../native-code/x1/x1-boss-door.md) | `81:E7B3` | `00E7B3` | 8/8 | 2 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`84:9FC9`](../native-code/x1/x1-boss-door.md) | `84:9FC9` | `021FC9` | 8/8 | 2 | — | Vertical boss door from contact through scroll equality and release |
+| X1 | [`81:8B43`](../native-code/x1/x1-service-8196dc.md) | `81:8B43` | `008B43` | 8/8 | 2 | — | Victory exit request, centering and departure timing |
+
+## X1 two capture requests and the player side of the farewell worker
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:8F41`](../native-code/x1/x1-shared-818f41.md) | `81:8F41` | `008F41` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:8F43`](../native-code/x1/x1-shared-818f41.md) | `81:8F43` | `008F43` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:8F45`](../native-code/x1/x1-shared-818f41.md) | `81:8F45` | `008F45` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:8F47`](../native-code/x1/x1-shared-818f41.md) | `81:8F47` | `008F47` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:8F49`](../native-code/x1/x1-shared-818f41.md) | `81:8F49` | `008F49` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:8F4D`](../native-code/x1/x1-shared-818f41.md) | `81:8F4D` | `008F4D` | 8/8 | 1 | — | Action $30 latches the held player between grip requests |
+| X1 | [`81:917C`](../native-code/x1/x1-shared-81917c.md) | `81:917C` | `00917C` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:917E`](../native-code/x1/x1-shared-81917c.md) | `81:917E` | `00917E` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:918B`](../native-code/x1/x1-shared-81917c.md) | `81:918B` | `00918B` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:918E`](../native-code/x1/x1-shared-81917c.md) | `81:918E` | `00918E` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:9190`](../native-code/x1/x1-shared-81917c.md) | `81:9190` | `009190` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:9192`](../native-code/x1/x1-shared-81917c.md) | `81:9192` | `009192` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:9194`](../native-code/x1/x1-shared-81917c.md) | `81:9194` | `009194` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:9196`](../native-code/x1/x1-shared-81917c.md) | `81:9196` | `009196` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:919A`](../native-code/x1/x1-shared-81917c.md) | `81:919A` | `00919A` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:919B`](../native-code/x1/x1-shared-81917c.md) | `81:919B` | `00919B` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:919E`](../native-code/x1/x1-shared-81917c.md) | `81:919E` | `00919E` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91A0`](../native-code/x1/x1-shared-81917c.md) | `81:91A0` | `0091A0` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91A2`](../native-code/x1/x1-shared-81917c.md) | `81:91A2` | `0091A2` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91A4`](../native-code/x1/x1-shared-81917c.md) | `81:91A4` | `0091A4` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91A6`](../native-code/x1/x1-shared-81917c.md) | `81:91A6` | `0091A6` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91A8`](../native-code/x1/x1-shared-81917c.md) | `81:91A8` | `0091A8` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91AC`](../native-code/x1/x1-shared-81917c.md) | `81:91AC` | `0091AC` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91B0`](../native-code/x1/x1-shared-81917c.md) | `81:91B0` | `0091B0` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91B1`](../native-code/x1/x1-shared-81917c.md) | `81:91B1` | `0091B1` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91B4`](../native-code/x1/x1-shared-81917c.md) | `81:91B4` | `0091B4` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91B6`](../native-code/x1/x1-shared-81917c.md) | `81:91B6` | `0091B6` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91B8`](../native-code/x1/x1-shared-81917c.md) | `81:91B8` | `0091B8` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91BA`](../native-code/x1/x1-shared-81917c.md) | `81:91BA` | `0091BA` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91BC`](../native-code/x1/x1-shared-81917c.md) | `81:91BC` | `0091BC` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91BE`](../native-code/x1/x1-shared-81917c.md) | `81:91BE` | `0091BE` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91C2`](../native-code/x1/x1-shared-81917c.md) | `81:91C2` | `0091C2` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91C6`](../native-code/x1/x1-shared-81917c.md) | `81:91C6` | `0091C6` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91C7`](../native-code/x1/x1-shared-81917c.md) | `81:91C7` | `0091C7` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91CA`](../native-code/x1/x1-shared-81917c.md) | `81:91CA` | `0091CA` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91CC`](../native-code/x1/x1-shared-81917c.md) | `81:91CC` | `0091CC` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91CE`](../native-code/x1/x1-shared-81917c.md) | `81:91CE` | `0091CE` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91D0`](../native-code/x1/x1-shared-81917c.md) | `81:91D0` | `0091D0` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91D2`](../native-code/x1/x1-shared-81917c.md) | `81:91D2` | `0091D2` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91D4`](../native-code/x1/x1-shared-81917c.md) | `81:91D4` | `0091D4` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91D8`](../native-code/x1/x1-shared-81917c.md) | `81:91D8` | `0091D8` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`81:91DC`](../native-code/x1/x1-shared-81917c.md) | `81:91DC` | `0091DC` | 8/8 | 1 | — | Action $32 consumes post-actor cues on the following player pass |
+| X1 | [`83:D4CC`](../native-code/x1/x1-actor-scrap-robo.md) | `83:D4CC` | `01D4CC` | 8/8 | 1 | — | Passenger stun round and rescue actor allocation |
+| X1 | [`83:D4FE`](../native-code/x1/x1-actor-scrap-robo.md) | `83:D4FE` | `01D4FE` | 8/8 | 1 | — | Passenger stun round and rescue actor allocation |
+| X1 | [`84:A070`](../native-code/x1/x1-actor-scrap-robo.md) | `84:A070` | `022070` | 8/8 | 1 | — | Passenger stun round and rescue actor allocation |
+| X1 | [`83:ED88`](../native-code/x1/x1-shared-84a026.md) | `83:ED88` | `01ED88` | 8/8 | 1 | — | Two requests for player action $3C and actor $67's grip offsets |
+| X1 | [`84:A061`](../native-code/x1/x1-shared-84a026.md) | `84:A061` | `022061` | 8/8 | 1 | — | Two requests for player action $3C and actor $67's grip offsets |
+| X1 | [`88:A58A`](../native-code/x1/x1-shared-88a708.md) | `88:A58A` | `04258A` | 8/8 | 1 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
+| X1 | [`88:A611`](../native-code/x1/x1-shared-88a708.md) | `88:A611` | `042611` | 8/8 | 1 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
+| X1 | [`88:A59C`](../native-code/x1/x1-shared-88a708.md) | `88:A59C` | `04259C` | 8/8 | 1 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
+| X1 | [`81:95AA`](../native-code/x1/x1-service-819588.md) | `81:95AA` | `0095AA` | 8/8 | 2 | — | Helmet-dependent pose selectors and three armor records |
+| X1 | [`81:8EBF`](../native-code/x1/x1-service-819588.md) | `81:8EBF` | `008EBF` | 8/8 | 2 | — | Helmet-dependent pose selectors and three armor records |
+| X1 | [`81:8E86`](../native-code/x1/x1-service-819588.md) | `81:8E86` | `008E86` | 8/8 | 2 | — | Helmet-dependent pose selectors and three armor records |
+
+## Sole Solar and player transport during the charge
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:B023`](../native-code/x2/x2-actor-sole-solar.md) | `07:B023` | `03B023` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B034`](../native-code/x2/x2-actor-sole-solar.md) | `07:B034` | `03B034` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B045`](../native-code/x2/x2-actor-sole-solar.md) | `07:B045` | `03B045` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B050`](../native-code/x2/x2-actor-sole-solar.md) | `07:B050` | `03B050` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B057`](../native-code/x2/x2-actor-sole-solar.md) | `07:B057` | `03B057` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B08A`](../native-code/x2/x2-actor-sole-solar.md) | `07:B08A` | `03B08A` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B0BA`](../native-code/x2/x2-actor-sole-solar.md) | `07:B0BA` | `03B0BA` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B0C1`](../native-code/x2/x2-actor-sole-solar.md) | `07:B0C1` | `03B0C1` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B0C6`](../native-code/x2/x2-actor-sole-solar.md) | `07:B0C6` | `03B0C6` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B2D2`](../native-code/x2/x2-actor-sole-solar.md) | `07:B2D2` | `03B2D2` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B311`](../native-code/x2/x2-actor-sole-solar.md) | `07:B311` | `03B311` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B32C`](../native-code/x2/x2-actor-sole-solar.md) | `07:B32C` | `03B32C` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B334`](../native-code/x2/x2-actor-sole-solar.md) | `07:B334` | `03B334` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B347`](../native-code/x2/x2-actor-sole-solar.md) | `07:B347` | `03B347` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B34B`](../native-code/x2/x2-actor-sole-solar.md) | `07:B34B` | `03B34B` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B357`](../native-code/x2/x2-actor-sole-solar.md) | `07:B357` | `03B357` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B379`](../native-code/x2/x2-actor-sole-solar.md) | `07:B379` | `03B379` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B38A`](../native-code/x2/x2-actor-sole-solar.md) | `07:B38A` | `03B38A` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B398`](../native-code/x2/x2-actor-sole-solar.md) | `07:B398` | `03B398` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B3AE`](../native-code/x2/x2-actor-sole-solar.md) | `07:B3AE` | `03B3AE` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B3B7`](../native-code/x2/x2-actor-sole-solar.md) | `07:B3B7` | `03B3B7` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CC7F`](../native-code/x2/x2-actor-sole-solar.md) | `08:CC7F` | `044C7F` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CCA0`](../native-code/x2/x2-actor-sole-solar.md) | `08:CCA0` | `044CA0` | 8/16 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CCDC`](../native-code/x2/x2-actor-sole-solar.md) | `08:CCDC` | `044CDC` | 16/16 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CCFE`](../native-code/x2/x2-actor-sole-solar.md) | `08:CCFE` | `044CFE` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CD2E`](../native-code/x2/x2-actor-sole-solar.md) | `08:CD2E` | `044D2E` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+
+## Sole Solar, competing plants and effect pool capacity
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:AEB7`](../native-code/x2/x2-actor-sole-solar.md) | `07:AEB7` | `03AEB7` | 8/16 | 4 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AEB9`](../native-code/x2/x2-actor-sole-solar.md) | `07:AEB9` | `03AEB9` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AF94`](../native-code/x2/x2-actor-sole-solar.md) | `07:AF94` | `03AF94` | 8/16 | 4 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AF96`](../native-code/x2/x2-actor-sole-solar.md) | `07:AF96` | `03AF96` | 8/16 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B007`](../native-code/x2/x2-actor-sole-solar.md) | `07:B007` | `03B007` | 16/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B05D`](../native-code/x2/x2-actor-sole-solar.md) | `07:B05D` | `03B05D` | 8/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B082`](../native-code/x2/x2-actor-sole-solar.md) | `07:B082` | `03B082` | 16/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B11B`](../native-code/x2/x2-actor-sole-solar.md) | `07:B11B` | `03B11B` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B12A`](../native-code/x2/x2-actor-sole-solar.md) | `07:B12A` | `03B12A` | 8/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B147`](../native-code/x2/x2-actor-sole-solar.md) | `07:B147` | `03B147` | 16/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B18A`](../native-code/x2/x2-actor-sole-solar.md) | `07:B18A` | `03B18A` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B199`](../native-code/x2/x2-actor-sole-solar.md) | `07:B199` | `03B199` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B1B3`](../native-code/x2/x2-actor-sole-solar.md) | `07:B1B3` | `03B1B3` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:DAAC`](../native-code/x2/x2-actor-sole-solar.md) | `00:DAAC` | `005AAC` | 16/16 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:DB31`](../native-code/x2/x2-actor-sole-solar.md) | `00:DB31` | `005B31` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+
+## Current spray, first motion and pre-move lifetime
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`02:F263`](../native-code/x3/x3-shared-02f2fe.md) | `02:F263` | `017263` | 8/8 | 5 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F296`](../native-code/x3/x3-shared-02f2fe.md) | `02:F296` | `017296` | 8/8 | 5 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F2FE`](../native-code/x3/x3-shared-02f2fe.md) | `02:F2FE` | `0172FE` | 8/8 | 4 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F308`](../native-code/x3/x3-shared-02f2fe.md) | `02:F308` | `017308` | 8/8 | 3 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F30C`](../native-code/x3/x3-shared-02f2fe.md) | `02:F30C` | `01730C` | 8/8 | 3 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`80:DB69`](../native-code/x3/x3-event-0e.md) | `80:DB69` | `005B69` | 8/8 | 1 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`80:F752`](../native-code/x3/x3-event-0e.md) | `80:F752` | `007752` | 8/8 | 1 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`02:D859`](../native-code/x3/x3-event-0e.md) | `02:D859` | `015859` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`02:D8C1`](../native-code/x3/x3-event-0e.md) | `02:D8C1` | `0158C1` | 16/16 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:BE35`](../native-code/x3/x3-event-0e.md) | `04:BE35` | `023E35` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:BE4E`](../native-code/x3/x3-event-0e.md) | `04:BE4E` | `023E4E` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:DB6F`](../native-code/x3/x3-event-0e.md) | `04:DB6F` | `025B6F` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:DBA1`](../native-code/x3/x3-event-0e.md) | `04:DBA1` | `025BA1` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:DBA3`](../native-code/x3/x3-event-0e.md) | `04:DBA3` | `025BA3` | 8/8 | 1 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:DBA4`](../native-code/x3/x3-event-0e.md) | `04:DBA4` | `025BA4` | 16/8 | 1 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`04:DC23`](../native-code/x3/x3-event-0e.md) | `04:DC23` | `025C23` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BB61`](../native-code/x3/x3-event-0e.md) | `39:BB61` | `1CBB61` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BB6C`](../native-code/x3/x3-event-0e.md) | `39:BB6C` | `1CBB6C` | 8/8 | 2 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BB78`](../native-code/x3/x3-event-0e.md) | `39:BB78` | `1CBB78` | 8/8 | 1 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BB7E`](../native-code/x3/x3-event-0e.md) | `39:BB7E` | `1CBB7E` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BB9F`](../native-code/x3/x3-event-0e.md) | `39:BB9F` | `1CBB9F` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BBBE`](../native-code/x3/x3-event-0e.md) | `39:BBBE` | `1CBBBE` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BBBF`](../native-code/x3/x3-event-0e.md) | `39:BBBF` | `1CBBBF` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BBE0`](../native-code/x3/x3-event-0e.md) | `39:BBE0` | `1CBBE0` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BBEE`](../native-code/x3/x3-event-0e.md) | `39:BBEE` | `1CBBEE` | 16/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BBF2`](../native-code/x3/x3-event-0e.md) | `39:BBF2` | `1CBBF2` | 8/8 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BC18`](../native-code/x3/x3-event-0e.md) | `39:BC18` | `1CBC18` | 8/16 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BC1A`](../native-code/x3/x3-event-0e.md) | `39:BC1A` | `1CBC1A` | 8/16 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+| X3 | [`39:BC78`](../native-code/x3/x3-event-0e.md) | `39:BC78` | `1CBC78` | 16/16 | 10 | — | Giant Dam current, motor cutoffs and spray allocation |
+
+## REX-2000, the fixed actor timer and the two window attempts
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:B0DC`](../native-code/x3/x3-shared-03b0dc.md) | `03:B0DC` | `01B0DC` | 8/8 | 8 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B0FB`](../native-code/x3/x3-shared-03b0dc.md) | `03:B0FB` | `01B0FB` | 8/8 | 2 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B122`](../native-code/x3/x3-shared-03b0dc.md) | `03:B122` | `01B122` | 8/8 | 7 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B12D`](../native-code/x3/x3-shared-03b0dc.md) | `03:B12D` | `01B12D` | 8/8 | 7 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B144`](../native-code/x3/x3-shared-03b0dc.md) | `03:B144` | `01B144` | 8/8 | 6 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B15A`](../native-code/x3/x3-shared-03b0dc.md) | `03:B15A` | `01B15A` | 8/8 | 6 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B165`](../native-code/x3/x3-shared-03b0dc.md) | `03:B165` | `01B165` | 8/8 | 5 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B185`](../native-code/x3/x3-shared-03b0dc.md) | `03:B185` | `01B185` | 8/8 | 5 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B196`](../native-code/x3/x3-shared-03b0dc.md) | `03:B196` | `01B196` | 16/16 | 5 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B1B6`](../native-code/x3/x3-shared-03b0dc.md) | `03:B1B6` | `01B1B6` | 8/8 | 3 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B1CB`](../native-code/x3/x3-shared-03b0dc.md) | `03:B1CB` | `01B1CB` | 8/16 | 3 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B1CC`](../native-code/x3/x3-shared-03b0dc.md) | `03:B1CC` | `01B1CC` | 8/8 | 2 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B1E2`](../native-code/x3/x3-shared-03b0dc.md) | `03:B1E2` | `01B1E2` | 8/8 | 2 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B1EE`](../native-code/x3/x3-shared-03b0dc.md) | `03:B1EE` | `01B1EE` | 8/8 | 1 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`03:B20F`](../native-code/x3/x3-shared-03b0dc.md) | `03:B20F` | `01B20F` | 8/8 | 1 | — | REX-2000, the fixed actor timer and the two window attempts |
+| X3 | [`3C:B4C9`](../native-code/x3/x3-actor-3e.md) | `3C:B4C9` | `1E34C9` | 8/16 | 1 | — | REX-2000 creates a parent and three timed terrain writers |
+| X3 | [`3C:CB3B`](../native-code/x3/x3-actor-3e.md) | `3C:CB3B` | `1E4B3B` | 8/8 | 1 | — | REX-2000 creates a parent and three timed terrain writers |
+
+## First and repeat visits to the two final pose controllers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:BA33`](../native-code/x3/x3-shared-03ba33.md) | `03:BA33` | `01BA33` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA3B`](../native-code/x3/x3-shared-03ba33.md) | `03:BA3B` | `01BA3B` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA4D`](../native-code/x3/x3-shared-03ba33.md) | `03:BA4D` | `01BA4D` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA5E`](../native-code/x3/x3-shared-03ba33.md) | `03:BA5E` | `01BA5E` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA66`](../native-code/x3/x3-shared-03ba33.md) | `03:BA66` | `01BA66` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA8C`](../native-code/x3/x3-shared-03ba33.md) | `03:BA8C` | `01BA8C` | 8/8 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+| X3 | [`03:BA91`](../native-code/x3/x3-shared-03ba33.md) | `03:BA91` | `01BA91` | 8/16 | 4 | — | Checkpoint four and the first-update exception to the queued-work gate |
+
+## Four retained controller candidates outside the ordinary X3 dispatch tables
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:ED81`](../native-code/x3/x3-shared-01ed81.md) | `01:ED81` | `00ED81` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:ED8C`](../native-code/x3/x3-shared-01ed81.md) | `01:ED8C` | `00ED8C` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EDA4`](../native-code/x3/x3-shared-01ed81.md) | `01:EDA4` | `00EDA4` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EDBE`](../native-code/x3/x3-shared-01ed81.md) | `01:EDBE` | `00EDBE` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EDE0`](../native-code/x3/x3-shared-01ed81.md) | `01:EDE0` | `00EDE0` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EDF6`](../native-code/x3/x3-shared-01ed81.md) | `01:EDF6` | `00EDF6` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EDFE`](../native-code/x3/x3-shared-01ed81.md) | `01:EDFE` | `00EDFE` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE0C`](../native-code/x3/x3-shared-01ed81.md) | `01:EE0C` | `00EE0C` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE1E`](../native-code/x3/x3-shared-01ed81.md) | `01:EE1E` | `00EE1E` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE30`](../native-code/x3/x3-shared-01ed81.md) | `01:EE30` | `00EE30` | 8/8 | 4 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE34`](../native-code/x3/x3-shared-01ed81.md) | `01:EE34` | `00EE34` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE55`](../native-code/x3/x3-shared-01ed81.md) | `01:EE55` | `00EE55` | 8/8 | 5 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE60`](../native-code/x3/x3-shared-01ed81.md) | `01:EE60` | `00EE60` | 8/8 | 4 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE78`](../native-code/x3/x3-shared-01ed81.md) | `01:EE78` | `00EE78` | 8/8 | 5 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE8B`](../native-code/x3/x3-shared-01ed81.md) | `01:EE8B` | `00EE8B` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EE94`](../native-code/x3/x3-shared-01ed81.md) | `01:EE94` | `00EE94` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EEAA`](../native-code/x3/x3-shared-01ed81.md) | `01:EEAA` | `00EEAA` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EEB9`](../native-code/x3/x3-shared-01ed81.md) | `01:EEB9` | `00EEB9` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EEDC`](../native-code/x3/x3-shared-01ed81.md) | `01:EEDC` | `00EEDC` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EEF1`](../native-code/x3/x3-shared-01ed81.md) | `01:EEF1` | `00EEF1` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EF1B`](../native-code/x3/x3-shared-01ed81.md) | `01:EF1B` | `00EF1B` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EF37`](../native-code/x3/x3-shared-01ed81.md) | `01:EF37` | `00EF37` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EF5E`](../native-code/x3/x3-shared-01ed81.md) | `01:EF5E` | `00EF5E` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EF67`](../native-code/x3/x3-shared-01ed81.md) | `01:EF67` | `00EF67` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EF9B`](../native-code/x3/x3-shared-01ed81.md) | `01:EF9B` | `00EF9B` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EFA8`](../native-code/x3/x3-shared-01ed81.md) | `01:EFA8` | `00EFA8` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EFB3`](../native-code/x3/x3-shared-01ed81.md) | `01:EFB3` | `00EFB3` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EFC7`](../native-code/x3/x3-shared-01ed81.md) | `01:EFC7` | `00EFC7` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:EFF5`](../native-code/x3/x3-shared-01ed81.md) | `01:EFF5` | `00EFF5` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F008`](../native-code/x3/x3-shared-01ed81.md) | `01:F008` | `00F008` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F028`](../native-code/x3/x3-shared-01ed81.md) | `01:F028` | `00F028` | 8/16 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F041`](../native-code/x3/x3-shared-01ed81.md) | `01:F041` | `00F041` | 16/16 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F04B`](../native-code/x3/x3-shared-01ed81.md) | `01:F04B` | `00F04B` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F058`](../native-code/x3/x3-shared-01ed81.md) | `01:F058` | `00F058` | 8/8 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F069`](../native-code/x3/x3-shared-01ed81.md) | `01:F069` | `00F069` | 8/8 | 3 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F084`](../native-code/x3/x3-shared-01ed81.md) | `01:F084` | `00F084` | 8/8 | 4 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F085`](../native-code/x3/x3-shared-01ed81.md) | `01:F085` | `00F085` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F089`](../native-code/x3/x3-shared-01ed81.md) | `01:F089` | `00F089` | 8/16 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F0A6`](../native-code/x3/x3-shared-01ed81.md) | `01:F0A6` | `00F0A6` | 8/8 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`01:F0AA`](../native-code/x3/x3-shared-01ed81.md) | `01:F0AA` | `00F0AA` | 8/16 | 2 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+| X3 | [`04:D8C4`](../native-code/x3/x3-shared-01ed81.md) | `04:D8C4` | `0258C4` | 16/16 | 1 | — | X2 scene handlers retained outside the ordinary X3 dispatch tables |
+
+## X1 stage 01 first receiver, two defeat orders and the delayed tail history
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`82:C7CE`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7CE` | `0147CE` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7CF`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7CF` | `0147CF` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7D1`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7D1` | `0147D1` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7D3`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7D3` | `0147D3` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7D5`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7D5` | `0147D5` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7D9`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7D9` | `0147D9` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7DB`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7DB` | `0147DB` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7DD`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7DD` | `0147DD` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7DF`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7DF` | `0147DF` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7E1`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7E1` | `0147E1` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7E3`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7E3` | `0147E3` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7E5`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7E5` | `0147E5` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7E6`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7E6` | `0147E6` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7E8`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7E8` | `0147E8` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7EA`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7EA` | `0147EA` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7EC`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7EC` | `0147EC` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7EE`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7EE` | `0147EE` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7F0`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7F0` | `0147F0` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7F3`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7F3` | `0147F3` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7F6`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7F6` | `0147F6` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7F8`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7F8` | `0147F8` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7FA`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7FA` | `0147FA` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7FB`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7FB` | `0147FB` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C7FE`](../native-code/x1/x1-shared-82c7ce.md) | `82:C7FE` | `0147FE` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C800`](../native-code/x1/x1-shared-82c7ce.md) | `82:C800` | `014800` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C802`](../native-code/x1/x1-shared-82c7ce.md) | `82:C802` | `014802` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C804`](../native-code/x1/x1-shared-82c7ce.md) | `82:C804` | `014804` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C806`](../native-code/x1/x1-shared-82c7ce.md) | `82:C806` | `014806` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C809`](../native-code/x1/x1-shared-82c7ce.md) | `82:C809` | `014809` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C80C`](../native-code/x1/x1-shared-82c7ce.md) | `82:C80C` | `01480C` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C80F`](../native-code/x1/x1-shared-82c7ce.md) | `82:C80F` | `01480F` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C812`](../native-code/x1/x1-shared-82c7ce.md) | `82:C812` | `014812` | 8/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C814`](../native-code/x1/x1-shared-82c7ce.md) | `82:C814` | `014814` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C817`](../native-code/x1/x1-shared-82c7ce.md) | `82:C817` | `014817` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C818`](../native-code/x1/x1-shared-82c7ce.md) | `82:C818` | `014818` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C81A`](../native-code/x1/x1-shared-82c7ce.md) | `82:C81A` | `01481A` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C81D`](../native-code/x1/x1-shared-82c7ce.md) | `82:C81D` | `01481D` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C81E`](../native-code/x1/x1-shared-82c7ce.md) | `82:C81E` | `01481E` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C822`](../native-code/x1/x1-shared-82c7ce.md) | `82:C822` | `014822` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C825`](../native-code/x1/x1-shared-82c7ce.md) | `82:C825` | `014825` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C829`](../native-code/x1/x1-shared-82c7ce.md) | `82:C829` | `014829` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C82C`](../native-code/x1/x1-shared-82c7ce.md) | `82:C82C` | `01482C` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C830`](../native-code/x1/x1-shared-82c7ce.md) | `82:C830` | `014830` | 16/16 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:C832`](../native-code/x1/x1-shared-82c7ce.md) | `82:C832` | `014832` | 8/8 | 1 | — | Segmented enemy hit precedence and the delayed terminal defeat |
+| X1 | [`82:BDCE`](../native-code/x1/x1-event-14.md) | `82:BDCE` | `013DCE` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BDD3`](../native-code/x1/x1-event-14.md) | `82:BDD3` | `013DD3` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BDD9`](../native-code/x1/x1-event-14.md) | `82:BDD9` | `013DD9` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BDDF`](../native-code/x1/x1-event-14.md) | `82:BDDF` | `013DDF` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BDE5`](../native-code/x1/x1-event-14.md) | `82:BDE5` | `013DE5` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BDEE`](../native-code/x1/x1-event-14.md) | `82:BDEE` | `013DEE` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BE67`](../native-code/x1/x1-event-14.md) | `82:BE67` | `013E67` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:BE7F`](../native-code/x1/x1-event-14.md) | `82:BE7F` | `013E7F` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C28F`](../native-code/x1/x1-event-14.md) | `82:C28F` | `01428F` | 16/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C295`](../native-code/x1/x1-event-14.md) | `82:C295` | `014295` | 16/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C2A1`](../native-code/x1/x1-event-14.md) | `82:C2A1` | `0142A1` | 8/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C3F4`](../native-code/x1/x1-event-14.md) | `82:C3F4` | `0143F4` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C3F8`](../native-code/x1/x1-event-14.md) | `82:C3F8` | `0143F8` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C74A`](../native-code/x1/x1-event-14.md) | `82:C74A` | `01474A` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C775`](../native-code/x1/x1-event-14.md) | `82:C775` | `014775` | 8/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C783`](../native-code/x1/x1-event-14.md) | `82:C783` | `014783` | 8/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C78E`](../native-code/x1/x1-event-14.md) | `82:C78E` | `01478E` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C79E`](../native-code/x1/x1-event-14.md) | `82:C79E` | `01479E` | 16/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C7B0`](../native-code/x1/x1-event-14.md) | `82:C7B0` | `0147B0` | 8/8 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+| X1 | [`82:C7BD`](../native-code/x1/x1-event-14.md) | `82:C7BD` | `0147BD` | 8/16 | 1 | — | Two-stage activation of the segmented enemy and its camera bounds |
+
+## Sole Solar seeker and beam flight, target damage and weapon contacts
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:FABB`](../native-code/x2/x2-actor-sole-solar.md) | `00:FABB` | `007ABB` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:FAC0`](../native-code/x2/x2-actor-sole-solar.md) | `00:FAC0` | `007AC0` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D81B`](../native-code/x2/x2-actor-sole-solar.md) | `02:D81B` | `01581B` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D839`](../native-code/x2/x2-actor-sole-solar.md) | `02:D839` | `015839` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D87E`](../native-code/x2/x2-actor-sole-solar.md) | `02:D87E` | `01587E` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D88D`](../native-code/x2/x2-actor-sole-solar.md) | `02:D88D` | `01588D` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8A5`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8A5` | `0158A5` | 16/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8C7`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8C7` | `0158C7` | 16/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8CD`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8CD` | `0158CD` | 16/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8D9`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8D9` | `0158D9` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8EF`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8EF` | `0158EF` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8F3`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8F3` | `0158F3` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D8FF`](../native-code/x2/x2-actor-sole-solar.md) | `02:D8FF` | `0158FF` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D90C`](../native-code/x2/x2-actor-sole-solar.md) | `02:D90C` | `01590C` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D910`](../native-code/x2/x2-actor-sole-solar.md) | `02:D910` | `015910` | 8/8 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`02:D91B`](../native-code/x2/x2-actor-sole-solar.md) | `02:D91B` | `01591B` | 8/16 | 3 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE11`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE11` | `024E11` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE26`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE26` | `024E26` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE2F`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE2F` | `024E2F` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE3A`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE3A` | `024E3A` | 16/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE50`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE50` | `024E50` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE63`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE63` | `024E63` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE69`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE69` | `024E69` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE74`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE74` | `024E74` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`04:CE75`](../native-code/x2/x2-actor-sole-solar.md) | `04:CE75` | `024E75` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AE86`](../native-code/x2/x2-actor-sole-solar.md) | `07:AE86` | `03AE86` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AE94`](../native-code/x2/x2-actor-sole-solar.md) | `07:AE94` | `03AE94` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+
+## Frog weapon contacts and the two current motors in stage 04
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:C7B3`](../native-code/x3/x3-event-0c.md) | `03:C7B3` | `01C7B3` | 8/8 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`03:C81A`](../native-code/x3/x3-event-0c.md) | `03:C81A` | `01C81A` | 8/8 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`03:C837`](../native-code/x3/x3-event-0c.md) | `03:C837` | `01C837` | 8/8 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:B9D8`](../native-code/x3/x3-event-0c.md) | `07:B9D8` | `03B9D8` | 8/8 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA27`](../native-code/x3/x3-event-0c.md) | `07:BA27` | `03BA27` | 8/8 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA73`](../native-code/x3/x3-event-0c.md) | `07:BA73` | `03BA73` | 8/8 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA99`](../native-code/x3/x3-event-0c.md) | `07:BA99` | `03BA99` | 8/8 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BAC5`](../native-code/x3/x3-event-0c.md) | `07:BAC5` | `03BAC5` | 8/16 | 4 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`03:A301`](../native-code/x3/x3-pool-f7a8-24.md) | `03:A301` | `01A301` | 8/8 | 2 | — | Frog Ride Armor volley, steering and target acquisition |
+| X3 | [`01:C989`](../native-code/x3/x3-pool-f7a8-24.md) | `01:C989` | `00C989` | 8/8 | 2 | — | Frog Ride Armor volley, steering and target acquisition |
+| X3 | [`01:C9FF`](../native-code/x3/x3-pool-f7a8-24.md) | `01:C9FF` | `00C9FF` | 8/8 | 2 | — | Frog Ride Armor volley, steering and target acquisition |
+| X3 | [`01:CA53`](../native-code/x3/x3-pool-f7a8-24.md) | `01:CA53` | `00CA53` | 8/8 | 2 | — | Frog Ride Armor volley, steering and target acquisition |
+
+## X1 stage 09 linked capsule, fragment prefix and terrain controls
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:D550`](../native-code/x1/x1-actor-64.md) | `80:D550` | `005550` | 16/8 | 4 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`80:FBBB`](../native-code/x1/x1-actor-64.md) | `80:FBBB` | `007BBB` | 8/8 | 4 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:ED8D`](../native-code/x1/x1-actor-64.md) | `87:ED8D` | `03ED8D` | 8/8 | 4 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:ED8F`](../native-code/x1/x1-actor-64.md) | `87:ED8F` | `03ED8F` | 8/8 | 4 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:ED9A`](../native-code/x1/x1-actor-64.md) | `87:ED9A` | `03ED9A` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:ED9D`](../native-code/x1/x1-actor-64.md) | `87:ED9D` | `03ED9D` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:ED9F`](../native-code/x1/x1-actor-64.md) | `87:ED9F` | `03ED9F` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDA1`](../native-code/x1/x1-actor-64.md) | `87:EDA1` | `03EDA1` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDA3`](../native-code/x1/x1-actor-64.md) | `87:EDA3` | `03EDA3` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDA5`](../native-code/x1/x1-actor-64.md) | `87:EDA5` | `03EDA5` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDA9`](../native-code/x1/x1-actor-64.md) | `87:EDA9` | `03EDA9` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDAD`](../native-code/x1/x1-actor-64.md) | `87:EDAD` | `03EDAD` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDB1`](../native-code/x1/x1-actor-64.md) | `87:EDB1` | `03EDB1` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDB3`](../native-code/x1/x1-actor-64.md) | `87:EDB3` | `03EDB3` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDB7`](../native-code/x1/x1-actor-64.md) | `87:EDB7` | `03EDB7` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDB9`](../native-code/x1/x1-actor-64.md) | `87:EDB9` | `03EDB9` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDBB`](../native-code/x1/x1-actor-64.md) | `87:EDBB` | `03EDBB` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDBD`](../native-code/x1/x1-actor-64.md) | `87:EDBD` | `03EDBD` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDC1`](../native-code/x1/x1-actor-64.md) | `87:EDC1` | `03EDC1` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDC3`](../native-code/x1/x1-actor-64.md) | `87:EDC3` | `03EDC3` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDC5`](../native-code/x1/x1-actor-64.md) | `87:EDC5` | `03EDC5` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDC8`](../native-code/x1/x1-actor-64.md) | `87:EDC8` | `03EDC8` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDCA`](../native-code/x1/x1-actor-64.md) | `87:EDCA` | `03EDCA` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDCD`](../native-code/x1/x1-actor-64.md) | `87:EDCD` | `03EDCD` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDCF`](../native-code/x1/x1-actor-64.md) | `87:EDCF` | `03EDCF` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDD2`](../native-code/x1/x1-actor-64.md) | `87:EDD2` | `03EDD2` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDD4`](../native-code/x1/x1-actor-64.md) | `87:EDD4` | `03EDD4` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDD7`](../native-code/x1/x1-actor-64.md) | `87:EDD7` | `03EDD7` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDD9`](../native-code/x1/x1-actor-64.md) | `87:EDD9` | `03EDD9` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDDC`](../native-code/x1/x1-actor-64.md) | `87:EDDC` | `03EDDC` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDDE`](../native-code/x1/x1-actor-64.md) | `87:EDDE` | `03EDDE` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDE0`](../native-code/x1/x1-actor-64.md) | `87:EDE0` | `03EDE0` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDE3`](../native-code/x1/x1-actor-64.md) | `87:EDE3` | `03EDE3` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDE5`](../native-code/x1/x1-actor-64.md) | `87:EDE5` | `03EDE5` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDE8`](../native-code/x1/x1-actor-64.md) | `87:EDE8` | `03EDE8` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDEA`](../native-code/x1/x1-actor-64.md) | `87:EDEA` | `03EDEA` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDEB`](../native-code/x1/x1-actor-64.md) | `87:EDEB` | `03EDEB` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDEE`](../native-code/x1/x1-actor-64.md) | `87:EDEE` | `03EDEE` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF0`](../native-code/x1/x1-actor-64.md) | `87:EDF0` | `03EDF0` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF2`](../native-code/x1/x1-actor-64.md) | `87:EDF2` | `03EDF2` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF4`](../native-code/x1/x1-actor-64.md) | `87:EDF4` | `03EDF4` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF6`](../native-code/x1/x1-actor-64.md) | `87:EDF6` | `03EDF6` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF8`](../native-code/x1/x1-actor-64.md) | `87:EDF8` | `03EDF8` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDF9`](../native-code/x1/x1-actor-64.md) | `87:EDF9` | `03EDF9` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDFB`](../native-code/x1/x1-actor-64.md) | `87:EDFB` | `03EDFB` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDFD`](../native-code/x1/x1-actor-64.md) | `87:EDFD` | `03EDFD` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EDFF`](../native-code/x1/x1-actor-64.md) | `87:EDFF` | `03EDFF` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE01`](../native-code/x1/x1-actor-64.md) | `87:EE01` | `03EE01` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE03`](../native-code/x1/x1-actor-64.md) | `87:EE03` | `03EE03` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE07`](../native-code/x1/x1-actor-64.md) | `87:EE07` | `03EE07` | 8/8 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE09`](../native-code/x1/x1-actor-64.md) | `87:EE09` | `03EE09` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE0B`](../native-code/x1/x1-actor-64.md) | `87:EE0B` | `03EE0B` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE0E`](../native-code/x1/x1-actor-64.md) | `87:EE0E` | `03EE0E` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE11`](../native-code/x1/x1-actor-64.md) | `87:EE11` | `03EE11` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE14`](../native-code/x1/x1-actor-64.md) | `87:EE14` | `03EE14` | 16/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE16`](../native-code/x1/x1-actor-64.md) | `87:EE16` | `03EE16` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE17`](../native-code/x1/x1-actor-64.md) | `87:EE17` | `03EE17` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE19`](../native-code/x1/x1-actor-64.md) | `87:EE19` | `03EE19` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE1C`](../native-code/x1/x1-actor-64.md) | `87:EE1C` | `03EE1C` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE20`](../native-code/x1/x1-actor-64.md) | `87:EE20` | `03EE20` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE22`](../native-code/x1/x1-actor-64.md) | `87:EE22` | `03EE22` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE25`](../native-code/x1/x1-actor-64.md) | `87:EE25` | `03EE25` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE27`](../native-code/x1/x1-actor-64.md) | `87:EE27` | `03EE27` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE2A`](../native-code/x1/x1-actor-64.md) | `87:EE2A` | `03EE2A` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE2B`](../native-code/x1/x1-actor-64.md) | `87:EE2B` | `03EE2B` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE2C`](../native-code/x1/x1-actor-64.md) | `87:EE2C` | `03EE2C` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE2E`](../native-code/x1/x1-actor-64.md) | `87:EE2E` | `03EE2E` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE30`](../native-code/x1/x1-actor-64.md) | `87:EE30` | `03EE30` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE32`](../native-code/x1/x1-actor-64.md) | `87:EE32` | `03EE32` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE35`](../native-code/x1/x1-actor-64.md) | `87:EE35` | `03EE35` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE38`](../native-code/x1/x1-actor-64.md) | `87:EE38` | `03EE38` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE3A`](../native-code/x1/x1-actor-64.md) | `87:EE3A` | `03EE3A` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE3D`](../native-code/x1/x1-actor-64.md) | `87:EE3D` | `03EE3D` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE40`](../native-code/x1/x1-actor-64.md) | `87:EE40` | `03EE40` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE43`](../native-code/x1/x1-actor-64.md) | `87:EE43` | `03EE43` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE45`](../native-code/x1/x1-actor-64.md) | `87:EE45` | `03EE45` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE46`](../native-code/x1/x1-actor-64.md) | `87:EE46` | `03EE46` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE47`](../native-code/x1/x1-actor-64.md) | `87:EE47` | `03EE47` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE48`](../native-code/x1/x1-actor-64.md) | `87:EE48` | `03EE48` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE4A`](../native-code/x1/x1-actor-64.md) | `87:EE4A` | `03EE4A` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE4B`](../native-code/x1/x1-actor-64.md) | `87:EE4B` | `03EE4B` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE4E`](../native-code/x1/x1-actor-64.md) | `87:EE4E` | `03EE4E` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE51`](../native-code/x1/x1-actor-64.md) | `87:EE51` | `03EE51` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE53`](../native-code/x1/x1-actor-64.md) | `87:EE53` | `03EE53` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE54`](../native-code/x1/x1-actor-64.md) | `87:EE54` | `03EE54` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE57`](../native-code/x1/x1-actor-64.md) | `87:EE57` | `03EE57` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE5A`](../native-code/x1/x1-actor-64.md) | `87:EE5A` | `03EE5A` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE5D`](../native-code/x1/x1-actor-64.md) | `87:EE5D` | `03EE5D` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE60`](../native-code/x1/x1-actor-64.md) | `87:EE60` | `03EE60` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE63`](../native-code/x1/x1-actor-64.md) | `87:EE63` | `03EE63` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE66`](../native-code/x1/x1-actor-64.md) | `87:EE66` | `03EE66` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE69`](../native-code/x1/x1-actor-64.md) | `87:EE69` | `03EE69` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE6A`](../native-code/x1/x1-actor-64.md) | `87:EE6A` | `03EE6A` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE6B`](../native-code/x1/x1-actor-64.md) | `87:EE6B` | `03EE6B` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE6C`](../native-code/x1/x1-actor-64.md) | `87:EE6C` | `03EE6C` | 16/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE6E`](../native-code/x1/x1-actor-64.md) | `87:EE6E` | `03EE6E` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE6F`](../native-code/x1/x1-actor-64.md) | `87:EE6F` | `03EE6F` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE72`](../native-code/x1/x1-actor-64.md) | `87:EE72` | `03EE72` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE74`](../native-code/x1/x1-actor-64.md) | `87:EE74` | `03EE74` | 8/16 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE76`](../native-code/x1/x1-actor-64.md) | `87:EE76` | `03EE76` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE78`](../native-code/x1/x1-actor-64.md) | `87:EE78` | `03EE78` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE7A`](../native-code/x1/x1-actor-64.md) | `87:EE7A` | `03EE7A` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`87:EE7E`](../native-code/x1/x1-actor-64.md) | `87:EE7E` | `03EE7E` | 8/8 | 3 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`82:82EC`](../native-code/x1/x1-actor-64.md) | `82:82EC` | `0102EC` | 8/16 | 2 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`82:EE05`](../native-code/x1/x1-actor-64.md) | `82:EE05` | `016E05` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`80:F522`](../native-code/x1/x1-actor-64.md) | `80:F522` | `007522` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F945`](../native-code/x1/x1-actor-64.md) | `83:F945` | `01F945` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F947`](../native-code/x1/x1-actor-64.md) | `83:F947` | `01F947` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F949`](../native-code/x1/x1-actor-64.md) | `83:F949` | `01F949` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F94B`](../native-code/x1/x1-actor-64.md) | `83:F94B` | `01F94B` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F94D`](../native-code/x1/x1-actor-64.md) | `83:F94D` | `01F94D` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F94F`](../native-code/x1/x1-actor-64.md) | `83:F94F` | `01F94F` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F952`](../native-code/x1/x1-actor-64.md) | `83:F952` | `01F952` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F953`](../native-code/x1/x1-actor-64.md) | `83:F953` | `01F953` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F954`](../native-code/x1/x1-actor-64.md) | `83:F954` | `01F954` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F955`](../native-code/x1/x1-actor-64.md) | `83:F955` | `01F955` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F957`](../native-code/x1/x1-actor-64.md) | `83:F957` | `01F957` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F959`](../native-code/x1/x1-actor-64.md) | `83:F959` | `01F959` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F95A`](../native-code/x1/x1-actor-64.md) | `83:F95A` | `01F95A` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F95D`](../native-code/x1/x1-actor-64.md) | `83:F95D` | `01F95D` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F95E`](../native-code/x1/x1-actor-64.md) | `83:F95E` | `01F95E` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F962`](../native-code/x1/x1-actor-64.md) | `83:F962` | `01F962` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F964`](../native-code/x1/x1-actor-64.md) | `83:F964` | `01F964` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F966`](../native-code/x1/x1-actor-64.md) | `83:F966` | `01F966` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F968`](../native-code/x1/x1-actor-64.md) | `83:F968` | `01F968` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F96A`](../native-code/x1/x1-actor-64.md) | `83:F96A` | `01F96A` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F96E`](../native-code/x1/x1-actor-64.md) | `83:F96E` | `01F96E` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F970`](../native-code/x1/x1-actor-64.md) | `83:F970` | `01F970` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F972`](../native-code/x1/x1-actor-64.md) | `83:F972` | `01F972` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F975`](../native-code/x1/x1-actor-64.md) | `83:F975` | `01F975` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F977`](../native-code/x1/x1-actor-64.md) | `83:F977` | `01F977` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F97A`](../native-code/x1/x1-actor-64.md) | `83:F97A` | `01F97A` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F97C`](../native-code/x1/x1-actor-64.md) | `83:F97C` | `01F97C` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F97E`](../native-code/x1/x1-actor-64.md) | `83:F97E` | `01F97E` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F980`](../native-code/x1/x1-actor-64.md) | `83:F980` | `01F980` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F982`](../native-code/x1/x1-actor-64.md) | `83:F982` | `01F982` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9A3`](../native-code/x1/x1-actor-64.md) | `83:F9A3` | `01F9A3` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9A4`](../native-code/x1/x1-actor-64.md) | `83:F9A4` | `01F9A4` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9A5`](../native-code/x1/x1-actor-64.md) | `83:F9A5` | `01F9A5` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9A8`](../native-code/x1/x1-actor-64.md) | `83:F9A8` | `01F9A8` | 16/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9AA`](../native-code/x1/x1-actor-64.md) | `83:F9AA` | `01F9AA` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9AC`](../native-code/x1/x1-actor-64.md) | `83:F9AC` | `01F9AC` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9AE`](../native-code/x1/x1-actor-64.md) | `83:F9AE` | `01F9AE` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9B1`](../native-code/x1/x1-actor-64.md) | `83:F9B1` | `01F9B1` | 8/16 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9B5`](../native-code/x1/x1-actor-64.md) | `83:F9B5` | `01F9B5` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9B7`](../native-code/x1/x1-actor-64.md) | `83:F9B7` | `01F9B7` | 16/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9B9`](../native-code/x1/x1-actor-64.md) | `83:F9B9` | `01F9B9` | 16/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9CC`](../native-code/x1/x1-actor-64.md) | `83:F9CC` | `01F9CC` | 16/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9CE`](../native-code/x1/x1-actor-64.md) | `83:F9CE` | `01F9CE` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9D0`](../native-code/x1/x1-actor-64.md) | `83:F9D0` | `01F9D0` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9D4`](../native-code/x1/x1-actor-64.md) | `83:F9D4` | `01F9D4` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9DA`](../native-code/x1/x1-actor-64.md) | `83:F9DA` | `01F9DA` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9DE`](../native-code/x1/x1-actor-64.md) | `83:F9DE` | `01F9DE` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9E2`](../native-code/x1/x1-actor-64.md) | `83:F9E2` | `01F9E2` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9E4`](../native-code/x1/x1-actor-64.md) | `83:F9E4` | `01F9E4` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9E5`](../native-code/x1/x1-actor-64.md) | `83:F9E5` | `01F9E5` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9E7`](../native-code/x1/x1-actor-64.md) | `83:F9E7` | `01F9E7` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9E9`](../native-code/x1/x1-actor-64.md) | `83:F9E9` | `01F9E9` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9EB`](../native-code/x1/x1-actor-64.md) | `83:F9EB` | `01F9EB` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9ED`](../native-code/x1/x1-actor-64.md) | `83:F9ED` | `01F9ED` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9EF`](../native-code/x1/x1-actor-64.md) | `83:F9EF` | `01F9EF` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:F9F3`](../native-code/x1/x1-actor-64.md) | `83:F9F3` | `01F9F3` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`82:8174`](../native-code/x1/x1-actor-64.md) | `82:8174` | `010174` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:EE37`](../native-code/x1/x1-actor-64.md) | `83:EE37` | `01EE37` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:EE39`](../native-code/x1/x1-actor-64.md) | `83:EE39` | `01EE39` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`83:EE3F`](../native-code/x1/x1-actor-64.md) | `83:EE3F` | `01EE3F` | 8/8 | 1 | — | Stage 09 capsule trigger, fragment burst and map change |
+| X1 | [`84:802C`](../native-code/x1/x1-actor-64.md) | `84:802C` | `02002C` | 8/8 | 4 | — | Stage 09 capsule trigger, fragment burst and map change |
+
+## Sole Solar descent and repeated attack order
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:D1E3`](../native-code/x2/x2-actor-sole-solar.md) | `00:D1E3` | `0051E3` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:D1F1`](../native-code/x2/x2-actor-sole-solar.md) | `00:D1F1` | `0051F1` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:D1FA`](../native-code/x2/x2-actor-sole-solar.md) | `00:D1FA` | `0051FA` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:D1FE`](../native-code/x2/x2-actor-sole-solar.md) | `00:D1FE` | `0051FE` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:DB4B`](../native-code/x2/x2-actor-sole-solar.md) | `00:DB4B` | `005B4B` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`00:DB58`](../native-code/x2/x2-actor-sole-solar.md) | `00:DB58` | `005B58` | 8/16 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:AE6E`](../native-code/x2/x2-actor-sole-solar.md) | `07:AE6E` | `03AE6E` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B042`](../native-code/x2/x2-actor-sole-solar.md) | `07:B042` | `03B042` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B0F2`](../native-code/x2/x2-actor-sole-solar.md) | `07:B0F2` | `03B0F2` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B225`](../native-code/x2/x2-actor-sole-solar.md) | `07:B225` | `03B225` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B236`](../native-code/x2/x2-actor-sole-solar.md) | `07:B236` | `03B236` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B247`](../native-code/x2/x2-actor-sole-solar.md) | `07:B247` | `03B247` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B260`](../native-code/x2/x2-actor-sole-solar.md) | `07:B260` | `03B260` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B29C`](../native-code/x2/x2-actor-sole-solar.md) | `07:B29C` | `03B29C` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B2A8`](../native-code/x2/x2-actor-sole-solar.md) | `07:B2A8` | `03B2A8` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B2CA`](../native-code/x2/x2-actor-sole-solar.md) | `07:B2CA` | `03B2CA` | 8/8 | 2 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B2CE`](../native-code/x2/x2-actor-sole-solar.md) | `07:B2CE` | `03B2CE` | 8/8 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B2FF`](../native-code/x2/x2-actor-sole-solar.md) | `07:B2FF` | `03B2FF` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`07:B386`](../native-code/x2/x2-actor-sole-solar.md) | `07:B386` | `03B386` | 16/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CD04`](../native-code/x2/x2-actor-sole-solar.md) | `08:CD04` | `044D04` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+| X2 | [`08:CD10`](../native-code/x2/x2-actor-sole-solar.md) | `08:CD10` | `044D10` | 8/16 | 1 | — | Sole Solar rider motion, linked slots and attack phases |
+
+## Strike Chain, Sole Solar and contact order
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:A746`](../native-code/x2/x2-shared-01a874.md) | `01:A746` | `00A746` | 8/8 | 2 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+| X2 | [`01:A866`](../native-code/x2/x2-shared-01a874.md) | `01:A866` | `00A866` | 8/8 | 1 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+| X2 | [`01:A868`](../native-code/x2/x2-shared-01a874.md) | `01:A868` | `00A868` | 8/8 | 1 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+| X2 | [`01:A86C`](../native-code/x2/x2-shared-01a874.md) | `01:A86C` | `00A86C` | 8/8 | 2 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+| X2 | [`01:A894`](../native-code/x2/x2-shared-01a874.md) | `01:A894` | `00A894` | 16/8 | 2 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+| X2 | [`08:D79A`](../native-code/x2/x2-boss-damage.md) | `08:D79A` | `04579A` | 8/8 | 2 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:D7B6`](../native-code/x2/x2-boss-damage.md) | `08:D7B6` | `0457B6` | 8/16 | 2 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:DAD4`](../native-code/x2/x2-boss-damage.md) | `08:DAD4` | `045AD4` | 8/16 | 2 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:DB13`](../native-code/x2/x2-boss-damage.md) | `08:DB13` | `045B13` | 8/16 | 1 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:DB23`](../native-code/x2/x2-boss-damage.md) | `08:DB23` | `045B23` | 8/16 | 1 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:DB31`](../native-code/x2/x2-boss-damage.md) | `08:DB31` | `045B31` | 8/16 | 1 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+| X2 | [`08:DB38`](../native-code/x2/x2-boss-damage.md) | `08:DB38` | `045B38` | 8/16 | 2 | — | Weapon collision, resistance lookup and Wire Sponge defeat |
+
+## X3 effect allocation and delayed release after the pad
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:ECCC`](../native-code/x3/x3-shared-01eccc.md) | `01:ECCC` | `00ECCC` | 8/8 | 9 | — | Unused by the eight rematch pads, effect $10 action $1A |
+| X3 | [`02:F3F6`](../native-code/x3/x3-shared-01eccc.md) | `02:F3F6` | `0173F6` | 8/8 | 2 | — | Unused by the eight rematch pads, effect $10 action $1A |
+| X3 | [`02:F3FE`](../native-code/x3/x3-shared-01eccc.md) | `02:F3FE` | `0173FE` | 8/8 | 1 | — | Unused by the eight rematch pads, effect $10 action $1A |
+| X3 | [`02:F2DE`](../native-code/x3/x3-shared-02f2de.md) | `02:F2DE` | `0172DE` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F2EA`](../native-code/x3/x3-shared-02f2de.md) | `02:F2EA` | `0172EA` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F2F2`](../native-code/x3/x3-shared-02f2de.md) | `02:F2F2` | `0172F2` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F31A`](../native-code/x3/x3-shared-02f2de.md) | `02:F31A` | `01731A` | 8/8 | 2 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F330`](../native-code/x3/x3-shared-02f2de.md) | `02:F330` | `017330` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F34B`](../native-code/x3/x3-shared-02f2de.md) | `02:F34B` | `01734B` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F38F`](../native-code/x3/x3-shared-02f2de.md) | `02:F38F` | `01738F` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F3BD`](../native-code/x3/x3-shared-02f2de.md) | `02:F3BD` | `0173BD` | 8/8 | 1 | — | Nine additional small-effect actions and their release gates |
+| X3 | [`02:F3DD`](../native-code/x3/x3-shared-02f2de.md) | `02:F3DD` | `0173DD` | 8/8 | 2 | — | Nine additional small-effect actions and their release gates |
+
+## X3 Intro from the door to the first return of control
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:BBDC`](../native-code/x3/x3-actor-hangerter.md) | `03:BBDC` | `01BBDC` | 8/8 | 1 | — | Hangerter, the Intro scene owner and the suspended Chimera |
+| X3 | [`03:BC17`](../native-code/x3/x3-actor-hangerter.md) | `03:BC17` | `01BC17` | 8/8 | 1 | — | Hangerter, the Intro scene owner and the suspended Chimera |
+| X3 | [`03:AD26`](../native-code/x3/x3-actor-hangerter.md) | `03:AD26` | `01AD26` | 8/8 | 1 | — | Hangerter, the Intro scene owner and the suspended Chimera |
+| X3 | [`03:BC6D`](../native-code/x3/x3-actor-hangerter.md) | `03:BC6D` | `01BC6D` | 8/8 | 1 | — | Hangerter, the Intro scene owner and the suspended Chimera |
+| X3 | [`03:BCBE`](../native-code/x3/x3-actor-hangerter.md) | `03:BCBE` | `01BCBE` | 8/8 | 1 | — | Hangerter, the Intro scene owner and the suspended Chimera |
+
+## Stage Select waits, direct page restoration and both transfer queues
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:C203`](../native-code/x3/x3-shared-03807d.md) | `00:C203` | `004203` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C2FB`](../native-code/x3/x3-shared-03807d.md) | `00:C2FB` | `0042FB` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C31A`](../native-code/x3/x3-shared-03807d.md) | `00:C31A` | `00431A` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C320`](../native-code/x3/x3-shared-03807d.md) | `00:C320` | `004320` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C325`](../native-code/x3/x3-shared-03807d.md) | `00:C325` | `004325` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C32A`](../native-code/x3/x3-shared-03807d.md) | `00:C32A` | `00432A` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C32E`](../native-code/x3/x3-shared-03807d.md) | `00:C32E` | `00432E` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C331`](../native-code/x3/x3-shared-03807d.md) | `00:C331` | `004331` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C333`](../native-code/x3/x3-shared-03807d.md) | `00:C333` | `004333` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:C33A`](../native-code/x3/x3-shared-03807d.md) | `00:C33A` | `00433A` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`03:807D`](../native-code/x3/x3-shared-03807d.md) | `03:807D` | `01807D` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`03:8098`](../native-code/x3/x3-shared-03807d.md) | `03:8098` | `018098` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`03:80C4`](../native-code/x3/x3-shared-03807d.md) | `03:80C4` | `0180C4` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:8162`](../native-code/x3/x3-shared-03807d.md) | `00:8162` | `000162` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:8178`](../native-code/x3/x3-shared-03807d.md) | `00:8178` | `000178` | 16/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:817F`](../native-code/x3/x3-shared-03807d.md) | `00:817F` | `00017F` | 16/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:814B`](../native-code/x3/x3-shared-03807d.md) | `00:814B` | `00014B` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:8159`](../native-code/x3/x3-shared-03807d.md) | `00:8159` | `000159` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+| X3 | [`00:80FB`](../native-code/x3/x3-boot-scheduler.md) | `00:80FB` | `0000FB` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:8103`](../native-code/x3/x3-boot-scheduler.md) | `00:8103` | `000103` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:810B`](../native-code/x3/x3-boot-scheduler.md) | `00:810B` | `00010B` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:8117`](../native-code/x3/x3-boot-scheduler.md) | `00:8117` | `000117` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`7E:244E`](../native-code/x3/x3-service-7e219d.md) | `08:844E` | `04044E` | 8/8 | 1 | — | NMI channel 0 VRAM fills and three transfer queues |
+| X3 | [`7E:24A3`](../native-code/x3/x3-service-7e219d.md) | `08:84A3` | `0404A3` | 16/16 | 1 | — | NMI channel 0 VRAM fills and three transfer queues |
+| X2 | [`7E:2408`](../native-code/x2/x2-service-7e219d.md) | `08:8408` | `040408` | 8/8 | 1 | — | NMI fixed fills and three VRAM transfer queues |
+| X2 | [`7E:245D`](../native-code/x2/x2-service-7e219d.md) | `08:845D` | `04045D` | 16/16 | 1 | — | NMI fixed fills and three VRAM transfer queues |
+| X1 | [`80:8378`](../native-code/x1/x1-service-8082c8.md) | `80:8378` | `000378` | 8/8 | 1 | — | NMI display gates, VRAM clears and three DMA queues |
+| X1 | [`80:BA5E`](../native-code/x1/x1-service-8082c8.md) | `80:BA5E` | `003A5E` | 16/16 | 1 | — | NMI display gates, VRAM clears and three DMA queues |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

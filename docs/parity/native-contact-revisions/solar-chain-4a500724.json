@@ -1,0 +1,131 @@
+{
+  "inputs": {
+    "files": 3427,
+    "sha256": "010349794895701b20415a7fa564b434c09834ff7f30bbe97027aa1769610285"
+  },
+  "cases": 14,
+  "changed": 14,
+  "families": {
+    "solar_chain": {
+      "cases": 14,
+      "fixtureSha256": "4322573e731a4aa5852a96e7474f7deced0116db9138111a76b461aaa3429cde",
+      "recordedSha256": "bbf0ee2aaf43114fdaac37ba503e58a77bee68dc4458388d557372d7359fe039",
+      "measuredSha256": "5a75a487a1149ea74fa20f91931d65a2aba16e11091d6818760ab8e2fd1bb0fe",
+      "changed": 14,
+      "firstChanges": {
+        "solar-chain-18-2-8-0": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-19-1-8-0": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-24-0-8-0": {
+          "path": [
+            0,
+            9
+          ],
+          "recorded": 4,
+          "measured": 8
+        },
+        "solar-chain-24-2-8-0": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-24-1-8-0": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-24-1-1-0": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-18-2-8-1": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 8
+        },
+        "solar-chain-19-1-8-1": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-24-0-8-1": {
+          "path": [
+            0,
+            9
+          ],
+          "recorded": 4,
+          "measured": 8
+        },
+        "solar-chain-24-2-8-1": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 8
+        },
+        "solar-chain-24-1-8-1": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-24-1-1-1": {
+          "path": [
+            0,
+            5
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "solar-chain-reflect-0": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 6,
+          "measured": 4
+        },
+        "solar-chain-reflect-1": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 0,
+          "measured": 2
+        }
+      }
+    }
+  }
+}

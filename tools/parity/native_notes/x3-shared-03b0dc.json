@@ -1,0 +1,727 @@
+{
+  "id": "x3-shared-03b0dc",
+  "game": "X3",
+  "title": "REX-2000, the fixed actor timer and the two window attempts",
+  "summary": "$03:B0DC (headerless file offset $01B0DC). Stage $0A event 45, main actor $51. At $3C:CAE1 (file $1E4AE1) the ordinary handoff selects fixed mode $0C. D=$0CC8, DBR=$06 and byte registers on entry. The first fixed visit restricts the later enemy scan. The owner writes $0708 as a word and then replaces only its low byte with $3C. The resulting 1852-count timer and the linked body have independent release conditions.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-51.md",
+    "docs/parity/native-code/x3/x3-actor-3e.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03ba9d.md",
+    "docs/parity/native-code/x3/x3-shared-03aef9.md",
+    "docs/parity/native-code/x3/x3-shared-03b23b.md",
+    "docs/parity/native-code/x3/x3-shared-04dcc5.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "tools/parity/test_x3_rex_events.py",
+    "tools/parity/test_x3_bank03_successors.py",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Fixed ID one dispatch, reused for the $0C table binding.",
+      "notes": {
+        "03A822": "Load a byte offset. The active header remains $FF during the restricted scan.",
+        "03A824": "Table and targets in bank $03."
+      }
+    },
+    {
+      "at": "03B0DC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset into thirteen word entries.",
+      "notes": {
+        "03B0DC": "+$02 is cleared at admission and normally advances by two.",
+        "03B0DE": "No range check. Shared movement at $03:B068 is listed in x3-shared-03afd5."
+      }
+    },
+    {
+      "at": "03B0FB",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "First fixed pass after admission. The three increments have two widths.",
+      "notes": {
+        "03B0FB": "Byte INC before REP. The enemy gate at $00:D9CB sees this new value in the same scene pass.",
+        "03B100": "Integer X is camera left plus 192.",
+        "03B109": "Integer Y is the camera top.",
+        "03B111": "Write both bytes at +$3C. The value 1800 is replaced before the first decrement.",
+        "03B113": "Still M16. A carry from $1F4F increments $1F50.",
+        "03B116": "Still M16. A carry from $1F45 increments $1F46.",
+        "03B119": "Group $4A and descriptor $D6A8. This helper restores byte widths.",
+        "03B11C": "Enter the second half of $03:BA9D. Only the $50/$D0 request and shared setup run.",
+        "03B11F": "Normalize M16 at $03:AF51. Start with velocity $F55A and selector $7D."
+      }
+    },
+    {
+      "at": "03B122",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Landing wait with orientation cleared.",
+      "notes": {
+        "03B124": "Clear bit 6 only. This is the opposite of the stage 00 mode $0A landing.",
+        "03B126": "Consume bit 7 of the prior marker.",
+        "03B12A": "While clear, advance the current pose."
+      }
+    },
+    {
+      "at": "03B12D",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Advance before attempting the first dialogue window.",
+      "notes": {
+        "03B12D": "Offset 4 becomes 6 regardless of capacity.",
+        "03B133": "Request selector $48 once. No child pointer retained.",
+        "03B139": "Restore selector $50 on each release.",
+        "03B13D": "M8. Store $3C over $08 and preserve $07 at +$3D, yielding $073C.",
+        "03B141": "Choose $87. On the next pass the shared busy loop checks $1F3F."
+      }
+    },
+    {
+      "at": "03B144",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Begin horizontal departure in the opposite direction.",
+      "notes": {
+        "03B146": "Set orientation bit 6.",
+        "03B148": "Step 8 becomes $0A.",
+        "03B14E": "Write low byte $78, then high byte 1. Velocity is 376 subpixels per pass.",
+        "03B156": "JSL returns after the first placement test, so this visit also reaches $03:B15A."
+      }
+    },
+    {
+      "at": "03B15A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Move and sample the visibility byte already present.",
+      "notes": {
+        "03B15A": "Add signed 8.8 X velocity.",
+        "03B15E": "No fresh visibility call between motion and the test. At step 8 this reads the result of the preceding JSL.",
+        "03B162": "While nonzero, advance and publish eligibility for the following pass."
+      }
+    },
+    {
+      "at": "03B165",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Zero eligibility releases the restricted scan and installs a new integer X.",
+      "notes": {
+        "03B165": "Advance to step $0C.",
+        "03B169": "Optional player palette refresh through $03:BB88.",
+        "03B16C": "Byte decrements. No borrow into $1F50 or $1F46.",
+        "03B172": "Request player release under the existing action and lock gates.",
+        "03B176": "Clear the restriction entirely. The ordinary enemy scan can run later in this pass.",
+        "03B17B": "Clear orientation bit 6.",
+        "03B182": "Replace integer X with 3000. Preserve the fraction last integrated.",
+        "03B184": "Return with M16. The fixed scan restores byte widths before returning."
+      }
+    },
+    {
+      "at": "03B185",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Only step $0C decrements the shared word.",
+      "notes": {
+        "03B187": "M16/X16. Test all sixteen bits.",
+        "03B189": "A starting zero stays zero and still checks the link.",
+        "03B18B": "Decrement before reading the body.",
+        "03B18D": "Only the transition from one to zero emits this signal.",
+        "03B193": "M8. Replace all of $1F5F with 2. This store alone does not change the step."
+      }
+    },
+    {
+      "at": "03B196",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Poll a linked low-WRAM header even on the expiry pass.",
+      "notes": {
+        "03B196": "Force byte A while keeping X16 on all incoming edges.",
+        "03B198": "Pointer at +$0C was written from the body direct page at $3C:CAE8.",
+        "03B19A": "Only the first header byte at DBR:X matters. A nonzero type or processor byte at +1 cannot keep this link alive.",
+        "03B19D": "While active, return before the presentation tail.",
+        "03B19F": "No linked body. Advance to step $0E without waiting for the timer.",
+        "03B1A5": "Can repeat the value 2 on the same pass as expiry.",
+        "03B1A8": "Clear selected secondary slots. $04:D541 also sets $1F5F bit 6 and this path returns in byte widths.",
+        "03B1AE": "Install selector $50.",
+        "03B1B2": "Issue the transfer update before requesting movement."
+      }
+    },
+    {
+      "at": "03B1B6",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First request to move X to a position relative to the fixed actor.",
+      "notes": {
+        "03B1BB": "X minus 48 as a word. The test targets 2952.",
+        "03B1BE": "Player request service returns the incoming widths through PLP. The ordinary case writes $E6 and $0A88.",
+        "03B1C2": "Word increment across $1F45 and $1F46 even when the request is inhibited.",
+        "03B1C7": "Refresh fixed eligibility."
+      }
+    },
+    {
+      "at": "03B1CB",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return while the body is still active.",
+      "notes": {
+        "03B1CB": "M8/X16 until the fixed scan normalizes P."
+      }
+    },
+    {
+      "at": "03B1CC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Reissue while the low player action differs from $66.",
+      "notes": {
+        "03B1CF": "A queued request alone cannot satisfy the condition.",
+        "03B1DB": "Repeat the same movement target, including the counters in the player service when permitted.",
+        "03B1DF": "Advance the fixed pose and normalize widths."
+      }
+    },
+    {
+      "at": "03B1E2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wait for exact player substate 8.",
+      "notes": {
+        "03B1E4": "The correct action suppresses reissue even before arrival.",
+        "03B1EB": "No second dialogue while +$03 differs from eight."
+      }
+    },
+    {
+      "at": "03B1EE",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Second window attempt.",
+      "notes": {
+        "03B1EE": "Enter step $10 before checking capacity.",
+        "03B1F4": "Request selector $49. No retry on failure.",
+        "03B1FA": "Same pose and shared release as the first window."
+      }
+    },
+    {
+      "at": "03B20F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Final cleanup after the upward visibility test.",
+      "notes": {
+        "03B20F": "Clear the active byte only.",
+        "03B211": "Byte decrement at release.",
+        "03B214": "Repeat the optional palette lookup.",
+        "03B217": "Use the player release service. The default path posts $80, decrements $1F4F and clears $1F1D."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The $FF header survives both scan types. Final release clears the first byte only.",
+      "refs": [
+        "03B20F"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode $0C selects this table.",
+      "refs": [
+        "03A822"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substeps, advanced twice before each window attempt. Expiry alone leaves $0C selected.",
+      "refs": [
+        "03B0DC",
+        "03B12D",
+        "03B148",
+        "03B165",
+        "03B19F",
+        "03B1EE"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from camera left plus 192. After crossing the right side this becomes 3000 with the old fraction, then supplies the player target minus 48.",
+      "refs": [
+        "03B107",
+        "03B182",
+        "03B1B8",
+        "03B1D5"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from current camera top before the shared descent.",
+      "refs": [
+        "03B10C"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low WRAM body slot, $0D18 in the controlled event. Test only the linked low header byte. No ID or generation check.",
+      "refs": [
+        "03B198",
+        "03B19A"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous eligibility. Zero after horizontal integration causes release without a second placement test.",
+      "refs": [
+        "03B15E"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative animation marker consumed at the landing.",
+      "refs": [
+        "03B126"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation bit 6. Clear during landing, set during rightward departure, clear during the countdown.",
+      "refs": [
+        "03B124",
+        "03B146",
+        "03B17B"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity $0178. The first movement is in the same visit as its initialization.",
+      "refs": [
+        "03B14E",
+        "03B152"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Inactive during both the approach and first window. Replace low byte only on opening. Decrement the whole word until zero, then keep testing the body.",
+      "refs": [
+        "03B111",
+        "03B13D",
+        "03B187",
+        "03B18B"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Pose selector $50 restored on either release by $03:BAD1.",
+      "refs": [
+        "03B139"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DA",
+      "size": 2,
+      "meaning": "Player action $66 and exact substep 8. Any other action retries the target. Other substeps wait without retry.",
+      "refs": [
+        "03B1CC",
+        "03B1E4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera left at fixed initialization.",
+      "refs": [
+        "03B100"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera top at fixed initialization.",
+      "refs": [
+        "03B109"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Restrict ordinary actors starting with this same pass. Exit writes zero irrespective of the prior value.",
+      "refs": [
+        "03B0FB",
+        "03B176"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F45",
+      "size": 2,
+      "meaning": "Two word increments, with low-byte decrements at the first and final departures.",
+      "refs": [
+        "03B116",
+        "03B16F",
+        "03B1C2",
+        "03B211"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F4F",
+      "size": 2,
+      "meaning": "Increment as word in this setup, decrement low byte at end of the first restriction. Player and window services have independent updates.",
+      "refs": [
+        "03B113",
+        "03B16C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Write 2 on word expiry and again if the body is inactive. The latter path also calls the bit 6 setter before the player action request.",
+      "refs": [
+        "03B193",
+        "03B1A5",
+        "03B1A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A833",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0DC",
+      "use": "03A824",
+      "meaning": "Mode $0C from $3C:CADF."
+    },
+    {
+      "at": "03B0E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0FB",
+      "use": "03B0DE",
+      "meaning": "Reserve the early scan and initialize."
+    },
+    {
+      "at": "03B0E3",
+      "width": 2,
+      "bank": "03",
+      "target": "03B068",
+      "use": "03B0DE",
+      "meaning": "Shared fall and floor probe."
+    },
+    {
+      "at": "03B0E5",
+      "width": 2,
+      "bank": "03",
+      "target": "03B122",
+      "use": "03B0DE",
+      "meaning": "Landing marker and first window."
+    },
+    {
+      "at": "03B0E7",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B0DE",
+      "meaning": "First release."
+    },
+    {
+      "at": "03B0E9",
+      "width": 2,
+      "bank": "03",
+      "target": "03B144",
+      "use": "03B0DE",
+      "meaning": "Set horizontal velocity and move now."
+    },
+    {
+      "at": "03B0EB",
+      "width": 2,
+      "bank": "03",
+      "target": "03B15A",
+      "use": "03B0DE",
+      "meaning": "Continue until the visibility test fails."
+    },
+    {
+      "at": "03B0ED",
+      "width": 2,
+      "bank": "03",
+      "target": "03B185",
+      "use": "03B0DE",
+      "meaning": "Clock the word and check the parent."
+    },
+    {
+      "at": "03B0EF",
+      "width": 2,
+      "bank": "03",
+      "target": "03B1CC",
+      "use": "03B0DE",
+      "meaning": "Wait for player action $66 step 8."
+    },
+    {
+      "at": "03B0F1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B0DE",
+      "meaning": "Second release."
+    },
+    {
+      "at": "03B0F3",
+      "width": 2,
+      "bank": "03",
+      "target": "03B1FD",
+      "use": "03B0DE",
+      "meaning": "Shared departure setup in x3-shared-03b23b."
+    },
+    {
+      "at": "03B0F5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9CF",
+      "use": "03B0DE",
+      "meaning": "Wait for the launch marker."
+    },
+    {
+      "at": "03B0F7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9EE",
+      "use": "03B0DE",
+      "meaning": "Rise and check prior visibility."
+    },
+    {
+      "at": "03B0F9",
+      "width": 2,
+      "bank": "03",
+      "target": "03B20F",
+      "use": "03B0DE",
+      "meaning": "Final release."
+    },
+    {
+      "at": "03B11A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B119",
+      "meaning": "Group $4A and descriptor $D6A8. This helper restores byte widths."
+    },
+    {
+      "at": "03B11D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAA9",
+      "use": "03B11C",
+      "meaning": "Enter the second half of $03:BA9D. Only the $50/$D0 request and shared setup run."
+    },
+    {
+      "at": "03B120",
+      "width": 2,
+      "bank": "03",
+      "target": "03AF51",
+      "use": "03B11F",
+      "meaning": "Normalize M16 at $03:AF51. Start with velocity $F55A and selector $7D."
+    },
+    {
+      "at": "03B12B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B12A",
+      "meaning": "While clear, advance the current pose."
+    },
+    {
+      "at": "03B134",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03B133",
+      "meaning": "Request selector $48 once. No child pointer retained."
+    },
+    {
+      "at": "03B142",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B141",
+      "meaning": "Choose $87. On the next pass the shared busy loop checks $1F3F."
+    },
+    {
+      "at": "03B157",
+      "width": 3,
+      "target": "03BB04",
+      "use": "03B156",
+      "meaning": "JSL returns after the first placement test, so this visit also reaches $03:B15A."
+    },
+    {
+      "at": "03B15B",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "03B15A",
+      "meaning": "Add signed 8.8 X velocity."
+    },
+    {
+      "at": "03B163",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B162",
+      "meaning": "While nonzero, advance and publish eligibility for the following pass."
+    },
+    {
+      "at": "03B16A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB88",
+      "use": "03B169",
+      "meaning": "Optional player palette refresh through $03:BB88."
+    },
+    {
+      "at": "03B173",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "03B172",
+      "meaning": "Request player release under the existing action and lock gates."
+    },
+    {
+      "at": "03B1A9",
+      "width": 3,
+      "target": "04D4BF",
+      "use": "03B1A8",
+      "meaning": "Clear selected secondary slots. $04:D541 also sets $1F5F bit 6 and this path returns in byte widths."
+    },
+    {
+      "at": "03B1AF",
+      "width": 3,
+      "target": "04B967",
+      "use": "03B1AE",
+      "meaning": "Install selector $50."
+    },
+    {
+      "at": "03B1B3",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03B1B2",
+      "meaning": "Issue the transfer update before requesting movement."
+    },
+    {
+      "at": "03B1BF",
+      "width": 3,
+      "target": "04D24B",
+      "use": "03B1BE",
+      "meaning": "Player request service returns the incoming widths through PLP. The ordinary case writes $E6 and $0A88."
+    },
+    {
+      "at": "03B1C8",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B1C7",
+      "meaning": "Refresh fixed eligibility."
+    },
+    {
+      "at": "03B1DC",
+      "width": 3,
+      "target": "04D24B",
+      "use": "03B1DB",
+      "meaning": "Repeat the same movement target, including the counters in the player service when permitted."
+    },
+    {
+      "at": "03B1E0",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B1DF",
+      "meaning": "Advance the fixed pose and normalize widths."
+    },
+    {
+      "at": "03B1EC",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03B1EB",
+      "meaning": "No second dialogue while +$03 differs from eight."
+    },
+    {
+      "at": "03B1F5",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03B1F4",
+      "meaning": "Request selector $49. No retry on failure."
+    },
+    {
+      "at": "03B1FB",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03B1FA",
+      "meaning": "Same pose and shared release as the first window."
+    },
+    {
+      "at": "03B215",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB88",
+      "use": "03B214",
+      "meaning": "Repeat the optional palette lookup."
+    },
+    {
+      "at": "03B218",
+      "width": 3,
+      "target": "04D169",
+      "use": "03B217",
+      "meaning": "Use the player release service. The default path posts $80, decrements $1F4F and clears $1F1D."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_rex_window.py starts from the event admission and original t108 handoff of test_x3_rex_events.py. Supply the foreground from stage $0A, player at (2576,671) with action $1E step 4, initial camera limits 2304..2656 and top 512. Preserve request $9E and run $00:D957 from t109. Set camera left to min(2656,2432+t) before each actor pass, $1FB2=1 and no gameplay inputs. The task control grants held bit 7 to the text worker. Output queues drain under the same assumptions as test_x3_bank03_successors.py. No full stage controller, hardware timing, external collisions or display.",
+    "On t109 the early fixed scan sets $1F27 before player processing and the ordinary scan switches to $00:DCE2. The three $3E timers stay at 192. The fixed actor first reaches (2733,679) on t125, accepts the prior negative marker on t133 and changes the timer from 1800 to 1852. Both window requests advance before checking small-slot availability. Synthetic full pools followed by one free slot show neither attempt retries. No busy flag means the shared step advances on the next visit.",
+    "With --complete the first busy interval covers the ends of t133..435. The text task receives 163 admissions across t224..386. Step 8 starts t437 and the first horizontal motion is t438. At t582 $03:B176 releases the restriction before the body and all three timers run in that same pass. This costs 473 ordinary visits versus test_x3_rex_events.py. The three writers first publish 8 at t773 and publish 3 at t2273. There are 140 visits left on each child and one left on the fixed word after t2433.",
+    "On t2434 $03:B193 overwrites 1 with 2. $3C:B47D switches the $3E owner to mode 4. All three children then take $3C:B4C9 before decrement and all four retire on t2435. Through t2697 the linked body remains active and the last publication remains 3, outside the forced defeat value 2. These bounded no-input conditions do not establish a permanent stall or an outcome with player damage to the body.",
+    "Control only. Starting the t2434 poll with word zero instead of one suppresses the transition. All three publish 2 at t2573. The body takes $3C:CB74 at t2574 and clears at t2695. At t2696 the missing body signals first, the four companions move to removal and the player reaches $66 step 4 with target 2952. By t2697 the player has step 6. Only this artificial fork reaches those late steps in the tested interval.",
+    "Short controls isolate prior visibility, missing body, inhibited target requests, action/substep gates and both slot failures. Synthetic $09DA=$0866 opens the second window. Supplying its release and holding camera motion to one pixel per visit exercises final cleanup. $0A7D bit 4 blocks the player request, without blocking the word increment in the fixed actor. Simultaneous expiry and missing body cause two writes of 2 followed by the bit 6 update.",
+    "XSharp. No dedicated $51 registration was identified in the reviewed X3 boss module and enemy roster. A future comparison must count eligible actor visits, carry the high byte across the first window and distinguish the two independent release conditions. The 2101-visit enemy-only defeat is a control with no early fixed work. No comparable managed or live gameplay trace is asserted."
+  ]
+}

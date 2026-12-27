@@ -1,0 +1,636 @@
+"""Build the handoff from the checked range, instruction and assignment ledgers."""
+import argparse
+from collections import Counter
+import json
+
+import annotated_routines as asm
+
+
+PARITY = asm.ROOT/"docs/parity"
+DEST = PARITY/"cloud-reviews"
+GAMES = ("X1", "X2", "X3")
+REVISIONS = {"X1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+             "X2": "637079014421563283cded6aeaa0604597b2e33c",
+             "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def number(n):
+    return f"{n:,}".replace(",", ".")
+
+
+def share(n, total):
+    return f"{100*n/total:.3f}%".replace(".", ",")
+
+
+def ratio(n, d):
+    return f"{number(n)}/{number(d)}"
+
+
+def title(s):
+    return " ".join(s.split()).replace("|", "&#124;").replace("[", "&#91;").replace("]", "&#93;")
+
+
+def ledgers():
+    return tuple(read(DEST/(k+".json")) for k in ("status", "frontier", "execution"))
+
+
+def verify(ledger, frontier, execution):
+    summary = ledger["games"]
+    require(all(set(d["games"]) == set(GAMES) for d in (ledger, frontier, execution)), "Wrong game set")
+    require(sum(r["baseDocuments"] for r in summary.values()) == 961, "Different baseline")
+    expected = {"reuse": 8, "extend": 1, "new": 32}
+    require(Counter(r["decision"] for r in ledger["assignments"]) == expected, "Changed assignment history")
+    require(all(r["tests"] and not r["missing"] and r["examples"] for r in ledger["assignments"]),
+            "Original review no longer supported")
+    require(execution["tests"] == ledger["probeTests"]+frontier["probeTests"], "Wrong number of probes")
+    for g in GAMES:
+        s, f, e = [d["games"][g] for d in (ledger, frontier, execution)]
+        require(s["sha1"] == f["sha1"] == e["romSha1"] == REVISIONS[g], "Wrong USA revision")
+        t = f["totals"]
+        require(s["romBytes"] == f["romBytes"] == sum(t.values()) and
+                s["documentedBytes"] == t["instructions"]+t["otherDocumented"] and
+                s["localBytes"] == s["documentedBytes"]+t["localOnly"] and
+                s["localBytes"]+t["unaccounted"] == s["romBytes"], "Overlapping byte counts")
+        survey = f["gapSurvey"]
+        require(survey["uniformBytes"]+survey["remainingBytes"] == t["unaccounted"], "Incomplete gap inventory")
+        require(0 <= e["matchingWidths"] <= e["reached"] <= e["instructions"] == s["instructionStarts"]
+                and 0 <= e["bothDirections"] <= e["observed"] <= e["conditionals"]
+                and e["observed"]-e["bothDirections"] == len(e["partialBranches"]), "Bad execution counts")
+        require(s["directTargets"]-s["targetsWithListing"] == s["unresolvedTargets"] ==
+                len(f["directGaps"]), "Different direct target counts")
+        require(s["entriesReached"] == s["assignments"] and not s["casesWithLocalGaps"], "Missing entry")
+    return summary
+
+
+def entries(g, source, execution, assigned):
+    """Keep the per-note totals separate. Multiple reviews can own the same instruction."""
+    rows = []
+    seen = set()
+    for p in sorted(source.glob(g.lower()+"-*.json")):
+        n = read(p)
+        key = n["id"]
+        require(n["game"] == g and key == p.stem and key not in seen, f"Wrong review identity in {p.name}")
+        seen.add(key)
+        page = PARITY/"native-code"/g.lower()/(key+".md")
+        require(page.is_file() and "## Open questions" in page.read_text(encoding="utf-8-sig"),
+                "Missing listing or open questions for "+key)
+        first = int(n["blocks"][0]["at"], 16)
+        r = execution["reviews"].get(key)
+        rows.append((first, key, title(n["title"]), len(n["gaps"]), r, assigned[key]))
+    require(set(execution["reviews"]) <= seen and set(k for k in assigned if k.startswith(g.lower()+"-")) <= seen,
+            "Missing owner")
+    return sorted(rows)
+
+
+def routine_page(g, rows):
+    low = g.lower()
+    amount = sum(n for _, _, _, n, _, _ in rows)
+    lines = [
+        f"# {g} · Rotinas, testes e limites",
+        "",
+        f"[Voltar ao balanço](research-handoff.md) · {number(len(rows))} fichas · "
+        f"{number(amount)} observações nas seções de questões abertas.",
+        "",
+        "A primeira coluna liga o primeiro bloco listado ao assembly comentado.",
+        "O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução",
+        "pode apontar para WRAM quando a rotina é copiada no início do jogo.",
+        "O número de entradas inclui a fila original e as sondagens posteriores.",
+        "Uma rotina pode ser alcançada como dependência sem ter entrada própria.",
+        "",
+        "As frações indicam inícios executados sobre inícios anotados e desvios",
+        "vistos nos dois sentidos sobre desvios condicionais. Um traço indica",
+        "ausência de execução atribuída na tabela. Cada link em Limites leva",
+        "às ressalvas da ficha, que podem incluir resultados negativos, condições",
+        "fornecidas ou hipóteses. Uma ressalva não equivale a um defeito.",
+        "Há blocos compartilhados, por isso somar as linhas duplicaria instruções.",
+        "",
+        f"Consulte também [despacho](../native-dispatch/{low}.md), [eventos](../native-placements/{low}.md),",
+        f"[chamadas](../native-code/{low}-calls.md) e [lacunas por banco](banks.md#{low}).",
+    ]
+    previous = None
+    for at, key, heading, count, measured, direct in rows:
+        bank = at >> 16
+        if bank != previous:
+            previous = bank
+            lines += ["", f"## Banco {bank:02X}", "",
+                      "| Primeiro bloco | Arquivo | Estudo | Entradas | Inícios | Desvios | Limites |",
+                      "| --- | --- | --- | ---: | ---: | ---: | ---: |"]
+        file = f"../native-code/{low}/{key}.md"
+        starts = branches = "—"
+        if measured:
+            starts = ratio(measured["reached"], measured["instructions"])
+            branches = ratio(measured["bothDirections"], measured["conditionals"]) if measured["conditionals"] else "n/a"
+        lines.append(f"| [`{asm.label(at)}`]({file}) | `{asm.offset(at):06X}` | {heading} | {direct} | "
+                     f"{starts} | {branches} | [{count}]({file}#open-questions) |")
+    return "\n".join(lines)+"\n"
+
+
+def studies():
+    linked = []
+    for p in sorted(PARITY.glob("native-*/README.md")):
+        first = p.read_text(encoding="utf-8-sig").splitlines()[0]
+        require(first.startswith("# "), "Expected study heading at "+p.parent.name)
+        linked.append((title(first[2:]), p.parent.name))
+    lines = [
+        "# Cadernos de pesquisa",
+        "",
+        f"[Voltar ao balanço](research-handoff.md) · {len(linked)} cadernos em `docs/parity/native-*`.",
+        "",
+        "Cada título abre o relatório com o escopo e a reprodução da análise.",
+        "Alguns estudos tratam dos três jogos. Os nomes das pastas são as",
+        "chaves de busca no XSharp e na cópia do HunterBaseStudio.",
+        "",
+        "| Pasta | Estudo |",
+        "| --- | --- |",
+    ]
+    lines.extend(f"| `{name}` | [{heading}](../{name}/README.md) |" for heading, name in linked)
+    lines += ["", "## Observações do emulador", ""]
+    for p in sorted(DEST.glob("linux-*.md")):
+        first = p.read_text(encoding="utf-8-sig").splitlines()[0]
+        lines.append(f"- [{title(first.lstrip('# '))}]({p.name})")
+    lines += ["- [Água de X2 na fase 03](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) · "
+              "[medições de camadas](linux-x2-water.json)",
+              "- [Verificações de 60 quadros](engine-replies.md#linux-reproduction-check-december-26)",
+              "- [Execuções até o último comando](engine-replies.md#full-length-linux-recordings-december-26)",
+              "- [Resultados e pendências encaminhados à engine](engine-replies.md)", ""]
+    return "\n".join(lines)
+
+
+def index_counts(study):
+    text = (PARITY/study/"README.md").read_text(encoding="utf-8-sig")
+    rows = {}
+    for g in GAMES:
+        row, = (line for line in text.splitlines() if line.startswith(f"| [{g}]("))
+        rows[g] = [c.strip() for c in row.strip("|").split("|")][1:]
+    return rows
+
+
+def engine_checklist():
+    """Connect the immutable original cases to the Windows response at the named checkpoint."""
+    checks = read(asm.SOURCE.parent/"engine_handoff_checks.json")
+    record = read(DEST/"engine-findings.json")
+    cases = {r["id"]: r for r in record["cases"]}
+    require(len(cases) == len(record["cases"]) == len(checks) == 59 and set(cases) == set(checks),
+            "The historical controller checklist changed")
+    require(record["revisions"] == REVISIONS, "Unexpected controller test revision")
+    findings = (DEST/"engine-findings.md").read_text(encoding="utf-8-sig")
+    feedback = (DEST/"engine-feedback.md").read_text(encoding="utf-8-sig")
+    start = "## Local results through research commit `21134b24`"
+    require(start in feedback, "Missing historical Windows section")
+    block = feedback.split(start, 1)[1].split("\n## ", 1)[0]
+    replies = {}
+    for line in block.splitlines():
+        if not line.startswith("| "):
+            continue
+        cell, result = line.split("|")[1:3]
+        if cell.strip() in ("Cases in the report", "---"):
+            continue
+        for key in cell.split(","):
+            key = key.strip()
+            require(key in cases and key not in replies and result.strip(), "Unrecognized Windows case "+key)
+            replies[key] = result.strip()
+    waiting = {k for k, v in replies.items() if "checks are in progress" in v}
+    postponed = {k for k, v in replies.items() if "Retained for the later" in v}
+    unlisted = set(cases)-replies.keys()
+    require(waiting == {"crab-line", "sigma-virus-handoff"} and postponed == {"rescue-pool"}
+            and unlisted == {"wire-links", "rideroid-edges", "officer-exit"}, "Recheck the Windows table")
+    related = {
+        "wire-links": "native-wire-handoff", "rideroid-edges": "native-rideroid-contact",
+        "officer-exit": "native-officer-retreat", "crab-line": "native-crab-waterline",
+        "rescue-pool": "native-event-gates", "chain-reflect": "native-contact-revisions",
+    }
+    lines = [
+        "# Lista de verificações da engine",
+        "",
+        f"[Balanço da pesquisa](research-handoff.md) · {len(cases)} casos de [engine-findings.json](engine-findings.json)",
+        f"na revisão `{record['checkout']}`. O link de cada caso leva ao cenário",
+        "original, à primeira diferença observada e aos limites do teste.",
+        "",
+        "A coluna Windows reflete somente a [tabela até o commit 21134b24](engine-feedback.md#local-results-through-research-commit-21134b24).",
+        f"Dos {len(replies)} casos citados, {len(replies)-len(waiting)-len(postponed)} têm resultado informado,",
+        f"{len(waiting)} estavam em verificação e {len(postponed)} foi adiado. Há {len(unlisted)} sem menção nessa tabela.",
+        "Os seis casos abaixo merecem conferência de estado no checkout local.",
+        "Uma medição histórica pode estar superada. Ausência de resposta não",
+        "demonstra uma falha e um resultado comunicado não certifica a cena.",
+        "Consulte também as [respostas posteriores](engine-replies.md).",
+        "",
+    ]
+    for name, keys in (
+        ("Conferir a situação local", unlisted | waiting | postponed),
+        ("Resultados informados pelo Windows", set(replies)-waiting-postponed),
+    ):
+        lines += ["## "+name, "", "| Caso | Jogo | Windows | Verificação ao repetir | Evidência |",
+                  "| --- | --- | --- | --- | --- |"]
+        for k, entry in cases.items():
+            if k not in keys:
+                continue
+            require(f'<a id="{k}"></a>' in findings, "Missing historical anchor "+k)
+            note = entry["evidence"]
+            require((PARITY/note).is_file() and checks[k].strip() and "|" not in checks[k], "Missing evidence "+k)
+            status = ("Sem menção" if k in unlisted else "Em verificação" if k in waiting
+                      else "Adiado" if k in postponed else "Informado")
+            more = f" · [estudo](../{related[k]}/README.md)" if k in related else ""
+            if k in related:
+                require((PARITY/related[k]/"README.md").is_file(), "Missing later study "+k)
+            lines.append(f"| [`{k}`](engine-findings.md#{k}) | {entry['game']} | {status} | {checks[k]} | "
+                         f"[fonte](../{note}){more} |")
+        lines.append("")
+    lines += [
+        "## Quatro perguntas posteriores",
+        "",
+        "1. A [drenagem de X3/04](linux-x3-drain.md) foi medida com variações",
+        "   de fase, carga dos atores e transferências. Manter os limites",
+        "   observados no modo de vídeo e no núcleo indicados no ensaio.",
+        "2. A [revanche de X2/12](linux-x2-rematch.md) registra a atribuição",
+        "   da sala, os dois transportadores e a primeira leitura da altura.",
+        "3. O [primeiro plano de X3/04](linux-x3-foreground.md) isola o evento",
+        "   da família 2, a prioridade dos objetos e a porta superior.",
+        "4. O [estudo de X1/02 e X1/11](linux-x1-pools.md) separa a superfície",
+        "   dos efeitos de objetos e da composição de camadas. Confira a",
+        "   [revisão dos recursos ativos](linux-x1-light.md#scope-correction).",
+        "",
+        "Essas quatro perguntas receberam medições na pesquisa. A validação",
+        "na engine segue o escopo descrito em cada resposta.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def overview(ledger, frontier, execution, rows):
+    summary = verify(ledger, frontier, execution)
+    totals = Counter()
+    for s in summary.values():
+        totals.update({k: v for k, v in s.items() if type(v) is int})
+    dispatch = index_counts("native-dispatch")
+    placement = index_counts("native-placements")
+    tasks = frontier["followUps"]
+    lines = [
+        "# Engenharia reversa de Mega Man X, X2 e X3 para SNES",
+        "",
+        "## Ponto de retomada",
+        "",
+        "A pesquisa foi interrompida a pedido do usuário em 27 de dezembro de 2026.",
+        "A meta de interpretar integralmente as três revisões dos jogos continua aberta.",
+        "Este balanço acompanha o mesmo material em `research/snes-trilogy-native-routines`",
+        "e em `master`. No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio",
+        "mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.",
+        "",
+        f"A base de {number(totals['baseDocuments'])} análises chegou a **{number(totals['documents'])} fichas**",
+        f"({number(totals['documents']-totals['baseDocuments'])} a mais). Foram verificadas as faixas históricas",
+        "e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,",
+        "oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.",
+        "As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,",
+        f"os {ledger['probeTests']} testes e as condições de entrada constam na [fila original](status.md).",
+        "",
+        f"Os [testes posteriores](follow-ups.md) verificam **{number(len(tasks))} entradas**",
+        f"com {number(frontier['probeTests'])} métodos. As contagens de entradas, fichas, testes e",
+        "cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.",
+        "Uma única instrução também pode aparecer em mais de uma ficha.",
+        "",
+        "## Panorama por revisão",
+        "",
+        "| Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |",
+        "| --- | --- | ---: | ---: | ---: |",
+    ]
+    for g, s in summary.items():
+        extra = sum(r["game"] == g for r in tasks)
+        lines.append(f"| [{g}](routine-index-{g.lower()}.md) | `{s['sha1']}` | "
+                     f"{s['baseDocuments']} → {s['documents']} | {ratio(s['entriesReached'],s['assignments'])} | "
+                     f"{number(extra)} |")
+    lines += [
+        "",
+        "### Bytes",
+        "",
+        "Cada posição do arquivo entra uma única vez na união das faixas verificadas.",
+        "Há código, tabelas, descritores e dados de função ainda desconhecida.",
+        "A coluna adicional contém somente evidência de testes e catálogos fora da",
+        "união documental. As duas últimas colunas subdividem o que falta depois dela.",
+        "Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.",
+        "",
+        "| Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    uniform = sum(r["gapSurvey"]["uniformBytes"] for r in frontier["games"].values())
+    for g, s in [*summary.items(), ("Total", totals)]:
+        doc, local, size = s["documentedBytes"], s["localBytes"], s["romBytes"]
+        run = uniform if g == "Total" else frontier["games"][g]["gapSurvey"]["uniformBytes"]
+        lines.append(f"| {g} | {ratio(doc,size)} | {share(doc,size)} | {number(local-doc)} | "
+                     f"{number(size-local)} | {number(run)} | {number(size-local-run)} |")
+    lines += [
+        "",
+        "Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)",
+        "mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)",
+        "inclui todas as faixas, com deslocamentos e comprimentos. A [cobertura geral](../../reverse-engineering-coverage.md)",
+        "detalha as classes de dados e os limites de cada contagem.",
+        "",
+        "### Compreensão das rotinas",
+        "",
+        "As fichas registram instruções comentadas, endereços, larguras M/X,",
+        "registradores, flags, campos, ponteiros, estados, tempos, dependências",
+        "e dúvidas conforme a evidência de cada rotina. Não há um denominador",
+        "confiável para medir toda a semântica dos jogos em porcentagem.",
+        "Os números abaixo medem trechos anotados que os testes executaram.",
+        "",
+        "| Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for g, e in execution["games"].items():
+        lines.append(f"| {g} | {ratio(e['reached'],e['instructions'])} | {number(e['matchingWidths'])} | "
+                     f"{ratio(e['bothDirections'],e['conditionals'])} | {number(len(e['partialBranches']))} | "
+                     f"{number(e['conditionals']-e['observed'])} |")
+    lines += [
+        "",
+        "O [registro de execução](execution.md) exige os bytes e o tamanho corretos.",
+        "Uma execução com entrada fornecida pode alcançar código ausente no fluxo",
+        "normal. Testar os dois sentidos de um desvio não demonstra a interpretação",
+        "de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.",
+        "",
+        "| Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for g, s in summary.items():
+        targets, linked = dispatch[g][-2:]
+        lines.append(f"| {g} | {linked}/{targets} | {placement[g][-1].replace(',', '.')} | "
+                     f"{number(s['pointerSites'])} | {number(s['fieldDescriptions'])} | {s['registeredScenes']} |")
+    lines += [
+        "",
+        "O [despacho](../native-dispatch/README.md) une os seletores indexados",
+        "a instruções válidas. Os [eventos das fases](../native-placements/README.md)",
+        "registram as colocações. Ambos exigem evidência adicional para afirmar que",
+        "um ator aparece numa rota comum ou se comporta como no XSharp.",
+        "",
+        "### Paridade de comportamento",
+        "",
+        "Os [casos controlados](engine-findings.md) e os [testes em várias revisões](../native-managed-replay/README.md)",
+        "comparam campos específicos. A homologação de uma cena exige todos os",
+        "quadros desde o estado inicial, o jogador, a câmera e todas as entidades,",
+        "inclusive as invisíveis e lógicas. O registro oficial está em",
+        "`docs/parity/verified-movies.json` no XSharp. Reproduzir um filme no",
+        "emulador ou acertar uma trajetória parcial não equivale a essa homologação.",
+        "",
+        "## Pendências calculadas",
+        "",
+        "| Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for g, e in execution["games"].items():
+        gap = frontier["games"][g]
+        missing = sum(r["game"] == g and bool(r["missing"]) for r in tasks)
+        untouched = sum(not r[4] or not r[4]["reached"] for r in rows[g])
+        lines.append(f"| {g} | {number(e['instructions']-e['reached'])} | {number(e['reached']-e['matchingWidths'])} | "
+                     f"{len(gap['directGaps'])} | {len(gap['possibleSuccessors'])} | {missing} | {untouched} |")
+    lines += [
+        "",
+        "1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e",
+        "   [X3](routine-index-x3.md). O link de cada limite abre `Open questions`",
+        "   na ficha mantida junto ao assembly. As seções incluem também hipóteses",
+        "   e controles negativos. Leia as evidências mais recentes antes de repetir um caso.",
+        "2. Os [destinos em aberto](frontier.md) separam chamadas comprovadas de",
+        "   possíveis continuações. Em [frontier.json](frontier.json), use `directGaps`,",
+        "   `possibleSuccessors` e o campo `missing` de cada item de `followUps`.",
+        "3. Para os testes incompletos, [execution.json](execution.json) traz",
+        "   `partialBranches`, `candidateRuns` e a cobertura por ficha em `reviews`.",
+        "   Os itens sem teste atribuído continuam acessíveis pelos índices acima.",
+        "4. Para a engine, consulte os [59 casos e suas pendências](engine-checks.md), a [lista de estudos](studies.md),",
+        "   as [medições originais](engine-findings.json), o [retorno do Windows](engine-feedback.md)",
+        "   e as [respostas e revisões posteriores](engine-replies.md). Uma correção",
+        "   relatada em outro checkout precisa de confirmação na revisão de destino.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+PROGRESS = """## Trabalho realizado e pontos de retomada por jogo
+
+O [catálogo dos estudos](studies.md) reúne os cadernos de análise e as
+observações em emulador. Os recortes abaixo identificam os pontos mais
+úteis para retomar a integração. Os números das fases e endereços seguem
+a convenção hexadecimal das fichas. As visitas são contadas a partir da
+condição inicial de cada teste. Uma visita a uma rotina pode ocorrer
+mais de uma vez por quadro.
+
+### Mega Man X
+
+- **Entrada na fase e movimento.** Foram traçadas a admissão pela câmera,
+  as condições dos checkpoints, a queda, o embarque no veículo na fase 08,
+  a passagem de portas e as poses de resgate. Nos [oito checkpoints](../native-spawn-delay/README.md)
+  com células vazias representadas, `x1-strict` concorda até a entrada na
+  animação de pouso. O perfil comum começa a consultar o terreno uma
+  atualização tarde. Conferir primeiro 00/0 e 06/1, onde há um pixel
+  adicional de queda. Nos outros seis o início da pose adianta uma visita.
+- **Fase 01.** O [inimigo segmentado](../native-code/x1/x1-shared-82c7ce.md)
+  distingue a cauda, o último segmento e a cabeça. Na amostra com X=6400,
+  os cortes de Y são 746/747 e 751/752. Foram verificados a prioridade,
+  o histórico da cauda e a derrota com o grupo de efeitos ocupado.
+  Falta conferir a rota específica do evento `14` no carregador local.
+- **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
+  usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
+  até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
+  houve seis divergências de admissão e oito de endereço reservado.
+  As contagens se sobrepõem. O objeto `PrisionCapsule` pode receber
+  uma solicitação sem reservar o espaço regular que o original exige.
+  Inverter quatro linhas do carregador também troca o chefe selecionado.
+  Falta confirmar o ciclo de vida dos objetos depois da criação em uma
+  travessia comum, inclusive quando todas as vagas estiverem ocupadas.
+- **Combate e fim de fase.** Os testes de [Flame Mammoth](../native-mammoth-stun/README.md)
+  isolam 32 visitas antes do primeiro decréscimo. Os de [Spark Mandrill](../native-mandrill-ice/README.md)
+  separam proteção, congelamento e descongelamento. A fila posterior
+  inclui o último diálogo e o retorno após Sigma. Conferir o retorno
+  completo sem fornecer a próxima modalidade ou a conclusão dos trabalhos.
+- **Água e imagem.** Os testes de [superfície e sprites](linux-x1-pools.md)
+  separam terreno, objetos e mistura de BG2. Respeitar a [correção de escopo](linux-x1-light.md#scope-correction)
+  nas capturas antigas e o [novo ensaio em Snes9x](linux-x1-glow.md).
+  As gravações de outra revisão não servem como referência desta ROM.
+
+### Mega Man X2
+
+- **Fases e cenário.** Foram levantados os despachos de eventos, os
+  limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
+  e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
+  a primeira altura compartilhada é 1263 e a leitura ocorre uma visita
+  depois. Conferir separadamente o registro de sala, a escrita do nível
+  de água e a primeira imagem que o utiliza.
+- **Croaker Hopper.** Há controles sobre clima, admissão, salto, arremesso,
+  reutilização das frações dos projéteis, retirada e contato. A comparação
+  de [chamadas de colisão](../native-croaker-callbacks/README.md) separa
+  a primeira sobreposição da primeira oportunidade de dano. Uma leitura
+  de `CanHit` ao final do passo não explica sozinha o resultado. Verificar
+  ainda os espaços ocupados, a separação inclusiva de 12 pixels e a ordem
+  dos sorteios quando o companheiro é liberado.
+- **Sole Solar.** A [máquina de estados](../native-code/x2/x2-actor-sole-solar.md)
+  foi testada com [luz anterior](../native-solar-light/README.md), [transporte do jogador](../native-solar-rider/README.md),
+  [vagas compartilhadas](../native-solar-slots/README.md), descida e
+  [voo dos projéteis](../native-solar-flight/README.md). Com três vagas de
+  efeitos, a segunda planta pode esperar 43 visitas. Após atingir X, o
+  feixe original continua e o perseguidor entra em retirada. Os dois
+  resultados se invertem no controlador medido. Revalidar o encerramento,
+  o vínculo com o efeito e a próxima alocação após cada impacto.
+- **Strike Chain.** A [comparação entre revisões](../native-contact-revisions/README.md)
+  preserva os 14 casos históricos. Depois de `4a500724`, cinco concordam
+  nos campos medidos. Aos 24 passos, com dano unitário, perseguidor com
+  um ponto e corpo com oito, a CPU ainda aplica dano ao segundo receptor.
+  O XSharp deixa o corpo com oito e solicita o item. Verificar a ordem
+  dos receptores e o dano inicial de quatro separadamente.
+- **Trabalho ainda sem ensaio completo.** O efeito em `03:EB84` foi
+  identificado para acompanhamento a partir de `08:AA1E`. A revisão
+  seguinte de Beetron não foi iniciada. Examinar primeiro as fichas e
+  os testes existentes antes de programar novas medições.
+
+### Mega Man X3
+
+- **Introdução e cenas.** A entrada controlada com Zero atravessa as
+  colunas 5856 e 5888. Os dois trabalhos de carregamento antecedem Mac e
+  [Hangerter](../native-code/x3/x3-actor-hangerter.md) na visita 327.
+  A chamada `08:B9AF` → `04:D130` em 372 precede `$09DA=$0200` em 373.
+  Retomar `test_x3_intro_return.py` a partir daí. Faltam combate, resgate
+  e troca posterior, com os limites em `08:BC25` e `03:AD9C`. Há também
+  controles do REX-2000, dos efeitos dos transportadores e das poses da
+  sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
+  foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
+- **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
+  [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
+  [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.
+  Nos [motores de correnteza](../native-x3-current-motors/README.md),
+  `02172ea5` passou a publicar `Broken` uma visita após a vida chegar
+  a zero. O impacto segue uma ou duas visitas atrasado nos seis casos.
+  Comparar as caixas e a elegibilidade antes do movimento, mantendo
+  separado o instante do evento de destruição.
+- **Seleção de fase.** O [teste das duas filas](../native-select-packets/README.md)
+  distingue a fila de um byte em `$0600` da fila de dois bytes em `$7E:F000`.
+  Com os mesmos 256 bytes preparados, a primeira publica zero e a segunda
+  pede 26 transferências. O planejador de X2 concorda com a segunda.
+  A sequência artificial de seis listas não foi observada em uma fase.
+  Em X3, as 256 máscaras de armas passaram com uma drenagem fornecida por
+  espera. A [medição no emulador](../native-x3-select-tasks/README.md)
+  confirmou a drenagem e a restauração da página direta em 20 esperas
+  de três configurações. Repetir com tarefas concorrentes ou com
+  as transferências inibidas para investigar outros atrasos.
+- **Volt Kurageil.** O [ensaio de encerramento](../native-kurageil-cleanup/README.md)
+  separa acionamento, golpe e fechamento. Após abrir a porta inferior
+  direita, o seletor 6 deixa 30 palavras que o fechamento normal 8
+  removeria. O [controle da imagem](../native-kurageil-display/README.md)
+  alterou 32 imagens alternadas em 677 posições por imagem. A máscara
+  publicada pela interrupção antecede o espelho do fim da atualização.
+  Falta comparar a saída renderizada pelo XSharp e determinar a origem
+  da espera de 48 visitas observada nessa rota.
+
+## Evidência comum e limites
+
+- **ROM e RAM.** Os [programas de objetos](../native-object-programs/README.md),
+  [tabelas de dano](../native-damage-rows/README.md), [mapas](../native-layouts/README.md),
+  [portas](../native-door-maps/README.md), [paletas](../native-stage-palettes/README.md),
+  [poses](../native-pose-programs/README.md) e [fluxos de recursos](../native-resource-streams/README.md)
+  têm relatórios próprios. Bytes opacos permanecem identificados como tais.
+  As [análises do CX4](../native-cx4-programs/README.md) distinguem os dados
+  lidos dos efeitos confirmados no jogo.
+- **BizHawk.** A verificação no Linux usou BizHawk 2.11, Lua, Xvfb,
+  áudio mudo, velocidade normal e nenhum salto de quadro. Das 39 gravações
+  particulares, as 22 de X1 eram USA Rev 1 e uma de X2 não tinha estado
+  inicial. As dez compatíveis de X2 e seis de X3 chegaram ao último comando
+  em BSNESv115+ com CX4. A [comparação de memória](linux-wram.json) indica
+  quais regiões e campos foram observados. Nos [três ensaios de 60 quadros](linux-movies.json),
+  duas execuções individuais e uma contínua por caso concordaram nos
+  61 índices, incluindo o estado inicial. Novas medições de X1 usam Snes9x.
+  Os avisos Waterbox e X11 constam dos relatórios correspondentes.
+- **Ambiente e regressões.** Na verificação de integração, a suíte externa
+  `tools/levels` dependia de manifestos musicais ausentes em 39 subcasos.
+  Em `tools/tests` a recompressão do PNG de ícones de X1 mudou os bytes
+  apesar da igualdade de todos os 3.960 pixels examinados nos três jogos.
+  [Detalhes do ambiente](engine-replies.md#december-27--windows-history-and-the-two-research-branches).
+  As duas pendências externas continuam separadas dos testes de paridade.
+- **Histórico.** As medições guardam a revisão do código avaliado. As
+  mudanças da tarefa local foram preservadas nas integrações de XSharp
+  (`d3ea953b`) e HunterBaseStudio (`8492e8e`). Os números antigos na
+  documentação descrevem seus próprios momentos. Para a revisão atual
+  use as tabelas acima e verifique as identificações de cada ensaio.
+  A pesquisa não requer alterações na engine, nas ROMs ou nas gravações.
+"""
+
+
+REPRODUCE = """## Como retomar e conferir
+
+1. Atualize a branch de pesquisa e leia `engine-feedback.md`. A instância
+   local escreve nesse arquivo. Registre as confirmações e medições da
+   pesquisa em `engine-replies.md`. Em caso de divergência, preserve os
+   dois históricos. Confira a revisão da engine em cada comparação.
+2. No XSharp, consulte `AGENTS.md`. Comece pela ficha, pelos campos de
+   entrada e pelas ressalvas. A busca `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence`
+   mostra as faixas registradas para um deslocamento. Os nomes dos testes
+   por endereço estão em `status.json` e `frontier.json`.
+3. Para a auditoria integral, forneça os três arquivos privados pelas
+   variáveis `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` e `XSHARP_TEST_ROM_X3`.
+   A configuração desta verificação usou Python 3.14 e .NET 9. Os ensaios
+   opcionais em emulador indicam em seus próprios relatórios quais
+   diretórios privados e versões de núcleo são necessários.
+4. Execute na raiz do XSharp. A opção `--check-base` precisa do histórico
+   da revisão `62966228`. Para regenerar índices, use `--write` nos quatro
+   primeiros comandos, em ordem, e repita sem essa opção. Conclua a geração
+   antes de verificar os documentos. Os testes da fila executam novamente
+   as rotinas e podem demorar.
+
+```sh
+python -B tools/parity/annotated_routines.py
+python -B tools/parity/native_dispatch.py
+python -B tools/parity/native_review_queue.py --check-base
+python -B tools/parity/native_research_handoff.py
+python -B tools/parity/native_events.py
+python -B tools/parity/native_placements.py
+python -B tools/parity/native_camera_locks.py
+python -B tools/parity/native_checkpoints.py
+python -B tools/parity/native_managed_profiles.py
+python -B tools/parity/native_contact_revisions.py
+python -B tools/parity/native_select_packets.py
+python -B tools/parity/linux_x3_select_tasks.py
+python -B -m unittest discover -s tools/parity
+```
+
+5. Para a cópia do Studio, confira os arquivos de pesquisa rastreados
+   pelo Git. Depois de preparar as alterações no XSharp, execute os
+   comandos abaixo, ajustando o caminho do Studio se necessário.
+
+```sh
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio --apply
+python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio
+```
+
+O índice usa somente os relatórios verificados e as fichas locais. Pode
+ser conferido sem as ROMs com `python -B tools/parity/native_research_handoff.py`.
+Para revalidar os bytes e executar os testes de CPU são necessárias as
+imagens privadas corretas. ROMs, firmware, gravações, estados salvos,
+imagens capturadas, músicas e recursos gráficos ficam fora dos commits.
+"""
+
+
+def documents():
+    ledger, frontier, execution = ledgers()
+    summary = verify(ledger, frontier, execution)
+    assigned = Counter(r["review"] for r in ledger["assignments"]+frontier["followUps"])
+    rows = {g: entries(g, asm.SOURCE, execution["games"][g], assigned) for g in GAMES}
+    for g, group in rows.items():
+        require(len(group) == summary[g]["documents"], "Regenerate the coverage ledger before this index")
+    pages = {f"routine-index-{g.lower()}.md": routine_page(g, rows[g]) for g in GAMES}
+    pages["studies.md"] = studies()
+    pages["engine-checks.md"] = engine_checklist()
+    pages["research-handoff.md"] = overview(ledger, frontier, execution, rows)+"\n"+PROGRESS+"\n"+REPRODUCE
+    return pages
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    asm.verify(documents(), DEST, args.write)
+    print("Verified the three routine indexes, study catalog and research handoff.")
+
+
+if __name__ == "__main__":
+    main()

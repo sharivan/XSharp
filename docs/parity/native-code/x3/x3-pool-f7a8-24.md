@@ -1,6 +1,6 @@
 # X3 — Frog Ride Armor volley, steering and target acquisition
 
-X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $24 uses a runtime pool, so there is no corresponding static event family. The swimming launcher admits the volley once, then attempts the near and far slots separately. Five active shots can become seven. The shared delay ends at tick 16. A fully wet flight first turns on tick 20, requests a target only on tick 32 and continues steering after the low seek byte expires at tick 44. A failed request skips that turn and preserves the previous aim. A dry flight first turns on tick 24. The scan filters active, submitted, mode-2 enemies with nonzero damage for column $24. For ordinary stage distances the comparison leaves the first candidate selected.
+X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Player weapon $24 uses a runtime pool, so there is no corresponding static event family. The swimming launcher admits the volley once, then attempts the near and far slots separately. Five active shots can become seven. The shared delay ends at tick 16. A fully wet flight first turns on tick 20, requests a target only on tick 32 and continues steering after the low seek byte expires at tick 44. A failed request skips that turn and preserves the previous aim. A dry flight first turns on tick 24. The scan filters active, submitted, mode-2 enemies with nonzero damage for column $24. For ordinary stage distances the comparison leaves the first candidate selected. In stage 04 two real far shots can strike the upper and lower current motors. The 25-pixel horizontal equality case counts even with nonzero subpixels.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -76,6 +76,18 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `03:9874` | `F7 A2` | `03` | `03:A2F7` | `03:9873` | Check the live count once for the entire volley. |
 | `03:9879` | `01 A3` | `03` | `03:A301` | `03:9878` | Enter the model-dependent pair launcher directly. |
 | `03:987C` | `5C A2` | `03` | `03:A25C` | `03:987B` | Continue the swimming state. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:B546` | `033546` | `03:A30C` | 1 | 1 | 1 | 1 | Operand `06:B545`, first byte index 1. Frog model chooses player shot ID $24. |
+| `06:BBF6` | `033BF6` | `01:C9C7` | 2 | 2 | 2 | 4 | Horizontal offsets −28 and −2 before a right-facing launch negates them. |
+| `06:E196` | `036196` | `01:CA67`, `01:CA6D` | 1 | 4 | 2 + 2 | 4 | Operand `06:E18E`, first byte index 8. Sector 1 X and upward speed words for the wet flight. The sector stride is eight bytes. |
+| `06:E19E` | `03619E` | `01:CA67`, `01:CA6D` | 1 | 4 | 2 + 2 | 4 | Operand `06:E18E`, first byte index 16. Sector 2 X and upward speed words for the wet flight. The sector stride is eight bytes. |
+| `06:E1A6` | `0361A6` | `01:CA67`, `01:CA6D` | 1 | 4 | 2 + 2 | 4 | Operand `06:E18E`, first byte index 24. Sector 3 X and upward speed words for the wet flight. The sector stride is eight bytes. |
 
 ## Annotated 65C816 instructions
 
@@ -1027,10 +1039,17 @@ Return the quantized byte in the low accumulator.
 - `XSharp/Engine/Entities/Weapons/X3RideArmorShot.cs`
 - `XSharp.Tests/X3RideArmorShotTests.cs`
 - `XSharp/Engine/X3Water.cs`
+- `XSharp/Engine/Entities/Objects/Breakable.cs`
+- `XSharp/Engine/Entities/Entity.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `docs/parity/native-code/x3/x3-event-0c.md`
 
 ## Open questions
 
 - The managed target finder uses native targeting state where available and additional entity filters and ordering fallbacks otherwise. The ROM enumerates fifteen fixed enemy slots, using activation, submission, mode and damage-row bytes. Equivalence under different scheduling or unbound slots needs runtime evidence.
 - The managed path also tests dynamic water. This specific native call tests stage, camera, bit 0 of $1F53 and integer Y. Whether the host supplies equivalent water state in all scenes remains unverified.
 - Slot cleanup and launch both leave +$3A untouched. Without the original pool the managed launcher begins at zero. The unusual replacement branch at $01:CB91 copies a slot base into Y but ordinary map distances skip it. No claim is made about extreme coordinate differences.
-- The absolute launch and direction tables use DBR $06 as supported by the local X3 documentation and sampled values. The impact services and external receiver transitions are only identified here. Arithmetic comparisons used 16 velocity pairs, all 4096 current-sector and retained-byte combinations and 512 clock steps. No build, emulator or project tests were run.
+- The absolute launch and direction tables use DBR $06 as supported by the local X3 documentation and sampled values. The impact services and external receiver transitions are only identified here. Arithmetic comparisons used 16 velocity pairs, all 4096 current-sector and retained-byte combinations and 512 clock steps. Those arithmetic checks were independent of the subsequent CPU and .NET tests below.
+- Regression. test_x3_current_motors.py runs wet Frog Dash at visit 1 and Shot at 14 and 46, testing adjacent starting X coordinates 3887, 3888 and 3889 at Y=1183. Both volleys pass $03:A323 twice. Rightward far slots D=$1118 then $1158 start at integer (start+47,1150) and (start+92,1161), with Y two pixels above the armor. Upper defeats occur at t42,41,40 respectively, all at X=4023. Lower defeats occur at t57 at X=4023,4024,4025.
+- The $06:BBF2 shot box and $06:BDED motor box have half extents (9,5) and (16,32). For start X=3888 at t41 the far shot reaches (4023+200/256,1140+204/256). At X separation exactly 25 the native path reaches $04:CEDC and $04:CF0E before $07:BA49. DBR=$06, row 12 read through $E4A5 and column $24 read at $E9F5 supply damage 16 against 15 HP. The next enemy visit publishes its bit. This test starts after controlled setup and does not claim a continuous input route from checkpoint.
+- XSharp. The numeric comparison in docs/parity/native-x3-current-motors/README.md uses the original centers and an isolated real shot and receiver. All 120 paired positions through first damage agree in Q8. At 62966228 the four equality cases first overlap one visit later. All six cases apply damage in the visit following the first managed overlap. This test omits other targets and the engine level scheduler.

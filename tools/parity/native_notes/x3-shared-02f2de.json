@@ -1,0 +1,584 @@
+{
+  "id": "x3-shared-02f2de",
+  "game": "X3",
+  "title": "Nine additional small-effect actions and their release gates",
+  "summary": "$02:F2DE (headerless file offset $0172DE). Active ID $10 dispatch through $02:F2A7. These are explicit action controls after a real script initialization. They distinguish hold, advance, accelerated movement, replacement, countdown, delta following, absolute following and release notification. The tests establish behavior of these byte offsets without claiming that the supplied parent or descriptor is paired with them during play.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-04b66b.md",
+    "docs/parity/native-code/x3/x3-shared-02f36f.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-actor-14.md",
+    "docs/parity/native-code/x3/x3-actor-17.md",
+    "docs/parity/native-code/x3/x3-actor-39.md",
+    "docs/parity/native-code/x3/x3-actor-notor-banger.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x2/x2-actor-refleczer.md",
+    "XSharp/Engine/Entities/Effects/X3FrostTrail.cs",
+    "tools/parity/test_x3_tail_dispatch.py"
+  ],
+  "blocks": [
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active $02:F263 path. Entry D is the effect, DBR=$06, M8/X8 and decimal clear.",
+      "notes": {
+        "02F2A7": "Treat +$02 as an unscaled byte displacement. The tests set it explicitly after the first pass.",
+        "02F2A9": "Use PBR=$02 for the table and target. No range or evenness check here."
+      }
+    },
+    {
+      "at": "02F2DE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $02. Hold versus advance.",
+      "notes": {
+        "02F2DE": "N from the script marker. The effect remains allocated on either branch.",
+        "02F2E0": "Skip only the script tick if negative.",
+        "02F2E2": "Nonnegative advances once.",
+        "02F2E6": "Try the normal submission rectangle X [-32,288), Y [-32,256), relative to the camera."
+      }
+    },
+    {
+      "at": "02F2EA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset $04. No local marker or lifetime test.",
+      "notes": {
+        "02F2EA": "Even a negative marker permits an animation tick.",
+        "02F2EE": "Same normal margins after the tick."
+      }
+    },
+    {
+      "at": "02F2F2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $06. Different margins with the same hold condition as $02.",
+      "notes": {
+        "02F2F2": "Read +$0F as a byte.",
+        "02F2F4": "Negative holds the current duration.",
+        "02F2F6": "Otherwise advance first.",
+        "02F2FA": "Wider rectangle X [-96,352), Y [-80,304). Failing it clears +$0E without freeing the slot."
+      }
+    },
+    {
+      "at": "02F31A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Offset $0A. Position test before any motion or script update.",
+      "notes": {
+        "02F31A": "Unsigned comparisons of biased word differences yield C clear for X [-64,320), Y [-64,288).",
+        "02F31E": "The input marker is irrelevant here. Negative can continue even though X2 offset $0A releases.",
+        "02F320": "Old position outside. Do not accelerate back in."
+      }
+    },
+    {
+      "at": "02F324",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Offset $0A, in range at entry.",
+      "notes": {
+        "02F324": "Consume a script tick before physics.",
+        "02F328": "Subtract zero-extended +$1F from VX and +$1E from upward speed, each modulo 65536, then add signed VX to X and subtract signed upward speed from Y in Q8.",
+        "02F32C": "Use the updated integer position and the narrower normal bounds. Missing this check alone leaves the slot allocated."
+      }
+    },
+    {
+      "at": "02F330",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset $0C. A nonzero request has priority over advancement.",
+      "notes": {
+        "02F330": "Reuse the parameter byte that was consumed by first dispatch.",
+        "02F332": "Check Z before masking. A zero byte means no change.",
+        "02F334": "Strip bit 7. The request $80 selects script zero.",
+        "02F336": "Initialize with the current +$16 group.",
+        "02F33A": "Clear the request once.",
+        "02F33C": "Skip a same-visit tick of the new script."
+      }
+    },
+    {
+      "at": "02F33E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $0C. Common gate after replacement or ordinary tick.",
+      "notes": {
+        "02F33E": "A zero request reaches the script tick.",
+        "02F342": "Read the submission gate even when the script was replaced.",
+        "02F344": "Any nonzero byte, including $80, requests submission.",
+        "02F346": "Zero returns without entering the camera or queue service."
+      }
+    },
+    {
+      "at": "02F347",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Allowed submission.",
+      "notes": {
+        "02F347": "Standard rectangle."
+      }
+    },
+    {
+      "at": "02F34B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Offset $0E. Countdown replaces marker lifetime.",
+      "notes": {
+        "02F34B": "Eight-bit decrement. Starting at zero wraps to 255.",
+        "02F34D": "Z clear continues, regardless of marker.",
+        "02F34F": "One to zero releases before any tick or queue write."
+      }
+    },
+    {
+      "at": "02F353",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Countdown still running.",
+      "notes": {
+        "02F353": "Advance once.",
+        "02F357": "Try standard submission."
+      }
+    },
+    {
+      "at": "02F38F",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Offset $14. Integer displacement is applied even on the release visit.",
+      "notes": {
+        "02F38F": "Widen A and both indices.",
+        "02F391": "Read a WRAM slot address, without checking its header or ID.",
+        "02F397": "Current X minus old X at source +$22. SEC makes this an exact word difference.",
+        "02F39B": "CLC before adding the displacement to the effect X. Leave +$04 unchanged.",
+        "02F3A3": "Current Y minus old Y at source +$24.",
+        "02F3A7": "Add modulo 65536. Keep +$07.",
+        "02F3AB": "Both widths back to eight.",
+        "02F3AF": "Inspect the effect marker only now.",
+        "02F3B1": "Release leaves both updated coordinates behind."
+      }
+    },
+    {
+      "at": "02F3B5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset $14. Submit before advancing.",
+      "notes": {
+        "02F3B5": "Attempt normal submission, even with a stale source link.",
+        "02F3B9": "Tail to the script tick regardless of the submission result."
+      }
+    },
+    {
+      "at": "02F3BD",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $16. Gate before copying absolute source position.",
+      "notes": {
+        "02F3BD": "Read +$03, independently of +$0F.",
+        "02F3BF": "Nonzero releases before the source pointer is read.",
+        "02F3C1": "Word copy with X16.",
+        "02F3C3": "Use linked address without a liveness check.",
+        "02F3C8": "Replace integer X while retaining the existing fraction.",
+        "02F3CD": "Replace integer Y in the same way.",
+        "02F3CF": "Back to byte registers.",
+        "02F3D1": "Tick even with bit 7 set in +$0F.",
+        "02F3D5": "Submit after the tick."
+      }
+    },
+    {
+      "at": "02F3D9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Offset $16 release.",
+      "notes": {
+        "02F3D9": "No copy, tick or queue request."
+      }
+    },
+    {
+      "at": "02F3DD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Offset $18. Terminal callback.",
+      "notes": {
+        "02F3DD": "Test the marker before advancing.",
+        "02F3DF": "Nonnegative takes the ordinary route.",
+        "02F3E1": "Widen only X and Y.",
+        "02F3E3": "Read the slot pointer. No identity check.",
+        "02F3E5": "Decrement one byte at link+$36. No saturation. X2 uses link+$35.",
+        "02F3E8": "Restore byte indices.",
+        "02F3EA": "Clear the effect header after the linked write."
+      }
+    },
+    {
+      "at": "02F3EE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Offset $18, live at entry.",
+      "notes": {
+        "02F3EE": "Tick the script. Delay any release until a later entry.",
+        "02F3F2": "Tail to the normal rectangle."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte motion displacement supplied explicitly in the tests.",
+      "refs": [
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Offset $0C submits on nonzero. Offset $16 releases on nonzero.",
+      "refs": [
+        "02F342",
+        "02F3BD"
+      ]
+    },
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Optional replacement selector. Zero means advance. $80 requests selector zero.",
+      "refs": [
+        "02F330",
+        "02F334",
+        "02F33A"
+      ]
+    },
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Source address through DBR=$06. No validation in these three actions.",
+      "refs": [
+        "02F391",
+        "02F3C3",
+        "02F3E3"
+      ]
+    },
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative holds for offsets 2 and 6. Negative releases for $14 and $18.",
+      "refs": [
+        "02F2DE",
+        "02F2F2",
+        "02F3AD",
+        "02F3DD"
+      ]
+    },
+    {
+      "base": "Effect D=$1818+$20*n",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude in offset $0A. Countdown in $0E.",
+      "refs": [
+        "02F328",
+        "02F34B"
+      ]
+    },
+    {
+      "base": "Linked record",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Old integer X and Y before the displacement update.",
+      "refs": [
+        "02F397",
+        "02F3A3"
+      ]
+    },
+    {
+      "base": "Linked record",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Terminal decrement. A zero entry wraps to 255.",
+      "refs": [
+        "02F3E5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F2AE",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2DE",
+      "use": "02F2A9",
+      "meaning": "Offset $02. Hold a terminal image and keep trying normal submission."
+    },
+    {
+      "at": "02F2B0",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2EA",
+      "use": "02F2A9",
+      "meaning": "Offset $04. Always advance before ordinary submission."
+    },
+    {
+      "at": "02F2B2",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2F2",
+      "use": "02F2A9",
+      "meaning": "Offset $06. Hold on negative and use the expanded margins."
+    },
+    {
+      "at": "02F2B6",
+      "width": 2,
+      "bank": "02",
+      "target": "02F31A",
+      "use": "02F2A9",
+      "meaning": "Offset $0A. Check position before acceleration and resample after movement."
+    },
+    {
+      "at": "02F2B8",
+      "width": 2,
+      "bank": "02",
+      "target": "02F330",
+      "use": "02F2A9",
+      "meaning": "Offset $0C. Consume optional animation request, then test submission gate."
+    },
+    {
+      "at": "02F2BA",
+      "width": 2,
+      "bank": "02",
+      "target": "02F34B",
+      "use": "02F2A9",
+      "meaning": "Offset $0E. Decrement +$1F before testing for release."
+    },
+    {
+      "at": "02F2C0",
+      "width": 2,
+      "bank": "02",
+      "target": "02F38F",
+      "use": "02F2A9",
+      "meaning": "Offset $14. Follow the linked displacement before marker test."
+    },
+    {
+      "at": "02F2C2",
+      "width": 2,
+      "bank": "02",
+      "target": "02F3BD",
+      "use": "02F2A9",
+      "meaning": "Offset $16. Gate absolute follow on +$03."
+    },
+    {
+      "at": "02F2C4",
+      "width": 2,
+      "bank": "02",
+      "target": "02F3DD",
+      "use": "02F2A9",
+      "meaning": "Offset $18. Notify the linked record on terminal marker."
+    },
+    {
+      "at": "02F2E3",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F2E2",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F2E7",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F2E6",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F2EB",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F2EA",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F2EF",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F2EE",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F2F7",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F2F6",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F2FB",
+      "width": 3,
+      "target": "02D611",
+      "use": "02F2FA",
+      "meaning": "Expanded submission."
+    },
+    {
+      "at": "02F31B",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02F31A",
+      "meaning": "Check broad lifetime rectangle."
+    },
+    {
+      "at": "02F321",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F320",
+      "meaning": "Clear words at +$00,+$02,+$0E."
+    },
+    {
+      "at": "02F325",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F324",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F329",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "02F328",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "02F32D",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F32C",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F337",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F336",
+      "meaning": "Select animation."
+    },
+    {
+      "at": "02F33F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F33E",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F348",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F347",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F350",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F34F",
+      "meaning": "Clear words at +$00,+$02,+$0E."
+    },
+    {
+      "at": "02F354",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F353",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F358",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F357",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F3B2",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F3B1",
+      "meaning": "Clear words at +$00,+$02,+$0E."
+    },
+    {
+      "at": "02F3B6",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F3B5",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F3BA",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F3B9",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F3D2",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F3D1",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F3D6",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F3D5",
+      "meaning": "Standard submission."
+    },
+    {
+      "at": "02F3DA",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F3D9",
+      "meaning": "Clear words at +$00,+$02,+$0E."
+    },
+    {
+      "at": "02F3EB",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F3EA",
+      "meaning": "Clear words at +$00,+$02,+$0E."
+    },
+    {
+      "at": "02F3EF",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F3EE",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F3F3",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F3F2",
+      "meaning": "Standard submission."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_small_effect_steps.py controls each offset after a direct $01:ECCC request and one real setup scan. It replaces +$02,+$0F,+$13 and the source pointer. These are deliberately artificial entries. The controls bracket each half-open camera margin, motion across an edge, signed overflow, timer wrap, selector $80, linked coordinate wrap and a stale source with zero header. See x3-shared-01eccc for the separate result without action edits.",
+    "X2. Matching synthetic action tests through $03:EAC3 show a negative marker at (0,0) releases immediately at $03:EB84 while X3 ticks and integrates. The X2 $03:EC45 terminal notification alters +$35. Neither title checks the parent ID on those terminal writes. This comparison does not establish an X3 equivalent of the Refleczer emitter.",
+    "XSharp. X3FrostTrail samples its emitter after weapon updates and falls back to its own origin when the emitter is gone. That controller corresponds to offset $12 in x3-shared-02f36f. The delta and absolute copies here have no such liveness check. No natural X3 pairing of these actions with that trail is asserted. Resolve producer and slot lifetime before changing any effect controller."
+  ]
+}

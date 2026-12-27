@@ -218,6 +218,19 @@ The .NET tests produced 83 outputs on each of the [historical](elm-historical.js
 | [X2 Sole Solar and the previous light level](../native-solar-light/README.md) | 8 | 0 |
 | [X3 Hangerter and ordinary Buster contact](../native-hangerter-contact/README.md) | 11 | 0 |
 
+## Rider contacts and effect allocation
+
+The .NET tests produced 16 outputs on each of the [historical](fir-historical.json) and [later](fir-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 Sole Solar and rider transport](../native-solar-rider/README.md) | 5 | 0 |
+| [X2 Sole Solar and competing effect slots](../native-solar-slots/README.md) | 11 | 0 |
+
+## Strike Chain and motor contacts
+
+Compare [the parent and child measurements](../native-contact-revisions/README.md) with [the original chain contacts](../native-solar-chain/README.md) and [both current motors](../native-x3-current-motors/README.md). All 14 chain and six motor outcomes changed between the historical and later builds. The 18 [Sole Solar flight controls](../native-solar-flight/README.md) retained every recorded field.
+
 ## Thunder Slimer and the vertical background transition
 
 The [two X1 controls](../native-slimer-anchor/README.md) require `BackgroundTransition.BandMode` and `MinimumY`. The historical revision `62966228` lacks both members and `X1BackgroundTransitionTests.cs`. The fixture cannot compile there, so that build contributes no sample. Use the matching report with `--check` when selecting a subset for an older build.
