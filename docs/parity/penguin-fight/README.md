@@ -262,8 +262,40 @@ Palette samples at $0302 and $0482 show white flashes starting on
 the boss darkens every other update until 2425. The boss turns
 white from 2516 through 2546. The map restores from 2586 through
 2646. XSharp uses its normalized fades, existing smoke artwork
-and mixed boss explosion audio. Individual palette colors, small
-effect slot fractions and the original sound mix remain unverified.
+and mixed boss explosion audio. Individual palette colors and the
+original sound mix remain unverified.
+
+### Retained boss and effect slots
+
+The [Penguin combat branch](../native-code/x1/x1-chill-penguin.md)
+at $81:B69A..B6B6 (USA 1.0) selects phase $06 and script $04. It
+clears the action bytes and leaves both speed words intact. In the
+Rev 1 capture, $0E68 keeps VX=$0080 and VY=$FDE1 from the lethal
+hit at 2172 through 2675. The body stays at (7837+16/256,428+53/256).
+Image $0B and timer $10 stay fixed. Its submission bit at +$0E clears
+at 2546, the final palette step. The hidden body owns the slot for
+another 130 samples. The award at 2676 clears the slot in that visit.
+The audit includes this wait and checks absence through 3147. It
+compares the submission flag during defeat only. The intro hold at
+540..545 still needs an independent presentation comparison.
+
+The [defeat emitter](../native-code/x1/x1-shared-84a76d.md) at
+$84:AAB9 and $84:AACD (USA 1.0) writes integer coordinates.
+The [smoke controller](../native-code/x1/x1-shared-81f01a.md)
+then integrates its first velocity before slowing down. At 2232
+vacant slot $1928 holds X/Y fractions $09/$A5. At 2233 the first
+puff lands at (7822+201/256,424+165/256). At 2265 the slot retains
+$69/$A5, so its next puff starts at (7840+41/256,424+165/256)
+on 2269. Reusing zero instead shifts later integer coordinates too.
+
+The focused managed test starts from the vacant records, camera,
+boss origin, logic clock and RNG at 2232. It compares all 31 slots
+through 2567, including all 1,056 smoke and 1,738 burst samples in
+1/256 units. The continuous audit also checks births, retirement,
+emitter coordinates, motion and slot reuse. It reports absolute
+position matches separately because earlier small-effect owners
+can leave different initial fractions. Neither check certifies the
+complete scene or the screen image.
 
 ## Stage exit
 
@@ -364,8 +396,8 @@ an uninterrupted four-shot volley remain useful for end-to-end checks.
 
 ## Controller and animation regression
 
-The fight audit checks the live boss at fight inputs 403 through 2171
-(1,769 samples). In slot $0E68 the 24-bit X/Y positions use offsets
+The fight audit checks the live boss at fight inputs 403 through 2675
+(2,273 samples). In slot $0E68 the 24-bit X/Y positions use offsets
 $04/$07. Signed velocity words $1A/$1C use positive Y upward. HP comes
 from $27 masked with $7F. The audit also checks the action byte $02 and
 facing bit $40 of $11 throughout combat (547 through 2171). It compares
@@ -383,8 +415,8 @@ $67, including both sides of the split jump and slide sequences.
   on the next actor update.
 * An earlier run passed position and HP checks despite 14 wrong actions,
   three early turns and 481 mismatched image slots. The extended checks
-  now cover those independently. They end before the defeat controller
-  takes over at 2172. The existing defeat checks continue through exit.
+  now cover those independently. The action comparison stops at 2171.
+  The defeat state comparison begins on the lethal hit at 2172.
 
 The 5,610-input XSharp recording is a separate diagnostic. In a muted
 replay of its saved state, the ordinary jump selected at input 2044 holds

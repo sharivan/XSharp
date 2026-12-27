@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -30,6 +31,47 @@ public sealed class X1FlammingleControl
     public Box ActivationBox => WorldBox(ReadBox(0x86C551));
     public Box BaseBox => WorldBox(LocalBaseBox);
     public Box HeadBox => WorldBox(LocalHeadBox);
+    // $81:C02A..C240. A fixed idle body can remain allocated long after
+    // it leaves the viewport. +34 is its wait counter and +35 holds feedback
+    // from the previous projectile. Reinitializing would restart both clocks.
+    public static bool TryReadIdle(ReadOnlySpan<byte> record, out X1FlammingleControl control)
+    {
+        control = null;
+        if (record.Length != 64 || record[0] != 1 || record[1] != 2 || record[2] != 0 || record[3] != 1 ||
+            record[10] != 4 || record[0x16] != 9 || record[0x34] > 120 || (record[0x27] & 127) is 0 or > 8 ||
+            (record[0x11] & 0x40) != record[0x33] ||
+            BinaryPrimitives.ReadUInt16LittleEndian(record[0x20..]) != 0xC555 ||
+            BinaryPrimitives.ReadUInt32LittleEndian(record[0x1A..]) != 0)
+            return false;
+
+        static FixedSingle Position(ReadOnlySpan<byte> bytes) =>
+            FixedSingle.FromSubpixels(bytes[0] | BinaryPrimitives.ReadUInt16LittleEndian(bytes[1..]) << 8);
+        var body = new X1FlammingleControl
+        {
+            Origin = new Vector(Position(record[4..]), Position(record[7..])),
+            Routine = record[1], Phase = record[2], Subphase = record[3],
+            Counter = record[0x34], PendingFeedback = record[0x35],
+            Right = record[0x33] != 0, Alive = true, Visible = (record[14] & 0x80) != 0
+        };
+        // $AF:A893..A8D8. Selector 1 loops after 24 cells (246 ticks).
+        // Repeated images have different successors. Only accept a cell
+        // reachable from this selector, never a raw pointer from the movie.
+        int cursor = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]);
+        body.Select(1);
+        for (int tick = 0; tick < 246; tick++)
+        {
+            var animation = body.Animation;
+            if (animation.ScriptAddress == cursor && animation.Frame == (record[23] & 127) &&
+                animation.Flags == record[15] && animation.Remaining == record[19])
+            {
+                control = body;
+                return true;
+            }
+            body.Animate();
+        }
+        return false;
+    }
+
     public void Initialize(Vector origin)
     {
         Origin=Quantize(origin);Routine=2;Phase=Subphase=Counter=PendingFeedback=0;

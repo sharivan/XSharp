@@ -345,7 +345,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
     internal bool UseX3CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X3 &&
-        this is Enemies.Enemy or Objects.VerticalLift or Objects.VileLift or Objects.VileFloor or HUD.VileCountdown or Items.Item { X3PlacedHealth: true, CameraEventSlotAddress: not 0 };
+        this is Enemies.Enemy or Objects.VerticalLift or Objects.X3GravityWellPlatform or
+            Objects.VileLift or Objects.VileFloor or HUD.VileCountdown or Items.Item { X3PlacedPickup: true, CameraEventSlotAddress: not 0 };
 
     public virtual bool CanSpawnFromProximity()
     {

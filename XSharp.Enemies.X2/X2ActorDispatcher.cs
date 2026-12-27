@@ -8,7 +8,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
-public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2ProjectileSlotSource
+public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2LogicClockReceiver, IX2ProjectileSlotSource, IX2CameraActorSlotSource
 {
     private static readonly short[] PararoidDebrisHorizontal = [-292, -170, -170, -134, 134, 170, 170, 292];
     private static readonly short[] PararoidDebrisUpward = [918, 1176, 1176, 1386, 1386, 918, 918, 918];
@@ -60,9 +60,16 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         enemySlots.ImportInitialState(lowWram);
         projectileSlots.ImportInitialState(lowWram);
         importedRideroid = HasImportedRideroid(lowWram);
-        initialLogicCounter = lowWram[0x9CC];
+        AlignLogicClock(lowWram[0x9CC]);
+    }
+
+    // A READY or partial import supplies a phase without replacing live actor slots.
+    public void AlignLogicClock(byte counter)
+    {
+        initialLogicCounter = counter;
         initialLogicFrame = Engine.FrameCounter;
     }
+
     internal byte CurrentLogicCounter => unchecked((byte) (initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
     byte ILogicClockSource.LogicCounter => CurrentLogicCounter;
 
@@ -94,6 +101,14 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             enemy.Origin = slot.ApplyFractions(enemy.Origin);
             enemy.DeathEvent += dispatcher.ReleaseCameraEnemy;
         }
+        return true;
+    }
+
+    bool IX2CameraActorSlotSource.TryReserveCameraActorUntilDeath(Sprite actor, out SnesObjectSlot slot)
+    {
+        PrepareEarlyPools();
+        if (!enemySlots.TryAllocate(actor.Index, out slot)) return false;
+        actor.DeathEvent += ReleaseCameraEnemy;
         return true;
     }
 

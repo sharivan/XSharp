@@ -79,10 +79,20 @@ public abstract partial class BaseEngine
         if (CurrentGame != OriginalGame.X3) return;
         var lifts = Entities.OfType<VerticalLift>().Where(l => l.SpawnOnCameraColumn &&
             l.SpawnOnNear && !IsInterfaceEntity(l)).ToArray();
-        var slots = UseOriginalObjectSlots && lifts.Length > 0 ? CameraEventSpawner.X3EnemySlots : null;
+        X3GravityWellPlatform[] platforms = CurrentStage == 5 && UseOriginalObjectSlots
+            ? Entities.OfType<X3GravityWellPlatform>().Where(p => p.SpawnOnCameraColumn &&
+                p.SpawnOnNear && !IsInterfaceEntity(p)).ToArray()
+            : [];
+        var slots = UseOriginalObjectSlots && (lifts.Length > 0 || platforms.Length > 0)
+            ? CameraEventSpawner.X3EnemySlots : null;
         var records = new List<(VerticalLift Lift, X3LiftStart State)>();
-        // Breakables and lifts share the same pool. Free checkpoint slots
-        // before either decoder tries to restore a different owner.
+        // Breakables, vertical lifts and Catfish's gravity platform share the
+        // enemy pool. Drop checkpoint leases before restoring the recorded owners.
+        foreach (var platform in platforms)
+        {
+            if (platform.Alive || platform.Spawning) platform.RetireForProximity();
+            if (platform.MarkedToRemove && removedEntities.Remove(platform)) RemoveEntity(platform);
+        }
         foreach (var lift in lifts)
         {
             var home = lift.ProximitySpawnOrigin;
@@ -96,6 +106,8 @@ public abstract partial class BaseEngine
 
         RestoreX3Blocks(ram);
         slots?.Pool.RestoreVacantRecords(ram);
+        if (slots != null && platforms.Length == 1)
+            RestoreStationaryGravityPlatform(platforms[0], slots, ram);
         foreach (var (lift, state) in records)
         {
             var row = ram.Slice(state.Address, 64);
@@ -118,6 +130,37 @@ public abstract partial class BaseEngine
             lift.RestoreTrip(state.Moving, state.Returning, state.Delay, state.SupportingPlayer, state.Retiring,
                 state.Retiring && image < 4 ? image : null);
         }
+    }
+
+    private void RestoreStationaryGravityPlatform(X3GravityWellPlatform platform,
+        SnesObjectPoolController slots, ReadOnlySpan<byte> ram)
+    {
+        // $01:CBC5..CBE6 sets 02/00, clears both velocities, stores the
+        // original Y at +36 and installs $C5D4. +2C=$80 has no rider.
+        var home = platform.ProximitySpawnOrigin;
+        ushort match = 0;
+        for (ushort address = 0x0D18; address < 0x10D8; address += 64)
+        {
+            var row = ram.Slice(address, 64);
+            if (row[0] == 0 || row[10] != 0x37 || row[11] != 0 ||
+                row[1] != 2 || row[2] != 0 || row[0x28] != 0x11 || row[0x2C] != 0x80 ||
+                row[0x30] != 0 || row[0x35] != 0 ||
+                BinaryPrimitives.ReadUInt32LittleEndian(row[0x1A..]) != 0 ||
+                BinaryPrimitives.ReadUInt16LittleEndian(row[0x20..]) != 0xC5D4 ||
+                BinaryPrimitives.ReadUInt16LittleEndian(row[5..]) != home.X.Floor() ||
+                BinaryPrimitives.ReadUInt16LittleEndian(row[8..]) != home.Y.Floor() ||
+                BinaryPrimitives.ReadUInt16LittleEndian(row[0x36..]) != home.Y.Floor())
+                continue;
+            if (match != 0) return;
+            match = address;
+        }
+        // No fallback slot. A different address changes the inherited fractions
+        // of subsequent camera events even when this owner is far offscreen.
+        if (match == 0 || !slots.TryRestoreUntilDeath(platform, match, ram.Slice(match, 64))) return;
+        EnsureImportedSpawn(platform);
+        platform.Origin = (Coordinate(ram[(match + 4)..]), Coordinate(ram[(match + 7)..]));
+        platform.LastOrigin = platform.Origin;
+        platform.ResumeStationary();
     }
 
     private void RetireImportedLift(VerticalLift lift)

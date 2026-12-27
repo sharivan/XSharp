@@ -28,6 +28,7 @@ BODY_IMAGES = {
     'Landing': LANDING,
     'Hanging': (17,) * 8 + (18,) * 8 + (19,) * 8 + (20,) * 32,
     'TakingDamage': (11,) * 16 + (12,) * 16,
+    'Dying': (11,),
 }
 
 
@@ -35,16 +36,103 @@ def check_boss_update(i, slot, boss):
     if 547 <= i < 2172:
         actions = ('SHOOTING_ICE', 'HANGING', 'SLIDING', 'JUMPING', 'BLOWING', 'TAKING_DAMAGE')
         require(boss['penguin']['state'] == actions[slot[2] // 2], f'Boss action at {i}')
+    if i >= 547:
         facing = 'RIGHT' if slot[17] & 64 else 'LEFT'
         require(boss['direction'] == facing, f'Boss facing at {i}')
-    if i < 2172:
-        animation = boss['penguin']['animation']
-        tick = boss['penguin']['animationFrame']
-        image = BODY_IMAGES[animation][tick]
-        require(image == (slot[23] & 127), f'Boss image at {i} ({animation} tick {tick})')
-        for axis, offset, sign in [('vx', 26, 1), ('vy', 28, -1)]:
-            expected = sign * int.from_bytes(slot[offset:offset+2], 'little', signed=True)
-            require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
+    if i >= 2172:
+        require(slot[1] == 6 and boss['penguin']['state'] == 'DYING', f'Boss defeat at {i}')
+        require(boss['penguin']['animation'] == 'Dying', f'Boss defeat pose at {i}')
+        require(boss['Visible'] == bool(slot[14] & 128), f'Boss submission at {i}')
+    animation = boss['penguin']['animation']
+    tick = boss['penguin']['animationFrame']
+    image = BODY_IMAGES[animation][tick]
+    require(image == (slot[23] & 127), f'Boss image at {i} ({animation} tick {tick})')
+    for axis, offset, sign in [('vx', 26, 1), ('vy', 28, -1)]:
+        expected = sign * int.from_bytes(slot[offset:offset+2], 'little', signed=True)
+        require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
+
+
+def check_boss_slot(i, slot, actors):
+    # The hidden wait still owns $0E68. It stops on the award visit, before
+    # the player's first departure update. Do not filter by visibility.
+    bosses = [a for a in actors if a['type'] == 'ChillPenguin' and not a['MarkedToRemove']
+              and (a['Alive'] or a['Spawning'])]
+    allocated = bool(slot[0]) and slot[10] == 2
+    require(allocated == (403 <= i < 2676), f'Unexpected native boss slot at {i}')
+    require(len(bosses) == int(allocated), f'Boss allocation at {i}')
+    if not allocated:
+        return
+    boss, = bosses
+    require(boss['Alive'] and boss['nativeSlot'] == 0x0E68, f'Boss slot at {i}')
+    check_boss_update(i, slot, boss)
+    for axis, offset in [('x', 4), ('y', 7)]:
+        expected = int.from_bytes(slot[offset:offset+3], 'little')
+        require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
+    require(boss['health'] == (slot[0x27] & 127), f'Boss HP at {i}')
+    return boss
+
+
+class DefeatEffects:
+    """Track each of the two reviewed X1 small effects, including vacant visits."""
+    kinds = {(9, 0x80): 'X1BossSmoke', (2, 5): 'X1SmallExplosionEffect'}
+
+    def __init__(self):
+        self.active = {}
+        self.fractions = {}
+        self.samples = 0
+        self.exact_positions = 0
+
+    def check(self, i, sample, actors):
+        native = {}
+        for slot in range(0x1928, 0x1D08, 32):
+            record = sample[slot:slot+32]
+            kind = self.kinds.get((record[10], record[11]))
+            if record[0] and kind:
+                native[slot] = kind, record
+        effects = [a for a in actors if a['type'] in self.kinds.values() and not a['MarkedToRemove']
+                   and (a['Alive'] or a['Spawning'])]
+        require(sorted(a['nativeSlot'] for a in effects) == sorted(native), f'Defeat effect slots at {i}')
+        active = {}
+        for actor in effects:
+            slot = actor['nativeSlot']
+            kind, record = native[slot]
+            label = f'{kind} slot {slot:04X} at {i}'
+            require(actor['type'] == kind and actor['Alive'], f'Wrong owner of {label}')
+            require(actor['Visible'] == bool(record[14] & 128), f'Submission of {label}')
+            source = tuple(int.from_bytes(record[k:k+3], 'little') for k in (4, 7))
+            actual = actor['x'] * 256, actor['y'] * 256
+            require(all(int(v) == v for v in actual), f'Subpixel precision of {label}')
+            if slot not in self.active:
+                # $84:AA8F and $84:A4D0 write whole words. Undo the first
+                # drift before checking those words. The approach does not
+                # yet reproduce all the small-slot owners preceding this fight.
+                # Only the first owner's inherited bytes are unknown here.
+                motion = (192, -512) if kind == 'X1BossSmoke' else (0, 0)
+                retained = self.fractions.setdefault(slot, tuple(
+                    (int(v) - d) & 255 for v, d in zip(actual, motion)))
+                expected = tuple(((p - d) & ~255) + f + d
+                                 for p, d, f in zip(source, motion, retained))
+                age = 0
+            else:
+                previous, position, age = self.active[slot]
+                expected = tuple(q + r - p for p, q, r in zip(previous, position, source))
+                age += 1
+            require(actor['actorFrame'] == age, f'Age of {label}')
+            require(actual == expected, f'Emitter or displacement of {label}')
+            if kind == 'X1BossSmoke':
+                speed = tuple(int.from_bytes(record[k:k+2], 'little', signed=True) for k in (26, 28))
+                require((actor['vx'] * 256, -actor['vy'] * 256) == speed, f'Velocity of {label}')
+                pose = actor['smoke']
+                require((pose['Cursor'], pose['Remaining'], pose['Image']) ==
+                        (int.from_bytes(record[20:22], 'little'), record[19], record[23] & 127),
+                        f'Pose of {label}')
+            # The last smoke step in this capture has zero X speed and
+            # moves two whole pixels up. Both fractions survive retirement.
+            self.fractions[slot] = tuple(int(v) & 255 for v in actual)
+            active[slot] = source, actual, age
+            self.samples += 1
+            self.exact_positions += actual == source
+        self.active = active
 
 
 def check_reflections(memory, actors, fight):
@@ -336,15 +424,6 @@ def verify(reference, engine):
         for axis, offset in [('x', 5), ('y', 8)]:
             expected = int.from_bytes(memory[slot+offset:slot+offset+2], 'little')
             require(int(ice[axis]) == expected, f'Final straight ice {axis} at {i}')
-    for i in range(2233, 2365, 4):
-        frame = 3783 + i
-        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
-        smoke, = [a for a in snapshot if a['type'] == 'X1BossSmoke' and a['actorFrame'] == 0]
-        slot, = [frame * 8192 + t for t in range(0x1928, 0x1d08, 32)
-                 if memory[frame*8192+t] and not memory[(frame-1)*8192+t] and memory[frame*8192+t+10] == 9]
-        # Recycled fractional slot bytes are not imported for cosmetic effects.
-        require(abs(smoke['x'] - int.from_bytes(memory[slot+5:slot+7], 'little')) < 1 and
-                smoke['y'] == int.from_bytes(memory[slot+8:slot+10], 'little'), f'Smoke origin at {i}')
     for i in (2352, 2353, 2355, 2357, 2359, 2361, 2363, 2365, 2425, 2516, 2546, 2586, 2646):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
@@ -353,35 +432,24 @@ def verify(reference, engine):
         if i >= 2363:
             fade = (min(31, (i-2363)//2) if i < 2586 else 30 - (i-2586)//2)
             require(round(pose['mapFade'] * 31) == fade, f'Defeat map fade at {i}')
-    for i in range(2233, 2546, 4):
-        frame = 3783 + i
-        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
-        effects = [a for a in snapshot if a['type'] == 'X1SmallExplosionEffect' and a['actorFrame'] == 0]
-        require(len(effects) == 1, f'Explosion count at {i}')
-        slots = [frame * 8192 + t for t in range(0x1928, 0x1D08, 32)
-                 if memory[frame*8192+t] and not memory[(frame-1)*8192+t] and memory[frame*8192+t+10] == 2]
-        require(len(slots) == 1, f'Native explosion at {i}')
-        for axis, offset in [('x', 5), ('y', 8)]:
-            expected = int.from_bytes(memory[slots[0]+offset:slots[0]+offset+2], 'little')
-            require(int(effects[0][axis]) == expected, f'Explosion {axis} at {i}')
     for i in range(2233):
         require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'Fight RNG at {i}')
-    for i in range(403, 2173):
+    effects = DefeatEffects()
+    for i in range(403, FIGHT_EXIT + 1):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
-        boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
         slot = frame * 8192 + 0xE68
-        check_boss_update(i, memory[slot:slot+64], boss)
+        boss = check_boss_slot(i, memory[slot:slot+64], snapshot)
+        if i >= 2172:
+            effects.check(i, memory[frame*8192:(frame+1)*8192], snapshot)
         if 2037 <= i <= 2172:
             state = 'TAKING_DAMAGE' if i < 2059 else 'SHOOTING_ICE' if i < 2172 else 'DYING'
             require(boss['penguin']['state'] == state, f'Final boss controller at {i}')
         if 2006 <= i <= 2036:
             pose = {6: 'Falling', 8: 'Landing', 10: 'Idle'}[memory[slot + 3]]
             require(boss['penguin']['animation'] == pose, f'Lever descent pose at {i}')
-        for axis, offset in [('x', 4), ('y', 7)]:
-            expected = int.from_bytes(memory[slot+offset:slot+offset+3], 'little')
-            require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
-        require(boss['health'] == (memory[slot + 0x27] & 127), f'Boss HP at {i}')
+    require(effects.samples == 2794, 'Incomplete defeat effect trace')
+    print(f'Defeat smoke and bursts with exact absolute position: {effects.exact_positions}/{effects.samples}')
     for i, state in [(903, 'WALL_SLIDE'), (904, 'FALL'), (945, 'GOING_UP'),
                      (946, 'WALL_SLIDE'), (947, 'WALL_SLIDE'),
                      (1102, 'PRE_WALK'), (1103, 'PRE_WALK'), (1104, 'JUMP'),

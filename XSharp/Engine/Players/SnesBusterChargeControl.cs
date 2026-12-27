@@ -57,16 +57,30 @@ public abstract class SnesBusterChargeControl
         AppliedPaletteIndex = SnesChargePalette.Normal;
     }
 
-    // X3 $04:B06E -> $B0C5 restarts the bright half on a new special.
-    // The next blink still runs on the existing +$5A countdown.
-    internal State TransferHeldSpecial(State previous) => previous with
+    internal State TransferHeldSpecial(State previous)
     {
-        SaberStored = 0,
-        PaletteIndex = Game == OriginalGame.X3 && previous.Phase is 8 or 10 ? (byte)12 : previous.PaletteIndex
-    };
+        // X2 $08:BF56 runs before the charge tick. A zero +$8E clears
+        // +$5B, +$5A and +$8F without toggling the next selector (+$82).
+        if (Game == OriginalGame.X2)
+            return previous.FirstStored == 0
+                ? previous with { PaletteLevel = 0, PaletteTimer = 0, SecondStored = 0 }
+                : previous;
+
+        // X3 $04:B06E -> $B0C5 restarts the bright half on a new special.
+        // The next blink still runs on the existing +$5A countdown.
+        return previous with
+        {
+            SaberStored = 0,
+            PaletteIndex = previous.Phase is 8 or 10 ? (byte)12 : previous.PaletteIndex
+        };
+    }
 
     internal State TransferHeldCharge(State previous, bool wasSpecial, bool special, bool arms, bool canStoreSaber)
     {
+        // X2 returns to the buster through $08:BF7D, bypassing the
+        // special reset. Neither path reconstructs markers from the phase.
+        if (Game == OriginalGame.X2)
+            return special ? TransferHeldSpecial(previous) : previous;
         if (wasSpecial && special)
             return TransferHeldSpecial(previous);
         byte stock = !special && arms && previous.Phase >= 8
@@ -74,7 +88,7 @@ public abstract class SnesBusterChargeControl
         bool saber = canStoreSaber && previous.Phase == 10;
         // Bit 1 selects the next request. The new weapon's ordinary colors
         // are visible until the timer expires.
-        byte palette = previous.Phase == 10 && Game == OriginalGame.X3
+        byte palette = previous.Phase == 10
             ? (byte) ((saber ? 8 : 4) | (previous.PaletteIndex & 2)) : previous.PaletteIndex;
         return previous with
         {
@@ -95,7 +109,9 @@ public abstract class SnesBusterChargeControl
             Cancel();
             return new(pressed && canFire ? PlayerWeaponKind.Lemon : null, false, stop);
         }
-        if (Snapshot.Phase is not (8 or 10) && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0))
+        // X2 already tested +$8E during selection, even with an idle clock.
+        if (Game == OriginalGame.X3 && Snapshot.Phase is not (8 or 10) &&
+            (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0))
             Snapshot = Snapshot with { FirstStored = 0, SecondStored = 0 };
         return Advance(held, pressed, frozen, canFire, arms, false, nativeCounter, false, special: true);
     }
@@ -117,6 +133,16 @@ public abstract class SnesBusterChargeControl
         return result;
     }
 
+    // X3 $04:AF17 precedes the control lock tested at $04:ABAC.
+    // During a pickup only this palette clock runs, never the fire request.
+    internal void AdvancePalette()
+    {
+        if (!VisibleCharge) return;
+        byte timer = Snapshot.PaletteTimer, palette = Snapshot.PaletteIndex;
+        AppliedPaletteIndex = SnesChargePalette.Advance(ref timer, ref palette, AppliedPaletteIndex);
+        Snapshot = Snapshot with { PaletteTimer = timer, PaletteIndex = palette };
+    }
+
     /// <param name="frozen">Native charged-shot count (+7D), control lock (+6E), or death gate.
     /// Palette runs first; charge dispatch then returns without changing its counter.</param>
     /// <param name="canFire">Host admission/capacity gate for the actual shot.</param>
@@ -131,12 +157,11 @@ public abstract class SnesBusterChargeControl
             Cancel();
         if (!saberOwned && Snapshot.SaberStored != 0)
             Snapshot = Snapshot with { SaberStored = 0, Phase = Snapshot.Phase == 12 ? (byte)0 : Snapshot.Phase };
+        AdvancePalette();
         byte counter = Snapshot.Counter, phase = Snapshot.Phase, level = Snapshot.PaletteLevel,
             timer = Snapshot.PaletteTimer, palette = Snapshot.PaletteIndex;
         byte first = Snapshot.FirstStored, second = Snapshot.SecondStored, armRequest = 0;
         byte saber = Snapshot.SaberStored;
-        if (level != 0)
-            AppliedPaletteIndex = SnesChargePalette.Advance(ref timer, ref palette, AppliedPaletteIndex);
         bool storedSound = !special && level == 1 && first == 0 && (second != 0 || saber != 0) && (nativeCounter & 15) == 0;
         if (!special && arms && pressed && !firing && first == 0 && second != 0 && canFire)
             armRequest = 2;

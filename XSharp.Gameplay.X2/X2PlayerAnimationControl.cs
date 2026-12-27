@@ -7,7 +7,11 @@ namespace XSharp.Gameplay.X2;
 [Serializable]
 public readonly record struct X2PlayerAnimationInput(PlayerState Before, PlayerState After,
     FixedSingle BeforeVelocityY, FixedSingle VelocityY, bool Moved, bool Landed, bool WallJumping, int WallJumpAge, bool LadderMoving,
-    bool JumpHeld = true, bool DirectionHeld = false, bool PreviousFacingBlocked = false, int WalkingResumeUpdates = 0);
+    bool JumpHeld = true, bool DirectionHeld = false, bool PreviousFacingBlocked = false, int WalkingResumeUpdates = 0)
+{
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool DashPressed { get; init; }
+}
 
 /// <summary>
 /// Experimental adapter from resolved engine player control to native animation commands.
@@ -98,6 +102,14 @@ public sealed class X2PlayerAnimationControl
         }
         else if (input.After == PlayerState.JUMP && !input.Moved && input.Before is not (PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL))
         {
+            // $08:BBB8 admits a fresh dash before full walking control can
+            // launch. $08:9C88 selects the dash sequence before $08:BA14
+            // requests the jump, then returns without advancing its first cell.
+            if (input.Before == PlayerState.WALK && input.DashPressed && !input.PreviousFacingBlocked)
+            {
+                mode = Mode.Dash;
+                clock.Set((byte) (Base(mode) + bias));
+            }
             pendingGroundJump = true;
             advance = false;
         }

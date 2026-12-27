@@ -48,9 +48,11 @@ internal static partial class Program
                 string dir = Path.Combine(introRoot, args[4]);
                 args = [Path.Combine(dir, "source.bk2"), dir, args[2], args[3]];
             }
-            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds] [--play-bizhawk-start]");
+            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence | --transfer-timing] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds] [--play-bizhawk-start]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
             bool nativeCadence=args.Contains("--native-cadence");
+            transfers |= args.Contains("--transfer-timing");
+            Require(!transfers || !nativeCadence, "Transfer scheduling and assisted cadence cannot be combined.");
             bool traceFirstDifference=args.Contains("--trace-first-difference");
             bool traceActors=args.Contains("--trace-actors");
             bool initialCameraBounds=args.Contains("--initial-camera-bounds");
@@ -189,22 +191,24 @@ internal static partial class Program
                 Direction direction=(scene[initialOffset+0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
                 player.Direction=direction;
                 typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[initialOffset+0xBF7]);
-                // Align the free-running wall dust clock once, independently
-                // of the checkpoint warmup. No per-input phase corrections.
-                typeof(Player).GetField("x1WallDustPhase",Private)!.SetValue(player,
-                    (byte)((scene[initialOffset+0xB9C]-engine.FrameCounter)&7));
+                // Restore the original logic clock and idle cursor once. The
+                // checkpoint warmup can be in a different blink of the same idle.
+                var initialRam = scene.AsSpan(initialOffset, 8192);
+                player.AlignX1LogicClock(initialRam[0xB9C]);
                 player.SetStandState(direction);
+                player.RestoreX1StandPresentation(initialRam.Slice(0xBA8, 0x80));
                 typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
                 // X1 player +37 is the previous held mask at the movie boundary.
                 // Seed Shot alone so an ongoing charge cannot create a new press.
                 initialShotHeld=(scene[initialOffset+0xBDF]&0x40)!=0;
                 if(initialShotHeld)
-                    typeof(Player).GetMethod("PushKeys",Private)!.Invoke(player,[Keys.SHOT]);
+                    player.PushKeys(Keys.SHOT);
                 byte phase=scene[initialOffset+0xC00];
                 initialCharge=new X1BusterChargeControl.State(scene[initialOffset+0xBFF],phase,
                     scene[initialOffset+0xC03],scene[initialOffset+0xC02],scene[initialOffset+0xC2A],phase==4);
                 if(phase!=0)
-                    typeof(Player).GetMethod("RestoreX1BusterCharge",Private)!.Invoke(player,[initialCharge]);
+                    player.RestoreX1BusterCharge(initialCharge,
+                        Player.MovieChargePalette(OriginalGame.X1, scene.AsSpan(initialOffset, 0x2000)));
                 if(initial["state"]==42)
                     typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
                         .Invoke(player,[PlayerState.LADDER,direction,-1]);
@@ -224,15 +228,16 @@ internal static partial class Program
                     Require(left<=initial["camera_x"]&&initial["camera_x"]<=right&&top<=initial["camera_y"]&&initial["camera_y"]<=bottom,
                         "Initial camera is outside its recorded bounds; a transitioning lock needs a separate adapter.");
                     engine.CameraConstraintsBox=new(left,top,right-left+engine.Camera.Width,bottom-top+engine.Camera.Height);
+                    // Joined captures can have no embedded state. Use only the
+                    // selected initial scene for this explicit alignment, and
+                    // keep the placement table restricted to the movie start.
+                    engine.RestoreX1SceneSlots(initialRam);
+                    engine.RestoreX1CameraLocks(initialRam);
                     if (startFrame == 0 && movie.BizHawk != null)
-                        typeof(BaseEngine).GetMethod("RestoreX1EnemyPlacements", Private)!.Invoke(engine, [movie.BizHawk]);
-                    // A jump from checkpoint warmup exposes more than one incoming column.
-                    foreach(var spawner in engine.Entities.OfType<CameraEventSpawner>().ToArray())
-                    {
-                        typeof(CameraEventSpawner).GetField("scanner",Private)!.SetValue(spawner,new CameraEventScanner());
-                        spawner.OnCameraUpdated();
-                    }
-                    restoredIdleCapsules=RestoreIdleCapsules(engine,scene.AsSpan(initialOffset,8192));
+                        engine.RestoreX1EnemyPlacements(movie.BizHawk);
+                    engine.RestartImportedCameraEvents([]);
+                    engine.RestoreX1DynamicLines(initialRam);
+                    restoredIdleCapsules=RestoreIdleCapsules(engine,initialRam);
                 }
             }
             Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
@@ -324,7 +329,7 @@ internal static partial class Program
             var report=new{movie=Path.GetFileName(moviePath),movieSha256=Hash(moviePath),referenceTraceSha256=Hash(trace),referenceSceneSha256=Hash(scenePath),levelSha256=Hash(levelPath),
                 referenceSha256=Hash(trace),romSha1=movie.Headers.GetValueOrDefault("SHA1"),firstComparedFrame=startFrame,lastComparedFrame=endFrame,completeMovie=startFrame==0&&endFrame==movie.FrameCount,
                 firstPositionDifference=firstPosition,firstVelocityDifference=firstVelocity,firstDifference=firstPosition==null?firstVelocity:firstVelocity==null?firstPosition:System.Math.Min(firstPosition.Value,firstVelocity.Value),exactFrames=exactMotion+1,
-                engineBuild=new{coreSha256=Hash(typeof(BaseEngine).Assembly.Location),toolSha256=Hash(Assembly.GetExecutingAssembly().Location)},timingAssistance=new{enabled=nativeCadence,heldUpdates},
+                engineBuild=new{coreSha256=Hash(typeof(BaseEngine).Assembly.Location),toolSha256=Hash(Assembly.GetExecutingAssembly().Location)},transferTiming=transfers,timingAssistance=new{enabled=nativeCadence,heldUpdates},
                 configuration=new{playerProfile=engine.PlayerProfile.Name,physicsProfile=player.Physics.Name,busterProfile=engine.PlayerBuster.Name,
                     originalObjectSlots=engine.UseOriginalObjectSlots,engine.PlayerProfile.UseOriginalX1HeartTankTiming,player.Physics.CompletePlayerPhysicsBeforeActors,player.Physics.UseOriginalLadderTiming,player.Physics.TopLadderClimbMovesBeforeTimer,
                     player.Physics.UseOriginalWallJumpTiming,player.Physics.UseOriginalWallSlideTiming,player.Physics.UseOriginalWalkingStopTiming,
@@ -339,7 +344,7 @@ internal static partial class Program
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
                 initialCameraBounds,playFromState,initialShotHeld,initialCharge,restoredIdleCapsules,
                 initialization=playFromState ? "Console playdemo partial with the movie's own inputs and saved start." :
-                    "One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, held Shot and active charge, player motion/health, camera and RNG alignment. No per-frame correction. The initial camera scan can restore idle capsules and exclude consumed non-respawning enemies when the placement table matches. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
+                    "One-time X1 strict profile/boots, facing, logic clock, walking restart counter, paused-ladder or idle script, held Shot and active charge, player motion/health, camera and RNG alignment. The optional initial camera scan also imports supported resource selectors, vacant slot residues, known small effects, matching event controllers and idle capsules. Consumed enemy placements require the original movie table. Checkpoint warmup remains. Active actors, pending events and SNES state are only partially covered."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(report));return 0;
         }
@@ -425,8 +430,9 @@ internal static partial class Program
         var playerState = player == null ? null : new {
             state=player.State.ToString(), sequence=player.CurrentAnimationName, tick=player.CurrentAnimation?.CurrentFrame,
             facing=player.Direction.ToString(), player.WallJumpAge, player.Shooting,
-            request=player.X1RequestPresentation, stand=player.X1StandPresentation,
-            air=player.X1AirPresentation, dash, walk=player.X1WalkingPresentationIndex, walkTimer=player.X1WalkingPresentationTicks
+            request=player.X1RequestPresentation, slide=player.X1WallSlidePresentation, stand=player.X1StandPresentation,
+            landing=player.X1LandingPresentation, air=player.X1AirPresentation, dash,
+            walk=player.X1WalkingPresentationIndex, walkTimer=player.X1WalkingPresentationTicks
         };
         var controllers = engine.Entities.OfType<Entity>()
             .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove)
@@ -440,6 +446,10 @@ internal static partial class Program
                     property=trigger.Property.ToString(), trigger.Forward, trigger.Backward, orientation=trigger.Orientation.ToString()
                 } : null
             }).ToArray();
+        // Shot ownership lives in the weapon bank rather than CameraEventSlotAddress.
+        // Inspect an existing bank only. Tracing must not create an actor or a pool.
+        var shots = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1228 && c.Pool.UsesNativeSlots);
         // Keep inactive placements needed by the original admission checks.
         // HUD sprites use a separate layout and have no world-space lifecycle.
         var actors=engine.Entities.OfType<Sprite>().Where(s=>s is not XSharp.Engine.Entities.HUD.HUD &&
@@ -450,7 +460,13 @@ internal static partial class Program
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
             nativeSlot=s is XSharp.Engine.IX1SmallPoolEffect puff
-                ? 0x1928 + puff.NativeSlot * 32 : (ushort)NativeSlot.GetValue(s)!,
+                ? 0x1928 + puff.NativeSlot * 32
+                : s is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
+                    shots.Pool.TryGetOwnedSlot(s.Index, out var shot) ? shot.Address : (ushort)NativeSlot.GetValue(s)!,
+            jamminger=s is XSharp.Engine.Entities.Enemies.Jamminger { Alive: true, Spawning: false, OriginalControl: { } pursuit }
+                ? new { phase=pursuit.Phase, subphase=pursuit.Subphase, timer=pursuit.Counter,
+                    image=s.CurrentAnimation?.CurrentFrame, cursor=pursuit.Animation.ScriptAddress,
+                    remaining=pursuit.Animation.Remaining } : null,
             smoke=s is XSharp.Engine.Entities.Effects.X1ExpandingSmoke dust
                 ? new { dust.Image, dust.Remaining, dust.Cursor } : null,
             movementEffect=s is XSharp.Engine.Entities.Effects.X1MovementFlash flash

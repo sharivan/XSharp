@@ -17,7 +17,10 @@ public sealed partial class LadderGapPhysicsTests
         {
             player.Tick(Keys.JUMP);
             Assert.Equal(age, player.WallJumpAge);
-            Assert.Null(player.X1AirPresentation);
+            if (age == 1)
+                Assert.Null(player.X1AirPresentation);
+            else
+                Assert.Equal(Player.WallKickPose(age, false), player.X1AirPresentation);
         }
 
         // $81:8806 selects $AF:A3C4 and returns. The four ticks then

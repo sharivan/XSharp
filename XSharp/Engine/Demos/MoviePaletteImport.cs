@@ -48,6 +48,7 @@ public abstract partial class BaseEngine
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
         slots?.Pool.RestoreVacantRecords(ram);
         RestoreMoviePalettes(ram, palettes, slots, X2PaletteStarts, restoreColors: true, opening: opening);
+        RestoreX2Sunset(ram, palettes, opening);
     }
 
     // $04:BC2D reads the program directory at $05:8000. These are the

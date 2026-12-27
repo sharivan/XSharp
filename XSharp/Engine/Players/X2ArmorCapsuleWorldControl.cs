@@ -89,13 +89,17 @@ public sealed class X2ArmorCapsuleWorldControl
                 if (state.Animation != 2) SetAnimation(2);
                 if (!input.InteractionSuppressed && input.InnerContact)
                 {
-                    state = state with { Phase = Phase.Acquiring }; acquisition = new(state.Stage);
-                    step = new(Requests: Request.CapturePlayer);
+                    // $29:94F9 selects $08/00 and still calls $08:C673. X gets
+                    // one more ordinary player pass before $29:9522 takes control.
+                    state = state with { Phase = Phase.Acquiring };
+                    acquisition = new(state.Stage);
                 }
                 AdvanceAnimation(); break;
             case Phase.Acquiring:
                 var update = acquisition.Advance(tryAllocateParticle, randomWord);
                 step = new(Acquisition: update);
+                if (update.Boundary == X2ArmorCapsuleAcquisitionControl.Boundary.BeginAcquisition)
+                    step = step with { Requests = Request.CapturePlayer };
                 if (update.Boundary == X2ArmorCapsuleAcquisitionControl.Boundary.Complete)
                 { state = state with { Phase = Phase.WaitForDespawn }; step = step with { Requests = Request.CompleteAcquisition }; }
                 break;

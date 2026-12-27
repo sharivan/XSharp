@@ -12,7 +12,7 @@ internal sealed class X2SmallObjectParityAudit
     public int ExactObjects { get; private set; }
     public List<object> FirstDifferences { get; } = [];
     public Dictionary<string, object> FirstDifferenceByDispatch { get; } = [];
-    public string Scope => "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped.";
+    public string Scope => "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Dispatch 10 outside wall-effect sheet 17 is an unresolved mismatch. Other small objects remain unmapped.";
 
     internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
     {
@@ -34,6 +34,10 @@ internal sealed class X2SmallObjectParityAudit
             if (!known && actor == null) continue;
             ComparedObjects++;
             var errors = new List<string>();
+            // Keep unresolved observations in the mismatch count, even if an
+            // engine effect happens to occupy the same address.
+            if (known && slot[10] == 0x10 && !NativeWallSlideDust.SupportsOriginalSlot(slot))
+                errors.Add($"unmapped dispatch 10 sprite {slot[22]:X2}");
             if (known != (actor != null)) errors.Add("lifetime");
             if (known && actor != null)
             {

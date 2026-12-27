@@ -368,6 +368,7 @@ internal sealed class JsonLevelLoader
             create(engine);
         foreach (var create in entities)
             create(engine);
+        X1StageSlotMarker.PlaceNative(engine, package);
     }
 
     internal void Apply(BaseEngine engine)

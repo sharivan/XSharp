@@ -47,6 +47,23 @@ public sealed class X2WallSlideDustTests
     }
 
     [Fact]
+    public void SharedDispatcherDoesNotIdentifyEverySmallObjectAsWallDust()
+    {
+        var slot = new byte[32];
+        slot[0] = 1;
+        slot[10] = 0x10;
+        slot[22] = 0x32; // Both persistent Stag slots use a different animation sheet.
+        Assert.False(NativeWallSlideDust.SupportsOriginalSlot(slot));
+        slot[22] = 0x17;
+        Assert.True(NativeWallSlideDust.SupportsOriginalSlot(slot));
+        slot[10] = 0x31;
+        Assert.False(NativeWallSlideDust.SupportsOriginalSlot(slot));
+        slot[10] = 0x10;
+        slot[0] = 0;
+        Assert.False(NativeWallSlideDust.SupportsOriginalSlot(slot));
+    }
+
+    [Fact]
     public void PendingDustAlreadyExposesAValidNativeAnimationState()
     {
         var pending = new NativeWallSlideDust();

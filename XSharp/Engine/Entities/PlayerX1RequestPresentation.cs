@@ -63,14 +63,38 @@ public partial class Player
     {
         if (next == PlayerState.STAND)
             x1TiredStart = 0;
-        if (WalkingOnly && next is PlayerState.STAND or PlayerState.FALL)
+        // X1 $81:85B4 requests $12/00 after the falling cell advances.
+        // $81:883D selects the slide script on the following update.
+        if (Falling && next == PlayerState.WALL_SLIDE)
+            x1RequestImage = AirPresentation?.Image;
+        else if (state == PlayerState.SPAWN_END && next == PlayerState.STAND)
+            // $AF:A35C retains the last landing image on the idle request.
+            x1RequestImage = 0x3E;
+        else if (WalkingOnly && next is PlayerState.STAND or PlayerState.FALL)
             x1RequestImage = (byte)((Shooting ? 0x0D : 3) + x1WalkGunFrame);
         else if (PreWalking && next is PlayerState.STAND or PlayerState.WALK or PlayerState.JUMP or PlayerState.FALL)
             x1RequestImage = 0x51;
         else if (Landing && next == PlayerState.STAND)
             x1RequestImage = Shooting ? (byte)0x26 : (byte)0x1D;
+        else if (TopLadderClimbing && topLadderClimbPhase == TopLadderClimbPhase.FINISH && next == PlayerState.STAND)
+            // $81:8DAA (Rev 1) requests idle before another animation tick.
+            // The terminal $AF:A319 record still shows the second climb cell.
+            x1RequestImage = 0x49;
         else if (Standing && next is PlayerState.WALK or PlayerState.PRE_WALK or PlayerState.JUMP or PlayerState.FALL)
         {
+            if (!Shooting && !x1StandHeld && x1StandScript is StandScript.Idle or StandScript.Tired)
+            {
+                // Rev 1 $81:8366 continues into the idle animation tail for
+                // pre-walk. Direct walk, jump and support loss exit early.
+                // Read the outgoing script before the new state clears it.
+                var cells = StandCells(x1StandScript);
+                int entry = x1StandEntry;
+                if (next == PlayerState.PRE_WALK && x1StandRemaining == 1)
+                    entry = (entry + 1) % (cells.Length / 2);
+                x1RequestImage = cells[2 * entry + 1];
+                return;
+            }
+
             // $AF:A3EF cycles tired / neutral / tired / neutral with
             // ten ticks per cell. The third cycle ends in a blink.
             int tick = (CurrentAnimation?.CurrentFrame ?? 0) - x1TiredStart;
@@ -94,13 +118,14 @@ public partial class Player
             if (Physics is not StrictMegaManXPhysicsProfile || x1RequestImage is not byte image ||
                 EncounterHeld || X1VictoryActive || ScriptedWalking ||
                 !(Standing || Walking && initializeWalkingAfterTransition ||
+                  WallSliding && wallSlideFrameCounter == 0 && !WallJumping ||
                   Falling && initializeFallAfterTransition ||
                   NormalJumping && jumping && !immediateWalkingJump && jumpingFrames == 1))
                 return null;
 
             // $81:9496 can select the firing sequence on the same update
             // as the request. $AF:A3E7 holds $31 for three ticks.
-            if (Shooting && image is 0 or 0x1E or 0x1F or 0x51)
+            if (Shooting && image is 0 or 1 or 2 or 0x1E or 0x1F or 0x51)
                 image = shotFrameCounter < 3 ? (byte)0x31 : (byte)0x32;
 
             return RequestPose(image);
@@ -119,9 +144,10 @@ public partial class Player
         new(image, image >= 0x2C ? "ShootWallSliding" : "WallSliding",
             image switch { 0x27 or 0x2C => 0, 0x28 or 0x2D => 5, _ => 11 });
 
+    public X1RequestPose? X1WallSlidePresentation => Physics is StrictMegaManXPhysicsProfile ? WallSlidePresentation : null;
+
     internal X1RequestPose? WallSlidePresentation =>
-        Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection &&
-        WallSliding && WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
+        UsesOriginalWallPresentation && WallSliding && WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 
     private static X1RequestPose? RequestPose(byte image) => image switch
@@ -143,6 +169,8 @@ public partial class Player
         >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),
+        0x3E => new(image, "SpawnEnd", 7),
+        0x49 => new(image, "TopLadderClimbing", 4),
         0x51 => new(image, "PreWalking", 0),
         _ => null
     };

@@ -49,7 +49,10 @@ public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver, I
     {
         LastInput = new(before, player.State, beforeVelocityY, player.Velocity.Y, player.RequestedPhysicsOrigin != beforeOrigin,
             player.Landed, player.WallJumping, player.WallJumpAge, player.LadderMoving, player.PressingJump,
-            !player.InputLocked && (player.Keys.HasFlag(Keys.LEFT) || player.Keys.HasFlag(Keys.RIGHT)), previousFacingBlocked, player.WalkingResumeUpdatesRemaining);
+            !player.InputLocked && (player.Keys.HasFlag(Keys.LEFT) || player.Keys.HasFlag(Keys.RIGHT)), previousFacingBlocked, player.WalkingResumeUpdatesRemaining)
+        {
+            DashPressed = player.PressedDash
+        };
         control.Step(LastInput);
     }
     internal void QueueShot(byte poseIndex)

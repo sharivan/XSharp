@@ -63,6 +63,15 @@ public partial class Player
         x1StandResumeTimer = null;
         if (Physics is not StrictMegaManXPhysicsProfile || slot.Length <= 0x50 || slot[1] != 2)
             return;
+        // A checkpoint can begin after the teleport has requested idle
+        // but before the idle script replaces its terminal landing cell.
+        x1RequestImage = null;
+        if (slot[2] == 0 && slot[3] == 0 && slot[0x13] == 0xFF && slot[0x17] == 0x3E &&
+            BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]) == 0xA35C)
+        {
+            x1RequestImage = slot[0x17];
+            return;
+        }
         bool held = slot[2] == 0x1E && slot[3] == 4;
         if (!held && (slot[2] != 0 || slot[3] != 2))
             return;
@@ -94,7 +103,9 @@ public partial class Player
         bool held = EncounterHeld;
         // The owner can replace locomotion with its own presentation, as
         // during Vile's post-capture conversation. Do not run two scripts.
-        if (!Standing || !held && skipIdleTransitionMotion ||
+        // Rev 1 $81:89E0 requests idle from post-dash through $81:95D6.
+        // The outgoing dash cell survives until the next idle dispatch.
+        if (!Standing || !held && (skipIdleTransitionMotion || skipDashTransitionMotion) ||
             held && encounterHoldOwner?.Target is IPlayerPoseEffect provider && provider.GetPlayerPose(this).HasValue)
         {
             x1StandScript = StandScript.None;

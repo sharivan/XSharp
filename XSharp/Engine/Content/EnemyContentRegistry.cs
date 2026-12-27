@@ -35,6 +35,7 @@ public interface IGameContentModule
 
 public delegate bool X1ActorImporter(BaseEngine engine, SnesObjectPoolController slots, ReadOnlySpan<byte> ram,
     Action<Entity> spawn);
+public delegate bool X1VehicleStartValidator(BaseEngine engine, ReadOnlySpan<byte> ram);
 public delegate Sprite X1EffectImporter(BaseEngine engine, int slot, ReadOnlySpan<byte> record);
 /// <summary>Cross-module dependencies are resolved per level, including a
 /// restored level whose static precache callbacks are already warm.</summary>
@@ -70,14 +71,34 @@ public sealed class EnemyContentRegistry
 
     // A controller can own several linked slots. Give the module the whole
     // bank once, before the camera scan, and only if its assets were prepared.
-    private Dictionary<Type, (X1ActorImporter Import, Func<ReadOnlySpan<byte>, bool> SupportsHold)> x1ActorImporters = [];
+    private Dictionary<Type, (X1ActorImporter Import, Func<ReadOnlySpan<byte>, bool> SupportsHold,
+        X1VehicleStartValidator SupportsMount)> x1ActorImporters = [];
 
     public void RegisterX1ActorImporter<T>(X1ActorImporter importer,
         Func<ReadOnlySpan<byte>, bool> supportsHold = null) where T : Entity
     {
         ArgumentNullException.ThrowIfNull(importer);
-        if (!x1ActorImporters.TryAdd(typeof(T), (importer, supportsHold)))
+        if (!x1ActorImporters.TryAdd(typeof(T), (importer, supportsHold, null)))
             throw new InvalidOperationException($"An importer already exists for {typeof(T).Name}.");
+    }
+
+    // Validate ownership before the partial playback mutates the live level.
+    // A prepared vehicle module must also supply the actor importer.
+    public void RegisterX1VehicleImporter<T>(X1ActorImporter importer, X1VehicleStartValidator supportsMount)
+        where T : Sprite, IPlayerVehicle
+    {
+        ArgumentNullException.ThrowIfNull(importer);
+        ArgumentNullException.ThrowIfNull(supportsMount);
+        if (!x1ActorImporters.TryAdd(typeof(T), (importer, null, supportsMount)))
+            throw new InvalidOperationException($"An importer already exists for {typeof(T).Name}.");
+    }
+
+    internal bool SupportsX1MountedPlayer(BaseEngine engine, ReadOnlySpan<byte> ram, IReadOnlySet<Type> prepared)
+    {
+        foreach (var (type, adapter) in x1ActorImporters)
+            if (prepared.Contains(type) && adapter.SupportsMount?.Invoke(engine, ram) == true)
+                return true;
+        return false;
     }
 
     internal bool SupportsX1EncounterHold(ReadOnlySpan<byte> ram, IReadOnlySet<Type> prepared)

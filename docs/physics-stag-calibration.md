@@ -63,9 +63,25 @@ already-held Dash keeps its separate behavior. The X2 walking-jump policy select
 this path; other presets retain their previous selection. The same fixture
 checks native 208–215. Additional tests cover both directions and new/held Dash.
 
-The native animation adapter still differs at 211: intermediate dash/animation
-work is not fully represented by its resolved-state input. Correct movement does
-not establish animation/graphics-work parity.
+The [historical autonomous report](parity/stag-camera-request-fix-autonomous.json)
+also records a player-animation difference at 211, before the first held game
+update. The original selects dash sequence 92 at `$08:9C88..9C90` and requests
+the prepared jump before the dash animation advances. The first dash cell keeps
+its full two updates (script `$A614`, image 54). The next update starts ascent
+(script `$A517`, image 23, three updates left). The previous adapter retained
+the walking image 4 for the preparation update.
+
+The animation observer now carries the engine's Dash edge and previous facing
+contact into that walking transition. The
+[regression](../XSharp.Tests/X2WalkingDashJumpAnimationTests.cs) exercises
+the production player, animation observer and tile requests through the
+208–215 window, plus fresh and held Dash in both directions. The expected
+animation fields come from the original scene identified by
+[the motion fixture](../XSharp.Tests/Fixtures/X2/stag-platform-contact.json).
+The [executed instructions](parity/stag-control-priority-instructions.csv)
+and [state writes](parity/stag-control-priority-writes.csv) record the dispatch
+order. This correction concerns the optional sprite-00 simulation. Rendering,
+hardware workload and autonomous update timing require separate verification.
 
 ## Inclusive final floor pixel
 

@@ -152,6 +152,36 @@ class X2Bank08ChargeSwitch(unittest.TestCase):
             self.assertEqual((2, 0x4E) if blocked else (0, 0), (p.byte(PLAYER+0x33), p.byte(0x1F64)))
             self.assertEqual(0x0201, p.word(PLAYER+0x5A))
 
+    def test_switch_stock_gate_survives_dispatch_and_buster_bypasses_it(self):
+        # Seed distinct markers to distinguish copying the bytes from
+        # reconstructing them from the phase. Run the entire input visit.
+        cases = (
+            # source, shoulders, held, initial and final charge, destination
+            (0, 16, False, (200, 0, 1, 2, 4, 0, 2), (200, 0, 0, 0, 4, 0, 0), 2),
+            (0, 16, False, (140, 0, 1, 2, 6, 1, 1), (140, 0, 1, 1, 6, 1, 1), 2),
+            (0, 16, True, (2, 2, 1, 1, 4, 0, 2), (3, 2, 0, 0, 4, 0, 0), 2),
+            (0, 16, True, (140, 8, 1, 2, 6, 1, 2), (141, 8, 1, 1, 6, 1, 2), 2),
+            (2, 16, True, (140, 8, 1, 2, 6, 1, 2), (141, 8, 1, 1, 6, 1, 2), 4),
+            (2, 32, True, (49, 4, 4, 1, 2, 0, 0), (50, 4, 4, 2, 0, 0, 0), 0),
+            (2, 48, True, (49, 4, 4, 1, 2, 0, 0), (50, 4, 4, 2, 0, 0, 0), 0),
+            (4, 16, True, (140, 8, 1, 2, 6, 1, 2), (141, 8, 1, 1, 6, 1, 2), 0),
+        )
+        fields = (0x57, 0x58, 0x5B, 0x5A, 0x82, 0x8E, 0x8F)
+        for source, edge, held, initial, expected, destination in cases:
+            with self.subTest(source=source, edge=edge, initial=initial):
+                p = arm(self.image, source)
+                for off, value in zip(fields, initial, strict=True):
+                    p.put(PLAYER+off, value)
+                p.put(PLAYER+0x36, edge)
+                p.put(PLAYER+0x3A, edge)
+                p.put(PLAYER+0x37, 64 if held else 0)
+                p.put(0x09CC, 1)
+                p.run(0x089428, limit=16000)
+                self.assertEqual(destination, p.byte(PLAYER+0x33))
+                self.assertEqual(bool(destination), 0x08BF56 in p.trace)
+                self.assertEqual(bool(destination) and not initial[5], 0x08BD44 in p.trace)
+                self.assertEqual(expected, tuple(p.byte(PLAYER+off) for off in fields))
+
     def test_held_edge_then_release(self):
         for source, count in ((0, 19), (0, 49), (0, 79), (0, 99), (0, 139), (0, 140), (4, 49), (2, 49)):
             with self.subTest(source=source, counter=count):

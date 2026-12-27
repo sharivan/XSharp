@@ -11,7 +11,8 @@ public class HeartTank : PlacedTankItem
     [NamedSnapshotOnly] private bool retiring;
 
     protected override bool UseOriginalTiming => Engine.PlayerProfile.UseOriginalX1HeartTankTiming;
-    protected override bool RemoveAfterCollection => !NativeTiming || !Engine.AcquiringX1HeartTank;
+    protected override bool RemoveAfterCollection => !NativeTiming ||
+        (X3PlacedHeart ? HasCollectionCarrier : !Engine.AcquiringX1HeartTank);
 
     #region Precache
     [Precache]
@@ -41,7 +42,7 @@ public class HeartTank : PlacedTankItem
         if (!NativeTiming || HasCollectionCarrier) return;
         if (FrameCounter == 0)
         {
-            Visible = InX1Viewport();
+            Visible = InTankViewport();
             return;
         }
         if (Collected)
@@ -52,7 +53,7 @@ public class HeartTank : PlacedTankItem
             retiring = true;
             return;
         }
-        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
+        if (KillOnOffscreen && !(X3PlacedHeart ? InRecoveryWindow(64) : IsInLiveArea(VectorKind.ORIGIN)))
         {
             RetireForProximity();
             return;
@@ -63,5 +64,8 @@ public class HeartTank : PlacedTankItem
     protected override void OnCollecting(Player player)
     {
         Engine.StartHeartTankAcquiring();
+        // $01:E97B retires an already capped pickup on the next item visit.
+        if (X3PlacedHeart && !Engine.AcquiringX3HeartTank)
+            retiring = true;
     }
 }

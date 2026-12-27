@@ -1,6 +1,6 @@
 # X3 — Interrupted first airborne arm shot and pending request ownership
 
-On X3 USA, four exits from action $4E call $04:9C31 before changing to a ladder mount, a wall kick or a wall slide. In M8/X8 with D=$09D8, the helper rejects an already committed first shot or empty first stock. Otherwise it replaces +$59, spends +$8E and sets +$A9 to eight before any allocation. Every caller then clears +$7E bit 0 and proceeds regardless of admission. The ordinary animation marker takes a different route and allocates before spending stock. With DBR $06, selection +$33 zero and tiers 1 or 2, both routes select type $1D for X and $01 or $03 for Zero. In XSharp the early wall transition attempts emission immediately and consumes first stock only on success. The ordering and failure behavior differ in the code reviewed.
+On X3 USA, four exits from action $4E call $04:9C31 before changing to a ladder mount, a wall kick or a wall slide. In M8/X8 with D=$09D8, the helper rejects an already committed first shot or empty first stock. Otherwise it replaces +$59, spends +$8E and sets +$A9 to eight before any allocation. Every caller then clears +$7E bit 0 and proceeds regardless of admission. The ordinary animation marker takes a different route and allocates before spending stock. With DBR $06, selection +$33 zero and tiers 1 or 2, both routes select type $1D for X and $01 or $03 for Zero. XSharp keeps an interrupted X3 buster request in the optional player runtime state until the incoming wall action can reserve a slot.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -1246,6 +1246,8 @@ Ordinary buster builder return.
 ## Sources
 
 - `XSharp/Engine/Entities/PlayerArmFiring.cs`
+- `XSharp/Engine/Entities/PlayerX3InterruptedArm.cs`
+- `XSharp.Tests/X3InterruptedArmTests.cs`
 - `XSharp/Engine/PlayerArmBuster.cs`
 - `XSharp/Engine/Players/SnesBusterChargeControl.cs`
 - `XSharp/Engine/Players/SnesArmFiringControl.cs`
@@ -1254,8 +1256,32 @@ Ordinary buster builder return.
 - `docs/parity/native-code/x3/x3-player-states.md`
 - `docs/parity/native-code/x3/x3-wall-contact.md`
 
+## Captured interruptions
+
+In Catfish Stage (climbing to body armor) 455, X faces left in action
+$4E/02 with both stocks at tier 2 and side contact $02. At 456 the
+slide request $12/00 keeps image $5C, the position and both speeds.
++$59 is $06, +$A9 is $08 and only the first stock has cleared. The
+pool is empty. At 457, +$59 clears and the carrier with ID $1D is
+at (1167, 1381), offset (−23, −7) from X. Three orbiters have also
+appeared. The slide requests fall while retaining firing image $2C.
+
+The Catfish Stage (heart tank) recording shows the other stock. At
+263 X is in $50/02 with only tier 2 in +$8F. At 264 a Jump edge
+leads to $10/00 without a prior side bit. Image $5F is retained,
++$59 becomes $08 and +$8F clears. At 265, +$59 clears, image $2F
+faces right and a type $03 shot appears at (1663, 1396), offset
+(+20, −6). No new Shot edge was necessary in either example.
+
+The translated gameplay tests cover those two debit and launch
+boundaries. They also exercise tier one, cancellation, save and
+restore, and the allocator running out of space. The full-pool
+case follows the disassembly. Both movies had a free slot.
+
 ## Open questions
 
-- AdvanceNativeArmFiring takes the side-contact exit before Step. For an uncommitted shot, it calls EmitNativeArmShot before Cancel and WALL_SLIDE. The latter emission helper calls ConsumeStored only after FireX3StoredArmShot succeeds. The factory can reject a full pool or a missing gun origin. ConsumeStored(false) clears only FirstStored, consistent with the successful first debit. Capacity rejection in PlayerArmFiringTests exercises the factory directly. The stored wall test in PlayerWallArmFiringTests begins on a wall. Neither case establishes the outcome when first airborne stock is interrupted.
-- Static comparison only. Trace a slide before and after the emission marker with a free and a full pool, recording +$02, +$59, +$8E/8F, +$A5, +$A9 and $1F1E through the next action. A pending request can be suppressed or replaced between actions. No claim that each kick or mount reaches its launcher or that every queued request creates a projectile.
-- Addresses use the ordinary $06 data bank and the $04 program bank. Indexed lookup equivalence is limited to the demonstrated selectors and tiers with +$33 zero. Other selection remaps, subsequent slot behavior, exact input timing and a gameplay comparison remain unverified.
+- The fixtures cover X with the standard buster and the X3 arms.
+  Ladder exits, the other character, special weapon selection and
+  exceptional spike or interlock paths need separate comparisons.
+- Per-slot residual data and the complete actor order still require
+  replay comparisons beyond these two transitions.

@@ -199,6 +199,7 @@ internal static class Program
             var unmappedObjectAudit = new X2UnmappedObjectAudit();
             int? firstGraphicsLoadSetDifference=null;
             var originalSkippedLogicFrames = new List<int>();
+            var inputStepAudit = sceneMemory == null ? null : new X2InputStepAudit(startFrame);
             byte? previousOriginalLogicCounter = null;
             int previousVX = 0, previousVY = 0, previousCameraX = 0, previousCameraY = 0;
             int previousOriginalCameraVX = 0, previousOriginalCameraVY = 0, previousCameraVX = 0, previousCameraVY = 0;
@@ -228,10 +229,10 @@ internal static class Program
             {
                 rngFrame = frame; rngCalls = 0;
                 Keys input = frame == startFrame ? Keys.NONE : movie[frame - 1];
+                long before = engine.FrameCounter;
                 if (frame > startFrame)
                 {
                     engine.Input = input;
-                    long before = engine.FrameCounter;
                     if (RunTick(frame)) BaseEngine.RunSingleFrame();
                     Require(engine.FrameCounter == before + (RunTick(frame) ? 1 : 0), "The host did not follow the selected display/logic cadence.");
                 }
@@ -246,6 +247,9 @@ internal static class Program
                 if (originalScene != null)
                 {
                     var frameMemory = sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame);
+                    if (frame > startFrame)
+                        inputStepAudit!.Observe(frame, expected.Lag, before, engine.FrameCounter,
+                            sceneMemory!.AsSpan((frame - 1) * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), frameMemory);
                     var bounds = X2SceneMemory.DecodeCameraLimits(frameMemory);
                     var requests = X2SceneMemory.DecodeRequestedCameraLimits(frameMemory);
                     var controller = engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Single();
@@ -381,7 +385,7 @@ internal static class Program
                     firstRngCallCountDifference, xsharpRngCalls = totalRngCalls,
                     originalRngCalls = sourceRngCalls?.Skip(startFrame + 1).Take(framesToRun - startFrame).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
-                    originalSkippedLogicFrames,
+                    originalSkippedLogicFrames, inputStepAudit,
                     nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,nativePlayerAnimationAudit,
                     unmappedObjectAudit,
                     graphicsLoadSetDiagnostic = new {firstDifference=firstGraphicsLoadSetDifference,scope="Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."},

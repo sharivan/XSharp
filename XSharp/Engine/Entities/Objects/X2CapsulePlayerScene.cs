@@ -27,6 +27,9 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
     }
     public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released }
+    // Center and latch the palette at the end of the capture update. The
+    // player's action $1E still starts on its next scheduled dispatch.
+    public override bool InitializeInCurrentUpdate => pendingCaptureX.HasValue;
     private EntityReference<Player> owner;
     private EntityReference<ArmorCapsule> capsuleOwner;
     private EntityReference<X2CapsuleCrystalEffect> crystal;
@@ -41,6 +44,7 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     private bool owned, savedInputLocked, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     private FixedSingle? pendingCaptureX;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort? pendingPaletteResource;
     public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public ScenePhase Phase { get; private set; } = ScenePhase.Released;
@@ -48,7 +52,11 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public X2CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     public X2CapsulePaletteControl.State? PaletteState => palette?.Snapshot;
     public X2ArmorCapsuleAcquisitionControl.State? AcquisitionState => acquisition?.Snapshot;
-    public void ApplyPaletteResource(ushort resource) => palette?.Apply(resource);
+    public void ApplyPaletteResource(ushort resource)
+    {
+        if (palette != null) palette.Apply(resource);
+        else if (pendingCaptureX.HasValue) pendingPaletteResource = resource;
+    }
     public void RestorePlayerPalette() => palette?.RestorePlayerPalette();
     public string GetPlayerPaletteName(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
         palette?.PlayerResource is { } resource ? X2CapsulePalettes.PlayerKey(resource) : null;
@@ -61,19 +69,39 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         var player = PlayerOwner;
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
-        player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
-        player.EndFiringPose();
+        player.InputLocked = player.Invincible = true;
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
-        if (pendingCaptureX is { } center) { CaptureAt(center); pendingCaptureX = null; }
+        if (pendingCaptureX is { } center)
+        {
+            CaptureAt(center);
+            pendingCaptureX = null;
+            if (pendingPaletteResource is { } resource) palette.Apply(resource);
+            pendingPaletteResource = null;
+        }
+        else
+        {
+            player.CancelBusterCharge();
+            player.EndFiringPose();
+        }
     }
     internal void RequestCaptureAt(FixedSingle centerX)
     { if (owned) CaptureAt(centerX); else pendingCaptureX = centerX; }
-    /// <summary>29:950D replaces the integer X word and keeps its subpixel.
+    /// <summary>29:952A replaces the integer X word and keeps its subpixel.
     /// Capture requests action1E again; it does not freeze the last airborne pose.</summary>
     public void CaptureAt(FixedSingle centerX)
     {
         if (!owned || PlayerOwner is not { } player) return;
+        // $29:9548..955C clears selection, charge phase, palette timer/level
+        // and both stock bytes. The elapsed counter and blink selector survive.
+        var charge = player.NativeBusterChargeState;
+        bool retainChargeBytes = player.HasX2ArmUpgrade && player.NativeChargeGame == OriginalGame.X2;
+        player.CancelBusterCharge();
+        if (ReferenceEquals(player, Engine.Player) &&
+            (Engine.CurrentGame == OriginalGame.X2 || Engine.PlayerProfile.SourceGame == OriginalGame.X2))
+            Engine.TrySelectWeapon(null);
+        if (retainChargeBytes && player.UsesNativeCharge && player.NativeChargeGame == OriginalGame.X2)
+            player.RestoreNativeBusterCharge(new(charge.Counter, 0, 0, 0, charge.PaletteIndex));
         player.EndFiringPose();
         player.Origin = (centerX.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
         wait = new(); celebration = null; forcedHeld = forcedPressed = Keys.NONE;
@@ -193,7 +221,19 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         return wait?.Waiting == true ? X3CapsulePresentation.SelectWaitPose(Engine.PlayerArmorEquipment, wait.Image,
             Engine.PlayerProfile.SourceGame ?? OriginalGame.X2, Prepared) : null;
     }
-    public void ReadPhysicalInput(Player player, Keys physical) { }
+    public void ReadPhysicalInput(Player player, Keys physical)
+    {
+        // $86:D791 queues the body demonstration's $0C00 for the NEXT player
+        // update. The $4000 command later uses the ordinary weapon handler.
+        // Physical Up + Down is not a request from this script.
+        const Keys select = Keys.UP | Keys.DOWN;
+        if (Phase == ScenePhase.Walkout && owned && forcedPressed == select && forcedHeld == select &&
+            ReferenceEquals(player, PlayerOwner) && ReferenceEquals(player, Engine.Player) &&
+            (CapsuleOwner?.Part ?? acquisition?.Part) == ArmorParts.Body &&
+            !Engine.Paused && !Engine.Freezing && !Engine.FreezingSprites && !player.Freezed &&
+            Engine.CanUseNativeGigaCrush && Engine.GetForcedPlayerPresses(player) == select)
+            Engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId);
+    }
     public PlayerInputOverlay GetInputOverlay(Player player) => owned && ReferenceEquals(player, owner?.Target)
         ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
     protected override void OnDeath() { Release(); crystal?.Target?.Kill(); base.OnDeath(); }

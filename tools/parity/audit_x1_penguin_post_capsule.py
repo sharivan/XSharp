@@ -5,7 +5,66 @@ import json
 from pathlib import Path
 
 from audit_movie_motion import audit, require
-from audit_x1_lifetimes import audit_lifetimes
+from audit_x1_lifetimes import POOLS, audit_lifetimes
+
+
+def verify_reused_slot(memory, actors, frame, address):
+    """Compare a pending, running or retired record without rounding to pixels."""
+    offset = frame * 8192 + address
+    slot = memory[offset:offset+64]
+    sample = json.loads((actors / f'{frame}.json').read_bytes())
+    label = f'Frame {frame} slot ${address:04X}'
+    require(sample['frame'] == frame and len(slot) == 64, f'{label}: incomplete sample')
+    owned = [a for a in sample['actors'] if a['nativeSlot'] == address and
+             (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
+    owner_count = int(bool(slot[0]))
+    require(len(owned) == owner_count, f'{label}: expected {owner_count} owners, got {len(owned)}')
+    if not owned:
+        return
+    actor, = owned
+    pool, types = next((kind, types) for kind, addresses, types in POOLS if address in addresses)
+    require(slot[10] in types, f'{label}: unmapped {pool} type {slot[10]:02X}')
+    expected = dict(type=types[slot[10]], Alive=bool(slot[1]), Spawning=not slot[1],
+                    x=int.from_bytes(slot[4:7], 'little') / 256, y=int.from_bytes(slot[7:10], 'little') / 256)
+    if slot[1]:
+        # Before the first dispatch the speed and script belong to the last occupant.
+        expected.update(vx=int.from_bytes(slot[26:28], 'little', signed=True) / 256,
+                        vy=-int.from_bytes(slot[28:30], 'little', signed=True) / 256)
+        if pool == 'enemy':
+            expected.update(health=slot[0x27] & 127)
+        if expected['type'] == 'Jamminger':
+            expected.update(Visible=bool(slot[14] & 128), jamminger=dict(
+                phase=slot[1], subphase=slot[2], timer=slot[0x34], image=slot[23] & 127,
+                cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
+    for key, value in expected.items():
+        require(actor.get(key) == value, f'{label}: {key} = {actor.get(key)}, expected {value}')
+
+
+def verify_slot_reuse(memory, actors, *, assisted):
+    # The first muzzle should already have inherited the vacant shot speed and
+    # fraction. Both clips run independently of any logic holds up to post 75.
+    for frame in (85, 86, 930, 931, 1609 + 26, 1609 + 27):
+        verify_reused_slot(memory, actors, frame, 0x1228)
+    if not assisted:
+        return
+    # All six pursuits, including the three occupied records held at post 197.
+    # Check both neighbors of each occupied interval to catch early admission
+    # and late retirement independently of the next camera placement.
+    spans = set()
+    for frame in range(1610, 2342):
+        for address in range(0x0E68, 0x1228, 64):
+            offset = frame * 8192 + address
+            if memory[offset] and memory[offset + 10] == 0x36:
+                spans.add((frame, address))
+    require(len(spans) == 267, 'Unexpected post-capsule Jamminger sample count')
+    for frame, address in sorted({(i + d, addr) for i, addr in spans for d in (-1, 0, 1)}):
+        verify_reused_slot(memory, actors, frame, address)
+    # Stationary placements immediately before and after the two pursuits
+    # sharing $0EE8 expose the retained fractions across both lethal updates.
+    for local in (181, 182, 183, 184, 215, 216, 388, 389, 390):
+        verify_reused_slot(memory, actors, 1609 + local, 0x0EE8)
+    for local in range(379, 386):
+        verify_reused_slot(memory, actors, 1609 + local, 0x1228)
 
 
 def verify(reference, engine):
@@ -19,6 +78,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     memory = (reference / 'scene.bin').read_bytes()
+    verify_slot_reuse(memory, engine / 'actors', assisted=report['nativeCadenceAssistance'])
     repeats = [i for i in range(1, 733) if memory[(1609 + i)*8192 + 0xB9C] == memory[(1608 + i)*8192 + 0xB9C]]
     require(repeats == [76, 197, 549], 'Unexpected reference logic cadence')
     actors = audit_lifetimes(memory, engine / 'actors', rows[1609:], frame_origin=1609)

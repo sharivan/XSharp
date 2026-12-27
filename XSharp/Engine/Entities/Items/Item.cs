@@ -44,6 +44,10 @@ public abstract class Item : Sprite
 
     internal bool X3PlacedHealth => SpawnOnNear && DurationFrames == 0 && this is (SmallHealthRecover or BigHealthRecover) &&
         Engine.CurrentGame == Content.OriginalGame.X3;
+    internal bool X3PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
+        DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
+        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
+    internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
     private bool CenteredRecovery => UseX1RecoveryMotion || X3PlacedHealth;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
@@ -67,6 +71,8 @@ public abstract class Item : Sprite
 
     private bool resumedX1Recovery;
     private bool resumedX1BlinkOdd;
+    private bool x1HealthCeilingContact;
+    private bool skipX1HealthSubmission;
 
     internal void ResumeSupportedX1Recovery(byte remaining, byte blinkCounter)
     {
@@ -88,6 +94,7 @@ public abstract class Item : Sprite
     // fall and supported updates. The terminal phase frees the slot one tick later.
     private void AdvanceX1Recovery()
     {
+        skipX1HealthSubmission = false;
         if (Collected || collectionCarrier is not null)
             return;
         // $82:E34E selects the health flight pose. Neither the rise nor
@@ -106,6 +113,16 @@ public abstract class Item : Sprite
         if (FrameCounter == 1 && !resumedX1Recovery)
         {
             Velocity = (0, -0x2F5 / 256.0);
+            return;
+        }
+
+        // $82:E3C3 reads the previous terrain result. A ceiling hit branches
+        // to $82:E3D5 without motion, submission or a collection test.
+        if (x1HealthCeilingContact)
+        {
+            x1HealthCeilingContact = false;
+            skipX1HealthSubmission = true;
+            Velocity = Vector.NULL_VECTOR;
             return;
         }
 
@@ -131,7 +148,12 @@ public abstract class Item : Sprite
         }
         var terrain = ProbeRecoveryTerrain(previous, grounded || settling);
         if ((terrain.Contact & 8) != 0)
-            Velocity = Vector.NULL_VECTOR;
+        {
+            if (health && rising)
+                x1HealthCeilingContact = true;
+            else
+                Velocity = Vector.NULL_VECTOR;
+        }
         if ((terrain.Contact & 4) != 0)
         {
             // $82:E407 records contact but leaves the drop in its flight
@@ -270,7 +292,7 @@ public abstract class Item : Sprite
         // $82:80B4 also suppresses draws outside the inner viewport.
         // $82:806E uses a wider rectangle for retirement.
         if (UseX1RecoveryMotion && collectionCarrier is null &&
-            ((!resumedX1Recovery && FrameCounter == 2) || !InX1Viewport()))
+            (skipX1HealthSubmission || (!resumedX1Recovery && FrameCounter == 2) || !InX1Viewport()))
             InvisibleOnNextFrame = true;
     }
 
@@ -315,13 +337,14 @@ public abstract class Item : Sprite
             foreach (var animation in Animations)
                 animation.Offset = (0, RecoveryRadius);
         // Initialization leaves the previous owner's speeds in the slot
-        // until $01:D72A explicitly clears them on the following update.
-        if (X3PlacedHealth && CameraEventSlotAddress != 0 &&
+        // until $01:D72A or $01:E8AF clears them on the following update.
+        if (X3PlacedPickup && CameraEventSlotAddress != 0 &&
             SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             Velocity = objects.RetainedVelocity(this);
         Collected = false;
         collectionCarrier = null;
         resumedX1Recovery = resumedX1BlinkOdd = false;
+        x1HealthCeilingContact = skipX1HealthSubmission = false;
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;

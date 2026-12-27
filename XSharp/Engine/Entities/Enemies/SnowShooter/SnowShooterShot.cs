@@ -1,3 +1,4 @@
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X1;
@@ -14,7 +15,10 @@ public class SnowShooterShot : Enemy
     private long initializedFrame;
     public SnesObjectSlot NativeSlot { get; set; }
     public X1SnowShooterShotControl OriginalControl { get; } = new();
-    public override bool InitializeInCurrentUpdate => true;
+    // $87:DFCD runs after the projectile sweep. The allocated $23
+    // keeps its requested coordinates until $87:8968 runs next update.
+    public override bool InitializeInCurrentUpdate =>
+        NativeSlot.Address == 0 || Engine.CurrentGame != OriginalGame.X1;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override void OnCreate()
     {
@@ -52,7 +56,13 @@ public class SnowShooterShot : Enemy
     }
     protected override void OnDeath()
     {
-        if(NativeSlot.Address!=0)SnesObjectPoolController.GetOrCreate(Engine,0x1428,64,8).Pool.Release(Index,Origin);
-        NativeSlot=default;base.OnDeath();
+        if (NativeSlot.Address != 0)
+        {
+            SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool.Release(Index, Origin);
+            if (CameraEventSlotAddress == NativeSlot.Address)
+                CameraEventSlotAddress = 0;
+        }
+        NativeSlot = default;
+        base.OnDeath();
     }
 }
