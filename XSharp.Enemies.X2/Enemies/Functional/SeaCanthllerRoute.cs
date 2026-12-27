@@ -24,8 +24,9 @@ internal sealed class SeaCanthllerRoute
     private readonly record struct Command(int Next, Operation Operation, int First = 0, int Second = 0);
     internal readonly record struct GateMove(int Selector, int X, int Y);
     internal readonly record struct AmmoDrop(Vector Origin, bool Large);
+    internal enum PlayerRequest { None, Wait, Release }
     internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, Vector? Trail = null,
-        IReadOnlyList<AmmoDrop>? Drops = null);
+        IReadOnlyList<AmmoDrop>? Drops = null, PlayerRequest Player = PlayerRequest.None);
 
     // $06:CB7D. Offsets are kept as source addresses relative to the table,
     // because the original branches and the speed/teardown gates use the cursor.
@@ -240,7 +241,8 @@ internal sealed class SeaCanthllerRoute
             Cursor = command.Next;
             timer = 4;
             step = StepPhase.Active;
-            return default;
+            // $07:D93D calls $08:DCDD once, before the first strip write.
+            return gateSelector == 0 ? new(Player: PlayerRequest.Wait) : default;
         }
         if (--timer != 0)
             return default;
@@ -254,7 +256,8 @@ internal sealed class SeaCanthllerRoute
             }
             else
                 PrepareAt(Cursor);
-            return default;
+            // $07:D9E1 calls $08:DD02 only after the first gate's travel.
+            return gateSelector == 0 ? new(Player: PlayerRequest.Release) : default;
         }
 
         var write = Gate(gateSelector, gateCursor--);

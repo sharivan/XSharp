@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
@@ -84,7 +85,7 @@ internal sealed class IntroPortraitControl
     }
 }
 
-internal sealed class IntroDialoguePortrait : HUD
+internal sealed class IntroDialoguePortrait : HUD, IMovieActorState
 {
     [Precache]
     internal static void Precache() => IntroPortraitArt.Precache(Engine);
@@ -104,6 +105,15 @@ internal sealed class IntroDialoguePortrait : HUD
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }
+
+    // $87:ABAE admits the speaker before the first cue. During that
+    // wait the record's pose bytes still belong to the previous owner.
+    object IMovieActorState.DescribeMovieActor() => Control == null ? null : new
+    {
+        speaker = (byte)Control.Speaker,
+        Control.Phase,
+        script = Control.Visible ? new { Control.Image, Control.Remaining, Control.Cursor, Control.Flags } : null
+    };
 
     internal void Begin(IntroSpeaker speaker, SnesObjectSlot slot)
     {

@@ -43,7 +43,53 @@ def inspect_movie(path, expected_sha1=ROM_SHA1):
     return header, sync, inputs
 
 
-def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None):
+def check_scheduler_window(window, frames):
+    start, end = window
+    if type(start) is not int or type(end) is not int or not 1 <= start <= end <= frames or end - start >= 32:
+        raise ValueError("Scheduler trace must cover 1 to 32 consecutive post-input frames inside the movie.")
+
+
+def scheduler_report(output, window):
+    """Reject incomplete callbacks before treating the file as a successful observation."""
+    path = output / "scheduler.csv"
+    start, end = window
+    expected = start
+    begin = None
+    counts = {}
+    unchanged = []
+    last_cycles = last_instructions = -1
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            frame, event = int(row["frame"]), row["event"]
+            cycles, instructions = int(row["cycles"]), int(row["instructions"])
+            if frame != expected or frame > end or cycles < last_cycles or instructions < last_instructions:
+                raise RuntimeError("Nonconsecutive or unordered scheduler trace.")
+            if event == "begin":
+                if begin is not None:
+                    raise RuntimeError("Duplicate scheduler frame start.")
+                begin = row
+            elif begin is None:
+                raise RuntimeError("Missing scheduler frame start.")
+            elif event == "end":
+                if instructions <= int(begin["instructions"]) or cycles <= int(begin["cycles"]):
+                    raise RuntimeError("Missing scheduler execution callbacks.")
+                if row["logic"] == begin["logic"]:
+                    unchanged.append(frame)
+                expected += 1
+                begin = None
+            counts[event] = counts.get(event, 0) + 1
+            last_cycles, last_instructions = cycles, instructions
+    if begin is not None or expected != end + 1:
+        raise RuntimeError("Incomplete scheduler trace.")
+    return dict(file=path.name, sha256=sha256(path), first_frame=start, last_frame=end,
+                events=counts, unchanged_logic_frames=unchanged,
+                scope="Read-only pre-instruction landmarks, interrupt stack returns and pre-completion writes. "
+                      "PC fields, stack_p and bus addresses are hexadecimal. Other fields are decimal. "
+                      "A repeated logic byte alone does not establish the cause of a missed update.")
+
+
+def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None,
+               *, scheduler_window=None, x3=False):
     # A Lua long string avoids treating Windows paths as escape sequences.
     root = output.as_posix() + "/"
     if "]]" in root:
@@ -210,10 +256,24 @@ client.exit()
 '''.replace("CAMERA_START", str(start))
         script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
         script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_camera_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_camera_trace() end")
+    if scheduler_window is not None:
+        check_scheduler_window(scheduler_window, frames)
+        start, end = scheduler_window
+        setup = Path(__file__).with_name("movie_scheduler.lua").read_text(encoding="utf-8")
+        setup = (setup.replace("SCHEDULER_FIRST", str(start)).replace("SCHEDULER_LAST", str(end))
+                 .replace("SCHEDULER_X3", "true" if x3 else "false"))
+        setup = f'  assert(first < {start}, "Scheduler trace start already passed")\n' + setup
+        script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
+        active = f"frame >= {start} and frame <= {end}"
+        script = script.replace("    emu.frameadvance()",
+                                f"    if {active} then scheduler_begin(frame) end\n"
+                                f"    emu.frameadvance()\n"
+                                f"    if {active} then scheduler_end(frame) end")
     return script
 
 
-def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None, *, x3=False):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None,
+            *, x3=False, scheduler_window=None):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
     if x3 and (trace_window or control_window or camera_window or trace_rng):
         raise ValueError("CPU callbacks are pinned to X2. Use --scene-memory for X3.")
@@ -225,6 +285,8 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
         raise ValueError("Player control trace window must be inside the movie's post-input frames.")
     if camera_window is not None and not 1 <= camera_window[0] <= camera_window[1] <= len(inputs):
         raise ValueError("Camera trace window must be inside the movie's post-input frames.")
+    if scheduler_window is not None:
+        check_scheduler_window(scheduler_window, len(inputs))
     raw = rom.read_bytes()
     raw = raw[512:] if len(raw) % 0x8000 == 512 else raw
     if hashlib.sha1(raw).hexdigest().upper() != expected_sha1:
@@ -258,7 +320,8 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    source = lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window, camera_window)
+    source = lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window, camera_window,
+                        scheduler_window=scheduler_window, x3=x3)
     if x3:
         source = source.replace("0x1FAD,", "0x1FAE,")
     script.write_text(source, encoding="utf-8")
@@ -317,6 +380,8 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
             metadata[key] = dict(file=name, sha256=sha256(output / name),
                 first_frame=camera_window[0], last_frame=camera_window[1],
                 scope="Read-only camera research: pre-instruction entries with D/X identifying $1E58; pre-completion writes to $1E58..$1E97. PC/register widths and old camera coordinates are retained; this is an executed subset.")
+    if scheduler_window is not None:
+        metadata["scheduler"] = scheduler_report(output, scheduler_window)
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Captured {len(inputs)} movie frames: {output}")
 
@@ -334,5 +399,8 @@ if __name__ == "__main__":
     parser.add_argument("--trace-camera", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log camera-structure writes and camera-context instructions during this inclusive frame window.")
     parser.add_argument("--scene-memory", action="store_true", help="Capture raw low WRAM for every frame, including all known actor pools and camera globals.")
     parser.add_argument("--trace-rng", action="store_true", help="Log original RNG calls and their source object context throughout the movie.")
+    parser.add_argument("--trace-scheduler", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Read scheduler and interrupt events for 1–32 consecutive post-input frames (X2 or X3).")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control, args.trace_camera, x3=args.x3)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control, args.trace_camera,
+            x3=args.x3, scheduler_window=args.trace_scheduler)

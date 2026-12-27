@@ -18,7 +18,29 @@ def post_stage(frame):
     return frame[0x1F9B] == 4 and frame[0xBA9] == 0
 
 
-def _slots_match(frame, slots):
+def intro_password(frame):
+    # $80:9BCC..9BF0. Other stages can clear the player during their
+    # transitions too. Only this route repurposes the Intro camera here.
+    return (frame[0x1F7A] == frame[0x1F7B] == 0 and frame[0x1FA0] == 0x16
+            and post_stage(frame))
+
+
+def gameplay_cleared(frame):
+    # $80:DB3F. Exclude the two banks occupied by password figures/digits.
+    return not (any(frame[0xBA8:0x1628]) or any(frame[0x1868:0x1928]) or any(frame[0x1AA8:0x1E48]))
+
+
+def controller_header(frame, age):
+    phase, ready = frame[0x1E49], frame[0x1629] != 0
+    return (phase in (0, 2, 4) and frame[0x1E48] == int(bool(phase))
+            and (phase == 0) == (age < 4) and (phase != 4 or ready)
+            and _word(frame, 0x1F11) == (0x606 if ready else 0x404 if phase else 0)
+            and (not phase or (frame[0x1E4C], frame[0x1E4F]) == (3, 3)))
+
+
+def slot_pairs_match(frame, slots):
+    if not frame[0x1629]:
+        return slots == [] and not any(frame[0x1628:0x1AA8])
     if not isinstance(slots, list) or len(slots) != 12:
         return False
     # These two banks are reused as menu records. Their gameplay occupancy
@@ -34,7 +56,8 @@ def _slots_match(frame, slots):
                         flipped=bool(frame[figure + 17] & 64), palette=(frame[digit + 17] >> 1) & 7,
                         digitX=_word(frame, digit + 5), digitY=_word(frame, digit + 8),
                         figureX=_word(frame, figure + 5), figureY=_word(frame, figure + 8))
-        if not isinstance(slot, dict) or any(slot.get(key) != value for key, value in expected.items()):
+        if not isinstance(slot, dict) or any(type(slot.get(key)) is not type(value) or slot[key] != value
+                                             for key, value in expected.items()):
             return False
     return True
 
@@ -55,7 +78,7 @@ def audit_password_screen(frame, sample, row):
         return True, False
     # $80:DB3F clears gameplay, including invisible and logical actors. The
     # old camera DP at $1E48 now contains the controller, not map coordinates.
-    if (any(frame[0xBA8:0x1628]) or any(frame[0x1868:0x1928]) or any(frame[0x1AA8:0x1E48])
+    if (not gameplay_cleared(frame)
             or row.get('alive') != 'False' or row.get('rng') != str(_word(frame, 0xBA6))
             or any(row.get(k) != '' for k in ('x65536', 'y65536', 'vx65536', 'vy65536', 'hp', 'state', 'actors'))
             or any(row.get(k) != '0' for k in ('cameraX', 'cameraY'))
@@ -72,20 +95,14 @@ def audit_password_screen(frame, sample, row):
     ready = frame[0x1629] != 0
     # $80:EFBE dispatches $80:EFF8, $80:F04D and $80:F05E. This
     # recording ends before confirmation. Unknown phases cannot match.
-    if (phase not in (0, 2, 4) or frame[0x1E48] != int(bool(phase))
-            or (phase == 0) != (age < 4) or (phase == 4 and not ready)
-            or _word(frame, 0x1F11) != (0x606 if ready else 0x404 if phase else 0)):
-        return True, False
-    if phase and (frame[0x1E4C], frame[0x1E4F]) != (3, 3):
+    if not controller_header(frame, age):
         return True, False
     expected = dict(Phase=phase, ForcedBlank=bool(frame[0xB3] & 128), Brightness=frame[0xB3] & 15,
                     Ready=ready, AcceptsInput=phase == 4, Finished=False, MusicRequested=age == 4,
                     choices=list(frame[0x1E54:0x1E60]))
     if any(screen.get(key) != value for key, value in expected.items()):
         return True, False
-    if not ready:
-        return True, screen.get('slots') == [] and not any(frame[0x1628:0x1AA8])
-    return True, _slots_match(frame, screen.get('slots'))
+    return True, slot_pairs_match(frame, screen.get('slots'))
 
 
 class PasswordScreenAudit:

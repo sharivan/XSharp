@@ -20,7 +20,7 @@ public enum ChillPenguinState
     DYING = 9
 }
 
-public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
+public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransferClient
 {
     #region StaticFields
     public static readonly bool DONT_ATTACK = false;
@@ -421,9 +421,69 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         });
     }
 
-    // X1 activates Penguin during the door handoff. The host queues Spawn
-    // after the transition and admits the first physics step on a later update.
-    internal override int IntroSpawnDelay => 59;
+    // The stage event owns an enemy record before the door releases X.
+    // Keep the queued entity dormant until $81:B546 reaches zero. A
+    // reserved body can then initialize one dispatch ahead of first motion.
+    private enum DoorEntry : byte { None, Waiting, Initialize, FirstMotion }
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private DoorEntry doorEntry;
+
+    internal bool CanReserveDoorSlot =>
+        Engine.Boss == this && !Engine.BossBattle && Engine.UseOriginalObjectSlots &&
+        Engine.UseX1TransferTiming && Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentLevel == 8 &&
+        Engine.PlayerPhysics is StrictMegaManXPhysicsProfile && Engine.FreezingSprites &&
+        Engine.Player is { CrossingBossDoor: true } && !Alive && !Spawning && !Dead &&
+        !MarkedToRemove && CameraEventSlotAddress == 0;
+
+    internal bool WaitingForDoor => doorEntry == DoorEntry.Waiting;
+
+    internal void ReserveDoorSlot()
+    {
+        var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
+        if (!slots.Pool.UsesNativeSlots || !slots.TryReserveUntilDeath(this, out var slot))
+            return;
+        CameraEventSlotAddress = slot.Address;
+        Origin = slot.ApplyFractions(Origin);
+        base.Spawn();
+        InitializeHealth(slots.Pool.ReadRetainedByte(Index, 0x27) & 127);
+        Visible = false;
+        doorEntry = DoorEntry.Waiting;
+    }
+
+    // The music return has consumed the first of 60 decrements. The
+    // scheduler checks before incrementing, so the 59th visit sees 58.
+    internal override int IntroSpawnDelay => WaitingForDoor ? 58 : 59;
+
+    public override void Spawn()
+    {
+        if (WaitingForDoor)
+        {
+            // Already queued by the camera. Release this same reservation.
+            doorEntry = DoorEntry.Initialize;
+            return;
+        }
+        base.Spawn();
+    }
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(name == nameof(Origin) && doorEntry == DoorEntry.Initialize) && base.RestorePropertyOnSpawn(name);
+
+    protected override void OnPostThink()
+    {
+        if (doorEntry == DoorEntry.Initialize)
+        {
+            doorEntry = DoorEntry.FirstMotion;
+            return;
+        }
+        if (doorEntry == DoorEntry.FirstMotion)
+        {
+            doorEntry = DoorEntry.None;
+            Visible = true;
+        }
+        base.OnPostThink();
+    }
 
     protected override FixedSingle GetTerminalDownwardSpeed()
         => State switch
@@ -462,7 +522,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
         PaletteName = "ChillPenguinPalette";
         introLandingTicks = -1;
-        battlePending = false;
+        battlePending = battleMusicStarted = false;
         hanging = false;
         snowing = false;
         snowingFrameCounter = 0;
@@ -478,6 +538,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        if (doorEntry == DoorEntry.Initialize)
+            Visible = false;
         // The boss also uses the enemy pool. Writing its integer spawn
         // coordinates preserves the fractions of the previous occupant.
         if (Engine.UseOriginalObjectSlots && Engine.UpdatePlayerPhysicsBeforeActors && CameraEventSlotAddress == 0 &&
@@ -490,6 +552,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     protected override void OnDeath()
     {
+        doorEntry = DoorEntry.None;
         Sculpture1.Kill();
         Sculpture2.Kill();
         Mist.Kill();
@@ -999,12 +1062,38 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private int introLandingTicks;
     private bool battlePending;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool battleMusicStarted;
+    internal const byte BattleCue = 0x1E;
 
-    // X1 changes the boss controller on the update after the final HP tick.
+    // $81:B61C (Rev 1): $1E interrupts the final HP visit. The return
+    // completes this visit. Only the next dispatch releases the player.
     protected override void OnHealthFilled()
     {
         SetCurrentAnimationByName("Idle", 0);
         battlePending = true;
+        Engine.RequestX1PenguinBattleMusic(this);
+    }
+
+    internal bool CanTransferBattleCue =>
+        Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentLevel == 8 &&
+        Engine.Boss == this && Engine.BossIntroducing && Alive && !MarkedToRemove &&
+        State == ChillPenguinState.INTRODUCING && battlePending && !battleMusicStarted &&
+        !HealthFilling && Health == BOSS_HP;
+
+    bool IX1MusicTransferClient.CanResumeMusicTransfer(byte command) =>
+        command == BattleCue && CanTransferBattleCue;
+
+    void IX1MusicTransferClient.OnMusicTransferred(byte command)
+    {
+        OnPlayBossBattleOST();
+        battleMusicStarted = true;
+    }
+
+    protected override void OnPlayBossBattleOST()
+    {
+        if (!battleMusicStarted)
+            base.OnPlayBossBattleOST();
     }
 
     // The X1 actor pass runs after player projectiles complete movement.
@@ -1050,6 +1139,22 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             Lever.Origin = GetSceneBoundingBoxFromPos(Origin).MiddleTop + (0, 12);
             Lever.Spawn();
         }
+    }
+
+    // $81:B61C has already selected idle in +$17. The last completed
+    // shadow OAM still contains the gesture until this actor pass returns.
+    // The outgoing animation is stopped, so its cursor remains available.
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (!Engine.Editing && battlePending && Engine.AwaitingMusicReturn(this) &&
+            animation == CurrentAnimation && Animations["Introducing"] is { } intro &&
+            (uint)intro.CurrentFrame < (uint)intro.SequenceLength)
+        {
+            var row = intro.SpriteSheet.GetFrameSequence(intro.FrameSequenceName);
+            animation.Render(target, row[intro.CurrentFrame], intro.DrawOrigin);
+            return;
+        }
+        base.RenderAnimation(target, animation);
     }
 
     protected override void OnPostRender()
@@ -1103,6 +1208,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     protected override void OnStartBattle()
     {
         base.OnStartBattle();
+        battleMusicStarted = false;
 
         State = ChillPenguinState.IDLE;
     }

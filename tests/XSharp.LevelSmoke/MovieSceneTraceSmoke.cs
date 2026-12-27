@@ -63,6 +63,7 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
 
     private BizHawkStart? animationStart;
     private bool transferTiming;
+    internal bool ShowX1IntroPassword { get; private set; }
 
     public void ResolveLevel(string[] args)
     {
@@ -70,13 +71,12 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
         bool route = args[0].StartsWith(option, StringComparison.Ordinal);
         bool observe = args.Contains("--trace-x2-animation");
         transferTiming = args.Contains("--trace-x1-transfers");
-        if (!route && !observe && !transferTiming)
-            return;
         // Stage routing is based exclusively on the same reviewed BK2 decoder
         // as the importer. File names, external captures and user settings play no role.
         var movie = Bk2MovieFile.Read(Movie);
         Console.WriteLine($"MovieStart={movie.Start}");
         var start = MovieSceneTrace.RequireStartup(movie);
+        ShowX1IntroPassword = args.Contains("--original-object-slots") && MovieSceneTrace.SupportsX1IntroPassword(start);
         if (transferTiming && (start.Game != XSharp.Engine.Content.OriginalGame.X1 || !args.Contains("--original-object-slots")))
             throw new ArgumentException("Use --trace-x1-transfers with X1 and original object slots.");
         if (observe)

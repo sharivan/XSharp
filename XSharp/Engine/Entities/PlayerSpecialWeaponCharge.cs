@@ -75,15 +75,22 @@ public partial class Player
         bool bomb = Engine.SelectedSpecialWeapon?.Id == BaseEngine.ParasiticBombWeaponId;
         if (bomb && canFire && PressingShot && NativeCharge.Snapshot.Phase >= 8 && Engine.PlayerArmorEquipment.Arms != null)
             Engine.TryFireSelectedWeapon(this, true);
-        // $04:B7C5 tests the blink level before the normal charge tick.
-        // An attached drill owns Shot until released.
-        bool drill = Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId;
-        if (drill && Engine.ActiveTornadoFangPose(this).HasValue)
+        // $04:B7C5 tests the blink level before $04:AB61 samples held fire.
+        // A release on this visit prevents rearming, but the drill still deploys.
+        var selected = Engine.SelectedSpecialWeapon;
+        bool drill = selected?.Id == BaseEngine.TornadoFangWeaponId;
+        bool nativeDrill = drill && UsesNativeX3SpecialCharge;
+        if (drill && (nativeDrill ? Engine.HasChargedTornadoFang(this) : Engine.ActiveTornadoFangPose(this).HasValue))
         {
+            // The player reads +$7D before $01:BF52 retires the drill.
+            // The last cleanup visit has already dropped the firing pose.
+            if (nativeDrill)
+                AdvanceSpecialChargeClock(repeat: false, frozen: true, canFire: false);
             AdvanceWeaponFiringPoseClock();
             return;
         }
-        if (drill && canFire && PressingShot && NativeCharge.Snapshot is { Phase: not 0, PaletteLevel: 1 } &&
+        if (drill && canFire && (nativeDrill || PressingShot) &&
+            NativeCharge.Snapshot is { Phase: not 0, PaletteLevel: 1 } &&
             Engine.PlayerArmorEquipment.Arms != null && Engine.CanStartChargedTornadoFang(this))
         {
             // $04:B807 discards the vertical dash displacement even when
@@ -96,10 +103,17 @@ public partial class Player
                 Velocity = new(PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, 0);
                 AdvanceOriginalGunClock();
             }
+            var charge = NativeCharge.Snapshot;
+            bool gateBeforeCast = shootingCharged;
             bool deployed = Engine.TryFireSelectedWeapon(this, true);
-            // Both reservation outcomes join $04:B821. A failed allocation
-            // consumes stock without opening a new firing pose or retrying.
+            // Both allocation outcomes join $04:B821. Clear the stock and
+            // blink, retaining +$57 and +$82 until the normal $04:AB61 pass.
             CancelBusterCharge();
+            if (nativeDrill)
+            {
+                NativeCharge.Restore(new(charge.Counter, 0, 0, 0, charge.PaletteIndex));
+                AdvanceSpecialChargeClock(repeat: false, frozen: gateBeforeCast, canFire: false);
+            }
             if (deployed)
             {
                 Shooting = true;
@@ -128,13 +142,13 @@ public partial class Player
         // $08:BBD7 reads +7D before the outgoing aura's disposal pass.
         bool burnerHeld = Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpeedBurnerWeaponId &&
             Engine.HasChargedSpeedBurner(this);
-        byte previousPhase = NativeCharge.Snapshot.Phase;
-        var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot || repeat,
-            !available || TakingDamage || InputLocked || burnerHeld || shield, canFire && !burnerHeld && !shield, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
-        AdmitX2ChargeParticle(previousPhase);
-        charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
-        if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
-        if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
+        // $04:AB6A samples +$7D before the weapon pass, including the
+        // final cleanup of a charged Frost Shield or its detached ice.
+        bool frost = selected?.Id == BaseEngine.FrostShieldWeaponId && UsesNativeX3SpecialCharge &&
+            Engine.HasChargedFrostShield(this);
+        bool blocked = burnerHeld || shield || frost;
+        bool frozen = !available || (TakingDamage && !AdvancesX3RecoilCharge) || InputLocked || blocked;
+        var result = AdvanceSpecialChargeClock(repeat, frozen, canFire && !blocked);
         // Item Tracer and Giga Crush only act on the initial press. A
         // transferred charge must never fire a second tool on release.
         if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && (!bomb || PressedShot) &&
@@ -146,6 +160,19 @@ public partial class Player
                 FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
         }
         AdvanceWeaponFiringPoseClock();
+    }
+
+    private SnesBusterChargeControl.Result AdvanceSpecialChargeClock(bool repeat, bool frozen, bool canFire)
+    {
+        byte previousPhase = NativeCharge.Snapshot.Phase;
+        var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot || repeat, frozen, canFire,
+            Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
+        AdmitX2ChargeParticle(previousPhase);
+        charging = NativeCharge.Charging;
+        chargingFrameCounter = NativeCharge.Snapshot.Counter;
+        if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
+        if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
+        return result;
     }
 
     private void FireSpecialWithPose(bool charged)

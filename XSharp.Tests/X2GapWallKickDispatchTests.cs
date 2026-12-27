@@ -7,8 +7,38 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void X2DirectFallKickPublishesTheKickBeforeReplacingTheFallCell(int caseIndex)
+    {
+        using var geometry = LoadGeometry();
+        var trace = geometry.RootElement.GetProperty("cases")[caseIndex].GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        var origin = player.Origin;
+        var wall = player.GetWallJumpDir();
+        Assert.NotEqual(Direction.NONE, wall);
+        player.Direction = wall.Oposite();
+        for (int age = 1; age <= 2; age++)
+        {
+            var row = trace[age];
+            player.Tick(Input(row), true);
+            Assert.Equal(0x10, row.GetProperty("state").GetInt32());
+            Assert.Equal(age == 1 ? 0 : 2, row.GetProperty("substate").GetInt32());
+            Assert.Equal(PlayerState.WALL_JUMP, player.State);
+            Assert.Equal(age, player.WallJumpAge);
+            Assert.True(player.AirborneForEnemyReaction);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(age == 1 ? wall.Oposite() : wall, player.Direction);
+            Assert.Equal(wall == Direction.RIGHT ? 0x40 : 0, player.WalkingResumeUpdatesRemaining);
+            Assert.Equal(age == 1 ? "Falling" : "WallJumping", player.CurrentAnimationName);
+            Assert.True(player.AirPresentation is { Ticks: 3 } pose && pose.Image == (age == 1 ? 25 : 42));
+        }
+    }
+
     [Fact]
-    public void GapWallJumpControllerStartsBeforeItsStateNameAndEndsBeforeItsAgeClears()
+    public void X2SlideKickPublishesTheNativeActionOnEntryAndExitsBeforeItsAgeClears()
     {
         using var geometry = LoadGeometry();
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(
@@ -36,7 +66,9 @@ public sealed partial class LadderGapPhysicsTests
                 age++;
                 Assert.True(player.WallJumping);
                 Assert.Equal(age, player.WallJumpAge);
-                Assert.Equal(age <= 2 ? PlayerState.WALL_SLIDE : PlayerState.WALL_JUMP, player.State);
+                Assert.Equal(PlayerState.WALL_JUMP, player.State);
+                Assert.False(player.WallSliding);
+                Assert.False(player.AirborneForEnemyReaction);
                 Assert.Equal(age == 1 ? 0 : age < 6 ? 2 : 4, row.GetProperty("substate").GetInt32());
             }
             else if (age != 0)

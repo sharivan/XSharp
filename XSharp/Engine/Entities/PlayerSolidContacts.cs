@@ -7,6 +7,13 @@ public partial class Player
     // Enum fields participate in the ordinary player save-state serialization.
     private Direction solidContactSides, solidWallJumpSide;
     private EntitySet<Sprite> controllerResolvedSolids = new();
+    [XSharp.Serialization.NotSerializable] private bool carriedUp;
+
+    // X1 $84:91ED..91F5 compares integer Y after the actors move.
+    // A rising support selects only the head probe, even when the feet
+    // are still crossing a solid or spike row.
+    private bool UsesX1CarriedCeiling => carriedUp && Physics is StrictMegaManXPhysicsProfile &&
+        HasSolidContact(Direction.DOWN);
 
     private bool CanUseSolidContacts => CheckCollisionWithSolidSprites && !NoClip &&
         !PlayerSpawning && !Dying && !IsCaptured && MountedVehicle == null;
@@ -22,6 +29,7 @@ public partial class Player
         var contacts = CanUseSolidContacts ? Engine.GetPlayerSolidContact(this, controllerResolvedSolids) : default;
         solidContactSides = contacts.BlockingSides;
         solidWallJumpSide = contacts.WallJumpSide;
+        carriedUp = contacts.CarriesUp;
     }
 
     /// <summary>End a controller's exclusion from the player's movement sweep.

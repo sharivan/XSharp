@@ -13,6 +13,8 @@ public sealed class X3MovementTrail : SpriteEffect
     private int age;
     private bool stationary;
     private int riseSpeed;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool advanceOnSpawn;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
@@ -34,6 +36,8 @@ public sealed class X3MovementTrail : SpriteEffect
         }
         trail.stationary = stationary;
         trail.riseSpeed = riseSpeed;
+        trail.advanceOnSpawn = pool != null && !stationary && source is HeadGunnerShot &&
+            Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3;
         trail.Layer = source.Layer;
         trail.Origin = origin;
         trail.Spawn();
@@ -62,6 +66,21 @@ public sealed class X3MovementTrail : SpriteEffect
     protected override void OnThink()
     {
         base.OnThink();
+        AdvanceTrail();
+    }
+
+    protected override void OnPostThink()
+    {
+        // $04:F72E creates rising exhaust before the effect dispatcher.
+        // A late spawn joins after the host's camera controller loop. It
+        // still gets its first move here unless OnThink already ran.
+        if (advanceOnSpawn && age == 0 && Alive && !MarkedToRemove && !Engine.Paused)
+            AdvanceTrail();
+        base.OnPostThink();
+    }
+
+    private void AdvanceTrail()
+    {
         // $02:F2CE and $02:F35B read the previous end marker before advancing.
         if (age == 24)
         {

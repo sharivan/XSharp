@@ -17,6 +17,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     internal bool Landed => (contact & 4) != 0;
     private byte contact = 4, airborne, dustCount;
     internal bool Recoiling => recoil != 0;
+    internal int Recoil => recoil;
     private int timer, recoil, combo;
     private readonly NativeSpriteAnimation animation = new();
     internal int Fist { get; private set; } = -1;

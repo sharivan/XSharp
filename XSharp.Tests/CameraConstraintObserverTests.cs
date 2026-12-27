@@ -10,6 +10,7 @@ using XSharp.Engine.World;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.MegaEDX;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -310,6 +311,48 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Word(0x1E86, 128);
         policy.ImportInitialState(memory);
         return policy;
+    }
+
+    [Fact]
+    public void X2NativeFocusClipsTheBurnerAfterMotionAndPreservesEachFraction()
+    {
+        var core = new MMXCoreLoader();
+        typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte)OriginalGame.X2);
+        typeof(BaseEngine).GetField("mmx", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, core);
+        var bounds = new X2CameraLimits(0, 768, 512, 760);
+        var controller = CreatePolicy(bounds, bounds);
+        var camera = engine.Camera;
+        var player = engine.Player;
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        camera.SetOrigin((896, 640), false);
+        player.Origin = (1015 + FixedSingle.FromSubpixels(28), 591 + FixedSingle.FromSubpixels(203));
+        player.Velocity = (FixedSingle.FromSubpixels(1141), FixedSingle.FromSubpixels(237));
+        var velocity = player.Velocity;
+
+        // Moth Speed Burner 703..715. The aura sees the completed motion
+        // before $00:E08F clips only the integer X at the right limit.
+        Assert.True(camera.UsesX2HorizontalClip(player));
+        foreach (int fraction in new[] { 145, 6, 123, 240, 101, 218, 79, 196, 57, 174, 35, 152 })
+        {
+            controller.BeforePlayerUpdate(player);
+            var previous = player.Origin;
+            player.Origin += velocity.XVector;
+            camera.PostThink();
+            controller.OnCameraUpdated();
+            Assert.Equal((FixedSingle)768, camera.Left);
+            Assert.Equal(1016 + FixedSingle.FromSubpixels(fraction), player.Origin.X);
+            Assert.Equal(previous.Y, player.Origin.Y);
+            Assert.Equal(previous, player.LastOrigin);
+            Assert.Equal(velocity, player.Velocity);
+        }
+
+        // The movie comparator also sets the stage's own focus explicitly.
+        engine.CameraFocusScreenBounds = (128, 96, 0, 32);
+        Assert.True(camera.UsesX2HorizontalClip(player));
+        engine.CameraFocusScreenBounds = (80, 64, 96, 48);
+        Assert.False(camera.UsesX2HorizontalClip(player));
+        engine.CameraFocusScreenBounds = null;
+        Assert.True(camera.UsesX2HorizontalClip(player));
     }
 
     [Fact]

@@ -76,12 +76,8 @@ public sealed partial class LadderGapPhysicsTests
         return (player, marker);
     }
 
-    [Fact]
-    public void X1RideArmorMovieStartsWithTheRecordedOwnerAndContinuesIntoWalking()
+    private (Probe Player, RideArmor Armor) ImportOccupiedRide(byte[] ram)
     {
-        using var trace = OpenRideTrace();
-        byte[] ram = new byte[8192];
-        trace.ReadExactly(ram);
         var (player, armor) = PrepareRideImport(ram);
         var start = RideStart(OriginalGame.X1, ram);
         var origin = engine.ValidateBizHawkStart(start);
@@ -102,6 +98,54 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(armor.Control.Mounted && player.InputLocked && !player.Visible);
         Assert.False(player.CheckCollisionWithWorld || player.CheckCollisionWithSolidSprites || player.CheckTouchingEntities);
         Assert.Single(engine.Entities.OfType<RideArmor>());
+        return (player, armor);
+    }
+
+    [Fact]
+    public void X1DismountBeforePlayerInputConsumesExactlyOneLaunchTick()
+    {
+        using var trace = OpenRideTrace();
+        byte[] ram = new byte[8192];
+        trace.ReadExactly(ram);
+        var (player, armor) = ImportOccupiedRide(ram);
+        // Reach a dash-speed release through the live armor controller.
+        // Isolate the launch from the terrain and the preceding damage.
+        armor.Control.Step(Keys.RIGHT, Keys.RIGHT, true, false, false);
+        armor.Control.Step(Keys.RIGHT | Keys.DASH, Keys.DASH, true, false, false);
+        const Keys held = Keys.UP | Keys.RIGHT | Keys.JUMP | Keys.DASH;
+        armor.Control.Step(held, Keys.UP | Keys.JUMP, false, false, false);
+        Assert.Equal(RideArmorState.Dismount, armor.Control.State);
+        Assert.Equal(0x375, armor.Control.ExitHorizontalSpeed);
+        for (int i = 1; i <= 140; ++i)
+            trace.ReadExactly(ram);
+
+        FixedSingle Position(int address, int offset) => FixedSingle.FromSubpixels(
+            (BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address + 1)) - offset) * 256 + ram[address]);
+        player.ClearFloorContact();
+        player.Direction = Direction.RIGHT;
+        player.Origin = (Position(0xBAC, 4816), Position(0xBAF, 672));
+        player.PushKeys(held);
+        ((IPlayerUpdateObserver)armor).BeforePlayerUpdate(player);
+        Assert.Null(player.MountedVehicle);
+        for (int i = 141; i <= 143; ++i)
+        {
+            trace.ReadExactly(ram);
+            Assert.Equal(0x8980, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0xBDE)));
+            player.Tick(held, animate: true);
+            Assert.Equal(new Vector(Position(0xBAC, 4816), Position(0xBAF, 672)), player.Origin);
+            var pose = Assert.IsType<Player.X1AirPose>(player.X1AirPresentation);
+            Assert.Equal(ram[0xBBF] & 127, pose.Image);
+            Assert.Equal(ram[0xBBB], pose.Ticks);
+        }
+    }
+
+    [Fact]
+    public void X1RideArmorMovieStartsWithTheRecordedOwnerAndContinuesIntoWalking()
+    {
+        using var trace = OpenRideTrace();
+        byte[] ram = new byte[8192];
+        trace.ReadExactly(ram);
+        var (player, armor) = ImportOccupiedRide(ram);
         var head = Assert.Single(engine.Entities.OfType<Sprite>().Where(e => e.GetType().Name == "RideArmorRider"));
         Assert.True(head.Alive && !head.Spawning);
         var clock = (OriginalObjectAnimation)head.GetType().GetField("clock",

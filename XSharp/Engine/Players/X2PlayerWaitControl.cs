@@ -23,7 +23,9 @@ public sealed class X2PlayerWaitControl
     public byte Image => state.Entry < 0 ? (byte)0 : Script[state.Entry].Image;
     public void Cancel() => state = new(Phase.Done, -1, 0);
 
-    public Update Advance(Input input)
+    public Update Advance(Input input) => Advance(input, X2CapsulePlayerData.Gravity);
+
+    internal Update Advance(Input input, byte gravity)
     {
         switch (state.Phase)
         {
@@ -41,7 +43,7 @@ public sealed class X2PlayerWaitControl
                     return new(input.VelocityX, input.VelocityY, 0, 0, true, Image, ResetMovement: true);
                 }
                 short vx = unchecked((short)(input.VelocityX - input.HorizontalDeceleration));
-                short vy = unchecked((short)(input.VelocityY + X2CapsulePlayerData.Gravity));
+                short vy = unchecked((short)(input.VelocityY + gravity));
                 short stored = unchecked((short)(vy - input.TerminalSpeed)) < 0 ? vy : input.TerminalSpeed;
                 return new(vx, stored, vx, vy, false, Image);
             case Phase.Grounded:

@@ -49,7 +49,9 @@ public partial class Player
     private void CaptureX2GroundRequest(PlayerState next)
     {
         x2GroundRequest = null;
-        if (Physics is not MegaManX2PhysicsProfile)
+        // An admitted dash already replaced the idle or pre-walk row at
+        // $08:9C88 before that controller requested the jump.
+        if (Physics is not MegaManX2PhysicsProfile || next == PlayerState.JUMP && PressedUnblockedDash)
             return;
 
         // $08:9781, $978C, $9795, $979D and $97A6 all leave pre-walk
@@ -75,8 +77,11 @@ public partial class Player
         // resume at $9717, returning before idle's animation advance.
         bool resumeWalk = next == PlayerState.WALK && Physics.UseOriginalWalkingResumeTiming &&
             WalkingResumeUpdatesRemaining > 0;
+        // A continuing Strike Chain charge advances +$57, but has no
+        // shot edge or release to replace the outgoing idle cell.
+        bool heldChain = resumeWalk && PressingShot && Engine.SelectedSpecialWeapon?.Id == BaseEngine.StrikeChainWeaponId;
         bool walkRequest = Physics.UseOriginalWalkingStartTiming && !PressedJump && !PressedDash &&
-            ((next == PlayerState.PRE_WALK || resumeWalk) && !Shooting && !PressedShot && !charging ||
+            ((next == PlayerState.PRE_WALK || resumeWalk) && !Shooting && !PressedShot && (!charging || heldChain) ||
              resumeWalk && X2StandingBuster);
         if (!Standing || !(walkRequest || next == PlayerState.JUMP && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
             next == PlayerState.TOP_LADDER_DESCEND && Physics.UseOriginalLadderTiming))
@@ -89,19 +94,25 @@ public partial class Player
             x2GroundRequest = new X1AirPose(shot.Image, shot.Ticks, shot.Sequence, CurrentAnimation.CurrentFrame);
             return;
         }
+        x2GroundRequest = IdleRequestCell(next == PlayerState.PRE_WALK);
+    }
+
+    private X1AirPose? IdleRequestCell(bool advance)
+    {
         if (CurrentAnimationName != "Stand" ||
             CurrentAnimation.SpriteSheet.GetFrameSequence("Stand") is not { Count: 172 } row)
-            return;
+            return null;
         int frame = CurrentAnimation.CurrentFrame;
         if ((uint)frame >= row.Count)
-            return;
-        // A pre-walk request falls through $08:970E to $9747. The idle
-        // clock advances once, even if that selects a different blink cell.
-        if (next == PlayerState.PRE_WALK)
+            return null;
+        // A pre-walk request falls through X2 $08:970E to $9747 and
+        // X3 $04:833A to $8376. The idle clock advances once, even
+        // when that selects a different blink cell.
+        if (advance)
             frame = (frame + 1) % row.Count;
         int end = frame + 1;
         while (end < row.Count && ReferenceEquals(row[frame], row[end]))
             end++;
-        x2GroundRequest = new X1AirPose(StandingAtlasImage(frame), (byte)(end - frame), "Stand", frame);
+        return new X1AirPose(StandingAtlasImage(frame), (byte)(end - frame), "Stand", frame);
     }
 }

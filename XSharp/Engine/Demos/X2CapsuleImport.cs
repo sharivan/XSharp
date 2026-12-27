@@ -54,6 +54,9 @@ public abstract partial class BaseEngine
         if (capsule.PlayerControlled || capsule.Acquiring ||
             capsule.X2ControlState is { Phase: not (X2ArmorCapsuleWorldControl.Phase.Idle or X2ArmorCapsuleWorldControl.Phase.Open) })
             return;
+        // $4D shares the enemy bank with $4E and ordinary enemies. A
+        // displaced or occupied owner cannot be moved to a different slot.
+        if (!capsule.TryRestoreX2CameraSlot((ushort) address, row)) return;
         EnsureImportedSpawn(capsule);
         if (capsule.MarkedToRemove) return;
         capsule.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));

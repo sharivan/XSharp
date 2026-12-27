@@ -12,7 +12,10 @@ public partial class Player
     private bool nativeArmDashReleaseContext;
     [XSharp.Serialization.NotSerializable]
     private bool armorAirDashEntryUpward;
-    private bool NativeFiringFromUpwardDash=>nativeArmDashReleaseContext?armorAirDashEntryUpward:ArmorAirDashState.Upward;
+    // The inactive snapshot retains the last dash axis for presentation.
+    // Only a live request can transfer that axis to a new arm or saber action.
+    private bool NativeFiringFromUpwardDash => nativeArmDashReleaseContext ? armorAirDashEntryUpward :
+        armorAirDashControl is { Active: true, Upward: true };
     [XSharp.Serialization.NotSerializable]
     private XSharp.Math.Fixed.Geometry.Vector armorAirDashEntryVelocity;
     private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();
@@ -91,6 +94,10 @@ public partial class Player
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
         if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
             PlaySound("X Dash");
+        // X3 $04:8BB3 (horizontal) and $04:8BF0 (upward) clear +4F
+        // when steering or timeout requests a fall, before air control resumes.
+        if (!ArmorAirDash.Active && ArmorAirDash.Game == Content.OriginalGame.X3 && Physics is MegaManX3PhysicsProfile)
+            WalkingResumeUpdatesRemaining = 0;
         Velocity = ArmorAirDash.Velocity;
         armorAirDashMotionPrepared = true;
         // Keep the serialized player-state layout and use the existing precached
@@ -102,10 +109,13 @@ public partial class Player
         x2ControllerDashPose = dashPose;
         if (!AirDashing)
             horizontalDashRequestPose = dashPose;
+        bool wasShooting = Shooting;
         try
         {
             if (updateWeaponInput)
                 UpdateWeaponInput();
+            if (dashPose == 46 && UsesX3HorizontalAirClock)
+                AdvanceDashStopClock(wasShooting, ArmorAirDashState.RecoveryRemaining == 7, RecoveringAirDash);
         }
         finally
         {

@@ -1,6 +1,6 @@
 # X2 — Tiranos patrol, timed spawns and projectile ownership
 
-The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime but uses object identity and a managed count, so reuse of an enemy slot or exhaustion of a native pool can diverge. The original also clears fractional X on several word-sized substate writes. These are static control and data observations, with no gameplay execution. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.
+The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime and the eight projectile slots when native limits are enabled. It still counts shot references on the individual owner, so reuse of a body slot can diverge. The optional effect at $03:CA4B remains separate work. The original also clears fractional X on several word-sized substate writes. The dispatch and data analysis is static. The scheduled death section also uses the existing Gator Capsule trace. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -27,9 +27,9 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Tiranos body direct page, $40-byte slot | +$1A | 2 | Signed 8.8 X increment. $FE80 or $0180 on first landing. | `03:C823`, `03:C916`, `03:C93A`, `03:CAA8` |
 | Tiranos body direct page, $40-byte slot | +$1C | 2 | Upward-positive vertical speed, subtracted from Y. | `03:C801`, `03:C805`, `03:C813`, `03:CA8F` |
 | Tiranos body direct page, $40-byte slot | +$1E | 1 | Unsigned gravity step $20, one eighth pixel per tick squared. | `03:C7E8`, `00:D991` |
-| Tiranos body direct page, $40-byte slot | +$20 | 2 | Descriptor at $06:D4F9 for the usual data bank. Its overlap extents at +2 and +3 are 12 and 12. | `03:C7DA` |
+| Tiranos body direct page, $40-byte slot | +$20 | 2 | Descriptor at $06:D4F9 for the usual data bank. The damage rectangle is centered with half-extents 12 by 12. The terrain half-extents are 13 by 16 with an 8-pixel vertical inset for side probes. The floor probes visit the center, then the left and right edges. | `03:C7DA` |
 | Tiranos body direct page, $40-byte slot | +$26 | 1 | Contact damage two. | `03:C7C9` |
-| Tiranos body direct page, $40-byte slot | +$27 | 1 | Health starts at ten. Both damage tails mask out bit seven. | `03:C7C5`, `03:C843`, `03:C887` |
+| Tiranos body direct page, $40-byte slot | +$27 | 1 | Health starts at ten. Both damage tails mask out bit seven. Row 1 of $06:F40A gives 3, 5, 8 and 5 damage for ordinary, semi-charged, charged and dash buster shots respectively. | `03:C7C5`, `03:C843`, `03:C887` |
 | Tiranos body direct page, $40-byte slot | +$28 | 1 | Default three overridden to one at placement. | `00:DA28`, `03:C7CD` |
 | Tiranos body direct page, $40-byte slot | +$29 | 1 | Signed forward displacement of eight in patrol and six while stopped. | `03:C8CB`, `03:C9A8` |
 | Tiranos body direct page, $40-byte slot | +$2A | 1 | Signed probe displacement below body center, 24. | `03:C8CF`, `03:C9AC` |
@@ -51,7 +51,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Tiranos body direct page, $40-byte slot | +$37 | 1 | Eligible opportunities remaining, starts at four. Three attempts are followed by the transition back to watch. | `03:C997`, `03:C9E7`, `03:C9FF` |
 | Tiranos body direct page, $40-byte slot | +$3A | 1 | Live projectile count. The body increments only when primary allocation succeeds. Retirement decrements through a slot pointer after checking activity and ID. | `03:C7D3`, `03:C9F6`, `03:CA2A`, `03:E299` |
 | Projectile $1C direct page, $40-byte slot | +$01 | 1 | Lifecycle state zero initializes then falls through into state two. | `03:E220`, `03:E22C` |
-| Projectile $1C direct page, $40-byte slot | +$05 | 2 | Body integer X on successful allocation. TiranosProjectile.Initialize floors the managed position, whereas the original copies only the integer bytes. | `03:CA30`, `00:D816` |
+| Projectile $1C direct page, $40-byte slot | +$05 | 2 | Body integer X on successful allocation. TiranosProjectile.Initialize keeps the old projectile slot fractions on both axes. | `03:CA30`, `00:D816` |
 | Projectile $1C direct page, $40-byte slot | +$08 | 2 | Integer Y at launch is owner Y plus two. No fractional overwrite appears in this spawn path. | `03:CA38`, `00:D825` |
 | Projectile $1C direct page, $40-byte slot | +$0A | 1 | Projectile pool ID $1C, distinct from effect and enemy IDs. | `03:CA1F`, `00:D1BA` |
 | Projectile $1C direct page, $40-byte slot | +$0B | 1 | Subtype byte initialized to zero for the single visible entry at $03:E21E. | `03:CA22`, `03:E216` |
@@ -873,13 +873,13 @@ Patrol moves before checking horizontal separation.
 03:C8B6  16   8   BPL $03:C8C1      ; For ordinary stage coordinates, distances of 64 or more reach the terrain probe.
 03:C8B8  16   8   LDA #$0004
 03:C8BB  16   8   STA $02           ; Store the word $0004 across +$02 and +$03.
-03:C8BD  16   8   STZ $03           ; M16 also clears the subpixel byte at +$04. TiranosMotion retains this fraction.
+03:C8BD  16   8   STZ $03           ; M16 also clears the subpixel byte at +$04. The Y fraction is preserved.
 03:C8BF  16   8   BRA $03:C8F3      ; Skip terrain on this branch. The accumulator remains wide for the common tick.
 ```
 
 ### 03:C8C1
 
-Patrol checks support and then full terrain resolution.
+Patrol checks support before terrain resolution. In Gator Capsule the body moving left at Y=735 reaches X=1067.5 with its leading probe inside the solid tile at X=1040 through 1055. $08:CF7D moves the probe to 1056, leaving the body at X=1069.5 for its turn.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -1114,13 +1114,14 @@ Resume patrol only when the current sequence reaches its terminal flag.
 
 ### 03:CAC3
 
-Scheduled death.
+The lethal hit changes the outer state to four without submitting the body. On the following visit the explosion precedes the drop roll. Row three at $06:B0AE assigns 0 through 219 to no item, 220 through 243 to small ammo and 244 through 255 to large ammo. In the Gator Capsule trace the first five Tiranos rolls select no item and the sixth selects small ammo. Its $1548 owner starts motion under $01:D3ED after $1518 was reserved by the stage scroll controller.
+
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
 03:CAC3   8   8   JSL $08E0F0       ; Call the common death handler.
 03:CAC7   8   8   LDA #$03
-03:CAC9   8   8   JSL $08DFF5       ; Pass three to the secondary handler.
+03:CAC9   8   8   JSL $08DFF5       ; Draw from row three before searching for an available recovery slot.
 03:CACD   8   8   JSL $00DB4B       ; Release the body. The routine leaves X16.
 ```
 
@@ -1306,7 +1307,9 @@ Install page-zero scratch and preserve the actor base in X.
 
 ### 08:CB76
 
-Point-material lookup. The body tests zero directly while TiranosMotion takes a Boolean from the engine.
+Point-material lookup. Both $03:C8D5 in patrol and $03:C9B2 while stopped compare the material with zero. TiranosMotion takes the collision value directly. Its separate side and foot tests still require a solid block.
+
+In the Gator Capsule capture, the patrol probe at Y=759 crosses the ladder top at (1072,752). The level 08 package gives material $13 on visits 567 through 576. Treating that cell as empty begins a turn at X=1094.5. The captured turn begins at 585 with X=1069.5, after the left side reaches the solid wall. The following semi-charged and dash hits occur at 588 and 589. The next enemy visit runs the drop at 590.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -1350,7 +1353,7 @@ Point-material lookup. The body tests zero directly while TiranosMotion takes a 
 08:CBBF  16  16   LDA $09C4
 08:CBC2  16  16   STA $12
 08:CBC4  16  16   LDA [$10],Y       ; Read material through the long indirect pointer.
-08:CBC6  16  16   AND #$00FF        ; Keep exactly the low byte. Tiranos tests zero directly. The managed Solid callback instead uses IsSolidBlock.
+08:CBC6  16  16   AND #$00FF        ; Keep the low material byte for the zero test.
 08:CBC9  16  16   PLP               ; Restore byte mode before returning to the caller.
 ```
 
@@ -1810,7 +1813,7 @@ Move, contact, camera test and common retirement path.
 
 ### 03:E2A3
 
-Surviving projectile lifetime and alternating submission.
+Surviving projectile lifetime and alternating submission. The three launches in the Gator Capsule trace occupy $1318, $1358 and $1398. All three retire after 59 movements. Their final 16 surviving visits use the low bit of $09CC.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -2053,6 +2056,7 @@ Example of a negative write to the conditional mode.
 - `XSharp.Enemies.X2/Enemies/Functional/TiranosMotion.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/TiranosProjectile.cs`
 - `XSharp.Tests/X2TiranosReviewTests.cs`
+- `XSharp.Tests/X2TiranosMaterialTests.cs`
 - `XSharp.Enemies.X2/X2ActorCulling.cs`
 - `XSharp.Enemies.X2/X2ActorDispatcher.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
@@ -2064,4 +2068,4 @@ Example of a negative write to the conditional mode.
 - Event records and the $2C factory establish possible creation paths. Whether each event loads, which selector wins and whether a free slot exists require a trace. The $1F72 sign and the stage that activates it are separate from the initial $017A store.
 - Ordinary forward passes are traced. Alternate passes, pauses, preemption by an earlier actor and same-frame reuse require checking actual scheduler and pool state. The same-ID owner reuse hazard is a code path, not an observed failure.
 - The near-player branch through $03:C8F3 can restore a wide accumulator into $03:C864. Capture processor status and $1F73 before interpreting the negative branch on this path. The demonstrated $01 and $FF stores to $1F72 establish possible values, with no proof of simultaneous producer activity.
-- Compare raw material with IsSolidBlock on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded.
+- Compare the full foot and wall solver on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded.

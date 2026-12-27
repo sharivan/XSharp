@@ -18,6 +18,23 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void X1BusterPoseTimerReadsTheFiringCounterOnlyWhileOwned()
+    {
+        var player = X1TransitionPlayer();
+        Assert.Null(player.X1BusterPoseTimer);
+        for (int left = Consts.SHOT_DURATION - 1; left >= 0; left--)
+        {
+            player.Tick(left == Consts.SHOT_DURATION - 1 ? Keys.SHOT : Keys.NONE, true);
+            Assert.True(player.Shooting);
+            Assert.Equal(left, player.X1BusterPoseTimer);
+            Assert.Equal(left, player.X1BusterPoseTimer);
+        }
+        player.Tick(Keys.NONE, true);
+        Assert.False(player.Shooting);
+        Assert.Null(player.X1BusterPoseTimer);
+    }
+
+    [Fact]
     public void X1FiringPreparationRestartsTheSlowerRowWithoutRestartingMotion()
     {
         var player = X1TransitionPlayer();
@@ -72,8 +89,10 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.RIGHT | Keys.SHOT, true);
         Assert.True(player.PreWalking && player.Shooting);
         Assert.Equal((byte)2, player.X1MovementRequestTicks);
+        Assert.Equal(15, player.X1BusterPoseTimer);
         player.Tick(Keys.RIGHT | Keys.JUMP, true);
         Assert.True(player.NormalJumping);
+        Assert.Equal(15, player.X1BusterPoseTimer);
         Assert.Equal(new Player.X1RequestPose(0x31, "Shooting", 0), player.X1RequestPresentation);
         Assert.Equal((byte)3, player.X1MovementRequestTicks);
     }
@@ -96,6 +115,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Direction = Direction.LEFT;
         player.StartRecoil();
         Assert.Equal(Direction.RIGHT, player.X1RecoilFacing);
+        Assert.Equal(firing ? 14 : (int?)null, player.X1BusterPoseTimer);
         Assert.Equal(before.Image, player.X1RecoilPresentation!.Value.Image);
         Assert.Equal(before.Ticks, player.X1RecoilPresentation!.Value.Ticks);
         int age = 0;
@@ -110,6 +130,7 @@ public sealed partial class LadderGapPhysicsTests
                 player.Tick(Keys.NONE, true);
                 Assert.Equal(++age, player.TakingDamageFrameCounter);
                 Assert.Equal(firing, player.Shooting);
+                Assert.Equal(firing ? 0 : (int?)null, player.X1BusterPoseTimer);
                 Assert.Equal(Direction.LEFT, player.X1RecoilFacing);
                 var cell = player.X1RecoilPresentation!.Value;
                 Assert.Equal((byte)image, cell.Image);
@@ -122,6 +143,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.Standing);
         Assert.Equal(firing, player.Shooting);
         Assert.Null(player.X1RecoilPresentation);
+        Assert.Equal(firing ? 0 : (int?)null, player.X1BusterPoseTimer);
         Assert.Equal(new Player.X1RequestPose(0x33, "TakingDamage", 26), player.X1RequestPresentation);
         Assert.Equal((byte)4, player.X1MovementRequestTicks);
         player.Tick(Keys.NONE, true);

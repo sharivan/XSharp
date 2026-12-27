@@ -214,6 +214,7 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
             if (!bank.TryReserveUntilDeath(shot, out var slot))
                 throw new System.InvalidOperationException("Turn Cannon projectile allocation changed.");
             shot.CameraEventSlotAddress = slot.Address;
+            X1ObjectSlotResources.CopyToShot(this, shot);
             shot.Origin = slot.ApplyFractions(origin);
         }
         shot.Spawn();
@@ -268,6 +269,7 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        X1ObjectSlotResources.Initialize(this);
 
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;

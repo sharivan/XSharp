@@ -27,6 +27,30 @@ coordinate differences on 1950.
 | 2006 | The logic counter first repeats after teleport. |
 | 2007–2008 | Finish the outgoing phase, then publish weather 1. |
 
+The next unassisted Basic Movements run kept the body at (656,884)
+and X at 16 HP on 1949. Position and the projected weather bytes first
+differed on update 2006. The original logic counter and the random seed
+both hold on that update. No schedule of recorded holds is used in gameplay.
+
+## READY and the first player images
+
+The READY path at $00:98B9 dispatches the small pool through $00:D008.
+An already active weather object $19 still visits $07:F782 and $07:FF03.
+Outdoors $07:FF29 calls $08:CB42 once. The selector uses the existing
+owner and current position. An absent or ambiguous owner contributes
+no opening draw. In the capture the first 142 updates advance the
+generator once each. The first two teleport updates advance it twice
+each, once for the stage and once for the selector. The opening test
+checks a digest of all 145 seeds starting at state zero.
+
+The beam uses image $3C with timer $FF. During updates 167–174 the eight
+visible cells select $3D, $3D, $42, $41, $40, $3F, $3E and $3E. The
+idle request keeps $3E/$FF on 175 before $2F:A4D1 starts with all 80
+ticks on 176. A later stop request retains $2F:A625 on 805. Its first
+idle dispatch on 806 has already spent one tick and the first blink
+begins on 885. The teleport and dash-stop tests exercise these two
+different transitions with the existing atlas.
+
 ## Implemented subset
 
 The [stage queue](native-code/x2/x2-pool-f653-19.md) refreshes a candidate

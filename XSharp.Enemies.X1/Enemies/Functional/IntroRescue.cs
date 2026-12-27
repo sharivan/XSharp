@@ -1,5 +1,7 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Games;
@@ -295,7 +297,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             var fraction = Vector.NULL_VECTOR;
             if (slots != null)
             {
-                if (!slots.TryReserveUntilDeath(ally.Target, out var slot))
+                if (!ally.Target.TryReserveRescue(slots, actor, out var slot))
                 {
                     Kill();
                     return;
@@ -314,18 +316,20 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             Kill();
             return;
         }
+        if (support.ConsumeRescueInitialization())
+            return;
         // $83:D512..D63A calls $83:D80D before movement and recoil
         // throughout the damaged armor's escape, including boarding.
         if (actor.Combat.Phase is 0x1C or 0x1E or 0x20 or 0x22 && player.X1EightTickBoundary)
             XSharp.Engine.Entities.Effects.X1BossSmoke.EmitWithRandomDrift(actor.Combat.Position.RoundToFloor() + (17, -11));
         if (actor.Combat.Phase == 0x1C && player.X1LogicPhase == 0)
             EmitRecoilDust(actor.Combat);
-        rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor());
-        actor.SyncEscape(rescue);
+        rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor(), ActiveClamp);
+        bool flash = actor.SyncEscape(rescue);
         if (rescue.HitThisUpdate)
         {
             rescuePlayer.Request(IntroPlayerControl.Phase.Stun);
-            EmitImpact(actor);
+            EmitImpact(actor, flash);
         }
         else if (rescue.Player.Started && rescuePlayer.Mode == IntroPlayerControl.Phase.Stun)
             rescuePlayer.AdvanceCapture(rescue.Player.Ready);
@@ -346,7 +350,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         support.Velocity = rescue.AllyVelocity;
         support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (rescue.Fired)
-            blast = IntroRescueShot.Launch(rescue);
+            blast = IntroRescueShot.Launch(rescue, support);
         else if (blast?.Target is { MarkedToRemove: false } projectile)
         {
             if (rescue.ShotActive)
@@ -361,8 +365,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             Engine.RequestX1IntroMusic(this, rescue.Standing ? (byte)0x26 : (byte)0x25);
         if (rescue.AllyPhase == 2 && rescue.AllyStep == 2)
             support.Approach();
-        else if (!uploading || !rescue.Standing)
-            support.ShowImage(rescue.AllyImage);
+        else
+            support.ShowImage(rescue.AllyImage, suspend: uploading && rescue.Standing);
         if (rescue.Fired)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x02, "Rescue shot", GetType().FullName);
         if (rescue.Recall && !recall)
@@ -388,15 +392,21 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
             if (exitTicks == 0)
             {
                 WaitingForDialogue();
+                rescue.AllyPhase = 8;
+                rescue.AllyStep = 0;
                 exitTicks++;
                 return;
             }
-            if (exitTicks <= 7)
+            if (rescue.AllyStep != 4)
             {
+                rescue.AllyStep = 2;
                 support.ShowImage(System.Math.Min(11 + exitTicks, 17));
                 // $88:A6DA arms VY one update before the first lift.
                 if (exitTicks == 7)
+                {
+                    rescue.AllyStep = 4;
                     support.Velocity = (support.Velocity.X, -XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
+                }
             }
             else if (!exitRequested)
             {
@@ -422,9 +432,9 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
         rescue.AdvanceFarewell();
         bool uploading = rescue.MusicRequested && Engine.RequestX1IntroMusic(this, 0x26);
         if (dialogueText != null)
-            support.Converse(dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
-        else if (!uploading)
-            support.ShowImage(rescue.AllyImage);
+            support.Converse(rescue, dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
+        else
+            support.ShowImage(rescue.AllyImage, suspend: uploading);
         if (!uploading)
             support.Visible = RoadAttacker.InDisplayWindow(Engine, support.Origin);
         if (carrierStep < 24)
@@ -467,14 +477,27 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
     }
 }
 
-internal sealed class IntroRescueShot : Sprite
+internal sealed class IntroRescueShot : IntroEncounterShot, IMovieActorState
 {
     internal int ShotPhase, ShotStep, ShotImage, ShotTicks;
     private Vector fractions;
+    private ushort? sourceAddress;
+
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        phase = ShotPhase, step = ShotStep, remaining = ShotTicks, source = sourceAddress
+    };
+
+    protected override void OnReserve(ContentObjectSlotPool pool)
+    {
+        pool.WriteRetainedByte(Index, 0x0A, 0x1C);
+        if (sourceAddress.HasValue)
+            pool.WriteRetainedWord(Index, 0x0C, sourceAddress.Value);
+    }
 
     // $88:A744 reserves a player weapon slot through $82:833E and writes
     // only integer coordinates. Keep the previous occupant's fractional bytes.
-    internal static IntroRescueShot Launch(IntroRescueMotion controller)
+    internal static IntroRescueShot Launch(IntroRescueMotion controller, Zero source = null)
     {
         var slots = Engine.UseOriginalObjectSlots
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x1228, 64, 8) : null;
@@ -485,7 +508,10 @@ internal sealed class IntroRescueShot : Sprite
             return null;
         if (slots != null)
         {
-            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            if (source != null && RoadAttackerCarrier.EnemySlots(Engine) is { } actors &&
+                actors.Pool.TryGetOwnedSlot(source.Index, out var parent))
+                shot.sourceAddress = parent.Address;
+            if (!shot.TryReserve(slots, out var slot))
             {
                 shot.Kill();
                 return null;
@@ -526,5 +552,7 @@ internal sealed class IntroRescueShot : Sprite
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = Animating = Visible = false;
         Direction = Direction.RIGHT;
+        // $81:A5CA programs the speed before the ten stationary muzzle ticks.
+        Velocity = (IntroRescueMotion.ShotHorizontal, 0);
     }
 }

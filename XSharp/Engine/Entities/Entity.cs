@@ -339,9 +339,11 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     // placements must not exhaust the optional X1 enemy pool.
     internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X1 &&
-        (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule or Items.PlacedTankItem { NativeTiming: true });
+        (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule or
+            Items.PlacedTankItem { NativeTiming: true } or Items.Item { X1PlacedAmmo: true });
     internal bool UseX2CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
-        Engine.CurrentGame == Content.OriginalGame.X2 && this is Enemies.Enemy &&
+        Engine.CurrentGame == Content.OriginalGame.X2 &&
+        this is (Enemies.Enemy or ICameraEnemyMarker { HasPendingEnemySlot: true }) &&
         Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
     internal bool UseX3CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X3 &&

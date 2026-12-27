@@ -136,11 +136,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     private void AdvanceAcquisition()
     {
         var reserved = new List<X1ArmorCapsuleParticleEffect>(4);
-        bool Allocate()
-        {
-            if (!Engine.Entities.TryCreate<X1ArmorCapsuleParticleEffect>(out var child, new { SceneOwner = this })) return false;
-            reserved.Add(child.Target); return true;
-        }
+        bool Allocate() => X1CapsuleEffectSlots.TryReserveParticle(this, reserved);
         var step = acquisition.Advance(Allocate, Engine.RNG.NextValue);
         ApplyAcquisitionUpdate(step, reserved, acquisition.Part, beamOrigin, beamDirection, beamLayer);
     }
@@ -153,7 +149,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         for (int i = 0; i < step.Particles.Count; i++)
         {
             var data = step.Particles[i]; var child = reserved[i];
-            child.Origin = origin.RoundToFloor() + new Vector(data.OffsetX, data.OffsetY);
+            // $87:CE91 and $CEA8 replace just the integer words.
+            child.Origin += origin.RoundToFloor() + new Vector(data.OffsetX, data.OffsetY) - child.Origin.RoundToFloor();
             child.GrowthStage = data.GrowthStage; child.Direction = direction; child.Layer = layer;
             child.Spawn();
         }
@@ -185,8 +182,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
             ArmorParts.Body => X1CapsuleReward.Body, ArmorParts.Legs => X1CapsuleReward.Legs,
             _ => throw new InvalidOperationException("Unreviewed X1 capsule reward.")
         };
-        if (Engine.Entities.TryCreate<X1ArmorCapsuleOverlayEffect>(out var child,
-            new { PlayerOwner, CapsuleOwner, Reward = reward, Outbound = outbound }))
+        if (X1CapsuleOverlaySlots.TryCreate(PlayerOwner, CapsuleOwner, reward, outbound, out var child))
         { overlay = child; child.Target.Spawn(); }
     }
     public bool ControlsPlayer(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
@@ -215,9 +211,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (pose.CrystalAndSound)
         {
             Engine.PlayNativeSound(OriginalGame.X1, 0x2D, "Armor capsule celebration", GetType().FullName);
-            if (Engine.Entities.TryCreate<X1CapsuleCrystalEffect>(out var child, new
-            { Origin = player.Origin.RoundToFloor(), Direction = player.Direction, Layer = player.Layer }))
-            { crystal = child; child.Target.Spawn(); }
+            if (X1CapsuleEffectSlots.TrySpawnCrystal(player, out var child))
+                crystal = child;
         }
         return new(player.Velocity, Vector.NULL_VECTOR, PlayerState.STAND);
     }

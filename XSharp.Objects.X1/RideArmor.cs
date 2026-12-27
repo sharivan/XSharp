@@ -162,17 +162,21 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // $80:D229 precedes the player. Release on the dismount entry tick
         // so the player's first airborne sweep retains both fractional bytes.
         if (Rider == player && Control.State == RideArmorState.Dismount)
-            LaunchRider(player);
+            LaunchRider(player, beforePlayerUpdate: true);
         else
             CheckBoarding(player);
     }
 
     void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
 
-    private void LaunchRider(Player player)
+    private void LaunchRider(Player player, bool beforePlayerUpdate = false)
     {
-        player.DismountVehicle((FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
-            -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed)));
+        Vector velocity = (FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
+            -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed));
+        if (beforePlayerUpdate)
+            player.DismountVehicleBeforeUpdate(velocity);
+        else
+            player.DismountVehicle(velocity);
     }
 
     private void CheckBoarding(Player player)
@@ -237,8 +241,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         if (Control.LandingThisFrame || previousState == RideArmorState.Fall &&
             Control.State == RideArmorState.Dismount && !Control.Mounted)
             landingShake.Begin(10, 2, 1);
-        if (Control.LandingThisFrame)
-            RideArmorDust.EmitPair(this);
+        EmitVehicleEffects();
         landingShake.Advance();
         foreach (byte command in Control.SoundCommands)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, command, "Ride Armor " + Control.State,
@@ -517,34 +520,24 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
 }
 
 /// <summary>Vehicle dust ($09/00) uses the shared 24-update smoke sequence.</summary>
-public sealed class RideArmorDust : X1ExpandingSmoke
+public sealed partial class RideArmorDust : X1ExpandingSmoke
 {
     public override bool InitializeInCurrentUpdate => true;
 
     public static void EmitPair(Sprite armor)
     {
-        var layout = Engine.World.ForegroundLayout;
         int x = armor.Origin.X.Floor(), y = armor.Origin.Y.Floor();
         // $83:CDEA suppresses dust in mud. $83:CD6C allocates before drawing
         // each independent horizontal offset, right first and then left.
-        if (layout.GetMapFrom((x, y + 34))?.CollisionData == CollisionData.MUD ||
-            layout.GetMapFrom((x, y + 16))?.CollisionData == CollisionData.MUD)
+        if (InMud(armor.Origin.RoundToFloor()))
             return;
         for (int sign = 1; sign >= -1; sign -= 2)
         {
             if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
                 return;
             int offset = 8 + (armor.Random.NextValue() & 7);
-            // Only the pixel words are written. An Origin initializer would
-            // overwrite the retained fractions during Entity.OnPostSpawn.
-            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>();
-            if (dust == null)
+            if (!TryEmit(armor, (x + sign * offset, y + 32), slot))
                 return;
-            dust.Origin = (x + sign * offset, y + 32);
-            dust.Layer = armor.Layer;
-            dust.NativeSlot = slot;
-            Engine.RetainX1SmallEffectPosition(dust, slot);
-            dust.Spawn();
         }
     }
 }

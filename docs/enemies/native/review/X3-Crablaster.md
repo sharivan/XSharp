@@ -44,6 +44,28 @@ and two free slots, retained fractions and the failed discharge through
 the next turn. The allocation cases use controlled slot contents.
 Independent capture of the failure path and whole-scene parity remain open.
 
+## Lateral spark submission
+
+The [projectile handler](../../../parity/native-code/x3/x3-actor-crablaster.md)
+returns at $04:F093 after initialization. $04:F100 moves first, tests
+terrain and checks player contact against the preceding submission.
+$04:F114 then submits through $02:D636. During the final blinking phase,
+$04:F1DE uses the same window on the selected ticks. Crossing the margin
+alone does not retire a spark.
+
+In the X3 USA Frost Shield capture, the rotor holds $1318 and the two
+vacant arc records $1358 and $1398 supply fractions 6B and 09. Both sparks
+have +0E = 00 at allocation (290) and initialization (291), then 81 after
+moving 361 subpixels per axis at 292. At 372 the right spark has integer
+X 2069 against previous scroll 1782. At 373 the pair becomes 2071 and
+1779, so +0E clears. Its animation advances to image 12 at 374 while the
+record remains active.
+
+`X3CrablasterFrostVolleyTests.cs` starts with these vacant fractions
+and checks both initial moves and the right spark crossing the margin.
+It counts active dispatches only, omitting the pause at 350 through 358.
+The tests use an empty flight path and explicit scroll samples.
+
 ## Leaving the viewport during a drill response
 
 $07:B6F2 handles drill stun separately from $07:B714. When ordinary

@@ -20,6 +20,10 @@ public static class X3VerticalLiftControl
     public static bool CanStart(bool restricted, int acquiredWeapons, bool locked) =>
         !restricted || !locked && acquiredWeapons is >= 2 and < 8;
 
+    // $07:E450 calls $02:D636 for submission, then $02:D58A for retirement.
+    public static bool CanDraw(int x, int y) =>
+        unchecked((ushort)(x + 32)) < 320 && unchecked((ushort)(y + 32)) < 288;
+
     public static bool Outside(int x, int y) =>
         unchecked((ushort)(x + 64)) >= 384 || unchecked((ushort)(y + 64)) >= 352;
 

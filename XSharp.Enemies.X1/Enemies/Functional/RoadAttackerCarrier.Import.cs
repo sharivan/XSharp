@@ -70,7 +70,12 @@ public sealed partial class RoadAttackerCarrier
         if (slots == null || !TryFindFlight(ram, out var address))
             return false;
         var placements = engine.Entities.OfType<RoadAttackerCarrier>().ToArray();
-        if (placements.Length != 1 || placements[0] is not { Alive: false, Spawning: false, MarkedToRemove: false } carrier)
+        if (placements.Length != 1 || placements[0] is not { Spawning: false, MarkedToRemove: false } carrier)
+            return false;
+        // The point 2 camera already covers the carrier placement. Reuse
+        // that waiting controller without spawning it a second time.
+        if (carrier.Alive && (engine.CurrentStage != 0 || engine.CurrentCheckpoint?.Point != 2 ||
+            carrier.activated || carrier.motion != null || carrier.startup >= 0 || carrier.CameraEventSlotAddress != 0))
             return false;
 
         var record = ram.Slice(address, 64);
@@ -90,8 +95,11 @@ public sealed partial class RoadAttackerCarrier
 
         if (!slots.TryRestoreUntilDeath(carrier, address, record))
             return false;
-        carrier.Origin = flight.Position;
-        spawn(carrier);
+        if (!carrier.Alive)
+        {
+            carrier.Origin = flight.Position;
+            spawn(carrier);
+        }
         // PostSpawn can reapply the original map placement.
         carrier.Origin = flight.Position;
         carrier.motion = flight;

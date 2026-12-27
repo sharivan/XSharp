@@ -26,10 +26,15 @@ public sealed class TubamailS : OriginalAnimatedEnemy
         EnemyDefinition.Precache(Data);
     }
 
+    [NamedSnapshotOnly] private TubamailSlot slot;
+    public override int ControllerPriority => slot.Priority;
+    protected override bool AutomaticallyRetireOffscreen => slot.Priority == 0;
+
     private byte mode, timer;
     private bool entered;
     protected override void InitializeOriginalControl()
     {
+        slot = TubamailSlot.Start(this);
         mode = 0;
         timer = 0;
         entered = false;
@@ -37,6 +42,19 @@ public sealed class TubamailS : OriginalAnimatedEnemy
         SetOriginalAnimation(0);
     }
     protected override void ThinkOriginalControl()
+    {
+        if (slot.Releasing)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (!slot.Begin(this))
+            return;
+        AdvanceGenerator();
+        slot.Submit(this);
+    }
+
+    private void AdvanceGenerator()
     {
         if (mode == 0)
         {
@@ -49,8 +67,10 @@ public sealed class TubamailS : OriginalAnimatedEnemy
             }
             if (--timer != 0)
                 return;
-            // $08:F845 increments the generator count. $08:F9F5 excludes descending placements.
-            if (Engine.Entities.OfType<Tubamail>().Count(e => !e.Descends && e.Alive && !e.MarkedToRemove) >= 3)
+            // $08:F81D checks the shared count only before opening.
+            int count = slot.Priority != 0 ? X2EnemyFactories.EnsureDispatcher(Engine).TubamailCount :
+                Engine.Entities.OfType<Tubamail>().Count(e => !e.Descends && e.Alive && !e.MarkedToRemove);
+            if (count >= 3)
             {
                 entered = false;
                 return;
@@ -68,6 +88,11 @@ public sealed class TubamailS : OriginalAnimatedEnemy
         {
             mode = 0;
             entered = false;
+            return;
+        }
+        if (slot.Priority != 0)
+        {
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnGeneratedTubamail(this);
             return;
         }
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
@@ -123,6 +148,12 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         return child;
     }
 
+    [NamedSnapshotOnly] private TubamailSlot slot;
+    [field: NamedSnapshotOnly] internal bool SetupOnRelease { get; set; }
+    public override bool InitializeInCurrentUpdate => SetupOnRelease;
+    public override int ControllerPriority => slot.Priority;
+    protected override bool AutomaticallyRetireOffscreen => slot.Priority == 0;
+
     private byte mode, timer;
     private short vx, vy;
     private ushort homeY;
@@ -136,6 +167,7 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
     }
     protected override void InitializeOriginalControl()
     {
+        slot = TubamailSlot.Start(this);
         Health = 4;
         ContactDamage = 1;
         homeY = NativeY(Origin.Y);
@@ -147,6 +179,20 @@ internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
         SetOriginalAnimation(2);
     }
     protected override void ThinkOriginalControl()
+    {
+        if (slot.Releasing)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (!falling && !slot.Begin(this, SetupOnRelease))
+            return;
+        AdvanceChild();
+        if (!MarkedToRemove)
+            slot.Submit(this);
+    }
+
+    private void AdvanceChild()
     {
         if (falling)
         {

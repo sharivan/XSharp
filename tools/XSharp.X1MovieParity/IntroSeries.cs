@@ -14,9 +14,10 @@ internal static partial class Program
     // Exercise the real packaged level and spawn queue separately from scored playback.
     private static int CheckIntroReload(ReplayEngine engine)
     {
-        foreach (ushort checkpoint in new ushort[] { 0, 1, 0 })
+        foreach (ushort checkpoint in new ushort[] { 0, 1, 2, 0 })
         {
             engine.ReloadLevel(0, checkpoint);
+            Require(engine.CurrentCheckpoint?.Point == checkpoint, "Reload selected a different checkpoint");
             RequireMutedOutput(engine);
             Require(engine.LevelAssetsPrecached, "Intro precache did not finish");
             var carrier = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>().Single();
@@ -306,8 +307,6 @@ internal static partial class Program
     private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil, bool snapshots, bool mainClock)
     {
         Require(first >= 0 && last >= first && last <= 6, "Invalid Intro clip range");
-        // Native checkpoint 2 in the carrier sequence has no exported starting
-        // point. The host warmed checkpoint 1, then imports the actual pose.
         Require(engine.CurrentLevel == 0 && (paceUntil == 0 || first < paceUntil), "Unsupported Intro stage or clock range");
         using var writer = new StreamWriter(Path.Combine(output, "engine.csv"));
         writer.WriteLine("clip,frame,x65536,y65536,vx65536,vy65536,state,hp,cameraX,cameraY,rng,alive,actors");

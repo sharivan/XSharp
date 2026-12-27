@@ -22,8 +22,7 @@ public sealed class X1BossesModule : IGameContentModule
         registry.Register(OriginalGame.X1, 0x22, (engine, variant, origin) =>
         {
             BeeBlader ship = engine.Entities.Create<BeeBlader>(new { Origin = origin });
-            ship.DeckCenterX = origin.X.Floor() - 132;
-            ship.DeckSurfaceY = origin.Y.Floor() + (variant == 1 ? 80 : 48);
+            (ship.DeckCenterX, ship.DeckSurfaceY) = BeeBlader.DeckPlacement(origin, variant == 1);
             ship.Place(respawnable: false);
             return ship;
         }, typeof(BeeBlader));

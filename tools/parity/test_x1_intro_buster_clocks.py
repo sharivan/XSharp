@@ -121,3 +121,33 @@ class IntroBusterClockTests(unittest.TestCase):
                     selector = None
                     exits += 1
         self.assertEqual((7, 210, 7), (entries, active, exits))
+
+    def test_live_firing_countdown_keeps_the_full_range_and_held_zero(self):
+        seen = zeros = held = recoil = requests = full = 0
+        for clip, scene in captures():
+            for start in range(8192, len(scene), 8192):
+                slot = scene[start+SLOT:start+SLOT+128]
+                if slot[1] != 2 or slot[0x33] != 0 or slot[0x6F] != 0:
+                    continue
+                prior = scene[start-8192+SLOT:start-8192+SLOT+128]
+                sample = clip, start // 8192
+                seen += 1
+                remaining = slot[0x50]
+                zeros += int(remaining == 0)
+                self.assertLessEqual(remaining, 16, sample)
+                if scene[start+0xB9C] == scene[start-8192+0xB9C]:
+                    held += 1
+                    self.assertEqual((0, prior[0x50]), (prior[0x6F], remaining), sample)
+                elif slot[2:4] == bytes((0x0E, 2)):
+                    recoil += 1
+                    self.assertEqual(0, remaining, sample)
+                else:
+                    # These movement requests leave before the firing tick.
+                    skipped = slot[3] == 0 and slot[2] in (0, 4, 6, 8)
+                    requests += int(skipped)
+                    full += int(remaining == 16)
+                    spent = 0 if skipped else 1
+                    if remaining != 16 - spent:
+                        self.assertEqual(0, prior[0x6F], sample)
+                        self.assertEqual(prior[0x50] - spent, remaining, sample)
+        self.assertEqual((1571, 161, 44, 120, 20, 3), (seen, zeros, held, recoil, requests, full))

@@ -72,10 +72,7 @@ public sealed class MovieSceneTrace
             OriginalGame.X3 => 0x1FB5,
             _ => throw new InvalidDataException("Unknown checkpoint layout.")
         };
-        int checkpoint = start.LowRam.Span[address];
-        // The highway has only two packaged entry points. Its final segment
-        // remains in the second room (the same routing as X1MovieParity).
-        return start.Game == OriginalGame.X1 && start.Stage == 0 && checkpoint == 2 ? 1 : checkpoint;
+        return start.LowRam.Span[address];
     }
 
     /// <summary>
@@ -110,6 +107,26 @@ public sealed class MovieSceneTrace
         {
             engine.Demo.StopPlayback();
         }
+    }
+
+    // $80:9BCC..9BF0 enters the display controller on the normal Intro
+    // route. $80:F090 is implemented for the starting inventory only.
+    public static bool SupportsX1IntroPassword(BizHawkStart start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        if (start.Game != OriginalGame.X1 || start.Stage != 0 || start.HealthCapacity != 16)
+            return false;
+        var ram = start.LowRam.Span;
+        if (ram[0x1F7B] != 0 || ram[0x1FA0] != 0x16 || (ram[0x1F7E] & 0x80) != 0 ||
+            ram[0x1F99] != 0 || ram[0x1F9C] != 0)
+            return false;
+        for (int i = 0; i < 4; i++)
+            if ((ram[0x1F83 + i] & 0x80) != 0)
+                return false;
+        for (int i = 0; i < 8; i++)
+            if ((ram[0x1F88 + 2 * i] & 0x40) != 0)
+                return false;
+        return true;
     }
 
     internal static void WaitForStand(BaseEngine engine, int startupLimit)
@@ -228,24 +245,30 @@ public sealed class MovieSceneTrace
             mounted = x.MountedVehicle?.Index,
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
-            armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
+            x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
+            armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
+            x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
-                heartHold = engine.AcquiringX1HeartTank, timers = x.X1MovementClocks,
+                heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
+                kickSubstate = x.X1WallKickSubstate, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,
-                ladderTicks = x.X1LadderClockOverride,
+                busterTimer = x.X1BusterPoseTimer, ladderTicks = x.X1LadderClockOverride,
                 preWalkTicks = x.X1PreWalkTicks, preWalkFiring = x.X1PreWalkFiringPresentation,
                 recoil = x.X1RecoilPresentation, recoilFacing = (int?)x.X1RecoilFacing, dashTicks = dash?.Ticks
             } : null,
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
-            request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks),
-            wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks),
-            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
-            air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation,
+            x3DashTicks = x.Physics is MegaManX3PhysicsProfile ? dash?.Ticks : null,
+            x3Recoil = x.X3RecoilPresentation,
+            request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks ?? x.X3MovementRequestTicks),
+            wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks ?? x.X3WallSlideTicks),
+            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation ?? x.X3StandingShotPresentation,
+            air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation ?? x.X3LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             groundRequest = x.X2GroundRequestPresentation,
-            preWalkTicks = x.X2PreWalkTicks, walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
+            preWalkTicks = x.X2PreWalkTicks, x3PreWalkTicks = x.X3PreWalkTicks,
+            walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
         };
     }
 
@@ -283,18 +306,20 @@ public sealed class MovieSceneTrace
 
     internal static Box? X1CameraRequest(IEnumerable<Entity> entities, Box published, Camera camera)
     {
-        XSharp.Math.Fixed.FixedSingle? left = null;
+        Box? requested = null;
         foreach (var entity in entities)
         {
             if (!entity.Alive || entity.MarkedToRemove ||
-                entity is not IHorizontalCameraPin { RequestedCameraLeft: { } target })
+                entity is not IHorizontalCameraPin { RequestedCameraLeft: { } target } pin)
                 continue;
-            if (left.HasValue && left.Value != target)
+            // Region controllers still own both vertical edges. An opening
+            // request can be wider than the viewport before a later pin.
+            var right = pin.RequestedCameraRight ?? target + camera.Width;
+            if (requested is { } prior && (prior.Left != target || prior.Right != right))
                 throw new InvalidDataException("Multiple active controllers claim different horizontal camera pins.");
-            left = target;
+            requested = new Box(target, published.Top, right - target, published.Height);
         }
-        // The region controllers still own both vertical edges.
-        return left is { } x ? new Box(x, published.Top, camera.Width, published.Height) : null;
+        return requested;
     }
 
     private object CameraState(Camera camera)
@@ -308,9 +333,9 @@ public sealed class MovieSceneTrace
         var follow = camera.FollowSnapshot;
         return new
         {
-            // The X1 scroll registers include the current vertical pulse. Keep the
-            // tracking position separate so a shake is neither hidden nor added twice.
-            position = Raw(camera.LeftTop), foreground = Raw(engine.WorldCameraLeftTop),
+            // The X1 and X2 scroll registers include the post-clamp pulse. Keep
+            // the tracking position independent of the foreground and render cache.
+            position = Raw(camera.LeftTop), foreground = Raw(engine.ObserveForegroundScroll()),
             velocity = Raw(camera.Velocity),
             bounds = Edges(engine.CameraConstraintsBox),
             requestedBounds = requested.HasValue ? Edges(requested.Value) : null,
@@ -375,7 +400,8 @@ public sealed class MovieSceneTrace
                 },
                 level = new
                 {
-                    game = engine.CurrentGame.ToString(), stage = engine.CurrentStage, checkpoint = engine.CurrentCheckpoint?.Point,
+                    game = engine.CurrentGame.ToString(), stage = engine.CurrentStage,
+                    checkpoint = engine.CurrentCheckpoint?.Point ?? engine.IntroPasswordScreen?.StageCheckpoint,
                     player = engine.PlayerProfile.Name, physics = engine.PlayerPhysics.Name, buster = engine.PlayerBuster.Name,
                     originalSlots = engine.UseOriginalObjectSlots, x1TransferTiming = engine.UseX1TransferTiming
                 },

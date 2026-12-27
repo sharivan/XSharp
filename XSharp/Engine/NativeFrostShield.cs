@@ -26,6 +26,9 @@ public abstract partial class BaseEngine
             { ChargedFire = p => FireFrostShield(p, true) });
     }
 
+    internal bool HasChargedFrostShield(Player player) =>
+        ActivePlayerWeapons(player).Any(shot => shot is X3FrostShieldWeapon { Charged: true });
+
     private bool FireFrostShield(Player player, bool charged)
     {
         if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||

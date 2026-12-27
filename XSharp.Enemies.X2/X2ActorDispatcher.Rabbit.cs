@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Parity;
 using XSharp.Objects.X2;
 using XSharp.Serialization;
@@ -13,11 +14,35 @@ internal enum RideroidAdmission : byte
     Duplicate
 }
 
-public sealed partial class X2ActorDispatcher
+public sealed partial class X2ActorDispatcher : IRabbitRideArmorSlot
 {
     // ImportInitialState keeps opaque occupied records reserved for the
     // lifetime of this pool. $08:DE15 checks the entire header, then ID alone.
     [NamedSnapshotOnly] private bool importedRideroid;
+    [NamedSnapshotOnly] private bool importedRabbit;
+    [NamedSnapshotOnly] private byte retainedRabbitY;
+
+    bool IRabbitRideArmorSlot.HasImportedVehicle => importedRabbit;
+    byte IRabbitRideArmorSlot.VerticalFraction
+    {
+        get => retainedRabbitY;
+        set => retainedRabbitY = value;
+    }
+
+    bool IRabbitRideArmorSlot.OwnsMarker(RabbitRideArmor marker) =>
+        enemySlots != null && enemySlots.TryGetOwnedSlot(marker.Index, out _);
+
+    int IRabbitRideArmorSlot.ReceiverOrder(Enemy enemy) =>
+        enemySlots != null && enemySlots.TryGetOwnedSlot(enemy.Index, out var slot)
+            ? slot.Address : int.MaxValue;
+
+    private void InitializeRabbitPool(ReadOnlySpan<byte> lowWram = default)
+    {
+        importedRideroid = !lowWram.IsEmpty && HasImportedRideroid(lowWram);
+        // The singleton checks only +0, unlike the two-byte enemy headers.
+        importedRabbit = !lowWram.IsEmpty && lowWram[0xCC8] != 0;
+        retainedRabbitY = lowWram.IsEmpty ? (byte) 0 : lowWram[0xCC8 + 7];
+    }
 
     private static bool HasImportedRideroid(ReadOnlySpan<byte> lowWram)
     {

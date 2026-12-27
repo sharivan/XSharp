@@ -77,6 +77,51 @@ public partial class CommonEnemyIntegrationTests
         chassis.Kill();
         Assert.True(shell.MarkedToRemove);
         Assert.Equal(15, slots.Pool.FreeCount);
+        // $81:DA14 installs the final wheel script even on a timeout.
+        // No hit occurred, so the incoming +$3C must remain untouched.
+        Assert.True(slots.Pool.TryAllocateAt(5000, 2, out var next));
+        Assert.Equal(0x0EE8, next.Address);
+        Assert.Equal(4, slots.Pool.ReadRetainedByte(5000, 0x13));
+        Assert.Equal(0xB26B, slots.Pool.ReadRetainedWord(5000, 0x14));
+        Assert.Equal(0x9F1F, slots.Pool.ReadRetainedWord(5000, 0x16));
+        Assert.Equal(2, slots.Pool.ReadRetainedByte(5000, 0x3C));
+    }
+
+    [Fact]
+    public void RoadAttackerHitLeavesItsReturnPhaseForTheNextOwnerOfThatSlot()
+    {
+        var slots = PrepareStoppedRoadAttacker(out var ram);
+        Assert.True(RoadAttacker.TryImportPair(engine, slots, ram, SpawnImportedActor));
+        var car = Assert.Single(engine.Entities.OfType<RoadAttacker>());
+        Assert.True(slots.Pool.TryGetOwnedSlot(car.Index, out var before));
+        Assert.Equal(2, slots.Pool.ReadRetainedByte(car.Index, 0x3C));
+        engine.Player.Hurt(car, 1);
+        Assert.Equal(2, car.Health.Floor());
+        car.Kill();
+        Assert.True(slots.Pool.TryAllocateAt(5000, 2, out var next));
+        Assert.Equal(before.Address, next.Address);
+        Assert.Equal(6, slots.Pool.ReadRetainedByte(5000, 0x3C));
+        Assert.Equal(4, slots.Pool.ReadRetainedByte(5000, 0x3B));
+        Assert.Equal(8, slots.Pool.ReadRetainedByte(5000, 0x13));
+        Assert.Equal(0x8E1F, slots.Pool.ReadRetainedWord(5000, 0x16));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void RoadAttackerLethalHitDuringShakeRestoresTheOriginalChassisPhase(int phase)
+    {
+        var motion = new RoadAttackerMotion((80, 80)) { Phase = phase, Step = 2 };
+        motion.Hit(2);
+        motion.Advance(100, false, _ => 0, () => 0);
+        Assert.Equal(10, motion.Phase);
+        motion.Hit(1);
+        Assert.Equal(10, motion.Phase);
+        motion.Hit(0);
+        Assert.Equal(phase, motion.Phase);
+        Assert.Equal(2, motion.Step);
+        Assert.Equal(0, motion.HP);
     }
 
     [Theory]

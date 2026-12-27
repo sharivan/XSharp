@@ -7,6 +7,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies.BombBeen;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
@@ -83,8 +84,11 @@ public abstract partial class BaseEngine
     // and state restore also write ObjectTile, but do not start task $10.
     internal void QueueX1ObjectGraphics(int group)
     {
-        if (TimeX1Transfers)
-            highwayGraphics = X1HighwayGraphics.Start(CurrentLevel, group);
+        if (!TimeX1Transfers)
+            return;
+        highwayGraphics = X1HighwayGraphics.Start(CurrentLevel, group);
+        if (highwayGraphics.Stage == 7)
+            highwayGraphics = highwayGraphics with { PreviousTiles = priorHighwayTiles };
     }
 
     private void FinishX1HighwayGraphics()
@@ -94,14 +98,27 @@ public abstract partial class BaseEngine
         terrainWork = default;
         if (!TimeX1Transfers || CurrentLevel != 0 || Player == null || Camera == null)
         {
-            priorHighwayTiles = 0;
             priorFinalExplosions = 0;
             priorDeckPlayerX = null;
-            if (TimeX1Transfers && Player != null && Camera != null &&
-                highwayGraphics.Active && highwayGraphics.Stage == CurrentLevel)
+            if (TimeX1Transfers && CurrentLevel == 7 && Player != null && Camera != null)
+            {
+                if (highwayGraphics.Stage != CurrentLevel)
+                    highwayGraphics = default;
+                FinishX1KuwangerGraphics();
+            }
+            else if (TimeX1Transfers && CurrentLevel == 8 && Player != null && Camera != null)
+            {
+                // A late main pass can span two video samples while both
+                // graphics tasks are idle. Retain the prior tile demand.
+                if (highwayGraphics.Stage != CurrentLevel)
+                    highwayGraphics = default;
                 FinishX1StageGraphics();
+            }
             else
+            {
+                priorHighwayTiles = 0;
                 highwayGraphics = default;
+            }
             return;
         }
         int columns = X1HighwayWork.ChangedColumns(lastCameraLeftTop.X.Floor(), Camera.Left.Floor());
@@ -233,6 +250,53 @@ public abstract partial class BaseEngine
             return false;
         }
 
+        SuspendX1Music(caller, command, cost);
+        return true;
+    }
+
+    // Rev 1 $81:B537 sets +$34 to 60 before the optional $2E call.
+    // $81:B546 decrements it for the first time on return. The host
+    // receives the room handoff at the end of the door's PostThink, while
+    // the placed boss is still dormant. There is no actor pass to resume.
+    private const byte PenguinEntryCue = 0x2E;
+    private static readonly X1TransferBudget PenguinEntryTransfer = new(4, 4);
+
+    private bool CanBeginPenguinEntry =>
+        TimeX1Transfers && CurrentLevel == 8 && BossBattle && BossIntroducing && DelayedAction == null &&
+        Boss is ChillPenguin { Alive: false, Dead: false, MarkedToRemove: false } penguin &&
+        (!penguin.Spawning || penguin.WaitingForDoor);
+
+    private bool TrySuspendPenguinEntry()
+    {
+        if (!CanBeginPenguinEntry || pendingMusic != null || PendingX1MainTask || missedDispatches != 0)
+            return false;
+        pendingMusic = new()
+        {
+            Owner = Boss.Index, Command = PenguinEntryCue,
+            Remaining = PenguinEntryTransfer.UploadTicks, Completed = []
+        };
+        NativeMusicRequested?.Invoke(OriginalGame.X1, PenguinEntryCue);
+        return true;
+    }
+
+    private bool CanResumePenguinEntry(MusicCall call) =>
+        CanBeginPenguinEntry && Boss.Index == call.Owner && call.Completed is { Length: 0 } &&
+        call.Later is { Count: 0 } && !call.InitialFreeze && !call.SpritesFrozen && !call.PlayerHeld;
+
+    // Rev 1 $80:87A2 saves $81:B61C on the last HP visit.
+    // Six interrupts retain this particular caller. The return finishes
+    // its actor pass without another skipped stage dispatch.
+    private static readonly X1TransferBudget PenguinBattleTransfer = new(6, 6);
+
+    internal void RequestX1PenguinBattleMusic(ChillPenguin caller)
+    {
+        if (caller != null && caller == activeTransferClient && pendingMusic == null &&
+            caller.CanTransferBattleCue)
+            SuspendX1Music(caller, ChillPenguin.BattleCue, PenguinBattleTransfer);
+    }
+
+    private void SuspendX1Music(Entity caller, byte command, X1TransferBudget cost)
+    {
         NativeMusicRequested?.Invoke(OriginalGame.X1, command);
         pendingMusic = new()
         {
@@ -241,7 +305,6 @@ public abstract partial class BaseEngine
             Completed = earlyPostThinkEntities.Select(e => e.Index).ToArray(), PlayerHeld = holdPlayerForCurrentUpdate
         };
         missedDispatches += cost.HeldTicks - cost.UploadTicks;
-        return true;
     }
 
     /// <summary>A completed decoder task can overrun the last scheduler poll.</summary>
@@ -312,11 +375,24 @@ public abstract partial class BaseEngine
             return false;
 
         pendingMusic = null;
+        if (call.Command == PenguinEntryCue)
+        {
+            if (CanResumePenguinEntry(call))
+            {
+                PlayBossIntroOST();
+                DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
+                ResumePenguinDoorGraphics();
+            }
+            return false;
+        }
         foreach (int index in call.Completed)
             earlyPostThinkEntities.Add(Entities[index]);
         holdPlayerForCurrentUpdate = call.PlayerHeld;
-        PlayPreparedNativeMusic(OriginalGame.X1, call.Command);
         var owner = Entities[call.Owner];
+        // Penguin starts the already precached boss track through its own
+        // callback, preserving the host's existing loop and asset choice.
+        if (owner is not ChillPenguin || call.Command != ChillPenguin.BattleCue)
+            PlayPreparedNativeMusic(OriginalGame.X1, call.Command);
         if (owner is IX1MusicTransferClient client && owner.Alive && !owner.MarkedToRemove)
         {
             try
@@ -363,12 +439,17 @@ public abstract partial class BaseEngine
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
         {
-            var cost = X1TransferBudget.ForIntroMusic(call.Command);
+            var cost = call.Command switch
+            {
+                PenguinEntryCue => PenguinEntryTransfer,
+                ChillPenguin.BattleCue when Boss is ChillPenguin && Boss.Index == call.Owner => PenguinBattleTransfer,
+                _ => X1TransferBudget.ForIntroMusic(call.Command)
+            };
             bool Missing(int i) => (uint)i >= Entities.Items.Count || Entities[i] == null;
             if (call.Remaining < 1 || call.Remaining > cost.UploadTicks ||
                 state.MissedDispatches != cost.HeldTicks - cost.UploadTicks ||
                 Missing(call.Owner) || Entities[call.Owner] is not IX1MusicTransferClient owner ||
-                !owner.CanResumeMusicTransfer(call.Command) ||
+                !(call.Command == PenguinEntryCue ? CanResumePenguinEntry(call) : owner.CanResumeMusicTransfer(call.Command)) ||
                 call.Later == null || call.Completed == null || call.Completed.Any(Missing) ||
                 call.Later.Contains(call.Owner) || call.Later.Any(Missing) ||
                 call.Later.Distinct().Count() != call.Later.Count)

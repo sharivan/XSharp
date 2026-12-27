@@ -64,11 +64,45 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, 6)]
+    [InlineData(true, 6)]
+    [InlineData(false, 9)]
+    [InlineData(true, 9)]
+    public void X2RepeatedKickRetainsTheOutgoingCellAndAirborneFlag(bool fromSlide, int age)
+    {
+        // $08:9B40/$9B59 jump to $BA47 before the script or +$2F can
+        // change. A second kick carries the first kick's contact history.
+        var player = PrepareRepeatedKick(PlayerProfile.X2, PlayerPhysicsProfile.MegaManX2);
+        if (fromSlide)
+            player.Slide(Direction.LEFT);
+        for (int i = 1; i <= age; i++)
+            player.Tick(Keys.LEFT | (i == 1 ? Keys.JUMP : Keys.NONE));
+        Assert.Equal(age, player.WallJumpAge);
+        var outgoing = Player.WallKickPose(age, false);
+        Assert.Equal(outgoing, player.AirPresentation);
+        Assert.Equal(!fromSlide, player.AirborneForEnemyReaction);
+        var motion = (player.Origin, player.Velocity);
+
+        player.Tick(Keys.LEFT | Keys.JUMP);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
+        Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(motion, (player.Origin, player.Velocity));
+        Assert.Equal(!fromSlide, player.AirborneForEnemyReaction);
+        Assert.Null(player.WallSlidePresentation);
+        Assert.Equal(outgoing, player.AirPresentation);
+
+        player.Tick(Keys.LEFT | Keys.JUMP);
+        Assert.Equal(2, player.WallJumpAge);
+        Assert.Equal(!fromSlide, player.AirborneForEnemyReaction);
+        Assert.Equal(Player.WallKickPose(2, false), player.AirPresentation);
+    }
+
+    [Theory]
     [InlineData("x3", 6, true)]
     [InlineData("x3", 7, true)]
-    [InlineData("x2", 6, false)]
+    [InlineData("x2", 6, true)]
     [InlineData("custom", 6, false)]
-    public void X3RepeatedWallKickIsRestrictedToAnActiveX3Kick(string profile, int age, bool preserve)
+    public void RepeatedKickPreservesTheOutgoingCellForNativeX2AndX3(string profile, int age, bool preserve)
     {
         var player = PrepareRepeatedKick(PlayerProfile.FromName(profile), profile == "x2" ?
             PlayerPhysicsProfile.MegaManX2 : PlayerPhysicsProfile.MegaManX3);

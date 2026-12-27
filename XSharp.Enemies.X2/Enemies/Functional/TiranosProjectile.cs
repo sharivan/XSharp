@@ -3,6 +3,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -17,16 +18,21 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
     internal EntityReference<Tiranos> Source { get; private set; } = null!;
     private Direction facing;
     private int age;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private ushort slotAddress;
+    public override int ControllerPriority => slotAddress == 0 ? 0 : -100 + (slotAddress - 0x1318) / 64;
 
     [Precache]
     internal static void Precache()
     {
     }
 
-    internal void Initialize(Tiranos source)
+    internal void Initialize(Tiranos source, SnesObjectSlot slot = default)
     {
         Source = Engine.Entities.GetReferenceTo(source);
-        Origin = source.Origin.RoundToFloor() + (0, 2);
+        // $03:CA30 / CA38 copy only the integer position words.
+        slotAddress = slot.Address;
+        Origin = slot.ApplyFractions(source.Origin.RoundToFloor() + (0, 2));
         facing = source.Direction;
     }
 
@@ -58,7 +64,8 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
         base.OnThink();
         Origin += Velocity;
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
-        int left = Engine.Camera.Left.Floor(), top = Engine.Camera.Top.Floor();
+        var camera = Engine.Camera.EventScroll;
+        int left = camera.X.Floor(), top = camera.Y.Floor();
         // $39 counts 42 down through zero. On each subsequent negative
         // value $3A decrements from 16, with immediate removal at zero.
         if (++age >= 59 || X2ActorCulling.IsOutsideCamera(x, y, left, top))
@@ -66,7 +73,8 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
             Kill();
             return;
         }
-        Visible = (age <= 42 || (Engine.FrameCounter & 1) != 0) &&
+        // $03:E2B5 branches on $09CC, including an imported phase.
+        Visible = (age <= 42 || (ILogicClockSource.GetTick(this) & 1) != 0) &&
             X2ActorCulling.IsInsideDrawWindow(x, y, left, top);
     }
 

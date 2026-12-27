@@ -6,12 +6,13 @@ namespace XSharp.Engine.Entities.Items;
 
 public abstract partial class Item
 {
+    // Preserve the snapshot field name. $01:D3ED also handles launched ammo.
     private bool x2LaunchedHealth;
 
     internal bool X2HealthFloorContact { get; private set; }
     internal bool X2HealthCeilingContact { get; private set; }
 
-    private void ReadX2HealthContact(byte flags)
+    private protected void ReadX2HealthContact(byte flags)
     {
         X2HealthFloorContact = (flags & 4) != 0;
         X2HealthCeilingContact = (flags & 8) != 0;
@@ -20,10 +21,23 @@ public abstract partial class Item
     internal bool X2PlacedHealth => this is (SmallHealthRecover or BigHealthRecover) &&
         SpawnOnNear && DurationFrames == 0 && !UseX1RecoveryMotion && Engine.CurrentGame == OriginalGame.X2;
 
+    internal bool X2PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
+        DurationFrames == 0 && Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2 &&
+        Engine.PlayerProfile.SourceGame == OriginalGame.X2;
+
+    internal bool X2StagePickup => X2HealthRecovery || X2PlacedHeart;
+
     internal bool X2HealthRecovery => x2LaunchedHealth || X2PlacedHealth;
 
     /// <summary>Allocate a native X2 health drop after the enemy has drawn its item class.</summary>
-    public static void DropX2Health(BaseEngine engine, Vector origin, bool large)
+    public static void DropX2Health(BaseEngine engine, Vector origin, bool large) =>
+        DropX2Recovery(engine, origin, large, ammo: false);
+
+    /// <summary>Allocate a native X2 ammunition drop on the shared recovery bank.</summary>
+    public static void DropX2Ammo(BaseEngine engine, Vector origin, bool large) =>
+        DropX2Recovery(engine, origin, large, ammo: true);
+
+    private static void DropX2Recovery(BaseEngine engine, Vector origin, bool large, bool ammo)
     {
         if (engine.CurrentGame != OriginalGame.X2 || engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
@@ -36,8 +50,13 @@ public abstract partial class Item
         // $08:DFF5 writes the two integer words. The allocator preserves
         // fractions and the previous occupant's velocity through initialization.
         var position = origin.RoundToFloor();
-        Item item = large ? engine.DropBigHealthRecover(position, Consts.ITEM_DURATION_FRAMES)
-            : engine.DropSmallHealthRecover(position, Consts.ITEM_DURATION_FRAMES);
+        Item item = (ammo, large) switch
+        {
+            (true, true) => engine.DropBigAmmoRecover(position, Consts.ITEM_DURATION_FRAMES),
+            (true, false) => engine.DropSmallAmmoRecover(position, Consts.ITEM_DURATION_FRAMES),
+            (false, true) => engine.DropBigHealthRecover(position, Consts.ITEM_DURATION_FRAMES),
+            _ => engine.DropSmallHealthRecover(position, Consts.ITEM_DURATION_FRAMES)
+        };
         item.x2LaunchedHealth = true;
         if (objects != null && !item.TryReserveX2Health(position))
             item.Kill();
@@ -57,7 +76,7 @@ public abstract partial class Item
     }
 
     protected override bool RestorePropertyOnSpawn(string name) =>
-        !(name == nameof(Origin) && CameraEventSlotAddress != 0 && X2HealthRecovery) &&
+        !(name == nameof(Origin) && CameraEventSlotAddress != 0 && X2StagePickup) &&
         base.RestorePropertyOnSpawn(name);
 
     internal void ResumeSupportedX2Health(Vector velocity)

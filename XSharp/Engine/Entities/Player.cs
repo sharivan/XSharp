@@ -37,7 +37,10 @@ public enum PlayerState
     DYING = 19,
     VICTORY = 20,
     PRE_TELEPORTING = 21,
-    TELEPORTING = 22
+    TELEPORTING = 22,
+    HEART_HOLD = 23,
+    DOOR_HOLD = 24,
+    BOSS_HOLD = 25
 }
 
 // TODO : This class needs a huge refactor
@@ -399,12 +402,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private readonly Keys[] keyBuffer = new Keys[KEY_BUFFER_COUNT];
     protected bool death;
 
-    private readonly AnimationReference[,] animations = new AnimationReference[Enum.GetNames<PlayerState>().Length, 3];
+    // Action holds reuse the outgoing row. Keep the original animation
+    // matrix, including its spare index, for existing snapshots.
+    private readonly AnimationReference[,] animations = new AnimationReference[(int)PlayerState.HEART_HOLD + 1, 3];
 
     private long frameCounter = 0;
 
     private bool jumping;
     private int jumpingFrames;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool vehicleLaunchBeforeInput;
     private bool immediateWalkingJump;
 
     // $3F:CF03 advances on launch, excluding the prepared jump update.
@@ -422,38 +428,69 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private int dashFrameCounter;
     [XSharp.Serialization.NamedSnapshotOnly]
     private byte x1DashDustCount;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte x3DashDustCount;
 
     internal bool UsesX1MovementEffects => Physics is StrictMegaManXPhysicsProfile &&
         Engine.CurrentGame == Content.OriginalGame.X1 && Engine.UseOriginalObjectSlots;
 
+    internal bool UsesX3MovementFlashes => Engine.UseOriginalObjectSlots && X3WallSlideDust.Supports(this);
+
+    // Keep the original field name for X1 snapshots. Both controllers latch
+    // the supporting probe before the boots can break the contacted tile.
     [XSharp.Serialization.NamedSnapshotOnly]
     private int x1WallKickOffset;
 
-    internal int WallKickFlashOffset() => WallJumping ? x1WallKickOffset : X1WallProbeOffset(Direction);
+    internal int WallKickFlashOffset() => WallJumping ? x1WallKickOffset : WallProbeOffset(Direction);
 
-    // $84:9A24 stores the supporting probe before the boots can break the
-    // contacted tile. $81:9DC8 indexes $86:BACF when the effect appears.
-    private int X1WallProbeOffset(Direction side)
+    // X1 $84:9A24 and X3 $04:CA7F both test bottom, center, top. X3
+    // includes material $33. The offset tables are $86:BACF and $06:B3B1.
+    private int WallProbeOffset(Direction side) => WallProbe(side, 14, Physics is MegaManX3PhysicsProfile ? 0x33 : 0x34).Offset;
+
+    private (CollisionData Material, int Offset) WallProbe(Direction side, int reach, int firstSolid = 0x34)
     {
         if (SolidWallJumpSide != Direction.NONE)
-            return 0;
+            return default;
         // The probe already indexes the original 16-pixel cell grid.
         // WORLD_OFFSET is only needed when asking for a world-space box.
         var point = PixelOrigin;
         var layout = Engine.World.ForegroundLayout;
-        int x = (point.X.Floor() + (side == Direction.LEFT ? -14 : 14)) >> 4;
+        int x = (point.X.Floor() + (side == Direction.LEFT ? -reach : reach)) >> 4;
         int y = point.Y.Floor();
         foreach (int offset in (System.ReadOnlySpan<int>)[8, -1, -18])
         {
             var tile = layout.GetMapAtCell((y + offset) >> 4, x);
-            if (tile == null || (int)tile.CollisionData < 0x34 || (int)tile.CollisionData > 0x3F)
+            if (tile == null || (int)tile.CollisionData < firstSolid || (int)tile.CollisionData > 0x3F)
                 continue;
             if (tile.CollisionData == CollisionData.UNCLIMBABLE_SOLID ||
                 offset == 8 && tile.CollisionData == CollisionData.BREAKABLE)
-                return 0;
-            return offset == 8 ? 18 : offset == -1 ? 0 : -16;
+                return default;
+            return (tile.CollisionData, offset == 8 ? 18 : offset == -1 ? 0 : -16);
         }
-        return 0;
+        return default;
+    }
+
+    [XSharp.Serialization.NotSerializable]
+    private bool skipX1SpikeKickMotion;
+
+    private bool RequestX1SpikeRecoil(Direction wall)
+    {
+        // X1 Rev 1 $81:858B checks clearance, then $84:9A24 uses the
+        // $86:A552 descriptor's half-width 7 plus 8. This can reach $3E
+        // from beyond the ordinary side mask even with no horizontal input.
+        if (Physics is not StrictMegaManXPhysicsProfile || !Falling || WallJumping ||
+            !CheckCollisionWithWorld || PressingLeft || PressingRight ||
+            WallProbe(wall, 15).Material != CollisionData.NON_LETHAL_SPIKE)
+            return false;
+
+        // $81:9686 requests $0E/00 only. Keep the old facing, velocity
+        // and position until the recoil initializer loads the impulse.
+        var incoming = Velocity;
+        DoHurtAnimation();
+        pendingFrozenRecoil = Velocity;
+        Velocity = incoming;
+        skipX1SpikeKickMotion = true;
+        return true;
     }
 
     // $81:9C15..9C6F checks both points below the previous player origin.
@@ -506,7 +543,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         x3LogicPhase = unchecked((byte)(counter - Engine.FrameCounter));
 
     /// <summary>X1's $0B9C logic clock, including the imported replay phase.</summary>
-    public byte X1LogicCounter => unchecked((byte)(Engine.FrameCounter + x1WallDustPhase));
+    public byte X1LogicCounter => x1IntroExitClock ?? unchecked((byte)(Engine.FrameCounter + x1WallDustPhase));
     public int X1LogicPhase => X1LogicCounter & 3;
     internal bool X1FourTickBoundary => X1LogicPhase == 0;
     public int X1EightTickPhase => X1LogicCounter & 7;
@@ -623,21 +660,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
-    public bool Dashing => state is PlayerState.PRE_DASH or PlayerState.DASH;
+    // State is the active action. Movement predicates also describe
+    // the pose retained while a native action hold owns X.
+    public bool Dashing => MovementState is PlayerState.PRE_DASH or PlayerState.DASH;
 
-    public bool DashingOnly => state == PlayerState.DASH;
+    public bool DashingOnly => MovementState == PlayerState.DASH;
 
-    public bool DashingLeft => (state == PlayerState.PRE_DASH || state == PlayerState.DASH) && stateDirection == Direction.LEFT;
+    public bool DashingLeft => Dashing && stateDirection == Direction.LEFT;
 
-    public bool DashingRight => (state == PlayerState.PRE_DASH || state == PlayerState.DASH) && stateDirection == Direction.RIGHT;
+    public bool DashingRight => Dashing && stateDirection == Direction.RIGHT;
 
-    public bool PostDashing => state == PlayerState.POST_DASH;
+    public bool PostDashing => MovementState == PlayerState.POST_DASH;
 
-    public bool GoingUp => state == PlayerState.GOING_UP;
+    public bool GoingUp => MovementState == PlayerState.GOING_UP;
 
-    public bool Falling => state == PlayerState.FALL;
+    public bool Falling => MovementState == PlayerState.FALL;
 
-    public bool WallSliding => state == PlayerState.WALL_SLIDE;
+    public bool WallSliding => MovementState == PlayerState.WALL_SLIDE;
 
     // X2 $08:BA57 clears the airborne reaction on wall slide. $08:BA48
     // preserves it on a kick, so jumping directly from a side contact
@@ -660,6 +699,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Elapsed controller updates in the active wall jump; zero outside that sequence.</summary>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
 
+    private bool UsesX2WallKickDispatch => Physics is MegaManX2PhysicsProfile { UseOriginalWallJumpTiming: true };
+    private bool X2WallKickRequest => state == PlayerState.WALL_JUMP && WallJumpAge == 1 && UsesX2WallKickDispatch;
+
     /// <summary>Native idle resume counter; a slide can also retain the wall-kick direction byte here.</summary>
     public int WalkingResumeUpdatesRemaining
     {
@@ -667,21 +709,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
-    public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
+    public Direction WallSlideDirection => WallSliding || wallKickFromSlide && X1WallKickRequest ? stateDirection : Direction.NONE;
 
-    public bool WallJumpingToLeft => state == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
+    public bool WallJumpingToLeft => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
-    public bool WallJumpingToRight => state == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
+    public bool WallJumpingToRight => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
 
-    public bool NormalJumping => state == PlayerState.JUMP;
+    public bool NormalJumping => MovementState == PlayerState.JUMP;
 
-    public bool Jumping => state is PlayerState.JUMP or PlayerState.WALL_JUMP;
+    public bool Jumping => MovementState is PlayerState.JUMP or PlayerState.WALL_JUMP;
 
-    public bool Landing => state == PlayerState.LAND;
+    public bool Landing => MovementState == PlayerState.LAND;
 
-    public bool Walking => state is PlayerState.PRE_WALK or PlayerState.WALK;
+    public bool Walking => MovementState is PlayerState.PRE_WALK or PlayerState.WALK;
 
-    public bool PreWalking => state == PlayerState.PRE_WALK;
+    public bool PreWalking => MovementState == PlayerState.PRE_WALK;
 
     // X1 $81:834D, X2 $08:96FB and X3 $04:8333 check the resume timer independently of the shot pose.
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
@@ -696,23 +738,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         skipIdleTransitionMotion = true;
     }
 
-    public bool WalkingOnly => state == PlayerState.WALK;
+    public bool WalkingOnly => MovementState == PlayerState.WALK;
 
-    public bool WalkingLeft => (state == PlayerState.PRE_WALK || state == PlayerState.WALK) && stateDirection == Direction.LEFT;
+    public bool WalkingLeft => Walking && stateDirection == Direction.LEFT;
 
-    public bool PreWalkingLeft => state == PlayerState.PRE_WALK && stateDirection == Direction.LEFT;
+    public bool PreWalkingLeft => PreWalking && stateDirection == Direction.LEFT;
 
-    public bool WalkingLeftOnly => state == PlayerState.WALK && stateDirection == Direction.LEFT;
+    public bool WalkingLeftOnly => WalkingOnly && stateDirection == Direction.LEFT;
 
-    public bool WalkingRight => (state == PlayerState.PRE_WALK || state == PlayerState.WALK) && stateDirection == Direction.RIGHT;
+    public bool WalkingRight => Walking && stateDirection == Direction.RIGHT;
 
-    public bool PreWalkingRight => state == PlayerState.PRE_WALK && stateDirection == Direction.RIGHT;
+    public bool PreWalkingRight => PreWalking && stateDirection == Direction.RIGHT;
 
-    public bool WalkingRightOnly => state == PlayerState.WALK && stateDirection == Direction.RIGHT;
+    public bool WalkingRightOnly => WalkingOnly && stateDirection == Direction.RIGHT;
 
-    public bool PlayerSpawning => state == PlayerState.SPAWN;
+    public bool PlayerSpawning => MovementState == PlayerState.SPAWN;
 
-    public bool Teleporting => state == PlayerState.TELEPORTING;
+    public bool Teleporting => MovementState == PlayerState.TELEPORTING;
 
     // StartTeleporting locks the player before the final upward motion. A
     // standalone victory pose (for example in a capsule) does not start it.
@@ -729,19 +771,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         StartTeleporting(true);
     }
 
-    public bool VictoryPosing => state == PlayerState.VICTORY;
+    public bool VictoryPosing => MovementState == PlayerState.VICTORY;
 
-    public bool Standing => state == PlayerState.STAND;
+    public bool Standing => MovementState == PlayerState.STAND;
 
-    public bool PreLadderClimbing => state == PlayerState.PRE_LADDER_CLIMB;
+    public bool PreLadderClimbing => MovementState == PlayerState.PRE_LADDER_CLIMB;
 
-    public bool TopLadderClimbing => state == PlayerState.TOP_LADDER_CLIMB;
+    public bool TopLadderClimbing => MovementState == PlayerState.TOP_LADDER_CLIMB;
 
-    public bool TopLadderDescending => state == PlayerState.TOP_LADDER_DESCEND;
+    public bool TopLadderDescending => MovementState == PlayerState.TOP_LADDER_DESCEND;
 
     public bool OnLadder => OnLadderOnly || TopLadderDescending || TopLadderClimbing || PreLadderClimbing;
 
-    public bool OnLadderOnly => state == PlayerState.LADDER;
+    public bool OnLadderOnly => MovementState == PlayerState.LADDER;
 
     public bool LadderMoving => Velocity.Y != 0 && OnLadder;
 
@@ -749,7 +791,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool LadderDescending => Velocity.Y > 0 && OnLadder;
 
-    public bool TakingDamage => state == PlayerState.TAKING_DAMAGE;
+    public bool TakingDamage => MovementState == PlayerState.TAKING_DAMAGE;
 
     public int TakingDamageFrameCounter
     {
@@ -757,7 +799,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     } = 0;
 
-    public bool Dying => state == PlayerState.DYING;
+    public bool Dying => MovementState == PlayerState.DYING;
 
     public bool Freezed
     {
@@ -916,6 +958,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool PressedDash => !InputLocked && (NoClip || Engine.CanPlayerDash) &&
         (!LastKeys.HasFlag(Keys.DASH) && Keys.HasFlag(Keys.DASH) || commandDashStarted || ForcedPressedKeys.HasFlag(Keys.DASH));
 
+    private bool PressedUnblockedDash => PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
+
     // X1 $81:8770 samples +56 again on the sixth wall-kick update.
     // A new edge can refresh it during preparation, a held button cannot.
     private bool HasWallDashImpulse => commandWallDashRemaining != 0 ||
@@ -960,7 +1004,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
+
+    // $04:8441 requests idle. The next dispatch ($04:82D0) loads the
+    // idle cell and returns before the +4F decrement at $04:8326.
+    // Legacy field name. Walk, landing and post-dash all request $00/00
+    // before the X3 controller can install the first idle cell.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x3WalkIdlePending;
+    [XSharp.Serialization.NotSerializable] private bool x3IdleInitializing;
     [XSharp.Serialization.NotSerializable] private bool releasedAscentThisStep;
+    [XSharp.Serialization.NotSerializable] private bool x2FallInitializedThisStep;
+    [XSharp.Serialization.NotSerializable] private bool x3VehicleLaunchThisStep;
 
     [XSharp.Serialization.NotSerializable]
     private bool completeDashMotion;
@@ -1010,9 +1063,29 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected internal override bool UseInclusiveWorldFloorProbes => Physics.UseInclusiveWorldFloorProbes;
 
-    private bool UsesDeferredWorldCeilingContact => Physics.DeferWorldCeilingContact && !spawning && !teleporting &&
+    private bool UsesDeferredWorldCeilingContact => DeferPlayerCeiling(null);
+
+    private bool DeferPlayerCeiling(SpriteCollider sweep) =>
+        (Physics.DeferWorldCeilingContact || IsX3RiseCeiling(sweep)) && !spawning && !teleporting &&
         !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
         !HasSolidContact(Direction.UP) && !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+
+    private bool IsX3RiseCeiling(SpriteCollider sweep)
+    {
+        if (Physics is not MegaManX3PhysicsProfile || !jumping || !(NormalJumping || GoingUp) ||
+            WallJumping || armorAirDashMotionPrepared || armorAirDashControl?.Active == true ||
+            NativeArmFiringState.Active || Velocity.Y >= 0 || Static || NoClip || !CheckCollisionWithWorld ||
+            Engine.PlayerProfile.SourceGame != Content.OriginalGame.X3 || Engine.CurrentGame != Content.OriginalGame.X3)
+            return false;
+
+        // $04:C130..C147 probes the center of the integrated head first.
+        // The $3B handler at $C481 corrects integer Y and leaves VY alone.
+        // Before and after the sweep, the adjacent pixel is one row higher.
+        // Avoid resetting the moving collider through the WorldCollider getter.
+        Box box = sweep?.Box ?? CollisionBox;
+        int row = (box.Top.Floor() - (sweep == null ? 1 : 0)) >> 4;
+        return Engine.World.ForegroundLayout.GetMapAtCell(row, box.Origin.X.Floor() >> 4)?.CollisionData == CollisionData.SOLID;
+    }
 
     public override bool BlockedUp => HasSolidContact(Direction.UP) ||
         base.BlockedUp && (!UsesDeferredWorldCeilingContact || WasBlockedUp);
@@ -1110,10 +1183,37 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
         if (WallJumping || state != PlayerState.FALL)
         {
+            RefreshX2ChainOnCeilingRequest();
+            // X1 $81:8295 advances charge before the movement dispatch.
+            // $81:84BE (rise) and $81:87A6 (kick) fire before testing the
+            // ceiling, but the $9662 fall request skips the +$50 tail.
+            bool x1Air = Physics is StrictMegaManXPhysicsProfile && (WallJumping || NormalJumping || GoingUp);
+            if (x1Air && UsesStrictX1BusterControl)
+            {
+                x1ControllerGunPose = GetX1ControllerGunPose();
+                UpdateX1BusterInput(advanceFiringPose: false);
+                x1ControllerGunPose = null;
+                UpdateX1ChargeEffects();
+            }
             // X2 $08:9856 and $9B26 take the +$5E:08 branch to $BA25.
             // The $08/00 request keeps the outgoing script, position and speeds.
-            byte? heldImage = Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection
+            byte? heldImage = x1Air || Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection
                 ? AirPresentation?.Image : null;
+            // X3 $04:848E..8494 reads +$5E before steering. $A75B requests
+            // $08/00 without ticking the rise pose or changing either speed.
+            if (IsX3RiseCeiling(null))
+            {
+                // $04:8207 has already advanced charge and palette before
+                // the rise controller observes the ceiling at $04:848E.
+                if (UsesNativeCharge && NativeChargeGame == Content.OriginalGame.X3)
+                {
+                    UpdateWeaponInput();
+                    UpdateBusterChargeEffects();
+                    if (nativeArmMotionPrepared)
+                        return true;
+                }
+                initializeFallAfterTransition = true;
+            }
             WallJumping = false;
             jumping = false;
             SetState(PlayerState.FALL, 0);
@@ -1179,11 +1279,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected void SetState(PlayerState state, Direction direction, int startAnimationIndex = -1)
     {
-        if (state == PlayerState.NONE || ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
+        if (state == PlayerState.NONE || IsX1ActionHold(state) || IsX1ActionHold(this.state) ||
+            ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
         if (state == PlayerState.PRE_DASH && !Dashing)
-            x1DashDustCount = 0;
+            x1DashDustCount = x3DashDustCount = 0;
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
@@ -1194,7 +1295,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (OnLadderOnly && state is PlayerState.FALL or PlayerState.TOP_LADDER_CLIMB)
             HoldX2MovingLadderPose();
         if (Physics is StrictMegaManXPhysicsProfile && this.state != state)
+        {
             CaptureX1RequestImage(state);
+            UpdateX1DashShotState(state);
+        }
         else if (this.state != state && UsesOriginalWalkClock)
             CaptureMovementRequestImage(state);
         if (state == PlayerState.WALK && this.state != state)
@@ -1244,6 +1348,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
+        // X1 Rev 1 $81:9691 and X2 $08:BA54 write the kick action
+        // before changing the outgoing row on the next dispatch.
+        if (IsX1ActionHold(state) ||
+            state == PlayerState.WALL_JUMP && (X1WallKickRequest || X2WallKickRequest))
+            return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
             state = PlayerState.DASH;
         return animations[(int) state, shooting && !(spawning || teleporting || TopLadderClimbing || TopLadderDescending || PreLadderClimbing || PreWalking || TakingDamage || Dying || VictoryPosing) ? 1 : state == PlayerState.STAND && Tired ? 2 : 0];
@@ -1279,7 +1388,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Native idle already confirms support, including the stationary ladder
         // exit. Its first walking step must not dispatch a second landing.
         if (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact || Physics.UseOriginalWalkingStartTiming)
-            WasLanded = base.Landed;
+        {
+            // X1 $81:8140 and X3 $04:82F8 retain actor support from
+            // +$2C in +$5E. Do not dispatch another landing on the first
+            // walking step after a stationary idle on that support.
+            WasLanded = base.Landed || WasLanded &&
+                (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX3PhysicsProfile &&
+                    Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3) &&
+                Velocity.Y >= 0 && HasSolidContact(Direction.DOWN);
+        }
     }
 
     public void SetStandState(int startAnimationIndex = 0, bool stop = true)
@@ -1446,7 +1563,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (!TakingDamage)
             {
-                if (!IsDamageImmune)
+                if (!IsDamageImmune && !UsesX1CarriedCeiling)
                 {
                     if (LandedOnLethalSpike)
                     {
@@ -1527,6 +1644,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        RestoreX1Action();
         bubbleRepeat = 0;
         supportMomentumX = 0;
         carriedBySupport = false;
@@ -1546,6 +1664,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         updraftSource = null;
         triadCast = null;
         victoryPhase = X1VictoryPhase.None;
+        x1IntroExitClock = null;
         EndX2Victory();
         EndX3Victory();
         defeatControllerSpeed = null;
@@ -1573,6 +1692,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         pendingFrozenRecoil = null;
         pendingX3ProjectileRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
+        SeedX2ArmorFollowers();
         base.OnSpawn();
         iceSlopeSpeed = iceFloorSpeed = 0;
 
@@ -1581,6 +1701,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         frameCounter = 0;
         WalkingResumeUpdatesRemaining = 0;
+        x3WalkIdlePending = x3IdleInitializing = false;
+        x3StandingShotAge = null;
+        x3NeutralRecoilExpiry = false;
         landingFramesRemaining = 0;
         initializeWalkingAfterTransition = false;
         idleWallTurnPending = false;
@@ -1624,6 +1747,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        x2ArmorFollowers?.Clear();
         CancelGigaCrush();
         ResetArmorTerrain();
         ResetHelmetRecovery();
@@ -1819,6 +1943,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return baseHSpeed;
             return Physics.WalkingSpeed;
         }
+        // $08:BE9B uses +$2E even when a slope base, rather than a
+        // triangle, supports the player. $08:D71C uses the previous VX
+        // sign and $06:AF11 selects the half- or quarter-slope speed.
+        if (WalkingOnly && Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && WorldCollider.LandedOnBlock)
+        {
+            var surface = FootMaterial(resolveX2SlopeBase: true);
+            int sign = movementSign == 0 ? Direction.GetHorizontalSignal() : movementSign;
+            return surface switch
+            {
+                CollisionData.SLOPE_16_8 or CollisionData.SLOPE_8_0 when sign < 0 => Physics.SlopeWalkingSpeed2,
+                CollisionData.SLOPE_8_16 or CollisionData.SLOPE_0_8 when sign > 0 => Physics.SlopeWalkingSpeed2,
+                >= CollisionData.SLOPE_16_12 and <= CollisionData.SLOPE_4_0 when sign < 0 => Physics.SlopeWalkingSpeed1,
+                >= CollisionData.SLOPE_12_16 and <= CollisionData.SLOPE_0_4 when sign > 0 => Physics.SlopeWalkingSpeed1,
+                _ => Physics.WalkingSpeed
+            };
+        }
         if (Walking && LandedOnSlope && LandedSlope.HCathetusSign == Velocity.X.Signal)
         {
             RightTriangle slope = LandedSlope;
@@ -1871,16 +2011,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
+            (x1RequestImage == 0x33 && UsesX3RecoilScript ||
+             x1RequestImage == 0 && x2MovementRequestTicks == 255 && UsesX3LandingPresentation);
         if (!Engine.Paused)
         {
             BeginX2StandingPresentation();
             BeginX2LadderPresentation();
+            x3IdleInitializing = x3WalkIdlePending && Standing && Physics is MegaManX3PhysicsProfile;
+            x3WalkIdlePending = false;
             x1RequestImage = null;
             x1MovementRequestTicks = null;
             x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
             x2HeldDashTicks = null;
-            if (!PostDashing)
+            if (!PostDashing && !(RecoveringAirDash && UsesX3HorizontalAirClock))
                 x2PostDashAge = null;
         }
         protectedDuringActorPass = startedRecoilProtection = false;
@@ -1915,9 +2060,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
             }
         }
+        if (CrossingBossDoor || HoldDoorLanding)
+            AdvanceX1DoorCharge();
+        if (state == PlayerState.DOOR_HOLD)
+        {
+            // The outgoing action is saved, so its controller and dust
+            // requests cannot run while the opening panel owns X.
+            base.OnThink();
+            UpdateBusterChargeEffects();
+            return;
+        }
         if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
-            if (EncounterHeld)
+            if (EncounterHeld || HoldDoorLanding && UsesX1ActionHolds)
                 AdvanceX1StandPresentation();
             base.OnThink();
             return;
@@ -1939,6 +2094,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
         releasedAscentThisStep = false;
+        x2FallInitializedThisStep = false;
+        x3VehicleLaunchThisStep = false;
         bool originalLandingComplete = false;
         base.OnThink();
         if (!Engine.Paused && pendingX3ProjectileRecoil is Direction recoilDirection)
@@ -1958,7 +2115,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (InputLocked && ForcedState == PlayerState.STAND && Standing)
             return;
-        bool vehicleLaunch = false;
+        bool vehicleLaunch = vehicleLaunchBeforeInput && jumping;
+        vehicleLaunchBeforeInput = false;
         if (MountedVehicle is { } vehicle)
         {
             armorAirDashControl?.Cancel();
@@ -1981,6 +2139,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 // X3 $03:A1E3 posts $86 before $04:845C runs. Steering and
                 // release belong to this update, even on a one-tick pulse.
                 vehicleLaunch = true;
+                x3VehicleLaunchThisStep = Physics is MegaManX3PhysicsProfile;
             }
         }
         if (UpdateTriadCast() || UpdateRayCast() || UpdateGigaCrush())
@@ -1992,6 +2151,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if(UpdateSaberAction())return;
         if (UpdateArmorHeadBonk())
             return;
+        bool enteringX3Fall = !Engine.Paused && initializeFallAfterTransition && Falling &&
+            Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
+            !UsesX3DashRecoveryFallRow;
         if (!Engine.Paused && initializeFallAfterTransition)
         {
             // X2's $08/00 falling entry clears the old slide/ladder speed on
@@ -1999,7 +2161,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (X2WallKickFallRequest)
                 jumping = WallJumping = false;
             if (Falling)
+            {
                 Velocity = Velocity.XVector;
+                x2FallInitializedThisStep = Physics is MegaManX2PhysicsProfile;
+            }
             initializeFallAfterTransition = false;
         }
         if (!Engine.Paused && initializeWalkingAfterTransition)
@@ -2029,6 +2194,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UpdateOriginalTopLadderClimb())
             return;
         UpdateOriginalTopLadderDescent();
+        if (initializeX3Idle && Standing)
+        {
+            InitializeX3IdleAfterRequest();
+            return;
+        }
+        if (TakingDamage && AdvanceX3RecoilTransition())
+            return;
         // $81:86A3 exits recoil before the floor response at $86ED.
         // Keep both incoming speeds until the first idle controller update.
         if (!Engine.Paused && TakingDamage && Physics is StrictMegaManXPhysicsProfile &&
@@ -2054,6 +2226,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             return;
         }
+        // $81:8568 samples the fall gun before $856B tests the previous
+        // floor contact. The first landing visit can then jump or walk.
+        byte? x1FallGun = Falling ? GetX1ControllerGunPose() : null;
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
@@ -2065,15 +2240,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // support and cancellation. An already active post-dash never emits.
         if (Dashing && UsesX1MovementEffects)
             EmitX1DashDust();
+        else if (Dashing)
+            X3DashDust.Emit(this, ref x3DashDustCount);
         // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
-        // X2 $08:9CBE tests Jump before the dash support check at $08:9CCF.
+        // X2 startup ($08:9775), walk ($97DB) and dash ($9CBD) test Jump
+        // before support. Idle checks support first ($96D1) unless a fresh
+        // dash has already selected the dash controller ($BBB8..BBC1).
         // X3 checks Jump before support while walking or dashing, but
         // its idle controller checks the floor first ($04:82F8).
         bool jumpBeforeSupportLoss = lostSupport && PressedJump && !BlockedUp &&
-            (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Dashing ||
+            (Physics is StrictMegaManXPhysicsProfile ||
+                Physics is MegaManX2PhysicsProfile && (!Standing || PressedUnblockedDash) ||
                 Physics is MegaManX3PhysicsProfile && !Standing);
         if (lostSupport && !jumpBeforeSupportLoss)
         {
@@ -2112,6 +2292,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 spark?.KillOnNextFrame();
                 dashSparkEffect = null;
             }
+            // $08:BEAE changes the live walk VX, leaving the $0178
+            // air-control word at +$5C intact for $08:994D..$08:BEB3.
+            // The support-loss request itself retains the previous VX.
+            // X1 Rev 1 $81:8417 also writes $0178 to +$5C. $81:9662
+            // retains the live slope speed until $81:85D5 calls $9982.
+            if (WalkingOnly && Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile))
+                baseHSpeed = Physics.WalkingSpeed;
             jumping = false;
             WallJumping = false;
             SetState(PlayerState.FALL, 0);
@@ -2139,7 +2326,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             GetWallJumpDir() != Direction.NONE;
         if (reserveWallDash)
             commandWallDashRemaining = 10;
-        bool dashPreemptsWalkingJump = !reserveWallDash && PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
+        bool dashPreemptsWalkingJump = !reserveWallDash && PressedUnblockedDash;
+        // X3 $04:A9BF checks the incoming action before movement can
+        // change it. $A93F admits idle, startup, walk and landing only.
+        bool x3GroundDashRequest = dashPreemptsWalkingJump && !commandDashStarted &&
+            UsesX3GroundPresentation && (Standing || Walking || Landing);
         bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && (Landed || jumpBeforeSupportLoss) && !dashPreemptsWalkingJump;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
@@ -2192,12 +2383,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
-            var controllerGunPose = GetX1ControllerGunPose();
+            var x1Landing = X1LandingPresentation;
+            var controllerGunPose = (Landing ? x1FallGun : null) ?? GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
             var dashPose = ReadHorizontalDashPose();
             var dashTicks = ActiveDashTicks;
+            // $08:9AA7 restores the retained wall before $9ADC samples
+            // the first preparation shot. The request still faced the old way.
+            if (X2WallKickRequest)
+                Direction = stateDirection;
             var x2Contact = ReadX2ContactShot();
+            var kickWall = Direction.NONE;
             frameCounter++;
             // X1 Rev 1 $81:9793 accepts dash before the idle dispatcher.
             // $81:8340 requests jump before $834D decrements +4F and $8353
@@ -2205,7 +2402,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             bool x1IdleDash = Physics is StrictMegaManXPhysicsProfile && Standing && PressedDash && !commandDashStarted && Landed;
             bool x1IdleJump = Physics is StrictMegaManXPhysicsProfile && Standing && PressedJump && Landed && !BlockedUp;
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0 &&
-                !x1IdleJump && !(Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump))
+                !x3IdleInitializing && !x1IdleJump && !(Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump))
                 WalkingResumeUpdatesRemaining--;
 
             if (Velocity.X != 0)
@@ -2330,7 +2527,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
                 else
                 {
-                    if (!IsDamageImmune)
+                    if (!IsDamageImmune && !UsesX1CarriedCeiling)
                     {
                         if (LandedOnLethalSpike)
                         {
@@ -2351,7 +2548,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         // walking input. Its idle request retains incoming speed.
                         WalkingResumeUpdatesRemaining = 0;
                         SetStandState(0, false);
-                        HoldX2LandingPose();
+                        HoldLandingPose();
                         skipIdleTransitionMotion = true;
                         // The buffered idle input must still request walking on
                         // the following update before initialization can move.
@@ -2360,6 +2557,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     }
 
                     bool originalPostDash = Physics.UseOriginalDashStopTiming && PostDashing && Landed;
+                    // X3 $04:A999 checks the incoming action before $8B30.
+                    // Neither $A93F nor $A95B admits $20, even on the visit
+                    // that requests walking. Keep the button edge consumed.
+                    bool recoveringX3Dash = originalPostDash && Physics is MegaManX3PhysicsProfile &&
+                        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
@@ -2482,8 +2684,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     if (!Standing && !Dashing)
                                     {
                                         bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
-                                        if (Physics.UseOriginalWalkingResumeTiming && (WalkingLeftOnly || WalkingRightOnly))
+                                        // X1 Rev 1 $81:8439..8448 accepts the walking jump
+                                        // before a release can write ten to +$4F at $8468.
+                                        if (Physics.UseOriginalWalkingResumeTiming && (WalkingLeftOnly || WalkingRightOnly) &&
+                                            !(Physics is StrictMegaManXPhysicsProfile && walkingJumpOnEntry && PressedJump && !BlockedUp))
+                                        {
                                             WalkingResumeUpdatesRemaining = Physics.WalkingSpeedPreservationFrames;
+                                            x3WalkIdlePending = Physics is MegaManX3PhysicsProfile;
+                                        }
                                         // $08:99AB's landing animation retains both
                                         // incoming speeds until idle initialization.
                                         if (!WallJumping && !originalWalkingStop && !(Physics.UseOriginalLandingTiming && Landing))
@@ -2654,6 +2862,35 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 jumping = true;
                                 jumpingFrames = 0;
                                 immediateWalkingJump = walkingJumpOnEntry;
+                                // A fresh dash and jump can leave the dash controller on its first visit.
+                                if (Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump)
+                                {
+                                    x1DashShotArmed = true;
+                                    // Rev 1 $81:9777 accepts ground states $00/$02/$04/$0A.
+                                    // $81:8929 selects the first dash cell before firing
+                                    // at $895A and requesting $06/00 via $896E.
+                                    if (Standing || Walking || Landing)
+                                    {
+                                        dashPose = X2DashPose(0);
+                                        dashTicks = 2; // $AF:A4BB and $AF:A4D1 have not advanced.
+                                        controllerGunPose = jumpEntryGunPose = dashPose;
+                                    }
+                                }
+                                else if (Physics is MegaManX2PhysicsProfile && dashPreemptsWalkingJump &&
+                                    (x2GroundPose.HasValue || commandDashStarted && Dashing))
+                                {
+                                    // X2 $08:9C88 selects the first dash cell before the
+                                    // gun request at $9CBA and the jump edge at $9CBD.
+                                    dashPose = X2DashPose(0);
+                                    dashTicks = 2;
+                                }
+                                else if (x3GroundDashRequest)
+                                {
+                                    // $04:8A46 selects the dash row before $A74A
+                                    // requests jump. Neither path ticks $3F:D03E/D06E.
+                                    dashPose = X2DashPose(0);
+                                    dashTicks = 2;
+                                }
                             }
                             else if (Velocity.Y < 0)
                             {
@@ -2691,6 +2928,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 if (!IsDamageImmune)
                                 {
+                                    if (RequestX1SpikeRecoil(wallJumpDir))
+                                        return;
+
                                     if (wallJumpDir == Direction.RIGHT)
                                     {
                                         if (TouchingLethalSpikeRight)
@@ -2736,24 +2976,32 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // accepts Jump on the slide's first controller update.
                                 if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
                                     PrepareOriginalWallSlideSpeeds();
-                                // $04:890B exits before $04:8922 can advance the
-                                // current kick. Its cell remains visible for $10/00.
-                                if (WallJumping && Physics is MegaManX3PhysicsProfile &&
-                                    Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
-                                    wallJumpFrameCounter >= 6 && wallJumpFrameCounter <= Physics.WallJumpDuration)
+                                // X2 $08:9B40/9B59 and X3 $04:890B exit before
+                                // advancing the current kick. Its cell survives $10/00.
+                                if (WallJumping && wallJumpFrameCounter >= 6 && wallJumpFrameCounter <= Physics.WallJumpDuration &&
+                                    (UsesX2WallKickDispatch || Physics is MegaManX3PhysicsProfile &&
+                                     Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3))
                                 {
                                     x3RepeatedKickAge = (byte)wallJumpFrameCounter;
                                     x3RepeatedKickShooting = Shooting;
                                 }
-                                wallKickFromSlide = WallSliding;
-                                if (UsesX1MovementEffects)
-                                    x1WallKickOffset = X1WallProbeOffset(wallJumpDir);
+                                // A re-kick through $08:BA47 also retains +$2F.
+                                if (!UsesX2WallKickDispatch || x3RepeatedKickAge == 0)
+                                    wallKickFromSlide = WallSliding;
+                                if (UsesX1MovementEffects || UsesX3MovementFlashes)
+                                    x1WallKickOffset = WallProbeOffset(wallJumpDir);
                                 WallJumping = true;
                                 BreakArmorBootTerrain(wallJumpDir);
                                 wallJumpFrameCounter = 0;
-                                // X1 $81:9690 stores the wall in +4F on the request.
+                                if (Physics is StrictMegaManXPhysicsProfile)
+                                    x1DashShotArmed = false; // $81:9693 precedes the wall impulse.
+                                // X1 $81:9690 and X2 $08:BA50 store the wall in +$4F.
                                 // The outgoing fall can still face away from it.
-                                if (Physics is not StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
+                                if (UsesX1WallKickDispatch || UsesX2WallKickDispatch)
+                                    kickWall = wallJumpDir;
+                                if (UsesX2WallKickDispatch)
+                                    Direction = lastDirection;
+                                else if (Physics is not StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
                                     Direction = wallJumpDir;
                                 // $08:BA4D..BA50 reuses idle's +4F counter as the
                                 // retained wall-facing direction. A slide that reaches
@@ -2776,7 +3024,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (!reserveWallDash && PressedDash && !commandDashStarted && !Dashing &&
+                                if (!reserveWallDash && !recoveringX3Dash && PressedDash && !commandDashStarted && !Dashing &&
                                     (!x1IdleDash || dashPreemptsWalkingJump))
                                 {
                                     dashReleased = false;
@@ -2788,6 +3036,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         SetState(idleDashReversal ? PlayerState.POST_DASH : PlayerState.PRE_DASH, 0);
                                         if (!idleDashReversal && UsesX1MovementEffects)
                                             EmitX1DashDust();
+                                        else if (!idleDashReversal)
+                                            X3DashDust.Emit(this, ref x3DashDustCount);
                                         PlaySound("X Dash");
                                     }
                                 }
@@ -2857,12 +3107,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (Dashing && !jumping)
                     {
-                        if (dashFrameCounter == (UsesX1MovementEffects ? 3 : 0))
+                        // X3 $04:8AA8 tests the third cell's $40 marker
+                        // after the fourth movement, before advancing the pose.
+                        if (dashFrameCounter == (UsesX1MovementEffects || UsesX3MovementFlashes ? 3 : 0))
                             dashSparkEffect = Engine.StartDashSparkEffect(this);
 
                         dashFrameCounter++;
 
-                        if (!UsesX1MovementEffects && dashFrameCounter % 4 == 0 && !Underwater)
+                        if (!UsesX1MovementEffects && !X3WallSlideDust.Supports(this) && dashFrameCounter % 4 == 0 && !Underwater)
                             Engine.StartDashSmokeEffect(this);
 
                         bool nativeDashExpiry = Physics.UseOriginalDashStopTiming && dashFrameCounter >= Physics.DashDuration;
@@ -2929,17 +3181,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // before the wall effect, on the first $10/02 visit.
                                 if (wallJumpFrameCounter == 2 && Physics is StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
                                     Direction = (WalkingResumeUpdatesRemaining & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
-                                if (wallJumpFrameCounter == 2 && UsesX1MovementEffects)
+                                // X3 $04:8873 also issues the effect on this visit.
+                                if (wallJumpFrameCounter == 2 && (UsesX1MovementEffects || UsesX3MovementFlashes))
                                     Engine.StartWallKickEffect(this);
-                                else if (wallJumpFrameCounter == 3)
+                                bool earlyKick = UsesX1WallKickDispatch || UsesX2WallKickDispatch;
+                                if (wallJumpFrameCounter == 2 && earlyKick ||
+                                    wallJumpFrameCounter == 3 && (!earlyKick || state != PlayerState.WALL_JUMP))
                                 {
+                                    // Older X1 and X2 saves at age two can still
+                                    // hold the outgoing action. Bind its side before launch.
                                     SetState(PlayerState.WALL_JUMP, 0);
                                 }
                                 else if (wallJumpFrameCounter == 4)
                                 {
                                     if (!Engine.TryPlayPlayerJumpSound(wallJump: true))
                                         PlaySound("X Jump");
-                                    if (!UsesX1MovementEffects)
+                                    if (!UsesX1MovementEffects && !UsesX3MovementFlashes)
                                         Engine.StartWallKickEffect(this);
                                 }
 
@@ -2949,6 +3206,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 {
                                     // X2 $10/02 prepares the impulse, then returns without displacement.
                                     baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    if (Physics is StrictMegaManXPhysicsProfile)
+                                        x1DashShotArmed = HasWallDashImpulse; // $81:8784
                                     Velocity = (WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
                                 }
                             }
@@ -3003,6 +3262,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     (PressingLeft || PressingRight))
                                     Direction = PressingLeft ? Direction.LEFT : Direction.RIGHT;
 
+                                // X3 $04:849D -> $AFA6 -> $A62A reads direction before
+                                // applying speed on the first moving $06/02 visit.
+                                if (Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3)
+                                {
+                                    if (PressingLeft)
+                                        Direction = Direction.LEFT;
+                                    else if (PressingRight)
+                                        Direction = Direction.RIGHT;
+                                }
                                 Velocity = new Vector(PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, vy);
                                 SetState(PlayerState.GOING_UP, 0);
                             }
@@ -3084,12 +3352,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             Velocity = Velocity.XVector;
                         else if (WallSliding && Physics is StrictMegaManXPhysicsProfile)
                             EmitX1WallDust();
-                        else if (WallSliding && wallSlideFrameCounter >= 11)
+                        else if (WallSliding && wallSlideFrameCounter >= 11 && !X3WallSlideDust.Supports(this))
                         {
                             int diff = wallSlideFrameCounter - 11;
                             if (!Underwater && diff % 4 == 0)
                                 Engine.StartWallSlideEffect(this);
                         }
+                        if (WallSliding && X3WallSlideDust.Supports(this))
+                            X3WallSlideDust.Emit(this, wallSlideFrameCounter, stateDirection);
                     }
                 }
             }
@@ -3108,18 +3378,41 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && UsesOriginalWalkClock && WalkingOnly &&
                 !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
                 x1WalkGunRemaining = (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[x1WalkGunFrame];
+            // X3 $04:84F0 loads both speeds from $06:B28A/B28C on
+            // ordinary $08/00 entry. A kick at $8523 leaves the fresh
+            // fall cell at four ticks, before steering or gravity.
+            bool firstFallKick = enteringX3Fall && WallJumpAge == 1;
+            if (firstFallKick)
+                Velocity = Vector.NULL_VECTOR;
             x2ControllerContact = x2Contact;
             bool wasShooting = Shooting;
             UpdateWeaponInput();
-            if (dashPose == 46 && Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && Physics.UseOriginalDashStopTiming)
-                AdvanceDashStopClock(wasShooting);
+            // $81:8647 requests jump before advancing the landing script.
+            // A fresh shot already selected the corresponding firing cell.
+            if (x1Landing is { } landing && NormalJumping && jumping && jumpingFrames == 1 &&
+                !immediateWalkingJump && !dashPreemptsWalkingJump)
+            {
+                x1RequestImage = (byte)((Shooting ? 0x25 : 0x1C) + (landing.Index == 0 ? 0 : 1));
+                x1MovementRequestTicks = landing.Ticks;
+            }
+            if (dashPose == 46 && UsesGroundDashClock && Physics.UseOriginalDashStopTiming)
+                AdvanceDashStopClock(wasShooting, dashFrameCounter == 1, PostDashing);
             x2ControllerContact = null;
             x2ControllerDashPose = null;
             x2ControllerGroundPose = null;
             x2ControllerGunPose = null;
             x1ControllerGunPose = null;
-            AdvanceOriginalGunClock();
+            if (!firstFallKick)
+                AdvanceOriginalGunClock();
+            if (kickWall != Direction.NONE && WallJumpAge == 1)
+            {
+                if (UsesX1WallKickDispatch)
+                    RequestX1WallKick(kickWall);
+                else
+                    RequestX2WallKick(kickWall);
+            }
             AdvanceX1StandPresentation();
+            AdvanceX3StandingPresentation(wasShooting);
 
             if (PressedStart)
                 Engine.PauseGame();
@@ -3386,7 +3679,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootLemon(this, shotOrigin, baseHSpeed == Physics.DashSpeed,
+        Engine.ShootLemon(this, shotOrigin, SelectDashLemon(),
             Engine.PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile ? X1ArmGunPose : (byte?)null);
     }
 
@@ -3559,6 +3852,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         // The native idle-request update retains incoming speed even when a
         // shot changes the pose. Physics consumes the existing transition latch.
+        x3StandingShotAge = null;
         SetStandState(0, !(Standing && skipIdleTransitionMotion));
     }
 
@@ -3717,7 +4011,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TAKING_DAMAGE, animation, false))
         {
-            if (Physics is not StrictMegaManXPhysicsProfile)
+            if (Physics is not StrictMegaManXPhysicsProfile && !UsesX3RecoilScript)
                 OnKnockbackEnd();
         }
         else if (ContainsAnimation(PlayerState.DYING, animation, false))
@@ -3757,10 +4051,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StartVictoryPosing()
     {
+        EnterVictoryPose();
+        PlaySound("X Upgrade Complete");
+    }
+
+    private void EnterVictoryPose()
+    {
         Invincible = true;
         InputLocked = true;
         SetState(PlayerState.VICTORY, 0);
-        PlaySound("X Upgrade Complete");
     }
 
     public void StartTeleporting(bool withVictoryPose)
@@ -3950,7 +4249,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return 0;
         if (spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor)
             return 0;
-        return MovementGravity(FieldGravity);
+        // X3 $03:A1E3 restores normal gravity on release. The water tile
+        // reached by $04:845C supplies the next update's gravity.
+        return x3VehicleLaunchThisStep ? Physics.Gravity : MovementGravity(FieldGravity);
     }
 
     private FixedSingle MovementGravity(int fieldGravity = 0)
@@ -4052,6 +4353,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             WalkingResumeUpdatesRemaining = 0;
             SetStandState(0, false);
+            // $04:8B60 requests idle before the animation tick.
+            if (UsesX3GroundPresentation)
+                x3WalkIdlePending = true;
             skipDashTransitionMotion = true;
         }
     }
@@ -4060,7 +4364,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X1's wait action retains the landing coordinate until movement resumes.
         capsuleFloorPosition != Origin &&
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
-        !HasSlopeSupportForFloorAdjustment && !SinkingInMud;
+        !UsesX1CarriedCeiling && !HasSlopeSupportForFloorAdjustment && !SinkingInMud;
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         // Wind can push an idle request against a wall without consuming
@@ -4084,18 +4388,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     [XSharp.Serialization.NotSerializable] private FixedSingle x1ExternalMotionX;
 
-    [XSharp.Serialization.NotSerializable] private bool x1GunBeforeLanding;
+    [XSharp.Serialization.NotSerializable] private bool x1GunBeforeFloorCorrection;
 
-    // X1 samples the muzzle before blizzard displacement and before a falling
-    // player is pushed up to the floor (Intro clip 5, frames 425 and 436).
+    // X1 samples the muzzle before blizzard displacement and floor correction.
+    // Rev 1 $81:A5AA and $83:9544 read $0BB0 while walking or dashing on a
+    // slope, or before a falling player is pushed up to the floor.
     internal Vector X1GunAnchor => new(
         x1ExternalMotionX == 0 ? Origin.X : RequestedPhysicsOrigin.X - x1ExternalMotionX,
-        x1GunBeforeLanding ? RequestedPhysicsOrigin.Y : Origin.Y);
+        x1GunBeforeFloorCorrection ? RequestedPhysicsOrigin.Y : Origin.Y);
 
     protected override void DoPhysics()
     {
         x1ExternalMotionX = 0;
-        x1GunBeforeLanding = false;
+        x1GunBeforeFloorCorrection = false;
         if (supportMomentumX != 0 && (NoClip || Static || CrossingBossDoor || EncounterHeld ||
             !(NormalJumping || GoingUp || Falling || carriedBySupport && (Standing || Walking || Dashing || Landing))))
             supportMomentumX = 0;
@@ -4118,6 +4423,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (doorLanding)
             {
                 AdvanceDoorLanding();
+                // The floor probe can snap X while $1E/02 still owns the
+                // air cell. $81:8B8C loads idle on the next grounded visit.
+                if (doorFloorReached && Standing && UsesX1ActionHolds)
+                    AdvanceX1StandPresentation();
                 // X1 $81:8B4D waits while the independent floor pass at
                 // $84:98FA still carries X, starting on the landing tick.
                 if (doorFloorReached && Engine.CurrentGame == Content.OriginalGame.X1)
@@ -4179,16 +4488,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         resolvedWallContact = Direction.NONE;
         bool strictMotion = Physics is StrictMegaManXPhysicsProfile && !NoClip && !Static;
         bool fallingBeforeMove = strictMotion && Falling;
+        bool groundStride = strictMotion && (Walking || Dashing);
         if (strictMotion)
             x1ExternalMotionX = ExternalVelocity.X;
         ApplyMagneticJumpLimit(MagneticDrain);
         base.DoPhysics();
+        x3VehicleLaunchThisStep = false;
+        ResolveX2WallKickSlopeSupport();
         if (Origin == before && RequestedPhysicsOrigin == before)
             ResolveRestingSlopeSupport();
         ApplyFloorMotion(before);
         AdvanceWaterEffects(before);
-        x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
-            RequestedPhysicsOrigin.Y > Origin.Y;
+        x1GunBeforeFloorCorrection =
+            (fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y && RequestedPhysicsOrigin.Y > Origin.Y) ||
+            (groundStride && RequestedPhysicsOrigin.Y == before.Y && Origin.Y != before.Y);
         armMotionIntegrated = true;
         skipIdleTransitionMotion = false;
         // X1 $81:8D8E moves first, then $8D96 clears VY on the zero-timer
@@ -4288,7 +4601,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool DeferUpwardCollisionResolution(SpriteCollider collider)
     {
-        return UsesDeferredWorldCeilingContact && collider == worldCollider;
+        return collider == worldCollider && DeferPlayerCeiling(collider);
     }
 
     protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider)
@@ -4313,6 +4626,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
             capsuleFloorPosition = null;
+        if (skipX1SpikeKickMotion)
+        {
+            skipX1SpikeKickMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         if (pendingFrozenRecoil is Vector impulse)
         {
             pendingFrozenRecoil = null;
@@ -4326,7 +4644,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // mover adds gravity. Integer floor correction keeps the fraction.
         // The X1 shell can reacquire the feet during upward recoil. Its
         // contact bit survives to the next damage update (TAScar 639..640).
-        if (Physics is StrictMegaManXPhysicsProfile && TakingDamage &&
+        // X3 $04:86CD..86D9 likewise clears grounded VY before gravity.
+        if (TakingDamage && (Physics is StrictMegaManXPhysicsProfile || UsesX3RecoilScript) &&
             (landed && Velocity.Y >= 0 || HasSolidContact(Direction.DOWN)))
         {
             Velocity = (Velocity.X, Gravity);
@@ -4401,7 +4720,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PrepareNativeArmFallMotion();
         bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
         Vector motion;
-        if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !(x2LineWaterGravity ?? Underwater))
+        if (Falling && x2FallInitializedThisStep && (x2LineWaterGravity ?? Underwater))
+        {
+            // $08:98B5 calls $08:BE74 for action $08. Its $06:AE75 record
+            // loads zero speed and +$1E = $40 before water writes the next
+            // gravity value, so only the entry step uses ordinary gravity.
+            motion = IntegrateGravityStep(grounded, blockedUp, Physics.Gravity, NormalizeDownwardRemainder);
+        }
+        else if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !(x2LineWaterGravity ?? Underwater))
         {
             // X2 $08:98B5 loads state $08 from $06:AE75 before the field
             // runs. The next update adds the field to the full signed speed.
@@ -4592,6 +4918,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void BeginDoorLanding()
     {
+        EndX1DoorHold();
         EndFiringPose();
         armorAirDashControl?.Cancel();
         dashSparkEffect?.Target?.KillOnNextFrame();
@@ -4653,6 +4980,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StartBossDoorCrossing(bool holdCameraTriggers = false)
     {
+        if (UsesX1ActionHolds)
+            BeginX1ActionHold(PlayerState.DOOR_HOLD);
         DoorHoldsCameraTriggers = holdCameraTriggers;
         doorFloorReached = doorLanding = false;
         CrossingBossDoor = true;
@@ -4681,6 +5010,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StopBossDoorCrossing()
     {
+        EndX1DoorHold();
         DoorHoldsCameraTriggers = false;
         doorLanding = false;
         CrossingBossDoor = false;
@@ -4744,6 +5074,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Visible = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         return true;
+    }
+
+    /// <summary>Release from a vehicle that dispatches ahead of this player's input pass.</summary>
+    public void DismountVehicleBeforeUpdate(Vector launchVelocity) =>
+        DismountVehicleBeforeUpdate(launchVelocity, launchVelocity.X.Abs);
+
+    /// <summary>Apply the vehicle's separate steering limit on the same player visit.</summary>
+    public void DismountVehicleBeforeUpdate(Vector launchVelocity, FixedSingle airSpeed)
+    {
+        if (MountedVehicle == null)
+            return;
+        DismountVehicle(launchVelocity, airSpeed);
+        // X1 $80:D229 and $83:8670 precede the ordinary player handler.
+        // The launch already consumed the first tick of $AF:A3BE.
+        vehicleLaunchBeforeInput = jumping;
     }
 
     public void DismountVehicle(Vector launchVelocity) =>

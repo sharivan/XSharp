@@ -12,11 +12,15 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA event 18. Both gunners share the stationary alternating shot sequence.</summary>
-public sealed class HeadGunner : HeadGunnerBase
+public sealed class HeadGunner : HeadGunnerBase, IX3CameraEnemyImport
 {
     public static EnemyDefinition Data { get; } = CreateDefinition(typeof(HeadGunner),
         new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 18, Damage: 6));
     public override EnemyDefinition Definition => Data;
+
+    IX3CameraEnemyState? IX3CameraEnemyImport.ReadActiveBody(ReadOnlySpan<byte> record, Vector placement) =>
+        InitialFacing == HeadGunnerFacing.Player && Engine.ShouldReinforceX3HeadGunner()
+            ? HeadGunnerStart.Read(this, record, placement) : null;
 
     // $07:C475 skips the standard gun's reinforcement after Blast Hornet.
     // The custom gun always receives the bonus and the reinforced cycle.
@@ -143,6 +147,22 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
         Vector origin = Origin;
         base.OnPostSpawn();
         Origin = origin;
+    }
+
+    internal void RestoreIdle(HeadGunnerStart state)
+    {
+        // +01=02 has already passed the streamed actor's one initialization dispatch.
+        // The record supplies no absolute age. Only the first-update gate uses it.
+        age = 1;
+        Origin = state.Origin;
+        Direction = state.Facing;
+        AttackTicks = state.AttackTicks;
+        lowerMuzzle = state.LowerMuzzle;
+        RemainingRounds = state.Rounds;
+        released = state.Released;
+        submitted = state.Submitted;
+        AnimationTicks = 0xFE;
+        ShowPose();
     }
 
     // $07:C50D selects the first receiver using +38 (reinforcement).

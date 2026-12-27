@@ -49,6 +49,7 @@ public sealed class X2StrikeChainControl
     public Vector Origin => new(FixedSingle.FromRawValue(unchecked(x << 8)), FixedSingle.FromRawValue(unchecked(y << 8)));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), 0);
     public byte Image => animation.Frame;
+    internal byte AnimationFlags => animation.Flags;
     public int EnergyDebit { get; private set; }
     public byte? SoundRequested { get; private set; }
     public bool CreateRopeRequested { get; private set; }

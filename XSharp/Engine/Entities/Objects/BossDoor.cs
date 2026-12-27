@@ -565,7 +565,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // X1 $81:E798 calls $84:9FB2 before handing control to the crossing.
         // The helper advances the gameplay seed once, even without a random effect.
         if (frameCounter == 0 && Engine.CurrentGame == OriginalGame.X1)
+        {
+            Engine.Player.EndX1DoorHold();
             Engine.RNG.NextValue();
+        }
         // X2 $01:DD7D and X3 $01:E1BC integrate once, even on equality.
         // Player physics may have run already, depending on the player profile.
         if (SinglePanel)

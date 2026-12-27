@@ -4,7 +4,7 @@ using System.IO;
 namespace XSharp.Engine.Demos;
 
 /// <summary>Coordinates state restoration and input replay without depending on a renderer or audio device.</summary>
-public sealed class DemoController
+public sealed partial class DemoController
 {
     private readonly IDemoStateHost host;
     private readonly DemoSession session = new();
@@ -17,7 +17,16 @@ public sealed class DemoController
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
     private int openingScroll;
-    internal BizHawkStart ImportedStart { get; private set; }
+    internal BizHawkStart ImportedStart
+    {
+        get;
+        private set
+        {
+            field = value;
+            x3PauseReturn = ReadX3PauseReturn(value);
+            PresentedX3PauseReturnBrightness = x3PauseReturn?.Brightness;
+        }
+    }
 
     // $80:80A6 increments the task scan before dispatching any actor.
     // Input acceptance, a suspended task's return and the gameplay clock
@@ -54,7 +63,8 @@ public sealed class DemoController
 
     internal bool ImportingReady => readyFrames > 0;
     internal int ReadyRemaining => readyFrames == 0 ? -1 : readyFrames - Position;
-    public bool PlayerDispatched => ReadyRemaining < 0;
+    internal bool ShowPlayer => ReadyRemaining < 0;
+    public bool PlayerDispatched => ShowPlayer && x3PauseReturn == null;
     internal bool ImportingX1Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X1;
     internal bool ImportingX2Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X2;
     internal bool ImportingX3Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X3;

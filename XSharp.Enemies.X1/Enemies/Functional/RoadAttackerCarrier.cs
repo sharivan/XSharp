@@ -5,11 +5,13 @@ using XSharp.Engine.Timing;
 using XSharp.Gameplay.X1;
 using XSharp.Engine.Levels;
 using XSharp.Objects.X1;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal readonly record struct CarrierSignals(int? TargetX, bool Recall, bool Boarded, bool DepartureClear);
+internal readonly record struct CarrierSignals(int? TargetX, bool Recall, bool Boarded, bool DepartureClear,
+    int? ClampRemaining = null);
 
 // X1 $88:9439. The carrier is a stage controller, separate from the
 // vehicle and from the scrolling artwork of the ship.
@@ -87,7 +89,7 @@ internal sealed partial class RoadCarrierMotion
                 Phase = 6;
                 break;
             case 10:
-                Passenger?.Advance(terrain);
+                Passenger?.Advance(terrain, signals.ClampRemaining);
                 AdvanceHandoff(playerX, roadOccupied, signals);
                 // $88:955D tracks the encounter slot before bobbing and keeps
                 // the carrier's own fraction. The ship can follow a new anchor.
@@ -207,7 +209,7 @@ internal sealed partial class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient, ICameraUpdateObserver, IBackgroundScrollSource, ICameraShakeSource
+public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient, ICameraUpdateObserver, IHorizontalCameraPin, IBackgroundScrollSource, ICameraShakeSource
 {
     private RoadCarrierMotion motion;
     // $88:93BA..9438 hides BG2 while it streams two adjacent pages.
@@ -248,6 +250,31 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
     private int lockedLeft;
     private bool closingBounds, panLockedView;
     private int publishedLeft, publishedRight;
+
+    // The approach opens a region before the handoff pins a single viewport.
+    // $1E5E/60 remain the request while $1E56/58 close over many updates.
+    FixedSingle? IHorizontalCameraPin.RequestedCameraLeft
+    {
+        get
+        {
+            if (!Alive || MarkedToRemove || !HasPublishedBounds())
+                return null;
+            if (lockedLeft >= 0)
+                return lockedLeft;
+            return arrivalRequested || approaching ? (FixedSingle)6976 : null;
+        }
+    }
+
+    FixedSingle? IHorizontalCameraPin.RequestedCameraRight =>
+        Alive && !MarkedToRemove && lockedLeft < 0 && (arrivalRequested || approaching) && HasPublishedBounds()
+            ? (FixedSingle)7680 : null;
+
+    private bool HasPublishedBounds()
+    {
+        var limits = Engine.CameraConstraintsBox;
+        return limits.Left == publishedLeft && limits.Right == publishedRight;
+    }
+
     private EntityReference anchor;
     private EntityReference<RoadAttackerPassenger> passenger;
     private bool recall, boarded, departureClear, holdingExitView;
@@ -262,8 +289,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         if (source is not { Alive: true, MarkedToRemove: false } || MarkedToRemove ||
             motion is not { Step: >= 14 and < 24 } || lockedLeft < 0)
             return;
-        var bounds = Engine.CameraConstraintsBox;
-        if (bounds.Left != publishedLeft || bounds.Right != publishedRight)
+        if (!HasPublishedBounds())
             return;
         lockedLeft = source.Origin.X.Floor() - offset;
         panLockedView = closingBounds = true;
@@ -339,6 +365,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         panLockedView = closingBounds = false;
         anchor = null;
         passenger = null;
+        boardingClamp = null;
         recall = boarded = departureClear = holdingExitView = false;
         startup = -1;
         retired = 0;
@@ -359,6 +386,8 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             return;
         }
 
+        if (activated)
+            camera.CarryX1ScrollPulse(CameraShakeOffset);
         arrivalShake.Advance();
         landingShake.Advance();
         int x = player.Origin.X.Floor();
@@ -367,6 +396,14 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             if (x < 7008)
                 return;
             activated = true;
+            // $82:FB50 stores the respawn selector on the threshold pass.
+            // Enemy admission follows later. Camera and graphics retain
+            // their own schedules even if that allocation has to wait.
+            if (Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.CurrentStage == 0 &&
+                Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
+                Engine.CurrentCheckpoint is { Point: < 2 } && Engine.Checkpoints is { Count: > 2 } points &&
+                points[2].Target is { Point: 2 } checkpoint)
+                Engine.RecordRespawnCheckpoint(checkpoint);
             var bounds = Engine.CameraConstraintsBox;
             if (player.Physics is StrictMegaManXPhysicsProfile && camera.Left < 6976)
             {
@@ -429,12 +466,19 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : speakerX;
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
-            occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
+            occupied, new CarrierSignals(targetX, recall, boarded, departureClear, ActiveClamp?.Remaining));
         if (motion.EnginePulseRequested)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x19, "Carrier engine", GetType().FullName);
         // $88:969C repeats the approach cue when the second descent starts.
         if (previous == 16 && motion.Step == 18)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x18, "Carrier approach", GetType().FullName);
+        // $88:9614 stores $1F08 before $80:B085 begins the transfer.
+        // The carrier owns this wait. Do not queue a splitter transfer too.
+        if (previous == 6 && motion.Step == 8 &&
+            Engine.CurrentLevelPackage is { Game: XSharp.Engine.Content.OriginalGame.X1, Stage: 0,
+                NativeControllersEnabled: true } package &&
+            package.AvailableResourceStates.Contains(Engine.CurrentResourceState with { ObjectTile = 8 }))
+            Engine.ObjectTile = 8;
         if (motion.DecoderOverran)
             Engine.MissX1GraphicsDispatch(this);
         if (previous == 4 && motion.Step == 6 && Engine.RequestX1IntroMusic(this, 0x23))
@@ -469,7 +513,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             }
             if (body.Combat != null)
                 body.AdvanceCombat(this, player, SampleRoad);
-            else
+            else if (!motion.Passenger.Ready)
                 body.Sync(motion.Passenger);
             if (launching)
                 EmitArmorTrail(body, true);
@@ -489,7 +533,10 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         {
             // $83:D6D2 blocks on the upload before $84:A003 releases X.
             if (motion.Passenger?.Ready == true && Engine.RequestX1IntroMusic(this, 0x24))
+            {
+                passenger.Target.SuspendSubmission();
                 return;
+            }
             available = ReleasePlayer(player);
         }
         FinishHandoff(player, previous, available);
@@ -598,8 +645,13 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         if (slots != null)
         {
             if (!slots.TryReserveUntilDeath(body, out var slot))
+            {
+                body.Kill();
                 return false;
+            }
             body.Origin = motion.Passenger.Position = slot.ApplyFractions(motion.Arrival);
+            if (slots.Pool.TryGetOwnedSlot(Index, out var carrierSlot))
+                body.ReserveArrival(motion.Passenger, slots.Pool, slot.Address > carrierSlot.Address);
         }
         return true;
     }
@@ -615,8 +667,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         EndRescue();
         ReleasePassenger();
         Engine.Player?.EndEncounterHold(this);
-        var bounds = Engine.CameraConstraintsBox;
-        if (lockedLeft >= 0 && bounds.Left == publishedLeft && bounds.Right == publishedRight)
+        if (lockedLeft >= 0 && HasPublishedBounds())
             SetHorizontalBounds(6976, 7680);
         closingBounds = false;
         base.OnDeath();
@@ -628,6 +679,17 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             return;
         if (startup == 1)
             initialBackground = HullScroll(Engine.Camera.LeftTop, Origin);
+        if (!arrivalRequested && !closingBounds && !approaching && lockedLeft < 0)
+            return;
+
+        // A completed pin still owns the view during the encounter. Once
+        // replaced, a later pan or death must not reclaim matching edges.
+        if (!HasPublishedBounds())
+        {
+            arrivalRequested = closingBounds = approaching = false;
+            publishedLeft = publishedRight = -1;
+            return;
+        }
         if (arrivalRequested)
         {
             arrivalRequested = false;
@@ -638,14 +700,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
             return;
 
         // The camera consumes the previous effective bounds before $1E56/58
-        // close toward the $1E5E/60 request. Leave a newer map lock alone.
-        var bounds = Engine.CameraConstraintsBox;
-        if (bounds.Left != publishedLeft || bounds.Right != publishedRight)
-        {
-            closingBounds = approaching = false;
-            publishedLeft = publishedRight = -1;
-            return;
-        }
+        // close toward the $1E5E/60 request.
         var camera = Engine.Camera;
         int left = camera.Left.Floor();
         int width = camera.Width.Floor();
@@ -673,6 +728,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         }
         closingBounds = publishedLeft != lockedLeft || publishedRight != lockedLeft + width;
         SetHorizontalBounds(publishedLeft, publishedRight);
+        camera.PublishX1HorizontalPin(this);
     }
 
     private void SetHorizontalBounds(int left, int right)

@@ -161,6 +161,21 @@ public sealed class SnesObjectSlotPool
         memory[offset + 7] = (byte) (origin.Y.RawValue >> 8);
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 5), unchecked((ushort) origin.X.Floor()));
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 8), unchecked((ushort) origin.Y.Floor()));
+        Vacate(index);
+    }
+
+    // Type-2 camera records replace the position with controller words.
+    // The dispatcher clears the same lifecycle bytes on either path.
+    internal void ReleaseController(int owner)
+    {
+        int index = owner >= 0 ? Array.IndexOf(owners, owner) : -1;
+        if (index >= 0)
+            Vacate(index);
+    }
+
+    private void Vacate(int index)
+    {
+        int offset = index * stride;
         memory.AsSpan(offset, 4).Clear();
         memory.AsSpan(offset + 14, 2).Clear();
         owners[index] = -1;

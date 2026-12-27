@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -45,7 +46,7 @@ internal sealed class TiranosMotion
         Select(Pose.Walk);
     }
 
-    internal bool Advance(Vector? player, Func<int, int, bool> solid, int activeShots)
+    internal bool Advance(Vector? player, Func<int, int, CollisionData> material, int activeShots)
     {
         Age++;
         bool fire = false;
@@ -53,13 +54,17 @@ internal sealed class TiranosMotion
         {
             case TiranosPhase.Fall:
             case TiranosPhase.Drop:
-                Fall(solid);
+                Fall(material);
                 break;
             case TiranosPhase.Patrol:
                 Origin += Velocity;
                 if (InRange(player))
+                {
+                    // $03:C8BD clears the X fraction with the substate word.
+                    Origin = (Origin.X.Floor(), Origin.Y);
                     Phase = TiranosPhase.Stop;
-                else if (!Support(8, solid) || Wall(solid))
+                }
+                else if (!Support(8, material) || Wall(material))
                 {
                     Phase = TiranosPhase.Turn;
                     Select(Pose.Turn);
@@ -96,7 +101,7 @@ internal sealed class TiranosMotion
                 }
                 else if (player is { } near && System.Math.Abs(near.Y.Floor() - Origin.Y.Floor()) < 22)
                     Phase = TiranosPhase.Prepare;
-                if (!Support(6, solid))
+                if (!Support(6, material))
                     Phase = TiranosPhase.Drop;
                 break;
             case TiranosPhase.FaceTarget:
@@ -163,25 +168,36 @@ internal sealed class TiranosMotion
 
     private void Flip() => Facing = Facing == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
 
-    private bool Support(int offset, Func<int, int, bool> solid) =>
-        solid(Origin.X.Floor() + Sign * offset, Origin.Y.Floor() + 24);
+    // $03:C8D5 and $03:C9B2 compare the point material with zero. A
+    // ladder top keeps patrol and watch active without becoming a wall.
+    private bool Support(int offset, Func<int, int, CollisionData> material) =>
+        material(Origin.X.Floor() + Sign * offset, Origin.Y.Floor() + 24) != CollisionData.NONE;
 
-    private bool Wall(Func<int, int, bool> solid)
+    private bool Wall(Func<int, int, CollisionData> material)
     {
-        int x = Origin.X.Floor() + Sign * 12, y = Origin.Y.Floor();
-        return solid(x, y - 10) || solid(x, y) || solid(x, y + 10);
+        // $08:CE4C tries the center and then each inset. $06:D4F9
+        // supplies a radius of 13 and a vertical inset of 8 from 16.
+        int x = Origin.X.Floor() + Sign * 13, y = Origin.Y.Floor();
+        if (!material(x, y).IsSolidBlock() && !material(x, y - 8).IsSolidBlock() && !material(x, y + 8).IsSolidBlock())
+            return false;
+        // $08:CF7D puts the sample just outside a solid 16-pixel tile.
+        Origin += ((Sign < 0 ? 16 : -1) - (x & 15), 0);
+        return true;
     }
 
-    private void Fall(Func<int, int, bool> solid)
+    private void Fall(Func<int, int, CollisionData> material)
     {
         // $00:D98D stores an upward velocity. The $0800 comparison at $03:C7FD
         // limits positive upward speed, so a long descent can exceed eight pixels.
         downward += 32;
         Origin += Velocity;
         int x = Origin.X.Floor(), foot = Origin.Y.Floor() + 16;
-        if (!solid(x - 12, foot) && !solid(x, foot) && !solid(x + 12, foot))
+        if (!material(x, foot).IsSolidBlock() && !material(x - 13, foot).IsSolidBlock() &&
+            !material(x + 13, foot).IsSolidBlock())
             return;
-        Origin = new Vector(x, (foot & ~15) - 13) + (Origin - Origin.RoundToFloor());
+        // $08:CD5E places the bottom probe one pixel above the floor.
+        // Only the integer Y word changes, preserving both slot fractions.
+        Origin = new Vector(x, (foot & ~15) - 17) + (Origin - Origin.RoundToFloor());
         downward = 0;
         if (Phase == TiranosPhase.Drop)
             Phase = TiranosPhase.Resume;

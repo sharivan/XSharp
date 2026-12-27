@@ -22,7 +22,15 @@ ITEM = CORE + 'Items.'
 TRIGGER = CORE + 'Triggers.'
 WEAPON = CORE + 'Weapons.'
 LIGHT = CORE + 'Logical.HighwayLight'
+EDIT = CORE + 'Logical.X1ForegroundEdit'
 FLASH = EFFECT + 'X1MovementFlash'
+ARMOR_TRAIL = X1 + 'IntroArmorTrail'
+ARMOR_DUST = OBJECT + 'RideArmorDust'
+ARMOR_FLASH = X1 + 'IntroArmorFlash'
+DIALOGUE = CORE + 'HUD.Dialogue'
+WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1, 0],
+                 'WaitForText': [1, 2], 'Closing': [1, 4], 'Cleanup': [1, 6]}
+TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
 CHECKPOINT = TRIGGER + 'CheckpointTriggerOnce'
@@ -48,6 +56,7 @@ SELECTORS = {
         X1 + 'IntroDialoguePortrait': 0x3C,
         OBJECT + 'BoomerKuwangerElevator': 0x3D, X1 + 'SlideCannon': 0x3F, X1 + 'SlideCannonBase': 0x3F,
         X1 + 'RayField': 0x42, X1 + 'RayFieldBeam': 0x43, X1 + 'RayTrap': 0x44,
+        X1 + 'SkyClawBlast': 0x4A,
         CORE + 'Objects.ArmorCapsule': 0x4D, ENEMY + 'RayBit.RayBit': 0x51,
         ENEMY + 'SnowShooter.SnowShooter': 0x53, ENEMY + 'Snowball.Snowball': 0x54,
         ENEMY + 'Igloo': 0x57, ENEMY + 'MegaTortoise.MegaTortoise': 0x5B,
@@ -59,24 +68,25 @@ SELECTORS = {
         X1 + 'DodgeBlasterShot': 2, ENEMY + 'Flammingle.FlammingleShot': 3,
         ENEMY + 'AxeMax.AxeMaxTrunkBase': 8, ENEMY + 'AxeMax.AxeMaxTrunk': 8,
         X1 + 'CrusherHead': 9, X1 + 'RoadAttackerShot': 0x0A, ENEMY + 'BombBeen.BombBeenBomb': 0x0B,
+        BOSS + 'BeeBladerShot': 0x0D,
         X1 + 'IntroStunShot': 0x16, X1 + 'RayTrapLaser': 0x1C, ENEMY + 'RayBit.RayBitShot': 0x22,
-        ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'TurnCannon.TurnCannonShot': 0x27
+        ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'MegaTortoise.X1MegaTortoiseBomb': 0x25
     },
     'item': {
         ITEM + 'BigAmmoRecover': 1, ITEM + 'SmallAmmoRecover': 1,
         ITEM + 'BigHealthRecover': 2, ITEM + 'SmallHealthRecover': 2,
-        X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
+        BOSS + 'BeeBladerDeck': 8, X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
     },
     'effect': {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
-        X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10,
+        X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
-        X1 + 'IntroArmorFragment': 0x2B, X1 + 'IntroArmorFlash': 0x2C,
+        X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
         X1 + 'IntroBoardingClamp': 0x2D, EFFECT + 'X1DashDust': 0x31
     },
-    'event': {LOCK: 0, CHECKPOINT: 0x0B, LIGHT: 0x11}
+    'event': {LOCK: 0, CHECKPOINT: 0x0B, LIGHT: 0x11, EDIT: 0x1B}
 }
 
 
@@ -84,12 +94,33 @@ def dispatch(pool, actor):
     """Resolve the managed dispatch independently of WRAM, without suffix guesses."""
     name = actor['type']
     details = actor.get('nativeActor') or {}
+    if pool == 'child' and name == ENEMY + 'TurnCannon.TurnCannonShot':
+        # TurnCannonShot.UsesDiagonalSlot uses the managed Y speed. The
+        # original horizontal admission leaves its old WRAM Y word intact.
+        speed = actor.get('velocity')
+        if not (isinstance(speed, list) and len(speed) == 2 and
+                all(type(v) is int for v in speed) and any(speed)):
+            return None
+        return 0x27 if speed[1] else 0x13
     if pool == 'shot' and name == WEAPON + 'BusterLemon':
         dash = details.get('dashLemon')
         return (6 if dash else 0) if type(dash) is bool else None
+    if pool == 'effect' and name == ARMOR_TRAIL:
+        jump = details.get('jump')
+        return (0x2C if jump else 0x10) if type(jump) is bool else None
+    if pool == 'effect' and name == DIALOGUE:
+        phase = details.get('window')
+        return 0x2A if (isinstance(phase, str) and phase in WINDOW_PHASES and
+                        type(details.get('introFarewell')) is bool) else None
     if pool == 'effect' and name == FLASH:
         kick = details.get('wallKick')
         return (0x10 if kick else 0x0B) if type(kick) is bool else None
+    if pool == 'effect' and name == X1 + 'HighwayCollapseEffect':
+        debris = details.get('debris')
+        return (0x23 if debris else 0x22) if type(debris) is bool else None
+    if pool == 'effect' and name == BOSS + 'HighwayImpactDebris':
+        kind = details.get('kind')
+        return kind if type(kind) is int and kind in (0x24, 0x25) else None
     if pool == 'event' and name == LINE:
         code = details.get('dispatch')
         return code if type(code) is int and 0x15 <= code <= 0x1A else None
@@ -112,6 +143,12 @@ def event_fields(actor, slot, details):
         return {key: (value, details.get(key)) for key, value in (
             ('phase', slot[1]), ('level', slot[4]), ('left', word(slot, 5)),
             ('gap', word(slot, 7)), ('wait', slot[9]), ('parameter', slot[11]))}
+    if name == EDIT:
+        # $83:FE75 writes only +$0C. The high byte, +4 and +7 can
+        # belong to a previous camera region or splitter.
+        return {'lifecycle': lifecycle(actor, slot), 'phase': (slot[1], details.get('phase')),
+                'position': ([word(slot, k, True) << 16 for k in (5, 8)], actor['position']),
+                'mode': (slot[11], details.get('mode')), 'patch': (slot[12], details.get('patch'))}
     # $81:F6B8 replaces a live region's position with a pointer and bounds.
     # Other type 2 records retain integer positions, with no subpixel fields.
     active_phase = 1 if name == CHECKPOINT else 2
@@ -197,6 +234,19 @@ def penguin_fields(actor, slot, fields):
 
 def enemy_fields(actor, slot, details, fields):
     code = slot[10]
+    if code in (0x4A, 0x5B):
+        # $87:C70A and $87:EBFE. The temporary explosion reuses stale
+        # parameter and placement bytes. Only the body has a wait counter.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['velocity'] = velocity(actor, slot)
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['phase'] = slot[1], details.get('phase')
+        clock(fields, slot, details.get('script') or {})
+        if code == 0x5B:
+            fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+            fields['subphase'] = slot[2], details.get('subphase')
+            fields['counter'] = slot[0x34], details.get('counter')
+        return
     if code == 0x3D:
         # $87:AE31..AEB4. Managed phase 3 is the moving substate of native
         # phase 2. The delay and motor clocks are initialized upon boarding.
@@ -207,7 +257,10 @@ def enemy_fields(actor, slot, details, fields):
             fields['boardingDelay'] = slot[0x33], details.get('delay')
             fields['motorDelay'] = slot[0x34], details.get('motorDelay')
             fields['motorInterval'] = slot[0x35], details.get('motorInterval')
-            fields['step'] = slot[3], {2: 0, 3: 4}.get(phase) if type(phase) is int else None
+        # +$03 = 2 is the delay-expired update before movement. Phase 4
+        # has its own settlement latch. Do not derive either from velocity.
+        fields['step'] = slot[3], details.get('step')
+        fields['supported'] = bool(slot[0x2C] & 4), details.get('supported')
         return
 
     if code in (2, 4, 0x0F, 0x11, 0x15, 0x19, 0x22, 0x27, 0x29, 0x36, 0x51, 0x53, 0x54, 0x57):
@@ -216,7 +269,7 @@ def enemy_fields(actor, slot, details, fields):
         fields['velocity'] = velocity(actor, slot)
     if code in (4, 0x0F, 0x11, 0x12, 0x15, 0x19, 0x36, 0x3A, 0x3C, 0x51, 0x53, 0x54):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if code in (4, 0x11, 0x12, 0x15, 0x17, 0x3A, 0x51, 0x53):
+    if code in (4, 0x11, 0x12, 0x15, 0x17, 0x36, 0x3A, 0x51, 0x53):
         fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
     if code in (4, 0x11, 0x15, 0x36, 0x3A, 0x51, 0x53):
         clock(fields, slot, details.get('script') or {})
@@ -279,13 +332,46 @@ def enemy_fields(actor, slot, details, fields):
     elif code == 0x32:
         # The displayed OBJ may be held during transfers. Only observe the
         # passenger's live controller pose here, never the held presentation.
+        fields['action'] = slot[2], details.get('action')
+        fields['step'] = slot[3], details.get('step')
+        fields['velocity'] = velocity(actor, slot)
+        fields['submitted'] = bool(slot[14] & 128), details.get('submitted')
         fields['image'] = slot[23] & 127, details.get('image')
         fields['imageTimer'] = slot[19], details.get('remaining')
         if slot[1] == 2:
             fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
-    elif code == 0x3C and slot[2]:
-        # $87:ABAE: portrait step zero keeps the previous owner's image.
-        fields['image'] = slot[23], (actor.get('animation') or {}).get('frame')
+            # $83:CF78 inherits +$3C. $83:D01A subsequently consumes it
+            # even during the descent. +$36 is separate from stored VX.
+            fields['flashCooldown'] = slot[0x3C], details.get('flashCooldown')
+            if slot[2] not in (0, 2, 0x24):
+                fields['armorRecoil'] = word(slot, 0x36, True), details.get('recoil')
+    elif code == 0x33:
+        # $88:A39C clears the image during the initialized, hidden visit.
+        # $88:A65D can change it before the next $82:80B4 submission.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['velocity'] = velocity(actor, slot)
+        fields['image'] = slot[23] & 127, details.get('image')
+        fields['submitted'] = bool(slot[14] & 128), details.get('submitted')
+        fields['action'] = slot[2], details.get('action')
+        fields['step'] = slot[3], details.get('step')
+        if (slot[2], slot[3]) in ((10, 4), (2, 4), (6, 2), (6, 4)):
+            fields['allyWait'] = slot[0x34], details.get('wait')
+        if slot[2] == 6 and slot[3] in (8, 10):
+            fields['speechRemaining'] = slot[19], details.get('speechRemaining')
+    elif code == 0x3C:
+        # $87:ABAE installs the speaker before selecting its first script.
+        # At phase zero the animation bytes still belong to the last owner.
+        fields['speaker'] = slot[11], details.get('speaker')
+        fields['phase'] = slot[2], details.get('phase')
+        if slot[2]:
+            script = details.get('script') or {}
+            # $84:8FCA already consumed the upload bit. Keep the sprite
+            # and its controller independent, as in x1_intro_portraits.
+            fields['image'] = slot[23], (actor.get('animation') or {}).get('frame')
+            fields['controllerImage'] = slot[23], script.get('image')
+            fields['imageTimer'] = slot[19], script.get('remaining')
+            fields['animationCursor'] = word(slot, 20), script.get('cursor')
+            fields['animationFlags'] = slot[15], script.get('flags')
     elif code == 0x36:
         fields['counter'] = slot[0x34], details.get('counter')
         fields['homeX'] = word(slot, 0x37), details.get('homeX')
@@ -335,6 +421,9 @@ def item_fields(actor, slot, details, fields):
     elif code == 9:
         fields['mode'] = slot[1], details.get('mode')
         fields['delay'] = slot[47], details.get('delay')
+        fields['attributes'] = slot[17], details.get('attributes')
+        fields['palette'] = slot[24], details.get('palette')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         fields['verticalVelocity'] = vertical(actor, slot)
     elif code == 0x0B:
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
@@ -349,7 +438,21 @@ def item_fields(actor, slot, details, fields):
 
 def child_fields(actor, slot, details, fields):
     code = slot[10]
-    if code in (3, 0x22, 0x23):
+    if code in (0x13, 0x27):
+        # $83:A674 / $83:AE5C initialize 96 on dispatch one. The zero
+        # remainder retires the record, so no live age follows from zero.
+        left = slot[0x39 if code == 0x13 else 0x38]
+        age = 97 - left if 1 <= left <= 96 else None
+        fields['shotAge'] = age, (actor.get('timers') or {}).get('age')
+    elif code == 0x25:
+        # $83:AD88 initializes these fields on the first projectile visit.
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        fields['phase'] = slot[1], details.get('phase')
+        fields['subphase'] = slot[2], details.get('subphase')
+        fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        clock(fields, slot, details.get('script') or {})
+    elif code in (3, 0x22, 0x23):
         fields['velocity'] = velocity(actor, slot)
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         clock(fields, slot, details.get('script') or {})
@@ -364,12 +467,12 @@ def child_fields(actor, slot, details, fields):
             fields['fuseStage'] = slot[0x37], details.get('fuseStage')
             fields['fuseRemaining'] = slot[0x38], details.get('fuseRemaining')
     elif code == 0x16:
+        fields['imageTimer'] = slot[19], details.get('remaining')
         # x1_intro_stun: the two host sequences index separate portions
         # of assembly $52, including the attached, hidden contact phase.
         anim = actor.get('animation') or {}
         start = {'Stun': 53, 'Shock': 55}.get(anim.get('sequence'))
         frame = anim.get('frame')
-        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         fields['step'] = slot[2], {53: 0, 55: 2}.get(start)
         fields['image'] = slot[23] & 127, start + frame if start and type(frame) is int else None
 
@@ -389,13 +492,27 @@ def explosion_age(slot):
 def effect_fields(actor, slot, details, fields):
     code = slot[10]
     name = actor['type']
+    if code in (0x22, 0x23, 0x24, 0x25):
+        # $82:F618 leaves stationary impacts' prior speeds intact. The
+        # moving pieces also advance on hidden dispatches.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        clock(fields, slot, details)
+        for field, offset in (('attributes', 17), ('sheet', 22), ('gravity', 30)):
+            fields[field] = slot[offset], details.get(field)
+        if code in (0x22, 0x23):
+            fields['palette'] = slot[24], details.get('palette')
+        else:
+            fields['animationFrame'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        return
     if code == 0x21:
         fields['visible'] = bool(slot[14]), actor.get('visible')
         fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         return
     if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x31):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if name in (FLASH, EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
+    if name in (FLASH, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST,
+                EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
                 ENEMY + 'TurnCannon.TurnCannonSmoke'):
         clock(fields, slot, details)
     if code == 2 and slot[11] == 5:
@@ -409,6 +526,15 @@ def effect_fields(actor, slot, details, fields):
         fields['velocity'] = velocity(actor, slot)
         if code in (0x0F, 0x2D):
             fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        if code == 0x2D:
+            # $83:FA36 installs the script immediately. +$0B is residue,
+            # while +$02 and +$10 are the live clamp phase and countdown.
+            fields['phase'] = slot[2], details.get('phase')
+            fields['clampTimer'] = slot[16], details.get('timer')
+            fields['controllerImage'] = slot[23] & 127, details.get('image')
+            fields['imageTimer'] = slot[19], details.get('remaining')
+            fields['animationCursor'] = word(slot, 20), details.get('cursor')
+            fields['animationFlags'] = slot[15], details.get('flags')
     elif name == EFFECT + 'X1LemonImpact':
         # $84:A524 writes a pointer here, not a horizontal velocity.
         fields['sourceShot'] = word(slot, 26), details.get('sourceShot')
@@ -455,19 +581,93 @@ def semi_fields(actor, slot, details, fields):
     fields['semiCell'] = cell, pose
     if native in (0, 1):
         fields['semiClock'] = [cursor, slot[19], slot[15]], script
+    return pose - 7 if state == 2 and pose is not None else pose, script
+
+
+def semi_dispatch(actor, details, state, age):
+    # $81:A320 restores the previous action after a lethal hit. Neither
+    # the saved point nor the scan exclusion can identify that one visit.
+    if state == 2:
+        ticks = details.get('impactTicks')
+        if type(ticks) is int and 1 <= ticks <= 10:
+            return 8, 4 if ticks == 1 else 2, 0
+        return None, None, None
+    if state not in (0, 1) or not (1 <= age <= 10 if state == 0 else age > 10):
+        return None, None, None
+    if details.get('pendingImpact') is not None:
+        return 8, 0, 0  # $84:9E7F clears both the action and latch.
+    kill = actor['timers'].get('kill')
+    if actor.get('visible') is False and type(kill) is int and kill > 0:
+        return 8, 4, int(age not in (1, 10))  # $81:A331 leaves +3 alone.
+    pierced = details.get('pierced')
+    phase = (6 if pierced else 2) if type(pierced) is bool else None
+    # $81:A352 selects free flight before $81:A371 initializes it.
+    return phase, 2 if age >= 10 else 0, int(age not in (1, 10))
+
+
+def shot_record_fields(actor, slot, details, fields, image, script):
+    # $80:D439 saves the previous integer words. $84:9ED3..9EDC only
+    # replaces the contact words on a hit, so they can outlive the shooter.
+    record = details.get('shotRecord') or {}
+    fields['status'] = slot[0], record.get('status')
+    fields['scanExclusion'] = slot[48], record.get('scanExclusion')
+    for name, at in (('previousPixels', 0x22), ('contactWords', 0x33)):
+        fields[name] = [word(slot, at, True), word(slot, at + 2, True)], record.get(name)
+
+    state = actor['state'].get('id')
+    age = (actor.get('timers') or {}).get('age')
+    basic = type(details.get('gunPose')) is int and type(state) is int and type(age) is int and age > 0
+    phase = action = step = pointer = table = None
+    if not basic:
+        image = script = None
+    elif slot[10] == 1:
+        table = 14
+        phase, action, step = semi_dispatch(actor, details, state, age)
+        # $81:A368 follows the descriptor selected by the actual hitbox.
+        # It remains latched during the terminal sequence.
+        contact = details.get('contactAge')
+        if type(contact) is int and 0 <= contact <= 10 and state in (0, 1, 2):
+            pointer = 0xBE31 if contact == 10 else 0xBE21 + 4 * min(3, contact // 2)
+    else:
+        table, pointer = 8, 0xBE1D
+        speed = actor.get('velocity')
+        if (isinstance(speed, list) and len(speed) == 2 and type(speed[1]) is int and speed[1] == 0
+                and state in (0, 1)):
+            # $81:A28F advances once per visible flight visit. Reflection
+            # uses $81:A294 and has no comparable uninterrupted clock.
+            tick = (age - 1) % 4
+            image = 12 if tick < 2 else 4
+            script = [0xA855 if tick < 2 else 0xA858, 2 - (tick & 1), 0 if tick < 2 else 128]
+            exclusion = record.get('scanExclusion')
+            if state == 0:
+                phase = 2
+            elif details.get('pendingImpact') is not None and type(exclusion) is int:
+                phase = {0: 6, 1: 8}.get(exclusion)
+
+    fields['parameter'] = slot[11], 0 if basic else None  # $81:93EB / $81:947B
+    fields['phase'] = slot[1], phase
+    if slot[10] == 1:
+        fields['action'] = slot[2], action
+        fields['step'] = slot[3], step
+    fields['hitboxPointer'] = word(slot, 32), pointer
+    fields['animationTable'] = slot[22], table
+    cursor, remaining, flags = script or (None, None, None)
+    clock(fields, slot, dict(image=image, cursor=cursor, remaining=remaining, flags=flags))
 
 
 def buster_fields(actor, slot, details, fields):
     # $81:941E stores an already doubled byte offset, as in X1ArmBusterControl.GunPose.
     fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
     fields['gunPose'] = slot[0x3C], details.get('gunPose')
+    image = script = None
     if slot[10] == 0:
         fields['lemonState'] = {2: 0, 4: 0, 6: 1, 8: 1}.get(slot[1]), actor['state'].get('id')
         pending = slot[1] in (6, 8)
     else:
-        semi_fields(actor, slot, details, fields)
+        image, script = semi_fields(actor, slot, details, fields)
         # $81:A3C4. The immediate offscreen release (8, 4) has no contact.
         pending = slot[1] == 8 and slot[2] == 0
+    shot_record_fields(actor, slot, details, fields, image, script)
     if pending:
         fields['pendingImpact'] = [word(slot, k, True) for k in (0x33, 0x35)], details.get('pendingImpact')
 
@@ -483,6 +683,15 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'enemy' and code == 0x1A:
         return carrier_fields(actor, slot, details)
+    if pool == 'effect' and code == 0x2A:
+        # $83:F51A..F74A. The small record drives an HDMA task. +1/+2
+        # are a dispatch pair, +6 selects the short window. Positions and
+        # submission bits belong to neither the panel nor its portraits.
+        fields = {'windowPhase': ([slot[1], slot[2]], WINDOW_PHASES.get(details.get('window'))),
+                  'introFarewell': ({0: True, 1: False}.get(slot[6]), details.get('introFarewell'))}
+        if slot[1]:
+            fields['windowExtent'] = [slot[26], slot[27]], [details.get('halfWidth'), details.get('halfHeight')]
+        return fields
 
     if pool == 'child' and code == 9:
         # The Crusher head is already a live sprite during the undrawn
@@ -495,6 +704,49 @@ def measurements(pool, actor, slot):
                 fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         return fields
     fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot)}
+    if pool == 'child' and code == 0x16:
+        # $81:B3E3 replaces the inherited speeds and health on the
+        # hidden aim pass. Attachment keeps the programmed speeds.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+    if pool == 'shot' and code == 0x1C:
+        # $88:A744 stores the shooter's address. +$1A/+1C keep the
+        # previous weapon's words until $81:A5CA, before movement starts.
+        fields['source'] = word(slot, 12), details.get('source')
+        fields['phase'] = slot[1], details.get('phase')
+        fields['step'] = slot[2], details.get('step')
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['velocity'] = velocity(actor, slot)
+        if slot[1] and not actor['state']['spawning']:
+            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+            fields['imageTimer'] = slot[19], details.get('remaining')
+        return fields
+    if (pool == 'item' and code == 8) or (pool == 'child' and code == 0x0D):
+        # The ship reserves the deck without touching its coordinates. A
+        # child gets integer muzzle coordinates. Both retain HP and speed
+        # until the next dispatch, with submission disabled in the meantime.
+        fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+        missile = False
+        if pool == 'child':
+            missile = details.get('missile')
+            parameter = (0x0D if missile else 0) if type(missile) is bool else None
+            fields['parameter'] = slot[11], parameter
+            if slot[11] != parameter:
+                return fields
+        if pool == 'item':
+            # The reservation uses twice the parent subtype. Custom geometry
+            # without an original placement leaves this field unavailable.
+            fields['parameter'] = slot[11], details.get('parameter')
+        if not missile:
+            fields['phase'] = slot[1], details.get('phase')
+            fields['velocity'] = velocity(actor, slot)
+        if slot[1] and not actor['state']['spawning']:
+            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+            if pool == 'item':
+                fields['gravity'] = slot[30], details.get('gravity')
+        return fields
     if pool == 'enemy' and code == 0x0B and slot[1]:
         # run_x1_penguin_begin_replay.verify_axemax_clocks: the pile stays
         # at the old root while its lumberjack owns the active body record.
@@ -503,24 +755,36 @@ def measurements(pool, actor, slot):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
     if pool == 'effect' and code == 0x21:
         fields['horizontalVelocity'] = horizontal(actor, slot)
+    if pool == 'effect' and code in (0x22, 0x23, 0x24, 0x25):
+        fields['phase'] = slot[1], details.get('phase')
+        fields['parameter'] = slot[11], details.get('variant')
     if pool == 'effect':
         # Some effects share dispatchers but use incompatible scratch layouts.
         expected = {EFFECT + 'X1SmallExplosionEffect': 5, EFFECT + 'X1LemonImpact': 1,
                     ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
-                    X1 + 'IntroArmorFlash': 0x0D, X1 + 'CrusherBurst': 0}.get(name)
+                    ARMOR_FLASH: 0x0D, ARMOR_TRAIL: 0x0C if code == 0x2C else 0x0B,
+                    ARMOR_DUST: 0, X1 + 'CrusherBurst': 0,
+                    TORTOISE_LAUNCH: 0x28}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected
             if slot[11] != expected:
                 return fields
+    elif pool == 'child' and code == 0x13:
+        # $87:9AAB stores five at admission. The diagonal constructor
+        # uses script five directly and leaves +0B unmodified.
+        fields['horizontalVelocity'] = horizontal(actor, slot)
+        fields['parameter'] = slot[11], 5
+        if slot[11] != 5:
+            return fields
     elif pool == 'child' and code == 8:
         fields['part'] = slot[12], 2 if name == ENEMY + 'AxeMax.AxeMaxTrunkBase' else 3
     elif pool == 'enemy' and code == 0x2D:
         fields['bone'] = bool(slot[11]), name == X1 + 'BattonBone'
 
     # These adapters explicitly keep the old speed until the first dispatch.
-    if ((pool == 'child' and code in (8, 0x0B, 0x27)) or (pool == 'item' and code in (1, 2, 0x0B))
+    if ((pool == 'child' and code in (8, 0x0B, 0x25, 0x27)) or (pool == 'item' and code in (1, 2, 0x0B))
             or (pool == 'enemy' and code == 0x16) or name == EFFECT + 'X1BossSmoke'):
         fields['velocity'] = velocity(actor, slot)
     if not slot[1] or actor['state']['spawning']:
@@ -534,10 +798,7 @@ def measurements(pool, actor, slot):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
         if code in (0, 1):
             buster_fields(actor, slot, details, fields)
-        if code != 0x1C:
-            fields['velocity'] = velocity(actor, slot)
-        else:
-            fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
+        fields['velocity'] = velocity(actor, slot)
     elif pool == 'child':
         child_fields(actor, slot, details, fields)
     elif pool == 'effect':

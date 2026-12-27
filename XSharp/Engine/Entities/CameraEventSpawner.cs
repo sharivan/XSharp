@@ -1,4 +1,5 @@
 using System.Linq;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
@@ -15,6 +16,10 @@ public interface IX1CameraEventController { }
 public interface ICameraEnemyMarker
 {
     bool RequiresEnemySlot { get; }
+
+    /// <summary>READY can defer a reservation until the first enemy pass.
+    /// A script-spawned body has no transient camera record to wait for.</summary>
+    bool HasPendingEnemySlot => false;
 }
 
 /// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>
@@ -165,13 +170,18 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     private void Scan(System.Predicate<Entity> include)
     {
         if (Engine.IsInterfaceEntity(this)) return;
-        var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
+        var scroll = Engine.Camera.EventScroll;
+        var bands = scanner.Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
         if (bands.Length == 0)
             return;
-        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning &&
+        var candidates = Engine.Entities.Where(e => !e.Alive && !e.Spawning &&
+            (e.SpawnOnCameraColumn && e.SpawnOnNear || e is ChillPenguin { CanReserveDoorSlot: true }) &&
             !Engine.IsInterfaceEntity(e) && (include == null || include(e)));
         foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
-            ((ushort) e.ProximitySpawnOrigin.X.Floor(), (ushort) e.ProximitySpawnOrigin.Y.Floor())))
+        {
+            var marker = e is ArmorCapsule body ? body.X2CameraMarker : e.ProximitySpawnOrigin;
+            return ((ushort) marker.X.Floor(), (ushort) marker.Y.Floor());
+        }))
         {
             // Re-entering a column is the rearm condition. The touch-mode
             // cooldown would miss a quick reversal until the next crossing.
@@ -181,6 +191,11 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             // Placement, not the last moving/death position, identifies the original event.
             var position = entity.ProximitySpawnOrigin;
             entity.Origin = position;
+            if (entity is ChillPenguin { CanReserveDoorSlot: true } penguin)
+            {
+                penguin.ReserveDoorSlot();
+                continue;
+            }
             if (!entity.CanReserveCameraEvent())
                 continue;
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
@@ -231,19 +246,26 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 // X1 replaces the integer coordinates of the first free
                 // actor slot, retaining both subpixels from its owner.
-                var pool = entity is IX1StageObject
+                var pool = entity is IX1StageObject or Items.Item { X1PlacedAmmo: true }
                     ? SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16)
                     : SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
                 if (!pool.TryReserveUntilDeath(entity, out var slot))
                     continue;
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
+                if (entity is Items.Item { X1PlacedAmmo: true } ammo)
+                    ammo.Velocity = pool.RetainedVelocity(ammo);
+            }
+            else if (entity is X2SinkingPlatform sinking)
+            {
+                if (!sinking.TryReserve(position)) continue;
             }
             else if (entity is X2VerticalDoor door)
             {
                 if (!door.TryReserve(position)) continue;
             }
-            else if (entity is Items.Item { X2PlacedHealth: true } health && Engine.UseOriginalObjectSlots)
+            else if (entity is Items.Item health && Engine.UseOriginalObjectSlots &&
+                (health.X2PlacedHealth || health.X2PlacedHeart))
             {
                 if (!health.TryReserveX2Health(position)) continue;
             }

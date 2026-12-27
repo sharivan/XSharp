@@ -100,6 +100,29 @@ flip each of the 16 bytes of an initialized lock and each of the 14
 meaningful bytes of an initialized dynamic line. The light's independent
 controller is outside this check.
 
+## Retirement words
+
+At `$81:F722` the first comparison uses horizontal scroll. An exit on
+this axis leaves X + 320 at +6 and X − 64 at +8. Only the surviving
+regions reach the equivalent vertical check at `$81:F747`. An exit there
+leaves Y + 320 and Y − 64 instead. The pointer at +4 still comes from
+the [stage directory](../native-camera-locks/x1.md). All 165 directory
+words were checked against USA Rev 1, including the three references to
+the final rectangle.
+
+The first two regions retire on samples 15 and 33 in the second Bee
+capture. The next two retire on samples 94 and 138 in the falling floor
+capture. All four leave the horizontal pair. At sample 33, for example,
+the departing region at `$1D38` stores `$E650`, `$0BC0` and `$0A40`.
+The later [foreground edit](event-reservations.md) writes new integer
+positions, leaving `$50` at +4 and `$0B` at +7.
+
+[Managed cases](../../../XSharp.Tests/X1RegionRetirementTests.cs) exercise
+both axes, a simultaneous exit, a newly admitted region, and reuse of
+the vacant record. [The capture check](../../../tools/parity/test_x1_intro_foreground_edits.py)
+compares the release words and the previous placement reference directly.
+A vertical exit has synthetic coverage only.
+
 ## Checkpoint $0B in the shared event pool
 
 In the [falling floor clip](2.json) the [highway light](highway-lifetime.md),

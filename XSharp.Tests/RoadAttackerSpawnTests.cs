@@ -2316,6 +2316,14 @@ public partial class CommonEnemyIntegrationTests
             carrier.DoFrame();
             carrier.PostThink();
             carrier.OnCameraUpdated();
+            // This fixture drives the individual actors without the engine's
+            // effect sweep. The passenger reads the prior clamp countdown.
+            foreach (var clamp in engine.Entities.OfType<IntroBoardingClamp>().Where(c => c.Alive && !c.MarkedToRemove))
+            {
+                clamp.PreThink();
+                clamp.DoFrame();
+                clamp.PostThink();
+            }
         }
         int speechSounds = 0;
         engine.NativeSoundRequested += sound =>
@@ -2653,7 +2661,7 @@ public partial class CommonEnemyIntegrationTests
             Get<EntitySet<Entity>>("spawnedEntities").Remove(arriving);
             FinishSpawn(arriving);
             Assert.True(arriving.Alive);
-            Assert.True(arriving.Visible);
+            Assert.False(arriving.Visible); // $83:CF78 leaves the first submission for the following dispatch.
             Assert.False(arriving.Animating);
             Assert.Equal(Direction.LEFT, arriving.Direction);
             Assert.Equal(Direction.RIGHT, arriving.DefaultDirection);

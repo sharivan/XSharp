@@ -90,6 +90,9 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
         // $81:D5E1 runs after the camera allocator, before the shell exists.
         if (!motion.InDelivery && DeferRoadAdmission && !CanEnterRoad())
         {
+            // $81:D5CE cleared the shake timer, but rejection returns
+            // before $81:D61E can initialize a new wheel script.
+            motion = null;
             RetireForProximity();
             return;
         }
@@ -415,8 +418,32 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
             CollisionData = CollisionData.NONE;
         base.OnTakeDamagePost(attacker, damage);
     }
+    private void RetainChassisSlot()
+    {
+        if (!Alive || OwnedX1EnemyPool() is not { UsesNativeSlots: true } pool)
+            return;
+        pool.WriteRetainedByte(Index, 0x3B, (byte)(motion?.ShakeRemaining ?? 0));
+        if (motion == null)
+            return;
+
+        // $81:D54C writes +$3C only when first entering hit shake.
+        // An unharmed car must leave the preceding owner's byte intact.
+        if (motion.ShakeReturnPhase is int phase)
+            pool.WriteRetainedByte(Index, 0x3C, (byte)phase);
+
+        // $84:8F38 writes the script for assembly $1F. $82:8398
+        // releases the car before the carrier can reuse its record.
+        var wheels = motion.Wheels;
+        pool.WriteRetainedByte(Index, 0x13, (byte)wheels.Remaining);
+        pool.WriteRetainedWord(Index, 0x14, (ushort)wheels.ScriptAddress);
+        pool.WriteRetainedWord(Index, 0x16, (ushort)(0x1F | (wheels.Frame | 0x80) << 8));
+        pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)motion.Horizontal));
+        pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)motion.Upward));
+    }
+
     protected override void OnDeath()
     {
+        RetainChassisSlot();
         if (Carrier?.Target is RoadAttackerCarrier carrier && motion?.Destruction >= 15)
             carrier.VehicleRetired();
         body?.Target?.Kill();

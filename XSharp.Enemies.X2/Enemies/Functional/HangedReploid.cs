@@ -28,6 +28,7 @@ public sealed class HangedReploid : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<HangedReploidControl>();
+        Engine.PrecacheEntityAssets<HangedReploidSupport>();
         Engine.PrecacheEntityAssets<HangedReploidProjectile>();
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
@@ -37,6 +38,10 @@ public sealed class HangedReploid : ContentEnemy
         Engine.PrecacheEntityAssets<LifeUp>();
     }
 
+    // The small slot has an independent lifetime and does not inherit
+    // movement through Entity.Parent. Recover the reference after a snapshot.
+    [NotSerializable] private HangedReploidSupport? support;
+    private HangedReploidSupport? Support => support ??= HangedReploidSupport.Find(this);
     [NotSerializable] private HangedReploidControl? control;
     private HangedReploidControl? Control => control ??= Engine.Entities.OfType<HangedReploidControl>()
         .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Body.Target == this);
@@ -59,6 +64,7 @@ public sealed class HangedReploid : ContentEnemy
     {
         Released = false;
         control = null;
+        support = null;
         base.OnSpawn();
         Direction = Direction.LEFT;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -76,6 +82,8 @@ public sealed class HangedReploid : ContentEnemy
         control.Spawn();
         return control;
     }
+    protected override bool AutomaticallyRetireOffscreen => false;
+
     protected override void UpdateController()
     {
         // The first actor update runs initialization. The live dispatcher
@@ -83,6 +91,11 @@ public sealed class HangedReploid : ContentEnemy
         if (FrameCounter == 0)
             return;
         var owner = EnsureControl();
+        if (owner.Defeat == HangedReploidDefeat.CameraRetirement)
+        {
+            RetireForProximity();
+            return;
+        }
         if (owner.Defeat != HangedReploidDefeat.None)
         {
             AdvanceDefeat(owner);
@@ -93,10 +106,23 @@ public sealed class HangedReploid : ContentEnemy
         // support on its non-damaging setup update.
         if (!Released && motion.State is 6 or 8)
             CheckStoredShots();
+        bool wasSwaying = motion is { State: 2, Step: 0 };
+        bool wasLinked = motion.HoldsSupport;
+        bool headSetup = motion is { State: 8, Step: 0 };
+        if (motion.State == 0)
+            support = HangedReploidSupport.TryAttach(this);
         byte previousHealth = motion.Health;
         byte cue = motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? motion.Origin.X.Floor() + 128,
             point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE,
-            checkHangingShots: CheckHangingShots);
+            checkHangingShots: CheckHangingShots, supportAvailable: motion.State != 0 || support != null);
+        if (wasSwaying)
+            Support?.FollowSway(motion.Origin.X.Floor());
+        // $01:C0A3 frees the headless body's slot before its explosion.
+        // On the surviving head, $01:C0F0 runs the setup burst first and
+        // only then polls for another hit at $01:C0F3.
+        bool unlink = wasLinked && !motion.HoldsSupport;
+        if (unlink && !headSetup)
+            Support?.Kill();
         Origin = motion.Origin;
         Velocity = motion.Velocity;
         Direction = motion.Facing;
@@ -113,6 +139,8 @@ public sealed class HangedReploid : ContentEnemy
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         if (motion.Events.HasFlag(HangedReploidEvents.Explosion))
             dispatcher.SpawnExplosion(motion.ExplosionOrigin);
+        if (unlink && headSetup)
+            Support?.Kill();
         if (motion.HeadCleanupPending && motion.Events.HasFlag(HangedReploidEvents.Explosion))
         {
             // $01:C192/$01:C25F roll immediately. $01:C294 removes the actor
@@ -131,6 +159,15 @@ public sealed class HangedReploid : ContentEnemy
             // generic Break path and produce a second explosion/drop transaction.
             Health = 0;
             Break();
+        }
+        else if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                     Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            // $01:BE35 checks after the current action and animation. $01:BE3B
+            // unlinks the support now but leaves the body for $01:C294.
+            Support?.Kill();
+            owner.Defeat = HangedReploidDefeat.CameraRetirement;
+            Visible = CheckTouchingEntities = false;
         }
     }
     [NotSerializable] private bool checkingStoredShots;
@@ -177,6 +214,7 @@ public sealed class HangedReploid : ContentEnemy
         if (owner.Defeat == HangedReploidDefeat.Explode)
         {
             // $01:C27B calls $08:E0F0 and then $08:DFF5, row zero.
+            Support?.Kill();
             owner.Defeat = HangedReploidDefeat.Scatter;
             Visible = false;
             dispatcher.SpawnExplosion(Origin);
@@ -193,34 +231,10 @@ public sealed class HangedReploid : ContentEnemy
     private void DropRowZero()
     {
         int kind = SelectRowZeroDrop((byte) Engine.RNG.NextValue());
-        if (kind == 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return;
-        var slots = Engine.UseOriginalObjectSlots
-            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16) : null;
-        if (slots is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return;
-        Item drop = kind switch
-        {
-            1 => Engine.DropSmallHealthRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
-            3 => Engine.DropSmallAmmoRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES),
-            _ => Engine.DropLifeUp(PixelOrigin, Consts.ITEM_DURATION_FRAMES)
-        };
-        if (slots == null)
-            return;
-        if (slots.TryReserveUntilDeath(drop, out var slot))
-            drop.Origin = slot.ApplyFractions(PixelOrigin);
-        else
-            drop.Kill();
+        X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, kind);
     }
 
-    // $06:B096 row zero, cumulative exclusive bounds BF, E7, E7, FF, FF, 100.
-    internal static int SelectRowZeroDrop(byte value) => value switch
-    {
-        < 0xBF => 0,
-        < 0xE7 => 1,
-        < 0xFF => 3,
-        _ => 5
-    };
+    internal static int SelectRowZeroDrop(byte value) => X2RowZeroDrop.Select(value);
 
     protected override void DropItems()
     {
@@ -228,8 +242,15 @@ public sealed class HangedReploid : ContentEnemy
             base.DropItems();
     }
 
+    protected override void OnDeath()
+    {
+        Support?.Kill();
+        base.OnDeath();
+    }
+
     protected override void OnExplode()
     {
+        Support?.Kill();
         if (Control is null or { Defeat: HangedReploidDefeat.None } && Control?.Motion.Events.HasFlag(HangedReploidEvents.Destroy) != true)
             X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }

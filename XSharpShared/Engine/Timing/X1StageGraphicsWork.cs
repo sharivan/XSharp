@@ -11,9 +11,42 @@ public struct X1StageGraphicsWork
     // Relative to the quiet slice. Include pursuit, collision, OBJ submission
     // and the bat's accompanying effects in a single estimate. Stationary
     // controllers still dispatch when the camera leaves their placements.
-    public void BattonBone() => controllers += 27000;
+    public void BattonBone() => controllers += 34000;
     public void StationaryController() => controllers += 8000;
-    public void Shot(int parts, int x) => shots.Shot(parts, x);
+
+    // $81:B546 resumes late. The first interrupted $61 span covers 20
+    // groups and 112 literals (40,560 clocks) plus the 5,000-clock launch.
+    public static X1HighwayWork DoorMusicReturn => new()
+    {
+        MainClocks = X1HighwayWork.DispatchBudget - 46000
+    };
+
+    public void Shot(int parts, int x)
+    {
+        // A clipped lemon still visits the shot controller and the part
+        // rejection path. The measured mean of 5,744 clocks on stage 08
+        // supports those two terms without a separate list setup.
+        if (parts == 1 && (x < -16 || x >= 255))
+            controllers += 4700 + 970;
+        else
+            shots.Shot(parts, x);
+    }
+
+    // $AF:A4BB and $AF:A4C9. Entry consumes one tick of the first
+    // two-tick cell. A repeated image still requests DMA on reload.
+    public static (int Parts, int Tiles) GroundDashPose(int age, bool postDash)
+    {
+        if (age < 1)
+            return (8, 0);
+        if (postDash)
+            return (5, age <= 2 ? 32 : 0);
+        return age switch
+        {
+            1 => (5, 32),
+            2 or 3 => (4, 32),
+            _ => (1, (age & 1) == 0 ? 32 : 0)
+        };
+    }
 
     public readonly X1HighwayWork Measure(int previousX, int previousY, int x, int y,
         int playerParts, bool charging, bool falling, int tileRequests)

@@ -113,6 +113,9 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(8, 0x2B)]
     [InlineData(22, 0x37)]
     [InlineData(28, 0x37)]
+    [InlineData(0x64, 0x2B)]
+    [InlineData(0x65, 0x2B)]
+    [InlineData(0x66, 0x2B)]
     [InlineData(0x94, 0x2B)]
     [InlineData(0x99, 0x2B)]
     public void MovieSceneActorTraceSelectsTheFragmentDispatcherByFamily(int subtype, int selector)

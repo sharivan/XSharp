@@ -45,6 +45,12 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         return burst;
     }
 
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT; // $81:EEA0 copies priority only.
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();

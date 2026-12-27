@@ -44,7 +44,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         scanner = new();
         if (!poolsPreparedBeforeSpawn)
         {
-            importedRideroid = false;
+            InitializeRabbitPool();
+            TubamailCount = 0;
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
@@ -59,7 +60,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     {
         enemySlots.ImportInitialState(lowWram);
         projectileSlots.ImportInitialState(lowWram);
-        importedRideroid = HasImportedRideroid(lowWram);
+        InitializeRabbitPool(lowWram);
+        TubamailCount = lowWram[0x1F61];
         AlignLogicClock(lowWram[0x9CC]);
     }
 
@@ -131,6 +133,9 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     internal void ReleaseEnemySlot(Sprite actor)
     {
         actor.DeathEvent -= ReleaseCameraEnemy;
+        if (actor is DiskBoy08 body && enemySlots.UsesNativeSlots &&
+            enemySlots.TryGetOwnedSlot(actor.Index, out _) && body.NativeControl?.Motion is { } motion)
+            enemySlots.WriteRetainedByte(actor.Index, 0x34, motion.ProximityBand);
         enemySlots.Release(actor.Index, actor.Origin);
     }
 
@@ -290,6 +295,10 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         projectileSlots.WriteRetainedWord(actor.Index, 0x39, motion.Heading);
         projectileSlots.WriteRetainedByte(actor.Index, 0x3D, motion.Counter);
     }
+    // $05:8C2C leaves +34 untouched. The first chooser at $05:8CC7 writes it.
+    internal byte ReadDiskBoyBand(DiskBoy08 body) =>
+        enemySlots.UsesNativeSlots ? enemySlots.ReadRetainedByte(body.Index, 0x34) : (byte)0;
+
     internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
     {
         if (!enemySlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
@@ -297,6 +306,11 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         var shield = Engine.Entities.Create<DiskBoyShield>().Target;
         if (!enemySlots.TryAllocate(shield.Index, out var slot))
             throw new InvalidOperationException("Disk Boy shield allocation changed.");
+        // $05:8E65 reserves the child without writing coordinates. The setup
+        // visit at $05:8E90 keeps both words until the first live follow.
+        if (enemySlots.UsesNativeSlots)
+            shield.Origin = new Vector(unchecked((short)enemySlots.ReadRetainedWord(shield.Index, 5)),
+                unchecked((short)enemySlots.ReadRetainedWord(shield.Index, 8)));
         shield.Initialize(owner, slot);
         shield.Spawn();
         return shield;
@@ -308,8 +322,20 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         var shot = Engine.Entities.Create<DiskBoyProjectile>().Target;
         if (!projectileSlots.TryAllocate(shot.Index, out var slot))
             throw new InvalidOperationException("Disk Boy disk allocation changed.");
-        shot.Initialize(body.NativeControl, slot);
+        var owner = body.NativeControl;
+        shot.Initialize(owner, slot);
         shot.Spawn();
+        if (slot.Address != 0)
+        {
+            // $05:8E65..8E7D copies the facing and body address, leaving
+            // XY intact until $05:902F..903E on the next projectile pass.
+            int x = unchecked((short)projectileSlots.ReadRetainedWord(shot.Index, 5));
+            int y = unchecked((short)projectileSlots.ReadRetainedWord(shot.Index, 8));
+            shot.Origin = slot.ApplyFractions(new Vector(x, y));
+            shot.Direction = owner.Motion.Facing;
+            shot.Visible = false;
+            projectileSlots.WriteRetainedWord(shot.Index, 0x37, owner.Slot.Address);
+        }
         return true;
     }
     internal void SpawnDiskBoyFragments(Vector origin, Direction facing)
@@ -545,7 +571,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     public void OnCameraUpdated()
     {
         if (SharesCameraScan(Engine)) return;
-        var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
+        var scroll = Engine.Camera.EventScroll;
+        var bands = scanner.Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
         if (bands.Length == 0) return;
         var candidates = Engine.Entities.OfType<IX2PlacedEnemy>().Where(p => p.UsesNativeStreaming);
         foreach (var placement in XSharp.Engine.Levels.CameraEventScanner.InScanOrder(bands, candidates,

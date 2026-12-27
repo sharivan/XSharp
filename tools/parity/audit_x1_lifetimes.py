@@ -15,7 +15,7 @@ PLACEMENTS = {0x0F: 'Crusher', 0x11: 'RoadAttacker', 0x22: 'BeeBlader',
               0x15: 'Spiky', 0x2D: 'BattonBone', 0x4D: 'ArmorCapsule'}
 PLACED_TYPES = set(PLACEMENTS.values()) | {'BattonM501'}
 POOLS = [
-    ('enemy', range(0xE68, 0x1228, 64), PLACEMENTS),
+    ('enemy', range(0xE68, 0x1228, 64), {**PLACEMENTS, 0x3A: 'Tombot'}),
     ('shot', range(0x1228, 0x1428, 64), {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge', 6: 'BusterLemon'}),
     ('child', range(0x1428, 0x1628, 64), {0x0B: 'BombBeenBomb', 0x23: 'SnowShooterShot'}),
     ('item', range(0x1628, 0x1928, 48), {}),

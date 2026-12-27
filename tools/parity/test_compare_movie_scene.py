@@ -29,10 +29,32 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(scene.managed_pose(player, 'x2'), (56, 2))
         for game in ('x1', 'x3'):
             self.assertEqual(scene.managed_pose(player, game), (56, None))
+        dash.update(x3DashTicks=1)
+        self.assertEqual(scene.managed_pose(player, 'x3'), (56, 1))
+        self.assertEqual(scene.managed_pose(player, 'x2'), (56, 2))
         dash.update(dashImage=57, dashSequence='ShootPostDashing', dashTicks=6)
         self.assertEqual(scene.managed_pose(player, 'x2'), (57, 6))
         dash.update(armorImage=101)
         self.assertEqual(scene.managed_pose(player, 'x2'), (101, None))
+
+    def test_x3_armor_timing_follows_the_active_arm_or_accepted_pose(self):
+        p = {'armorImage': 27, 'dashImage': 54, 'x3DashTicks': 2}
+        actor = {'state': {'player': p}, 'animation': {'timer': 99}}
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (27, None))
+        p.update(x3ArmorTicks=3, arm={'active': False, 'remaining': 0})
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (27, 3))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (27, None))
+        self.assertEqual(scene.managed_pose(actor, 'x1'), (27, None))
+        p.update(armorImage=94, x3ArmorTicks=255)
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (94, 255))
+        p.update(arm={'active': True, 'remaining': 4})
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (94, 4))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (94, 4))
+        p.update(arm={'active': False}, x3ArmorTicks=0)
+        with self.assertRaisesRegex(ValueError, 'Invalid X3 armor clock'):
+            scene.managed_pose(actor, 'x3')
+        p.update(armorImage=None)
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (54, 2))
 
     def test_x2_prewalk_uses_the_controller_clock_and_prioritizes_the_held_request(self):
         p = {'controllerName': 'PRE_WALK'}
@@ -43,6 +65,34 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(scene.managed_pose(actor, 'x3'), (81, None))
         p.update(groundRequest=dict(image=1, ticks=4, sequence='Stand', index=80))
         self.assertEqual(scene.managed_pose(actor, 'x2'), (1, 4))
+
+    def test_x3_startup_prefers_the_request_and_keeps_its_own_clock(self):
+        p = {'controllerName': 'PRE_WALK', 'preWalkTicks': 3, 'x3PreWalkTicks': 7}
+        actor = {'state': {'player': p}, 'animation': {'sequence': 'PreWalking', 'frame': 1}}
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (81, 7))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (81, 3))
+        p.update(request=dict(image=1, ticks=4, sequence='Stand', index=80))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (1, 4))
+
+    def test_x3_recoil_needs_the_controller_clock_not_the_animation_index(self):
+        self.assertEqual(('TAKING_DAMAGE',), scene.X3[0x0E])
+        p = {'controllerName': 'TAKING_DAMAGE'}
+        actor = {'state': {'player': p}, 'animation': {'sequence': 'TakingDamage', 'frame': 25, 'timer': 1}}
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (None, None))
+        p.update(x3Recoil=dict(image=52, ticks=13))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (52, 13))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (None, None))
+        p.update(x3Recoil=dict(image=52, ticks=14))
+        with self.assertRaises(ValueError):
+            scene.managed_pose(actor, 'x3')
+
+    def test_x3_landing_and_kick_keep_the_raw_family_observation(self):
+        self.assertEqual(('LAND',), scene.X3[0x0A])
+        self.assertNotIn(0x24, scene.X3)
+        for age in (1, 2, 3):
+            observed = scene.controller_fields(scene.X3[0x10], dict(wallJumpAge=age, controllerName='WALL_SLIDE'))
+            self.assertEqual((('WALL_JUMP',), 'WALL_SLIDE'), observed['rawStateFamily'])
+            self.assertEqual((('WALL_JUMP',), 'WALL_JUMP' if age < 3 else 'WALL_SLIDE'), observed['controllerFamily'])
 
     def test_x2_stand_follows_the_twelve_recorded_atlas_cells(self):
         elapsed = 0
@@ -146,6 +196,40 @@ class SceneComparisonTests(unittest.TestCase):
                 for name in ('position', 'velocity', 'camera', 'health', 'rng', 'stage', 'checkpoint',
                              'motionCameraHealthRng', 'controllerFamily', 'image', 'imageTimer'):
                     self.assertEqual(result['metrics'][name]['equal'], 3, name)
+
+    def test_entity_census_includes_hidden_and_dormant_actors_but_only_links_live_or_pending(self):
+        for game, slot in (('x1', 0xE68), ('x2', 0xD18), ('x3', 0xD58)):
+            with self.subTest(game=game):
+                self.fixture(game)
+                for frame, row in enumerate(self.rows):
+                    self.samples[frame * scene.SIZE + slot] = 1
+                    actors = row['entities']
+                    if frame == 2:
+                        actors.clear()
+                        continue
+                    hidden = actors['entity:2:1']
+                    hidden['slot'] = slot
+                    actors['entity:5:1'] = dict(hidden, visible=True, slot=slot + 64, position=[1, 0])
+                    actors['entity:6:1'] = dict(hidden, state=dict(alive=False, spawning=False))
+                self.samples[slot + 64] = 1
+                self.rows[1]['entities']['entity:4:1']['slot'] = slot
+                self.write()
+                totals = dict(actors=8, logical=2, hiddenSprites=4, pending=2)
+                self.assertEqual(self.compare()['observations'], dict(
+                    totals, occupiedEnemySlots=4, linkedPositionsEqual=1, linkedPositionsDifferent=1,
+                    noUniqueManagedLink=2, linksToEmptySlots=1))
+                managed = scene.compare(self.movie, self.trace, None, [], self.root)
+                self.assertEqual(managed['observations'], totals)
+
+    def test_census_preserves_zero_counts_and_the_empty_inventory(self):
+        for row in self.rows:
+            row['entities'].clear()
+        self.write()
+        self.assertEqual(self.compare()['observations'], {})
+        self.rows[1]['entities']['entity:5:1'] = dict(
+            type='Visible', slot=0, position=[1, 0], visible=True, state=dict(spawning=False, alive=True))
+        self.write()
+        self.assertEqual(self.compare()['observations'], dict(actors=1, logical=0, hiddenSprites=0, pending=0))
 
     def test_observer_receives_validated_rows_only_and_never_replaces_final_checks(self):
         seen = []
@@ -322,12 +406,24 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(metrics['camera']['firstDifference']['frame'], 1)
         self.assertEqual(metrics['motionCameraHealthRng']['equal'], 2)
 
-    def test_other_camera_layouts_keep_their_own_measurement(self):
-        for game in ('x2', 'x3'):
-            self.fixture(game)
-            self.rows[0]['camera']['foreground'] = [13 << 16, 33 << 16]
-            self.write()
-            self.assertEqual(self.compare()['metrics']['camera']['equal'], 3)
+    def test_x2_compares_the_post_clamp_pulse_without_selecting_the_closer_coordinate(self):
+        self.fixture('x2')
+        # $00:E104 adds the surviving pulse to $1E5D. The anchor stays put.
+        struct.pack_into('<H', self.samples, 0x1E5D, 15)
+        self.rows[0]['camera']['foreground'] = [15 << 16, 31 << 16]
+        self.rows[1]['camera']['foreground'] = [(13 << 16) + 1, 31 << 16]
+        # Legacy row 2 has only the anchor.
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(metrics['camera']['equal'], 2)
+        self.assertEqual(metrics['camera']['firstDifference']['frame'], 1)
+        self.assertEqual(metrics['motionCameraHealthRng']['equal'], 2)
+
+    def test_x3_camera_keeps_its_own_measurement(self):
+        self.fixture('x3')
+        self.rows[0]['camera']['foreground'] = [13 << 16, 33 << 16]
+        self.write()
+        self.assertEqual(self.compare()['metrics']['camera']['equal'], 3)
 
     def test_invalid_foreground_cannot_fall_back_to_tracking_position(self):
         self.rows[1]['camera']['foreground'] = [13 << 16]
@@ -464,6 +560,55 @@ class SceneComparisonTests(unittest.TestCase):
                 self.assertEqual(dict(frame=0, native=2, managed=4), metrics['chargePhase']['firstDifference'])
                 self.assertEqual(2, metrics['chargePhase']['unavailable'])
                 self.assertEqual(3, metrics['weaponMask']['unavailable'])
+
+    def test_armor_actions_extend_only_the_live_native_selection(self):
+        for game, offsets in (('x2', (20, 18, 16)), ('x3', (18, 16, 14))):
+            with self.subTest(game=game):
+                self.fixture(game)
+                for i, (row, offset) in enumerate(zip(self.rows, offsets, strict=True)):
+                    data = memoryview(self.samples)[i*8192:(i+1)*8192]
+                    data[0xA0B] = offset
+                    data[(0x1FB9 if game == 'x2' else 0x1FBA) + offset] = 0x40
+                    data[0xA2F], data[0xA30], data[0xA32] = 183, 8, 2
+                    data[0x1FD0 if game == 'x2' else 0x1FD1] = 7
+                    if game == 'x3':
+                        data[0x1FD7] = 0x20
+                    mapped = game == 'x2' or offset != 18  # Hyper Charge owns a separate controller.
+                    row['other']['globals'] = dict(
+                        logicCounter=None, taskCounter=None, brightness=15, healthCapacity=16 << 16,
+                        chargeMapped=mapped, inventory=dict(lives=2, heartTankCount=0, armorMask=7,
+                            chipMask=2 if game == 'x3' else None, rideArmorMask=0 if game == 'x3' else None,
+                            subTanks=[-1]*4, weaponMask=0 if offset > 16 else 1 << (offset//2-1),
+                            selectedWeaponOffset=offset if i != 1 else 0, weaponEnergy=[None]*8))
+                    row['player']['state']['player']['charge'] = dict(counter=183, phase=8, paletteTimer=2)
+                self.write()
+                metrics = self.compare()['metrics']
+                selection = metrics['selectedWeaponOffset']
+                self.assertEqual(2, selection['equal'])
+                self.assertEqual(dict(frame=1, native=offsets[1], managed=0), selection['firstDifference'])
+                self.assertEqual(3, metrics['weaponMask']['equal'])
+                self.assertEqual(3, metrics['weaponEnergy']['unavailable'])
+                for key in ('chargePhase', 'chargeClock', 'chargePaletteTimer'):
+                    self.assertEqual(3 if game == 'x2' else 2, metrics[key]['equal'], key)
+                self.samples[0x9D9] = 0
+                self.samples[8192+0xA0B] = offsets[0]+2
+                self.rows[2]['other']['globals']['inventory']['selectedWeaponOffset'] = None
+                self.write()
+                self.assertEqual(3, self.compare()['metrics']['selectedWeaponOffset']['unavailable'])
+
+    def test_weapon_selection_rejects_odd_and_out_of_family_offsets(self):
+        for game, maximum in (('x1', 16), ('x2', 20), ('x3', 18)):
+            self.fixture(game)
+            for invalid in (True, maximum-1, maximum+2):
+                with self.subTest(game=game, invalid=invalid):
+                    self.rows[0]['other']['globals'] = dict(
+                        logicCounter=None, taskCounter=None, brightness=15, healthCapacity=16 << 16,
+                        chargeMapped=False, inventory=dict(lives=2, heartTankCount=0, armorMask=0,
+                            chipMask=0 if game == 'x3' else None, rideArmorMask=0 if game == 'x3' else None,
+                            subTanks=[-1]*4, weaponMask=0, selectedWeaponOffset=invalid, weaponEnergy=[None]*8))
+                    self.write()
+                    with self.assertRaisesRegex(ValueError, 'global'):
+                        self.compare()
 
     def test_native_x2_base_charge_includes_idle_counter_and_excludes_armed_or_special_slots(self):
         self.fixture('x2')

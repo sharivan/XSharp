@@ -276,6 +276,85 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void X3AirDashRecoveryClearsTheWalkResumeTimerOnTheFallRequest(bool upward, bool steer)
+    {
+        PrepareX2Boots("x3");
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        var player = CapturePlayer();
+        player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.Origin = (128, 400);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = upward ? Direction.RIGHT : Direction.LEFT;
+        // Climb 890 retains the walk's +4F=9. Heart 256 retains the wall
+        // jump's +4F=$40. Both clear +4F on the next recovery update.
+        int retained = upward ? 9 : 0x40;
+        player.WalkingResumeUpdates = retained;
+        for (int i = 0; i < (upward ? 30 : 16); i++)
+            player.Tick(upward ? Keys.UP | Keys.DASH : Keys.LEFT | Keys.DASH);
+        Assert.True(player.AirDashing);
+        player.Tick(upward ? Keys.RIGHT : Keys.LEFT | Keys.DASH);
+        Assert.True(player.RecoveringAirDash);
+        Assert.Equal(retained, player.WalkingResumeUpdates);
+        if (!steer)
+            for (int i = 0; i < 7; i++)
+            {
+                player.Tick(Keys.NONE);
+                Assert.True(player.RecoveringAirDash);
+                Assert.Equal(retained, player.WalkingResumeUpdates);
+            }
+        var direction = upward ? Keys.RIGHT : Keys.LEFT | Keys.DASH;
+        player.Tick(steer ? direction : Keys.NONE);
+        Assert.False(player.RecoveringAirDash || player.AirDashing);
+        Assert.True(player.Falling);
+        Assert.Equal(0, player.WalkingResumeUpdates);
+    }
+
+    [Theory]
+    [InlineData(0, Keys.RIGHT)]
+    [InlineData(2, Keys.LEFT)]
+    public void X3UpwardRecoveryRetainsTheSteeringRequestCellUntilTheFirstFall(int freeTicks, Keys steer)
+    {
+        // Catfish Neons enters $08/00 on the first and third $6A updates.
+        // The moving recovery preserves its incoming VY across the request.
+        PrepareX2Boots("x3");
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        var player = CapturePlayer();
+        player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.Origin = (128, 400);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = steer == Keys.LEFT ? Direction.LEFT : Direction.RIGHT;
+        const Keys dash = Keys.UP | Keys.DASH;
+        for (int i = 0; i < 33; i++)
+            player.Tick(dash);
+        Assert.True(player.RecoveringAirDash);
+        for (int i = 0; i < freeTicks; i++)
+            player.Tick(dash);
+
+        var before = player.Origin;
+        player.Tick(dash | steer);
+        Assert.False(player.AirDashing || player.RecoveringAirDash);
+        Assert.Equal(before, player.Origin);
+        Assert.Equal(ArmorAirDashTests.Velocity(0, -64 * freeTicks), player.Velocity);
+        Assert.Equal(7 - freeTicks, player.ArmorAirDashState.RecoveryRemaining);
+        Assert.True(player.TryGetNativeArmorPose(out var pose));
+        Assert.Equal(new NativeArmorPose(OriginalGame.X3, true, 27), pose);
+        Assert.True(NativeArmorPoseAtlas.Poses.ContainsKey(pose));
+
+        player.Tick(Keys.DASH | steer);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        Assert.True(player.AirPresentation is { Image: 27, Ticks: 3 });
+        var velocity = ArmorAirDashTests.Velocity(steer == Keys.LEFT ? -885 : 885, -64 * (freeTicks + 1));
+        Assert.Equal(velocity, player.Velocity);
+        Assert.Equal(before + velocity, player.Origin);
+    }
+
+    [Theory]
     [InlineData("custom")]
     [InlineData("x1")]
     [InlineData("x2")]
@@ -306,10 +385,18 @@ public sealed partial class LadderGapPhysicsTests
         }
         Assert.True(player.RecoveringAirDash);
         Assert.True(player.TryGetNativeArmorPose(out _)); // Retain the terminal dash pose on dispatcher exit.
-        player.Tick(Keys.NONE);
-        Assert.False(player.TryGetNativeArmorPose(out _));
-        for (int i = 1; i < 8; i++)
+        // $3F:D25F advances after decrementing +4E. Expiration returns
+        // before the final animation step, leaving the last cell in place.
+        ReadOnlySpan<byte> recovery = [27, 27, 26, 26, 26, 40, 40, 40];
+        for (int i = 0; i < recovery.Length; i++)
+        {
             player.Tick(Keys.NONE);
+            var before = player.ArmorAirDashState;
+            Assert.True(player.TryGetNativeArmorPose(out var pose));
+            Assert.Equal(new NativeArmorPose(OriginalGame.X3, true, recovery[i]), pose);
+            Assert.Equal(7 - i, before.RecoveryRemaining);
+            Assert.Equal(before, player.ArmorAirDashState);
+        }
         Assert.False(player.RecoveringAirDash);
         // The first air dash leaves +5C=0375. The chip admits exactly one more.
         player.Tick(Keys.DASH | Keys.UP);

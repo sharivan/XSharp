@@ -72,6 +72,15 @@ public partial class Player
         armorAirDashMotionPrepared = false;
     }
 
+    private bool UsesNativeX3SpecialCharge => HasX3ArmUpgrade &&
+        Engine.SelectedSpecialWeapon is { SourceGame: OriginalGame.X3, ChargeGame: OriginalGame.X3 };
+
+    // $04:ABAA holds the charge while +$A3 requests $0E. Once the
+    // request has been consumed, recoil no longer blocks the clock.
+    private bool AdvancesX3RecoilCharge => TakingDamage && TakingDamageFrameCounter > 1 &&
+        UsesX3RecoilScript && UsesNativeCharge && NativeChargeGame == OriginalGame.X3 &&
+        (Engine.SelectedSpecialWeapon == null || UsesNativeX3SpecialCharge);
+
     private void UpdateNativeBusterInput()
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including
@@ -87,17 +96,18 @@ public partial class Player
         // action. $18 cannot start a shot. A released arm still consumes
         // its first stock ($04:ACF3/$04:AD60), preserving the second.
         bool restoring = Engine.ResumingX3HeartTank && NativeChargeGame == OriginalGame.X3;
+        bool recoil = AdvancesX3RecoilCharge;
         bool stored = NativeBusterChargeState.Phase is 8 or 10;
         bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || TakingDamage || InputLocked,
+            (x3ArmGateBeforeDispatch ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
             canFire, HasNativeArmUpgrade, NativeArmFiring.Active || x3ArmGateBeforeDispatch.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
         AdmitX2ChargeParticle(previousPhase);
-        if (restoring && stored && result.StopSound)
+        if ((restoring || recoil) && stored && result.StopSound)
             NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
@@ -114,6 +124,10 @@ public partial class Player
             AdvanceNativeArmFiring();
         if (result.Shot is { } shot && CanAllocateBasicBuster)
         {
+            // A new gun request replaces the short recovery fall row. Drop
+            // the finished dash context but keep both chip budget flags.
+            if (UsesX3DashRecoveryFallRow)
+                armorAirDashControl.Cancel();
             Shooting = true;
             shotFrameCounter = 0;
             if (OnLadderOnly)
@@ -144,12 +158,44 @@ public partial class Player
         // holds across landing, walking and jump requests.
         if (UsesX2BaseCharge)
             AdvanceWeaponFiringPoseClock();
-        else if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
+        else if (Shooting && !HoldX3FiringTimer() && ++shotFrameCounter > Consts.SHOT_DURATION)
         {
             Shooting = false;
             RefreshAnimation();
         }
     }
+
+    private bool HoldX3FiringTimer()
+    {
+        if (Physics is not MegaManX3PhysicsProfile || Engine.PlayerProfile.SourceGame != OriginalGame.X3 ||
+            NativeChargeGame != OriginalGame.X3)
+            return false;
+
+        // These action requests bypass the +$50 decrements at $04:A61B
+        // and $A5E0. Charge and palette still run on each visit.
+        if (HoldX3GroundFiringTimer)
+            return true;
+
+        // Kick request ($A77D), impulse ($8896) and exit ($8926).
+        if (WallJumping)
+            return wallJumpFrameCounter is 1 or 6 || wallJumpFrameCounter == Physics.WallJumpDuration + 1;
+
+        // Horizontal air dash ($8B18) and exit to fall ($8BB3). The
+        // ordinary, moving recovery visits through $8BC7 still decrement.
+        if (armorAirDashMotionPrepared)
+            return ArmorAirDashState is { Game: OriginalGame.X3, Upward: false, Initialized: false };
+
+        // Ground dash stop ($8A9E) and recovery to walk or idle ($8B60/$8B72).
+        return PostDashing && dashFrameCounter == 0 || skipDashTransitionMotion;
+    }
+
+    // $04:84F5 consumes +$87 bit 2 and selects row $57 directly,
+    // bypassing the ordinary choice of shooting row from +$6F.
+    private bool UsesX3DashRecoveryFallRow =>
+        Falling && !armorAirDashMotionPrepared && Physics is MegaManX3PhysicsProfile &&
+        armorAirDashControl is { Active: false, Upward: false, Game: OriginalGame.X3 } &&
+        Engine.PlayerProfile.SourceGame == OriginalGame.X3 && NativeChargeGame == OriginalGame.X3 &&
+        Engine.SelectedSpecialWeapon == null;
 
     private void ApplyNativeChargePalette()
     {

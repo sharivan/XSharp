@@ -878,10 +878,7 @@ public sealed partial class LadderGapPhysicsTests
         player.PushKeys(held);
         player.Tick(held);
 
-        Assert.Equal(0, player.NativeBusterChargeState.Phase);
-        Assert.Equal(0, player.NativeBusterChargeState.PaletteLevel);
-        Assert.Equal(0, player.NativeBusterChargeState.FirstStored);
-        Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
+        Assert.Equal(new SnesBusterChargeControl.State(0, 2, 0, 0, 12), player.NativeBusterChargeState);
         Assert.False(player.Shooting);
         Assert.Empty(FangShots());
         Assert.False(pool.HasFree);
@@ -900,7 +897,73 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(held);
         Assert.True(pool.HasFree);
         Assert.Empty(FangShots());
-        Assert.Equal(2, player.NativeBusterChargeState.Phase);
+        Assert.Equal(new SnesBusterChargeControl.State(1, 2, 0, 0, 12), player.NativeBusterChargeState);
+    }
+
+    [Theory]
+    [InlineData(false, 12)]
+    [InlineData(true, 14)]
+    public void ChargedFangAttemptsDeploymentBeforeSamplingRelease(bool full, byte selector)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        var pool = engine.X3WeaponPool().Pool;
+        if (full)
+            for (int i = 0; i < 9; i++)
+                Assert.True(pool.TryAllocate(1000 + i, out _));
+        player.RestoreNativeBusterCharge(new(140, 8, 1, 1, selector, 1, 1));
+        player.PushKeys(Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.NONE);
+
+        if (full)
+            Assert.Empty(FangShots());
+        else
+            Assert.True(Assert.Single(FangShots()).Charged);
+        Assert.Equal(new SnesBusterChargeControl.State(0, 0, 0, 0, selector), player.NativeBusterChargeState);
+    }
+
+    [Theory]
+    [InlineData(false, 12)]
+    [InlineData(true, 14)]
+    public void ChargedFangGatesTheRearmedClockThroughCleanup(bool dry, byte selector)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        player.RestoreNativeBusterCharge(new(140, 8, 1, 1, selector, 1, 1));
+        player.PushKeys(Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        var rearmed = new SnesBusterChargeControl.State(0, 2, 0, 0, selector);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        var shot = Assert.Single(FangShots());
+        Assert.True(shot.Charged);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.True(shot.ChargedState.Attached);
+
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3TornadoFangWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", flags)!;
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        if (dry)
+            Assert.True(engine.TrySetWeaponEnergy(BaseEngine.TornadoFangWeaponId, 0));
+        var input = dry ? Keys.SHOT : Keys.NONE;
+        TickOnlyWeaponInput(player, input);
+        think.Invoke(shot, null);
+        Assert.False(shot.ChargedState.Attached);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+
+        // Player precedes the $0A cleanup visit. Only the next player pass
+        // sees +$7D clear, after the attachment and firing pose have ended.
+        TickOnlyWeaponInput(player, input);
+        Assert.Equal(rearmed, player.NativeBusterChargeState);
+        think.Invoke(shot, null);
+        Assert.True(shot.MarkedToRemove);
+        TickOnlyWeaponInput(player, input);
+        Assert.Equal(dry ? rearmed with { Counter = 1 } : rearmed with { Phase = 0 }, player.NativeBusterChargeState);
+        Assert.Empty(FangShots());
     }
 
     [Theory]
@@ -1000,6 +1063,7 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true)]
     public void ChargedFangStopsWallDescentOnlyAfterDrillContact(bool full)
     {
+        engine.PlayerProfile = PlayerProfile.X3;
         var player = PrepareTornadoFang();
         player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
         for (int y = 128; y < 448; y += 16)
@@ -1021,7 +1085,8 @@ public sealed partial class LadderGapPhysicsTests
         shot.NotifySpawn();
         shot.PostSpawn();
         var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(shot, -1L);
+        var launchFrame = typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        launchFrame.SetValue(shot, -1L);
         player.Tick(approach);
         Assert.True(player.Falling);
         Assert.Equal(Direction.RIGHT, player.ResolvedWallContact);
@@ -1050,6 +1115,23 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(player.WallSliding);
             think.Invoke(shot, null);
             Assert.Equal(i <= 5 ? 12 : i <= 11 ? 13 : 15, shot.ChargedState.Image);
+            // $01:BEE6 changes the visible player image after contact
+            // selection. Keep the firing row available to other sockets.
+            Assert.Equal(i <= 5 ? 44 : i <= 11 ? 45 : 46, player.X3ContactShot!.Value.Image);
+            var shown = Assert.IsType<Player.X1RequestPose>(player.WallSlidePresentation);
+            Assert.Equal(i <= 5 ? 44 : i <= 11 ? 40 : 41, shown.Image);
+            Assert.Equal(i <= 5 ? "ShootWallSliding" : "WallSliding", shown.Sequence);
+            Assert.Equal(i <= 5 ? 0 : i <= 11 ? 5 : 11, shown.Index);
+            Assert.Equal(6 - i % 6, player.X3WallSlideTicks!.Value);
+            if (i == 6)
+            {
+                // Initialization skips the sustain-only $09EF rewrite.
+                launchFrame.SetValue(shot, engine.FrameCounter);
+                Assert.True(player.WallSlidePresentation is { Image: 45, Sequence: "ShootWallSliding" });
+                Assert.Equal(6, player.X3WallSlideTicks!.Value);
+                launchFrame.SetValue(shot, -1L);
+                Assert.Equal(shown, player.WallSlidePresentation);
+            }
             Assert.True(X3ChargedTornadoFangControl.TryAttachment(player.RequestedPhysicsOrigin,
                 (byte)(i <= 5 ? 44 : i <= 11 ? 40 : 41), i <= 5, out var expectedGun, out _));
             Assert.Equal(expectedGun, shot.Origin);
@@ -1069,6 +1151,7 @@ public sealed partial class LadderGapPhysicsTests
         }
         shot.Kill();
         player.Tick(toward);
+        Assert.True(player.WallSlidePresentation is { Image: 46, Sequence: "ShootWallSliding" });
         Assert.Equal(player.Physics.WallSlideSpeed, player.Velocity.Y);
     }
 

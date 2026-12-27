@@ -16,4 +16,9 @@ public interface IPlayerSolidContactSource
 /// the controller's own clearance test. NONE leaves ordinary map/sprite probes
 /// in charge. The last live nonempty source wins when objects overlap.</param>
 public readonly record struct PlayerSolidContact(Direction BlockingSides,
-    Direction WallJumpSide = Direction.NONE);
+    Direction WallJumpSide = Direction.NONE)
+{
+    /// <summary>The controller is lifting this rider. The vertical
+    /// terrain probe must face the direction of the carried motion.</summary>
+    public bool CarriesUp { get; init; }
+}

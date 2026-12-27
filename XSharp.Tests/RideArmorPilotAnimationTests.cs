@@ -33,7 +33,7 @@ public sealed partial class LadderGapPhysicsTests
             think.Invoke(armor, null);
             Assert.Equal(visit < 4 ? ChimeraState.Idle : ChimeraState.Jumping, armor.Phase);
             Assert.Equal(visit < 8 ? 0 : visit < 12 ? 16 : 18, armor.PilotImage);
-            Assert.Equal(FixedSingle.FromSubpixels(visit < 4 ? 0 : -0x553), armor.Velocity.Y);
+            Assert.Equal(FixedSingle.FromSubpixels(visit <= 4 ? 0 : -0x553), armor.Velocity.Y);
             Assert.Equal(new Vector(128.75, 159.125), armor.Origin);
             var draws = DrawRideArmor(armor);
             Assert.Equal(2, draws.Length);

@@ -41,14 +41,103 @@ of acceleration. The final Y is 110344, including fraction 8. The contact
 is consumed at 270. At 338 the closing helper at $81:E811 restores VX
 from door +$1C. VY remains -896 in native coordinates until control returns.
 
-Penguin slot $0E68 starts its entrance at 402 and moves at 403. The
-60-update wait is represented by a delay of 59 since the scheduler
-checks the counter before incrementing it. The native descent exceeds
-the player's speed cap. The audit compares movement relative to the
-spawn point. Native slot fractions X=$30, Y=$62 are absent in the host.
+At 221 the camera scan reserves enemy slot $0E68. At 338 the second
+door releases X. Penguin's initial routine at $81:B537 (Rev 1) sets
++$34 to 60 and tests $1F26, which is one in this capture. $81:B542
+calls $80:87A2 with cue $2E. The stack at $0128 contains
+`AC 87 68 0E 30 45 B5 81` on 338 through 341. At 342 the caller
+returns to $81:B546 and decrements the timer to 59. The stage clock
+and RNG resume at 343. The later repeat at 361 belongs to
+[group 6 graphics](../penguin-stage-cave/graphics.md#final-door-and-group-6).
+
+The strict stage-08 transfer scheduler receives the handoff at the end
+of the door's update. It starts the existing introduction delay on
+return. The host checks the delay before incrementing. Native timer
+expiry at 402 initializes the controller. The first motion is at 403.
+With original slots and strict transfer timing, the camera admits the
+placed boss while the door holds X. The 32-pixel band changes as
+scroll X crosses 7616. Placement 91 has link $FBC9. It replaces the
+integer coordinates and keeps $30 and $62 from the previous occupant.
+The pending entity retains the same slot through the cue and timer.
+On expiry, initialization leaves the body hidden. The next normal
+dispatch submits and moves the body. Untimed playback still allocates
+the slot on spawn. The native descent exceeds the player's speed cap.
 Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.
+
+### Owners of the held player action
+
+The two doors, heart pickup and defeat routine share Rev 1 $84:9F8A.
+It saves the previous action in +$6A and +$6E and puts $18 in +$02.
+The six dispatcher bytes alone cannot distinguish those callers.
+The opening $07 in the item bank has activity $FF and phase $04.
+The defeated Penguin has activity $FF, phase $06 and substate $02.
+The diagnostic reads these records independently of the managed owner
+and compares the saved action separately.
+
+The outer door saves fall at ending 556 and restores it on the first
+crossing visit at 608. The inner door saves dash on Fight 84 and restores
+it at 136. On both, $81:E798 calls $84:9FB2 before $84:9FCE takes
+control. The latter writes action $1C and the previous action to +$6D.
+
+The lethal hit at 2172 still has landing in +$02. The next visit calls
+$81:BB57, then $84:A696. The low seven health bits gate the save at
+$84:A6C6. The player holds the landing through 2232. The first explosion
+at 2233 restores it via $84:A762 and immediately requests $1E via
+$84:A76D. The managed test isolates these saves and releases. It does
+not certify the outgoing firing cell, the crossing controller or the
+first contact in a continuous replay.
+
+### Charge during the two doors
+
+USA Rev 1 $81:8295 calls $81:97D2 before dispatching the player action.
+For a living player without a blocking charged projectile, $81:9803 tests
++$5B and +$0E, then $81:980B decrements +$5A. On expiration the timer
+reloads to two and $81:9835 toggles bit 1 of +$82. Only then does $81:983B
+return for a nonzero +$6E. The palette keeps advancing while input,
+the countdown, the charge phase and the sound latch remain held.
+
+The outer door records a level-three charge from ending 556 through
+810. The inner door records level two at Fight 84 and holds it through
+547. The focused player regression starts with each contact's charge
+state and checks every subsequent sample, including the two music
+calls and decoder repeat in Fight. It uses a stationary floor and
+supplies those known dispatch gaps. The independent scheduler tests
+cover their causes. This checks the charge registers, not displayed
+palette colors, particle submissions or the full movie.
+
+### Battle cue at the last HP increment
+
+On USA Rev 1 the retained low-WRAM stack at $0126 contains
+`AC 87 68 0E 31 1C B6 81` at 540 through 545. The saved direct page
+is the boss ($0E68), the [music loader](../x1-intro/music-clock.md)
+has saved $87AC and its caller has saved $81:B61C. At entry $0125
+holds command $1E. The saved interrupt PCs are $80:872E and $80:8736
+at 541 and 542, with X falling from 1160 to 561. At 544 and 545 the
+PCs are $80:8739 and $80:8736, with X falling from 1046 to 447. Both
+intervals account for 599 bytes each.
+
+The interrupt spans six samples. The same actor pass returns at 546.
+Slot +$27 changes from $A0 to $20 and +$0E from $01 to $81 while
+$0B9C remains $39. The submission bit distinguishes an incomplete
+actor pass here. These WRAM samples cannot tell which sprite pixels
+were on the display during the transfer. At 547 the logic counter
+advances to $3A and the player leaves state $1E.
+
+`PenguinBattleTransfer` tests exercise the opt-in strict X1 stage 8
+scheduler from the final fill increment. They check the call owner,
+later actor, save cursor, one battle music start and input release.
+The six-interrupt cost is specific to this caller. The joined replay
+above still uses its recorded cadence.
+
+The 544-byte [shadow OAM](../x1-intro/README.md) at $0700..091F remains
+byte-identical to sample 539 through 545. The slot already selects idle
+(image $00) during these six interrupts. The shadow changes at 546.
+A device-free test checks two draw calls per input using distinct frame
+handles. The submitted gesture persists until the return while the
+idle cursor stays at zero. The capture has no PPU framebuffer for a
+pixel comparison.
 
 ## Attack selection and recoil
 
@@ -257,13 +346,25 @@ Total draws including the game tick are seven on 2233, six on
 every fourth tick through 2361 and four every fourth tick from
 2365 through 2545. The replay checks all 79 explosion locations.
 
-Palette samples at $0302 and $0482 show white flashes starting on
-2353, 2357 and 2361. Starting at 2365 the stage brightens and
-the boss darkens every other update until 2425. The boss turns
-white from 2516 through 2546. The map restores from 2586 through
-2646. XSharp uses its normalized fades, existing smoke artwork
-and mixed boss explosion audio. Individual palette colors and the
-original sound mix remain unverified.
+The [defeat palette routine](../native-code/x1/x1-shared-84a76d.md)
+saves 256 words at effect tick zero (2233). It adds seven to red,
+saturating at 31, and skips $0400..047F. On 2353, 2357 and 2361 the
+entire $0300..04FF span becomes $FFFF for two samples. Each flash
+restores the biased words. Starting at 2365, the 128 lower words
+and 48 upper words brighten every other update while the 16 boss
+words at $0480..049F darken. At 2425 these groups reach white and
+black respectively. $84:A925 adds $0421 to each boss word on all 31
+visits from 2516 through 2546. Restoration from 2586 through 2646
+decrements each component until it reaches its original value.
+
+`X1DefeatPalette` tests predict every working word from a single
+snapshot at 2172. They cover the 60 frozen samples, all 443 effect
+samples and the award at 2676. A separate controller check covers
+the global flash, normalized map levels and each boss RGB step from
+black to white with source alpha intact. The earlier boss fade and
+map rendering still interpolate colors. The working-word comparison
+does not measure palette uploads or displayed pixels. The original
+sound mix remains unverified.
 
 ### Retained boss and effect slots
 
@@ -276,8 +377,8 @@ Image $0B and timer $10 stay fixed. Its submission bit at +$0E clears
 at 2546, the final palette step. The hidden body owns the slot for
 another 130 samples. The award at 2676 clears the slot in that visit.
 The audit includes this wait and checks absence through 3147. It
-compares the submission flag during defeat only. The intro hold at
-540..545 still needs an independent presentation comparison.
+compares the submission flag during defeat only. The timed transfer
+test covers the separate shadow OAM hold at 540 through 545.
 
 The [defeat emitter](../native-code/x1/x1-shared-84a76d.md) at
 $84:AAB9 and $84:AACD (USA 1.0) writes integer coordinates.
@@ -322,6 +423,29 @@ are outside the comparison.
 The player physics profile controls the victory walk independently
 of boss explosion timing. Strict X1 waits for ground contact and
 walks to center. Other presets face center in place.
+
+### Victory pose and forehead crystal
+
+The Rev 1 $1A/$0A pose runs the four rows at $AF:A2C5, also present in
+the [capsule script receipt](../x1-capsule-player-source.json) for USA
+1.0. The 58 pose visits start at 3058. The one-tick flag at $AF:A2C8
+appears at 3066. On the next visit $0B72 changes from $00 to $2D and
+the first available small slot receives type $10, descriptor $2D.
+The action previously played the legacy cue on entering the pose.
+
+At 3067 slot $1928 inherits fractions $89/$A5 from an earlier explosion
+and takes X's integer position (7807,431). Initialization at $AF:E738
+is hidden. The eight submissions span 3068 through 3075. On the last
+one $AF:E744 loads the terminal flag and retains image 3. The following
+visit clears the slot. Unused movement fields still hold the old VY
+and gravity.
+
+`PenguinVictoryCrystal` starts with the vacant records and player
+position at 3057. It compares all 31 occupancy bits, crystal coordinates,
+facing, image, timer, flags, cursor, RNG and the whole released 32-byte
+record. The full-pool and missing-atlas cases keep the cue. The test
+uses an empty graphics sheet and observes the request and fallback
+timing. It does not sample the audio device or certify rendered pixels.
 
 ## Reflected dash lemons and lifetime coverage
 

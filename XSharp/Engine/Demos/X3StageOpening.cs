@@ -32,6 +32,11 @@ public readonly record struct X3StageOpening
     public int Image { get; }
     internal bool DispatchEffects => Remaining < Allocated;
 
+    // $00:8108 advances $09CB once per task scan. The last graphics
+    // transfer spans two inputs. $00:84CA then runs the entire music
+    // transfer in its first scan, yielding before READY is allocated.
+    internal bool StartsTask => Remaining != Graphics + 1 && (Remaining >= Fill || Remaining <= Allocated);
+
     internal X3StageOpening(int remaining)
     {
         Remaining = remaining;

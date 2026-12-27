@@ -9,6 +9,15 @@ public sealed partial class ChimeraRideArmor
     [NamedSnapshotOnly] private RidePose pilotSelector;
     [NamedSnapshotOnly] private int pilotAge;
 
+    private void AttachPilot(Player pilot)
+    {
+        rider = Engine.Entities.GetReferenceTo(pilot);
+        // $03:A170 clears the player's +$6B countdown and $03:A178 restores
+        // submission. Only the chassis damage handler can blink a seated X.
+        pilot.Blinking = false;
+        pilot.InvisibleOnNextFrame = false;
+    }
+
     // $03:A267 restarts the player's clock independently of the chassis.
     // The boarding request at $03:967C is repeated on entry at $03:9CE0.
     // A sustained stationary or falling pose is submitted every update.

@@ -104,14 +104,23 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(shake.CameraShakeActive);
         Assert.Equal(new Vector(0, 256), scroll.BackgroundCameraPosition);
         Assert.Equal(0, draws);
-        foreach (var receiver in engine.Entities.OfType<IX2LogicClockReceiver>())
-            receiver.AlignLogicClock((byte)(ram[0x9CC] + 2));
+        void CheckClock(byte expected)
+        {
+            Assert.Equal(expected, unchecked((byte)(engine.FrameCounter + shake.ImportedLogicPhase)));
+            if (enemies) Assert.Equal(expected, ILogicClockSource.GetTick(shake));
+        }
+        engine.AlignX2LogicClock(ram[0x9CC]);
+        CheckClock(25);
 
         // State 143 initializes the actor without motion. State 144 steps it
         // once while the host gameplay clock still waits for the teleport.
+        engine.AdvanceX2OpeningClock();
+        CheckClock(26);
         engine.RNG.NextValue();
         Assert.Equal(40832, engine.RNG.Value);
         Assert.Equal(new Vector(0, 256), scroll.BackgroundCameraPosition);
+        engine.AdvanceX2OpeningClock();
+        CheckClock(27);
         engine.RNG.NextValue();
         engine.AdvanceX2OpeningScenery();
         Assert.Equal(new Vector(1, 256), scroll.BackgroundCameraPosition);
@@ -137,6 +146,27 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(207, samples);
         Assert.Equal(212, draws);
         Assert.Equal(4803, engine.RNG.Value);
+    }
+
+    [Fact]
+    public void X2ReadyTeleportAdvancesTheClockAcrossWrapWithoutRunningOrdinaryActors()
+    {
+        var (scroll, shake) = WarmGatorScenery();
+        FinishSpawn(X2EnemyFactories.EnsureDispatcher(engine));
+        var frame = engine.FrameCounter;
+        var position = scroll.BackgroundCameraPosition;
+        var seed = engine.RNG.Value;
+        engine.AlignX2LogicClock(255);
+        Assert.Equal(255L, ILogicClockSource.GetTick(shake));
+        engine.AdvanceX2OpeningClock();
+        Assert.Equal(0L, ILogicClockSource.GetTick(shake));
+        engine.AdvanceX2OpeningClock();
+        Assert.Equal(1L, ILogicClockSource.GetTick(shake));
+        Assert.Equal(frame, engine.FrameCounter);
+        Assert.Equal(position, scroll.BackgroundCameraPosition);
+        Assert.Equal(seed, engine.RNG.Value);
+        StepGatorScenery(scroll, shake);
+        Assert.Equal(2L, ILogicClockSource.GetTick(shake));
     }
 
     [Fact]

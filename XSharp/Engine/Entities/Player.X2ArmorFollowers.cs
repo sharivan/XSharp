@@ -1,0 +1,85 @@
+using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    // These are fixed components of this player, not entities in the general
+    // $0B48 allocator. Keep old positional player snapshots compatible.
+    [XSharp.Serialization.NamedSnapshotOnly] private X2ArmorFollowers x2ArmorFollowers;
+
+    internal X2ArmorFollowers X2Followers => x2ArmorFollowers;
+
+    private bool UsesX2ArmorFollowers => Engine.UseOriginalObjectSlots &&
+        Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    private void SeedX2ArmorFollowers()
+    {
+        x2ArmorFollowers = null;
+        if (!UsesX2ArmorFollowers || Engine.CurrentGame != OriginalGame.X2) return;
+        x2ArmorFollowers = new();
+        x2ArmorFollowers.Seed(Engine.PlayerArmorEquipment);
+    }
+
+    internal void RestoreX2ArmorFollowers(ReadOnlySpan<byte> memory, ArmorLoadout equipment)
+    {
+        // An uninitialized start waits for the actual teleport controller.
+        x2ArmorFollowers = UsesX2ArmorFollowers && !memory.IsEmpty
+            ? X2ArmorFollowers.Import(memory, equipment) : null;
+    }
+
+    internal void X2ArmorReward(ArmorParts part)
+    {
+        if (x2ArmorFollowers != null && Engine.PlayerArmorEquipment.Get(part)?.Game == OriginalGame.X2)
+            x2ArmorFollowers.Reward(part, Engine.CurrentStage);
+    }
+
+    // Run after the player and capsule dispatchers. Multiple inspections by
+    // trace writers or renderers must not advance or rebind a follower.
+    internal void AdvanceX2ArmorFollowers()
+    {
+        if (x2ArmorFollowers == null || !Alive || MarkedToRemove || Engine.Paused ||
+            Engine.Freezing || !UsesX2ArmorFollowers)
+            return;
+
+        if (Dying && Engine.DyingEffectActive)
+        {
+            x2ArmorFollowers.Clear();
+            return;
+        }
+
+        var (image, ticks) = X2FollowerCell();
+        // $2F:A617 and A61A both draw 55. On dash tick three the script
+        // advances to the other one-tick entry. $08:C43E and B76F can also
+        // reselect a firing image while the chain sustains the shot timer.
+        bool rebind = DashingOnly && dashFrameCounter == 3 ||
+            Shooting && shotFrameCounter <= 1 && UsesX2ChainFiringTimer ||
+            Falling && x1FallGunAge == 1;
+        x2ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, rebind);
+    }
+
+    private (byte? Image, byte? Ticks) X2FollowerCell()
+    {
+        // Match the player's existing presentation precedence without
+        // advancing its clocks or looking up graphics on a render device.
+        if (GigaCrushInvulnerable) return (GigaCrush.Image, null);
+        if (TryGetNativeArmorPose(out var armor) && armor.Game == OriginalGame.X2)
+            return (armor.Image, nativeArmFiring?.Snapshot.Remaining);
+        if (HorizontalDashPresentation is { } dash) return (dash.Image, dash.Ticks);
+        if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation) is { } held)
+            return (held.Image, held.Ticks);
+        if (MovementRequestPresentation is { } request) return (request.Image, X2MovementRequestTicks);
+        if (WallSlidePresentation is { } wall) return (wall.Image, X2WallSlideTicks);
+        if (X2StandingBusterPresentation is { } shot) return (shot.Image, shot.Ticks);
+        if (AirPresentation is { } air) return (air.Image, air.Ticks);
+        if (WalkingPresentationTicks is byte walk)
+            return ((byte)((Shooting ? 13 : 3) + x1WalkGunFrame), walk);
+        if (X2PreWalkTicks is byte pre) return (0x51, pre);
+        if (Standing && CurrentAnimation != null && IdleRequestCell(false) is { } idle)
+            return (idle.Image, idle.Ticks);
+        return default;
+    }
+}

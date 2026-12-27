@@ -34,6 +34,10 @@ public abstract partial class BaseEngine
     {
         // $80:9BCC clears the gameplay slots and both scroll controllers.
         // Retain the loaded map resources for the host and snapshot restore.
+        // $0B9C and $1F81 are outside the clear. Retain the values,
+        // never the destroyed player or checkpoint entity.
+        var clock = Player.X1LogicCounter;
+        var checkpoint = CurrentCheckpoint?.Point;
         lastLives = Player.Lives;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
@@ -61,7 +65,7 @@ public abstract partial class BaseEngine
         var gameplay = Stage.Gameplay;
         gameplay.Active = gameplay.Visible = gameplay.ReceivesInput = gameplay.UpdatesEnabled = false;
         var menu = Stage.CreateLayout("x1.password");
-        menu.Add<X1PasswordHUD>();
+        menu.Add<X1PasswordHUD>().Screen.RetainStage(checkpoint, clock);
         for (int i = 0; i < X1PasswordScreen.Count; i++)
             menu.Add<X1PasswordSlotHUD>(new { Slot = i, Order = i + 1 });
         menu.Active = true;
@@ -69,6 +73,8 @@ public abstract partial class BaseEngine
 
     private void AdvanceIntroPassword(Keys keys)
     {
+        if (IntroPasswordScreen is { ContinuesTask: false })
+            Demo.AdvanceX1TaskClock();
         Stage.AdvanceInterfaces(keys);
         if (IntroPasswordScreen is { Finished: true })
             GameManager.OnPlayerTeleportCompleted(this);

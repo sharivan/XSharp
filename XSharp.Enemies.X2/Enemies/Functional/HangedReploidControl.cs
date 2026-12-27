@@ -3,7 +3,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-internal enum HangedReploidDefeat : byte { None, Explode, Scatter, Finished }
+internal enum HangedReploidDefeat : byte { None, Explode, Scatter, Finished, CameraRetirement }
 
 /// <summary>Stores native controller state separately from the older actor's saved fields.</summary>
 internal sealed class HangedReploidControl : Entity, IEntityUpdateOwner

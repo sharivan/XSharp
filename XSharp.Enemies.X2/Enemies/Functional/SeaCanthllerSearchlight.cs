@@ -133,6 +133,7 @@ internal sealed class SeaCanthllerSearchlightControl
 internal sealed class SeaCanthllerSearchlight : Sprite
 {
     private readonly SeaCanthllerSearchlightControl control = new();
+    internal byte SweepPhase => control.Phase;
     internal EntityReference<SeaCanthllerPart> Part { get; set; } = null!;
 
     protected override void OnSpawn()

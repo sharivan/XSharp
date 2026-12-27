@@ -19,29 +19,42 @@ public class CameraLockTrigger : BaseTrigger
     // controller after its position bytes have become a table pointer.
     internal byte? X1RegionIndex { get; set; }
 
+    internal bool UsesX2EventSlot => SpawnOnNear && SpawnOnCameraColumn && CameraEntryOffset.HasValue &&
+        Engine.CurrentGame == Content.OriginalGame.X2 && Engine.UseOriginalObjectSlots &&
+        CameraEventSlotAddress is >= 0x1D18 and < 0x1E18;
+
     protected override void OnThink()
     {
         base.OnThink();
         if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue ||
-            Engine.IsInterfaceEntity(this)) return;
+            UsesX2EventSlot || Engine.IsInterfaceEntity(this)) return;
         // X2 02:EB99 and X3 03:DDF3 run after the player test. Both axes use 384 pixels,
         // including the bottom edge of the original 256-pixel scroll page.
         if (OutsideCameraRegion(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
             RetireForProximity();
     }
 
-    internal bool OutsideCameraRegion(int x, int y)
+    internal bool OutsideCameraRegion(int x, int y) => OutsideCameraScroll(x, y).HasValue;
+
+    internal int? OutsideCameraScroll(int x, int y)
     {
+        // X1 $81:F722 stops at the first failed axis. The last pair of
+        // comparison words survives the event's release.
         var box = Hitbox;
-        return box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320;
+        if (box.Right < x - 64 || box.Left >= x + 320)
+            return x;
+        if (box.Bottom < y - 64 || box.Top >= y + 320)
+            return y;
+        return null;
     }
 
     internal bool TryRetireForCamera()
     {
         // X1 $81:F722 uses the newly scrolled position, including shake.
-        if (!X1RegionIndex.HasValue || !Alive || MarkedToRemove)
+        // X2 $02:EB99 compares the region with the published event scroll.
+        if ((!X1RegionIndex.HasValue && !UsesX2EventSlot) || !Alive || MarkedToRemove)
             return false;
-        var scroll = Engine.WorldCameraLeftTop;
+        var scroll = X1RegionIndex.HasValue ? Engine.WorldCameraLeftTop : Engine.Camera.EventScroll;
         if (!OutsideCameraRegion(scroll.X.Floor(), scroll.Y.Floor()))
             return false;
         RetireForProximity();
@@ -84,11 +97,11 @@ public class CameraLockTrigger : BaseTrigger
             (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
             (MinimumY.HasValue ? CameraConstraintEdges.Top : 0) |
             (MaximumY.HasValue ? CameraConstraintEdges.Bottom : 0);
-        var previousBottom = Engine.CameraConstraintsBox.Bottom;
+        var previous = Engine.CameraConstraintsBox;
         Engine.SetCameraConstraints(ConstraintOrigin, constraints,
             new CameraConstraintRequest(MinimumX ?? 0, MaximumX ?? 0, MinimumY ?? 0, MaximumY ?? 0, edges));
         if (X1RegionIndex.HasValue)
-            Engine.Camera?.RecordX1RegionBottom(previousBottom, Engine.CameraConstraintsBox.Bottom);
+            Engine.Camera?.RecordX1RegionWindow(previous, Engine.CameraConstraintsBox);
     }
 
     public Vector ConstraintOrigin => Hitbox.Center;

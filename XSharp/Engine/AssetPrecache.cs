@@ -123,6 +123,12 @@ public abstract partial class BaseEngine
         {
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1SmallExplosionEffect>();
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1HurtPulse>();
+            // A cleared capsule may be absent when the boss requests the
+            // same forehead crystal. Some custom packages omit this atlas.
+            if (CurrentLevel is >= 1 and <= 8 &&
+                AssetExistsForPrecache("Capsules/X1/ArmorCapsuleCrystalX1.json") &&
+                AssetExistsForPrecache("Capsules/X1/ArmorCapsuleCrystalX1.png"))
+                PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1CapsuleCrystalEffect>();
         }
         else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
         {

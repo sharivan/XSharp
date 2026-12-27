@@ -27,11 +27,23 @@ public partial class Player
             // shot is discarded on a special, but +$57 and +$82 survive.
             bool idleX2 = compatible && native && NativeChargeGame == OriginalGame.X2 &&
                 previous.Phase == 0 && !NativeArmFiringState.Active;
+            bool idleX3 = compatible && native && NativeChargeGame == OriginalGame.X3 &&
+                previous.Phase == 0 && previous.FirstStored == 0 && !NativeArmFiringState.Active;
             CancelBusterCharge();
             select();
             if (idleX2 && UsesNativeCharge && NativeChargeGame == OriginalGame.X2)
                 RestoreNativeBusterCharge(Engine.UsesSpecialChargeClock
                     ? NativeCharge.TransferHeldSpecial(previous) : previous, SnesChargePalette.Normal);
+            else if (idleX3 && UsesNativeCharge && NativeChargeGame == OriginalGame.X3)
+            {
+                // X3 $04:B049 clears a lone second marker on a special.
+                // $B0CD primes +$82 without displaying a charge palette.
+                // Returning to buster below $C9 leaves +$82 alone ($B0D5).
+                bool special = Engine.UsesSpecialChargeClock;
+                if (special || previous.Counter < 0xC9)
+                    RestoreNativeBusterCharge(new(previous.Counter, 0, 0, 0,
+                        special ? (byte)12 : previous.PaletteIndex), SnesChargePalette.Normal);
+            }
             return;
         }
 

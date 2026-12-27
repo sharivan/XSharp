@@ -1,6 +1,8 @@
 using System;
 using System.Buffers.Binary;
 using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 
@@ -40,6 +42,27 @@ public abstract partial class BaseEngine
         0x84F0, 0x846F, 0x851F, 0x8530, 0x8550, 0x849C, 0x84AA, 0x8251,
         0x82F2, 0x8561, 0x8572,
     ];
+
+    // X2 $00:DC59/$00:DCA3 scan newly exposed bands. An established
+    // READY view with no $33 owner has already passed its initial scan.
+    // The camera restart must leave these placements available to re-enter.
+    private bool EmptyX2ReadyPaletteBank(ReadOnlySpan<byte> ram)
+    {
+        if (CurrentGame != OriginalGame.X2 || ram.Length != 8192 || ram[0x1FAD] != CurrentStage ||
+            ram[0xD3] != 1 || X2StageOpening.ReadRemaining(ram) <= 0 ||
+            ram[0x1E58] != 1 || ram[0x1E59] != 2 || Camera == null ||
+            Camera.Left.Floor() != BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5D..]) ||
+            Camera.Top.Floor() != BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E60..]))
+            return false;
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+            if (ram[slot] != 0 && ram[slot + 10] == 0x33)
+                return false;
+        return true;
+    }
+
+    private static bool IsX2SmallPalettePlacement(Entity entity) =>
+        entity is PaletteAnimation { UseControllerSlot: false, Respawnable: true, Program: { } program } &&
+        program.StartsWith("animations/palette-", StringComparison.Ordinal);
 
     internal void RestoreX2Palettes(ReadOnlySpan<byte> ram, bool opening = false)
     {

@@ -95,8 +95,11 @@ public partial class CommonEnemyIntegrationTests
         SpriteEffect spark = engine.StartDashSparkEffect(player);
         Assert.Equal(0, Assert.IsAssignableFrom<IX1SmallPoolEffect>(spark).NativeSlot);
         player.Origin = (116.25, 96.75);
+        player.Direction = side == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
         engine.CompleteGameplaySpawns();
         Assert.Equal(new Vector(116, 96.5), spark.Origin);
+        Assert.Equal(side, spark.Direction);
+        Assert.Equal(new Vector(side == Direction.LEFT ? 2 : -2, 17), spark.CurrentAnimation.Offset);
         Assert.Null(spark.Parent);
         Assert.False(spark.Visible);
         player.Origin += (32, 0);
@@ -139,6 +142,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0, Assert.IsAssignableFrom<IX1SmallPoolEffect>(flash).NativeSlot);
         engine.CompleteGameplaySpawns();
         Assert.Equal(new Vector(x, 95.5 + offset), flash.Origin);
+        Assert.Equal(side, flash.Direction);
+        Assert.Equal(new Vector(side == Direction.LEFT ? -6 : -5, -6), flash.CurrentAnimation.Offset);
         Assert.False(flash.Visible);
         for (int age = 1; age <= 2; age++)
         {

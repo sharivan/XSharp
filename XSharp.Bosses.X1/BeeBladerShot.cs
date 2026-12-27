@@ -2,6 +2,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Effects;
@@ -16,8 +17,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X1;
 
 // $82:8E72. Both projectiles share the owner's sheet and the $1428 pool.
-internal sealed class BeeBladerShot : Enemy
+internal sealed class BeeBladerShot : Enemy, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new { missile, phase = RoundPhase };
+
     public override byte? OriginalObjectPalette => 4;
 
     // Rev 1 $82:8EB3 scales both $86:EE87 direction words by eight.
@@ -48,7 +51,11 @@ internal sealed class BeeBladerShot : Enemy
         {
             if (slots.TryReserveUntilDeath(shot, out var slot))
             {
+                // $82:B9E0 writes only the integer muzzle coordinates.
+                // The child becomes drawable and gets one HP on dispatch.
+                shot.Visible = false;
                 shot.Origin = slot.ApplyFractions(position);
+                shot.InitializeHealth(slots.Pool.ReadRetainedByte(shot.Index, 0x27) & 127);
                 if (!missile && BeeBlader.UsesX1Timing)
                     shot.Velocity = RoundVelocity(slots.Pool, shot.Index, initialize: false);
             }
@@ -87,11 +94,13 @@ internal sealed class BeeBladerShot : Enemy
         Invincible = !missile;
         HitResponse = missile ? HitResponse.ACCEPT : HitResponse.IGNORE;
         ContactDamage = missile ? 2 : 1;
+        var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool : null;
+        if (pool != null && pool.TryGetOwnedSlot(Index, out _))
+            pool.WriteRetainedByte(Index, 0x27, 1);
         if (!missile && BeeBlader.UsesX1Timing)
         {
             CheckTouchingEntities = false;
-            var pool = Engine.UseOriginalObjectSlots
-                ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool : null;
             Velocity = RoundVelocity(pool, Index, initialize: true);
         }
         Health = 1;

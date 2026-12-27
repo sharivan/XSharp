@@ -331,7 +331,7 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(x3 ? OriginalGame.X3 : OriginalGame.X2, pose?.Game);
             int offset = step switch { 2 or 3 => 1, >= 4 and <= 7 => 2, _ => 0 };
             Assert.Equal((byte)((shooting ? 57 : 54) + offset), pose?.Image);
-            if (!x3 && !airborne)
+            if (!airborne || x3)
                 Assert.Equal((byte)(step is 4 or 6 or 7 ? 2 : 1), pose?.Ticks);
             else
                 Assert.Null(pose?.Ticks);

@@ -35,13 +35,17 @@ public sealed class X2PlayerAnimationControl
     public X2PlayerAnimationState State => clock.State;
     public byte CachedFrame => graphics.CachedFrame;
     public X2SpriteTileTransfer[] LastTransfers { get; private set; } = [];
-    /// <summary>Aligns the supported idle sprite-00/default-page state once; ordinary replay uses typed control inputs.</summary>
+    /// <summary>Aligns the supported idle player and graphics page once. Subsequent updates use typed control inputs.</summary>
     public void ImportInitialState(ReadOnlySpan<byte> memory)
     {
         const int player = 0x9D8;
+        // $08:B97C selects sheet $18 for a helmet. The $2F:A000 and
+        // $2F:A048 animation entries both point to $2F:A222. The draw
+        // tables differ, so this only admits the same default transfer page.
         if (memory.Length != 0x2000 || memory[player + 0x02] != 0 || memory[player + 0x10] != 255 ||
-            memory[player + 0x16] != 0 || memory[player + 0x18] != 0 || (memory[player + 0x31] | memory[player + 0x32] << 8) != 0x9609)
-            throw new ArgumentException("Expected the documented idle sprite-00/default-page player graphics state.", nameof(memory));
+            (memory[player + 0x16] != 0 && (memory[player + 0x16] != 0x18 || (memory[0x1FD0] & 1) == 0)) ||
+            memory[player + 0x18] != 0 || (memory[player + 0x31] | memory[player + 0x32] << 8) != 0x9609)
+            throw new ArgumentException("Expected the documented idle player sheet and default graphics page.", nameof(memory));
         clock.ImportInitialState((ushort) (memory[player + 0x14] | memory[player + 0x15] << 8), memory[player + 0x13], memory[player + 0x17]);
         graphics.Reset(memory[player + 0xA4]);
         bias = memory[player + 0x6F];
@@ -58,6 +62,18 @@ public sealed class X2PlayerAnimationControl
         if ((poseIndex & 1) != 0)
             throw new ArgumentOutOfRangeException(nameof(poseIndex), "Native gun-pose indices are even.");
         pendingShots = [.. pendingShots, (byte) (poseIndex / 2)];
+    }
+
+    internal byte QueueStrikeChainPose()
+    {
+        // $08:C43E injects Shot while the hook is attached. $B781
+        // takes the phase from the outgoing script before motion. A
+        // renewed request sets the pending bit even on a repeated image.
+        int phase = mode is Mode.Walk or Mode.Rising or Mode.Falling or Mode.Landing or
+            Mode.Dash or Mode.Wall or Mode.WallKick ? clock.State.Flags & 15 : 0;
+        byte pose = (byte)(2 * (Base(mode) + phase));
+        QueueShot(pose);
+        return pose;
     }
 
     public void Step(X2PlayerAnimationInput input)
@@ -102,10 +118,11 @@ public sealed class X2PlayerAnimationControl
         }
         else if (input.After == PlayerState.JUMP && !input.Moved && input.Before is not (PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL))
         {
-            // $08:BBB8 admits a fresh dash before full walking control can
-            // launch. $08:9C88 selects the dash sequence before $08:BA14
-            // requests the jump, then returns without advancing its first cell.
-            if (input.Before == PlayerState.WALK && input.DashPressed && !input.PreviousFacingBlocked)
+            // $08:BB49 admits a fresh dash from $00/$02/$04/$0A. $9C88
+            // selects that sequence before $9CCC prepares the jump, then
+            // returns without advancing the first cell.
+            if (input.Before is (PlayerState.STAND or PlayerState.PRE_WALK or PlayerState.WALK or PlayerState.LAND) &&
+                input.DashPressed && !input.PreviousFacingBlocked)
             {
                 mode = Mode.Dash;
                 clock.Set((byte) (Base(mode) + bias));
@@ -114,7 +131,16 @@ public sealed class X2PlayerAnimationControl
             advance = false;
         }
         else if (input.WallJumping && input.WallJumpAge < 2)
+        {
+            // The first wall dispatch may already request the kick.
+            // It still binds and advances the slide before takeoff.
+            if (input.Before == PlayerState.WALL_SLIDE && mode != Mode.Wall)
+            {
+                mode = Mode.Wall;
+                clock.Set((byte)(Base(mode) + bias));
+            }
             advance = mode == Mode.Wall;
+        }
         else if (input.After == PlayerState.STAND && input.Before is PlayerState.PRE_WALK or PlayerState.WALK or PlayerState.LAND or PlayerState.POST_DASH or PlayerState.TOP_LADDER_CLIMB)
             advance = false;
         else if (mode == Mode.WallKick && (!input.WallJumping || input.WallJumpAge >= 14))

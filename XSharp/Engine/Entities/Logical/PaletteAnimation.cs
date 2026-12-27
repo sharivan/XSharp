@@ -109,6 +109,15 @@ public sealed class PaletteAnimation : LogicalEntity
     public int AnimationFrame => clock.Frame;
     public int Remaining => clock.Remaining;
     protected override bool AutomaticallyRetireOffscreen => false;
+
+    // X2 type 1 $33 shares the $1818 pass with dash and enemy effects.
+    // A newly admitted copy still occupies its slot while the player runs.
+    private bool UsesX2SmallSlot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
+        Engine.CurrentGame == Content.OriginalGame.X2 && SpawnOnCameraColumn &&
+        !InitializeImmediately && InitialDelay == 0 && HorizontalStep == 0;
+    public override bool UpdateAfterCamera => UsesX2SmallSlot;
+    public override int ControllerPriority => UsesX2SmallSlot
+        ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : base.ControllerPriority;
     [Precache] internal static void Precache() { }
 
     internal void Prepare(PaletteAnimationData definition)
@@ -160,12 +169,25 @@ public sealed class PaletteAnimation : LogicalEntity
             Kill();
             return;
         }
-        if (Engine.Entities.OfType<PaletteAnimation>().Any(e => e != this && e.Alive && !e.MarkedToRemove && e.Program == Program &&
-            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(e)))) Kill();
+        if (!UsesX2SmallSlot && HasDuplicate(false))
+            Kill();
     }
+
+    private bool HasDuplicate(bool smallSlotOnly) => Engine.Entities.OfType<PaletteAnimation>().Any(e =>
+        e != this && e.Alive && !e.MarkedToRemove && e.Program == Program &&
+        (!smallSlotOnly || e.CameraEventSlotAddress is >= 0x1818 and < 0x1D18) &&
+        ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(e)));
+
     protected override void OnThink()
     {
         base.OnThink();
+        // $01:F1C6 scans occupied peers in slot order, even if the other
+        // program has yet to initialize. A restored active clock skips setup.
+        if (UsesX2SmallSlot && FrameCounter == 0 && clock.Remaining == -1 && HasDuplicate(true))
+        {
+            Kill();
+            return;
+        }
         AdvanceSequence();
     }
 

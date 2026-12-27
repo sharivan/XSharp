@@ -91,8 +91,24 @@ class Coverage:
         return fields
 
 
-def occupied(memory, frame, events):
-    """Require one exact link for every native occupant, in canonical address order."""
+def valid_link(event, selector, owner, native_only):
+    """A native-only slot may gain a unique owner. Reviewed links always require a selector."""
+    outcome = event['outcome']
+    if native_only and outcome == 'unlinked':
+        return (type(event.get('claims')) is int and event['claims'] == 0
+                and not event['fields'] and not {'type', 'key', 'managedSelector'}.intersection(event))
+    if 'claims' in event or not event.get('key'):
+        return False
+    if owner is not None and event.get('type') != owner:
+        return False
+    if native_only and outcome == 'unmappedSelector':
+        return bool(event.get('type')) and event['managedSelector'] is None and not event['fields']
+    return (outcome == 'matched' and type(event['managedSelector']) is int
+            and event['managedSelector'] == selector)
+
+
+def occupied(memory, frame, events, *, owners=None, native_only=()):
+    """Check one record per native occupant in canonical address order. Default to strict links."""
     links = {event['address']: event for event in events}
     require(len(links) == len(events), f'Duplicate actor observation at frame {frame}')
     result = []
@@ -103,8 +119,8 @@ def occupied(memory, frame, events):
         event = links.pop(address, None)
         label = f'{pool}/{selector:02X}'
         require(event and event['frame'] == frame and event['pool'] == pool
-                and event['outcome'] == 'matched' and type(event['managedSelector']) is int
-                and selector == event['nativeSelector'] == event['managedSelector'],
+                and type(event['nativeSelector']) is int and event['nativeSelector'] == selector
+                and valid_link(event, selector, (owners or {}).get(label), label in native_only),
                 f'{label} missing or incorrectly linked at frame {frame} ${address:04X}')
         result.append((label, address, event))
     require(not links, f'Extra actor links at frame {frame}')
@@ -118,17 +134,31 @@ def check_profile(level, frame):
 
 
 class Scan:
-    def __init__(self, native):
+    def __init__(self, native, case):
         self.native = native
+        self.case = case
+        self.native_only = case.get('nativeOnly', {})
+        require(not (case['actors'].keys() & self.native_only.keys()), 'Overlapping actor coverage')
+        self.owners = {k: spec['owner'] for k, spec in case['actors'].items() if 'owner' in spec}
+        require(all(isinstance(owner, str) and owner.strip() for owner in self.owners.values()),
+                'Invalid actor owner type')
+        self.counts = {k: spec['count'] for k, spec in case['actors'].items()}
+        self.counts.update(self.native_only)
+        require(all(type(n) is int and n > 0 for n in self.counts.values()), 'Invalid actor count')
         self.digest = hashlib.sha256()
         self.frames = Coverage()
         self.actors = defaultdict(Coverage)
+        self.outcomes = defaultdict(Counter)
         self.events = []
 
     def observe(self, frame, row):
-        check_profile(row['other']['level'], frame)
+        level = row['other']['level']
+        check_profile(level, frame)
         require(row['camera'] and scene.vector(row['camera'].get('foreground')),
                 f'Missing foreground scroll at frame {frame}')
+        if not frame:
+            require(self.case['stage'] == f"X1/{level['stage']:02d}" and type(level['checkpoint']) is int
+                    and level['checkpoint'] == self.case['checkpoint'], 'Wrong stage or checkpoint at frame zero')
         data = self.native.read(scene.SIZE)
         require(frame == len(self.frames.locations) and len(data) == scene.SIZE,
                 f'Unexpected native input at frame {frame}')
@@ -139,7 +169,9 @@ class Scan:
         scene.score(scores, frame, observed)
         self.frames.add(f'frame {frame}', {key: next(s for s in STATES if record[s])
                                            for key, record in scores.items()})
-        for label, address, event in occupied(data, frame, self.events):
+        slots = occupied(data, frame, self.events, owners=self.owners, native_only=self.native_only)
+        for label, address, event in slots:
+            self.outcomes[label][event['outcome']] += 1
             statuses = {name: pair['status'] for name, pair in event['fields'].items()}
             self.actors[label].add(f'frame {frame} ${address:04X}', statuses)
         self.events.clear()
@@ -154,13 +186,17 @@ class Scan:
         pools = result['actorComparison']['pools']
         require(pools.keys() == {pool for pool, *_ in POOLS}, 'Incomplete slot inventory')
         for pool, reported in pools.items():
-            selectors = [v for k, v in self.actors.items() if k.startswith(pool + '/')]
-            require(sum(len(v.locations) for v in selectors) == reported['occupied'] == reported['matched'],
-                    f'Inconsistent slot counts for {pool}')
+            labels = [k for k in self.actors if k.startswith(pool + '/')]
+            outcomes = Counter()
             fields = defaultdict(Counter)
-            for selector in selectors:
-                for name, counts in selector.selector_counts().items():
+            for label in labels:
+                outcomes.update(self.outcomes[label])
+                for name, counts in self.actors[label].selector_counts().items():
                     fields[name].update(counts)
+            require(sum(len(self.actors[k].locations) for k in labels) == reported['occupied']
+                    and all(reported[k] == outcomes[k] for k in ('matched', 'unmappedSelector', 'unlinked'))
+                    and not any(reported[k] for k in ('ambiguous', 'emptyLinked', 'selectorMismatch')),
+                    f'Inconsistent slot counts for {pool}')
             require(fields.keys() == reported['metrics'].keys()
                     and all(reported['metrics'][k][s] == counts[s] for k, counts in fields.items() for s in STATES),
                     f'Inconsistent slot metrics for {pool}')
@@ -168,15 +204,17 @@ class Scan:
         require(not managed.get('outsidePoolLinks') and not managed.get('conflictingSlots'),
                 'Invalid managed slot ownership')
 
-    def check(self, case):
+    def check(self):
+        case = self.case
         movie = case['movie']
         require(len(self.frames.locations) == case['states'], f'Wrong frame count for {movie}')
         self.frames.check(case['fields'], movie)
-        require(self.actors.keys() == case['actors'].keys(), f'Changed native selector inventory for {movie}')
-        for label, expected in case['actors'].items():
+        require(self.actors.keys() == self.counts.keys(), f'Changed native selector inventory for {movie}')
+        for label, expected in self.counts.items():
             actual = self.actors[label]
-            require(len(actual.locations) == expected['count'], f'Wrong occurrence count for {movie} {label}')
-            actual.check(expected['fields'], f'{movie} {label}')
+            require(len(actual.locations) == expected, f'Wrong occurrence count for {movie} {label}')
+            if label in case['actors']:
+                actual.check(case['actors'][label]['fields'], f'{movie} {label}')
 
 
 def one(rows, case, label):
@@ -193,14 +231,26 @@ def check_launch(case, launch, receipt):
             and launch['profile'] == 'x1-strict' and launch['movieStart'] == 'CoreState'
             and launch['exitCode'] == 0 and launch['x1TransferTiming'] is True
             and launch['originalGroundJumps'] is False, f'Invalid LevelSmoke launch for {name}')
+    actors = receipt['actorComparison']
     require(receipt['game'] == 'x1' and receipt['status'] == 'compared' and receipt['wholeSceneParity'] is False
+            and all(type(receipt[k]) is int for k in ('observedStates', 'comparedStates', 'inputs'))
             and receipt['observedStates'] == receipt['comparedStates'] == length == receipt['inputs'] + 1
-            and receipt['sceneSha256'] == case['sceneSha256'], f'Incomplete or stale comparison for {name}')
+            and actors['wholeSceneParity'] is False and type(actors['states']) is int and actors['states'] == length
+            and re.fullmatch('[0-9a-f]{64}', receipt['traceSha256']) and receipt['sceneSha256'] == case['sceneSha256'],
+            f'Incomplete or stale comparison for {name}')
+
+
+def check_identity(identity, entry, receipt):
+    for label, source in (('inventory', entry), ('receipt', receipt)):
+        require(all(type(source.get(k)) is type(v) and source[k] == v for k, v in identity.items()),
+                f"BK2 identity disagrees with {label} for {identity['movie']}")
 
 
 def replay(case, movie, trace, entry, captures, receipt):
     identity = scene.inspect_movie(movie)
-    require(identity['game'] == 'x1' and identity['movieSha256'] == case['movieSha256']
+    check_identity(identity, entry, receipt)
+    require(identity['game'] == 'x1' and identity['startsFromSavestate'] is True
+            and identity['movieSha256'] == case['movieSha256']
             and identity['inputs'] + 1 == case['states'], f'Wrong BK2 for {movie.name}')
     source, pin = scene.reference(identity, entry, captures, scene.ROOT)
     require(source and pin == entry['native']['sceneSha256'] == case['sceneSha256'],
@@ -208,39 +258,40 @@ def replay(case, movie, trace, entry, captures, receipt):
     # The observer gets validated managed frames. An independent cursor supplies the original
     # bytes, with its own EOF and digest checks, without adding a second managed JSON decoder.
     with scene.open_binary(source) as native:
-        scan = Scan(native)
+        scan = Scan(native, case)
         result = scene.compare(movie, trace, entry, captures, observer=scan.observe,
                                actor_observer=scan.events.append)
         require(result['status'] == 'compared' and result['sceneSha256'] == pin
                 and result['traceSha256'] == receipt['traceSha256'], f'Changed capture for {movie.name}')
         scan.finish(result)
-    scan.check(case)
+    scan.check()
     pools = result['actorComparison']['pools']
     return dict(movie=movie.name, movieSha256=identity['movieSha256'], states=case['states'],
                 sceneSha256=pin, traceSha256=result['traceSha256'], unmapped=result['unmapped'],
                 managedInventory=result['actorComparison']['managed'],
                 metrics={key: scan.frames.counts(key) for key in result['metrics']},
-                pools={key: {k: pool[k] for k in ('occupied', 'matched', 'matchedHidden',
-                                                   'matchedLogical', 'matchedPending')}
+                pools={key: {k: pool[k] for k in ('occupied', 'matched', 'unmappedSelector', 'unlinked',
+                                                   'matchedHidden', 'matchedLogical', 'matchedPending')}
                        for key, pool in pools.items()},
-                selectors={label: dict(count=len(items.locations),
+                selectors={label: dict(count=len(items.locations), outcomes=dict(scan.outcomes[label]),
                                        fields=items.selector_counts())
                            for label, items in sorted(scan.actors.items())})
 
 
 def check(movies, runs, captures):
     fixture = scene.document(FIXTURE)
-    require(fixture['schema'] == 'xsharp-x1-movie-progress-v1' and len(fixture['cases']) == 3
-            and len({c['movieSha256'] for c in fixture['cases']}) == 3
+    require(fixture['schema'] == 'xsharp-x1-movie-progress-v1' and len(fixture['cases']) == 4
+            and all(len({c[key] for c in fixture['cases']}) == 4 for key in ('movie', 'movieSha256', 'sceneSha256'))
             and fixture['pools'] == [list(p) for p in POOLS], 'Invalid progress fixture or changed slot layout')
     inventory = scene.document(scene.ROOT / 'docs/parity/movie-coverage.json')['movies']
     reports = [(run, scene.document(run / 'report.json')) for run in runs]
     sources = {}
-    results = []
+    jobs = []
     for case in fixture['cases']:
         name, stage = case['movie'], case['stage']
         selected = [(run, report) for run, report in reports
-                    if any(m.get('movieSha256') == case['movieSha256'] for m in report['movies'])]
+                    if any(m.get('movieSha256') == case['movieSha256']
+                           for m in report['movies'] + report['launches'])]
         require(len(selected) == 1, f'Expected a single run for {name}')
         run, report = selected[0]
         require(report['schema'] == 'xsharp-movie-scene-diagnostic-v1' and report['wholeSceneParity'] is False,
@@ -253,14 +304,14 @@ def check(movies, runs, captures):
                     f'Missing or inconsistent {key} digest for {name}')
         entry = one(inventory, case, 'inventory record')
         trace = run / (Path(name).stem + '.jsonl.gz')
-        results.append(replay(case, movies / name, trace, entry, captures, receipt))
+        jobs.append((case, movies / name, trace, entry, captures, receipt))
     return dict(schema='xsharp-x1-movie-progress-check-v1', wholeSceneParity=False,
-                sources=sources, movies=results)
+                sources=sources, movies=[replay(*job) for job in jobs])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--movies', type=Path, required=True, help='Directory containing the three original BK2s')
+    parser.add_argument('--movies', type=Path, required=True, help='Directory containing the four original BK2s')
     parser.add_argument('--run', type=Path, action='append', required=True, help='LevelSmoke report and trace folder')
     parser.add_argument('--captures', type=Path, action='append', default=[], help='Additional native capture folder')
     args = parser.parse_args()

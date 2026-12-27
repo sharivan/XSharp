@@ -1,3 +1,6 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -9,6 +12,28 @@ public partial class Player
     public enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade, Centered, FallSetup }
     private const int X1BossWait = 0x168;
     private const int X1CueHold = 16;
+
+    // $1A/$0A and the capsule celebration both run $AF:A2C5. Derive
+    // the old-flag event from the same script while keeping the existing
+    // save cursor (58 pose visits, 49 remaining on the glint visit).
+    private static readonly (int Duration, int CrystalRemaining) X1VictoryPose = MeasureX1VictoryPose();
+
+    private static (int, int) MeasureX1VictoryPose()
+    {
+        var script = new X1CapsulePlayerAnimation();
+        int duration = 0, marker = -1;
+        while (script.Advance() is { Finished: false } step)
+        {
+            if (step.CrystalAndSound)
+                marker = duration;
+            duration++;
+        }
+        return (duration, duration - marker);
+    }
+
+    private bool UsesX1VictoryCrystal => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.CurrentGame == OriginalGame.X1 && Engine.CurrentLevel is >= 1 and <= 8;
+
     public X1VictoryPhase VictoryPhase => victoryPhase;
     // Preserve the packed remaining time in saves. During the cue hold the
     // native word at +$8B stays at $0168. X2 uses the same field separately.
@@ -17,6 +42,14 @@ public partial class Player
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     private int? introExitCenter;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte? x1IntroExitClock;
+
+    // $80:8995 steps down twice per level, then $80:89B6 forces blank.
+    // The host's continuous fade includes the hold before those last steps.
+    internal static int X1IntroFadeBrightness(long remaining) =>
+        (int)System.Math.Clamp((remaining - 1) / 2, 0, 15);
+
     internal bool IsExitingX1Intro => introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Fade;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
 
@@ -35,6 +68,15 @@ public partial class Player
         // The native wait retains the landing impulse for the exit controller.
         // Never feed that impulse back into regular motion during the freeze.
         defeatControllerSpeed = nativeExit && supported ? Velocity : null;
+        // The physical stop is immediate. The first restricted boss
+        // visit must still see the action that completed this update.
+        if (nativeExit && UsesX1ActionHolds && Health > 0)
+        {
+            WallJumping = false;
+            jumping = false;
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
         StopMoving();
         if (supported) SetStandState();
     }
@@ -44,6 +86,9 @@ public partial class Player
     public void BeginX1IntroExit()
     {
         defeatControllerSpeed = ControllerVelocity;
+        // $88:A6F5 requests the exit on the last $80:9A6A gameplay
+        // dispatch. The walk and rise continue without advancing $0B9C.
+        x1IntroExitClock = X1LogicCounter;
         introExitCenter = Engine.Camera.Center.X.Floor();
         InputLocked = Invincible = true;
         Shooting = false;
@@ -64,6 +109,7 @@ public partial class Player
         // $81:8258 also skips the request when action $1A is already active.
         if (Health <= 0 || X1VictoryActive) return;
         introExitCenter = null;
+        x1IntroExitClock = null;
         InputLocked = Invincible = true;
         Shooting = false;
         victoryPhase = X1VictoryPhase.Request;
@@ -140,14 +186,26 @@ public partial class Player
                         BeginVictoryTeleport();
                         break;
                     }
-                    StartVictoryPosing();
+                    if (UsesX1VictoryCrystal)
+                        EnterVictoryPose();
+                    else
+                        StartVictoryPosing();
                     victoryPhase = X1VictoryPhase.Pose;
-                    victoryTimer = 58;
+                    victoryTimer = X1VictoryPose.Duration;
                 }
                 break;
             case X1VictoryPhase.Pose:
                 if (--victoryTimer == 0)
                     BeginVictoryTeleport();
+                else if (victoryTimer == X1VictoryPose.CrystalRemaining && UsesX1VictoryCrystal)
+                {
+                    // The $2D request precedes the $10/$2D allocation.
+                    // A full pool or missing optional sheet only omits the glint.
+                    if (!Engine.PlayNativeSound(OriginalGame.X1, 0x2D, "Boss victory pose", GetType().FullName))
+                        PlaySound("X Upgrade Complete");
+                    if (Engine.GetSpriteSheetByName(X1CapsulePresentation.CrystalKey) != null)
+                        X1CapsuleEffectSlots.TrySpawnCrystal(this, out _);
+                }
                 break;
             case X1VictoryPhase.Depart:
                 if (--victoryTimer == 0)

@@ -70,7 +70,7 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal("Stand", player.CurrentAnimation?.Name);
             // At an unarmed visit zero the CPU has not looked up the material yet.
             if (visit != 0 || sampled)
-                Assert.Equal((CollisionData)row[13], (CollisionData)material.Invoke(player, null)!);
+                Assert.Equal((CollisionData)row[13], (CollisionData)material.Invoke(player, [false])!);
         }
     }
 

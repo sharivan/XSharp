@@ -21,6 +21,10 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return null;
+        // $81:875F / $81:87A4 read the kick flags before the next
+        // movement decision, including the stationary exit at $8806.
+        if (UsesX1WallKickDispatch && WallJumpAge > 0 && WallJumpAge <= Physics.WallJumpDuration)
+            return X1ArmBusterControl.GunPose(0x1A, (byte)(WallJumpAge < 5 ? 0 : 1));
         // $81:84BE fires before jump release and before $81:8516 ticks
         // the animation. $AF:A3BE and $AF:A46F both use four updates per
         // flag (0, 1, then 2 repeating). Launch consumes the first update.
@@ -35,6 +39,8 @@ public partial class Player
         // four updates apiece and repeat their last frame.
         if (Falling)
             return X1ArmBusterControl.GunPose(4, (byte)(x1FallGunAge / 4));
+        if (X1LandingPresentation is { } landing)
+            return X1ArmBusterControl.GunPose(7, (byte)(landing.Index == 0 ? 0 : 1));
         if (WalkingOnly)
             return X1ArmBusterControl.GunPose(9, x1WalkGunFrame);
         if (PreWalking)
@@ -109,7 +115,13 @@ public partial class Player
         {
             int age = jumpingFrames - (immediateWalkingJump ? 0 : 1);
             if (age == 0 && !immediateWalkingJump)
+            {
+                // $81:892E loads the first dash cell on a fresh dash+jump.
+                // Images $36/$39 use five/six parts and both load 32 tiles.
+                if (horizontalDashRequestPose == X2DashPose(0) && PressedDash)
+                    return (Shooting ? 6 : 5, 32);
                 return (7, 0); // $81:83C9 jumps to preparation without reloading the image.
+            }
             int parts = age < 4 ? 7 : age < 8 ? (Shooting ? 9 : 8) : (Shooting ? 11 : 10);
             return (parts, newShot || age == 1 || age % 4 == 0 ? (age is >= 4 and < 8 ? 31 : 32) : 0);
         }

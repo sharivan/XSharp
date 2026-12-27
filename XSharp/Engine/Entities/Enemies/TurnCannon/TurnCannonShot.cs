@@ -72,17 +72,25 @@ public class TurnCannonShot : Enemy
         // The first projectile dispatch initializes the animation only.
         if (FrameCounter <= 1)
             return;
-        // $83:AE65 decrements the initial $60 before each active dispatch.
-        // The expiry dispatch has neither motion nor another hit opportunity.
+        // $83:A67D (+39) and $83:AE65 (+38) decrement the initial $60
+        // before each active dispatch. Expiry skips the final movement.
         bool diagonal = UsesDiagonalSlot;
-        if (diagonal && FrameCounter > 0x60)
+        if (FrameCounter > 0x60)
         {
             Kill();
             return;
         }
 
         base.DoPhysics();
-        if (diagonal && HitPlayerAfterDiagonalMove())
+        if (!diagonal)
+        {
+            // $83:A69A reads the new presentation result immediately.
+            // Only the diagonal controller uses the larger live area.
+            if (KillOnOffscreen && !InX1Viewport())
+                Kill();
+            return;
+        }
+        if (HitPlayerAfterDiagonalMove())
         {
             Kill();
             return;
@@ -102,9 +110,7 @@ public class TurnCannonShot : Enemy
 
         // $82:80B4 produces +0E for the next dispatch, including re-entry
         // through the smaller draw rectangle while still in the live area.
-        if (diagonal)
-            diagonalSubmitted = dx >= -32 && dx < camera.Width.Floor() + 32 &&
-                dy >= -16 && dy < camera.Height.Floor() + 16;
+        diagonalSubmitted = !OutsideX1Viewport(dx, dy, camera.Width.Floor(), camera.Height.Floor());
     }
 
     private bool HitPlayerAfterDiagonalMove()
@@ -129,7 +135,9 @@ public class TurnCannonShot : Enemy
         {
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
             pool.WriteRetainedWord(Index, 26, unchecked((ushort)(Velocity.X.RawValue >> 8)));
-            pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+            // $87:9ABB and $83:A692 only write/integrate horizontal speed.
+            if (UsesDiagonalSlot || Engine.CurrentGame != Content.OriginalGame.X1)
+                pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
         }
         base.OnDeath();
     }

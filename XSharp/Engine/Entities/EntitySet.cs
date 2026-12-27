@@ -414,7 +414,7 @@ public class EntitySet<T> : ISet<T>, IReadOnlySet<T>, ISerializable where T : En
 
     public bool IsProperSupersetOf(EntitySet<T> other)
     {
-        return IsProperSupersetOf(other);
+        return IsProperSupersetOf(other.bitSet);
     }
 
     public bool IsProperSupersetOf(IEnumerable<T> other)
@@ -508,7 +508,7 @@ public class EntitySet<T> : ISet<T>, IReadOnlySet<T>, ISerializable where T : En
 
     public bool Equals(EntitySet<T> other)
     {
-        return Equals(other.bitSet);
+        return other is not null && Equals(other.bitSet);
     }
 
     public override bool Equals(object? obj)
@@ -602,7 +602,7 @@ public class EntitySet<T> : ISet<T>, IReadOnlySet<T>, ISerializable where T : En
 
     public static bool operator ==(EntitySet<T> left, EntitySet<T> right)
     {
-        return ReferenceEquals(left, right) || left is null ? right is null : left.Equals(right);
+        return left?.bitSet == right?.bitSet;
     }
 
     public static bool operator !=(EntitySet<T> left, EntitySet<T> right)
@@ -612,22 +612,22 @@ public class EntitySet<T> : ISet<T>, IReadOnlySet<T>, ISerializable where T : En
 
     public static bool operator <=(EntitySet<T> left, EntitySet<T> right)
     {
-        return ReferenceEquals(left, right) || left is null ? right is null : right.IsSubsetOf(left);
+        return left?.bitSet <= right?.bitSet;
     }
 
     public static bool operator <(EntitySet<T> left, EntitySet<T> right)
     {
-        return !ReferenceEquals(left, right) && left is null && right is null && right.IsProperSubsetOf(left);
+        return left?.bitSet < right?.bitSet;
     }
 
     public static bool operator >=(EntitySet<T> left, EntitySet<T> right)
     {
-        return !(left < right);
+        return left?.bitSet >= right?.bitSet;
     }
 
     public static bool operator >(EntitySet<T> left, EntitySet<T> right)
     {
-        return !(left <= right);
+        return left?.bitSet > right?.bitSet;
     }
 
     public static EntitySet<T> operator &(EntitySet<T> left, EntitySet<T> right)

@@ -18,7 +18,11 @@ internal sealed class CroakerHopperCompanion : Enemy
     private State state;
     private CroakerHopperPose pose = new();
     private bool ownsSlot, hidden;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool initializeOnAllocation;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool cameraExitPending;
+    public override bool InitializeInCurrentUpdate => initializeOnAllocation;
     private Vector flightVelocity;
+    public override int ControllerPriority => ownsSlot ? CroakerHopper.SlotPriority(this) : 0;
     internal bool Descending { get; private set; }
     internal bool Returned => state == State.Returning;
     internal bool Orphaned => state == State.Orphaned;
@@ -40,6 +44,10 @@ internal sealed class CroakerHopperCompanion : Enemy
     internal void Initialize(CroakerHopper owner, bool allocated)
     {
         ownsSlot = allocated;
+        // $07:A70D searches from the first free enemy slot. The current
+        // scan reaches higher slots this update and lower slots next time.
+        initializeOnAllocation = allocated && owner.UsesCameraDispatch && ControllerPriority > owner.ControllerPriority;
+        cameraExitPending = false;
         DefaultDirection = owner.Direction;
         pose = new();
         pose.Set(1);
@@ -160,8 +168,17 @@ internal sealed class CroakerHopperCompanion : Enemy
         base.OnThink();
         if (!Orphaned)
             return;
-        if (TouchesTerrain() || X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
-            Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        // $07:AD6F checks camera loss before reading terrain. The positive
+        // exit uses phase four to release the occupied slot one visit later.
+        bool outside = X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
+            Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        if (outside && ControllerPriority != 0 && !cameraExitPending)
+        {
+            CheckTouchingEntities = Visible = false;
+            cameraExitPending = true;
+            return;
+        }
+        if (cameraExitPending || outside || TouchesTerrain())
         {
             Kill();
             return;

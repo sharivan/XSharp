@@ -1,6 +1,8 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -37,6 +39,31 @@ public sealed class CroakerHopper : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    public override int ControllerPriority => SlotPriority(this);
+
+    // $00:DAE5 assigns the first available enemy slot. After an earlier
+    // placement returns, managed indices can run opposite to bank order.
+    // Read the live reservation so slot reuse and restored games agree.
+    internal static int SlotPriority(Sprite actor)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2)
+            return 0;
+
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not X2ActorDispatcher { Alive: true, MarkedToRemove: false } dispatcher)
+                continue;
+            int priority = dispatcher.LinkedEnemyPriority(actor);
+            if (priority != 0)
+                return priority;
+        }
+        return 0;
+    }
+
+    [XSharp.Serialization.NamedSnapshotOnly] private bool cameraOwner;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool cameraExitPending;
+    internal bool UsesCameraDispatch => cameraOwner;
+    protected override bool AutomaticallyRetireOffscreen => !cameraOwner;
     public bool Mobile { get; set; } = true;
     private bool hasConditionOverride;
     private CroakerHopperCondition conditionOverride;
@@ -73,6 +100,11 @@ public sealed class CroakerHopper : ContentEnemy
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<CroakerHopperCompanion>();
         Engine.PrecacheEntityAssets<CroakerHopperProjectile>();
+        Engine.PrecacheEntityAssets<X2ActorDispatcher>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
+        Engine.PrecacheEntityAssets<LifeUp>();
     }
 
     protected override void OnCreate()
@@ -85,6 +117,8 @@ public sealed class CroakerHopper : ContentEnemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        cameraOwner = ControllerPriority != 0;
+        cameraExitPending = false;
         age = remaining = hops = 0;
         alternateChoices = combined = false;
         linked = null;
@@ -112,11 +146,36 @@ public sealed class CroakerHopper : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (cameraOwner)
+        {
+            // $07:A65E..A6A6 initializes and returns. Action zero is a
+            // later visit, and a full companion bank retries that action.
+            if (age == 1)
+            {
+                if (Condition == CroakerHopperCondition.Suppressed)
+                    RetireForProximity();
+                return;
+            }
+            if (cameraExitPending)
+            {
+                // $07:AB32..AB3F releases the child before rearming the row.
+                RetireForProximity();
+                return;
+            }
+            // $07:A6A7 tests the previous camera before advancing AI or pose.
+            if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+            {
+                CheckTouchingEntities = Visible = false;
+                cameraExitPending = true;
+                return;
+            }
+        }
         Vector target = Engine.Player?.PixelOrigin ?? PixelOrigin;
         switch (Action)
         {
             case CroakerHopperAction.Allocate:
-                if (Condition == CroakerHopperCondition.Suppressed)
+                if (!cameraOwner && Condition == CroakerHopperCondition.Suppressed)
                 {
                     Kill();
                     return;
@@ -152,6 +211,11 @@ public sealed class CroakerHopper : ContentEnemy
                     ReleaseCompanion();
                     Kill();
                     return;
+                }
+                else if (Engine.CurrentGame == OriginalGame.X2 && (ILogicClockSource.GetTick(this) & 7) == 0)
+                {
+                    // $07:AB20..AB2F skips both the entry and terminal visit.
+                    IX2DustEmitter.RequestRisingDust(this);
                 }
                 break;
         }
@@ -384,8 +448,17 @@ public sealed class CroakerHopper : ContentEnemy
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
+        // $07:A9A0 attempts all three entries separately. A full bank
+        // skips only this vector and the launch sound still occurs.
+        IX2ProjectileSlotSource? pool = Engine.CurrentGame == OriginalGame.X2 && Engine.UseOriginalObjectSlots
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (pool is { HasFreeProjectileSlot: false })
+            return;
         var shot = Engine.Entities.Create<CroakerHopperProjectile>().Target;
-        shot.Initialize(PixelOrigin + (0, -10), Direction, horizontal, upward);
+        XSharp.Engine.Parity.SnesObjectSlot slot = default;
+        if (pool != null && !pool.ReserveProjectile(shot, out slot))
+            throw new InvalidOperationException("Croaker Hopper projectile allocation changed during the volley.");
+        shot.Initialize(PixelOrigin + (0, -10), Direction, horizontal, upward, slot);
         shot.Spawn();
     }
 
@@ -399,6 +472,30 @@ public sealed class CroakerHopper : ContentEnemy
     {
         Companion?.Detach();
         linked = null;
+    }
+
+    protected override void OnExplode()
+    {
+        // $07:A6CD requests $08:E0F0 before the drop service.
+        if (Engine.CurrentGame == OriginalGame.X2)
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
+        else
+            base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (Engine.CurrentGame != OriginalGame.X2)
+        {
+            base.DropItems();
+            return;
+        }
+        // $07:A6D1..A6D6 selects row zero, including unsuccessful rolls.
+        int kind = X2RowZeroDrop.Select((byte)Engine.RNG.NextValue());
+        if (kind == 1)
+            Item.DropX2Health(Engine, PixelOrigin, large: false);
+        else
+            X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, kind);
     }
 
     protected override void OnDeath()

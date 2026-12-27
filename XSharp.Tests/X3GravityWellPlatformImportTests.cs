@@ -130,6 +130,27 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(15, CameraEventSpawner.X3EnemySlots.Pool.FreeCount);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3GravityWellPlatformImportCannotRespawnAnUnsupportedOwnerAtTheCamera(bool stationaryDuplicate)
+    {
+        var platform = PrepareGravityPlatform();
+        var ram = StationaryGravityPlatform();
+        if (stationaryDuplicate)
+            ram.AsSpan(0x0D18, 64).CopyTo(ram.AsSpan(0x0D98, 64));
+        ram[0x0D18 + 1] = 6;
+        ram[0x0D18 + 8] = 120;
+        engine.RestoreX3Terrain(ram);
+        Assert.False(platform.Alive || platform.Spawning);
+        Assert.False(platform.CanReserveCameraEvent());
+        Assert.Equal(15, CameraEventSpawner.X3EnemySlots.Pool.FreeCount);
+
+        // A separate import with no $37 owner may stream the original event.
+        engine.RestoreX3Terrain(new byte[8192]);
+        Assert.True(platform.CanReserveCameraEvent());
+    }
+
     [Fact]
     public void X3GravityWellPlatformImportNeverRelocatesAConflictingRecord()
     {

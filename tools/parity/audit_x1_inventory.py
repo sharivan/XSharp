@@ -97,14 +97,20 @@ class Inventory:
         # The current state and a held, saved action have distinct meanings.
         # $84:9F85 stores the pre-hold action in +6A and +6E, then selects $18.
         action, name = player.get('action'), controller.get('controllerName')
-        self._measure('player.controllerFamily', ACTIONS.get(action), name, family=True)
+        active = ACTIONS.get(action)
+        if action == 0x18:
+            observed = scene.x1_controller_fields(action, player['step'], controller, memory[0x1F13:0x1F19])
+            active = observed.get('rawStateFamily', (None, None))[0]
+        self._measure('player.controllerFamily', active, name, family=True)
         if action == 0x10:
             self._measure('player.kickAge', player.get('kickAge'), controller.get('wallJumpAge'))
         if action == 0x18:
             old = player['savedAction']
             family = ACTIONS.get(old) if old == memory[0xC16] else None
-            self._measure('player.savedFamily', family, name, family=True)
-        for field in ('step', 'contact', 'precedingContact', 'actionClock', 'walkResume'):
+            self._measure('player.savedFamily', family, scene.x1_saved_controller(controller), family=True)
+        step = (controller.get('x1') or {}).get('kickSubstate') if action == 0x10 else None
+        self._measure('player.step', player.get('step'), step)
+        for field in ('contact', 'precedingContact', 'actionClock', 'walkResume'):
             self._measure('player.' + field, player.get(field), None)
 
         camera = row.get('camera') or {}

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using Xunit;
 
@@ -61,7 +62,12 @@ public sealed partial class PlayerWeaponSchedulingTests
         var frames=trace.RootElement.GetProperty("frames").EnumerateArray().ToArray();
         engine.RNG.UpdateSeed((ushort)frames.Single(r=>r.GetProperty("frame").GetInt32()==229).GetProperty("rng").GetInt32());
         int draws=0;engine.RNG.Advanced+=(_,_)=>draws++;
+        player.State = PlayerState.GOING_UP;
+        player.Velocity = (-2, -1);
+        var velocity = player.Velocity;
         engine.StartHeartTankAcquiring();
+        Assert.Equal(PlayerState.HEART_HOLD, player.State);
+        Assert.Equal(PlayerState.GOING_UP, player.X1SavedController);
         for(int update=1;update<=89;update++)
         {
             engine.BeginEntityUpdateFrame();
@@ -70,6 +76,9 @@ public sealed partial class PlayerWeaponSchedulingTests
             Assert.Equal(update<84?11:update<88?12:13,(int)player.Health);
             Assert.Equal(update<84?16:update<88?17:18,engine.HealthCapacity);
             Assert.Equal(update<89,engine.Freezing);
+            Assert.Equal(update < 89 ? PlayerState.HEART_HOLD : PlayerState.GOING_UP, player.State);
+            Assert.Equal(update < 89 ? (PlayerState?)PlayerState.GOING_UP : null, player.X1SavedController);
+            Assert.Equal(velocity, player.Velocity);
             var native=frames.Single(r=>r.GetProperty("frame").GetInt32()==229+update);
             Assert.Equal(native.GetProperty("health").GetInt32(),(int)player.Health);
             Assert.Equal((ushort)native.GetProperty("rng").GetInt32(),engine.RNG.Value);
@@ -92,10 +101,19 @@ public sealed partial class PlayerWeaponSchedulingTests
     {
         engine.PlayerProfile=PlayerProfile.X1Strict;
         engine.HealthCapacity=capacity;player.Health=11;
+        player.State = PlayerState.FALL;
         engine.StartHeartTankAcquiring();
         for(int i=0;i<84;i++)AdvanceScreenClock();
         Assert.Equal(expectedHealth,(int)player.Health);
         Assert.Equal(32,engine.HealthCapacity);
+        if (capacity == 31)
+        {
+            Assert.Equal(PlayerState.HEART_HOLD, player.State);
+            Assert.Equal(PlayerState.FALL, player.X1SavedController);
+            AdvanceScreenClock();
+        }
+        Assert.Equal(PlayerState.FALL, player.State);
+        Assert.Null(player.X1SavedController);
     }
 
     [Fact]

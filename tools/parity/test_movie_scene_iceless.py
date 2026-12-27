@@ -102,6 +102,38 @@ class X1IcelessMovieTests(unittest.TestCase):
         observed = scene.x1_controller_fields(0x18, 2, controller, bytes([1]) * 6, 8)
         self.assertEqual(observed['x1SavedControllerFamily'], (('FALL',), 'GOING_UP'))
 
+    def test_kick_substate_is_checked_separately_from_action_and_age(self):
+        for frame, step in ((129, 0), (130, 2), (133, 2), (134, 4), (141, 4), (151, 0), (206, 0)):
+            slot = self.slot(frame)
+            player = dict(controllerName='WALL_JUMP', x1=dict(kickSubstate=step))
+            observed = scene.x1_controller_fields(slot[2], slot[3], player)
+            self.assertEqual(observed['rawStateFamily'], (('WALL_JUMP',), 'WALL_JUMP'))
+            self.assertEqual(observed['x1WallKickSubstate'], (step, step))
+        player = dict(controllerName='WALL_JUMP', wallJumpAge=1, x1=dict(kickSubstate=2))
+        self.assertEqual(scene.x1_controller_fields(16, 0, player)['x1WallKickSubstate'], (0, 2))
+        self.assertNotIn('x1WallKickSubstate', scene.x1_controller_fields(6, 2, player))
+        self.assertNotIn('x1WallKickSubstate', scene.x1_controller_fields(16, 0, dict(wallJumpAge=1)))
+        for invalid in (True, -1, 256):
+            player['x1']['kickSubstate'] = invalid
+            with self.assertRaisesRegex(ValueError, 'substate'):
+                scene.x1_controller_fields(16, 2, player)
+
+    def test_hold_and_saved_action_can_fail_independently(self):
+        dispatch = bytes([1]) * 6
+        player = dict(controllerName='HEART_HOLD', x1=dict(heartHold=True, savedControllerName='GOING_UP'))
+        observed = scene.x1_controller_fields(0x18, 2, player, dispatch, 6)
+        self.assertEqual(observed['rawStateFamily'], (('HEART_HOLD',), 'HEART_HOLD'))
+        self.assertEqual(observed['x1SavedControllerFamily'], (('JUMP', 'GOING_UP'), 'GOING_UP'))
+        player['x1']['savedControllerName'] = 'FALL'
+        wrong = scene.x1_controller_fields(0x18, 2, player, dispatch, 6)
+        self.assertEqual(wrong['x1SavedControllerFamily'], (('JUMP', 'GOING_UP'), 'FALL'))
+        player['x1']['savedControllerName'] = None
+        self.assertIsNone(scene.x1_controller_fields(0x18, 2, player, dispatch, 6)['x1SavedControllerFamily'][1])
+        player['controllerName'] = 'GOING_UP'
+        player['x1']['savedControllerName'] = 'GOING_UP'
+        wrong = scene.x1_controller_fields(0x18, 2, player, dispatch, 6)
+        self.assertEqual(wrong['rawStateFamily'], (('HEART_HOLD',), 'GOING_UP'))
+
     def test_reference_state_does_not_select_the_managed_dispatcher(self):
         dry = scene.x1_controller_fields(0x18, 2, dict(controllerName='GOING_UP', x1=dict(heartHold=False)), bytes([1]) * 6)
         self.assertEqual(dry['controllerFamily'], (('HEART_HOLD',), 'GOING_UP'))

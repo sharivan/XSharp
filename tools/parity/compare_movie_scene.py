@@ -11,7 +11,10 @@ import zipfile
 import zlib
 
 from movie_identity import inspect_movie
+from movie_scene_actors import claims
 import movie_scene_globals
+from movie_scene_x1_password import PasswordComparison
+from x1_password_screen import intro_password
 from verified_movies import ROOT, require, unique_fields
 
 
@@ -34,6 +37,8 @@ X1 = {**X23, 10: ('LAND',), 14: ('TAKING_DAMAGE',),
 # and LevelAnimationSmoke.RunX2Opening.
 X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
       0x26: ('TOP_LADDER_CLIMB',), 0x28: ('TOP_LADDER_DESCEND',), 0x2A: ('LADDER',)}
+# X3 $04:85B8 handles landing and $04:861C enters recoil.
+X3 = {**X23, 0x0A: ('LAND',), 0x0E: ('TAKING_DAMAGE',)}
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
           'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
@@ -166,9 +171,13 @@ def managed_pose(actor, game):
     clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
     if x.get('armorImage') is not None:
         arm = x.get('arm', {})
-        return x['armorImage'], arm.get('remaining') if arm.get('active') else None
+        if arm.get('active'):
+            return x['armorImage'], arm.get('remaining')
+        ticks = x.get('x3ArmorTicks') if game == 'x3' else None
+        require(ticks is None or type(ticks) is int and 0 < ticks <= 255, 'Invalid X3 armor clock')
+        return x['armorImage'], ticks
     if x.get('dashImage') is not None:
-        return x['dashImage'], clocks.get('dashTicks')
+        return x['dashImage'], x.get('x3DashTicks') if game == 'x3' else clocks.get('dashTicks')
     if game == 'x1':
         for name in ('recoil', 'preWalkFiring'):
             pose = clocks.get(name)
@@ -176,6 +185,11 @@ def managed_pose(actor, game):
                 require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
                         type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255, 'Invalid X1 transition pose')
                 return pose['image'], pose['ticks']
+    if game == 'x3' and x.get('x3Recoil') is not None:
+        pose = x['x3Recoil']
+        require(isinstance(pose, dict) and type(pose.get('image')) is int and 51 <= pose['image'] <= 53 and
+                type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 13, 'Invalid X3 recoil pose')
+        return pose['image'], pose['ticks']
     for name in ('landing', 'ladderRequest', 'groundRequest', 'request', 'wall', 'stand', 'air'):
         if x.get(name):
             return x[name]['image'], x[name].get('ticks')
@@ -189,7 +203,7 @@ def managed_pose(actor, game):
     if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
         return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
     if sequence == 'PreWalking':
-        return 0x51, clocks.get('preWalkTicks')
+        return 0x51, x.get('x3PreWalkTicks') if game == 'x3' else clocks.get('preWalkTicks')
     # X2 $2F:A4D1..A4F2 and X3 $3F:CEBD use twelve idle cells.
     # The final X2 loop marker follows the twelfth entry at $2F:A4F5.
     if sequence == 'Stand' and game in ('x2', 'x3'):
@@ -235,20 +249,53 @@ def x1_timer_fields(slot, controller):
     return observed
 
 
-def x1_controller_fields(state, substate, controller, dispatch=None, saved=None):
-    """X1 $84:9F85 saves the current action while the tank suspends the six pools."""
+def x1_saved_controller(controller):
+    """Read the independently saved action. Legacy exports kept it in Player.State."""
+    x1 = controller.get('x1') or {}
+    if 'savedControllerName' in x1:
+        return x1['savedControllerName']
+    raw = controller.get('controllerName')
+    return None if raw in ('HEART_HOLD', 'DOOR_HOLD', 'BOSS_HOLD') else raw
+
+
+def x1_suspended_owner(data):
+    """Identify the caller of $84:9F8A from running records, independently of Player.State."""
+    # $81:E725 enters the opening routine. A second door may be in view
+    # already, but it has neither negative activity nor phase four.
+    for base in range(0x1628, 0x1928, 48):
+        if data[base] == 0xFF and data[base+1] == 4 and data[base+10] == 7:
+            return 'DOOR_HOLD'
+    # $81:BB57 -> $84:A696. Only the initial $02 substate of the
+    # defeated Penguin owns the lock, before the first explosion.
+    for base in range(0x0E68, 0x1228, 64):
+        if (data[base] == 0xFF and data[base+1] == 6 and data[base+3] == 2
+                and data[base+10] == 2):
+            return 'BOSS_HOLD'
+    return None
+
+
+def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None):
+    """X1 $84:9F8A saves the current action before a caller suspends the six pools."""
     family = X1.get(state)
-    hold = (controller.get('x1') or {}).get('heartHold')
+    x1 = controller.get('x1') or {}
+    hold = x1.get('heartHold')
     require(hold is None or type(hold) is bool, 'Invalid heart tank hold')
     # $81:EAD3 and $81:EB62. $18 alone also occurs outside pickups.
     # An older trace without the independent engine flag cannot identify this hold.
     suspended = state == 0x18 and substate == 2 and dispatch == bytes([1]) * 6
-    if suspended and hold is not None:
+    owner = x1_suspended_owner(data) if suspended and data is not None else None
+    if owner is not None:
+        family = (owner,)
+    elif suspended and hold is not None:
         family = ('HEART_HOLD',)
     observed = controller_fields(family, controller, hold)
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
     if suspended and saved in X1:
-        observed['x1SavedControllerFamily'] = (X1[saved], controller.get('controllerName'))
+        observed['x1SavedControllerFamily'] = (X1[saved], x1_saved_controller(controller))
+    step = x1.get('kickSubstate')
+    if state == 0x10 and step is not None:
+        require(type(step) is int and 0 <= step <= 255, 'Invalid X1 wall kick substate')
+        observed['x1WallKickSubstate'] = (substate, step)
     return observed
 
 
@@ -263,13 +310,15 @@ def controller_fields(family, controller, hold=False):
     """Compare the active dispatcher and the retained Player.State separately."""
     if not family:
         return {}
-    # Player.WallJumpAge is zero outside a live kick. On updates one and
-    # two the controller is already running while SetState(WALL_JUMP) waits
-    # for update three. On the exit request GOING_UP already applies.
+    # Legacy and X3 traces can retain the outgoing state for the first
+    # two visits. Keep the effective dispatcher independent of the raw
+    # state comparison. The exit request already selects the next action.
     age = controller.get('wallJumpAge', 0)
     require(type(age) is int and age >= 0, 'Invalid wall jump age')
     raw = controller.get('controllerName')
-    active = 'HEART_HOLD' if hold else 'WALL_JUMP' if age in (1, 2) else raw
+    active = 'HEART_HOLD' if hold else raw
+    if active not in ('HEART_HOLD', 'DOOR_HOLD', 'BOSS_HOLD') and age in (1, 2):
+        active = 'WALL_JUMP'
     return {'controllerFamily': (family, active), 'rawStateFamily': (family, raw)}
 
 
@@ -282,10 +331,12 @@ def measurements(game, data, row):
     slot, view = (0xBA8, 0x1E4D) if first else (0x9D8, 0x1E5D)
     camera, player, other = row['camera'], row['player'], row['other']
     observed = {}
-    if camera:
-        # X1 Rev 1 $80:E184 mutates $1E50 after follow and clamping. Preserve
-        # the old tracking measurement for legacy exports without this field.
-        scroll = camera.get('foreground', camera['position']) if first else camera['position']
+    # $80:EFBE now uses the camera direct page for a menu controller.
+    # Compare the actual viewport and both HUD banks in PasswordComparison.
+    if camera and not (first and intro_password(data)):
+        # X1 Rev 1 $80:E184 writes $1E50 and X2 $00:E104 writes $1E5D
+        # after clamping. Legacy exports supply only the tracking position.
+        scroll = camera.get('foreground', camera['position']) if game in ('x1', 'x2') else camera['position']
         observed['camera'] = ([word(view) << 16, word(view + 3) << 16], scroll)
         if not first:
             # X2SceneMemory and X3CameraBoundsController store top-left limits in WRAM.
@@ -307,14 +358,12 @@ def measurements(game, data, row):
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
         if first:
-            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A]))
+            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A], data))
             observed.update(x1_timer_fields(data[slot:slot+0x80], x))
         elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
         else:
-            family = X23.get(data[slot+2])
-            if family:
-                observed['controllerFamily'] = (family, x.get('controllerName'))
+            observed.update(controller_fields(X3.get(data[slot+2]), x))
         image, timer = managed_pose(player, game)
         observed['image'] = (data[slot+0x17] & 127, image)
         observed['imageTimer'] = (data[slot+0x13], timer)
@@ -345,32 +394,48 @@ def inventory(actors, data, game, observations):
     # Census only. A link to the same address never proves a slot's identity or its state.
     require(isinstance(actors, dict), 'Expected managed entities by identity')
     links = {}
+    logical = hidden = pending = 0
     for key, actor in actors.items():
         require(key and isinstance(actor, dict) and actor.get('type') and vector(actor.get('position'))
                 and type(actor.get('slot')) is int and 'visible' in actor and
                 (actor['visible'] is None or type(actor['visible']) is bool) and
                 type(actor.get('state', {}).get('spawning')) is bool and type(actor['state'].get('alive')) is bool,
                 'Invalid managed actor')
-        observations['actors'] += 1
-        observations['logical'] += int(actor['visible'] is None)
-        observations['hiddenSprites'] += int(actor['visible'] is False)
-        observations['pending'] += int(actor['state']['spawning'])
-        if data and actor['slot'] and (actor['state']['alive'] or actor['state']['spawning']):
-            links.setdefault(actor['slot'], []).append(actor)
+        if actor['visible'] is None:
+            logical += 1
+        elif actor['visible'] is False:
+            hidden += 1
+        state = actor['state']
+        if state['spawning']:
+            pending += 1
+        if data and (state['alive'] or state['spawning']) and not state.get('removing', False):
+            # A slot can be recorded on the entity, its allocation metadata,
+            # or both. Retain ambiguous addresses for the empty-slot census,
+            # but never compare their positions or infer a selector.
+            addresses = claims(actor)
+            for address in addresses:
+                links[address] = actor if len(addresses) == 1 and address not in links else None
+    # Update the shared counters once per populated frame. Preserve zero counts
+    # when actors exist and omit these keys when the entire movie has none.
+    if actors:
+        observations['actors'] += len(actors)
+        observations['logical'] += logical
+        observations['hiddenSprites'] += hidden
+        observations['pending'] += pending
     if not data:
         return
     start, end = {'x1': (0xE68, 0x1228), 'x2': (0xD18, 0x10D8), 'x3': (0xD58, 0x10D8)}[game]
     for address in range(start, end, 64):
-        candidates = links.get(address, [])
+        candidate = links.get(address)
         if data[address]:
             observations['occupiedEnemySlots'] += 1
-            if len(candidates) != 1:
+            if candidate is None:
                 observations['noUniqueManagedLink'] += 1
-            elif candidates[0]['position'] == raw_position(data, address):
+            elif candidate['position'] == raw_position(data, address):
                 observations['linkedPositionsEqual'] += 1
             else:
                 observations['linkedPositionsDifferent'] += 1
-        elif candidates:
+        elif address in links:
             observations['linksToEmptySlots'] += 1
 
 
@@ -421,13 +486,14 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
-    if identity['game'] in ('x1', 'x2'):
-        metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
         metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
+        metrics['x1WallKickSubstate'] = dict(equal=0, different=0, unavailable=0)
         for name in X1_TIMERS:
             metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
     animation = None
+    password = PasswordComparison() if source and identity['game'] == 'x1' else None
     observations = Counter()
     digest = hashlib.sha256()
     engine_digest = hashlib.sha256()
@@ -456,6 +522,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                 require(len(data) == SIZE, f'Native length mismatch at frame {frame}')
                 digest.update(data)
                 score(metrics, frame, measurements(identity['game'], data, row))
+                if password is not None:
+                    password.observe(frame, row, data, score)
             inventory(row['entities'], data, identity['game'], observations)
             if frame == 0 and identity['game'] == 'x2':
                 import movie_x2_animation
@@ -463,7 +531,11 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
             if animation is not None:
                 animation.observe(frame, row['entities'], data, score, row['player'])
             if native:
-                actor_comparison.observe(frame, row['entities'], data)
+                actors = row['entities']
+                if identity['game'] == 'x2':
+                    from movie_scene_armor_x2 import include_followers
+                    actors = include_followers(actors, row['player'])
+                actor_comparison.observe(frame, actors, data)
             if observer is not None:
                 observer(frame, row)
         require(not stream.readline(), 'Unexpected managed frames after movie end')
@@ -476,6 +548,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                   traceSha256=engine_digest.hexdigest())
     if animation is not None:
         result['x2PlayerAnimation'] = animation.report()
+    if password is not None and password.states:
+        result['x1Password'] = password.report()
     if source:
         result.update(sceneSha256=pin, metrics=metrics, actorComparison=actor_comparison.report())
     else:

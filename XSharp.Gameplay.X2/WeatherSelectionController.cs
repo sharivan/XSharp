@@ -7,22 +7,30 @@ namespace XSharp.Gameplay.X2;
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
 /// Only the reviewed low-band transitions publish applied weather.
 /// </summary>
-public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource
+public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver
 {
     private X2WeatherTransition transition = new();
     private byte initialCounter;
     private long initialFrame;
+    private bool openingOwner;
     public byte? AppliedWeather => transition.AppliedWeather;
+
+    public void AlignLogicClock(byte counter)
+    {
+        initialCounter = counter;
+        initialFrame = Engine.FrameCounter;
+    }
 
     public void RestoreWeather(ReadOnlySpan<byte> lowRam, byte logicCounter)
     {
-        initialCounter = logicCounter;
-        initialFrame = Engine.FrameCounter;
+        AlignLogicClock(logicCounter);
         transition = X2WeatherTransition.Restore(lowRam);
         // The cached region is independent of both the next PRNG draw and
         // the queue code. Do not draw a candidate while importing a state.
         CandidateDefined = false;
-        Region = CameraEventSlotAddress != 0 && CameraEventSlotAddress == X2WeatherSlots.FindOwner(lowRam)
+        ushort owner = X2WeatherSlots.FindOwner(lowRam);
+        openingOwner = owner != 0 && (!Engine.UseOriginalObjectSlots || CameraEventSlotAddress == owner);
+        Region = CameraEventSlotAddress != 0 && CameraEventSlotAddress == owner
             ? lowRam[CameraEventSlotAddress + 16] : byte.MaxValue;
     }
 
@@ -49,6 +57,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
         transition = new();
+        openingOwner = false;
         initialCounter = 0;
         initialFrame = Engine.FrameCounter;
         Candidate = 0;
@@ -59,6 +68,17 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     protected override void OnThink()
     {
         base.OnThink();
+        SelectWeather();
+    }
+
+    void IX2WeatherSource.AdvanceOpeningWeather()
+    {
+        if (openingOwner)
+            SelectWeather();
+    }
+
+    private void SelectWeather()
+    {
         var player = Engine.Player;
         if (player == null || !player.Alive)
             return;

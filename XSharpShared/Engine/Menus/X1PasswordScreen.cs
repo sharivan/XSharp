@@ -12,7 +12,8 @@ public sealed class X1PasswordScreen
     // $80:EFF8..F04C. Initial setup, music transfer, then the four graphics pages.
     private const int SetupTicks = 3;
     private const int MusicTicks = 8;
-    private const int GraphicsTicks = 8 + 3 + 3 + 3;
+    private const int SmallPageTicks = 3;
+    private const int GraphicsTicks = 8 + 3 * SmallPageTicks;
     private const int FirstDraw = SetupTicks + MusicTicks + GraphicsTicks + 1;
     private const int FadeTicks = 15 * 2;
 
@@ -20,6 +21,19 @@ public sealed class X1PasswordScreen
     private byte[] animationTicks = new byte[Count];
     private ushort flips;
     private int exitTicks;
+
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public ushort? StageCheckpoint { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public byte? StageClock { get; private set; }
+
+    public void RetainStage(ushort? checkpoint, byte clock)
+    {
+        if (Age != 0 || StageClock.HasValue)
+            throw new InvalidOperationException("Capture the departing stage only when the screen is created.");
+        StageCheckpoint = checkpoint;
+        StageClock = clock;
+    }
 
     public int Age { get; private set; }
     public byte Phase { get; private set; }
@@ -31,6 +45,12 @@ public sealed class X1PasswordScreen
     public bool Ready => Age >= FirstDraw && !Finished;
     public bool AcceptsInput => Phase == 4;
     public bool MusicRequested => Age == SetupTicks + 1;
+
+    // Before the next video interval, does $80:80A6 resume the current
+    // scan? Setup resumes once during the clear and again into the music
+    // call, through its return. The $54 and $4C uploads each resume once.
+    public bool ContinuesTask => Age == 1 || Age >= SetupTicks && Age <= SetupTicks + MusicTicks ||
+        Age == FirstDraw - 2 * SmallPageTicks || Age == FirstDraw - SmallPageTicks;
 
     /// <summary>Advance one video interval after the gameplay scene has been cleared.
     /// Confirm is the current level of B, Y, Start, A or X, including held buttons.</summary>

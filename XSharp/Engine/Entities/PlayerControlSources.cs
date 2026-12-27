@@ -12,6 +12,18 @@ public partial class Player
     internal bool HasFloorContact => HasSolidContact(Direction.DOWN) ||
         CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed;
 
+    internal void RestartIdleAfterX3Wait()
+    {
+        // $04:D1EF posts $00/00. On release $04:82F4 selects a fresh
+        // idle cell and returns. A grounded wait already projects STAND,
+        // so SetState alone would retain the previous animation clock.
+        if (!Standing || Shooting || Physics is not MegaManX3PhysicsProfile ||
+            Engine.PlayerProfile.SourceGame != Content.OriginalGame.X3)
+            return;
+        CurrentAnimation?.Start(0);
+        x3IdleInitializing = true;
+    }
+
     private bool UpdateSceneControl()
     {
         if (NoClip || spawning || teleporting || Dying || TakingDamage ||
@@ -45,7 +57,12 @@ public partial class Player
     {
         var speed = Velocity;
         var previous = LastVelocity;
+        var before = Origin;
         base.DoPhysics();
+        // X2 $08:9499 still visits the water controller after a scripted
+        // player dispatch, including a stationary gate wait.
+        if (Physics is MegaManX2PhysicsProfile && Engine.CurrentGame == Content.OriginalGame.X2)
+            AdvanceWaterEffects(before);
         if (!Dying && !TakingDamage)
         {
             if (Velocity != speed) Velocity = speed;

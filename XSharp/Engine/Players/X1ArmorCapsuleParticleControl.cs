@@ -14,10 +14,11 @@ public sealed class X1ArmorCapsuleParticleControl
     public readonly record struct Update(bool Draw = false, byte Image = 0, bool Remove = false);
     public State Snapshot { get; private set; }
     public bool Active => Snapshot.Phase != Phase.Removed;
-    public X1ArmorCapsuleParticleControl(byte growthStage, ushort y)
+    public X1ArmorCapsuleParticleControl(byte growthStage, ushort y) : this(growthStage, y, 0) { }
+    internal X1ArmorCapsuleParticleControl(byte growthStage, ushort y, byte fraction)
     {
         if (growthStage > 7) throw new ArgumentOutOfRangeException(nameof(growthStage));
-        Snapshot = new(growthStage, Phase.Initialize, y << 8, unchecked((ushort)(y + 40)), 0);
+        Snapshot = new(growthStage, Phase.Initialize, (y << 8) | fraction, unchecked((ushort)(y + 40)), 0);
     }
     public Update Advance(Func<ushort> randomWord)
     {
@@ -42,7 +43,7 @@ public sealed class X1ArmorCapsuleParticleControl
     public void Restore(State state)
     {
         if (state.GrowthStage > 7 || !Enum.IsDefined(state.Phase) || state.YRaw is < 0 or > 0xFFFFFF ||
-            state.Phase == Phase.Initialize && (state.Velocity != 0 || (state.YRaw & 255) != 0 ||
+            state.Phase == Phase.Initialize && (state.Velocity != 0 ||
                 state.TargetY != unchecked((ushort)((state.YRaw >> 8) + 40))))
             throw new ArgumentException("Invalid X1 capsule particle snapshot.", nameof(state));
         Snapshot = state;

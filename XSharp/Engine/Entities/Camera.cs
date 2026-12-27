@@ -19,9 +19,57 @@ public class Camera : Entity
             ? boss.IntroductionCameraFocus : null;
     private FixedSingle? focusReturnSpeed;
     private FixedSingle previousVerticalPulse;
+    private FixedSingle currentVerticalPulse;
+    private int x1FocusOffset;
 
     /// <summary>Include the preceding vertical pulse in this update's X1 follow calculation.</summary>
-    public void CarryVerticalShake(FixedSingle offset) => previousVerticalPulse = offset;
+    public void CarryVerticalShake(FixedSingle offset) => CarryVerticalShake(offset, 0);
+
+    public void CarryVerticalShake(FixedSingle previous, FixedSingle current)
+    {
+        previousVerticalPulse = previous;
+        currentVerticalPulse = current;
+    }
+
+    // A world shake is added after clamping. Preserve that preceding
+    // scroll for $80:DE42/46 without applying the pulse to tracking again.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Vector previousX1ScrollPulse;
+
+    public void CarryX1ScrollPulse(Vector previous) => previousX1ScrollPulse = previous;
+
+    /// <summary>Store both effective edges of a moving pin after the
+    /// camera pass. The new limits affect movement on the next update.</summary>
+    public void PublishX1HorizontalPin(IHorizontalCameraPin owner)
+    {
+        if (!followLeft.HasValue || owner.RequestedCameraLeft == null ||
+            FocusOn is not Player player || !UsesX1HorizontalFollow(player))
+            return;
+        var effective = Engine.CameraConstraintsBox;
+        if (effective.Width == Width)
+            followLeft = followRight = effective.Left.Floor();
+    }
+
+    /// <summary>Apply an actor's pre-scroll request, retaining the current
+    /// limits until this update has followed and clipped the player.</summary>
+    public void RequestX1FollowWindow(Box bounds, int upperFocus)
+    {
+        if (FocusOn is not Player player || !UsesX1HorizontalFollow(player) || Height != 224)
+            return;
+        var active = Engine.CameraConstraintsBox;
+        if (followLeft == null)
+        {
+            followLeft = active.Left.Floor();
+            followRight = active.Right.Floor() - 256;
+        }
+        followTop ??= active.Top;
+        followBottom ??= active.Bottom;
+        // $87:AE44/AE4A and $87:AEC2/AEC8 keep the two bands 32 pixels apart.
+        x1FocusOffset = upperFocus - 96;
+        Engine.CameraConstraintsBox = bounds;
+        requestedTop = bounds.Top;
+        requestedBottom = bounds.Bottom;
+    }
     private FixedSingle? requestedTop;
     private FixedSingle? followTop;
     private FixedSingle? requestedBottom;
@@ -32,6 +80,7 @@ public class Camera : Entity
     private int? previousFocusY;
     private Vector previousX1Impact;
     private (FixedSingle Previous, FixedSingle Requested)? x1RegionBottom;
+    [XSharp.Serialization.NotSerializable] private (Box Previous, Box Requested)? x1RegionWindow;
 
     // Preserve both limits while X1 moves the effective edge toward a request.
     internal (FixedSingle? RequestedTop, FixedSingle? RequestedBottom, FixedSingle? Top, FixedSingle? Bottom,
@@ -244,9 +293,13 @@ public class Camera : Entity
         FixedDouble w2 = Width * 0.5;
         FixedDouble h2 = Height * 0.5;
 
-        FixedDouble minX = (FixedDouble) minCameraPos.X + w2;
+        // $80:DEBC follows inside the effective pair. A region can already
+        // have published a narrower request for the next controller visit.
+        bool usePair = top.HasValue && followLeft.HasValue;
+        FixedDouble minX = (FixedDouble) (usePair ? (FixedSingle) followLeft.Value : minCameraPos.X) + w2;
         FixedDouble minY = (FixedDouble) (top ?? minCameraPos.Y) + h2;
-        FixedDouble maxX = FixedDouble.Min(maxCameraPos.X, World.ForegroundLayout.Width) - w2;
+        FixedDouble maxX = FixedDouble.Min(usePair ? followRight + Width : maxCameraPos.X,
+            World.ForegroundLayout.Width) - w2;
         FixedDouble maxY = FixedDouble.Min(bottom ?? maxCameraPos.Y, World.ForegroundLayout.Height) - h2;
 
         if (x < minX)
@@ -378,7 +431,7 @@ public class Camera : Entity
             // $80:DE40 saves the scroll written by $80:E184, then $80:DEBC
             // follows from that position before the next shake pulse is added.
             var previousCenter = Center.Y + previousVerticalPulse;
-            var offset = dest.Y - previousCenter;
+            var offset = dest.Y - previousCenter - x1FocusOffset;
             var dy = offset < -16 ? offset + 16 : offset > 16 ? offset - 16 : 0;
             dest = (dest.X, Origin.Y + previousVerticalPulse + dy);
             if (followLeft is int left)
@@ -430,20 +483,37 @@ public class Camera : Entity
 
     internal Vector PreviousScroll { get; private set; }
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Vector x2EventPulse;
+
+    /// <summary>Published origin used by native event columns. Ordinary
+    /// presentation effects stay separate from this register.</summary>
+    public Vector EventScroll => LeftTop + x2EventPulse;
+
+    internal void RestoreX2Scroll(Vector? previous, Vector pulse)
+    {
+        if (previous.HasValue) PreviousScroll = previous.Value;
+        x2EventPulse = pulse;
+    }
+
     private bool DoMoving()
     {
-        PreviousScroll = LeftTop;
+        // X2 $00:DE41 saves the preceding published scroll. The next
+        // $00:E104 pulse follows clamping, before $00:DC59 scans columns.
+        PreviousScroll = EventScroll;
+        x2EventPulse = Engine.X2EventCameraPulse();
         if (Engine.CurrentGame == Content.OriginalGame.X1)
         {
             // $80:DE42/DE46 save the preceding foreground scroll. Impact
             // clocks have already advanced. The ride supplies its prior
             // offset separately for the follow calculation below.
-            PreviousScroll += previousX1Impact + new Vector(0, previousVerticalPulse);
+            PreviousScroll += previousX1Impact + previousX1ScrollPulse + new Vector(0, previousVerticalPulse);
             previousX1Impact = Engine.HeadImpactShakeOffset;
         }
         if (FocusOn != null)
             MoveToFocus();
         previousVerticalPulse = 0;
+        previousX1ScrollPulse = Vector.NULL_VECTOR;
 
         Vector velocity = Velocity;
         moveDistance -= (velocity.X.Abs, velocity.Y.Abs);
@@ -489,7 +559,9 @@ public class Camera : Entity
     internal bool UsesX2HorizontalClip(Player player) =>
         Engine.CurrentGame == Content.OriginalGame.X2 && Width == 256 && FocusOn == player &&
         player is { Physics: MegaManX2PhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
-        !NoConstraints && !Engine.NoCameraConstraints && FocusBounds == null;
+        // A native follow region still clips X after the weapon pass.
+        // Only a different, caller-supplied focus replaces that policy.
+        !NoConstraints && !Engine.NoCameraConstraints && FocusBounds == NativeFocusScreenBounds;
 
     internal bool UsesX1HorizontalFollow(Player player) =>
         Engine.CurrentGame == Content.OriginalGame.X1 && Width == 256 && FocusOn == player &&
@@ -504,7 +576,10 @@ public class Camera : Entity
         previousFocusX = focusX;
         previousFocusY = vertical?.FocusY;
         x1RegionBottom = null;
-        previousVerticalPulse = 0;
+        x1RegionWindow = null;
+        x1FocusOffset = 0;
+        currentVerticalPulse = previousVerticalPulse = 0;
+        previousX1ScrollPulse = Vector.NULL_VECTOR;
         previousX1Impact = Engine.HeadImpactShakeOffset;
         if (previousScroll is Vector saved)
             PreviousScroll = saved;
@@ -520,6 +595,16 @@ public class Camera : Entity
     // Rev 1 $80:D274 scrolls before $80:D294 dispatches type-2 regions.
     // Contacts can run earlier in the engine. Keep the request in force
     // before the first such write, including overlapping regions.
+    internal void RecordX1RegionWindow(Box previous, Box requested)
+    {
+        RecordX1RegionBottom(previous.Bottom, requested.Bottom);
+        if (previous.Left == requested.Left && previous.Right == requested.Right)
+            return;
+        if (x1RegionWindow is { } prior && prior.Requested.Left == previous.Left && prior.Requested.Right == previous.Right)
+            previous = prior.Previous;
+        x1RegionWindow = (previous, requested);
+    }
+
     internal void RecordX1RegionBottom(FixedSingle previous, FixedSingle requested)
     {
         if (previous == requested)
@@ -529,15 +614,24 @@ public class Camera : Entity
         x1RegionBottom = (previous, requested);
     }
 
-    private void FollowX1HorizontalBounds(Player player)
+    private void FollowX1HorizontalBounds(Player player, Box? beforeRegion)
     {
-        // Camera observers already publish moving locks. Retain the old pair
-        // only when a pinned view opens into a wider region.
-        int min = Engine.MinCameraPos.X.Floor();
-        int max = Engine.MaxCameraPos.X.Floor() - 256;
-        if (min == max)
+        // Region contacts may run before scrolling. X1 reads their new
+        // limits on the next visit. The elevator writes before scrolling.
+        int min = (beforeRegion?.Left ?? Engine.MinCameraPos.X).Floor();
+        int max = (beforeRegion?.Right ?? Engine.MaxCameraPos.X).Floor() - 256;
+        if (beforeRegion.HasValue && !followLeft.HasValue)
+        {
+            followLeft = min;
+            followRight = max;
+        }
+        bool closingLeft = min == max && followLeft is int active && active < min &&
+            (x1FocusOffset != 0 || followRight == max);
+        bool closingRight = min == max && followLeft == min && followRight > max;
+        if (min == max && !closingLeft && !closingRight)
             followLeft = followRight = min;
-        else if (followLeft is int prior && (min > prior || max < followRight || Left < prior || Left > followRight))
+        else if (!closingLeft && !closingRight && followLeft is int prior &&
+            (min > prior || max < followRight || Left < prior || Left > followRight))
             followLeft = null;
 
         DoMoving();
@@ -547,7 +641,12 @@ public class Camera : Entity
 
         // $80:E1B5/$80:E1F5 publish the next effective limits after the
         // clamp. $80:E220 uses the active focus position, normally 128.
-        if (followLeft.HasValue && min != max)
+        if (closingLeft || closingRight)
+        {
+            followLeft = closingLeft ? System.Math.Min(min, left + 2) : min;
+            followRight = closingRight ? System.Math.Max(max, left - 2) : max;
+        }
+        else if (followLeft.HasValue && min != max)
         {
             int delta = bounded - previousFocusX;
             int focusX = IntroductionFocus?.ScreenX ?? 128;
@@ -555,9 +654,18 @@ public class Camera : Entity
                 followLeft = null;
             else
             {
-                followLeft = System.Math.Max(min, left - 2 + System.Math.Min(delta, 0));
-                followRight = System.Math.Min(max, left + 2 + System.Math.Max(delta, 0));
+                // Rev 1 $80:E1B5 and $80:E1F5 skip each equal edge
+                // independently. Opening one side cannot drag the other.
+                if (followLeft != min)
+                    followLeft = System.Math.Max(min, left - 2 + System.Math.Min(delta, 0));
+                if (followRight != max)
+                    followRight = System.Math.Min(max, left + 2 + System.Math.Max(delta, 0));
             }
+        }
+        if (beforeRegion.HasValue && !followLeft.HasValue)
+        {
+            followLeft = min;
+            followRight = max;
         }
         previousFocusX = bounded;
     }
@@ -586,6 +694,10 @@ public class Camera : Entity
     {
         base.OnPostThink();
         var regionBottom = x1RegionBottom;
+        var regionWindow = x1RegionWindow;
+        x1RegionWindow = null;
+        var pulse = currentVerticalPulse;
+        currentVerticalPulse = 0;
         x1RegionBottom = null;
 
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
@@ -622,19 +734,28 @@ public class Camera : Entity
             followBottom = bottom;
         requestedBottom = request;
         if (followX1)
-            FollowX1HorizontalBounds(player);
+        {
+            var bounds = Engine.CameraConstraintsBox;
+            FollowX1HorizontalBounds(player, regionWindow is { } change &&
+                change.Requested.Left == bounds.Left && change.Requested.Right == bounds.Right ? change.Previous : null);
+        }
         else
         {
             followLeft = null;
             DoMoving();
         }
-        if (!topChanged)
-        {
-            var focusTop = FocusOn.Origin.Y.Floor() - Height * FixedSingle.HALF + 16;
-            followTop = top > Top ? FixedSingle.Min(top, Top + 2)
-                : followTop > top && focusTop < Top - 2 ? FixedSingle.Max(top, Top - 2) : top;
-        }
         int playerY = player.Origin.Y.Floor();
+        if (!topChanged && followTop != top)
+        {
+            // $80:E24A..E276 retains carry from the upper focus subtraction.
+            // Only -2 through zero release immediately. Otherwise include
+            // the player's integer ascent in the two-pixel opening step.
+            var visibleY = Top + pulse + Engine.HeadImpactShakeOffset.Y;
+            int excess = playerY - visibleY.Floor() - (Height.Floor() / 2 - 16 + x1FocusOffset);
+            int rise = System.Math.Min(0, playerY - (previousFocusY ?? playerY));
+            followTop = top >= visibleY ? FixedSingle.Min(top, visibleY + 2)
+                : excess is >= -2 and <= 0 ? top : FixedSingle.Max(top, visibleY + rise - 2);
+        }
         if (opening)
         {
             // Rev 1 $80:E28D runs after the pulse. Carry into ADC narrows
@@ -646,7 +767,7 @@ public class Camera : Entity
                 : FixedSingle.Min(bottom, visibleY + Height + 2 + descent);
         }
         else if (!tightening)
-            followBottom = FixedSingle.Max(bottom, Top + Height - 2);
+            followBottom = FixedSingle.Max(bottom, Top + pulse + Height - 2);
         previousFocusY = playerY;
     }
 

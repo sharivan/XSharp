@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
@@ -21,6 +22,24 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     [Property] public int DeckCenterX { get; set; }
     [Property] public int DeckSurfaceY { get; set; }
     [Property] public int LandingSurfaceY { get; set; } = 592;
+
+    // The exported placement stores the two surface coordinates. The
+    // native ship passes twice its subtype to the stage dispatcher.
+    internal static (int CenterX, int SurfaceY) DeckPlacement(Vector origin, bool lower) =>
+        (origin.X.Floor() - 132, origin.Y.Floor() + (lower ? 80 : 48));
+
+    internal byte? DeckParameter
+    {
+        get
+        {
+            if (GetConfigurationValue<Vector?>(nameof(Origin), null) is not { } anchor)
+                return null;
+            var placement = (DeckCenterX, DeckSurfaceY);
+            if (placement == DeckPlacement(anchor, false)) return 0;
+            if (placement == DeckPlacement(anchor, true)) return 2;
+            return null;
+        }
+    }
 
     [Output("OnDeckBreak")] public event EntityEvent DeckBreak;
     [Output("OnDeckLand")] public event EntityEvent DeckLand;
@@ -232,7 +251,10 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
                 break;
             case BeeBladerAction.Finish:
                 // The authored patch assumes all 32 HP of recoil have been spent.
-                WreckSettle?.Invoke(this, m.Recoil);
+                if (native)
+                    X1ForegroundEdit.Request(2, Origin - (68, 32), () => WreckSettle?.Invoke(this, m.Recoil));
+                else
+                    WreckSettle?.Invoke(this, m.Recoil);
                 // $82:BB7A skips the entire second spray when the impact cannot reserve a slot.
                 if (native && Engine.EmitX1SmallEffect(0x22, Origin + (0, 16), 4, 0))
                     ScatterDebris(Origin, 0x25, 12, 6, 0x28);
@@ -267,7 +289,10 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
         if (UsesX1Timing)
             Engine.BeginBeeBladerImpactShake(landing: true);
         PlayNativeSound(0x25, "Bee Blader deck landing");
-        DeckLand?.Invoke(this);
+        if (UsesX1Timing)
+            X1ForegroundEdit.Request(1, center - (112, 24), () => DeckLand?.Invoke(this));
+        else
+            DeckLand?.Invoke(this);
         if (UsesX1Timing)
         {
             // $82:E6BF issues two independent reservations, then scatters the deck.

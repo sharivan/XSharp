@@ -1,12 +1,28 @@
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1HighwayController
+internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1HighwayController, IMovieActorState
 {
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        debris = Motion?.Debris,
+        palette = Motion?.Palette,
+        phase = Motion?.Initialized == true ? 1 : 0,
+        variant = Motion?.Variant,
+        attributes = Motion?.Attributes,
+        sheet = Motion?.Sheet,
+        image = Motion?.Image,
+        remaining = Motion?.Timer,
+        cursor = Motion?.Cursor,
+        flags = Motion?.AnimationFlags,
+        gravity = Motion?.Gravity
+    };
+
     public override byte? OriginalObjectPalette => Motion == null ? null : Motion.Debris ? (byte)7 : (byte)2;
 
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
@@ -63,7 +79,11 @@ internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1H
         effect.Origin = origin;
         effect.sourceMap = sourceMap;
         Engine.RetainX1SmallEffectPosition(effect, slot);
-        effect.Motion = new(effect.Origin, debris, variant, right ? (byte)0x40 : (byte)0,
+        // $82:EA5C passes the road's +11 and +18 to fragments. The
+        // stationary impact starts with just its own horizontal flip.
+        byte attributes = debris ? HighwayCollapse.ObjectAttributes : right ? (byte)0x40 : (byte)0;
+        byte palette = debris ? HighwayCollapse.ObjectTileBase : (byte)0;
+        effect.Motion = new(effect.Origin, debris, variant, attributes, palette,
             retainedVelocity: effect.Velocity, retainedGravity: Engine.RetainedX1EffectGravity(effect));
         effect.ConfigurePresentation();
         effect.Spawn();

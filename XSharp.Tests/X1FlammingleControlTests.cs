@@ -79,12 +79,26 @@ public sealed class X1FlammingleControlTests
         Assert.False(shot.Alive);Assert.Equal(position,shot.Origin);
     }
     [Fact]
-    public void DeathPairUsesTwoDrawsAndReusesTheSameHorizontalOffset()
+    public void DeathPairMatchesPenguinUpperAndLowerBurstOrigins()
+    {
+        // Post-capsule. $0EE8 retains its subpixels. The new effects only copy
+        // whole pixels and have their own retained fractions in $19C8/$19E8.
+        var control = new X1FlammingleControl();
+        control.Initialize((3341.484375, 603.73828125));
+        var draws = new Queue<ushort>(new ushort[] { 2, 1 });
+        var pair = control.DeathEffects(draws.Dequeue);
+        Assert.Equal(new Vector(3333, 593), pair.Above);
+        Assert.Equal(new Vector(3345, 623), pair.Below);
+        Assert.Empty(draws);
+    }
+
+    [Fact]
+    public void DeathPairUsesTwoDrawsAndSwapsTheIndicesForTheSecondBurst()
     {
         var control=new X1FlammingleControl();control.Initialize((100,100));
         var draws=new Queue<ushort>(new ushort[]{2,3});
         var pair=control.DeathEffects(()=>draws.Dequeue());
-        Assert.Equal(new Vector(92,76),pair.Above);Assert.Equal(new Vector(92,124),pair.Below);
+        Assert.Equal(new Vector(92,76),pair.Above);Assert.Equal(new Vector(96,120),pair.Below);
         Assert.Empty(draws);
         control.BeginDestruction();Assert.True(control.Alive);control.Advance(Target,null);
         Assert.False(control.Alive);Assert.True(control.Destruction);

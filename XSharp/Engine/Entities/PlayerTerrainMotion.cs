@@ -10,7 +10,7 @@ public partial class Player
 {
     // X1 $84:9242, X3 $04:C17B. The first supporting probe wins. Only
     // the centre can land on a slope, even when the feet span two tiles.
-    private CollisionData FootMaterial()
+    private CollisionData FootMaterial(bool resolveX2SlopeBase = false)
     {
         if (NoClip || Static || !CheckCollisionWithWorld || OnLadder ||
             Velocity.Y < 0 || HasSolidContact(Direction.DOWN))
@@ -20,6 +20,14 @@ public partial class Player
         int y = (box.Bottom - WORLD_OFFSET.Y).Floor();
         int x = (box.Origin.X - WORLD_OFFSET.X).Floor();
         var layout = Engine.World.ForegroundLayout;
+        // $08:CE12..CE46 stop at the first supporting probe. For walking
+        // speed, $08:D451 publishes the material above a $39/$3A base
+        // even if a side probe made the contact. Floor effects still use
+        // the lower material, which carries its own direction and belt.
+        CollisionData Support(CollisionData lower, int column) =>
+            resolveX2SlopeBase && lower is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE
+                ? layout.GetMapAtCell((y >> 4) - 1, column)?.CollisionData ?? CollisionData.NONE
+                : lower;
         var surface = layout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData ?? CollisionData.NONE;
         if (surface.IsMud()) return surface;
         if (surface.IsSolidBlock() && (y & 15) == 0)
@@ -32,16 +40,18 @@ public partial class Player
                     CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
                 TrySampleSlope(WorldCollider, 0, out var slope, out var correction) && correction == 0)
                 return slope;
-            return surface;
+            return Support(surface, x >> 4);
         }
         if (surface.IsSlope() && SnesSlopeSurface.TryGetHeight(surface, x & 15, out int height) && (y & 15) == height)
             return surface;
 
         if ((y & 15) != 0) return CollisionData.NONE;
-        var left = layout.GetMapAtCell(y >> 4, (box.Left - WORLD_OFFSET.X).Floor() >> 4)?.CollisionData ?? CollisionData.NONE;
-        if (left.IsSolidBlock() || left.IsMud()) return left;
-        var right = layout.GetMapAtCell(y >> 4, (box.Right - WORLD_OFFSET.X).Floor() >> 4)?.CollisionData ?? CollisionData.NONE;
-        return right.IsSolidBlock() || right.IsMud() ? right : CollisionData.NONE;
+        int leftColumn = (box.Left - WORLD_OFFSET.X).Floor() >> 4;
+        var left = layout.GetMapAtCell(y >> 4, leftColumn)?.CollisionData ?? CollisionData.NONE;
+        if (left.IsSolidBlock() || left.IsMud()) return Support(left, leftColumn);
+        int rightColumn = (box.Right - WORLD_OFFSET.X).Floor() >> 4;
+        var right = layout.GetMapAtCell(y >> 4, rightColumn)?.CollisionData ?? CollisionData.NONE;
+        return right.IsSolidBlock() || right.IsMud() ? Support(right, rightColumn) : CollisionData.NONE;
     }
 
     private int iceSlopeSpeed, iceFloorSpeed;

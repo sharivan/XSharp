@@ -47,6 +47,7 @@ public sealed partial class ArmorCapsule
     public X2CapsuleDialogueHUD X2Dialogue => x2Dialogue;
     private void SpawnX2()
     {
+        ApplyX2BodyPosition();
         Visible = Animating = false; Invincible = true;
         if (!PlayerMeetsPresenceRequirement) { Kill(); return; }
         x2Owner = Engine.Entities.GetReferenceTo(Engine.Player);
@@ -107,7 +108,7 @@ public sealed partial class ArmorCapsule
             OuterContact: Contact(X2CapsuleWorldData.Colliders[8]), InnerContact: Contact(X2CapsuleWorldData.Colliders[9]),
             // $29:94A0 waits for two identical scroll positions.
             CameraSettled: !CameraTarget.HasValue || (x2SceneCamera?.Target != null
-                ? Engine.Camera.LeftTop == Engine.Camera.PreviousScroll : Engine.Camera.LeftTop == CameraTarget.Value),
+                ? Engine.Camera.EventScroll == Engine.Camera.PreviousScroll : Engine.Camera.LeftTop == CameraTarget.Value),
             MaterialAtRiseProbe: (byte)((int)(Engine.World.ForegroundLayout.GetMapFrom(
                 Origin + new Vector(0, 44) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE) & 0x3F)), Allocate, Engine.RNG.NextValue);
         if (update.Remove) { Kill(); return; }

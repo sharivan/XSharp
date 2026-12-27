@@ -35,12 +35,16 @@ class IntroZeroTests(unittest.TestCase):
         self.assertEqual({'zeroVisibility'}, self.errors())
 
     def test_pending_spawn_and_occupied_retirement(self):
-        self.slot[2] = self.slot[3] = self.slot[23] = 0
+        self.slot[1] = self.slot[2] = self.slot[3] = self.slot[23] = 0
         self.ally.update(Spawning=True, Alive=False)
         self.sprite.update(zeroSequence=None, frame=None)
         self.assertEqual(set(), self.errors())
+        self.slot[1] = 2  # $88:A39C finishes before the first $88:A567 charge update.
+        self.assertIn('zeroOccupancy', self.errors())
         self.ally.update(Spawning=False, Alive=True)
         self.assertIn('zeroPresentation', self.errors())
+        self.sprite.update(zeroSequence='Intro', frame=0)
+        self.assertEqual(set(), self.errors())
         self.slot[1:4] = bytes((4, 8, 4))
         self.slot[23] = 17
         self.slot[28:30] = (2726).to_bytes(2, 'little')

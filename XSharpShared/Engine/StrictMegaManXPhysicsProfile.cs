@@ -21,6 +21,10 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         DeferWorldCeilingContact = true;
         DeferFlatFloorContact = true;
         DeferTopLadderContact = true;
+        // $84:92D5..9302 probes the center, upper and lower offsets.
+        // $86:A552 and $86:BB38 both reach Y + 8. The side boxes use
+        // an exclusive bottom, so include that final pixel here.
+        SideCollisionLegsHeight = 7;
         UseInclusiveWorldFloorProbes = true;
         UseOriginalLandingTiming = true;
         UseOriginalGroundSupportLossTiming = true;

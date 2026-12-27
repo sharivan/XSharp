@@ -10,7 +10,7 @@ internal enum PilotCell { Narrow, Middle, Wide, Windup, StrikeX2, StrikeX3 }
 /// assemblies face left. X is the horizontal centre of the native head piece
 /// and Y is the top visible row, including the six blank rows in a strike's
 /// upper 8x8 piece. Only the head and shoulders are above the cockpit.</summary>
-internal readonly record struct RideArmorPilotPose(PilotCell Cell, int X, int Y)
+internal readonly record struct RideArmorPilotPose(PilotCell Cell, int X, int Y, bool ShiftShoulders = false)
 {
     internal Vector Pivot(Vector origin, Direction facing) =>
         origin + (-X * facing.GetHorizontalSignal(), Y);
@@ -75,14 +75,17 @@ internal readonly record struct RideArmorPilotPose(PilotCell Cell, int X, int Y)
                 17 or 26 or 27 or 28 or 29 or 42 => new(PilotCell.Wide, 1, -32),
                 22 => new(PilotCell.Windup, -1, -32),
                 23 or 24 or 30 => new(PilotCell.StrikeX3, -1, -32),
-                25 or 44 => new(PilotCell.Narrow, 2, -32),
+                // $6C/$6D move one pixel relative to $6A/$6B on Drill
+                // and Dash. DashShot 44 keeps the ordinary narrow alignment.
+                25 => new(PilotCell.Narrow, 2, -32, ShiftShoulders: true),
                 31 => new(PilotCell.StrikeX3, -2, -31),
                 32 or 33 or 34 or 35 => new(PilotCell.Wide, 4, -34),
                 38 => new(PilotCell.Narrow, 4, -34),
                 41 => new(PilotCell.Narrow, 3, -34),
                 43 => new(PilotCell.Middle, 1, -32),
+                44 => new(PilotCell.Narrow, 2, -32),
                 45 => new(PilotCell.Middle, 2, -33),
-                _ => new(PilotCell.Narrow, -2, -32) // 46
+                _ => new(PilotCell.Narrow, -2, -32, ShiftShoulders: true) // 46
             };
             return true;
         }

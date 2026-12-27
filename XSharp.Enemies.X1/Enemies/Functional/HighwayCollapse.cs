@@ -14,9 +14,20 @@ namespace XSharp.Enemies.X1;
 [NativeSoundGame(OriginalGame.X1)]
 public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController, IMovieActorState
 {
-    object IMovieActorState.DescribeMovieActor() => new { mode = Motion?.Mode, delay = Motion?.Delay };
+    // $82:E73E installs the highway's $37 assembly with the object
+    // attributes and tile base from $7F:8335 and $7F:8235 respectively.
+    internal const byte ObjectAttributes = 0x2E;
+    internal const byte ObjectTileBase = 0x40;
 
-    public override byte? OriginalObjectPalette => 7;
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        mode = Motion?.Mode,
+        delay = Motion?.Delay,
+        attributes = ObjectAttributes,
+        palette = ObjectTileBase
+    };
+
+    public override byte? OriginalObjectPalette => (ObjectAttributes >> 1) & 7;
 
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
     {

@@ -54,8 +54,16 @@ public partial class Player
     internal byte? X2WallSlideTicks => Physics is MegaManX2PhysicsProfile && WallSlidePresentation.HasValue
         ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
 
-    // X1 $AF:A49D/A4B0 and X2 $2F:A5F6/A609 have three six-tick cells, looping the last one.
-    // $08:9BEA advances the script before testing jump or wall release.
+    private bool UsesX3WallSlideTiming =>
+        Physics is MegaManX3PhysicsProfile { UseOriginalWallSlideTiming: true } &&
+        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 && Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    internal byte? X3WallSlideTicks => UsesX3WallSlideTiming && WallSlidePresentation.HasValue
+        ? WallSlideTicks(wallSlideFrameCounter + WallJumpAge) : null;
+
+    // X1 $AF:A49D/A4B0, X2 $2F:A5F6/A609 and X3 $3F:D033 (firing)
+    // loop the last of three six-tick cells. $08:9BEA and $04:89A3
+    // advance the script before testing jump or wall release.
     private byte? WallSlideTicks(int age) =>
         Physics.UseOriginalWallSlideTiming && age > 0
             ? (byte)(6 - age % 6) : null;
@@ -64,7 +72,27 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
-        if (x2GroundRequest is { } held && (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
+        // X3 $04:9230 tests the terminal marker before $9248. The
+        // checkpoint path at $9241 leaves that cell on the idle request.
+        if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
+            X3LandingPresentation is { Image: 0, Ticks: 255 } idle)
+        {
+            x1RequestImage = idle.Image;
+            x2MovementRequestTicks = idle.Ticks;
+            x3WalkIdlePending = true;
+            return;
+        }
+        // $08:A624 -> $B9B4 clears the action and substate. The marker's
+        // image and timer remain bound until the next idle dispatch.
+        if (next == PlayerState.STAND && state == PlayerState.SPAWN_END &&
+            X2LandingPresentation is { Image: 62, Ticks: 255 } terminal)
+        {
+            x1RequestImage = terminal.Image;
+            x2MovementRequestTicks = terminal.Ticks;
+            return;
+        }
+        if ((x2GroundRequest ?? ReadX3GroundRequest(next)) is { } held &&
+            (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
         {
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;
@@ -76,7 +104,7 @@ public partial class Player
         {
             var air = AirPresentation;
             x1RequestImage = air?.Image;
-            if (Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true })
+            if (Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true } || UsesX3WallSlideTiming)
                 x2MovementRequestTicks = air?.Ticks;
             return;
         }
@@ -84,7 +112,7 @@ public partial class Player
         {
             int age = wallSlideFrameCounter + 1;
             x1RequestImage = WallSlideCell(age).Image;
-            x2MovementRequestTicks = Physics is MegaManX2PhysicsProfile ? WallSlideTicks(age) : null;
+            x2MovementRequestTicks = Physics is MegaManX2PhysicsProfile || UsesX3WallSlideTiming ? WallSlideTicks(age) : null;
             return;
         }
         // X2/X3: the last pre-walk tick keeps $51 or its firing
@@ -129,8 +157,10 @@ public partial class Player
         if (next == PlayerState.STAND)
             x1TiredStart = 0;
         // X1 $81:85B4 requests $12/00 after the falling cell advances.
-        // $81:883D selects the slide script on the following update.
-        if (Falling && next == PlayerState.WALL_SLIDE)
+        // Rev 1 $81:9691 requests $10/00 before the fall clock advances.
+        // In both cases the outgoing cell survives until the next visit.
+        if (Falling && (next == PlayerState.WALL_SLIDE ||
+            next == PlayerState.WALL_JUMP && UsesX1WallKickDispatch && WallJumpAge == 1))
         {
             var air = AirPresentation;
             x1RequestImage = air?.Image;
@@ -257,8 +287,18 @@ public partial class Player
         X1WallSlidePresentation is { } pose && WallAtlasDirection(pose) is { } side
             ? (pose.Index == 0 ? side : side.Oposite()) : null;
 
-    private X1RequestPose WallSlideCell(int age) =>
-        WallSlideCell((byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2)));
+    private X1RequestPose WallSlideCell(int age)
+    {
+        byte image = (byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2));
+        // $01:BED4..BEE6 rewrites the player's +$17 on drill sustain,
+        // after $04:89A3 selected the firing row. The first slide cell,
+        // original facing, countdown and other weapons remain unchanged.
+        if (image is 0x2D or 0x2E && UsesX3WallSlideTiming && PressingShot &&
+            Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
+            Engine.ActiveTornadoFangPose(this, sustainOnly: true).HasValue)
+            image -= 5;
+        return WallSlideCell(image);
+    }
 
     private static X1RequestPose WallSlideCell(byte image) =>
         new(image, image >= 0x2C ? "ShootWallSliding" : "WallSliding",
@@ -266,8 +306,28 @@ public partial class Player
 
     public X1RequestPose? X1WallSlidePresentation => Physics is StrictMegaManXPhysicsProfile ? WallSlidePresentation : null;
 
+    // $08:9C20 -> $BA47 requests $10/00 after the slide has handled
+    // its gun and clock. A direct kick from fall instead keeps the air
+    // cell. Write both fields even on a re-kick so an old fall cannot leak.
+    private void RequestX2WallKick(Direction wall)
+    {
+        var air = Falling ? AirPresentation : null;
+        bool fromSlide = WallSliding;
+        SetState(PlayerState.WALL_JUMP, wall, 0);
+        if (!X2WallKickRequest)
+            return;
+        // $08:9BED..9C01 applies the newly selected cell's flip to
+        // +$69. The atlas and the following preparation keep the wall.
+        if (fromSlide)
+            Direction = wallSlideFrameCounter < 5 ? wall : wall.Oposite();
+        x1RequestImage = air?.Image;
+        x2MovementRequestTicks = air?.Ticks;
+    }
+
     internal X1RequestPose? WallSlidePresentation =>
-        UsesOriginalWallPresentation && WallSliding && WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
+        UsesOriginalWallPresentation && (WallSliding ||
+            wallKickFromSlide && (X1WallKickRequest || X2WallKickRequest && x3RepeatedKickAge == 0)) &&
+        WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 
     private static X1RequestPose? RequestPose(byte image) => image switch
@@ -279,13 +339,13 @@ public partial class Player
         >= 0x0D and <= 0x16 => new(image, "ShootWalking", WalkAtlasFrames[image - 0x0D]),
         0x19 => new(image, "GoingUp", 0),
         0x1A or 0x1B => new(image, "Falling", image == 0x1A ? 0 : 4),
-        0x1D => new(image, "Landing", 2),
+        0x1C or 0x1D => new(image, "Landing", image == 0x1C ? 0 : 2),
         // X[small] stores the two tired cells in reverse image order.
         0x1E => new(image, "Tired", 20),
         0x1F => new(image, "Tired", 0),
         0x22 => new(image, "ShootGoingUp", 0),
         0x23 or 0x24 => new(image, "ShootFalling", image == 0x23 ? 0 : 4),
-        0x26 => new(image, "ShootLanding", 2),
+        0x25 or 0x26 => new(image, "ShootLanding", image == 0x25 ? 0 : 2),
         >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),

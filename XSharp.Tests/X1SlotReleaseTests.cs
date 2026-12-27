@@ -36,6 +36,12 @@ public partial class CommonEnemyIntegrationTests
         pool.WriteRetainedWord(actor.Index, 12, 0xFAE3);
         pool.WriteRetainedWord(actor.Index, 14, 0x8081);
         if (stride >= 48) pool.WriteRetainedWord(actor.Index, 0x29, 0xFC04);
+        if (stride == 64)
+        {
+            pool.WriteRetainedWord(actor.Index, 0x1E, 0x1F08);
+            pool.WriteRetainedByte(actor.Index, 0x36, 0x04);
+            pool.WriteRetainedByte(actor.Index, 0x28, 0x7F);
+        }
         pool.WriteRetainedByte(actor.Index, 4, 0x65);
         pool.WriteRetainedByte(actor.Index, 7, 0x19);
         if (stride >= 32)
@@ -99,15 +105,20 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0x40, r[4]);
     }
 
-    [Fact]
-    public void X1SlotReleaseJammingerUsesBodyClockAndSignedRates()
+    [Theory]
+    [InlineData(14, 176, 2, 0x0000, 4)]  // Pursuit keeps the previous occupant's +36.
+    [InlineData(70, 115, 4, 0x1717, 4)]  // Sector 20 has two negative components.
+    [InlineData(130, 100, 4, 0x1617, 2)] // Sector 12 has positive X and negative upward speed.
+    public void X1SlotReleaseJammingerUsesBodyClockAndSignedRates(
+        int targetX, int targetY, int phase, int rates, int quadrant)
     {
         var actor = new Jamminger();
         var control = actor.OriginalControl;
         control.Initialize((110, 80));
-        control.Advance((70, 115));
+        control.Advance((targetX, targetY));
         var before = control.Origin;
-        control.Advance((70, 115));
+        control.Advance((targetX, targetY));
+        Assert.Equal(phase, control.Phase);
         var r = RecycleX1Record(actor, 0xE68, 64, 15, 3, before, control.Origin);
         Assert.Equal(0x36, ReadX1Residue(r, 10));
         Assert.Equal(4, r[0x12]);
@@ -117,6 +128,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(control.Animation.Frame | 128, r[0x17]);
         Assert.Equal(unchecked((ushort)control.Horizontal), ReadX1Residue(r, 0x1A));
         Assert.Equal(unchecked((ushort)control.Upward), ReadX1Residue(r, 0x1C));
+        // $83:DE30 and DE43 write magnitudes only after both distances
+        // fall below 64. For +/-361 the signed shifts give 22 and -23.
+        Assert.Equal(rates, ReadX1Residue(r, 0x1E));
+        Assert.Equal(quadrant, r[0x36]);
+        Assert.Equal(3, r[0x28]);
         Assert.Equal(0xD0C2, ReadX1Residue(r, 0x20));
         Assert.Equal(before.X.Floor(), ReadX1Residue(r, 0x22));
         Assert.Equal(control.Counter, r[0x34]);
@@ -124,20 +140,43 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(-1, 3, 2, 95)]
-    [InlineData(1, 4, 18, 79)]
-    [InlineData(1, 4, 97, 0)]
+    [InlineData(-1, 2, 95)]
+    [InlineData(1, 18, 79)]
+    [InlineData(1, 97, 0)]
     public void X1SlotReleaseTurnCannonDiagonalDistinguishesCullingFromTimeout(
-        int horizontal, int parameter, int age, int left)
+        int horizontal, int age, int left)
     {
         var speed = FixedSingle.FromSubpixels(0x170);
         var shot = new TurnCannonShot { Velocity = (horizontal < 0 ? -speed : speed, -speed) };
         var r = RecycleX1Record(shot, 0x1428, 64, 8, age, (102, 102), (101, 101));
         Assert.Equal(0x27, r[10]);
-        Assert.Equal(parameter, r[11]);
+        Assert.Equal(0x7A, r[11]); // $27 selects its script by literal, not by +0B.
+        Assert.Equal(0x0202, ReadX1Residue(r, 0x26));
+        Assert.Equal(1, r[0x28]);
         Assert.Equal(0xCA57, ReadX1Residue(r, 0x20));
         Assert.Equal(left == 0 ? 101 : 102, ReadX1Residue(r, 0x22));
         Assert.Equal(left, r[0x38]);
+    }
+
+    [Fact]
+    public void X1SlotReleaseHorizontalTurnCannonKeepsThePriorVerticalWord()
+    {
+        StartX1CannonVolley(8, 31, false);
+        engine.CompleteGameplaySpawns();
+        var shot = Assert.Single(engine.Entities.OfType<TurnCannonShot>(), s => s.CameraEventSlotAddress == 0x1428);
+        var bank = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8);
+        bank.Pool.WriteRetainedWord(shot.Index, 0x1C, 0xFE90);
+        bank.Pool.WriteRetainedByte(shot.Index, 0x38, 0xAA);
+        DispatchCannonShot(shot);
+        shot.Kill();
+        var r = bank.Pool.VacantRecord(0).ToArray();
+        Assert.Equal(0x0513, ReadX1Residue(r, 10));
+        Assert.Equal(0xFE90, ReadX1Residue(r, 0x1C));
+        Assert.Equal(0xCA57, ReadX1Residue(r, 0x20));
+        Assert.Equal(0x0202, ReadX1Residue(r, 0x26));
+        Assert.Equal(1, r[0x28]);
+        Assert.Equal(0xAA, r[0x38]);
+        Assert.Equal(96, r[0x39]);
     }
 
     [Theory]
@@ -207,6 +246,8 @@ public partial class CommonEnemyIntegrationTests
         var r = RecycleX1Record(new Jamminger(), 0xE68, 64, 15, 0, (0, 0), (95, 108), false);
         Assert.Equal(0x36, r[10]);
         Assert.Equal(0x5D, r[0x12]);
+        Assert.Equal(0x1F08, ReadX1Residue(r, 0x1E));
+        Assert.Equal(0x7F, r[0x28]);
         Assert.Equal(0, ReadX1Residue(r, 0x20));
     }
 

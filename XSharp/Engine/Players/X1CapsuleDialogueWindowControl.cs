@@ -31,8 +31,12 @@ public sealed class X1CapsuleDialogueWindowControl
     // requests the standard height for the farewell in the same stage.
     public static X1CapsuleDialogueWindowControl CreateIntroFarewell() => new(0, true);
 
-    private static byte HeightFor(State state) => state.ShortWindow ? (byte)40 : TargetHalfHeight;
-    private Geometry Mask => new(CenterX, Snapshot.ShortWindow ? (byte)72 : CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
+    internal static Geometry BoundsFor(int stage, bool farewell = false) =>
+        stage == 0 && !farewell ? new(CenterX, 72, TargetHalfWidth, 40)
+            : new(CenterX, CenterY, TargetHalfWidth, TargetHalfHeight);
+    private static byte HeightFor(State state) => BoundsFor(state.Stage, state.IntroFarewell).HalfHeight;
+    private Geometry Mask => BoundsFor(Snapshot.Stage, Snapshot.IntroFarewell) with
+        { HalfWidth = Snapshot.HalfWidth, HalfHeight = Snapshot.HalfHeight };
 
     public X1CapsuleDialogueWindowControl(int stage) : this(stage, false) { }
 

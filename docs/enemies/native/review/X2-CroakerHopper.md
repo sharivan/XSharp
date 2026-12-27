@@ -32,10 +32,48 @@ events include mobile placements at (432, 948) and (656, 884).
   conditions. The opening weather bands now supply a default through the
   [low-band transitions](../../../parity/x2-sponge-weather.md).
 
+### Body defeat and departure effects
+
+The negative-hit path at $07:A6CD requests the common explosion and
+calls $08:DFF5 with A zero. The selector shares the row-zero implementation
+with Hanged Reploid. The RNG advances before item allocation. At Basic
+Movements update 1723 the stage draw produces $1C84, the roll produces
+$55D9 and the weather draw produces $01DA. The low byte $D9 selects small
+health at (432,948) in the original item bank. Ordinary retirement skips
+both defeat services.
+
+During departure $07:AB20–AB2F skips the initial and terminal visits.
+$07:AB75 checks the low three bits of $09CC and reserves a small slot
+before drawing either random offset. An allocation failure spends no
+draws. At update 1965 the two results $EBCD and $C390 place the particle
+five pixels right of (432,948), with no vertical offset. Effect $10 on
+sheet $17 uses the existing dust script and rises one pixel per moving
+update. The isolated test covers all 25 observations from initialization
+to the terminal marker using a digest of integer X and Y, timer, flags,
+masked image and script pointer from slot $1818.
+
+### Camera and projectile slot checks
+
+Basic Movements records placement $17 in $0D18 at update 1041. The
+initialization at 1042 returns before the link request. At 1043 the
+higher slot $0D58 already contains an initialized $18. When the left
+camera coordinate reaches 112, the body at X=432 is exactly 320 pixels
+to the right. The unsigned $00:D813 lifetime check sends the body into
+removal at 1105. It frees its slot at 1106. The companion enters removal
+at 1106 and frees its own slot at 1107.
+
+At update 1934 the weather actor occupies $1318 and the three projectile
+requests occupy $1358, $1398 and $13D8. Each stays at (656,874) during
+initialization at 1935. Movement starts at 1936. The
+`CroakerCameraProjectilesWaitOnInitializationThenMoveAndBlinkOnTheLogicClock`
+test checks a digest of 216 position and velocity records through 2005.
+Separate headless checks exercise zero through three available records,
+inherited subpixels, the final blink against $09CC and retirement after
+96 movements. These checks do not imply whole-movie equivalence.
+
 The focused CroakerHopperReview tests cover activation, placement conversion,
 proximity boundaries, body and animation timing, both spread directions,
-projectile expiry and companion release. They are headless regressions.
-The recorded volley window covers selected states. Collision uses engine sweeps and a local
-rejoin check. Projectile pool arbitration, exact culling and blink phase,
-detached companion damage responses, damage tables, native drops, departure
-particles and global RNG order remain unverified. Full native parity is open.
+projectile expiry and companion release. Collision uses engine sweeps and
+a local rejoin check. Other culling paths, detached companion damage,
+damage tables, simultaneous departures and global RNG ordering remain
+open.

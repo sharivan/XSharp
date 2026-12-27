@@ -210,7 +210,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             ? CanHit(enemy) : base.CheckTouching(entity);
 
     public override bool CanHit(Enemy enemy) => UsesX1Impact
-        ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, TargetBox(enemy))
+        ? Damage > 0 && TryGetX1ReceiverBox(enemy, out _)
         : base.CanHit(enemy);
 
     protected override void OnFrame()
@@ -247,6 +247,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
         {
             Damage = 0;
+            AdvanceX1ShotExclusion(); // $81:A2BA / $81:A53B
             ushort address = X1ShotAddress;
             Kill();
             X1LemonImpact.Emit(pendingImpact ?? Origin, address);
@@ -271,6 +272,16 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             return;
         }
 
+        if (UsesX1Impact)
+        {
+            // $84:9ECE..9EE0 writes the point to +33/+35 on each accepted
+            // hit. $84:A524 reads those words next update. The projectile's
+            // drawing and later receivers still use its unmoved +05/+08.
+            pendingImpact = X1ContactPoint(enemy);
+            if (UsesX1ShotSlot)
+                RetainX1ShotContact(enemy, damage, pendingImpact);
+        }
+
         // X1 dash shots enter routine 06 on a lethal hit. Other receivers
         // overlapping that same shot can still resolve it until the next update.
         if (UsesNativeDashImpact && !enemy.Invincible && damage >= enemy.Health)
@@ -282,6 +293,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             return;
         }
 
+        // A survivor after a lethal hit also excludes the pellet from any
+        // further scans, even though its impact routine is already pending.
+        if (UsesNativeDashImpact && State == LemonState.EXPLODING)
+            Damage = 0;
         Explode(enemy);
     }
 
@@ -307,13 +322,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             Damage = 0;
 
             if (UsesX1Impact && entity is Enemy enemy)
-            {
-                var point = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin);
-                if (!DashLemon)
-                    pendingImpact = point;
-                else if (enemy.Health > BaseDamage)
-                    Origin = WithX1ShotFractions(point);
-            }
+                pendingImpact ??= X1ContactPoint(enemy);
             else if (entity != null)
             {
                 Box otherHitbox = entity.Hitbox;

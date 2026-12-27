@@ -46,6 +46,11 @@ public sealed partial class RideArmorPilotRenderTests
                 using var atlas = new Bitmap(stream);
                 var player = engine.Player;
                 player.NoClip = false;
+                // The priming frames include READY and the stage fade. In X3
+                // the landing animation can still own the player at this point.
+                for (int i = 0; i < 120 && !player.Standing; i++)
+                    BaseEngine.RunSingleFrame();
+                Assert.True(player.Standing, $"Stage did not yield player control: {player.State}.");
                 // X2/06 has the Rabbit event at (1088,872) with solid floor under
                 // its right-hand placement. X3/01 precaches all station models.
                 Vector origin = rabbit ? new(1120, 868) : new(1712.75, 432.125);
@@ -213,10 +218,11 @@ public sealed partial class RideArmorPilotRenderTests
     // $0D:A5AD (X3) and $0D:A3C7 (X2) place the pilot head. Record the
     // source X and width in the right-facing atlas, then the top-left pixel
     // relative to the vehicle origin. Include the extra row for tall helmets.
-    private readonly record struct PilotCrop(int Left, int Width, int OffsetX, int OffsetY);
+    private readonly record struct PilotCrop(int Left, int Width, int OffsetX, int OffsetY, bool ShiftShoulders = false);
 
     private static int[] Composite(Bitmap atlas, int[] chassis, int[] background, int anchorX, int anchorY,
-        PilotCrop crop, Direction facing, ArmorLoadout equipment, int expectedVisible)
+        PilotCrop crop, Direction facing, ArmorLoadout equipment, int expectedVisible,
+        IReadOnlyDictionary<int, int>? palette = null)
     {
         static int Column(ArmorPartEquipment? part) => part?.Game switch
         {
@@ -236,18 +242,31 @@ public sealed partial class RideArmorPilotRenderTests
             int pixel = py * 256 + px;
             if (chassis[pixel] != background[pixel]) continue;
             var color = atlas.GetPixel(crop.Left + x + Column(equipment.Helmet), (equipment.Helmet == null ? 305 : 674) + y);
-            if (equipment.Arms != null)
+            // X3 $6C/$6D images 25 and 46 sit one column closer to the
+            // back of the helmet. Mirror the finished composition. The first
+            // three arm columns belong to the stationary part of the cell.
+            if (equipment.Arms is { } arms)
             {
-                var arm = atlas.GetPixel(crop.Left + x + Column(equipment.Arms), 1043 + y);
-                if (arm.A != 0) color = arm;
+                bool shift = crop.ShiftShoulders && arms.Game == OriginalGame.X3;
+                int ax = shift ? x + 1 : x;
+                if (ax < crop.Width && (!shift || ax >= 3))
+                {
+                    var arm = atlas.GetPixel(crop.Left + ax + Column(arms), 1043 + y);
+                    if (arm.A != 0) color = arm;
+                }
             }
-            if (equipment.Body != null)
+            if (equipment.Body is { } body)
             {
-                var chest = atlas.GetPixel(crop.Left + x + Column(equipment.Body), 1781 + y);
-                if (chest.A != 0) color = chest;
+                int bx = crop.ShiftShoulders && body.Game == OriginalGame.X3 ? x + 1 : x;
+                if (bx < crop.Width)
+                {
+                    var chest = atlas.GetPixel(crop.Left + bx + Column(body), 1781 + y);
+                    if (chest.A != 0) color = chest;
+                }
             }
             if (color.A == 0) continue;
-            expected[pixel] = color.ToArgb() & 0xFFFFFF;
+            int rgb = color.ToArgb() & 0xFFFFFF;
+            expected[pixel] = palette == null ? rgb : palette[rgb];
             visible++;
         }
         if (visible != expectedVisible)

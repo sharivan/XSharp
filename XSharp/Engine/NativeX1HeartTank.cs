@@ -1,3 +1,5 @@
+using XSharp.Engine.Entities.Items;
+
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
@@ -28,6 +30,7 @@ public abstract partial class BaseEngine
         // health interval. Item contact occurs after player movement.
         if (Player == null || Player.Health <= 0 || HealthCapacity >= 32) return;
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
+        Player.BeginX1HeartHold();
         FreezeForUpdates(84, FirstX1HeartTankTick);
     }
 
@@ -45,6 +48,7 @@ public abstract partial class BaseEngine
                 meter.RefreshPlayerHealth();
             PlayHealthRecoveryTick();
             remaining--;
+            RetainNativeX1HeartGrant(remaining);
         }
         if (remaining > 0 && Player != null && Player.Health > 0 && HealthCapacity < 32)
             FreezeForUpdates(4, SecondX1HeartTankTick);
@@ -52,7 +56,29 @@ public abstract partial class BaseEngine
             FreezeForUpdates(1, CompleteNativeX1HeartTankAcquiring);
     }
 
-    private void CompleteNativeX1HeartTankAcquiring() => RestoreX1TankDispatchers();
+    // A freeze can also be started directly, without an item. Record a
+    // grant only for a unique live owner on the actual award updates.
+    private void RetainNativeX1HeartGrant(int remaining)
+    {
+        if (!UseOriginalObjectSlots || CurrentGame != XSharp.Engine.Content.OriginalGame.X1 || Entities == null)
+            return;
+        HeartTank owner = null;
+        foreach (var actor in Entities)
+        {
+            if (actor is not HeartTank { Alive: true, MarkedToRemove: false, Collected: true, NativeTiming: true,
+                CameraEventSlotAddress: not 0 } tank)
+                continue;
+            if (owner != null) return;
+            owner = tank;
+        }
+        owner?.RetainX1Grant(remaining);
+    }
+
+    private void CompleteNativeX1HeartTankAcquiring()
+    {
+        Player?.EndX1HeartHold();
+        RestoreX1TankDispatchers();
+    }
 
     private void RestoreX1TankDispatchers()
     {

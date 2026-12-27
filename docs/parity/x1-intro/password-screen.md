@@ -122,6 +122,59 @@ the player to spawn at the configured level's first checkpoint and
 verify the remaining lives. These synthetic updates do not contribute
 to the recorded frame counts.
 
+## Scene traces at the Intro handoff
+
+The LevelSmoke movie host enables the same opt-in for original-slot
+traces starting in X1 stage zero on the reviewed Intro route. The
+decoder checks the scene branch, health capacity, ownership flags,
+equipment and reserve meters before startup. The selector is independent
+of the file name, checkpoint, input count and scene capture. A normal
+Sandbox or demo session retains its own completion policy. Confirmation
+still hands control to the configured game manager.
+
+At the last ally displacement, $88:A6F5 requests the walk and stops
+the ordinary $80:9A6A gameplay clock. The player retains that clock
+while the exit controller moves. The last 30 nonblank fade updates
+follow $80:8995 with each intensity from 14 to 0 held twice.
+$80:89B6 then forces blank for one interval. The diagnostic derives
+these discrete levels from the remaining host fade, independently of
+continuous rendering. During the menu, the HUD owns brightness and
+forced blank. The menu keeps the last gameplay clock and checkpoint
+as optional named snapshot fields. No gameplay checkpoint or player
+entity survives the clear.
+
+The video byte at $0B9E advances on every accepted interval while
+$0B9B counts new task scans. In the retained Rev 1 sample the latter
+starts at $8F on entry and finishes at $3C after 185 intervals. Its
+12 holds agree with the task stack and the controller's transfer
+phases. Ages below are relative to the actual gameplay clear.
+
+| Work | Stack and transfer evidence | Age of continued scan |
+| --- | --- | --- |
+| Setup | $013A changes from $9BE2 to $9BE8 as task $30 returns | 2 |
+| Music | $0132 holds $F017 during the call at $80:F014, then $0131 becomes $F021 for page $52 | 4–12 |
+| Digit and figure transfers | $0131 retains $F031 and $F039 across the starts of pages $54 and $4C | 24 and 27 |
+
+This timing model covers the normal empty Intro display only.
+The general scene comparison reports `x1Password` when either side
+enters it. The gameplay camera and bounds become unavailable while
+$1E48 is the menu's direct page. The separate menu report checks
+the actual viewport, absence of the gameplay scene, all thirteen HUDs
+including pending registrations, the twelve digit and figure pairs,
+and their live widget indices. A premature reload is a presence and
+teardown mismatch. An absent controller cannot supply the menu fields.
+Neither this report nor the older Intro controller audit establishes
+whole-scene parity.
+
+Run `X1MovieTerminalTests`, the `X1MovieTerminal` cases in
+`LadderGapPhysicsTests`, and `X1PasswordScreenTests` with the managed
+suite. Run the offline checks from the repository root.
+
+```powershell
+python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_password.py
+python -B -m unittest discover -s tools/parity -p test_x1_password_screen.py
+```
+
 ## Confirmation and limits of the evidence
 
 Phase 4 enables input on the next dispatch. `$80:F05E` reads the current

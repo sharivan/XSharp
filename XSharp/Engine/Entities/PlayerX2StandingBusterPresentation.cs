@@ -9,9 +9,13 @@ public partial class Player
     private bool X2StandingBuster =>
         Standing && Shooting && Physics is MegaManX2PhysicsProfile &&
         Engine.PlayerProfile.UsesLegacyVisualProjection &&
-        Engine.PlayerBuster is Players.MegaManX2BusterProfile && !HasNativeArmUpgrade &&
-        Engine.SelectedSpecialWeapon == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
-        CurrentAnimationName == "Shooting";
+        Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
+        !IsCaptured && !EncounterHeld && !ScriptedWalking && CurrentAnimationName == "Shooting" &&
+        // After Strike Chain retracts, $08:96C6 also selects $2F:A540
+        // while +$6F is zero, even with the X2 arm upgrade equipped.
+        (Engine.SelectedSpecialWeapon == null ? !HasNativeArmUpgrade :
+            Engine.SelectedSpecialWeapon.Id == BaseEngine.StrikeChainWeaponId &&
+            !NativeArmFiringState.Active && !Engine.HasPlayerFiringPoseSource(this));
 
     private void BeginX2StandingPresentation()
     {
@@ -24,7 +28,18 @@ public partial class Player
 
         // $08:96C6 binds the row after a walk or landing request. The
         // preceding +$50 countdown continues, but the new row starts at zero.
-        if (enteringIdle && X2StandingBuster)
+        // After $08:A62C the neutral row starts at $2F:A4D1 with all
+        // 80 ticks. The atlas already advanced during the end callback.
+        bool teleportEntry = x1RequestImage == 0x3E && UsesX2LandingPresentation && CurrentAnimationName == "Stand";
+        // When +$4E reaches zero at $08:9DB2 the stop exits before $B957.
+        // Stand already advanced behind the outgoing stop cell. The next
+        // $08:96C6 rebinds the neutral row and spends its first tick.
+        bool dashStopEntry = Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } &&
+            Engine.PlayerProfile.UsesLegacyVisualProjection && horizontalDashRequestPose == 46 &&
+            !IsCaptured && !EncounterHeld && !ScriptedWalking && !Shooting && CurrentAnimationName == "Stand";
+        if (dashStopEntry)
+            CurrentAnimation.StartFromBegin();
+        else if (teleportEntry || enteringIdle && X2StandingBuster)
             HoldX2StandingCell();
         else if (resume || enteringIdle || x2LadderRequest is { Sequence: "TopLadderClimbing" })
             CurrentAnimation?.Start();

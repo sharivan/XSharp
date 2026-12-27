@@ -11,6 +11,8 @@ internal sealed class DiskBoyProjectileMotion
 {
     private short horizontal, upward;
     private byte brake, gravity;
+    internal byte Brake => brake;
+    internal byte Gravity => gravity;
     internal byte State
     {
         get; private set;

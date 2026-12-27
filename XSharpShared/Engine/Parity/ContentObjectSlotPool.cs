@@ -69,6 +69,15 @@ public sealed class ContentObjectSlotPool
             owners.Remove(owner);
     }
 
+    /// <summary>Release a controller whose payload no longer stores an object position.</summary>
+    public void ReleaseController(int owner)
+    {
+        if (native != null)
+            native.ReleaseController(owner);
+        else
+            owners.Remove(owner);
+    }
+
     public void ImportInitialState(ReadOnlySpan<byte> lowWram)
     {
         if (native == null)

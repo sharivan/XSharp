@@ -35,8 +35,11 @@ public sealed class MapPatch : LogicalEntity
     [Input]
     public void ApplyWithXOffset(int pixels)
     {
-        if (Enabled)
-            Write(Origin + Consts.WORLD_OFFSET + (pixels, 0), ReplacementTilemap, Parse(MapReplacements));
+        if (!Enabled)
+            return;
+        var position = Origin + Consts.WORLD_OFFSET + (pixels, 0);
+        Write(position, ReplacementTilemap, Parse(MapReplacements));
+        X1ForegroundEdit.RememberWrite(position, ReplacementTilemap, MapReplacements);
     }
 
     internal static (int X, int Y, int Map)[] Parse(string replacements)

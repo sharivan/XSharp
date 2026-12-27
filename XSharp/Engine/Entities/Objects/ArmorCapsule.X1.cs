@@ -74,12 +74,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), box, (ushort)player.Origin.X.Floor(),
             (ushort)player.Origin.Y.Floor(), x1PlayerBox(player)).Touching;
         var reserved = new List<X1ArmorCapsuleParticleEffect>(4);
-        bool Allocate()
-        {
-            if (PlayerScene == null) return false;
-            if (!Engine.Entities.TryCreate<X1ArmorCapsuleParticleEffect>(out var child, new { SceneOwner = PlayerScene })) return false;
-            reserved.Add(child.Target); return true;
-        }
+        bool Allocate() => X1CapsuleEffectSlots.TryReserveParticle(PlayerScene, reserved);
         var update = x1Control.Advance(new(InteractionSuppressed: suppressed,
             OuterContact: Contact(X1CapsuleWorldData.Colliders[8]), InnerContact: Contact(X1CapsuleWorldData.Colliders[9]),
             CameraSettled: !CameraTarget.HasValue || x1CameraSettled,
@@ -170,9 +165,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     }
     private void x1CreateHologram()
     {
-        // Leave initialization to the next controller pass, after the body has opened.
-        if (!Engine.Entities.TryCreate<X1ArmorCapsuleHologramEffect>(out var child, new
-            { Stage = X1Stage, Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
+        if (!X1CapsuleSceneSlots.TryCreateHologram(this, X1Stage, out var child)) return;
         x1Hologram = child; child.Target.NativeRequest += x1OnHologramRequest; child.Target.Spawn();
     }
     private void x1OnHologramRequest(X1ArmorCapsuleHologramEffect source, X1ArmorCapsuleHologramControl.Update step)
@@ -186,11 +179,11 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }
             return;
         }
-        if (step.DialogueMessage is { } message && Engine.Entities.TryCreate<X1CapsuleDialogueHUD>(out var hud,
-            new { Stage = X1Stage, InitialMessageId = (byte?)(DialogueMessage ?? message), Layer = 0 }))
+        if (step.DialogueMessage is { } message && X1CapsuleEffectSlots.TryOpenWindow(X1Stage,
+            (byte)(DialogueMessage ?? message), out var hud))
         { x1Dialogue = hud; hud.Target.Spawn(); source.DialogueSource = hud.Target; }
         if (step.CreatePortrait && x1Dialogue?.Target is { } text &&
-            Engine.Entities.TryCreate<X1CapsulePortraitHUD>(out var face, new { Stage = X1Stage, DialogueSource = text, Layer = 1 }))
+            X1CapsuleSceneSlots.TryCreatePortrait(source, text, out var face))
         { x1Portrait = face; face.Target.Spawn(); }
         if (step.RestorePlayerAndCamera && !x1Captured)
         { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }
@@ -222,17 +215,6 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     private PlayerSolidContact X1SolidContact(Player player) => ReferenceEquals(player, x1Owner?.Target)
         ? new(x1PlayerBlockingSides, x1PlayerWallJumpSide) : default;
 
-    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
-    {
-        if (Game != OriginalGame.X1 || !ReferenceEquals(player, x1Owner?.Target))
-            return;
-
-        // The body controller resolves these two parts after the player's movement.
-        if (x1Ceiling?.Target is { } upper)
-            solids.Add(upper);
-        if (x1Floor?.Target is { } lower)
-            solids.Add(lower);
-    }
     private void DeathX1()
     {
         x1ReleaseScene(); PlayerScene?.Kill(); x1Hologram?.Target?.Kill(); x1Dialogue?.Target?.Kill(); x1Portrait?.Target?.Kill();

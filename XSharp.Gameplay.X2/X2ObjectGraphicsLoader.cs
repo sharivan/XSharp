@@ -24,8 +24,13 @@ public readonly record struct X2ObjectGraphicsJob(X2ObjectGraphicsLoad Load, X2C
 /// No work is run by the default gameplay loop.
 /// </summary>
 [Serializable]
-public sealed class X2ObjectGraphicsLoader
+public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
 {
+    // $0040 remains set between resources and after the last upload until
+    // $00:ADBC releases slot one. $F5 is only the slot-six decoder latch.
+    bool XSharp.Engine.IX2ObjectGraphicsTask.IsActive(int stage) =>
+        Stage == stage && Phase != X2ObjectGraphicsPhase.Inactive;
+
     // $810A through the $8145 indirect jump, or through the $8156 RTS with
     // 16-bit saved indices. $ADC9..$817E saves the same widths on suspension.
     private const int StartTask = 278;

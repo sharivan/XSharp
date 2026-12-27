@@ -8,7 +8,7 @@ from struct import pack
 
 from compare_movie_scene import managed_pose
 from movie_scene_actors import claims, exact
-from movie_scene_actors_x1 import (CORE, EFFECT, ENEMY, ITEM, LIGHT, LINE, LOCK, OBJECT, POOLS, WEAPON,
+from movie_scene_actors_x1 import (CORE, EDIT, EFFECT, ENEMY, ITEM, LIGHT, LINE, LOCK, OBJECT, POOLS, WEAPON,
                                    dispatch, word)
 from movie_scene_globals import measurements as global_measurements
 from movie_scene_x1_inventory import BANKS, GATE
@@ -38,6 +38,7 @@ TYPES = {
     'BusterSemiCharged': WEAPON + 'BusterSemiCharged', 'HeartTank': ITEM + 'HeartTank',
     'BigAmmoRecover': ITEM + 'BigAmmoRecover', 'SmallAmmoRecover': ITEM + 'SmallAmmoRecover',
     'X1SmallExplosionEffect': EFFECT + 'X1SmallExplosionEffect', 'X1LemonImpact': EFFECT + 'X1LemonImpact',
+    'X1ForegroundEdit': EDIT,
     'X1DashDust': EFFECT + 'X1DashDust', 'HighwayLight': LIGHT, 'ResourceSplitter': LINE, 'CameraLock': LOCK,
 }
 GEOMETRY = {(start, size, (end-start)//size): name for name, start, end, size in POOLS}

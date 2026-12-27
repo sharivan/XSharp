@@ -27,8 +27,25 @@ public abstract partial class BaseEngine
     [XSharp.Serialization.NotSerializable]
     private bool x3LateWeaponPass;
 
-    private bool IsRecoveryWeaponHeld(Entity entity) =>
-        (x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased) && IsPlayerWeapon(entity);
+    private bool UsesX3StageSlots => UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X3;
+
+    private bool IsRecoveryPassHeld(Entity entity)
+    {
+        if (entity == null || !x3RecoveryStarted && !x3RecoveryReleased) return false;
+        if (IsPlayerWeapon(entity))
+            return x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased;
+        if (!UsesX3StageSlots) return false;
+
+        // $00:D9B1 reads $1F26 before the stage-item pass. $00:D9CB and
+        // $00:DA08 read $1F27 and $1F2B after the item changes the hold.
+        if (entity is XSharp.Engine.Entities.Camera) return x3RecoveryStarted;
+        return entity.CameraEventSlotAddress switch
+        {
+            >= 0x1318 and < 0x1518 => x3RecoveryReleased,
+            >= 0x0D18 and < 0x10D8 => x3RecoveryStarted,
+            _ => false
+        };
+    }
 
     [XSharp.Serialization.NotSerializable]
     private Action<Player> pendingMotionEffects;

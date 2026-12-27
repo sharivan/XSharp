@@ -31,8 +31,15 @@ public sealed class ArmorAirDashControl
     public byte UpwardImage => X3ArmorDashData.Images[Snapshot.AnimationEntry];
     // $04:8BCA selects $3F:D25F on the first recovery update. Steering
     // or expiry exits before advancing that script, retaining its last image.
+    private int UpwardRecoveryRemaining => Snapshot.RecoveryRemaining + (Active ? 0 : 1);
+
+    // $3F:D25F, D262 and D265 have three ticks each. Entry starts
+    // at eight, and $04:8BF0 skips the tick on the fall request.
+    internal byte UpwardGunTicks => UsesUpwardPose ? Snapshot.AnimationRemaining :
+        (byte)(UpwardRecoveryRemaining % 3 + 1);
+
     internal byte UpwardGunImage => UsesUpwardPose ? UpwardImage :
-        (Snapshot.RecoveryRemaining + (Active ? 0 : 1)) switch
+        UpwardRecoveryRemaining switch
         {
             >= 6 => (byte)27,
             >= 3 => (byte)26,

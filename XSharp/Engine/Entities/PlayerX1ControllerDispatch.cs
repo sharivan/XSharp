@@ -1,0 +1,83 @@
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    // X1 USA Rev 1 $81:9691 writes $10/00 and +$4F. $81:8725 binds
+    // the kick row on the next visit. $81:874F loads $10/04 and its
+    // eight-count impulse on underflow. $81:8806 exits before age clears.
+    private bool UsesX1WallKickDispatch =>
+        Physics is StrictMegaManXPhysicsProfile { UseOriginalWallJumpTiming: true };
+
+    private bool X1WallKickRequest =>
+        UsesX1WallKickDispatch && MovementState == PlayerState.WALL_JUMP && WallJumpAge == 1;
+
+    private void RequestX1WallKick(Direction wall)
+    {
+        SetState(PlayerState.WALL_JUMP, wall, 0);
+        // $81:8887..8892 (USA) commits the outgoing slide flip to +$69
+        // and +$11 before testing Jump. Rev 1 $81:8725 restores +$4F
+        // on the next visit. A direct fall kick keeps the old facing.
+        if (X1WallKickRequest && wallKickFromSlide && Physics.UseOriginalWalkingResumeTiming)
+            Direction = wallSlideFrameCounter < 5 ? wall : wall.Oposite();
+    }
+
+    internal byte? X1WallKickSubstate =>
+        UsesX1WallKickDispatch && state == PlayerState.WALL_JUMP && Physics.WallJumpDuration == 13
+            ? WallJumpAge switch
+            {
+                1 => 0,
+                >= 2 and <= 5 => 2,
+                >= 6 and <= 13 => 4,
+                _ => null
+            }
+            : null;
+
+    // Rev 1 $81:EAE3, $81:E725 and $84:A6C6 all call $84:9F8A.
+    // Only the action changes to $18. Retain the movement and its script
+    // separately from the caller that currently owns the suspension.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal PlayerState? X1SavedController { get; private set; }
+
+    private PlayerState MovementState => X1SavedController ?? state;
+
+    private static bool IsX1ActionHold(PlayerState action) =>
+        action is PlayerState.HEART_HOLD or PlayerState.DOOR_HOLD or PlayerState.BOSS_HOLD;
+
+    private void BeginX1ActionHold(PlayerState owner)
+    {
+        if (IsX1ActionHold(state))
+            return;
+        X1SavedController = state;
+        state = owner;
+    }
+
+    private void RestoreX1Action()
+    {
+        // $84:9FB2 restores +$02 directly. SetState would restart the
+        // movement script on the last frozen update.
+        if (IsX1ActionHold(state) && X1SavedController is { } saved)
+            state = saved;
+        X1SavedController = null;
+    }
+
+    private void EndX1ActionHold(PlayerState owner)
+    {
+        if (state == owner)
+            RestoreX1Action();
+    }
+
+    internal void BeginX1HeartHold() => BeginX1ActionHold(PlayerState.HEART_HOLD);
+    internal void EndX1HeartHold() => EndX1ActionHold(PlayerState.HEART_HOLD);
+    internal void EndX1DoorHold() => EndX1ActionHold(PlayerState.DOOR_HOLD);
+
+    private bool UsesX1ActionHolds => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.CurrentGame == Content.OriginalGame.X1;
+
+    internal void BeginX1BossHold()
+    {
+        if (UsesX1ActionHolds && Health > 0)
+            BeginX1ActionHold(PlayerState.BOSS_HOLD);
+    }
+
+    internal void EndX1BossHold() => EndX1ActionHold(PlayerState.BOSS_HOLD);
+}

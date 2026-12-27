@@ -55,6 +55,30 @@ The fourth record serves a separate mode. $80:9C79 sets $1F7F to 1, stage zero a
 
 At review time, MMXCore.LoadCheckpoints in MegaEDXCore/MegaEDX/MMXCore.cs inferred the count from type-2 IDs $0B and $02. The Intro's only $0B has subtype 1. The type-2 $0E placement is present at index 87 in events/native.json, so the missing piece is the checkpoint record selected by its controller. The stage also has a special-mode record at index 3. There is no missing $0B placement to synthesize. The existing exporter reads the correct pointer once it enumerates the desired point. These observations concern ordinary unexpanded X1 Intro only.
 
+## Runtime handling
+
+The exporter includes point 2 when the unexpanded X1 Intro contains
+the type-2 carrier event. The ordinary restart list stops at 2. Point 3
+belongs to a separate mode. The earlier two-point package remains
+unchanged on disk. The loader adds the missing record in memory only
+for the reviewed Intro identity, with native controllers enabled, the
+original event and carrier placement, and the required graphics state.
+An explicit third point in a package takes precedence.
+
+Crossing the threshold records the respawn point before the enemy slot is
+claimed. Selecting the record does not reload the map or reset the
+current graphics. Reloading the stage later uses its spawn, camera,
+graphics and teleport delay. The initial camera also covers the waiting
+carrier. The importer can reuse that controller before activation without
+claiming a second slot or repeating the spawn.
+
+For replay startup the saved selector chooses the starting point. During
+comparison the two observations remain independent. The reference comes
+from the recorded RAM at $1F81 and the engine observation comes from
+the current gameplay checkpoint. Neither side translates 2 to 1.
+The crossing and initial state are observable in these clips. The
+extra-life restart path still rests on static evidence.
+
 ## Independent data checks
 
 | Span, inclusive | SHA-256 in both USA payloads |

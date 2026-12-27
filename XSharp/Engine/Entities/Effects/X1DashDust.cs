@@ -23,6 +23,9 @@ public sealed class X1DashDust : X1ExpandingSmoke, IX1GravityPoolEffect
         dust.Origin = player.PixelOrigin + (0, 15);
         Engine.RetainX1SmallEffectPosition(dust, slot);
         dust.Spawn();
+        // $82:F90D preserves the facing stored at the request, even
+        // when the player turns before the next smoke submission.
+        dust.Direction = player.Direction;
         return dust;
     }
 
@@ -43,7 +46,7 @@ public sealed class X1DashDust : X1ExpandingSmoke, IX1GravityPoolEffect
         }
         Velocity -= (0, FixedSingle.FromSubpixels(0x10));
         PlaceWithoutCollision(Origin + Velocity);
-        ShowSmoke(false);
+        ShowSmoke(Direction == Direction.RIGHT);
     }
 
     protected override void DoPhysics() { }

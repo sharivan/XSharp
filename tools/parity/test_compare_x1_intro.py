@@ -279,17 +279,23 @@ class IntroTests(unittest.TestCase):
 
     def test_bee_round_inherits_speed_before_its_first_image_and_keeps_it_on_impact(self):
         z = memoryview(self.scene)[SIZE+0x1428:SIZE+0x1468]
-        z[0], z[10], z[23], z[29] = 1, 13, 15, 2
+        z[0], z[10], z[23], z[29], z[39] = 1, 13, 15, 2, 4
         shot = dict(type='BeeBladerShot', Spawning=True, MarkedToRemove=False, x=0, y=0, phase=0,
-                    sprite=dict(vx=0, vy=512 * 256, frame=None, Visible=False))
+                    sprite=dict(vx=0, vy=512 * 256, hp=4 << 16, frame=None, Visible=False))
         self.trace['entities'].append(shot)
         metric = 'beeRoundsMotionControl'
         self.assertEqual(self.score()['exact'][metric], 1)
+        for field, wrong in (('hp', 1 << 16), ('Visible', True)):
+            previous = shot['sprite'][field]
+            shot['sprite'][field] = wrong
+            self.assertEqual(self.score()['firstMismatch'][metric], 1)
+            shot['sprite'][field] = previous
         shot['sprite']['vy'] = 0
         self.assertEqual(self.score()['firstMismatch'][metric], 1)
         z[26:30] = bytes.fromhex('b8f4b8f4')
         shot['Spawning'] = False
-        shot['sprite'].update(vx=-2888 * 256, vy=-2888 * 256)
+        z[14], z[39] = 0x81, 1
+        shot['sprite'].update(vx=-2888 * 256, vy=-2888 * 256, hp=1 << 16, Visible=True)
         for phase, image in [(2, 13), (4, 5), (4, 7)]:
             z[1], z[23] = phase, image
             self.assertEqual(self.score()['firstMismatch'][metric], 1)

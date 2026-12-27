@@ -27,7 +27,8 @@ internal sealed class DiskBoyControl : Entity, IEntityUpdateOwner
             return false;
         Slot = slot;
         body.Origin = slot.ApplyFractions(body.Origin);
-        Motion = new(body.Origin, Engine.Player?.PixelOrigin.X.Floor() ?? body.Origin.X.Floor() - 1);
+        Motion = new(body.Origin, Engine.Player?.PixelOrigin.X.Floor() ?? body.Origin.X.Floor() - 1,
+            dispatcher.ReadDiskBoyBand(body));
         var shield = dispatcher.SpawnDiskBoyShield(this);
         if (shield == null)
         {

@@ -18,6 +18,8 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     private int? importedWeapons;
     private bool importedLock;
     private bool retiring;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool initializingDeck;
+    private bool NativePlacement => SpawnOnCameraColumn && Engine.CurrentGame == OriginalGame.X3;
 
     [Property] public int Travel { get; set; }
     [Property] public bool Narrow { get; set; }
@@ -51,10 +53,18 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         KillOnOffscreen = true;
     }
 
+    public override void Spawn()
+    {
+        base.Spawn();
+        if (NativePlacement) Visible = false;
+    }
+
     protected override void OnSpawn()
     {
         InitialAnimationName = Narrow ? "Narrow" : "Wide";
         base.OnSpawn();
+        initializingDeck = NativePlacement;
+        if (initializingDeck) Visible = false;
         home = ProximitySpawnOrigin.Y.Floor();
         InTransit = Returning = retiring = false;
         Delay = 0;
@@ -75,10 +85,12 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
 
     internal void RetireImportedLift() => RetireForProximity();
 
-    internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting, int? retainedPose = null)
+    internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting,
+        int? retainedPose = null, bool visible = true)
     {
+        initializingDeck = false;
         retiring = exiting;
-        Visible = !retiring;
+        Visible = visible && !retiring;
         InTransit = moving;
         Returning = returning;
         Delay = delay;
@@ -150,8 +162,17 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
             return;
         }
         int y = Origin.Y.Floor();
-        if (KillOnOffscreen && X3VerticalLiftControl.Outside(Origin.X.Floor() - Engine.Camera.Left.Floor(),
-            y - Engine.Camera.Top.Floor()))
+        int relativeX = Origin.X.Floor() - Engine.Camera.Left.Floor();
+        int relativeY = y - Engine.Camera.Top.Floor();
+        // $07:E3F0 selects the deck pose without submitting it. From
+        // $07:E450 onward the draw window is checked before movement.
+        if (NativePlacement)
+        {
+            bool draw = !initializingDeck && X3VerticalLiftControl.CanDraw(relativeX, relativeY);
+            if (Visible != draw) Visible = draw;
+            initializingDeck = false;
+        }
+        if (KillOnOffscreen && X3VerticalLiftControl.Outside(relativeX, relativeY))
         {
             // $07:E460 switches to routine 04. $07:E474 releases the
             // shared enemy slot only on the next dispatch.

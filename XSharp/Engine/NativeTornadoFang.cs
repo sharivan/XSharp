@@ -26,14 +26,17 @@ public abstract partial class BaseEngine
     }
 
     // EntityAssetDependencies treats concrete entity return types as factories during player precache.
-    internal byte? ActiveTornadoFangPose(Player player)
+    internal byte? ActiveTornadoFangPose(Player player, bool sustainOnly = false)
     {
         foreach (var entity in Entities)
             if (entity is X3TornadoFangWeapon fang && (fang.Alive || fang.Spawning) &&
-                !fang.MarkedToRemove && fang.HoldsFiringPose(player))
+                !fang.MarkedToRemove && (!sustainOnly || fang.SustainingFiringPose) && fang.HoldsFiringPose(player))
                 return fang.ChargedState.Image;
         return null;
     }
+
+    internal bool HasChargedTornadoFang(Player player) =>
+        ActivePlayerWeapons(player).Any(shot => shot is X3TornadoFangWeapon { Charged: true });
 
     // $04:B7C5..B7FE admits a held drill before looking for space in
     // $10D8..$1317. Slot exhaustion must not act like an energy veto.

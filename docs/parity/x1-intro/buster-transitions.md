@@ -7,6 +7,12 @@ and `+$6F` selects the firing or neutral controller set. The active
 script cursor, remaining ticks and image are at `+$14`, `+$13` and
 `+$17` respectively.
 
+The optional `x1BusterTimer` comparison measures `+$50` on active strict
+buster poses. The engine reports 16 minus its elapsed shot counter. The
+reader requires both controllers to select firing, checks zero as a live
+value and scores the selector independently. Neutral scripts and older
+traces without a shot clock leave the timer unavailable.
+
 ## Preparing to walk
 
 At `$81:83AD` the movement controller starts at five. The script selection

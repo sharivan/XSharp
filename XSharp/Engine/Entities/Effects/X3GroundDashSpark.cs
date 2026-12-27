@@ -1,0 +1,84 @@
+using XSharp.Engine.Entities.Weapons;
+
+namespace XSharp.Engine.Entities.Effects;
+
+/// <summary>X3 ground dash spark, small effect $0B/01 on sheet $60.</summary>
+internal sealed class X3GroundDashSpark : SpriteEffect
+{
+    private EntityReference<Player> owner;
+    private int age;
+    private long initialized;
+
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    public override byte? OriginalObjectPalette => 1;
+    internal int Image => age < 4 ? 5 : 4 + age / 2;
+    internal int Cursor => 0xDA26 + 3 * (Image - 5);
+    internal int Remaining => age < 4 ? 4 - age : 2 - age % 2;
+
+    internal static X3GroundDashSpark Emit(Player player)
+    {
+        // $04:B497 reserves the slot and latches facing. The effect dispatcher
+        // receives the final integer position after player motion.
+        var spark = Engine.CreateX3SmallEffect<X3GroundDashSpark>(player.PixelOrigin);
+        if (spark == null) return null;
+        spark.owner = Engine.Entities.GetReferenceTo<Player>(player);
+        spark.Spawn();
+        spark.Direction = player.Direction;
+        return spark;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        if (Engine.GetSpriteSheetByName("X Effects")?.GetFrameSequence("DashSparkEffect")?.Count == 14)
+        {
+            SpriteSheetName = "X Effects";
+            SetAnimationNames("DashSparkEffect");
+        }
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0;
+        initialized = Engine.FrameCounter;
+        Visible = Animating = KillOnOffscreen = false;
+        if (owner?.Target is not { Alive: true } player)
+        {
+            Kill();
+            return;
+        }
+
+        // $01:F5D6..F5DE writes only +5 and +8. Subtype 01 does not
+        // follow X on later updates. Keep the pool's original fractions.
+        Origin += player.PixelOrigin - PixelOrigin;
+        if (CurrentAnimation != null)
+            CurrentAnimation.Offset = (Direction == Direction.LEFT ? 2 : -2, 17);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.FrameCounter != initialized) AdvanceSpark();
+    }
+
+    internal void AdvanceSpark()
+    {
+        // $01:F613 matches action $14 through $06:D8CB. A jump or stop
+        // removes the spark before drawing, as does the previous end flag.
+        if (age == 14 || owner?.Target is not { Alive: true, Dashing: true })
+        {
+            Kill();
+            return;
+        }
+        age++;
+        if (CurrentAnimation == null) return;
+        CurrentAnimation.CurrentFrame = age - 1;
+        Visible = Engine.Camera is { } camera &&
+            X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
+    }
+
+    protected override void DoPhysics() { }
+}

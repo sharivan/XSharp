@@ -44,6 +44,7 @@ The offline suites run without a managed build.
 ```powershell
 python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_inventory.py
 python -B -m unittest discover -s tools/parity -p test_x1_jamminger_diagnostics.py
+python -B -m unittest discover -s tools/parity -p test_movie_scene_x1_shots.py
 ```
 
 ## Reading the results
@@ -82,11 +83,17 @@ python -B -m unittest discover -s tools/parity -p test_x1_jamminger_diagnostics.
 
 ## Intro actor checks
 
+- [Foreground edits](x1-intro/event-reservations.md) use event $1B with
+  relative mode zero. For patches 1 and 2 the live record carries integer
+  positions, phase, mode and a single patch byte. A leftover high byte can
+  make patch 2 look like placement $FA02. The inventory never decodes this
+  as a placement, and an authored MapPatch listener cannot own the record.
 - [Highway light](native-code/x1/x1-event-11.md) event $11 stays active
   at phase zero. Its level, left anchor, right gap, wait and working
   parameter remain observable without a sprite or a placement claim.
   [Jamminger](native-code/x1/x1-actor-36.md) stores home X at +$37 and the
-  previous contact at +$35. During slowdown, +$1F adjusts horizontal speed
+  previous contact at +$35. Bit 6 of +$11 gives the facing direction even
+  when the actor is hidden. During slowdown, +$1F adjusts horizontal speed
   and +$1E adjusts upward speed. `X1JammingerSnapshotTests` resumes both
   axes against the existing Intro fixture through the following pause.
 - [Lemon](native-code/x1/x1-pool-f6a5-00.md) and
@@ -97,6 +104,19 @@ python -B -m unittest discover -s tools/parity -p test_x1_jamminger_diagnostics.
   simulation age during muzzle and flight, then the impact countdown.
   A hidden exit differs from a pending hit. The impact effect's source
   address survives the shot and cannot establish a live parent.
+  For live basic shots, `shotRecord` requires an initialized native pool
+  and the current owner. The pre-dispatch words at +$22 and +$24 come
+  from the last position. On the first visit, the old +$05 and +$08
+  words still precede muzzle setup. The scan exclusion at +$30 and the
+  signed contact words at +$33 and +$35 remain independently observable
+  even if the shot has no pending impact.
+  A lethal semi-charge contact selects phase six until the next dispatch
+  at $81:A320 and preserves the action. A survivor selects phase eight
+  and clears the action and latch at $84:9E7F. An offscreen shot instead
+  queues action four and writes four to +$30 at $81:A339 before release.
+  Older traces without a field count it as unavailable. The pellet clock
+  excludes reflections. The terminal semi-charge pose is checked separately
+  from its unverified script timing.
 - A dropped [ammo pickup](native-code/x1/x1-pool-f336-01.md) can retain
   an earlier placement pointer. Its launch update can also withhold
   submission while the managed sprite's visibility flag stays true.

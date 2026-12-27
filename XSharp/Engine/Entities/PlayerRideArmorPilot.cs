@@ -16,7 +16,7 @@ public partial class Player
         if (CurrentAnimation is not { } animation || !RideArmorPilotPose.TryGet(game, image, out var pose))
             return;
         var equipment = Engine.PlayerArmorEquipment;
-        if (!Engine.TryGetRideArmorPilotLayers(pose.Cell, equipment, out var layers))
+        if (!Engine.TryGetRideArmorPilotLayers(pose.Cell, equipment, out var layers, pose.ShiftShoulders))
             return;
 
         Vector pivot = pose.Pivot(origin, direction);

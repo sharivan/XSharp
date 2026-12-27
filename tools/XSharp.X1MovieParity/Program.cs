@@ -91,7 +91,9 @@ internal static partial class Program
                 new IGameContentModule[]{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()},
                 new DemoGameManager("X1.MovieParity", LevelDefinition.FromFile(levelPath))
                 {
-                    InitialCheckpoint = (ushort)(intro && first >= 5 ? 1 : rows[startFrame]["checkpoint"]),
+                    InitialCheckpoint = (ushort)(intro
+                        ? MovieSceneTrace.StartupCheckpoint(MovieSceneTrace.RequireStartup(movie))
+                        : rows[startFrame]["checkpoint"]),
                     ShowX1IntroPassword = intro && !checkReload
                 },
                 (Action<BaseEngine>)(engine=>
@@ -419,14 +421,13 @@ internal static partial class Program
                 $"Parity output channel{channel} became audible");
     }
     private static readonly PropertyInfo NativeSlot = typeof(Entity).GetProperty("CameraEventSlotAddress", Private)!;
-    private static readonly PropertyInfo DashPresentation = typeof(Player).GetProperty("HorizontalDashPresentation", Private)!;
     private static readonly FieldInfo LiftPhase = typeof(XSharp.Objects.X1.BoomerKuwangerElevator).GetField("phase", Private)!;
 
     private static void TraceActors(ReplayEngine engine,int frame,string output)
     {
         var player = engine.Player;
-        var dash = player != null && DashPresentation.GetValue(player) is ValueTuple<OriginalGame, byte, string> pose
-            ? new { image=pose.Item2, sequence=pose.Item3 } : null;
+        var dash = player?.HorizontalDashPresentation is { } pose
+            ? new { image=pose.Image, sequence=pose.Sequence, ticks=pose.Ticks } : null;
         var playerState = player == null ? null : new {
             state=player.State.ToString(), sequence=player.CurrentAnimationName, tick=player.CurrentAnimation?.CurrentFrame,
             facing=player.Direction.ToString(), player.WallJumpAge, player.Shooting,
@@ -450,6 +451,25 @@ internal static partial class Program
         // Inspect an existing bank only. Tracing must not create an actor or a pool.
         var shots = engine.Entities.OfType<SnesObjectPoolController>()
             .FirstOrDefault(c => c.StartAddress == 0x1228 && c.Pool.UsesNativeSlots);
+        // Placed items and launched drops share the same physical bank.
+        // A non-sprite event can also remain its owner indefinitely.
+        var stageBank = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1628 && c.SlotSize == 48 && c.Pool.UsesNativeSlots);
+        var stageSlots = engine.Entities.OfType<Entity>().Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove)
+            .Select(e => (owner: e, address: stageBank != null && stageBank.Pool.TryGetOwnedSlot(e.Index, out var slot)
+                ? slot.Address : 0))
+            .Where(p => p.address != 0).OrderBy(p => p.address)
+            .Select(p => new
+            {
+                nativeSlot = p.address, type = p.owner.GetType().Name, p.owner.Index, p.owner.Alive, p.owner.Spawning,
+                x = (double)p.owner.Origin.X, y = (double)p.owner.Origin.Y,
+                link = stageBank!.Pool.ReadRetainedWord(p.owner.Index, 0x0C),
+                vx = p.owner is Sprite sx ? (double)sx.Velocity.X : 0,
+                vy = p.owner is Sprite sy ? (double)sy.Velocity.Y : 0,
+                submitted = p.owner is Sprite { Visible: true, InvisibleOnNextFrame: false },
+                collected = p.owner is XSharp.Engine.Entities.Items.Item { Collected: true },
+                frame = p.owner is Sprite { Alive: true } drawn ? drawn.CurrentAnimation?.CurrentFrame : null
+            }).ToArray();
         // Keep inactive placements needed by the original admission checks.
         // HUD sprites use a separate layout and have no world-space lifecycle.
         var actors=engine.Entities.OfType<Sprite>().Where(s=>s is not XSharp.Engine.Entities.HUD.HUD &&
@@ -459,14 +479,39 @@ internal static partial class Program
             s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
-            nativeSlot=s is XSharp.Engine.IX1SmallPoolEffect puff
+            nativeSlot=s is XSharp.Engine.IX1SmallPoolEffect { NativeSlot: >= 0 } puff
                 ? 0x1928 + puff.NativeSlot * 32
                 : s is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
                     shots.Pool.TryGetOwnedSlot(s.Index, out var shot) ? shot.Address : (ushort)NativeSlot.GetValue(s)!,
+            tombot=s is XSharp.Engine.Entities.Enemies.Tombot.Tombot { Alive: true, Spawning: false, OriginalControl: { } flyer }
+                ? new { phase=flyer.Phase, subphase=flyer.Subphase, timer=flyer.Counter, interval=flyer.Interval,
+                    angle=flyer.Angle, turnPending=flyer.TurnPending, image=s.CurrentAnimation?.CurrentFrame,
+                    cursor=flyer.Animation.ScriptAddress, remaining=flyer.Animation.Remaining } : null,
             jamminger=s is XSharp.Engine.Entities.Enemies.Jamminger { Alive: true, Spawning: false, OriginalControl: { } pursuit }
                 ? new { phase=pursuit.Phase, subphase=pursuit.Subphase, timer=pursuit.Counter,
                     image=s.CurrentAnimation?.CurrentFrame, cursor=pursuit.Animation.ScriptAddress,
                     remaining=pursuit.Animation.Remaining } : null,
+            capsuleOverlay=s is XSharp.Engine.Entities.Effects.X1ArmorCapsuleOverlayEffect
+                { ControlState: { } upgrade } ? new { upgrade.Reward, upgrade.Outbound, upgrade.Phase,
+                    upgrade.Entry, upgrade.Remaining, image=s.CurrentAnimation?.CurrentFrame } : null,
+            capsuleParticle=s is XSharp.Engine.Entities.Effects.X1ArmorCapsuleParticleEffect
+                { ControlState: { } beam } ? new { beam.GrowthStage, beam.Phase, beam.TargetY,
+                    image=s.CurrentAnimation?.CurrentFrame } : null,
+            crystal=s is XSharp.Engine.Entities.Effects.X1CapsuleCrystalEffect
+                { ControlState: { } glint } ? new { glint.Entry, glint.Remaining,
+                    image=s.CurrentAnimation?.CurrentFrame } : null,
+            tombotEffect=(s switch
+            {
+                XSharp.Engine.Entities.Enemies.Tombot.TombotLoad fragment => fragment.OriginalControl,
+                XSharp.Engine.Entities.Enemies.Tombot.TombotTakeoffDust takeoff => takeoff.OriginalControl,
+                _ => null
+            }) is { } effectClock ? new { effectClock.Kind, effectClock.Parity,
+                effectClock.Animation.Frame, effectClock.Animation.Remaining,
+                effectClock.Animation.ScriptAddress, effectClock.Animation.Flags,
+                image=s.CurrentAnimation?.CurrentFrame } : null,
+            armorEffect=s is XSharp.Objects.X1.RideArmorEffect overlay
+                ? new { overlay.Selector, overlay.Image, overlay.Remaining, overlay.Cursor, overlay.Flags,
+                    frame=overlay.CurrentAnimation?.CurrentFrame } : null,
             smoke=s is XSharp.Engine.Entities.Effects.X1ExpandingSmoke dust
                 ? new { dust.Image, dust.Remaining, dust.Cursor } : null,
             movementEffect=s is XSharp.Engine.Entities.Effects.X1MovementFlash flash
@@ -493,6 +538,8 @@ internal static partial class Program
             x=(double)s.Origin.X,y=(double)s.Origin.Y,vx=(double)s.Velocity.X,vy=(double)s.Velocity.Y,
             hitbox=new{left=(double)s.Hitbox.Left,top=(double)s.Hitbox.Top,right=(double)s.Hitbox.Right,bottom=(double)s.Hitbox.Bottom}
         }).ToArray();
+        var smallBank = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1928 && c.Pool.UsesNativeSlots);
         var capsuleScenes = engine.Entities.OfType<XSharp.Engine.Entities.Objects.ArmorCapsule>()
             .Where(capsule => capsule.Alive && capsule.X1ControlState.HasValue)
             .Select(capsule => new
@@ -502,16 +549,26 @@ internal static partial class Program
                 image = capsule.CurrentAnimation?.CurrentFrame,
                 player = capsule.PlayerScene?.Phase,
                 dialogue = capsule.X1Dialogue?.TextState,
-                window = capsule.X1Dialogue?.WindowState
+                window = capsule.X1Dialogue?.WindowState,
+                windowSlot = capsule.X1Dialogue is { } panel && smallBank != null &&
+                    smallBank.Pool.TryGetOwnedSlot(panel.Index, out var windowRecord) ? windowRecord.Address : 0
             }).ToArray();
         var holograms = engine.Entities.OfType<XSharp.Engine.Entities.Effects.X1ArmorCapsuleHologramEffect>()
             .Where(effect => effect.Alive || effect.Spawning || effect.MarkedToRemove)
-            .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove, state = effect.ControlState })
+            .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove,
+                nativeSlot = (ushort)NativeSlot.GetValue(effect)!, effect.Visible, image = effect.CurrentAnimation?.CurrentFrame,
+                state = effect.ControlState })
+            .ToArray();
+        var portraits = engine.Entities.OfType<XSharp.Engine.Entities.HUD.X1CapsulePortraitHUD>()
+            .Where(face => face.Alive || face.Spawning || face.MarkedToRemove)
+            .Select(face => new { face.Index, face.Alive, face.Spawning, face.MarkedToRemove,
+                nativeSlot = (ushort)NativeSlot.GetValue(face)!, face.Visible, image = face.CurrentAnimation?.CurrentFrame,
+                state = face.ControlState })
             .ToArray();
         string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory, $"{frame}.json"), JsonSerializer.Serialize(new
         {
-            frame, actors, capsuleScenes, holograms, playerState, controllers,
+            frame, actors, capsuleScenes, holograms, portraits, playerState, controllers, stageSlots,
             objectTile = engine.ObjectTile, backgroundTile = engine.BackgroundTile, palette = engine.Palette
         }));
     }

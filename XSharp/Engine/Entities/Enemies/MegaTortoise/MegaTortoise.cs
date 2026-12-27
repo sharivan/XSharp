@@ -11,7 +11,7 @@ public enum MegaTortoiseState
     ATTACKING
 }
 
-public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
+public partial class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
 {
     #region StaticFields
     public static readonly Color[] PALETTE =
@@ -155,6 +155,12 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
 
     private void OnIdle(EntityState state, long frameCounter)
     {
+        if (OriginalControl != null)
+        {
+            UpdateX1Body();
+            return;
+        }
+
         var player = Engine.Player;
         if (player != null && GetHorizontalDirection(player) == Direction)
             State = MegaTortoiseState.ATTACKING;
@@ -162,6 +168,12 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
 
     private void OnAttacking(EntityState state, long frameCounter)
     {
+        if (OriginalControl != null)
+        {
+            UpdateX1Body();
+            return;
+        }
+
         var player = Engine.Player;
         if (player == null || GetHorizontalDirection(player) != Direction)
         {
@@ -226,6 +238,7 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
         BigAmmoDropOdd = 175; // 1.75%
         LifeUpDropOdd = 25; // 0.25%
 
+        InitializeX1Body();
         State = MegaTortoiseState.IDLE;
     }
 

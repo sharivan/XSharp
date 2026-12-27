@@ -36,7 +36,9 @@ def launch(movie, identity, output, executable, levels, content, timeout, *,
     game = identity['game']
     profile = 'x1-strict' if game == 'x1' else game
     transfers = game == 'x1' and trace_x1_transfers
-    ground = game == 'x3' and original_ground_jumps
+    # Strict X1 already uses the native jump policy. X2 and X3 both
+    # otherwise allow held Dash to boost a jump after a rejected dash.
+    ground = game in ('x2', 'x3') and original_ground_jumps
     trace = output / (movie.stem + '.jsonl.gz')
     failed = output / (movie.stem + '.failure.json')
     if trace.exists() or failed.exists():
@@ -119,7 +121,7 @@ def main():
     parser.add_argument('--trace-x1-transfers', action='store_true',
                         help='Use the engine transfer scheduler under strict X1 without supplying captured hold frames')
     parser.add_argument('--original-ground-jumps', action='store_true',
-                        help='Disable the optional held-Dash ground jump extension on X3 comparison profiles')
+                        help='Disable the optional held-Dash ground jump extension on X2 and X3 comparison profiles')
     parser.add_argument('--trace-x2-animation', action='store_true',
                         help='Observe the X2 sprite-00 player script and tile requests independently of drawing')
     parser.add_argument('--inventory', type=Path, default=ROOT / 'docs/parity/movie-coverage.json')

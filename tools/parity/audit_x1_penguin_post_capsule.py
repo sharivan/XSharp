@@ -1,18 +1,23 @@
 """Guard the continuous capsule / post-capsule X1 movie boundary."""
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 
-from audit_movie_motion import audit, require
+from audit_movie_motion import audit, require, verify_x1_resources
 from audit_x1_lifetimes import POOLS, audit_lifetimes
 
 
 def verify_reused_slot(memory, actors, frame, address):
+    sample = json.loads((actors / f'{frame}.json').read_bytes())
+    verify_sample_slot(memory, sample, frame, address)
+
+
+def verify_sample_slot(memory, sample, frame, address):
     """Compare a pending, running or retired record without rounding to pixels."""
     offset = frame * 8192 + address
     slot = memory[offset:offset+64]
-    sample = json.loads((actors / f'{frame}.json').read_bytes())
     label = f'Frame {frame} slot ${address:04X}'
     require(sample['frame'] == frame and len(slot) == 64, f'{label}: incomplete sample')
     owned = [a for a in sample['actors'] if a['nativeSlot'] == address and
@@ -32,57 +37,129 @@ def verify_reused_slot(memory, actors, frame, address):
                         vy=-int.from_bytes(slot[28:30], 'little', signed=True) / 256)
         if pool == 'enemy':
             expected.update(health=slot[0x27] & 127)
+        if pool == 'shot' or expected['type'] in ('Jamminger', 'Flammingle', 'Tombot', 'Igloo'):
+            expected.update(Visible=bool(slot[14] & 128), direction='RIGHT' if slot[17] & 64 else 'LEFT')
         if expected['type'] == 'Jamminger':
-            expected.update(Visible=bool(slot[14] & 128), jamminger=dict(
+            expected.update(jamminger=dict(
                 phase=slot[1], subphase=slot[2], timer=slot[0x34], image=slot[23] & 127,
                 cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
+        elif expected['type'] == 'Tombot':
+            expected.update(tombot=dict(phase=slot[1], subphase=slot[2], timer=slot[0x34], interval=slot[0x35],
+                                        angle=slot[0x36], turnPending=bool(slot[0x37]), image=slot[23] & 127,
+                                        cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
     for key, value in expected.items():
         require(actor.get(key) == value, f'{label}: {key} = {actor.get(key)}, expected {value}')
 
 
-def verify_slot_reuse(memory, actors, *, assisted):
+def verify_slot_reuse(memory, actors, *, assisted, scheduled=False):
     # The first muzzle should already have inherited the vacant shot speed and
     # fraction. Both clips run independently of any logic holds up to post 75.
     for frame in (85, 86, 930, 931, 1609 + 26, 1609 + 27):
         verify_reused_slot(memory, actors, frame, 0x1228)
-    if not assisted:
+    if not (assisted or scheduled):
         return
-    # All six pursuits, including the three occupied records held at post 197.
-    # Check both neighbors of each occupied interval to catch early admission
-    # and late retirement independently of the next camera placement.
-    spans = set()
-    for frame in range(1610, 2342):
-        for address in range(0x0E68, 0x1228, 64):
+    # All six pursuits, the stationary bodies that reuse their records, and
+    # every shot slot (including the gap between contacts). A surviving
+    # charge consumes its saved point on the update after its receiver hit.
+    pursuits = 0
+    for frame in range(1609, 2342):
+        sample = json.loads((actors / f'{frame}.json').read_bytes())
+        for address in range(0x0E68, 0x1428, 64):
             offset = frame * 8192 + address
-            if memory[offset] and memory[offset + 10] == 0x36:
-                spans.add((frame, address))
-    require(len(spans) == 267, 'Unexpected post-capsule Jamminger sample count')
-    for frame, address in sorted({(i + d, addr) for i, addr in spans for d in (-1, 0, 1)}):
-        verify_reused_slot(memory, actors, frame, address)
-    # Stationary placements immediately before and after the two pursuits
-    # sharing $0EE8 expose the retained fractions across both lethal updates.
-    for local in (181, 182, 183, 184, 215, 216, 388, 389, 390):
-        verify_reused_slot(memory, actors, 1609 + local, 0x0EE8)
-    for local in range(379, 386):
-        verify_reused_slot(memory, actors, 1609 + local, 0x1228)
+            if address < 0x1228 and memory[offset]:
+                # The capsule and the handoff to the fixed vehicle have
+                # separate layouts. Their existence is checked by event.
+                kind = memory[offset + 10]
+                if kind in (0x4D, 0x2F):
+                    continue
+                pursuits += kind == 0x36
+            verify_sample_slot(memory, sample, frame, address)
+    require(pursuits == 267, 'Unexpected post-capsule Jamminger sample count')
 
 
-def verify(reference, engine):
+def verify_timing(report, scheduled, repeats):
+    assisted = report['nativeCadenceAssistance']
+    require(report.get('transferTiming', False) is scheduled,
+            'Expected --transfer-timing playback for --scheduled audit' if scheduled
+            else 'Use --scheduled to audit transfer timing')
+    require(not scheduled or not assisted, 'Scheduled playback cannot use cadence assistance')
+    expected = repeats if assisted else 0
+    require(report['heldUpdates'] == expected and
+            report['timingAssistance'] == dict(enabled=assisted, heldUpdates=expected),
+            'Inconsistent reported cadence assistance')
+    return scheduled or assisted
+
+
+def verify_dispatches(memory, actors):
+    """Check both queue windows and the separate main-task interruption."""
+    tracked = {'Player', 'Jamminger', 'Flammingle', 'X1FullCharge', 'BusterLemon',
+               'X1DashDust', 'X1SmallExplosionEffect'}
+
+    def ages(frame):
+        sample = json.loads((actors / f'{frame}.json').read_bytes())
+        require(sample['frame'] == frame, f'Wrong actor sample at {frame}')
+        verify_x1_resources(f'Frame {frame}: ', sample, memory, frame * 8192)
+        return {(a['type'], a['Index']): a['actorFrame'] for a in sample['actors']
+                if a['type'] in tracked and a['Alive'] and not a['MarkedToRemove']}
+
+    repeats, checked = [], 0
+    for local in range(1, 733):
+        frame = 1609 + local
+        previous, current = (frame - 1) * 8192, frame * 8192
+        if not (memory[previous + 0x40] or memory[current + 0x40] or 195 <= local <= 199):
+            continue
+        step = (memory[current + 0xB9C] - memory[previous + 0xB9C]) & 255
+        before, after = ages(frame - 1), ages(frame)
+        shared = before.keys() & after.keys()
+        require(step in (0, 1) and sum(name == 'Player' for name, _ in shared) == 1,
+                f'Post-capsule {local}: player or logic clock missing')
+        if not step:
+            require(before == after, f'Post-capsule {local}: actor changed during wait')
+            if memory[previous + 0x90] == 3:
+                repeats.append((local, 'decoder'))
+            else:
+                require(memory[previous + 0x30] == 3 and not memory[previous + 0x40] and
+                        sum(name == 'Jamminger' for name, _ in shared) == 3,
+                        f'Post-capsule {local}: missing main-task wait or Jamminger')
+                repeats.append((local, 'main'))
+        for key in shared:
+            require(after[key] - before[key] == step, f'Post-capsule {local}: {key} dispatch differs')
+        checked += 1
+    require(checked == 45 and repeats == [(76, 'decoder'), (197, 'main'), (549, 'decoder')],
+            'Unexpected post-capsule dispatch windows')
+
+
+def verify(reference, engine, *, scheduled=False, write_lifetimes=True):
     audit(reference, engine)
     meta = json.loads((reference / 'metadata.json').read_bytes())
     report = json.loads((engine / 'report.json').read_bytes())
-    require([s['offset'] for s in meta['segments']] == [0, 1609] and meta['frames'] == 2341,
-            'Expected the capsule followed by the 732 post-capsule inputs')
+    offsets = [s['offset'] for s in meta['segments']]
+    require((offsets == [0, 1609] and meta['frames'] == 2341) or
+            (offsets == [0, 1609, 2341] and meta['frames'] == 2945),
+            'Expected the capsule, post-capsule and optional ride armor recordings')
     require(report['initialCameraBounds'] and report['muted'] and report['restoredIdleCapsules'] == 1,
             'Expected muted playback from the capsule savestate')
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     memory = (reference / 'scene.bin').read_bytes()
-    verify_slot_reuse(memory, engine / 'actors', assisted=report['nativeCadenceAssistance'])
+    require(len(memory) == (meta['frames'] + 1) * 8192 and
+            hashlib.sha256(memory).hexdigest().upper() == meta['scene_sha256'] == report['referenceSceneSha256'],
+            'Unexpected source scene')
+    total_repeats = sum(memory[i * 8192 + 0xB9C] == memory[(i - 1) * 8192 + 0xB9C]
+                        for i in range(1, meta['frames'] + 1))
+    complete = verify_timing(report, scheduled, total_repeats)
+    if scheduled:
+        require(report['configuration']['playerProfile'] == 'x1-strict', 'Expected strict X1 playback')
+        verify_dispatches(memory, engine / 'actors')
+    # A third segment can continue past the same boundary. The audit
+    # below certifies only the capsule and post-capsule recordings.
+    rows = rows[:2342]
+    verify_slot_reuse(memory, engine / 'actors', assisted=report['nativeCadenceAssistance'], scheduled=scheduled)
     repeats = [i for i in range(1, 733) if memory[(1609 + i)*8192 + 0xB9C] == memory[(1608 + i)*8192 + 0xB9C]]
     require(repeats == [76, 197, 549], 'Unexpected reference logic cadence')
     actors = audit_lifetimes(memory, engine / 'actors', rows[1609:], frame_origin=1609)
-    (engine / 'post-capsule-lifetimes.json').write_text(json.dumps(actors, indent=2) + '\n')
+    if write_lifetimes:
+        (engine / 'post-capsule-lifetimes.json').write_text(json.dumps(actors, indent=2) + '\n')
     for side in ('original', 'xsharp'):
         records = actors[side]
         require([a['despawn'] for a in records if a['kind'] == 'ArmorCapsule'] == [35],
@@ -94,9 +171,7 @@ def verify(reference, engine):
             and edge['original_x'] == rows[1609 + 25]['original_x']
             and edge['xsharp_state'] == 'WALK' and edge['xsharp_vx'] == '256',
             'Post-capsule 26: shooting interrupted the pre-walk transition')
-    assisted = report['nativeCadenceAssistance']
-    require(report['heldUpdates'] == (len(repeats) if assisted else 0), 'Incorrect cadence')
-    if assisted:
+    if complete:
         launch = 1609 + 181
         snapshot = json.loads((engine / 'actors' / f'{launch}.json').read_bytes())
         shot = next(a for a in snapshot['actors'] if a['type'] == 'X1FullCharge')
@@ -139,8 +214,8 @@ def verify(reference, engine):
                 coordinate = int.from_bytes(memory[slot + offset:slot + offset + 2], 'little')
                 require(int(armor[axis]) == coordinate,
                         f"Post-capsule {local}: vehicle {axis} {armor[axis]}, expected {coordinate}")
-    motion_end = 732 if assisted else 75
-    prefix = actors if assisted else audit_lifetimes(memory, engine / 'actors', rows[1609:1610 + motion_end], frame_origin=1609)
+    motion_end = 732 if complete else 75
+    prefix = actors if complete else audit_lifetimes(memory, engine / 'actors', rows[1609:1610 + motion_end], frame_origin=1609)
     for field in ('spawn', 'active', 'despawn'):
         counts = prefix['events'][field]
         require(counts['sameFrame'] == counts['original'] == counts['xsharp'],
@@ -161,5 +236,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reference', type=Path)
     parser.add_argument('engine', type=Path)
+    parser.add_argument('--scheduled', action='store_true', help='Require autonomous X1 transfer timing')
     args = parser.parse_args()
-    verify(args.reference, args.engine)
+    verify(args.reference, args.engine, scheduled=args.scheduled)

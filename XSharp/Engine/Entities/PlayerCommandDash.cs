@@ -90,21 +90,28 @@ public partial class Player
         Direction facing = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction;
         bool blocked = Direction == Direction.RIGHT ? BlockedRight : BlockedLeft;
         bool upward = request == Keys.UP;
-        if (Landed && (Standing || Walking || Landing))
+        // $08:BB49 and $04:A93F admit the outgoing ground action before
+        // its support test, including the last step off a platform.
+        if ((Landed || x23 && Physics.UseOriginalGroundSupportLossTiming) && (Standing || Walking || Landing))
         {
             if (upward || blocked)
                 return false;
             Direction = facing;
-            baseHSpeed = Physics.DashSpeed;
             dashFrameCounter = 0;
             dashReleased = false;
-            // X1 accepts the direction edge before deferred floor contact.
-            // Ground dash clears the stored landing speed, so that contact
-            // cannot replace the new dash with another landing animation.
-            Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed,
-                Physics is StrictMegaManXPhysicsProfile ? 0 : Velocity.Y);
+            bool release = NativeDashJumpRelease;
+            if (!release)
+            {
+                baseHSpeed = Physics.DashSpeed;
+                // X1 clears the stored landing speed before deferred contact.
+                Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed,
+                    Physics is StrictMegaManXPhysicsProfile ? 0 : Velocity.Y);
+            }
+            // A release selects the arm action before dash initialization.
+            // Keep its incoming velocity and suppress the unused dash cue.
             SetState(PlayerState.PRE_DASH, 0);
-            PlaySound("X Dash");
+            if (!release)
+                PlaySound("X Dash");
         }
         else
         {

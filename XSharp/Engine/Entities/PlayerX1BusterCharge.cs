@@ -69,6 +69,12 @@ public partial class Player
         {
             Shooting = true;
             shotFrameCounter = 0;
+            // Rev 1 $81:940C..942E selects the firing walk row before
+            // $81:846A requests idle. Keep the outgoing entry and +$13,
+            // even when the shot was pressed on the release itself.
+            if (UsesStrictX1BusterControl && Standing && skipIdleTransitionMotion &&
+                x1RequestImage is >= 3 and <= 0x0C)
+                x1RequestImage = (byte)(x1RequestImage.Value + 10);
             if (OnLadderOnly)
             {
                 Velocity = Vector.NULL_VECTOR;
@@ -115,12 +121,16 @@ public partial class Player
             return;
         }
 
-        // $81:83F4 requests walking before the $81:956A pose timer.
+        // $81:8368 (idle resume) and $81:83F4 (end of pre-walk)
+        // request walking before the $81:956A pose timer.
         // $81:95D6 (idle), $81:95EC (prepared jump) and $81:9662
         // (lost support) also return without decrementing +$50.
-        // Charge and fire still run.
+        // $81:8806 also returns on the last kick update, before
+        // $882B can dispatch the timer. Charge and fire still run.
         if (Shooting && UsesStrictX1BusterControl &&
-            (!advanceFiringPose || Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
+            (!advanceFiringPose || UsesX1WallKickDispatch && WallJumpAge == Physics.WallJumpDuration + 1 ||
+             Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
+             WalkingOnly && initializeWalkingAfterTransition && x1RequestImage.HasValue ||
              NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
              PreWalking && CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1))
             return;
@@ -149,6 +159,21 @@ public partial class Player
             x1RequestImage.HasValue && (Shooting && shotFrameCounter == 1 ||
             !Shooting && x1RequestImage is 0x31 or 0x32))
             StartX1StandingRequest(PlayerState.PRE_WALK);
+    }
+
+    // USA Rev 1 $81:8295 calls $81:97D2 before the door actions.
+    // +$6E blocks input at $81:983B, after +$5A and +$82 advance.
+    // Do not consume Shot, the stored countdown or the firing pose.
+    private void AdvanceX1DoorCharge()
+    {
+        if (Engine.Paused || !InputLocked || Engine.CurrentGame != OriginalGame.X1 ||
+            !UsesStrictX1BusterControl || nativeX1Charge is not { Charging: true } charge)
+            return;
+        charge.Step(held: false, arms: HasX1ArmUpgrade, canEmit: false,
+            frozen: shootingCharged || Health <= 0, controlLocked: true, visible: Visible);
+        // The normal tail still applies the palette while crossing.
+        if (doorLanding || HoldDoorLanding)
+            UpdateX1ChargeEffects();
     }
 
     private void UpdateX1ChargeEffects()

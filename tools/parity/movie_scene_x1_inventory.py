@@ -94,6 +94,8 @@ def _actor(memory, address, pool, slot):
 
     code, parameter = slot[10:12]
     kind = _family(pool, code, parameter)
+    if pool == 'event' and code == 0x1B and parameter == 0 and phase in (0, 1) and slot[12] in (1, 2):
+        kind = 'X1ForegroundEdit'
     held = pool in GATE and bool(memory[GATE[pool]])
     # $80:D2C1 never admits the vehicle's controller on a restricted pass,
     # even with bit 7 set. $80:D4C0 can revisit the shot bank via $1F14.
@@ -116,6 +118,11 @@ def _actor(memory, address, pool, slot):
         # x1-event-11. Phase zero is ordinary play, phase one the death
         # fade. $82:FD4D..FD83 use scratch words in place of coordinates.
         row.update(pending=False, level=slot[4], left=word(slot, 5), gap=word(slot, 7), wait=slot[9])
+        return row
+    if kind == 'X1ForegroundEdit':
+        # $83:FE75 writes one byte at +$0C. The stale high byte can make
+        # a patch number resemble an aligned placement pointer at $FA02.
+        row.update(position=[word(slot, k, True) << 16 for k in (5, 8)], mode=parameter, patch=slot[12])
         return row
     if kind == 'ChargingEffect':
         # $81:A209 copies the player pixel words before terrain pushout.
@@ -161,13 +168,16 @@ def _actor(memory, address, pool, slot):
         # x1-actor-36, $83:DD67..DF7E. Slowdown reads the axis bytes in
         # reverse order. The contact latch belongs to the following update.
         row.update(subphase=action, velocity=_velocity(slot), health=(slot[39] & 127) << 16,
+                   direction=4 if slot[17] & 64 else 1,
                    counter=slot[52], pendingContact=bool(slot[53]), homeX=word(slot, 55))
         if phase == 4:
             row.update(quadrant=slot[54], slowdownHorizontal=slot[31], slowdownUpward=slot[30])
     elif kind in BUSTERS.values():
         # x1-pool-f6a5-00/01. The +3C offset is already in bytes.
         row.update(velocity=_velocity(slot), direction=4 if slot[17] & 64 else 1,
-                   scanExclusion=slot[48], gunPose=slot[60])
+                   hitboxPointer=word(slot, 0x20), previousPixels=[word(slot, k, True) for k in (0x22, 0x24)],
+                   scanExclusion=slot[48], contactWords=[word(slot, k, True) for k in (0x33, 0x35)],
+                   gunPose=slot[60])
         if code == 1:
             row.update(action=action, step=step)
     elif kind in AMMO:

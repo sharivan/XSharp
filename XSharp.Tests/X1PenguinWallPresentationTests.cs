@@ -67,8 +67,10 @@ public sealed partial class LadderGapPhysicsTests
             if (frame >= kick)
                 Assert.Equal((int)ram[0xBF7], player.WalkingResumeUpdatesRemaining);
             Assert.Equal(ram[0xBAA] == 0x10, player.WallJumping);
-            Assert.Equal(ram[0xBAA] == 0x12, player.WallSliding && !player.WallJumping);
-            Assert.Equal(ram[0xBAA] == 0x08, player.Falling && !player.WallJumping);
+            Assert.Equal(ram[0xBAA] == 0x10, player.State == PlayerState.WALL_JUMP);
+            Assert.Equal(ram[0xBAA] == 0x10 ? (byte?)ram[0xBAB] : null, player.X1WallKickSubstate);
+            Assert.Equal(ram[0xBAA] == 0x12, player.WallSliding);
+            Assert.Equal(ram[0xBAA] == 0x08, player.Falling);
             var request = player.X1RequestPresentation ?? player.X1WallSlidePresentation;
             var air = player.X1AirPresentation;
             Assert.Equal((byte?)(ram[0xBBF] & 127), request?.Image ?? air?.Image);

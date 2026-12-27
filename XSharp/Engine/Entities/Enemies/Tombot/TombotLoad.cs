@@ -6,11 +6,14 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Enemies.Tombot;
 
 /// <summary>Detached native small30, with its own motion/lifetime and no terrain physics.</summary>
-public class TombotLoad : SpriteEffect, IX1SmallPoolEffect
+public class TombotLoad : SpriteEffect, IX1GravityPoolEffect
 {
     [Precache]
     new internal static void Precache() => Engine.CallPrecacheAction<Tombot>();
     public int NativeSlot { get; set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte SourceAttributes { get; set; }
+    public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
+    byte IX1GravityPoolEffect.StoredGravity => 0x30;
     public X1TombotEffectKind Fragment { get; set; }
     public X1TombotEffectControl OriginalControl { get; } = new();
     private long initializedFrame;
@@ -31,12 +34,15 @@ public class TombotLoad : SpriteEffect, IX1SmallPoolEffect
     {
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
         OriginalControl.Initialize(new(Fragment,Origin,Direction==Direction.RIGHT));
-        //88:EA33 falls through its init into the first hidden gravity/motion step.
+        // Rev 1 $88:EA3A initializes the record and runs the first hidden motion step.
         Advance();
     }
     private void Advance()
     {
-        OriginalControl.Advance(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        // $88:EA5C tests bounds only on alternating submissions. $EA66
+        // releases the record on the same visit as the failed bounds check.
+        OriginalControl.Advance(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), UpdateAfterCamera || KillOnOffscreen);
         Origin=OriginalControl.Origin;Velocity=OriginalControl.Velocity;Visible=OriginalControl.Visible;Animating=false;
         SetCurrentAnimationByName("Load",OriginalControl.Animation.Frame);
         if(!OriginalControl.Alive)Kill();
@@ -48,7 +54,7 @@ public class TombotLoad : SpriteEffect, IX1SmallPoolEffect
 }
 
 /// <summary>Small31: source-derived lifetime/motion and original sprite17 OAM frames.</summary>
-public class TombotTakeoffDust : SpriteEffect, IX1SmallPoolEffect
+public class TombotTakeoffDust : SpriteEffect, IX1GravityPoolEffect
 {
     [Precache]
     new internal static void Precache()
@@ -61,13 +67,16 @@ public class TombotTakeoffDust : SpriteEffect, IX1SmallPoolEffect
         sheet.ReleaseCurrentTexture();
     }
     public int NativeSlot { get; set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte SourceAttributes { get; set; }
+    public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
     public X1TombotEffectControl OriginalControl { get; } = new();
     private long initializedFrame;
     public override bool InitializeInCurrentUpdate => true;
     protected override bool AutomaticallyRetireOffscreen => false;
+    byte IX1GravityPoolEffect.StoredGravity => 0x10;
     protected override void OnCreate()
     {
-        base.OnCreate();SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";
+        base.OnCreate();DefaultDirection=Direction.LEFT;SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";
     }
     protected override void DoPhysics() { }
     protected override void OnSpawn()
@@ -77,7 +86,11 @@ public class TombotTakeoffDust : SpriteEffect, IX1SmallPoolEffect
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
-        OriginalControl.Initialize(new(X1TombotEffectKind.TakeoffDust,Origin,false));Visible=false;
+        // $83:E785 copies the body attributes, $82:F90D retains bit 6.
+        Direction = (SourceAttributes & 0x40) == 0 ? Direction.LEFT : Direction.RIGHT;
+        OriginalControl.Initialize(new(X1TombotEffectKind.TakeoffDust,Origin,Direction==Direction.RIGHT));
+        Velocity = Vector.NULL_VECTOR;
+        Visible = false;
     }
     protected override void OnThink()
     {

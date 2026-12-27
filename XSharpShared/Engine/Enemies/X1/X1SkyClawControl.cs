@@ -243,6 +243,36 @@ public sealed class X1SkyClawBlastControl
     public bool Alive { get; private set; }
     public bool Damaging => Alive && (Animation.Flags & 1) != 0;
     public NativeSpriteAnimation Animation { get; } = new();
+    // $84:A445 (Rev 1 $84:A44A) writes only selector and integer X/Y.
+    // +0B and the placement link can still belong to an unrelated actor.
+    public static bool TryReadActive(ReadOnlySpan<byte> record, out X1SkyClawBlastControl control)
+    {
+        control = null;
+        if (record.Length != 64 || record[0] != 1 || record[1] != 2 || record[2] != 0 || record[3] != 0 ||
+            record[10] != 0x4A || record[22] != 0x25 || record[38] != 3 || record[39] != 3 ||
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(record[32..]) != 0xD2F5 ||
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(record[26..]) != 0)
+            return false;
+
+        // $87:C747 retires on the visit after the $80 marker, even though
+        // the last two cells draw image 9. Check every reachable clock.
+        var candidate = new X1SkyClawBlastControl();
+        candidate.Initialize();
+        int cursor = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(record[20..]);
+        while (candidate.Alive)
+        {
+            var clock = candidate.Animation;
+            if (clock.ScriptAddress == cursor && clock.Frame == (record[23] & 127) &&
+                clock.Remaining == record[19] && clock.Flags == record[15])
+            {
+                control = candidate;
+                return true;
+            }
+            candidate.Advance();
+        }
+        return false;
+    }
+
     public void Initialize() { Alive = true; Animation.Set(X1SkyClawData.BlastAnimationTable, 0, X1SkyClawData.Read); }
     public void Advance()
     {

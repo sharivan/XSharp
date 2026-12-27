@@ -34,6 +34,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     public override EnemyDefinition Definition => Data;
     // $07:B714 calls $04:CB74 after the action, outside the drill stun dispatch.
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    public override bool OwnsPlayerCollisionPass =>
+        Engine.UpdatePlayerPhysicsBeforeActors && Engine.PlayerProfile.SourceGame == OriginalGame.X3;
     public bool CeilingMounted { get; set; }
 
     private enum Phase { Walk, Rest, Volley, Discharge, BreakShell }
@@ -205,6 +207,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         }
         if (submitted && !IgnoreShots && OwnsWeaponCollisionPass)
             CheckFirstX3Weapon();
+
+        // $07:B733 and $B73F leave before $B745 on a lethal hit or a
+        // shell-break request. A surviving hit can still touch the player
+        // on this pass. Only later $0A visits skip both collision scans.
+        if (submitted && OwnsPlayerCollisionPass && !pendingDeath && phase != Phase.BreakShell)
+            X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void BeginWalk()
@@ -300,12 +308,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         switch (dropRow)
         {
-            case 5 when roll >= 226: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 5 when roll >= 178: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 5 when roll >= 226: Engine.DropX3AmmoRecover(Origin, large: true); break;
+            case 5 when roll >= 178: Engine.DropX3AmmoRecover(Origin, large: false); break;
             case 7 when roll >= 128: Engine.DropBigHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
             case 7: Engine.DropSmallHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 8 when roll >= 128: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
-            case 8: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 8 when roll >= 128: Engine.DropX3AmmoRecover(Origin, large: true); break;
+            case 8: Engine.DropX3AmmoRecover(Origin, large: false); break;
         }
     }
 
@@ -342,6 +350,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         pool.ReserveX3Projectile(this);
         // Retain the original controller field for older snapshots.
         SlotAddress = CameraEventSlotAddress;
+        // $07:B930 reserves the spark without a draw request.
+        if (Side != 0 && SlotAddress != 0) Visible = false;
     }
 
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
@@ -370,6 +380,9 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         initializedFrame = Engine.FrameCounter;
         retiring = false;
         sparkSubmitted = false;
+        // Sprite.OnSpawn resets visibility. $04:F058..F093 only sets up
+        // the lateral spark, leaving +0E clear until the first move.
+        if (Side != 0 && SlotAddress != 0) Visible = false;
         lifetime = 144;
         UpsideDown = Owner.Target?.UpsideDown == true;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
@@ -418,14 +431,19 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
             }
             // $04:F100..F118 checks the moved spark after terrain and before
             // writing +0E. The last 48 updates ($04:F1A9) omit player contact.
-            if (OwnsPlayerCollisionPass && lifetime >= 48)
+            if (OwnsPlayerCollisionPass && lifetime >= 48 && sparkSubmitted)
+                X3EnemyContact.CheckPlayer(this, Hitbox);
+
+            // $04:F114 and $04:F1DE submit through $02:D636. Leaving the
+            // draw window hides the image while the spark keeps moving.
+            bool draw = lifetime >= 48 || lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;
+            if (SlotAddress != 0)
             {
-                if (sparkSubmitted)
-                    X3EnemyContact.CheckPlayer(this, Hitbox);
-                sparkSubmitted = X3ProjectileSlots.InDrawWindow(Origin);
+                sparkSubmitted = draw && X3ProjectileSlots.InDrawWindow(Origin);
+                if (Visible != sparkSubmitted) Visible = sparkSubmitted;
             }
-            if (lifetime < 48)
-                Visible = lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;
+            else if (lifetime < 48)
+                Visible = draw;
         }
         AdvanceOriginalAnimation();
         // $04:F17A suppresses this draw and restarts the loop on clock 3.

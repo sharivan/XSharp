@@ -34,7 +34,7 @@ public abstract partial class BaseEngine
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1518, 0x30, 16) : null;
         if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return;
         var position = origin.RoundToFloor();
-        Item item = health ? DropSmallHealthRecover(position, Consts.ITEM_DURATION_FRAMES)
+        Item item = health ? SpawnUnreservedHealth<SmallHealthRecover>(position, Consts.ITEM_DURATION_FRAMES)
             : DropSmallAmmoRecover(position, Consts.ITEM_DURATION_FRAMES);
         if (slots == null) return;
         if (slots.TryReserveUntilDeath(item, out var slot))

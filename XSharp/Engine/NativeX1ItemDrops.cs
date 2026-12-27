@@ -27,8 +27,8 @@ public abstract partial class BaseEngine
             return;
         Item drop = kind switch
         {
-            X1ItemDropKind.SmallHealth => DropSmallHealthRecover(origin, Consts.ITEM_DURATION_FRAMES),
-            X1ItemDropKind.BigHealth => DropBigHealthRecover(origin, Consts.ITEM_DURATION_FRAMES),
+            X1ItemDropKind.SmallHealth => SpawnUnreservedHealth<SmallHealthRecover>(origin, Consts.ITEM_DURATION_FRAMES),
+            X1ItemDropKind.BigHealth => SpawnUnreservedHealth<BigHealthRecover>(origin, Consts.ITEM_DURATION_FRAMES),
             X1ItemDropKind.SmallAmmo => DropSmallAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES),
             X1ItemDropKind.BigAmmo => DropBigAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES),
             _ => null

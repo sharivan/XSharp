@@ -1,7 +1,6 @@
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
-using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -78,6 +77,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         Velocity = Vector.NULL_VECTOR;
 
         pendingX1Impact = null;
+        x1Pierced = InitialX1GunPose.HasValue ? false : null;
         x1ContactAge = 0;
         x1ImpactTicks = 0;
         SetState(SemiChargedState.FIRING);
@@ -96,15 +96,25 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     private byte x1ContactAge;
     private Vector? pendingX1Impact;
     private byte x1ImpactTicks;
+    // $84:9E9D selects phase six for one weapon visit. Older snapshots
+    // carry no such result, and must not imply an ordinary flight phase.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool? x1Pierced;
+    internal bool? X1Pierced => x1Pierced;
     internal Vector? PendingX1Impact => pendingX1Impact;
     internal byte X1ImpactTicks => x1ImpactTicks;
+    internal byte X1ContactAge => x1ContactAge;
 
     protected override void OnFrame()
     {
         // $81:A368 selects the collision record once per weapon update.
         // Actor-owned passes run after Entity increments FrameCounter.
         if (InitialX1GunPose.HasValue)
-            x1ContactAge = (byte)System.Math.Min(FrameCounter, 10);
+        {
+            x1Pierced = false; // $81:A320 resumes the same action.
+            if (!pendingX1Impact.HasValue && (Firing || State == SemiChargedState.SHOOTING))
+                x1ContactAge = (byte)System.Math.Min(FrameCounter, 10);
+        }
         // Let Entity consume a scheduled removal before another bounds check
         // can postpone it by one frame.
         if (frameToKill > 0 && LifecycleFrame >= frameToKill)
@@ -117,6 +127,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         if (pendingX1Impact is Vector point)
         {
             pendingX1Impact = null;
+            AdvanceX1ShotExclusion(); // $81:A3DB
             Origin = WithX1ShotFractions(point);
             SetState(SemiChargedState.HITTING);
             x1ImpactTicks = 10;
@@ -140,6 +151,9 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
                 Origin += Velocity;
                 if (HasLeftX1Viewport())
                 {
+                    // $81:A331..A339 excludes the shot on this visit, before
+                    // the next weapon dispatch actually releases the slot.
+                    SetX1ShotExclusion(4);
                     Damage = 0;
                     Visible = false;
                     KillOnNextFrame();
@@ -249,15 +263,22 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
+        // $84:9ECE passes the intersected part to $84:A54E, including
+        // on a lethal contact that leaves the shot in flight.
+        Vector? point = InitialX1GunPose.HasValue ? X1ContactPoint(enemy) : null;
+        if (point is { } hit && damage > 0 && !enemy.Broke && !enemy.Invincible)
+        {
+            bool lethal = enemy.Health <= damage;
+            x1Pierced = lethal;
+            if (UsesX1ShotSlot)
+                RetainX1ShotPoint(hit, !lethal);
+        }
         if (!enemy.Broke && enemy.Health > damage)
         {
             Damage = 0;
             hitEntity = enemy;
-            if (InitialX1GunPose.HasValue)
-            {
-                // $84:9ECE calls $84:A54E before storing +$33 and +$35.
-                pendingX1Impact = X2BusterControl.ContactPoint(TargetBox(enemy), GetContactBox(enemy), Origin);
-            }
+            if (point.HasValue)
+                pendingX1Impact = point;
             else
                 SetState(SemiChargedState.HITTING);
 
