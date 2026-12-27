@@ -382,6 +382,12 @@ public static class Bk2MovieFile
         {
             using (var stream = File.Create(temporary))
                 write(stream);
+            // Unix rename ignores the advisory lock taken by FileShare.None.
+            // Keep a shared handle until replacement so another recorder's
+            // exclusive open fails in either order. Windows checks on move.
+            using var current = !OperatingSystem.IsWindows() && File.Exists(fullPath)
+                ? File.OpenHandle(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
+                : null;
             File.Move(temporary, fullPath, true);
         }
         finally
