@@ -1,6 +1,6 @@
 # X3 — Doppler III rematch pads and the separate checkpoint 7 route
 
-Static X3 USA review, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Stage $0C has nine records. The default 12.xlevel exports 0 through 2. Its 84 events agree with the native stream at $3C:F878, including only two type 2 checkpoint markers, both ID $0B. Type 0 ID $0D has eight placements. Their one-based subtypes select (checkpoint, rematch selector) pairs (3,$04), (4,$05), (6,$07), (6,$0B), (5,$08), (6,$06), (8,$0A), (6,$09). Four bosses share checkpoint 6 and a position, making $1FE0 essential to the reload. Checkpoint 7 instead has a direct writer on the progression path when exactly two ownership flags are set, $1FB0 bit 6 is clear and $1FAF is not 5. The rematch completion branches request checkpoint 1 and mark each pad separately. The byte-width assumption follows the immediate actor comparisons, per-byte counters, byte table indexes and explicit width changes at the contact call and loader. These are static routes without live reachability proof.
+X3 USA, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Stage $0C has nine records. The default 12.xlevel exports 0 through 2. Its 84 events agree with the native stream at $3C:F878, including only two type 2 checkpoint markers, both ID $0B. Type 0 ID $0D has eight placements. Their one-based subtypes select (checkpoint, rematch selector) pairs (3,$04), (4,$05), (6,$07), (6,$0B), (5,$08), (6,$06), (8,$0A), (6,$09). Four bosses share checkpoint 6 and a position, making $1FE0 essential to the reload. Checkpoint 7 instead has a direct writer on the progression path when exactly two ownership flags are set, $1FB0 bit 6 is clear and $1FAF is not 5. The rematch completion branches request checkpoint 1 and mark each pad separately. The byte-width assumption follows the immediate actor comparisons, per-byte counters, byte table indexes and explicit width changes at the contact call and loader. Bounded CPU controls now exercise all eight supplied pads at $01:EBB8 (headerless offset $00EBB8) and the reload decision at $00:9C5D (offset $001C5D). With a standing player they choose the new pair at update 50 after initialization at zero. The separate $00:9F96 restore (offset $001F96) reissues both palette and transfer requests for every nonzero tested weapon. Checkpoint 7 remains a separate static route.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -42,6 +42,9 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | ROM bank $06 | $A8FC | 2 | Stage $0C row offset $006E relative to $A8E4. The next row starts at $0080, giving nine word entries. | `00:E615` |
 | ROM bank $06 | $A958 | 12 | Six little-endian offsets $05E8,$0608,$0628,$0648,$0668,$0688 select records 3 through 8 at $AECC,$AEEC,$AF0C,$AF2C,$AF4C,$AF6C. Each record spans 32 bytes. | `00:E619`, `00:E61D` |
 | ROM bank $06 | $AECC | 192 | Six records in ascending checkpoint order. Player origins are (3888,1024), (3376,1024), (3120,1024), (2864,1024), (2608,1280) and (3888,768). Each camera begins 48 pixels left at the same Y. Only record 4 has distinct horizontal limits, 3328 and 3584. | `00:E61D`, `00:A1E7`, `00:A057` |
+| Player snapshot in WRAM | $7F:BE00 | 6 | Saved HP, weapon offset, two stored shot tiers, $0A8F and the nonzero restore gate from $0A96. No seventh byte is included. | `00:9F44`, `00:9F67`, `00:9F96`, `00:9FAB`, `00:9FB1`, `00:9FB8`, `00:9FBF` |
+| Player D=$09D8 | +$33 | 1 | Absolute $0A0B. The reload restores the offset before selecting the palette and transfer list. | `00:9F48`, `00:9FA1`, `00:9FCD` |
+| Low WRAM | $1F23 | 1 | The fixture supplies 4 after the loader. Zero weapon retains 4 and all nine nonzero offsets clear it. | `00:9FDE` |
 
 ## Pointers
 
@@ -109,6 +112,8 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `00:9F94` | `D0 A1` | `00` | `00:A1D0` | `00:9F93` | Pad reload bypasses the HP seed. |
 | `00:A1E5` | `01 E6` | `00` | `00:E601` | `00:A1E4` | Resolve the byte displacement for the resource reads. |
 | `00:A058` | `CC E5 00` | encoded | `00:E5CC` | `00:A057` | Reload subphase 2 applies the selected player record. |
+| `00:9FD9` | `4A 80 01` | encoded | `01:804A` | `00:9FD8` | Palette load after a nonzero restored weapon. Sample Y=$52 for Hyper Charge. |
+| `00:9FE2` | `D4 DC 04` | encoded | `04:DCD4` | `00:9FE1` | Refresh staged transfers through the changed-weapon branch, separate from the palette selector. |
 
 ## Annotated 65C816 instructions
 
@@ -200,7 +205,7 @@ Test the mask and player contact before activating the pad.
 01:EC18   8   8   BNE $01:EC4B      ; A nonzero $0A60 blocks activation.
 01:EC1A   8   8   REP #$10          ; Widen the index to pass the player slot.
 01:EC1C   8  16   LDX #$09D8
-01:EC1F   8  16   JSL $04CC5C       ; Test collision against $09D8.
+01:EC1F   8  16   JSL $04CC5C       ; D=$1518, X=$09D8. With pointers $06:D846 and $06:B404 and no flips, carry is set for player minus pad X in -8..8 and Y in -33..35. Subpixel bytes are independent.
 01:EC23   8  16   SEP #$10          ; Restore byte indexes without disturbing carry.
 01:EC25   8   8   BCC $01:EC4B      ; Clear carry means no activation.
 01:EC27   8   8   LDA $0A
@@ -217,7 +222,7 @@ Test the mask and player contact before activating the pad.
 01:EC40  16   8   LDA $08
 01:EC42  16   8   STA $09E0         ; Copy integer Y as well.
 01:EC45  16   8   SEP #$20
-01:EC47   8   8   JSL $04D1CA       ; Invoke the shared input transition.
+01:EC47   8   8   JSL $04D1CA       ; A live player with no conflicting lock receives $0A7B=$9E. A grounded consumption in the fixture enters $1E/04.
 01:EC4B   8   8   RTL
 ```
 
@@ -260,8 +265,8 @@ Increase the offset before starting the return countdown.
 01:EC7C   8   8   STA $02           ; Value 24 advances to phase 6.
 01:EC7E   8   8   LDA #$18
 01:EC80   8   8   STA $10           ; Start a separate 24-dispatch countdown.
-01:EC82   8   8   JSL $04D19E       ; Invoke the shared transition routine.
-01:EC86   8   8   INC $0A07         ; Increment $0A07 and clear $09E6.
+01:EC82   8   8   JSL $04D19E       ; At magnitude 24 the previous X stands. The test sees $9C at $0A7B, consumed into player $1C/00.
+01:EC86   8   8   INC $0A07         ; Increment $0A07 modulo 256 and clear $09E6. The pad made no further contact check after entering phase 2.
 01:EC89   8   8   STZ $09E6
 01:EC8C   8   8   RTL
 ```
@@ -298,7 +303,7 @@ Commit the checkpoint and independent boss selector.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:ECB3   8   8   DEC $10
-01:ECB5   8   8   BNE $01:EC8D      ; Nonzero time reuses the displacement at magnitude 24.
+01:ECB5   8   8   BNE $01:EC8D      ; Nonzero time reuses magnitude 24. Zero skips that write and preserves the previous signed excursion.
 01:ECB7   8   8   LDX $0B
 01:ECB9   8   8   DEX               ; Convert the subtype from one-based to zero-based for both tables.
 01:ECBA   8   8   LDA $D86A,X       ; Read the checkpoint number from bank $06.
@@ -470,12 +475,12 @@ Keep player state across the shorter reload route.
 00:9F90   8   8   JSR $DD5E         ; Invoke the shared reset.
 00:9F93   8   8   JSR $A1D0         ; Enter at $A1D0, skipping the $A1C9 HP seed and the normal $9B33 selector clear.
 00:9F96   8   8   LDA $7FBE00
-00:9F9A   8   8   STA $09FF         ; Restore saved HP.
+00:9F9A   8   8   STA $09FF         ; Restore the first saved byte as HP even when no weapon was selected.
 00:9F9D   8   8   LDA $7FBE01
-00:9FA1   8   8   STA $0A0B         ; Restore $0A0B.
+00:9FA1   8   8   STA $0A0B         ; Restore the saved weapon offset at $0A0B. The tested values are $00, $02, ... $12.
 00:9FA4   8   8   LDA $0A0B
 00:9FA7   8   8   CMP #$12
-00:9FA9   8   8   BNE $00:9FCB      ; Only value $12 can restore the additional three bytes.
+00:9FA9   8   8   BNE $00:9FCB      ; Only Hyper Charge ($12) can restore the two stock bytes and $0A8F from this snapshot.
 00:9FAB   8   8   LDA $7FBE05
 00:9FAF   8   8   BEQ $00:9FCB      ; Zero saved $0A96 skips that restore.
 00:9FB1   8   8   LDA $7FBE02
@@ -485,7 +490,26 @@ Keep player state across the shorter reload route.
 00:9FBF   8   8   LDA $7FBE04
 00:9FC3   8   8   STA $0A8F
 00:9FC6   8   8   LDA #$06
-00:9FC8   8   8   STA $0A96         ; The optional branch writes six to $0A96.
+00:9FC8   8   8   STA $0A96         ; A nonzero saved $0A96 selects 6 here regardless of the original nonzero value.
+```
+
+### 00:9FCB
+
+Resume the selected weapon after the shorter checkpoint reload. Headerless offset $001FCB.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:9FCB   8   8   SEP #$30          ; Force byte widths after both restore branches. Use D=0, DBR=$06, binary arithmetic.
+00:9FCD   8   8   LDA $0A0B         ; Read the restored even offset. Zero bypasses both requests and leaves $1F23 alone.
+00:9FD0   8   8   BEQ $00:9FE5
+00:9FD2   8   8   LDX #$30          ; X=$30. The palette service doubles this selector internally.
+00:9FD4   8   8   CLC               ; Discard carry from the earlier $12 comparison before forming the byte offset.
+00:9FD5   8   8   ADC #$40
+00:9FD7   8   8   TAY
+00:9FD8   8   8   JSL $01804A       ; Y=$40+weapon. The ten fixtures cover zero and every even offset through Hyper Charge. Nonzero offsets set $A1 in the empty-queue setup.
+00:9FDC   8   8   SEP #$30          ; Make byte widths explicit again. X and Y are scratch.
+00:9FDE   8   8   STZ $1F23         ; Clear $1F23 only on the nonzero branch. This store leaves P unchanged.
+00:9FE1   8   8   JSL $04DCD4       ; The changed-weapon service derives a different Y=$3E+weapon and reaches $00:872F. Control then rejoins the common camera path at $00:9FE5.
 ```
 
 ### 00:9FE5
@@ -1486,6 +1510,15 @@ Crush Crawfish returns to checkpoint 1.
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel`
 - `tools/parity/native_checkpoints.py`
+- `docs/parity/native-code/x3/x3-service-04d8cf.md`
+- `docs/parity/native-code/x3/x3-service-00b1dc.md`
+- `docs/parity/native-code/x3/x3-shared-04dcc5.md`
+- `docs/parity/native-code/x3/x3-shared-049c31.md`
+- `docs/parity/native-code/x3/x3-shared-0085c5.md`
+- `XSharp/Engine/NativePauseMenu.cs`
+- `XSharp/Engine/Entities/PlayerX3HyperCharge.cs`
+- `XSharp/Engine/PlayerBusterRuntime.cs`
+- `XSharp.Bosses.X3/Module.cs`
 
 ## Open questions
 
@@ -1493,3 +1526,7 @@ Crush Crawfish returns to checkpoint 1.
 - No emulator run established the player's ability to touch every pad, actual slot availability, stage timing or visible use of checkpoint 7. Other cutscene and reset paths can affect whether the ownership gate is reached.
 - The $D2 = $0E route assumes its ordinary initial subphase $D3 = 0. The actor itself sets only $1F36. Zero HP and the $1F37 diversion can preempt this handoff. The reviewed calls establish the selected loader entry. Shared service internals and final screen timing are outside this routing review.
 - Record and pad tables are read with the documented data bank $06. Their entries are relative offsets or scalar selectors. The actor does not clamp its subtype before decrementing it. Only the eight placed pad subtypes are modeled here.
+- Regression. In test_x3_gauntlet.py the single type 0 record at D=$1518 starts with player minus marker (+2,-1). The pad takes contact on t1 and floor on t2. With D=$1518, DBR=$06 and byte widths outside the checked word operations, t3..25 write signed offsets of magnitude 1..23, t26 issues $9C, t27..49 apply magnitude 24 and t50 commits the pair. Both starting parities are covered. Only the two player command visits run, with the floor supplied. The eight marker values are real and navigation to them is outside the test.
+- A bit already set at initialization retires the record. The same bit set after initialization, or nonzero $0A60, keeps the idle record and suppresses the collision call. After contact the landing wait tests floor bit 2 alone. Sign and zero-HP controls start at $00:9C5D and show that even a pending $80 cannot beat zero HP. The negative decision does not clear a stale $D3.
+- The independent restore test executes $00:9F41, the actual $00:8841 clear, and $00:9F96 through the call at $00:9FE1 when selected. The intervening jobs are outside this control. For offsets $00..12 by two, $A4 advances by 0, 6, 2, 4, 2, 3, 3, 2, 5 and 2 records of eight bytes in an empty queue. The $12 trials with saved gates 0, 1 and $FF use the same two requests while only the latter two restore stock and mode 6. The experiment supplies the snapshot values and does not infer normal play can reach every combination.
+- Engine boundary. PlayerX3HyperCharge.ResumeHyperChargeMenu handles menu return and PlayerBusterRuntime can restore a captured state. Neither entry by itself proves the two-key stock restore during this stage transition. X3BossesModule declines stage 12 for all eight variant-zero bosses. The controller inputs and encounter factory need separate checks from the teleporting pad, the level checkpoint export and the graphics requests.

@@ -99,6 +99,26 @@ The .NET tests produced 40 outputs on each of the [historical](glide-historical.
 | [X2 Crystal Hunter slowdown and last scanline](../native-crystal-clock/README.md) | 4 | 0 |
 | [X1 Road Attacker delivery position](../native-road-carrier-bound/README.md) | 7 | 0 |
 
+## Contact at rectangle boundaries, enemy admission and drill release
+
+The .NET tests produced 22 outputs on each of the [historical](shore-historical.json) and [later](shore-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X3 Drill Waying release order](../native-x3-drill-release/README.md) | 4 | 0 |
+| [X1 Sea Attacker contact at the descriptor change](../native-sea-attacker-contact/README.md) | 7 | 0 |
+| [X1 Batton admission and transformation](../native-batton-opening/README.md) | 8 | 0 |
+| [Contact at rectangle edges and corners in X1, X2 and X3](../native-contact-edges/README.md) | 3 | 0 |
+
+## Arena timing and the first Sea Attacker damage request
+
+The .NET tests produced 17 outputs on each of the [historical](tide-historical.json) and [later](tide-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 Wheel Gator arena and wave clock](../native-gator-wave/README.md) | 8 | 0 |
+| [X1 Sea Attacker first damage request](../native-sea-contact-timing/README.md) | 9 | 0 |
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.

@@ -1,0 +1,646 @@
+{
+  "id": "x3-shared-399c96",
+  "game": "X3",
+  "title": "Blast Hornet admission, wing allocation and the final refill interval",
+  "summary": "$39:9C96 (headerless file offset $1C9C96). The ordinary and rematch records both start a 335-visit opening after the wait for $0040. The rematch adds eight pending visits under the measured grant schedule. On a successful wing allocation, X remains 16-bit through placement and pose selection. The path that finds no free slot reaches the same instructions with byte indexes. Entry D=$0D18 here, DBR=$06, M8/X8 at the initial dispatch.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-shared-399e0f.md",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1d.md",
+    "XSharp.Tests/X3BlastHornetControlTests.cs",
+    "XSharp.Bosses.X3/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "399C74",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch mode zero by even action offset.",
+      "notes": {
+        "399C76": "Use bank $39 for the three little-endian words."
+      }
+    },
+    {
+      "at": "399C7F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Separate the campaign bit and rematch player gate.",
+      "notes": {
+        "399C83": "Stage $0C uses only the player action at this point.",
+        "399C88": "Else BIT transfers bit six to V. V clear accepts even a nonzero player action.",
+        "399C8A": "An already cleared ordinary room writes $FF to $1FBE, advances $1F36 and releases the slot."
+      }
+    },
+    {
+      "at": "399C8D",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Admit, reset shared state and issue the optional rematch request.",
+      "notes": {
+        "399C90": "A nonzero action returns before any setup.",
+        "399C92": "The living unencumbered player in the test receives pending action $9E.",
+        "399C96": "Clear the published primary mode, action and step in order.",
+        "399CA3": "Select the wait before the command call.",
+        "399CA7": "CPU command $58. This test records the boundary only.",
+        "399CAF": "With the optional flag set, send command $27 as well.",
+        "399CBB": "Use the second stage comparison. Ordinary admission is done.",
+        "399CBF": "Setup selector four.",
+        "399CC2": "The test finds worker $00:B1FC in slot $10."
+      }
+    },
+    {
+      "at": "399CC7",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Test the job latch and face the player before relocating.",
+      "notes": {
+        "399CCA": "A nonzero slot returns without resetting a position.",
+        "399CCC": "Read the common actor data using the original event selector.",
+        "399CD2": "Publish row $12. The following writes set contact damage three, zero HP and exclusion one.",
+        "399CE3": "Set $29 before the facing helper modifies bit six.",
+        "399CE9": "The player-between control faces right even though the new body will be to its right.",
+        "399CF1": "One wing attempt. Success leaves X16, a miss leaves X8."
+      }
+    },
+    {
+      "at": "39A245",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Allocate the linked small effect.",
+      "notes": {
+        "39A24B": "Z=0 exits through the width reset at $39:A242 without writing a record.",
+        "39A252": "Insert effect $1D with mode zero.",
+        "39A268": "Child +$1E receives the current actor direct page.",
+        "39A26B": "Narrow A only on success."
+      }
+    },
+    {
+      "at": "39A242",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Shared short return after a failed reservation.",
+      "notes": {
+        "39A242": "Restore both widths to eight."
+      }
+    },
+    {
+      "at": "399CF4",
+      "m": 8,
+      "x": 16,
+      "count": 26,
+      "role": "Install camera-relative coordinates and initial pose.",
+      "notes": {
+        "399CF4": "Successful allocation shown. A miss leaves X8 throughout the same sequence. No immediate index lengths differ.",
+        "399CFC": "Set integer X to camera X plus 208, retaining the fractional byte.",
+        "399D05": "Integer Y starts 32 pixels above the camera.",
+        "399D0A": "Native vertical speed −1536 subpixels moves down six pixels per visit.",
+        "399D11": "Single centered receiver $06:EAC7.",
+        "399D14": "Publish this actor as HP owner.",
+        "399D1B": "Wait count 60 starts decrementing next visit.",
+        "399D21": "Action four is public while the primary mode stays zero.",
+        "399D2C": "Begin script four. This visit does not advance that script further."
+      }
+    },
+    {
+      "at": "399D30",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The current substep runs before submission and pose advancement.",
+      "notes": {
+        "399D32": "All six steps return to the submission call even on combat release."
+      }
+    },
+    {
+      "at": "399D49",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "End the delay without moving on the transition visit.",
+      "notes": {
+        "399D4B": "The decrement to zero sets a second count of 18.",
+        "399D53": "The braking count is 44. Only 43 visits integrate.",
+        "399D57": "Install gravity low $40."
+      }
+    },
+    {
+      "at": "399D5E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Move at constant velocity for 18 visits.",
+      "notes": {
+        "399D64": "The visit decrementing the count from one to zero still integrates."
+      }
+    },
+    {
+      "at": "399D69",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Predecrement before applying braking.",
+      "notes": {
+        "399D6B": "On zero skip the motion entirely.",
+        "399D6D": "Each integrated visit subtracts 64 from positive-down speed before moving."
+      }
+    },
+    {
+      "at": "399D72",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Hold after the descent.",
+      "notes": {
+        "399D78": "The pause lasts 20 decrements plus a later zero test."
+      }
+    },
+    {
+      "at": "399D7B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Return immediately on any positive pause count.",
+      "notes": {
+        "399D7D": "Enter pose one only on zero at entry."
+      }
+    },
+    {
+      "at": "399D82",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter pose one and step it on the shared tail.",
+      "notes": {
+        "399D8C": "The next visit reads the script marker."
+      }
+    },
+    {
+      "at": "399D8F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First marker starts recovery.",
+      "notes": {
+        "399D91": "N=0 keeps the current pose.",
+        "399D9B": "Start script seven."
+      }
+    },
+    {
+      "at": "399DA0",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Second marker arms the refill.",
+      "notes": {
+        "399DA2": "Read the old marker before stepping the script.",
+        "399DAA": "Set two. No point is added on this visit."
+      }
+    },
+    {
+      "at": "399DB5",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Award 32 HP at two-visit intervals.",
+      "notes": {
+        "399DB7": "On zero reload two before checking the current HP.",
+        "399DC3": "The release needs another whole interval after point 32.",
+        "399DC8": "Store with the high bit set. The first and last stores are $81 and $A0.",
+        "399DCC": "Post command $15 for each point."
+      }
+    },
+    {
+      "at": "399DD1",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Start the combat clock and request player release.",
+      "notes": {
+        "399DD3": "Primary two, action and step zero.",
+        "399DE3": "New count 30.",
+        "399DE5": "$04:D1EF sends $80 only when player action and flags permit. The test lets the player consume the earlier $9E first.",
+        "399DF1": "Command $1A is conditional on the long flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Public swarm state reset on admission.",
+      "refs": [
+        "399C96",
+        "399C99",
+        "399C9C",
+        "399D21"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Command enable byte.",
+      "refs": [
+        "399CAB",
+        "399DE9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Rematch setup selector four.",
+      "refs": [
+        "399CBF"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Busy flag for resource slot $10.",
+      "refs": [
+        "399CC7"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Boss HP owner.",
+      "refs": [
+        "399D14"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Published damage row.",
+      "refs": [
+        "399CD2"
+      ]
+    },
+    {
+      "base": "Wing X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Parent actor link.",
+      "refs": [
+        "39A268"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode-zero action index.",
+      "refs": [
+        "399C74",
+        "399CA3",
+        "399D1F",
+        "399DD5"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry table offset.",
+      "refs": [
+        "399D24",
+        "399D30",
+        "399D5B",
+        "399D74",
+        "399D8C",
+        "399D95",
+        "399DA6",
+        "399DD7"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "399CFC"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "399D05"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign marker sampled before the pose tick.",
+      "refs": [
+        "399D8F",
+        "399DA0"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up velocity.",
+      "refs": [
+        "399D0A"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP with a high bit on every award.",
+      "refs": [
+        "399CD9",
+        "399DBD",
+        "399DC8"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Delay, descent, pause, fill and initial combat countdowns.",
+      "refs": [
+        "399D1B",
+        "399D49",
+        "399D4F",
+        "399D62",
+        "399D78",
+        "399D7F",
+        "399DAA",
+        "399DB5",
+        "399DE3"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Braking countdown.",
+      "refs": [
+        "399D53",
+        "399D69"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "399C79",
+      "width": 2,
+      "bank": "39",
+      "target": "399C7F",
+      "use": "399C76",
+      "meaning": "Check admission."
+    },
+    {
+      "at": "399C7B",
+      "width": 2,
+      "bank": "39",
+      "target": "399CC7",
+      "use": "399C76",
+      "meaning": "Wait for the resource slot, set up body and try to allocate wings."
+    },
+    {
+      "at": "399C7D",
+      "width": 2,
+      "bank": "39",
+      "target": "399D30",
+      "use": "399C76",
+      "meaning": "Advance the entry sequence."
+    },
+    {
+      "at": "399D3D",
+      "width": 2,
+      "bank": "39",
+      "target": "399D49",
+      "use": "399D32",
+      "meaning": "Delay."
+    },
+    {
+      "at": "399D3F",
+      "width": 2,
+      "bank": "39",
+      "target": "399D5E",
+      "use": "399D32",
+      "meaning": "Descend then brake."
+    },
+    {
+      "at": "399D41",
+      "width": 2,
+      "bank": "39",
+      "target": "399D7B",
+      "use": "399D32",
+      "meaning": "Hold."
+    },
+    {
+      "at": "399D43",
+      "width": 2,
+      "bank": "39",
+      "target": "399D8F",
+      "use": "399D32",
+      "meaning": "Wait for the first marker."
+    },
+    {
+      "at": "399D45",
+      "width": 2,
+      "bank": "39",
+      "target": "399DA0",
+      "use": "399D32",
+      "meaning": "Wait for the recovery marker."
+    },
+    {
+      "at": "399D47",
+      "width": 2,
+      "bank": "39",
+      "target": "399DB5",
+      "use": "399D32",
+      "meaning": "Fill and release."
+    },
+    {
+      "at": "399C80",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "399C7F",
+      "meaning": "Compare stage."
+    },
+    {
+      "at": "399C8B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A143",
+      "use": "399C8A",
+      "meaning": "Already clear."
+    },
+    {
+      "at": "399C93",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "399C92",
+      "meaning": "Hold the player."
+    },
+    {
+      "at": "399CA8",
+      "width": 3,
+      "target": "00850F",
+      "use": "399CA7",
+      "meaning": "Record command only."
+    },
+    {
+      "at": "399CB4",
+      "width": 3,
+      "target": "0084BC",
+      "use": "399CB3",
+      "meaning": "Optional first command."
+    },
+    {
+      "at": "399CB8",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "399CB7",
+      "meaning": "Check rematch again."
+    },
+    {
+      "at": "399CC3",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "399CC2",
+      "meaning": "Post the resource job."
+    },
+    {
+      "at": "399CCD",
+      "width": 3,
+      "target": "02E15C",
+      "use": "399CCC",
+      "meaning": "Load actor data."
+    },
+    {
+      "at": "399CEA",
+      "width": 3,
+      "target": "02E13F",
+      "use": "399CE9",
+      "meaning": "Face at original position."
+    },
+    {
+      "at": "399CF2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A245",
+      "use": "399CF1",
+      "meaning": "Reserve a wing."
+    },
+    {
+      "at": "39A248",
+      "width": 3,
+      "target": "02D859",
+      "use": "39A247",
+      "meaning": "Search the effect pool."
+    },
+    {
+      "at": "399D2D",
+      "width": 3,
+      "target": "04B967",
+      "use": "399D2C",
+      "meaning": "Select script four."
+    },
+    {
+      "at": "399D36",
+      "width": 3,
+      "target": "02D636",
+      "use": "399D35",
+      "meaning": "Viewport submission."
+    },
+    {
+      "at": "399D3A",
+      "width": 3,
+      "target": "04B94A",
+      "use": "399D39",
+      "meaning": "Step the pose."
+    },
+    {
+      "at": "399D65",
+      "width": 3,
+      "target": "02D78E",
+      "use": "399D64",
+      "meaning": "Constant speed."
+    },
+    {
+      "at": "399D6E",
+      "width": 3,
+      "target": "02D736",
+      "use": "399D6D",
+      "meaning": "Gravity step."
+    },
+    {
+      "at": "399D87",
+      "width": 3,
+      "target": "04B967",
+      "use": "399D86",
+      "meaning": "First pose."
+    },
+    {
+      "at": "399D9C",
+      "width": 3,
+      "target": "04B967",
+      "use": "399D9B",
+      "meaning": "Recovery pose."
+    },
+    {
+      "at": "399DB1",
+      "width": 3,
+      "target": "04B967",
+      "use": "399DB0",
+      "meaning": "Fill pose."
+    },
+    {
+      "at": "399DCD",
+      "width": 3,
+      "target": "01802B",
+      "use": "399DCC",
+      "meaning": "Point cue."
+    },
+    {
+      "at": "399DE6",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "399DE5",
+      "meaning": "Release request."
+    },
+    {
+      "at": "399DF2",
+      "width": 3,
+      "target": "0084BC",
+      "use": "399DF1",
+      "meaning": "Optional second command."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hornet_tracker.py starts from stage 1 marker 123 or stage 12 marker 83. A fixed camera centers the placement. The enemy sweep at t0 requests $9E and an immediate test player pass consumes it as $1E/04. The final test player pass consumes $80 as $00/02. No player movement runs between these passes.",
+    "With one grant per scan, the rematch resource worker takes nine admissions including the first. Subtract eight visits on that route. On the common timeline the wing initializes on t1 and copies the parent from t2. The body is still at camera Y minus 32 on t61. At t122 it reaches camera Y plus 97.5. Pose changes occur on t144, t248 and t269. The first and last HP stores occur on t271 and t333. Release occurs on t335, absolute rematch t343.",
+    "The CPU captures commands at $00:850F and $00:84BC without running the transfers. The optional flag is zero in the ordinary trial and one in the rematch trial. Full effect slot words on t1 suppress the wing. Freeing one immediately afterwards produces no retry through t4.",
+    "XSharp. The delay, positions, two pending marker tests and final refill interval agree with the isolated expectations in X3BlastHornetControlTests. BlastHornet.cs uses total entity count for the effect check. The module declines stage 12 direct creation. These tests isolate already placed actors and do not establish normal room entry, an alternate managed admission route, or wall-clock and PPU timing."
+  ]
+}

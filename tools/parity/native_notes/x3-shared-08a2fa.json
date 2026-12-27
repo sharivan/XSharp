@@ -1,0 +1,479 @@
+{
+  "id": "x3-shared-08a2fa",
+  "game": "X3",
+  "title": "Blast Hornet tracker display clock, target lock and expiry",
+  "summary": "$08:A2FA (headerless file offset $0422FA). The range and animation tail of projectile $21 role four runs only on odd $09CC. Motion, contact, the old script marker and owner checks run on both parities. Crossing a boundary schedules retirement without suppressing the odd animation step. The next sweep adds the expiry bit unless defeat bypasses normal cleanup. D on the projectile slot $1318 here, DBR=$06, M/X=8 at dispatch.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-shared-399e0f.md",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharp.Bosses.X3/BlastHornetProjectile.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetTrackerControl.cs",
+    "XSharp.Tests/X3BlastHornetTrackerControlTests.cs",
+    "docs/parity/native-code/x3/x3-pool-f527-1d.md"
+  ],
+  "blocks": [
+    {
+      "at": "08A112",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter the role initializer rather than the first seeking visit.",
+      "notes": {
+        "08A118": "Start action zero. The role is a separate byte.",
+        "08A11C": "Role four enters $08:A125."
+      }
+    },
+    {
+      "at": "08A125",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Select pose zero with a 300-visit timer.",
+      "notes": {
+        "08A12A": "Descriptor $06:EE89 has both half-axes six.",
+        "08A12F": "Initial velocity −512. A facing bit can replace the high byte with two.",
+        "08A136": "Two-byte countdown.",
+        "08A146": "The launch parameter is reused as the retarget interval.",
+        "08A14A": "The cap of 48 retargets exceeds the 30 available with uninterrupted seeking.",
+        "08A158": "No motion, range or pose step on this dispatch."
+      }
+    },
+    {
+      "at": "08A1DA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Published defeat preempts tracking.",
+      "notes": {
+        "08A1DF": "Only primary four takes this shortcut.",
+        "08A1E5": "Change the role to six. The normal role-four expiry writer will not run."
+      }
+    },
+    {
+      "at": "08A1EA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Otherwise dispatch the live role.",
+      "notes": {
+        "08A1EC": "Role four enters the parity-sensitive path."
+      }
+    },
+    {
+      "at": "08A2EB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Separate full-rate logic from the display clock.",
+      "notes": {
+        "08A2ED": "Dispatch the even action offset first.",
+        "08A2F0": "Check the published owner step and the bee count before gating the display.",
+        "08A2F6": "LSR transfers bit zero of the byte clock to carry.",
+        "08A2F9": "Even clock returns with no range test and no pose tick."
+      }
+    },
+    {
+      "at": "08A2FA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Check an expanded viewport on odd clocks and always advance the animation.",
+      "notes": {
+        "08A2FA": "$02:D636 accepts relative integer X from −32 to 287 and Y from −32 to 255 inclusive.",
+        "08A300": "An accepted submission leaves a nonzero flag.",
+        "08A304": "Defer retirement by setting primary four.",
+        "08A306": "Even the rejected case executes the script update on this odd visit."
+      }
+    },
+    {
+      "at": "08A312",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Move before testing the old timer and possible contact.",
+      "notes": {
+        "08A312": "Integrate even on the expiry path.",
+        "08A31A": "Zero at entry suppresses both retargeting and contact.",
+        "08A31C": "The decrement from one to zero still allows a successful contact.",
+        "08A320": "Retarget every ten seeking visits.",
+        "08A32E": "Carry clear skips acquisition.",
+        "08A336": "One command $72 at contact.",
+        "08A33C": "The current parity determines whether pose one ticks immediately."
+      }
+    },
+    {
+      "at": "08A343",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Mark timeout without freeing or changing the action.",
+      "notes": {
+        "08A34B": "Preserve other owner bits. The projectile can keep moving on later visits."
+      }
+    },
+    {
+      "at": "08A354",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Acquire the lock and follow only integer coordinates.",
+      "notes": {
+        "08A358": "N=1 means the preceding odd animation tick already published the marker.",
+        "08A35C": "Step four is transient. Execution falls through to the lock writer.",
+        "08A36D": "Publish owner +$3F bit seven before the following enemy sweep.",
+        "08A372": "Step six takes over on the next visit.",
+        "08A37B": "Retain the projectile X fraction.",
+        "08A380": "Retain the projectile Y fraction."
+      }
+    },
+    {
+      "at": "08A385",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Request normal retirement after the current action.",
+      "notes": {
+        "08A388": "A zero shared step ends the tracker regardless of the bee count.",
+        "08A393": "A negative owner count, observed as $84 in the control, also requests retirement."
+      }
+    },
+    {
+      "at": "08A39A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Continue following the target with both widths temporarily set to 16 bits.",
+      "notes": {
+        "08A3A1": "Store only the integer positions.",
+        "08A3A8": "Return with both widths restored."
+      }
+    },
+    {
+      "at": "08A4F1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select retirement by role.",
+      "notes": {
+        "08A4F3": "The role at cleanup decides whether to publish expiry."
+      }
+    },
+    {
+      "at": "08A527",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Preserve any existing lock on normal retirement.",
+      "notes": {
+        "08A530": "Write expiry bit six. A previously locked owner thus sees both bits.",
+        "08A535": "Release the projectile slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tracker",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode two while active, four for retirement.",
+      "refs": [
+        "08A116",
+        "08A1E1",
+        "08A304",
+        "08A397"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero seeking, two acquiring, four transient, six attached.",
+      "refs": [
+        "08A118",
+        "08A2EB",
+        "08A332",
+        "08A35C",
+        "08A372"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Remaining retargets.",
+      "refs": [
+        "08A14A"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Retarget countdown.",
+      "refs": [
+        "08A146"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte after checking range.",
+      "refs": [
+        "08A2FE"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign marker of pose one.",
+      "refs": [
+        "08A356"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Timeout sampled before decrement.",
+      "refs": [
+        "08A136",
+        "08A318",
+        "08A31C"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Role offset retained until ordinary removal or overwritten on defeat.",
+      "refs": [
+        "08A11A",
+        "08A1E5",
+        "08A1EA",
+        "08A4F1"
+      ]
+    },
+    {
+      "base": "Tracker",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner record address.",
+      "refs": [
+        "08A347",
+        "08A366",
+        "08A529"
+      ]
+    },
+    {
+      "base": "Owner X",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Lock bit $80 and expired bit $40.",
+      "refs": [
+        "08A34E",
+        "08A36D",
+        "08A530"
+      ]
+    },
+    {
+      "base": "Owner X",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bee status. Negative ends the tracker.",
+      "refs": [
+        "08A38E"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Published body mode.",
+      "refs": [
+        "08A1DA"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Published body step.",
+      "refs": [
+        "08A385"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only bit zero gates this display path.",
+      "refs": [
+        "08A2F3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A123",
+      "width": 2,
+      "bank": "08",
+      "target": "08A125",
+      "use": "08A11C",
+      "meaning": "Tracker initializer."
+    },
+    {
+      "at": "08A1F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A2EB",
+      "use": "08A1EC",
+      "meaning": "Tracker action and display tail."
+    },
+    {
+      "at": "08A30A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A312",
+      "use": "08A2ED",
+      "meaning": "Move, retarget or expire."
+    },
+    {
+      "at": "08A30C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A354",
+      "use": "08A2ED",
+      "meaning": "Await pose marker and follow the player."
+    },
+    {
+      "at": "08A30E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A364",
+      "use": "08A2ED",
+      "meaning": "Publish lock."
+    },
+    {
+      "at": "08A310",
+      "width": 2,
+      "bank": "08",
+      "target": "08A39A",
+      "use": "08A2ED",
+      "meaning": "Follow during lock."
+    },
+    {
+      "at": "08A502",
+      "width": 2,
+      "bank": "08",
+      "target": "08A527",
+      "use": "08A4F3",
+      "meaning": "Normal tracker cleanup."
+    },
+    {
+      "at": "08A504",
+      "width": 2,
+      "bank": "08",
+      "target": "08A506",
+      "use": "08A4F3",
+      "meaning": "Defeat bypass."
+    },
+    {
+      "at": "08A159",
+      "width": 3,
+      "target": "04B967",
+      "use": "08A158",
+      "meaning": "Initial pose."
+    },
+    {
+      "at": "08A1E8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A4F1",
+      "use": "08A1E7",
+      "meaning": "Owner defeat retirement."
+    },
+    {
+      "at": "08A2F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A385",
+      "use": "08A2F0",
+      "meaning": "Request tests after the action."
+    },
+    {
+      "at": "08A2FB",
+      "width": 3,
+      "target": "02D636",
+      "use": "08A2FA",
+      "meaning": "Expanded viewport check."
+    },
+    {
+      "at": "08A307",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08A306",
+      "meaning": "Odd script step."
+    },
+    {
+      "at": "08A313",
+      "width": 3,
+      "target": "02D78E",
+      "use": "08A312",
+      "meaning": "Move."
+    },
+    {
+      "at": "08A321",
+      "width": 2,
+      "bank": "08",
+      "target": "08A539",
+      "use": "08A320",
+      "meaning": "Retarget."
+    },
+    {
+      "at": "08A329",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "08A328",
+      "meaning": "Test player overlap."
+    },
+    {
+      "at": "08A337",
+      "width": 3,
+      "target": "01802B",
+      "use": "08A336",
+      "meaning": "Contact cue."
+    },
+    {
+      "at": "08A33D",
+      "width": 3,
+      "target": "04B967",
+      "use": "08A33C",
+      "meaning": "Select pose one."
+    },
+    {
+      "at": "08A361",
+      "width": 3,
+      "target": "04B967",
+      "use": "08A360",
+      "meaning": "Select pose two."
+    },
+    {
+      "at": "08A536",
+      "width": 3,
+      "target": "02D933",
+      "use": "08A535",
+      "meaning": "Release."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hornet_tracker.py uses $39:A211 at a supplied parent position. After initialization the first moving visit reaches an inclusive player overlap. For odd or even first motion, the marker appears on motion 39 or 40 respectively. The next visit grants lock. A separate straight run accepts contact on seeking turn 300 but after timeout turns 301 and 302 move without testing it.",
+    "With both sweeps, select the parent's tracker countdown at one and supply a stationary player at (114,108). Count from the first projectile initialization as zero. Launch clock zero or one gives contact on 90 or 89 and lock on 129 or 128. Both launch bees on 65, 92 and 119. On 146 the locked controller enters the next pose with one unused count. The zero-capacity test in test_x3_banks08_3f.py covers the separate missing-tracker route.",
+    "XSharp. BlastHornetTrackerControlTests models the odd gate and delayed expiry. The host uses Engine.FrameCounter for parity. Test any future clock changes against $09CC on paused and resumed rooms. No live rendering, action choice before the selected attack, or moving-player pursuit is inferred here."
+  ]
+}

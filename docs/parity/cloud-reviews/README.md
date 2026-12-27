@@ -89,7 +89,13 @@ The [Crystal Hunter test](../native-crystal-clock/README.md) reports the first a
 The [Sigma comparison](../native-x3-sigma-policy/README.md) isolates the vulnerable interval. [The active shield controls](../native-code/x3/x3-shared-04e5c6.md) retain the earlier interception opportunity.
 The [Road Attacker carrier controls](../native-road-carrier-bound/README.md) follow the native delivery requests beyond the managed horizontal limit.
 The [X1 tile index viewer](../native-code/x1/x1-shared-80cf65.md) and the adjacent arithmetic in [X1](../native-code/x1/x1-shared-80ceb0.md) and [X2](../native-code/x2/x2-shared-00cc51.md) have bounded direct tests. No gameplay caller has been established.
-The [Kaiser traversal](../native-code/x3/x3-shared-059c9d.md) and [projectile acknowledgement](../native-code/x3/x3-shared-059d04.md) continue after the Cap controls.The [DMA histories](../native-stage-tails/README.md) trace writes to the
+The [Kaiser traversal](../native-code/x3/x3-shared-059c9d.md) and [projectile acknowledgement](../native-code/x3/x3-shared-059d04.md) continue after the Cap controls.
+Follow the rectangle pointer writes in [X1](../native-x1-contact-boxes/README.md) and [X2 and X3](../native-x23-contact-boxes/README.md) before comparing [edge and corner queries](../native-contact-edges/README.md).
+The [Sea Attacker](../native-sea-attacker-contact/README.md) and [Batton](../native-batton-opening/README.md) trials track changes in the active contact record. The [Drill Waying trial](../native-x3-drill-release/README.md) follows the separate release opportunities.
+
+The [Sea Attacker damage test](../native-sea-contact-timing/README.md) follows a live managed entity through its first damage request. The [Wheel Gator door and wave study](../native-gator-wave/README.md) measures the arena during player admission. The [X3 checkpoint study](../native-code/x3/x3-additional-checkpoints-12.md) follows all eight rematch selectors.
+The [X2 palette requests](../native-x2-palette-requests/README.md) link the eleven sunset steps and two later actors to the relocated DMA service.
+The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
 For subsequent work, consult the [additional probes](follow-ups.md), the

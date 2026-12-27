@@ -1,6 +1,6 @@
 # X1 — Sea Attacker movement, hit response and queue selection
 
-Static X1 USA 1.0 review, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 2 emitter $0F creates actor $1C in the 15-slot type 3 pool. The body dispatches its state before checking attacks and contact against the previous visibility byte. Each valid rise takes eight moves. Transformation changes the hitbox before swimming, and the threshold check precedes both movement calls. A word-sized facing update also changes the submission queue. Left clears the adjacent +$12 byte while right preserves it. The target-height setup resets that byte to four, but the second facing decision can clear it again for the entire swim. A full queue skips its pointer store without clearing the visibility byte.
+X1 USA 1.0 review, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 2 emitter $0F creates actor $1C in the 15-slot type 3 pool. The body dispatches its state before checking attacks and contact against the previous visibility byte. Each valid rise takes eight moves. Transformation changes the hitbox before swimming, and the threshold check precedes both movement calls. A word-sized facing update also changes the submission queue. Left clears the adjacent +$12 byte while right preserves it. The target-height setup resets that byte to four, but the second facing decision can clear it again for the entire swim. A full queue skips its pointer store without clearing the visibility byte. The stage 01 probe now executes all five marker groups and the movement tables at $86:CB10–CB23 (file $034B10–034B23). Separate paired contact tests compare the same engine controller and touching predicate with both original forms. See x1-event-0f for the preparation effect.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -81,6 +81,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:A2DC` | `7F A3 84` | encoded | `84:A37F` | `82:A2DB` | Request drop selection after release. |
 | `82:A1F5` | `24 CB` | `86` | `86:CB24` | `82:A1F4` | Immediate address loaded into the actor's box field, dereferenced using DBR $86 in the collision helper. |
 | `82:A27B` | `29 CB` | `86` | `86:CB29` | `82:A27A` | Immediate address of the second box descriptor used after the hold transition. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CB10` | `034B10` | `82:A223` | 3 | 2 | 2 | 6 | Standard displacement in pixels. Marker 15 emits offsets 4, 2 and 0, referencing −112, −48 and −16. Added to integer Y without changing +$07. |
+| `86:CB16` | `034B16` | `82:A21C` | 2 | 2 | 2 | 4 | Extended displacement. Markers 13, 14, 16 and 17 use offsets 2 and 0 for −88 and −32. |
+| `86:CB1A` | `034B1A` | `82:A31C` | 3 | 2 | 2 | 6 | Standard speed at the initial facing check and again before swimming. Selected values in descending offset order are 14, 6 and 2 pixels per visit in positive-upward 8.8 units. |
+| `86:CB20` | `034B20` | `82:A315` | 2 | 2 | 2 | 4 | Extended speeds of 11 and 4 pixels per visit in descending offset order. The second facing call reads them even though the next stores clear vertical speed. |
 
 ## Annotated 65C816 instructions
 
@@ -1000,10 +1011,15 @@ Resolve a weapon column for the row installed at initialization. The two hitbox 
 - `XSharp/Engine/Entities/Entity.cs`
 - `XSharp.Enemies.Common/ContentEnemy.cs`
 - `XSharpShared/Math/Fixed/Geometry/Box.cs`
+- `tools/parity/test_x1_sea_attackers.py`
+- `tools/parity/native_sea_attacker_contact.py`
 
 ## Open questions
 
-- The managed control reproduces the five rise bands, ordinary countdown, turn, velocity changes and separate removal bounds. Neither its Face method nor SeaAttacker.Sync exposes the native queue byte, the two 32-entry caps or the prior visibility byte for hit dispatch. The visual consequences and exact callback order have not been tested.
+- The five stationary tests in test_x1_sea_attackers use the stage 01 foreground and the right-edge scanner. In the isolated actor, effect and event sweeps, visits 41 and 110 read the rate words and 42 reads the displacements. Eight moves reach the target on 50. The descriptor changes on 70, the second facing check occurs at 110, and travel reaches 128 pixels on 142. Visit 143 stops X and falls six pixels. Original phase and target stores execute, with no seed at +$20.
 - The emitter's address survives at +$0C. The body's direct release clears activity, nested states and +$0E without following that link. Even after the phase-six release, RTS returns to the common body tail, which can submit the direct page again if in range. Consumption of a queued released record, retained slot state and parent lifetime still require a live trace.
-- This is a static controller review. The five known placements have subtype zero or one. Bit 7 enables an extra vertical test using scratch this caller leaves unprepared. Other offsets, different revisions, exact image timing and whole-scene parity remain open. No executable or test project was run.
-- Native box tests use integer centers and accept exact equality on both axes. The default Box.IsOverlaping bounds in the host are half-open. Entity.Hitbox also mirrors the normal left-facing shape. The precise caller options and coordinate rounding in a live weapon test still need comparison. No edge-hit discrepancy is claimed.
+- In test_marker14_player_contact_after_both_native_stores the setup supplies checkpoint-area bounds (16,6912,287,543), camera (1632,537), player (1760,656), stock equipment, object set 1 metadata and seed $1234. Movement uses the bounded actions in test_x1_bomb_slot_order. The player receives Right then neutral. The scheduler updates terrain, player position, camera and actors. Earlier crossings, full equipment history, unusual bit-7 subtypes, actual emulator timing, other revisions and the sequels remain outside this test.
+- Marker 14 reserves $0E68 and $0EA8 at visit 54. At 55, $82:A1F7 (file $0121F7) writes +$20=$CB24. Visibility initially prevents contact. Both slots enter $84:9B1F on 56. At 84, $82:A27D (file $01227D) writes $CB29 and the very same update reads the replacement. The second body keeps Y=632 while swimming toward the stationary player. Holding Right for 33,34,35 visits puts its first contact at 147,146,146 respectively, measured at entry to $84:9D07 before any damage.
+- The measured .NET 9 controller in native_sea_attacker_contact.py agrees on movement and shape for all 277 actor samples. With Right for 34 visits the player's X is 1805+32/256 at Y=648. The native comparison accepts body (1819,632) at the horizontal radius sum 14. Entity.CheckTouching and IntersectsHitboxes on the initialized SeaAttacker reject the equality. Adjacent 33- and 35-visit controls reach integer distances 12 and 13 and agree. This measures the predicate before damage. It does not time the managed scene, broad phase, invulnerability or HP response.
+- At artificial axis and corner probes on both sides of both descriptors, one pixel inside and outside agree. All 32 integer equalities are admitted by the ROM and excluded by the managed predicate. The original facing adjustment gives X centers +2 on the left and −2 on the right in tall form. The reported trials do not imply an orientation error.
+- Left-facing marker 14 queues both bodies at $0960 with effect $1928 on 55, switches the two bodies to $09E0 on 56 and returns them to the first list at 124. With an artificial count 31, the last pointer store succeeds and increments to 32. Count 32 leaves a sentinel at $0A1E untouched but still sets +$0E=$81. Final visual priority and rendering are not measured.

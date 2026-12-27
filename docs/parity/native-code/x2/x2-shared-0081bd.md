@@ -1020,10 +1020,11 @@ Intermediate record invokes and consumes its terminal handler
 - `XSharp/Engine/Demos/X2StageOpening.cs`
 - `XSharp.Tests/X2StageOpeningTests.cs`
 - `XSharp.Tests/X2FlameStagContactTests.cs`
+- `tools/parity/test_x2_gator_wave.py`
 
 ## Open questions
 
 - The helper operates relative to the incoming direct page. The terminal route explicitly sets D to zero and switches back to $0D18. The other three paths use the system page convention. A different D would move the stores. The saved high accumulator byte affects the returned value but cannot select a record.
 - The mask does not inspect the task entry, unwind saved stacks or transfer control out of a running task. Posted entries are examples of possible slot occupants. Actual occupancy and whether a later yield rewrites a cleared header depend on scheduler order. No supplied mask selects slots zero or six.
 - X2StageOpening and its tests recognize the first task header with $81D7, saved S $0138 and initial S $013F. X2FlameStagContactTests checks a separate $93A8 post at offset $20. Those checks do not cover the four cancellation calls. The byte-identical Wheel Gator catalogs in XSharp and HunterBaseStudio match the ROM hashes for both post helpers and $9371.
-- This is a static code and metadata comparison. No live timing, complete scheduler state or host implementation equivalence was tested.
+- The cancellation comparisons remain static. test_x2_gator_wave.py measures one posted occupant on the stage 08 CP3 door path. X=$50 selects the header at $80 with task address $9371 in $82. Run the ordinary scheduler after each gameplay pass using an explicit ready boundary and separate task stack. $9371 runs on 149. $9388 copies $B5..B6 to $BD..BE on passes 149 through 266. The task yields with status two. It resumes on 267 with $BD=0 and $BE=15 and jumps to $8157 via $93A5. The header clears before the body requests its own task on 349. This measures one task ordering. It excludes physical timing and a full concurrent scheduler.

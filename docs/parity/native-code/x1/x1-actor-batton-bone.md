@@ -1,6 +1,6 @@
 # X1 — Batton Bone opening latch and shared effect countdown
 
-X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The bank $85 stage streams for $00..$0C contain 87 type-three records with ID $2D. Exactly 86 select Bone. Parameter $01 appears 61 times in stage $03, 12 in $0A and four in $0B. All nine stage $08 entries use $81, including index 14 at $85:9A87 (1637, 1104). The one zero-parameter sibling is at $85:8A90. The bit-7 vertical limit therefore distinguishes the stage $08 placements. Bone has an eight-count effect clock separate from its 20..23-update aim clock. It attempts an independent $10/$0C effect after movement, on timer expiry and during ascent. The range-exit update bypasses that clock. A full effect pool loses the attempt. On normal cooldown the local controller resets aim but retains the first-opening latch. Weapon contact tests the incoming +$0E byte after dispatch has cleared bit 7. The following visibility pass writes $81 or zero before a separate, wider live-area test. Queue saturation does not cancel $81. An actor that was visible can receive a last hit outside the live area, while a survivor already outside the smaller rectangle can skip contact on the next call. The placement counts describe ROM records, not simultaneous live actors.
+X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The bank $85 stage streams for $00..$0C contain 87 type-three records with ID $2D. Exactly 86 select Bone. Parameter $01 appears 61 times in stage $03, 12 in $0A and four in $0B. All nine stage $08 entries use $81, including index 14 at $85:9A87 (1637, 1104). The one zero-parameter sibling is at $85:8A90. The bit-7 vertical limit therefore distinguishes the stage $08 placements. Bone has an eight-count effect clock separate from its 20..23-update aim clock. It attempts an independent $10/$0C effect after movement, on timer expiry and during ascent. The range-exit update bypasses that clock. A full effect pool loses the attempt. On normal cooldown the local controller resets aim but retains the first-opening latch. Weapon contact tests the incoming +$0E byte after dispatch has cleared bit 7. The following visibility pass writes $81 or zero before a separate, wider live-area test. Queue saturation does not cancel $81. An actor that was visible can receive a last hit outside the live area, while a survivor already outside the smaller rectangle can skip contact on the next call. The placement counts describe ROM records, not simultaneous live actors. The USA 1.0 probe now reproduces 110 complete body records for the two cave approaches against the separate Rev 1 low-WRAM recording. The controlled approach to stage 03 marker 19 exercises both player-contact descriptors and a full effect pool.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -95,6 +95,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:EDE4` | `98 83 82` | encoded | `82:8398` | `82:EDE3` | Ordinary child retirement does not release a placement. |
 | `82:EDF2` | `B4 80 82` | encoded | `82:80B4` | `82:EDF1` | Presentation for an active child with parameter $0C. |
 | `84:9B6B` | `10 9E` | `84` | `84:9E10` | `84:9B6A` | First overlapping shot leaves the scan via this bank-local jump. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DD51` | `035D51` | `82:EDA9`, `82:EDC6`, `82:EDCB`, `82:EDC1` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:DD21`, first byte index 48. Small effect $10/$0C at $86:DD51 (file $035D51). Resource lookup index, script group, selector and presentation index. The observed fetch order is 0,3,1,2. |
 
 ## Annotated 65C816 instructions
 
@@ -352,7 +360,7 @@ Closed Bone uses record $86:CF0F.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 87:A17B  16   8   LDA #$CF0F
-87:A17E  16   8   STA $20           ; Store the record offset as a word. Under DBR $86 the first four bytes give center (0,-4) and half extents (7,12).
+87:A17E  16   8   STA $20           ; Store $CF0F in +$20 on initialization. Under DBR $86 the first four bytes give center (0,−4) and half extents (7,12). Previous visibility gates contact until the next visit.
 87:A180  16   8   SEP #$20          ; Restore byte A.
 87:A182   8   8   LDA #$00
 87:A184   8   8   JSL $848F07       ; Select the closed script without an explicit advance in this initialization branch.
@@ -448,7 +456,7 @@ Bone changes to the flight record before the first movement.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 87:A1EE  16   8   LDA #$CF19
-87:A1F1  16   8   STA $20           ; Store $CF19. The record is ten bytes after the closed record, with center (0,-7) and half extents (7,10).
+87:A1F1  16   8   STA $20           ; Store $CF19 in +$20. Center (0,−7) and half extents (7,10) are used during the same visit, 29 in the mine or 186 and 273 in the cave.
 87:A1F3  16   8   STZ $1A           ; Clear horizontal velocity.
 87:A1F5  16   8   STZ $1C           ; Clear vertical velocity.
 87:A1F7  16   8   SEP #$20          ; Return to byte A.
@@ -1002,7 +1010,7 @@ Parameter $0C selects a four-byte metadata record on first dispatch.
 82:EDA6   8   8   ASL A
 82:EDA7   8   8   ASL A
 82:EDA8   8   8   TAY               ; After two shifts, $0C selects byte offset $30.
-82:EDA9   8   8   LDA $DD21,Y       ; Under DBR $86 the parameter record is $86:DD51. No parent address is read.
+82:EDA9   8   8   LDA $DD21,Y       ; With Y=$30 and DBR $86, read resource key $4A from $86:DD51. The four cave sets independently install $00 and $2B at $7F:824A and $7F:834A.
 82:EDAC   8   8   TAX
 82:EDAD   8   8   LDA $7F8200,X
 82:EDB1   8   8   STA $18           ; Set child +$18 using the resident resource lookup.
@@ -1325,11 +1333,17 @@ Presentation queue saturation does not undo the visibility write.
 - `XSharp.Tests/X1BattonLemonContactTests.cs`
 - `docs/enemies/native/batton-damage-source.json`
 - `docs/enemies/native/review/X1-BattonM501.md`
+- `tools/parity/test_x1_batton_opening.py`
+- `tools/parity/native_batton_opening.py`
+- `docs/parity/penguin-stage-cave/native/metadata.json`
 
 ## Open questions
 
-- In BattonControl.AdvanceFlight the successful Bone wake leaves the closed script untouched. The first unfolding branch sets selector one and returns. The ROM explicitly advances on both branches, including immediately after selecting one. NativeSpriteAnimation.Set only loads a frame while Advance decrements its duration. The cooldown code also clears unfolding in C#, while $87:A38B..A3AD and $87:A3AE..A3C7 leave +$3B alone. A second pursuit in the same live slot is the discriminating test. No visible timing discrepancy has been measured here.
+- The .NET 9 actor probe native_batton_opening calls PreThink, DoFrame and PostThink on the spawn visit or one visit later. In the first alignment all 181 sampled Bone positions and flight phases match. Cave frame 260 is the single pose mismatch, 0 in the ROM and 1 in the engine. The ROM advances on a successful Bone wake while BattonControl leaves the closed program untouched there. Durations converge on wake. On first unfolding the ROM produces remaining duration 7 and the engine 8. Flight starts on the next visit in both. Delaying the first managed call instead shifts first movement by one visit in all three trials. This is a controller comparison with supplied target paths, outside a complete engine tick. A second pursuit after cooldown remains open. BattonControl clears unfolding while $87:A38B..A3C7 leave +$3B alone.
 - The reviewed BattonControl has no corresponding +$3A countdown or $10/$0C allocation in flight or ascent. This comparison is local to that class. Independent engine effects and runtime slot contention were not established. The normal zero-substate child was traced through retirement. Other inherited child substates and external writes were not exhaustively reviewed.
 - BattonControl.ThinkOriginalControl has no explicit test of the previous visibility rectangle around CheckOriginalWeapons. Other engine or weapon predicates may still filter a shot. Compare consecutive passes with relative X 287, 288 and 289 then test a jump directly from 287 to 320, keeping Y centered. The existing retirement fixture controls one overlap rather than reconstructing the incoming visibility latch.
 - The native shot scan exits on its first accepted overlap. Bone uses CheckOriginalWeapons() when its ownership conditions hold. Enemy.ResolveOriginalWeapons can continue after a hit if HP does not change and the actor is neither removed nor held. A zero-damage first shot followed by a damaging second shot needs a controlled comparison. The existing one-probe retirement test and cave lemon fixture do not settle multi-shot order.
-- Static analysis only. No emulator, build, game or test suite was run. Exact activation, script timing in play, all special attack columns, drop outcomes and whole-scene behavior remain unverified. The bank $86 record interpretations assume ordinary gameplay DBR. No extrapolation to other revisions is intended.
+- For cave markers 14 and 15 the right-edge passes claim $0E68 using camera and player coordinates from local frames 157 and 244. Eleven stale bytes in the vacant slot are supplied from 156 and 243. The second actor retains X and Y fractions 1 and 118. Each update uses the prior camera, current integer player coordinates and logic clock. End-of-sweep bytes +$00..3F match the Rev 1 recording at frames 158..204 and 245..307. This exercises USA 1.0 code against recorded WRAM. It neither executes Rev 1 code nor recreates player control, projectile scheduling or the lethal contacts.
+- With X=2 and Y=0 at $87:A18D (file $03A18D), $82:FC4F fetches 128 at $86:E47D. Distances 128 then 127 separate frames 160 and 161 and frames 260 and 261. The corresponding latch, flight and first movement visits are 185/186/187 and 272/273/274. The first changes in screen subpixels are (−229,+114) and (−229,−114). See x1-actor-batton-m501 for both threshold words.
+- After the actor writes the child coordinates at $87:A3E1 and $87:A3E6, the same sweep enters $82:ED9E. It reads the $10/$0C record in order 0,3,1,2. Resource $4A selects resident offset and attribute values. The following fields give group $4B, program 3 and presentation 6. Cave effects at 194,202 and 281,289,297,305 match the recorded slot identities and integer positions. The last uses $1928 again.
+- In test_mine_sibling_stores_then_contacts, stage 03 marker 19 at $85:8A9F starts at (1360,571). The same controlled approach as marker 17 gives wake 3, latch 28, flight 29 and first movement 30. Two artificial overlaps vary only the player center on visits 2 and 29. The closed and flight descriptors are fetched without a pointer override at $84:9C4E/59/80 and $84:9CCE before reaching $84:9D07. Stop before damage. The normal distant target gives effect attempts at 37,45,53,61,69. With 30 slots busy, the child uses $1CE8. Marking all 31 slots busy before the first attempt blocks the child stores while +$3A still reloads eight. No synthetic occupant is dispatched.

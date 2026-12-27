@@ -43,13 +43,13 @@ class ContactBoxes(unittest.TestCase):
         data = boxes.recorded(self.image)
         self.assertEqual(data, self.expected)
         asm.verify(boxes.documents(data), boxes.DEST, False)
-        self.assertEqual((data["tests"], data["producerCount"], data["descriptorCount"]), (21, 42, 42))
+        self.assertEqual((data["tests"], data["producerCount"], data["descriptorCount"]), (23, 48, 48))
         self.assertEqual(Counter(w["origin"] for w in data["witnesses"]),
-                         {"immediate": 48, "sum": 4, "branch": 1, "input": 27, "unresolved": 1})
-        self.assertEqual(sum(b["calls"] for b in data["boxes"]), 658)
-        self.assertEqual(sum(b["vertical"] for b in data["boxes"]), 274)
+                         {"immediate": 56, "sum": 4, "branch": 1, "input": 28, "unresolved": 2})
+        self.assertEqual(sum(b["calls"] for b in data["boxes"]), 986)
+        self.assertEqual(sum(b["vertical"] for b in data["boxes"]), 280)
         self.assertEqual({b["at"] for b in data["boxes"] if not b["vertical"]},
-                         {"86C03A", "86CE79", "86D643", "86D64D"})
+                         {"86C03A", "86CB24", "86CE79", "86D643", "86D64D"})
         self.assertEqual(set(data["controls"]), {i for i, row in enumerate(data["witnesses"])
                                                 if row["origin"] not in boxes.ELIGIBLE})
         evidenced = [i for b in data["boxes"] for i in b["witnesses"]]
@@ -61,7 +61,7 @@ class ContactBoxes(unittest.TestCase):
             start = int(region["fileOffset"], 16)
             self.assertEqual((start, region["length"]), (asm.offset(int(b["at"], 16)), 4))
             physical.update(range(start, start + 4))
-        self.assertEqual((data["distinctBytes"], len(physical)), (168, 168))
+        self.assertEqual((data["distinctBytes"], len(physical)), (192, 192))
 
     def test_audit_requires_the_recorded_revision_for_each_contact_span(self):
         data = boxes.recorded(self.image)
