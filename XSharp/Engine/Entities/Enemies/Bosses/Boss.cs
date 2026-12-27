@@ -624,7 +624,11 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             return;
         }
         Engine.StopAllSounds();
-        Explode();
+        // X1 $84:A6C6 saves the player action during the restricted
+        // visits. Only the freeze callback may restore it at $84:A762
+        // and start the explosion. An early Explode makes that call a no-op.
+        if (!UseX1DefeatSequence)
+            Explode();
     }
 
     protected virtual bool KeepVelocityOnDefeat => false;
