@@ -55,6 +55,31 @@ public partial class Player
             WallJumping = false;
             baseHSpeed = ArmorAirDashControl.Speed;
         }
+        // X2 $08:BD9A and X3 $04:ADEB classify a charged release after
+        // dash admission and before movement. The arm action replaces that
+        // update's dash, preserving incoming VX even on entry and recovery.
+        // A rejected release must still tick the charge clock only once.
+        bool releaseRead = false;
+        if (!InputLocked && HasNativeArmUpgrade && NativeBusterChargeState.Phase is 8 or 10 &&
+            !PressingShot && !PressedShot)
+        {
+            ReadWeaponSwitchInput();
+            if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
+            {
+                UpdateNativeBusterInput();
+                releaseRead = true;
+            }
+        }
+        if (ArmorAirDash.Active)
+            AdvanceArmorAirDash(started, updateWeaponInput: !releaseRead);
+        UpdateBusterChargeEffects();
+        if (PressedStart)
+            Engine.PauseGame();
+        return true;
+    }
+
+    private void AdvanceArmorAirDash(bool started, bool updateWeaponInput)
+    {
         var dashPose = ReadHorizontalDashPose();
         bool right = ArmorAirDash.Snapshot.Right;
         armorAirDashEntryVelocity = Velocity;
@@ -71,14 +96,17 @@ public partial class Player
         // Keep the serialized player-state layout and use the existing precached
         // dash/fall projection. Native armor/OAM poses are a separate visual concern.
         SetState(PlayerState.FALL, right ? Direction.RIGHT : Direction.LEFT, started ? 0 : -1);
-        // X2 $08:BD9A classifies54/56 before their movement dispatch can
-        // leave recovery. Preserve that request context for this call only,
-        // including entry and the last recovery update. X3 classifies68/6A too.
+        // Stored shots, Hyper Charge and Saber still need the incoming
+        // dash direction and action, including on the last recovery update.
         nativeArmDashReleaseContext = true;
         x2ControllerDashPose = dashPose;
         if (!AirDashing)
             horizontalDashRequestPose = dashPose;
-        try { UpdateWeaponInput(); }
+        try
+        {
+            if (updateWeaponInput)
+                UpdateWeaponInput();
+        }
         finally
         {
             x2ControllerDashPose = null;
@@ -88,9 +116,5 @@ public partial class Player
         // still owns this frame. The following update starts at image $1B.
         if (!ArmorAirDash.Active && armorAirDashMotionPrepared && Falling && UsesOriginalAscentExit)
             x1FallGunAge = X1RiseScriptAge;
-        UpdateBusterChargeEffects();
-        if (PressedStart)
-            Engine.PauseGame();
-        return true;
     }
 }

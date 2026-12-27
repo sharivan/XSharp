@@ -74,11 +74,18 @@ public partial class Player
             ForcedState != PlayerState.NONE || MountedVehicle != null || IsCaptured || GigaCrushing || nativeArmFiring?.Active == true ||
             hadoukenAction?.Active == true || Shoryukening || SaberSlashing)
             return false;
-        // +56 is a separate ten-update wall-kick speed buffer, not a ground dash.
-        if ((Walking || Falling) && CanWallJump)
+        // The air dash projects FALL while its native action is $54/$56 or
+        // $68/$6A. Those actions can't make another command or reserve a kick.
+        bool x23 = Engine.PlayerProfile.SourceGame is OriginalGame.X2 or OriginalGame.X3;
+        if (x23 && (AirDashing || RecoveringAirDash))
+            return false;
+        if (((x23 ? PreWalking : Walking) || Falling) && CanWallJump)
         {
             commandWallDashRemaining = 10;
-            return true;
+            // X2 $08:BB20 and X3 $04:A907 fall through to dash admission.
+            // Only an accepted dash preserves the parser's remaining time.
+            if (!x23)
+                return true;
         }
         Direction facing = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction;
         bool blocked = Direction == Direction.RIGHT ? BlockedRight : BlockedLeft;

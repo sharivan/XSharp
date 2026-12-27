@@ -1901,11 +1901,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 try
                 {
-                    keys |= ReadConfiguredGamepad();
+                    // Both devices update the same held bindings. The earlier
+                    // keyboard poll still includes last frame's gamepad holds.
+                    // ReadConfiguredGamepad returns the final combined state,
+                    // including keyboard holds and unbound defaults.
+                    keys = ReadConfiguredGamepad();
                 }
                 catch (Exception e)
                 {
                     ControllerPollFailed(e);
+                    Console.Flush();
+                    keys = capturingSettings ? Keys.NONE : ConsoleButtonState;
                 }
             }
         }
