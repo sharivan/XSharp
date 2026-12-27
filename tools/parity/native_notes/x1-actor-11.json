@@ -2,7 +2,7 @@
   "id": "x1-actor-11",
   "game": "X1",
   "title": "Road Attacker slot relocation, shell ownership and damage phases",
-  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $11 controls the chassis. The three stage 00 placements all select subtype zero. A separate type 2 trigger starts the carrier that can issue subtype $80. Slot order matters. At $81:D66E a free record below the chassis receives only the first 32 bytes of the chassis and a reset phase. The source slot is retired, so an ascending ordinary sweep needs another pass for initialization. Only a higher free record becomes shell $12 immediately. The moving and stopped driverless phases share the same weapon box but use different physical decks. The turn case delays HP-driven phase changes. Final carrier credit depends on the previous weapon result retained across destruction. The 68 lowering samples, 34 launch offsets, 16 firing delays and four reachable stun offsets agree with the C# motion tables and formulas. It does not assert that every boundary occurred in a recording.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $11 controls the chassis. The three stage 00 placements all select subtype zero. A separate type 2 trigger starts the carrier that can issue subtype $80. Slot order matters. At $81:D66E a free record below the chassis receives only the first 32 bytes of the chassis and a reset phase. The source slot is retired, so an ascending ordinary sweep needs another pass for initialization. Only a higher free record becomes shell $12 immediately. The moving and stopped driverless phases share the same weapon box but use different physical decks. The turn case delays HP-driven phase changes. Final carrier credit depends on the previous weapon result retained across destruction. The 68 lowering samples, 34 launch offsets, 16 firing delays and four reachable stun offsets agree with the C# motion tables and formulas. It does not assert that every boundary occurred in a recording. The stage $00 linked-delivery probe now covers three requests by one carrier before the first projectile contact boundary. The $86:CB06 turn table and flight comparison belong to x1-actor-1a.",
   "sources": [
     "docs/parity/x1-intro/README.md",
     "docs/parity/x1-intro/road-chassis.md",
@@ -17,7 +17,8 @@
     "XSharp.Tests/RoadAttackerChassisTests.cs",
     "XSharp.Tests/RoadAttackerPairImportTests.cs",
     "XSharp.Tests/RoadAttackerSpawnTests.cs",
-    "docs/levels/type2-runtime-coverage.md"
+    "docs/levels/type2-runtime-coverage.md",
+    "tools/parity/test_x1_road_readers.py"
   ],
   "blocks": [
     {
@@ -3340,7 +3341,7 @@
   ],
   "gaps": [
     "RoadAttacker.InitializeOriginalControl allocates a shell directly when space exists. The reviewed method has no lower-slot migration branch. On the ordinary path an unavailable slot can also skip shell creation without the explicit native abort. The actual engine allocation order and existing reservations need a paired trace.",
-    "The Intro notes and several managed comments reference USA Rev 1. All instruction locations and state data here refer to the pinned USA 1.0 image. The named tests were read, never executed. No recording or gameplay was generated.",
+    "The Intro notes and several managed comments reference USA Rev 1. The instruction locations and probe here use the pinned USA 1.0 revision. The .NET flight comparison in x1-actor-1a stops at requests and leaves the chassis behavior unpaired.",
     "RoadAttackerCarrier.Emit checks for at least three free records before reserving the chassis. The source initially attempts one and allocates the shell and clamp inside the chassis state. Late failure effects on slot history need a trace.",
     "The stopped setup at $81:D9D3 branches on any contact. RoadAttackerMotion.Coast masks bit 2 of Move instead. A controlled side-only result would select rest in the ROM and falling in C#. No matching ordinary stage frame was established.",
     "During drive the ROM still performs the obstacle test before overriding the chosen state on loss of support. RoadAttackerMotion.Pursue skips Obstacle if Drive already changed Step to zero. A qualifying near obstacle can therefore leave a different +$3A value on a ledge.",
@@ -3351,6 +3352,9 @@
     "The row above assumes the common initializer and standard DBR $86. The review stops at the collision and state response, without modeling all weapon creation, immunity, slot contention, alternate revisions or controller replays.",
     "A timing comparison must distinguish carrier action-six updates from rendered frames. Steering expiry leaves the delivery countdown untouched. Shell contact follows the copied new state, while its animation and box selection use the previous shell state.",
     "The turn case ends at $81:D804 without the low-HP transition call used after falling, driving and waiting. With phase 2, substate 6 already entered, timer two, raw HP zero and no retirement, the ROM takes two more turn updates, then changes phase on the next drive. RoadAttackerMotion.Advance checks HP after all Pursue cases and would leave phase 2 on the first of those updates. This is a constructed state comparison, not an observed playthrough.",
-    "A comparable save-state test exists for the stopped reciprocal pair at $0EE8 and $0F28. RoadAttacker.Import.cs verifies both links and the stopped geometry before adopting those slots. That check does not exercise an earlier free slot during initialization."
+    "A comparable save-state test exists for the stopped reciprocal pair at $0EE8 and $0F28. RoadAttacker.Import.cs verifies both links and the stopped geometry before adopting those slots. That check does not exercise an earlier free slot during initialization.",
+    "In test_x1_road_readers the ordinary pass makes the first two vehicle requests at visits 489 and 732 into $0EA8. The vehicle executes in that same sweep and creates $12 at $0EE8 and $1B at $0F28. At 622 the first vehicle has X 7243 and the player has X 7628. The linked distance exit at $81:D5B8 leaves carrier +$0E at zero. At 979 a second chassis is present, so the third request takes $0F28 with its companions in $0F68 and $0FA8. No second completion or forced handoff is assumed.",
+    "Copies just before the first delivery vary 0–3 empty headers and 0–3 simulated peer vehicles. Only the real requester and its newly reserved chassis execute. The carrier resets the drop timer to 240 in every case. One vacancy gives a provisional chassis then cancellation at $81:D660, two create and roll back a shell at $81:D6B4. Three with zero or one peer let the chassis keep both companions. Two peers suppress the request at $88:951D. Three allow the provisional claim but the chassis rejects it at $81:D61C. The latter is an injected edge case.",
+    "The examined RoadAttackerCarrier preflights at least three free slots and fewer than two peers. Its RoadAttacker.InitializeOriginalControl also requires two companion slots for delivery. A transient native reservation in an artificial rejected case is not proof that an extra managed vehicle survives or the visible scene differs."
   ]
 }

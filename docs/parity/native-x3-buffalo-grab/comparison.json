@@ -1,0 +1,338 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs": "2370b27cf98a40940188f9c241a1535ee290885efcd18ecf0b1f79de6958e1ce",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs": "76eb3e1c5b9725b67f356d162c377a781e7abeecd7b2d0cd3c5ee29c3f534157",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloContact.cs": "870816a9f07c28c930395fbfd6f29cc1038bef1bb8c7e4aea5712012b5c01eeb",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloTerrain.cs": "fc1c7d67338ebe7b78427e11b56197f0afa04ea496b445110f1bdadc44bb917c",
+    "XSharp.Bosses.X3/Controllers/X3ProjectileWindow.cs": "66a1e318c945bcfefc75c2d75dbf5bfffc27feb180fa3fb598d6fca11eacd930",
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs": "742bdf4c14978d5160a21e99785d821a63f438767b56a023e93a9d438ecc510d",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs": "e2aa90613636cbe54701d7d10997415ce34a2d93a3122f81fd92f4e8059505a5",
+    "XSharp.Tests/X3BlizzardBuffaloTerrainTests.cs": "d06a3e60a6dd7a75dcc58ff83971aade7943906faeaeb6dccd9bfced15ab1468",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/test_x3_bank03_successors.py": "6df3b2d7b02bfb7ab92bcad861da5835482e69c90bf401f286bfbd51565124d3",
+    "tools/parity/test_x3_buffalo_successors.py": "177d84cc0b628de44db86c696c3b1be95132a107018a6bcb78c977d227b371e8",
+    "tools/parity/native_x3_buffalo_grab.py": "823600ef5702fd4c502f30226911eb79637347c374101a2928c7c49e0ebd6797",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "buffalo_stage02": {
+      "count": 630,
+      "native": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "managed": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "x": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "y": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerX": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerY": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "hp": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "damage": {
+        "different": 50,
+        "first": [
+          579,
+          5,
+          3
+        ],
+        "last": [
+          628,
+          5,
+          3
+        ]
+      },
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "command": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "step": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "timer": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "rngLow": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "buffalo_stage0c": {
+      "count": 630,
+      "native": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "managed": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "x": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "y": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerX": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerY": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "hp": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "damage": {
+        "different": 50,
+        "first": [
+          579,
+          5,
+          3
+        ],
+        "last": [
+          628,
+          5,
+          3
+        ]
+      },
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "command": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "step": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "timer": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "rngLow": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "buffalo_three": {
+      "count": 630,
+      "native": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "managed": {
+        "grab": 450,
+        "escape": null,
+        "slam": 575,
+        "recovery": 579,
+        "finalDamage": 3
+      },
+      "x": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "y": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerX": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerY": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "hp": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "damage": {
+        "different": 50,
+        "first": [
+          579,
+          5,
+          3
+        ],
+        "last": [
+          628,
+          5,
+          3
+        ]
+      },
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "command": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "step": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "timer": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "rngLow": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "buffalo_four": {
+      "count": 626,
+      "native": {
+        "grab": 450,
+        "escape": 480,
+        "slam": null,
+        "recovery": 575,
+        "finalDamage": 3
+      },
+      "managed": {
+        "grab": 450,
+        "escape": 480,
+        "slam": null,
+        "recovery": 575,
+        "finalDamage": 3
+      },
+      "x": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "y": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerX": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "playerY": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "hp": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "damage": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "command": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "step": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "timer": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "rngLow": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    }
+  }
+}

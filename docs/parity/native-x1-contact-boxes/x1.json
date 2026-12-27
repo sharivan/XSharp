@@ -1,7 +1,7 @@
 {
   "game": "X1",
   "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
-  "tests": 20,
+  "tests": 21,
   "hashes": {
     "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
     "test_x1_anglerge.py": "126a3a2624c6f7ae33c2b2256ad0dd92ca62a1c20257eda8088caa067b471b38",
@@ -14,6 +14,7 @@
     "test_x1_banks07_08.py": "d5b23ec4f27b6545f6a9161477475972fa636241999f281b218148c6c1dd34ef",
     "test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
     "test_x1_bosspider.py": "d474e7b48dffe9740a89596ccd6d4f53fe70cf87404d81eef5e455c490e8067b",
+    "test_x1_carrier_readers.py": "87fb2afa87efc798bcb37f9b5c1d022c21d0a8ff71f33191eaa68966f7a649f7",
     "test_x1_control_transfers.py": "c17b68cb936c3321ba71a838bd8b0ef56530ee2820cec3d757002cb4461d3bfc",
     "test_x1_fortress_69.py": "d93f5dd99615dc60d88bb9b101b510b6fca10e8fc43a43bd0bc0f49097f55492",
     "test_x1_fortress_victory.py": "4dd921fdd420ab9b2170b2ee3928f25ed39876f2bc12e09cca6a4fe4c5b35320",
@@ -21,11 +22,11 @@
     "test_x1_mole_borer.py": "1ff803924301a9335eee52ffc0bc5f49c1e32e6d79040b98e5ffaacbd646601e",
     "test_x1_rt55j.py": "cd6e518bad0bdcf493c281b3aaf4ad4a4d6cacdea6d41e5df004a0c8d68f0944",
     "test_x1_sigma_handoff.py": "b3d6ac7e12a0590cf85883e5597113b7bacba513ee13fa60059f1c4a8cf1d5d2",
-    "native_x1_contact_boxes.py": "bad2b1d66516b84895127e517215d2e6af84add056d91d7406c02a30658f32c9"
+    "native_x1_contact_boxes.py": "1612f59f4ad452bccb29c2da4f397c0e91917987d407d1deb3ac2311df4a9df1"
   },
-  "distinctBytes": 156,
-  "descriptorCount": 39,
-  "producerCount": 39,
+  "distinctBytes": 168,
+  "descriptorCount": 42,
+  "producerCount": 42,
   "controls": [
     4,
     9,
@@ -43,17 +44,18 @@
     37,
     39,
     43,
-    50,
     52,
-    55,
-    57,
+    54,
+    56,
     59,
+    61,
     63,
-    65,
-    68,
-    71,
+    67,
+    69,
+    72,
     75,
-    76
+    79,
+    80
   ],
   "ranges": [
     {
@@ -89,6 +91,20 @@
       "length": 4,
       "sha256": "16ebf1c3a923fcc220aa500ebd118dfee01f22a5b89de343ae7ad86eb14cf83c",
       "fileOffset": "034046",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C111",
+      "length": 4,
+      "sha256": "409d14478ac3de43c07eeeb03322893fc24567fdaaa162a312c1be68f4b89bcd",
+      "fileOffset": "034111",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C11B",
+      "length": 4,
+      "sha256": "9c84151f6344c677394dbd56b9a68050205d9d912470510557b1b57a04b869ca",
+      "fileOffset": "03411B",
       "kind": "contactBox"
     },
     {
@@ -166,6 +182,13 @@
       "length": 4,
       "sha256": "21285019b152de5b38da4933518c200e360df1f4c191c624c61c49ed9a26d766",
       "fileOffset": "0347AB",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CAFA",
+      "length": 4,
+      "sha256": "4c606a55da070fcb12014434df72ed77dcef37fb4e91a5bc2caabaa5a5085b3c",
+      "fileOffset": "034AFA",
       "kind": "contactBox"
     },
     {
@@ -345,9 +368,9 @@
         40,
         42,
         48,
-        54,
-        60,
-        73
+        58,
+        64,
+        77
       ]
     },
     {
@@ -360,7 +383,7 @@
       "vertical": 2,
       "owner": "x1-pool-f6a5-02",
       "witnesses": [
-        74
+        78
       ]
     },
     {
@@ -400,6 +423,32 @@
       "owner": "x1-shared-81a60e",
       "witnesses": [
         19
+      ]
+    },
+    {
+      "at": "86C111",
+      "x": 0,
+      "y": 2,
+      "halfWidth": 5,
+      "halfHeight": 6,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-actor-19",
+      "witnesses": [
+        50
+      ]
+    },
+    {
+      "at": "86C11B",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 10,
+      "halfHeight": 10,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-actor-19",
+      "witnesses": [
+        51
       ]
     },
     {
@@ -454,7 +503,7 @@
       "vertical": 10,
       "owner": "x1-shared-81cc0c",
       "witnesses": [
-        69
+        73
       ]
     },
     {
@@ -467,7 +516,7 @@
       "vertical": 11,
       "owner": "x1-shared-81cc0c",
       "witnesses": [
-        70
+        74
       ]
     },
     {
@@ -549,6 +598,19 @@
       ]
     },
     {
+      "at": "86CAFA",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 7,
+      "halfHeight": 11,
+      "calls": 3,
+      "vertical": 1,
+      "owner": "x1-actor-19",
+      "witnesses": [
+        49
+      ]
+    },
+    {
       "at": "86CBAA",
       "x": 53,
       "y": 9,
@@ -571,7 +633,7 @@
       "vertical": 4,
       "owner": "x1-shared-82bca9",
       "witnesses": [
-        49
+        53
       ]
     },
     {
@@ -584,7 +646,7 @@
       "vertical": 3,
       "owner": "x1-shared-82c533",
       "witnesses": [
-        51
+        55
       ]
     },
     {
@@ -623,7 +685,7 @@
       "vertical": 0,
       "owner": "x1-actor-mole-borer",
       "witnesses": [
-        66
+        70
       ]
     },
     {
@@ -636,7 +698,7 @@
       "vertical": 2,
       "owner": "x1-actor-mole-borer",
       "witnesses": [
-        67
+        71
       ]
     },
     {
@@ -675,7 +737,7 @@
       "vertical": 30,
       "owner": "x1-shared-88a068",
       "witnesses": [
-        64
+        68
       ]
     },
     {
@@ -688,8 +750,8 @@
       "vertical": 24,
       "owner": "x1-rangda-bangda",
       "witnesses": [
-        61,
-        62
+        65,
+        66
       ]
     },
     {
@@ -702,7 +764,7 @@
       "vertical": 0,
       "owner": "x1-actor-62",
       "witnesses": [
-        56
+        60
       ]
     },
     {
@@ -715,7 +777,7 @@
       "vertical": 0,
       "owner": "x1-actor-62",
       "witnesses": [
-        58
+        62
       ]
     },
     {
@@ -741,7 +803,7 @@
       "vertical": 8,
       "owner": "x1-actor-65",
       "witnesses": [
-        72
+        76
       ]
     },
     {
@@ -754,7 +816,7 @@
       "vertical": 2,
       "owner": "x1-pool-f793-2e",
       "witnesses": [
-        53
+        57
       ]
     },
     {
@@ -1584,6 +1646,66 @@
         "849C5D": 6,
         "849C66": 6,
         "849CBC": 3
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_three_rectangle_stores_from_original_body_and_its_own_child",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CAFA",
+      "origin": "immediate",
+      "source": "829FA4",
+      "store": "829FA7",
+      "reads": {
+        "849C4E": 3,
+        "849C59": 3,
+        "849C80": 3,
+        "849CCE": 1
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_three_rectangle_stores_from_original_body_and_its_own_child",
+      "index": "X",
+      "slot": "1428",
+      "at": "86C111",
+      "origin": "immediate",
+      "source": "828C8A",
+      "store": "828C8D",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_three_rectangle_stores_from_original_body_and_its_own_child",
+      "index": "X",
+      "slot": "1428",
+      "at": "86C11B",
+      "origin": "immediate",
+      "source": "828D87",
+      "store": "828D8A",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_carrier_readers.CarrierReaders.test_three_rectangle_stores_from_original_body_and_its_own_child",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 7,
+        "849C5D": 7,
+        "849C66": 7,
+        "849CBC": 5
       }
     },
     {

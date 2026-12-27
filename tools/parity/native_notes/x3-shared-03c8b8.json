@@ -1,0 +1,383 @@
+{
+  "id": "x3-shared-03c8b8",
+  "game": "X3",
+  "title": "Blizzard Buffalo, loading gate, approach and health clock",
+  "summary": "$03:C8B8 (headerless file offset $01C8B8). Stage 02 placement 124 and stage 0C placement 75 share an entrance. The room-specific gate precedes three mirror clears. After the loader grants entry, orient from the old position, move 64 times in the supplied rooms, then consume two old pose markers. Full HP alone does not release the player until the next alternate admission.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1b.md",
+    "docs/parity/native-code/x3/x3-shared-00850f.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-shared-03cfd9.md",
+    "docs/parity/native-code/x3/x3-shared-03bb75.md"
+  ],
+  "blocks": [
+    {
+      "at": "03C8B8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "After $04:D1CA returns. Keep the activation separate from the synchronous request.",
+      "notes": {
+        "03C8B8": "M8/X8, D is the actor ($0D18 in both tests), DBR=$06. $03:C8A1 rejects the cleared stage 02 bit 6 of $1FC8. For stage $0C it tests $09DA instead.",
+        "03C8BB": "Clear command mirror in addition to phase and substate. Later the combat tail copies all three.",
+        "03C8C3": "Next +2 is two. The call to $00:850F uses selector $5F and is intercepted in the body test.",
+        "03C8C7": "Byte store to long WRAM. Do not assume the helper allocator clears its latch on failure. The rematch path posts $1F18=5 and calls $00:B1DC after the window setup."
+      }
+    },
+    {
+      "at": "03C8F0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Both rooms poll the same status, independent of the adjacent byte.",
+      "notes": {
+        "03C8F0": "Read absolute $0040, not actor +$40. The control with $0041=1 proceeds.",
+        "03C8F3": "Z clear returns immediately by the existing RTL. On zero, $02:E15C loads the type-3 row. The existing stores clear HP and preserve normal receiver $13."
+      }
+    },
+    {
+      "at": "03C910",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Choose facing before replacing placement coordinates.",
+      "notes": {
+        "03C910": "$02:E13F subtracts owner X from player X in M16. Negative clears facing bit 6, including a wrapped negative. BPL sets it on equality. PLP restores caller P.",
+        "03C917": "Stage number $0C chooses 159. Every other selector takes 143 here.",
+        "03C91F": "Only the low Y byte has been written."
+      }
+    },
+    {
+      "at": "03C921",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Prepare the placement-specific first pose. Both paths continue at $C925.",
+      "notes": {
+        "03C921": "For the rematch Y low byte is $9F.",
+        "03C925": "Take only the foreground Y high byte. Camera Y within its 256-pixel page has no effect.",
+        "03C92A": "Clear carry and switch to M16 while retaining 8-bit indexes.",
+        "03C932": "Add 320 to the camera left modulo 65536. This store overwrites the orientation source.",
+        "03C937": "Signed 8.8 horizontal velocity -2. Facing right on placement equality does not change this velocity.",
+        "03C93C": "Relative table read via +$31 in DBR=$05 at $04:BCCF after a pose change.",
+        "03C941": "Body descriptor in DBR=$06. Contact and terrain share the pointer but read different fields.",
+        "03C944": "Publish D as a word. Tests use slot $0D18.",
+        "03C947": "Return to byte accumulator before stores to consecutive state fields.",
+        "03C94D": "Only command four is mirrored now. Phase and substate are zero.",
+        "03C956": "Tail-call pose selector five. No advancement of this new pose on this visit."
+      }
+    },
+    {
+      "at": "03C95A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the known step dispatch to identify the four remaining words.",
+      "notes": {
+        "03C95A": "Zero requests the part-zero helper once. The word at $C96B and $C975 are covered by x3-pool-f527-1b.",
+        "03C95C": "Program bank $03, even byte index. All steps return before $02:D636, $04:B94A and $04:BCA2 on this visit."
+      }
+    },
+    {
+      "at": "03C995",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Finish the two-pixel movement after the existing integration and trail call.",
+      "notes": {
+        "03C995": "$C98F compares camera X + 192 against the updated X in M16. BMI at $C993 uses the subtraction sign after SEP, so equality reaches this full-byte clear.",
+        "03C999": "Enter step four before selecting the braking pose.",
+        "03C9A1": "Common return. While the previous comparison is negative, retain both step two and effect state."
+      }
+    },
+    {
+      "at": "03C9A2",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Step four tests the old marker before the common animation update.",
+      "notes": {
+        "03C9A2": "Bit 7 of +$0F identifies the final record. Arrival in it during the previous tick enables this branch.",
+        "03C9A8": "Select pose 14, then advance to step six."
+      }
+    },
+    {
+      "at": "03C9B1",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Step six tests the second marker.",
+      "notes": {
+        "03C9B3": "BPL retains the announcement.",
+        "03C9BB": "Seed countdown two and return. The first DEC occurs next time."
+      }
+    },
+    {
+      "at": "03C9BE",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Step eight. Reload before testing HP, including the final alternate visit.",
+      "notes": {
+        "03C9BE": "A zero countdown on entry wraps to 255 and misses this grant.",
+        "03C9C8": "Compare only the low seven bits.",
+        "03C9CC": "Only equality at 32 finishes. A synthetic value 33 increments again. This is not a >= comparison.",
+        "03C9D1": "Store incremented HP with bit 7 set. The 32nd increment still takes this branch.",
+        "03C9D5": "Send the command with A=$15 and return. No further HP test this visit."
+      }
+    },
+    {
+      "at": "03C9DA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter combat in its waiting action.",
+      "notes": {
+        "03C9DC": "Phase two, command two, step zero. The intro mirror is not refreshed here.",
+        "03C9E4": "Countdown 30 replaces two. $04:D1EF only issues a release request for $09DA=$1E. Its guarded path also depends on $0A7D bit 4."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "$06:0000",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Shared busy byte. The neighboring phase is not included.",
+      "refs": [
+        "03C8F0"
+      ]
+    },
+    {
+      "base": "$06:0000",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Body phase, action and step mirrors. Intro only updates the middle byte after zeroing all three.",
+      "refs": [
+        "03C8B8",
+        "03C8BB",
+        "03C8BE",
+        "03C94D"
+      ]
+    },
+    {
+      "base": "$06:0000",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Pointer to the current body page in low WRAM.",
+      "refs": [
+        "03C944"
+      ]
+    },
+    {
+      "base": "$7F:0000",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Auxiliary latch cleared before the request.",
+      "refs": [
+        "03C8C7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase, action and step. Intro actions 00,02,04 use steps 00 through 08 in the final action.",
+      "refs": [
+        "03C8C3",
+        "03C94B",
+        "03C950",
+        "03C952",
+        "03C95A",
+        "03C9DC",
+        "03C9DE",
+        "03C9E0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X, seeded from left + 320.",
+      "refs": [
+        "03C932"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y assembled from two sources.",
+      "refs": [
+        "03C91D",
+        "03C923",
+        "03C928"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior pose marker, tested before the common tick.",
+      "refs": [
+        "03C9A2",
+        "03C9B1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "8.8 speed used by the following movement steps.",
+      "refs": [
+        "03C937"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor at $06:EA8D.",
+      "refs": [
+        "03C941"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative pointer table in bank $05.",
+      "refs": [
+        "03C93C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Attached helper flags. Arrival clears every bit.",
+      "refs": [
+        "03C995"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Status bit 7 plus HP in bits 0 through 6.",
+      "refs": [
+        "03C9C6",
+        "03C9D1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown reused by the initial combat wait.",
+      "refs": [
+        "03C9BB",
+        "03C9BE",
+        "03C9C4",
+        "03C9E4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03C911",
+      "width": 3,
+      "target": "02E13F",
+      "use": "03C910",
+      "meaning": "Orient with respect to the old X."
+    },
+    {
+      "at": "03C93A",
+      "width": 2,
+      "bank": "05",
+      "target": "05F0DD",
+      "use": "03C939",
+      "meaning": "Base for $04:BCCF after its DBR change."
+    },
+    {
+      "at": "03C93F",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA8D",
+      "use": "03C93E",
+      "meaning": "$04:CC5C and $04:C0F7 use the descriptor from +$20."
+    },
+    {
+      "at": "03C957",
+      "width": 3,
+      "target": "04B967",
+      "use": "03C956",
+      "meaning": "Pose selector helper."
+    },
+    {
+      "at": "03C99E",
+      "width": 3,
+      "target": "04B967",
+      "use": "03C99D",
+      "meaning": "Pose selector helper."
+    },
+    {
+      "at": "03C9A9",
+      "width": 3,
+      "target": "04B967",
+      "use": "03C9A8",
+      "meaning": "Pose selector helper."
+    },
+    {
+      "at": "03C9D6",
+      "width": 3,
+      "target": "01802B",
+      "use": "03C9D5",
+      "meaning": "Increment command."
+    },
+    {
+      "at": "03C96D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C980",
+      "use": "03C95C",
+      "meaning": "Move until threshold."
+    },
+    {
+      "at": "03C96F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9A2",
+      "use": "03C95C",
+      "meaning": "Brake."
+    },
+    {
+      "at": "03C971",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9B1",
+      "use": "03C95C",
+      "meaning": "Announce."
+    },
+    {
+      "at": "03C973",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9BE",
+      "use": "03C95C",
+      "meaning": "Refill."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_buffalo_successors runs the $00:DD10 owner trampoline on the original static rooms. First admission t0, loader clear t1, helper t2, brake t66, announce t79, refill t149, 32 HP writes t151,153,...,213 and combat t215. The lock request is accepted synthetically in the separate release case. The rematch grant, player clock, other actors and synchronous command completion are supplied conditions.",
+    "XSharp. BlizzardBuffaloControl reproduces the intended full-HP clock. Its Filling branch uses Health < 32. At injected HP 33 the CPU would keep incrementing. Normal entry resets HP, so this is a boundary observation only. The game-level loader duration and the relative timing of the player release still need a room trace."
+  ]
+}

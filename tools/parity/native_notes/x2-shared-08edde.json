@@ -1,0 +1,347 @@
+{
+  "id": "x2-shared-08edde",
+  "title": "Overdrive Ostrich single blade turn, release preparation and recovery",
+  "game": "X2",
+  "summary": "Entry `$08:EDDE` at file offset `$046DDE` in the unheadered image. X2 USA. Type 3 event $35. $08:E989 dispatches action $08 through $08:EDCB. Its seven even offsets at $08:EDD0 select $EDDE, EE0F, EE27, EE39, EE56, EE79, EE9B. D identifies the boss, DBR=$06 and M8/X8 with decimal clear. The words at +$1A..+$21 are prepared before any turn. Facing uses the carry output of $08:F625. The two wait phases sample the old negative marker and advance once even on the transition. The existing $08:EE39 and EE56 blocks integrate through the release while the volley would hold. After that, terrain is resolved on every movement until the floor bit starts the landing pose. Final recovery tests the marker after requesting dust. Each local RTS returns through the body contact tail. No condition code carries a success result.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-08ea62.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveBladeControl.cs",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/OverdriveBlade.cs",
+    "XSharp.Tests/X2OverdriveBladeControlTests.cs",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_bank07_snail_entry.py",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-shared-08f66d.md",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "tools/parity/test_x2_bank08_ostrich_hop.py",
+    "tools/parity/test_x2_ostrich_blades.py"
+  ],
+  "gaps": [
+    "The short control sets up a decision at stage seven event 99 (6184,908), HP 24, right facing and seed 8. Keep the target 80 pixels to the right, Y=978. Number the decision zero. Script seven starts on t1 with six ticks. Phases 6 and 8 begin on t25 and t34. At t45 the post-movement Y is 860 + 128/256, upward speed is zero, and the single uses (6210,855). The last moving phases begin t60 and t69. Twenty-four dust checks include the final visit t93. Only the three multiples of eight in that interval consume a draw.",
+    "Placing the target left instead adds 18 ticks. Script 13 changes to seven at t20 with five visits left. The blade starts at (6158,855) on t63 and the decision resumes after t111. These controlled body passes omit child processing. The independent neutral stage run includes it.",
+    "In the neutral route, prepare the stage-seven foreground, inherited RNG seed $63D4 and selector three before the loader. T0 is the first normal $D2=4 pass. With the previous five-shot volley finished, $08:EA6D chooses single at t911. It turns on t931, emits on t974 and reaches the floor on t993. The new decision on t1018 selects a second volley. This exercises OverdriveOstrichControl.Shoot's advancing turn and continuous single-shot movement. The managed host's first child update still needs a live scheduler check."
+  ],
+  "blocks": [
+    {
+      "at": "08EDDE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the motion and choose whether to turn.",
+      "notes": {
+        "08EDDE": "Propose phase four.",
+        "08EDE0": "Set the preparation offset.",
+        "08EDE2": "Choose selector seven.",
+        "08EDE4": "Start its first duration before the facing decision.",
+        "08EDE8": "Use A16 for velocity and descriptor stores.",
+        "08EDEA": "Zero horizontal speed.",
+        "08EDEC": "Load 1280 units of upward speed.",
+        "08EDEF": "Store the signed motion word.",
+        "08EDF1": "Use the upright shape pointer.",
+        "08EDF4": "Install $06:CF06 before motion.",
+        "08EDF6": "Restore A8.",
+        "08EDF8": "Clear high gravity byte.",
+        "08EDFA": "Apply a quarter pixel of gravity per movement.",
+        "08EDFC": "Complete the word low byte.",
+        "08EDFE": "Read integer X and current horizontal facing.",
+        "08EE02": "Keep phase four when carry is set.",
+        "08EE04": "Otherwise turn first.",
+        "08EE06": "Override the default phase.",
+        "08EE08": "Select 13.",
+        "08EE0A": "Replace the pose before its first advance.",
+        "08EE0E": "Return immediately for either choice."
+      }
+    },
+    {
+      "at": "08EE0F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the turn and advance the new selector in the same visit.",
+      "notes": {
+        "08EE0F": "Test bit 7 through N.",
+        "08EE11": "Continue turning while clear.",
+        "08EE13": "Resume phase four.",
+        "08EE15": "Commit the change.",
+        "08EE17": "Return to script seven.",
+        "08EE19": "Reset the preparation script.",
+        "08EE1D": "Read existing attributes after initialization.",
+        "08EE1F": "Toggle horizontal flip.",
+        "08EE21": "Write the new facing without sampling the player again.",
+        "08EE23": "Advance exactly once.",
+        "08EE26": "End the turning visit."
+      }
+    },
+    {
+      "at": "08EE27",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start phase six on the preparation marker.",
+      "notes": {
+        "08EE27": "Load N from the current script flag byte.",
+        "08EE29": "Stay on this phase until negative.",
+        "08EE2B": "Choose the first airborne phase.",
+        "08EE2D": "Publish the phase byte.",
+        "08EE2F": "Select script eight.",
+        "08EE31": "Initialize the takeoff pose.",
+        "08EE35": "Advance the pose before movement starts on the next pass.",
+        "08EE38": "Return to the caller."
+      }
+    },
+    {
+      "at": "08EE79",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance gravity and detect the first resolved floor.",
+      "notes": {
+        "08EE79": "Integrate the boss velocities and gravity.",
+        "08EE7D": "Resolve the stage collision mask.",
+        "08EE81": "Read its result.",
+        "08EE83": "Require bit two even if other contacts are present.",
+        "08EE85": "Without a floor keep advancing script ten.",
+        "08EE87": "Select phase twelve.",
+        "08EE89": "Publish the recovery phase.",
+        "08EE8B": "Select script eleven.",
+        "08EE8D": "Initialize the landing pose.",
+        "08EE91": "Load cue $71.",
+        "08EE93": "Submit the landing request.",
+        "08EE97": "Advance the current pose, including after initialization.",
+        "08EE9A": "Return through the existing action call."
+      }
+    },
+    {
+      "at": "08EE9B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request a possible dust effect before testing the final marker.",
+      "notes": {
+        "08EE9B": "Enter the eight-tick conditional dust request.",
+        "08EE9E": "Read the current marker after the request.",
+        "08EEA0": "Keep recovering while bit seven is clear.",
+        "08EEA2": "Select the decision action.",
+        "08EEA4": "Reset the phase for the next pass.",
+        "08EEA6": "Advance even on the final recovery visit.",
+        "08EEA9": "Return without drawing another decision in this step."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action. Zero selects decision.",
+      "refs": [
+        "08EEA2"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase table byte offset.",
+      "refs": [
+        "08EDE0",
+        "08EE06",
+        "08EE15",
+        "08EE2D",
+        "08EE89",
+        "08EEA4"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Negative admits a phase change.",
+      "refs": [
+        "08EE0F",
+        "08EE27",
+        "08EE9E"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current facing in bit six.",
+      "refs": [
+        "08EE1D",
+        "08EE21"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel.",
+      "refs": [
+        "08EDEA"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive upward velocity in units of 1/256 pixel.",
+      "refs": [
+        "08EDEF"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Quarter-pixel gravity assembled with separate byte stores.",
+      "refs": [
+        "08EDF8",
+        "08EDFC"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 upright descriptor.",
+      "refs": [
+        "08EDF4"
+      ]
+    },
+    {
+      "base": "Ostrich body at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Resolved contact mask for terrain.",
+      "refs": [
+        "08EE81",
+        "08EE83"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08EDF2",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08EDF1",
+      "meaning": "Immediate upright shape pointer."
+    },
+    {
+      "at": "08EDE5",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EDE4",
+      "meaning": "Start its first duration before the facing decision."
+    },
+    {
+      "at": "08EDFF",
+      "width": 3,
+      "target": "08F625",
+      "use": "08EDFE",
+      "meaning": "Read integer X and current horizontal facing."
+    },
+    {
+      "at": "08EE0B",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EE0A",
+      "meaning": "Replace the pose before its first advance."
+    },
+    {
+      "at": "08EE1A",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EE19",
+      "meaning": "Reset the preparation script."
+    },
+    {
+      "at": "08EE24",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EE23",
+      "meaning": "Advance exactly once."
+    },
+    {
+      "at": "08EE32",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EE31",
+      "meaning": "Initialize the takeoff pose."
+    },
+    {
+      "at": "08EE36",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EE35",
+      "meaning": "Advance the pose before movement starts on the next pass."
+    },
+    {
+      "at": "08EE7A",
+      "width": 3,
+      "target": "00D98D",
+      "use": "08EE79",
+      "meaning": "Integrate the boss velocities and gravity."
+    },
+    {
+      "at": "08EE7E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "08EE7D",
+      "meaning": "Resolve the stage collision mask."
+    },
+    {
+      "at": "08EE8E",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EE8D",
+      "meaning": "Initialize the landing pose."
+    },
+    {
+      "at": "08EE94",
+      "width": 3,
+      "target": "00851E",
+      "use": "08EE93",
+      "meaning": "Submit the landing request."
+    },
+    {
+      "at": "08EE98",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EE97",
+      "meaning": "Advance the current pose, including after initialization."
+    },
+    {
+      "at": "08EE9C",
+      "width": 2,
+      "bank": "08",
+      "target": "08F503",
+      "use": "08EE9B",
+      "meaning": "Enter the eight-tick conditional dust request."
+    },
+    {
+      "at": "08EEA7",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EEA6",
+      "meaning": "Advance even on the final recovery visit."
+    }
+  ]
+}

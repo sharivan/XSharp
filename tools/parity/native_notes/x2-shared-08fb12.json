@@ -1,0 +1,742 @@
+{
+  "id": "x2-shared-08fb12",
+  "title": "Overdrive Ostrich single blade steering, signed projection and retirement",
+  "game": "X2",
+  "summary": "Entry `$08:FB12` at file offset `$047B12` in the unheadered image. X2 USA projectile $17, subtype zero. $00:D15A admits active 64-byte slots from $1318 through $14D8. $08:FB06 chooses the primary routine by the low subtype nibble. Here D is the projectile, DBR=$06, M8/X8, decimal clear. An even +$01 selects one of three subroutines. Only phase four dispatches the five steering states in +$02. Each RTS rejoins the effect call and visibility refresh before RTL. Motion uses the updated 16-bit heading and previous magnitude through CX4 command $10. The host takes two low words and negates the second modulo 65536 before the subtract-upward integrator. The upper heading byte survives even though the projection is periodic. The rise turn compares the full heading and can pass the equivalent nine-bit angle without changing state. Positive body contact still proceeds to the ordinary retirement check.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-08ea62.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveBladeControl.cs",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/OverdriveBlade.cs",
+    "XSharp.Tests/X2OverdriveBladeControlTests.cs",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_bank07_snail_entry.py",
+    "docs/parity/native-code/x2/x2-shared-08f152.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "tools/parity/native_cx4_bridge.py",
+    "tools/parity/native_cx4_polar.py",
+    "tools/parity/test_x2_bank29_serges.py",
+    "tools/parity/test_x2_ostrich_blades.py"
+  ],
+  "gaps": [
+    "The neutral CP3 route emits at t974 into the retired $1318 slot. Initial origin is (5940,875), player (5944,939), camera (5880,792). Admission t975 starts group $4B selector one and advances it. T981 selects zero with one tick left. First movement t982 projects ($00D0,$0280) into (-533,+349) after the two native host conversions and integration. The threshold at player height is crossed by the pre-motion check on t1006. T1011 projects ($00DA,$051C), moves outside the left edge and retires. The retained coordinate is (5815 + 2/256,954 + 161/256). Its fractions survive the five-shot emission at t1108.",
+    "The long route replays the argument writes only at the first host read. A second test attaches the same mathematical bridge directly during each start write. Both execute the ROM command segment with an analytic sine input and the loaded WRAM wrapper. Device busy timing, unrelated transformation output and final display are not inferred. Only arithmetic and controller state are compared here.",
+    "In a separate controller test, keep the camera centered and align the target with the pre-movement origin. Visit eight first changes the steering byte. The level turn completes on visit 32, both grab the column on 33, and on 49 left reaches $0120 and holds while right reaches $FFE0 and continues against $01E0. Feed offsets ±31 and ±32 separately to exercise the exclusive horizontal threshold. A preserved low angle byte is insufficient to identify the final state.",
+    "OverdriveBladeControl.Steer compares the complete final word. In the historical Project method the conditional selects $0500 for an increment reaching or exceeding $0300. The CPU stores $0500 for the negative comparison result at $0281 and keeps $0501 after the second projection. On the CP3 shot with the same stationary target, the first positions agree through visit eight. The post-projection magnitudes already differ there, 1280 and 641. First heading changes occur on visits 33 and 55. Retirement occurs on visits 37 and 64 in the CPU and managed probes respectively. The controlled neighborhood $02FE,$02FF,$0300 and the signed wrap cases show N after subtraction. This path does not reach those injected values."
+  ],
+  "blocks": [
+    {
+      "at": "08FB12",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the single and finish both service calls even if the child retired.",
+      "notes": {
+        "08FB12": "Use the even phase byte as a byte displacement.",
+        "08FB14": "Call a word from the three-entry bank $08 table.",
+        "08FB17": "Invoke the shared effect helper.",
+        "08FB1B": "Refresh visibility after the subroutine.",
+        "08FB1F": "Return to the caller."
+      }
+    },
+    {
+      "at": "08FB26",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the contact shape, turn target and starting pose.",
+      "notes": {
+        "08FB26": "Request spin-up.",
+        "08FB28": "Store phase two.",
+        "08FB2A": "Read object metadata for resource $4F.",
+        "08FB2E": "Install it in the slot.",
+        "08FB30": "Read the caller-supplied attributes.",
+        "08FB32": "Keep both orientation bits.",
+        "08FB34": "Merge the cached resource attributes.",
+        "08FB38": "Clear carry.",
+        "08FB39": "Apply the byte adjustment of two.",
+        "08FB3B": "Commit the attributes.",
+        "08FB3D": "Choose queue six.",
+        "08FB3F": "Store the rendering queue.",
+        "08FB41": "Choose key $4F.",
+        "08FB43": "Store the object resource.",
+        "08FB45": "Load the common value two.",
+        "08FB47": "Set base damage.",
+        "08FB49": "Set the local live byte.",
+        "08FB4B": "Clear the prior response row.",
+        "08FB4D": "Clear the contact gate.",
+        "08FB4F": "Widen A for pointers and command inputs.",
+        "08FB51": "Load the frame directory.",
+        "08FB54": "Store the bank $05 near pointer.",
+        "08FB56": "Load the wide single-shot descriptor.",
+        "08FB59": "Store the bank $06 pointer.",
+        "08FB5B": "Default to the right-facing climb target.",
+        "08FB5E": "Store the complete target word.",
+        "08FB60": "Start toward the right with heading $0030.",
+        "08FB63": "Test bit 6 of +$11 as V from the high byte.",
+        "08FB65": "Keep both right-facing words if V is set.",
+        "08FB67": "Otherwise use climb target $0120.",
+        "08FB6A": "Override the target word.",
+        "08FB6C": "Start toward the left with heading $00D0.",
+        "08FB6F": "Store the chosen heading.",
+        "08FB71": "Begin at magnitude 640.",
+        "08FB74": "Retain for the first actual projection.",
+        "08FB76": "Restore byte width.",
+        "08FB78": "Load group $4B.",
+        "08FB7A": "Set the animation group.",
+        "08FB7C": "Choose script one.",
+        "08FB7E": "Initialize and fall through to the first spin-up visit."
+      }
+    },
+    {
+      "at": "08FB82",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Spin in place. Changing to the flight script consumes a duration unit.",
+      "notes": {
+        "08FB82": "Read N from the current marker.",
+        "08FB84": "Remain in spin-up while clear.",
+        "08FB86": "Select the motion phase.",
+        "08FB88": "Store phase four.",
+        "08FB8A": "Use the repeating flight script.",
+        "08FB8C": "Initialize selector zero.",
+        "08FB90": "Advance the current pose once.",
+        "08FB94": "Return without a movement on this pass."
+      }
+    },
+    {
+      "at": "08FB95",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Steer and integrate before the contact and retirement checks.",
+      "notes": {
+        "08FB95": "Read the secondary byte displacement.",
+        "08FB97": "Call the selected steering subroutine in bank $08.",
+        "08FB9A": "Generate velocity and update the next speed.",
+        "08FB9D": "Apply both velocity words to the fractional positions.",
+        "08FBA1": "Offer contact using the preceding display latch.",
+        "08FBA5": "Test the larger camera bounds even after contact.",
+        "08FBA9": "Carry clear retains the shot.",
+        "08FBAB": "Clear the header and selected control fields.",
+        "08FBAF": "Return through the effect and visibility tail."
+      }
+    },
+    {
+      "at": "08FBB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "In-range motion completes its animation step.",
+      "notes": {
+        "08FBB0": "Advance repeat script zero.",
+        "08FBB4": "Return to the effect and visibility calls."
+      }
+    },
+    {
+      "at": "08FBBF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Seek the player's integer height before motion.",
+      "notes": {
+        "08FBBF": "Use 16-bit coordinates.",
+        "08FBC1": "Current whole projectile Y.",
+        "08FBC3": "Compare against player Y.",
+        "08FBC6": "Restore byte A without changing N.",
+        "08FBC8": "Continue the original heading when the result is negative.",
+        "08FBCA": "Otherwise enter the level turn.",
+        "08FBCC": "The new state will execute next visit.",
+        "08FBCE": "Return before projection."
+      }
+    },
+    {
+      "at": "08FBCF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Turn by two toward a zero low heading byte.",
+      "notes": {
+        "08FBCF": "Clear carry and enable A16.",
+        "08FBD1": "Fetch heading.",
+        "08FBD3": "Add two for the left path.",
+        "08FBD6": "Store the tentative angle.",
+        "08FBD8": "Test the right-facing attribute in V.",
+        "08FBDA": "Keep the increment on the left.",
+        "08FBDC": "Reload the incremented heading.",
+        "08FBDE": "Start subtraction without borrow.",
+        "08FBDF": "Subtract four for net minus two.",
+        "08FBE2": "Commit right-facing heading.",
+        "08FBE4": "Reload the final angle.",
+        "08FBE6": "Only the low byte controls this transition.",
+        "08FBE9": "Restore A8.",
+        "08FBEB": "Continue turning if the masked word was nonzero.",
+        "08FBED": "Choose the column search.",
+        "08FBEF": "Store phase four in the secondary field.",
+        "08FBF1": "Return to project the new heading."
+      }
+    },
+    {
+      "at": "08FBF2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for absolute integer X separation strictly below 32.",
+      "notes": {
+        "08FBF2": "Enable A16.",
+        "08FBF4": "Read pre-move X.",
+        "08FBF6": "Begin subtraction without borrow.",
+        "08FBF7": "Subtract integer player X.",
+        "08FBFA": "Nonnegative differences skip negation.",
+        "08FBFC": "Complement the complete word.",
+        "08FBFF": "Increment to finish the absolute magnitude.",
+        "08FC00": "Compare against 32 pixels.",
+        "08FC03": "Restore A8 preserving N.",
+        "08FC05": "Nonnegative leaves the search active.",
+        "08FC07": "Start climbing on the following visit.",
+        "08FC09": "Publish steering offset six.",
+        "08FC0B": "Return with no immediate angle change."
+      }
+    },
+    {
+      "at": "08FC0C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the same signed turn until full-word equality.",
+      "notes": {
+        "08FC0C": "Enable word A and clear carry.",
+        "08FC0E": "Read current heading.",
+        "08FC10": "Add two.",
+        "08FC13": "Commit the tentative result.",
+        "08FC15": "Read horizontal facing in V.",
+        "08FC17": "Keep plus two on the left.",
+        "08FC19": "Reload the provisional heading.",
+        "08FC1B": "Set carry to avoid an extra borrow.",
+        "08FC1C": "Net minus two on the right.",
+        "08FC1F": "Store the full result including wrap.",
+        "08FC21": "Read back the complete heading.",
+        "08FC23": "Compare against the unmasked target.",
+        "08FC25": "Restore A8 preserving Z.",
+        "08FC27": "Keep turning unless all 16 bits agree.",
+        "08FC29": "Choose a fixed heading.",
+        "08FC2B": "Publish secondary offset eight.",
+        "08FC2D": "Return to projection."
+      }
+    },
+    {
+      "at": "08FC2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the selected heading.",
+      "notes": {
+        "08FC2E": "Return immediately. The caller still projects and moves."
+      }
+    },
+    {
+      "at": "08FD0D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Project first, then increment magnitude and conditionally replace it.",
+      "notes": {
+        "08FD0D": "Use A16 for the two input words.",
+        "08FD0F": "Load the current heading.",
+        "08FD11": "Write its low word to the first CX4 input.",
+        "08FD14": "Read pre-increment magnitude.",
+        "08FD16": "Write the second input low word.",
+        "08FD19": "Return to A8.",
+        "08FD1B": "Zero-extend heading to 24 bits.",
+        "08FD1E": "Zero-extend magnitude to 24 bits.",
+        "08FD21": "Select command page two.",
+        "08FD23": "Choose command $10.",
+        "08FD25": "Invoke the copied WRAM wrapper and return on completion.",
+        "08FD29": "Read two 16-bit result words.",
+        "08FD2B": "Take the first component low word.",
+        "08FD2E": "Store it as horizontal speed.",
+        "08FD30": "Take the second component low word.",
+        "08FD33": "Complement the second word.",
+        "08FD36": "Complete the 16-bit negation for a subtract-upward integrator.",
+        "08FD37": "Store the signed upward velocity.",
+        "08FD39": "Reload magnitude.",
+        "08FD3B": "Clear carry before incrementing.",
+        "08FD3C": "Increment with word wrap.",
+        "08FD3F": "Compare with $0300.",
+        "08FD42": "Nonnegative subtraction result keeps the increment.",
+        "08FD44": "Otherwise replace it with $0500.",
+        "08FD47": "Commit magnitude for the next movement.",
+        "08FD49": "Restore byte A.",
+        "08FD4B": "Return to the integrator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even displacement in the local motion phase table.",
+      "refs": [
+        "08FB12",
+        "08FB28",
+        "08FB88"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Object resource key $4F.",
+      "refs": [
+        "08FB43"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation bits retained above the resource-derived attributes.",
+      "refs": [
+        "08FB30",
+        "08FB3B",
+        "08FB63",
+        "08FBD8",
+        "08FC15"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Render queue class six.",
+      "refs": [
+        "08FB3F"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $4B.",
+      "refs": [
+        "08FB7A"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Per-resource metadata copied from $7F:824F.",
+      "refs": [
+        "08FB2E"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer to the bank $06 contact descriptor.",
+      "refs": [
+        "08FB59"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base player damage of two.",
+      "refs": [
+        "08FB47"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local live value also initialized to two, required by contact dispatch.",
+      "refs": [
+        "08FB49"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row zeroed on admission.",
+      "refs": [
+        "08FB4B"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Clear the previous local contact gate.",
+      "refs": [
+        "08FB4D"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Bank $05 frame directory pointer.",
+      "refs": [
+        "08FB54"
+      ]
+    },
+    {
+      "base": "WRAM object cache",
+      "offset": "$7F:824F",
+      "size": 1,
+      "meaning": "Resource $4F metadata copied to +$18.",
+      "refs": [
+        "08FB2A"
+      ]
+    },
+    {
+      "base": "WRAM object cache",
+      "offset": "$7F:834F",
+      "size": 1,
+      "meaning": "Base attribute combined with the two orientation bits.",
+      "refs": [
+        "08FB34"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary steering offset with values 0,2,4,6,8.",
+      "refs": [
+        "08FB95",
+        "08FBCC",
+        "08FBEF",
+        "08FC09",
+        "08FC2B"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Pre-movement integer X.",
+      "refs": [
+        "08FBF4"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Pre-movement integer Y.",
+      "refs": [
+        "08FBC1"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "End marker read before advancing the script.",
+      "refs": [
+        "08FB82"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed projected X component.",
+      "refs": [
+        "08FD2E"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed from the negated low word.",
+      "refs": [
+        "08FD37"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Current heading modulo 65536.",
+      "refs": [
+        "08FB6F",
+        "08FBD1",
+        "08FBD6",
+        "08FBDC",
+        "08FBE2",
+        "08FBE4",
+        "08FC0E",
+        "08FC13",
+        "08FC19",
+        "08FC1F",
+        "08FC21",
+        "08FD0F"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Current magnitude. First 640, next 1280, then increments.",
+      "refs": [
+        "08FB74",
+        "08FD14",
+        "08FD39",
+        "08FD47"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Final target heading. Right $01E0, left $0120.",
+      "refs": [
+        "08FB5E",
+        "08FB6A",
+        "08FC23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in the column check.",
+      "refs": [
+        "08FBF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in the first turn check.",
+      "refs": [
+        "08FBC3"
+      ]
+    },
+    {
+      "base": "CX4 register window",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Zero-extended heading.",
+      "refs": [
+        "08FD11",
+        "08FD1B"
+      ]
+    },
+    {
+      "base": "CX4 register window",
+      "offset": "$7F83",
+      "size": 3,
+      "meaning": "Zero-extended magnitude.",
+      "refs": [
+        "08FD16",
+        "08FD1E"
+      ]
+    },
+    {
+      "base": "CX4 register window",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "First signed component low word.",
+      "refs": [
+        "08FD2B"
+      ]
+    },
+    {
+      "base": "CX4 register window",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Second signed component low word.",
+      "refs": [
+        "08FD30"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08FB20",
+      "width": 2,
+      "bank": "08",
+      "target": "08FB26",
+      "use": "08FB14",
+      "meaning": "Single blade motion phase 0."
+    },
+    {
+      "at": "08FB22",
+      "width": 2,
+      "bank": "08",
+      "target": "08FB82",
+      "use": "08FB14",
+      "meaning": "Single blade motion phase 2."
+    },
+    {
+      "at": "08FB24",
+      "width": 2,
+      "bank": "08",
+      "target": "08FB95",
+      "use": "08FB14",
+      "meaning": "Single blade motion phase 4."
+    },
+    {
+      "at": "08FBB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08FBBF",
+      "use": "08FB97",
+      "meaning": "Single blade steering state 0."
+    },
+    {
+      "at": "08FBB7",
+      "width": 2,
+      "bank": "08",
+      "target": "08FBCF",
+      "use": "08FB97",
+      "meaning": "Single blade steering state 2."
+    },
+    {
+      "at": "08FBB9",
+      "width": 2,
+      "bank": "08",
+      "target": "08FBF2",
+      "use": "08FB97",
+      "meaning": "Single blade steering state 4."
+    },
+    {
+      "at": "08FBBB",
+      "width": 2,
+      "bank": "08",
+      "target": "08FC0C",
+      "use": "08FB97",
+      "meaning": "Single blade steering state 6."
+    },
+    {
+      "at": "08FBBD",
+      "width": 2,
+      "bank": "08",
+      "target": "08FC2E",
+      "use": "08FB97",
+      "meaning": "Single blade steering state 8."
+    },
+    {
+      "at": "08FB52",
+      "width": 2,
+      "bank": "05",
+      "target": "05A568",
+      "use": "08FB51",
+      "meaning": "Bank $05 frame directory."
+    },
+    {
+      "at": "08FB57",
+      "width": 2,
+      "bank": "06",
+      "target": "06E0B8",
+      "use": "08FB56",
+      "meaning": "Single collision center at (X,Y+1) with half extents 14 and 6."
+    },
+    {
+      "at": "08FB18",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "08FB17",
+      "meaning": "Invoke the shared effect helper."
+    },
+    {
+      "at": "08FB1C",
+      "width": 3,
+      "target": "00D859",
+      "use": "08FB1B",
+      "meaning": "Refresh visibility after the subroutine."
+    },
+    {
+      "at": "08FB7F",
+      "width": 3,
+      "target": "08C690",
+      "use": "08FB7E",
+      "meaning": "Initialize and fall through to the first spin-up visit."
+    },
+    {
+      "at": "08FB8D",
+      "width": 3,
+      "target": "08C690",
+      "use": "08FB8C",
+      "meaning": "Initialize selector zero."
+    },
+    {
+      "at": "08FB91",
+      "width": 3,
+      "target": "08C673",
+      "use": "08FB90",
+      "meaning": "Advance the current pose once."
+    },
+    {
+      "at": "08FB9B",
+      "width": 2,
+      "bank": "08",
+      "target": "08FD0D",
+      "use": "08FB9A",
+      "meaning": "Generate velocity and update the next speed."
+    },
+    {
+      "at": "08FB9E",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "08FB9D",
+      "meaning": "Apply both velocity words to the fractional positions."
+    },
+    {
+      "at": "08FBA2",
+      "width": 3,
+      "target": "08D752",
+      "use": "08FBA1",
+      "meaning": "Offer contact using the preceding display latch."
+    },
+    {
+      "at": "08FBA6",
+      "width": 3,
+      "target": "00D813",
+      "use": "08FBA5",
+      "meaning": "Test the larger camera bounds even after contact."
+    },
+    {
+      "at": "08FBAC",
+      "width": 3,
+      "target": "00DB67",
+      "use": "08FBAB",
+      "meaning": "Clear the header and selected control fields."
+    },
+    {
+      "at": "08FBB1",
+      "width": 3,
+      "target": "08C673",
+      "use": "08FBB0",
+      "meaning": "Advance repeat script zero."
+    },
+    {
+      "at": "08FD26",
+      "width": 3,
+      "target": "7E2683",
+      "use": "08FD25",
+      "meaning": "Invoke the copied WRAM wrapper and return on completion."
+    }
+  ]
+}

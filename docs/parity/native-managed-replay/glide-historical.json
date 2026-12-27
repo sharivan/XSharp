@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 40,
+  "changed": 0,
+  "families": {
+    "bomb_slot_order": {
+      "cases": 9,
+      "fixtureSha256": "6a0765c95ba7ba81e9816d2eeb4ebb01b1d34d34e93c2cd090af585aa1501a3a",
+      "recordedSha256": "e9d9638c806c1c1de12cfbca6c291d722098b0787f4194cb15fbcc77211441e1",
+      "measuredSha256": "e9d9638c806c1c1de12cfbca6c291d722098b0787f4194cb15fbcc77211441e1",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_sigma_policy": {
+      "cases": 2,
+      "fixtureSha256": "9836e6161e232899fc1a2557d3f7c30b0fce29801c45806419b36c748838a00e",
+      "recordedSha256": "d760856fe67ac7b2ab8ba65fa6e27c1cad11580920141ddb24e0f10f2e5abeea",
+      "measuredSha256": "d760856fe67ac7b2ab8ba65fa6e27c1cad11580920141ddb24e0f10f2e5abeea",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "blade_reuse": {
+      "cases": 18,
+      "fixtureSha256": "0bbe9a3a8c8135fd1881e98065b12d9391db1c5e1e370dfcb0d51cf195f7ed6f",
+      "recordedSha256": "172e163e2d08b610d1859727495b80c6208064c0a7ccf902e45b23e88c592fc8",
+      "measuredSha256": "172e163e2d08b610d1859727495b80c6208064c0a7ccf902e45b23e88c592fc8",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "crystal_clock": {
+      "cases": 4,
+      "fixtureSha256": "709d311ff617b5f2a96f58bfcb4f67ca7a376c3199a2ad70cb6c3df373c9e430",
+      "recordedSha256": "da4454237f8d5895566a37f62b2d165fb7155a953947babf91556451f922480f",
+      "measuredSha256": "da4454237f8d5895566a37f62b2d165fb7155a953947babf91556451f922480f",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "road_carrier_bound": {
+      "cases": 7,
+      "fixtureSha256": "7d3f4e94f0091a0e27c2d2c09d706f01d4e230e30e5385f829209bacd909e658",
+      "recordedSha256": "ee62cccd553a1cd892770095d1753c0580c3153cb01d15a45b79ead6cedb52ff",
+      "measuredSha256": "ee62cccd553a1cd892770095d1753c0580c3153cb01d15a45b79ead6cedb52ff",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

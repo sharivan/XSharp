@@ -1,0 +1,198 @@
+{
+  "id": "x3-shared-04862b",
+  "game": "X3",
+  "title": "Hurt entry selects stock by weapon and exits into fall without a floor",
+  "summary": "$04:862B (headerless file offset $02062B). Action $0E/00 inspects player +$33, the current weapon. Hyper Charge clears the first stock irrespective of the arm guard. Other weapons clear it only when +$7E bit 0 is set. The second stock survives either route. On a negative marker the absence of floor bit 2 selects fall $08/02 with timer eight and pose $55.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-009b44.md",
+    "docs/parity/native-code/x3/x3-shared-04823f.md",
+    "docs/parity/native-code/x3/x3-shared-04a873.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048620",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Complete the non-Hyper branch at the prior passage trace. M8/X8, DBR $06, player D=$09D8.",
+      "notes": {
+        "048620": "Absolute WRAM $0A0B is the equipped weapon byte. Action at +$02 is already $0E.",
+        "048624": "CMP equality sends weapon $12 to the independent stock test below.",
+        "048628": "Copy bit 0 to carry. This shift operates on A only.",
+        "048629": "C clear leaves both stocks and +$B7 untouched.",
+        "04862B": "C set clears only the first byte of the pair.",
+        "04862D": "Both cases rejoin at $8637, which calls $9CF7."
+      }
+    },
+    {
+      "at": "04862F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Hyper Charge always consumes the first stock on entry to hurt.",
+      "notes": {
+        "04862F": "No test for an active shot or a particular charge level.",
+        "048631": "Read the second stock. Values 1 and 2 both preserve +$B7.",
+        "048635": "Clear the extra latch only when the second stock is zero.",
+        "048637": "Resume common reaction setup. x3-shared-009b44 follows the unarmored velocity path."
+      }
+    },
+    {
+      "at": "049CF7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Release the guard on either route.",
+      "notes": {
+        "049CF9": "TRB clears bit 0 of +$7E without disturbing the other seven bits. Z tests the old bit."
+      }
+    },
+    {
+      "at": "04868D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "On subsequent hurt visits the sign of the animation marker takes precedence over floor state.",
+      "notes": {
+        "04868F": "N clear continues the animation at $86B3.",
+        "048691": "Process the barrier first. In the free-slot control $1FFF changes from $80 to $C0.",
+        "048696": "Write sixty on both exit paths.",
+        "04869C": "Z clear takes the documented grounded cue and $A6EA route. Z set skips both."
+      }
+    },
+    {
+      "at": "0486A7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Select the falling recovery pose on this same visit.",
+      "notes": {
+        "0486A7": "Select action $08 through $B900, then write +$2F=8.",
+        "0486AC": "Override substate to 2, bypassing ordinary fall entry.",
+        "0486B0": "Tail into the animation initializer with A=$55. The tested return is M8/X8 with D unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Equipped weapon ID. This byte and action $0E are independent.",
+      "refs": [
+        "048620"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 0 controls non-Hyper invalidation and is cleared on entry.",
+      "refs": [
+        "048626",
+        "049CF9"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "First and second arm stocks. All reads and writes above are byte-sized.",
+      "refs": [
+        "04862B",
+        "04862F",
+        "048631"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Extra latch conditionally cleared. The test uses an independent nonzero sentinel.",
+      "refs": [
+        "048635"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 ends the animation.",
+      "refs": [
+        "04868D"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Post-hit timer initialized before the floor decision.",
+      "refs": [
+        "048696"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Floor bit 2. A missing floor goes directly to the falling pose.",
+      "refs": [
+        "048698"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Fall substate. The animation initializer preserves 2.",
+      "refs": [
+        "0486AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048638",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "048637",
+      "meaning": "Clear only the low arm guard bit."
+    },
+    {
+      "at": "048692",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "048691",
+      "meaning": "Barrier setup or release."
+    },
+    {
+      "at": "0486A8",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "0486A7",
+      "meaning": "Set up fall and its timer."
+    },
+    {
+      "at": "0486B1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0486B0",
+      "meaning": "Install the new player pose."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank04_successors.py sends 24 independent weapon, guard and second-stock combinations through $04:823F. All begin in $0E/00. The eight exit controls inject marker $80 after the first visit, so they establish branch order and fields but do not measure the animation duration or damage acceptance.",
+    "With $1FD1 bit 2 clear, upward speed starts at $0200 and pose $7A. With it set the word is $0100 and pose $83. With a free barrier slot the supplied $1FFF values $00/$80/$A0/$C0 become $00/$C0/$E0/$40 before either grounded return or fall. An injected guard of $81 becomes $80 and neither stock test overwrites the second byte.",
+    "XSharp OnTakeDamage calls DoHurtAnimationCore after any Hyper absorption and damage reduction. That method clears arm fall bookkeeping and enters knockback conditionally. Its body does not express the +$33/$7E branch in this dispatcher. Compare FirstStored and SecondStored after the first actual hurt visit, including any later arm-control cancellation, before inferring stock parity or a discrepancy."
+  ]
+}

@@ -1,0 +1,507 @@
+{
+  "id": "x3-shared-059c9d",
+  "game": "X3",
+  "title": "Kaiser Sigma traversal, landing and response from the linked part",
+  "summary": "$05:9C9D (headerless file offset $029C9D). This landing command follows the shake request in action zero of actor $5F. The controller rises 65 pixels, traverses in one direction, falls, then counts 60 visits beginning with the first negative reply. A child can leave the previous reply intact when its command changes. The resulting full traversal takes 235 visits in the first direction and 234 on the way back. D=$0D18 at the parent, D on its linked slot at the response, DBR=$06 and byte widths throughout these dispatches.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-059948.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-actor-44.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2d.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md"
+  ],
+  "blocks": [
+    {
+      "at": "059B55",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Index the action by byte offset. All three actions return to the independent projectile clock.",
+      "notes": {
+        "059B57": "The JSR takes its pointer from bank $05. The secondary JMP below shares this return address.",
+        "059B5A": "Even a visit waiting for a linked response may attempt projectile $2C/06."
+      }
+    },
+    {
+      "at": "059BBC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch traversal steps.",
+      "notes": {
+        "059BBE": "Seven little-endian words. No local bounds check."
+      }
+    },
+    {
+      "at": "059C08",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Move up one pixel and select the first direction.",
+      "notes": {
+        "059C08": "The body starts at Y=2688, the BG2 offset at zero.",
+        "059C11": "Carry stays set through Y low $40. The last step reaches $3F.",
+        "059C15": "A nonzero traversal flag selects the other path.",
+        "059C19": "First crossing uses command three."
+      }
+    },
+    {
+      "at": "059C20",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start the return script or complete the shared velocity reset.",
+      "notes": {
+        "059C22": "Script $1A applies only to the rightward path.",
+        "059C2D": "Substep six or eight starts on the following visit.",
+        "059C31": "Gravity low byte $40. Both bytes of vertical velocity become zero."
+      }
+    },
+    {
+      "at": "059C38",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Leftward clamp consumes one extra visit.",
+      "notes": {
+        "059C41": "At X=1888 the first comparison still has C=1. Keep the extra increment to $1EA2 on the following visit.",
+        "059C45": "Rewind X from 1887 to 1888. BG2 X remains 161, one above the nominal complement."
+      }
+    },
+    {
+      "at": "059C4C",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Rightward clamp rewrites the offset and resets the command.",
+      "notes": {
+        "059C55": "C=1 at equality. Stop at X=1972.",
+        "059C5D": "The explicit store restores 76 on this side.",
+        "059C6B": "Return to script $17."
+      }
+    },
+    {
+      "at": "059C70",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Use the vertical displacement to update BG2. Clamp on or beyond the landing height.",
+      "notes": {
+        "059C70": "The arithmetic uses positive-up velocity. After 23 falling visits Vy=$FA40.",
+        "059C77": "Subtract the current Y low byte from its saved value, then clear carry before adding the bias.",
+        "059C84": "C=0 keeps falling. The room base has low Y=$80.",
+        "059C91": "The first decrement is a later visit.",
+        "059C99": "A=20, X=2, Y=1. The callee replaces X with three and writes the vertical shake fields.",
+        "059C9D": "Command $49 goes through the usual queue before any linked command changes.",
+        "059CA5": "Send 8, 12, 1 to the three parts. Leave the reply intact.",
+        "059CB2": "Require an initial reply. Clearing this byte does not clear $0D0D.",
+        "059CBA": "Restart script $18 and return in byte widths."
+      }
+    },
+    {
+      "at": "059CBF",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Latch once, then decrement even if later feedback clears.",
+      "notes": {
+        "059CC1": "After the first response skip the sign test.",
+        "059CC6": "N=0 returns before touching the countdown.",
+        "059CC8": "The release visit sends 6, 9, 0 and immediately consumes one count.",
+        "059CE1": "Remain in substep $0C until DEC produces Z=1.",
+        "059CE7": "Starting at zero, toggle bit zero to choose the next action.",
+        "059CEF": "A return to zero dispatches the window action on the next visit."
+      }
+    },
+    {
+      "at": "059CF2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Finish the first crossing or return from an unexpired wait.",
+      "notes": {
+        "059CF4": "A nonzero traversal flag schedules the burst."
+      }
+    },
+    {
+      "at": "078ED2",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Distinguish a command change in child $44/04 from a response.",
+      "notes": {
+        "078ED7": "Only equality writes the response. A change leaves the previous global byte in place.",
+        "078EE9": "X=2 for commands 2, 3 and 4. The other commands retain zero.",
+        "078EEB": "The low and high bytes read the same selected word in bank $06.",
+        "078EF7": "Reset the script before its normal step."
+      }
+    },
+    {
+      "at": "078EFC",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Send the existing script marker to the parent.",
+      "notes": {
+        "078EFE": "The body already ran in this enemy sweep. Its next visit can observe this write."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Kaiser body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero while crossing, then two and four on alternating completions.",
+      "refs": [
+        "059B55",
+        "059CEF",
+        "059CF4"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step within the action.",
+      "refs": [
+        "059BBC",
+        "059C2D",
+        "059C49",
+        "059C67",
+        "059CB6",
+        "059CE3"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Integer X low byte. These movements stay in one 256-pixel page.",
+      "refs": [
+        "059C3B",
+        "059C45",
+        "059C4F",
+        "059C59"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Integer Y low byte.",
+      "refs": [
+        "059C0B",
+        "059C77",
+        "059C88"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel steps.",
+      "refs": [
+        "059C33",
+        "059C35"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity low byte.",
+      "refs": [
+        "059C31"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$24",
+      "size": 1,
+      "meaning": "Previous integer Y low byte.",
+      "refs": [
+        "059C74"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wait counter, consumed first on the acknowledgement visit.",
+      "refs": [
+        "059C91",
+        "059CDF"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "One-time acknowledgement latch.",
+      "refs": [
+        "059CB2",
+        "059CBF",
+        "059CC8"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Direction and following action. Toggle bit zero at the end of each landing wait.",
+      "refs": [
+        "059C13",
+        "059CE5",
+        "059CE9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1EA2",
+      "size": 1,
+      "meaning": "BG2 horizontal offset low byte.",
+      "refs": [
+        "059C38",
+        "059C4C",
+        "059C5D"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1EA4",
+      "size": 1,
+      "meaning": "BG2 vertical offset low byte.",
+      "refs": [
+        "059C08",
+        "059C7A",
+        "059C7D",
+        "059C8C"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0D08",
+      "size": 3,
+      "meaning": "Commands for parts $44/00, $44/02 and $44/04 in that order.",
+      "refs": [
+        "059CA5",
+        "059CAA",
+        "059CAF",
+        "059CCC",
+        "059CD1",
+        "059CD6",
+        "078ED2"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0D0D",
+      "size": 1,
+      "meaning": "Reply sign tested at both ends of each movement.",
+      "refs": [
+        "059CC3",
+        "078EFE"
+      ]
+    },
+    {
+      "base": "Linked part $44/04",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Last command.",
+      "refs": [
+        "078ED5",
+        "078ED9",
+        "078EF5"
+      ]
+    },
+    {
+      "base": "Linked part $44/04",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Selected descriptor pointer.",
+      "refs": [
+        "078EEE",
+        "078EF3"
+      ]
+    },
+    {
+      "base": "Linked part $44/04",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker sampled before the next step.",
+      "refs": [
+        "078EFC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059BB6",
+      "width": 2,
+      "bank": "05",
+      "target": "059BBC",
+      "use": "059B57",
+      "meaning": "Traverse the room and wait after landing."
+    },
+    {
+      "at": "059BB8",
+      "width": 2,
+      "bank": "05",
+      "target": "059CF7",
+      "use": "059B57",
+      "meaning": "Attempt a simultaneous or spaced burst."
+    },
+    {
+      "at": "059BBA",
+      "width": 2,
+      "bank": "05",
+      "target": "059D4C",
+      "use": "059B57",
+      "meaning": "Signal the window projectile."
+    },
+    {
+      "at": "059BC1",
+      "width": 2,
+      "bank": "05",
+      "target": "059BCF",
+      "use": "059BBE",
+      "meaning": "Send 8, 12, 1 and choose script $18."
+    },
+    {
+      "at": "059BC3",
+      "width": 2,
+      "bank": "05",
+      "target": "059BE9",
+      "use": "059BBE",
+      "meaning": "Wait on $0D0D then send 6, 9, 2 and choose script $17."
+    },
+    {
+      "at": "059BC5",
+      "width": 2,
+      "bank": "05",
+      "target": "059C08",
+      "use": "059BBE",
+      "meaning": "Rise, using only the low bytes of the integer position and the background offset."
+    },
+    {
+      "at": "059BC7",
+      "width": 2,
+      "bank": "05",
+      "target": "059C38",
+      "use": "059BBE",
+      "meaning": "Move left through the equality case."
+    },
+    {
+      "at": "059BC9",
+      "width": 2,
+      "bank": "05",
+      "target": "059C4C",
+      "use": "059BBE",
+      "meaning": "Move right up to the equality case."
+    },
+    {
+      "at": "059BCB",
+      "width": 2,
+      "bank": "05",
+      "target": "059C70",
+      "use": "059BBE",
+      "meaning": "Integrate gravity, clamp and signal the landing."
+    },
+    {
+      "at": "059BCD",
+      "width": 2,
+      "bank": "05",
+      "target": "059CBF",
+      "use": "059BBE",
+      "meaning": "Latch a negative response then count to zero."
+    },
+    {
+      "at": "059B5B",
+      "width": 2,
+      "bank": "05",
+      "target": "059F10",
+      "use": "059B5A",
+      "meaning": "Independent periodic shot attempt."
+    },
+    {
+      "at": "059C23",
+      "width": 3,
+      "target": "04B967",
+      "use": "059C22",
+      "meaning": "Rightward script."
+    },
+    {
+      "at": "059C6C",
+      "width": 3,
+      "target": "04B967",
+      "use": "059C6B",
+      "meaning": "Restore the traversal script."
+    },
+    {
+      "at": "059C71",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "059C70",
+      "meaning": "Vertical motion."
+    },
+    {
+      "at": "059C9A",
+      "width": 3,
+      "target": "04D599",
+      "use": "059C99",
+      "meaning": "Override the vertical shake arguments."
+    },
+    {
+      "at": "059CA0",
+      "width": 3,
+      "target": "01802B",
+      "use": "059C9F",
+      "meaning": "Post the landing command."
+    },
+    {
+      "at": "059CBB",
+      "width": 3,
+      "target": "04B967",
+      "use": "059CBA",
+      "meaning": "Begin the landing script."
+    },
+    {
+      "at": "059CDC",
+      "width": 3,
+      "target": "04B967",
+      "use": "059CDB",
+      "meaning": "Return to script $17."
+    },
+    {
+      "at": "078EF8",
+      "width": 3,
+      "target": "04B967",
+      "use": "078EF7",
+      "meaning": "Change the child's script without copying its old marker."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_kaiser_attacks.py starts with the $5F opening in the stage 13 room. Combat t1 follows resource visit 827. The player stays at (1856,2743). The ordinary projectile sweep precedes the enemy sweep. Landings occur at t175 and t667 with X=1888 and 1972. The body height plus BG2 Y is 2688 throughout. Action two begins after t235, action four after t727. These visits fix the queues and clock inputs and omit room scrolling, player logic and screen output.",
+    "Scarcity controls select setup directly and leave zero to three noncontiguous enemy slots. The three independent requests at $05:9A28..9A2E produce subtypes 4, 0, 2 in order. With no child and a clear reply, the parent waits for all 25 observed visits even after release. Either the first child or a preloaded $80 releases it at t2. This does not establish a permanent in-game stall.",
+    "After clearing only the opening reply, the script reaches $80 on t18, sends it on t19 and releases the parent on t20. An isolated landing with replies 0, $7F, $80, then zero holds the count at 60 twice and releases on t3. It reaches action two on t62.",
+    "XSharp. KaiserSigma.cs has no traversal controller and neither X3 module supplies this behavior in the baseline. Compare the asymmetric clamps, inherited reply and update order before checking the rendered background. This is specific to the X3 $5E to $5F sequence."
+  ],
+  "dataReads": [
+    {
+      "at": "06EA35",
+      "uses": [
+        "078EEB",
+        "078EF0"
+      ],
+      "count": 2,
+      "stride": 2,
+      "meaning": "Two adjacent little-endian pointers to the linked part descriptors at $06:EA41 and $06:EA45."
+    }
+  ]
+}

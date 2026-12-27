@@ -35,6 +35,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Sting Chameleon at caller D | +$34 | 1 | Low byte of distance plus one, modulo 256. | `88:89D0`, `88:89D4` |
 | ROM bank $86 | $EE37 | 128 | 32 velocity pairs used by Chameleon and the paired actor. | `88:89C0`, `88:E62D`, `88:E69B` |
 | ROM bank $86 | $EEB7 | 128 | Four-byte velocity pairs used for the eye and the orbit calculation. | `88:AEEE`, `88:AEF3`, `88:E848`, `88:E862` |
+| Direct page, adjacent routine | $00 | 2 | The returned n satisfies n(n−1) ≤ u < n(n+1). Its range is 1 through 256. The caller must allow a two-byte clobber at its own D. The main distance routine above uses a different contract. | `80:CF40`, `80:CF43`, `80:CF47`, `80:CF4B` |
 
 ## Pointers
 
@@ -1165,6 +1166,32 @@ Return the low direction byte.
 84:A107   8   8   RTL               ; The actor callers multiply this index by four for velocity selection.
 ```
 
+### 80:CF3E
+
+Independent entry $80:CF3E, headerless file $004F3E. The preceding RTL prevents fall-through. Enter in native mode with decimal clear, B:A = unsigned word u and two writable bytes at D+0. No device reads or pointer inputs. The displayed widths are those of the direct test.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+80:CF3E   8   8   REP #$20          ; REP selects word arithmetic, including the previously hidden B byte.
+80:CF40  16   8   STZ $00           ; Start the direct-page output n at zero. X, Y, D and DBR are untouched.
+80:CF42  16   8   SEC               ; Before trial n the remainder is u minus n(n−1). Start without borrow.
+80:CF43  16   8   SBC $00           ; Subtract n once. If it fails, A contains the wrapped negative remainder.
+80:CF45  16   8   BCC $80:CF4F      ; A failed first subtraction skips the second and keeps n.
+80:CF47  16   8   SBC $00           ; A successful first subtraction left carry set. Subtract n once more.
+80:CF49  16   8   BCC $80:CF4F      ; The second failure also leaves n unchanged.
+80:CF4B  16   8   INC $00           ; Only a completed pair costs 2n. The n=0 pair succeeds even for u=0.
+80:CF4D  16   8   BRA $80:CF42      ; Advance to the next trial. For u=65535 the failing n is 256.
+```
+
+### 80:CF4F
+
+Both borrow exits return here. This is a same-bank subroutine.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+80:CF4F  16   8   RTS               ; RTS leaves M16, N=1, Z=C=V=0 and an unchanged index width. Use D+0 for the count, not the failed subtraction in A.
+```
+
 ## Sources
 
 - `XSharp.Bosses.X1/Controllers/X1BossCombat.cs`
@@ -1177,6 +1204,7 @@ Return the low direction byte.
 - `docs/bosses/X1.md`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs`
 - `EnemyExtractor/RomImage.cs`
+- `tools/parity/test_x1_tile_viewer.py`
 
 ## Open questions
 
@@ -1184,3 +1212,5 @@ Return the low direction byte.
 - X1BossCombat.Distance reproduces the two additions with propagated carry and the wrapped comparison for ordinary coordinate ranges. It takes absolute int differences and returns an int. The ROM takes wrapped 16-bit differences, orders via the sign of a word comparison and shifts the final word in place. Extreme coordinate wrap is outside the demonstrated agreement.
 - RangdaPart clamps its half-distance to at least one. Native zero seeds decrement to $FFFF outbound and on return. Actor $6B also has no local clamp. Its byte seed of zero lasts 256 uninterrupted movement calls.
 - The paired $6B objects are identified by their runtime ID and producer. The dispatch catalog has no direct placement for them. The empty WolfSigma subclass and the boss coverage inventory do not establish a separate managed identity for this component.
+- The independent 18 bytes at $80:CF3E also occur at X2 $00:CCDF. The pinned X3 image lacks that exact sequence. In X3, $00:CCDF belongs to a selector reader. Equal offsets would misidentify this helper.
+- The tests for $80:CF3E enter it explicitly. No same-bank JSR/JMP operand or JSL/JML to the bank 00/80 aliases was found in the pinned image. An indirect caller is possible. No evidence connects this count to the distance, a boss, or a particular XSharp helper.

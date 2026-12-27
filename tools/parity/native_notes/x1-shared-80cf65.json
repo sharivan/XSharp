@@ -1,0 +1,828 @@
+{
+  "id": "x1-shared-80cf65",
+  "game": "X1",
+  "title": "Tile index viewer, edge priority and four queue grants per grid",
+  "summary": "X1 USA $80:CF65, headerless file $004F65. Direct invocation with D=0, DBR=$86, M8/X8, decimal clear and the prior video values already stored at $1F74..79. The routine waits for a frame signal, programs a display, accepts one controller edge per poll and queues 16 rows of 16 consecutive tile indices. The viewer label describes the CPU writes. Ordinary gameplay reachability and the resulting pixels remain open.",
+  "sources": [
+    "tools/parity/test_x1_tile_viewer.py",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-shared-848373.md",
+    "docs/parity/native-code/x3/x3-shared-00d8d2.md",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80CF50",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Shared wait at file $004F50. Five direct callers in this loop request a fresh signal. An interrupt must be able to set the byte.",
+      "notes": {
+        "80CF50": "Clear the previous signal before testing the latch.",
+        "80CF56": "Busy wait. Without a new nonzero byte there is no local timeout.",
+        "80CF58": "Compute the complete controller word, including buttons above bit 7.",
+        "80CF5C": "Find the bits that changed since the previous pad.",
+        "80CF5E": "Keep only bits set in the current sample.",
+        "80CF60": "Replace the edge word on each call, even during a redraw.",
+        "80CF62": "Normalize both widths to eight. Z and N still reflect the 16-bit edge word."
+      }
+    },
+    {
+      "at": "80CF65",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Program the three map registers and a fixed-source transfer. The harness records CPU writes without rendering the transfer.",
+      "notes": {
+        "80CF67": "Set the active mask before the first wait.",
+        "80CF6A": "The first frame grant occurs before the blanking write.",
+        "80CF6F": "Write $C0 to INIDISP.",
+        "80CF72": "Use the same $0C base for BG1SC, BG2SC and BG3SC.",
+        "80CF80": "Select mode 1 with BG3 priority.",
+        "80CF8A": "Start at VRAM word $0C00.",
+        "80CF90": "Channel 0 has a fixed CPU source and two alternating VRAM destinations.",
+        "80CF96": "Set the offset of the source to $FFB0.",
+        "80CF9C": "Set a byte count of $0800.",
+        "80CFA1": "The DMA source bank is zero.",
+        "80CFA6": "Increment after the high byte.",
+        "80CFAB": "Start channel 0. A write log does not establish a completion time.",
+        "80CFB3": "Append selector $0A via the previously reviewed $89E1 queue service."
+      }
+    },
+    {
+      "at": "80CFB6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start at layer zero, palette zero and index zero. The flip flags are inherited.",
+      "notes": {
+        "80CFB6": "Clear the palette bits. No matching clear of $1F72 occurs here.",
+        "80CFB9": "Clear the index low and high separately.",
+        "80CFBF": "Set mode zero.",
+        "80CFC2": "One status grant and four grid grants precede the first input poll."
+      }
+    },
+    {
+      "at": "80CFC5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Poll again after each command. The new mask is checked after the wait even on exit.",
+      "notes": {
+        "80CFC7": "A new signal replaces any edges collected during the redraw.",
+        "80CFCD": "A zero mask ends the loop. L and R therefore require one extra wait.",
+        "80CFCF": "Twelve shifts consider original bits 15 through 4, in that order.",
+        "80CFD7": "Only bits 11..4 survive. The first four vector slots are masked.",
+        "80CFDA": "Shift the next edge into carry.",
+        "80CFDB": "Accept the first edge only. Up wins over Down, all directions win over L and R.",
+        "80CFDD": "Advance the short-pointer index by two bytes.",
+        "80CFE2": "No winner. Wait again without a status or grid update."
+      }
+    },
+    {
+      "at": "80CFE4",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Indexed dispatch with PB=$80 and byte X. A command that redraws can return with different flags.",
+      "notes": {
+        "80CFE4": "Restore byte A after the word scan.",
+        "80CFE6": "Use the selected local pointer. The return address leads to the polling loop.",
+        "80CFE9": "Normalize both widths before the next grant."
+      }
+    },
+    {
+      "at": "80CFEB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The outer caller resumes after the final non-command grant.",
+      "notes": {
+        "80CFEB": "RTS with byte A=0, Z set, N clear and M/X both eight. The winner can clobber X and Y."
+      }
+    },
+    {
+      "at": "80D004",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The first four table words name this entry. No accepted edge can select them.",
+      "notes": {
+        "80D004": "A direct test returns without writes. Dispatch reach remains excluded by the mask."
+      }
+    },
+    {
+      "at": "80D005",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Up. BIT reads the held word, rather than requiring a fresh modifier edge.",
+      "notes": {
+        "80D007": "Default step is one 16-cell row.",
+        "80D00A": "N receives B and V receives Y.",
+        "80D00E": "A held B advances 256 indices even if Y is held."
+      }
+    },
+    {
+      "at": "80D013",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the signed addition for either direction. X is byte-sized throughout.",
+      "notes": {
+        "80D013": "With B clear, Y selects 64 indices.",
+        "80D018": "Both directions enter with a signed word in A. Clear carry for addition.",
+        "80D01F": "Only bits zero and one select the mask. The adjacent byte is discarded.",
+        "80D027": "Select $03FF for modes zero and one, $01FF for modes two and three.",
+        "80D02D": "Store the wrapped base index before redrawing.",
+        "80D032": "Tail transfer, keeping the original JSR return address."
+      }
+    },
+    {
+      "at": "80D035",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Down. The same held modifiers choose a negative step.",
+      "notes": {
+        "80D037": "Default subtraction of 16 encoded in two's complement.",
+        "80D03E": "B selects −256."
+      }
+    },
+    {
+      "at": "80D043",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "The overflow flag supplied by BIT survives the sign test.",
+      "notes": {
+        "80D043": "Y clear keeps −16.",
+        "80D045": "Y set changes the delta to −64."
+      }
+    },
+    {
+      "at": "80D04A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Left starts the shared palette update.",
+      "notes": {
+        "80D04A": "Set carry before byte subtraction.",
+        "80D04E": "Wrap down one palette, then share the mask at $D058."
+      }
+    },
+    {
+      "at": "80D052",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Right and the palette commit.",
+      "notes": {
+        "80D056": "Advance by one palette in the high tile byte.",
+        "80D058": "Keep bits 4..2 only. Zero minus four wraps to $1C.",
+        "80D05D": "Redraw without changing the index or mode."
+      }
+    },
+    {
+      "at": "80D060",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A rotates the attribute byte.",
+      "notes": {
+        "80D064": "Adding $40 cycles the two upper bits and preserves all six lower bits.",
+        "80D069": "Retain palette and mode through the redraw."
+      }
+    },
+    {
+      "at": "80D06C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "X cycles through four modes. The fourth mode uses a different BG character base and an exchange of palette work pages.",
+      "notes": {
+        "80D06F": "Test the old mode first.",
+        "80D076": "Leaving mode three restores the caller's BG12NBA value.",
+        "80D079": "Undo the exchange before updating the mode.",
+        "80D080": "Keep mode in the range 0..3.",
+        "80D086": "The mask sequence is one, two, four, two. A mask of two alone does not identify the mode.",
+        "80D08C": "Restart the base index. Palette and flip flags survive.",
+        "80D092": "Test the new mode separately.",
+        "80D098": "Mode three writes $66 to BG12NBA.",
+        "80D09B": "Exchange the two pages once when entering mode three."
+      }
+    },
+    {
+      "at": "80D0A1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Both shoulders use the same release path.",
+      "notes": {
+        "80D0A6": "Exit from mode three must reverse its page exchange.",
+        "80D0AB": "Clear the loop mask before copying the six saved video values.",
+        "80D0B1": "Restore BGMODE.",
+        "80D0B7": "Restore the three BG map bases in order.",
+        "80D0C9": "Restore BG12NBA even when the mode was not three.",
+        "80D0CF": "Restore BG34NBA. The block does not restore every port touched at entry.",
+        "80D0D2": "Return to the polling loop, which still calls $CF50 once."
+      }
+    },
+    {
+      "at": "80D0D3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Byte registers. The exchange uses B as the temporary value and does not transfer any captured palette data to the host.",
+      "notes": {
+        "80D0D8": "Hold the old first-page value in B.",
+        "80D0DC": "Store the second-page value in the first page.",
+        "80D0E0": "Restore the original first-page value to the second page.",
+        "80D0E4": "Byte X wraps after 256 iterations.",
+        "80D0E6": "Increment the deferred palette request. The next service can consume it."
+      }
+    },
+    {
+      "at": "80D0E9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a redraw with selector $0B plus mode. X is the byte cursor into the WRAM upload queue.",
+      "notes": {
+        "80D0EF": "Append a mode label using the existing inline queue service.",
+        "80D0F2": "Resume at the service's published cursor.",
+        "80D0FC": "The first new packet targets word $0C93.",
+        "80D106": "Six payload bytes hold three index digits and attributes.",
+        "80D10E": "Temporarily use direct byte zero for the $28 status attribute."
+      }
+    },
+    {
+      "at": "80D110",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Display a three-digit hexadecimal index and then the palette number.",
+      "notes": {
+        "80D113": "High nibble. Each writer advances the byte cursor by two.",
+        "80D11B": "The middle digit comes from the upper nibble of the low byte.",
+        "80D127": "Append the low digit.",
+        "80D135": "The second packet targets $0CD0.",
+        "80D13B": "Ten bytes hold five words.",
+        "80D147": "Convert palette bits 4..2 to a single digit from zero through seven."
+      }
+    },
+    {
+      "at": "80D14C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the flip status and yield. The writer updates N/Z and leaves V alone.",
+      "notes": {
+        "80D153": "BIT sends vertical to N and horizontal to V.",
+        "80D156": "Keep the vertical marker when the sign bit is set, otherwise write a space.",
+        "80D164": "After two calls V still represents the horizontal flag.",
+        "80D16B": "Publish the complete status. Cursor 134 on the prepared first entry, 40 after subsequent redraws.",
+        "80D16D": "The next grant drains the status before the grid starts."
+      }
+    },
+    {
+      "at": "80D170",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same mask table for row wrap. The mode range here relies on initialization and the masked X command.",
+      "notes": {
+        "80D177": "Y is twice the current mode.",
+        "80D17A": "Keep the word mask at D+2.",
+        "80D17F": "Initialize the first VRAM destination to word $0D28.",
+        "80D184": "Reuse status scratch as the running tile index.",
+        "80D18A": "Four grants in the outer loop.",
+        "80D18E": "Four row packets per grant."
+      }
+    },
+    {
+      "at": "80D190",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Each row has a four-byte header and sixteen word entries. The queue cursor stays byte-sized even while the stores are wide.",
+      "notes": {
+        "80D190": "Read the current cursor. Each prior grant can reset it.",
+        "80D198": "Use the little-endian VRAM word address at D+$10.",
+        "80D1A4": "The packet length is 32 bytes.",
+        "80D1AA": "Y counts 16 entries.",
+        "80D1B2": "Combine the palette, inherited flip byte and high index bits.",
+        "80D1B4": "XBA moves the attributes into B before loading the low byte.",
+        "80D1B9": "Store one complete word, then advance the cursor twice.",
+        "80D1BE": "Increment the full word. The normal base and each step are multiples of 16.",
+        "80D1C0": "Keep the running word until the end of this row."
+      }
+    },
+    {
+      "at": "80D1C2",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Commit one row, advance the destination, then wait after every fourth row.",
+      "notes": {
+        "80D1C2": "Publish the byte cursor before applying the next row mask.",
+        "80D1C4": "Discard attributes and wrap the index only at the row boundary.",
+        "80D1CB": "Advance by $20 words. The last row starts at $0F08.",
+        "80D1D4": "Three more rows share the same cursor before the first grant.",
+        "80D1D6": "With an empty initial queue the cursor reaches 4 × 36 = 144 bytes.",
+        "80D1DB": "Four grants complete the 256 entries. Pad changes here can be consumed before polling.",
+        "80D1DD": "Return with both widths eight and the outer count zero."
+      }
+    },
+    {
+      "at": "80D1DE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Hex digit conversion falls through to the two-byte status writer.",
+      "notes": {
+        "80D1DE": "CMP leaves carry clear for 0..9 and set for $A..F.",
+        "80D1E2": "ADC adds six plus that carry for the alphabetic digits. The small result clears carry.",
+        "80D1E4": "Add $30, giving $30..39 or $41..46.",
+        "80D1E6": "Direct calls can bypass conversion and pass a ready status code.",
+        "80D1EC": "Write the attribute, then increment X to the next word. No instruction here changes V."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "Wait latch. A previous nonzero value does not satisfy the next call.",
+      "refs": [
+        "80CF50",
+        "80CF53"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$A7..AC",
+      "size": 6,
+      "meaning": "Current, previous and pressed words. Bits 15 and 14 modify a held direction. Only edges 11 through 4 select commands.",
+      "refs": [
+        "80CF5A",
+        "80CF5C",
+        "80CF60",
+        "80CFD7",
+        "80D00A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BA5",
+      "size": 1,
+      "meaning": "Nonzero mode mask while active and zero exit request. Values two and four occur during mode changes.",
+      "refs": [
+        "80CF67",
+        "80CFCA",
+        "80D089",
+        "80D0AB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F6F",
+      "size": 2,
+      "meaning": "Unsigned base index in steps of 16. Masked to 10 or 9 bits, separately from the running grid index.",
+      "refs": [
+        "80CFB9",
+        "80D01C",
+        "80D02D",
+        "80D181"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F71",
+      "size": 1,
+      "meaning": "Palette field in bits 4..2 of each high byte.",
+      "refs": [
+        "80D04B",
+        "80D05A",
+        "80D141"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Flip and other inherited attribute bits. A adds $40 modulo 256. Entry does not clear this byte.",
+      "refs": [
+        "80D060",
+        "80D066",
+        "80D153",
+        "80D1AF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F73",
+      "size": 1,
+      "meaning": "Four-way selector. Mode three switches the character base and exchanges the palette pages.",
+      "refs": [
+        "80CFBF",
+        "80D082",
+        "80D0A1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F74..79",
+      "size": 6,
+      "meaning": "Previously saved shadows for $2105, $2107, $2108, $2109, $210B and $210C. Their initial producer is external to the block.",
+      "refs": [
+        "80D0AE",
+        "80D0B4",
+        "80D0BA",
+        "80D0C0",
+        "80D0C6",
+        "80D0CC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0300..04FF",
+      "size": 512,
+      "meaning": "Two 256-byte work pages. The exchange writes both pages and increments the request at D+$A1.",
+      "refs": [
+        "80D0D5",
+        "80D0D9",
+        "80D0DC",
+        "80D0E0",
+        "80D0E6"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$00..05",
+      "size": 6,
+      "meaning": "First status attribute, then two words for the running index and mask. Bytes four and five count rows and groups.",
+      "refs": [
+        "80D10E",
+        "80D17A",
+        "80D184",
+        "80D18A",
+        "80D18E"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Next VRAM word address. Row stride 32 words.",
+      "refs": [
+        "80D17F",
+        "80D198",
+        "80D1CB",
+        "80D1CE"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$A4",
+      "size": 1,
+      "meaning": "Upload cursor. The consumer must make enough space before the next producer resumes.",
+      "refs": [
+        "80D0F2",
+        "80D16B",
+        "80D190",
+        "80D1C2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0600",
+      "size": 144,
+      "meaning": "Largest observed prefix for a grid grant with an empty initial cursor. Four 36-byte packets occupy this prefix.",
+      "refs": [
+        "80D194",
+        "80D1A6",
+        "80D1B9"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$4300..06",
+      "size": 7,
+      "meaning": "Channel 0 configuration, port, source and count. CPU writes are observed. The fixture does not perform the transfer.",
+      "refs": [
+        "80CF90",
+        "80CF96",
+        "80CF9C",
+        "80CFA1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CFEC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D004",
+      "use": "80CFE6",
+      "meaning": "Masked B, scan bit 15."
+    },
+    {
+      "at": "80CFEE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D004",
+      "use": "80CFE6",
+      "meaning": "Masked Y, scan bit 14."
+    },
+    {
+      "at": "80CFF0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D004",
+      "use": "80CFE6",
+      "meaning": "Masked Select, scan bit 13."
+    },
+    {
+      "at": "80CFF2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D004",
+      "use": "80CFE6",
+      "meaning": "Masked Start, scan bit 12."
+    },
+    {
+      "at": "80CFF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80D005",
+      "use": "80CFE6",
+      "meaning": "Up, scan bit 11."
+    },
+    {
+      "at": "80CFF6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D035",
+      "use": "80CFE6",
+      "meaning": "Down, scan bit 10."
+    },
+    {
+      "at": "80CFF8",
+      "width": 2,
+      "bank": "80",
+      "target": "80D04A",
+      "use": "80CFE6",
+      "meaning": "Left, scan bit 9."
+    },
+    {
+      "at": "80CFFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D052",
+      "use": "80CFE6",
+      "meaning": "Right, scan bit 8."
+    },
+    {
+      "at": "80CFFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D060",
+      "use": "80CFE6",
+      "meaning": "A, scan bit 7."
+    },
+    {
+      "at": "80CFFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D06C",
+      "use": "80CFE6",
+      "meaning": "X, scan bit 6."
+    },
+    {
+      "at": "80D000",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A1",
+      "use": "80CFE6",
+      "meaning": "L, scan bit 5."
+    },
+    {
+      "at": "80D002",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0A1",
+      "use": "80CFE6",
+      "meaning": "R, scan bit 4."
+    },
+    {
+      "at": "80CF6B",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF50",
+      "use": "80CF6A",
+      "meaning": "Fresh interrupt latch and edge calculation."
+    },
+    {
+      "at": "80CFAF",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF50",
+      "use": "80CFAE",
+      "meaning": "Fresh interrupt latch and edge calculation."
+    },
+    {
+      "at": "80CFC8",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF50",
+      "use": "80CFC7",
+      "meaning": "Fresh interrupt latch and edge calculation."
+    },
+    {
+      "at": "80D16E",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF50",
+      "use": "80D16D",
+      "meaning": "Fresh interrupt latch and edge calculation."
+    },
+    {
+      "at": "80D1D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80CF50",
+      "use": "80D1D6",
+      "meaning": "Fresh interrupt latch and edge calculation."
+    },
+    {
+      "at": "80CFB4",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80CFB3",
+      "meaning": "Append selector via the standard queue builder."
+    },
+    {
+      "at": "80D0F0",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80D0EF",
+      "meaning": "Append selector via the standard queue builder."
+    },
+    {
+      "at": "80D07A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0D3",
+      "use": "80D079",
+      "meaning": "Exchange the two work pages."
+    },
+    {
+      "at": "80D09C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0D3",
+      "use": "80D09B",
+      "meaning": "Exchange the two work pages."
+    },
+    {
+      "at": "80D0A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0D3",
+      "use": "80D0A8",
+      "meaning": "Exchange the two work pages."
+    },
+    {
+      "at": "80CFC3",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0E9",
+      "use": "80CFC2",
+      "meaning": "Rebuild status and grid."
+    },
+    {
+      "at": "80D033",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0E9",
+      "use": "80D032",
+      "meaning": "Rebuild status and grid."
+    },
+    {
+      "at": "80D05E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0E9",
+      "use": "80D05D",
+      "meaning": "Rebuild status and grid."
+    },
+    {
+      "at": "80D06A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0E9",
+      "use": "80D069",
+      "meaning": "Rebuild status and grid."
+    },
+    {
+      "at": "80D09F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D0E9",
+      "use": "80D09E",
+      "meaning": "Rebuild status and grid."
+    },
+    {
+      "at": "80D116",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1DE",
+      "use": "80D115",
+      "meaning": "Convert a digit then emit a word."
+    },
+    {
+      "at": "80D120",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1DE",
+      "use": "80D11F",
+      "meaning": "Convert a digit then emit a word."
+    },
+    {
+      "at": "80D128",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1DE",
+      "use": "80D127",
+      "meaning": "Convert a digit then emit a word."
+    },
+    {
+      "at": "80D14A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1DE",
+      "use": "80D149",
+      "meaning": "Convert a digit then emit a word."
+    },
+    {
+      "at": "80D14F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E6",
+      "use": "80D14E",
+      "meaning": "Emit an already selected status code."
+    },
+    {
+      "at": "80D15B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E6",
+      "use": "80D15A",
+      "meaning": "Emit an already selected status code."
+    },
+    {
+      "at": "80D160",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E6",
+      "use": "80D15F",
+      "meaning": "Emit an already selected status code."
+    },
+    {
+      "at": "80D169",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1E6",
+      "use": "80D168",
+      "meaning": "Emit an already selected status code."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "86A55C",
+      "use": "80D027",
+      "stride": 2,
+      "count": 4,
+      "meaning": "Word masks $03FF, $03FF, $01FF and $01FF. Also read at $80:D177 before each grid."
+    },
+    {
+      "at": "86A564",
+      "use": "80D086",
+      "stride": 1,
+      "count": 4,
+      "meaning": "Display masks 1, 2, 4, 2 indexed by the new mode."
+    }
+  ],
+  "gaps": [
+    "No direct JSR or JMP in the source bank, or JSL or JML operand for the 00 or 80 bank alias, was found for $80:CF65. Indirect or diagnostic entry remains possible. A direct CPU test establishes local behavior only.",
+    "The test admits one execution of $80:8168 up to $80:81E2 at each selected wait. The two probes share WRAM. The test seeds controller ports, a clear busy indication and $0BA0=$FF to exclude unrelated work. No interrupt prologue, return, cycle timing, IRQ overlap or PPU output is claimed.",
+    "The viewer has no demonstrated path from X1's separate map inspector at $84:833D. The X3 map inspector uses its own mode record. No identical 13-byte edge tail, 19-byte exchange prefix or 27-byte row prefix was found in the pinned X2 or X3 image. Equivalent code could use different addresses.",
+    "The local writes in X1PauseMenuRaster.Put are a different interface. No call from the viewer to a pause-menu path or equivalent XSharp scene is established. No gameplay discrepancy is assigned from this entry."
+  ]
+}

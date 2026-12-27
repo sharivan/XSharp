@@ -1,0 +1,513 @@
+{
+  "id": "x3-shared-05953b",
+  "game": "X3",
+  "title": "Cap and Kaiser Sigma damage rows and scan rearming",
+  "summary": "$05:953B (headerless file offset $02953B). Cap Sigma $5E and Kaiser Sigma $5F share the surviving hit response. The other copy begins at $05:9B6F (file $029B6F). Both enter with M/X=8, DBR=$06 and D on the current body ($0D18 here). Negative scan results lead to the death paths in x3-shared-05979c. A positive result diverts from player contact for that visit. Damage flash lasts 60 visits, independently of the $04 wave attachment. During a full attachment the last pulse subtracts zero but renews a 32-visit scan block. The next ordinary shot can score one visit before mode $0A clears. These Cap timings isolate an exposed body by skipping the opening shield allocation.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-shared-02ddfe.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-04.md",
+    "docs/parity/native-code/x3/x3-actor-44.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Weapons/BusterWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs",
+    "XSharp/Engine/Players/X3SaberBeamControl.cs",
+    "XSharp/Engine/Players/X3SaberDamageData.g.cs",
+    "XSharp.Tests/SaberControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "059525",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Cap queues the sprite before testing weapons.",
+      "notes": {
+        "059525": "The action selected at $05:9522 has returned. Submit with pre-hit flags.",
+        "059529": "The scanner returns a byte. N selects the death path and Z the contact fallback.",
+        "05952F": "Positive nonlethal response. The HP subtraction already took place.",
+        "059533": "Even a zero response can enter death if HP was already zero.",
+        "059535": "Only the neutral branch with HP remaining tests player contact."
+      }
+    },
+    {
+      "at": "05953B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Cap installs the nonlethal flash.",
+      "notes": {
+        "05953B": "Pass feedback command $21. No audio data needed.",
+        "059541": "60 visits. The first decrement occurs on a subsequent pass through $02:DF64.",
+        "059547": "Temporary damage row 1. A tested column 1 contact now subtracts zero.",
+        "05954B": "Clear color bits without losing the saved +$38 flags.",
+        "05954D": "Skip death and publish the new mode."
+      }
+    },
+    {
+      "at": "059579",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Publish Cap's three action bytes.",
+      "notes": {
+        "05957B": "Includes mode $0A on the very visit that accepted a wave.",
+        "059588": "Tail dispatch to the animation step with byte A and indexes."
+      }
+    },
+    {
+      "at": "059B5D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Kaiser scans before queuing the sprite.",
+      "notes": {
+        "059B5D": "The preceding $05:9F10 call has already run.",
+        "059B61": "The lethal exit and later virus transition are separate.",
+        "059B63": "N and Z both clear select the same 20-byte sequence as Cap.",
+        "059B69": "No weapon damage. Check player contact."
+      }
+    },
+    {
+      "at": "059B6F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Kaiser installs the same flash before submission.",
+      "notes": {
+        "059B71": "Feedback command $21.",
+        "059B75": "The saved row here is $20 in $1F57.",
+        "059B7B": "Select row 1 even during the attached-wave mode.",
+        "059B7F": "Drop bits 1..3 before queuing this sprite."
+      }
+    },
+    {
+      "at": "059B9F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Submit Kaiser and mirror the three mode bytes.",
+      "notes": {
+        "059B9F": "The visible distinction from Cap is CPU order. Actual PPU output remains unmeasured.",
+        "059BA5": "Expose +$01..03 through $1F54..56.",
+        "059BB2": "End the primary actor slice. Children can scan the same weapon pool later."
+      }
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "The scanner has a separate timer gate before any rectangle comparison.",
+      "notes": {
+        "04CB74": "Clear V and select wide indexes. The accumulator stays byte-sized.",
+        "04CB78": "Consume HP dirty bit 7 before the early checks.",
+        "04CB80": "A nonzero +$30 still vetoes scanning after +$28 is restored.",
+        "04CB82": "The visibility byte must also be nonzero."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "These columns terminate the scanner instead of reading their damage bytes.",
+      "notes": {
+        "04CBA2": "The earlier ID $12 branch has its own +$2F gate.",
+        "04CBA6": "IDs $0C and $15 exit before collision.",
+        "04CBAA": "X identifies the weapon. C set on return selects the row reader.",
+        "04CBB0": "Continue with D on the target and an intact 16-bit slot address."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Normalize the neutral exit.",
+      "notes": {
+        "04CBBF": "Return byte widths. LDA sets Z and clears N."
+      }
+    },
+    {
+      "at": "04CEEC",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "Review the two Sigma row offsets and reachable column intervals.",
+      "notes": {
+        "04CEEC": "The preceding instructions cached the 8-bit weapon ID as a zero-extended word at $0000.",
+        "04CEF3": "Relative words for rows $1F and $20 are $0494 and $04BA. DBR=$06.",
+        "04CEF7": "Add the weapon column to the byte displacement, with no additional scaling.",
+        "04CF03": "Remember the selector, independently of the weapon address in $1F30.",
+        "04CF08": "Initialize the numeric result to one.",
+        "04CF0E": "Read a byte. $80 invokes the special action at $04:CFEC in both tested rows."
+      }
+    },
+    {
+      "at": "04CF13",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Special response for $80.",
+      "notes": {
+        "04CF13": "Save the weapon pointer, then pass index zero for this response.",
+        "04CF19": "Indexed JSR reads its pointer in bank $04 even with DBR=$06.",
+        "04CF1F": "Bypass numerical subtraction and the HP update flag."
+      }
+    },
+    {
+      "at": "04CFEC",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "The reflection path returns a neutral hit.",
+      "notes": {
+        "04CFEC": "Recover the slot address saved at $04:CF13.",
+        "04CFF1": "Mode four, substate zero. The weapon can process this on its own pass.",
+        "04CFFC": "Kaiser reflects ID $12 but leaves its +$30 untouched.",
+        "04D007": "Clear the ordinary result.",
+        "04D00A": "Set the secondary result consumed before returning through $04:CFE2."
+      }
+    },
+    {
+      "at": "04CF22",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "The accepted zero is different from reflection.",
+      "notes": {
+        "04CF24": "Column $25 in either row clears the numeric result but continues through the subtraction.",
+        "04CF38": "Clear the HP update bit and subtract the unsigned row byte in binary mode.",
+        "04CF40": "Negative or zero result diverts to lethal handling.",
+        "04CF44": "A positive remainder, including 32 minus zero, is retained."
+      }
+    },
+    {
+      "at": "04CF7B",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "ID four takes the next column as the linked amount.",
+      "notes": {
+        "04CF7D": "Advance Y from column 4 to 5. Both actors use 8 then 4.",
+        "04CF81": "The receiver uses this value at $02:DE21 when the attachment sets HP bit 6.",
+        "04CF85": "Initially block the scanner for 68 visits."
+      }
+    },
+    {
+      "at": "04CF93",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Establish the mode and weapon backlink, then set HP bit 7.",
+      "notes": {
+        "04CF95": "Mode $0A. The actor's action bytes stay intact.",
+        "04CF9A": "The target D is stored in the weapon's +$38 word.",
+        "04CFA1": "HP update flag is distinct from the linked pulse flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body (D)",
+      "offset": "+$01..03",
+      "size": 3,
+      "meaning": "Mode, action, substate. Copied even after accepting a wave.",
+      "refs": [
+        "059579",
+        "059BA3",
+        "04CF95"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags. Clear bits 1..3 on a hit and let the common flash worker restore the saved bits.",
+      "refs": [
+        "05954B",
+        "059B7F"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low six bits HP, bit 6 requests linked subtraction, bit 7 marks an update.",
+      "refs": [
+        "04CB7A",
+        "04CF44",
+        "04CFA1"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row. Changes to one before the next weapon pass.",
+      "refs": [
+        "04CEEC",
+        "059547",
+        "059B7B"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero vetoes every weapon at scanner entry, regardless of the current damage row.",
+      "refs": [
+        "04CB7E",
+        "04CF85"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Linked amount. The last terminal clears it before the target spends that pulse.",
+      "refs": [
+        "04CF81"
+      ]
+    },
+    {
+      "base": "Body (D)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash duration in eligible visits.",
+      "refs": [
+        "059543",
+        "059B77"
+      ]
+    },
+    {
+      "base": "Weapon (X)",
+      "offset": "+$01..02",
+      "size": 2,
+      "meaning": "Reflected mode and substate.",
+      "refs": [
+        "04CFF1",
+        "04CFF4"
+      ]
+    },
+    {
+      "base": "Weapon (X)",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Reflection latch. ID $12 skips this increment.",
+      "refs": [
+        "04CFFE"
+      ]
+    },
+    {
+      "base": "Weapon (X)",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Receiver address. This word belongs to the weapon, independent of the body's saved flags.",
+      "refs": [
+        "04CF9A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54..56",
+      "size": 3,
+      "meaning": "Live mode mirror after the scan and any response.",
+      "refs": [
+        "05957B",
+        "059580",
+        "059585",
+        "059BA5",
+        "059BAA",
+        "059BAF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059526",
+      "width": 3,
+      "target": "02D636",
+      "use": "059525",
+      "meaning": "Cap pre-scan submission."
+    },
+    {
+      "at": "05952A",
+      "width": 3,
+      "target": "04CB74",
+      "use": "059529",
+      "meaning": "Scan Cap."
+    },
+    {
+      "at": "059536",
+      "width": 3,
+      "target": "04CB31",
+      "use": "059535",
+      "meaning": "Cap player contact."
+    },
+    {
+      "at": "05953E",
+      "width": 3,
+      "target": "018000",
+      "use": "05953D",
+      "meaning": "Cap feedback."
+    },
+    {
+      "at": "059589",
+      "width": 3,
+      "target": "04B94A",
+      "use": "059588",
+      "meaning": "Cap script step."
+    },
+    {
+      "at": "059B5E",
+      "width": 3,
+      "target": "04CB74",
+      "use": "059B5D",
+      "meaning": "Scan Kaiser."
+    },
+    {
+      "at": "059B6A",
+      "width": 3,
+      "target": "04CB31",
+      "use": "059B69",
+      "meaning": "Kaiser player contact."
+    },
+    {
+      "at": "059B72",
+      "width": 3,
+      "target": "018000",
+      "use": "059B71",
+      "meaning": "Kaiser feedback."
+    },
+    {
+      "at": "059BA0",
+      "width": 3,
+      "target": "02D636",
+      "use": "059B9F",
+      "meaning": "Kaiser post-scan submission."
+    },
+    {
+      "at": "059BB3",
+      "width": 3,
+      "target": "04B94A",
+      "use": "059BB2",
+      "meaning": "Kaiser script step."
+    },
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Compare target and weapon rectangles."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Read the receiver policy."
+    },
+    {
+      "at": "04CF20",
+      "width": 2,
+      "bank": "04",
+      "target": "04CFA3",
+      "use": "04CF1F",
+      "meaning": "Shared hit-side calculation and result."
+    },
+    {
+      "at": "04D004",
+      "width": 3,
+      "target": "018000",
+      "use": "04D003",
+      "meaning": "Feedback except for ID $12."
+    },
+    {
+      "at": "04CFE4",
+      "width": 2,
+      "bank": "04",
+      "target": "04CFEC",
+      "use": "04CF19",
+      "meaning": "Special row value $80, observed with both actors."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_sigma_hits.py reuses the final refill setup from test_x3_sigma_defeat.py. Cap comes from event 30 on decimal stage 13. Kaiser starts at linked setup. The fixed camera and supplied weapon stock skip opening text, charging and transition timing. Cap omits the $05:94A4 allocation of $2C/00. Its attack therefore has no shield at $1318. The unblocked hit coordinates and times below must not be inferred for a guarded opener. Kaiser keeps its three children.",
+    "Equal-box control. For each of 38 selectors the same overlapping projectile rectangle is injected independently against each body with 32 HP. Cap gives 32 positive and 3 reflected outcomes. Kaiser gives 13 positive and 22 reflected. Each has one accepted zero and two excluded IDs. This measures receiver policy only. It does not imply that every weapon can generate that overlap.",
+    "Timing. Column 1 again at ages 1 and 59 consumes the projectile without damage. At age 60 $02:DF87 restores the live row before the scan, so the next overlapping point already counts. An attached wave has its own timer and suppresses that early reopening.",
+    "Exposed-body room input. From X=1856, Y=2735 on the floor or Y=2580 already airborne, a t1 Shot with stock launches a real ID 4 at t15 or t16. Define H as Cap t25 or Kaiser t23. HP 32 becomes 24. On H+1 the weapon changes to ID 5. From H+16 the attachment follows the body's preceding position. $01:8F04 precedes $02:DE1C at ages 29, 44, 59 and 74, leaving 20, 16, 12 and 12 HP. $01:8F23 clears the amount on the fourth pulse. The receiver reloads +$30 to 32 even then.",
+    "The weapon leaves at H+75. Separate forced overlaps still fail at age 105 and succeed at 106. In the uninterrupted Cap route hold Jump t73..94 and press Shot again on t106. The ID 0 pellet scores 12 to 11 at t131 while the mode is still $0A. The mode becomes 2 at t132. An edge at 105 instead misses through 132. An edge at 115 hits on 132.",
+    "Kaiser geometry. Change only initial airborne Y from 2596 to 2597. The former wave reaches body $0D18 on t23. The latter reflects one visit earlier against $0DD8 (ID $44 subtype 2, row $0D). Grounded Y=2735 reaches $0D58 (subtype 4) at t21. These are supplied poses, not a route through the prior battle.",
+    "Exposed Cap buster control. Clear the arm and stock bytes before t1. Holding Shot gives a pellet on t1, subtracting one on t19. Release on t81 after counter 79 for an ID 1 hit on t103 (31 to 30), or t82 after counter 80 for ID 3 on t98 (31 to 29). Only the pad history differs after t80.",
+    "XSharp. X3SaberDamageData.StandardBoss agrees on 16, 8 and 4 for IDs 2, 4 and 5. SaberControlTests counts terminals 28, 43, 58 and 73 after Hit. The CPU anchor here includes an earlier impact visit. A receiver still needs the final zero pulse's timer behavior. Base Boss.OnTakeDamage uses 2 and 3 for the two charged buster kinds. This comparison is scoped to the inherited policy. The reviewed CapSigma and KaiserSigma classes are empty and no dedicated X3 binding is apparent in the two rosters. Verify dispatch and actor order before treating any of these as live managed battle behavior.",
+    "Open. Determine natural entry trajectories for the prepared airborne shots and measure on hardware or an emulator with video submission. No conclusions about exact palette frames, cross-title battles or audio timing follow from these CPU probes."
+  ],
+  "dataReads": [
+    {
+      "at": "06E4A5",
+      "use": "04CEF3",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Word displacements for $1F Cap and $20 Kaiser relative to $06:E4A5.",
+      "firstIndex": 62
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 12,
+      "stride": 1,
+      "meaning": "Cap columns $00..$0B in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1172
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Cap columns $0D..$14 in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1185
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Cap columns $16..$25 in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1194
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 12,
+      "stride": 1,
+      "meaning": "Kaiser columns $00..$0B in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1210
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Kaiser columns $0D..$14 in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1223
+    },
+    {
+      "at": "06E4A5",
+      "use": "04CF0E",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Kaiser columns $16..$25 in equal-box probes. The two prefiltered IDs are excluded.",
+      "firstIndex": 1232
+    }
+  ]
+}

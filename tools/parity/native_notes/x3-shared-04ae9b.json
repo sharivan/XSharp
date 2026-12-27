@@ -1,0 +1,275 @@
+{
+  "id": "x3-shared-04ae9b",
+  "game": "X3",
+  "title": "Wall Hyper Charge restores the limit even after a failed launch",
+  "summary": "$04:AE9B (headerless file offset $022E9B). Player D=$09D8, DBR=$06, byte A and indexes. The second stock clears before either wall allocator. A count rejection, busy-shot gate or full pool still reaches the same limit reload and request $05. Successful ID $1D and $03 initializers call the resource helper later in the weapon pass despite the player-side debit bypass in x3-hyper-charge.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-shared-04a873.md",
+    "docs/parity/native-code/x3/x3-service-04a32f.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-service-04ad76.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-1d.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-03.md",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/NativeHyperCharge.cs",
+    "XSharp/Engine/PlayerArmBuster.cs",
+    "XSharp.Tests/PlayerWallArmFiringTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04AB15",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Connect the first-stock side of x3-hyper-charge to the player pass.",
+      "notes": {
+        "04AB17": "Queue request 6 at +$59 after the action classifier returns Z=1 and V=1 for $10 or $12.",
+        "04AB1D": "Invalidate stock one immediately. The downstream $02:D8C4 word search has not run yet.",
+        "04AB21": "Issue request $05 before the first launch attempt.",
+        "04AB25": "Store phase 4 at +$BE. The remaining second stock keeps that phase active."
+      }
+    },
+    {
+      "at": "04AE6A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "On the fresh second press with X as pilot, index by the surviving byte.",
+      "notes": {
+        "04AE6A": "Earlier gates in $AE38 require a nonzero second stock and no first stock or request.",
+        "04AE6C": "Read $02 for stock 1 or $08 for stock 2. The character override at $AE71 is outside these controls."
+      }
+    },
+    {
+      "at": "04AE73",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Begin the second launch. The action byte and selected weapon can each be $12 independently.",
+      "notes": {
+        "04AE73": "Store one request without retaining a retry token.",
+        "04AE77": "Clear stock two before setting the temporary count limit.",
+        "04AE7B": "Both wall paths start with +$67=5.",
+        "04AE81": "Action $12 takes the slide launcher with selector $1F.",
+        "04AE89": "Action $10 supplies $22. $A416 rejects +$35 >= 5 even if a physical slot is free.",
+        "04AE8C": "No carry or zero test after the launcher."
+      }
+    },
+    {
+      "at": "04AE8E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wall slide and common post-attempt block.",
+      "notes": {
+        "04AE90": "Set +$AC bit 3, bypassing the in-builder debit at $A52F.",
+        "04AE94": "For weapon 0 or $12, nonzero +$59 takes $A344 past the count comparison. The busy and allocator gates remain.",
+        "04AE99": "Set bit 5 after either launcher. TSB sets Z from the previous bit and the next load replaces Z."
+      }
+    },
+    {
+      "at": "04AE9B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Reset the limit and issue the same command after success or rejection.",
+      "notes": {
+        "04AE9B": "Read weapon +$33 independently of action +$02.",
+        "04AE9D": "Divide the byte by two. The tested weapons 0 and $12 both leave C clear here.",
+        "04AE9F": "DBR=$06. X=0 and 9 both load 3. These controls do not establish the entire table length.",
+        "04AEA2": "Replace +$67 even when the launcher already reloaded it or returned early.",
+        "04AEA6": "Pass A=$05 on all tested capacity outcomes. No sound playback is modeled.",
+        "04AEAA": "Tail jump into the common palette cleanup with X still the weapon index."
+      }
+    },
+    {
+      "at": "04AD88",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Complete the specific byte-index return for this tail.",
+      "notes": {
+        "04AD8C": "Negative +$AC preserves both palette bytes.",
+        "04AD90": "An extra stock also preserves them, even with the sign bit clear.",
+        "04AD96": "Only the remaining path clears +$5B and +$5A and invokes the palette reader.",
+        "04AD99": "Recover caller status before the matching byte PLX."
+      }
+    },
+    {
+      "at": "04AD9A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return to the stored-shot dispatcher.",
+      "notes": {
+        "04AD9A": "PLX sets N/Z from the restored X. The tested tail returns M8/X8 and D unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action. $10 and $12 give distinct count checks.",
+      "refs": [
+        "04AE7D"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Equipped weapon ID. Right shift selects the limit byte.",
+      "refs": [
+        "04AE9B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request 6 for the first, 2 or 8 for the second in these controls. Cleared on both allocator outcomes.",
+      "refs": [
+        "04AB17",
+        "04AE73"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Temporary count limit, distinct from the nine physical slots.",
+      "refs": [
+        "04AE7B",
+        "04AEA2"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "Independent byte stocks. The two STZ sites each precede allocation.",
+      "refs": [
+        "04AB1D",
+        "04AE6A",
+        "04AE77"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 3 selects the debit bypass, bit 5 blocks refire and bit 7 gates palette cleanup.",
+      "refs": [
+        "04AE85",
+        "04AE90",
+        "04AE99",
+        "04AD8A"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Optional stock tested independently of +$AC bit 7.",
+      "refs": [
+        "04AD8E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$5A",
+      "size": 2,
+      "meaning": "Two palette bytes cleared together on the unguarded path.",
+      "refs": [
+        "04AD92",
+        "04AD94"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AB22",
+      "width": 3,
+      "target": "01802B",
+      "use": "04AB21",
+      "meaning": "First stock command before the launch."
+    },
+    {
+      "at": "04AE8A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "04AE89",
+      "meaning": "Wall-kick launcher."
+    },
+    {
+      "at": "04AE95",
+      "width": 2,
+      "bank": "04",
+      "target": "04A32F",
+      "use": "04AE94",
+      "meaning": "Slide launcher."
+    },
+    {
+      "at": "04AEA7",
+      "width": 3,
+      "target": "01802B",
+      "use": "04AEA6",
+      "meaning": "Second stock command after the launch attempt."
+    },
+    {
+      "at": "04AEAB",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD88",
+      "use": "04AEAA",
+      "meaning": "Conditional palette refresh."
+    },
+    {
+      "at": "04AD97",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AD96",
+      "meaning": "Read the selected palette."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_wall_hyper.py supplies wall state and Shot edges on t1, t3 and t5. It runs $04:8000 before $00:DB9F. On acceptance $01:C102 and $01:8FB4 call $04:A556 with A=0 for the core and second shot respectively. Each costs $0400, or $0200 with both discount bits. At t3 the phase check precedes the second press and still sees stock two. Phase 2 returns at t4. A nonzero live count +$7D precludes a fresh pair at t5.",
+    "With all nine slots reserved at t1 only, the first stock vanishes with no debit. The second shot still launches on t3. Reserving the five remaining slots on t3 only discards stock two without debit. One free slot at t1 permits the core but no orbiters. Sustained exhaustion from t1 rejects both, so +$7D stays zero and t5 can try another pair. Synthetic reservations use occupied words with inactive low bytes. Single-visit controls also use active low bytes removed before the weapon pass.",
+    "The historical .NET control in native_x3_wall_hyper.py uses the real player weapon input and original slot pool. EmitNativeArmShot calls ConsumeStored and SpendHyperShot together only after successful emission. In full1 both stocks persist through t6. In full3 the second persists and fires at t5 after release. Open, discounted and one-free controls match for phase, stocks, primary creation counts and remaining energy. The managed test omits projectile updates and terrain motion. No complete stage or orb lifetime parity follows."
+  ],
+  "dataReads": [
+    {
+      "at": "06B332",
+      "use": "04AE6C",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Two tested nonzero second-stock request bytes.",
+      "firstIndex": 1
+    },
+    {
+      "at": "06B380",
+      "use": "04AE9F",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Limit reload for weapon byte 00.",
+      "firstIndex": 0
+    },
+    {
+      "at": "06B380",
+      "use": "04AE9F",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Limit reload for weapon byte 12.",
+      "firstIndex": 9
+    }
+  ]
+}

@@ -556,7 +556,7 @@
       "role": "An actual player interruption in the passage changes arrival time.",
       "notes": {
         "04861E": "Action $0E, D=$09D8. Enter substate two on t907 after HP changed at t906.",
-        "048629": "Here the previous action is not $12 and +$7E bit 0 is clear."
+        "048629": "Here the selected weapon at +$33 ($0A0B) is not Hyper Charge ($12) and +$7E bit 0 is clear. See x3-shared-04862b for the other stock cases."
       }
     },
     {

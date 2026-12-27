@@ -1,0 +1,263 @@
+{
+  "id": "x2-shared-089a1a",
+  "title": "Hurt recovery tests the old completion flag but current directional contact",
+  "game": "X2",
+  "summary": "Entry `$08:9A1A` at file offset `$041A1A` in the unheadered image. X2 USA. Player action $0E reaches the $08:99CD table via $08:9631. Setup chooses step two, applies the $06:AE5D motion record and selects script $6C, or $75 with Body bit $04 in $1FD0 after halving the upward word. The next action dispatch reaches this entry, D=$09D8, DBR=$06, A8/X8 and binary arithmetic. $08:943A has combined the previous terrain and object contacts into +$5E. This step first tests the low speed limit, then the script's existing sign bit. Negative exits hurt without moving. Otherwise the script advances, left or right held against matching contact can select wall action $12, and motion still runs. Both exits set +$6B to 60. The existing effect tail at $08:9A7A and the common selector at $08:C232 remain in x2-pool-f653-0b. These near paths leave A and indexes narrow. Flags are local branch inputs, with no common carry result.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0b.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-shared-08a726.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank04_stag_carry.py",
+    "tools/parity/test_x3_player_actions.py",
+    "docs/parity/native-x1-effects/README.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "tools/parity/test_x2_late_actor_steps.py"
+  ],
+  "gaps": [
+    "Visit one is the first $00:CE73 after $08:DBE4 accepts two damage at 16 HP. Right-facing, (136,175), stationary camera and synthetic $3B floor Y=192. Without and with Body, HP becomes 14 and 15, speeds (X, up) are (−138,512) and (−138,256) in units of 1/256 pixel. Movement starts on visit two. Only the unarmored run reaches the moving small-effect request at visit five. The first floor reset is at 18 and 10. The script first reports its sign at 30 and 21. Neutral recovery reaches idle at 31 and 22. The pending velocity word is still −64 on those two exits, then cleared during idle setup.",
+    "Moving the origin to Y=96 keeps the floor out of the recovery step. Both cases select action $08 step two with script $4D at the same exit visits. The +$6B decrement at $08:95EF happens before action dispatch, so 60 survives the selecting visit. After 60 additional updates +$30 clears at $08:95F7. The previously combined inhibit +$8A still equals eight then and reaches zero on the next player pass. The test fixes other inhibits to zero. This separates the timer transition from when another damage consumer may see its result.",
+    "Add the left wall at X=112..127 and hold left from visit two. From X=136 or 137, $08:9A55 selects $12/00 and a full 60 on visit six or eight. A first press on six from X=137 still exits on eight. The request clears +$0F, moves once and leaves the new action for the next dispatch. With Body at X=136 the later floor pass adds two integer pixels on visit six. Distinguish the Y at $00:CF12 from the final Y. With no direction held the same wall does not exit hurt. Supplying a matching wall and a negative marker simultaneously takes the script exit first.",
+    "The historical DoHurtAnimationCore uses profile speeds for both armor cases. OnBlockedLeft requires at least four active updates, and Sprite only posts the entry event when contact switches on. The comparison in native-hurt-window measures this event alongside the full hurt duration. The fixture uses an isolated animation clock, floor and wall. It does not replay the Flame Stag slam through the whole level.",
+    "Cross-check at $04:823F in X3 with $1FD1 bit two and $1FFF=$80 or $A0 for the two body modes. Fixed floor, or isolated left contacts on visits 2,6,8,22,31, give matching action, substep, speeds, script marker and duration, effect request and timer through the first exit. This is a dispatch test with supplied contacts. X1's separate free-fall study instead found exits on visits 31 and 30. The three clocks should be tested independently."
+  ],
+  "blocks": [
+    {
+      "at": "089A1A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Player $0E/02. Apply the speed bound and branch on the previous marker before stepping the script.",
+      "notes": {
+        "089A1A": "Widen A only.",
+        "089A1C": "Load the upward encoding of −1408 subpixels per update.",
+        "089A1F": "Compare the limit to current upward velocity.",
+        "089A21": "Keep velocity when bit 15 of the word difference is one. No overflow correction.",
+        "089A23": "At equality or a larger downward speed in the ordinary range, store the bound before gravity.",
+        "089A25": "Resume byte operations with X and Y still narrow.",
+        "089A27": "Read the existing script flags.",
+        "089A29": "Nonnegative proceeds to script advance.",
+        "089A2B": "Prepare the post-hurt countdown.",
+        "089A2D": "Save 60 before deciding grounded versus airborne.",
+        "089A2F": "Read the combined contact byte.",
+        "089A31": "Isolate floor contact.",
+        "089A33": "Without floor choose the falling handoff.",
+        "089A35": "Prepare CPU command $09 on the grounded exit.",
+        "089A37": "Submit the command once.",
+        "089A3B": "Tail to the idle reset. No fresh position integration."
+      }
+    },
+    {
+      "at": "089A3E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne completion bypasses the normal fall initializer.",
+      "notes": {
+        "089A3E": "Select falling action eight, reset phase, and write eight to +$2F.",
+        "089A41": "Select the already initialized falling step.",
+        "089A43": "Override the zero phase left by $BA25.",
+        "089A45": "Select the fall pose.",
+        "089A47": "Initialize the script and return through the caller's near return."
+      }
+    },
+    {
+      "at": "089A4A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The wall test sees held direction, not an edge or a minimum hurt age.",
+      "notes": {
+        "089A4A": "Advance the current script once, even on the wall path.",
+        "089A4D": "Read the high byte of mapped held input.",
+        "089A4F": "Keep only right and left.",
+        "089A51": "Z clear means at least one selected side has contact.",
+        "089A53": "No match skips the wall request.",
+        "089A55": "Set +$69 from direction, with bit one preferred when both are held.",
+        "089A58": "Reset +$55, +$2F and +$6C and select $12 phase zero.",
+        "089A5B": "Prepare the same 60 updates as for the completion exit.",
+        "089A5D": "Write the timer before integrating.",
+        "089A5F": "Clear the script flags so this path cannot request the trailing effect."
+      }
+    },
+    {
+      "at": "089A61",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared final motion after script processing. The next instruction belongs to the existing effect note.",
+      "notes": {
+        "089A61": "Re-read the contact snapshot.",
+        "089A63": "Inspect floor bit two independently of the horizontal match.",
+        "089A65": "No floor leaves the incoming speed intact.",
+        "089A67": "Clear the movement gate.",
+        "089A69": "Clear the low byte of upward speed.",
+        "089A6B": "Clear its high byte too.",
+        "089A6D": "$00:D919 subtracts accelerations and integrates. Gravity applies even after clearing Y speed.",
+        "089A70": "Load the outgoing attribute value.",
+        "089A72": "Copy bit six from the advanced marker into V.",
+        "089A74": "Both outcomes give the same byte.",
+        "089A76": "Reload two, leaving V unchanged.",
+        "089A78": "Store two in +$11 and fall through to $9A7A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Clamp before gravity, or zero before gravity on floor.",
+      "refs": [
+        "089A1F",
+        "089A23",
+        "089A69",
+        "089A6B",
+        "089A6D"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Sign controls completion, bit six feeds V and bit zero feeds the following effect test.",
+      "refs": [
+        "089A27",
+        "089A4A",
+        "089A5F",
+        "089A72"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Post-hurt countdown written on completion or wall request.",
+      "refs": [
+        "089A2D",
+        "089A5D"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of combined +$2B and +$2C. Low direction bits and floor bit two.",
+      "refs": [
+        "089A2F",
+        "089A51",
+        "089A61"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substep. Two resumes falling and zero starts the wall controller next visit.",
+      "refs": [
+        "089A43",
+        "089A58"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directions. Low two bits need only overlap the current contacts.",
+      "refs": [
+        "089A4D",
+        "089A4F"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Movement gate cleared before the two speed bytes on floor contact.",
+      "refs": [
+        "089A67"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute overwritten with two for both values of V.",
+      "refs": [
+        "089A78"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089A38",
+      "width": 3,
+      "target": "008549",
+      "use": "089A37",
+      "meaning": "Submit the command once."
+    },
+    {
+      "at": "089A3C",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "089A3B",
+      "meaning": "Tail to the idle reset. No fresh position integration."
+    },
+    {
+      "at": "089A3F",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "089A3E",
+      "meaning": "Select falling action eight, reset phase, and write eight to +$2F."
+    },
+    {
+      "at": "089A48",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "089A47",
+      "meaning": "Initialize the script and return through the caller's near return."
+    },
+    {
+      "at": "089A4B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "089A4A",
+      "meaning": "Advance the current script once, even on the wall path."
+    },
+    {
+      "at": "089A56",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "089A55",
+      "meaning": "Set +$69 from direction, with bit one preferred when both are held."
+    },
+    {
+      "at": "089A59",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "089A58",
+      "meaning": "Reset +$55, +$2F and +$6C and select $12 phase zero."
+    },
+    {
+      "at": "089A6E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "089A6D",
+      "meaning": "$00:D919 subtracts accelerations and integrates. Gravity applies even after clearing Y speed."
+    }
+  ]
+}

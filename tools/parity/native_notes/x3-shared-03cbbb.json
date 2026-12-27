@@ -1,0 +1,204 @@
+{
+  "id": "x3-shared-03cbbb",
+  "game": "X3",
+  "title": "Blizzard Buffalo, three throw attempts and the final wait",
+  "summary": "$03:CBBB (headerless file offset $01CBBB). Command eight starts three attempts. The step machine continues through its two recovery markers even after a failed spawn. With room for one projectile, the first biased shot is the only child and the last two visits still spend attempts.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-20.md",
+    "XSharp.Bosses.X3/BlizzardProjectile.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03CBBB",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Entry one visit after $03:CF46.",
+      "notes": {
+        "03CBBB": "D=the $52 body, DBR=$06, incoming M8/X8 after $03:CA0A. SEP explicitly sets M8.",
+        "03CBBF": "X8 is +3, an even byte offset in this four-word PB=$03 table."
+      }
+    },
+    {
+      "at": "03CBCA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Initialize and orient once.",
+      "notes": {
+        "03CBCA": "Subtract body X from player X. Facing bit 6 is set at equality.",
+        "03CBD0": "Seed the shared count at three. This byte, not the adjacent timer, is decremented after attempts.",
+        "03CBD2": "Also write three to the timer, retained through the volley.",
+        "03CBD6": "Advance to step two. Existing $CBDF waits for bit 6 and calls the shot factory before decrementing regardless of success.",
+        "03CBDA": "Pose ten on initialization. The next throw starts with the same pose."
+      }
+    },
+    {
+      "at": "03CBF5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Step four. Do not consume a second attempt on a continuing release marker.",
+      "notes": {
+        "03CBF7": "Wait for the final-record bit of the old marker instead of bit 6.",
+        "03CBFB": "Select the intermediate recovery.",
+        "03CBFF": "Pose twelve separates consecutive throws and follows the last one as well."
+      }
+    },
+    {
+      "at": "03CC04",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Step six. Reorient before testing whether another throw exists.",
+      "notes": {
+        "03CC06": "The current animation tick occurs after this decision.",
+        "03CC08": "Face the target again even if no attempt remains.",
+        "03CC0E": "A zero attempt count is independent of the live shard count in +$3B.",
+        "03CC12": "Otherwise return to step two directly without reseeding from $CBCA.",
+        "03CC16": "Start pose ten again."
+      }
+    },
+    {
+      "at": "03CC1B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reuse charge recovery.",
+      "notes": {
+        "03CC1B": "Tail jump to $CBA6. Its RTS reaches $CA0D with command two and timer 30."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Volley step.",
+      "refs": [
+        "03CBBD",
+        "03CBD6",
+        "03CBFB",
+        "03CC12"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Incoming final marker for the two recovery phases.",
+      "refs": [
+        "03CBF5",
+        "03CC04"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Timer also initialized to three.",
+      "refs": [
+        "03CBD2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attempts remaining. Failure does not refund one.",
+      "refs": [
+        "03CBD0",
+        "03CC0C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03CBC2",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBCA",
+      "use": "03CBBF",
+      "meaning": "Orient and seed."
+    },
+    {
+      "at": "03CBC4",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBDF",
+      "use": "03CBBF",
+      "meaning": "Attempt on marker bit 6."
+    },
+    {
+      "at": "03CBC6",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBF5",
+      "use": "03CBBF",
+      "meaning": "Wait before recovery."
+    },
+    {
+      "at": "03CBC8",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC04",
+      "use": "03CBBF",
+      "meaning": "Wait and repeat or finish."
+    },
+    {
+      "at": "03CBCB",
+      "width": 3,
+      "target": "02E13F",
+      "use": "03CBCA",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "03CC09",
+      "width": 3,
+      "target": "02E13F",
+      "use": "03CC08",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "03CBDB",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CBDA",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CC00",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CBFF",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CC17",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CC16",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CC1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBA6",
+      "use": "03CC1B",
+      "meaning": "Common 30-visit wait."
+    }
+  ],
+  "gaps": [
+    "Regression. test_volley_recovery_consumes_missed_attempts_on_the_same_markers uses the original stage 02 room, a synthetic decision at t0 and zero, one or three free slots. Attempts occur on t39,97,155 with +$3A then 2,1,0. Commands return to two at t175 in all cases. With three slots the biases are -32,0,+32, and the body pointers at +$38 all equal $0D18.",
+    "XSharp. Throwing and BetweenThrows in BlizzardBuffaloControl have separate accounting for attempts and LiveShards. These tests stop at slot construction. Time to retirement, gameplay pool contention, and the trajectory after the first projectile pass require separate evidence."
+  ]
+}

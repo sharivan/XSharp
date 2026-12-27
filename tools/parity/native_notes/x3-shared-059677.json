@@ -1,0 +1,457 @@
+{
+  "id": "x3-shared-059677",
+  "game": "X3",
+  "title": "Cap Sigma jump windows, landing and airborne launch latch",
+  "summary": "$05:9677 (headerless file offset $029677). Action four, D on actor $5E, DBR=$06 and byte A/X/Y. The first negative post-integration vertical speed tests the X distance after movement. Within 96 pixels on the negative side and 95 on the positive side, Cap freezes both coordinates for the airborne volley. A narrower window chooses the center pattern. Outside it the final left/right decision compares only coordinate low bytes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0593d1.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs"
+  ],
+  "blocks": [
+    {
+      "at": "059665",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Select the airborne hold at the first negative post-integration speed.",
+      "notes": {
+        "059665": "On the first pass here, the launch has established upward speed $0600, X speed ±$0400 and gravity $0040.",
+        "05966B": "Speed exactly zero is still on the waiting path.",
+        "05966D": "Outer half-open distance gate. Y=96, unsigned comparison after bias.",
+        "059673": "Carry set skips the hold entirely.",
+        "059677": "Choose jump step 4. Both velocities survive the hold.",
+        "059679": "The ascent latch is reused as a marker latch.",
+        "05967B": "Tail dispatch the finer aim selection."
+      }
+    },
+    {
+      "at": "05967E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Skip to descent when outside the outer gate.",
+      "notes": {
+        "059680": "Step 8 integrates again on the next visit. No airborne launch."
+      }
+    },
+    {
+      "at": "0597FC",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Narrow distance gate and side decision.",
+      "notes": {
+        "0597FE": "With Y=32 this admits deltas -32 through +31.",
+        "059802": "Carry clear selects the middle animation.",
+        "059804": "The helper restored M=8. Compare only low X bytes even when the two word positions cross a page.",
+        "05980F": "Player low byte smaller, facing bit clear. Select 2."
+      }
+    },
+    {
+      "at": "059813",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Player low byte greater or equal, or a left-side match.",
+      "notes": {
+        "059817": "The side opposite the facing bit chooses selection 3.",
+        "05981B": "Selection 2 uses script 3. Cursor $C8C5."
+      }
+    },
+    {
+      "at": "059824",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Opposite side.",
+      "notes": {
+        "059826": "Selection 3 uses script 5. Cursor $C923."
+      }
+    },
+    {
+      "at": "05982F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Middle distance.",
+      "notes": {
+        "059831": "Selection 1 uses script 4. Cursor $C8F4."
+      }
+    },
+    {
+      "at": "02DA99",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Word window predicate. Only Y low participates.",
+      "notes": {
+        "02DA99": "Save caller widths and flags before widening A.",
+        "02DAA4": "Store twice the radius for the exclusive upper bound.",
+        "02DAAB": "Subtract the actor word from the player word, modulo 65536.",
+        "02DAAD": "Drop the subtraction carry and bias by the radius.",
+        "02DAB1": "Carry clear exactly when (playerX - actorX + radius) mod 65536 is below twice the radius."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Inside the interval.",
+      "notes": {
+        "02DAD5": "PLP restores M=8 and the saved flags. Return C clear."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return the inside result.",
+      "notes": {
+        "02DAD6": "Clear C."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Outside the interval.",
+      "notes": {
+        "02DAD8": "Restore the same status and set C."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return the outside result.",
+      "notes": {
+        "02DAD9": "Set C."
+      }
+    },
+    {
+      "at": "059683",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End of the suspended volley.",
+      "notes": {
+        "059685": "Bit 7 takes priority over a launch.",
+        "059689": "Step 6 restarts script 2, keeping the actor suspended for one further marker test."
+      }
+    },
+    {
+      "at": "059692",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Consume bit 6 once per high interval.",
+      "notes": {
+        "059694": "An active latch requires bit 6 to fall before another shot.",
+        "05969C": "Set the latch before either feedback or allocation.",
+        "0596A4": "Try subtype 4. A full projectile bank still consumes this marker."
+      }
+    },
+    {
+      "at": "0596A7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Reset the latch only after a low marker.",
+      "notes": {
+        "0596AD": "No retry on this visit."
+      }
+    },
+    {
+      "at": "0596B0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Resume descent on the negative marker.",
+      "notes": {
+        "0596B6": "Step eight will integrate the retained velocity next visit."
+      }
+    },
+    {
+      "at": "0596BF",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Integrate the fall, then handle side and floor independently.",
+      "notes": {
+        "0596C3": "Terrain updates the contact mask and coordinates.",
+        "0596CD": "Bits 0 or 1 zero both horizontal speed bytes.",
+        "0596D1": "Bit 2 is tested against the same mask.",
+        "0596D7": "Landing selects step $0A and script 0."
+      }
+    },
+    {
+      "at": "0596E0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Choose a pending action on the landing marker.",
+      "notes": {
+        "0596E4": "Read the entire raw HP byte before the later scanner clears bit 7.",
+        "0596E8": "BPL uses N from the byte compare, not a carry test.",
+        "0596EC": "For ordinary remaining HP 1..15, request action 6."
+      }
+    },
+    {
+      "at": "0596F0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Resume idle with pending action two or six.",
+      "notes": {
+        "0596F2": "Ordinary HP 16..32 returns to grounded shots.",
+        "0596F4": "Both outcomes clear action and substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cap (D)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Jump substate. Step 4 is optional. Step 8 always leads to the landing test.",
+      "refs": [
+        "059677",
+        "059680",
+        "059689",
+        "0596B6",
+        "0596D7"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Word X for the gate, low X for the final comparison.",
+      "refs": [
+        "02DAAB",
+        "059807"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags from the previous actor pass.",
+      "refs": [
+        "059683",
+        "059696",
+        "0596A7",
+        "0596B0",
+        "0596E0"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$1A..1D",
+      "size": 4,
+      "meaning": "Two 8.8 velocity words. The high byte of upward speed controls descent.",
+      "refs": [
+        "059669",
+        "0596CD",
+        "0596CF"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP and status byte for the pending action.",
+      "refs": [
+        "0596E4"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side and floor contact mask.",
+      "refs": [
+        "0596C7"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Action to execute after idle.",
+      "refs": [
+        "0596EC",
+        "0596F2"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Marker-spent latch, independent of capacity.",
+      "refs": [
+        "059679",
+        "059692",
+        "05969C",
+        "0596AD"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Airborne pattern selection 1, 2 or 3.",
+      "refs": [
+        "05981B",
+        "059826",
+        "059831"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X. The side comparison uses only the first byte.",
+      "refs": [
+        "02DAA7",
+        "059804"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000..03",
+      "size": 4,
+      "meaning": "Scratch words radius and doubled radius.",
+      "refs": [
+        "02DAA0",
+        "02DAA4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059666",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "059665",
+      "meaning": "Move and integrate gravity."
+    },
+    {
+      "at": "059670",
+      "width": 3,
+      "target": "02DA99",
+      "use": "05966F",
+      "meaning": "Outer word window."
+    },
+    {
+      "at": "05967C",
+      "width": 2,
+      "bank": "05",
+      "target": "0597FC",
+      "use": "05967B",
+      "meaning": "Select airborne pattern."
+    },
+    {
+      "at": "0597FF",
+      "width": 3,
+      "target": "02DA99",
+      "use": "0597FE",
+      "meaning": "Inner word window."
+    },
+    {
+      "at": "059820",
+      "width": 3,
+      "target": "04B967",
+      "use": "05981F",
+      "meaning": "Script 3."
+    },
+    {
+      "at": "05982B",
+      "width": 3,
+      "target": "04B967",
+      "use": "05982A",
+      "meaning": "Script 5."
+    },
+    {
+      "at": "059836",
+      "width": 3,
+      "target": "04B967",
+      "use": "059835",
+      "meaning": "Script 4."
+    },
+    {
+      "at": "05968E",
+      "width": 3,
+      "target": "04B967",
+      "use": "05968D",
+      "meaning": "Restart script 2."
+    },
+    {
+      "at": "0596A1",
+      "width": 3,
+      "target": "018000",
+      "use": "0596A0",
+      "meaning": "Feedback before allocation."
+    },
+    {
+      "at": "0596A5",
+      "width": 2,
+      "bank": "05",
+      "target": "05986D",
+      "use": "0596A4",
+      "meaning": "Reserve an airborne shot."
+    },
+    {
+      "at": "0596BB",
+      "width": 3,
+      "target": "04B967",
+      "use": "0596BA",
+      "meaning": "Resume script 2."
+    },
+    {
+      "at": "0596C0",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "0596BF",
+      "meaning": "Integrate descent."
+    },
+    {
+      "at": "0596C4",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0596C3",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "0596DC",
+      "width": 3,
+      "target": "04B967",
+      "use": "0596DB",
+      "meaning": "Select landing script."
+    },
+    {
+      "at": "0596FB",
+      "width": 3,
+      "target": "04B967",
+      "use": "0596FA",
+      "meaning": "Select idle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_cap_attacks.py starts the guarded room at combat visit 1 after opening. In the one-shot route Cap reaches (1900, 2651) on 315 and holds it through 390. The three subtype 4 attempts occur at 323, 351 and 379. At 408 mask 2 stops horizontal motion. At 412 mask 4 lands at (1832, 2719). HP 12 selects action 6 on 413.",
+    "Forced-action controls align the jump to 290 and change only the final X distance or facing. Delta -97 skips the attack and lands on 337. Delta -96 and -32 land on 412. Delta +32 with facing clear advances launch opportunities to 319, 347, 375 and landing to 404. A full bank at the first attempt and all slots freed one visit later produces exactly two successful launches.",
+    "Synthetic coordinates around $0800 and $0000 prove that the final side comparison can reverse the numerical word ordering. No encounter path is inferred for a wrapped stage coordinate. Raw HP $8F and $90 reverse the ordinary $0F and $10 choices. Those status inputs are branch controls only.",
+    "XSharp. CapSigma has no bound attack state machine in the reviewed implementation. Preserve the order of integration, sign tests, animation, marker consumption and the distinct ground reservation counter. No geometry or trajectory from this fixture establishes cross-title behavior."
+  ]
+}

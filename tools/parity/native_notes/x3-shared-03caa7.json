@@ -1,0 +1,386 @@
+{
+  "id": "x3-shared-03caa7",
+  "game": "X3",
+  "title": "Blizzard Buffalo, decisions before the second charge or grab",
+  "summary": "$03:CAA7 (headerless file offset $01CAA7). Command zero selects an offset into a six-word jump table. The first decision, an offscreen body, live shards and the sign of the player Y low byte have distinct paths. Choosing a beam can consume a second random draw for a timed charge instead.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-20.md"
+  ],
+  "blocks": [
+    {
+      "at": "03CAA7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First choice bypasses visibility, shard and position tests.",
+      "notes": {
+        "03CAA7": "D=type-three $52 owner, DBR=$06 and M8/X8. $03:CA0A uses command zero, so this path ends by returning to the weapon scan at $03:CA0D.",
+        "03CAA9": "BIT immediate changes only Z. Bit 2 set denotes a prior timed or reversed charge.",
+        "03CAAF": "Offset zero selects $CEEC. This consumes one draw for the counter without choosing among attacks."
+      }
+    },
+    {
+      "at": "03CAB1",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "On subsequent decisions, a zero +$0E invokes the two-way table.",
+      "notes": {
+        "03CAB1": "Test the remaining byte after the $00:DD10 wrapper clears bit 7. The current draw submission is later in this pass.",
+        "03CAB5": "$04:BE35 updates the two bytes at $09D6. The low result bit is used as a byte index.",
+        "03CABC": "In DBR=$06 return offset two or eight. Beam eligibility is tested later."
+      }
+    },
+    {
+      "at": "03CAC2",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "With a nonzero status, live shards take precedence over player Y.",
+      "notes": {
+        "03CAC4": "Mask away the charge and hold flags. Either low bit sends the body to an unbounded charge.",
+        "03CAC8": "M8. Read the low byte of the player world Y, even if the high byte is positive.",
+        "03CACB": "N set selects a random table at $CADF.",
+        "03CACF": "Only lateral flags in bits zero and one choose the reversal. Floor contact alone does not.",
+        "03CAD5": "Use offset six for volley entry."
+      }
+    },
+    {
+      "at": "03CAD7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Lateral contact with low Y byte below 128.",
+      "notes": {
+        "03CAD7": "Offset ten flips direction and grants 30 visits."
+      }
+    },
+    {
+      "at": "03CADB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Live-shard rule.",
+      "notes": {
+        "03CADB": "Offset two starts command six without resetting its timer."
+      }
+    },
+    {
+      "at": "03CADF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The high half of the Y low-byte range takes a four-way draw.",
+      "notes": {
+        "03CAE3": "Zero through three indexes bytes, not words.",
+        "03CAE6": "Read the byte offset into the local code table. Index zero goes to existing grab setup $CEC1."
+      }
+    },
+    {
+      "at": "03CAEA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reuse the jump site from x3-blizzard-buffalo for the other five words.",
+      "notes": {
+        "03CAEA": "X8 contains an even offset rather than the command stored by the destination. PB remains $03."
+      }
+    },
+    {
+      "at": "03CEA2",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Offset two, charge until terrain contact.",
+      "notes": {
+        "03CEA2": "Only the index width changes.",
+        "03CEA9": "Facing bit 6 chooses plus three, otherwise minus three.",
+        "03CEB0": "Store the full signed 8.8 velocity and narrow indices.",
+        "03CEB6": "Pose four precedes the command writes on this path.",
+        "03CEBC": "Command six skips the timer test at $CB80. +$39 and +$3A remain unchanged."
+      }
+    },
+    {
+      "at": "03CEE0",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset ten, short reverse.",
+      "notes": {
+        "03CEE2": "30 movement opportunities. No fresh seed at +$3A.",
+        "03CEE8": "Flip bit 6 only and join the timed path after the random draw."
+      }
+    },
+    {
+      "at": "03CEEC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset zero or denied beam.",
+      "notes": {
+        "03CEEC": "The fallback repeats the RNG call even if the beam decision already drew.",
+        "03CEF3": "Store one or two. Later successful grab setup at $CEC1 can inherit this count.",
+        "03CEF7": "120 movement opportunities after preparation."
+      }
+    },
+    {
+      "at": "03CEF9",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Timed charge and short reverse share this entry.",
+      "notes": {
+        "03CEFB": "X16 for the velocity constant. M is still eight.",
+        "03CF07": "Write the two-byte velocity before SEP.",
+        "03CF0D": "Mark prior charge, preserving shard bits.",
+        "03CF11": "Command four selects a bounded charge. Step zero waits for the pose marker.",
+        "03CF17": "Select pose four after the state writes."
+      }
+    },
+    {
+      "at": "03CF1C",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Offset eight, conditional beam.",
+      "notes": {
+        "03CF1E": "Ignore the HP publication bit.",
+        "03CF22": "On the masked 0..127 input, BPL after subtracting 17 rejects HP 17 and higher.",
+        "03CF28": "Nonzero shard count rejects the beam independently, including on the offscreen branch.",
+        "03CF2C": "Send command $71 only on the accepted path.",
+        "03CF32": "Command twelve, step zero.",
+        "03CF38": "Set active receiver and the backup used after flash expiry to $0D.",
+        "03CF3D": "Clear the hit gate before selecting pose one."
+      }
+    },
+    {
+      "at": "03CF46",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset six, schedule the volley.",
+      "notes": {
+        "03CF48": "Command eight, step zero. The next body visit initializes its count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Remaining prior submission flag after +$0E bit 7 is cleared.",
+      "refs": [
+        "03CAB1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 affects the next X velocity.",
+      "refs": [
+        "03CEA7",
+        "03CEE4",
+        "03CEE8",
+        "03CEFE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity.",
+      "refs": [
+        "03CEB0",
+        "03CF07"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior collision result. Bits 0 and 1 select the short reverse.",
+      "refs": [
+        "03CACD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Duration only reset on a bounded charge.",
+      "refs": [
+        "03CEE2",
+        "03CEF7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Shared counter. One or two after the long charge draw.",
+      "refs": [
+        "03CEF3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Shard count in bits 0..1, prior charge in bit 2.",
+      "refs": [
+        "03CAA7",
+        "03CAC2",
+        "03CF0D",
+        "03CF24"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP with high update bit.",
+      "refs": [
+        "03CF1C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Beam receiver, also copied to $1F57.",
+      "refs": [
+        "03CF38",
+        "03CF3A"
+      ]
+    },
+    {
+      "base": "$06:0000",
+      "offset": "$09E0",
+      "size": 1,
+      "meaning": "Low byte of player Y only.",
+      "refs": [
+        "03CAC8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03CAED",
+      "width": 2,
+      "bank": "03",
+      "target": "03CEEC",
+      "use": "03CAEA",
+      "meaning": "Timed charge."
+    },
+    {
+      "at": "03CAEF",
+      "width": 2,
+      "bank": "03",
+      "target": "03CEA2",
+      "use": "03CAEA",
+      "meaning": "Until a wall."
+    },
+    {
+      "at": "03CAF3",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF46",
+      "use": "03CAEA",
+      "meaning": "Volley."
+    },
+    {
+      "at": "03CAF5",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF1C",
+      "use": "03CAEA",
+      "meaning": "Conditional beam."
+    },
+    {
+      "at": "03CAF7",
+      "width": 2,
+      "bank": "03",
+      "target": "03CEE0",
+      "use": "03CAEA",
+      "meaning": "Short reverse."
+    },
+    {
+      "at": "03CAB6",
+      "width": 3,
+      "target": "04BE35",
+      "use": "03CAB5",
+      "meaning": "Update native RNG."
+    },
+    {
+      "at": "03CAE0",
+      "width": 3,
+      "target": "04BE35",
+      "use": "03CADF",
+      "meaning": "Update native RNG."
+    },
+    {
+      "at": "03CEED",
+      "width": 3,
+      "target": "04BE35",
+      "use": "03CEEC",
+      "meaning": "Update native RNG."
+    },
+    {
+      "at": "03CEB7",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CEB6",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CF18",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CF17",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CF42",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CF41",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "03CF2D",
+      "width": 3,
+      "target": "018000",
+      "use": "03CF2C",
+      "meaning": "Signal beam preparation."
+    }
+  ],
+  "gaps": [
+    "Regression. test_selection_tables_thresholds_fallback_and_draw_count supplies decision states after loading the actual owner. Y=895 and 911 exercise opposite branches despite both being positive. Count visits to $04:BE35 to distinguish a denied beam from an ordinary charge.",
+    "XSharp. BlizzardBuffaloControl.Choose matches the branch order in these controls. Its Visible input is Boolean. Native +$0E semantics still depend on prior submission, and the tests do not exhaust camera clipping or the live projectile retirement pass."
+  ],
+  "dataReads": [
+    {
+      "at": "06EAA5",
+      "use": "03CABC",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Even offsets 2,8 select charge-to-wall or conditional beam."
+    },
+    {
+      "at": "06EAA7",
+      "use": "03CAE6",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Even offsets 4,8,6,2 select grab, conditional beam, volley, charge-to-wall."
+    }
+  ]
+}

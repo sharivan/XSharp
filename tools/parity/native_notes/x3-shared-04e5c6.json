@@ -1,0 +1,469 @@
+{
+  "id": "x3-shared-04e5c6",
+  "game": "X3",
+  "title": "Cap Sigma shield interception and both throw paths",
+  "summary": "$04:E5C6 (headerless file offset $0265C6). Follow the opening $2C/00 from a real $05:94A4 reservation to the throw. On a combat pass it runs before the body. In front of an idle Cap it reflects a real Saber wave at t24 or pellet at t18. The pose sampled on t65 opens the lane. In the one-shot route a t42 wave hits the body on t66, leads to 12 HP, then action 6 sends the shield on a 52-position path. A second 112-position path is selected below eight HP. X=0 in the path table means return to follow mode during the same visit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0593d1.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/NativeX3Buster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0596FF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Body action six. D=$0D18, DBR=$06, M/X=8.",
+      "notes": {
+        "059701": "Indirect JMP uses an even substate in X. Both RTS paths go back to the body caller at $05:9525."
+      }
+    },
+    {
+      "at": "059708",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Enter the throw animation.",
+      "notes": {
+        "05970C": "Script 8. The owner selects no slot here. An existing shield must see its marker."
+      }
+    },
+    {
+      "at": "059713",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Resume idle on bit 7.",
+      "notes": {
+        "059715": "The shield has already had a chance to see bit 6 of the same marker.",
+        "059719": "Request action 2 after the next idle.",
+        "05971B": "The new action byte will be zero in $1F55 by the end of this body pass."
+      }
+    },
+    {
+      "at": "04E580",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Live shield D=$1318 in this setup. Same DBR and byte widths.",
+      "notes": {
+        "04E582": "Use +$02 to choose a follow visit or one path sample.",
+        "04E589": "The shield's own row $0D sees weapons before Cap's $1F row.",
+        "04E591": "Advance its script after contacts."
+      }
+    },
+    {
+      "at": "04E599",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Snapshot the anchor, place the guard, then test the published action.",
+      "notes": {
+        "04E59B": "X receives the 16-bit owner pointer from the projectile.",
+        "04E5A0": "Cache the owner's low coordinate bytes at $1F58..59 and copy their high bytes locally.",
+        "04E5B3": "Use the preceding body pose for position and +$12.",
+        "04E5B6": "The preceding body pass published +$02 at $1F55.",
+        "04E5C0": "Require marker bit 6. In the guarded route $D2 has both bits 6 and 7 set.",
+        "04E5C6": "The long active latch is already set when the owner later exits action six.",
+        "04E5D3": "Arm step 2, leaving the path index unconsumed until next visit.",
+        "04E5D7": "Preserve any nonzero variant latch.",
+        "04E5DC": "The N test after CMP #$08 selects the longer path on ordinary HP 1..7.",
+        "04E5E9": "Begin script $11 or $12.",
+        "04E5EF": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "04E653",
+      "m": 8,
+      "x": 16,
+      "count": 33,
+      "role": "Pose-dependent follow offsets.",
+      "notes": {
+        "04E65B": "Only the marker's low six bits index this table.",
+        "04E663": "On the opening route index 0 gives 4 and index 13 gives 8.",
+        "04E66E": "Read a packed X and Y pair using twice the pose number.",
+        "04E67A": "Copy owner flags plus two.",
+        "04E688": "Negate only the X offset when facing right.",
+        "04E692": "Sum low coordinate bytes. The high bytes are retained."
+      }
+    },
+    {
+      "at": "04E5F2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Variant zero, cursor in byte X.",
+      "notes": {
+        "04E5F8": "52 X values plus a terminator.",
+        "04E5FB": "A zero X omits the matching Y read.",
+        "04E600": "The first path has only 52 observed Y reads."
+      }
+    },
+    {
+      "at": "04E608",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Variant one, then the shared advance.",
+      "notes": {
+        "04E608": "112 X values plus a terminator.",
+        "04E610": "112 corresponding Y reads.",
+        "04E617": "Increment only for a nonzero X."
+      }
+    },
+    {
+      "at": "04E61B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Leave the path and reacquire the owner immediately.",
+      "notes": {
+        "04E61D": "Clear the active latch.",
+        "04E623": "Clear index and step without clearing the variant.",
+        "04E62A": "Select $0F or $10.",
+        "04E62E": "Return to the owner query in the same visit, replacing the prior path position."
+      }
+    },
+    {
+      "at": "04E631",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Project a pair from the fixed low-byte anchor.",
+      "notes": {
+        "04E637": "When bit 6 is set negate the horizontal displacement modulo 256.",
+        "04E644": "X uses the launch anchor, not the owner's current low X.",
+        "04E64D": "Y has its own CLC, so no carry propagates from X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cap (body D)",
+      "offset": "+$02..03",
+      "size": 2,
+      "meaning": "Action and step for script 8.",
+      "refs": [
+        "0596FF",
+        "05970A",
+        "05971B"
+      ]
+    },
+    {
+      "base": "Cap (body D)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body marker. Bit 6 is sampled before the body sees bit 7.",
+      "refs": [
+        "059713",
+        "04E5BD"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset for follow (0) or path (2).",
+      "refs": [
+        "04E580",
+        "04E5D3",
+        "04E621"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$05..06",
+      "size": 2,
+      "meaning": "X high byte copied from owner. Follow and path replace the low byte.",
+      "refs": [
+        "04E5A6",
+        "04E695",
+        "04E647"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$08..09",
+      "size": 2,
+      "meaning": "Y word with independent low-byte update.",
+      "refs": [
+        "04E5B1",
+        "04E69E",
+        "04E650"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors X offsets. Set from the owner on follow and launch.",
+      "refs": [
+        "04E5CF",
+        "04E67F",
+        "04E631"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Follow value from the pose table.",
+      "refs": [
+        "04E666"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Variant latch. The throw can set 1 and the terminator preserves it.",
+      "refs": [
+        "04E5D5",
+        "04E5E2",
+        "04E5F4",
+        "04E625"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Path cursor, no increment on the X terminator.",
+      "refs": [
+        "04E5F2",
+        "04E617",
+        "04E623"
+      ]
+    },
+    {
+      "base": "Shield (D)",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "16-bit address of Cap's body.",
+      "refs": [
+        "04E59B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Previously published body action.",
+      "refs": [
+        "04E5B6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F58..59",
+      "size": 2,
+      "meaning": "Two low-byte anchors. The trajectory does not integrate increments.",
+      "refs": [
+        "04E5A0",
+        "04E5AB",
+        "04E644",
+        "04E64D"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Shield path active. The grounded controller consults it after its sixth successful launch.",
+      "refs": [
+        "04E5C6",
+        "04E61D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059704",
+      "width": 2,
+      "bank": "05",
+      "target": "059708",
+      "use": "059701",
+      "meaning": "Start script 8."
+    },
+    {
+      "at": "059706",
+      "width": 2,
+      "bank": "05",
+      "target": "059713",
+      "use": "059701",
+      "meaning": "Wait for the negative end marker."
+    },
+    {
+      "at": "04E595",
+      "width": 2,
+      "bank": "04",
+      "target": "04E599",
+      "use": "04E582",
+      "meaning": "Follow and test owner marker."
+    },
+    {
+      "at": "04E597",
+      "width": 2,
+      "bank": "04",
+      "target": "04E5F2",
+      "use": "04E582",
+      "meaning": "Step the selected path."
+    },
+    {
+      "at": "05970F",
+      "width": 3,
+      "target": "04B967",
+      "use": "05970E",
+      "meaning": "Select throw script."
+    },
+    {
+      "at": "059722",
+      "width": 3,
+      "target": "04B967",
+      "use": "059721",
+      "meaning": "Restore idle."
+    },
+    {
+      "at": "04E586",
+      "width": 3,
+      "target": "02D636",
+      "use": "04E585",
+      "meaning": "Queue this part."
+    },
+    {
+      "at": "04E58A",
+      "width": 3,
+      "target": "04CB74",
+      "use": "04E589",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "04E58E",
+      "width": 3,
+      "target": "04CB31",
+      "use": "04E58D",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "04E592",
+      "width": 3,
+      "target": "04B94A",
+      "use": "04E591",
+      "meaning": "Script step."
+    },
+    {
+      "at": "04E5B4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E653",
+      "use": "04E5B3",
+      "meaning": "Apply follow offsets."
+    },
+    {
+      "at": "04E5EC",
+      "width": 3,
+      "target": "04B967",
+      "use": "04E5EB",
+      "meaning": "Start throw path animation."
+    },
+    {
+      "at": "04E62B",
+      "width": 3,
+      "target": "04B967",
+      "use": "04E62A",
+      "meaning": "End path animation."
+    },
+    {
+      "at": "04E62F",
+      "width": 2,
+      "bank": "04",
+      "target": "04E599",
+      "use": "04E62E",
+      "meaning": "Refresh owner and placement."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_cap_attacks.py combines the stage 13 terrain with the existing supplied-camera opening. It grants text and transfer services, starts the projectile pass only on combat visit 1 after opening visit 569, supplies X at (1856,2735) facing right with arm and body equipment, 32 HP, and an optional ready stock. The opening's part allocation is retained. These are CPU visits with cleared frame queues, no drawing or hardware timing.",
+    "On t64 the shield still uses pose 0 at (1980,2720). The body ends with marker $0D. The next shield visit samples it and moves to (1996,2716). With stock, Shot t41 reflects the wave at t64, while Shot t42 hits Cap at t66. Without stock the corresponding pellet edges are t47 and t48. Pressing on t1 instead reflects the pellet at t18 or wave at t24. The separate exposed-body comparison in test_x3_sigma_hits.py omits this blocker.",
+    "In the continuous t42-only route the real wave and its four terminals leave 24, 20, 16, 12 and 12 HP. The landing selects action 6. At t487 the published action is 6 and marker $D2. On t488 the shield launches before the body returns to idle. The first pair is consumed on t489, the last on t540. At t541 the X terminator restores follow position (1852,2719). X has 17 HP at the next volley opportunity on t560.",
+    "Independent controls force action 6 and compare HP 7 vs 8, both facings and a retained latch at HP 9. The short and long paths reset on visits 68 and 128 from the forced start. A nonzero preexisting latch selects the long path even at HP 9. No natural recovery to that HP is claimed.",
+    "XSharp. Solitary CapSigma damage handling cannot represent a separate shield tested first. Keep ownership, order, the one-visit pose delay and the nonintegrating anchor distinct. The measured module lookup does not bind this boss. A live PPU and complete input route through the opening remain unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "06F19B",
+      "use": "04E5F8",
+      "count": 53,
+      "stride": 1,
+      "meaning": "Short X including terminator. Verified by the paired throw controls."
+    },
+    {
+      "at": "06F1D0",
+      "use": "04E600",
+      "count": 52,
+      "stride": 1,
+      "meaning": "Short Y excluding skipped entry. Verified by the paired throw controls."
+    },
+    {
+      "at": "06F205",
+      "use": "04E608",
+      "count": 113,
+      "stride": 1,
+      "meaning": "Long X including terminator. Verified by the paired throw controls."
+    },
+    {
+      "at": "06F276",
+      "use": "04E610",
+      "count": 112,
+      "stride": 1,
+      "meaning": "Long Y excluding skipped entry. Verified by the paired throw controls."
+    },
+    {
+      "at": "06F187",
+      "use": "04E663",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Follow value for pose 0 in the guarded route.",
+      "firstIndex": 0
+    },
+    {
+      "at": "06F15F",
+      "uses": [
+        "04E66E",
+        "04E674"
+      ],
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 0,
+      "meaning": "X and Y offsets for follow pose 0."
+    },
+    {
+      "at": "06F187",
+      "use": "04E663",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Follow value for pose 13 in the guarded route.",
+      "firstIndex": 13
+    },
+    {
+      "at": "06F15F",
+      "uses": [
+        "04E66E",
+        "04E674"
+      ],
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 26,
+      "meaning": "X and Y offsets for follow pose 13."
+    }
+  ]
+}

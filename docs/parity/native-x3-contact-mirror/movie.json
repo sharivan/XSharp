@@ -1,0 +1,263 @@
+{
+  "scope": "X3 comparator calls in three movie prefixes and a separate X2/X3 frame-end survey",
+  "core": "BSNESv115+",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+  "emuhawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "waterboxFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "survey": {
+    "X3": {
+      "movies": 6,
+      "frames": 11455,
+      "candidates": 1106,
+      "phaseZero": 7,
+      "records": {
+        "body 11 BDC3": 510,
+        "body 16 C079": 207,
+        "projectile 04 D173": 127,
+        "projectile 0A D211": 255
+      }
+    },
+    "X2": {
+      "movies": 9,
+      "frames": 26636,
+      "candidates": 0,
+      "phaseZero": 0,
+      "records": {}
+    }
+  },
+  "pairs": 3463,
+  "calls": 14522,
+  "selected": {
+    "calls": 2852,
+    "reflected": 955,
+    "vertical": 174,
+    "hits": 32,
+    "changes": 147,
+    "changedHits": 12,
+    "carryChanges": 0
+  },
+  "windows": {
+    "climb": {
+      "movieSha256": "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A",
+      "inputs": 1363,
+      "last": 284,
+      "pairs": 285,
+      "calls": 1114,
+      "receivers": {
+        "C079": {
+          "calls": 314,
+          "first": 80,
+          "last": 222,
+          "reflected": 314,
+          "vertical": 54,
+          "hits": 2,
+          "changes": 54,
+          "changedHits": 2,
+          "carryChanges": 0,
+          "firstChange": {
+            "frame": 107,
+            "visit": 74,
+            "receiver": "C079",
+            "peer": "BB1A",
+            "carry": 0,
+            "clearedCarry": 0,
+            "y": -2,
+            "clearedY": 2,
+            "contact": -33,
+            "clearedContact": -29
+          },
+          "firstChangedHit": {
+            "frame": 222,
+            "visit": 952,
+            "receiver": "C079",
+            "peer": "B867",
+            "carry": 1,
+            "clearedCarry": 1,
+            "y": -2,
+            "clearedY": 2,
+            "contact": -12,
+            "clearedContact": -8
+          }
+        },
+        "D211": {
+          "calls": 230,
+          "first": 118,
+          "last": 273,
+          "reflected": 230,
+          "vertical": 22,
+          "hits": 0,
+          "changes": 22,
+          "changedHits": 0,
+          "carryChanges": 0,
+          "firstChange": {
+            "frame": 164,
+            "visit": 587,
+            "receiver": "D211",
+            "peer": "B404",
+            "carry": 0,
+            "clearedCarry": 0,
+            "y": -1,
+            "clearedY": 1,
+            "contact": -31,
+            "clearedContact": -29
+          }
+        }
+      },
+      "changedFields": {
+        "yA,depthY,signedY": 76
+      },
+      "warnings": [
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        },
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        }
+      ],
+      "files": {
+        "events.csv": "AAFD35B80D7FB94BFBAD00166AB74A5369BD48D7E1D1763062FB102E8510E850",
+        "low.bin": "C7110649E8B1A306EA171977CF0BC80BE83DF4F1D633D7C4C406B25DF69629F9",
+        "domains.csv": "41F6C975EE2973C66E7FD6B9B38E1AAC6A35E14C93C26E4B256D20B880E5C278",
+        "frames.csv": "3FC2632B62FD86AE40A3991A218020DED432A0689769D16C704EA17C61423F3B"
+      },
+      "pngListSha256": "f42ade0906a9d008f80c2f2a16cd603f48af479d8d4f42a73210d486098e401f",
+      "rgbaListSha256": "cdbd5e6d84c3b63741384d95338522b98538de565ceebaa3e623cee513da57bb"
+    },
+    "begin": {
+      "movieSha256": "82F2A504C0F3F5857042BAB3B8760D0A5D716940773E90AFA0FED1997BFA1871",
+      "inputs": 1354,
+      "last": 1104,
+      "pairs": 1105,
+      "calls": 2373,
+      "receivers": {
+        "BDC3": {
+          "calls": 503,
+          "first": 348,
+          "last": 1096,
+          "reflected": 398,
+          "vertical": 88,
+          "hits": 20,
+          "changes": 71,
+          "changedHits": 10,
+          "carryChanges": 0,
+          "firstChange": {
+            "frame": 348,
+            "visit": 110,
+            "receiver": "BDC3",
+            "peer": "B80F",
+            "carry": 1,
+            "clearedCarry": 1,
+            "y": -2,
+            "clearedY": 2,
+            "contact": -17,
+            "clearedContact": -13
+          },
+          "firstChangedHit": {
+            "frame": 348,
+            "visit": 110,
+            "receiver": "BDC3",
+            "peer": "B80F",
+            "carry": 1,
+            "clearedCarry": 1,
+            "y": -2,
+            "clearedY": 2,
+            "contact": -17,
+            "clearedContact": -13
+          }
+        }
+      },
+      "changedFields": {
+        "yA,depthY,signedY": 71
+      },
+      "warnings": [
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        },
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        }
+      ],
+      "files": {
+        "events.csv": "B93993368756D46838DC466E41C3DBC3921E631699A603661C467FDEE1464FEB",
+        "low.bin": "F06BCF901FE61A2DB006A04B000BDFD64DBC227BE7E89CE04D8D9127772151E2",
+        "domains.csv": "802EF06B7C177294E014A9B953228D92C3A09F05E69BE140B7635A075AD679E6",
+        "frames.csv": "3A5CFB5E8D26C627FC2ED90C2E76AD0D4D756F845074C2D7646E6DC26C88F31A"
+      },
+      "pngListSha256": "c4cdd451af472520d7628e91804c25a66099757d9869a59672e654d5f8146996",
+      "rgbaListSha256": "4de0cbf4cff18bb14c071bfb0efaa12f61815a4db98ddd6098f24682a6a3fa98"
+    },
+    "shield": {
+      "movieSha256": "C27E5E86DA25DFAA072368F04FFC2FA726844B8B5B878F1A61A3C78E7611F71C",
+      "inputs": 5515,
+      "last": 2072,
+      "pairs": 2073,
+      "calls": 11035,
+      "receivers": {
+        "BDC3": {
+          "calls": 1792,
+          "first": 243,
+          "last": 2072,
+          "reflected": 0,
+          "vertical": 10,
+          "hits": 10,
+          "changes": 0,
+          "changedHits": 0,
+          "carryChanges": 0
+        },
+        "D173": {
+          "calls": 13,
+          "first": 2046,
+          "last": 2058,
+          "reflected": 13,
+          "vertical": 0,
+          "hits": 0,
+          "changes": 0,
+          "changedHits": 0,
+          "carryChanges": 0
+        }
+      },
+      "changedFields": {},
+      "arcSignCheck": [
+        {
+          "distance": 75,
+          "depth": -68,
+          "flippedDepth": -44,
+          "carry": 0,
+          "flippedCarry": 0,
+          "count": 2
+        },
+        {
+          "distance": 76,
+          "depth": -69,
+          "flippedDepth": -45,
+          "carry": 0,
+          "flippedCarry": 0,
+          "count": 11
+        }
+      ],
+      "warnings": [
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        },
+        {
+          "waterboxHashMismatch": 1,
+          "x11BadMatch": 2
+        }
+      ],
+      "files": {
+        "events.csv": "1852AB1CF8E972DA447FC04C66E4BAD0461AE88647AE9FCFF19A3C849253A318",
+        "low.bin": "8571F96C14FF9FA342761620559B566D818AB9AA5091D0AA3CBEE3B0C8C3959B",
+        "domains.csv": "6E95DD86B73C22126FDAD9CA1708F01CF8B037F3E021EB0F2A0A80C0E76E71F3",
+        "frames.csv": "5360DC7778F52705F18FD21C2BEDF7435B6226E824A031395784BBD88E8B2376"
+      },
+      "pngListSha256": "1dbedff0b1a4457bd799ae7dbb0be789068b21a3b8d602b42bb0b096cac4508d",
+      "rgbaListSha256": "b78dbdeef053658f622b7591412469d8519a85b475e01b807eb658bd2d4f0c7c"
+    }
+  }
+}

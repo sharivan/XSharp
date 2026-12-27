@@ -932,7 +932,7 @@ An actual player interruption in the passage changes arrival time.
 04:8624   8   8   BEQ $04:862F
 04:8626   8   8   LDA $7E
 04:8628   8   8   LSR A
-04:8629   8   8   BCC $04:8637      ; Here the previous action is not $12 and +$7E bit 0 is clear.
+04:8629   8   8   BCC $04:8637      ; Here the selected weapon at +$33 ($0A0B) is not Hyper Charge ($12) and +$7E bit 0 is clear. See x3-shared-04862b for the other stock cases.
 ```
 
 ### 04:8637
