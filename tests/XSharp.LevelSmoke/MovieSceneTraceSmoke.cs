@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Sound;
+using XSharp.Gameplay.X2;
 
 internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
 {
@@ -60,16 +61,29 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
         return new(Path.GetFullPath(movie), Path.GetFullPath(output));
     }
 
+    private BizHawkStart? animationStart;
+
     public void ResolveLevel(string[] args)
     {
         const string option = "--trace-levels=";
-        if (!args[0].StartsWith(option, StringComparison.Ordinal))
+        bool route = args[0].StartsWith(option, StringComparison.Ordinal);
+        bool observe = args.Contains("--trace-x2-animation");
+        if (!route && !observe)
             return;
         // Stage routing is based exclusively on the same reviewed BK2 decoder
         // as the importer. File names, external captures and user settings play no role.
         var movie = Bk2MovieFile.Read(Movie);
         Console.WriteLine($"MovieStart={movie.Start}");
         var start = MovieSceneTrace.RequireStartup(movie);
+        if (observe)
+        {
+            if (start.Game != XSharp.Engine.Content.OriginalGame.X2 || !args.Contains("--original-object-slots") ||
+                args.Contains("--native-player-animation"))
+                throw new ArgumentException("Use --trace-x2-animation with X2, original slots and the normal player controller.");
+            animationStart = start;
+        }
+        if (!route)
+            return;
         string stage = FormattableString.Invariant($"{start.Game}/{start.Stage:D2}");
         Console.WriteLine($"MovieStage={stage}");
         args[0] = Path.Combine(Path.GetFullPath(args[0][option.Length..]), stage + ".xlevel");
@@ -95,7 +109,20 @@ internal sealed record MovieSceneTraceSmoke(string Movie, string Output)
             {
                 using var gzip = Output.EndsWith(".gz", StringComparison.OrdinalIgnoreCase)
                     ? new GZipStream(file, CompressionLevel.Fastest, leaveOpen: true) : null;
-                states = MovieSceneTrace.Replay(engine, Movie, (Stream?)gzip ?? file, startupLimit: 1200);
+                PlayerWeaponController? observer = null;
+                if (animationStart != null)
+                {
+                    observer = engine.Entities.OfType<PlayerWeaponController>().Single();
+                    observer.StartMovieAnimationTrace(animationStart.LowRam.Span);
+                }
+                try
+                {
+                    states = MovieSceneTrace.Replay(engine, Movie, (Stream?)gzip ?? file, startupLimit: 1200);
+                }
+                finally
+                {
+                    observer?.StopMovieAnimationTrace();
+                }
             }
             CheckIsolation(engine);
             File.Move(temp, Output);

@@ -65,8 +65,7 @@ def validate(other, player, frame):
     offset = inv['selectedWeaponOffset']
     require(offset is None or (_integer(offset, 0, 16) and offset % 2 == 0), message)
     energy = inv['weaponEnergy']
-    if game == 'x1':
-        require(energy is None, message)
+    if game == 'x1' and energy is None:  # Older traces predate the reviewed X1 word layout.
         return
     require(isinstance(energy, list) and len(energy) == 8 and all(
         item is None or (inv['weaponMask'] & (1 << i) and isinstance(item, list) and len(item) == 2 and
@@ -159,7 +158,7 @@ def measurements(game, data, row):
         observed['selectedWeaponOffset'] = (data[slot+0x33], inv['selectedWeaponOffset'])
     # Compare exact reduced fractions only for the same nonempty set of slots.
     # The high flags are independent of energy. Missing scales are unavailable.
-    if game != 'x1' and owned and owned == inv['weaponMask']:
+    if inv['weaponEnergy'] is not None and owned and owned == inv['weaponMask']:
         native, managed = [], []
         for index, amount in enumerate(inv['weaponEnergy']):
             if owned & (1 << index):

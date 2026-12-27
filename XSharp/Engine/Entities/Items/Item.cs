@@ -276,6 +276,7 @@ public abstract class Item : Sprite
 
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
+    internal string PlacementCollectionId => SessionItemId(ProximitySpawnOrigin);
     private string SessionItemId(Vector origin)
     {
         return $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
@@ -283,7 +284,7 @@ public abstract class Item : Sprite
 
     public override bool CanSpawnFromProximity()
     {
-        return !(PersistentKind != null && Engine.GameManager?.WasCollected(SessionItemId(ProximitySpawnOrigin)) == true) && base.CanSpawnFromProximity();
+        return !(PersistentKind != null && Engine.GameManager?.WasCollected(PlacementCollectionId) == true) && base.CanSpawnFromProximity();
     }
 
     public int DurationFrames
@@ -327,7 +328,7 @@ public abstract class Item : Sprite
         KillOnOffscreen = true;
         if (PersistentKind != null && Engine.GameManager != null)
         {
-            sessionItemId = SessionItemId(ProximitySpawnOrigin);
+            sessionItemId = PlacementCollectionId;
             if (Engine.GameManager.WasCollected(sessionItemId))
                 Kill();
         }

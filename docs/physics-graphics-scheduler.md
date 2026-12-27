@@ -429,3 +429,64 @@ The gameplay host does not yet generate all these queues or dispatch the planner
 Consequently this is component timing parity, not autonomous engine cadence or
 whole-scene movie acceptance. The [external runtime audit](megaman-x2-recomp-audit.md)
 also records existing implementations to consult before further translation.
+
+## Cooperative dispatch of slot six
+
+`X2GraphicsDecodeDispatcher` adds the slot-six part of the
+[original scheduler](parity/native-code/x2/x2-boot-scheduler.md) to the optional
+X2 component. Its caller registers a compressed stream and posts the normal
+NMI signal. A new registration replaces the saved context of a suspended job.
+The caller dispatches the slot at `$00:812B` after executing the ordinary tasks.
+This clears the signal that admitted the current pass.
+
+The decompressor enters each checkpoint at `$8184`. The signal is sampled by
+`BIT $09CE` at `$8186`, after `SEP`. A negative sample takes the branch to
+`$818C`, saves both 16-bit indices and status, writes task word `$0102` and
+saves the stack pointer. The jump at `$819D` goes straight to `$80F8`, preserving
+the signal for another scheduler pass. Slot six resumes through `$8134` without
+decrementing the ordinary task delay. Its first decoder instruction is the
+return at `$8156`. An interrupt that posts *after* the final sample instead
+leaves the signal pending through `$B342` and task release. The second clear at
+`$8125` consumes it. Posting after that clear admits a new pass normally.
+
+| Path | Intrinsic master clocks | End boundary |
+| --- | ---: | --- |
+| Empty slot from `$812B` | 134 | `$80F8` |
+| Fresh dispatch from `$812B` | 310 | `$B25E` |
+| Restore saved context from `$812B` | 360 | `$8156` |
+| Prepare the sample at `$8184` | 22 | `$8186` |
+| Taken branch and save from `$8186` | 342 | `$80F8` |
+| Finish and release from `$B342` | 268 | `$8125` |
+| Clear pending signal and jump from `$8125` | 56 | `$80F8` |
+
+Each returned interval includes all of its decoder work. The dispatcher
+charges the 768-clock decoder setup only at a fresh entry, removes the
+already charged 22-clock preparation from a normal decoder step and uses
+the existing no-poll return path after a suspension. The caller adds hardware
+work separately. For example, refresh makes the same 268-clock release take
+308 elapsed clocks in the second observation.
+
+A ROM-free regression uses one literal and two ten-byte overlapping copies.
+Shifting the initial CPU phase alone moves the interrupt between the first
+and final copy, exercising both signal outcomes on the same stream.
+
+The ROM-gated test in `X2GraphicsDecodeDispatcherTests` starts at the two
+independently observed `$812B` phases and imports the following resume phase
+after the ordinary tasks. It uses the saved
+[dispatch boundaries](parity/gap-graphics-scheduler-boundaries.csv),
+[physical clock origins](../XSharp.Tests/Fixtures/X2/snes-ntsc-refresh-gap-source.json)
+and [normal NMI cases](../XSharp.Tests/Fixtures/X2/x2-nmi-work-gap.json).
+The NTSC clock locates each display edge inside a back-reference. The two
+observed interruptions complete `$B2DE` or `$B2DA` before vectoring, with
+the former taking two extra clocks. The test accounts for 62 clocks of
+interrupt entry, 32 for the relocated jump, the queue-driven normal handler
+and 52 for RTI. It checks the two NMI entries, elapsed handler work, the saved
+checkpoint, restored task, both completion and clear boundaries, and final
+output. The test supplies no held-frame input.
+
+Only those two interrupted instruction paths have this timing coverage.
+The production dispatcher accepts the signal posted by a timing host and
+makes no inference about general interrupt latency. The engine still needs
+to produce the ordinary-task and CX4 work, complete queues, interrupt delivery
+and independent dispatch phase before it can use this component for strict
+movie pacing. No normal-speed gameplay or movie clock is changed.

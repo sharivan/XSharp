@@ -115,6 +115,91 @@ class SceneComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest'):
             run()
 
+    def x2_animation_trace(self):
+        self.fixture('x2')
+        for frame, row in enumerate(self.rows):
+            probe = dict(supported=True, updates=frame, shots=[], transfers=[],
+                         frameFlags=0, flags=0, scriptAddress=0, timer=80-frame, cachedFrame=0)
+            controller = row['entities']['entity:2:1']
+            controller['type'] = 'XSharp.Gameplay.X2.PlayerWeaponController'
+            controller['nativeActor'] = dict(x2PlayerAnimation=probe)
+            self.samples[8192 * frame + 0x9CC] = (255 + frame) & 255
+        self.write()
+        return [r['entities']['entity:2:1']['nativeActor']['x2PlayerAnimation'] for r in self.rows]
+
+    def test_opting_into_x2_script_does_not_replace_the_visible_image(self):
+        probes = self.x2_animation_trace()
+        probes[1]['frameFlags'] = 128
+        probes[2].update(frameFlags=34, shots=[44], transfers=[
+            dict(vramIncrement=128, destinationWord=24576, sourceAddress=3069344, byteCount=512)])
+        self.write()
+        output = self.compare()
+        self.assertFalse(output['wholeSceneParity'])
+        self.assertEqual(output['metrics']['image']['equal'], 3)
+        report = output['x2PlayerAnimation']
+        self.assertEqual(report['status'], 'compared')
+        self.assertEqual(report['metrics']['scriptAddress']['equal'], 3)
+        self.assertEqual(report['metrics']['frameFlags']['firstDifference']['frame'], 1)
+        self.assertEqual(report['metrics']['image']['firstDifference']['frame'], 2)
+        self.assertEqual(report['metrics']['dispatch']['equal'], 3)
+        self.assertEqual(report['transferBytes'], 512)
+        self.assertEqual(report['shots'], 1)
+        self.assertNotIn('transferQueue', report['metrics'])
+
+    def test_x2_animation_rejects_missing_source_and_malformed_updates(self):
+        for fault in ('missing', 'timer', 'shot', 'dispatch', 'repeat'):
+            with self.subTest(fault=fault):
+                probes = self.x2_animation_trace()
+                if fault == 'missing':
+                    del self.rows[1]['entities']['entity:2:1']
+                elif fault == 'timer':
+                    probes[1]['timer'] = True
+                elif fault == 'shot':
+                    probes[1]['shots'] = [3]
+                elif fault == 'dispatch':
+                    probes[1]['updates'] = 3
+                else:
+                    probes[1]['updates'] = 0
+                self.write()
+                with self.assertRaisesRegex(ValueError, 'X2 animation'):
+                    self.compare()
+
+    def test_x2_animation_unsupported_start_is_explicit(self):
+        for probe in self.x2_animation_trace():
+            probe.clear()
+            probe.update(supported=False, reason='Unsupported sprite page')
+        self.write()
+        output = self.compare()
+        self.assertEqual(output['x2PlayerAnimation']['status'], 'unsupported')
+        self.assertNotIn('metrics', output['x2PlayerAnimation'])
+        self.assertEqual(output['metrics']['image']['equal'], 3)
+
+    def test_x2_transfer_queue_is_pinned_and_uses_display_frame_order(self):
+        probes = self.x2_animation_trace()
+        probes[1]['transfers'] = [
+            dict(vramIncrement=128, destinationWord=24576, sourceAddress=3069344, byteCount=512)]
+        self.samples[8192 * 2 + 0x9CC] = 0  # No native dispatch on the last display.
+        self.write()
+        directory = self.root / 'XSharp.Tests/Fixtures/X2'
+        directory.mkdir(parents=True)
+        csv = ('frame,transfers\n1,128:24576:3069344:512\n')
+        path = directory / 'player-graphics-transfers-control.csv'
+        path.write_bytes(csv.replace('\n', '\r\n').encode())
+        meta = dict(movie_sha256=self.identity['movieSha256'], rom_sha1=self.identity['romSha1'],
+                    fixture_sha256=hashlib.sha256(csv.encode()).hexdigest(),
+                    logic_updates=1, requests=1, transfers=1, transfer_bytes=512)
+        (directory / 'x2-player-graphics-source.json').write_text(json.dumps(meta), encoding='utf-8')
+        result = self.compare()['x2PlayerAnimation']
+        self.assertEqual(result['metrics']['dispatch']['firstDifference']['frame'], 2)
+        self.assertEqual(result['metrics']['transferQueue']['equal'], 3)
+        probes[1]['transfers'][0]['sourceAddress'] += 1
+        self.write()
+        result = self.compare()['x2PlayerAnimation']
+        self.assertEqual(result['metrics']['transferQueue']['firstDifference']['frame'], 1)
+        path.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'X2 animation'):
+            self.compare()
+
     def test_subpixels_and_stored_vs_physical_velocity(self):
         self.rows[0]['player']['position'][0] += 1
         self.rows[1]['player']['velocity'][0] += 2
@@ -163,7 +248,7 @@ class SceneComparisonTests(unittest.TestCase):
                         inventory=dict(lives=2, heartTankCount=3, armorMask=6, subTanks=[0, 14, -1, -1],
                                        chipMask=4 if game == 'x3' else None, rideArmorMask=9 if game == 'x3' else None,
                                        weaponMask=129, selectedWeaponOffset=16,
-                                       weaponEnergy=None if game == 'x1' else [[3, 2]] + [None]*6 + [[11, 1]]))
+                                       weaponEnergy=[[3, 2]] + [None]*6 + [[11, 1]]))
                 self.rows[1]['other']['globals']['logicCounter'] = 255  # repeated engine frame
                 self.rows[2]['other']['globals']['inventory']['lives'] -= 1
                 self.samples[2*8192+flags-1] = 129  # one fractional unit, unchanged flag byte
@@ -178,11 +263,13 @@ class SceneComparisonTests(unittest.TestCase):
                     self.assertEqual(3, metrics[key]['equal'], key)
                 for key in ('taskCounter', 'chipMask', 'rideArmorMask'):
                     self.assertEqual(3, metrics[key]['equal' if game == 'x3' else 'unavailable'], key)
-                if game == 'x1':
-                    self.assertEqual(3, metrics['weaponEnergy']['unavailable'])
-                else:
-                    self.assertEqual(2, metrics['weaponEnergy']['equal'])
-                    self.assertEqual(2, metrics['weaponEnergy']['firstDifference']['frame'])
+                self.assertEqual(2, metrics['weaponEnergy']['equal'])
+                self.assertEqual(2, metrics['weaponEnergy']['firstDifference']['frame'])
+                if game == 'x1':  # Legacy globals contained no X1 energy observation.
+                    for row in self.rows:
+                        row['other']['globals']['inventory']['weaponEnergy'] = None
+                    self.write()
+                    self.assertEqual(3, self.compare()['metrics']['weaponEnergy']['unavailable'])
 
     def test_old_rows_keep_finite_damage_timers_without_inventing_inventory_or_charge(self):
         for row in self.rows:

@@ -33,6 +33,8 @@ public partial class Player
                 // $08:9AC4 / $04:8876 select the wall row one visit after the request.
                 bool wallScript = Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) &&
                     Engine.PlayerProfile.UsesLegacyVisualProjection;
+                if (wallScript && X2WallKickFallRequest)
+                    return WallKickPose(WallJumpAge - 1, Shooting);
                 if (wallScript && WallJumpAge >= 2 && WallJumpAge <= Physics.WallJumpDuration)
                     return WallKickPose(WallJumpAge, Shooting);
                 // The physics lock still holds when the rise row is selected.

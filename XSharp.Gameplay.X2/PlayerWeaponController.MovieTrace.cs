@@ -7,6 +7,8 @@ public sealed partial class PlayerWeaponController : IMovieActorSource
 {
     object? IMovieActorSource.DescribeMovieActor(Entity actor)
     {
+        if (ReferenceEquals(actor, this) && movieAnimation != null)
+            return new { x2PlayerAnimation = movieAnimation.Observe() };
         bool facingRight = actor.Direction == XSharp.Engine.Direction.RIGHT;
         if (actor is NativeBuster weapon)
         {

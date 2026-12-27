@@ -286,6 +286,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
+    animation = None
     observations = Counter()
     digest = hashlib.sha256()
     engine_digest = hashlib.sha256()
@@ -315,6 +316,11 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                 digest.update(data)
                 score(metrics, frame, measurements(identity['game'], data, row))
             inventory(row['entities'], data, identity['game'], observations)
+            if frame == 0 and identity['game'] == 'x2':
+                import movie_x2_animation
+                animation = movie_x2_animation.begin(root, identity, row['entities'])
+            if animation is not None:
+                animation.observe(frame, row['entities'], data, score)
             if native:
                 actor_comparison.observe(frame, row['entities'], data)
             if observer is not None:
@@ -327,6 +333,8 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                   status='compared' if source else 'managed-only', observedStates=len(inputs),
                   comparedStates=len(inputs) if source else 0, observations=dict(observations),
                   traceSha256=engine_digest.hexdigest())
+    if animation is not None:
+        result['x2PlayerAnimation'] = animation.report()
     if source:
         result.update(sceneSha256=pin, metrics=metrics, actorComparison=actor_comparison.report())
     else:

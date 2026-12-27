@@ -25,9 +25,10 @@ class LaunchTests(unittest.TestCase):
         flags.start()
         self.addCleanup(flags.stop)
 
-    def run_one(self, game='x1'):
+    def run_one(self, game='x1', animation=False):
         return host.launch(self.movie, {'game': game, 'movieSha256': host.digest(self.movie)}, self.root,
-                           ['dotnet', 'host.dll'], self.root / 'levels', self.root / 'content', 300)
+                           ['dotnet', 'host.dll'], self.root / 'levels', self.root / 'content', 300,
+                           trace_x2_animation=animation)
 
     def test_routes_each_game_by_managed_stage_without_captures_and_isolates_overrides(self):
         for game in ('x1', 'x2', 'x3'):
@@ -39,6 +40,7 @@ class LaunchTests(unittest.TestCase):
                     self.assertTrue(args[0].startswith('--trace-levels='))
                     self.assertEqual(args[1], '--trace-checkpoint')
                     self.assertIn('--original-object-slots', args)
+                    self.assertNotIn('--trace-x2-animation', args)
                     self.assertIn('--trace-movie=' + str(self.movie), args)
                     self.assertEqual('--native-camera-bounds' in args, game == 'x2')
                     self.assertEqual(len([a for a in args if a.startswith('--asset-package=')]), 3)
@@ -73,6 +75,21 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(host.os.environ['XSHARP_MUTE_AUDIO'], '0')
                 (self.root / 'Test with spaces.jsonl.gz').unlink()
                 self.assertEqual(run['movieStart'], 'CoreState')
+
+    def test_optional_x2_animation_observes_the_standard_controller_only(self):
+        for game in ('x1', 'x2', 'x3'):
+            with self.subTest(game=game):
+                def invoke(command, **kwargs):
+                    self.assertEqual('--trace-x2-animation' in command, game == 'x2')
+                    self.assertNotIn('--native-player-animation', command)
+                    out = next(a for a in command if a.startswith('--trace-output=')).split('=', 1)[1]
+                    Path(out).write_bytes(b'mock')
+                    log = f'MovieStart=CoreState\nMovieStage={game.upper()}/05\nMovieCheckpoint=1\n'
+                    return subprocess.CompletedProcess(command, 0, log.encode())
+                with patch.object(host.subprocess, 'run', side_effect=invoke):
+                    run = self.run_one(game, animation=True)
+                self.assertEqual(run['exitCode'], 0)
+                (self.root / 'Test with spaces.jsonl.gz').unlink()
 
     def test_unsupported_start_preserves_the_decoders_classification_without_a_stage(self):
         for start in ('PowerOn', 'SaveRam', 'InputsOnly', 'XSharpSnapshot', 'CoreState'):

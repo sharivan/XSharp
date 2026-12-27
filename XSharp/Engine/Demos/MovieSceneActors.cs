@@ -5,7 +5,9 @@ using System.Linq;
 using System.Reflection;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Parity;
 
@@ -120,6 +122,27 @@ internal static partial class MovieSceneActors
 
     private static object X2(Entity actor) => actor switch
     {
+        // Only initialized native controllers identify a shot. Direct or
+        // mixed-profile uses of BusterLemon can retain generic motion.
+        BusterLemon { X2OriginalState: { } state } pellet => new
+        {
+            dispatch = state.Id, facingRight = pellet.Direction == Direction.RIGHT, controller = state
+        },
+        X2StoredBuster charge when charge.OriginalState.Id is 1 or 3 => new
+        {
+            dispatch = charge.OriginalState.Id, facingRight = charge.Direction == Direction.RIGHT, controller = charge.OriginalState
+        },
+        X2LemonImpact spark when spark.Alive => new
+        {
+            facingRight = spark.Direction == Direction.RIGHT, producer = spark.SourceShot,
+            controller = new
+            {
+                animationRemaining = spark.OriginalAnimation.Remaining,
+                animationFlags = spark.OriginalAnimation.Flags,
+                animationFrame = spark.OriginalAnimation.Frame,
+                animationScript = spark.OriginalAnimation.Address
+            }
+        },
         ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),
         // $04:DDB0. The cursor advances past the current write. Negative
         // Remaining is the initial delay, positive values include this tick.

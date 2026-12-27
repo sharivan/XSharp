@@ -92,6 +92,40 @@ class X2ActorsTests(unittest.TestCase):
         self.assertEqual(fields['velocity']['equal'], 1)
         self.assertEqual(fields['animationScript']['different'], 1)
 
+    def test_production_busters_require_a_matching_controller_family_and_shot_selector(self):
+        lemon = 'XSharp.Engine.Entities.Weapons.BusterLemon'
+        charge = 'XSharp.Engine.Entities.Weapons.X2StoredBuster'
+        for kind, selector in ((lemon, 0), (lemon, 6), (charge, 1), (charge, 3)):
+            with self.subTest(kind=kind, selector=selector):
+                slot = self.slot(selector)
+                slot[60] = 10
+                slot[19] = 2
+                slot[23] = 0x8C
+                struct.pack_into('<H', slot, 20, 0xA97A)
+                state = dict(routine=2, state=0, substate=0, poseIndex=10,
+                             animationFrame=12, animationRemaining=2, animationFlags=0, animationScript=0xA97A)
+                actor = entity(kind, dispatch=selector, facingRight=False, controller=state)
+                result = self.compare('weapon', 0x10D8, slot, actor)
+                self.assertEqual(result['matched'], 1)
+                self.assertEqual(result['metrics']['animationFrame']['equal'], 1)
+                self.assertEqual(result['metrics']['pose']['equal'], 1)
+                state['routine'] = 6
+                fields = self.compare('weapon', 0x10D8, slot, actor)['metrics']
+                self.assertEqual(fields['routine']['different'], 1)
+                actor['type'] = charge if kind == lemon else lemon
+                self.assertEqual(self.compare('weapon', 0x10D8, slot, actor)['unmappedSelector'], 1)
+        self.assertEqual(self.compare('weapon', 0x10D8, self.slot(0), entity(lemon))['unmappedSelector'], 1)
+
+    def test_production_lemon_spark_has_a_source_slot_and_no_flight_velocity(self):
+        slot = self.slot(9, 1, 32)
+        struct.pack_into('<H', slot, 26, 0x10D8)
+        actor = entity('XSharp.Engine.Entities.Effects.X2LemonImpact', producer=0x10D8)
+        fields = self.compare('effect', 0x1898, slot, actor)['metrics']
+        self.assertEqual(fields['producer']['equal'], 1)
+        self.assertNotIn('velocity', fields)
+        actor['nativeActor']['producer'] = 0x1118
+        self.assertEqual(self.compare('effect', 0x1898, slot, actor)['metrics']['producer']['different'], 1)
+
     def test_effect_draw_request_is_independent_of_occupancy_and_reused_speed_bytes(self):
         slot = self.slot(9, length=32)
         struct.pack_into('<H', slot, 26, 0x10D8)

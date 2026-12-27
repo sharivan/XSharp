@@ -77,7 +77,7 @@ public abstract partial class BaseEngine
         var selected = SelectedSpecialWeapon;
         int? selectedWeaponOffset = session.SelectedWeaponId == null ? 0 : null;
         int weaponMask = 0;
-        int[][] weaponEnergy = game == OriginalGame.X1 ? null : new int[8][];
+        var weaponEnergy = new int[8][];
         for (int index = 0; index < 8; index++)
         {
             string id = ids[index];
@@ -86,8 +86,7 @@ public abstract partial class BaseEngine
             weaponMask |= 1 << index;
             if (selected?.Id == id && selected.SourceGame == game)
                 selectedWeaponOffset = 2 * (index + 1);
-            if (weaponEnergy != null && specialWeapons.TryGetValue(id, out var weapon) &&
-                weapon.Definition.SourceGame == game)
+            if (specialWeapons.TryGetValue(id, out var weapon) && weapon.Definition.SourceGame == game)
                 weaponEnergy[index] = [energy, weapon.Definition.EnergyUnitsPerPoint];
         }
 

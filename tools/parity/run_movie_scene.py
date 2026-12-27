@@ -31,7 +31,7 @@ def save(path, data):
         out.write('\n')
 
 
-def launch(movie, identity, output, executable, levels, content, timeout):
+def launch(movie, identity, output, executable, levels, content, timeout, *, trace_x2_animation=False):
     game = identity['game']
     profile = 'x1-strict' if game == 'x1' else game
     trace = output / (movie.stem + '.jsonl.gz')
@@ -46,6 +46,7 @@ def launch(movie, identity, output, executable, levels, content, timeout):
     command = [*executable, f'--trace-levels={levels}', '--trace-checkpoint', f'--content-root={content}',
                *(f'--asset-package={content / name}' for name in ASSETS), '--original-object-slots',
                *(['--native-camera-bounds'] if game == 'x2' else []),
+               *(['--trace-x2-animation'] if game == 'x2' and trace_x2_animation else []),
                f'--trace-movie={movie}', f'--trace-output={trace}']
     # D3D9 needs access to the session display. The trace host creates only
     # a hidden, nonactivating HWND and routes errors to stderr.
@@ -105,6 +106,8 @@ def main():
     parser.add_argument('--content-root', type=Path, default=SANDBOX / BIN)
     parser.add_argument('--levels', type=Path, default=SANDBOX / 'Assets/Levels')
     parser.add_argument('--captures', type=Path, action='append', default=[])
+    parser.add_argument('--trace-x2-animation', action='store_true',
+                        help='Observe the X2 sprite-00 player script and tile requests independently of drawing')
     parser.add_argument('--inventory', type=Path, default=ROOT / 'docs/parity/movie-coverage.json')
     parser.add_argument('--timeout', type=int, default=600, help='Seconds per recording')
     args = parser.parse_args()
@@ -136,7 +139,8 @@ def main():
         print(f'[{i}/{len(cases)}] {movie.name}', flush=True)
         try:
             identity = inspect_movie(movie)
-            launch_result = launch(movie, identity, output, executable, levels, content, args.timeout)
+            launch_result = launch(movie, identity, output, executable, levels, content, args.timeout,
+                                   trace_x2_animation=args.trace_x2_animation)
         except comparison.ERRORS as error:
             launch_result = dict(movie=movie.name, stage=None, exitCode=1, reason=str(error))
             save(output / (movie.stem + '.failure.json'), launch_result)

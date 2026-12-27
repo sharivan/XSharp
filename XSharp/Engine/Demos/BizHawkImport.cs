@@ -186,18 +186,19 @@ namespace XSharp.Engine
             customLevel?.ApplyForegroundVariants(this, importedX3Weapons: true);
         }
 
-        // X2 $01:D2D6 reads the six whole energy bits at $1FB9,Y.
+        // X1 $81:E052 and X2 $01:D2D6 read the high energy byte of the selected word.
         private void RestoreMovieWeapons(ReadOnlySpan<byte> ram, bool loadingCheckpoint, OriginalGame game,
             string[] ids, int baseAddress)
         {
             if (GameManager?.Context is not { } session) return;
             TrySelectWeapon(null);
             foreach (string id in OwnedWeaponIds().ToArray())
-                session.WeaponEnergy.Remove(id);
+                if (game != OriginalGame.X1 || ids.Contains(id) && specialWeapons[id].Definition.SourceGame == game)
+                    session.WeaponEnergy.Remove(id);
 
             // Only the eight Maverick slots belong to the inventory.
             // Armor actions remain under EquipArmor's control.
-            int selected = loadingCheckpoint ? 0 : ram[0xA0B];
+            int selected = loadingCheckpoint ? 0 : ram[game == OriginalGame.X1 ? 0xBDB : 0xA0B];
             for (int slot = 1; slot <= 8; slot++)
             {
                 int offset = slot * 2;
@@ -262,7 +263,8 @@ namespace XSharp.Engine
                 RestoreX3WeaponInventory(ram, start.LoadingCheckpoint);
             if (start.Game == OriginalGame.X2)
                 RestoreMovieWeapons(ram, start.LoadingCheckpoint, OriginalGame.X2, X2MenuWeaponIds, 0x1FB8);
-            PlayerMaxHealthOverride = start.HealthCapacity;
+            if (!TryRestoreMovieInventory(start))
+                PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
             if (start.Game == OriginalGame.X3)
             {

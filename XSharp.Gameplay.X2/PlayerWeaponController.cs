@@ -40,6 +40,8 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
     }
     public void BeforePlayerUpdate(Player player)
     {
+        if (movieAnimation != null && Engine.Demo.Mode == XSharp.Engine.Demos.DemoMode.Playback)
+            movieAnimation.BeforeUpdate(player);
         beforePlayerOrigin = player.Origin;
         beforePlayerDashing = player.Dashing && !AirborneDash(player);
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
@@ -49,6 +51,8 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
 
     public void AfterPlayerMotion(Player player)
     {
+        if (movieAnimation != null && Engine.Demo.Mode == XSharp.Engine.Demos.DemoMode.Playback)
+            movieAnimation.AfterMotion(player, Engine.Entities);
         poseClock.AfterMotion(player.State, player.Velocity.Y, player.RequestedPhysicsOrigin != beforePlayerOrigin);
         if (!EnableNativeDust)
             return;

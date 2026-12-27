@@ -970,6 +970,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private Direction originalWallContact;
 
     private bool initializeFallAfterTransition;
+    private bool X2WallKickFallRequest => initializeFallAfterTransition && Falling && WallJumping &&
+        Physics is MegaManX2PhysicsProfile && wallJumpFrameCounter == Physics.WallJumpDuration + 1;
 
     [XSharp.Serialization.NotSerializable]
     private Direction resolvedWallContact;
@@ -1954,6 +1956,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             // X2's $08/00 falling entry clears the old slide/ladder speed on
             // the following update, before ordinary gravity/air control resumes.
+            if (X2WallKickFallRequest)
+                jumping = WallJumping = false;
             if (Falling)
                 Velocity = Velocity.XVector;
             initializeFallAfterTransition = false;
@@ -2891,15 +2895,25 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             }
                             else if (Physics.UseOriginalWallJumpTiming && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
                             {
-                                // The original changes $10/04 to $06/02 without moving on this update.
-                                if (UsesOriginalAscentExit && PressingJump)
+                                if (Physics is MegaManX2PhysicsProfile && !PressingJump)
                                 {
-                                    // X1 $81:8806, X2 $08:9B7A and X3 $04:892C
-                                    // enter the third jump cell with all four ticks.
-                                    immediateWalkingJump = false;
-                                    jumpingFrames = 1 + X1RiseScriptAge;
+                                    // X2 $08:9B78 -> $9B8B -> $BA25 requests $08/00.
+                                    // Keep the kick's image, stored velocity and motion
+                                    // lock through this update. Initialize fall next time.
+                                    SetState(PlayerState.FALL, 0);
+                                    initializeFallAfterTransition = true;
                                 }
-                                SetState(PlayerState.GOING_UP, 0);
+                                else
+                                {
+                                    if (UsesOriginalAscentExit && PressingJump)
+                                    {
+                                        // X1 $81:8806, X2 $08:9B7A and X3 $04:892C
+                                        // enter the third jump cell with all four ticks.
+                                        immediateWalkingJump = false;
+                                        jumpingFrames = 1 + X1RiseScriptAge;
+                                    }
+                                    SetState(PlayerState.GOING_UP, 0);
+                                }
                             }
                             else if (wallJumpFrameCounter > Physics.WallJumpDuration + (Physics.UseOriginalWallJumpTiming ? 1 : 0))
                             {

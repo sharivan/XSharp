@@ -32,13 +32,17 @@ ROBOT = X2 + 'GarakutaRobot'
 PIECE = X2 + 'GarakutaPiece'
 GAMEPLAY = 'XSharp.Gameplay.X2.'
 BUSTER = GAMEPLAY + 'NativeBuster'
+LEMON = ENTITIES + 'Weapons.BusterLemon'
+CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
+SPARK = ENTITIES + 'Effects.X2LemonImpact'
+BUSTER_SELECTORS = {BUSTER: (0, 1, 3, 6), LEMON: (0, 6), CHARGE: (1, 3)}
 STATIC = {
     'enemy': {SCRIVER: 9, ACLANDA: 0x5B, DISK_BOY: 0x49, SHIELD: 0x4A, HANGING: 0x11, ROBOT: 0x16},
     'projectile': {SHOT: 0x29, DISK: 0x20, PIECE: 4},
     'effect': {PALETTE: 0x33, TARGET: 0x3B, 'XSharp.Enemies.X2.X2EnemyExplosion': 2,
                GAMEPLAY+'NativeWallSlideDust': 0x10, GAMEPLAY+'NativeWallKickDust': 0x10,
                GAMEPLAY+'NativeDashDust': 0x31, GAMEPLAY+'NativeDashSpark': 0x0B,
-               GAMEPLAY+'NativeImpactSpark': 9},
+               GAMEPLAY+'NativeImpactSpark': 9, SPARK: 9},
     'event': {LOCK: 0, PALETTE: 0x12},
 }
 
@@ -51,8 +55,10 @@ def dispatch(pool, actor):
     details = actor.get('nativeActor') or {}
     if details.get('pool') == pool and pool in ('enemy', 'projectile'):
         return details.get('dispatch')
-    if ((pool == 'effect' and kind == DEBRIS) or (pool == 'weapon' and kind == BUSTER) or
-            (pool == 'event' and kind == CROSSING)):
+    if pool == 'weapon' and kind in BUSTER_SELECTORS:
+        selector = details.get('dispatch')
+        return selector if selector in BUSTER_SELECTORS[kind] else None
+    if (pool == 'effect' and kind == DEBRIS) or (pool == 'event' and kind == CROSSING):
         return details.get('dispatch')
     return None
 
@@ -180,7 +186,7 @@ def measurements(pool, actor, slot):
         else:
             fields.update(timer=(slot[55], control.get('timer')),
                           flash=(slot[58], control.get('flashRemaining')))
-    elif kind == BUSTER:
+    elif kind in BUSTER_SELECTORS:
         # X2WeaponParityAudit excludes the uninitialized full-charge fields.
         fields.update(routine=(slot[1], control.get('routine')), state=(slot[2], control.get('state')),
                       substate=(slot[3], control.get('substate')), pose=(slot[60], control.get('poseIndex')))
@@ -194,12 +200,12 @@ def measurements(pool, actor, slot):
             fields['counter'] = (slot[16], control.get('counter'))
         if kind in (DEBRIS, GAMEPLAY + 'NativeDashDust'):
             fields['velocity'] = velocity(actor, slot)
-        if kind == GAMEPLAY + 'NativeImpactSpark':
+        if kind in (GAMEPLAY + 'NativeImpactSpark', SPARK):
             fields['producer'] = (word(slot, 26), details.get('producer'))
     else:
         # Roster and projectile IDs alone do not identify a class-specific state layout.
         return fields
     fields['facingRight'] = (bool(slot[17] & 64), details.get('facingRight'))
-    if kind != BUSTER or control.get('animationScript'):
+    if kind not in BUSTER_SELECTORS or control.get('animationScript'):
         fields.update(animation(slot, control))
     return fields

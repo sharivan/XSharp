@@ -4,6 +4,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X1;
+using XSharp.Gameplay.X2;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Weapons;
@@ -28,6 +29,14 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     [XSharp.Serialization.NamedSnapshotOnly]
     private long? nativeInitializationFrame;
+
+    // Old snapshots have only the generic pellet state. A newly captured
+    // X2 muzzle enables the same controller used by the optional adapter.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private X2BusterControl? x2Control;
+
+    public X2BusterState? X2OriginalState => x2Control?.OriginalState;
+    protected override bool UsesClosedContact => x2Control != null;
 
     protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.Lemon;
 
@@ -90,6 +99,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     {
         base.OnSpawn();
         pendingImpact = null;
+        x2Control = null;
 
         Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
         nativeInitializationFrame = InitialX1GunPose.HasValue && Profile is XSharp.Engine.Players.MegaManXBusterProfile
@@ -100,6 +110,23 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         Velocity = new Vector(Direction == Direction.LEFT ? (DashLemon ? -Profile.LemonMaximumSpeed : -Profile.LemonInitialSpeed) : (DashLemon ? Profile.LemonMaximumSpeed : Profile.LemonInitialSpeed), 0);
 
         SetState(LemonState.SHOOTING);
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (MarkedToRemove || X2LaunchPose is not byte pose)
+            return;
+
+        // $01:88D1/$01:892B install the muzzle with the reserved fractions.
+        // $01:8919 accelerates and moves only on later weapon visits.
+        nativeInitializationFrame = Engine.FrameCounter;
+        x2Control = new X2BusterControl();
+        x2Control.Initialize(NativeWeaponIndex, pose, Direction == Direction.RIGHT, Origin);
+        Velocity = x2Control.Velocity;
+        ReflectionSoundGame = Content.OriginalGame.X2;
+        KillOnOffscreen = false;
+        Animating = false;
     }
 
     protected internal override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
@@ -121,7 +148,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-        if (nativeInitializationFrame == Engine.FrameCounter)
+        if (x2Control != null || nativeInitializationFrame == Engine.FrameCounter)
             return;
         Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
         if (!Profile.ClampLemonSpeedAfterMovement || reflected || DashLemon)
@@ -136,6 +163,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void DoPhysics()
     {
+        if (x2Control != null)
+            return;
         // $81:A2C4 transfers an impact to the effects pool without another
         // movement step. The speed remains in the vacated player shot slot.
         if (State == LemonState.EXPLODING && UsesX1Impact && UsesX1ShotSlot)
@@ -164,7 +193,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     private void OnExploding(EntityState state, long frameCounter)
     {
-        Velocity = Vector.NULL_VECTOR;
+        if (x2Control == null)
+            Velocity = Vector.NULL_VECTOR;
     }
 
     private bool UsesNativeDashMotion => DashLemon && InitialX1GunPose.HasValue &&
@@ -184,6 +214,23 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void OnFrame()
     {
+        if (x2Control != null && Alive && !MarkedToRemove && nativeInitializationFrame != Engine.FrameCounter)
+        {
+            // $06/$08 keep their flight position for one submission. Only
+            // the following dispatcher visit transfers contact to small $09.
+            bool impact = x2Control.OriginalState.Routine is 6 or 8;
+            x2Control.Step(Shooter.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            PlaceWithoutCollision(x2Control.Origin);
+            Velocity = x2Control.Velocity;
+            if (!x2Control.Alive)
+            {
+                if (impact)
+                    X2LemonImpact.Emit(x2Control.ImpactPoint, X2ShotAddress);
+                Kill();
+                return;
+            }
+        }
+
         // X1 dash shot $06 enters routine $04 on contact. The following
         // update reverses velocity without integrating motion or gravity.
         if (pendingDashReflection)
@@ -214,7 +261,14 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
+        if (x2Control is { CanDamage: false })
+            return;
         base.OnHit(enemy, damage);
+        if (x2Control != null)
+        {
+            BeginX2Impact(enemy, enemy.Health <= damage);
+            return;
+        }
 
         // X1 dash shots enter routine 06 on a lethal hit. Other receivers
         // overlapping that same shot can still resolve it until the next update.
@@ -230,8 +284,23 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         Explode(enemy);
     }
 
+    private void BeginX2Impact(Entity entity, bool lethal)
+    {
+        if (!x2Control.CanDamage)
+            return;
+        var contact = entity == null ? Origin : X2BusterControl.ContactPoint(entity.Hitbox, Hitbox, Origin);
+        x2Control.Hit(lethal, contact);
+        Damage = 0;
+        BeginImpact();
+    }
+
     public void Explode(Entity entity)
     {
+        if (x2Control != null)
+        {
+            BeginX2Impact(entity, false);
+            return;
+        }
         if (GetState<LemonState>() != LemonState.EXPLODING)
         {
             Damage = 0;
@@ -262,14 +331,23 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     private void BeginImpact()
     {
         SetState(LemonState.EXPLODING);
-        // The current X1 submission still contains the pellet. $81:A2C4
-        // replaces it with an independent $09 effect on the next update.
-        if (UsesX1Impact)
+        // Both native dispatchers keep the pellet until the independent
+        // $09 impact takes its place on the next update.
+        if (UsesX1Impact || x2Control != null)
             SetCurrentAnimationByName(Sequence("LemonShot"));
     }
 
     public override void Reflect()
     {
+        if (x2Control != null)
+        {
+            if (x2Control.Reflect())
+            {
+                Damage = 0;
+                PlayReflectionSound();
+            }
+            return;
+        }
         if (!reflected && GetState<LemonState>() != LemonState.EXPLODING)
         {
             Damage = 0;

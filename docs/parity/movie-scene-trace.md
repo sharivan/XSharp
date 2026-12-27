@@ -55,6 +55,29 @@ through the final completion callback, even when several inputs share
 one gameplay counter. The API `MovieSceneTrace.Replay` accepts an already
 initialized scripted engine, the original BK2 path and a caller-owned stream.
 
+### Single-stage inventory import
+
+For a demo or level-test session the importer reads reserve lives and heart
+ownership separately from the HP capacity. A heart can be owned while its
+two timed HP increments are still pending. An ordinary capacity follows the
+live heart count on subsequent reloads. A different starting capacity keeps
+the explicit override. The importer retains the [X1 packed reserve bytes](native-code/x1/x1-sub-tanks.md),
+including gaps. X2 and X3 require compact owned slots with at most 14 units
+each. Unsupported layouts or out-of-range lives retain the existing partial
+import path. This inventory extension does not replace campaign progress.
+
+The high equipment nibble identifies collected sub-tank placements. The
+meter order is independent. The importer uses the type, position and subtype
+from the matching package’s native item events to suppress an already
+collected placement. It leaves unrelated authored coordinates alone. Imported
+meter IDs identify slots in this single-stage session. They do not establish
+which item was picked up first in another stage. The importer records acquired
+armor parts and X3 chips for the current game.
+
+For registered X1 Maverick weapons the importer reads [the eight 8.8 energy words](native-code/x1/x1-pool-f336-01.md)
+and the [equipped weapon offset](native-code/x1/x1-pause-open.md). Missing
+weapon controllers stay unavailable. Older X1 traces lack the energy values.
+
 ### X2 checkpoint startup
 
 During READY, X2 USA `$00:98B7` dispatches the small-object pool at
@@ -72,6 +95,32 @@ camera-local landing. Set `XSHARP_TEST_ROM_X2` to the supported USA image
 for `OriginalX2ReadyAndGameplayUseDifferentActorPasses`. These checks cover
 startup before import. Exact movie timing still requires comparison after
 frame zero.
+
+### Optional X2 player animation diagnostics
+
+Append `--trace-x2-animation` to the Python command to observe the sprite-00
+animation script and graphics requests separately from the displayed pose.
+The switch only reaches X2 processes. An explicit LevelSmoke invocation
+also needs `--original-object-slots`. The observer shares the normal player
+weapon controller. It reads successful buster allocations before weapon
+dispatch, without changing the selected factories, the renderer, the actor
+inventory or the number of simulation updates.
+
+The optional `x2PlayerAnimation` report covers idle starts on the default
+graphics page. Unsupported starts keep their ordinary trace and a reason.
+The `compared` mode checks the script, flags, timer, image, cached frame
+and dispatch against the digest-checked low WRAM. A matching, separately
+pinned graphics CSV enables `transferQueue`, including order and every
+descriptor's VRAM increment, destination word, source address and byte
+count. Without low WRAM, `queue-only` compares those requests alone and
+`managed-only` records counts. Repeated display states reuse the latest
+script state without adding transfers. An extra dispatch is a difference
+even if it would have emitted an empty queue.
+
+These measurements do not certify displayed pixels, graphics completion
+times or scene parity. The original `image` and `imageTimer` metrics still
+come from the managed presentation. The observer never drives that pose,
+executes DMA or feeds a reference clock back into the engine.
 
 ## Reading the results
 
@@ -169,7 +218,7 @@ The life-cycle and pause-open reviews for [X1](native-code/x1/x1-pause-open.md),
 describe the inventory layout. Capacity uses 16.16. Heart ownership compares
 counts only. Armor compares occupied native part bits. Sub-tanks use four
 ordered slots with `-1` for unowned. Weapon ownership compares bit 6 of eight
-Maverick slots to session membership of their native IDs. X2 and X3
+Maverick slots to session membership of their native IDs. For all three games
 `weaponEnergy` compares reduced fractions in slot order for identical nonempty
 ownership with a known managed scale for every owned weapon. It retains
 the low fractional byte and excludes first-use flags.
@@ -188,19 +237,61 @@ invincibility observations. All metrics remain partial diagnostics.
 Each managed entity key names a factory slot and generation. Reuse creates
 a new key even for a same-class replacement. X and the camera have their
 own domains. The remaining registry includes invisible sprites, dormant
-placements, logical entities, pending spawns and removals. The census counts
-observations rather than distinct actors. The linked coordinate check uses
-occupied 64-byte enemy records in X1 `$0E68..$1227`, X2 `$0D18..$10D7` and
-X3 `$0D58..$10D7`. A link only records a candidate address. Other pools,
-inactive bytes, identity equivalence, actor-specific state, all render
-overrides, trigger semantics, and remaining globals still require review.
-These diagnostics never compare rendered pixels.
+placements, logical entities, pending spawns and removals. Counts refer
+to observations across frames.
+
+The original `observations` census keeps its camera-event links and historical
+64-byte enemy ranges in X1 `$0E68..$1227`, X2 `$0D18..$10D7` and X3
+`$0D58..$10D7`. A linked position in that census does not verify identity.
+
+With a verified low-WRAM source, `actorComparison` also checks the address
+and dispatcher selector in each reviewed pool at frame zero and after
+every input. This includes X3's first enemy slot at `$0D18`. The per-game
+profiles in `tools/parity/movie_scene_actors_x*.py` define the ranges and
+fields. X2 uses all nine non-player ranges in `X2SceneMemory`. Its optional
+enemy dispatcher reports regular and hostile projectile owners separately
+from the shared pools. Older traces lack these owners and some controller
+fields. Run a new export for those observations.
+
+For each occupied slot, the report records one of five outcomes.
+
+| Outcome | Condition |
+| --- | --- |
+| `unlinked` | No eligible managed actor claims the address. |
+| `ambiguous` | Multiple actors claim it or one actor claims conflicting addresses. |
+| `unmappedSelector` | No reviewed managed dispatcher ID is available in the pool. |
+| `selectorMismatch` | Managed and native dispatcher IDs differ. |
+| `matched` | One eligible actor claims the address with the same dispatcher ID. |
+
+Pending spawns and live actors outside removal are eligible even when
+invisible or logical. Links to inactive native records count separately
+as `emptyLinked`. No positional search, timeline shift or tolerance is used.
+A selector can cover several variants and different generations. Only the
+reported fields on matched observations have been compared. A comparison
+is `unavailable` when either side lacks an applicable value. Some fields
+apply to a single controller phase, so field totals can differ.
+
+For example, active camera locks overwrite marker coordinates. X2 and X3
+palette programs preserve their instruction and duration clocks separately
+from sprite animation. The X2 profiles also inspect selected Scriver,
+Aclanda, Disk Boy, Hanged Reploid and Garakuta Robot fields, including the
+repair state of the hidden robot and the separate owner links of its parts.
+An actor's draw request is compared only where the adapter establishes
+its meaning. No rendered pixels or complete actor lifecycles are verified.
+
+For detailed offline inspection, `compare(..., actor_observer=callback)`
+passes a record for each occupied or linked slot. A record includes the
+frame, pool, address, outcome and any field comparisons. The ordinary
+report retains bounded counters and first examples per pool. Discard
+callback results if the reader raises, since the digest and final lengths
+are verified at the end of the stream. Whole-scene parity remains false.
 
 ## Focused tests
 
 ```powershell
-dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~MovieSceneTraceTests
+dotnet test XSharp.Tests -c Release --filter "FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~MovieSceneActor|FullyQualifiedName~MovieInventory|FullyQualifiedName~X2MovieAnimation"
 python -B -m unittest discover -s tools/parity -p "test_*movie_scene.py" -v
+python -B -m unittest discover -s tools/parity -p "test_movie_scene_actors*.py" -v
 ```
 
 The synthetic tests exercise the real movie cursor and completion observer,
