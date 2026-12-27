@@ -7,6 +7,42 @@ namespace XSharp.Tests;
 
 public sealed class X2CameraColumnInterruptTests
 {
+    internal static (byte[] Memory, byte[] Bank) RisingBand()
+    {
+        var bank = Bank((3, [864]), (4, [896]), (11, [872]), (20, [864, 880]), (22, [896]),
+            (25, [640, 768, 784, 800]), (26, [688, 800]));
+        // Index ten is in the last column, after the four misses in column $19.
+        int item = 0x53F1 + 7 + 10 * 7;
+        bank[item + 3] = 4;
+        bank[item + 4] = 0x80;
+        var memory = X2SpriteHudTests.State(576, 577, 705, 702, enabled: false);
+        memory[0x1FAD] = 0; // Synthetic directory.
+        memory[0x9CE] = 0xFF;
+        memory[0x1518] = 1;
+        memory[0x1522] = 4;
+        memory[0x1523] = 0x80;
+        BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(0x1524), 0xFA34);
+        X2SpriteTriggerTests.Follower(memory, 0xAE8);
+        X2SpriteTriggerTests.Follower(memory, 0xB28);
+        return (memory, bank);
+    }
+
+    [Theory]
+    [InlineData(180, 930, null)]
+    [InlineData(216, 928, 307038L)]
+    [InlineData(216, 930, 307008L)]
+    [InlineData(216, 952, 307030L)]
+    [InlineData(216, 954, 307008L)]
+    public void APostedCameraSearchUsesTheLiveItemLinkAndPublishedFollowers(
+        int line, int horizontal, long? nmi)
+    {
+        var (memory, bank) = RisingBand();
+        var clock = new SnesNtscCpuClock(line * 1364 + horizontal, horizontal, line);
+        var pass = X2SpriteCommandClock.PrepareFromMain(clock, memory, [0, 0, 0, 0, 0, 0], bank);
+        Assert.Equal(nmi, pass.Work.NmiEntry);
+        Assert.Equal(24476 + 3234 + 2 * 1828, pass.Work.IntrinsicMasterCycles);
+    }
+
     // Synthetic placements. Only the column, height and range boundaries
     // are read when every match is linked already.
     private static byte[] Bank(params (byte Column, ushort[] Heights)[] groups)
@@ -28,6 +64,24 @@ public sealed class X2CameraColumnInterruptTests
         bank[pos++] = groups[^1].Column;
         BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53D3), (ushort) (pos + 0x8000));
         return bank;
+    }
+
+    [Theory]
+    [InlineData(0x1518, 0)]   // Residue of a released slot.
+    [InlineData(0x1522, 5)]   // Another item.
+    [InlineData(0x1523, 0)]   // Different subtype.
+    [InlineData(0x1524, 0x39)] // Adjacent placement.
+    [InlineData(0x1525, 0)]
+    [InlineData(0x1548, 1)]   // A second claimant.
+    public void AHeightHitNeedsOneUnambiguousOwnerBeforeChargingThePass(int address, byte value)
+    {
+        var (memory, bank) = RisingBand();
+        memory.AsSpan(0x1518, 0x30).CopyTo(memory.AsSpan(0x1548));
+        memory[0x1548] = 0;
+        memory[address] = value;
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<NotSupportedException>(() => X2SpriteCommandClock.PrepareAfterTriggers(clock, memory, bank));
+        Assert.Equal(0L, clock.MasterCycles);
     }
 
     // Stage 01, columns $11..$1A, Y in [670,702). The first three

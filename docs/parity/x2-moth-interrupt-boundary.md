@@ -1,0 +1,113 @@
+# X2 Moth, the first Neon delay
+
+## Which update is missing
+
+The [handoff](handoff-2026-12-27/movies.md) places the first unpaced
+difference at 484. The [player samples](x23-movies/neons.csv) show a
+display with no player dispatch. Positions and speeds below are in
+1/256 pixel, with positive stored Y speed pointing up. The command,
+Right + Y + B, stays held throughout this table. Every row has
+action $50, substate 2.
+
+| Display | X | Y | Vertical speed | Script / ticks | Next display |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 479 | 179164 | 208200 | 1107 | 41931 / 1 | advances |
+| 483 | 180668 | 204412 | 851 | 41940 / 1 | repeats |
+| 484 | 180668 | 204412 | 851 | 41940 / 1 | advances |
+| 485 | 181044 | 203625 | 787 | 41943 / 12 | advances |
+| 490 | 182924 | 200650 | 467 | 41943 / 7 | repeats |
+| 491 | 182924 | 200650 | 467 | 41943 / 7 | advances |
+
+[The unpaced control](../../XSharp.Tests/X2MothCommandNeonTests.cs)
+advances once for each input starting at 408. Its steps 71, 75 and 81
+reach the states at 479, 483 and 490. The next steps reach 480, 485
+and 492. The flight and firing clocks can therefore explain the next
+*admitted* update without changing acceleration or holding an animation.
+The existing cadence-assisted test remains separate.
+
+## Costs and live data
+
+`$00:9F3E` rejects a locked pause in 96 master clocks, bit zero of
+$0A56 in 158, zero masked HP in 222 and no mapped Start edge in 286.
+These counts include RTS and exclude the caller, refresh, HDMA and
+interrupt service. A Start edge admitted past all three guards needs
+the actual menu path. The clock rejects this unsupported case. The three
+neighboring controls have the same ordinary pause outcome and the same
+active arms and legs. Neither condition selects the two waits.
+
+[The armor reader](../../XSharp.Gameplay.X2/X2SpriteArmor.cs) distinguishes
+the live headers at $CF49 from published copies at $CF4E and $D36D.
+A class-zero follower adds 740 clocks to the empty scan and 172 more
+during initialization. A hidden slot still adds 48 at $D3F9. A visible
+one adds 1,828 and one command record. The fixed order between the two
+groups of three queues is body, legs, arms, X. A queued pointer remains
+work even if its owner has since retired. The 64-record limit includes
+fixed records. Reinitialization after a ground dash comes from the live
+followers and the sheet change at $08:B97C. Equipment alone is insufficient.
+
+At 483, $013A=$9904 and $0134=$DCD8 are the camera return chain.
+Moving from (576,705) to (577,702) scans Y in [670,702) and columns
+$11..$1A. Scratch $00=$0321, $06=2 places the interruption in **column
+$19**, the ninth. Its four heights 640, 768, 784 and 800 all miss.
+The [placed extra life](x2-life-up-placement.md) at (848,688) belongs to
+**column $1A**, the tenth. The link $FA34 names row 10 at $29:D673.
+It cannot have caused the earlier interrupt. It affects the remaining
+work. Seven initial misses and one occupied hit followed by a miss
+give 11,504 + 7 × 326 + 558 = 14,344 clocks for the scan. A retained
+link in an empty slot cannot justify this path. The test requires a
+unique active $1518-bank owner with the correct selector and subtype,
+even when invisible. The allocator path is still unsupported.
+
+## From the interrupt back to the scheduler
+
+[FinishPostedTask](../../XSharp.Gameplay.X2/X2SpriteCommandClock.Task.cs)
+follows the posted task from $CF49 through the priority queues, Cx4
+command zero, the short cleanup and the next slot test at $810A.
+The input clock, prior page residency and live records are independent
+inputs. [Boundary tests](../../XSharp.Tests/X2PostedSpriteTaskTests.cs)
+use a synthetic command with one piece per record.
+
+| Initial line / H | Later boundary | Continuation |
+| --- | --- | --- |
+| 214 / 1300 | $CF4E at 216 / 928 | $DD1A |
+| 214 / 1302 and 1324 | $CF4E at 216 / 930 and 952 | $DD18 |
+| 214 / 1326 | $CF4E at 216 / 954 | $DD15 |
+| 196 / 16 | command returns at 224 / 180 | $8118 |
+| 196 / 18 and 40 | command returns at 224 / 182 and 204 | $817E |
+| 196 / 42 | command returns at 224 / 206 | $817C |
+
+The $DD18 and $817E cases represent different progress through one
+scheduler pass. In either case an NMI before $812B can spend a display
+while the previous post is still set. The interrupted task continues.
+After acknowledgment, the normal host consumes that display without
+sampling the pad again, advancing gameplay, draining the decoder twice
+or drawing another random value. The pending edge across the JSL to the
+Cx4 routine has its own test. [Admission tests](../../XSharp.Tests/X2ArmorAdmissionTests.cs)
+also exercise the runnable normal clock, including an earlier start and
+the same display without armor.
+
+## Limits and reproduction
+
+The times above are **phase controls**, not measured entry clocks for
+the movie. The available samples do not give the pre-copy CPU phase,
+the full live queues, item owner and cache state together. A real
+bank-$29 check validates the directory independently. The normal player
+work planner does not yet cover the armed $50 dispatch and its entire
+actor pass. This change cannot certify autonomous selection of 484 or
+491. It adds no movie-dependent delay to the engine.
+
+On Windows, use the existing muted BSNESv115+ capture path and sample
+$CF49, $CF4E, $DC50, $DD18, $9F3E, $D36D, $7E:2680, $D2AA, $817E and
+$812B with the CPU beam, pending interrupts, $09CE and task stack.
+Retain the six lengths and pointers, all three fixed slots before and
+after publication, and the $1518 owner of $FA34. Check 479, 483 and 490
+and repeat on the Burner entrance, Gator, Sponge and Stag. Then run an
+unpaced scene from input zero including invisible actors.
+
+Run the managed checks with audio muted and the optional local X2
+image configured. No movie file is required for the synthetic tests.
+
+```sh
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife'
+```

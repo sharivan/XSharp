@@ -9,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// </summary>
 internal sealed class X2SpriteHdma
 {
-    internal enum Origin : byte { Lists, PostMain, PostSmall, PostWeather, Weather, PostCamera }
+    internal enum Origin : byte { Lists, PostMain, PostTriggers, PostSmall, PostWeather, Weather, PostCamera }
     private const int RequestH = 1104;
     private const int VisibleLines = 224;
     private enum Transfer : byte { None, Words, Reload, End }
@@ -67,6 +67,7 @@ internal sealed class X2SpriteHdma
         {
             Origin.Lists => (8, 8), // JSR $D36D
             Origin.PostMain => (6, 8), // $CF4D PLP
+            Origin.PostTriggers => (8, 6), // $D07E RTS
             Origin.PostSmall => (8, 6), // $D02C RTS
             Origin.PostWeather => (8, 8), // $07:F6DD RTL
             Origin.Weather => (8, 8), // $00:F754 JSL

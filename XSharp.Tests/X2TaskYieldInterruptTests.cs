@@ -6,6 +6,41 @@ namespace XSharp.Tests;
 
 public sealed class X2TaskYieldInterruptTests
 {
+    [Theory]
+    [InlineData(244, 0x817A)]
+    [InlineData(206, 0x817C)]
+    [InlineData(204, 0x817E)]
+    [InlineData(182, 0x817E)]
+    [InlineData(180, 0x8118)]
+    [InlineData(158, 0x8119)]
+    [InlineData(32, 0x810A)]
+    public void TheInterruptReportsTheResumeAddressAfterTheSampledInstruction(int h, ushort pc)
+    {
+        var timing = Start(h);
+        var preparation = new X2SpritePreparationClock(timing);
+        preparation.ReturnToSlotOne(knownCleanup: true);
+        var nmi = preparation.Interruption!.Value;
+        Assert.Equal(pc, nmi.Continuation);
+        Assert.Null(nmi.CameraColumn);
+        Assert.Equal(1304, timing.Intrinsic);
+        Assert.Equal(1, timing.Count);
+        Assert.Equal(timing.LastEntry, nmi.Entry);
+    }
+
+    [Fact]
+    public void OnlyTheValidatedCleanupCanResolveAnEarlierInterrupt()
+    {
+        var timing = Start(570);
+        var preparation = new X2SpritePreparationClock(timing);
+        preparation.ReturnToSlotOne(knownCleanup: true);
+        Assert.Equal(1, timing.Count);
+        Assert.Null(preparation.Interruption!.Value.Continuation);
+        Assert.Equal(1304, timing.Intrinsic);
+        Assert.False(timing.AwaitingSample);
+        Assert.Throws<NotSupportedException>(() =>
+            new X2SpritePreparationClock(Start(20)).ReturnToSlotOne(knownCleanup: true));
+    }
+
     // Synthetic $D2AA starts. Line 224 adds one 40-clock refresh. From
     // $D2AA to the end of STA $34,X, SEP #$30 and BRA there are 1132,
     // 1154 and 1176 intrinsic clocks. The NMI is visible at line 225 H6.

@@ -114,6 +114,25 @@ public sealed class X2SpriteCommandClockTests
     }
 
     [SourceRomFact]
+    public void NativeStageOneDirectoryReachesTheNinthColumnBeforeTheLinkedLife()
+    {
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        if (image.Length % 0x8000 == 512) image = image[512..];
+        Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(image)));
+        var bank = image.AsSpan(0x29 * 0x8000, 0x8000);
+        var (memory, _) = X2CameraColumnInterruptTests.RisingBand();
+        memory[0x1FAD] = 1;
+        Assert.Equal(14344, X2CameraEventScan.Measure(576, 705, 577, 702, bank, 1, [0xFA34]));
+        var pass = X2SpriteCommandClock.PrepareAfterTriggers(Start(214, 1302), memory, bank);
+        Assert.Equal(216 * 1364 + 930, pass.PostMainEntry);
+        Assert.Equal(307008L, pass.Work.NmiEntry);
+        Assert.Equal(24476 + 3234 + 2 * 1828 + 796 + 2 * 740, pass.Work.IntrinsicMasterCycles);
+        memory[0x1518] = 0;
+        Assert.Throws<NotSupportedException>(() => X2SpriteCommandClock.PrepareAfterTriggers(
+            Start(214, 1302), memory, image.AsSpan(0x29 * 0x8000, 0x8000)));
+    }
+
+    [SourceRomFact]
     public void TwoNativePostMainIntervalsUseOnlyTheLiveRecordMetadataAndEntryClock()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);

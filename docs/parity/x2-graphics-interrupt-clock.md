@@ -267,9 +267,11 @@ pass the initial clock is 3300557554 at line 207 H=194.
 These modeled transfers and three refreshes give the observed `$CF4E`
 arrival at 3300561972. The same interrupt and HDMA state continue through
 the rest of preparation. [Tests](../../XSharp.Tests/X2SpriteTriggerTests.cs)
-vary the masks, final transfer and interrupt phase. This entry rejects
-active headers, alternate pool gates and populated camera columns before
-charging the pool scan. Use the weather return entry above to include the
+vary the masks, final transfer and interrupt phase. This entry requires
+empty trigger headers and ordinary pool gates. The
+[armor path](x2-moth-interrupt-boundary.md) accepts class-zero auxiliary
+slots and separates the costs of copying and submitting them.
+Use the weather return entry above to include the
 remaining small-object handlers.
 
 ### From the main return through the HUD
@@ -290,7 +292,8 @@ first subsequent miss. Each initial miss adds 326 clocks. The first
 occupied record adds 386 clocks through the end of a column, with 440 for
 each subsequent occupied record. A final height miss adds 172 clocks.
 Scans that call the allocator still require an uninterrupted interval.
-The HDMA and post-small-object paths still require empty columns.
+The weather HDMA path still requires empty columns. Without HDMA, the
+earlier entries can follow a populated column with a live item link.
 
 At sample 483 of the Moth neons capture, `$013A=$9904` and `$0134=$DCD8`
 place the active task in the vertical strip search. `$00=$0321` and
@@ -298,11 +301,15 @@ place the active task in the vertical strip search. `$00=$0321` and
 search give seven initial misses and a linked item at `$FA34` followed
 by one miss. [Tests](../../XSharp.Tests/X2CameraColumnInterruptTests.cs)
 use synthetic interrupt phases around the height reads and marker test.
-The capture does not establish the CPU phase at `$CF4E`. Charged arm work
-and nonempty auxiliary slots remain outside this normal clock.
+The capture does not establish the CPU phase at `$CF4E`. The
+[posted task](x2-moth-interrupt-boundary.md) covers both armor copies
+and the return to the scheduler. The linked item belongs to the tenth
+column, after the interruption in the ninth. The earlier armed player
+dispatch still requires a separate measurement.
 
-The [pause check](native-code/x2/x2-pause-open.md) must reject the
-mapped edge at `$9F55`. The ordinary [HUD](native-code/x2/x2-shared-00d4bb.md)
+The [pause check](native-code/x2/x2-pause-open.md) can reject at any
+of its four gates without HDMA. Weather HDMA requires the rejection at
+`$9F55`. The ordinary [HUD](native-code/x2/x2-shared-00d4bb.md)
 uses selectors 0 and 4 and a zero word at `$1F1F`. The filled loop skips a
 partial segment for an exact multiple of eight. The empty loop always
 writes its last segment. The two Gap instruction logs include that extra

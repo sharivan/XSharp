@@ -11,7 +11,11 @@ public enum X2NormalGameplayPhase : byte
 
 public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprites,
     IReadOnlyList<X2GraphicsTriggerVisit> Triggers, long DecoderEntry, long? NmiEntry,
-    long NmiDuration, bool Discarded);
+    long NmiDuration, bool Discarded)
+{
+    /// <summary>Separate from decoder service. No tile or object transfers are consumed here.</summary>
+    public X2BlockedSpriteNmi? BlockedNmi { get; init; }
+}
 
 /// <summary>
 /// Optional X2 USA normal gameplay caller. Starts at $80F8 and owns the
@@ -27,6 +31,7 @@ public sealed class X2NormalGameplayClock
 {
     private byte[] bindings;
     private ushort previousX, previousY, previousCameraX, previousCameraY;
+    private byte activeArmor, pendingArmor;
 
     public SnesNtscCpuClock Clock { get; private set; }
     public X2ObjectGraphicsLoader Loader { get; private set; }
@@ -94,8 +99,13 @@ public sealed class X2NormalGameplayClock
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
             (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A));
+        var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
-            memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
+            memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0))
+        {
+            activeArmor = armor.ActiveMask,
+            pendingArmor = armor.PendingMask
+        };
     }
 
     /// <summary>
@@ -143,6 +153,10 @@ public sealed class X2NormalGameplayClock
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;
         Loader.Queue.Append(work.Transfers);
+        // $08:9C85 calls $B97C once on ground dash entry. Continuing
+        // the dash does not reset the fixed slots again.
+        if (Player.Mode != 0x14 && work.Player.Mode == 0x14)
+            pendingArmor = activeArmor;
         Player = work.Player;
         Phase = X2NormalGameplayPhase.Terrain;
         return work;
@@ -258,7 +272,8 @@ public sealed class X2NormalGameplayClock
     /// requests are already applied. NmiEntry and NmiDuration describe only
     /// normal decoder service. A blocked sprite NMI leaves the queues intact.
     /// Supply the six $E8..ED counts to locate an interrupt in a nonempty
-    /// priority list. They exclude the player and follow the two spans.
+    /// priority list. They exclude the fixed slots and X and follow the
+    /// two spans. The imported slots follow this visit's live player pose.
     /// </summary>
     public X2NormalDisplayResult CompleteDisplay(ReadOnlySpan<byte> image, byte stage,
         ReadOnlySpan<int> smallHandlers, ReadOnlySpan<X2GraphicsTrigger> triggers,
@@ -277,7 +292,6 @@ public sealed class X2NormalGameplayClock
         if (requireNewObjectList && Loader.Phase != X2ObjectGraphicsPhase.Requested)
             throw new NotSupportedException("A pending X2 object list must be restored before its visit.");
         Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
-        Charge(X2GraphicsTriggerWorkPlanner.EmptyAuxiliaryMasterCycles);
 
         // $DB4B releases retired triggers. Collected permanent pickups
         // use $DB5C instead and keep their placement occupied.
@@ -297,23 +311,27 @@ public sealed class X2NormalGameplayClock
                 links[linked++] = triggers[i].PlacementAddress;
         }
 
-        int count = checked(beforePlayer.Length + afterPlayer.Length);
-        if (count > 6 * 32)
-            throw new ArgumentException("The six X2 priority queues hold at most 192 slots.");
+        X2Cx4SpriteRecord? player = visible ? new(0, Player.Animation.FrameFlags, Player.Flags11, Y) : null;
+        var armor = X2SpriteArmor.Follow(activeArmor, pendingArmor, player);
+        int count = checked(beforePlayer.Length + afterPlayer.Length + armor.RecordCount + (visible ? 1 : 0));
+        if (count > 64)
+            throw new ArgumentException("The X2 record buffer holds at most 64 slots.");
         var spriteTiming = new X2GraphicsInterruptTiming(Clock);
-        var preparation = new X2SpritePreparationClock(spriteTiming);
+        var preparation = new X2SpritePreparationClock(spriteTiming, armor: armor);
         preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
-            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements);
+            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements,
+            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, 0, life, (byte) (Pressed >> 8)));
+        pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
-        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count + (visible ? 1 : 0)];
+        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count];
         beforePlayer.CopyTo(records);
-        if (visible)
-            records[beforePlayer.Length] = new(0, (byte) (Player.Animation.FrameFlags & 127),
-                (byte) (Player.Flags11 & 0xC0), Y);
+        armor.CopyTo(records[beforePlayer.Length..]);
+        if (player.HasValue)
+            records[beforePlayer.Length + armor.RecordCount] = player.Value;
         afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
         var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
-        preparation.ReturnToSlotOne();
+        preparation.ReturnToSlotOne(knownCleanup: true);
         Charge(Loader.Visit(image, validationWord).IntrinsicMasterCycles);
         Charge(X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
 
@@ -331,7 +349,7 @@ public sealed class X2NormalGameplayClock
         Phase = discarded ? X2NormalGameplayPhase.Discarded :
             Loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
         return new(sprites, visits, entry, timing.NmiCount == 0 ? null : timing.LastNmiEntry,
-            timing.LastHandler.ElapsedMasterCycles, discarded);
+            timing.LastHandler.ElapsedMasterCycles, discarded) { BlockedNmi = preparation.Interruption };
     }
 
     private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,

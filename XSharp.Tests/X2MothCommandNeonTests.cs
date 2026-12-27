@@ -141,6 +141,33 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(99, update);
     }
 
+    // Diagnostic only. Run every controller input without consulting the
+    // captured advance flag. Identify which reference sample the *next*
+    // accepted visit produces, including a non-repeating control.
+    [Theory]
+    [InlineData(71, 479, 480)]
+    [InlineData(75, 483, 485)]
+    [InlineData(81, 490, 492)]
+    public void X2MothNeonNextAcceptedVisit(int visits, int boundary, int result)
+    {
+        var player = StartMothCommandNeon(out var offset);
+        var inputs = MothCommandInputs().ToArray();
+        void Check(int frame)
+        {
+            var row = inputs.Single(e => e.Frame == frame).Row!;
+            int N(int index) => int.Parse(row[index], CultureInfo.InvariantCulture);
+            CheckMothNeonSample(player, offset, frame, N(4), N(5), N(6), N(7), N(8), N(9), N(11), N(12));
+        }
+        for (int i = 0; i < visits; i++) player.Tick(inputs[i].Input);
+        Check(boundary);
+        var next = inputs[visits].Input;
+        Assert.Equal(Keys.RIGHT | Keys.SHOT | Keys.JUMP, next);
+        Assert.All(inputs.Where(e => e.Frame >= boundary && e.Frame <= result), e => Assert.Equal(next, e.Input));
+        if (result > boundary + 1) Check(boundary + 1);
+        player.Tick(next);
+        Check(result);
+    }
+
     // The paired capture supplies the missing original samples, including
     // both dash admissions. It only provides timing and expected values.
     // Projectiles are reserved by the probe, with no world actor dispatch,

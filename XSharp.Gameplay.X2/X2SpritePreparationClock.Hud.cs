@@ -7,11 +7,12 @@ internal sealed partial class X2SpritePreparationClock
     internal (long PostMain, long EventScan, long Hud, long Lists) BeforeLists(
         ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
         ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2SmallPoolPlan? pool = null)
+        X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2SmallPoolPlan? pool = null,
+        bool afterTriggers = false, X2PauseGate pause = X2PauseGate.NoStart, ReadOnlySpan<byte> itemSlots = default)
     {
         Span<X2CameraEventScan.ColumnTiming> columns = stackalloc X2CameraEventScan.ColumnTiming[11];
         int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
-            out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements, columns);
+            out int scan, out bool visitedRecords, bank29, stage, linkedPlacements, placements, columns, pause, itemSlots);
         bool allocatorCalled = false;
         if (visitedRecords)
         {
@@ -24,7 +25,9 @@ internal sealed partial class X2SpritePreparationClock
         if (pool.HasValue)
             FinishSmallPool(pool.Value);
         if (afterSmall)
-            EmptyPools();
+            EmptyTriggers();
+        if (afterSmall || afterTriggers)
+            UpdateArmor();
         long postMain = timing.Clock.MasterCycles;
         long start = timing.Intrinsic;
         Return(); // $CF4E
@@ -36,17 +39,40 @@ internal sealed partial class X2SpritePreparationClock
             CameraScan(previousX, previousY, x, y, columns);
 
         Call(); // $9905 JSR $9F3E
-        Bus(32, 16, 32);
-        Implied(); // LSR A
-        Bus(16, 32, 16, 16, 32, 16);
-        Branch(true); // $9F55 BEQ $9F9C, no mapped pause edge
-        Return();
+        RejectPause(pause);
         Call(); // $9908 JSR $D25A
         long hud = timing.Clock.MasterCycles;
         Hud(life & 127, maximumLife);
         if (timing.Intrinsic - start != expected)
             throw new InvalidOperationException("Instruction work disagrees with the X2 post-main interval.");
         return (postMain, events, hud, timing.Clock.MasterCycles);
+    }
+
+    internal void RejectPause(X2PauseGate gate)
+    {
+        int expected = X2SpriteCommandWorkPlanner.PauseMasterCycles(gate);
+        long start = timing.Intrinsic;
+        Bus(32); // $9F3E LDA $1F4F
+        Branch(gate == X2PauseGate.Locked);
+        if (gate != X2PauseGate.Locked)
+        {
+            Bus(32); // LDA $0A56
+            Implied(); // LSR A
+            Branch(gate == X2PauseGate.Inhibited);
+            if (gate != X2PauseGate.Inhibited)
+            {
+                Bus(32, 16); // LDA $09FF, AND #$7F
+                Branch(gate == X2PauseGate.NoLife);
+                if (gate != X2PauseGate.NoLife)
+                {
+                    Bus(32, 16); // LDA $0A13, AND #$10
+                    Branch(true); // $9F55 BEQ $9F9C
+                }
+            }
+        }
+        Return();
+        if (timing.Intrinsic - start != expected)
+            throw new InvalidOperationException("Instruction work disagrees with the X2 pause check.");
     }
 
     // $DC50..DCE8. The planner already checked the placement stream.
@@ -117,6 +143,7 @@ internal sealed partial class X2SpritePreparationClock
 
     private void ScanColumn(int edge, X2CameraEventScan.ColumnTiming visit)
     {
+        int prior = timing.Count;
         Call(); // JSR $DCE9
         PushByte();
         Step(8, 8, 6);
@@ -133,7 +160,11 @@ internal sealed partial class X2SpritePreparationClock
             Bus(24, 32, 48, 32);
             ChangeWord();
             ChangeWord(); // INC $10 twice
-            Bus(48, 32, 24, 32, 32);
+            Bus(48); // $DD11 LDA ($10)
+            StepTo(0xDD15, 8, 8, 8, 8); // STA $10
+            StepTo(0xDD18, 8, 8, 8); // LDY #$0001
+            StepTo(0xDD1A, 8, 8, 8, 8); // LDA $14
+            Bus(32); // CMP $10
             for (int i = 0; i < visit.Misses; i++)
             {
                 Branch(true); // $DD1C
@@ -152,6 +183,8 @@ internal sealed partial class X2SpritePreparationClock
             Bus(24); // JMP $DDB3 from $DCFC or $DD1E
         PullByte();
         Return();
+        if (timing.Count != prior)
+            interruptedColumn = unchecked((ushort) edge) >> 5;
     }
 
     // $DD21 and $DDA7. With word Y, LDA ($14),Y always pays the

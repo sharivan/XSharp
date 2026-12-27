@@ -10,11 +10,23 @@ internal sealed partial class X2SpritePreparationClock
 {
     private readonly X2GraphicsInterruptTiming timing;
     private readonly X2SpriteHdma? hdma;
+    private readonly X2SpriteArmor armor;
+    private ushort? continuation;
+    private int? interruptedColumn;
 
-    internal X2SpritePreparationClock(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma = null)
+    internal X2BlockedSpriteNmi? Interruption => timing.Count switch
+    {
+        0 => null,
+        1 => new(timing.LastEntry, timing.LastHandler.ElapsedMasterCycles, continuation, interruptedColumn),
+        _ => throw new NotSupportedException("Multiple displays interrupted one X2 sprite pass.")
+    };
+
+    internal X2SpritePreparationClock(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma = null,
+        X2SpriteArmor armor = default)
     {
         this.timing = timing;
         this.hdma = hdma;
+        this.armor = armor;
     }
 
     internal void Run(int beforePlayer, bool playerVisible, int afterPlayer, ReadOnlySpan<byte> counts)
@@ -33,12 +45,10 @@ internal sealed partial class X2SpritePreparationClock
 
         long start = timing.Intrinsic;
         Lists(counts, 0, beforePlayer);
-        Call(); // $D294 JSR $D3F9 with all three auxiliary slots empty.
-        for (int slot = 0; slot < 3; slot++)
-        {
-            Bus(32); // $D3F9, $D409, $D419
-            Step(8, 8, 6); // Skip this fixed slot.
-        }
+        Call(); // $D294 JSR $D3F9. Publication order differs from $CF80.
+        Publish(armor.Body);
+        Publish(armor.Legs);
+        Publish(armor.Arms);
         Return(); // $D429 RTS
         Call(); // JSR $D49C
         Bus(24); // LDX #$09D8
@@ -59,8 +69,21 @@ internal sealed partial class X2SpritePreparationClock
         Bus(16, 16, 16); // LDA, LDX, LDY
         Step(8, 8, 8, 8, 6, 8, 8, 8); // JSL $7E2680
         if (timing.Intrinsic - start !=
-            X2SpriteCommandWorkPlanner.ListsToCommandMasterCycles(playerVisible, beforePlayer + afterPlayer))
+            X2SpriteCommandWorkPlanner.ListsToCommandMasterCycles(playerVisible, beforePlayer + afterPlayer) + armor.ListExtra)
             throw new InvalidOperationException("Instruction work disagrees with the sprite preparation interval.");
+    }
+
+    private void Publish(X2ArmorSlotWork slot)
+    {
+        Bus(32); // $D3F9, $D409, $D419
+        Branch(!slot.Active);
+        if (!slot.Active) return;
+        Bus(32); // LDA slot+$0E
+        Branch(!slot.Record.HasValue);
+        if (!slot.Record.HasValue) return;
+        Bus(24); // LDX #slot
+        Call();
+        PackRecord();
     }
 
     /// <summary>
@@ -68,7 +91,7 @@ internal sealed partial class X2SpritePreparationClock
     /// The scanner has not reached $812B, so an accepted NMI still sees
     /// the previous display post and cannot admit a second gameplay pass.
     /// </summary>
-    internal void ReturnToSlotOne()
+    internal void ReturnToSlotOne(bool knownCleanup = false)
     {
         if (hdma != null)
             throw new NotSupportedException("An X2 command return with active HDMA needs its own bus timing.");
@@ -76,8 +99,11 @@ internal sealed partial class X2SpritePreparationClock
         long start = timing.Intrinsic;
         // $D2AA..990B, ordinary cleanup and return to $963E. The same
         // preconditions as ReturnToSlotOneMasterCycles apply here.
-        timing.CompleteCheckpoint(62 + 98 + 474 + 182,
-            "An interrupt during X2 command cleanup needs its instruction path.");
+        if (knownCleanup)
+            Cleanup();
+        else
+            timing.CompleteCheckpoint(62 + 98 + 474 + 182,
+                "An interrupt during X2 command cleanup needs its instruction path.");
 
         Call(); // $963E JSR $815F
         PushByte(); // PHX, PHY and PHP with byte-sized indices
@@ -89,20 +115,46 @@ internal sealed partial class X2SpritePreparationClock
         Branch(true); // BRA $8175
         Bus(24); // LDX $A0
         Step(8, 8, 6, 8, 8); // STA $30,X
-        Implied(); // TSC
-        Step(8, 8, 6, 8, 8); // STA $34,X
-        Step(8, 8, 6); // $817C SEP #$30
-        Branch(true); // $817E BRA $8118
+        StepTo(0x817A, 8, 6); // TSC
+        StepTo(0x817C, 8, 8, 6, 8, 8); // STA $34,X
+        StepTo(0x817E, 8, 8, 6); // $817C SEP #$30
+        StepTo(0x8118, 8, 8, 6); // $817E BRA $8118
 
-        Implied(2); // TXA, CLC
+        StepTo(0x8119, 8, 6); // TXA
+        Implied(); // CLC
         Bus(16); // ADC #$10
         Implied(); // TAX
         Bus(16, 16, 16); // CPX #$60, BEQ not taken, CPX #$70
-        Branch(true); // BNE $810A
+        StepTo(0x810A, 8, 8, 6); // BNE $810A
         if (timing.Intrinsic - start != X2SpriteCommandWorkPlanner.ReturnToSlotOneMasterCycles)
             throw new InvalidOperationException("Instruction work disagrees with the X2 task-zero return.");
         if (timing.AwaitingSample)
             throw new NotSupportedException("An interrupt entering X2 slot one needs its instruction path.");
+    }
+
+    // Only after validating the short $08:E48E path, no OAM staging,
+    // no extra command, nonzero HP and no stage transfer.
+    private void Cleanup()
+    {
+        LongCall(); // $D2AA
+        Bus(32);
+        Branch(true); // $1F69 clear
+        LongReturn();
+        PullByte(); // $D2AE PLP
+        Bus(32);
+        Branch(true); // $1F6A low byte clear
+        Bus(32);
+        Branch(true); // $1F6C clear
+        Step(8, 8, 6); // $D2F6 REP
+        Bus(32, 32, 32, 32, 32, 32, 32); // Save $E4 and clear the queue counts
+        Step(8, 8, 6);
+        PullByte();
+        Return();
+        Bus(32, 32); // $990B STZ $1F71, LDA $09FF
+        Branch(true); // BNE $9929
+        Bus(32);
+        Branch(true); // BEQ $9947
+        Return();
     }
 
     private void Lists(ReadOnlySpan<byte> counts, int first, int entries)
@@ -222,6 +274,16 @@ internal sealed partial class X2SpritePreparationClock
     {
         for (int i = 0; i < count; i++)
             Step(8, 6);
+    }
+
+    // A saved PC points to the next instruction, including a taken target.
+    // Only expose it for the instrumented portions of the CPU path.
+    private void StepTo(ushort next, params ReadOnlySpan<byte> cycles)
+    {
+        int prior = timing.Count;
+        Step(cycles);
+        if (timing.Count != prior)
+            continuation = next;
     }
 
     private void Step(params ReadOnlySpan<byte> cycles)

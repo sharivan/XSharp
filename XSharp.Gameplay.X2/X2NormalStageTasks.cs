@@ -130,7 +130,9 @@ public sealed partial class X2NormalStageTasks
         int owner = 0, link = 0;
         foreach (var pool in X2SceneMemory.Pools)
         {
-            if (pool.Start == p) continue;
+            // The gameplay clock has already validated and imported the
+            // player and the class-zero armor slots at $CF80.
+            if (pool.Start is p or 0x0AE8) continue;
             for (int a = pool.Start; a < pool.End; a += pool.Stride)
             {
                 if (pool.Start == 0x1818)

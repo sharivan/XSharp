@@ -5,7 +5,11 @@ using static XSharp.Gameplay.X2.X2SpriteCommandBoundary;
 namespace XSharp.Gameplay.X2;
 
 public readonly record struct X2SpritePreparationResult(long IntrinsicMasterCycles, int HdmaLines, int HdmaMasterCycles,
-    long? NmiEntry, long NmiDuration, bool ReplacedIdle, bool AwaitingSample);
+    long? NmiEntry, long NmiDuration, bool ReplacedIdle, bool AwaitingSample)
+{
+    /// <summary>Visible fixed records between $EA and the player, in submission order.</summary>
+    public IReadOnlyList<X2Cx4SpriteRecord> ArmorRecords { get; init; } = Array.Empty<X2Cx4SpriteRecord>();
+}
 
 public readonly record struct X2SpritePostMainResult(long EventScanEntry, long HudEntry, long ListsEntry,
     X2SpritePreparationResult Work)
@@ -42,13 +46,13 @@ public readonly record struct X2SpriteCommandResult(long Masked, long PageSelect
 /// Assumes an idle, unlocked device, command zero, NTSC noninterlace,
 /// pending $09CE and shadow $B1. Only $7F5E bit six gates the CPU.
 /// </summary>
-public static class X2SpriteCommandClock
+public static partial class X2SpriteCommandClock
 {
     /// <summary>
     /// Advance from $D36D to $7E:2680 on a known CPU clock with an occupied
     /// display post. Supply the published $C4 and indirect tables in low WRAM,
-    /// and $E8..ED counts in physical order, excluding the player. The three
-    /// fixed slots are empty. This isolated interval excludes the preceding
+    /// and $E8..ED counts in physical order, excluding X and the published
+    /// armor slots. This isolated interval excludes the preceding
     /// HUD and the device call. AwaitingSample indicates an unresolved NMI
     /// at that boundary. A fresh command clock would lose that pending line.
     /// </summary>
@@ -56,19 +60,20 @@ public static class X2SpriteCommandClock
         bool playerVisible, ReadOnlySpan<byte> priorityCounts)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var (before, after) = QueueSizes(playerVisible, priorityCounts);
         var hdma = X2SpriteHdma.FromPublished(clock, memory);
+        var armor = X2SpriteArmor.Read(memory, beforeCopy: false);
+        var (before, after) = QueueSizes(playerVisible, priorityCounts, armor);
         var timing = new X2GraphicsInterruptTiming(clock);
-        new X2SpritePreparationClock(timing, hdma).Run(before, playerVisible, after, priorityCounts);
-        return Report(timing, hdma);
+        new X2SpritePreparationClock(timing, hdma, armor).Run(before, playerVisible, after, priorityCounts);
+        return Report(timing, hdma, armor);
     }
 
     /// <summary>
     /// Start at $CF4E, after PLP, with the display post still pending.
     /// Supply low WRAM at that boundary and six live $E8..ED counts, before
     /// the caller clears them. Camera crossings need the stage's bank 29.
-    /// Supports the ordinary player HUD, empty auxiliary slots and the
-    /// final pause rejection. Active HDMA requires empty scanned columns.
+    /// Supply published armor slots and an ordinary living player HUD.
+    /// Active weather HDMA requires empty scanned columns and no early pause exit.
     /// Work covers the entire interval through arrival at $7E:2680.
     /// </summary>
     public static X2SpritePostMainResult PrepareFromMain(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
@@ -76,8 +81,28 @@ public static class X2SpriteCommandClock
         Prepare(clock, memory, priorityCounts, bank29, X2SpriteHdma.Origin.PostMain);
 
     /// <summary>
+    /// Start at $CF49 with live $E8..ED and an occupied post. The trigger
+    /// scan has returned. Update the fixed slots before the camera search
+    /// and use the resulting draw gates without changing the caller's WRAM.
+    /// </summary>
+    public static X2SpritePostMainResult PrepareAfterTriggers(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> bank29 = default)
+    {
+        ValidateTriggerReturn(memory);
+        return Prepare(clock, memory, memory.Slice(0xE8, 6), bank29, X2SpriteHdma.Origin.PostTriggers);
+    }
+
+    private static void ValidateTriggerReturn(ReadOnlySpan<byte> memory)
+    {
+        if (memory.Length != X2SceneMemory.BytesPerFrame)
+            throw new ArgumentException("Expected X2 low WRAM at the trigger return.", nameof(memory));
+        if (memory[0x9CE] == 0 || memory[0x1F2A] != 0)
+            throw new NotSupportedException("Expected the ordinary X2 trigger return with a posted display.");
+    }
+
+    /// <summary>
     /// Start at $CF3C after the ordinary small-object RTS with $09CE occupied.
-    /// The sixteen trigger headers and three auxiliary headers must be clear.
+    /// The sixteen trigger headers must be clear. Live armor follows X.
     /// The camera may scan empty columns. The remaining inputs and command
     /// boundary match PrepareFromMain. Work includes both pool scans.
     /// </summary>
@@ -137,29 +162,34 @@ public static class X2SpriteCommandClock
 
     private static X2SpritePostMainResult Prepare(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin,
-        X2SmallPoolPlan? pool = null)
+        X2SmallPoolPlan? pool = null) =>
+        Prepare(new X2GraphicsInterruptTiming(clock), memory, priorityCounts, bank29, origin, out _, pool);
+
+    private static X2SpritePostMainResult Prepare(X2GraphicsInterruptTiming timing, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin,
+        out X2SpritePreparationClock preparation, X2SmallPoolPlan? pool = null)
     {
-        ArgumentNullException.ThrowIfNull(clock);
-        var hdma = X2SpriteHdma.FromPublished(clock, memory, origin);
+        var hdma = X2SpriteHdma.FromPublished(timing.Clock, memory, origin);
         bool afterSmall = origin == X2SpriteHdma.Origin.PostSmall || pool.HasValue;
         if (afterSmall)
             X2SpritePreparationClock.ValidatePostSmall(memory);
         if (memory[0x1F22] != 0 || memory[0x1F23] != 4 || Word(memory, 0x1F1F) != 0)
             throw new NotSupportedException("Expected the ordinary X2 player HUD.");
-        if (memory[0x1F4F] != 0 || (memory[0xA56] & 1) != 0 || (memory[0xA13] & 0x10) != 0)
-            throw new NotSupportedException("Expected the ordinary X2 pause check with no mapped edge.");
-        if (memory[0xAE8] != 0 || memory[0xB08] != 0 || memory[0xB28] != 0)
-            throw new NotSupportedException("Expected the three X2 auxiliary slots to be empty.");
+        var pause = X2SpriteCommandWorkPlanner.PauseGate(memory[0x1F4F], memory[0xA56], memory[0x9FF], memory[0xA13]);
+        if (hdma != null && pause != X2PauseGate.NoStart)
+            throw new NotSupportedException("The weather HDMA profile requires the final pause rejection.");
 
+        bool afterTriggers = origin == X2SpriteHdma.Origin.PostTriggers;
+        var armor = X2SpriteArmor.Read(memory, beforeCopy: afterSmall || afterTriggers);
         bool playerVisible = memory[0x9E6] != 0;
-        var (before, after) = QueueSizes(playerVisible, priorityCounts);
-        var timing = new X2GraphicsInterruptTiming(clock);
-        var preparation = new X2SpritePreparationClock(timing, hdma);
+        var (before, after) = QueueSizes(playerVisible, priorityCounts, armor);
+        preparation = new X2SpritePreparationClock(timing, hdma, armor);
         var (postMain, events, hud, lists) = preparation.BeforeLists(
             Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
-            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall, pool: pool);
+            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall, pool: pool,
+            afterTriggers: afterTriggers, pause: pause, itemSlots: memory[0x1518..0x1818]);
         preparation.Run(before, playerVisible, after, priorityCounts);
-        return new(events, hud, lists, Report(timing, hdma))
+        return new(events, hud, lists, Report(timing, hdma, armor))
         {
             PostMainEntry = postMain,
             SmallObjects = preparation.SmallObjects
@@ -169,7 +199,8 @@ public static class X2SpriteCommandClock
             BinaryPrimitives.ReadUInt16LittleEndian(data[address..]);
     }
 
-    private static (int Before, int After) QueueSizes(bool playerVisible, ReadOnlySpan<byte> priorityCounts)
+    private static (int Before, int After) QueueSizes(bool playerVisible, ReadOnlySpan<byte> priorityCounts,
+        X2SpriteArmor armor = default)
     {
         if (priorityCounts.Length != 6)
             throw new ArgumentException("Expected six X2 priority counts.", nameof(priorityCounts));
@@ -178,15 +209,16 @@ public static class X2SpriteCommandClock
                 throw new ArgumentException("An X2 priority queue holds at most 32 slots.", nameof(priorityCounts));
         int before = priorityCounts[0] + priorityCounts[1] + priorityCounts[2];
         int after = priorityCounts[3] + priorityCounts[4] + priorityCounts[5];
-        if (before + after + (playerVisible ? 1 : 0) > 64)
+        if (before + after + (playerVisible ? 1 : 0) + armor.RecordCount > 64)
             throw new ArgumentException("The X2 record buffer holds at most 64 slots.", nameof(priorityCounts));
         return (before, after);
     }
 
-    private static X2SpritePreparationResult Report(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma) =>
+    private static X2SpritePreparationResult Report(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma,
+        X2SpriteArmor armor) =>
         new(timing.Intrinsic, hdma?.Lines ?? 0, hdma?.MasterCycles ?? 0,
             timing.Count == 0 ? null : timing.LastEntry, timing.LastHandler.ElapsedMasterCycles,
-            timing.ReplacedIdle, timing.AwaitingSample);
+            timing.ReplacedIdle, timing.AwaitingSample) { ArmorRecords = armor.Records() };
 
     /// <summary>
     /// Start just after JSL and return at $D2AA. The $7F48 cache check uses

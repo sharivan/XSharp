@@ -7,6 +7,83 @@ namespace XSharp.Tests;
 
 public sealed class X2SpriteHudTests
 {
+    [Theory]
+    [InlineData(1, 1, 0x10, 96)]
+    [InlineData(0x80, 0, 0, 96)]
+    [InlineData(0, 1, 0x10, 158)]
+    [InlineData(0, 3, 0, 158)]
+    [InlineData(0, 2, 0x80, 286)]
+    public void PauseRejectionStopsAtTheFirstFailedGate(byte locked, byte flags, byte edges, int cost)
+    {
+        var memory = State(32, 32, enabled: false);
+        memory[0x9CE] = 0xFF;
+        memory[0x1F4F] = locked;
+        memory[0xA56] = flags;
+        memory[0xA13] = edges;
+        var pass = X2SpriteCommandClock.PrepareFromMain(new(), memory, [0, 0, 0, 0, 0, 0]);
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(42 + 46 + 640 + 46 + cost + 46);
+        Assert.Equal(expected.MasterCycles, pass.HudEntry);
+        Assert.Equal(X2SpriteCommandWorkPlanner.PrepareNormal(32, 784, 32, 784, 16, 16, true, 0)
+            - 286 + cost, pass.Work.IntrinsicMasterCycles);
+    }
+
+    [Fact]
+    public void TheListEntryUsesPublishedGatesEvenIfThePlayerIsNowHidden()
+    {
+        var memory = State(32, 32, enabled: false);
+        memory[0x9E6] = 0;
+        X2SpriteTriggerTests.Follower(memory, 0xAE8);
+        X2SpriteTriggerTests.Follower(memory, 0xB28, draw: 0);
+        var work = X2SpriteCommandClock.PrepareLists(new(), memory, false, [0, 0, 0, 0, 0, 0]);
+        Assert.Equal(1478 + 1828 + 48, work.IntrinsicMasterCycles);
+    }
+
+    [Theory]
+    [InlineData(true, 1, 61)]
+    [InlineData(false, 1, 62)]
+    [InlineData(true, 0, 63)]
+    [InlineData(false, 0, 64)]
+    public void OnlySubmittedRecordsOccupyTheSpaceBeforeTheCx4Header(bool player, byte draw, int available)
+    {
+        var memory = State(32, 32, enabled: false);
+        X2SpriteTriggerTests.Follower(memory, 0xAE8, draw: draw);
+        X2SpriteTriggerTests.Follower(memory, 0xB28, draw: draw);
+        var clock = new SnesNtscCpuClock();
+        byte[] counts = [32, (byte) (available - 32), 1, 0, 0, 0];
+        Assert.Throws<ArgumentException>(() => X2SpriteCommandClock.PrepareLists(clock, memory, player, counts));
+        Assert.Equal(0L, clock.MasterCycles);
+        counts[2] = 0;
+        var work = X2SpriteCommandClock.PrepareLists(clock, memory, player, counts);
+        Assert.Equal(available * 1996 + (player ? 3234 : 1478) + 2 * (draw == 0 ? 48 : 1828),
+            work.IntrinsicMasterCycles);
+    }
+
+    [Theory]
+    [InlineData(true, 63)]
+    [InlineData(false, 64)]
+    public void TheAggregatePlannerAlsoReservesThePlayerRecord(bool visible, int available)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            X2SpriteCommandWorkPlanner.PrepareNormal(0, 0, 0, 0, 16, 16, visible, available + 1));
+        Assert.True(X2SpriteCommandWorkPlanner.PrepareNormal(0, 0, 0, 0, 16, 16, visible, available) > 0);
+    }
+
+    [Theory]
+    [InlineData(0x10, 16)]
+    [InlineData(0x90, 16)]
+    [InlineData(0, 0x80)]
+    [InlineData(0x10, 0)]
+    public void MenuOrDeathNeedsMoreThanTheOrdinaryDisplayPath(byte edges, byte life)
+    {
+        var memory = State(32, 32, life: life, enabled: false);
+        memory[0xA13] = edges;
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<NotSupportedException>(() =>
+            X2SpriteCommandClock.PrepareFromMain(clock, memory, [0, 0, 0, 0, 0, 0]));
+        Assert.Equal(0L, clock.MasterCycles);
+    }
+
     internal static byte[] State(ushort previousX, ushort x, ushort previousY = 784, ushort y = 784,
         byte life = 16, byte maximum = 16, bool enabled = true, bool requested = true)
     {

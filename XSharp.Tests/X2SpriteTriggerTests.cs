@@ -6,11 +6,94 @@ namespace XSharp.Tests;
 
 public sealed class X2SpriteTriggerTests
 {
+    internal static void Follower(byte[] memory, int address, bool initialized = true, byte draw = 1)
+    {
+        byte ordinal = (byte) ((address - 0xAE8) / 32);
+        memory[address] = 1;
+        memory[address + 1] = initialized ? (byte) 1 : (byte) 0;
+        memory[address + 11] = ordinal;
+        memory[address + 14] = draw;
+        memory[address + 16] = 0x5D;
+        memory[address + 22] = initialized ? (byte) (0x5D + ordinal) : (byte) 0xFE;
+    }
+
+    [Theory]
+    [InlineData(true, true, 5136)]
+    [InlineData(false, true, 5308)]
+    [InlineData(true, false, 1576)]
+    [InlineData(false, false, 1748)]
+    public void TheFollowerVisitCopiesTheNewDrawGateBeforePacking(bool initialized, bool visible, int extra)
+    {
+        var memory = State(enabled: false);
+        memory[0x9E6] = visible ? (byte) 1 : (byte) 0;
+        byte oldGate = visible ? (byte) 0 : (byte) 1;
+        Follower(memory, 0xAE8, initialized, oldGate);
+        Follower(memory, 0xB28, draw: oldGate);
+        var original = (byte[]) memory.Clone();
+        var pass = X2SpriteCommandClock.PrepareAfterSmallObjects(new(), memory, [0, 0, 0, 0, 0, 0]);
+        int main = X2SpriteCommandWorkPlanner.PrepareNormal(368, 784, 367, 784, 16, 16, visible, 0);
+        Assert.Equal(4104 + main + extra, pass.Work.IntrinsicMasterCycles);
+        var reference = new SnesNtscCpuClock();
+        reference.AdvanceCpuWork(4104 + 2 * 740 + (initialized ? 0 : 172));
+        Assert.Equal(reference.MasterCycles, pass.PostMainEntry);
+        Assert.Equal(original, memory);
+    }
+
     private static byte[] State(ushort previousX = 368, ushort x = 367, bool enabled = true, bool requested = true)
     {
         var memory = X2SpriteHudTests.State(previousX, x, enabled: enabled, requested: requested);
         memory[0x9CE] = 0xFF; // The live post at $CF3C, before $812B clears it.
         return memory;
+    }
+
+    [Fact]
+    public void TheCopyReinitializesInAddressOrderAndPublishesBodyLegsArms()
+    {
+        var memory = State(enabled: false);
+        memory[0x9E0] = 37;
+        memory[0x9E1] = 2;
+        memory[0x9E9] = 0xD5;
+        memory[0x9EF] = 0x8F;
+        for (int slot = 0xAE8; slot <= 0xB28; slot += 32)
+            Follower(memory, slot, initialized: false, draw: 0);
+        var original = (byte[]) memory.Clone();
+        var pass = X2SpriteCommandClock.PrepareAfterTriggers(new(), memory);
+        Assert.Equal(new X2Cx4SpriteRecord[]
+        {
+            new(0x5E, 0x8F, 0xD5, 549), new(0x5F, 0x8F, 0xD5, 549), new(0x5D, 0x8F, 0xD5, 549)
+        }, pass.Work.ArmorRecords);
+        int main = X2SpriteCommandWorkPlanner.PrepareNormal(368, 784, 367, 784, 16, 16, true, 0);
+        Assert.Equal(796 + main + 3 * (740 + 172 + 1828), pass.Work.IntrinsicMasterCycles);
+        Assert.Equal(original, memory);
+    }
+
+    [Theory]
+    [InlineData(0xAE9, 2)]
+    [InlineData(0xAF2, 1)]
+    [InlineData(0xAF3, 2)]
+    [InlineData(0xAF8, 0)]
+    [InlineData(0xAFE, 0x5F)]
+    [InlineData(0x9CE, 0)]
+    [InlineData(0x1F2A, 2)]
+    public void AnInvalidLiveSlotOrTaskCannotAdvanceTheClock(int address, byte value)
+    {
+        var memory = State(enabled: false);
+        Follower(memory, 0xAE8);
+        memory[address] = value;
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<NotSupportedException>(() => X2SpriteCommandClock.PrepareAfterTriggers(clock, memory));
+        Assert.Equal(0L, clock.MasterCycles);
+    }
+
+    [Fact]
+    public void InvalidBytesUnderVacantHeadersAreIgnored()
+    {
+        var memory = State(enabled: false);
+        memory.AsSpan(0xAE9, 31).Fill(0xFF);
+        var pass = X2SpriteCommandClock.PrepareAfterTriggers(new(), memory);
+        Assert.Empty(pass.Work.ArmorRecords);
+        int main = X2SpriteCommandWorkPlanner.PrepareNormal(368, 784, 367, 784, 16, 16, true, 0);
+        Assert.Equal(796 + main, pass.Work.IntrinsicMasterCycles);
     }
 
     [Fact]

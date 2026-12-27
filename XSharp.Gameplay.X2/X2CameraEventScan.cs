@@ -30,7 +30,8 @@ public static class X2CameraEventScan
     // case from the short directory path before it charges any CPU work.
     internal static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
         out bool visitedRecords, ReadOnlySpan<byte> bank29, int stage, ReadOnlySpan<ushort> linkedPlacements,
-        X2TriggerPlacementBuffer? placements, Span<ColumnTiming> columns = default)
+        X2TriggerPlacementBuffer? placements, Span<ColumnTiming> columns = default,
+        ReadOnlySpan<byte> itemSlots = default)
     {
         columns.Clear();
         visitedRecords = false;
@@ -47,7 +48,7 @@ public static class X2CameraEventScan
         {
             clocks += (right ? 110 : 94) - 6 + 212;
             clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, links, bank29,
-                linkedPlacements, placements, ref visitedRecords, out var visit);
+                linkedPlacements, placements, itemSlots, ref visitedRecords, out var visit);
             if (!columns.IsEmpty)
                 columns[0] = visit;
         }
@@ -62,7 +63,7 @@ public static class X2CameraEventScan
         for (int i = 0; i < 10; i++)
         {
             clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, links, bank29,
-                linkedPlacements, placements, ref visitedRecords, out var visit);
+                linkedPlacements, placements, itemSlots, ref visitedRecords, out var visit);
             if (!columns.IsEmpty)
                 columns[i + 1] = visit;
         }
@@ -71,7 +72,7 @@ public static class X2CameraEventScan
 
     private static int Column(int x, int y, int height, ReadOnlySpan<ushort> offsets, ReadOnlySpan<ushort> links,
         ReadOnlySpan<byte> bank, ReadOnlySpan<ushort> linkedPlacements, X2TriggerPlacementBuffer? placements,
-        ref bool visitedRecords, out ColumnTiming visit)
+        ReadOnlySpan<byte> itemSlots, ref bool visitedRecords, out ColumnTiming visit)
     {
         visit = default;
         // $DCF7 tests the high three bits before indexing the pointer pair.
@@ -108,7 +109,8 @@ public static class X2CameraEventScan
                 }
                 clocks += matched ? 346 : 54 + 154 - 72;
                 matched = true;
-                if (linkedPlacements.Contains((ushort) address) || placements?.Owns((ushort) address) == true)
+                if (linkedPlacements.Contains((ushort) address) || placements?.Owns((ushort) address) == true ||
+                    HasPlacedItem(itemSlots, (ushort) address, bank[pos..]))
                 {
                     visit.Occupied++;
                     clocks += 94; // $DD34..DD39 skips the occupied placement.
@@ -127,6 +129,26 @@ public static class X2CameraEventScan
         }
         while ((position & 0x8000) == 0);
         return clocks + (matched ? 156 : 0); // $DD98..DDA2 exits at the end.
+    }
+
+    // $DD60 sets the marker and $DD92 binds the live slot to that row.
+    // Use the actual row and link, never the moving item's coordinates.
+    // Collected permanent items without a live owner still need an explicit
+    // retained link from the host. Stale bytes do not prove occupancy.
+    private static bool HasPlacedItem(ReadOnlySpan<byte> slots, ushort address, ReadOnlySpan<byte> row)
+    {
+        if ((row[0] & 15) != 0 || (row[4] & 0x80) == 0)
+            return false;
+        bool found = false;
+        for (; !slots.IsEmpty; slots = slots[0x30..])
+        {
+            if (slots[0] == 0 || BinaryPrimitives.ReadUInt16LittleEndian(slots[12..]) != address)
+                continue;
+            if (found || slots[10] != row[3] || slots[11] != row[4])
+                throw new NotSupportedException("Ambiguous or mismatched X2 item placement owner.");
+            found = true;
+        }
+        return found;
     }
 
     private static void ReadColumns(ReadOnlySpan<byte> bank, int stage, Span<ushort> offsets, Span<ushort> links)
