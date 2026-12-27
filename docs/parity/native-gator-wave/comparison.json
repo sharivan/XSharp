@@ -1,0 +1,192 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/EntityFactory.cs": "9a1462f326376a06b676a6b3d4ec1fa25a7e87e9975822ef717aaa6362196a9b",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs": "4b27e2a09d16c709b4a1b39c83dc302a2912259fad8415388f95e5603f5495fb",
+    "XSharp.Bosses.X2/Controllers/WheelGatorArenaTerrain.cs": "24d95f4ced7d7a807e70140fddb39ffcd2e984885251dbf5089fdc087491454b",
+    "XSharp.Bosses.X2/WheelGator.cs": "60e7c432bb62dfb5f9c4b597e16a8820ebcfcfffe60a48bc514dec168a1a7a1c",
+    "XSharp.Bosses.X2/WheelGatorArena.cs": "aca86aaab6b138bcf6d239a09c004aa1281390dd0a73ce3aae5d6c90d3a027e6",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/X2WeaponDepartureTests.cs": "b5cc6fd8a9d5e5e433540072add2ea46ba0ed32dfbbb297fe354fdda0c9518e1",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs": "ff341f79c8ced7ad76b00159b599b0be1cb7e2a601359e422839385cdd137dff",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/X2WheelGatorArenaTests.cs": "b781497fb501c099de80e7e2e8cbd8ffea4e1d6fc50c8967fd11836fb448297e",
+    "tests/XSharp.LevelSmoke/WheelGatorSmoke.cs": "0147288db06368b94761e4e7194dc832290a2e69fe1de172804f529e67381c03",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank07_snail_entry.py": "6b92d275de60474426871e6987b5434dec3e2f2b15359f03a285d8cbab5dde64",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_gator_wave.py": "d4a926223b2e395805b1e3b7ec06000050be66593bb5a357e94febff9cd0be92",
+    "tools/parity/native_gator_wave.py": "2100d55e28595b62041dfd65bf82ceeafa086d4dc5ef416c18d24a5ee5c03271",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "gator2-approach": {
+      "count": 476,
+      "changedRows": 0,
+      "first": null,
+      "firstLanding": null,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 0,
+        "phase": 0,
+        "profile": 0,
+        "height256": 0,
+        "velocity": 0,
+        "sample": 0,
+        "landing": 0,
+        "wave": 0,
+        "ring": 0
+      }
+    },
+    "gator2-crossing": {
+      "count": 146,
+      "changedRows": 146,
+      "first": 204,
+      "firstLanding": 216,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 144,
+        "phase": 146,
+        "profile": 145,
+        "height256": 146,
+        "velocity": 142,
+        "sample": 116,
+        "landing": 116,
+        "wave": 0,
+        "ring": 140
+      }
+    },
+    "gator2-waiting": {
+      "count": 146,
+      "changedRows": 146,
+      "first": 204,
+      "firstLanding": 216,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 144,
+        "phase": 146,
+        "profile": 145,
+        "height256": 146,
+        "velocity": 142,
+        "sample": 116,
+        "landing": 116,
+        "wave": 0,
+        "ring": 140
+      }
+    },
+    "gator2-held": {
+      "count": 50,
+      "changedRows": 0,
+      "first": null,
+      "firstLanding": null,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 0,
+        "phase": 0,
+        "profile": 0,
+        "height256": 0,
+        "velocity": 0,
+        "sample": 0,
+        "landing": 0,
+        "wave": 0,
+        "ring": 0
+      }
+    },
+    "gator2-three": {
+      "count": 50,
+      "changedRows": 0,
+      "first": null,
+      "firstLanding": null,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 0,
+        "phase": 0,
+        "profile": 0,
+        "height256": 0,
+        "velocity": 0,
+        "sample": 0,
+        "landing": 0,
+        "wave": 0,
+        "ring": 0
+      }
+    },
+    "gator2-four": {
+      "count": 50,
+      "changedRows": 46,
+      "first": 684,
+      "firstLanding": 705,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 4,
+        "cursor": 46,
+        "phase": 2,
+        "profile": 1,
+        "height256": 45,
+        "velocity": 46,
+        "sample": 11,
+        "landing": 11,
+        "wave": 0,
+        "ring": 46
+      }
+    },
+    "gator2-five": {
+      "count": 50,
+      "changedRows": 0,
+      "first": null,
+      "firstLanding": null,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 0,
+        "cursor": 0,
+        "phase": 0,
+        "profile": 0,
+        "height256": 0,
+        "velocity": 0,
+        "sample": 0,
+        "landing": 0,
+        "wave": 0,
+        "ring": 0
+      }
+    },
+    "gator2-swap": {
+      "count": 50,
+      "changedRows": 46,
+      "first": 684,
+      "firstLanding": 705,
+      "different": {
+        "t": 0,
+        "pressed": 0,
+        "delay": 4,
+        "cursor": 46,
+        "phase": 2,
+        "profile": 1,
+        "height256": 45,
+        "velocity": 46,
+        "sample": 11,
+        "landing": 11,
+        "wave": 0,
+        "ring": 46
+      }
+    }
+  }
+}

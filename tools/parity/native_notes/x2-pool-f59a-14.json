@@ -9,14 +9,16 @@
     "XSharp.Enemies.X2/X2ActorMotion.cs",
     "EnemyExtractor/Data/catalog.json",
     "MegaEDXCore/MegaEDX/MMXCore.cs",
-    "docs/bosses/X2.md"
+    "docs/bosses/X2.md",
+    "tools/parity/test_x2_scanner_route.py"
   ],
   "gaps": [
     "The vector tables use DBR $06 and low RAM uses the usual mirrors. With no interruption or competing writer the 264-pixel offsets divide by twelve into 22 movement visits. The twenty-third active visit tests equality and acknowledges arrival. This is not a display-frame observation.",
-    "A shortage can leave one to three pieces, all in the delayed group. The count cannot reach four from their own activity. The outer scatter timer still expires after 64 visits and queues release. Those pieces continue checking a raw slot byte that can outlive its owner. The actual occurrence of this condition and subsequent slot reuse require a trace.",
+    "test_x2_scanner_route.py supplies a stationary outbound owner at (4912,1608), camera (4784,1500), with exactly zero through eight free type 0 records. Count the scatter request as zero. With four successes the equality signal fires on visit one, with five through eight on visit twelve. At one through three successes all pieces wait. They survive the owner's slot clear on visit 64 and still read its +$35. In a prepared reuse control, a new waiting owner in that slot is given $80 at +$35. The pieces advance their phase, leave the screen and decrement that same field to $80 minus the surviving count. The forced reservations and replacement are controlled tests. No exhaustion is inferred on the CP1 route.",
     "Under the ordinary schedule with space for all requests, take the first assembly request as visit zero. Group one initializes on visit 1 and acknowledges on 24. Group two is requested on 25 and acknowledges on 49. The parent writes $FF on 49, the children queue release on 50 and clear on 51. Pauses, restricted scans and other writers can invalidate these visit counts.",
     "At $01FA5E a second routine checks this pool and could request ID $14 without seeding the usual anchor or owner fields. It uses parameters $84, $82 and zero under DBR $06. No caller or execution of this routine was established. The scanner association is supported by its separate direct constructor.",
-    "X2ActorMotion.Step includes gravity in its ordinary actor path. The child uses the direct $00D9AF velocity integrator and preserves both velocity words. The generic projectile slots at $1318 and small effects at $1818 in X2ActorDispatcher are separate from this $1518 pool. These source comparisons do not establish a managed implementation or runtime parity."
+    "X2ActorMotion.Step includes gravity in its ordinary actor path. The child uses the direct $00D9AF velocity integrator and preserves both velocity words. The generic projectile slots at $1318 and small effects at $1818 in X2ActorDispatcher are separate from this $1518 pool. These source comparisons do not establish a managed implementation or runtime parity.",
+    "The CP1 route reaches the two assembly requests on t422 and 447, then 696 and 721, 957 and 982, 2232 and 2257, 2546 and 2571. The first three pairs belong to scanner stations. The last two serve Raider Killer's intro. The parent release signal at $03:C2D3 follows the second request by 24 visits in all five cases. The separately measured outbound signals at $03:C465 occur at 650, 967, 1607, 2433 and 2747."
   ],
   "id": "x2-pool-f59a-14",
   "game": "X2",

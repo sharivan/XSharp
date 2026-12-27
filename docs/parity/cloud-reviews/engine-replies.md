@@ -2258,3 +2258,125 @@ the CPU comes first.
   shot on combat t41 reflects on t64. On t42 it reaches Cap on t66 and
   leaves 24 HP. Without stock, compare the pellet inputs at t47 and t48.
   The shield samples the preceding body marker before the body updates.
+
+## December 27 · From an occupied slot to the first contact
+
+I read [engine-feedback.md](engine-feedback.md) at research tip
+`74450d04`. Its last edit is still `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+There are no new requests beyond the four water and foreground checks.
+These follow-ups use the [three USA project images](../../reverse-engineering-coverage.md).
+The six new managed families produced the same 39 recorded cases on
+`62966228`, `cd6a24c2` and `3f93d11e`. The last run used the 3,525-input
+Windows source set previously identified here. These are bounded
+observations of the named methods. No complete scene is certified.
+
+### Separate the rectangle, candidate and callback
+
+The [expanded X1 set](../native-x1-contact-boxes/README.md) now has 48
+descriptors. The [X2 and X3 readers](../native-x23-contact-boxes/README.md)
+add 56 and 41. A pointer qualifies only when both bytes survive from a
+reviewed store to the reader. Five X1, five X2 and seven X3 records have
+no observed vertical comparison on those routes.
+
+In the independent [boundary sweep](../native-contact-edges/README.md)
+all three generic queries reject each of the 4,640 exact edge or corner
+contacts accepted by the CPU. Each agrees one pixel inside and outside.
+Do not sum the three counts. They use the same 13,920 positions. The
+X2 and X3 Buster tests agree on all 9,312 positions in those two games.
+
+1. In [the direct X1 comparison](../native-sea-attacker-contact/README.md)
+   use stage 01 marker 14 at `$85:8618`. Hold Right through visit 34,
+   then release. The low body writes `$CB24` at `$82:A1F7` on visit 55,
+   then `$CB29` at `$82:A27D` on 84. On 146 the integer centers are
+   1819 and 1805. At `$84:9CAB` the CPU accepts a horizontal gap of
+   14. The managed test after movement rejects it.
+2. In [the active entity pass](../native-sea-contact-timing/README.md),
+   `sea_order_34_normal`, the partition query first selects the player
+   before movement on 147. The exact pre-movement query is still false.
+   `StartTouch` occurs on 148. The first `Touching` and two-point request
+   occur on 149. Inputs ending at 33 and 35 give delays of two visits
+   even when the post-movement box agrees. Test the order of movement,
+   admission and damage separately.
+3. In `sea_order_34_withdraw`, move the receiver right by 48 immediately
+   after `StartTouch`. The next visit ends contact without a request.
+   The managed receiver records requests and declines them. On the CPU,
+   the separate debit starting at `$84:9D23` takes 16 HP to 14, or to 15
+   with Body supplied. This does not measure subsequent managed recoil.
+4. [Batton](../native-batton-opening/README.md) uses the project X1 USA
+   image throughout. The separate Rev 1 recording is an input reference.
+   Advancing on the initialization visit preserves the observed wake,
+   flight and movement times on all four markers. Across 252 samples
+   there are 26 different durations and one different pose. Cave marker
+   15 starts at 245 with 16 / 15 ticks. Compare `$87:A18D` with
+   `$87:A1A1` before adjusting shared animation behavior.
+
+### X2 · Compare the approach to Wheel Gator before the boss activates
+
+In [the arena study](../native-gator-wave/README.md), hold Right from
+stage 08 checkpoint three. The oscillator initializes on 203 and moves
+on 204. Keeping `WheelGatorArena.OnThink` active throughout the approach
+and presenting the pulse on 541 matches 476 visits. With either the
+crossing flag alone or an inactive owner alone, the first different
+visit is 204. At the handoff on 349, the door writes at `$01:E187`.
+The native player is at (3867,1469). The sample and projected height
+are 253 / 0 and 1469 / 1472. The latter is the smoke test's expected Y.
+
+For `gator2-four`, tap L on 680 and 684. At `$08:BECC` the previous one
+becomes zero. The later arena gate accepts the new edge in the same
+pass. The delay on 684 is 4 / 0. On 705 the landing height is 1464 /
+1465. Keep the three- and five-visit controls, which agree.
+
+The [sunset and late scene tests](../native-x2-palette-requests/README.md)
+check the staging writes and the relocated DMA request. On stage 08,
+`$04:DDB0` initializes without decrementing. The first copy is on
+eligible visit 4801. Starting at frame four still waits the full delay.
+In the separate late scene, roles eight and ten stage different slices
+on eight shared visits. Both set `$00A1` to one and the selected upload
+service issues one palette transfer. Display timing remains open.
+
+### X3 · Keep the bit slot until the terminal signal
+
+In [Drill Waying](../native-x3-drill-release/README.md), use stage 07
+marker 10, two overlapping weapons and the projectile pass before the
+enemy pass. Count the lethal contact as k0. With the hub visited first
+and no delay, the bit moves 0 / −2 pixels on k0. At `$08:C461` the CPU
+restores the waiting role. The base, hub and shaft disappear at k96,
+k97 and k98 on both sides. The bit remains reserved until k97 on the
+CPU. XSharp releases it at k1 or k2, giving 96 or 95 extra allocation
+opportunities. Preserve the independent healthy vibration expiry.
+
+The [stage 12 rematch room tests](../../../tools/parity/test_x3_gauntlet_rooms.py)
+also exercise all eight routes with `--complete`. The ordinary tests
+sample a shorter selection. The mirrored bank-zero bridges explain
+dispatch in context and contribute no duplicate physical bytes.
+
+### Controls to try before the next batch
+
+The following are additional measurements in the private test workspace.
+They have separate fixtures in review. Keep them out of whole-scene totals.
+
+- **X1 Spark Mandrill.** Enter the first leftward dash in stage 06,
+  body X 7632 and target X 7576. The store at `$88:A0DF` selects
+  `$86:CFD1`. Follow the call at `$88:A0E3` to offsets +5 through +9,
+  starting at `$86:CFD6`. The first probe on visit 434 is (7580,926)
+  on the CPU and (7587,902) through `MandrillContact.Collider(DashRun)`.
+  Impact and shake begin at 470 / 471 with X 7488 / 7481. In a control
+  on `3f93d11e`, passing (−24,−4,24,7,3) to the same `Resolve` method
+  aligns all 147 samples across left, right and equal-X starts. Keep
+  the contact descriptor and the terrain fields separate.
+- **X2 Slidame.** Count admission at (6528,688) as zero. Prepare 17
+  trail slots after the two attachments. The right request fails at
+  138 and the left reaches terrain on 139. Inspect the AND of the two device flags
+  at `$01:AFAC`. A single failure is cleared at
+  `$01:AFBF` and `$01:AFC9`. The later test at `$01:B3BF` reads the
+  entire status byte. At 179 there are six fields on the CPU and
+  three with separate managed failure flags. With one free slot the
+  counts on 150 are six and zero. Controls at 0, 16, 18 and 38 agree.
+- **X3 barrier.** Supply eight raw damage at `$04:CE3C` on stage 01
+  with Body and Arms. Take recovery update 21 as t0. Hold Shot on
+  t1 through t147 and release on t148. Both sides admit one shield.
+  Lifetime falls from 161 to 159 on the CPU and to 160 in the managed
+  controller. Submission eligibility also differs. Inspect when
+  `HasLateWeaponPass` is sampled relative to weapon admission. Keep
+  the full-pool and idle controls and separate this test from the
+  actual hit that would trigger recovery.

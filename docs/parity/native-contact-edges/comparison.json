@@ -1,0 +1,191 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "X2": "637079014421563283cded6aeaa0604597b2e33c",
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "tools/parity/native_contact_edges.py": "5acb95ea6f031581a265b052cd418df9dc67d07f2a3613ef1d20a6dcb3df76d6",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "docs/parity/native-x1-contact-boxes/x1.json": "b87fd66b068a83e0f83d512ffc054eafec83f05c7a9d8ab30ce695fee1770c6b",
+    "docs/parity/native-x23-contact-boxes/x2.json": "746e4c8fe7639a047e97e66399605cb6174e91bf4834b16f4184c01217bd77dc",
+    "docs/parity/native-x23-contact-boxes/x3.json": "d6515030c216dcd21839d09c30293fbfd1dcda96117e7b9bd0352eee5a0d5566",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs": "742bdf4c14978d5160a21e99785d821a63f438767b56a023e93a9d438ecc510d",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs": "3879e966053ebd46aac07510dadd3c06e4210b343ea9a155fb9427b90ef91ab1",
+    "XSharp/Engine/Players/X3BusterControl.cs": "2d453588c681951b25835becad592fb4386885a13ab6246d0e7075a3e1ba2bc5",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "X1": {
+      "positions": 4608,
+      "testedBoxes": 48,
+      "touch": {
+        "inside": 0,
+        "edge": 1536,
+        "outside": 0,
+        "first": {
+          "address": "86:BE1D",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "intersects": {
+        "inside": 0,
+        "edge": 1536,
+        "outside": 0,
+        "first": {
+          "address": "86:BE1D",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "swapped": {
+        "inside": 0,
+        "edge": 1536,
+        "outside": 0,
+        "first": {
+          "address": "86:BE1D",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      }
+    },
+    "X2": {
+      "positions": 5376,
+      "testedBoxes": 56,
+      "touch": {
+        "inside": 0,
+        "edge": 1792,
+        "outside": 0,
+        "first": {
+          "address": "06:A153",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "intersects": {
+        "inside": 0,
+        "edge": 1792,
+        "outside": 0,
+        "first": {
+          "address": "06:A153",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "swapped": {
+        "inside": 0,
+        "edge": 1792,
+        "outside": 0,
+        "first": {
+          "address": "06:A153",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "buster": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "first": null
+      }
+    },
+    "X3": {
+      "positions": 3936,
+      "testedBoxes": 41,
+      "touch": {
+        "inside": 0,
+        "edge": 1312,
+        "outside": 0,
+        "first": {
+          "address": "06:B404",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "intersects": {
+        "inside": 0,
+        "edge": 1312,
+        "outside": 0,
+        "first": {
+          "address": "06:B404",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "swapped": {
+        "inside": 0,
+        "edge": 1312,
+        "outside": 0,
+        "first": {
+          "address": "06:B404",
+          "flags": 0,
+          "direction": [
+            -1,
+            0
+          ],
+          "offset": 0,
+          "native": 1,
+          "managed": 0
+        }
+      },
+      "buster": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "first": null
+      }
+    }
+  }
+}

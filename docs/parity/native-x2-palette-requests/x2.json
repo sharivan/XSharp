@@ -1,0 +1,956 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "distinctBytes": 1728,
+  "ranges": [
+    {
+      "address": "05:EC18",
+      "fileOffset": "02EC18",
+      "length": 64,
+      "sha256": "45fc5238d0419be0df844e43f081157c1ea0c534388007fdfe1441876e60035d"
+    },
+    {
+      "address": "05:EC58",
+      "fileOffset": "02EC58",
+      "length": 64,
+      "sha256": "9ac0005e3806ef256b9961ecd1aea1c52dbcc46f9ae68f17f837e85594253443"
+    },
+    {
+      "address": "05:EC98",
+      "fileOffset": "02EC98",
+      "length": 64,
+      "sha256": "a1df602913ff776d80a2c040b1f4c74d1d0de4749b5c0d62292ca1ba46f441e0"
+    },
+    {
+      "address": "05:ECD8",
+      "fileOffset": "02ECD8",
+      "length": 64,
+      "sha256": "e7f1354498e6dc7c5f884a0b249b2d7789657311555d9b4bfa66dcdf91b1bc91"
+    },
+    {
+      "address": "05:ED18",
+      "fileOffset": "02ED18",
+      "length": 64,
+      "sha256": "4b858f341af0621942c54d30bad3d71731574e13a05709de5d0054192d70934f"
+    },
+    {
+      "address": "05:ED58",
+      "fileOffset": "02ED58",
+      "length": 64,
+      "sha256": "38e16f94cb6677f9a3bb71b614d1a59d8590cd551e02f085db8921401a108df0"
+    },
+    {
+      "address": "05:ED98",
+      "fileOffset": "02ED98",
+      "length": 64,
+      "sha256": "d6901b059adc2ce22d2e2c850c537b9ca4967b92887b921633fe0bb4472bb3cc"
+    },
+    {
+      "address": "05:EDD8",
+      "fileOffset": "02EDD8",
+      "length": 64,
+      "sha256": "3270324f450e44beceb444eb34cff69d18e0b95d12953ea2df1a4aa80e3a47b4"
+    },
+    {
+      "address": "05:EE18",
+      "fileOffset": "02EE18",
+      "length": 64,
+      "sha256": "fd17757a3d63b11b9c2e787f857bdab23732f0d2c263815267e749e4217bade4"
+    },
+    {
+      "address": "05:EE58",
+      "fileOffset": "02EE58",
+      "length": 64,
+      "sha256": "685b34be56ebe9ee3b7ad295d186c9235ec3dedbba7d959af794147274ee1824"
+    },
+    {
+      "address": "05:EE98",
+      "fileOffset": "02EE98",
+      "length": 64,
+      "sha256": "9dec3678db0a5f92bcb4271c631845164653a53b956f50227c03eb473282f8d0"
+    },
+    {
+      "address": "05:F7E2",
+      "fileOffset": "02F7E2",
+      "length": 32,
+      "sha256": "62684320e8afaf1a99931ffff715fe4d904a263ff56d701311f742fca4d595b8"
+    },
+    {
+      "address": "05:F802",
+      "fileOffset": "02F802",
+      "length": 32,
+      "sha256": "d0f82b57d03561630183640138653375e088b192006bfaaf4523376436395d41"
+    },
+    {
+      "address": "05:F822",
+      "fileOffset": "02F822",
+      "length": 32,
+      "sha256": "21fe8cd7967bda9faf487c2b75ebad0b287693ed54a4eedc77ef48c29056ed38"
+    },
+    {
+      "address": "05:F842",
+      "fileOffset": "02F842",
+      "length": 32,
+      "sha256": "b5f46a7e5ad52c19712b3151f2282778a24fa97bc654fd1ecd30d6b83844ef1c"
+    },
+    {
+      "address": "05:F862",
+      "fileOffset": "02F862",
+      "length": 32,
+      "sha256": "f4936f222285f389dabe455eac714f6e4c38f266000d4facd4dac4eb2261fc1a"
+    },
+    {
+      "address": "05:F882",
+      "fileOffset": "02F882",
+      "length": 32,
+      "sha256": "c1336cc3befb3eca5f35ea8dfe3eccf78331653143328781c65639d8e8077c65"
+    },
+    {
+      "address": "05:F8A2",
+      "fileOffset": "02F8A2",
+      "length": 32,
+      "sha256": "1fa77009f6fa7872e8a2f682ff130cabd7620c4c1e119c2976538126f80ee003"
+    },
+    {
+      "address": "05:F8C2",
+      "fileOffset": "02F8C2",
+      "length": 32,
+      "sha256": "60ac0faa08d96871455d470a301b480888cdd46f32bd390ca0666aaf4b08772b"
+    },
+    {
+      "address": "05:F8E2",
+      "fileOffset": "02F8E2",
+      "length": 32,
+      "sha256": "98fafe08aa06dc4638e7c5f73582a3a7cfa04c19eeb387359c7e236312a297c8"
+    },
+    {
+      "address": "05:F902",
+      "fileOffset": "02F902",
+      "length": 32,
+      "sha256": "eb17e7b45bdefdadf40469983019b523b3a6fb520e383823de45b972122fd6df"
+    },
+    {
+      "address": "05:F922",
+      "fileOffset": "02F922",
+      "length": 32,
+      "sha256": "2aafa408302288edd791c44bb7e2041235a99950b799ce8c1aef69cad0f2606b"
+    },
+    {
+      "address": "05:F942",
+      "fileOffset": "02F942",
+      "length": 32,
+      "sha256": "7ec7e12782b25a8bcf11f57b87d69dfceca14760af790729eae7b71cdfbb9beb"
+    },
+    {
+      "address": "05:F962",
+      "fileOffset": "02F962",
+      "length": 32,
+      "sha256": "0e0a07dca7a5ed538ec6980c4f07cd4a257d026d341a1ef62df7bcc642e8d308"
+    },
+    {
+      "address": "05:F982",
+      "fileOffset": "02F982",
+      "length": 32,
+      "sha256": "80944be27611b7dff767a21174f16fc4439a1a80911646bea2f5bafe72fac9a8"
+    },
+    {
+      "address": "05:F9A2",
+      "fileOffset": "02F9A2",
+      "length": 32,
+      "sha256": "c82d63cd2431b59127664fbdd3c4587129e05ddff45b974daa787497c71d422f"
+    },
+    {
+      "address": "05:F9C2",
+      "fileOffset": "02F9C2",
+      "length": 32,
+      "sha256": "c82d63cd2431b59127664fbdd3c4587129e05ddff45b974daa787497c71d422f"
+    },
+    {
+      "address": "05:F9E2",
+      "fileOffset": "02F9E2",
+      "length": 32,
+      "sha256": "f6036bffd92aa4912fff04182dbbb5a4abf9ebec6329ea2cc9086b30779f1eef"
+    },
+    {
+      "address": "05:FA02",
+      "fileOffset": "02FA02",
+      "length": 32,
+      "sha256": "36ea5c8e39fb2756a2a4fa67935b4a4bb195535d2ed0eb00631edcdd1519443d"
+    },
+    {
+      "address": "05:FA22",
+      "fileOffset": "02FA22",
+      "length": 32,
+      "sha256": "a666b1412d7674ffe33c48897c871bf0c30e9170a007b6bbc33fb884d514441a"
+    },
+    {
+      "address": "05:FA42",
+      "fileOffset": "02FA42",
+      "length": 32,
+      "sha256": "f37352b68694e740f66063fb14a154a0e0e6e9ce720971b85be454790554296d"
+    },
+    {
+      "address": "05:FDB8",
+      "fileOffset": "02FDB8",
+      "length": 32,
+      "sha256": "5be32847cbff92f8176a88bbd664d8c2c58409eb85831ea153c52837eb9d2eca"
+    },
+    {
+      "address": "05:FDD8",
+      "fileOffset": "02FDD8",
+      "length": 32,
+      "sha256": "5be32847cbff92f8176a88bbd664d8c2c58409eb85831ea153c52837eb9d2eca"
+    },
+    {
+      "address": "05:FDF8",
+      "fileOffset": "02FDF8",
+      "length": 32,
+      "sha256": "5be32847cbff92f8176a88bbd664d8c2c58409eb85831ea153c52837eb9d2eca"
+    },
+    {
+      "address": "05:FE18",
+      "fileOffset": "02FE18",
+      "length": 32,
+      "sha256": "5e0756a1145016483ae53decd406f6be0b2a61abc50a39f5a5caff2ef48c79e5"
+    },
+    {
+      "address": "05:FE38",
+      "fileOffset": "02FE38",
+      "length": 32,
+      "sha256": "f805bf3e662bec76dbee5c8f3f70abe74e7f87a2ccc6ca02357fe236b5073c29"
+    },
+    {
+      "address": "05:FE58",
+      "fileOffset": "02FE58",
+      "length": 32,
+      "sha256": "7aced5cc1f4533cbd55d82e9264449204aa4f50f2f4cd6400596c78558c1c736"
+    },
+    {
+      "address": "05:FE78",
+      "fileOffset": "02FE78",
+      "length": 32,
+      "sha256": "488062fe350abb738b5254fb8c453cc83ea453b97a46e2d489405fa1f7811b69"
+    },
+    {
+      "address": "05:FE98",
+      "fileOffset": "02FE98",
+      "length": 32,
+      "sha256": "2a99e897244562eb818ee559b73d40cc0b6c2c8fda6419fd3624670d403e05eb"
+    },
+    {
+      "address": "05:FEB8",
+      "fileOffset": "02FEB8",
+      "length": 16,
+      "sha256": "d3577a84c6210ef68a3cb1ce72e27d03e6950f4b6f7001f200125ea9ac8b8f10"
+    },
+    {
+      "address": "05:FEC8",
+      "fileOffset": "02FEC8",
+      "length": 16,
+      "sha256": "d3577a84c6210ef68a3cb1ce72e27d03e6950f4b6f7001f200125ea9ac8b8f10"
+    },
+    {
+      "address": "05:FED8",
+      "fileOffset": "02FED8",
+      "length": 16,
+      "sha256": "d3577a84c6210ef68a3cb1ce72e27d03e6950f4b6f7001f200125ea9ac8b8f10"
+    },
+    {
+      "address": "05:FEE8",
+      "fileOffset": "02FEE8",
+      "length": 16,
+      "sha256": "1e0f3669b92ac3ff3287ef1d982f3101571eb4acc6ffefb41fc1963802887087"
+    },
+    {
+      "address": "05:FEF8",
+      "fileOffset": "02FEF8",
+      "length": 16,
+      "sha256": "cd747c58ee8d80e925bde54c1d3616bfe7db028db45a48bd5f15cbb3d5362df4"
+    },
+    {
+      "address": "05:FF08",
+      "fileOffset": "02FF08",
+      "length": 16,
+      "sha256": "200aceb7c67ec4545ecb77b579048431edb57fe7169bc5910364307f83bf5996"
+    },
+    {
+      "address": "05:FF18",
+      "fileOffset": "02FF18",
+      "length": 16,
+      "sha256": "c934ede7b94cbeec12c5e42610bd0d94c915928d294156592c6a04b248870fea"
+    },
+    {
+      "address": "05:FF28",
+      "fileOffset": "02FF28",
+      "length": 16,
+      "sha256": "b75d8d4493207b2ad7ca2604879bce93600828990f775ba1eb1922ba0f5aba1b"
+    }
+  ],
+  "sunsetMarkers": [
+    {
+      "index": 1,
+      "placement": "29:F0B8",
+      "x": 128,
+      "y": 656,
+      "firstFrame": 0
+    },
+    {
+      "index": 56,
+      "placement": "29:F259",
+      "x": 1568,
+      "y": 1664,
+      "firstFrame": 0
+    },
+    {
+      "index": 102,
+      "placement": "29:F3B4",
+      "x": 3104,
+      "y": 672,
+      "firstFrame": 0
+    },
+    {
+      "index": 114,
+      "placement": "29:F40D",
+      "x": 3264,
+      "y": 448,
+      "firstFrame": 0
+    },
+    {
+      "index": 135,
+      "placement": "29:F4AB",
+      "x": 3712,
+      "y": 1392,
+      "firstFrame": 4
+    }
+  ],
+  "sunset": [
+    {
+      "frame": 0,
+      "visit": 4801,
+      "directory": "06:F1A0",
+      "source": "05:EC18"
+    },
+    {
+      "frame": 1,
+      "visit": 6002,
+      "directory": "06:F1A2",
+      "source": "05:EC58"
+    },
+    {
+      "frame": 2,
+      "visit": 7203,
+      "directory": "06:F1A4",
+      "source": "05:EC98"
+    },
+    {
+      "frame": 3,
+      "visit": 8404,
+      "directory": "06:F1A6",
+      "source": "05:ECD8"
+    },
+    {
+      "frame": 4,
+      "visit": 9605,
+      "directory": "06:F1A8",
+      "source": "05:ED18"
+    },
+    {
+      "frame": 5,
+      "visit": 10806,
+      "directory": "06:F1AA",
+      "source": "05:ED58"
+    },
+    {
+      "frame": 6,
+      "visit": 12007,
+      "directory": "06:F1AC",
+      "source": "05:ED98"
+    },
+    {
+      "frame": 7,
+      "visit": 13208,
+      "directory": "06:F1AE",
+      "source": "05:EDD8"
+    },
+    {
+      "frame": 8,
+      "visit": 14409,
+      "directory": "06:F1B0",
+      "source": "05:EE18"
+    },
+    {
+      "frame": 9,
+      "visit": 15610,
+      "directory": "06:F1B2",
+      "source": "05:EE58"
+    },
+    {
+      "frame": 10,
+      "visit": 16811,
+      "directory": "06:F1B4",
+      "source": "05:EE98"
+    }
+  ],
+  "late": [
+    4801,
+    6002,
+    7203,
+    8404,
+    9605,
+    10806,
+    12007
+  ],
+  "paused": [
+    4805,
+    6006,
+    7207,
+    8408,
+    9609,
+    10810,
+    12011,
+    13212,
+    14413,
+    15614,
+    16815
+  ],
+  "terminal": {
+    "early": [
+      18012,
+      18013
+    ],
+    "late": [
+      13208,
+      13209
+    ],
+    "paused": [
+      18016,
+      18017
+    ]
+  },
+  "scene": [
+    {
+      "visit": 2,
+      "role": 8,
+      "group": 0,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FDB8"
+    },
+    {
+      "visit": 2,
+      "role": 10,
+      "group": 0,
+      "frame": 0,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FEB8"
+    },
+    {
+      "visit": 81,
+      "role": 8,
+      "group": 0,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FDD8"
+    },
+    {
+      "visit": 81,
+      "role": 10,
+      "group": 0,
+      "frame": 1,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FEC8"
+    },
+    {
+      "visit": 160,
+      "role": 8,
+      "group": 0,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FDF8"
+    },
+    {
+      "visit": 160,
+      "role": 10,
+      "group": 0,
+      "frame": 2,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FED8"
+    },
+    {
+      "visit": 239,
+      "role": 8,
+      "group": 0,
+      "frame": 3,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FE18"
+    },
+    {
+      "visit": 239,
+      "role": 10,
+      "group": 0,
+      "frame": 3,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FEE8"
+    },
+    {
+      "visit": 318,
+      "role": 8,
+      "group": 0,
+      "frame": 4,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FE38"
+    },
+    {
+      "visit": 318,
+      "role": 10,
+      "group": 0,
+      "frame": 4,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FEF8"
+    },
+    {
+      "visit": 397,
+      "role": 8,
+      "group": 0,
+      "frame": 5,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FE58"
+    },
+    {
+      "visit": 397,
+      "role": 10,
+      "group": 0,
+      "frame": 5,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FF08"
+    },
+    {
+      "visit": 476,
+      "role": 8,
+      "group": 0,
+      "frame": 6,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FE78"
+    },
+    {
+      "visit": 476,
+      "role": 10,
+      "group": 0,
+      "frame": 6,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FF18"
+    },
+    {
+      "visit": 555,
+      "role": 8,
+      "group": 0,
+      "frame": 7,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FE98"
+    },
+    {
+      "visit": 555,
+      "role": 10,
+      "group": 0,
+      "frame": 7,
+      "before": 1,
+      "after": 1,
+      "dest": "00:0342",
+      "source": "05:FF28"
+    },
+    {
+      "visit": 634,
+      "role": 8,
+      "group": 1,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F7E2"
+    },
+    {
+      "visit": 713,
+      "role": 8,
+      "group": 1,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F802"
+    },
+    {
+      "visit": 792,
+      "role": 8,
+      "group": 1,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F822"
+    },
+    {
+      "visit": 871,
+      "role": 8,
+      "group": 1,
+      "frame": 3,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F842"
+    },
+    {
+      "visit": 950,
+      "role": 8,
+      "group": 1,
+      "frame": 4,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F862"
+    },
+    {
+      "visit": 1029,
+      "role": 8,
+      "group": 1,
+      "frame": 5,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F882"
+    },
+    {
+      "visit": 1108,
+      "role": 8,
+      "group": 1,
+      "frame": 6,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F8A2"
+    },
+    {
+      "visit": 1187,
+      "role": 8,
+      "group": 1,
+      "frame": 7,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F8C2"
+    },
+    {
+      "visit": 1266,
+      "role": 8,
+      "group": 2,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F8E2"
+    },
+    {
+      "visit": 1345,
+      "role": 8,
+      "group": 2,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F902"
+    },
+    {
+      "visit": 1424,
+      "role": 8,
+      "group": 2,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F922"
+    },
+    {
+      "visit": 1503,
+      "role": 8,
+      "group": 2,
+      "frame": 3,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F942"
+    },
+    {
+      "visit": 1582,
+      "role": 8,
+      "group": 2,
+      "frame": 4,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F962"
+    },
+    {
+      "visit": 1597,
+      "role": 8,
+      "group": 2,
+      "frame": 5,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F982"
+    },
+    {
+      "visit": 1612,
+      "role": 8,
+      "group": 2,
+      "frame": 6,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F9A2"
+    },
+    {
+      "visit": 1627,
+      "role": 8,
+      "group": 2,
+      "frame": 7,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F9C2"
+    },
+    {
+      "visit": 1642,
+      "role": 8,
+      "group": 3,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F9E2"
+    },
+    {
+      "visit": 1721,
+      "role": 8,
+      "group": 3,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA02"
+    },
+    {
+      "visit": 1736,
+      "role": 8,
+      "group": 3,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA22"
+    },
+    {
+      "visit": 1751,
+      "role": 8,
+      "group": 3,
+      "frame": 3,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA42"
+    },
+    {
+      "visit": 1766,
+      "role": 8,
+      "group": 3,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA22"
+    },
+    {
+      "visit": 1781,
+      "role": 8,
+      "group": 3,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA02"
+    },
+    {
+      "visit": 1796,
+      "role": 8,
+      "group": 3,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F9E2"
+    },
+    {
+      "visit": 1875,
+      "role": 8,
+      "group": 3,
+      "frame": 0,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:F9E2"
+    },
+    {
+      "visit": 1954,
+      "role": 8,
+      "group": 3,
+      "frame": 1,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA02"
+    },
+    {
+      "visit": 1969,
+      "role": 8,
+      "group": 3,
+      "frame": 2,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA22"
+    },
+    {
+      "visit": 1984,
+      "role": 8,
+      "group": 3,
+      "frame": 3,
+      "before": 0,
+      "after": 1,
+      "dest": "00:0380",
+      "source": "05:FA42"
+    }
+  ],
+  "singleUploads": [
+    634,
+    713,
+    792,
+    871,
+    950,
+    1029,
+    1108,
+    1187,
+    1266,
+    1345,
+    1424,
+    1503,
+    1582,
+    1597,
+    1612,
+    1627,
+    1642,
+    1721,
+    1736,
+    1751,
+    1766,
+    1781,
+    1796,
+    1875,
+    1954,
+    1969,
+    1984
+  ],
+  "combinedUploads": [
+    2,
+    81,
+    160,
+    239,
+    318,
+    397,
+    476,
+    555
+  ],
+  "dma": [
+    {
+      "full": 0,
+      "partial": 0,
+      "transfers": []
+    },
+    {
+      "full": 0,
+      "partial": 1,
+      "transfers": [
+        [
+          34,
+          1056,
+          96,
+          144
+        ]
+      ]
+    },
+    {
+      "full": 1,
+      "partial": 0,
+      "transfers": [
+        [
+          34,
+          768,
+          512,
+          0
+        ]
+      ]
+    },
+    {
+      "full": 1,
+      "partial": 1,
+      "transfers": [
+        [
+          34,
+          768,
+          512,
+          0
+        ]
+      ]
+    },
+    {
+      "full": 255,
+      "partial": 1,
+      "transfers": [
+        [
+          34,
+          768,
+          512,
+          0
+        ]
+      ]
+    }
+  ]
+}

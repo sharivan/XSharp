@@ -1196,7 +1196,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 100,834 distinct instruction addresses covering 226,895 bytes, 13,374 pointer locations and 11,169 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 100,999 distinct instruction addresses covering 227,253 bytes, 13,412 pointer locations and 11,224 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1234,9 +1234,11 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Bit and Byte from weapon overlap through dialogue, destruction or retreat](x3/x3-shared-05a9cb.md) | 385 | 14 | 67 |
 | [Bit projectile $2A in the $1318 pool](x3/x3-pool-f8d8-2a.md) | 619 | 36 | 110 |
 | [Blady blade latch, dust ownership and bomb capture](x3/x3-actor-blady.md) | 489 | 35 | 62 |
+| [Blast Hornet admission, wing allocation and the final refill interval](x3/x3-shared-399c96.md) | 179 | 16 | 31 |
 | [Blast Hornet bee orbit, marker-gated release and missing tracker handoff](x3/x3-shared-08a55f.md) | 188 | 9 | 18 |
 | [Blast Hornet targeting, return and swarm selection](x3/x3-blast-hornet.md) | 741 | 44 | 64 |
 | [Blast Hornet tests the previous weapon box, then the lower and upper player boxes](x3/x3-shared-399e0f.md) | 123 | 5 | 10 |
+| [Blast Hornet tracker display clock, target lock and expiry](x3/x3-shared-08a2fa.md) | 130 | 14 | 20 |
 | [Blast Hornet's linked wing effect in the $F527 pool](x3/x3-pool-f527-1d.md) | 387 | 16 | 32 |
 | [Blizzard Buffalo defeat and the two stage exit timers](x3/x3-boss-victory.md) | 562 | 48 | 80 |
 | [Blizzard Buffalo entry prepares two disabled window channels](x3/x3-shared-03cfd9.md) | 50 | 10 | 4 |
@@ -1328,15 +1330,18 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Doppler I corridor patches and Doppler II stage selection](x3/x3-fortress-boss.md) | 292 | 16 | 17 |
 | [Doppler I descending spike strips](x3/x3-actor-36.md) | 216 | 22 | 21 |
 | [Doppler II alternate checkpoint selection and reload](x3/x3-additional-checkpoints-14.md) | 483 | 28 | 27 |
+| [Doppler III boss admission, eight dispatch words and the first completed load](x3/x3-shared-00fca6.md) | 33 | 5 | 17 |
 | [Doppler III rematch hub, completed pad map updates](x3/x3-pool-f527-3a.md) | 273 | 22 | 21 |
-| [Doppler III rematch pads and the separate checkpoint 7 route](x3/x3-additional-checkpoints-12.md) | 666 | 34 | 62 |
+| [Doppler III rematch pads and the separate checkpoint 7 route](x3/x3-additional-checkpoints-12.md) | 677 | 37 | 64 |
 | [Dr. Doppler defeat uses a retained two-bit trail phase before the completion test](x3/x3-shared-08972a.md) | 81 | 6 | 10 |
 | [Dr. Doppler from a lethal hit through two local fades and player victory](x3/x3-shared-13da22.md) | 338 | 16 | 31 |
 | [Dr. Doppler projectile $1E uses separate aimed and linked updates](x3/x3-pool-f8d8-1e.md) | 591 | 34 | 50 |
 | [Dr. Doppler staging, combat, linked actors and defeat](x3/x3-actor-48.md) | 1347 | 87 | 97 |
+| [Drill Waying bit retention after two ordered weapon hits](x3/x3-shared-08c461.md) | 113 | 8 | 14 |
 | [Drill Waying bit retention and hub return](x3/x3-actor-drill-waying.md) | 662 | 28 | 44 |
 | [Drill Waying ceiling contact, fixed pose and the base release signal](x3/x3-shared-08c69c.md) | 92 | 7 | 12 |
 | [Drill Waying range, shared draw queues and contact on a full queue](x3/x3-shared-02d5da.md) | 141 | 13 | 20 |
+| [Drill Waying shaft extension and the last usable descriptor](x3/x3-shared-08c582.md) | 79 | 9 | 12 |
 | [Drimole-W patrol, independent lob effect and projectile retirement](x3/x3-actor-drimole-w.md) | 592 | 24 | 98 |
 | [Dynamic background rise and camera ascent](x3/x3-event-20.md) | 941 | 41 | 66 |
 | [Earth Commander paired arcs and parent-relative motion](x3/x3-pool-f8d8-04.md) | 458 | 37 | 52 |

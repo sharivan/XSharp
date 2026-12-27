@@ -1,0 +1,332 @@
+{
+  "id": "x3-shared-00fca6",
+  "game": "X3",
+  "title": "Doppler III boss admission, eight dispatch words and the first completed load",
+  "summary": "$00:FCA6 (headerless file offset $007CA6). The dispatch table slice at $00:FAD3 (file $007AD3) selects the existing eight Mavericks on the X3 USA revision. All eight stage $0C pads admit a single enemy in the bounded CPU fixture. Four routes use the same coordinates and checkpoint 6. Their initial scan installs four slots and the first busy visit removes three. The selected slot defers setup until action zero. For the Crush Crawfish rematch a real $00:B1FC job leaves 64 bytes of prior history at the end of the transfer. See the earlier service reviews for the stage predicate, weapon scan and load directory.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-12.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-shared-00fcb5.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-object-programs/x3.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs",
+    "docs/bosses/encounters/X3-CrushCrawfish.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC8",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Normal enemy scan at $00:DCC0. Recheck the mode after each record.",
+      "notes": {
+        "00DCC8": "The caller installs D at successive $40-byte records beginning at $0D18. M8/X8, DBR=$06. A zero low status skips dispatch.",
+        "00DCCC": "Call the short dispatcher in program bank zero. The selected JSL returns to its own RTS before control reaches $DCCF.",
+        "00DCCF": "A slot can change the scan gate. $1F27 stays clear here. The normal loop continues through $1098."
+      }
+    },
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Take a position snapshot before converting the actor ID to a byte index.",
+      "notes": {
+        "00DD10": "The ordinary pass enters here. REP changes A only.",
+        "00DD14": "Save whole-pixel X from +$05 for the actor at D.",
+        "00DD18": "Save whole-pixel Y from +$08. All four candidates at checkpoint 6 enter at (2944,1152).",
+        "00DD1A": "The alternate pass can enter here directly, omitting that snapshot.",
+        "00DD1E": "Clear visible bit 7 before the actor. TRB reports the former bit through Z.",
+        "00DD20": "Load ID, independent of the placement flags and the subtype at +$0B.",
+        "00DD22": "IDs $52..59 double to $A4..B2, with C clear. TAX sets N and clears Z for all eight.",
+        "00DD24": "Indexed indirect jump reads a little-endian word via PBR=$00. D remains the candidate record and DBR stays $06."
+      }
+    },
+    {
+      "at": "00FCA1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Blizzard Buffalo, ID $52, placement #75. Headerless offset $007CA1.",
+      "notes": {
+        "00FCA1": "On the selected route pad 2 uses CP4, selector $05, D=$0D18. Its later setup row $08:904C requests resource $5A ($1A00 bytes produced).",
+        "00FCA5": "Return short to the scanner. The completed load in the scheduled test spans 7 transfers starting at VRAM word $7200. The first owner scan after retirement publishes $13 at $1F57."
+      }
+    },
+    {
+      "at": "00FCA6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Blast Hornet, ID $53, placement #83. Headerless offset $007CA6.",
+      "notes": {
+        "00FCA6": "On the selected route pad 1 uses CP3, selector $04, D=$0D18. Its later setup row $08:9045 requests resource $23 ($1B80 bytes produced).",
+        "00FCAA": "Return short to the scanner. The completed load in the scheduled test spans 7 transfers starting at VRAM word $7000. The first owner scan after retirement publishes $12 at $1F57."
+      }
+    },
+    {
+      "at": "00FCAB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Crush Crawfish, ID $54, placement #63. Headerless offset $007CAB.",
+      "notes": {
+        "00FCAB": "On the selected route pad 8 uses CP6, selector $09, D=$0D98. Its later setup row $08:9068 requests resource $5F ($14E0 bytes produced).",
+        "00FCAF": "Return short to the scanner. The completed load in the scheduled test spans 6 transfers starting at VRAM word $7400. The first owner scan after retirement publishes $17 at $1F57."
+      }
+    },
+    {
+      "at": "00FCB0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Tunnel Rhino, ID $55, placement #76. Headerless offset $007CB0.",
+      "notes": {
+        "00FCB0": "On the selected route pad 7 uses CP8, selector $0A, D=$0D18. Its later setup row $08:906F requests resource $1D ($1800 bytes produced).",
+        "00FCB4": "Return short to the scanner. The completed load in the scheduled test spans 6 transfers starting at VRAM word $7000. The first owner scan after retirement publishes $18 at $1F57."
+      }
+    },
+    {
+      "at": "00FCB5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Neon Tiger, ID $56, placement #61. Headerless offset $007CB5.",
+      "notes": {
+        "00FCB5": "On the selected route pad 4 uses CP6, selector $0B, D=$0D18. Its later setup row $08:9076 requests resource $26 ($1600 bytes produced).",
+        "00FCB9": "Return short to the scanner. The completed load in the scheduled test spans 6 transfers starting at VRAM word $7400. The first owner scan after retirement publishes $19 at $1F57."
+      }
+    },
+    {
+      "at": "00FCBA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Toxic Seahorse, ID $57, placement #67. Headerless offset $007CBA.",
+      "notes": {
+        "00FCBA": "On the selected route pad 3 uses CP6, selector $07, D=$0DD8. Its later setup row $08:905A requests resource $99 ($1A00 bytes produced).",
+        "00FCBE": "Return short to the scanner. The completed load in the scheduled test spans 7 transfers starting at VRAM word $7200. The first owner scan after retirement publishes $15 at $1F57."
+      }
+    },
+    {
+      "at": "00FCBF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Volt Catfish, ID $58, placement #71. Headerless offset $007CBF.",
+      "notes": {
+        "00FCBF": "On the selected route pad 5 uses CP5, selector $08, D=$0D18. Its later setup row $08:9061 requests resource $CD ($1600 bytes produced).",
+        "00FCC3": "Return short to the scanner. The completed load in the scheduled test spans 6 transfers starting at VRAM word $7400. The first owner scan after retirement publishes $16 at $1F57."
+      }
+    },
+    {
+      "at": "00FCC4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Gravity Beetle, ID $59, placement #62. Headerless offset $007CC4.",
+      "notes": {
+        "00FCC4": "On the selected route pad 6 uses CP6, selector $06, D=$0D58. Its later setup row $08:9053 requests resource $59 ($1DE0 bytes produced).",
+        "00FCC8": "Return short to the scanner. The completed load in the scheduled test spans 8 transfers starting at VRAM word $7000. The first owner scan after retirement publishes $14 at $1F57."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The first pass admits any nonzero status. Rejected co-located candidates retire at $02:D928 before a matching candidate leaves the wait.",
+      "refs": [
+        "00DCC8"
+      ]
+    },
+    {
+      "base": "Enemy record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $52..59 determines the dispatch word. It is independent of pad subtype, checkpoint and setup selector.",
+      "refs": [
+        "00DD20",
+        "00DD22",
+        "00DD24"
+      ]
+    },
+    {
+      "base": "Enemy record at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X,Y captured from +$05 and +$08 by the normal scan.",
+      "refs": [
+        "00DD12",
+        "00DD14",
+        "00DD16",
+        "00DD18"
+      ]
+    },
+    {
+      "base": "Enemy record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 cleared before each dispatched update.",
+      "refs": [
+        "00DD1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Zero selects the unrestricted pass. The mode check can redirect the loop after a call.",
+      "refs": [
+        "00DCCF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Direct short call to the position-saving dispatcher."
+    },
+    {
+      "at": "00FAD3",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCA1",
+      "use": "00DD24",
+      "meaning": "Blizzard Buffalo short stub, ID $52."
+    },
+    {
+      "at": "00FCA2",
+      "width": 3,
+      "target": "03C861",
+      "use": "00FCA1",
+      "meaning": "Call Blizzard Buffalo at $03:C861 (file $01C861). The actor must return long."
+    },
+    {
+      "at": "00FAD5",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCA6",
+      "use": "00DD24",
+      "meaning": "Blast Hornet short stub, ID $53."
+    },
+    {
+      "at": "00FCA7",
+      "width": 3,
+      "target": "399BA9",
+      "use": "00FCA6",
+      "meaning": "Call Blast Hornet at $39:9BA9 (file $1C9BA9). The actor must return long."
+    },
+    {
+      "at": "00FAD7",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCAB",
+      "use": "00DD24",
+      "meaning": "Crush Crawfish short stub, ID $54."
+    },
+    {
+      "at": "00FCAC",
+      "width": 3,
+      "target": "03D03D",
+      "use": "00FCAB",
+      "meaning": "Call Crush Crawfish at $03:D03D (file $01D03D). The actor must return long."
+    },
+    {
+      "at": "00FAD9",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCB0",
+      "use": "00DD24",
+      "meaning": "Tunnel Rhino short stub, ID $55."
+    },
+    {
+      "at": "00FCB1",
+      "width": 3,
+      "target": "3FE5E4",
+      "use": "00FCB0",
+      "meaning": "Call Tunnel Rhino at $3F:E5E4 (file $1FE5E4). The actor must return long."
+    },
+    {
+      "at": "00FADB",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCB5",
+      "use": "00DD24",
+      "meaning": "Neon Tiger short stub, ID $56."
+    },
+    {
+      "at": "00FCB6",
+      "width": 3,
+      "target": "13DCA0",
+      "use": "00FCB5",
+      "meaning": "Call Neon Tiger at $13:DCA0 (file $09DCA0). The actor must return long."
+    },
+    {
+      "at": "00FADD",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCBA",
+      "use": "00DD24",
+      "meaning": "Toxic Seahorse short stub, ID $57."
+    },
+    {
+      "at": "00FCBB",
+      "width": 3,
+      "target": "13E493",
+      "use": "00FCBA",
+      "meaning": "Call Toxic Seahorse at $13:E493 (file $09E493). The actor must return long."
+    },
+    {
+      "at": "00FADF",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCBF",
+      "use": "00DD24",
+      "meaning": "Volt Catfish short stub, ID $58."
+    },
+    {
+      "at": "00FCC0",
+      "width": 3,
+      "target": "13EA67",
+      "use": "00FCBF",
+      "meaning": "Call Volt Catfish at $13:EA67 (file $09EA67). The actor must return long."
+    },
+    {
+      "at": "00FAE1",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCC4",
+      "use": "00DD24",
+      "meaning": "Gravity Beetle short stub, ID $59."
+    },
+    {
+      "at": "00FCC5",
+      "width": 3,
+      "target": "13F239",
+      "use": "00FCC4",
+      "meaning": "Call Gravity Beetle at $13:F239 (file $09F239). The actor must return long."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_gauntlet_rooms.py reuses the eight type 0 placements from test_x3_gauntlet.py. Short controls install the real room candidates, then supply a grounded player and selectors. Actions $22 and $1E hold the surviving actor with no command or job. Zero advances +$02 to 2, posts $9E for the player, writes $1F18 and installs ($0101,$B1FC) at $40..43. All eight ordinary ownership bytes already have bit 6 set. The controls intercept just the two command calls at $00:850F and $00:84BC. They do not time playback.",
+    "CP6 admits placements #61/#62/#63/#67 at $0D18/$0D58/$0D98/$0DD8 in that order. Selectors $0B/$06/$09/$07 retain only the corresponding record. The test writes unrelated selectors $00, $89 and $FF after the placement pass. These remove every candidate at CP6 and CP8. The same injections leave CP3, CP4 and CP5 eligible, with the expected $04, $05 and $08 setup values. This establishes the local admission rule even when the selector does not agree with that room. A player route producing mismatched values has not been shown.",
+    "The scheduled case follows pad 8 by default. Pass --complete to run all eight pads. After the isolated contact sequence it starts slot zero at $00:9987 and grants every scan. Interleaved returns are checked on each task stack. $00:A0A1 cancels slot $40 with pending returns to $00:8678 and $00:863E. The other stacks have no pending calls at the stop. The copied $7E:2239 consumers execute between grants. Remaining outputs are treated as drained, CX4 ports provide storage only, $00:83D5 and $00:84CA are command boundaries and no hardware clocks are modeled.",
+    "Grant 1 enters $00:9F26. $00:A1D0 runs at 35, object selector 2 issues $C6/$50/$19 at 56/59/62 and $00:9F96 restores HP at 67. Nine camera dispatches run at 68..76. Fade polling at 77..105 precedes the first gameplay entry at 106. Player actions after each main visit are $22/00 at 106, $22/02 at 107..129, $22/04 at 130..137, $00/00 with pending $9E at 138 and $1E/04 at 139..148. The grounded Y is 175 below the camera origin. No direct player command is injected after the short reload.",
+    "Each selected actor calls or jumps to $00:B1DC at grant 138, and the worker starts on the same grant. In this schedule the copied channel-zero trigger at $7E:226D consumes one staged descriptor per grant starting with the drain after 139. The parent load retires at 139 plus the descriptor count. One main visit later $1F1F points to the retained slot. The table comments report this visit, not the beginning of combat or completed video output.",
+    "Crush Crawfish, selector $09. The +64 exception already indexed in native-object-programs for resource $5F also occurs in this scheduled room. $00:B7AC writes $7F:14DF at grant 138, but no writes reach the next 64 bytes during the tested reload. The sixth request after 144 uses $7F:1400, length $0120, VRAM word $7E00. The last 64 bytes therefore come from the supplied old contents at $7F:14E0..151F, corresponding to VRAM words $7E70..7E8F. The seven other jobs each replace that span. This establishes dependence on history. Source values before the pad and their appearance on screen require separate evidence.",
+    "Engine boundary. X3BossesModule returns null for these eight variant-zero events when CurrentStage is 12. BaseEngine.CreateBoss immediately selects a current boss. An equivalent route needs the single winning marker after activation, including the three CP6 rejections and the busy-player wait. The short controls exercise the native predicate and registration calls, without launching XSharp or proving the absence of another scene-specific host path."
+  ]
+}

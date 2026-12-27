@@ -1,0 +1,42 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 22,
+  "changed": 0,
+  "families": {
+    "x3_drill_release": {
+      "cases": 4,
+      "fixtureSha256": "96787b3e4838b93133ec5f802e01c238b7da5e39163a39303699ad0c3fe55076",
+      "recordedSha256": "62c9cbd0aab0209134ebb6cc3834312ca7c9b629fedef616bf1cb44d4fcded2c",
+      "measuredSha256": "62c9cbd0aab0209134ebb6cc3834312ca7c9b629fedef616bf1cb44d4fcded2c",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "sea_attacker_contact": {
+      "cases": 7,
+      "fixtureSha256": "d3db2205e088906bb157c0282828db08dc8806f702625cb987a067c391a19f57",
+      "recordedSha256": "4de4c21324fc1500a6613068109381f6784c587cc53b1f9e919fc403c0544edf",
+      "measuredSha256": "4de4c21324fc1500a6613068109381f6784c587cc53b1f9e919fc403c0544edf",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "batton_opening": {
+      "cases": 8,
+      "fixtureSha256": "2745050c5488b7965f658ad02d243aeea1a48a0203e282da08c4024f63c181a3",
+      "recordedSha256": "2a4e88ac929299db7d5c48dd460532b8d0bac61078b7a8c6ae32cc7835f85126",
+      "measuredSha256": "2a4e88ac929299db7d5c48dd460532b8d0bac61078b7a8c6ae32cc7835f85126",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "contact_edges": {
+      "cases": 3,
+      "fixtureSha256": "2ff4d1414a27c808ef3b1bcf464a77379549216f90145df26b48d5ad4237ffd3",
+      "recordedSha256": "7c4f75c21f8ece4d999d849acffc0deac749bc80109b952e94cbad5c93f46971",
+      "measuredSha256": "7c4f75c21f8ece4d999d849acffc0deac749bc80109b952e94cbad5c93f46971",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

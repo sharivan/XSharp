@@ -1,0 +1,323 @@
+{
+  "id": "x3-shared-08c582",
+  "game": "X3",
+  "title": "Drill Waying shaft extension and the last usable descriptor",
+  "summary": "$08:C582 (headerless file offset $044582). The shaft in projectile family $14 starts advancing its script on the first integer displacement of the hub. It refreshes the collision pointer every four visits until the hub signals a stop. All 13 isolated placements on the supplied foreground stop with descriptor indices 2 through 5. An artificial empty collision map exposes two extra word reads. They are the start of the hub descriptor. D on the shaft, DBR=$06. The normal entry is M8/X8. The displacement comparison and the entry at $08:C582 are M16/X16.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-drill-waying.md",
+    "docs/parity/native-code/x3/x3-shared-02d5da.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWaying.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08C526",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Read the old collision descriptor before selecting the next one.",
+      "notes": {
+        "08C52A": "Collapse phase six bypasses all three contact calls.",
+        "08C530": "Check player separation first.",
+        "08C534": "Recheck wall contact.",
+        "08C538": "Check vehicle contact before this visit can grow the shaft.",
+        "08C53E": "Use the even byte offset in +$03."
+      }
+    },
+    {
+      "at": "08C541",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Disabled-hub handling follows the selected phase.",
+      "notes": {
+        "08C545": "An already retiring shaft skips the hub read.",
+        "08C54B": "Mode four on the hub forces phase six and a count of 48.",
+        "08C55D": "Copy the hub flags even on that change."
+      }
+    },
+    {
+      "at": "08C56A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Wait for the integer gap to differ from 59 pixels.",
+      "notes": {
+        "08C56C": "Supply B:A=$0140 to the existing range service.",
+        "08C57B": "Subtract 59 from the linked hub Y modulo 65536.",
+        "08C580": "Z=1 leaves the current script untouched and rejoins the width restore."
+      }
+    },
+    {
+      "at": "08C582",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "First displacement. Initialize once and do the first script step.",
+      "notes": {
+        "08C582": "Narrow A only. X still holds a 16-bit hub address.",
+        "08C586": "Three decrements remain before the first table read.",
+        "08C58A": "Select extension for the next visit.",
+        "08C58C": "Consume the first script tick immediately."
+      }
+    },
+    {
+      "at": "08C592",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Both the equality branch and the start path restore byte widths.",
+      "notes": {
+        "08C592": "Entry from $08:C580 uses M16/X16. The branch from $08:C590 uses M8/X16. SEP has the same two bytes on both paths."
+      }
+    },
+    {
+      "at": "08C595",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "A stopped shaft only requests submission.",
+      "notes": {
+        "08C59A": "No script step, index change or decrement in this phase."
+      }
+    },
+    {
+      "at": "08C59F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Active extension advances the script even between pointer writes.",
+      "notes": {
+        "08C5A8": "The visual script and collision countdown advance separately.",
+        "08C5AE": "Z=0 still tests for a stop signal."
+      }
+    },
+    {
+      "at": "08C5B0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Refresh the descriptor on the fourth visit and every four thereafter.",
+      "notes": {
+        "08C5B2": "Reload even at the guard value.",
+        "08C5B8": "The guard tests equality to eleven. Indices nine and ten can still load words.",
+        "08C5BB": "Y holds the old index times two. Increment the byte in memory only afterwards.",
+        "08C5C0": "M16/X8 loads the selected word. The first nine words point at $D31F through $D36F. The next two are $0000 and $0409.",
+        "08C5C3": "A low address here aliases WRAM under DBR=$06. Do not treat those words as verified ROM boxes."
+      }
+    },
+    {
+      "at": "08C5C5",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Freeze the selected descriptor on a nonzero hub signal.",
+      "notes": {
+        "08C5C5": "Fallthrough is M16/X8. Both skip branches arrive with byte widths. SEP reconciles the two paths.",
+        "08C5CB": "Read hub +$39, distinct from this shaft's +$39.",
+        "08C5D0": "Retain the just-used index for collapse effects.",
+        "08C5D4": "Substep two will submit without extending."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shaft",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode four prevents a later phase override.",
+      "refs": [
+        "08C541"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase. Zero waits, four extends, two holds and six collapses.",
+      "refs": [
+        "08C526",
+        "08C53C",
+        "08C554",
+        "08C58A",
+        "08C5D4"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for the initial equality check.",
+      "refs": [
+        "08C57E"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address in DBR.",
+      "refs": [
+        "08C5C3"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initial count three. Renewed with four on the pointer schedule and 48 on collapse.",
+      "refs": [
+        "08C558",
+        "08C586",
+        "08C5AC",
+        "08C5B2"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Next index during extension, retained index after stop.",
+      "refs": [
+        "08C5B4",
+        "08C5BC",
+        "08C5D0"
+      ]
+    },
+    {
+      "base": "Shaft",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Direct link to the hub record.",
+      "refs": [
+        "08C549",
+        "08C575",
+        "08C5C9"
+      ]
+    },
+    {
+      "base": "Hub X",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "The hub observed the bit in vibration phase eight.",
+      "refs": [
+        "08C5CB"
+      ]
+    },
+    {
+      "base": "Hub X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y.",
+      "refs": [
+        "08C577"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C562",
+      "width": 2,
+      "bank": "08",
+      "target": "08C56A",
+      "use": "08C53E",
+      "meaning": "Before displacement."
+    },
+    {
+      "at": "08C564",
+      "width": 2,
+      "bank": "08",
+      "target": "08C595",
+      "use": "08C53E",
+      "meaning": "Stopped. Submission only."
+    },
+    {
+      "at": "08C566",
+      "width": 2,
+      "bank": "08",
+      "target": "08C59F",
+      "use": "08C53E",
+      "meaning": "Active extension."
+    },
+    {
+      "at": "08C568",
+      "width": 2,
+      "bank": "08",
+      "target": "08C5D9",
+      "use": "08C53E",
+      "meaning": "Collapse and redraw."
+    },
+    {
+      "at": "08C531",
+      "width": 3,
+      "target": "04DD5A",
+      "use": "08C530",
+      "meaning": "Player separation."
+    },
+    {
+      "at": "08C535",
+      "width": 3,
+      "target": "04CA30",
+      "use": "08C534",
+      "meaning": "Wall contact."
+    },
+    {
+      "at": "08C539",
+      "width": 3,
+      "target": "04BF72",
+      "use": "08C538",
+      "meaning": "Vehicle contact."
+    },
+    {
+      "at": "08C570",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C56F",
+      "meaning": "Initial submission."
+    },
+    {
+      "at": "08C58D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08C58C",
+      "meaning": "First script step."
+    },
+    {
+      "at": "08C59B",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C59A",
+      "meaning": "Stopped submission."
+    },
+    {
+      "at": "08C5A5",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C5A4",
+      "meaning": "Active submission."
+    },
+    {
+      "at": "08C5A9",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08C5A8",
+      "meaning": "Continuing script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_drill_shaft.py isolates type three $2B in each original stage 7 through 10 foreground. Supply a centered camera and no active player. Start with projectile then enemy sweeps at t0. The shaft starts on t28, rewrites descriptor zero at t31 and selects one at t35. First ceiling contacts at t33, t37, t41 or t45 lock the shaft eight visits later. All locks preserve +$35=2.",
+    "The empty-map control redirects the collision attribute base to zeroed WRAM. Index 9 on t67 loads zero and index 10 on t71 loads $0409. The guard at t75 holds the last value and reloads the timer. No supplied placement reached these words in the static room check. No claim of use during play follows from the synthetic control.",
+    "XSharp. DrillWayingPart.Extend clamps its extent at eight. Its nine boxes match the usable prefix in DrillWayingMatchesShaftDescriptorsAndContactOrderInTheSourceImage. The two further reads make a difference only in the tested artificial condition. Revisit moving terrain, alternate slot orders and interrupted extension before deciding whether the clamp needs attention."
+  ],
+  "dataReads": [
+    {
+      "at": "06D2EF",
+      "use": "08C5C0",
+      "count": 11,
+      "stride": 2,
+      "meaning": "Nine ROM descriptor addresses followed by two words of the hub's own collision record. Only the empty-map control reaches the final two reads."
+    }
+  ]
+}

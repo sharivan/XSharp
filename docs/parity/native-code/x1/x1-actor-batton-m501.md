@@ -1,6 +1,6 @@
 # X1 — Batton M-501 return gates and extra-life selection
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Of 87 type 3 ID $2D placements in the 13 primary ROM streams, only stage 03 index 17 has subtype zero. Its record at $85:8A90 places the M-501 at (1232,569). The lethal branch releases the placement before reading that surviving subtype and requesting row six. For the 256 possible selector input bytes, $00..$7F give no item and $80..$FF request an extra life. Even a winning draw needs a free pickup slot. The return path also distinguishes HP loss, timeout and leaving the home envelope. Only an ordinary return that qualifies four terrain probes and then sees exactly $08 can fold. Resistance changes at that contact, while the closed collision pointer is restored only at script completion.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Of 87 type 3 ID $2D placements in the 13 primary ROM streams, only stage 03 index 17 has subtype zero. Its record at $85:8A90 places the M-501 at (1232,569). The lethal branch releases the placement before reading that surviving subtype and requesting row six. For the 256 possible selector input bytes, $00..$7F give no item and $80..$FF request an extra life. Even a winning draw needs a free pickup slot. The return path also distinguishes HP loss, timeout and leaving the home envelope. Only an ordinary return that qualifies four terrain probes and then sees exactly $08 can fold. Resistance changes at that contact, while the closed collision pointer is restored only at script completion. In test_x1_batton_opening the right-edge scanner admits mine marker 17 at $85:8A90. The marker claims $0E68 without an existing +$20 descriptor. The test follows the original writes through both player comparisons. The sibling in the same stage is covered in x1-actor-batton-bone.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -72,6 +72,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `84:A3A1` | `B9 A3` | `84` | `84:A3B9` | `84:A394` | Column five selects a life request. |
 | `84:A3BA` | `F7 A3` | `84` | `84:A3F7` | `84:A3B9` | Life request target in bank $84. |
 | `84:A3F8` | `B9 82 82` | encoded | `82:82B9` | `84:A3F7` | Item slot search. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:E47B` | `03647B` | `82:FC4F` | 2 | 2 | 2 | 4 | Strict horizontal thresholds in pixels. Sea Attacker passes X=0. Both Batton variants pass X=2. The nonzero-Y control at $82:FC64 reads the same selected word. |
 
 ## Annotated 65C816 instructions
 
@@ -339,7 +347,7 @@ Seed the Batton counters, HP, home and closed collision pointer.
 87:A16E  16   8   AND #$000F        ; Mask the low nibble of the subtype. The overlapping high byte belongs to the placement link.
 87:A171  16   8   BNE $87:A17B      ; A nonzero low nibble chooses the alternate collision record.
 87:A173  16   8   LDA #$CEFB
-87:A176  16   8   STA $20           ; Install $CEFB for the placed M-501.
+87:A176  16   8   STA $20           ; Store $CEFB in +$20 on initialization. Previous visibility excludes the first contact. The second call reads $86:CEFB..CEFE.
 87:A178  16   8   JMP $A180         ; Join the first script request.
 ```
 
@@ -429,7 +437,7 @@ Arm flight without moving.
 87:A1E1  16   8   AND #$000F
 87:A1E4  16   8   BNE $87:A1EE      ; The collision pointer again depends on the low nibble.
 87:A1E6  16   8   LDA #$CF05
-87:A1E9  16   8   STA $20           ; Install $CF05, ten bytes beyond the M-501 closed record.
+87:A1E9  16   8   STA $20           ; Store $CF05 in +$20. On controlled visit 44 the new box is read in the same call.
 87:A1EB  16   8   JMP $A1F3         ; Join the velocity reset.
 ```
 
@@ -881,7 +889,7 @@ Test the M-501 wake range.
 82:FC49  16   8   BCS $82:FC4F      ; Borrow requires two's complement before comparing.
 82:FC4B  16   8   EOR #$FFFF
 82:FC4E  16   8   INC A
-82:FC4F  16   8   CMP $E47B,X       ; Read threshold 128 at DB:$E47B+2.
+82:FC4F  16   8   CMP $E47B,X       ; DBR $86, A16, X8. The two words at $86:E47B (file $03647B) are 128. The X index is a byte displacement, two for this actor.
 82:FC52  16   8   BCS $82:FC6E      ; Reject equality or greater.
 82:FC54  16   8   CPY #$00
 82:FC56  16   8   BEQ $82:FC69      ; Index Y zero bypasses the vertical comparison.
@@ -1152,10 +1160,14 @@ Report the item slot through X.
 - `XSharp/Engine/NativeX1ItemDrops.cs`
 - `XSharp.Tests/X1BattonM501ReviewTests.cs`
 - `XSharp.Tests/CommonEnemyIntegrationTests.cs`
+- `tools/parity/test_x1_batton_opening.py`
+- `tools/parity/native_batton_opening.py`
 
 ## Open questions
 
-- The placed M-501 appears as original_object ID 45, subid zero in stage 03. Roster.cs maps it to BattonM501. Camera admission, slot assignment, live terrain and hit scheduling were not observed. The actual nonzero subtypes $01 and $81 both select Bone. No mixed hypothetical subtype is claimed as placed.
+- The stage 03 stream contains one original_object ID 45 subid zero at (1232,569). Roster.cs maps it to BattonM501. Marker 17 is admitted in isolation. With the player 112 pixels below it, X distance 128 still fails on visit 2 and 127 wakes it on visit 3. $87:A1A1 loads script 1 with duration 20. Visit 44 sets phase 2, +$33 to 600 and the flight descriptor. Visit 45 changes the position by (−181,+181) subpixels in screen axes. This is a controlled approach with fixed camera and target, without live input or a full mine population.
 - BattonM501.OnSpawn sets LifeUpDropOdd to 100, giving TotalDropOdd 100. CommonEnemyIntegrationTests asserts those weights. Enemy.DropItems reads the current ushort RNG.Value without advancing it and uses a strict less-than test, which excludes the exact $FFFF endpoint with those weights. Reachability of that endpoint is not established. X1ItemDrops.GetWeights lacks argument six, and NativeX1ItemDrops handles Life before its recovery-slot reservation. The ROM split is by input byte, not a measured drop frequency.
 - BattonControl probes left, right, above, below and uses BlockedUp. The native path checks above, below, right, left and requires the collision byte to equal $08. Whether this changes an observed collision needs a controlled scene. The C# callback test invokes OnContactDamage directly and cannot establish that the native HP-loss gate fired.
-- This review uses the normal $86 data bank and byte-mode actor dispatch. State-specific code focuses on subtype zero. The alternate child-effect path is bypassed by that subtype. Shared collision internals, page rendering and the live frame order are outside this static check.
+- The two direct Sea Attacker calls at $82:FB76 and $82:FBA4 in x1-event-0f and the Batton call at $87:A18D select the horizontal check at $82:FC41 (file $017C41). This actor passes Y=0. Direct ABI tests add Y=1 for both X offsets. The second comparison is conditional on passing the first. Magnitude 127 passes and 128 fails with either sign. On RTL A.low=0 and Z=1 mean success. C=1 on every failure and on a horizontal-only success after CPY. C=0 on a vertical success. D, DBR, X and Y survive and both widths are 8 bits again. See x1-event-0f for the optional vertical block. Actual vertical callers and any word beyond $86:E47E remain unproven.
+- In test_mine_sibling_stores_then_contacts, fork after visits 1 and 43. Set only the player center to the actor center for the first eligible comparison with each descriptor. $84:9C4E, $84:9C59 and $84:9C80 fetch offsets 2,3,0,1 in order. $84:9CCE then fetches 1 and 2 on the accepted overlap. $84:9B25 reaches the damage boundary at $84:9D07. The test never rewrites +$20 and stops before HP loss.
+- The recorded .NET 9 results in native_batton_opening match the movement on all 71 visits with either first-call alignment. Calling PreThink, DoFrame and PostThink directly after spawn changes the script duration at visits 1 and 2. Waiting one visit for the first controller call matches all sampled fields in this M-501 trial. A global delay would also shift Bone pursuit. See x1-actor-batton-bone for the separate controls. No rendering order or second activation was measured.

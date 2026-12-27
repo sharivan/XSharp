@@ -1,0 +1,2456 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "tests": 26,
+  "hashes": {
+    "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "test_x3_background_defeat.py": "929540f812f8ee49f91b91dd85ee537be69032d30d0ed64d938c3efb55b85189",
+    "test_x3_bank01_03_hud.py": "71905ac4ce5105174ef4fbcecdefebde26207442f91fc7ef83c4cfd8a46b8872",
+    "test_x3_bank01_successors.py": "d2ef11ddef51efcc7f4395d7cbb45116e9f0519e6356c30ebb9cf3583ed366e1",
+    "test_x3_crawfish_capture.py": "ea72939d86a7462c2095f8631be65f0a48e3d25cbd5c8bcedc41885b6c631ffa",
+    "test_x3_doppler_defeat.py": "48c189ab2365be3aa5df7b5bde22d2c590762cf6cfbd24e687ee67541456ca35",
+    "test_x3_final_intervention.py": "44ec82c57abe16e8df3550cdb64f811a17eff234b061bd686bc2ac07b5d9aa5a",
+    "test_x3_foreground_band.py": "ea5e27a30050ae3eb8c187bce0a9e6888b4861fc7ecbfb2eacf248133fcfb89f",
+    "test_x3_foreground_climb.py": "30402558e908f714f5f0e1eeb6e391d8490a086545ada8881f488e7acc637934",
+    "test_x3_frost_scan.py": "932595dff292a414d2d035a31da00fa46749b9534d429d109cd562307128e524",
+    "test_x3_gravity_reactions.py": "5e97123dee8ea03b879fd41dc3b15bae60769130348d9f034715601a0cf6b252",
+    "test_x3_gunner_flight.py": "e28467b8a1d9702772b63a498850aa5d36def4df78d8bf164ce067ee4e0453a8",
+    "test_x3_intro_flight.py": "235fa2473855dc7712d421c015d8b65e13ff35699a4b5a5832d1ab59f6720f09",
+    "test_x3_life_successors.py": "b0c0d2b80a97a5281da8007a2034c0703e6135b657807177e0d5c762239800ec",
+    "test_x3_miniboss_defeat.py": "4bc8e944634a20c8d3f6536c2a5eded7579e070f1f64c4df938c31559d073387",
+    "test_x3_moving_walls.py": "5d11a1aa4520d3cf44d90d7f9459baa40cb2b217d0c903b35ebd68f2355c7dff",
+    "test_x3_sigma_defeat.py": "313fe18557741e7f6f13c1f4a7b02b60ca61c53feb2c7dfcc0fe0b19975f29c0",
+    "test_x3_sigma_opening.py": "5cb27678eaad0490b0e39710ffdf4000498020b211a77884d0a3fe35cefdbf9f",
+    "test_x3_vehicle_station.py": "95b397c3ed807d060f445a85758e3c635a86012f10f05d0c24191efd24356420",
+    "test_x3_vile_defeat.py": "a96b48b404bfe735fb710e45c1bc5baf95defc8a80bd4fc01e772227088f89d7",
+    "test_x3_wall_hyper.py": "e01b83ffd53df2cacca1c8dbfa6ddedca576b9d7a6b5767ec228caabdb44acd0",
+    "native_x23_contact_cases.json": "d753aa4dc0e34b63806356772e6287b60b772f6ff8b579560a9f696ddf5649ac",
+    "native_x23_contact_boxes.py": "a30dfcd0d3eb4377412c4da1ead83ce3a1824583cb4eb563bed81b076d227d69",
+    "native_contact_watch.py": "5ca834479f0131742b1db677cada8fe871c4c7c3d5c6a561fba8efae70d2f792"
+  },
+  "distinctBytes": 164,
+  "descriptorCount": 41,
+  "producerCount": 42,
+  "controls": [
+    1,
+    3,
+    6,
+    7,
+    8,
+    11,
+    12,
+    16,
+    21,
+    22,
+    35,
+    37,
+    38,
+    39,
+    44,
+    47,
+    54,
+    55,
+    56,
+    57,
+    58,
+    60,
+    62,
+    69,
+    72,
+    75,
+    76,
+    77,
+    78,
+    79,
+    81,
+    83,
+    85,
+    86,
+    87,
+    88,
+    90,
+    94,
+    96
+  ],
+  "ranges": [
+    {
+      "address": "06:B404",
+      "length": 4,
+      "sha256": "f5c83f50219d27bd5a7f765f1ea505504fba2f5e3b9f9a2e135c5caf7b7a8ed6",
+      "fileOffset": "033404",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:B418",
+      "length": 4,
+      "sha256": "92967e6e048dae0de478e2eb089af83a0aba87e8adb04deae17d64c76eb8013a",
+      "fileOffset": "033418",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:B50D",
+      "length": 4,
+      "sha256": "db5b324a0f2244ae865d30fc2173219408c798d4493eb1093ff8e0bb6da55a48",
+      "fileOffset": "03350D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:B7FB",
+      "length": 4,
+      "sha256": "9946464b03d51db6e7a95709da7c6b903eb5cdd722394381aedb4cb386e9edc8",
+      "fileOffset": "0337FB",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:B93C",
+      "length": 4,
+      "sha256": "4dae25ebcf47f5e9974b75449c9c38112b16db14cb22b4c1c5ef0eb62cbcd15e",
+      "fileOffset": "03393C",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:B9BC",
+      "length": 4,
+      "sha256": "8c19d3be57794fafd706cb8e536c2ff9a7dc5a681dd2cb87913fa5f3d0a51979",
+      "fileOffset": "0339BC",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:BB1A",
+      "length": 4,
+      "sha256": "ffc199d9e48f455ef8bdf94fddd5ad64ddb4f745da70a54c3d6e3c7f67223d0e",
+      "fileOffset": "033B1A",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:BC9E",
+      "length": 4,
+      "sha256": "d2aec8033bc3fce464b10ca3cd4e10767a47a640b4d5670240160a3763d1ed5a",
+      "fileOffset": "033C9E",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:BCD3",
+      "length": 4,
+      "sha256": "968dd7ad5ce71a152c7a640895992363d414a93e80d24f8fa04b3b16eaeab427",
+      "fileOffset": "033CD3",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:BCDD",
+      "length": 4,
+      "sha256": "26302076ffa1db88b7ae752b08ea866819989cbf2303c0cefed9cea4e595cea0",
+      "fileOffset": "033CDD",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C08B",
+      "length": 4,
+      "sha256": "16f6ca7e75627c213baf751ed62b53bc540a9eacd9292bf3503c9505a7f87842",
+      "fileOffset": "03408B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C0A9",
+      "length": 4,
+      "sha256": "f3f34071c4bcf0954a6ad335c4cc3dd317f523dfcb9eaa68bb07f67af39caa8d",
+      "fileOffset": "0340A9",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C129",
+      "length": 4,
+      "sha256": "4c03166f07e0d8f227ebad3484f7aded492d5a6f5deb313119b39239ab0f08c9",
+      "fileOffset": "034129",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C1E6",
+      "length": 4,
+      "sha256": "86eb5eeaeb31c204632324f04ca94cd8e4c887d0b676ddc9992c373669bbc5d1",
+      "fileOffset": "0341E6",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C1F0",
+      "length": 4,
+      "sha256": "cabef10ce5603f621d9f5aa32812e069d74bb3f5ec63b41191bceff8b024d773",
+      "fileOffset": "0341F0",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C463",
+      "length": 4,
+      "sha256": "b3977915695f9c29a542be117c4cc25a30c2a886a2f0e9fee56212e1462872a1",
+      "fileOffset": "034463",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C59E",
+      "length": 4,
+      "sha256": "dcb8226fbede232a146c908375472dc7e6e43af7a682bcf60b8c195471dde9e0",
+      "fileOffset": "03459E",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C5DE",
+      "length": 4,
+      "sha256": "37bbc5c3bab0e73ad99bc00d36ab1c4c32c011ae7df812d32f5b37142080f583",
+      "fileOffset": "0345DE",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C624",
+      "length": 4,
+      "sha256": "863ab4f351259bc1344d7d97ae6a6ff2986ddd8abbf65c1c3a837a932735377b",
+      "fileOffset": "034624",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:C92C",
+      "length": 4,
+      "sha256": "a0aa8dd33728f3dbacad9b41727aa433bc25064e35722af90deaebc8263570c2",
+      "fileOffset": "03492C",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:CE05",
+      "length": 4,
+      "sha256": "250c8116e973827172acf175becdd9d6169d6286aecb83a576d57e865f6edb07",
+      "fileOffset": "034E05",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:CE57",
+      "length": 4,
+      "sha256": "1179074394edee709cae462c8da71239d4e00a6982f935fd05427b27514afa2c",
+      "fileOffset": "034E57",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:CF0D",
+      "length": 4,
+      "sha256": "be85719cbb7b5966379c025bf84e9f5b85c3276f41fcdd21f10ed2f5c4970788",
+      "fileOffset": "034F0D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D133",
+      "length": 4,
+      "sha256": "b9aa0ba2f190c7534154a104f51b4670c82be1422bf624046b1d76e30bc574e0",
+      "fileOffset": "035133",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D14D",
+      "length": 4,
+      "sha256": "a6fe471cd91c92ba951a001b6e49ece2b196e85366f9961f0f1758c43a0a70f4",
+      "fileOffset": "03514D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D17D",
+      "length": 4,
+      "sha256": "3a91b60ab622b99b05070a490c16d08362ff459c7d58c9d4e52243b96718b5f2",
+      "fileOffset": "03517D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D231",
+      "length": 4,
+      "sha256": "fe0a4a985a1d7f57c24d5a0f607a5e76c7037568793bfa64f4f12f7b010af01f",
+      "fileOffset": "035231",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D29F",
+      "length": 4,
+      "sha256": "038d13ce0516722ebcb884e9c1cbdccce571960f3140bff1730e5822ca8adce8",
+      "fileOffset": "03529F",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D50B",
+      "length": 4,
+      "sha256": "6a30b7e41345f09bd9ad25bc7fe9ea548af4444fd9ea56c0bb872cd8032dbd24",
+      "fileOffset": "03550B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D597",
+      "length": 4,
+      "sha256": "7c45756d48f6fb677bce8f3e6de9f28c7a93786b4322e680d05358956dca0bcb",
+      "fileOffset": "035597",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:D831",
+      "length": 4,
+      "sha256": "6a30b7e41345f09bd9ad25bc7fe9ea548af4444fd9ea56c0bb872cd8032dbd24",
+      "fileOffset": "035831",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EA41",
+      "length": 4,
+      "sha256": "9e724b6bcfecd57b43bece8e5fb93b435d35f591990c1625faccdf2c526c9e39",
+      "fileOffset": "036A41",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EA6F",
+      "length": 4,
+      "sha256": "b375da2224480fd4c523566a89aa7e1d40fd8d4fa3e5b33875363ef497cbb0e6",
+      "fileOffset": "036A6F",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EA79",
+      "length": 4,
+      "sha256": "2d7eafb7104e29a253035e8d7dbc5d4a3aa72f3175ade8abb0974a10fd1bf4b7",
+      "fileOffset": "036A79",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EC65",
+      "length": 4,
+      "sha256": "b10d04c83f4772d7aa96ffa535d3af47eb50c7c239824652e3305e0f50534324",
+      "fileOffset": "036C65",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:ED48",
+      "length": 4,
+      "sha256": "59c2f7ceb29366285b97358aad3b1684ce76fc3efd10d5a49367ec61e2e0f73c",
+      "fileOffset": "036D48",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:ED91",
+      "length": 4,
+      "sha256": "a8dbc1d96c94d013a2f32b2b14bb8cf028320781c1984e8a855e04a6659183e0",
+      "fileOffset": "036D91",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:ED9B",
+      "length": 4,
+      "sha256": "0ad27a41c9706259a55c97a200fa57c0ece6414463dc1055d5acea417e2b2909",
+      "fileOffset": "036D9B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EDA8",
+      "length": 4,
+      "sha256": "98bc00d1dcb2119de80ab415aa901b663eeab927c6a1d00820f718b57fc7735b",
+      "fileOffset": "036DA8",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EDBB",
+      "length": 4,
+      "sha256": "b375da2224480fd4c523566a89aa7e1d40fd8d4fa3e5b33875363ef497cbb0e6",
+      "fileOffset": "036DBB",
+      "kind": "contactBox"
+    },
+    {
+      "address": "06:EDE9",
+      "length": 4,
+      "sha256": "c20b0a0f1be11798ef37b8870ab9fdf4f6fb633cbf8383a52db56ebf1588dba2",
+      "fileOffset": "036DE9",
+      "kind": "contactBox"
+    }
+  ],
+  "boxes": [
+    {
+      "at": "06B404",
+      "x": 0,
+      "y": -1,
+      "halfWidth": 6,
+      "halfHeight": 14,
+      "calls": 612,
+      "vertical": 55,
+      "owners": [
+        "x3-service-04b645"
+      ],
+      "witnesses": [
+        18,
+        29,
+        51,
+        68,
+        93
+      ]
+    },
+    {
+      "at": "06B418",
+      "x": 0,
+      "y": 5,
+      "halfWidth": 6,
+      "halfHeight": 8,
+      "calls": 26,
+      "vertical": 0,
+      "owners": [
+        "x3-service-04b645"
+      ],
+      "witnesses": [
+        30,
+        52
+      ]
+    },
+    {
+      "at": "06B50D",
+      "x": 10,
+      "y": 0,
+      "halfWidth": 16,
+      "halfHeight": 6,
+      "calls": 9,
+      "vertical": 9,
+      "owners": [
+        "x3-shared-03960e",
+        "x3-shared-039683"
+      ],
+      "witnesses": [
+        9,
+        82
+      ]
+    },
+    {
+      "at": "06B7FB",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 4,
+      "halfHeight": 4,
+      "calls": 76,
+      "vertical": 38,
+      "owners": [
+        "x3-buster-hit"
+      ],
+      "witnesses": [
+        31,
+        32,
+        33,
+        53
+      ]
+    },
+    {
+      "at": "06B93C",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 13,
+      "halfHeight": 15,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-pool-f7a8-09"
+      ],
+      "witnesses": [
+        19
+      ]
+    },
+    {
+      "at": "06B9BC",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 13,
+      "halfHeight": 10,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-shared-01a08f"
+      ],
+      "witnesses": [
+        13
+      ]
+    },
+    {
+      "at": "06BB1A",
+      "x": -2,
+      "y": 0,
+      "halfWidth": 15,
+      "halfHeight": 18,
+      "calls": 1,
+      "vertical": 1,
+      "owners": [
+        "x3-pool-f527-32"
+      ],
+      "witnesses": [
+        95
+      ]
+    },
+    {
+      "at": "06BC9E",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 13,
+      "halfHeight": 13,
+      "calls": 59,
+      "vertical": 0,
+      "owners": [
+        "x3-actor-blady"
+      ],
+      "witnesses": [
+        43
+      ]
+    },
+    {
+      "at": "06BCD3",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 8,
+      "halfHeight": 8,
+      "calls": 104,
+      "vertical": 104,
+      "owners": [
+        "x3-actor-earth-commander"
+      ],
+      "witnesses": [
+        36
+      ]
+    },
+    {
+      "at": "06BCDD",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 12,
+      "halfHeight": 16,
+      "calls": 122,
+      "vertical": 12,
+      "owners": [
+        "x3-actor-notor-banger"
+      ],
+      "witnesses": [
+        24,
+        48
+      ]
+    },
+    {
+      "at": "06C08B",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 16,
+      "halfHeight": 36,
+      "calls": 47,
+      "vertical": 42,
+      "owners": [
+        "x3-actor-17"
+      ],
+      "witnesses": [
+        49
+      ]
+    },
+    {
+      "at": "06C0A9",
+      "x": -4,
+      "y": 12,
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "calls": 61,
+      "vertical": 0,
+      "owners": [
+        "x3-actor-head-gunner"
+      ],
+      "witnesses": [
+        45
+      ]
+    },
+    {
+      "at": "06C129",
+      "x": 0,
+      "y": -9,
+      "halfWidth": 19,
+      "halfHeight": 25,
+      "calls": 190,
+      "vertical": 29,
+      "owners": [
+        "x3-actor-victoroid-customer"
+      ],
+      "witnesses": [
+        25,
+        26
+      ]
+    },
+    {
+      "at": "06C1E6",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 12,
+      "halfHeight": 15,
+      "calls": 67,
+      "vertical": 6,
+      "owners": [
+        "x3-actor-27"
+      ],
+      "witnesses": [
+        63
+      ]
+    },
+    {
+      "at": "06C1F0",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 12,
+      "halfHeight": 11,
+      "calls": 110,
+      "vertical": 0,
+      "owners": [
+        "x3-actor-27"
+      ],
+      "witnesses": [
+        64,
+        65,
+        66,
+        67
+      ]
+    },
+    {
+      "at": "06C463",
+      "x": 0,
+      "y": 4,
+      "halfWidth": 49,
+      "halfHeight": 12,
+      "calls": 1794,
+      "vertical": 1627,
+      "owners": [
+        "x3-pool-f527-11"
+      ],
+      "witnesses": [
+        84
+      ]
+    },
+    {
+      "at": "06C59E",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 23,
+      "halfHeight": 18,
+      "calls": 10,
+      "vertical": 8,
+      "owners": [
+        "x3-actor-hanging-rock"
+      ],
+      "witnesses": [
+        14
+      ]
+    },
+    {
+      "at": "06C5DE",
+      "x": 54,
+      "y": 0,
+      "halfWidth": 64,
+      "halfHeight": 68,
+      "calls": 126,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-38"
+      ],
+      "witnesses": [
+        70,
+        71
+      ]
+    },
+    {
+      "at": "06C624",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 24,
+      "halfHeight": 16,
+      "calls": 10,
+      "vertical": 8,
+      "owners": [
+        "x3-actor-3c"
+      ],
+      "witnesses": [
+        15
+      ]
+    },
+    {
+      "at": "06C92C",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 48,
+      "halfHeight": 40,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-4a"
+      ],
+      "witnesses": [
+        4
+      ]
+    },
+    {
+      "at": "06CE05",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 16,
+      "halfHeight": 16,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-50"
+      ],
+      "witnesses": [
+        2
+      ]
+    },
+    {
+      "at": "06CE57",
+      "x": -16,
+      "y": -24,
+      "halfWidth": 8,
+      "halfHeight": 8,
+      "calls": 3,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-5a"
+      ],
+      "witnesses": [
+        5
+      ]
+    },
+    {
+      "at": "06CF0D",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 11,
+      "halfHeight": 12,
+      "calls": 8,
+      "vertical": 1,
+      "owners": [
+        "x3-actor-64"
+      ],
+      "witnesses": [
+        23
+      ]
+    },
+    {
+      "at": "06D133",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 5,
+      "halfHeight": 5,
+      "calls": 6,
+      "vertical": 3,
+      "owners": [
+        "x3-actor-notor-banger"
+      ],
+      "witnesses": [
+        50
+      ]
+    },
+    {
+      "at": "06D14D",
+      "x": 0,
+      "y": -12,
+      "halfWidth": 12,
+      "halfHeight": 4,
+      "calls": 11,
+      "vertical": 11,
+      "owners": [
+        "x3-pool-f8d8-03"
+      ],
+      "witnesses": [
+        40
+      ]
+    },
+    {
+      "at": "06D17D",
+      "x": 12,
+      "y": 0,
+      "halfWidth": 12,
+      "halfHeight": 6,
+      "calls": 9,
+      "vertical": 9,
+      "owners": [
+        "x3-pool-f8d8-04"
+      ],
+      "witnesses": [
+        41,
+        42
+      ]
+    },
+    {
+      "at": "06D231",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 8,
+      "halfHeight": 4,
+      "calls": 3,
+      "vertical": 0,
+      "owners": [
+        "x3-shared-04f66f"
+      ],
+      "witnesses": [
+        46
+      ]
+    },
+    {
+      "at": "06D29F",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 7,
+      "halfHeight": 3,
+      "calls": 184,
+      "vertical": 22,
+      "owners": [
+        "x3-actor-victoroid"
+      ],
+      "witnesses": [
+        27,
+        28
+      ]
+    },
+    {
+      "at": "06D50B",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 6,
+      "halfHeight": 8,
+      "calls": 1,
+      "vertical": 1,
+      "owners": [
+        "x3-shared-01dabd"
+      ],
+      "witnesses": [
+        10
+      ]
+    },
+    {
+      "at": "06D597",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 13,
+      "halfHeight": 12,
+      "calls": 8,
+      "vertical": 6,
+      "owners": [
+        "x3-boss-door"
+      ],
+      "witnesses": [
+        34
+      ]
+    },
+    {
+      "at": "06D831",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 6,
+      "halfHeight": 8,
+      "calls": 1,
+      "vertical": 1,
+      "owners": [
+        "x3-shared-01dabd"
+      ],
+      "witnesses": [
+        59
+      ]
+    },
+    {
+      "at": "06EA41",
+      "x": 6,
+      "y": 40,
+      "halfWidth": 42,
+      "halfHeight": 24,
+      "calls": 1,
+      "vertical": 0,
+      "owners": [
+        "x3-actor-44"
+      ],
+      "witnesses": [
+        74
+      ]
+    },
+    {
+      "at": "06EA6F",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 18,
+      "halfHeight": 24,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-48"
+      ],
+      "witnesses": [
+        20
+      ]
+    },
+    {
+      "at": "06EA79",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 32,
+      "halfHeight": 32,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-49"
+      ],
+      "witnesses": [
+        89
+      ]
+    },
+    {
+      "at": "06EC65",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 34,
+      "halfHeight": 24,
+      "calls": 15,
+      "vertical": 3,
+      "owners": [
+        "x3-actor-54"
+      ],
+      "witnesses": [
+        17
+      ]
+    },
+    {
+      "at": "06ED48",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 28,
+      "halfHeight": 18,
+      "calls": 6,
+      "vertical": 6,
+      "owners": [
+        "x3-actor-5b"
+      ],
+      "witnesses": [
+        61
+      ]
+    },
+    {
+      "at": "06ED91",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 16,
+      "halfHeight": 24,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-45"
+      ],
+      "witnesses": [
+        0
+      ]
+    },
+    {
+      "at": "06ED9B",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 24,
+      "halfHeight": 32,
+      "calls": 24,
+      "vertical": 0,
+      "owners": [
+        "x3-shared-0593d1"
+      ],
+      "witnesses": [
+        80
+      ]
+    },
+    {
+      "at": "06EDA8",
+      "x": -12,
+      "y": -32,
+      "halfWidth": 8,
+      "halfHeight": 16,
+      "calls": 3,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-44"
+      ],
+      "witnesses": [
+        73
+      ]
+    },
+    {
+      "at": "06EDBB",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 18,
+      "halfHeight": 24,
+      "calls": 24,
+      "vertical": 22,
+      "owners": [
+        "x3-actor-61"
+      ],
+      "witnesses": [
+        91
+      ]
+    },
+    {
+      "at": "06EDE9",
+      "x": 0,
+      "y": 8,
+      "halfWidth": 28,
+      "halfHeight": 32,
+      "calls": 2,
+      "vertical": 2,
+      "owners": [
+        "x3-actor-63"
+      ],
+      "witnesses": [
+        92
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_godkarmachine_takes_positive_marker_before_last_palette_step",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06ED91",
+      "origin": "immediate",
+      "source": "058EC9",
+      "store": "058ECC",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_godkarmachine_takes_positive_marker_before_last_palette_step",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_maoh_suppresses_moving_requests_then_transfers_to_the_fixed_slot",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06CE05",
+      "origin": "immediate",
+      "source": "02E84B",
+      "store": "02E84E",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_maoh_suppresses_moving_requests_then_transfers_to_the_fixed_slot",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_press_and_kurageil_toggle_bg2_without_enqueuing_a_body",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C92C",
+      "origin": "immediate",
+      "source": "3CB696",
+      "store": "3CB699",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_press_and_kurageil_toggle_bg2_without_enqueuing_a_body",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06CE57",
+      "origin": "immediate",
+      "source": "13C687",
+      "store": "13C68A",
+      "reads": {
+        "04CC9C": 3,
+        "04CCA7": 3,
+        "04CCCE": 3,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_press_and_kurageil_toggle_bg2_without_enqueuing_a_body",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 1,
+        "04CCAB": 1,
+        "04CCB4": 1,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_background_defeat.X3BackgroundDefeatTests.test_press_and_kurageil_toggle_bg2_without_enqueuing_a_body",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 4,
+        "04CCAB": 4,
+        "04CCB4": 4,
+        "04CD0A": 4
+      }
+    },
+    {
+      "test": "test_x3_bank01_03_hud.X3HUDAndControllerTests.test_drill_release_marker_crossed_during_actual_contact_response",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06B50D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 7,
+        "04CCA7": 7,
+        "04CCCE": 7,
+        "04CD24": 7
+      }
+    },
+    {
+      "test": "test_x3_bank01_03_hud.X3HUDAndControllerTests.test_drill_release_marker_crossed_during_actual_contact_response",
+      "index": "Y",
+      "slot": "0CC8",
+      "at": "06B50D",
+      "origin": "immediate",
+      "source": "039467",
+      "store": "03946A",
+      "reads": {
+        "04CCA0": 7,
+        "04CCAB": 7,
+        "04CCB4": 7,
+        "04CD0A": 7
+      }
+    },
+    {
+      "test": "test_x3_bank01_03_hud.X3HUDAndControllerTests.test_placed_life_and_sub_tank_motion_and_identity_masks",
+      "index": "X",
+      "slot": "1518",
+      "at": "06D50B",
+      "origin": "immediate",
+      "source": "01DCBF",
+      "store": "01DCC2",
+      "reads": {
+        "04CC9C": 1,
+        "04CCA7": 1,
+        "04CCCE": 1,
+        "04CD24": 1
+      }
+    },
+    {
+      "test": "test_x3_bank01_03_hud.X3HUDAndControllerTests.test_placed_life_and_sub_tank_motion_and_identity_masks",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 1,
+        "04CCAB": 1,
+        "04CCB4": 1,
+        "04CD0A": 1
+      }
+    },
+    {
+      "test": "test_x3_bank01_successors.WeaponSuccessors.test_blade_hit_burst_limit_is_checked_once_per_batch",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06BCD3",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_bank01_successors.WeaponSuccessors.test_blade_hit_burst_limit_is_checked_once_per_batch",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B9BC",
+      "origin": "immediate",
+      "source": "01A0A9",
+      "store": "01A0AC",
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_bank01_successors.WeaponSuccessors.test_reflection_sources_and_one_pixel_outside",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C59E",
+      "origin": "immediate",
+      "source": "3CAA48",
+      "store": "3CAA4B",
+      "reads": {
+        "04CC9C": 10,
+        "04CCA7": 10,
+        "04CCCE": 10,
+        "04CD24": 8
+      }
+    },
+    {
+      "test": "test_x3_bank01_successors.WeaponSuccessors.test_reflection_sources_and_one_pixel_outside",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C624",
+      "origin": "immediate",
+      "source": "01CE21",
+      "store": "01CE24",
+      "reads": {
+        "04CC9C": 10,
+        "04CCA7": 10,
+        "04CCCE": 10,
+        "04CD24": 8
+      }
+    },
+    {
+      "test": "test_x3_bank01_successors.WeaponSuccessors.test_reflection_sources_and_one_pixel_outside",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06BAEE",
+      "origin": "unresolved",
+      "source": null,
+      "store": "01C041",
+      "reads": {
+        "04CCA0": 20,
+        "04CCAB": 20,
+        "04CCB4": 20,
+        "04CD0A": 16
+      }
+    },
+    {
+      "test": "test_x3_crawfish_capture.CrawfishCapture.test_depletion_skips_the_release_gate",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EC65",
+      "origin": "immediate",
+      "source": "03D126",
+      "store": "03D129",
+      "reads": {
+        "04CC9C": 15,
+        "04CCA7": 15,
+        "04CCCE": 15,
+        "04CD24": 3
+      }
+    },
+    {
+      "test": "test_x3_crawfish_capture.CrawfishCapture.test_depletion_skips_the_release_gate",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "immediate",
+      "source": "04B650",
+      "store": "04B653",
+      "reads": {
+        "04CCA0": 13,
+        "04CCAB": 13,
+        "04CCB4": 13,
+        "04CD0A": 1
+      }
+    },
+    {
+      "test": "test_x3_crawfish_capture.CrawfishCapture.test_depletion_skips_the_release_gate",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B93C",
+      "origin": "immediate",
+      "source": "019A93",
+      "store": "019A96",
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_doppler_defeat.X3DopplerDefeatTests.test_grounded_hit_through_local_fades_replacement_resource_dialogue_and_victory",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EA6F",
+      "origin": "immediate",
+      "source": "13D655",
+      "store": "13D658",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_doppler_defeat.X3DopplerDefeatTests.test_grounded_hit_through_local_fades_replacement_resource_dialogue_and_victory",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_final_intervention.InterventionTests.test_alternate_overlap_on_eighth_moving_visit_starts_tracking",
+      "index": "X",
+      "slot": "0CC8",
+      "at": "06B54D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 8,
+        "04CCA7": 8,
+        "04CCCE": 8,
+        "04CD24": 1
+      }
+    },
+    {
+      "test": "test_x3_final_intervention.InterventionTests.test_alternate_overlap_on_eighth_moving_visit_starts_tracking",
+      "index": "Y",
+      "slot": "0D18",
+      "at": "06CF0D",
+      "origin": "immediate",
+      "source": "3FECD8",
+      "store": "3FECDB",
+      "reads": {
+        "04CCA0": 8,
+        "04CCAB": 8,
+        "04CCB4": 8,
+        "04CD0A": 1
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06BCDD",
+      "origin": "immediate",
+      "source": "0787D3",
+      "store": "0787D6",
+      "reads": {
+        "04CC9C": 72,
+        "04CCA7": 72,
+        "04CCCE": 72,
+        "04CD24": 12
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C129",
+      "origin": "immediate",
+      "source": "07D453",
+      "store": "07D456",
+      "reads": {
+        "04CC9C": 115,
+        "04CCA7": 115,
+        "04CCCE": 115,
+        "04CD24": 15
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "X",
+      "slot": "0D58",
+      "at": "06C129",
+      "origin": "immediate",
+      "source": "07D453",
+      "store": "07D456",
+      "reads": {
+        "04CC9C": 75,
+        "04CCA7": 75,
+        "04CCCE": 75,
+        "04CD24": 14
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "X",
+      "slot": "1318",
+      "at": "06D29F",
+      "origin": "immediate",
+      "source": "04FBC3",
+      "store": "04FBC6",
+      "reads": {
+        "04CC9C": 168,
+        "04CCA7": 168,
+        "04CCCE": 168,
+        "04CD24": 22
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "X",
+      "slot": "1358",
+      "at": "06D29F",
+      "origin": "immediate",
+      "source": "04FBC3",
+      "store": "04FBC6",
+      "reads": {
+        "04CC9C": 16,
+        "04CCA7": 16,
+        "04CCCE": 16,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "immediate",
+      "source": "04B650",
+      "store": "04B653",
+      "reads": {
+        "04CCA0": 388,
+        "04CCAB": 388,
+        "04CCB4": 388,
+        "04CD0A": 51
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B418",
+      "origin": "immediate",
+      "source": "04B663",
+      "store": "04B666",
+      "reads": {
+        "04CCA0": 8,
+        "04CCAB": 8,
+        "04CCB4": 8,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "immediate",
+      "source": "0188F5",
+      "store": "0188F8",
+      "reads": {
+        "04CCA0": 16,
+        "04CCAB": 16,
+        "04CCB4": 16,
+        "04CD0A": 4
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "Y",
+      "slot": "1118",
+      "at": "06B7FB",
+      "origin": "immediate",
+      "source": "0188F5",
+      "store": "0188F8",
+      "reads": {
+        "04CCA0": 12,
+        "04CCAB": 12,
+        "04CCB4": 12,
+        "04CD0A": 4
+      }
+    },
+    {
+      "test": "test_x3_foreground_band.ForegroundBandTests.test_cp0_then_admission_then_overlap_and_animation",
+      "index": "Y",
+      "slot": "1158",
+      "at": "06B7FB",
+      "origin": "immediate",
+      "source": "0188F5",
+      "store": "0188F8",
+      "reads": {
+        "04CCA0": 22,
+        "04CCAB": 22,
+        "04CCB4": 22,
+        "04CD0A": 4
+      }
+    },
+    {
+      "test": "test_x3_foreground_climb.ForegroundClimbTests.test_falling_player_admission_precedes_the_foreground_exclusion",
+      "index": "X",
+      "slot": "1518",
+      "at": "06D597",
+      "origin": "immediate",
+      "source": "01E0A0",
+      "store": "01E0A3",
+      "reads": {
+        "04CC9C": 8,
+        "04CCA7": 8,
+        "04CCCE": 8,
+        "04CD24": 6
+      }
+    },
+    {
+      "test": "test_x3_foreground_climb.ForegroundClimbTests.test_falling_player_admission_precedes_the_foreground_exclusion",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 8,
+        "04CCAB": 8,
+        "04CCB4": 8,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06BCD3",
+      "origin": "immediate",
+      "source": "0799A4",
+      "store": "0799A7",
+      "reads": {
+        "04CC9C": 104,
+        "04CCA7": 104,
+        "04CCCE": 104,
+        "04CD24": 104
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "X",
+      "slot": "10D8",
+      "at": "06BACA",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 20,
+        "04CCA7": 20,
+        "04CCCE": 20,
+        "04CD24": 20
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 48,
+        "04CCAB": 48,
+        "04CCB4": 48,
+        "04CD0A": 48
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06BACA",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 56,
+        "04CCAB": 56,
+        "04CCB4": 56,
+        "04CD0A": 56
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "Y",
+      "slot": "1318",
+      "at": "06D14D",
+      "origin": "immediate",
+      "source": "04EB60",
+      "store": "04EB63",
+      "reads": {
+        "04CCA0": 11,
+        "04CCAB": 11,
+        "04CCB4": 11,
+        "04CD0A": 11
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "Y",
+      "slot": "1318",
+      "at": "06D17D",
+      "origin": "immediate",
+      "source": "04EC54",
+      "store": "04EC57",
+      "reads": {
+        "04CCA0": 3,
+        "04CCAB": 3,
+        "04CCB4": 3,
+        "04CD0A": 3
+      }
+    },
+    {
+      "test": "test_x3_frost_scan.ChargedScans.test_admitted_rotor_center_and_stale_descriptor_on_slot_reuse",
+      "index": "Y",
+      "slot": "1358",
+      "at": "06D17D",
+      "origin": "immediate",
+      "source": "04EC54",
+      "store": "04EC57",
+      "reads": {
+        "04CCA0": 6,
+        "04CCAB": 6,
+        "04CCB4": 6,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_gravity_reactions.GravityReactions.test_stage_03_blady_delay_and_first_ordinary_callback_after_release",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06BC9E",
+      "origin": "immediate",
+      "source": "0785C5",
+      "store": "0785C8",
+      "reads": {
+        "04CC9C": 59,
+        "04CCA7": 59,
+        "04CCCE": 59,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_gravity_reactions.GravityReactions.test_stage_03_blady_delay_and_first_ordinary_callback_after_release",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 59,
+        "04CCAB": 59,
+        "04CCB4": 59,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_gunner_flight.GunnerFlight.test_alternate_dispatch_offsets_under_supplied_modes",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C0A9",
+      "origin": "immediate",
+      "source": "07C529",
+      "store": "07C52C",
+      "reads": {
+        "04CC9C": 61,
+        "04CCA7": 61,
+        "04CCCE": 61,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_gunner_flight.GunnerFlight.test_alternate_dispatch_offsets_under_supplied_modes",
+      "index": "X",
+      "slot": "1318",
+      "at": "06D231",
+      "origin": "immediate",
+      "source": "04F695",
+      "store": "04F698",
+      "reads": {
+        "04CC9C": 3,
+        "04CCA7": 3,
+        "04CCCE": 3,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_gunner_flight.GunnerFlight.test_alternate_dispatch_offsets_under_supplied_modes",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 64,
+        "04CCAB": 64,
+        "04CCB4": 64,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06BCDD",
+      "origin": "immediate",
+      "source": "0787D3",
+      "store": "0787D6",
+      "reads": {
+        "04CC9C": 50,
+        "04CCA7": 50,
+        "04CCCE": 50,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C08B",
+      "origin": "immediate",
+      "source": "07C323",
+      "store": "07C326",
+      "reads": {
+        "04CC9C": 47,
+        "04CCA7": 47,
+        "04CCCE": 47,
+        "04CD24": 42
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "X",
+      "slot": "1318",
+      "at": "06D133",
+      "origin": "immediate",
+      "source": "04EA9A",
+      "store": "04EA9D",
+      "reads": {
+        "04CC9C": 6,
+        "04CCA7": 6,
+        "04CCCE": 6,
+        "04CD24": 3
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "immediate",
+      "source": "04B650",
+      "store": "04B653",
+      "reads": {
+        "04CCA0": 38,
+        "04CCAB": 38,
+        "04CCB4": 38,
+        "04CD0A": 3
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B418",
+      "origin": "immediate",
+      "source": "04B663",
+      "store": "04B666",
+      "reads": {
+        "04CCA0": 18,
+        "04CCAB": 18,
+        "04CCB4": 18,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "immediate",
+      "source": "0188F5",
+      "store": "0188F8",
+      "reads": {
+        "04CCA0": 26,
+        "04CCAB": 26,
+        "04CCB4": 26,
+        "04CD0A": 26
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B84B",
+      "origin": "unresolved",
+      "source": null,
+      "store": "018E01",
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B84F",
+      "origin": "unresolved",
+      "source": null,
+      "store": "018E01",
+      "reads": {
+        "04CCA0": 3,
+        "04CCAB": 3,
+        "04CCB4": 3,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B853",
+      "origin": "unresolved",
+      "source": null,
+      "store": "018E01",
+      "reads": {
+        "04CCA0": 6,
+        "04CCAB": 6,
+        "04CCB4": 6,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B857",
+      "origin": "unresolved",
+      "source": null,
+      "store": "018E01",
+      "reads": {
+        "04CCA0": 6,
+        "04CCAB": 6,
+        "04CCB4": 6,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_intro_flight.X3IntroFlightTests.test_flight_uses_previous_aircraft_position_then_splits_the_two_landings",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B85B",
+      "origin": "unresolved",
+      "source": null,
+      "store": "018E01",
+      "reads": {
+        "04CCA0": 4,
+        "04CCAB": 4,
+        "04CCB4": 4,
+        "04CD0A": 4
+      }
+    },
+    {
+      "test": "test_x3_life_successors.LifeSuccessorTests.test_hold_release_one_pass_before_retirement_and_zero_hp_abort",
+      "index": "X",
+      "slot": "1518",
+      "at": "06D831",
+      "origin": "immediate",
+      "source": "01EA50",
+      "store": "01EA53",
+      "reads": {
+        "04CC9C": 1,
+        "04CCA7": 1,
+        "04CCCE": 1,
+        "04CD24": 1
+      }
+    },
+    {
+      "test": "test_x3_life_successors.LifeSuccessorTests.test_hold_release_one_pass_before_retirement_and_zero_hp_abort",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 1,
+        "04CCAB": 1,
+        "04CCB4": 1,
+        "04CD0A": 1
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_stage_eleven_x_retires_helper_then_waits_sixty_without_a_fixed_owner",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06ED48",
+      "origin": "immediate",
+      "source": "089296",
+      "store": "089299",
+      "reads": {
+        "04CC9C": 6,
+        "04CCA7": 6,
+        "04CCCE": 6,
+        "04CD24": 6
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_stage_eleven_x_retires_helper_then_waits_sixty_without_a_fixed_owner",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 6,
+        "04CCAB": 6,
+        "04CCB4": 6,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C1E6",
+      "origin": "immediate",
+      "source": "39929F",
+      "store": "3992A2",
+      "reads": {
+        "04CC9C": 67,
+        "04CCA7": 67,
+        "04CCCE": 67,
+        "04CD24": 6
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "X",
+      "slot": "0D58",
+      "at": "06C1F0",
+      "origin": "immediate",
+      "source": "399313",
+      "store": "399316",
+      "reads": {
+        "04CC9C": 47,
+        "04CCA7": 47,
+        "04CCCE": 47,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "X",
+      "slot": "0D98",
+      "at": "06C1F0",
+      "origin": "immediate",
+      "source": "399313",
+      "store": "399316",
+      "reads": {
+        "04CC9C": 34,
+        "04CCA7": 34,
+        "04CCCE": 34,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "X",
+      "slot": "0DD8",
+      "at": "06C1F0",
+      "origin": "immediate",
+      "source": "399313",
+      "store": "399316",
+      "reads": {
+        "04CC9C": 21,
+        "04CCA7": 21,
+        "04CCCE": 21,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "X",
+      "slot": "0E18",
+      "at": "06C1F0",
+      "origin": "immediate",
+      "source": "399313",
+      "store": "399316",
+      "reads": {
+        "04CC9C": 8,
+        "04CCA7": 8,
+        "04CCCE": 8,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "immediate",
+      "source": "04B650",
+      "store": "04B653",
+      "reads": {
+        "04CCA0": 171,
+        "04CCAB": 171,
+        "04CCB4": 171,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_miniboss_defeat.X3MinibossDefeatTests.test_worm_chain_uses_five_independent_delays_and_a_masked_effect_request",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 6,
+        "04CCAB": 6,
+        "04CCB4": 6,
+        "04CD0A": 6
+      }
+    },
+    {
+      "test": "test_x3_moving_walls.MovingWall.test_first_successor_can_publish_both_bytes_of_the_side_mask",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C5DE",
+      "origin": "immediate",
+      "source": "05BC1A",
+      "store": "05BC1D",
+      "reads": {
+        "04CC9C": 124,
+        "04CCA7": 124,
+        "04CCCE": 124,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_moving_walls.MovingWall.test_first_successor_can_publish_both_bytes_of_the_side_mask",
+      "index": "X",
+      "slot": "0D58",
+      "at": "06C5DE",
+      "origin": "immediate",
+      "source": "05BC1A",
+      "store": "05BC1D",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_moving_walls.MovingWall.test_first_successor_can_publish_both_bytes_of_the_side_mask",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 126,
+        "04CCAB": 126,
+        "04CCB4": 126,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EDA8",
+      "origin": "immediate",
+      "source": "059A0C",
+      "store": "059A0F",
+      "reads": {
+        "04CC9C": 3,
+        "04CCA7": 3,
+        "04CCCE": 3,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "X",
+      "slot": "0D58",
+      "at": "06EA41",
+      "origin": "immediate",
+      "source": "078E62",
+      "store": "078E65",
+      "reads": {
+        "04CC9C": 1,
+        "04CCA7": 1,
+        "04CCCE": 1,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "X",
+      "slot": "0D58",
+      "at": "06EA41",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 1,
+        "04CCA7": 1,
+        "04CCCE": 1,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "X",
+      "slot": "0D98",
+      "at": "06EA39",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "X",
+      "slot": "0DD8",
+      "at": "06EA3D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 7,
+        "04CCAB": 7,
+        "04CCB4": 7,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_defeat.X3SigmaDefeatTests.test_setup_boxes_links_and_a_rejected_column_before_the_same_kaiser_hit",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_sigma_opening.X3SigmaOpeningTests.test_cap_entrance_decay_granted_text_and_both_jump_directions",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06ED9B",
+      "origin": "immediate",
+      "source": "05942C",
+      "store": "05942F",
+      "reads": {
+        "04CC9C": 24,
+        "04CCA7": 24,
+        "04CCCE": 24,
+        "04CD24": 0
+      }
+    },
+    {
+      "test": "test_x3_sigma_opening.X3SigmaOpeningTests.test_cap_entrance_decay_granted_text_and_both_jump_directions",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 24,
+        "04CCAB": 24,
+        "04CCB4": 24,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "X",
+      "slot": "0CC8",
+      "at": "06B50D",
+      "origin": "immediate",
+      "source": "039616",
+      "store": "039619",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "X",
+      "slot": "0CC8",
+      "at": "06B50D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CC9C": 6,
+        "04CCA7": 6,
+        "04CCCE": 6,
+        "04CD24": 6
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06C463",
+      "origin": "immediate",
+      "source": "03D704",
+      "store": "03D707",
+      "reads": {
+        "04CC9C": 1794,
+        "04CCA7": 1794,
+        "04CCCE": 1794,
+        "04CD24": 1627
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 332,
+        "04CCAB": 332,
+        "04CCB4": 332,
+        "04CD0A": 332
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B51B",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 650,
+        "04CCAB": 650,
+        "04CCB4": 650,
+        "04CD0A": 570
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "Y",
+      "slot": "0CC8",
+      "at": "06B508",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 652,
+        "04CCAB": 652,
+        "04CCB4": 652,
+        "04CD0A": 565
+      }
+    },
+    {
+      "test": "test_x3_vehicle_station.X3VehicleStationTests.test_ground_approach_and_three_direct_starts_per_model",
+      "index": "Y",
+      "slot": "0CC8",
+      "at": "06B512",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 168,
+        "04CCAB": 168,
+        "04CCB4": 168,
+        "04CD0A": 168
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_releasing_all_headers_after_the_single_failed_rider_request_leaves_a_wreck_only",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EA79",
+      "origin": "immediate",
+      "source": "079501",
+      "store": "079504",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_releasing_all_headers_after_the_single_failed_rider_request_leaves_a_wreck_only",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 2
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_second_doppler_armor_two_color_gates_and_pilot_victory",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EDBB",
+      "origin": "immediate",
+      "source": "05A4BD",
+      "store": "05A4C0",
+      "reads": {
+        "04CC9C": 24,
+        "04CCA7": 24,
+        "04CCCE": 24,
+        "04CD24": 22
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_second_doppler_armor_two_color_gates_and_pilot_victory",
+      "index": "X",
+      "slot": "0D18",
+      "at": "06EDE9",
+      "origin": "immediate",
+      "source": "05ABBC",
+      "store": "05ABBF",
+      "reads": {
+        "04CC9C": 2,
+        "04CCA7": 2,
+        "04CCCE": 2,
+        "04CD24": 2
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_second_doppler_armor_two_color_gates_and_pilot_victory",
+      "index": "Y",
+      "slot": "09D8",
+      "at": "06B404",
+      "origin": "immediate",
+      "source": "04B650",
+      "store": "04B653",
+      "reads": {
+        "04CCA0": 2,
+        "04CCAB": 2,
+        "04CCB4": 2,
+        "04CD0A": 0
+      }
+    },
+    {
+      "test": "test_x3_vile_defeat.X3VileDefeatTests.test_second_doppler_armor_two_color_gates_and_pilot_victory",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B7FB",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "04CCA0": 24,
+        "04CCAB": 24,
+        "04CCB4": 24,
+        "04CD0A": 24
+      }
+    },
+    {
+      "test": "test_x3_wall_hyper.X3WallHyperTests.test_open_one_free_full_and_release_on_either_press",
+      "index": "X",
+      "slot": "12D8",
+      "at": "06BB1A",
+      "origin": "immediate",
+      "source": "01C13D",
+      "store": "01C140",
+      "reads": {
+        "04CC9C": 1,
+        "04CCA7": 1,
+        "04CCCE": 1,
+        "04CD24": 1
+      }
+    },
+    {
+      "test": "test_x3_wall_hyper.X3WallHyperTests.test_open_one_free_full_and_release_on_either_press",
+      "index": "Y",
+      "slot": "10D8",
+      "at": "06B867",
+      "origin": "unresolved",
+      "source": null,
+      "store": "0190FD",
+      "reads": {
+        "04CCA0": 1,
+        "04CCAB": 1,
+        "04CCB4": 1,
+        "04CD0A": 1
+      }
+    }
+  ]
+}

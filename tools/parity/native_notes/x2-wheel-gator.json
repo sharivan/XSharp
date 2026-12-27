@@ -2,7 +2,7 @@
   "id": "x2-wheel-gator",
   "game": "X2",
   "title": "Wheel Gator arena, player switch latch and wave timing",
-  "summary": "On the normal X2 USA update path, the player runs before the event pool. Player direct page $09D8 makes +$AB the same byte as $0A83 checked by event $45. A nonzero byte is decremented and the player switch routine returns, including on 1 to 0. The later arena service may therefore read zero and suppress the wave again on that very update. With no other writers, one player call followed by one active arena call per update, and mapped $30 edges on updates 0 and 4, native suppression occurs on both. WheelGatorArena.OnThink tests its local switchDelay before decrementing, which misses the second edge under those inputs. A skipped wave step still permits player correction. The latch is counted in player calls and can outlive four room calls when the player is skipped. The arena independently runs a profile-driven oscillator, publishing two samples per movement step. This is a static prediction for a targeted regression. No live trace was taken.",
+  "summary": "On the normal X2 USA update path, the player runs before the event pool. Player direct page $09D8 makes +$AB the same byte as $0A83 checked by event $45. A nonzero byte is decremented and the player switch routine returns, including on 1 to 0. The later arena service may therefore read zero and suppress the wave again on that very update. With no other writers, one player call followed by one active arena call per update, and mapped $30 edges on updates 0 and 4, native suppression occurs on both. WheelGatorArena.OnThink tests its local switchDelay before decrementing, which misses the second edge under those inputs. A skipped wave step still permits player correction. The latch is counted in player calls and can outlive four room calls when the player is skipped. The arena independently runs a profile-driven oscillator, publishing two samples per movement step. The stage 08 CPU test and managed fixture reproduce the different results at the four-pass interval. They do not establish display timing on hardware.",
   "sources": [
     "docs/bosses/review/wheel-gator/Arena.md",
     "docs/bosses/review/wheel-gator/Timing.md",
@@ -10,7 +10,10 @@
     "XSharp.Bosses.X2/WheelGatorArena.cs",
     "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs",
     "XSharp.Tests/X2WheelGatorControlTests.cs",
-    "XSharp.Tests/X2WheelGatorArenaTests.cs"
+    "XSharp.Tests/X2WheelGatorArenaTests.cs",
+    "tools/parity/test_x2_gator_wave.py",
+    "tools/parity/native_gator_wave.py",
+    "tests/XSharp.LevelSmoke/WheelGatorSmoke.cs"
   ],
   "blocks": [
     {
@@ -1045,8 +1048,9 @@
     }
   ],
   "gaps": [
-    "Verify player and event call counts, post-merge pressed bits, $0A83, $1F57 and corrected Y on updates 0 through 5. Include an edge on update 4, a held switch without a new edge, and a skipped player call. The original result depends on the mask surviving intervening player code.",
-    "The normal scheduler path establishes relative order. Alternate entry points, event allocation order between body and arena, pauses, and the lifetime of player input across every state have not been traced. No emulator or complete scene comparison was performed.",
-    "Profile lookups assume the normal data bank $06 established at $00:803B and retained or restored by intervening code. The Cx4 transfer, rendering, and display latency are outside this review."
+    "test_x2_gator_wave.py follows the X2 USA checkpoint-three route recorded in x2-pool-f59a-07. The five switch cases copy the full state at the end of t679. With single L presses on 680 and 684, post-merge $0A12 & $30 on visits 680..685 is 32,0,0,0,32,0. $0A83 ends at 4,3,2,1,4,3, $1F57 at 72,70,68,66,66,64 and player Y at 1465,1465,1465,1464,1464,1464. One player switch service precedes one arena update on every pass. On 684 $08:BED0 writes zero before $05:8657 writes four. Switching to R on 684 has the same effect. Holding L only suppresses the first wave movement. A second press on 683 is too early. A second on 685 works. Omitting the 682 player countdown in the isolated control delays eligibility and removes the second suppression on 684.",
+    "Stage 08 allocates $45 to $0D18 and $3C to $0D58 at t202. The first arena turn on 203 initializes +$08=$0100. The opening movements at 204 and 205 both load profile five, place velocity 45 in +$33..34 and move the cursor from zero to 126 then 124. Position correction first stores Y=1472 on 293. On 349, door release precedes arena and body. The shared cursor is 92 and sample 253 at player X=3867 sets Y=1469. The forced dive requests a wave after the arena call on 540. The service first sees it on 541 and reaches profile zero setup on 604. See x2-actor-3c for admission and HP.",
+    "Profile lookups assume the normal data bank $06 established at $00:803B and retained or restored by intervening code. The Cx4 transfer, rendering, and display latency are outside this review.",
+    "native_gator_wave.py measures WheelGatorArena.OnThink on explicit schedules. With the owner already active and the crossing gate open, the managed control matches all 476 visits through 679 including the complete sample ring. Keeping the owner inactive or the crossing flag set until 349 freezes the managed phase. Each isolated gate gives sample zero and landing Y=1472 at admission. WheelGatorSmoke expects that Y. After the aligned prefix, the 684 shoulder edge instead leaves managed delay zero and advances one step. Landing at X=3867 first differs on 705 with CPU Y=1464 and managed Y=1465. Measured held-input, three-pass and five-pass spacing controls agree. This isolates the gates and their order. A full host scene, skipped gameplay due to lag and hardware display remain open."
   ]
 }

@@ -1,14 +1,11 @@
 """Receipts for X1 contact descriptors observed from an executed store through the rectangle check."""
 import argparse
-from collections import defaultdict
 from hashlib import sha1
 import json
 from pathlib import Path
-import unittest
-from unittest.mock import patch
 
 import annotated_routines as asm
-from native_probe import Probe
+import native_contact_watch as watch
 
 
 DEST = asm.ROOT / "docs/parity/native-x1-contact-boxes"
@@ -21,6 +18,7 @@ CASES = (
     "test_x1_bank83_weapons.WeaponVisits.test_ordinary_overlap_on_17_only_reaches_catch_on_18",
     "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
     "test_x1_banks07_08.X1Banks07And08.test_9e3f_conversion_skips_one_tick_only_and_requires_first_matching_contact",
+    "test_x1_batton_opening.BattonOpening.test_mine_sibling_stores_then_contacts",
     "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
     "test_x1_bosspider.BosspiderHit.test_color_expansion_publisher_and_terminal_player_order",
     "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
@@ -33,6 +31,7 @@ CASES = (
     "test_x1_mandrill_rush.RunningPunch.test_punch_box_edges_with_mirrored_offsets",
     "test_x1_mole_borer.MoleBorerVisits.test_idle_drill_only_lethal_hit_selects_ordinary_fall",
     "test_x1_rt55j.RT55JTests.test_both_guard_and_body_sweeps_with_inclusive_descriptor_edges",
+    "test_x1_sea_attackers.SeaAttackerReaders.test_marker14_player_contact_after_both_native_stores",
     "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
 )
 # Short indexed reads at $84:9C0E. Each tuple gives the object index register and bytes fetched.
@@ -56,6 +55,8 @@ ORIGINS = {
     0x828C8D: "x1-actor-19",
     0x828D8A: "x1-actor-19",
     0x829FA7: "x1-actor-19",
+    0x82A1F7: "x1-actor-sea-attacker",
+    0x82A27D: "x1-actor-sea-attacker",
     0x82AE2F: "x1-actor-21",
     0x82BCE3: "x1-shared-82bca9",
     0x82C3D7: "x1-shared-82c533",
@@ -71,6 +72,10 @@ ORIGINS = {
     0x83CF9E: "x1-actor-scrap-robo",
     0x879C49: "x1-event-1c",
     0x879C53: "x1-event-1c",
+    0x87A176: "x1-actor-batton-m501",
+    0x87A17E: "x1-actor-batton-bone",
+    0x87A1E9: "x1-actor-batton-m501",
+    0x87A1F1: "x1-actor-batton-bone",
     0x8881BC: "x1-bosspider",
     0x88872D: "x1-sting-chameleon",
     0x888E58: "x1-shared-888e4f",
@@ -87,23 +92,6 @@ ORIGINS = {
     0x88DB05: "x1-pool-f793-2e",
 }
 ELIGIBLE = ("immediate", "sum", "branch")
-
-
-def _key(addr):
-    """Only the ordinary low-WRAM window can hold a tracked direct-page pointer."""
-    lo = addr & 0xFFFF
-    bank = addr >> 16
-    return lo if lo < 0x2000 and (bank == 0x7E or bank & 127 < 64) else None
-
-
-def _forget(p, addr, size):
-    if not getattr(p, "_contact_stores", None):
-        return
-    for offset in range(size):
-        key = _key(addr + offset)
-        if key is not None:
-            p._contact_stores.pop(key, None)
-            p._contact_stores.pop(key - 1, None)
 
 
 def _producer(p, target):
@@ -133,131 +121,23 @@ def _producer(p, target):
     return "unresolved", 0, store
 
 
-class ContactReceipts(unittest.TestResult):
-    """Record only CPU reads made inside named tests against the pinned immutable image."""
+READER = watch.Reader("X1", 0x86, 0x849C47, 0x849C44, READS)
+
+
+class ContactReceipts(watch.Observation):
     def __init__(self, image):
-        super().__init__()
-        self.image = image
-        self.case = None
-        self.hits = defaultdict(lambda: defaultdict(int))
-
-    def startTest(self, test):
-        super().startTest(test)
-        self.case = test.id()
-
-    def stopTest(self, test):
-        self.case = None
-        super().stopTest(test)
-
-    def begin(self, p):
-        p._record_contact = bool(self.case and isinstance(p.image, bytes) and p.image == self.image)
-        if not p._record_contact or getattr(p, "_contact_case", None) != self.case:
-            p._contact_stores = {}
-        p._contact_case = self.case
-        p._contact_slots = {}
-
-    def observe(self, p, addr):
-        pc = p.trace[-1]
-        if pc in (0x849C47, 0x849C44):
-            # Before PHD / PLD, local D and the original X identify the records.
-            role, slot = ("X", p.d) if pc == 0x849C47 else ("Y", p.x)
-            if _key(addr) == slot + 0x20:
-                p._contact_slots[role] = slot
-            return
-        if pc not in READS or p.db != 0x86 or p.ix != 16 or p.d != 0:
-            return
-        role, offsets = READS[pc]
-        pointer = p.x if role == "X" else p.y
-        slot = p._contact_slots.get(role)
-        if slot is None or pointer < 0x8000:
-            return
-        offset = addr - (0x860000 + pointer)
-        if offset not in offsets or p.m != 8 * len(offsets):
-            raise ValueError("Unexpected rectangle operand or width")
-        retained = p._contact_stores.get(slot + 0x20)
-        if not retained or retained[0] != pointer:
-            kind, source, store = "input", 0, 0
-        else:
-            _, kind, source, store = retained
-        self.hits[self.case, role, slot, pointer, kind, source, store][pc, offset] += 1
-
-    def execute(self, names=CASES):
-        suite = unittest.defaultTestLoader.loadTestsFromNames(list(names))
-        original_run, original_write, original_put, original_byte = Probe.run, Probe._write, Probe.put, Probe.byte
-
-        def run(p, *args, **kwargs):
-            self.begin(p)
-            try:
-                return original_run(p, *args, **kwargs)
-            finally:
-                p._record_contact = False
-
-        def put(p, addr, value, size=1):
-            result = original_put(p, addr, value, size)
-            _forget(p, addr, size)
-            return result
-
-        def write(p, addr, value, bits):
-            result = original_write(p, addr, value, bits)
-            if addr & 0xFFFF < 0x2000:
-                _forget(p, addr, bits // 8)
-                if bits == 16 and value & 0x8000 and _key(addr) == p.d + 0x20 and getattr(p, "_record_contact", False):
-                    target = value & 0xFFFF
-                    p._contact_stores[p.d + 0x20] = (target, *_producer(p, target))
-            return result
-
-        def byte(p, addr):
-            value = original_byte(p, addr)
-            if getattr(p, "_record_contact", False) and p.trace and 0x849C44 <= p.trace[-1] <= 0x849CCE:
-                self.observe(p, addr)
-            return value
-
-        with patch.object(Probe, "put", put), patch.object(Probe, "_write", write), \
-                patch.object(Probe, "byte", byte), patch.object(Probe, "run", run):
-            suite.run(self)
-        if (not self.wasSuccessful() or self.skipped or self.expectedFailures or not self.testsRun
-                or self.testsRun != len(names)):
-            raise ValueError(f"Incomplete contact replay {self.errors} {self.failures} {self.skipped}")
-        return self.rows()
-
-    def rows(self):
-        result = []
-        for key, raw in sorted(self.hits.items()):
-            case, role, slot, pointer, kind, source, store = key
-            counts = {}
-            for pc, (target, offsets) in READS.items():
-                if target != role:
-                    continue
-                values = {raw[pc, i] for i in offsets}
-                if len(values) != 1:
-                    raise ValueError("Partial word fetch in a rectangle test")
-                counts[f"{pc:06X}"] = values.pop()
-            result.append(dict(test=case, index=role, slot=f"{slot:04X}", at=f"86{pointer:04X}", origin=kind,
-                               source=f"{source:06X}" if source else None, store=f"{store:06X}" if store else None,
-                               reads=counts))
-        return result
+        super().__init__(image, READER, _producer, CASES)
 
 
 def hashes():
     base = asm.ROOT / "tools/parity"
     names = {"native_probe", "test_x1_anglerge", *(case.split(".")[0] for case in CASES)}
-    files = [base / f"{name}.py" for name in sorted(names)] + [Path(__file__)]
+    files = [base / f"{name}.py" for name in sorted(names)] + [Path(__file__), Path(watch.__file__)]
     return {p.name: asm.source_sha256(p) for p in files}
 
 
 def _instructions(image, name, targets):
-    note = asm.read_note(asm.ROOT / f"tools/parity/native_notes/{name}.json")
-    found = {}
-    for block in note["blocks"]:
-        start = asm.address(block["at"])
-        if start > max(targets) or start + 4 * block["count"] <= min(targets):
-            continue
-        for op in asm.walk(image, start, block["count"], block["m"], block["x"], block["notes"]):
-            if op.bus in targets:
-                found[op.bus] = op
-    if found.keys() != targets or note["id"] != name or note["game"] != "X1":
-        raise ValueError(f"Missing canonical producer or consumer instructions in {name}")
-    return found
+    return watch.instructions(image, "X1", name, targets)
 
 
 def _validate_store(image, entry):
@@ -285,26 +165,7 @@ def _validate_store(image, entry):
     return label
 
 
-def _counts(measurement):
-    role = measurement["index"]
-    fields = {f"{pc:06X}": indexes for pc, (r, indexes) in READS.items() if r == role}
-    counts = measurement["reads"]
-    if role not in ("X", "Y") or counts.keys() != fields.keys() or any(type(c) is not int for c in counts.values()):
-        raise ValueError("Unexpected rectangle role, count type or instruction")
-    x = counts["849C80" if role == "X" else "849C66"]
-    y = counts["849CCE" if role == "X" else "849CBC"]
-    if x <= 0 or not 0 <= y <= x or any(counts[k] != x for k, offsets in fields.items() if len(offsets) == 1):
-        raise ValueError("Incomplete receipt at extent or offset operand")
-    return x, y
-
-
-def _receipt(image, role, base, instructions):
-    pcs = ("849C80", "849C4E", "849C59") if role == "X" else ("849C66", "849C52", "849C5D")
-    group = dict(at="860000", uses=list(pcs), firstIndex=base & 65535, count=1, stride=4)
-    address, readers, span = asm.table_footprint(image, group, instructions)
-    if address != base or [size for _, size in readers] != [2, 1, 1]:
-        raise ValueError("Unexpected physical descriptor interval")
-    return dict(span, fileOffset=f"{asm.offset(base):06X}", kind="contactBox")
+_counts = READER.counts
 
 
 def report(image, evidence):
@@ -355,7 +216,7 @@ def report(image, evidence):
     for addr, sample in sorted(groups.items()):
         boxes.append(sample)
         role = evidence[sample["witnesses"][0]]["index"]
-        receipt = _receipt(image, role, addr, instructions)
+        receipt = READER.receipt(image, role, addr, instructions)
         start = asm.offset(addr)
         span = set(range(start, start + receipt["length"]))
         if not offsets.isdisjoint(span):

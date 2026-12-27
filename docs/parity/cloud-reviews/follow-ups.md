@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2541 additional test methods exercise the 4285 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2604 additional test methods exercise the 4625 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -5643,5 +5643,410 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`05:9EF9`](../native-code/x3/x3-shared-059d04.md) | `05:9EF9` | `029EF9` | 8/8 | 3 | — | Kaiser Sigma burst selection, projectile contention and window wait |
 | X3 | [`05:9F10`](../native-code/x3/x3-shared-059d04.md) | `05:9F10` | `029F10` | 8/8 | 9 | — | Kaiser Sigma burst selection, projectile contention and window wait |
 | X3 | [`05:9F62`](../native-code/x3/x3-shared-059d04.md) | `05:9F62` | `029F62` | 8/8 | 4 | — | Kaiser Sigma burst selection, projectile contention and window wait |
+
+## Drill Waying shaft limits, impact and delayed removal
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`08:C461`](../native-code/x3/x3-shared-08c461.md) | `08:C461` | `044461` | 8/8 | 1 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`07:F0F8`](../native-code/x3/x3-shared-08c461.md) | `07:F0F8` | `03F0F8` | 8/8 | 4 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C349`](../native-code/x3/x3-shared-08c461.md) | `08:C349` | `044349` | 8/8 | 2 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C375`](../native-code/x3/x3-shared-08c461.md) | `08:C375` | `044375` | 8/8 | 4 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C392`](../native-code/x3/x3-shared-08c461.md) | `08:C392` | `044392` | 8/8 | 1 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C443`](../native-code/x3/x3-shared-08c461.md) | `08:C443` | `044443` | 8/8 | 4 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C45B`](../native-code/x3/x3-shared-08c461.md) | `08:C45B` | `04445B` | 8/16 | 1 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C46E`](../native-code/x3/x3-shared-08c461.md) | `08:C46E` | `04446E` | 8/8 | 4 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C51F`](../native-code/x3/x3-shared-08c461.md) | `08:C51F` | `04451F` | 8/8 | 1 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C607`](../native-code/x3/x3-shared-08c461.md) | `08:C607` | `044607` | 8/8 | 1 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C72E`](../native-code/x3/x3-shared-08c461.md) | `08:C72E` | `04472E` | 8/8 | 4 | — | Drill Waying bit retention after two ordered weapon hits |
+| X3 | [`08:C582`](../native-code/x3/x3-shared-08c582.md) | `08:C582` | `044582` | 16/16 | 3 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C526`](../native-code/x3/x3-shared-08c582.md) | `08:C526` | `044526` | 8/8 | 4 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C541`](../native-code/x3/x3-shared-08c582.md) | `08:C541` | `044541` | 8/8 | 4 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C56A`](../native-code/x3/x3-shared-08c582.md) | `08:C56A` | `04456A` | 8/8 | 4 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C592`](../native-code/x3/x3-shared-08c582.md) | `08:C592` | `044592` | 16/16 | 4 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C595`](../native-code/x3/x3-shared-08c582.md) | `08:C595` | `044595` | 8/8 | 2 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C59F`](../native-code/x3/x3-shared-08c582.md) | `08:C59F` | `04459F` | 8/8 | 3 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C5B0`](../native-code/x3/x3-shared-08c582.md) | `08:C5B0` | `0445B0` | 8/8 | 3 | — | Drill Waying shaft extension and the last usable descriptor |
+| X3 | [`08:C5C5`](../native-code/x3/x3-shared-08c582.md) | `08:C5C5` | `0445C5` | 16/8 | 3 | — | Drill Waying shaft extension and the last usable descriptor |
+
+## Stage 05 scanner captures, Raider Killer and actor order
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:C1F7`](../native-code/x2/x2-actor-3d.md) | `03:C1F7` | `01C1F7` | 8/8 | 3 | — | Stage 05 scanner chain and capture count |
+| X2 | [`03:C223`](../native-code/x2/x2-actor-3d.md) | `03:C223` | `01C223` | 8/8 | 2 | — | Stage 05 scanner chain and capture count |
+| X2 | [`03:C3CB`](../native-code/x2/x2-actor-3d.md) | `03:C3CB` | `01C3CB` | 8/8 | 1 | — | Stage 05 scanner chain and capture count |
+| X2 | [`03:C41E`](../native-code/x2/x2-actor-3d.md) | `03:C41E` | `01C41E` | 8/16 | 1 | — | Stage 05 scanner chain and capture count |
+| X2 | [`03:C52B`](../native-code/x2/x2-actor-3d.md) | `03:C52B` | `01C52B` | 8/8 | 3 | — | Stage 05 scanner chain and capture count |
+| X2 | [`03:C614`](../native-code/x2/x2-pool-f59a-14.md) | `03:C614` | `01C614` | 8/8 | 4 | — | Targeting Scanner assembly and dispersal through type 0 ID $14 |
+| X2 | [`03:C694`](../native-code/x2/x2-pool-f59a-14.md) | `03:C694` | `01C694` | 16/8 | 4 | — | Targeting Scanner assembly and dispersal through type 0 ID $14 |
+| X2 | [`03:C6C0`](../native-code/x2/x2-pool-f59a-14.md) | `03:C6C0` | `01C6C0` | 8/16 | 2 | — | Targeting Scanner assembly and dispersal through type 0 ID $14 |
+| X2 | [`03:C72A`](../native-code/x2/x2-actor-43.md) | `03:C72A` | `01C72A` | 8/8 | 2 | — | Raider Killer introduction and scanner fragment handshake |
+| X2 | [`03:C776`](../native-code/x2/x2-actor-43.md) | `03:C776` | `01C776` | 8/8 | 2 | — | Raider Killer introduction and scanner fragment handshake |
+| X2 | [`03:9EA7`](../native-code/x2/x2-actor-33.md) | `03:9EA7` | `019EA7` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:9FF7`](../native-code/x2/x2-actor-33.md) | `03:9FF7` | `019FF7` | 8/16 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A152`](../native-code/x2/x2-actor-33.md) | `03:A152` | `01A152` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A18B`](../native-code/x2/x2-actor-33.md) | `03:A18B` | `01A18B` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A1D8`](../native-code/x2/x2-actor-33.md) | `03:A1D8` | `01A1D8` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A519`](../native-code/x2/x2-actor-33.md) | `03:A519` | `01A519` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:DF4E`](../native-code/x2/x2-pool-fa37-15.md) | `03:DF4E` | `01DF4E` | 8/8 | 1 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:DFAF`](../native-code/x2/x2-pool-fa37-15.md) | `03:DFAF` | `01DFAF` | 8/8 | 1 | — | Raider Killer projectiles, their four variants and the scanner counter |
+
+## X1 Sea Attacker group timing, surface effect, body forms and player contact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F641`](../native-code/x1/x1-event-0f.md) | `80:F641` | `007641` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FB6D`](../native-code/x1/x1-event-0f.md) | `82:FB6D` | `017B6D` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FB85`](../native-code/x1/x1-event-0f.md) | `82:FB85` | `017B85` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FB97`](../native-code/x1/x1-event-0f.md) | `82:FB97` | `017B97` | 8/8 | 3 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBA0`](../native-code/x1/x1-event-0f.md) | `82:FBA0` | `017BA0` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBAD`](../native-code/x1/x1-event-0f.md) | `82:FBAD` | `017BAD` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBBD`](../native-code/x1/x1-event-0f.md) | `82:FBBD` | `017BBD` | 8/8 | 3 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBC3`](../native-code/x1/x1-event-0f.md) | `82:FBC3` | `017BC3` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBDD`](../native-code/x1/x1-event-0f.md) | `82:FBDD` | `017BDD` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBEC`](../native-code/x1/x1-event-0f.md) | `82:FBEC` | `017BEC` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBED`](../native-code/x1/x1-event-0f.md) | `82:FBED` | `017BED` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBF6`](../native-code/x1/x1-event-0f.md) | `82:FBF6` | `017BF6` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBFA`](../native-code/x1/x1-event-0f.md) | `82:FBFA` | `017BFA` | 8/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC28`](../native-code/x1/x1-event-0f.md) | `82:FC28` | `017C28` | 8/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC38`](../native-code/x1/x1-event-0f.md) | `82:FC38` | `017C38` | 8/8 | 3 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC41`](../native-code/x1/x1-event-0f.md) | `82:FC41` | `017C41` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC69`](../native-code/x1/x1-event-0f.md) | `82:FC69` | `017C69` | 16/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC6E`](../native-code/x1/x1-event-0f.md) | `82:FC6E` | `017C6E` | 16/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC73`](../native-code/x1/x1-event-0f.md) | `82:FC73` | `017C73` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC7D`](../native-code/x1/x1-event-0f.md) | `82:FC7D` | `017C7D` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC7E`](../native-code/x1/x1-event-0f.md) | `82:FC7E` | `017C7E` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`80:F4C2`](../native-code/x1/x1-event-0f.md) | `80:F4C2` | `0074C2` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EE62`](../native-code/x1/x1-event-0f.md) | `82:EE62` | `016E62` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EE6D`](../native-code/x1/x1-event-0f.md) | `82:EE6D` | `016E6D` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EE91`](../native-code/x1/x1-event-0f.md) | `82:EE91` | `016E91` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EEB9`](../native-code/x1/x1-event-0f.md) | `82:EEB9` | `016EB9` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EED5`](../native-code/x1/x1-event-0f.md) | `82:EED5` | `016ED5` | 8/8 | 1 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EED9`](../native-code/x1/x1-event-0f.md) | `82:EED9` | `016ED9` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBCB`](../native-code/x1/x1-event-0f.md) | `82:FBCB` | `017BCB` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBD1`](../native-code/x1/x1-event-0f.md) | `82:FBD1` | `017BD1` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBD5`](../native-code/x1/x1-event-0f.md) | `82:FBD5` | `017BD5` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBD9`](../native-code/x1/x1-event-0f.md) | `82:FBD9` | `017BD9` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBE1`](../native-code/x1/x1-event-0f.md) | `82:FBE1` | `017BE1` | 8/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FBF1`](../native-code/x1/x1-event-0f.md) | `82:FBF1` | `017BF1` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC02`](../native-code/x1/x1-event-0f.md) | `82:FC02` | `017C02` | 8/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC08`](../native-code/x1/x1-event-0f.md) | `82:FC08` | `017C08` | 16/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC19`](../native-code/x1/x1-event-0f.md) | `82:FC19` | `017C19` | 8/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC21`](../native-code/x1/x1-event-0f.md) | `82:FC21` | `017C21` | 8/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC4F`](../native-code/x1/x1-event-0f.md) | `82:FC4F` | `017C4F` | 16/8 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC84`](../native-code/x1/x1-event-0f.md) | `82:FC84` | `017C84` | 8/16 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:FC93`](../native-code/x1/x1-event-0f.md) | `82:FC93` | `017C93` | 8/16 | 5 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EEBD`](../native-code/x1/x1-event-0f.md) | `82:EEBD` | `016EBD` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EEC0`](../native-code/x1/x1-event-0f.md) | `82:EEC0` | `016EC0` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EECC`](../native-code/x1/x1-event-0f.md) | `82:EECC` | `016ECC` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EED2`](../native-code/x1/x1-event-0f.md) | `82:EED2` | `016ED2` | 8/8 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`82:EF04`](../native-code/x1/x1-event-0f.md) | `82:EF04` | `016F04` | 16/16 | 4 | — | Sea Attacker groups and the rising preparation effect |
+| X1 | [`80:FA53`](../native-code/x1/x1-actor-sea-attacker.md) | `80:FA53` | `007A53` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A189`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A189` | `012189` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A1B2`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A1B2` | `0121B2` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A1D5`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A1D5` | `0121D5` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A206`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A206` | `012206` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A210`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A210` | `012210` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A221`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A221` | `012221` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A232`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A232` | `012232` | 8/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A254`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A254` | `012254` | 8/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A260`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A260` | `012260` | 8/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A282`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A282` | `012282` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A2A7`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A2A7` | `0122A7` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A2BE`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A2BE` | `0122BE` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A2E0`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A2E0` | `0122E0` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A2FF`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A2FF` | `0122FF` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A30B`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A30B` | `01230B` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A31A`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A31A` | `01231A` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A324`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A324` | `012324` | 8/8 | 1 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`87:A3EC`](../native-code/x1/x1-actor-sea-attacker.md) | `87:A3EC` | `03A3EC` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`87:A3FE`](../native-code/x1/x1-actor-sea-attacker.md) | `87:A3FE` | `03A3FE` | 16/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`87:A42E`](../native-code/x1/x1-actor-sea-attacker.md) | `87:A42E` | `03A42E` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`87:A433`](../native-code/x1/x1-actor-sea-attacker.md) | `87:A433` | `03A433` | 16/8 | 1 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:80B4`](../native-code/x1/x1-actor-sea-attacker.md) | `82:80B4` | `0100B4` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:80D9`](../native-code/x1/x1-actor-sea-attacker.md) | `82:80D9` | `0100D9` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:810B`](../native-code/x1/x1-actor-sea-attacker.md) | `82:810B` | `01010B` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:8135`](../native-code/x1/x1-actor-sea-attacker.md) | `82:8135` | `010135` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B43`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B43` | `021B43` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B6D`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B6D` | `021B6D` | 8/16 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B03`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B03` | `021B03` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B3E`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B3E` | `021B3E` | 8/16 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:827D`](../native-code/x1/x1-actor-sea-attacker.md) | `82:827D` | `01027D` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A18E`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A18E` | `01218E` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A1B8`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A1B8` | `0121B8` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A1BE`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A1BE` | `0121BE` | 8/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A1F7`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A1F7` | `0121F7` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A21C`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A21C` | `01221C` | 16/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A223`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A223` | `012223` | 16/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A229`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A229` | `012229` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A241`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A241` | `012241` | 16/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A27D`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A27D` | `01227D` | 16/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A291`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A291` | `012291` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A2AB`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A2AB` | `0122AB` | 8/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A315`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A315` | `012315` | 16/8 | 3 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:A31C`](../native-code/x1/x1-actor-sea-attacker.md) | `82:A31C` | `01231C` | 16/8 | 2 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`82:8141`](../native-code/x1/x1-actor-sea-attacker.md) | `82:8141` | `010141` | 16/8 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B1F`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B1F` | `021B1F` | 8/16 | 4 | — | Sea Attacker movement, hit response and queue selection |
+| X1 | [`84:9B25`](../native-code/x1/x1-actor-sea-attacker.md) | `84:9B25` | `021B25` | 8/16 | 1 | — | Sea Attacker movement, hit response and queue selection |
+
+## Raider Killer charge gates, linked shot and split emitter
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:A0FB`](../native-code/x2/x2-actor-33.md) | `03:A0FB` | `01A0FB` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A219`](../native-code/x2/x2-actor-33.md) | `03:A219` | `01A219` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A23A`](../native-code/x2/x2-actor-33.md) | `03:A23A` | `01A23A` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A241`](../native-code/x2/x2-actor-33.md) | `03:A241` | `01A241` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A308`](../native-code/x2/x2-actor-33.md) | `03:A308` | `01A308` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A321`](../native-code/x2/x2-actor-33.md) | `03:A321` | `01A321` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A326`](../native-code/x2/x2-actor-33.md) | `03:A326` | `01A326` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A3D1`](../native-code/x2/x2-actor-33.md) | `03:A3D1` | `01A3D1` | 8/8 | 2 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A3FA`](../native-code/x2/x2-actor-33.md) | `03:A3FA` | `01A3FA` | 8/8 | 1 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A410`](../native-code/x2/x2-actor-33.md) | `03:A410` | `01A410` | 8/8 | 3 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:A41E`](../native-code/x2/x2-actor-33.md) | `03:A41E` | `01A41E` | 8/16 | 3 | — | Raider Killer room lock and scanner-dependent attacks |
+| X2 | [`03:DFCA`](../native-code/x2/x2-pool-fa37-15.md) | `03:DFCA` | `01DFCA` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:DFD9`](../native-code/x2/x2-pool-fa37-15.md) | `03:DFD9` | `01DFD9` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:DFFA`](../native-code/x2/x2-pool-fa37-15.md) | `03:DFFA` | `01DFFA` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E024`](../native-code/x2/x2-pool-fa37-15.md) | `03:E024` | `01E024` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E048`](../native-code/x2/x2-pool-fa37-15.md) | `03:E048` | `01E048` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E058`](../native-code/x2/x2-pool-fa37-15.md) | `03:E058` | `01E058` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E062`](../native-code/x2/x2-pool-fa37-15.md) | `03:E062` | `01E062` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E08D`](../native-code/x2/x2-pool-fa37-15.md) | `03:E08D` | `01E08D` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E0A3`](../native-code/x2/x2-pool-fa37-15.md) | `03:E0A3` | `01E0A3` | 8/8 | 1 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E0A8`](../native-code/x2/x2-pool-fa37-15.md) | `03:E0A8` | `01E0A8` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E0BE`](../native-code/x2/x2-pool-fa37-15.md) | `03:E0BE` | `01E0BE` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E110`](../native-code/x2/x2-pool-fa37-15.md) | `03:E110` | `01E110` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E133`](../native-code/x2/x2-pool-fa37-15.md) | `03:E133` | `01E133` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E145`](../native-code/x2/x2-pool-fa37-15.md) | `03:E145` | `01E145` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E151`](../native-code/x2/x2-pool-fa37-15.md) | `03:E151` | `01E151` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E196`](../native-code/x2/x2-pool-fa37-15.md) | `03:E196` | `01E196` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E1A5`](../native-code/x2/x2-pool-fa37-15.md) | `03:E1A5` | `01E1A5` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E1B1`](../native-code/x2/x2-pool-fa37-15.md) | `03:E1B1` | `01E1B1` | 8/16 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E1BA`](../native-code/x2/x2-pool-fa37-15.md) | `03:E1BA` | `01E1BA` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+| X2 | [`03:E1F0`](../native-code/x2/x2-pool-fa37-15.md) | `03:E1F0` | `01E1F0` | 8/8 | 2 | — | Raider Killer projectiles, their four variants and the scanner counter |
+
+## Blast Hornet launch, wing allocation and tracker lock
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`08:A2FA`](../native-code/x3/x3-shared-08a2fa.md) | `08:A2FA` | `0422FA` | 8/8 | 4 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A112`](../native-code/x3/x3-shared-08a2fa.md) | `08:A112` | `042112` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A125`](../native-code/x3/x3-shared-08a2fa.md) | `08:A125` | `042125` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A1DA`](../native-code/x3/x3-shared-08a2fa.md) | `08:A1DA` | `0421DA` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A1EA`](../native-code/x3/x3-shared-08a2fa.md) | `08:A1EA` | `0421EA` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A2EB`](../native-code/x3/x3-shared-08a2fa.md) | `08:A2EB` | `0422EB` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A312`](../native-code/x3/x3-shared-08a2fa.md) | `08:A312` | `042312` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A343`](../native-code/x3/x3-shared-08a2fa.md) | `08:A343` | `042343` | 16/8 | 1 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A354`](../native-code/x3/x3-shared-08a2fa.md) | `08:A354` | `042354` | 8/8 | 2 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A385`](../native-code/x3/x3-shared-08a2fa.md) | `08:A385` | `042385` | 8/8 | 5 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A39A`](../native-code/x3/x3-shared-08a2fa.md) | `08:A39A` | `04239A` | 8/8 | 2 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A4F1`](../native-code/x3/x3-shared-08a2fa.md) | `08:A4F1` | `0424F1` | 8/8 | 3 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`08:A527`](../native-code/x3/x3-shared-08a2fa.md) | `08:A527` | `042527` | 8/8 | 3 | — | Blast Hornet tracker display clock, target lock and expiry |
+| X3 | [`39:9C96`](../native-code/x3/x3-shared-399c96.md) | `39:9C96` | `1C9C96` | 8/8 | 3 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9CE1`](../native-code/x3/x3-shared-399c96.md) | `39:9CE1` | `1C9CE1` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9C74`](../native-code/x3/x3-shared-399c96.md) | `39:9C74` | `1C9C74` | 8/8 | 3 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9C7F`](../native-code/x3/x3-shared-399c96.md) | `39:9C7F` | `1C9C7F` | 8/8 | 3 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9C8D`](../native-code/x3/x3-shared-399c96.md) | `39:9C8D` | `1C9C8D` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9CC7`](../native-code/x3/x3-shared-399c96.md) | `39:9CC7` | `1C9CC7` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9CF4`](../native-code/x3/x3-shared-399c96.md) | `39:9CF4` | `1C9CF4` | 8/16 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D30`](../native-code/x3/x3-shared-399c96.md) | `39:9D30` | `1C9D30` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D49`](../native-code/x3/x3-shared-399c96.md) | `39:9D49` | `1C9D49` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D5E`](../native-code/x3/x3-shared-399c96.md) | `39:9D5E` | `1C9D5E` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D69`](../native-code/x3/x3-shared-399c96.md) | `39:9D69` | `1C9D69` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D72`](../native-code/x3/x3-shared-399c96.md) | `39:9D72` | `1C9D72` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D7B`](../native-code/x3/x3-shared-399c96.md) | `39:9D7B` | `1C9D7B` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D82`](../native-code/x3/x3-shared-399c96.md) | `39:9D82` | `1C9D82` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9D8F`](../native-code/x3/x3-shared-399c96.md) | `39:9D8F` | `1C9D8F` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9DA0`](../native-code/x3/x3-shared-399c96.md) | `39:9DA0` | `1C9DA0` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9DB5`](../native-code/x3/x3-shared-399c96.md) | `39:9DB5` | `1C9DB5` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:9DD1`](../native-code/x3/x3-shared-399c96.md) | `39:9DD1` | `1C9DD1` | 8/8 | 1 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:A242`](../native-code/x3/x3-shared-399c96.md) | `39:A242` | `1CA242` | 8/16 | 6 | — | Blast Hornet admission, wing allocation and the final refill interval |
+| X3 | [`39:A245`](../native-code/x3/x3-shared-399c96.md) | `39:A245` | `1CA245` | 8/8 | 2 | — | Blast Hornet admission, wing allocation and the final refill interval |
+
+## X1 Batton threshold words, body descriptors, cave opening and effect slots
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`87:A136`](../native-code/x1/x1-actor-batton-m501.md) | `87:A136` | `03A136` | 8/8 | 2 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A173`](../native-code/x1/x1-actor-batton-m501.md) | `87:A173` | `03A173` | 16/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A176`](../native-code/x1/x1-actor-batton-m501.md) | `87:A176` | `03A176` | 16/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A19F`](../native-code/x1/x1-actor-batton-m501.md) | `87:A19F` | `03A19F` | 8/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A1A1`](../native-code/x1/x1-actor-batton-m501.md) | `87:A1A1` | `03A1A1` | 8/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A1E6`](../native-code/x1/x1-actor-batton-m501.md) | `87:A1E6` | `03A1E6` | 16/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A1E9`](../native-code/x1/x1-actor-batton-m501.md) | `87:A1E9` | `03A1E9` | 16/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`87:A20D`](../native-code/x1/x1-actor-batton-m501.md) | `87:A20D` | `03A20D` | 8/8 | 1 | — | Batton M-501 return gates and extra-life selection |
+| X1 | [`80:FAA8`](../native-code/x1/x1-actor-batton-bone.md) | `80:FAA8` | `007AA8` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A07F`](../native-code/x1/x1-actor-batton-bone.md) | `87:A07F` | `03A07F` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A0B7`](../native-code/x1/x1-actor-batton-bone.md) | `87:A0B7` | `03A0B7` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A0F6`](../native-code/x1/x1-actor-batton-bone.md) | `87:A0F6` | `03A0F6` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A104`](../native-code/x1/x1-actor-batton-bone.md) | `87:A104` | `03A104` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A10D`](../native-code/x1/x1-actor-batton-bone.md) | `87:A10D` | `03A10D` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A11C`](../native-code/x1/x1-actor-batton-bone.md) | `87:A11C` | `03A11C` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A15D`](../native-code/x1/x1-actor-batton-bone.md) | `87:A15D` | `03A15D` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A17B`](../native-code/x1/x1-actor-batton-bone.md) | `87:A17B` | `03A17B` | 16/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A189`](../native-code/x1/x1-actor-batton-bone.md) | `87:A189` | `03A189` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1A8`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1A8` | `03A1A8` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1AD`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1AD` | `03A1AD` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1B7`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1B7` | `03A1B7` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1D0`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1D0` | `03A1D0` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1EE`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1EE` | `03A1EE` | 16/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A202`](../native-code/x1/x1-actor-batton-bone.md) | `87:A202` | `03A202` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A207`](../native-code/x1/x1-actor-batton-bone.md) | `87:A207` | `03A207` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A238`](../native-code/x1/x1-actor-batton-bone.md) | `87:A238` | `03A238` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A289`](../native-code/x1/x1-actor-batton-bone.md) | `87:A289` | `03A289` | 16/8 | 1 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A2AA`](../native-code/x1/x1-actor-batton-bone.md) | `87:A2AA` | `03A2AA` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3AE`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3AE` | `03A3AE` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3C8`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3C8` | `03A3C8` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3E9`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3E9` | `03A3E9` | 16/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A423`](../native-code/x1/x1-actor-batton-bone.md) | `87:A423` | `03A423` | 16/8 | 1 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A438`](../native-code/x1/x1-actor-batton-bone.md) | `87:A438` | `03A438` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`80:F4A7`](../native-code/x1/x1-actor-batton-bone.md) | `80:F4A7` | `0074A7` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:ED9E`](../native-code/x1/x1-actor-batton-bone.md) | `82:ED9E` | `016D9E` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDD2`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDD2` | `016DD2` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDDF`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDDF` | `016DDF` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDE7`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDE7` | `016DE7` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A17E`](../native-code/x1/x1-actor-batton-bone.md) | `87:A17E` | `03A17E` | 16/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A18D`](../native-code/x1/x1-actor-batton-bone.md) | `87:A18D` | `03A18D` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A1F1`](../native-code/x1/x1-actor-batton-bone.md) | `87:A1F1` | `03A1F1` | 16/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3CA`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3CA` | `03A3CA` | 8/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3CE`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3CE` | `03A3CE` | 8/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3D0`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3D0` | `03A3D0` | 8/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3E1`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3E1` | `03A3E1` | 16/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`87:A3E6`](../native-code/x1/x1-actor-batton-bone.md) | `87:A3E6` | `03A3E6` | 16/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:82D8`](../native-code/x1/x1-actor-batton-bone.md) | `82:82D8` | `0102D8` | 16/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:82E6`](../native-code/x1/x1-actor-batton-bone.md) | `82:82E6` | `0102E6` | 16/16 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:82EA`](../native-code/x1/x1-actor-batton-bone.md) | `82:82EA` | `0102EA` | 8/16 | 1 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDA9`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDA9` | `016DA9` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDC1`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDC1` | `016DC1` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDC6`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDC6` | `016DC6` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+| X1 | [`82:EDCB`](../native-code/x1/x1-actor-batton-bone.md) | `82:EDCB` | `016DCB` | 8/8 | 2 | — | Batton Bone opening latch and shared effect countdown |
+
+## X2 and X3 rectangle pointer stores and reads in the same slot
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:85D9`](../native-code/x2/x2-service-00d98d.md) | `01:85D9` | `0085D9` | 16/8 | 2 | — | Six acceleration variants share signed two-axis displacement |
+| X2 | [`08:D89B`](../native-code/x2/x2-service-08d865.md) | `08:D89B` | `04589B` | 8/16 | 3 | — | Inclusive receiver and candidate hitbox overlap |
+| X2 | [`08:D89E`](../native-code/x2/x2-service-08d865.md) | `08:D89E` | `04589E` | 8/16 | 3 | — | Inclusive receiver and candidate hitbox overlap |
+| X3 | [`01:88F5`](../native-code/x3/x3-buster-hit.md) | `01:88F5` | `0088F5` | 16/8 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CC92`](../native-code/x3/x3-buster-hit.md) | `04:CC92` | `024C92` | 8/16 | 3 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CC95`](../native-code/x3/x3-buster-hit.md) | `04:CC95` | `024C95` | 8/16 | 3 | — | Normal buster slot dispatch, launch and receiver contact |
+
+## Contact at each edge and corner against a standing player in the three games
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:9C4E`](../native-code/x1/x1-drop-motion.md) | `84:9C4E` | `021C4E` | 8/16 | 1 | — | Extra life from drop selection to collection |
+| X1 | [`84:9C80`](../native-code/x1/x1-drop-motion.md) | `84:9C80` | `021C80` | 16/16 | 1 | — | Extra life from drop selection to collection |
+| X1 | [`84:9CCE`](../native-code/x1/x1-drop-motion.md) | `84:9CCE` | `021CCE` | 16/16 | 1 | — | Extra life from drop selection to collection |
+| X2 | [`08:D8A5`](../native-code/x2/x2-service-08d865.md) | `08:D8A5` | `0458A5` | 8/16 | 1 | — | Inclusive receiver and candidate hitbox overlap |
+| X2 | [`08:D8D7`](../native-code/x2/x2-service-08d865.md) | `08:D8D7` | `0458D7` | 16/16 | 1 | — | Inclusive receiver and candidate hitbox overlap |
+| X2 | [`08:D925`](../native-code/x2/x2-service-08d865.md) | `08:D925` | `045925` | 16/16 | 1 | — | Inclusive receiver and candidate hitbox overlap |
+| X3 | [`04:CC9C`](../native-code/x3/x3-buster-hit.md) | `04:CC9C` | `024C9C` | 8/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CCCE`](../native-code/x3/x3-buster-hit.md) | `04:CCCE` | `024CCE` | 16/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CD24`](../native-code/x3/x3-buster-hit.md) | `04:CD24` | `024D24` | 16/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+
+## X2 Wheel Gator door, room admission and arena wave
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:E01D`](../native-code/x2/x2-pool-f59a-07.md) | `01:E01D` | `00E01D` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E0BD`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0BD` | `00E0BD` | 16/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E0EF`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0EF` | `00E0EF` | 16/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E118`](../native-code/x2/x2-pool-f59a-07.md) | `01:E118` | `00E118` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E133`](../native-code/x2/x2-pool-f59a-07.md) | `01:E133` | `00E133` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E187`](../native-code/x2/x2-pool-f59a-07.md) | `01:E187` | `00E187` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`00:9371`](../native-code/x2/x2-shared-0081bd.md) | `00:9371` | `001371` | 8/8 | 1 | — | Cancel selected task headers with a seven-bit mask |
+| X2 | [`00:93A5`](../native-code/x2/x2-shared-0081bd.md) | `00:93A5` | `0013A5` | 8/8 | 1 | — | Cancel selected task headers with a seven-bit mask |
+| X2 | [`05:8639`](../native-code/x2/x2-wheel-gator.md) | `05:8639` | `028639` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8655`](../native-code/x2/x2-wheel-gator.md) | `05:8655` | `028655` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8672`](../native-code/x2/x2-wheel-gator.md) | `05:8672` | `028672` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8680`](../native-code/x2/x2-wheel-gator.md) | `05:8680` | `028680` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86A3`](../native-code/x2/x2-wheel-gator.md) | `05:86A3` | `0286A3` | 8/8 | 1 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86AA`](../native-code/x2/x2-wheel-gator.md) | `05:86AA` | `0286AA` | 8/8 | 1 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86E4`](../native-code/x2/x2-wheel-gator.md) | `05:86E4` | `0286E4` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8732`](../native-code/x2/x2-wheel-gator.md) | `05:8732` | `028732` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:87AF`](../native-code/x2/x2-wheel-gator.md) | `05:87AF` | `0287AF` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:87C3`](../native-code/x2/x2-wheel-gator.md) | `05:87C3` | `0287C3` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`08:BECC`](../native-code/x2/x2-wheel-gator.md) | `08:BECC` | `043ECC` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`08:BED0`](../native-code/x2/x2-wheel-gator.md) | `08:BED0` | `043ED0` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`03:B65D`](../native-code/x2/x2-actor-3c.md) | `03:B65D` | `01B65D` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B67E`](../native-code/x2/x2-actor-3c.md) | `03:B67E` | `01B67E` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B691`](../native-code/x2/x2-actor-3c.md) | `03:B691` | `01B691` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B6BB`](../native-code/x2/x2-actor-3c.md) | `03:B6BB` | `01B6BB` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B6F4`](../native-code/x2/x2-actor-3c.md) | `03:B6F4` | `01B6F4` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B733`](../native-code/x2/x2-actor-3c.md) | `03:B733` | `01B733` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B74C`](../native-code/x2/x2-actor-3c.md) | `03:B74C` | `01B74C` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B769`](../native-code/x2/x2-actor-3c.md) | `03:B769` | `01B769` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7A3`](../native-code/x2/x2-actor-3c.md) | `03:B7A3` | `01B7A3` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7BF`](../native-code/x2/x2-actor-3c.md) | `03:B7BF` | `01B7BF` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7DD`](../native-code/x2/x2-actor-3c.md) | `03:B7DD` | `01B7DD` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B98E`](../native-code/x2/x2-actor-3c.md) | `03:B98E` | `01B98E` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:C008`](../native-code/x2/x2-actor-3c.md) | `03:C008` | `01C008` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+
+## Eight rematch pads, checkpoint selection and inventory restoration
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:F504`](../native-code/x3/x3-additional-checkpoints-12.md) | `00:F504` | `007504` | 8/8 | 3 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EBB8`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EBB8` | `00EBB8` | 8/8 | 3 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EBE6`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EBE6` | `00EBE6` | 8/8 | 1 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EBF3`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EBF3` | `00EBF3` | 8/8 | 3 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EBFE`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EBFE` | `00EBFE` | 8/8 | 3 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EC0B`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EC0B` | `00EC0B` | 8/8 | 3 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EC4C`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EC4C` | `00EC4C` | 8/8 | 2 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EC72`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EC72` | `00EC72` | 8/8 | 2 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:EC8D`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:EC8D` | `00EC8D` | 8/8 | 2 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`01:ECB3`](../native-code/x3/x3-additional-checkpoints-12.md) | `01:ECB3` | `00ECB3` | 8/8 | 1 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`00:9C7B`](../native-code/x3/x3-additional-checkpoints-12.md) | `00:9C7B` | `001C7B` | 8/8 | 2 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`00:9C8A`](../native-code/x3/x3-additional-checkpoints-12.md) | `00:9C8A` | `001C8A` | 8/8 | 1 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+| X3 | [`00:9FCB`](../native-code/x3/x3-additional-checkpoints-12.md) | `00:9FCB` | `001FCB` | 8/8 | 1 | — | Doppler III rematch pads and the separate checkpoint 7 route |
+
+## Sea Attacker first overlap, HP adjustment and active contact callbacks
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:9D23`](../native-code/x1/x1-service-849b03.md) | `84:9D23` | `021D23` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D29`](../native-code/x1/x1-service-849b03.md) | `84:9D29` | `021D29` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D31`](../native-code/x1/x1-service-849b03.md) | `84:9D31` | `021D31` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D43`](../native-code/x1/x1-service-849b03.md) | `84:9D43` | `021D43` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D54`](../native-code/x1/x1-service-849b03.md) | `84:9D54` | `021D54` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D68`](../native-code/x1/x1-service-849b03.md) | `84:9D68` | `021D68` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D76`](../native-code/x1/x1-service-849b03.md) | `84:9D76` | `021D76` | 8/16 | 1 | — | Body contact, Ride Armor routing and capture damage |
+| X1 | [`84:9D7D`](../native-code/x1/x1-service-849b03.md) | `84:9D7D` | `021D7D` | 8/8 | 1 | — | Body contact, Ride Armor routing and capture damage |
+
+## X3 rematch room candidates, admission and boss dispatch bridges
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:FCA6`](../native-code/x3/x3-shared-00fca6.md) | `00:FCA6` | `007CA6` | 8/8 | 2 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+| X3 | [`00:FCAB`](../native-code/x3/x3-shared-00fca6.md) | `00:FCAB` | `007CAB` | 8/8 | 3 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+| X3 | [`00:FCB0`](../native-code/x3/x3-shared-00fca6.md) | `00:FCB0` | `007CB0` | 8/8 | 2 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+| X3 | [`00:FCBA`](../native-code/x3/x3-shared-00fca6.md) | `00:FCBA` | `007CBA` | 8/8 | 3 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+| X3 | [`00:FCBF`](../native-code/x3/x3-shared-00fca6.md) | `00:FCBF` | `007CBF` | 8/8 | 2 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+| X3 | [`00:FCC4`](../native-code/x3/x3-shared-00fca6.md) | `00:FCC4` | `007CC4` | 8/8 | 3 | — | Doppler III boss admission, eight dispatch words and the first completed load |
+
+## Wheel Gator sunset and two late palette writers through the relocated DMA service
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`80:F8D0`](../native-code/x2/x2-event-12.md) | `80:F8D0` | `0078D0` | 8/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DDB0`](../native-code/x2/x2-event-12.md) | `04:DDB0` | `025DB0` | 8/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DDC0`](../native-code/x2/x2-event-12.md) | `04:DDC0` | `025DC0` | 8/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DDD0`](../native-code/x2/x2-event-12.md) | `04:DDD0` | `025DD0` | 8/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DDE4`](../native-code/x2/x2-event-12.md) | `04:DDE4` | `025DE4` | 16/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DDED`](../native-code/x2/x2-event-12.md) | `04:DDED` | `025DED` | 16/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DE01`](../native-code/x2/x2-event-12.md) | `04:DE01` | `025E01` | 16/16 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DE08`](../native-code/x2/x2-event-12.md) | `04:DE08` | `025E08` | 16/16 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`04:DE1A`](../native-code/x2/x2-event-12.md) | `04:DE1A` | `025E1A` | 8/8 | 3 | — | Wheel Gator sunset timer and duplicate retirement |
+| X2 | [`2F:FDB6`](../native-code/x2/x2-shared-2ffd7a.md) | `2F:FDB6` | `17FDB6` | 16/8 | 1 | — | Type $6B palette lookup and shared descending word copy |
+| X2 | [`2F:FDC6`](../native-code/x2/x2-shared-2ffd7a.md) | `2F:FDC6` | `17FDC6` | 8/8 | 1 | — | Type $6B palette lookup and shared descending word copy |
+| X2 | [`2F:FB24`](../native-code/x2/x2-shared-2ffaf6.md) | `2F:FB24` | `17FB24` | 16/8 | 1 | — | Stage 03/5 role ten, eight short palette updates independent of the exit signal |
+| X2 | [`7E:2079`](../native-code/x2/x2-service-7e2043.md) | `08:8079` | `040079` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
+| X2 | [`7E:2093`](../native-code/x2/x2-service-7e2043.md) | `08:8093` | `040093` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
+| X2 | [`7E:2096`](../native-code/x2/x2-service-7e2043.md) | `08:8096` | `040096` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
+| X2 | [`7E:20A0`](../native-code/x2/x2-service-7e2043.md) | `08:80A0` | `0400A0` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
+| X2 | [`7E:20B6`](../native-code/x2/x2-service-7e2043.md) | `08:80B6` | `0400B6` | 8/16 | 2 | — | NMI object and palette DMA with seven HDMA descriptors |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

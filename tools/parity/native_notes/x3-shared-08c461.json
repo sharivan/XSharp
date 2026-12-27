@@ -1,0 +1,346 @@
+{
+  "id": "x3-shared-08c461",
+  "game": "X3",
+  "title": "Drill Waying bit retention after two ordered weapon hits",
+  "summary": "$08:C461 (headerless file offset $044461). The zero store at this address overrides the provisional bit role after a hub death. Following the first two hits through both walkers proves the consequence. The bit and hub keep their projectile slots through the base's 96-visit collapse. The shaft frees one visit later. The result holds in either bit and hub order. Use DBR=$06, D on each visited record and M8/X8 at the controller entries. X widens for links and narrows before each return.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-drill-waying.md",
+    "docs/parity/native-code/x3/x3-shared-02d5da.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWaying.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08C375",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "After the hub action, select the first weapon response.",
+      "notes": {
+        "08C375": "Player contact precedes weapon contact. No active player is needed for the slot test.",
+        "08C37D": "Update orientation before damage.",
+        "08C385": "The first eligible contact wins. The earlier test weapon leaves 12 HP.",
+        "08C389": "A zero result skips both reactions.",
+        "08C38B": "The negative result from the second contact enters the following block."
+      }
+    },
+    {
+      "at": "08C392",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter collapse immediately in the current hub slot.",
+      "notes": {
+        "08C398": "A later bit can observe this new mode in the same projectile sweep.",
+        "08C39A": "Role zero keeps this record until base signal two."
+      }
+    },
+    {
+      "at": "08C443",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Call the current bit phase, then test the hub again.",
+      "notes": {
+        "08C445": "All active phases begin by checking the hub. A spin marker alone is insufficient.",
+        "08C451": "A disabled hub overrides even the provisional role written by the phase."
+      }
+    },
+    {
+      "at": "08C45B",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Override the provisional role.",
+      "notes": {
+        "08C45F": "Mode four dispatches through $08:C349 next time.",
+        "08C461": "A zero role forces the same base wait as the disabled hub."
+      }
+    },
+    {
+      "at": "08C46E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Observe the hub before applying a spin displacement.",
+      "notes": {
+        "08C471": "Z=0 skips both the position store and count change.",
+        "08C475": "An active hub also needs a nonzero marker.",
+        "08C47F": "Move up two integer pixels only when both conditions passed."
+      }
+    },
+    {
+      "at": "08C72E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Return a byte predicate in A from the hub-mode comparison.",
+      "notes": {
+        "08C738": "Mode four sets the provisional pair to four and four.",
+        "08C742": "Also set the bit timer to 48.",
+        "08C747": "TYA sets Z for the calling phase. Y is one on the disabled path."
+      }
+    },
+    {
+      "at": "08C51F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Natural vibration expiry is a separate case.",
+      "notes": {
+        "08C523": "Role four survives when the common tail sees a healthy hub. That releases the bit next visit."
+      }
+    },
+    {
+      "at": "08C349",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Mode four can mean either immediate release or waiting for the base.",
+      "notes": {
+        "08C34B": "Nonzero role skips all base reads.",
+        "08C34D": "Signal one requests submission.",
+        "08C359": "Re-read the base after the redraw check. The released base still has its terminal signal.",
+        "08C360": "Retain this slot until signal two.",
+        "08C362": "Release the projectile record."
+      }
+    },
+    {
+      "at": "08C607",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "A collapsing shaft requires one more dispatch than a waiting hub.",
+      "notes": {
+        "08C60E": "On the same terminal signal as the hub, switch modes instead of releasing.",
+        "08C61B": "The nonzero role causes release on the following visit."
+      }
+    },
+    {
+      "at": "07F0F8",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "The enemy sweep sees the dead hub after all projectile slots.",
+      "notes": {
+        "07F104": "Test the hub mode through the base's +$3E link.",
+        "07F10A": "Initialize the 96-visit base count without decrementing on the damaging visit."
+      }
+    },
+    {
+      "at": "07F0E3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "The final base visit posts a persistent signal.",
+      "notes": {
+        "07F0E3": "The blink routine decrements the counter after setting the redraw signal.",
+        "07F0EC": "Publish two when the counter reaches zero.",
+        "07F0EE": "Release the enemy record. The projectile sweep will read +$3B on the next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bit",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y skips the last spin if the lower hub just died.",
+      "refs": [
+        "08C479",
+        "08C47F"
+      ]
+    },
+    {
+      "base": "Bit",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Address of the hub read before movement and again on return.",
+      "refs": [
+        "08C44A",
+        "08C733"
+      ]
+    },
+    {
+      "base": "Bit",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Role. The provisional four becomes zero only on hub loss.",
+      "refs": [
+        "08C73E",
+        "08C461",
+        "08C523"
+      ]
+    },
+    {
+      "base": "Bit",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Spin countdown or provisional 48.",
+      "refs": [
+        "08C483",
+        "08C742"
+      ]
+    },
+    {
+      "base": "Hub",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode four visible to later records during this same sweep.",
+      "refs": [
+        "08C398",
+        "08C44C",
+        "08C735",
+        "07F101"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Link to the base. Still read after its header clears.",
+      "refs": [
+        "08C352",
+        "08C60C"
+      ]
+    },
+    {
+      "base": "Base",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Signal zero, one for redraw, two for terminal release.",
+      "refs": [
+        "07F0EC",
+        "08C359",
+        "08C60E"
+      ]
+    },
+    {
+      "base": "Base",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Collapse countdown. Only the base advances it.",
+      "refs": [
+        "07F10A",
+        "07F0E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C464",
+      "width": 2,
+      "bank": "08",
+      "target": "08C46E",
+      "use": "08C445",
+      "meaning": "Spin."
+    },
+    {
+      "at": "08C466",
+      "width": 2,
+      "bank": "08",
+      "target": "08C48C",
+      "use": "08C445",
+      "meaning": "Release."
+    },
+    {
+      "at": "08C468",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4A7",
+      "use": "08C445",
+      "meaning": "Bore."
+    },
+    {
+      "at": "08C46A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4EE",
+      "use": "08C445",
+      "meaning": "Pause."
+    },
+    {
+      "at": "08C46C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C506",
+      "use": "08C445",
+      "meaning": "Vibrate."
+    },
+    {
+      "at": "08C376",
+      "width": 3,
+      "target": "04CB31",
+      "use": "08C375",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "08C37E",
+      "width": 3,
+      "target": "02E13F",
+      "use": "08C37D",
+      "meaning": "Face X."
+    },
+    {
+      "at": "08C386",
+      "width": 3,
+      "target": "04CB74",
+      "use": "08C385",
+      "meaning": "Ordered weapon scan."
+    },
+    {
+      "at": "08C46F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C46E",
+      "meaning": "Hub-mode predicate."
+    },
+    {
+      "at": "08C34E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C749",
+      "use": "08C34D",
+      "meaning": "Check the redraw signal."
+    },
+    {
+      "at": "08C363",
+      "width": 3,
+      "target": "02D933",
+      "use": "08C362",
+      "meaning": "Free a projectile slot."
+    },
+    {
+      "at": "08C608",
+      "width": 2,
+      "bank": "08",
+      "target": "08C749",
+      "use": "08C607",
+      "meaning": "Check shaft redraw."
+    },
+    {
+      "at": "07F0E4",
+      "width": 2,
+      "bank": "07",
+      "target": "07F159",
+      "use": "07F0E3",
+      "meaning": "Blink and decrement."
+    },
+    {
+      "at": "07F0EF",
+      "width": 3,
+      "target": "02D917",
+      "use": "07F0EE",
+      "meaning": "Free the base."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_drill_shaft.release_rows starts at stage 7 marker 10. Two synthetic overlapping weapon records at $10D8 and $1118 supply columns zero and two. The projectile and enemy sweeps run in the original order. The first hit leaves 12 of 15 HP at k−1. The second hits on k0. The tests set no dead flags or interrupted states.",
+    "The hub usually occupies $1318 and the bit $1358. Reserving $1318 during setup only reverses those roles. The lower bit initializes one visit later. Delay both hits by one to move a spin marker across the interruption. Only the lower bit with that delay writes Y on k0. A higher bit with the same delay already moved at k−1.",
+    "The bit, hub and shaft consume signal one from the preceding base sweep. On k96 the base is released. On k97 both hub and bit release, raising the free count from five to seven. On k98 the shaft releases the last slot. Without hits the bit alone releases on absolute visit 89, or 90 when initialized later.",
+    "XSharp. DrillWaying.AdvanceBit applies spin before testing Disabled. DrillWayingPart.Retire relinquishes the bit on its next visit. The managed comparison native_x3_drill_release.py measures k1 for a higher bit and k2 for a lower one. The slot discrepancy lasts 96 or 95 visits. This tests ordered overlaps and release, leaving projectile flight, actual player input, drop effects and room transitions unmeasured."
+  ]
+}

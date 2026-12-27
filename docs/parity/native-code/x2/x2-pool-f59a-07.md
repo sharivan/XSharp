@@ -982,11 +982,13 @@ Consumer of the stage 8 completion bit.
 - `XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel`
+- `tools/parity/test_x2_gator_wave.py`
 
 ## Open questions
 
-- Only static code, packed events and package metadata were checked. Verify player eligibility, gate ordering across occupied slots, scroll equality and the two end flags against live traces before claiming crossing parity.
+- The stage 08 checkpoint-three CPU test adds a normal ID $07/$8F pass. Other variants, alternate slot orders and live video timing still need traces. Use test_x2_gator_wave.py with X2 USA, the decoded foreground, seed $634B and HP 16. The first $D2=4 pass is t0. Hold Right only on 20..97 inclusive until the door opens. Leave input neutral until the shoulder tests on 680. The task model supplies video consumption, NTSC status, idle coprocessor status and blank presentation output. It retains the CPU's own $6B00..$6B7F writes. No player, camera, actor or ring values are replaced during play.
 - The normal ID $07 path reads $1FDD. This review does not identify its producer or establish how often bit 7 is set. The ID $11 stage match is conditional on progression.
 - The raw phase $0A table entry tail-jumps to a long-return helper despite the indexed JSR. The ordinary paths select $0A during another phase and the outer branch cleans up before another dispatch. No independent preloaded $0A entry is established.
 - The stage 4 $87 exception can persist in phase $0C. Subsequent pool sweeps or scene changes could remove it. Its lifetime and the consequences of the regional status branch remain unmeasured.
 - Only the standard X2 ID $07 has a dedicated boss_door case in the inspected exporter switch. No general conclusion about other import routes or independent scripted replacements follows from that switch.
+- At t97 the player reaches (3814,1391) with $1FDD=0. $1F25 stays one until release while $1F27 stays zero, so the placed arena and body can run during crossing. At 149 $01:E0BD..E0C6 lock both X limits to 3840 and the door posts $00:9371 before $01:E31D. $01:E0EF tests equality on 150..267. The camera reaches 3840 at the end of 266 and the close command follows on 267. On 349 $01:E133 restores the foreground, $01:E185 loads $80 and $01:E187 writes it to $1F62. $05:8639 then corrects the player before $03:B691 admits the body in that same pass. See x2-wheel-gator for the resulting Y difference and x2-shared-0081bd for the display task.

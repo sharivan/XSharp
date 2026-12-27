@@ -15,7 +15,8 @@
     "docs/bosses/review/wheel-gator/Contact.md",
     "docs/bosses/review/wheel-gator/Children.md",
     "XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs",
-    "XSharp.Bosses.X2/WheelGatorShot.cs"
+    "XSharp.Bosses.X2/WheelGatorShot.cs",
+    "tools/parity/test_x2_gator_wave.py"
   ],
   "blocks": [
     {
@@ -2623,8 +2624,9 @@
   ],
   "gaps": [
     "X2BossesModule restricts both the body and the arena to variant zero in stage 8. WheelGatorControl has a Rematch input, but that does not establish admission through the stage 12 teleporter. Only both source tuples and the ROM branch are confirmed here.",
-    "The usual data bank $06 is supported by setup at $00:8038..803B and the matching local descriptor, decision and wall table receipts. The body does not reselect DB for these tables. Direct-page coordinates preserve existing fraction bytes, whereas the managed entry assigns whole-pixel positions. Native slot contents on entry were not measured.",
-    "No live timing, capture or full-scene equivalence is claimed. The room task, arena, defeat routine and child simulation are separate services. Timer counts refer to eligible body dispatches.",
-    "The effect of the alternate-row scratch store at $03:B8AB on any other routine is unknown. The lure request inherits scratch $0006. The body trace does not establish whether that affects the child's later behavior."
+    "The usual data bank $06 is supported by setup at $00:8038..803B and the matching descriptor, decision and wall table receipts. The body does not reselect DB for these tables. Direct-page coordinates preserve existing fraction bytes. The managed entry assigns whole-pixel positions. Both fractions are zero in $0D58 from allocation at t202 through the last busy pass at 360 on the measured CP3 route. The route cannot distinguish these initializations for a reused slot with nonzero fractions.",
+    "test_x2_gator_wave.py follows stage 08 CP3 from the input sequence in x2-pool-f59a-07. The arena in $0D18 precedes the body in $0D58. The body tests readiness on t203..349 and posts the loader on 349, immediately after $01:E187 and the arena update. In the task model, $00:AD38 receives twelve ready polls and processes records 98 and 99. It shares the actor memory and returns between gameplay turns 360 and 361. $03:B6BB observes eleven busy passes and then starts motion on 361. The managed actor uses resident resources. A full scheduler or hardware loading time is not inferred.",
+    "The effect of the alternate-row scratch store at $03:B8AB on any other routine is unknown. The lure request inherits scratch $0006. The body trace does not establish whether that affects the child's later behavior.",
+    "At t361 the actor has X=4024, Y=1512+64/256 and upward speed 1984. For the first 54 airborne visits n=1..54 the Y position in subpixels is 1520*256 - 2048*n + 32*n*(n+1). Speed reaches zero on 392 and changes sign on 393. On 415 the body lands at Y=1465. HP first rises on 475, reaches 32 on 537 and stays there through release on 539. $03:B7DD starts on 540 and sets $1F53 after the arena turn. See x2-wheel-gator for the measured pulse and the separate door and switch comparisons. $03:C008 is reached at 361, 367, 415 and 562 before the t680 input fork. Child outcomes, capture, rematch and full battle behavior remain separate questions."
   ]
 }

@@ -249,6 +249,24 @@ def glide_controls(series):
     return unchanged_controls(series, "glide", "Roadway delivery, blade reuse, slowdown and Sigma contacts", names, 40)
 
 
+def shore_controls(series):
+    names = {
+        "x3_drill_release": "X3 Drill Waying release order",
+        "sea_attacker_contact": "X1 Sea Attacker contact at the descriptor change",
+        "batton_opening": "X1 Batton admission and transformation",
+        "contact_edges": "Contact at rectangle edges and corners in X1, X2 and X3",
+    }
+    return unchanged_controls(series, "shore", "Contact at rectangle boundaries, enemy admission and drill release", names, 22)
+
+
+def tide_controls(series):
+    names = {
+        "gator_wave": "X2 Wheel Gator arena and wave clock",
+        "sea_contact_timing": "X1 Sea Attacker first damage request",
+    }
+    return unchanged_controls(series, "tide", "Arena timing and the first Sea Attacker damage request", names, 17)
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -396,6 +414,8 @@ def guide():
     lines.extend(motion_controls(series))
     lines.extend(drift_controls(series))
     lines.extend(glide_controls(series))
+    lines.extend(shore_controls(series))
+    lines.extend(tide_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "

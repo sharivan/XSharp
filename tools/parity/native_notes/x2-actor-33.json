@@ -9,7 +9,10 @@
     "docs/parity/native-code/x2/x2-service-08c690.md",
     "docs/parity/native-code/x2/x2-pause-open.md",
     "MegaEDXCore/Research/mmx2-usa-runtime.json",
-    "XSharp.Enemies.X2/Roster.cs"
+    "XSharp.Enemies.X2/Roster.cs",
+    "tools/parity/test_x2_scanner_route.py",
+    "tools/parity/test_x2_raider_special.py",
+    "tools/parity/native_notes/x2-shared-08be18.json"
   ],
   "blocks": [
     {
@@ -552,7 +555,7 @@
       "notes": {
         "03A234": "Count below three suppresses the override.",
         "03A238": "An existing special also suppresses it.",
-        "03A23D": "Require nonzero player byte $0A33.",
+        "03A23D": "Require a nonzero Buster charge display level at $0A33.",
         "03A241": "Switch directly to action eight.",
         "03A243": "Reset its step."
       }
@@ -650,7 +653,7 @@
         "03A310": "Face the player.",
         "03A31B": "Count below three keeps action two.",
         "03A31F": "A live special keeps action two.",
-        "03A324": "Zero $0A33 keeps action two.",
+        "03A324": "A zero display level at player +$5B keeps action two.",
         "03A326": "Otherwise choose eight.",
         "03A328": "Publish next action.",
         "03A32A": "Clear step."
@@ -1761,7 +1764,7 @@
       "base": "WRAM",
       "offset": "$0A33",
       "size": 1,
-      "meaning": "Player byte required to override a volley or recovery when the scanner count is at least three and no special is active.",
+      "meaning": "Player +$5B at D=$09D8, the Buster charge display level. On the tested recovery and volley paths any nonzero level can trigger the count-three override when +$38 is clear.",
       "refs": [
         "03A23A",
         "03A321"
@@ -2530,11 +2533,15 @@
     }
   ],
   "gaps": [
-    "Static analysis only. The project encounter inventory lists this controller as missing. No fight, camera timing, visual output or complete XSharp behavior was exercised. The placement and shared-byte chain do not prove which count a given playthrough carries into the room.",
+    "The X2 boss registration and encounter inventory reviewed have no matching Raider Killer controller. test_x2_scanner_route.py follows the CP1 pad route in x2-actor-3d through the first 3065 ordinary CPU visits, including both resource jobs. At t2023 the scanner count is two and player HP is ten. The camera is at (5568,1296) and the player at (5696,1471). Admission puts $33/00 at (5824,1460) in $0D18. The lock request at t2024 reaches X=5632 by t2056. Initialization runs after 30 more visits. The intro sets up its window on 2087 and reaches the repeated section at 2230. Physical frames, visible composition, the complete fight and level cleanup remain open.",
     "DB=$06 follows the startup convention at $00:8038..803B. The local indexed control tables use the program bank. Data reads at $CE70, $CE78, $CE9C and $CEC4 use DB. The code does not locally bound every index. The action table assumes $1F59 stays within zero through three.",
-    "The $43 handshake depends on scheduling. The parent clears $1F58 before requesting a slot, the child sets it only on its own initialization, and the parent advances as soon as it observes zero. Neither immediate allocation success nor a guaranteed wait follows from this code.",
-    "The role of player byte $0A33 is unresolved here. The special projectile stores a raw slot address and its cleanup does not revalidate ownership. Actual reuse or a missing acknowledgment was not tested.",
-    "The auxiliary effect setup at $03:A601 returns M16/X16 on success. On allocation failure it branches to $03:A5E7, restoring M8/X8 before RTS. The following word-sized caller instructions are annotated for success only. No execution under pool exhaustion or rare alternate paths was attempted."
+    "The two $43 requests at t2231 and 2545 both initialize $0D58 on the same pass with a retained +$0B of seven. $1F58 is two on [2231,2415) and [2545,2729). The parent sees zero on 2416 and 2730. It stages a palette at 2481 and 2795. The completed count increments on 2544 and 2858. Intro release on 2859 precedes the $1F59 read on 2860. Controlled tests in the same module compare free earlier, later and absent slots. See x2-actor-43 for the resulting acknowledgment order.",
+    "With player D=$09D8, $0A33 is +$5B, the Buster charge display level checked by $08:BE18. See x2-buster-storage and x2-shared-08be18. The reads at $03:A23A and $03:A321 require a count of at least three and no busy special. On the volley path the decaying +$35 must also stay nonzero. At expiry a remaining shot advances to step two without testing the display level. The marker path only checks it after recovery ends. test_x2_raider_special.py varies all four counts, both busy states and the native levels at counters 19, 20 and 80.",
+    "The auxiliary effect setup at $03:A601 returns M16/X16 on success. On allocation failure it branches to $03:A5E7, restoring M8/X8 before RTS. The following word-sized caller instructions are annotated for success only. No execution under pool exhaustion or rare alternate paths was attempted.",
+    "At t2860 the count-two selector reaches $03:A176 and chooses action four. Movement proceeds through recovery and a ground volley beginning on 2956. The ordinary shots take $1318 on 2989 and 3063. For controlled input nibbles 0..15, counts zero and one return action six below ten and two otherwise. Count two selects four below six, six below thirteen and two otherwise. Count three selects eight below four, four below eight, six below thirteen and two otherwise. These are partitions of the accepted RNG result. They do not estimate play frequencies.",
+    "In the same module, test_checkpoint_one_three_captures_and_four_shot_inputs starts with the x2-actor-3d checkpoint-one setup through t756. Then hold $0100 through t2109, substituting $8180 on [890,1042) and [1250,1790) except multiples of 20. Give zero through t3329. The resource jobs start at 363 and 1921. $1F59 increments on 602, 907 and 1249. The player reaches admission on 2105 at (5697,1471) with 11 HP. Three $43 requests at 2313, 2627 and 2941 receive releases at 2497, 2811 and 3125. After intro release on 3255 the count-three selector chooses action four on 3256. The four test branches copy this entire machine at the end of t3329 with the player at (5693,1464), HP seven, $09D6=$F246 and $09CC=2.",
+    "Holding $4000 from t3331 makes the native counter reach 20 on t3351. $0A33 becomes four before $03:A321, immediately selecting eight. $03:A41E claims a linked shot at 3398. Starting one pass later gives 19 and zero on 3351. The ground volley emits on 3385, but its first delay pass on 3406 takes $03:A23A with level four and +$35=19. The special follows on 3453. Both neutral input and holding only on [3330,3351) instead emit on 3385 and 3459. The latter reaches level four on 3350 then clears the level on 3351 before the marker while retaining counter 20. A controller needs the current display level after processing player input. The counter alone cannot distinguish the release.",
+    "All four branches lose four HP on t3411 inside $03:A0FB's call to $08:D752. At 3503 the immediate-special body is airborne at (5689,1384) with descriptor $CE30 and the player still has three HP. The other three branches reach $08:D9E9 between $03:A0FB and $03:A0FF with $CE26. The subtraction underflows and $08:D9F0 clears HP, ending the pass at $D2=6. The immediate branch also reaches zero, 65 passes later at 3568, while holding Shot. This time the body is at (5672,1438) with $CE3A. These are body contacts during CPU simulation. No video frame, full fight victory or reset behavior is inferred."
   ],
   "id": "x2-actor-33",
   "game": "X2",

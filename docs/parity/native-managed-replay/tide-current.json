@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 17,
+  "changed": 0,
+  "families": {
+    "gator_wave": {
+      "cases": 8,
+      "fixtureSha256": "bdaf84de36378e5abc3ef604081eabb732bc918eb6f243571e36933a28051bbd",
+      "recordedSha256": "93addd3bf12a3fc73800505d019e0200f5e1fc98ceb0c2f08730907d744afe7a",
+      "measuredSha256": "93addd3bf12a3fc73800505d019e0200f5e1fc98ceb0c2f08730907d744afe7a",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "sea_contact_timing": {
+      "cases": 9,
+      "fixtureSha256": "174c59553f9832314dd3263277f5f1be559854bca87e2c911acecd1a2f707bfb",
+      "recordedSha256": "30be44cbc5735f522d6badfa81ab54ca51950b92de98ee7ea7f05ac85c2f0937",
+      "measuredSha256": "30be44cbc5735f522d6badfa81ab54ca51950b92de98ee7ea7f05ac85c2f0937",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

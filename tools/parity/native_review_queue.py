@@ -365,6 +365,8 @@ def coverage(games):
         "The [CX4 window study](parity/native-cx4-windows/README.md) follows the staged edges through the X2 and X3 callers. "
         "The [X3 cursor transitions](parity/native-cx4-preview/README.md) cover two consecutive launches through the CX4. "
         "The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. "
+        "The [X2 and X3 observations](parity/native-x23-contact-boxes/README.md) identify which records survive to the reader. "
+        "The [edge comparison](parity/native-contact-edges/README.md) tests the three readers and the managed box queries. "
         "The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue "
         "writers to CPU port writes and referenced records. "
         "The [HG51B listing](parity/native-cx4-programs/README.md) counts decoded program spans "

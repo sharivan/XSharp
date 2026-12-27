@@ -2,13 +2,16 @@
   "id": "x2-pool-fa37-15",
   "game": "X2",
   "title": "Raider Killer projectiles, their four variants and the scanner counter",
-  "summary": "US X2 has eight $1318 projectile records. The local $FA37 selector $15 resolves to $03:DF41. Its four branches cover a delayed horizontal shot, a stationary emitter, three possible moving children and a separate accelerating projectile linked to the shooter. The shooter is the stage 05 record 97 identified as Raider Killer by XSharp. The Targeting Scanner at record 78 can both reset and advance $1F59. Raider Killer uses that exact byte for attack selection, including the special linked shot at value three. This establishes a static connection. No projectile is itself a type 3 placement, and the live counter history remains unmeasured.",
+  "summary": "US X2 has eight $1318 projectile records. The local $FA37 selector $15 resolves to $03:DF41. Its four branches cover a delayed horizontal shot, a stationary emitter, three possible moving children and a separate accelerating projectile linked to the shooter. The shooter is the stage 05 record 97 identified as Raider Killer by XSharp. The Targeting Scanner at record 78 can both reset and advance $1F59. Raider Killer uses that exact byte for attack selection, including the special linked shot at value three. No projectile is itself a type 3 placement. The checkpoint-one CPU test follows a count of two through the introduction into the first shots. A second checkpoint-one run follows a count of three through a charge-dependent override, linked special, emitter and three split shots.",
   "sources": [
     "docs/bosses/X2.md",
     "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
     "docs/parity/native-code/x2/x2-service-08c690.md",
     "docs/parity/native-code/x2/x2-service-00d834.md",
-    "docs/parity/native-code/x2/x2-boot-scheduler.md"
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "tools/parity/test_x2_scanner_route.py",
+    "tools/parity/test_x2_raider_special.py",
+    "tools/parity/native_notes/x2-shared-08be18.json"
   ],
   "blocks": [
     {
@@ -831,7 +834,7 @@
       "notes": {
         "03A234": "Require counter at least three.",
         "03A238": "Require busy clear.",
-        "03A23D": "Require $0A33 nonzero.",
+        "03A23D": "Require a nonzero Buster charge display level at $0A33.",
         "03A241": "Select action eight.",
         "03A243": "Reset its substate."
       }
@@ -2500,9 +2503,11 @@
     }
   ],
   "gaps": [
-    "The placements are [5,97,3,51,0,5824,1460] and [5,78,3,61,0,4240,1608] in decimal. The projectile pool has no placement category. The parent names follow docs/bosses/X2.md. Static writes establish a shared byte but do not establish its value at a specific encounter or exclude other writers.",
-    "The linked shot takes 31 shared decrements and 30 private decrements before the first moving update, assuming no interference, early removal or skipped calls. Its first signed displacement is 272 subpixels. Release writes the owner's busy byte without checking reuse.",
-    "A successful emitter remains allocated during all three child requests. A later free slot may initialize in the same forward pass. Earlier free slots wait. The shared creator writes integer positions without clearing fractions. Slot availability and residual fields need a trace.",
-    "Bank $06 data was checked against the image. No run established RNG frequencies, complete damage behavior, visual output, room cleanup, or full intro and scanner progression."
+    "The placements are [5,97,3,51,0,5824,1460] and [5,78,3,61,0,4240,1608] in decimal. The projectile pool has no placement category. Parent names follow docs/bosses/X2.md. The CP1 route in test_x2_scanner_route.py reaches Raider Killer with $1F59=2 after capture, escape and capture. $03:A152 reads two at t2860. Action four precedes the ground volley. This experiment measures one pad sequence without assuming an exclusive writer or a universal count.",
+    "In test_x2_raider_special.py the linked shot takes 31 shared decrements and 30 private decrements before the first moving update. In the immediate branch of x2-actor-33 it is created at t3398 with both fractions zero at (5678,1452) and initializes at 3399. The shared $CB..$CD values fall from 31 through zero at 3430. The private +$3A reaches zero on 3460. For moving visits n=1..13 from 3461 through 3473, X in subpixels equals 5678*256 - 256*n - 8*n*(n+1). At 3473 the low fraction is 80, integer X=5659 and $BD=249. Cleanup on 3474 clears the parent busy byte, $C1 bit two and $C2. $C9/$CA remain 2/4. Display register effects are measured as WRAM shadows.",
+    "The same branch reuses $1318 for $15/02 at t3525 with X fraction 80, Y fraction zero and owner attributes 41. Initialization increments the attributes twice. On 3538 the emitter requests three $15/04 children from $03:A519 before retiring. $1358, $1398 and $13D8 initialize in that same pass at (5648,1403), (5636,1402) and (5660,1402). The first retains fractions 210 and 46. The other two retain zeroes. The emitter clears before all three children move on 3539. The first diagonal enters retirement at 3564 and clears on 3565.",
+    "Bank $06 data was checked against the image. The CP1 route takes $1318 for ID $15/00 at t2989 after that pass's projectile scan. Initialization follows at t2990. Phase four at 3027 precedes release at 3028. The same slot is requested at 3063 and initialized at 3064. The experiment stops before its second retirement and excludes the complete fight, probabilities, rendering and room cleanup.",
+    "Prepared capacity tests reserve slots with status zero and a nonzero routine word. A left-facing linked launch needs unsigned body X minus camera X at least 48, right-facing needs less than 200. The selector initialized on t0 reaches one request marker at 46 and the end marker at 108. A full pool still receives the event call but leaves the busy flag clear. A success records D at child +$38 and sets parent +$38 once. For relative body X=59 facing left and 199 facing right, the first moving update retains the shot at $BD=247 or 48. The second retires it at 248 or 47. A controlled replacement of the parent ID before cleanup still loses its +$38 low byte. Actual parent replacement remains unobserved.",
+    "With a prepared stationary emitter at index three, the $00:D15A scan issues three requests on pass twelve after initialization on pass zero. They take ascending free slots until exhausted. Earlier slots initialize on pass thirteen while later slots move then. The three X rates in 1/256 pixel units are 0, -722 and +722 facing left. Facing right swaps the two diagonal signs and their starting offsets. Y rates -1024, -722, -722 are subtracted. Fractional positions survive allocation for all three. The eight capacity masks in the test are controls, separate from the complete CP1 pad path."
   ]
 }
