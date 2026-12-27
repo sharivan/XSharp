@@ -7,6 +7,63 @@ namespace XSharp.Tests;
 
 public sealed class RollingShieldTests
 {
+    [Fact]
+    public void SupportTransitionsHoldTheRollingImageBeforeTheWallTest()
+    {
+        var shot = new X1RollingShieldControl();
+        shot.BeginSlot(false, true);
+        for (int i = 0; i < 5; i++) Assert.False(shot.Visit(false, false));
+        Assert.True(shot.Visit(false, false));
+        Assert.Equal(2, shot.Image);
+        Assert.False(shot.Visit(true, true));
+        Assert.Equal(2, shot.Image);
+        Assert.True(shot.Velocity.X > 0);
+        Assert.True(shot.Visit(true, true));
+        Assert.Equal(4, shot.Image);
+        Assert.True(shot.Velocity.X < 0);
+        Assert.False(shot.Visit(true, false));
+        Assert.Equal(4, shot.Image);
+        Assert.False(shot.Finished);
+        Assert.False(shot.Visit(true, false));
+        Assert.True(shot.ImpactPending);
+        Assert.False(shot.CanHit);
+        Assert.False(shot.Visit(false, false));
+        Assert.True(shot.Finished);
+    }
+
+    [Fact]
+    public void ChargedSlotKeepsTheFinalFormationImageThroughTheTransitionVisit()
+    {
+        var shot = new X1RollingShieldControl();
+        shot.BeginSlot(true, true);
+        (int Image, int Visits)[] formation =
+        [
+            (0, 5), (1, 3), (2, 3), (3, 2), (4, 2), (3, 2), (4, 2), (3, 2), (4, 2),
+            (2, 2), (7, 2), (5, 2), (6, 2), (8, 2), (9, 4)
+        ];
+        foreach (var (image, visits) in formation)
+            for (int i = 0; i < visits; i++)
+            {
+                Assert.False(shot.Visit(false, false));
+                Assert.False(shot.Active);
+                Assert.Equal(5 + image, shot.Image);
+            }
+        Assert.False(shot.Visit(false, false));
+        Assert.True(shot.Active);
+        Assert.Equal(15, shot.Image);
+        Assert.Equal(0, shot.DrawPalette);
+        shot.Visit(false, false);
+        Assert.Equal(1, shot.DrawPalette);
+        shot.RequestEnd();
+        Assert.False(shot.CanHit);
+        Assert.Equal(15, shot.Image);
+        Assert.Equal(1, shot.DrawPalette);
+        shot.Visit(false, false);
+        Assert.Equal(14, shot.Image);
+        Assert.Equal(1, shot.PaletteIndex);
+        Assert.Equal(0, shot.DrawPalette);
+    }
+
     [Theory]
     [InlineData(true, 4)]
     [InlineData(false, -4)]

@@ -42,6 +42,7 @@
     <None Include="../docs/parity/x1-collision-regression/fixture.json" Link="Fixtures/X1/collision-regression.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-left-slope-wall/fixture.json" Link="Fixtures/X1/left-slope-wall.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../XSharp.Assets.X1/Weapons/RollingShieldX1.json" LogicalName="Weapons/X1/RollingShieldX1.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Objects/RideArmor.bin" LogicalName="Objects/X3/RideArmor.bin" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Objects/WeaponEffects.bin" LogicalName="Objects/X3/WeaponEffects.bin" />

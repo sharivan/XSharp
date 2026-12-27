@@ -8,6 +8,17 @@ internal static class RgbSheetReader
 {
     internal static int[] Read(Stream source, int width, int height)
     {
+        byte[] rgb = Decode(source, width, height, 3);
+        var pixels = new int[width * height];
+        for (int i = 0; i < pixels.Length; ++i)
+            pixels[i] = rgb[3 * i] << 16 | rgb[3 * i + 1] << 8 | rgb[3 * i + 2];
+        return pixels;
+    }
+
+    internal static byte[] ReadRgba(Stream source, int width, int height) => Decode(source, width, height, 4);
+
+    private static byte[] Decode(Stream source, int width, int height, int channels)
+    {
         using var data = new MemoryStream();
         Span<byte> header = stackalloc byte[8];
         source.ReadExactly(header);
@@ -23,13 +34,13 @@ internal static class RgbSheetReader
                 Assert.Equal(width, BinaryPrimitives.ReadInt32BigEndian(chunk));
                 Assert.Equal(height, BinaryPrimitives.ReadInt32BigEndian(chunk.AsSpan(4)));
                 Assert.Equal(8, chunk[8]);
-                Assert.Equal(2, chunk[9]);
+                Assert.Equal(channels == 3 ? 2 : 6, chunk[9]);
             }
             if (header[4..].SequenceEqual("IDAT"u8)) data.Write(chunk);
             if (header[4..].SequenceEqual("IEND"u8)) break;
         }
 
-        int stride = width * 3;
+        int stride = width * channels;
         byte[] rgb = new byte[height * stride];
         data.Position = 0;
         using var decoded = new ZLibStream(data, CompressionMode.Decompress);
@@ -39,9 +50,9 @@ internal static class RgbSheetReader
             decoded.ReadExactly(rgb.AsSpan(row, stride));
             for (int i = row; i < row + stride; i++)
             {
-                int left = i >= row + 3 ? rgb[i - 3] : 0;
+                int left = i >= row + channels ? rgb[i - channels] : 0;
                 int above = row > 0 ? rgb[i - stride] : 0;
-                int corner = row > 0 && i >= row + 3 ? rgb[i - stride - 3] : 0;
+                int corner = row > 0 && i >= row + channels ? rgb[i - stride - channels] : 0;
                 int predictor = filter switch
                 {
                     0 => 0,
@@ -54,10 +65,7 @@ internal static class RgbSheetReader
                 rgb[i] = unchecked((byte)(rgb[i] + predictor));
             }
         }
-        var pixels = new int[width * height];
-        for (int i = 0; i < pixels.Length; ++i)
-            pixels[i] = rgb[3 * i] << 16 | rgb[3 * i + 1] << 8 | rgb[3 * i + 2];
-        return pixels;
+        return rgb;
     }
 
     private static int Paeth(int a, int b, int c)

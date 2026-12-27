@@ -150,19 +150,22 @@ The extractor test compares these four outputs with the checked-in versions.
   in +$3A, reversing horizontal velocity on the first and retiring on the
   second. Contact and terrain use separate extents ($86:BF02 and $86:BF0C).
 * $83:9C53 dispatches the equipped shield. $83:9DC5 follows the owner's
-  integer coordinates. The active phase blinks and requests cue $64 every
-  16 ticks. The project uses the engine frame counter for this cadence.
+  integer coordinates after the view test. The active phase blinks every
+  other X1 logic tick and requests cue $64 every 16 logic ticks.
   $83:9D20 starts the palette timer. $83:9DA2 selects a new row every
   two updates. The descriptor offsets are $0186, $0188, $018A, $018C
   and $0184. The exporter resolves them through $86:8133 and stores
   the five 16-color rows from $85:BF00..BF9F in PulsePalettes.
   The base row is already on the sheet. The other four are cached
   during level load. Older packages without these rows use the base
-  color scheme throughout. Dissipation retains the last active row.
+  color scheme throughout. Dissipation restores the base colors at $83:9D6A.
   Animation selectors come from $AF:C289 and $AF:DDC4. $86:BB14 supplies
   launch and charge sounds. Player colors come from $85:CD20.
 
-The atlas is procedural. The exact owner cancellation
+The stock procedural descriptor now selects the existing common weapons
+sheet. [Rolling Shield presentation](../parity/x1-rolling-shield-presentation.md)
+describes the original pieces, slot timing, effects and package fallback.
+The exact owner cancellation
 conditions, enemy-specific shield survival, interaction with enemy projectiles,
 slope transitions and frame parity against an emulator still need validation.
 The controller tests cover both directions, bounce count, fall cap and shield

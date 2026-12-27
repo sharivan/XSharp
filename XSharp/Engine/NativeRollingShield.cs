@@ -29,7 +29,7 @@ public abstract partial class BaseEngine
 
     private bool FireRollingShield(Player player, bool charged)
     {
-        if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
+        if (player == null || player.Dying || player.NoClip || player.CaptureBlocksWeaponInput || player.MountedVehicle != null ||
             ActivePlayerWeapons(player).OfType<X1RollingShieldWeapon>().Any()) return false;
         var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
         var origin = charged ? player.Origin : X1ShotgunIceControl.Muzzle(player.Origin, player.X1ArmGunPose / 2, direction == Direction.RIGHT);
@@ -53,11 +53,12 @@ public abstract partial class BaseEngine
 
     internal void PrecacheRollingShieldArt()
     {
-        CapsuleAtlasPresentation.Precache(this, "RollingShieldX1", RollingShieldSheet, 0x48, 16, game: "X1", category: "Weapons");
         const string asset = "Weapons/X1/RollingShieldX1.json";
-        PrecacheNativeWeaponPlayerPalette(asset, "X1 Rolling Shield Player");
         using var source = OpenAssetForPrecache(asset);
         using var document = JsonDocument.Parse(source);
+        if (GetSpriteSheetByName(RollingShieldSheet) == null && !TryPrepareRollingShieldPieces(document.RootElement))
+            CapsuleAtlasPresentation.Precache(this, "RollingShieldX1", RollingShieldSheet, 0x48, 16, game: "X1", category: "Weapons");
+        PrecacheNativeWeaponPlayerPalette(asset, "X1 Rolling Shield Player");
         // Older local asset packages can still render with the base palette.
         if (!document.RootElement.TryGetProperty("PulsePalettes", out var rows)) return;
         var palettes = rows.Deserialize<int[][][]>();
@@ -72,5 +73,28 @@ public abstract partial class BaseEngine
             colors[0] = Color.Transparent;
             PrecachePalette(RollingShieldPalettes[i], colors);
         }
+    }
+
+    private bool TryPrepareRollingShieldPieces(JsonElement metadata)
+    {
+        // Respect replacement atlases and keep the original package usable
+        // when a reduced common package omits the weapons sheet.
+        const string art = X1RollingShieldPresentation.Art;
+        if (!metadata.TryGetProperty("Source", out var source) ||
+            !source.TryGetProperty("Art", out var kind) || kind.GetString() != "Procedural" ||
+            !AssetExistsForPrecache(art)) return false;
+        var atlas = metadata.Deserialize<CapsuleAtlasMetadata>() ?? throw new InvalidDataException("Missing Rolling Shield metadata.");
+        CapsuleAtlasPresentation.Validate(atlas, 0x48, 16, "X1");
+        using var texture = CreateImageTextureFromAsset(art);
+        if (texture.Width != 1024 || texture.Height != 2048) return false;
+        var colors = Array.ConvertAll(atlas.Palette, c => new Color(c[0], c[1], c[2], c[3]));
+        colors[0] = Color.Transparent;
+        var palette = PrecachePalette(RollingShieldSheet, colors);
+        var sheet = CreateSpriteSheet(RollingShieldSheet, true, true);
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = texture;
+        try { X1RollingShieldPresentation.Bind(sheet); }
+        finally { sheet.CurrentTexture = null; }
+        return true;
     }
 }

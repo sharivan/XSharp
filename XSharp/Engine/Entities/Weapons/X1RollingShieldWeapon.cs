@@ -43,8 +43,8 @@ public sealed class X1RollingShieldWeapon : Weapon, INativeWeaponAttack
         KillOnOffscreen = CheckCollisionWithSolidSprites = false;
         CheckCollisionWithWorld = !Charged;
         ReflectionSoundGame = OriginalGame.X1;
-        if (!Charged) Origin = NativeSlot.ApplyFractions(Origin);
-        control.Begin(Charged, Direction == Direction.RIGHT);
+        if (!Charged || NativeSlot.Address != 0) Origin = NativeSlot.ApplyFractions(Origin);
+        control.BeginSlot(Charged, Direction == Direction.RIGHT);
         Sync();
     }
 
@@ -53,23 +53,29 @@ public sealed class X1RollingShieldWeapon : Weapon, INativeWeaponAttack
     protected override void OnThink()
     {
         base.OnThink();
-        if (PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
+        if (PlayerOwner is not { Alive: true } player || !Charged && player.Dying) { Kill(); return; }
         if (Engine.FrameCounter == initializedFrame) return;
+        bool inView = true;
         if (Charged)
         {
-            Origin = player.Origin;
-            if (player.IsCaptured || player.MountedVehicle != null || player.NoClip) control.End();
-            control.Step(false, false);
-            if (control.Active && (Engine.FrameCounter & 15) == 0)
+            control.Visit(false, false);
+            if (control.Active && (player.X1LogicCounter & 15) == 0)
                 Engine.PlayNativeSound(OriginalGame.X1, X1RollingShieldData.PulseSound, "Rolling Shield", "Player");
+            if (player.CaptureBlocksWeaponInput || player.MountedVehicle != null || player.NoClip || player.Dying || player.Health <= 0)
+                control.RequestEnd();
+            // $83:9CF5 checks the old center. $83:9DC5 copies only integer
+            // coordinates afterward, even when the blinking slot was skipped.
+            inView = Engine.X1WeaponView.Contains(Origin);
+            Origin = NativeSlot.Address != 0 ? NativeSlot.ApplyFractions(player.Origin) : player.Origin;
         }
         else
         {
+            // $83:941C calls the centered small-effect helper before release.
+            // Offscreen retirement enters at $83:9420 and omits that call.
+            if (control.ImpactPending) Engine.SpawnX1ImpactExplosion(Origin.RoundToFloor());
             var collider = WorldCollider;
             bool wall = control.Velocity.X < 0 ? collider.BlockedLeft : collider.BlockedRight;
-            bool moving = control.Active;
-            control.Step(wall, collider.Landed);
-            if (moving && !control.Finished)
+            if (control.Visit(wall, collider.Landed))
             {
                 Velocity = control.Velocity;
                 Direction = Velocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
@@ -78,18 +84,44 @@ public sealed class X1RollingShieldWeapon : Weapon, INativeWeaponAttack
             if (!Engine.X1WeaponView.Contains(Origin)) control.End();
         }
         if (control.Finished) { Kill(); return; }
-        Sync();
+        Sync(inView);
     }
 
-    private void Sync()
+    private void Sync(bool inView = true)
     {
-        Damage = control.Active ? BaseDamage : 0;
-        Visible = !Charged || !control.Active || (Engine.FrameCounter & 1) == 0;
+        Damage = control.CanHit ? BaseDamage : 0;
+        Visible = control.DrawRequested && inView && (!Charged || !control.Active || (PlayerOwner.X1LogicCounter & 1) == 0);
         SetCurrentAnimationByName("Original", control.Image);
-        string name = BaseEngine.RollingShieldPalettes[control.PaletteIndex];
+        string name = BaseEngine.RollingShieldPalettes[control.DrawPalette];
         if (PaletteName != name)
             PaletteName = Engine.GetPaletteByName(name) != null ? name : BaseEngine.RollingShieldSheet;
         Animating = false;
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        var pieces = SpriteSheet.GetFrameSequence(X1RollingShieldPresentation.Pieces);
+        if (pieces == null)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+        var origin = animation.DrawOrigin;
+        var point = Engine.WorldVectorToScreen(origin, false);
+        int width = Engine.Camera.Width.Floor(), height = Engine.Camera.Height.Floor();
+        bool previousFlip = animation.Flipped;
+        try
+        {
+            foreach (var part in X1RollingShieldPresentation.Frame(control.Image, Direction == Direction.RIGHT))
+            {
+                if (!Engine.Editing && !X1SpritePieces.Submitted((int)point.X + part.X, (int)point.Y + part.Y, width, height))
+                    continue;
+                animation.Flipped = part.Flip;
+                animation.Render(target, pieces[part.Crop], origin + (part.CenterX, part.CenterY),
+                    part.Mirror ? Direction.RIGHT : Direction.LEFT);
+            }
+        }
+        finally { animation.Flipped = previousFlip; }
     }
 
     protected override Box GetHitbox()
@@ -105,13 +137,13 @@ public sealed class X1RollingShieldWeapon : Weapon, INativeWeaponAttack
     {
         base.OnHit(enemy, damage);
         if (Charged && !enemy.Invincible && damage >= enemy.Health) return;
-        control.End();
+        control.RequestEnd();
         Damage = 0;
     }
 
     public override void Reflect()
     {
-        control.End();
+        control.RequestEnd();
         Damage = 0;
         PlayReflectionSound();
     }
