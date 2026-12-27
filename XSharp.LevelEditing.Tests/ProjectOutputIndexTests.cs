@@ -134,4 +134,47 @@ public sealed class ProjectOutputIndexTests
         document.Undo();
         Assert.Single(new ProjectOutputIndex(project).Connections());
     }
+
+    [Fact]
+    public void StartEnabledInheritsFromAdaptersAndDoesNotOverrideAnExplicitDisable()
+    {
+        var adapter = new EntityClassDefinition { Name = "palette", RuntimeClass = "env_palette_animation",
+            Defaults = new() { ["StartEnabled"] = false } };
+        var inherited = new ProjectEntity { ClassName = "palette" };
+        var imported = new ProjectEntity { ClassName = "palette", RuntimeProperties = new() { ["startenabled"] = true } };
+        var overridden = new ProjectEntity { ClassName = "palette", RuntimeProperties = new() { ["StartEnabled"] = true },
+            Properties = new() { ["STARTENABLED"] = 0, ["Enabled"] = true } };
+        var disabled = new ProjectEntity { ClassName = "logic_script", Properties = new() { ["enabled"] = false, ["StartEnabled"] = true } };
+        var project = new LevelProject { Entities = [inherited, imported, overridden, disabled], EntityClasses = [adapter] };
+        var index = new ProjectOutputIndex(project);
+        Assert.True(index.InitiallyDisabled(inherited));
+        Assert.False(index.InitiallyDisabled(imported));
+        Assert.True(index.InitiallyDisabled(overridden));
+        Assert.True(index.InitiallyDisabled(disabled));
+    }
+
+    [Fact]
+    public void ChangingStartupStateKeepsDuplicateHiddenDestinationsInPlacementOrder()
+    {
+        var source = new ProjectEntity { ClassName = "env_palette_animation", Properties = new() { ["StartEnabled"] = false },
+            Outputs = [new() { Output = "OnDisabled", Target = "gate", Input = "Enable" }] };
+        var first = new ProjectEntity { Properties = new() { ["targetname"] = "gate" } };
+        var hidden = new ProjectEntity { Properties = new() { ["targetname"] = "GATE", ["Visible"] = false } };
+        var project = new LevelProject { Width = 1, Height = 1, Layers = [new() { Cells = [-1] }], Entities = [source, first, hidden] };
+        var document = new MapDocument(project, "startup-output-index.xproject");
+        void Check(bool disabled)
+        {
+            var index = new ProjectOutputIndex(project);
+            var row = Assert.Single(index.Connections());
+            Assert.Equal(disabled, index.InitiallyDisabled(row.Source));
+            Assert.Equal(new[] { first.Id, hidden.Id }, row.Target.Matches.Select(e => e.Id));
+        }
+        Check(true);
+        document.UpdateEntity(source.Id, e => e.Properties["StartEnabled"] = true);
+        Check(false);
+        document.Undo();
+        Check(true);
+        document.Redo();
+        Check(false);
+    }
 }

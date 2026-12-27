@@ -591,11 +591,12 @@ public partial class LevelEditorForm : Form
             document.UpdateEntity(entity.Id, t =>
             {
                 var o = t.Outputs.Single(o => o.Id == id);
-                o.Output = TextAt(0);
-                o.Target = TextAt(1);
-                o.Input = TextAt(2);
-                if (o.Parameter != null || TextAt(3).Length != 0)
-                    o.Parameter = TextAt(3);
+                // An incomplete connection can contain null fields. The grid displays
+                // those as blank, including when All Outputs opens a different cell.
+                if (o.Output != null || TextAt(0).Length != 0) o.Output = TextAt(0);
+                if (o.Target != null || TextAt(1).Length != 0) o.Target = TextAt(1);
+                if (o.Input != null || TextAt(2).Length != 0) o.Input = TextAt(2);
+                if (o.Parameter != null || TextAt(3).Length != 0) o.Parameter = TextAt(3);
                 o.Delay = delay;
                 o.Once = row.Cells[5].Value is true;
                 o.MaxFireCount = max;
