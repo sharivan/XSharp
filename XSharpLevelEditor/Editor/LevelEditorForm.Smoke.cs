@@ -41,6 +41,7 @@ public partial class LevelEditorForm
             RunEntityPickSmoke(root, form.catalog);
             RunEntityBoundsSmoke(root);
             RunOutlineSmoke(root, form.catalog);
+            RunEntityRenameSmoke(root, form.catalog);
             RunSandboxResolverSmoke(root);
             RunTiledImportSmoke(root, form.catalog);
             var document = form.document!;

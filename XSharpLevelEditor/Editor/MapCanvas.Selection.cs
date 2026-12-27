@@ -28,13 +28,26 @@ internal sealed partial class MapCanvas
     internal bool TileSelectionTool => ActiveTool == MapTool.Move ||
         ActiveTool == MapTool.Select && SelectionTarget == SelectionTarget.Tiles;
 
+    // A removed layer can still be the active tree node until the queued UI refresh.
+    // Validate the actual object before any command resolves a target by name.
+    internal bool CanSelectTiles => Layer is { Visible: true, Opacity: > 0 } layer &&
+        (layer.DownLayerVisible || layer.UpLayerVisible) && Document?.Project.Layers.Contains(layer) == true;
+
+    internal void SelectionDocumentChanged()
+    {
+        CancelPendingSelectionGesture();
+        ResetEntityPick();
+        if (!CanSelectTiles) ClearTileSelection();
+    }
+
     public Rectangle Selection
     {
         get
         {
             // Escape and capture loss discard only the preview. Undo and redo own
             // the location and lifetime of a movable paste, including its underlay.
-            if (ActiveTool == MapTool.Select && SelectionTarget == SelectionTarget.Entities) return Rectangle.Empty;
+            if (!selectingForMove && movablePaste == null && tileSelection.IsEmpty) return Rectangle.Empty;
+            if (!CanSelectTiles || ActiveTool == MapTool.Select && SelectionTarget == SelectionTarget.Entities) return Rectangle.Empty;
             if (selectingForMove) return selectionPreview;
             if (movablePaste == null) return ClipToLayer(tileSelection);
             return movablePaste.CanMove && movablePaste.LayerName == Layer?.Name

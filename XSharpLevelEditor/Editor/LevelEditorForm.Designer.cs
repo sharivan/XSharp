@@ -157,6 +157,7 @@ namespace XSharp.Editor
             catalogCategory = new ComboBox();
             entitiesTab = new TabPage();
             entityList = new ListBox();
+            entityRenameMenu = new ContextMenuStrip(components);
             outlineTab = new TabPage();
             outlineSearch = new TextBox();
             outlineImages = new ImageList(components);
@@ -1166,11 +1167,16 @@ namespace XSharp.Editor
             //
             // entityList
             //
+            entityList.ContextMenuStrip = entityRenameMenu;
             entityList.Dock = DockStyle.Fill;
             entityList.Location = new Point(0, 0);
             entityList.Name = "entityList";
             entityList.Size = new Size(388, 285);
             entityList.TabIndex = 0;
+            //
+            // entityRenameMenu
+            //
+            entityRenameMenu.Name = "entityRenameMenu";
             //
             // outlineTab
             //
@@ -1204,6 +1210,7 @@ namespace XSharp.Editor
             //
             outlineTree.AccessibleName = "Map entity hierarchy";
             outlineTree.AccessibleDescription = "Select to inspect an entity. Double-click or press Enter to reveal it on the map.";
+            outlineTree.ContextMenuStrip = entityRenameMenu;
             outlineTree.Dock = DockStyle.Fill;
             outlineTree.HideSelection = false;
             outlineTree.ImageList = outlineImages;
@@ -1857,6 +1864,7 @@ namespace XSharp.Editor
         private System.Windows.Forms.TabPage outlineTab;
         private System.Windows.Forms.TextBox outlineSearch;
         private System.Windows.Forms.ImageList outlineImages;
+        private System.Windows.Forms.ContextMenuStrip entityRenameMenu;
         private System.Windows.Forms.TreeView outlineTree;
         private System.Windows.Forms.ToolStrip outlineTools;
         private System.Windows.Forms.ToolStripButton outlineReveal;

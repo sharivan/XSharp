@@ -8,10 +8,11 @@ namespace XSharp.Editor;
 
 internal sealed partial class MapCanvas
 {
+    private bool triggerBounds = true, showEntities = true;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool TriggerBounds { get; set; } = true;
+    internal bool TriggerBounds { get => triggerBounds; set => SetPickVisibility(ref triggerBounds, value); }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool ShowEntities { get; set; } = true;
+    internal bool ShowEntities { get => showEntities; set => SetPickVisibility(ref showEntities, value); }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool ShowConnections { get; set; } = true;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -132,6 +133,7 @@ internal sealed partial class MapCanvas
         if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
         else { Zoom = 2; Offset = new(24, 24); }
         Selection = Rectangle.Empty;
+        ActiveToolChanged?.Invoke();
         Invalidate();
     }
     internal void NewProjectView()

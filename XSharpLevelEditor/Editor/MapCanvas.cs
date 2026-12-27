@@ -52,10 +52,16 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     {
         get; set;
     }
+    private Guid? selectedEntity;
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Guid? SelectedEntity
     {
-        get; set;
+        get => selectedEntity;
+        set
+        {
+            selectedEntity = value;
+            if (lastEntityPick != null && lastEntityPick.Result != value) ResetEntityPick();
+        }
     }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal bool Grid { get; set; } = true;
@@ -233,7 +239,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             return;
         if (e.Button != MouseButtons.Left || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
             ResetEntityPick();
-        screenStart = e.Location;
+        lastDragScreen = screenStart = e.Location;
         start = last = Cell(e.Location);
         if (e.Button == MouseButtons.Middle || ActiveTool == MapTool.Pan || e.Button == MouseButtons.Left && ModifierKeys == Keys.Alt)
         {
@@ -256,7 +262,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (e.Button == MouseButtons.Right)
         {
-            if (Layer != null)
+            if (Layer != null && CanSelectTiles)
             {
                 var (w, h) = Document.Size(Layer);
                 if (start.X >= 0 && start.Y >= 0 && start.X < w && start.Y < h)
@@ -371,11 +377,19 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        // Windows may coalesce mouse moves. Sample a new release location, but
+        // keep the preview's grid snap if only the modifier key was released.
+        if (e.Button == MouseButtons.Left && e.Location != lastDragScreen)
+        {
+            if (entityDragDelta.HasValue) entityDragDelta = EntityDragOffset(screenStart, e.Location);
+            else if (resizeBounds != null) MoveBoundsResize(e.Location);
+        }
         // Releasing capture clears gesture state before the click is published.
         var pick = pendingEntityPick;
         if (EndBoundsResize())
         {
             FinishEntityPick(pick, e);
+            if (pick != null) UpdateToolPresentation();
             return;
         }
         if (EndTileMove(e.Location)) return;
@@ -436,7 +450,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     }
     public void Paste()
     {
-        if (movingTiles || selectingForMove || Document == null || Layer == null || ClipboardStamp == null) return;
+        if (movingTiles || selectingForMove || !CanSelectTiles || Document == null || Layer == null || ClipboardStamp == null) return;
         if (ClipToLayer(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height)).IsEmpty) return;
         TryEdit(() => {
             movablePaste = Document.PasteMovable(Layer.Name, last.X, last.Y, ClipboardStamp);

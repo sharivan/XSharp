@@ -1,5 +1,11 @@
 # Level editor implementation
 
+Start with [Build and test a room](levels/editor-guide.md) for a hands-on
+walkthrough of the toolbox, selection, inspector, outline and **All Outputs**.
+See [Tiled map import](levels/tiled-map-import.md) and
+[Aseprite animation import](development/aseprite-import.md) for supported
+formats, or [run the editor checks](../XSharpLevelEditor/README.md#test-the-editor).
+
 The level editor provides a Windows editing host over the portable
 XSharp.LevelEditing API. Graphics viewports initialize an editor-only hardware
 Direct2D target, with GDI+ as a fallback; no gameplay engine is initialized. The
@@ -22,11 +28,12 @@ its output identities are preserved.
 
 With Select active, a selected entity with configurable bounds has orange resize
 handles. Drag edges or corners, hold Ctrl for single-pixel adjustment, or press
-Esc to cancel. The entity's origin stays fixed. The **Editable hitbox** property
-group also offers numeric world bounds. Read-only gameplay hitboxes do not gain
-arbitrary overrides. Camera-lock entities expose separate expandable **Camera
-limits** and **Extensions** groups in their normal property grid; camera limits
-remain at least as large as the selected viewport.
+Esc to cancel. Resizing local `Bounds` keeps the entity's origin fixed.
+For `boundingBox` and the legacy `boudingBox`, the entity follows the box's
+top-left corner. **Editable hitbox** also offers numeric world bounds.
+Read-only gameplay hitboxes stay read-only. Camera-lock entities expose
+expandable **Camera limits** and **Extensions** groups in their property
+grid. Camera limits remain at least as large as the selected viewport.
 
 `XSharp.LevelEditing` provides a UI-independent .NET API. A `.xproject` is a
 UTF-8 JSON document with format `xsharp.level-project`, version 1. It contains
@@ -52,7 +59,8 @@ imports); importing a mixed-tilemap layout reports that restriction explicitly.
 and scenes, preserving external resources, and writing a deterministic `.xlevel`.
 It validates with the production `LevelPackage` reader before atomically replacing
 the runtime output. Building never overwrites the source project or referenced
-assets. Authoring-only visibility/lock/opacity are editor presentation settings.
+assets. The compiler writes layer visibility, priority-plane visibility and
+opacity to the package. The editor's `Lock` setting protects tile edits only.
 
 ## Editing commands
 
@@ -70,14 +78,14 @@ edge patterns can be assigned independently, following the
 
 ## Editor workflow
 
-Build XSharpLevelEditor and XSharp.LevelSandbox, then open an .xproject through
-File > Open or pass its path on the editor command line. File > Import extracts
-an existing .xlevel to an editable source tree. File > New creates indexed art,
-solid ground, player spawn, a checkpoint and camera bounds as a playable starting
-point. Save and Save As write source documents; Build writes a separate runtime
-package without changing the source.
+Build XSharpLevelEditor and XSharp.LevelSandbox, then open a `.xproject` with
+**File > Open project...** or pass its path on the editor command line.
+**File > Import runtime level...** extracts a `.xlevel` to an editable source
+tree. **File > New project...** creates indexed art, solid ground, player spawn,
+a checkpoint and camera bounds. **Save** and **Save as...** write source
+documents. **Build runtime level...** writes a separate runtime package.
 
-File > Run in Sandbox (F5) builds a temporary runtime level and opens it in a
+**File > Run in Sandbox (muted)** (**F5**) builds a temporary level and opens it in a
 separate muted Sandbox. The host is resolved beside the editor or from a Debug/
 Release checkout build. Set `XSHARP_SANDBOX_EXE` to an explicit executable path
 for another installation. The editor uses that host's asset directory. Startup,
@@ -90,15 +98,19 @@ optional roster; cross-game actors still require the appropriate content module.
 
 `Select` is the initial tool. The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
 tile selection/stamps and entity placement. Mouse wheel zooms around the pointer;
-middle drag/Alt+drag pans. The `Pan` button sits immediately after `Select`.
+middle drag or Alt+drag pans. The selection target menu sits between
+**Select** and **Pan**.
 With the map focused, hold Space for temporary Pan; release it to restore the
 selected tool. Pan uses a hand cursor, including while dragging. Releasing Space
 during a drag ends capture without painting; losing focus or deactivating the
 editor also clears temporary Pan. A Pan selected explicitly by its button stays
 selected after a Space press/release. Space in text fields remains ordinary text.
-Right-click picks a map tile. Select drags entities in
-eight-pixel steps (Ctrl for one-pixel movement), or selects a tile rectangle.
-Ctrl+C/X/V copy/cut/paste tiles; Ctrl+D duplicates an entity. Ctrl+Z/Y undo/redo.
+Right-click picks a map tile. **Automatic** picks visible entities before
+tiles. **Tiles only** bypasses sprites and resize handles. **Entities only**
+keeps empty-space clicks from selecting tiles. Repeated clicks cycle through
+overlaps. Entity drags use eight-pixel steps or one pixel with Ctrl.
+With the map focused, Ctrl+C/X/V copy, cut or paste tiles. Ctrl+D duplicates
+an entity. Ctrl+Z and Ctrl+Y undo and redo document edits.
 Layer controls provide visibility, lock and opacity; foreground/background
 dimensions remain independent.
 
@@ -118,7 +130,7 @@ does not dirty the project. Boolean values are stored as JSON Booleans.
 The Outputs grid offers editable dropdowns for output, target, input and
 parameter. Output suggestions come from the selected entity; input/parameter
 suggestions follow the target. Custom names remain allowed. Suggestion widths
-are measured from the items and capped at250 pixels.
+are measured from the items and capped at 250 pixels.
 
 The searchable catalog includes all currently exposed built-in package classes,
 attributed entities, enemy rosters and registered object/subtype placements from
@@ -142,19 +154,21 @@ Placed actors display the first declared idle frame, with their original pivot,
 alpha, orientation and appropriate composite parts. Direction changes repaint
 the sprite immediately and are undoable. Selection/hit testing follows the
 sprite bounds, and dragging previews the sprite at its new origin. The editor
-reads existing art/metadata without running gameplay precache or AI; logical
-entities, tile-based scenery and stubs without a sprite keep markers. The current
-smoke covers visible previews for 137 public classes, including native rosters,
-legacy enemies, Ride Armor, pickups and the boss door. Previewing is not gameplay
-or original-game frame-parity validation.
+reads art and metadata without running gameplay precache or AI. Logical
+entities use editor icons, and other placements without art have fallback
+markers. The earlier sprite smoke covered previews for 137 public classes,
+including native rosters, legacy enemies, Ride Armor, pickups and the boss
+door. Those checks cover presentation only.
 
-Select an entity on the map or the Placed entities tab. PropertyGrid edits are
-typed, undoable document changes. Unset engine defaults stay visibly unset;
-Reset removes the override. Outputs has editable output, target/name/GUID, input,
-parameter, delay and once columns. Input uses a target-aware, editable dropdown:
-choose a known input or type a custom name; it is preserved even if absent from
-the suggestion list. Output and target also offer autocomplete.
-The output table scrolls horizontally and the sidebar can be resized.
+Select an entity on the map, in **Placed entities** or in **Document Outline**.
+The property grid shows available defaults and supports typed, undoable edits.
+**Reset** removes an optional override or restores a required placement value.
+In **Outputs**, edit **Output**, **Target / GUID**, **Input**, **Parameter**,
+**Delay (s)**, **Once**, **Max fires** and **Override**. Input suggestions
+follow the target, and custom names remain editable. The table scrolls
+horizontally and the sidebar can be resized. **All Outputs** below the map
+offers a searchable, read-only project view. **Edit output** opens the
+selected connection in the inspector.
 
 The tile-resource dialog edits 8x8 indexed pixels, palette colors/banks, four
 quadrants of 16x16 maps, mirror/flip/priority and collision bytes. Clone map and
@@ -272,9 +286,8 @@ remain editable, and camera trigger positions come from their bounds origin.
 Authored maps can disable automatic original-game stage controllers with
 `nativeControllers: false`; imported native stages retain the default behavior.
 The examples' validation record compares geometry, checkpoints, all 92 entity
-descriptors and eleven resource entries, and records successful muted native
-startup/landing for both compiled projects. Full-stage completion and the new
-editor workflows are documented above.
+descriptors and eleven resource entries. Its muted gameplay checks cover
+startup and landing for both compiled projects.
 
 ## Runtime entity properties and outputs
 
@@ -306,11 +319,10 @@ Isolation survives state/demo restoration; see
 Tile libraries and category files are described in
 [tile definitions](tile-definitions.md).
 
-The broad core suite currently has 31 existing common-enemy fixture failures:
-the same failures reproduce with this milestone temporarily removed (2798
-passed, 34 skipped at baseline; 2818 passed, 34 skipped with the twenty new
-entity-I/O tests). This milestone does not claim those unrelated actor fixtures
-are repaired.
+The original entity-I/O milestone recorded 31 common-enemy fixture failures
+both with and without that change. The historical run had 2,798 passes and
+34 skips at baseline, then 2,818 passes and 34 skips with the twenty new
+entity-I/O tests.
 
 
 ## Camera, background and trigger previews
@@ -320,7 +332,8 @@ Switching either the tab or the Layer selector keeps the other control in sync;
 each layer retains its own pan/zoom. Foreground editing draws no background by
 default. The background tab exposes its own dimensions, tiles, visibility, lock,
 opacity, painting, terrain, selection, resource editing and undo/redo. Gameplay
-placement tools are disabled there; changing tabs does not move gameplay entities.
+placement buttons are disabled there. Choosing a toolbox component returns
+the view to **Foreground**. Switching tabs preserves entity positions.
 
 **View > Trigger bounds** starts enabled. Area triggers show their actual bounds;
 all catalog classes derived from `SplitterTrigger` show purple lines rather than
@@ -359,6 +372,10 @@ inside that viewport. The Background tab outlines the source region sampled by
 the same camera, splitting the outline across wrapped edges where applicable.
 Parallax, direct-scroll bit 0x02 and the two-scene horizontal repeat bit 0x10
 follow `BackgroundLayout.Render` and the checkpoint camera/background offsets.
+
+To [check tile playback](levels/editor-guide.md#check-animated-foreground-tiles),
+enable **View > Camera preview**. With the canvas focused, press **P** to
+pause or resume. Press the period key (`.`) to step one tick and stay paused.
 
 Camera preview also plays `env_palette_animation` programs on the map canvas.
 Use **View > Camera preview**, then move the virtual target or change the
