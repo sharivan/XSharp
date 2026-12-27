@@ -21,6 +21,7 @@ internal sealed class JsonLevelLoader
 {
     private readonly LevelPackage package;
     internal bool NativeWaterControllersEnabled => package.NativeControllersEnabled;
+    internal bool HasStagScenery => Game == Content.OriginalGame.X2 && Stage == 4 && NativeBackdrop.HasValue;
     internal bool HasWaterDisplay { get; }
     internal List<WaterMarker> X2WaterMarkers { get; } = [];
     internal List<WaterMarker> X3WaterMarkers { get; } = [];
@@ -424,6 +425,7 @@ internal sealed class JsonLevelLoader
         foreach (var create in entities)
             create(engine);
         X1StageSlotMarker.PlaceNative(engine, package);
+        if (HasStagScenery) X2Bg3ScrollSlot.PlaceNative(engine, package);
     }
 
     internal void Apply(BaseEngine engine)
@@ -663,6 +665,7 @@ internal sealed class JsonLevelLoader
             graphics.Add(state, layers);
         }
         SelectGraphics(engine, resourceRoot == null ? package.DefaultResources : engine.CurrentResourceState);
+        if (HasStagScenery) engine.PrepareStagScenery();
     }
 
     private Palette PreparePalette(BaseEngine engine, JsonElement source)

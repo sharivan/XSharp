@@ -110,6 +110,7 @@ public abstract partial class BaseEngine
     private void RenderParallaxPlanes()
     {
         if (sceneryPlanes.Count == 0 || BackgroundPalette == null) return;
+        DrawStagScenery();
         foreach (var entity in aliveEntities)
         {
             if (snowForeground != null && entity is ScrollingOverlay

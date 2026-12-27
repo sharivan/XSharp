@@ -29,7 +29,10 @@ public partial class LifeUp : Item
         CurrentAnimationIndex = 0;
         CurrentAnimation.StartFromBegin();
         if (X2PlacedLife)
+        {
+            if (X2StageObjectPriority.DrawOverForeground(Engine)) Layer = 1;
             StartX2Life();
+        }
     }
 
     protected override void OnCollecting(Player player)

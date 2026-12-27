@@ -1272,6 +1272,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         SpriteSheetName = Engine.PlayerProfile.SpriteSheetName;
         Respawnable = true;
+        if (X2StageObjectPriority.DrawOverForeground(Engine)) Layer = 1;
     }
 
     protected override Box GetCollisionBox()

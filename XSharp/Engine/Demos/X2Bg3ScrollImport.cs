@@ -1,9 +1,12 @@
 using System;
 using System.Buffers.Binary;
 using System.Linq;
+using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
@@ -48,24 +51,82 @@ public abstract partial class BaseEngine
             throw new InvalidOperationException("The X2 BG3 slot changed ownership during import.");
         marker.Origin = (Coordinate(record[4..]), Coordinate(record[7..]));
         SpawnImportedActor(marker);
+        marker.RestoreScroll(BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBD..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBF..]));
     }
 }
 
 // This logical owner preserves dispatch order and stale subpixels for
-// later allocations. BG3 rendering and the display gates belong to the host.
+// later allocations. $01:8AB1 publishes both scroll words together.
 internal sealed class X2Bg3ScrollSlot : Entity, IMovieActorState
 {
+    internal bool Initialized { get; private set; }
+    internal Vector Scroll { get; private set; }
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
     public override bool UpdateAfterCamera => true;
-    public override int ControllerPriority => 200 + (CameraEventSlotAddress - 0x1818) / 32;
+    public override bool InitializeInCurrentUpdate => true;
+    public override int ControllerPriority => CameraEventSlotAddress == 0 ? 200 : 200 + (CameraEventSlotAddress - 0x1818) / 32;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
     object IMovieActorState.DescribeMovieActor() => new { dispatch = 0x3E };
+
+    internal static void PlaceNative(BaseEngine engine, LevelPackage package)
+    {
+        static int Field(JsonElement row, string name) =>
+            row.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.Number &&
+            item.TryGetInt32(out int value) ? value : -1;
+        int ordinal = 0;
+        foreach (var row in package.Entries["events/native.json"].EnumerateArray())
+        {
+            int index = ordinal++;
+            if (row.ValueKind != JsonValueKind.Object || Field(row, "index") != index ||
+                Field(row, "type") != 1 || Field(row, "id") != 0x3E || Field(row, "subtype") != 0 ||
+                Field(row, "match") != 0) continue;
+            int x = Field(row, "x"), y = Field(row, "y");
+            if ((uint)x > 0x1FFF || (uint)y > ushort.MaxValue) continue;
+            engine.Entities.Create<X2Bg3ScrollSlot>(new { Origin = new Vector(x, y) }).Target.Place();
+        }
+    }
+
+    internal void RestoreScroll(int x, int y)
+    {
+        Initialized = true;
+        Scroll = new Vector(x, y);
+    }
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        !(name == nameof(Origin) && CameraEventSlotAddress != 0) && base.RestorePropertyOnSpawn(name);
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Initialized = false;
+        KillOnOffscreen = false;
+    }
 
     protected override void OnThink()
     {
         base.OnThink();
         if (Engine.CurrentGame != OriginalGame.X2 || Engine.CurrentStage != 4)
+        {
             Kill();
+            return;
+        }
+        if (Engine.FreezingSprites || Engine.Paused) return;
+        if (!Initialized)
+        {
+            // $08:DEB4 checks the other occupied headers only on setup.
+            if (Engine.Entities.OfType<X2Bg3ScrollSlot>().Any(other => other != this &&
+                (other.Alive || other.Spawning) && !other.MarkedToRemove && !Engine.IsInterfaceEntity(other)))
+            {
+                RetireForProximity();
+                return;
+            }
+            Initialized = true;
+        }
+        if (Engine.Entities.OfType<X2CapsuleDialogueHUD>().Any(hud =>
+            hud.Alive && !hud.MarkedToRemove && hud.DialogueSignals.Printing)) return;
+        if (Engine.Camera is { } camera)
+            Scroll = new Vector((camera.Left.Floor() & 0xFFFF) >> 1, (camera.Top.Floor() & 0xFFFF) >> 1);
     }
 }

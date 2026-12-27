@@ -211,7 +211,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             }
             else if (Engine.UseOriginalObjectSlots &&
                 (Engine.CurrentGame == Content.OriginalGame.X2 &&
-                    entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField ||
+                    entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField or X2Bg3ScrollSlot ||
                  Engine.CurrentGame == Content.OriginalGame.X3 && entity is Logical.PaletteAnimation))
             {
                 // X2's timed scenery uses the event bank ($08:DE4A). Ordinary

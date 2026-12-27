@@ -21,6 +21,7 @@
   <ItemGroup>
     <DashGame Include="X2" />
     <StageEffectGame Include="X2" />
+    <StageEffectGame Include="StagScenery" />
   </ItemGroup>
   <Import Project="../build/X2BubbleSplash.targets" />
   <Import Project="../build/HorizontalDashResources.targets" />

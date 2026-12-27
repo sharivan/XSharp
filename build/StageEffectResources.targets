@@ -38,7 +38,25 @@
                     }
                 }
             };
-            if (Game == "VileFloor")
+            if (Game == "StagScenery")
+            {
+                // $00:9E04/$00:9E0C use the direct service. Both map DMA
+                // descriptors read the same page at $7F:0000.
+                foreach (int selector in new[] { 0x3A, 0x3C })
+                {
+                    int list = 0x060000 | word(0x06F831 + selector);
+                    int entry = 0x06FA01 + 5 * rom[offset(list)];
+                    int size = word(entry + 3);
+                    if (size != (selector == 0x3A ? 896 : 2048) || word(list + 1) != size ||
+                        (selector == 0x3A ? word(list + 3) != 0x8000 :
+                            word(list + 3) != 0x0800 || word(list + 5) != size || word(list + 7) != 0x8C00))
+                        throw new InvalidDataException("Unexpected Flame Stag scenery transfer.");
+                    var page = new byte[size];
+                    decompress(offset(pointer(entry)), page);
+                    data.Write(page, 0, size);
+                }
+            }
+            else if (Game == "VileFloor")
             {
                 // $08:8EBD. The falling block uses the first four tiles of $BD.
                 var tiles = new byte[128];
@@ -299,6 +317,7 @@
             }
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
+                : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
                 : Game == "ThunderSlimerPalette" ? "D0779C8ACE8A59009CC8115C4AD1D6E10569D42971D80A93DBA98AA05B990B1A"
                 : Game == "VoltKurageil" ? "388A621B9514BA12745D13AA81E70CFC55D1FEBADDB07879950C38088093C1FD"
@@ -337,6 +356,7 @@
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
+    <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />
