@@ -49,13 +49,18 @@ public static class X2SpriteCommandWorkPlanner
         clocks += 264 + ((maximumLife - health) / 8) * 342 + 418 + 42;
         // $D262..D36D clears the second bar and sets up sprite registers.
         clocks += 46 + 128 + 1164 + 46 + 104 + 550;
-        // $D36D and $D3B3 each scan three lists. Each queued slot uses
-        // $D42A once, plus the list loop. $D49C can omit the player.
-        const int sprite = 1716;
-        clocks += 2 * 432 + priorityEntries * (280 + sprite);
-        clocks += 46 + 204 + 46 + (playerVisible ? 116 + sprite + 42 : 118);
-        return clocks + 46 + 154;
+        return clocks + ListsToCommandMasterCycles(playerVisible, priorityEntries);
     }
+
+    internal const int RecordMasterCycles = 1716;
+
+    // $D36D and $D3B3 each scan three lists. Each queued slot uses
+    // $D42A once, plus the list loop. $D49C can omit the player.
+    internal static int ThreeListsMasterCycles(int entries) => 432 + entries * (280 + RecordMasterCycles);
+
+    internal static int ListsToCommandMasterCycles(bool playerVisible, int priorityEntries) =>
+        ThreeListsMasterCycles(priorityEntries) + ThreeListsMasterCycles(0) +
+        46 + 204 + 46 + (playerVisible ? 116 + RecordMasterCycles + 42 : 118) + 46 + 154;
 
     /// <summary>
     /// Step between CPU boundaries of $7E:2680. A Read boundary is just

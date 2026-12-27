@@ -3,6 +3,9 @@ using static XSharp.Gameplay.X2.X2SpriteCommandBoundary;
 
 namespace XSharp.Gameplay.X2;
 
+public readonly record struct X2SpritePreparationResult(long IntrinsicMasterCycles, int HdmaLines, int HdmaMasterCycles,
+    long? NmiEntry, long NmiDuration, bool ReplacedIdle, bool AwaitingSample);
+
 public readonly record struct X2SpriteCommandResult(long Masked, long PageSelected, int PageReads,
     long CommandStarted, int CommandReads, long Restored, int NmiCount, long LastNmiEntry);
 
@@ -14,17 +17,52 @@ public readonly record struct X2SpriteCommandResult(long Masked, long PageSelect
 public static class X2SpriteCommandClock
 {
     /// <summary>
+    /// Advance from $D36D to $7E:2680 on a known CPU clock with an occupied
+    /// display post. Supply the published $C4 and indirect tables in low WRAM,
+    /// and $E8..ED counts in physical order, excluding the player. The three
+    /// fixed slots are empty. This isolated interval excludes the preceding
+    /// HUD and the device call. AwaitingSample indicates an unresolved NMI
+    /// at that boundary. A fresh command clock would lose that pending line.
+    /// </summary>
+    public static X2SpritePreparationResult PrepareLists(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        bool playerVisible, ReadOnlySpan<byte> priorityCounts)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (priorityCounts.Length != 6)
+            throw new ArgumentException("Expected six X2 priority counts.", nameof(priorityCounts));
+        int before = priorityCounts[0] + priorityCounts[1] + priorityCounts[2];
+        int after = priorityCounts[3] + priorityCounts[4] + priorityCounts[5];
+        if (before + after + (playerVisible ? 1 : 0) > 64)
+            throw new ArgumentException("The X2 record buffer holds at most 64 slots.", nameof(priorityCounts));
+
+        var hdma = X2SpriteHdma.FromPublished(clock, memory);
+        var timing = new X2GraphicsInterruptTiming(clock);
+        new X2SpritePreparationClock(timing, hdma).Run(before, playerVisible, after, priorityCounts);
+        return new(timing.Intrinsic, hdma?.Lines ?? 0, hdma?.MasterCycles ?? 0,
+            timing.Count == 0 ? null : timing.LastEntry, timing.LastHandler.ElapsedMasterCycles,
+            timing.ReplacedIdle, timing.AwaitingSample);
+    }
+
+    /// <summary>
     /// Start just after JSL and return at $D2AA. The $7F48 cache check uses
     /// the preceding program bank. The later $7F4F write starts page zero.
     /// The caller supplies the residency at each operation and owns the
     /// surrounding PrepareNormal and ReturnToSlotOneMasterCycles work.
+    /// No HDMA may occur inside the command call.
     /// </summary>
     public static X2SpriteCommandResult Run(SnesNtscCpuClock clock, X2Cx4SpriteWork work,
+        bool previousResident, bool commandResident) =>
+        RunPrepared(new(clock), work, previousResident, commandResident);
+
+    // A transition on JSL's last cycle is still pending at $7E:2680.
+    // Keep that line but report only NMIs accepted during this call.
+    internal static X2SpriteCommandResult RunPrepared(X2GraphicsInterruptTiming timing, X2Cx4SpriteWork work,
         bool previousResident, bool commandResident)
     {
         if (work.DeviceCycles <= 0)
             throw new ArgumentException("Supply measured command-zero work.", nameof(work));
-        var timing = new X2GraphicsInterruptTiming(clock);
+        var clock = timing.Clock;
+        int priorInterrupts = timing.Count;
         long mask = 0, page = 0, command = 0, restore = 0, ready = 0;
         int pageReads = 0, commandReads = 0;
         X2SpriteCommandBoundary state = Entry;
@@ -47,7 +85,7 @@ public static class X2SpriteCommandClock
             bool take = timing.Instruction(cycles, last: enable.HasValue ? 6 : 8, writeEnable: enable);
             long stamp = clock.MasterCycles;
             if (deviceCycles is int ticks)
-                ready = Completion(clock, ticks, state == PageRead && timing.Count == 0);
+                ready = Completion(clock, ticks, state == PageRead && timing.Count == priorInterrupts);
             if (take)
                 Interrupt();
             return stamp;
@@ -118,7 +156,8 @@ public static class X2SpriteCommandClock
                 throw new InvalidOperationException("Instruction work disagrees with the command boundary.");
             state = step.Next;
         }
-        return new(mask, page, pageReads, command, commandReads, restore, timing.Count, timing.LastEntry);
+        int count = timing.Count - priorInterrupts;
+        return new(mask, page, pageReads, command, commandReads, restore, count, count == 0 ? 0 : timing.LastEntry);
     }
 
     private const int CacheFill = 256 * (1 + 4); // One wait per program word.
