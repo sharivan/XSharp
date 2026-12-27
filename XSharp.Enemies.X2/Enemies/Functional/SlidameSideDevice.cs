@@ -295,6 +295,9 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
     }
 
+    internal bool BlocksRise => fields.Exists(static reference =>
+        reference.Target is { Alive: true, MarkedToRemove: false, BlocksRise: true });
+
     internal bool AdvanceFields(Player? player, ref Direction contacts)
     {
         bool signaled = false;
@@ -488,6 +491,8 @@ internal sealed class SlidameField : Sprite, IPlayerSolidContactSource
     private bool contactVisible;
     [XSharp.Serialization.NamedSnapshotOnly] private Direction blocking, wall;
     [XSharp.Serialization.NamedSnapshotOnly] private int lastColumnX = int.MinValue;
+
+    internal bool BlocksRise => (blocking & Direction.UP) != 0;
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
         Owner?.Target is { Alive: true, MarkedToRemove: false } ? new(blocking, wall) : default;

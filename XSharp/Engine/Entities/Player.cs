@@ -1202,7 +1202,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool ConsumeCeilingContact()
     {
-        if (Engine.Paused || !UsesDeferredWorldCeilingContact || !WasBlockedUp || Velocity.Y >= 0)
+        bool field = X2FieldCeilingRequest;
+        if (Engine.Paused || Velocity.Y >= 0 || !field && (!UsesDeferredWorldCeilingContact || !WasBlockedUp))
             return false;
         if (WallJumping || state != PlayerState.FALL)
         {
@@ -1242,6 +1243,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetState(PlayerState.FALL, 0);
             if (heldImage.HasValue && Falling)
                 x1RequestImage = heldImage;
+            if (field) initializeFallAfterTransition = true;
             skipCeilingContactMotion = true;
             return true;
         }
@@ -4665,7 +4667,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Latch that corrected world contact without consuming it or clearing stored fall speed.
         if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
-        ResolveWorldCeilingPenetration();
+        ResolveWorldCeilingPenetration(ApplyX2TerrainFields(before));
         if (recoilWall != Direction.NONE && TakingDamage)
         {
             FinishRecoilAtWall(recoilWall);
@@ -4721,9 +4723,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             collider.Box = original;
     }
 
-    private void ResolveWorldCeilingPenetration()
+    private void ResolveWorldCeilingPenetration(bool liftedByField)
     {
-        if (!UsesDeferredWorldCeilingContact || Static || NoClip || Velocity.Y >= 0 || skipCeilingContactMotion)
+        if (!liftedByField && (!UsesDeferredWorldCeilingContact || Static || NoClip || Velocity.Y >= 0 || skipCeilingContactMotion))
             return;
         // Both axes have moved. A lateral step can place the head inside a ledge after the vertical sweep.
         // X2 $08:D0DE..D0EC pushes integer Y out while preserving the movement-produced fractional byte.

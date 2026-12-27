@@ -26,6 +26,7 @@ public partial class Player
     {
         if (Engine.Paused) return;
         controllerResolvedSolids.Clear();
+        x2TerrainFields?.Clear();
         var contacts = CanUseSolidContacts ? Engine.GetPlayerSolidContact(this, controllerResolvedSolids) : default;
         solidContactSides = contacts.BlockingSides;
         solidWallJumpSide = contacts.WallJumpSide;

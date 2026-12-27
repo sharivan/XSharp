@@ -19,7 +19,7 @@ public enum SlidameLayout : byte
 }
 
 /// <summary>Slidame waits for X, then rises to the placement's encounter height.</summary>
-public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
+public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrainField
 {
     void ISerializableListener.OnDeserialized(Serializer serializer) =>
         IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
@@ -56,6 +56,8 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
     private bool restoreOffscreenCull;
     [XSharp.Serialization.NotSerializable]
     private bool? nativeExit;
+    [XSharp.Serialization.NotSerializable]
+    private long? advancedFieldsFrame;
     private EntityReference<SlidameSideDevice>? left;
     private EntityReference<SlidameSideDevice>? right;
     internal bool SidesReady
@@ -178,6 +180,29 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         }
     }
 
+    bool IX2PlayerTerrainField.ActiveBeforeTerrain => KeepsFinishedSides;
+
+    bool IX2PlayerTerrainField.BlocksRise =>
+        left?.Target is { Alive: true, MarkedToRemove: false, BlocksRise: true } ||
+        right?.Target is { Alive: true, MarkedToRemove: false, BlocksRise: true };
+
+    // $00:D9CC integrates first. The stopped fields at $01:D822 are
+    // still live on that pass, before the final terrain check at $08:D0E6.
+    void IX2PlayerTerrainField.AdvanceBeforeTerrain(Player player)
+    {
+        if (!Alive || MarkedToRemove || !KeepsFinishedSides || player != ContactPlayer())
+            return;
+        AdvanceStoppedFields(player);
+        advancedFieldsFrame = Engine.FrameCounter;
+    }
+
+    private void AdvanceStoppedFields(Player? player)
+    {
+        Direction unused = Direction.NONE;
+        left?.Target?.AdvanceFields(player, ref unused);
+        right?.Target?.AdvanceFields(player, ref unused);
+    }
+
     private void UpdateBody()
     {
         if (phase == Phase.Rising)
@@ -202,10 +227,9 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
         // while the linked body departs or waits for the reset threshold.
         if (KeepsFinishedSides)
         {
-            var contactPlayer = ContactPlayer();
-            Direction unused = Direction.NONE;
-            left?.Target?.AdvanceFields(contactPlayer, ref unused);
-            right?.Target?.AdvanceFields(contactPlayer, ref unused);
+            if (advancedFieldsFrame != Engine.FrameCounter)
+                AdvanceStoppedFields(ContactPlayer());
+            advancedFieldsFrame = null;
         }
         if (phase == Phase.Departing)
         {

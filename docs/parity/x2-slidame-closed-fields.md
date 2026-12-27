@@ -36,16 +36,47 @@ pixels after six further held updates and by nineteen after nine. The
 center control falls nine pixels in the first six updates. Neither the
 controller nor the player uses the event coordinates to decide contact.
 
-A separate synthetic placement directly at the Intro event (6528,688)
-still exposes a difference in the order of the player ceiling check.
-This probes an occupied cell, 24 pixels above the first kick probe.
-The neutral visit and the first three visits of an ordinary Jump end
-at integer Y 680, 672, 659 and 646 on both sides. On the fourth,
-$00:D9CC integrates Y 641. The fields move X to (6532,638) before
-$08:D0E6 corrects the ceiling to (6532,642). In the engine the player
-already has Y 642 when the fields run and ends at (6524,638). The
-CPU test keeps the expected endpoint. The engine still needs a review
-of player and terrain ordering before asserting that path.
+## Jump, kick and final terrain pass
+
+A controlled drop at the Intro event (6528,688), 24 pixels above the
+first kick probe, exposed the order of the ceiling check. The neutral
+visit and the first three visits of an ordinary Jump end at integer Y
+680, 672, 659 and 646. On the fourth, $00:D9CC integrates Y 641.
+The fields at $01:D822 move X to (6532,638) before $08:D0E6 corrects
+the ceiling to (6532,642). Previously the engine entered the fields
+at Y 642 and ended at (6524,638). It now preserves the final fractional
+byte 199 and upward speed 1171/256. The following controller requests
+fall without motion. Fields and terrain still run on that visit and on
+the subsequent landing. Three landing visits precede idle.
+
+In the other stage, dropping on markers 55, 40 and 21 admits the kick
+but sets the ceiling bit too. The preparation visits stand still.
+The sixth sets upward speed 1363/256. The seventh requests fall at the
+same position and speed. Entry to fall restores downward speed 64/256.
+Before this change the first travel step displaced X and lost that
+retained speed. Three probes 147 pixels above marker 82, at horizontal
+offsets −9, −8 and −7, converge at (1910,669) after $08:CF94 corrects
+the left edge by one pixel. A drop at the marker itself is clear and
+keeps falling for all thirteen visits.
+
+The player samples previous contacts in its existing entity pass.
+Under X2 controller timing the stopped fields advance once after
+integration and before the final head probe. A push moving to a new
+integer column rechecks the [wall material](native-code/x2/x2-service-08ceb5.md).
+A field lifting X can require a new ceiling check even if motion was
+suppressed. The head still owns the field visit when no eligible player
+moved. The terrain rule has no stage, event or recorded input tests.
+
+`X2SlidameTerrainOrderTests` and `test_x2_slidame_ceiling.py` also
+exercise three drops 24 pixels above the Intro, lower and upper markers.
+The fields can still push sideways or vertically during the fall request.
+These are isolated inputs after parking. Additional diagnostic injections
+inside the tile stack at offsets (−8,−147) from events 56 and 40 still
+disagree in the first Y correction. At (0,+24) from event 55, the
+controller lands when the original accepts an ordinary jump. None of
+these points is evidence of a reachable approach from ordinary play.
+They require separate review of initial floor overlap and the single
+cell penetration rule before extending the supported claim.
 
 ## Contact and arm lifecycle
 

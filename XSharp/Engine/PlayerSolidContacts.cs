@@ -11,7 +11,11 @@ public abstract partial class BaseEngine
         if (Entities == null) return default;
         foreach (var entity in Entities)
         {
-            if (!entity.Alive || entity.MarkedToRemove || entity is not IPlayerSolidContactSource source)
+            if (!entity.Alive || entity.MarkedToRemove)
+                continue;
+            if (entity is IX2PlayerTerrainField field && CanUpdateGameplayEntity(entity))
+                player.QueueX2TerrainField(field);
+            if (entity is not IPlayerSolidContactSource source)
                 continue;
             var contact = source.GetPlayerSolidContact(player);
             source.AddResolvedSolids(player, resolvedSolids);
