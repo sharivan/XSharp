@@ -3,6 +3,7 @@
 from collections import Counter
 from copy import deepcopy
 import csv
+import hashlib
 import math
 import os
 from pathlib import Path
@@ -11,7 +12,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import ROOT, load_game, read
-from native_probe import C, Z, Probe
+from native_probe import C, M, X, Z, Probe
+from test_x2_bank01_buster import SHOT, buster, visit
 
 
 PART = 0x0D58
@@ -118,6 +120,90 @@ class X2Bank03SeaCanthller(unittest.TestCase):
                 self.assertEqual([(a & 65535, b) for a, b in p.writes if 0x2126 <= a & 65535 <= 0x212F],
                                  [(0x212A, 0), (0x212B, 0), (0x212E, 23), (0x212F, 19),
                                   (0x2126, 255), (0x2127, 0)])
+
+    def test_reflecting_parent_and_retained_piece_have_independent_damage_passes(self):
+        pellet = buster(self.image, 0)
+        visit(pellet)
+
+        def shoot(p, x, y):
+            for j in range(64):
+                p.put(SHOT + j, pellet.byte(SHOT + j))
+            p.put(SHOT + 5, 128 + x, 2)
+            p.put(SHOT + 8, 128 + y, 2)
+
+        def dispatch(p, owner):
+            p.p |= M | X
+            p.d = owner
+            p.put(owner + 14, 1 if owner == BODY else 0x81)
+            p.run(0x07D82B if owner == BODY else 0x0390C5,
+                  hooks={0x00851E: lambda _: None}, limit=4000)
+            return p.byte(SHOT + 1)
+
+        base = beam(self.image, (128, 128))
+        base.d = BODY
+        base.put(BODY, 1, 2)
+        base.put(BODY + 10, 0x29)
+        base.run(0x07D776)
+        base.put(BODY + 1, 2)
+        base.put(BODY + 8, 128, 2)
+        base.put(0x1F5C, 0)
+        self.assertEqual((base.word(BODY + 32), base.byte(BODY + 39), base.byte(BODY + 40)), (0xCB2C, 127, 0))
+        for x, y in ((-39, 0), (-38, 0), (52, 0), (53, 0), (0, -19), (0, -18), (0, 16), (0, 17)):
+            p = deepcopy(base)
+            shoot(p, x, y)
+            self.assertEqual(dispatch(p, BODY), 4 if -38 <= x <= 52 and -18 <= y <= 16 else 2)
+
+        for subtype, (x, y) in enumerate(((45, -2), (24, 11), (-1, -12), (-26, -17), (-32, -1))):
+            p = deepcopy(base)
+            p.d = PART
+            p.put(PART, 1, 2)
+            p.put(PART + 10, 0x2A | subtype << 8, 2)
+            p.run(0x0390C5)
+            p.put(0x7F86, 0, 2)  # Cx4 aim input if the searchlight needs it.
+            p.put(PART + 39, 1)
+            shoot(p, x, y)
+            self.assertEqual(dispatch(p, BODY), 4)
+            self.assertEqual(dispatch(p, PART), 4)
+            self.assertEqual(p.byte(PART + 39), 1)
+            shoot(p, x, y)
+            p.put(0x1F5C, 1)
+            self.assertEqual(dispatch(p, PART), 4)
+            p.put(0x1F5C, 0)
+            shoot(p, x, y)
+            self.assertEqual(dispatch(p, PART), 6)
+            self.assertEqual((p.byte(BODY + 63), p.byte(PART + 39)), (5, 128))
+            for _ in range(3):
+                shoot(p, x, y)
+                self.assertEqual(dispatch(p, PART), 2)
+                self.assertEqual(dispatch(p, BODY), 4)
+                self.assertEqual((p.byte(BODY + 63), p.byte(PART + 39)), (5, 0))
+
+    def test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes(self):
+        # $03:930B uses a byte index even beyond the eight contiguous ramp entries.
+        # The NMI ORs channel selectors into the raw bytes, allowing later writes
+        # to replace earlier channels ($08:8118..812A).
+        colors = bytearray()
+        for sample in range(256):
+            channels = [0] * 3
+            for raw, select in zip(read(self.image, 0x06CD3A + (sample * 3 & 255), 3), (32, 64, 128)):
+                for channel in range(3):
+                    if (raw | select) & (32 << channel):
+                        channels[channel] = raw & 31
+            packed = channels[0] | channels[1] << 5 | channels[2] << 10
+            colors.extend(packed.to_bytes(2, "little"))
+        self.assertEqual(hashlib.sha256(colors).hexdigest(),
+                         "67398021fe38c61bf0e79322aa9a69a10d6963f633768a06e8ae0bd6b67cd00d")
+        p = beam(self.image)
+        p.put(PART + 3, 4)
+        p.put(PART + 30, 0x2002, 2)
+        aim(p, (523, 463), (300, 300))
+        for tick, seed in enumerate((0, 1, 7, 85, 86, 127, 255)):
+            p.put(0x09CC, tick)
+            p.put(0x09D6, seed, 2)
+            p.run(0x0391B2, limit=2500, hooks={0x00851E: lambda _: None})
+            self.assertEqual(p.trace.count(0x08CB42), 1)
+            self.assertEqual((p.byte(0xC5), p.byte(0xC6), p.byte(0xC8)), (0x22, 2, 0 if tick & 1 else 0x22))
+            self.assertEqual(span(p, 0xCB, 3), read(self.image, 0x06CD3A + (3 * p.byte(0x09D6) & 255), 3))
 
     def test_half_open_exclusions_and_strict_rearm_distance(self):
         d = PART

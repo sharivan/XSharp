@@ -41,7 +41,7 @@ public partial class DX9Engine
     protected override void DrawWaterRegion(ITexture texture, Rectangle region, SnesWaterColor? water)
         => DrawWaterBatch(texture, [region], water);
 
-    protected override void DrawWaterRegions(ITexture texture, ReadOnlySpan<Rectangle> regions, SnesWaterColor water)
+    protected override void DrawWaterRegions(ITexture texture, ReadOnlySpan<Rectangle> regions, SnesWaterColor? water)
         => DrawWaterBatch(texture, regions, water);
 
     private void DrawWaterBatch(ITexture texture, ReadOnlySpan<Rectangle> regions, SnesWaterColor? water)

@@ -122,6 +122,9 @@ internal sealed class SeaCanthllerRoute
     {
         get; set;
     }
+    // $07:D7B4 sets $1F5C and $07:D9E5 clears it only on the release
+    // of gate zero. During the gate the cursor already points past it.
+    internal bool PartsProtected => Cursor < 0x08 || Cursor == 0x08 && operation == Operation.MoveGate;
     internal bool PastLastFork => Cursor >= 0xB8;
     internal bool SearchlightInhibited => PastLastFork || phase != Phase.Traveling;
     internal Vector PlacementOffset { get; private set;

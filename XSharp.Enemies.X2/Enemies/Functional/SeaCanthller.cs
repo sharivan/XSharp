@@ -24,6 +24,11 @@ public sealed class SeaCanthller : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => ActiveEncounter?.Age ?? base.ControllerAge;
+    public override bool OwnsWeaponCollisionPass => true;
+
+    // $06:CB2C. The body has a separate receiver even though only the
+    // linked parts draw. Direction.RIGHT mirrors the signed X offset.
+    protected override Box GetHitbox() => new(0, 0, -48, -14, 82, 26);
 
     // The companion entity owns the saved encounter and its part references.
     // Keep this body's binary layout readable by saves of the earlier actor.
@@ -91,9 +96,20 @@ public sealed class SeaCanthller : ContentEnemy
         // visit initializes this body. $D7BF claims its parts one pass later.
         if (Engine.UseOriginalObjectSlots && FrameCounter == 0)
             return;
+        bool moving = active.PartsSpawned;
         active.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(), Health <= 0);
         Origin = active.Route.Origin;
         Velocity = active.Route.Velocity;
+        // $07:D827 forces +0E to 1. $08:D79A uses row zero after
+        // motion and before the linked pieces, even under broken art.
+        // The hull never spends the six-part budget on a weapon hit.
+        if (moving && active.Route.LinkedParts == SeaCanthllerRoute.PartPhase.Active)
+        {
+            HitResponse = HitResponse.REFLECT;
+            X2RoomEnemy.FirstX2Weapon(this)?.Hit(this);
+        }
+        else
+            HitResponse = HitResponse.IGNORE;
         if (active.Route.Removed)
             Kill();
     }
@@ -138,6 +154,7 @@ internal sealed class SeaCanthllerEncounter : Entity, IPlayerControlSource, IPla
         get; private set;
     }
     private bool partsSpawned;
+    internal bool PartsSpawned => partsSpawned;
     private bool applyNativeMaps;
     private int volleyCount;
     [NamedSnapshotOnly] private EntityReference<Player>? waitingPlayer;

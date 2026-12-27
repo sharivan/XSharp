@@ -103,6 +103,7 @@ public abstract partial class BaseEngine
 
     private void DrawWorldActors(int layer)
     {
+        BeginSearchlightLayer(layer);
         foreach (var sprite in sprites[layer])
         {
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite)
@@ -112,6 +113,7 @@ public abstract partial class BaseEngine
                 continue;
             sprite.Render(this);
         }
+        EndSearchlightLayer(layer);
     }
 
     private ForegroundBlend ActiveLayerBlend()
@@ -176,6 +178,7 @@ public abstract partial class BaseEngine
     private bool RenderGigaColorWorld()
     {
         var window = Player?.GigaWindow;
+        PrepareSearchlight(window?.Active == true);
         if (!Editing && snesPass != null && window?.Active != true && RenderCentipedeAlarm()) return true;
         if (Editing || snesPass == null || window?.Active != true)
             return false;

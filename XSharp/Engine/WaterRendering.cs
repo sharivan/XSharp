@@ -34,7 +34,7 @@ public abstract partial class BaseEngine
     {
     }
 
-    protected virtual void DrawWaterRegions(ITexture texture, ReadOnlySpan<Rectangle> regions, SnesWaterColor water)
+    protected virtual void DrawWaterRegions(ITexture texture, ReadOnlySpan<Rectangle> regions, SnesWaterColor? water)
     {
         foreach (var region in regions)
             DrawWaterRegion(texture, region, water);
@@ -156,6 +156,11 @@ public abstract partial class BaseEngine
 
     private void RenderWaterColors(Palette palette, bool seedLaunchBackdrop = false)
     {
+        // HUD sprites also obey the even OBJ window above the waterline
+        // and while the transparent BG3 page covers the entire screen.
+        if (searchlightCount > 0 && activeSearchlight.SubmittedWindow.MaskObjects)
+            RestoreSearchlightRows();
+
         // X1 stage 02 and the fortress use their own foreground/subscreen
         // blend controllers. Their collision cells do not install this BG3.
         if (Editing || snesPass == null || CurrentGame == OriginalGame.X1 && CurrentStage != 1 ||
@@ -268,6 +273,8 @@ public abstract partial class BaseEngine
                         body, start < pageTop + 8 ? edge : default);
             }
         }
+        if (searchlightCount > 0 && !seedLaunchBackdrop)
+            RestoreSearchlightWater(bounds);
     }
 
     private void ComposeWaterPage(Rectangle region, int surface, int left, int top, double viewWidth,
@@ -280,7 +287,7 @@ public abstract partial class BaseEngine
             {
                 var rectangles = waterPattern.Regions(slot);
                 if (!rectangles.IsEmpty)
-                    DrawWaterRegions(snesPass, rectangles, new(edge[slot]));
+                    DrawWaterRegions(snesPass, rectangles, new SnesWaterColor(edge[slot]));
             }
             int start = WaterEdge(surface + 8, top, viewHeight, height);
             if (start >= region.Bottom) return;

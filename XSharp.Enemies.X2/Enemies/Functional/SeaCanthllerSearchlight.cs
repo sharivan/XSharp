@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Engine;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Content;
@@ -47,6 +48,9 @@ internal sealed class SeaCanthllerSearchlightControl
         get; private set;
     }
 
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal byte ColorSample { get; private set; }
+
     internal Update Advance(Vector origin, Vector player, Vector camera, Vector placementOffset, byte tick,
         bool inhibited, bool playerAlive, bool playerHurt, Func<ushort> draw)
     {
@@ -95,7 +99,7 @@ internal sealed class SeaCanthllerSearchlightControl
         int aim = X2Cx4Geometry.Heading(origin.X.Floor() + 23 - x, y - origin.Y.Floor() - 21) & 511;
         if (Narrow)
         {
-            draw(); // $03:9301 selects the native fixed-color entry each active update.
+            ColorSample = unchecked((byte)draw()); // $03:9301, once per active narrow update.
             bool hit = !playerHurt && WithinAim(aim, 4);
             byte sound = (tick & 7) == 0 ? (byte) 0x2D : (byte) 0;
             if (Reversals < 2)
@@ -130,9 +134,40 @@ internal sealed class SeaCanthllerSearchlightControl
 }
 
 /// <summary>Owns the searchlight state independently of the saved body and part layouts.</summary>
-internal sealed class SeaCanthllerSearchlight : Sprite
+internal sealed class SeaCanthllerSearchlight : Sprite, IX2SearchlightWindow
 {
+    private static readonly byte[] Colors = LoadColors();
     private readonly SeaCanthllerSearchlightControl control = new();
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector? submittedCamera;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte submittedClock;
+
+    private static byte[] LoadColors()
+    {
+        using var stream = typeof(SeaCanthllerSearchlight).Assembly
+            .GetManifestResourceStream("Objects/X2/SeaCanthllerLight.bin");
+        if (stream == null) return [];
+        if (stream.Length != 512) throw new InvalidDataException("Unexpected Sea Canthller color table length.");
+        var colors = new byte[512];
+        stream.ReadExactly(colors);
+        return colors;
+    }
+
+    // $03:9298 writes yellow on acquisition. Standalone content without the
+    // optional palette retains that color throughout the narrow sweep.
+    private ushort FixedColor => control.Phase != 4 ? (ushort)0 :
+        !control.Narrow || Colors.Length == 0 ? (ushort)0x03FF :
+        BinaryPrimitives.ReadUInt16LittleEndian(Colors.AsSpan(2 * control.ColorSample));
+
+    public X2SearchlightWindow SubmittedWindow
+    {
+        get
+        {
+            var scroll = submittedCamera ?? Engine.Camera.LeftTop;
+            return new(scroll.X.Floor(), scroll.Y.Floor(), Origin.X.Floor(), Origin.Y.Floor(),
+                control.DrawHeading, control.Narrow, (submittedClock & 1) == 0, FixedColor);
+        }
+    }
+
     internal byte SweepPhase => control.Phase;
     internal EntityReference<SeaCanthllerPart> Part { get; set; } = null!;
 
@@ -150,8 +185,10 @@ internal sealed class SeaCanthllerSearchlight : Sprite
         if (Engine.Player is not { } player || Engine.Camera is not { } camera)
             return;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
-        var update = control.Advance(part.PixelOrigin, player.Origin, (camera.Left, camera.Top),
-            encounter.Route.PlacementOffset, dispatcher.CurrentLogicCounter, encounter.Route.SearchlightInhibited ||
+        submittedCamera = camera.LeftTop;
+        submittedClock = dispatcher.CurrentLogicCounter;
+        var update = control.Advance(part.PixelOrigin, player.Origin, submittedCamera.Value,
+            encounter.Route.PlacementOffset, submittedClock, encounter.Route.SearchlightInhibited ||
             encounter.Route.Attack >= 0x80, player.Alive && player.Health > 0, player.Invincible || player.TakingDamage, Engine.RNG.NextValue);
         Origin = part.PixelOrigin + (23, 24);
         Visible = control.Visible;
@@ -188,16 +225,15 @@ internal sealed class SeaCanthllerSearchlight : Sprite
     public override void Render(IRenderTarget target)
     {
         var camera = Engine.Camera;
-        if (camera == null)
+        if (camera == null || Engine.ComposesSearchlight(this))
             return;
+        // Hosts without a water target retain the shaded-span fallback.
+        // The narrow beam still uses the submitted rows and color sample.
         int left = camera.Left.Floor(), top = camera.Top.Floor();
-        // X2 $03:95C5 / $03:95E9. The draw angle belongs to this pass even
-        // when acquisition or release has already selected the next heading.
-        int center = (control.DrawHeading - 128) & 255;
-        int spread = control.Narrow ? 0 : 16;
+        var window = SubmittedWindow;
         Span<byte> pages = stackalloc byte[2 * Cx4Window.PageSize];
-        Cx4Window.Generate(pages, left, top, Origin.X.Floor(), Origin.Y.Floor(),
-            center - spread, center + spread, control.Narrow ? 256 : 0);
+        window.Generate(pages);
+        var beam = window.LaserColor(Color.Black);
         var dim = new Color(0, 0, 0, 150);
         int start = Consts.SCREEN_WIDTH, end = Consts.SCREEN_WIDTH, first = 0;
         for (int row = 0; row <= Consts.SCREEN_HEIGHT; row++)
@@ -209,6 +245,9 @@ internal sealed class SeaCanthllerSearchlight : Sprite
                 continue;
             if (row > first)
             {
+                if (window.Narrow && start < end)
+                    for (int y = first; y < row; y++)
+                        Engine.DrawLine(new Vector(left + start, top + y), new Vector(left + end, top + y), 1, beam);
                 if (start > 0)
                     Engine.FillRectangle(new Box(left, top + first, start, row - first), dim);
                 if (end < Consts.SCREEN_WIDTH)

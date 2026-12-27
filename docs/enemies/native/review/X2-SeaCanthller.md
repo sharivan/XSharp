@@ -64,3 +64,47 @@ and restore path independently of the original parent route recording.
 | $03:946B | 45 | 6b239dcd4fb56e61788ee67497b264a48c68a6c8be1439dbd6844de373de2cbc |
 | $07:D833 | 23 | fa239f0941702d13443133f64dc856dbc38b33fcf58abccf00374f58a5375b88 |
 | $07:DAA2 | 40 | 2f5996e25d9e966044b2447c1b58da06327d2108079079807f2f813e6e426560 |
+
+## Hull reflection and searchlight presentation
+
+At $07:D776 the invisible parent owns its own weapon receiver. $07:D827
+sets the contact enable before $08:D79A. Its $06:CB2C descriptor has a
+mirrored center at (+7, −1) and radii (41, 13). A four-pixel pellet can
+hit at X offsets −38 through 52 and Y offsets −18 through 16 inclusive.
+The $29 hull reflects all 38 weapon columns while its HP byte counts
+piece losses. The linked $2A receivers run later. They use resistance row
+zero while protected, then row two after $07:D9E5 releases the gate.
+$03:96F4 leaves parts 0 through 4 on the ship at zero health with their
+broken images and skips further weapon passes. The other three detach.
+Installing another hitbox on each broken part would expand the hull.
+
+The managed wide sweep already checked the center on both approaches.
+The historical [edge comparison](../../../parity/native-searchlight-bounds/README.md)
+describes an earlier build. A fresh isolated run of both probes agreed
+on phase, command, cue, heading and turn in all 20 trials. $03:94E6 permits screen coordinates 1 through
+256 horizontally and 1 through 224 vertically. The aim calculation at
+$03:9596 and the window request at $03:9671 use different offsets from
+that center. A lock switches to $03:9331, which can continue with the
+center outside the viewport. Applying the acquisition gate to an active
+laser would suppress valid hits.
+
+The two Cx4 pages now use the camera sampled with the request. The normal
+hardware-backed path masks the BG3 water pass on every visit. $03:96CC
+toggles the OBJ mask by logic-clock parity, and $03:92FC adds both map
+layers for a narrow beam. The color sample is the existing RNG draw.
+$03:9301 triples its low byte with eight-bit wrap. The three sequential
+$2132 writes can each replace more than one channel. The optional X2
+content build checks the SHA of the resulting 256-color table in obj.
+Without that table the beam keeps the yellow acquisition color. Hosts
+without a composition target retain the shaded sweep and draw the
+narrow beam from the same rows.
+
+X2SeaCanthllerContactTests covers the descriptor edges, all five retained
+parts and exposure. X2SeaCanthllerProjectionTests exercises all twenty
+camera trials with a linked actor, row coverage at three output sizes,
+both directions and a camera move between submission and draw. The
+optional test_x2_bank03_sea_canthller probes the original weapon and
+window routines, including every color sample. These checks complement
+the existing linked and sweep fixtures. A Windows capture is still
+needed for end-to-end layer composition, actual display timing and
+color restoration across destruction and stage fades.

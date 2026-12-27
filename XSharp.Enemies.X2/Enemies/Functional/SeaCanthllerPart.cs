@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
@@ -30,6 +31,8 @@ internal sealed class SeaCanthllerPart : Enemy
 
     private readonly NativeSpriteAnimation animation = new();
     internal EntityReference<SeaCanthller> Body { get; set; } = null!;
+    public override bool OwnsWeaponCollisionPass => Engine.PlayerBuster.SourceGame == OriginalGame.X2;
+    public override bool ReflectCrystalHunter => true;
     public override int ControllerPriority => Body?.Target?.LinkedPriority(this) ?? 0;
     public override bool InitializeInCurrentUpdate => Body?.Target is { } parent && ControllerPriority > parent.ControllerPriority;
     internal int Part
@@ -145,7 +148,15 @@ internal sealed class SeaCanthllerPart : Enemy
             Visible = true;
         }
         if (!broken && encounter != null)
+        {
             UpdateAttack(encounter);
+            // $03:916E selects row zero only until gate zero releases.
+            // A retained broken piece has zero HP. The independent $29
+            // receiver can still reflect shots behind its silhouette.
+            HitResponse = encounter.Route.PartsProtected ? HitResponse.REFLECT : HitResponse.ACCEPT;
+            if (OwnsWeaponCollisionPass)
+                X2RoomEnemy.FirstX2Weapon(this)?.Hit(this);
+        }
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xFF0000, art.Read);
         ApplyPose();
@@ -256,10 +267,22 @@ internal sealed class SeaCanthllerPart : Enemy
         : null;
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 } attack &&
+            RoadRider.WeaponDamage(attack.NativeWeaponIndex) is int amount)
+            return amount; // $06:F4A2, shared row two.
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override Box GetHitbox()
     {
         var piece = Pieces[Part];
-        return new(0, 0, piece.X - piece.HalfWidth, piece.Y - piece.HalfHeight, piece.HalfWidth * 2, piece.HalfHeight * 2);
+        // The unsubmitted record holds the raw descriptor. On an active
+        // visit the collision service applies bit 6 to its signed X offset.
+        int x = setup == SetupPhase.Ready ? -piece.X : piece.X;
+        return new(0, 0, x - piece.HalfWidth, piece.Y - piece.HalfHeight, piece.HalfWidth * 2, piece.HalfHeight * 2);
     }
 
     public override FixedSingle GetGravity()
@@ -281,8 +304,7 @@ internal sealed class SeaCanthllerPart : Enemy
     private void ApplyPose()
     {
         SetCurrentAnimationByName("Original", animation.Frame);
-        // Native parts set the horizontal flip bit. The loaded frame
-        // assembly faces left, while collision offsets use the right-facing body.
+        // $03:90DC sets the horizontal flip bit on every linked piece.
         CurrentAnimation.Mirrored = true;
         Animating = false;
     }
