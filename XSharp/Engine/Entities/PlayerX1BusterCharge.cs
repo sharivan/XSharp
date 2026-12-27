@@ -200,4 +200,15 @@ public partial class Player
             chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }
+
+    // USA Rev 1 $81:8295 runs charge before actions $24 and $26.
+    // Both skip the weapon tail. Use the outgoing pose even on the visit
+    // that requests the regular ladder or idle controller.
+    private void AdvanceX1LadderTransitionCharge()
+    {
+        if (!UsesStrictX1BusterControl)
+            return;
+        UpdateX1BusterInput(advanceFiringPose: false);
+        UpdateX1ChargeEffects();
+    }
 }

@@ -24,12 +24,20 @@ public partial class Player
         ? keys.HasFlag(Keys.UP) : keys.HasFlag(Direction == Direction.RIGHT ? Keys.RIGHT : Keys.LEFT));
     }
 
+    private const byte X2HeldWallDashWindow = 16;
+
+    internal void ValidateCommandDashFlags(CommandDashState value)
+    {
+        int wallLimit = UsesX2WallKickDispatch ? X2HeldWallDashWindow : 10;
+        if (value.WallRemaining > wallLimit || value.Upward && !value.Active || value.Started && !value.Active)
+            throw new ArgumentException("Invalid player command dash state.");
+    }
+
     internal void RestoreCommandDash(CommandDashState value)
     {
         var control = new CommandDashControl();
         control.Restore(value.Parser);
-        if (value.WallRemaining > 10 || value.Upward && !value.Active || value.Started && !value.Active)
-            throw new ArgumentException("Invalid player command dash state.");
+        ValidateCommandDashFlags(value);
         commandDashControl = control;
         commandDashActive = value.Active;
         commandDashUpward = value.Upward;
@@ -63,6 +71,15 @@ public partial class Player
             commandWallDashRemaining = 0;
         else if (enabled && commandWallDashRemaining != 0)
             commandWallDashRemaining--;
+
+        // X2 $08:BB8D..BBB6 also accepts a fresh button edge in $10/$12.
+        // This side probe has no headroom test. It reserves the kick without
+        // consuming the input or preventing normal air dash admission.
+        if (enabled && UsesX2WallKickDispatch && PressedDash &&
+            (PreWalking || Falling || WallJumping || WallSliding) &&
+            !AirDashing && !RecoveringAirDash && nativeArmFiring?.Active != true &&
+            GetWallJumpDir() != Direction.NONE)
+            commandWallDashRemaining = 10;
         bool allowUp = Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3;
         (commandDashControl ??= new()).Advance(Keys & ~LastKeys, enabled, allowUp, TryStartCommandDash);
     }

@@ -75,8 +75,7 @@ public abstract partial class BaseEngine
             }
             new X2GigaCrushControl().Restore(giga);
             new CommandDashControl().Restore(state.CommandDash.Parser);
-            if (state.CommandDash.WallRemaining > 10 || state.CommandDash.Upward && !state.CommandDash.Active || state.CommandDash.Started && !state.CommandDash.Active)
-                throw new ArgumentException("Invalid player command dash state.");
+            Player.ValidateCommandDashFlags(state.CommandDash);
             X2GigaWindowControl window = null;
             if (state.GigaWindow != null)
             {
