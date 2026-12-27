@@ -1,0 +1,120 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "tools/parity/native_sunset_clock.py": "7b8344501e45a8ef4c77a63c22dbd294050395bfc13fecd81fb3e39d666df9b7",
+    "tools/parity/native_x2_palette_requests.py": "5fd40bfdbfed585f4fe00c53c3f22eab8717c55cde64f512f330003c894fc5b9",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "docs/parity/native-x2-palette-requests/x2.json": "e0042d8717cf44e75861232f0495ccbf078487dbf1557062c4bd18e782d1e13b",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs": "ea1c72ef564ec6a550a173363765d0cf6a181648d87e030419d4cbbb421d1168",
+    "XSharpShared/Engine/Levels/PaletteAnimationData.cs": "a996786e6bc24638a53be297110e1dd651d1cd85cebe1166724c64235111f62e",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/IO/IRomLevelRuntime.cs": "e7f337d5840b3bcbb45c6095c0ae0dce4308440ff6e95f60f6ded9fca5885c45",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/PaletteAnimationEntityTests.cs": "7edeb1c7743e32861a85fe19f64b84a4475721c4bbf802108511b7d22d7179fc",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "sunset_start0": {
+      "firstNative": 4801,
+      "firstManaged": 4801,
+      "lastNative": 16811,
+      "lastManaged": 16811,
+      "advances": 11,
+      "different": 0,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "final": [
+        10,
+        1
+      ]
+    },
+    "sunset_start4": {
+      "firstNative": 4801,
+      "firstManaged": 4801,
+      "lastNative": 12007,
+      "lastManaged": 12007,
+      "advances": 7,
+      "different": 0,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "final": [
+        10,
+        1
+      ]
+    },
+    "sunset_hp": {
+      "firstNative": 4805,
+      "firstManaged": 4802,
+      "lastNative": 16815,
+      "lastManaged": 16813,
+      "advances": 11,
+      "different": 11,
+      "delta": [
+        -3,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2,
+        -2
+      ],
+      "final": [
+        10,
+        1
+      ]
+    },
+    "sunset_hold": {
+      "firstNative": 4805,
+      "firstManaged": 4805,
+      "lastNative": 16815,
+      "lastManaged": 16815,
+      "advances": 11,
+      "different": 0,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "final": [
+        10,
+        1
+      ]
+    }
+  }
+}

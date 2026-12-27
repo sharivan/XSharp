@@ -1,19 +1,31 @@
 {
   "title": "Slidame body ownership and the two attachment paths",
-  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Body $01:AD40 starts at headerless file 0x00AD40. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.",
   "sources": [
     "docs/enemies/native/review/X2-Slidame.md",
     "docs/enemies/native/slidame-encounter-source.json",
     "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
     "XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs",
-    "XSharp.Tests/X2SlidameReviewTests.cs"
+    "XSharp.Tests/X2SlidameReviewTests.cs",
+    "XSharp.Tests/SlidameControlTests.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "tools/parity/test_x2_slidame_pressure.py",
+    "tools/parity/native_slidame_pressure.py",
+    "tools/parity/test_x2_slidame_exit.py",
+    "tools/parity/native_slidame_exit.py",
+    "XSharp.Tests/SlidameExitMapsTests.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs"
   ],
   "gaps": [
-    "A discriminating test would leave one free small slot before simultaneous trail requests. With one failure, side flags (0,1) become (0,0) at the next anchored body update. If no later flag is set, both sides can reach the field allocator. In SlidameSideDevice.cs the failure sets allocationStopped and ClearFieldStop changes only FieldStopped. The failed side would skip ReleaseFields. This conditional difference has no live confirmation.",
+    "test_x2_slidame_pressure.py starts at the actual type 3 ID $04 events with the original foreground and fixed player position (X-64,Y-32). t0 is proximity acceptance. The CPU schedule takes the field and enemy passes followed by the small-object scan. It drains presentation cursors and supplies the low logic counter. Player movement, camera following, damage and hardware scheduling are outside this experiment. The complementary test_x2_slidame_exit.py covers motion, interrupted release and terrain reset. It holds the unspawned player at (X-73,Y) and moves camera X from X-128 to X-385.",
+    "The five regular schedules and five Intro exit branches agree on 1,049 visits with matching clocks in native_slidame_exit.py. The comparisons include phase, body and side positions, side and field counts, movement and closure requests and the cumulative terrain digest. An intentionally late dispatcher in the managed test initializes its clock one visit before gate 221, reads 1 instead of 16 and suppresses the two movement requests without changing geometry. Neither clock is inferred from a full stage load.",
+    "The unmodified Intro and stage 09 positions for variants 0 through 4 reach phase six on visits 105, 154, 175, 175 and 212. Both sides first move on the following visit, stop on material $3B at arrival+34 and launch at arrival+74. The left and right trail generations are 9/9 in all five rooms. Field counts are 3/3, 4/4, 5/5, 5/5 and 5/6. The tests compare Y indices, effective read addresses, attributes, slot order, grid rounding, velocities and both owner pointers for all 45 fields.",
     "The existing forced-position Intro trace records activation at 1877, arrival at 1982 and 105 moves. Both sides start at phase zero on 1982 at (6512,415) and (6542,415), enter phase two on 1983, wait on 2016, return on 2056 and finish on 2195. The six field slots match the 3/3 lists. No new live run was performed.",
-    "Slidame.cs uses relative placement distances, a vertical rise and a Y arrival test. The ROM reads absolute anchors and checks both axes. The supplied placements share X with their anchors. Off-axis movement and additional stage 09 runs need separate evidence.",
-    "Slidame.cs creates the pair directly after the exit test and checks entity capacity. This controller does not expose the two small attachments or the shared claim. A second body or one free small slot would distinguish the native rejection and rollback paths.",
-    "The native side and field constructors do not branch on allocator failure at the call sites, while SlidameSideDevice.cs guards field capacity. Whether those shortages occur during normal play is unresolved. Side phase AND and OR tests agree with the C# waiting and finished checks on the archived trace only.",
+    "With 17 free trail slots beyond the two attachments, only the right request fails at t138. The body clears bit zero at t139. Both devices start their wait with 40, then launch six fields on t179. With only one slot the right fails at t106, the left at t110. Both failures clear on the following body visits and six fields launch on t150. Simultaneous failures with zero or 16 slots leave both flags set and suppress the fields.",
+    "native_slidame_pressure.py measures the same six availability budgets in the real managed controllers on a translated Intro fixture with original slot limits. SlidameSideDevice keeps allocationStopped independently from FieldStopped. The one-slot case yields zero managed fields and the 17-slot case yields three. With 0, 16, 18 or 38 free slots the counts agree. The managed sides are already initialized on t105, one pass earlier, and first move on t106 in both runs.",
+    "The CPU rejects a duplicate owner without clearing $1F5E. One free attachment slot causes a 0 to 1 to 0 rollback of its header before the body relinquishes the claim. Slidame.cs creates the devices directly and has no equivalent pair of attachment records. An artificial +24 X displacement yields a late direction change and snaps to the original absolute anchor on t107. All five placed actors instead share X with their anchor. Slidame.cs uses a relative distance and vertical motion.",
+    "The side and field constructors use the end cursor even when the respective allocator returns failure. The tests stop before dispatching the affected adjacent pool. ReleaseFields in SlidameSideDevice.cs stops on an exhausted field pool. The constrained cases model occupied headers only. No ordinary stage replay establishes these shortages or the consequences of the subsequent dispatch.",
     "No stage-wide initialization of the shared byte is assumed. The selected paths do not resolve all field behavior or ownership after slot reuse.",
     "Existing controlled damage evidence used a synthetic overlap. The rising hit has three subtype-six and two subtype-seven fragments at frame 1899. The anchored hit has three subtype-six fragments on 2071 and one subtype-seven per side on 2106. These observations do not test a full pool.",
     "All 33 existing source-span hashes match the pinned image. The seven bytes immediately before the dispatch table at $01AE16 could clear the stage claim and jump to the body-release service. No covered edge reaches $01AE0F, so the fragment is excluded from the executable paths above."
@@ -23,23 +35,44 @@
   "blocks": [
     {
       "at": "01AD40",
-      "count": 7,
+      "count": 6,
       "m": 8,
       "x": 8,
       "role": "Body dispatch with an even phase byte.",
       "notes": {
+        "01AD40": "DBR=$06 with M8/X8 at the outer type 3 scan. The test uses D=$0D18 for the body and $0D58/$0D98 for the two devices.",
         "01AD42": "Restore the saved flag subset.",
         "01AD46": "The index is already a byte offset. Recheck activity after dispatch."
       }
     },
     {
+      "at": "01AD4D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Inactive return after the entry dispatcher.",
+      "notes": {
+        "01AD4D": "On duplicate and reservation failure $00:DB4B leaves X16. The preceding activity test at $01:AD49 can therefore run with either index width."
+      }
+    },
+    {
       "at": "01AE26",
-      "count": 4,
+      "count": 3,
       "m": 8,
       "x": 8,
       "role": "Reject a second body.",
       "notes": {
         "01AE29": "Only a zero stage byte reaches the claim. A duplicate takes the general slot release and never clears the existing claim."
+      }
+    },
+    {
+      "at": "01AE2F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Duplicate owner return.",
+      "notes": {
+        "01AE2F": "$00:DB4B normalizes M8 and leaves X16 for RTS and the inactive body check."
       }
     },
     {
@@ -74,13 +107,23 @@
     },
     {
       "at": "01AEE7",
-      "count": 7,
+      "count": 5,
       "m": 8,
       "x": 16,
       "role": "Handle small allocation failure.",
       "notes": {
         "01AEEA": "Undo the first reservation only when the second fails.",
         "01AEEF": "Both failures increment the transition byte, release the body and clear the claim."
+      }
+    },
+    {
+      "at": "01AEF6",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Release the failed reservation claim.",
+      "notes": {
+        "01AEF6": "$00:DB4B has already cleared the header and left the index width at 16 bits."
       }
     },
     {
@@ -216,6 +259,7 @@
       "x": 8,
       "role": "Wait continuation.",
       "notes": {
+        "01AF38": "Activation can fall through with M8 after the phase store. A failed proximity test branches here with M16. Both continue with byte A.",
         "01AF3E": "Check the encounter window even on the activation tick."
       }
     },
@@ -281,7 +325,7 @@
       "x": 8,
       "role": "Moving away.",
       "notes": {
-        "01B006": "When carry is set, take the release signal path."
+        "01B006": "When carry is set, take the release signal path. When the Intro camera moves to X=6143 at visit 315 the screen test parks the owner first. $01:B01B sees the wider gate only on 316. Moving the camera on 314 takes the gate immediately."
       }
     },
     {
@@ -306,21 +350,32 @@
     },
     {
       "at": "01B0AD",
-      "count": 3,
+      "count": 1,
       "m": 8,
       "x": 8,
       "role": "Release the claim.",
       "notes": {
-        "01B0B1": "Clear the stage latch after the slot release."
+        "01B0AD": "Release the owner record. The callee returns with M8/X16."
+      }
+    },
+    {
+      "at": "01B0B1",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return the stage claim after disposal.",
+      "notes": {
+        "01B0B1": "Clear $1F5E after the slot release. The reset request in $1F5D is still one."
       }
     },
     {
       "at": "01ADF3",
       "count": 11,
       "m": 8,
-      "x": 8,
+      "x": 16,
       "role": "Body tail.",
       "notes": {
+        "01ADF3": "The ordinary Intro tail arrives with X16. SEP normalizes X8 for the following checks.",
         "01ADFD": "The low seven health bits must be nonzero.",
         "01AE04": "Suppress both tail services when the latch equals two."
       }
@@ -342,7 +397,7 @@
       "x": 8,
       "role": "The side reads its own owner link.",
       "notes": {
-        "01B15E": "Dispatch the side phase before owner checks.",
+        "01B15E": "Dispatch the side phase before owner checks. At the visit-221 exit both sides move before starting dismantling. The two movement requests are still present when $09CC=16.",
         "01B175": "Look up the body through the side word at +$33.",
         "01B18A": "Owner phase $0A or higher takes the same path as an absent owner."
       }
@@ -416,13 +471,31 @@
     },
     {
       "at": "01E812",
-      "count": 19,
+      "count": 5,
       "m": 8,
       "x": 8,
       "role": "Small $05 handles release after dispatch.",
       "notes": {
-        "01E814": "Some states return with a word index. Until REP or SEP selects the index width, only byte A is used.",
-        "01E81E": "Test the stage signal after the state handler.",
+        "01E814": "Some states return with a word index. Until REP or SEP selects the index width, only byte A is used."
+      }
+    },
+    {
+      "at": "01E81E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the parked owner's release signal.",
+      "notes": {
+        "01E81E": "Test the stage signal after the state handler. After following a phase-$0A parked body, this cleanup executes with X16. $01:E938 normalizes X8 before releasing the current record."
+      }
+    },
+    {
+      "at": "01E821",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the attachment after cleanup.",
+      "notes": {
         "01E833": "The common tail is reached for owner phase $04 or unsigned phase at least $08."
       }
     },
@@ -544,7 +617,8 @@
       "x": 16,
       "role": "Latch the one-time side request.",
       "notes": {
-        "01E8D5": "Move to phase four before calling the enemy allocator."
+        "01E8D5": "Move to phase four before calling the enemy allocator.",
+        "01E8D7": "With one free enemy slot only the first call returns a valid address. With no free enemy slots both return X=$10D8 and A=1, Z clear. Both constructor paths still run."
       }
     },
     {
@@ -554,7 +628,7 @@
       "x": 16,
       "role": "Create the left side.",
       "notes": {
-        "01E8DB": "Increment the returned header without testing Z here.",
+        "01E8DB": "Increment the returned header without testing Z here. The increment can therefore reach the next pool. Two failures put 2 in $10D8, the last type/subtype is $06/02 and both body links equal $10D8.",
         "01E8F6": "Place subtype zero at body X minus 16 and Y plus 5.",
         "01E8FC": "Give the body its first side address and store the body address in the side.",
         "01E906": "Request another enemy slot."
@@ -590,10 +664,14 @@
       "x": 8,
       "role": "Anchored body combines side bytes.",
       "notes": {
+        "01AF8E": "The ID $03 fields renew both bits on consecutive visits even after movement stops. At marker 3 there are 40 calls, against eight for each other marker.",
         "01AFA2": "Increment +$3E when the bitwise AND of both side phases equals four.",
+        "01AFA6": "The two phase-four devices begin with 40 each. On the standard Intro path +$3E increments from zero to 40 on t140 through t179, before the side updates. Its nonzero test opens both countdowns on t140.",
         "01AFB6": "Keep both low flags only when both have bit zero set. A left/right pair of (0,1) is reduced to (0,0), even when the right flag signaled trail shortage.",
+        "01AFC9": "The single failed request at t138 with 17 free trail slots loses its stop bit here on t139. A second failure in the same pass would preserve both flags.",
         "01AFD8": "Test the bitwise OR for exactly eight. Both (8,8) and (0,8) satisfy the expression. Reachability of mixed values is unproven.",
-        "01AFDE": "Advance to phase eight and choose a departing vector."
+        "01AFDE": "Advance to phase eight and choose a departing vector.",
+        "01AFE4": "With the prepared seeds 0, 4, ... 60 the low RNG result selects each of the 16 four-byte drift rows exactly once."
       }
     },
     {
@@ -604,7 +682,7 @@
       "role": "Reset decision before the spawner can see the final body phase.",
       "notes": {
         "01B024": "Out of bounds selects $0C and clears the list cursor.",
-        "01B02D": "Any nonzero high byte keeps the existing vector."
+        "01B02D": "Any nonzero high byte keeps the existing vector. Each positive subpixel component from 0 through 255 has a zero high byte. The tests distinguish 255 from 256 and from -1 in each component."
       }
     },
     {
@@ -663,7 +741,7 @@
       "notes": {
         "01B060": "Five $06BB99-relative word offsets lead to $06BBA3, $06BBF4, $06BC9A, $06BD63 and $06BE2C with 16, 33, 40, 40 and 40 commands.",
         "01B06B": "The leading $FF ends the list without consuming a record.",
-        "01B082": "Call with a byte and two little-endian coordinate words, then add five to the cursor."
+        "01B082": "Call with a byte and two little-endian coordinate words, then add five to the cursor. The command directory at file 0x033B99 precedes 169 ordered records and five one-byte terminators. All 2,200 resulting map stores across the five resets agree with the archived group-order hashes."
       }
     },
     {
@@ -673,7 +751,7 @@
       "x": 16,
       "role": "End the reset list.",
       "notes": {
-        "01B09B": "Switch to phase $0E."
+        "01B09B": "Switch to phase $0E. The terminator changes phase without applying another drift step. Removal on the next visit still depends on $00:D813."
       }
     },
     {
@@ -684,6 +762,7 @@
       "role": "The side initializes from its owner.",
       "notes": {
         "01B1F4": "Take four times the body subtype plus the side subtype, then mask the index to eight bits.",
+        "01B200": "At body parameter two the left endpoint has a +16 adjustment. At parameter four the right endpoint has a -32 adjustment. The five marker runs all use the unadjusted origin on the other sides.",
         "01B203": "Add the body X word to the offset. This ADC also uses carry from the earlier index addition.",
         "01B211": "Subtype zero or two indexes a word of outward speed."
       }
@@ -705,7 +784,7 @@
       "x": 16,
       "role": "Small-slot shortage stops outward motion early.",
       "notes": {
-        "01B252": "Increment +$37 on trail shortage. A starting zero becomes one. The body can clear this bit on its next anchored update."
+        "01B252": "Increment +$37 on trail shortage. A starting zero becomes one. The body can clear this bit on its next anchored update. The failed timer is four. Both sides then take the same wait path as a collision. The retained intermediate is five on failure and one on each of the measured terrain stops."
       }
     },
     {
@@ -749,7 +828,7 @@
       "notes": {
         "01B2D9": "The body readiness byte must be nonzero before decrementing the hold.",
         "01B2E1": "Switch to phase six and select the slower inward vector.",
-        "01B2FC": "The initial return interval is four times the saved partial count plus one.",
+        "01B2FC": "The initial return interval is four times the saved partial count plus one. This yields a 21-visit initial wait on allocation failure against five on the standard return.",
         "01B2FE": "Invoke the field helper. The tail can enter with either index width."
       }
     },
@@ -897,12 +976,14 @@
       "x": 8,
       "role": "Start the independent field records.",
       "notes": {
-        "01B3B4": "Load a relative word at $06BF3D indexed by twice the sum of double the body subtype and half the side subtype.",
+        "01B3B4": "Load a relative word at $06BF3D indexed by twice the sum of double the body subtype and half the side subtype. The table starts at file 0x033F3D. The five marker replays cover ten distinct word indices and all 45 six-byte entries. Y stays 16-bit while A changes width.",
         "01B3BC": "The first list byte initializes the record count.",
         "01B3C1": "The current whole flag controls creation. A previously cleared shortage bit no longer blocks the loop.",
+        "01B3C7": "The normal path increments the header immediately after the allocator. No failure test is visible here. If X=$1818 on failure the first small record receives this INC. The six attempts still decrement +$3C six times across the two Intro sides.",
         "01B3CC": "This type $03 uses a different pool from the small $03 follower.",
+        "01B3D6": "From Y immediately after the count, read subtype at displacement 0 and attributes at 1 as bytes, then signed X and Y offsets at 2 and 4 as words.",
         "01B400": "Store the side address, followed by the separate body address at +$29.",
-        "01B3C7": "The normal path increments the header immediately after the allocator. No failure test is visible here."
+        "01B405": "With only five field slots available the final owner write is $0D18 into $1841..42, across the Y high byte and ID of the second small record."
       }
     },
     {
@@ -975,7 +1056,8 @@
       "role": "The small $07 trail tracks its own ordinal.",
       "notes": {
         "01E94B": "Read the owning side through the trail backlink.",
-        "01E955": "Compare the side dismantling counter to the stored child ordinal."
+        "01E955": "Compare the side dismantling counter to the stored child ordinal.",
+        "01E95D": "During the visit-221 exit this request is reached twice per visit on offsets 3 through 26. The visit-299 exit reduces the interval to offsets 1 through 4."
       }
     },
     {
@@ -1016,7 +1098,8 @@
       "x": 8,
       "role": "Trail tail.",
       "notes": {
-        "01E969": "Matching the dismantling ordinal selects phase $0A."
+        "01E969": "Matching the dismantling ordinal selects phase $0A.",
+        "01E96B": "The unequal ordinal branch arrives with X16 and the fallthrough arrives with X8. Both continue to the same submitter in byte index mode."
       }
     },
     {
@@ -1119,7 +1202,7 @@
       "x": 8,
       "role": "Begin dismantling a side.",
       "notes": {
-        "01B194": "The first owner rejection can arrive with wide X. This entry uses no index operand.",
+        "01B194": "The first owner rejection can arrive with wide X. This entry uses no index operand. For a camera exit at 221 the two counters continue for nine visits after the owner slot is freed. At 299 the first reset pass reaches the near-target branch and shortens the delay.",
         "01B19E": "The first increment gives one, bypassing the ordinal comparison until a multiple of four."
       }
     },
@@ -2077,6 +2160,402 @@
       "target": "01E983",
       "use": "01E942",
       "meaning": "Breaking phase."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06BB59",
+      "uses": [
+        "01AFE7",
+        "01AFEC",
+        "01AFF1",
+        "01AFF6"
+      ],
+      "stride": 4,
+      "count": 16,
+      "meaning": "Sixteen drift choices. Each row holds little-endian right and upward velocities in units of 1/256 pixel."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B060",
+      "stride": 2,
+      "count": 5,
+      "meaning": "Each variant adds its byte cursor to a directory-relative offset in DBR $06."
+    },
+    {
+      "at": "06BB99",
+      "uses": [
+        "01B066",
+        "01B06F",
+        "01B075"
+      ],
+      "firstIndex": 10,
+      "stride": 5,
+      "count": 16,
+      "meaning": "Variant 0 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B066",
+      "firstIndex": 90,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 0 terminator. The $FF branch skips both coordinate loads."
+    },
+    {
+      "at": "06BB99",
+      "uses": [
+        "01B066",
+        "01B06F",
+        "01B075"
+      ],
+      "firstIndex": 91,
+      "stride": 5,
+      "count": 33,
+      "meaning": "Variant 1 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B066",
+      "firstIndex": 256,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 1 terminator. The $FF branch skips both coordinate loads."
+    },
+    {
+      "at": "06BB99",
+      "uses": [
+        "01B066",
+        "01B06F",
+        "01B075"
+      ],
+      "firstIndex": 257,
+      "stride": 5,
+      "count": 40,
+      "meaning": "Variant 2 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B066",
+      "firstIndex": 457,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 2 terminator. The $FF branch skips both coordinate loads."
+    },
+    {
+      "at": "06BB99",
+      "uses": [
+        "01B066",
+        "01B06F",
+        "01B075"
+      ],
+      "firstIndex": 458,
+      "stride": 5,
+      "count": 40,
+      "meaning": "Variant 3 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B066",
+      "firstIndex": 658,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 3 terminator. The $FF branch skips both coordinate loads."
+    },
+    {
+      "at": "06BB99",
+      "uses": [
+        "01B066",
+        "01B06F",
+        "01B075"
+      ],
+      "firstIndex": 659,
+      "stride": 5,
+      "count": 40,
+      "meaning": "Variant 4 reset commands. Read the selector byte, absolute X and absolute Y. The first byte is read again at $01:B07D."
+    },
+    {
+      "at": "06BB99",
+      "use": "01B066",
+      "firstIndex": 859,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 4 terminator. The $FF branch skips both coordinate loads."
+    },
+    {
+      "at": "06BEF5",
+      "uses": [
+        "01AE60",
+        "01AE68"
+      ],
+      "stride": 4,
+      "count": 5,
+      "meaning": "Five absolute X/Y anchor pairs. Each word loses bit zero before storage."
+    },
+    {
+      "at": "06BF09",
+      "use": "01B110",
+      "stride": 2,
+      "count": 5,
+      "meaning": "Vertical margins V in the camera and player admission test."
+    },
+    {
+      "at": "06BF1D",
+      "use": "01B211",
+      "stride": 2,
+      "count": 2,
+      "meaning": "Left and right outward X velocities in 1/256 pixel units."
+    },
+    {
+      "at": "06BF21",
+      "uses": [
+        "01B2EC",
+        "01B2F1"
+      ],
+      "stride": 2,
+      "count": 2,
+      "meaning": "Return X velocities assembled from low and high bytes, +128 and -128."
+    },
+    {
+      "at": "06BF25",
+      "use": "01B200",
+      "stride": 2,
+      "count": 10,
+      "meaning": "Signed endpoint adjustment by body subtype then left or right."
+    },
+    {
+      "at": "06BF39",
+      "use": "01B2A8",
+      "stride": 2,
+      "count": 2,
+      "meaning": "Trail X offsets +8 and -6 before the side moves."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B4",
+      "stride": 2,
+      "count": 10,
+      "meaning": "Ten list starts in byte offsets relative to $06:BF3D, ordered by body variant then left/right."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 20,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 0, left count 3."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 39,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 0, right count 3."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 58,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 1, left count 4."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 83,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 1, right count 4."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 108,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 2, left count 5."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 139,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 2, right count 5."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 170,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 3, left count 5."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 201,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 3, right count 5."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 232,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 4, left count 5."
+    },
+    {
+      "at": "06BF3D",
+      "use": "01B3B9",
+      "firstIndex": 263,
+      "stride": 1,
+      "count": 1,
+      "meaning": "Variant 4, right count 6."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 21,
+      "stride": 6,
+      "count": 3,
+      "meaning": "Variant 0, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 40,
+      "stride": 6,
+      "count": 3,
+      "meaning": "Variant 0, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 59,
+      "stride": 6,
+      "count": 4,
+      "meaning": "Variant 1, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 84,
+      "stride": 6,
+      "count": 4,
+      "meaning": "Variant 1, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 109,
+      "stride": 6,
+      "count": 5,
+      "meaning": "Variant 2, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 140,
+      "stride": 6,
+      "count": 5,
+      "meaning": "Variant 2, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 171,
+      "stride": 6,
+      "count": 5,
+      "meaning": "Variant 3, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 202,
+      "stride": 6,
+      "count": 5,
+      "meaning": "Variant 3, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 233,
+      "stride": 6,
+      "count": 5,
+      "meaning": "Variant 4, left. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
+    },
+    {
+      "at": "06BF3D",
+      "uses": [
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ],
+      "advanceThrough": "01B3FE",
+      "firstIndex": 264,
+      "stride": 6,
+      "count": 6,
+      "meaning": "Variant 4, right. After the count the CPU reads one subtype, one flags byte and two little-endian position words per field. DBR $06, word Y. The test verifies each effective address."
     }
   ]
 }

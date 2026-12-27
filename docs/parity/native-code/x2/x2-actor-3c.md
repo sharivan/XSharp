@@ -718,7 +718,7 @@ Choose a lure only after wave completion.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 03:B9DE   8   8   LDA $1F53
-03:B9E1   8   8   BNE $03:BA0B      ; Return until the separate arena service clears $1F53.
+03:B9E1   8   8   BNE $03:BA0B      ; Return until the separate arena service clears $1F53. In the CP3 run with no shoulder input, the arena ahead of the body clears its request on t1132. The body branches on that same pass.
 03:B9E3   8   8   REP #$20
 03:B9E5  16   8   LDA $1E60
 03:B9E8  16   8   CLC
@@ -727,7 +727,7 @@ Choose a lure only after wave completion.
 03:B9EF  16   8   BMI $03:BA03      ; Player Y greater than this threshold selects ambush directly. Equality reaches the flag test.
 03:B9F1  16   8   LDA $0A03
 03:B9F4  16   8   AND #$0003        ; Inspect the low two bits of the player word.
-03:B9F7  16   8   BEQ $03:BA03      ; Both clear bypass the lure.
+03:B9F7  16   8   BEQ $03:BA03      ; Both clear bypass the lure. The two tested outcomes at X=3862 are Y=1410 and bits 2 selecting the lure, or Y=1469 with bits clear selecting the ambush.
 03:B9F9  16   8   SEP #$20
 03:B9FB   8   8   LDA #$08
 03:B9FD   8   8   STA $02           ; Select action eight and reset its phase.
@@ -814,7 +814,7 @@ Test the temporary mouth rectangle during ascent.
 03:BA79   8  16   LDX #$D39A
 03:BA7C   8  16   STX $20           ; Temporarily install DB:$D39A.
 03:BA7E   8  16   LDX #$09D8
-03:BA81   8  16   JSL $08D865       ; Check overlap against player slot $09D8.
+03:BA81   8  16   JSL $08D865       ; Check overlap against player slot $09D8. CP3 first capture on t1135. The boss restores $D3A4 before consuming carry.
 03:BA85   8  16   LDX #$D3A4
 03:BA88   8  16   STX $20           ; Restore DB:$D3A4 before consuming carry.
 03:BA8A   8  16   SEP #$10
@@ -827,7 +827,7 @@ Test the temporary mouth rectangle during ascent.
 03:BA9B   8   8   JSL $08DBAC       ; Request the held animation and movement state.
 03:BA9F   8   8   LDA #$06
 03:BAA1   8   8   JSL $08C690       ; Install selector six.
-03:BAA5   8   8   INC $1F54         ; Enable the arena capture override.
+03:BAA5   8   8   INC $1F54         ; Enable the arena capture override. Observed 0→1 on t1135. Player Y is then pinned to body Y minus 26.
 03:BAA8   8   8   LDA $38
 03:BAAA   8   8   BEQ $03:BAAF
 03:BAAC   8   8   JSR $C0A5         ; Pin the player at the current integer position.
@@ -935,7 +935,7 @@ Pull the captive below the camera.
 03:BB58   8   8   STA $03           ; Select the bite loop once below that boundary.
 03:BB5A   8   8   STZ $39           ; Clear the low byte of the struggle counter.
 03:BB5C   8   8   LDA #$50
-03:BB5E   8   8   STA $34           ; Set the first damage delay to 80.
+03:BB5E   8   8   STA $34           ; Set the first damage delay to 80. On t1225 body Y=1505 gives player Y=1479 and 80 calls to first damage.
 03:BB60   8   8   JSR $C0A5         ; Pin the player before the script step.
 03:BB63   8   8   JSR $C1C7
 03:BB66   8   8   RTS
@@ -955,7 +955,7 @@ Apply periodic damage and renew the hold.
 03:BB72   8   8   STA $34           ; Reload 64 for later damage intervals.
 03:BB74   8   8   LDA #$01
 03:BB76   8   8   STA $09FE         ; Store a damage request of one.
-03:BB79   8   8   JSL $08DBE4       ; Invoke the shared player damage path.
+03:BB79   8   8   JSL $08DBE4       ; Invoke the shared player damage path. Observed on t1305 and t1369 with no struggle, reducing 14 HP to 13 and 12.
 03:BB7D   8   8   LDA $09FF
 03:BB80   8   8   AND #$7F
 03:BB82   8   8   BEQ $03:BBBE      ; A defeated player skips the struggle test.
@@ -963,7 +963,7 @@ Apply periodic damage and renew the hold.
 03:BB86   8   8   CMP #$26
 03:BB88   8   8   BNE $03:BB91      ; Only timer value 38 renews the hold here.
 03:BB8A   8   8   INC $0A3C         ; Increment the hold byte.
-03:BB8D   8   8   JSL $08DBAC       ; Reissue the held state.
+03:BB8D   8   8   JSL $08DBAC       ; Reissue the held state. Observed on t1267 and t1331 when timer=38. +$64 of the player slot reads 2.
 ```
 
 ### 03:BB91
@@ -988,7 +988,7 @@ Count eligible recorded input edges and turn a struggling player.
 03:BBB2   8   8   CMP #$24
 03:BBB4   8   8   BMI $03:BBBE      ; Under the normal count sequence, values below 36 continue the bite loop.
 03:BBB6   8   8   LDA #$0A
-03:BBB8   8   8   STA $03           ; Select escape.
+03:BBB8   8   8   STA $03           ; Select escape. Alternating Right and Left on t1226..1261 reaches 36 while the first damage timer still holds 44. Holding Right counts once.
 03:BBBA   8   8   JSL $08DBAC       ; Refresh the hold one last time.
 03:BBBE   8   8   JSR $C0A5         ; Pin the captive even on the threshold update.
 03:BBC1   8   8   JSR $C1C7
@@ -1014,7 +1014,7 @@ Lift and release at the camera-relative boundary.
 03:BBDC   8   8   STZ $38           ; Clear the capture flag.
 03:BBDE   8   8   STZ $0A3C         ; Clear the player hold byte.
 03:BBE1   8   8   JSR $C1CC         ; Request release for a living player.
-03:BBE4   8   8   STZ $1F54         ; Clear the arena override.
+03:BBE4   8   8   STZ $1F54         ; Clear the arena override. Observed on t1276 at player Y=1464. The retry timer is set and decremented on this same pass.
 03:BBE7   8   8   LDA #$60
 03:BBE9   8   8   STA $34           ; Seed 96 then fall into the first decrement.
 ```
@@ -1049,7 +1049,7 @@ Retry from a horizontally displaced launch point.
 03:BC19  16   8   STA $05
 03:BC1B  16   8   STZ $1A           ; Clear horizontal velocity.
 03:BC1D  16   8   LDA #$0800
-03:BC20  16   8   STA $1C           ; Reload upward speed 2048. This retry does not reset integer Y.
+03:BC20  16   8   STA $1C           ; Reload upward speed 2048. This retry does not reset integer Y. At t1371 body X becomes 3958, Y remains 1505. The first motion is deferred.
 03:BC22  16   8   LDA #$D3A4
 03:BC25  16   8   STA $20           ; Restore the jump descriptor.
 03:BC27  16   8   SEP #$20
@@ -1080,7 +1080,7 @@ Request a lure without waiting for a free slot.
 03:BC3E  16   8   STZ $0002         ; Clear both word offsets.
 03:BC41  16   8   STZ $0004
 03:BC44  16   8   SEP #$20
-03:BC46   8   8   JSR $C008         ; Attempt a child. This caller does not refresh scratch $0006 before the helper reads it.
+03:BC46   8   8   JSR $C008         ; Attempt a child. This caller does not refresh scratch $0006 before the helper reads it. Both t1133 probes copy $02 from scratch into +$11. End-of-pass scratch is already reused and cannot identify the original argument.
 03:BC49   8   8   LDA #$70
 03:BC4B   8   8   STA $34           ; Load a 112-call delay regardless of allocation.
 03:BC4D   8   8   RTS
@@ -2143,11 +2143,18 @@ Enter the body across banks.
 - `XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs`
 - `XSharp.Bosses.X2/WheelGatorShot.cs`
 - `tools/parity/test_x2_gator_wave.py`
+- `tools/parity/test_x2_gator_capture.py`
+- `tools/parity/test_x2_gator_surf.py`
+- `tools/parity/native_gator_surf.py`
+- `XSharp.Bosses.X2/WheelGator.cs`
 
 ## Open questions
 
 - X2BossesModule restricts both the body and the arena to variant zero in stage 8. WheelGatorControl has a Rematch input, but that does not establish admission through the stage 12 teleporter. Only both source tuples and the ROM branch are confirmed here.
 - The usual data bank $06 is supported by setup at $00:8038..803B and the matching descriptor, decision and wall table receipts. The body does not reselect DB for these tables. Direct-page coordinates preserve existing fraction bytes. The managed entry assigns whole-pixel positions. Both fractions are zero in $0D58 from allocation at t202 through the last busy pass at 360 on the measured CP3 route. The route cannot distinguish these initializations for a reused slot with nonzero fractions.
 - test_x2_gator_wave.py follows stage 08 CP3 from the input sequence in x2-pool-f59a-07. The arena in $0D18 precedes the body in $0D58. The body tests readiness on t203..349 and posts the loader on 349, immediately after $01:E187 and the arena update. In the task model, $00:AD38 receives twelve ready polls and processes records 98 and 99. It shares the actor memory and returns between gameplay turns 360 and 361. $03:B6BB observes eleven busy passes and then starts motion on 361. The managed actor uses resident resources. A full scheduler or hardware loading time is not inferred.
-- The effect of the alternate-row scratch store at $03:B8AB on any other routine is unknown. The lure request inherits scratch $0006. The body trace does not establish whether that affects the child's later behavior.
+- The effect of the alternate-row scratch store at $03:B8AB on any other routine is unknown. For the t1133 variants scratch $0006 contributes $02. Other callers and the possibility of alternate orientation bits are unmeasured.
 - At t361 the actor has X=4024, Y=1512+64/256 and upward speed 1984. For the first 54 airborne visits n=1..54 the Y position in subpixels is 1520*256 - 2048*n + 32*n*(n+1). Speed reaches zero on 392 and changes sign on 393. On 415 the body lands at Y=1465. HP first rises on 475, reaches 32 on 537 and stays there through release on 539. $03:B7DD starts on 540 and sets $1F53 after the arena turn. See x2-wheel-gator for the measured pulse and the separate door and switch comparisons. $03:C008 is reached at 361, 367, 415 and 562 before the t680 input fork. Child outcomes, capture, rematch and full battle behavior remain separate questions.
+- test_x2_gator_capture.py extends the unmodified pad sequence after the first pulse without a shoulder edge. $03:B9DE (headerless 0x01B9DE) branches at t1132. Neutral play gives the first mouth overlap and capture at t1135. $03:C0A5 pins player X to the body and Y to body Y minus 26. The bite timer starts at 80 on t1225, then reloads 64 after damage. From the same machine state, alternating Right and Left for 36 passes releases at t1276 and retries at t1371. Separate prepared controls check the wall threshold, $CFF0 input mask, word increment and unsigned retry boundary.
+- Hold Left on t1100..1132 and Jump on t1110..1132 to select the lure. The player is within the inclusive camera Y+160 limit with a wall bit on the wave completion pass. $03:BC33 requests at (4024,1745) and enters the 112-call wait. Keeping Left alone on t1133 changes the transfer cursor before the next projectile visit. x2-pool-fa37-1f and native_gator_surf.py document the early cull and managed controls.
+- WheelGatorControl uses the same 80 and 64 timers, 38 refresh point, 36 edge threshold and retry arithmetic. WheelGator.EscapeButtons combines physical transitions into broad masks. The tests check the native edge stream through the actual player update. Equivalent capture ownership, game-over and simultaneous weapon interactions in the complete host still need verification.

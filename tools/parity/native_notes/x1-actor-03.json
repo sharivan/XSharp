@@ -1,8 +1,8 @@
 {
   "id": "x1-actor-03",
   "game": "X1",
-  "title": "Thunder Slimer admission, movement and slime burst conditions",
-  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only default type 3 ID $03 record is stage 06 index 41 at $85:9613, subtype 0, flags 4, (3126,929). The package binds Thunder Slimer. One of six actions runs before a slime sample every 64 clock ticks before weapon checks. A zero two-bit draw bypass the damage threshold. A nonzero outstanding count blocks all variants.",
+  "title": "Thunder Slimer admission, held background, motion and slime burst conditions",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only default type 3 ID $03 record is stage 06 index 41 at $85:9613, subtype 0, flags 4, (3126,929). The package binds Thunder Slimer. One of six actions runs before a slime sample every 64 clock ticks before weapon checks. A zero two-bit draw bypasses the damage threshold. A nonzero outstanding count blocks all variants. Stage 06 marker 41 at file $029613 follows the held vertical transition from event 40. A 300-visit replay follows the actor through its first pursuit. The actor publishes its slot after the action. The scheduler reads it after moving the camera and updates BG2 on the same visit. See test_x1_slimer_anchor and native_slimer_anchor for the controlled approach, post-movement sample and paired .NET comparison.",
   "sources": [
     "docs/bosses/encounters/X1-ThunderSlimer.md",
     "EnemyExtractor/RomImage.cs",
@@ -11,7 +11,12 @@
     "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
     "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
     "XSharp.Tests/ThunderSlimerTests.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs",
+    "tools/parity/test_x1_plant_pages.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "tools/parity/native_slimer_anchor.py"
   ],
   "blocks": [
     {
@@ -71,7 +76,7 @@
         "84AE55": "Select countdown substate 2.",
         "84AE57": "Store 2 in the hit-inhibition field.",
         "84AE5B": "Start an eight-update interval.",
-        "84AE5F": "Select map program 4.",
+        "84AE5F": "Select map program 4. At D=$0E68 and DBR=$86 programs 4, 5 and 6 run on visits 1, 9 and 17 after admission.",
         "84AE61": "Tail-call the map service with that index."
       }
     },
@@ -86,7 +91,7 @@
         "84AE6B": "Reload eight.",
         "84AE6D": "Advance the program index.",
         "84AE73": "Values 5 and 6 issue map requests. Value 7 finishes the sequence.",
-        "84AE77": "Set substate 4 for the next update.",
+        "84AE77": "Set substate 4 for the next update. On visit 25 the center is still (3126,929).",
         "84AE7B": "Tail-call the shared notification service."
       }
     },
@@ -115,7 +120,7 @@
         "84AE95": "Otherwise double only live HP to 96.",
         "84AE99": "Mark the slot for contact processing.",
         "84AE9D": "Set initial damage row 10.",
-        "84AEA1": "Set contact damage 5.",
+        "84AEA1": "Set +$26 to 5 on visit 26. +$30 still holds 2. The inhibition byte does not prevent the subsequent player contact pass.",
         "84AEA7": "Clear hit countdown.",
         "84AEA9": "Clear local control flags.",
         "84AEAB": "Reset auxiliary state.",
@@ -130,10 +135,10 @@
         "84AEDF": "Replace integer X with 3200 without changing the fraction.",
         "84AEE4": "Replace integer Y with 832.",
         "84AEE9": "Initialize the horizontal reference word to 72.",
-        "84AEEE": "Initialize the second reference word.",
-        "84AEF3": "Set the contact reference to $C4CB.",
+        "84AEEE": "Set +$14 to 1112. The two references form a BG2 pivot, distinct from the initial body center.",
+        "84AEF3": "M16/X16. Write $C4CB to +$20 (file offset $022EF3 for this store). The terrain pass reads +5..9 in bank $86. Player contact reads +2,+3 and +0,+1, then the overlapping word +1,+2 if X overlaps.",
         "84AEF8": "Set the motion parameter to 32.",
-        "84AF04": "Move seven bytes from $86:C4D5 to $00:0AA1. MVN uses a count minus one.",
+        "84AF04": "Move seven bytes from $86:C4D5 to $00:0AA1. X and Y are wide, A counts down from 6. See x1-shared-84b479 for the descriptor and line effects.",
         "84AF07": "Restore the incoming data bank.",
         "84AF0A": "Attempt an auxiliary slot allocation.",
         "84AF0F": "Send selector 0 through the saved link and fall through to the combat dispatcher."
@@ -149,7 +154,7 @@
         "84AF12": "Load a combat offset in 0, 2, 4, 6, 8 or 10.",
         "84AF14": "Call the selected action. All paths rejoin at the sampling service.",
         "84AF17": "Sample for slime before processing a weapon hit on this update.",
-        "84AF1A": "Update scene tracking when eligible.",
+        "84AF1A": "After the action and sample, update scene tracking. On visit 288 the new body X is 3201 before the slot is published.",
         "84AF1D": "Run the auxiliary state selected by +$10.",
         "84AF24": "Toggle bit 6 in the control byte without changing bit 7.",
         "84AF26": "Invoke the shared weapon collision pass.",
@@ -174,7 +179,7 @@
         "84AF47": "Restore damage row 3 on expiry.",
         "84AF4B": "Bit 7 suppresses terrain checks during flattening.",
         "84AF4D": "Resolve terrain for the other active phases.",
-        "84AF51": "Tail-call the shared player contact pass."
+        "84AF51": "Tail-call the player contact pass. In the Right trace $84:9CCE runs on visits 209..255, with player X from 3166 through 3233 and Y 943. Vertical separation prevents damage. A separate center-overlap fork from visit 25 reaches $84:9D07 on the first descriptor store."
       }
     },
     {
@@ -196,12 +201,12 @@
       "role": "Crossing at 3104",
       "notes": {
         "84B1FD": "Stay in the waiting state below unsigned X 3104. Equality qualifies.",
-        "84B202": "Lock horizontal minimum at 3072.",
+        "84B202": "Set target $1E5E to 3072. The live minimum $1E56 advances toward it. At visit 91 camera X is 2976 after follow and the live minimum is 2978.",
         "84B205": "Set the matching maximum.",
         "84B20B": "Set the first vertical bound to 768.",
         "84B20E": "Set the paired bound.",
         "84B215": "Advance to alignment state 2.",
-        "84B217": "Request the player hold once.",
+        "84B217": "Request the player hold once. Player X reaches 3104 on visit 91, also retiring the transition marker.",
         "84B21B": "Normalize A for both the threshold miss and hold paths."
       }
     },
@@ -212,7 +217,7 @@
       "x": 8,
       "role": "Camera alignment",
       "notes": {
-        "84B223": "Compare camera left with $1E56.",
+        "84B223": "Compare camera left with $1E56. The camera reaches 3072 after the actor on visit 139, so equality here starts the seal on 140.",
         "84B228": "Return on mismatch without comparing Y.",
         "84B22C": "Set substate 4.",
         "84B22E": "Reset the map index to zero.",
@@ -231,7 +236,7 @@
         "84B241": "Reload eight updates.",
         "84B243": "Advance the index.",
         "84B249": "Issue programs 1 and 2, then finish when the index reaches 3.",
-        "84B24B": "Clear the hit-inhibition field.",
+        "84B24B": "Clear +$30 on visit 164 after map programs 0, 1 and 2 on visits 140, 148 and 156.",
         "84B24F": "Invoke the transition notification.",
         "84B253": "Release the player hold.",
         "84B259": "Select action 6 and clear its local substate."
@@ -806,11 +811,11 @@
       "x": 8,
       "role": "Scene tracking",
       "notes": {
-        "84B3F6": "Skip if $1F27 is nonzero.",
-        "84B3FD": "Require scene byte $1E89 equal to $0C.",
+        "84B3F6": "Branch on nonzero $1F27. Forcing the page stream to 6 suppresses slot publication while the first contact descriptor is still installed.",
+        "84B3FD": "Require hold mode $0C at $1E89. Mode 2 independently skips publication.",
         "84B404": "Copy $1E8D to $1EAA.",
         "84B40A": "Copy $1E90 to $1EAC.",
-        "84B40E": "Store the current direct page as the tracked slot at $1F2E."
+        "84B40E": "M16/X8. Store D in $1F2E. The published value is $0E68 on visits 26..300. x1-event-0d documents $80:D55D. REP #$31 widens A and the indices and clears carry. Words at $1E8D and $1E90 become (camera + pivot − integer body), then $80:D57F consumes the slot by clearing it."
       }
     },
     {
@@ -2596,6 +2601,8 @@
     "ThunderSlimerControl.Aim scales distance by four with cap 1280. Native swapped magnitude shifted six bits cannot exceed 1023. A delta of 256 gives 0 versus 1024. Reachability is untested.",
     "Rebound restores integer X only. The $84:AFEC move ends at $7F:D1BE below the $7F:D1C2 horizontal array shifted in C#. External writers remain untraced.",
     "Hit loads eight until the next Advance. The ROM decrements immediately. Managed alignment uses 3072 instead of live $1E56. Scheduling and effects on gameplay remain unverified.",
-    "Static review assumes DBR $86. Shared services and children are only traced at their interfaces. No builds or emulation."
+    "On the paired route the .NET 9 callbacks move the body to its initial center on visit 25, one call early. ContactDamage is zero through 163. The native +$26 already holds 5 from visit 26. The centered test is synthetic and does not establish early damage in normal play.",
+    "The ThunderSlimer, BackgroundTransition and BackgroundFollow callbacks retain (256,1024) through visit 300. The native camera left moves 2879 to 2881 on visit 26, yielding (−247,1048). At the first pursuit step on 288 the background changes from −56 to −57 horizontally. An external diagnostic ApplyCameraAnchor after actor and camera motion matches both axes for all 300 samples.",
+    "The two placement columns, stage 06 CP1 corridor limits, initial outage and starting player state are supplied. Native player motion and camera follow continue without coordinate overrides after setup. The .NET fixture supplies the measured camera and target path and inert map and pose data. Full-frame timing, the route between markers, pixels, effect scheduling and later attacks remain open."
   ]
 }

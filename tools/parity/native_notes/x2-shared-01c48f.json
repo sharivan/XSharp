@@ -1,0 +1,538 @@
+{
+  "id": "x2-shared-01c48f",
+  "title": "Detached Pararoid script selection, jump launch and wait",
+  "game": "X2",
+  "summary": "Entry `$01:C48F` at file offset `$00C48F` in the unheadered image. X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $12, D=$0D58 in the second-room replay, DBR=$06, M8/X8, decimal clear. After the release at $01:C918 the dispatcher at $01:C477 selects action four. Script offset seven survives, so the first landing advances to index eight and returns to action zero. The next action uses the high-byte low nibble of the returned accumulator. The two committed RNG bytes alone do not give that nibble. All these actions return to a shared animation advance at $01:C47A.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-pool-f653-16.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-shared-01c9d9.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+    "docs/enemies/native/captures/pararoid-s38-free-body.csv",
+    "docs/enemies/native/captures/pararoid-s38-free-body-rng.csv",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "XSharp.Tests/PararoidS38FreeMotionTests.cs",
+    "tools/parity/native_pararoid_choice.py",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x2_pararoid_release.py",
+    "tools/parity/test_x2_pararoid_free.py"
+  ],
+  "gaps": [
+    "test_x2_pararoid_free.py starts from the archived second-room detachment at frame 19040 and executes the ordinary type 3 dispatcher and following small-object scan. The fixture reproduces 16 body fields on all 551 visits through 19591, including all ten recorded body draw values and sites. It supplies archived player coordinates and the original foreground, without replaying player attacks or damage. The RNG runs continuously through 19188. Starting at the end of 19189, 26 frame boundaries require the observed seed for the following pass. No caller attribution is inferred for those extra advances.",
+    "At 19124 the native draw returns $31BE while WRAM stores $03BE. Both nibbles select script 0, action 2. Removing the $15/0A emitter changes the accumulator to $2995 and WRAM to $3295. These select different scripts, 6 and 0 respectively. At 19342 with synchronized entry state the real values $16F6 and $44F6 select scripts 6 and 4, hence actions 6 and 2.",
+    "PararoidS38Free.Advance passes NextValue to the controller. PararoidS38FreeMotionTests supplies captured accumulator words and thus bypasses this distinction. native_pararoid_choice.py separately tests the controller with both return conventions and the terminal emission schedule. On 19343 the short jump has upward speed 1024 instead of 1280. The supplied schedule and isolated controller do not measure whole-engine RNG or the live entity order.",
+    "The first-room release probes already exercise the index-four route. Controlled seed inputs cover all 16 starting nibbles and the otherwise absent 40-call wait. x2-shared-01c745 covers the common motion and landing predicate. x2-shared-01c55b covers action six after reaching its apex. Bytes beyond the tested program endings are not assigned to additional random paths."
+  ],
+  "blocks": [
+    {
+      "at": "01C48F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player, reset the cursor and select a script using the returned B byte.",
+      "notes": {
+        "01C491": "Preset bit six to face right.",
+        "01C498": "Unsigned player X minus integer body X. SEP preserves carry.",
+        "01C49C": "Equality remains rightward.",
+        "01C4A0": "Clear bit six for a strictly smaller player X.",
+        "01C4A2": "Reset the script-relative cursor.",
+        "01C4A4": "Advance the common RNG. B holds the low byte of three times the old word.",
+        "01C4A8": "Swap B into the active low byte without widening M.",
+        "01C4A9": "Use all sixteen nibble values.",
+        "01C4AC": "DBR=$06. Select base 0, 4, 6 or 9 with multiplicities 4, 2, 8 and 2.",
+        "01C4AF": "Retain the base for $C96F.",
+        "01C4B2": "Load the initial action at this base.",
+        "01C4B5": "Store the even byte offset for the next dispatch."
+      }
+    },
+    {
+      "at": "01C4B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the short jump by step.",
+      "notes": {
+        "01C4B8": "X is the byte offset in the step table.",
+        "01C4BA": "Tail dispatch. No extra return address is pushed."
+      }
+    },
+    {
+      "at": "01C4EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the high jump by step.",
+      "notes": {
+        "01C4EF": "Action four also follows the first release.",
+        "01C4F1": "Share all three later steps with the short jump."
+      }
+    },
+    {
+      "at": "01C526",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the jump leading to flight.",
+      "notes": {
+        "01C526": "Use step zero, two or four.",
+        "01C528": "Step four changes to the exit path at $C55B."
+      }
+    },
+    {
+      "at": "01C4C5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the 1024-unit jump without integrating on the launch call.",
+      "notes": {
+        "01C4C7": "Set the actor terrain mode byte to one.",
+        "01C4CC": "The second shift puts facing bit six into carry.",
+        "01C4D2": "REP changes only M. Preserve positive $0140 on carry set.",
+        "01C4D7": "Write signed horizontal speed +320 or -320.",
+        "01C4DC": "Write upward speed 1024 in 1/256 pixels.",
+        "01C4E2": "Select animation $0D for the marker wait.",
+        "01C4E8": "Use gravity 48 on subsequent moves.",
+        "01C4EC": "Finish incrementing the step byte to two."
+      }
+    },
+    {
+      "at": "01C4FC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the 1280-unit jump without integrating on the launch call.",
+      "notes": {
+        "01C4FE": "Set the actor terrain mode byte to one.",
+        "01C503": "The second shift puts facing bit six into carry.",
+        "01C509": "REP changes only M. Preserve positive $0140 on carry set.",
+        "01C50E": "Write signed horizontal speed +320 or -320.",
+        "01C513": "Write upward speed 1280 in 1/256 pixels.",
+        "01C519": "Select animation $0D for the marker wait.",
+        "01C51F": "Use gravity 48 on subsequent moves.",
+        "01C523": "Finish incrementing the step byte to two."
+      }
+    },
+    {
+      "at": "01C531",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the 1280-unit jump without integrating on the launch call.",
+      "notes": {
+        "01C533": "Set the actor terrain mode byte to one.",
+        "01C538": "The second shift puts facing bit six into carry.",
+        "01C53E": "REP changes only M. Preserve positive $0140 on carry set.",
+        "01C543": "Write signed horizontal speed +320 or -320.",
+        "01C548": "Write upward speed 1280 in 1/256 pixels.",
+        "01C54E": "Select animation $0D for the marker wait.",
+        "01C554": "Use gravity 48 on subsequent moves.",
+        "01C558": "Finish incrementing the step byte to two."
+      }
+    },
+    {
+      "at": "01C726",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch action ten by step.",
+      "notes": {
+        "01C726": "Step zero initializes. Step two decrements.",
+        "01C728": "Tail dispatch into the delay."
+      }
+    },
+    {
+      "at": "01C72F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait exactly forty calls without an RNG request.",
+      "notes": {
+        "01C731": "Select animation $18.",
+        "01C737": "Advance the step by two.",
+        "01C73B": "Load 40.",
+        "01C73D": "Fall through to the first decrement immediately.",
+        "01C741": "Move to the next program byte on zero."
+      }
+    },
+    {
+      "at": "01C96F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one script byte and clear both subordinate dispatch indices.",
+      "notes": {
+        "01C96F": "Increment the cursor before forming the index.",
+        "01C974": "Add the saved base in byte mode with carry explicitly clear.",
+        "01C977": "Read the next action byte under DBR=$06.",
+        "01C97A": "A zero action schedules a fresh choice on the following visit.",
+        "01C97C": "Reset step.",
+        "01C97E": "Reset gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action selector for $01:C477.",
+      "refs": [
+        "01C4B5",
+        "01C97A"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step offset within the chosen action.",
+      "refs": [
+        "01C4B8",
+        "01C4EF",
+        "01C526",
+        "01C726",
+        "01C97C"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X used for facing.",
+      "refs": [
+        "01C498"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects positive horizontal movement.",
+      "refs": [
+        "01C491",
+        "01C4A0",
+        "01C4C9",
+        "01C500",
+        "01C535"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, 320 in either direction.",
+      "refs": [
+        "01C4D7",
+        "01C50E",
+        "01C543"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, 1024 for two and 1280 for four and six.",
+      "refs": [
+        "01C4DC",
+        "01C513",
+        "01C548"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity per integration.",
+      "refs": [
+        "01C4E8",
+        "01C51F",
+        "01C554"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain behavior byte during launch.",
+      "refs": [
+        "01C4C7",
+        "01C4FE",
+        "01C533"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Action ten delay byte.",
+      "refs": [
+        "01C73B",
+        "01C73D"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Subordinate animation and motion gate.",
+      "refs": [
+        "01C97E"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Base byte index into $06:C37A.",
+      "refs": [
+        "01C4AF",
+        "01C974"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Byte cursor relative to the base.",
+      "refs": [
+        "01C4A2",
+        "01C96F",
+        "01C971"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "01C495"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C4BD",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4C5",
+      "use": "01C4BA",
+      "meaning": "Byte offset $00. Initialize movement."
+    },
+    {
+      "at": "01C4BF",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B5",
+      "use": "01C4BA",
+      "meaning": "Byte offset $02. Wait for the marker, then rise."
+    },
+    {
+      "at": "01C4C1",
+      "width": 2,
+      "bank": "01",
+      "target": "01C745",
+      "use": "01C4BA",
+      "meaning": "Byte offset $04. Fall and test landing."
+    },
+    {
+      "at": "01C4C3",
+      "width": 2,
+      "bank": "01",
+      "target": "01C789",
+      "use": "01C4BA",
+      "meaning": "Byte offset $06. Wait for the landing marker."
+    },
+    {
+      "at": "01C4F4",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4FC",
+      "use": "01C4F1",
+      "meaning": "Byte offset $00. Initialize movement."
+    },
+    {
+      "at": "01C4F6",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B5",
+      "use": "01C4F1",
+      "meaning": "Byte offset $02. Wait for the marker, then rise."
+    },
+    {
+      "at": "01C4F8",
+      "width": 2,
+      "bank": "01",
+      "target": "01C745",
+      "use": "01C4F1",
+      "meaning": "Byte offset $04. Fall and test landing."
+    },
+    {
+      "at": "01C4FA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C789",
+      "use": "01C4F1",
+      "meaning": "Byte offset $06. Wait for the landing marker."
+    },
+    {
+      "at": "01C52B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C531",
+      "use": "01C528",
+      "meaning": "Byte offset $00. Initialize movement."
+    },
+    {
+      "at": "01C52D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B5",
+      "use": "01C528",
+      "meaning": "Byte offset $02. Wait for the marker, then rise."
+    },
+    {
+      "at": "01C52F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C55B",
+      "use": "01C528",
+      "meaning": "Byte offset $04. Wait at the apex, then move towards the exit."
+    },
+    {
+      "at": "01C72B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C72F",
+      "use": "01C728",
+      "meaning": "Byte offset $00. Initialize."
+    },
+    {
+      "at": "01C72D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C73D",
+      "use": "01C728",
+      "meaning": "Byte offset $02. Count down."
+    },
+    {
+      "at": "01C4A5",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01C4A4",
+      "meaning": "Advance the common RNG. B holds the low byte of three times the old word."
+    },
+    {
+      "at": "01C4E3",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C4E2",
+      "meaning": "Select animation $0D for the marker wait."
+    },
+    {
+      "at": "01C51A",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C519",
+      "meaning": "Select animation $0D for the marker wait."
+    },
+    {
+      "at": "01C54F",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C54E",
+      "meaning": "Select animation $0D for the marker wait."
+    },
+    {
+      "at": "01C732",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C731",
+      "meaning": "Select animation $18."
+    },
+    {
+      "at": "01C742",
+      "width": 2,
+      "bank": "01",
+      "target": "01C96F",
+      "use": "01C741",
+      "meaning": "Move to the next program byte on zero."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C36A",
+      "use": "01C4AC",
+      "count": 16,
+      "stride": 1,
+      "meaning": "All starting nibbles, mapped to four program offsets."
+    },
+    {
+      "at": "06C37A",
+      "use": "01C4B2",
+      "count": 1,
+      "stride": 1,
+      "meaning": "First byte of the program 2, 2, 4, 0."
+    },
+    {
+      "at": "06C37A",
+      "use": "01C977",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Continuation through the zero terminator of 2, 2, 4, 0.",
+      "firstIndex": 1
+    },
+    {
+      "at": "06C37A",
+      "use": "01C4B2",
+      "count": 1,
+      "stride": 1,
+      "meaning": "First byte of the program 2, 0.",
+      "firstIndex": 4
+    },
+    {
+      "at": "06C37A",
+      "use": "01C977",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Continuation through the zero terminator of 2, 0.",
+      "firstIndex": 5
+    },
+    {
+      "at": "06C37A",
+      "use": "01C4B2",
+      "count": 1,
+      "stride": 1,
+      "meaning": "First byte of the program 6, 8, 0.",
+      "firstIndex": 6
+    },
+    {
+      "at": "06C37A",
+      "use": "01C977",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Continuation through the zero terminator of 6, 8, 0.",
+      "firstIndex": 7
+    },
+    {
+      "at": "06C37A",
+      "use": "01C4B2",
+      "count": 1,
+      "stride": 1,
+      "meaning": "First byte of the program 10, 0.",
+      "firstIndex": 9
+    },
+    {
+      "at": "06C37A",
+      "use": "01C977",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Continuation through the zero terminator of 10, 0.",
+      "firstIndex": 10
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# X1 — Thunder Slimer admission, movement and slime burst conditions
+# X1 — Thunder Slimer admission, held background, motion and slime burst conditions
 
-X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only default type 3 ID $03 record is stage 06 index 41 at $85:9613, subtype 0, flags 4, (3126,929). The package binds Thunder Slimer. One of six actions runs before a slime sample every 64 clock ticks before weapon checks. A zero two-bit draw bypass the damage threshold. A nonzero outstanding count blocks all variants.
+X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only default type 3 ID $03 record is stage 06 index 41 at $85:9613, subtype 0, flags 4, (3126,929). The package binds Thunder Slimer. One of six actions runs before a slime sample every 64 clock ticks before weapon checks. A zero two-bit draw bypasses the damage threshold. A nonzero outstanding count blocks all variants. Stage 06 marker 41 at file $029613 follows the held vertical transition from event 40. A 300-visit replay follows the actor through its first pursuit. The actor publishes its slot after the action. The scheduler reads it after moving the camera and updates BG2 on the same visit. See test_x1_slimer_anchor and native_slimer_anchor for the controlled approach, post-movement sample and paired .NET comparison.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -232,7 +232,7 @@ Outer seal
 84:AE59   8   8   LDA #$08
 84:AE5B   8   8   STA $17           ; Start an eight-update interval.
 84:AE5D   8   8   LDA #$04
-84:AE5F   8   8   STA $16           ; Select map program 4.
+84:AE5F   8   8   STA $16           ; Select map program 4. At D=$0E68 and DBR=$86 programs 4, 5 and 6 run on visits 1, 9 and 17 after admission.
 84:AE61   8   8   JML $848000       ; Tail-call the map service with that index.
 ```
 
@@ -251,7 +251,7 @@ Eight-update interval
 84:AE71   8   8   CMP #$07
 84:AE73   8   8   BCC $84:AE7F      ; Values 5 and 6 issue map requests. Value 7 finishes the sequence.
 84:AE75   8   8   LDA #$04
-84:AE77   8   8   STA $02           ; Set substate 4 for the next update.
+84:AE77   8   8   STA $02           ; Set substate 4 for the next update. On visit 25 the center is still (3126,929).
 84:AE79   8   8   LDA #$20
 84:AE7B   8   8   JML $8088CD       ; Tail-call the shared notification service.
 ```
@@ -286,7 +286,7 @@ Body initialization and bounds
 84:AE9B   8   8   LDA #$0A
 84:AE9D   8   8   STA $28           ; Set initial damage row 10.
 84:AE9F   8   8   LDA #$05
-84:AEA1   8   8   STA $26           ; Set contact damage 5.
+84:AEA1   8   8   STA $26           ; Set +$26 to 5 on visit 26. +$30 still holds 2. The inhibition byte does not prevent the subsequent player contact pass.
 84:AEA3   8   8   STZ $11
 84:AEA5   8   8   STZ $2F
 84:AEA7   8   8   STZ $38           ; Clear hit countdown.
@@ -315,16 +315,16 @@ Body initialization and bounds
 84:AEE6  16  16   LDA #$0048
 84:AEE9  16  16   STA $12           ; Initialize the horizontal reference word to 72.
 84:AEEB  16  16   LDA #$0458
-84:AEEE  16  16   STA $14           ; Initialize the second reference word.
+84:AEEE  16  16   STA $14           ; Set +$14 to 1112. The two references form a BG2 pivot, distinct from the initial body center.
 84:AEF0  16  16   LDA #$C4CB
-84:AEF3  16  16   STA $20           ; Set the contact reference to $C4CB.
+84:AEF3  16  16   STA $20           ; M16/X16. Write $C4CB to +$20 (file offset $022EF3 for this store). The terrain pass reads +5..9 in bank $86. Player contact reads +2,+3 and +0,+1, then the overlapping word +1,+2 if X overlaps.
 84:AEF5  16  16   LDA #$0020
 84:AEF8  16  16   STA $1E           ; Set the motion parameter to 32.
 84:AEFA  16  16   PHB
 84:AEFB  16  16   LDX #$C4D5
 84:AEFE  16  16   LDY #$0AA1
 84:AF01  16  16   LDA #$0006
-84:AF04  16  16   MVN $86,$00       ; Move seven bytes from $86:C4D5 to $00:0AA1. MVN uses a count minus one.
+84:AF04  16  16   MVN $86,$00       ; Move seven bytes from $86:C4D5 to $00:0AA1. X and Y are wide, A counts down from 6. See x1-shared-84b479 for the descriptor and line effects.
 84:AF07  16  16   PLB               ; Restore the incoming data bank.
 84:AF08  16  16   SEP #$30
 84:AF0A   8   8   JSR $B414         ; Attempt an auxiliary slot allocation.
@@ -341,7 +341,7 @@ Action before damage
 84:AF12   8   8   LDX $02           ; Load a combat offset in 0, 2, 4, 6, 8 or 10.
 84:AF14   8   8   JSR ($AF55,X)     ; Call the selected action. All paths rejoin at the sampling service.
 84:AF17   8   8   JSR $B629         ; Sample for slime before processing a weapon hit on this update.
-84:AF1A   8   8   JSR $B3F3         ; Update scene tracking when eligible.
+84:AF1A   8   8   JSR $B3F3         ; After the action and sample, update scene tracking. On visit 288 the new body X is 3201 before the slot is published.
 84:AF1D   8   8   JSR $B43C         ; Run the auxiliary state selected by +$10.
 84:AF20   8   8   LDA $33
 84:AF22   8   8   EOR #$40
@@ -374,7 +374,7 @@ Hit timer and terrain
 84:AF49   8   8   LDA $33
 84:AF4B   8   8   BMI $84:AF51      ; Bit 7 suppresses terrain checks during flattening.
 84:AF4D   8   8   JSL $8491BE       ; Resolve terrain for the other active phases.
-84:AF51   8   8   JML $849B03       ; Tail-call the shared player contact pass.
+84:AF51   8   8   JML $849B03       ; Tail-call the player contact pass. In the Right trace $84:9CCE runs on visits 209..255, with player X from 3166 through 3233 and Y 943. Vertical separation prevents damage. A separate center-overlap fork from visit 25 reaches $84:9D07 on the first descriptor store.
 ```
 
 ### 84:B1EA
@@ -398,7 +398,7 @@ Crossing at 3104
 84:B1FA  16   8   CMP #$0C20
 84:B1FD  16   8   BCC $84:B21B      ; Stay in the waiting state below unsigned X 3104. Equality qualifies.
 84:B1FF  16   8   LDA #$0C00
-84:B202  16   8   STA $1E5E         ; Lock horizontal minimum at 3072.
+84:B202  16   8   STA $1E5E         ; Set target $1E5E to 3072. The live minimum $1E56 advances toward it. At visit 91 camera X is 2976 after follow and the live minimum is 2978.
 84:B205  16   8   STA $1E60         ; Set the matching maximum.
 84:B208  16   8   LDA #$0300
 84:B20B  16   8   STA $1E68         ; Set the first vertical bound to 768.
@@ -406,7 +406,7 @@ Crossing at 3104
 84:B211  16   8   SEP #$20
 84:B213   8   8   LDA #$02
 84:B215   8   8   STA $03           ; Advance to alignment state 2.
-84:B217   8   8   JSL $849FE6       ; Request the player hold once.
+84:B217   8   8   JSL $849FE6       ; Request the player hold once. Player X reaches 3104 on visit 91, also retiring the transition marker.
 84:B21B   8   8   SEP #$20          ; Normalize A for both the threshold miss and hold paths.
 84:B21D   8   8   RTS
 ```
@@ -419,7 +419,7 @@ Camera alignment
 ; Source    M   X   Instruction       Interpretation
 84:B21E   8   8   REP #$20
 84:B220  16   8   LDA $1E4D
-84:B223  16   8   CMP $1E56         ; Compare camera left with $1E56.
+84:B223  16   8   CMP $1E56         ; Compare camera left with $1E56. The camera reaches 3072 after the actor on visit 139, so equality here starts the seal on 140.
 84:B226  16   8   SEP #$20
 84:B228   8   8   BNE $84:B21D      ; Return on mismatch without comparing Y.
 84:B22A   8   8   LDA #$04
@@ -446,7 +446,7 @@ Inner seal and release
 84:B245   8   8   LDA $16
 84:B247   8   8   CMP #$03
 84:B249   8   8   BCC $84:B25C      ; Issue programs 1 and 2, then finish when the index reaches 3.
-84:B24B   8   8   STZ $30           ; Clear the hit-inhibition field.
+84:B24B   8   8   STZ $30           ; Clear +$30 on visit 164 after map programs 0, 1 and 2 on visits 140, 148 and 156.
 84:B24D   8   8   LDA #$20
 84:B24F   8   8   JSL $8088CD       ; Invoke the transition notification.
 84:B253   8   8   JSL $849FFE       ; Release the player hold.
@@ -1221,17 +1221,17 @@ Scene tracking
 ```asm
 ; Source    M   X   Instruction       Interpretation
 84:B3F3   8   8   LDA $1F27
-84:B3F6   8   8   BNE $84:B413      ; Skip if $1F27 is nonzero.
+84:B3F6   8   8   BNE $84:B413      ; Branch on nonzero $1F27. Forcing the page stream to 6 suppresses slot publication while the first contact descriptor is still installed.
 84:B3F8   8   8   LDA $1E89
 84:B3FB   8   8   CMP #$0C
-84:B3FD   8   8   BNE $84:B413      ; Require scene byte $1E89 equal to $0C.
+84:B3FD   8   8   BNE $84:B413      ; Require hold mode $0C at $1E89. Mode 2 independently skips publication.
 84:B3FF   8   8   REP #$20
 84:B401  16   8   LDA $1E8D
 84:B404  16   8   STA $1EAA         ; Copy $1E8D to $1EAA.
 84:B407  16   8   LDA $1E90
 84:B40A  16   8   STA $1EAC         ; Copy $1E90 to $1EAC.
 84:B40D  16   8   TDC
-84:B40E  16   8   STA $1F2E         ; Store the current direct page as the tracked slot at $1F2E.
+84:B40E  16   8   STA $1F2E         ; M16/X8. Store D in $1F2E. The published value is $0E68 on visits 26..300. x1-event-0d documents $80:D55D. REP #$31 widens A and the indices and clears carry. Words at $1E8D and $1E90 become (camera + pivot − integer body), then $80:D57F consumes the slot by clearing it.
 84:B411  16   8   SEP #$20
 84:B413   8   8   RTS
 ```
@@ -1705,6 +1705,11 @@ Exit and restore
 - `XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs`
 - `XSharp.Tests/ThunderSlimerTests.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel`
+- `XSharp/Engine/Entities/Logical/BackgroundFollow.cs`
+- `XSharp/Engine/Entities/Logical/BackgroundTransition.cs`
+- `tools/parity/test_x1_plant_pages.py`
+- `tools/parity/test_x1_slimer_anchor.py`
+- `tools/parity/native_slimer_anchor.py`
 
 ## Open questions
 
@@ -1712,4 +1717,6 @@ Exit and restore
 - ThunderSlimerControl.Aim scales distance by four with cap 1280. Native swapped magnitude shifted six bits cannot exceed 1023. A delta of 256 gives 0 versus 1024. Reachability is untested.
 - Rebound restores integer X only. The $84:AFEC move ends at $7F:D1BE below the $7F:D1C2 horizontal array shifted in C#. External writers remain untraced.
 - Hit loads eight until the next Advance. The ROM decrements immediately. Managed alignment uses 3072 instead of live $1E56. Scheduling and effects on gameplay remain unverified.
-- Static review assumes DBR $86. Shared services and children are only traced at their interfaces. No builds or emulation.
+- On the paired route the .NET 9 callbacks move the body to its initial center on visit 25, one call early. ContactDamage is zero through 163. The native +$26 already holds 5 from visit 26. The centered test is synthetic and does not establish early damage in normal play.
+- The ThunderSlimer, BackgroundTransition and BackgroundFollow callbacks retain (256,1024) through visit 300. The native camera left moves 2879 to 2881 on visit 26, yielding (−247,1048). At the first pursuit step on 288 the background changes from −56 to −57 horizontally. An external diagnostic ApplyCameraAnchor after actor and camera motion matches both axes for all 300 samples.
+- The two placement columns, stage 06 CP1 corridor limits, initial outage and starting player state are supplied. Native player motion and camera follow continue without coordinate overrides after setup. The .NET fixture supplies the measured camera and target path and inert map and pose data. Full-frame timing, the route between markers, pixels, effect scheduling and later attacks remain open.

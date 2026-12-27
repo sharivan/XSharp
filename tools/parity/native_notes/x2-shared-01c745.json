@@ -1,0 +1,414 @@
+{
+  "id": "x2-shared-01c745",
+  "title": "Pararoid marker-gated ascent, landing direction and animation clocks",
+  "game": "X2",
+  "summary": "Entry `$01:C745` at file offset `$00C745` in the unheadered image. X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $12, D=$0D58 in the second-room replay, DBR=$06, M8/X8, decimal clear. Actions two and four share the rising, falling and landing states. Action six also shares the rise. Gravity updates precede position and terrain. $01:B8E2 checks only the high byte of horizontal velocity before an optional facing toggle. The same setup marker gates three different launches. Airborne descent and landing waits can advance the animation twice in one body call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-pool-f653-16.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-shared-01c9d9.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+    "docs/enemies/native/captures/pararoid-s38-free-body.csv",
+    "docs/enemies/native/captures/pararoid-s38-free-body-rng.csv",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "XSharp.Tests/PararoidS38FreeMotionTests.cs",
+    "tools/parity/native_pararoid_choice.py",
+    "tools/parity/test_x2_pararoid_free.py"
+  ],
+  "gaps": [
+    "At frame 19041 the captured high jump starts with horizontal -320 and upward 1280. The $40 animation marker advances the gate to four on 19050. Movement begins on the following pass. The step changes to four on 19077, landing occurs on 19107 and the negative marker returns to action zero on 19123. The immediately following short jumps land on 19177 and 19246. In the final ascent action six reaches its separate step four on 19379.",
+    "test_x2_pararoid_free.py compares the original second-room terrain and archived body data, checks the high-byte predicate for all 256 byte values and distinguishes contact from a capped fall. Velocities +320, -320 and zero all bypass the toggle. Injected -1 and +512 produce it. PararoidS38FreeMotion has no counterpart to this conditional landing toggle. No naturally selected jump examined here supplied either discriminating speed.",
+    "The prepared simultaneous ceiling and side flags preserve horizontal speed at $01:C804. PararoidS38FreeMotion.Rise clears it whenever the returned direction also has a horizontal bit. The CPU control starts after the sampler and does not establish a naturally simultaneous result. The ordinary room tests exercise the incoming masks separately. The falling cap uses a subtraction sign rather than a saturating signed compare for arbitrary corrupt velocities.",
+    "The 551 body samples omit the weapon and player contact resolution outside the motion path. The measured marker order depends on the chosen animation and the shared advance at $01:C47A. See x2-shared-01c48f for program choice and x2-shared-01c55b for projected room boundaries."
+  ],
+  "blocks": [
+    {
+      "at": "01B8E2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the signed speed's upper byte, preserving A high and both indexes.",
+      "notes": {
+        "01B8E2": "Load +$1B. A zero result returns with incoming carry unchanged.",
+        "01B8E6": "Test upper byte one.",
+        "01B8EA": "Otherwise test $FE. The prefix $FF used by -1 does not match.",
+        "01B8EC": "This last branch and fall-through reach the same RTS. Z remains significant.",
+        "01B8EE": "Z set exactly for 0, 1 and 254."
+      }
+    },
+    {
+      "at": "01C745",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity and test the floor before side response.",
+      "notes": {
+        "01C747": "Mark the fall mode in +$2F.",
+        "01C749": "Integrate +$1C minus gravity and the signed horizontal movement.",
+        "01C74D": "Resolve the current terrain descriptor.",
+        "01C753": "Isolate the floor result.",
+        "01C755": "Branch to the airborne path if clear.",
+        "01C757": "Test +$1B without consuming the low speed byte.",
+        "01C75A": "Skip the toggle for the ordinary speed classes.",
+        "01C75E": "Toggle the direction bit only on a predicate miss.",
+        "01C764": "Select landing animation $0E.",
+        "01C76A": "Finish advancing the step to six. The outer animation service still runs."
+      }
+    },
+    {
+      "at": "01C76D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stop lateral movement on side contact and apply the falling limit.",
+      "notes": {
+        "01C76F": "Mask either side.",
+        "01C773": "Clear both velocity bytes if a side touched.",
+        "01C777": "Advance the animation once here and again at $01:C47A.",
+        "01C77D": "Compare the signed lower bound -2048 with the post-integration speed.",
+        "01C782": "Retain ordinary values above the bound.",
+        "01C784": "Clamp after motion, including an equal-value write."
+      }
+    },
+    {
+      "at": "01C789",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the landing pose and reface before choosing the next step.",
+      "notes": {
+        "01C789": "Clear fall behavior.",
+        "01C78B": "Run a local animation advance before testing the sign.",
+        "01C791": "Keep waiting if the new marker has bit seven clear.",
+        "01C795": "Tentatively face right.",
+        "01C79C": "Restore descriptor $06:C320.",
+        "01C7A1": "Compare integer X against player X with unsigned carry.",
+        "01C7A5": "Equality keeps bit six set.",
+        "01C7A9": "Face left for a strictly smaller player X.",
+        "01C7AB": "Advance the script cursor, clearing both dispatch levels.",
+        "01C7B0": "Select animation $18 before the outer advance."
+      }
+    },
+    {
+      "at": "01C7B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the rising gate from step two.",
+      "notes": {
+        "01C7B5": "The gate is +$39 rather than the outer step at +$03.",
+        "01C7B7": "Reuse these offsets in all three jump actions."
+      }
+    },
+    {
+      "at": "01C7C0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Project 64 pixels in the selected direction.",
+      "notes": {
+        "01C7C2": "Change gate to two before the test.",
+        "01C7C6": "Set B to zero so the widened distance is $0040.",
+        "01C7C9": "Check the camera window. The type dispatch clears carry through ASL on ID $12.",
+        "01C7CC": "Stay in the current direction if inside.",
+        "01C7D0": "Toggle bit six when outside.",
+        "01C7D8": "Negate the full word.",
+        "01C7DC": "Store the reversed velocity before falling through."
+      }
+    },
+    {
+      "at": "01C7E0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Arm movement only when the animation reports bit six.",
+      "notes": {
+        "01C7E2": "Test the marker without altering carry.",
+        "01C7E4": "A missing bit keeps gate two.",
+        "01C7E9": "Shift direction into carry. No branch uses it here.",
+        "01C7EF": "Select descriptor $06:C32A for the jump.",
+        "01C7F5": "Store gate four. Movement begins next visit."
+      }
+    },
+    {
+      "at": "01C7F8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stop the ascent on ceiling, wall or negative post-gravity speed.",
+      "notes": {
+        "01C7F8": "Integrate gravity and both position words with fractional carries.",
+        "01C7FC": "Resolve the terrain contact mask.",
+        "01C804": "Ceiling wins and skips the horizontal reset.",
+        "01C808": "A side alone clears both velocities.",
+        "01C80C": "Load all sixteen bits before narrowing M.",
+        "01C810": "SEP preserved N. Zero continues rising, a negative speed ends this step.",
+        "01C812": "Return without a transition."
+      }
+    },
+    {
+      "at": "01C814",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Store the transition velocities and clear the gate.",
+      "notes": {
+        "01C814": "Clear signed horizontal velocity.",
+        "01C818": "Clear signed upward velocity on every transition.",
+        "01C81E": "Complete the step increment to four.",
+        "01C820": "Reset the inner gate. Action six will use its own phase four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step two rises, four falls or exits, six waits for landing.",
+      "refs": [
+        "01C768",
+        "01C76A",
+        "01C81C",
+        "01C81E"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for the landing reface.",
+      "refs": [
+        "01C7A1"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit six gates the rise. Sign completes the landing wait.",
+      "refs": [
+        "01C78F",
+        "01C7E2"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "01C75E",
+        "01C795",
+        "01C7A9",
+        "01C7D0"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed. Only its upper byte is tested by $01:B8E2.",
+      "refs": [
+        "01B8E2",
+        "01C773",
+        "01C775",
+        "01C7D6",
+        "01C7DC",
+        "01C814",
+        "01C816"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed with a lower falling limit of -2048.",
+      "refs": [
+        "01C780",
+        "01C784",
+        "01C80C",
+        "01C818",
+        "01C81A"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor address.",
+      "refs": [
+        "01C79C",
+        "01C7EF"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 denote side contact. Bits 2 and 3 denote floor and ceiling.",
+      "refs": [
+        "01C751",
+        "01C76D",
+        "01C800"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain behavior marker during descent.",
+      "refs": [
+        "01C747",
+        "01C789"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Gate zero projects, two polls the animation, four moves.",
+      "refs": [
+        "01C7B5",
+        "01C7C2",
+        "01C7F5",
+        "01C820"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X at the landing marker.",
+      "refs": [
+        "01C79E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C7BA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7C0",
+      "use": "01C7B7",
+      "meaning": "Byte offset $00. Test projected X once."
+    },
+    {
+      "at": "01C7BC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7E0",
+      "use": "01C7B7",
+      "meaning": "Byte offset $02. Wait for the animation marker."
+    },
+    {
+      "at": "01C7BE",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7F8",
+      "use": "01C7B7",
+      "meaning": "Byte offset $04. Move and test contact."
+    },
+    {
+      "at": "01C79A",
+      "width": 2,
+      "bank": "06",
+      "target": "06C320",
+      "use": "01C799",
+      "meaning": "Return to the body descriptor after the negative marker."
+    },
+    {
+      "at": "01C7ED",
+      "width": 2,
+      "bank": "06",
+      "target": "06C32A",
+      "use": "01C7EC",
+      "meaning": "Switch to the jump descriptor at the ascent marker."
+    },
+    {
+      "at": "01C74A",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C749",
+      "meaning": "Integrate +$1C minus gravity and the signed horizontal movement."
+    },
+    {
+      "at": "01C74E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C74D",
+      "meaning": "Resolve the current terrain descriptor."
+    },
+    {
+      "at": "01C758",
+      "width": 2,
+      "bank": "01",
+      "target": "01B8E2",
+      "use": "01C757",
+      "meaning": "Test +$1B without consuming the low speed byte."
+    },
+    {
+      "at": "01C765",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C764",
+      "meaning": "Select landing animation $0E."
+    },
+    {
+      "at": "01C778",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C777",
+      "meaning": "Advance the animation once here and again at $01:C47A."
+    },
+    {
+      "at": "01C78C",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C78B",
+      "meaning": "Run a local animation advance before testing the sign."
+    },
+    {
+      "at": "01C7AC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C96F",
+      "use": "01C7AB",
+      "meaning": "Advance the script cursor, clearing both dispatch levels."
+    },
+    {
+      "at": "01C7B1",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C7B0",
+      "meaning": "Select animation $18 before the outer advance."
+    },
+    {
+      "at": "01C7CA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C944",
+      "use": "01C7C9",
+      "meaning": "Check the camera window. The type dispatch clears carry through ASL on ID $12."
+    },
+    {
+      "at": "01C7F9",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C7F8",
+      "meaning": "Integrate gravity and both position words with fractional carries."
+    },
+    {
+      "at": "01C7FD",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C7FC",
+      "meaning": "Resolve the terrain contact mask."
+    }
+  ]
+}

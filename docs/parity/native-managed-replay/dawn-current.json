@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 18,
+  "changed": 0,
+  "families": {
+    "x3_gauntlet": {
+      "cases": 8,
+      "fixtureSha256": "6bc664722d6214bba014845d8b36553d7ac0f798d7471b259fe71d0b19cd60b1",
+      "recordedSha256": "a79108961720f7a9a9db97533f5e52f3e4af26e61ae4470d4d029b2e1615c917",
+      "measuredSha256": "a79108961720f7a9a9db97533f5e52f3e4af26e61ae4470d4d029b2e1615c917",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "gator_surf": {
+      "cases": 6,
+      "fixtureSha256": "2e4e45eddcc0d2956acbff54c6789ff88e4ec7ae95d349b546fcbc13bfb1f1e2",
+      "recordedSha256": "c77439b10a1299d32d9a35d246d891e143fb0e98549448b2985f430e46cf4d35",
+      "measuredSha256": "c77439b10a1299d32d9a35d246d891e143fb0e98549448b2985f430e46cf4d35",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "sunset_clock": {
+      "cases": 4,
+      "fixtureSha256": "16ac3083999df8ef7b821a339b24f38bf8ad4cc29bb54d36ee2df5b3838c7ec0",
+      "recordedSha256": "730f94569cc9836e7776f1de0df2a8a26148ffa09633266e74fc22a9acfee300",
+      "measuredSha256": "730f94569cc9836e7776f1de0df2a8a26148ffa09633266e74fc22a9acfee300",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

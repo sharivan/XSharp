@@ -9,7 +9,9 @@
     "docs/bosses/encounters/X3-BlastHornet.md",
     "XSharp.Bosses.X3/Module.cs",
     "XSharp.Bosses.X3/BlastHornet.cs",
-    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs"
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md"
   ],
   "blocks": [
     {
@@ -977,6 +979,110 @@
       "target": "018156",
       "use": "80C12C",
       "meaning": "Alternate owner requests linked effect."
+    },
+    {
+      "at": "069BCD",
+      "width": 2,
+      "bank": "05",
+      "target": "05F0DD",
+      "use": "80C0E1",
+      "meaning": "Stage 2, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF."
+    },
+    {
+      "at": "069BD1",
+      "width": 2,
+      "bank": "05",
+      "target": "05F34E",
+      "use": "80C0E1",
+      "meaning": "Stage 4, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF."
+    },
+    {
+      "at": "069BD3",
+      "width": 2,
+      "bank": "05",
+      "target": "05F5B0",
+      "use": "80C0E1",
+      "meaning": "Stage 5, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF."
+    },
+    {
+      "at": "069BD5",
+      "width": 2,
+      "bank": "05",
+      "target": "05F128",
+      "use": "80C0E1",
+      "meaning": "Stage 6, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF."
+    },
+    {
+      "at": "069BD9",
+      "width": 2,
+      "bank": "05",
+      "target": "05F23C",
+      "use": "80C0E1",
+      "meaning": "Stage 8, nonzero +$31. $04:BCB3..BCB6 sets DBR=$05 before the conditional +$31 indexed read at $04:BCCF."
+    },
+    {
+      "at": "069BE3",
+      "width": 2,
+      "bank": "06",
+      "target": "069BF3",
+      "use": "80C0E6",
+      "meaning": "Stage 1 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BE5",
+      "width": 2,
+      "bank": "06",
+      "target": "069BF5",
+      "use": "80C0E6",
+      "meaning": "Stage 2 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BE7",
+      "width": 2,
+      "bank": "06",
+      "target": "069BF7",
+      "use": "80C0E6",
+      "meaning": "Stage 3 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BE9",
+      "width": 2,
+      "bank": "06",
+      "target": "069BF9",
+      "use": "80C0E6",
+      "meaning": "Stage 4 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BEB",
+      "width": 2,
+      "bank": "06",
+      "target": "069BFC",
+      "use": "80C0E6",
+      "meaning": "Stage 5 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BED",
+      "width": 2,
+      "bank": "06",
+      "target": "069BFE",
+      "use": "80C0E6",
+      "meaning": "Stage 6 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BEF",
+      "width": 2,
+      "bank": "06",
+      "target": "069C00",
+      "use": "80C0E6",
+      "meaning": "Stage 7 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
+    },
+    {
+      "at": "069BF1",
+      "width": 2,
+      "bank": "06",
+      "target": "069C02",
+      "use": "80C0E6",
+      "meaning": "Stage 8 script, consumed in DBR=$06 at $80:C0F7 and subsequently after incrementing +$0C."
     }
   ],
   "gaps": [
@@ -984,6 +1090,30 @@
     "Of the two constructors, only the body path checks allocation failure. $01:815A proceeds directly to initialization. No observed runtime evidence establishes entry to the latter path under pool exhaustion or whether its caller guarantees capacity.",
     "Static analysis only. The copied link has no local occupancy or parent identity guard. No actual update ordering across all game modes, reuse of a freed parent, or rendered results were measured.",
     "Family 3 $53/00 has default placements in $01 (index 123, 8096,2208) and $0C (index 83, 3968,1152). Module.cs excludes stage 12 in the standard factory. The $80:C12C caller instead initializes a separate owner at (128,112) and tests $1F18 for zero. Its exact scene and visibility were not established.",
-    "BlastHornetControl.Loading emits SpawnEntryEffect once based on EffectSlotFree. BlastHornet.cs supplies Engine.Entities.Count < Consts.MAX_ENTITIES, then tracks wings with a local Boolean and age, suppressing drawing by phase and current body pose. Exhaustion of the native forty-slot pool and restricted-update persistence are distinct conditions to replay. The separate native child does not consult body pose before dispatch."
+    "BlastHornetControl.Loading emits SpawnEntryEffect once based on EffectSlotFree. BlastHornet.cs supplies Engine.Entities.Count < Consts.MAX_ENTITIES, then tracks wings with a local Boolean and age, suppressing drawing by phase and current body pose. Exhaustion of the native forty-slot pool and restricted-update persistence are distinct conditions to replay. The separate native child does not consult body pose before dispatch.",
+    "Optional --complete in test_x3_stage_preview.py verifies the $00:C0C7 mirror of this alternate owner for stages 1..8. At $00:C0FB the observed +$31, +$16 and +$0C match the three table reads for each $1F18. Only stage 1 selects the $01:8156 request at $00:C12C by testing the zero-based selector. This is a presentation controller with D=$0D18. It does not establish available effect slots in a live Blast Hornet encounter. The $05 pointers are conditional table bases, not a claim that every row is dereferenced."
+  ],
+  "dataReads": [
+    {
+      "at": "069BCB",
+      "use": "80C0E1",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Optional presentation, DBR=$06. Twice $1F18 selects a word at byte indices 0,2,...,14. A zero word bypasses the $04:BCA2 request."
+    },
+    {
+      "at": "069BDB",
+      "use": "80C0D5",
+      "count": 8,
+      "stride": 1,
+      "meaning": "One byte per stage minus one. X=0..7 selects the owner descriptor at +$16."
+    },
+    {
+      "at": "069BE3",
+      "use": "80C0E6",
+      "count": 8,
+      "stride": 2,
+      "meaning": "All eight even indices select a nonzero script address in bank $06. The first byte is read through +$0C."
+    }
   ]
 }

@@ -2,14 +2,19 @@
   "id": "x2-pool-f653-16",
   "game": "X2",
   "title": "Pararoid S-38 paired emitters and transient type $16",
-  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no type 1 $16. Stage 01 type 3 $12 records 62 and 118 lead to the Pararoid S-38 chassis path documented separately. The $14 chassis allocates $15 parts. Two of their modes request a $16 small object on even values of $09CC. The subtype simultaneously chooses a horizontal offset and one of two scripts. The effect has no parent pointer in this constructor. Its first dispatch initializes and advances immediately. A marker with bit seven set clears the slot before queueing. The alternate small-object scan can redisplay a positive-status object without advancing it. Tables in absolute data space assume DBR $06. Program-bank words are shown in the $80 mirror of $00.",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no type 1 $16. Stage 01 type 3 $12 records 62 and 118 lead to the Pararoid S-38 chassis path documented separately. The $14 chassis allocates $15 parts. Two of their modes request a $16 small object on even values of $09CC. The subtype simultaneously chooses a horizontal offset and one of two scripts. The effect has no parent pointer in this constructor. Its first dispatch initializes and advances immediately. A marker with bit seven set clears the slot before queueing. The alternate small-object scan can redisplay a positive-status object without advancing it. Tables in absolute data space assume DBR $06. Program-bank words are shown in the $80 mirror of $00. The terminal $15/0A component survives the body release and can still emit once on the pass where the chassis clears its header. The second-room CPU control accounts for 64 successful draws after the reference frame 19040.",
   "sources": [
     "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
     "docs/enemies/native/review/X2-PararoidS38.md",
     "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
     "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Part.cs",
     "docs/parity/native-code/x2/x2-actor-beetron.md",
-    "EnemyExtractor/RomImage.cs"
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/test_x2_pararoid_free.py",
+    "tools/parity/native_pararoid_choice.py",
+    "docs/enemies/native/captures/pararoid-s38-components.csv",
+    "docs/enemies/native/captures/pararoid-s38-free-body.csv",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs"
   ],
   "blocks": [
     {
@@ -84,7 +89,7 @@
         "04D83C": "Start that script, preserving caller widths.",
         "04D840": "Advance the script even on the first update.",
         "04D846": "A clear sign bit allows display.",
-        "04D848": "Bit seven retires the object without another display request."
+        "04D848": "Bit seven retires the object without another display request. Under the tested schedule this is the 24th visit for subtypes 2 through 5 and the 23rd for the others, counting setup as one."
       }
     },
     {
@@ -348,7 +353,7 @@
         "049074": "Load the owner slot.",
         "049079": "Compare owner phase four and step six.",
         "04907E": "A match keeps this component active.",
-        "049082": "A mismatch selects retirement but does not bypass the parity check on this visit.",
+        "049082": "A mismatch selects retirement but does not bypass the parity check on this visit. The request below can still run on this call. In the second-room replay this occurs at 19167.",
         "04908B": "An odd value skips the request.",
         "04908D": "Attempt the same small ID $16."
       }
@@ -372,12 +377,12 @@
       "notes": {
         "049096": "Widen X and Y before the request.",
         "049098": "Ask for a small slot.",
-        "04909C": "On failure restore widths without advancing the random state.",
+        "04909C": "On failure restore widths without advancing the random state. The suspended small-scan control reaches 24 such failures starting at frame 19121.",
         "04909E": "Activate the new record with a positive byte.",
         "0490A3": "Set local type 1 ID $16.",
         "0490A8": "Copy the emitting part selector.",
         "0490AD": "Copy its flags.",
-        "0490B0": "Request a random byte. Indexes are preserved.",
+        "0490B0": "Request a random byte. Indexes are preserved. On the normal scan this advances the same RNG stream used later by $01:C4A4.",
         "0490B4": "Restrict the subtype to zero through seven.",
         "0490B6": "Store the subtype used by the child script table.",
         "0490B9": "Widen A and clear carry.",
@@ -1012,8 +1017,25 @@
     }
   ],
   "gaps": [
-    "Static trace only. No assumption about which role is visible on a given frame. No direct implementation match for this exact script-selection table was established in the managed component source.",
+    "test_x2_pararoid_free.py starts with the three surviving components in the capture at 19040. The $0F98 emitter uses the $0DD8 chassis through a direct link. It requests $16 on every even $09CC from 252 through wrap to 122. The chassis clears on frame 19167, the part enters phase four and still requests one last effect. The child then clears on 19168. With the normal small scan, 64 attempts succeed and the peak is 12 simultaneous records. Measured end-of-scan lifetimes are 22 visits for 29 effects and 23 visits for 35. The next visit releases each one after the marker advance.",
     "The separate fragment call at $048C0C and the rest of the multipart encounter are outside this effect review. The full-pool branch at $048492 points back to the same request. Its reachability was not tested.",
-    "The controller uses the marker after advancing rather than an independent lifetime timer. This does not establish the script duration, presentation timing or in-game visibility."
+    "Suppressing the entire small scan leaves 40 slots occupied and loses the final 24 random draws. Suppressing only the $0F98 actor loses all 64. The three actor schedules choose different script offsets at 19124. The separate .NET emission control in native_pararoid_choice.py tests the RNG consequence, without recreating the native objects or establishing equivalent visibility, allocation or timing in the host.",
+    "The archived component rows verify the parent and emitter positions, states and marker fields. The $16 lifetime counts come from CPU execution with the small pool initially empty. Those counts are not measured pixel durations or proof that the original full scene also had 40 available records."
+  ],
+  "dataReads": [
+    {
+      "at": "06C477",
+      "use": "0490C2",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Horizontal placement offsets indexed by twice the subtype."
+    },
+    {
+      "at": "06E913",
+      "use": "04D839",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Subtypes 2 through 5 select $23. The others select $24."
+    }
   ]
 }

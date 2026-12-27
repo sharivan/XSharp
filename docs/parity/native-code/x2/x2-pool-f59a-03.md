@@ -1,6 +1,6 @@
 # X2 — Slidame moving field contacts and side handshakes
 
-X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no direct type 0 ID $03. Enemy $04 has one stage 00 placement and four stage 09 variants. Its $06 side builds this field dynamically with distinct links to the side and body. The type 0 dispatcher uses bank $80 as the LoROM mirror of $00 and byte widths from $80CFA7. Bank $06 is assumed for absolute ROM tables. The ten layout lists contain 45 segments in total. The signed offset triples match the ten FieldOffsets rows in SlidameSideDevice.cs. Contact precedes motion. A stop requires exact equality at a shifted target, whereas the dismantling path tests proximity to the unshifted target first. The wrapper checks the release byte only after executing that update.
+X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Field $01:D696 starts at headerless file 0x00D696. The 13 stage lists contain no direct type 0 ID $03. Enemy $04 has one stage 00 placement and four stage 09 variants. Its $06 side builds this field dynamically with distinct links to the side and body. The type 0 dispatcher uses bank $80 as the LoROM mirror of $00 and byte widths from $80CFA7. The launch visits confirm DBR $06 for the absolute tables. The ten layout lists contain 45 segments in total. The signed offset triples match the ten FieldOffsets rows in SlidameSideDevice.cs. Contact precedes motion. A stop requires exact equality at a shifted target, whereas the dismantling path tests proximity to the unshifted target first. The wrapper checks the release byte only after executing that update.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -57,6 +57,39 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `01:D7C5` | `EA D8` | `01` | `01:D8EA` | `01:D7C4` | Reissue the terrain command after a grid step. |
 | `01:D7F3` | `22 D8 01` | encoded | `01:D822` | `01:D7F2` | Check live player overlap. |
 | `80:F5A0` | `DB F5` | `80` | `80:F5DB` | `80:D005` | Moving field bridge. Program-bank word at byte offset $06. |
+| `06:E2E4` | `1A E3` | `06` | `06:E31A` | `01:D6D2` | Field subtype 1 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2E6` | `1A E3` | `06` | `06:E31A` | `01:D6D2` | Field subtype 2 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2EC` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 5 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2EE` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 6 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2F0` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 7 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2F2` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 8 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2F4` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 9 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2F6` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 10 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2F8` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 11 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2FA` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 12 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E2FC` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 13 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E302` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 16 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E304` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 17 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E306` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 18 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E308` | `15 E3` | `06` | `06:E315` | `01:D6D2` | Field subtype 19 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E30A` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 20 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E30C` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 21 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+| `06:E30E` | `10 E3` | `06` | `06:E310` | `01:D6D2` | Field subtype 22 contact descriptor stored at +$20. The five placement probes verify this indexed reader. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:E286` | `036286` | `01:D6B2`, `01:D6B7` | 14 | 2 | 1 + 1 | 28 | Field subtypes 0 to 13, primary selector and secondary lookup index. |
+| `06:E2B4` | `0362B4` | `01:D707` | 14 | 2 | 2 | 28 | Field subtypes 0 to 13, Y offset subtracted when starting a terrain column. |
+| `06:E31F` | `03631F` | `01:D6DF` | 14 | 1 | 1 | 14 | Field subtypes 0 to 13, animation selector. |
+| `06:E336` | `036336` | `01:D711` | 14 | 1 | 1 | 14 | Field subtypes 0 to 13, map recipe selector for setup and refresh. |
+| `06:E2A6` | `0362A6` | `01:D6B2`, `01:D6B7` | 7 | 2 | 1 + 1 | 14 | Operand `06:E286`, first byte index 32. Field subtypes 16 to 22, primary selector and secondary lookup index. |
+| `06:E2D4` | `0362D4` | `01:D707` | 7 | 2 | 2 | 14 | Operand `06:E2B4`, first byte index 32. Field subtypes 16 to 22, Y offset subtracted when starting a terrain column. |
+| `06:E32F` | `03632F` | `01:D6DF` | 7 | 1 | 1 | 7 | Operand `06:E31F`, first byte index 16. Field subtypes 16 to 22, animation selector. |
+| `06:E346` | `036346` | `01:D711` | 7 | 1 | 1 | 7 | Operand `06:E336`, first byte index 16. Field subtypes 16 to 22, map recipe selector for setup and refresh. |
 
 ## Annotated 65C816 instructions
 
@@ -283,7 +316,7 @@ Run the field phase before testing release.
 ; Source    M   X   Instruction       Interpretation
 01:D696   8   8   LDX $01
 01:D698   8   8   JSR ($D6A8,X)     ; Two words in program bank $01 select setup or continued processing.
-01:D69B   8   8   LDA $1F5D
+01:D69B   8   8   LDA $1F5D         ; The first scan after the exit gate performs all six Intro field updates, then each retires here before the first $01:B082 reset command.
 01:D69E   8   8   BNE $01:D6A4      ; Nonzero shared release goes straight to clearing after the state returns.
 01:D6A0   8   8   JML $00D834       ; Otherwise refresh range and queue information.
 ```
@@ -307,7 +340,7 @@ Initialize a segment, offset its anchor and publish terrain coordinates.
 01:D6AE   8   8   LDA $0B
 01:D6B0   8   8   ASL A
 01:D6B1   8   8   TAY
-01:D6B2   8   8   LDA $E286,Y       ; Use twice the variant for a pair of selectors.
+01:D6B2   8   8   LDA $E286,Y       ; Use twice the variant for a pair of selectors. The five arrivals use all 21 subtypes in ranges 0 through 13 and 16 through 22. The twenty-first record class appears on the right in variant four. Types 14 and 15 have no entry in the ten field lists.
 01:D6B5   8   8   STA $16           ; Save the first selector.
 01:D6B7   8   8   LDX $E287,Y       ; Select the secondary index.
 01:D6BA   8   8   LDA $7F8200,X
@@ -339,7 +372,7 @@ Initialize a segment, offset its anchor and publish terrain coordinates.
 01:D6F6  16   8   STA $27           ; Save the signed half-tile shift.
 01:D6F8  16   8   CLC
 01:D6F9  16   8   ADC $05
-01:D6FB  16   8   STA $05           ; Shift the integer X.
+01:D6FB  16   8   STA $05           ; Shift the integer X. Variant 3 gives the second left field an initial X of 592, shifted to 584. Its counterpart on the right starts at 688 and shifts to 696.
 01:D6FD  16   8   STA $002C         ; Pass the shifted X through absolute scratch.
 01:D700  16   8   LDA $0B
 01:D702  16   8   ASL A
@@ -378,7 +411,7 @@ Check teardown proximity before ordinary validation.
 01:D739   8  16   AND $0037,X
 01:D73C   8  16   STA $0037,X       ; Near target clear the side high bit while retaining its low flags.
 01:D73F   8  16   LDA #$FF
-01:D741   8  16   STA $0038,X       ; Set its teardown byte to $FF.
+01:D741   8  16   STA $0038,X       ; Set its teardown byte to $FF. The visit-299 interruption reaches this write on 300. The following side increment wraps the byte to zero and can advance dismantling immediately.
 01:D744   8  16   BRA $01:D780      ; Enter active handling without repeating the body and side ID checks.
 ```
 
@@ -472,7 +505,7 @@ Gate movement, update contact, step and test the endpoint.
 01:D7BE   8  16   SEP #$10
 01:D7C0   8   8   AND #$01
 01:D7C2   8   8   BNE $01:D7C7      ; Skip if the side now reports stopped.
-01:D7C4   8   8   JSR $D8EA         ; Recompute the terrain request at the new X.
+01:D7C4   8   8   JSR $D8EA         ; Recompute the terrain request at the new X. The low nibble must be eight and the side low stop flag must still be zero. On the first active visit setup and the fractional move can both write terrain.
 01:D7C7   8   8   REP #$30
 01:D7C9  16  16   LDX $1E
 01:D7CB  16  16   LDA $003D,X
@@ -494,7 +527,7 @@ Acknowledge endpoint arrival.
 01:D7DA   8  16   LDX $1E
 01:D7DC   8  16   LDA #$01
 01:D7DE   8  16   ORA $0037,X
-01:D7E1   8  16   STA $0037,X       ; Set side bit zero.
+01:D7E1   8  16   STA $0037,X       ; Set side bit zero. At variant 3 the second left record in $1548 reaches X=632 on visit 345. The next left record still holds 631.5 because it sees the first record's signal in the same scan.
 01:D7E4   8  16   SEP #$10
 01:D7E6   8   8   STZ $1A           ; Zero both bytes of field horizontal velocity.
 01:D7E8   8   8   STZ $1B
@@ -535,7 +568,7 @@ Notify linked records.
 01:D815   8  16   BNE $01:D819      ; If facing bit six is set use $40, otherwise substitute $80.
 01:D817   8  16   LDA #$80
 01:D819   8  16   ORA $001E,X
-01:D81C   8  16   STA $001E,X       ; OR the directional bit into body +$1E.
+01:D81C   8  16   STA $001E,X       ; OR the directional bit into body +$1E. The right field in $1638 reaches 648.5 on 344, setting $80. The body clears the unmatched side low flag. Left and right renew the full $C0 request from 345 through 384.
 01:D81F   8  16   SEP #$10          ; Restore byte indexes.
 01:D821   8   8   RTS
 ```
@@ -705,7 +738,7 @@ Return from contact correction.
 
 ## Sources
 
-- `docs/parity/native-code/x2/x2-actor-slidame.md`
+- `tools/parity/native_notes/x2-actor-slidame.json`
 - `docs/enemies/native/review/X2-Slidame.md`
 - `docs/parity/native-code/x2/x2-intro-door.md`
 - `XSharp.Enemies.X2/Enemies/Functional/Slidame.cs`
@@ -714,10 +747,18 @@ Return from contact correction.
 - `XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs`
 - `XSharp.Tests/SlidameFieldContactTests.cs`
 - `EnemyExtractor/RomImage.cs`
+- `tools/parity/test_x2_slidame_exit.py`
+- `tools/parity/native_slidame_exit.py`
+- `docs/enemies/native/slidame-encounter-source.json`
+- `XSharp.Tests/SlidameExitMapsTests.cs`
+- `MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs`
+- `tools/parity/test_x2_slidame_pressure.py`
 
 ## Open questions
 
-- Static code and table review. No live launch, map update or collision comparison was performed. The shared $1F5D meaning is local to this encounter.
-- The release loop writes the allocator result without testing Z. ReleaseFields checks HasFree and breaks if no slot is available. The native path has no such guard here. Reachability of exhausted slots in a normal encounter remains unknown.
+- test_x2_slidame_exit.py runs the X2 USA foreground at all five markers with the field scan before the enemy and small scans. Visit zero is body admission. The tests observe the effective addresses of both selector bytes, the contact pointer, the animation index, the Y offset and the map selector for all 45 admissions. Values for 14 and 15 remain outside these observations.
+- Each regular case changes camera X to marker X minus 385 on arrival plus 215. The 459, 456, 524, 376 and 544 active map writes leave 244, 248, 288, 208 and 304 edited cells. The Intro digest matches the existing emulator fixture. All five ordered resets match the archived static program hashes. Each cell write reaches $2A:A8C4, including repeated cells. Stage 09 subtype 3 carries 40 paired closure requests. The other four placements carry eight each.
+- The test reuses the Intro prefix just before visits 221, 299, 313, 314 and 315. In every case the same 16 reset groups run, beginning one update after $01:B020. The visit-315 camera change defers that gate to 316. The first two gates match the archived logic ticks 16 and 94 and paired device bursts at offsets 27 and 5. The next two gates produce bursts one update later. The last produces none.
+- native_slidame_exit.py compares these ten cases at matched clocks. It finds equal body and device positions, field counts, two request counts and cumulative map edits on 1,049 visits. The test host uses the original coordinates with mock terrain stops and installed map IDs. This does not check contact, pixel output, dispatch order outside the fixture or map write order within a single managed visit. $1F5D is interpreted only inside this encounter.
+- test_x2_slidame_pressure.py checks exhausted field slots separately. With only five slots the last constructor receives X=$1818 and writes the first small record and part of the next. The managed ReleaseFields checks capacity. No stage capture establishes a natural occurrence.
 - The native contact resolver can OR the retained player address $09D8 into $0A04 if bit six is clear and horizontal depth is nonnegative. The managed direction result abstracts this as no horizontal direction in that case. The effects of unrelated bits require a separate check.
-- The callback that edits terrain and the controller that consumes contact flags are referenced only at their interfaces. Actor ownership and real activation depend on the body, both sides and stage state.

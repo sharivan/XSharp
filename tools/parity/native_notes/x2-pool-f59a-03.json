@@ -2,9 +2,9 @@
   "id": "x2-pool-f59a-03",
   "game": "X2",
   "title": "Slidame moving field contacts and side handshakes",
-  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage lists contain no direct type 0 ID $03. Enemy $04 has one stage 00 placement and four stage 09 variants. Its $06 side builds this field dynamically with distinct links to the side and body. The type 0 dispatcher uses bank $80 as the LoROM mirror of $00 and byte widths from $80CFA7. Bank $06 is assumed for absolute ROM tables. The ten layout lists contain 45 segments in total. The signed offset triples match the ten FieldOffsets rows in SlidameSideDevice.cs. Contact precedes motion. A stop requires exact equality at a shifted target, whereas the dismantling path tests proximity to the unshifted target first. The wrapper checks the release byte only after executing that update.",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Field $01:D696 starts at headerless file 0x00D696. The 13 stage lists contain no direct type 0 ID $03. Enemy $04 has one stage 00 placement and four stage 09 variants. Its $06 side builds this field dynamically with distinct links to the side and body. The type 0 dispatcher uses bank $80 as the LoROM mirror of $00 and byte widths from $80CFA7. The launch visits confirm DBR $06 for the absolute tables. The ten layout lists contain 45 segments in total. The signed offset triples match the ten FieldOffsets rows in SlidameSideDevice.cs. Contact precedes motion. A stop requires exact equality at a shifted target, whereas the dismantling path tests proximity to the unshifted target first. The wrapper checks the release byte only after executing that update.",
   "sources": [
-    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "tools/parity/native_notes/x2-actor-slidame.json",
     "docs/enemies/native/review/X2-Slidame.md",
     "docs/parity/native-code/x2/x2-intro-door.md",
     "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
@@ -12,7 +12,13 @@
     "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs",
     "XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs",
     "XSharp.Tests/SlidameFieldContactTests.cs",
-    "EnemyExtractor/RomImage.cs"
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/test_x2_slidame_exit.py",
+    "tools/parity/native_slidame_exit.py",
+    "docs/enemies/native/slidame-encounter-source.json",
+    "XSharp.Tests/SlidameExitMapsTests.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "tools/parity/test_x2_slidame_pressure.py"
   ],
   "blocks": [
     {
@@ -176,6 +182,7 @@
       "role": "Run the field phase before testing release.",
       "notes": {
         "01D698": "Two words in program bank $01 select setup or continued processing.",
+        "01D69B": "The first scan after the exit gate performs all six Intro field updates, then each retires here before the first $01:B082 reset command.",
         "01D69E": "Nonzero shared release goes straight to clearing after the state returns.",
         "01D6A0": "Otherwise refresh range and queue information."
       }
@@ -198,7 +205,7 @@
       "role": "Initialize a segment, offset its anchor and publish terrain coordinates.",
       "notes": {
         "01D6AC": "Clear the high byte reused for the signed offset.",
-        "01D6B2": "Use twice the variant for a pair of selectors.",
+        "01D6B2": "Use twice the variant for a pair of selectors. The five arrivals use all 21 subtypes in ranges 0 through 13 and 16 through 22. The twenty-first record class appears on the right in variant four. Types 14 and 15 have no entry in the ten field lists.",
         "01D6B5": "Save the first selector.",
         "01D6B7": "Select the secondary index.",
         "01D6BE": "Save its first lookup byte.",
@@ -215,7 +222,7 @@
         "01D6EF": "Word BIT reads facing from bit six of the high byte at +$11.",
         "01D6F1": "Keep +8 when clear, otherwise choose -8.",
         "01D6F6": "Save the signed half-tile shift.",
-        "01D6FB": "Shift the integer X.",
+        "01D6FB": "Shift the integer X. Variant 3 gives the second left field an initial X of 592, shifted to 584. Its counterpart on the right starts at 688 and shifts to 696.",
         "01D6FD": "Pass the shifted X through absolute scratch.",
         "01D707": "Subtract the subtype anchor from integer Y.",
         "01D70A": "Pass adjusted Y through absolute scratch.",
@@ -238,7 +245,7 @@
         "01D72F": "Finish word negation for a negative difference.",
         "01D733": "At a distance of 24 or greater follow normal checks.",
         "01D73C": "Near target clear the side high bit while retaining its low flags.",
-        "01D741": "Set its teardown byte to $FF.",
+        "01D741": "Set its teardown byte to $FF. The visit-299 interruption reaches this write on 300. The following side increment wraps the byte to zero and can advance dismantling immediately.",
         "01D744": "Enter active handling without repeating the body and side ID checks."
       }
     },
@@ -312,7 +319,7 @@
         "01D7B1": "Refresh terrain only at X congruent to eight modulo sixteen.",
         "01D7B5": "A zero command-enable byte also skips refresh.",
         "01D7C2": "Skip if the side now reports stopped.",
-        "01D7C4": "Recompute the terrain request at the new X.",
+        "01D7C4": "Recompute the terrain request at the new X. The low nibble must be eight and the side low stop flag must still be zero. On the first active visit setup and the fractional move can both write terrain.",
         "01D7CF": "Add the signed half-tile adjustment to the side target.",
         "01D7D3": "Stop only on exact integer equality. No crossing test appears here."
       }
@@ -324,7 +331,7 @@
       "x": 16,
       "role": "Acknowledge endpoint arrival.",
       "notes": {
-        "01D7E1": "Set side bit zero.",
+        "01D7E1": "Set side bit zero. At variant 3 the second left record in $1548 reaches X=632 on visit 345. The next left record still holds 631.5 because it sees the first record's signal in the same scan.",
         "01D7E6": "Zero both bytes of field horizontal velocity.",
         "01D7EA": "Join the shared notification without a second contact pass."
       }
@@ -352,7 +359,7 @@
         "01D80C": "Set bit seven without erasing the stop flag.",
         "01D80F": "Read the saved body address even after a rejected body check.",
         "01D815": "If facing bit six is set use $40, otherwise substitute $80.",
-        "01D81C": "OR the directional bit into body +$1E.",
+        "01D81C": "OR the directional bit into body +$1E. The right field in $1638 reaches 648.5 on 344, setting $80. The body clears the unmatched side low flag. Left and right renew the full $C0 request from 345 through 384.",
         "01D81F": "Restore byte indexes."
       }
     },
@@ -907,12 +914,226 @@
       "target": "80F5DB",
       "use": "80D005",
       "meaning": "Moving field bridge. Program-bank word at byte offset $06."
+    },
+    {
+      "at": "06E2E4",
+      "width": 2,
+      "bank": "06",
+      "target": "06E31A",
+      "use": "01D6D2",
+      "meaning": "Field subtype 1 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2E6",
+      "width": 2,
+      "bank": "06",
+      "target": "06E31A",
+      "use": "01D6D2",
+      "meaning": "Field subtype 2 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2EC",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 5 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2EE",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 6 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2F0",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 7 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2F2",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 8 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2F4",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 9 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2F6",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 10 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2F8",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 11 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2FA",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 12 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E2FC",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 13 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E302",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 16 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E304",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 17 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E306",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 18 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E308",
+      "width": 2,
+      "bank": "06",
+      "target": "06E315",
+      "use": "01D6D2",
+      "meaning": "Field subtype 19 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E30A",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 20 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E30C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 21 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
+    },
+    {
+      "at": "06E30E",
+      "width": 2,
+      "bank": "06",
+      "target": "06E310",
+      "use": "01D6D2",
+      "meaning": "Field subtype 22 contact descriptor stored at +$20. The five placement probes verify this indexed reader."
     }
   ],
   "gaps": [
-    "Static code and table review. No live launch, map update or collision comparison was performed. The shared $1F5D meaning is local to this encounter.",
-    "The release loop writes the allocator result without testing Z. ReleaseFields checks HasFree and breaks if no slot is available. The native path has no such guard here. Reachability of exhausted slots in a normal encounter remains unknown.",
-    "The native contact resolver can OR the retained player address $09D8 into $0A04 if bit six is clear and horizontal depth is nonnegative. The managed direction result abstracts this as no horizontal direction in that case. The effects of unrelated bits require a separate check.",
-    "The callback that edits terrain and the controller that consumes contact flags are referenced only at their interfaces. Actor ownership and real activation depend on the body, both sides and stage state."
+    "test_x2_slidame_exit.py runs the X2 USA foreground at all five markers with the field scan before the enemy and small scans. Visit zero is body admission. The tests observe the effective addresses of both selector bytes, the contact pointer, the animation index, the Y offset and the map selector for all 45 admissions. Values for 14 and 15 remain outside these observations.",
+    "Each regular case changes camera X to marker X minus 385 on arrival plus 215. The 459, 456, 524, 376 and 544 active map writes leave 244, 248, 288, 208 and 304 edited cells. The Intro digest matches the existing emulator fixture. All five ordered resets match the archived static program hashes. Each cell write reaches $2A:A8C4, including repeated cells. Stage 09 subtype 3 carries 40 paired closure requests. The other four placements carry eight each.",
+    "The test reuses the Intro prefix just before visits 221, 299, 313, 314 and 315. In every case the same 16 reset groups run, beginning one update after $01:B020. The visit-315 camera change defers that gate to 316. The first two gates match the archived logic ticks 16 and 94 and paired device bursts at offsets 27 and 5. The next two gates produce bursts one update later. The last produces none.",
+    "native_slidame_exit.py compares these ten cases at matched clocks. It finds equal body and device positions, field counts, two request counts and cumulative map edits on 1,049 visits. The test host uses the original coordinates with mock terrain stops and installed map IDs. This does not check contact, pixel output, dispatch order outside the fixture or map write order within a single managed visit. $1F5D is interpreted only inside this encounter.",
+    "test_x2_slidame_pressure.py checks exhausted field slots separately. With only five slots the last constructor receives X=$1818 and writes the first small record and part of the next. The managed ReleaseFields checks capacity. No stage capture establishes a natural occurrence.",
+    "The native contact resolver can OR the retained player address $09D8 into $0A04 if bit six is clear and horizontal depth is nonnegative. The managed direction result abstracts this as no horizontal direction in that case. The effects of unrelated bits require a separate check."
+  ],
+  "dataReads": [
+    {
+      "at": "06E286",
+      "stride": 2,
+      "count": 14,
+      "meaning": "Field subtypes 0 to 13, primary selector and secondary lookup index.",
+      "uses": [
+        "01D6B2",
+        "01D6B7"
+      ]
+    },
+    {
+      "at": "06E2B4",
+      "stride": 2,
+      "count": 14,
+      "meaning": "Field subtypes 0 to 13, Y offset subtracted when starting a terrain column.",
+      "use": "01D707"
+    },
+    {
+      "at": "06E31F",
+      "stride": 1,
+      "count": 14,
+      "meaning": "Field subtypes 0 to 13, animation selector.",
+      "use": "01D6DF"
+    },
+    {
+      "at": "06E336",
+      "stride": 1,
+      "count": 14,
+      "meaning": "Field subtypes 0 to 13, map recipe selector for setup and refresh.",
+      "use": "01D711"
+    },
+    {
+      "at": "06E286",
+      "stride": 2,
+      "count": 7,
+      "meaning": "Field subtypes 16 to 22, primary selector and secondary lookup index.",
+      "uses": [
+        "01D6B2",
+        "01D6B7"
+      ],
+      "firstIndex": 32
+    },
+    {
+      "at": "06E2B4",
+      "stride": 2,
+      "count": 7,
+      "meaning": "Field subtypes 16 to 22, Y offset subtracted when starting a terrain column.",
+      "use": "01D707",
+      "firstIndex": 32
+    },
+    {
+      "at": "06E31F",
+      "stride": 1,
+      "count": 7,
+      "meaning": "Field subtypes 16 to 22, animation selector.",
+      "use": "01D6DF",
+      "firstIndex": 16
+    },
+    {
+      "at": "06E336",
+      "stride": 1,
+      "count": 7,
+      "meaning": "Field subtypes 16 to 22, map recipe selector for setup and refresh.",
+      "use": "01D711",
+      "firstIndex": 16
+    }
   ]
 }

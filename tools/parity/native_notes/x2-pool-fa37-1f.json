@@ -2,14 +2,23 @@
   "id": "x2-pool-fa37-1f",
   "game": "X2",
   "title": "Wheel Gator projectile modes, ricochet and surface tracking",
-  "summary": "The eight-slot projectile pool uses ID $1F at $80FA75. The creator at $03C008 fills +$0B from scratch as an even byte offset, selecting seven paths through $03E2C7. Offsets two and twelve share a late motion sequence. Four and six differ at setup before using the same bounce code. Eight and ten use terrain-triggered release. The gate at $1F38 and accounting byte $1F55 do not apply uniformly to all seven. This table has no direct placement family. Other pools also use ID $1F. The parent path is Wheel Gator, type 3 ID $3C. Its two parameter-zero placement candidates are stage 08 row 143 and stage 12 row 21. Neither row directly places projectile $1F.",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $03:E2C2 is headerless file offset 0x01E2C2. The eight-slot projectile pool uses ID $1F at $80FA75. The creator at $03C008 fills +$0B from scratch as an even byte offset, selecting seven paths through $03E2C7. Offsets two and twelve share a late motion sequence. Four and six differ at setup before using the same bounce code. Eight and ten use terrain-triggered release. The gate at $1F38 and accounting byte $1F55 do not apply uniformly to all seven. This table has no direct placement family. Other pools also use ID $1F. The parent path is Wheel Gator, type 3 ID $3C. Its two parameter-zero placement candidates are stage 08 row 143 and stage 12 row 21. Neither row directly places projectile $1F. In the checkpoint 3 CPU route, $1F/0C keeps its vertical velocity across surface acquisition. The later $1F/02 lure can be released on its first busy dispatch before snapping to the player's column.",
   "sources": [
     "docs/parity/native-code/x2/x2-actor-road-rider.md",
     "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
     "docs/bosses/X2.md",
     "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
     "docs/bosses/review/wheel-gator/README.md",
-    "docs/parity/native-code/x2/x2-wheel-gator.md"
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "docs/bosses/review/wheel-gator/Children.md",
+    "XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs",
+    "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs",
+    "XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs",
+    "XSharp.Bosses.X2/WheelGatorShot.cs",
+    "XSharp.Tests/X2WheelGatorProjectileTests.cs",
+    "tools/parity/test_x2_gator_surf.py",
+    "tools/parity/test_x2_gator_capture.py",
+    "tools/parity/native_gator_surf.py"
   ],
   "blocks": [
     {
@@ -135,7 +144,7 @@
         "03C01C": "Copy the unscaled parameter.",
         "03C02A": "BIT with A16 uses bit fourteen of the parent word at +$10.",
         "03C02E": "Negate the signed X displacement when that bit is set.",
-        "03C03E": "Y is parent Y plus the unmodified second displacement.",
+        "03C03E": "Y is parent Y plus the unmodified second displacement. Both coordinate stores target the integer words. Fractions +$04 and +$07 survive reuse of $1318.",
         "03C041": "Restore incoming widths. The return flags do not expose allocator success."
       }
     },
@@ -222,7 +231,7 @@
       "notes": {
         "03E334": "The main offset selects one of seven subroutines.",
         "03E339": "Only zero skips the cull. A gated offset two can still be tested.",
-        "03E341": "Outside the camera margins, decrement the count and release."
+        "03E341": "Outside the camera margins, decrement the count and release. At CP3 t1134 with the busy cursor, camera-relative Y=465 fails the unsigned window [-64,288) and balances the increment immediately."
       }
     },
     {
@@ -233,6 +242,7 @@
       "role": "Count this record before checking the gate.",
       "notes": {
         "03E35C": "Write state two so waiting does not increment again.",
+        "03E35E": "Read after the player and before the arena. With $1F38=34, RTS reaches the outer bounds test using the original request coordinates.",
         "03E361": "A clear gate continues into setup."
       }
     },
@@ -244,7 +254,7 @@
       "role": "Aim at the center of a sixteen-pixel player X cell.",
       "notes": {
         "03E374": "Clear the low nibble then add eight.",
-        "03E384": "Start at camera Y plus $C0.",
+        "03E384": "Start at camera Y plus $C0. The successful CP3 lure preserves Y fraction 128. The fall-through move subtracts 832, ending at 1469+64/256.",
         "03E38B": "Vertical step $0340 initially moves upwards.",
         "03E39B": "The two counters begin at $60 and $10.",
         "03E3AB": "Fall through the brief state four into motion."
@@ -260,6 +270,7 @@
         "03E3B1": "State six begins movement immediately.",
         "03E3BB": "From $10, the first negative value occurs on decrement seventeen.",
         "03E3BD": "Restore zero so a failed mask test retries every subsequent visit.",
+        "03E3BF": "The submerged child starts rising after t837, skips 16 tests, first probes the ceiling on 854 and hits on 889.",
         "03E3C7": "Bit three starts the turn.",
         "03E3D9": "Use the sign of camera X plus $80 minus X to choose $0340 or $FCC0.",
         "03E3E4": "Set delay ten, then enter state eight.",
@@ -274,6 +285,7 @@
       "role": "Hold position while both counters run.",
       "notes": {
         "03E3FB": "The eleventh decrement from ten schedules state ten.",
+        "03E3FD": "Observed t900, after 11 visits. +$37 is now 33 and +$38 reads $FF.",
         "03E401": "Contact and display continue during the hold."
       }
     },
@@ -285,6 +297,7 @@
       "role": "Move horizontally until the long timer reaches zero.",
       "notes": {
         "03E414": "Test after decrement. A starting zero wraps.",
+        "03E416": "Observed t933 after the last horizontal step, at X=3970+192/256.",
         "03E418": "Set the vertical decrement to $40 for state twelve."
       }
     },
@@ -542,7 +555,7 @@
       "role": "Dispatch parameter twelve and cull after the subroutine.",
       "notes": {
         "03E647": "Only main state zero skips culling.",
-        "03E64F": "On outside carry decrement the count before releasing."
+        "03E64F": "On outside carry decrement the count before releasing. Observed t979. The freed record still contains X and Y fractions 64 and 128."
       }
     },
     {
@@ -565,7 +578,7 @@
         "03E670": "Start at camera Y plus $C0.",
         "03E67B": "Apply the lower bound of camera X plus $20 using the subtraction sign.",
         "03E688": "Then apply camera X plus $E0 as the upper bound.",
-        "03E695": "The gate can hold state two."
+        "03E695": "The gate can hold state two. Unlike $1F/02 the child already has safe camera-relative integer coordinates at this test."
       }
     },
     {
@@ -587,7 +600,9 @@
       "x": 8,
       "role": "Move, sample and transfer on either low terrain bit.",
       "notes": {
+        "03E6D0": "D=$1318, DBR=$06, M8/X8. $00:D9AF adds signed +$1A to X and subtracts +$1C from Y including fractions.",
         "03E6DC": "A clear pair enters the height lookup instead.",
+        "03E6DE": "At t837 the left wall preempts the normal sample. Y stays at the moved 1469+64/256.",
         "03E6E0": "Select the common rising path for next update, zero X velocity and restore $0340 vertically."
       }
     },
@@ -601,8 +616,9 @@
         "03E6EF": "Only the low integer X and Y bytes are passed.",
         "03E6F8": "A latched record skips the carry test.",
         "03E6FA": "Before latching, require sampled byte greater than or equal to Y low.",
+        "03E6FC": "At t787, X=4024 and player X=3867 select left. Equality also selects left. The callee restores P.",
         "03E704": "Set horizontal speed to $FCC0 or $0340 from the adjusted direction.",
-        "03E716": "Replace only the low integer Y byte. Neither counter decrements during this phase."
+        "03E716": "Replace only the low integer Y byte. Neither counter decrements during this phase. The live +$1C remains $0340. +$07 reads 192, 128, 64, 0 on the first four passes."
       }
     },
     {
@@ -613,7 +629,7 @@
       "role": "Compute a wrapped 128-entry height index.",
       "notes": {
         "03E72B": "Add $1F57 to X low shifted right once, then mask with $7F.",
-        "03E732": "Read a byte at absolute $6B00 plus index.",
+        "03E732": "Read a byte at absolute $6B00 plus index. Read before the arena advances the ring. For X=4024 and cursor 114 the masked index is 78.",
         "03E738": "Bias by $C0 modulo 256.",
         "03E73E": "Carry reports a sample at least as large as the saved Y byte."
       }
@@ -1017,12 +1033,14 @@
       "base": "Projectile",
       "offset": "+$1C",
       "size": 2,
-      "meaning": "Signed vertical motion. Positive values move upward.",
+      "meaning": "Signed vertical motion. Positive values move upward. Surface acquisition leaves +832 intact until the common ceiling handler zeroes it.",
       "refs": [
         "03E38B",
         "03E4C4",
         "03E55A",
-        "03E5D6"
+        "03E5D6",
+        "03E6AC",
+        "03E3CB"
       ]
     },
     {
@@ -1150,7 +1168,7 @@
       "base": "Low WRAM",
       "offset": "$1F38",
       "size": 1,
-      "meaning": "Nonzero defers setup for five modes.",
+      "meaning": "Transfer cursor. Nonzero defers setup for five modes. Parameter two still returns through the outer bounds check.",
       "refs": [
         "03E2DE",
         "03E35E",
@@ -1169,7 +1187,8 @@
         "03E357",
         "03E496",
         "03E665",
-        "03E64F"
+        "03E64F",
+        "03E341"
       ]
     },
     {
@@ -1776,7 +1795,9 @@
     }
   ],
   "gaps": [
-    "The analysis establishes static creation and branch conditions. The scheduler mode, active overlaps, terrain outcomes and counter balance in a live encounter remain unmeasured.",
-    "Terrain flag tests describe the masks consumed by this code. The complete terrain sampler, contact response and external writers of the shared gate are outside this review."
+    "test_x2_gator_capture.py follows the X2 USA stage 08 checkpoint 3 CPU prefix from test_x2_gator_wave.py. t0 is the first normal gameplay pass. Hold Right on 20..97 inclusive, then release. The body in $0D58 requests $1F/0C on t786 after the pool has run. The next pass runs $1318 before the arena in $0D18. The first 50 travels read the ring, and HP goes 16→14 on t831. The camera stays at (3840,1280). test_x2_gator_surf.py checks all 194 reduced wheel rows on this route through the first idle pass, plus the carry boundary, direction latch, clamp and original bounds.",
+    "native_gator_surf.py measures WheelGatorProjectile.Advance separately. Advancing before the arena matches the first sample but setting Upward to zero at acquisition diverges immediately. The first fraction difference comes on t788. The ceiling and crossing shift to t890 and t901 while the fall still starts after the t933 move, 832 subpixels left of the CPU center. Restoring only +832 after the initial acquisition aligns all 194 recorded rows. Advancing the arena first changes the sampled height on t787. X2WheelGatorProjectileTests.SubmergedChildTracksTheMovingSurfaceUntilAHorizontalWall currently expects zero speed.",
+    "At t1100 hold Left and add Jump on t1110. Release both before t1133 for the clear case. Keeping only Left on t1133 instead schedules three $08:CA01 writes on t1134 before $03:E35E. The busy branch increments and decrements $1F55 in the same dispatch and leaves the slot free. WheelGatorShot.OnThink omits the optional loading flag. In the controlled default call the lure moves immediately in both cases. Even explicitly passing true once defers the snap to t1135 without the native bounds rejection. RetainFractions itself matches the clear case.",
+    "The early disposal depends on these original body coordinates and this caller order. The probes do not establish a host scheduler trace, presentation queue throughput, rematch placement or a sweep over all seven modes. The device model and CP3 observation window are those of the arena study. A live capture of the cursor at $03:E35E and the first cull would test the queue assumption independently."
   ]
 }

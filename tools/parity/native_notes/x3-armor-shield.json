@@ -2,13 +2,22 @@
   "id": "x3-armor-shield",
   "game": "X3",
   "title": "Body armor damage, chip requests and the barrier effect",
-  "summary": "Static review of the revision pinned by romlab and the X3 armor fixture. The contact path filters incoming +$26 to $01..$7F, credits eligible Hyper energy from the raw value, then calls the same protection helper as the player damage path at $04:D08C. Only X with body armor halves damage, rounding down. A complete normal pair in $1FFF takes one more point off and clears its request. A complete enhanced pair takes two off and leaves the flags intact. Any other combination only requests protection, and the adjusted damage has a minimum of one. Recovery can allocate a new effect or clear request bits on a duplicate, independently of the remaining effect lifetime. Preserve this distinction in XSharp. The contact caller enters the helper with M8/X16 and the alternate caller with M8/X8. No instruction in the shared helper depends on index width. Absolute low RAM accesses assume the game's normal WRAM mirror.",
+  "summary": "Static review and bounded CPU tests of the revision pinned by romlab and the X3 armor fixture. The contact path filters incoming +$26 to $01..$7F, credits eligible Hyper energy from the raw value, then calls the same protection helper as the player damage path at $04:D08C. Only X with body armor halves damage, rounding down. A complete normal pair in $1FFF takes one more point off and clears its request. A complete enhanced pair takes two off and leaves the flags intact. Any other combination only requests protection, and the adjusted damage has a minimum of one. Recovery can allocate a new effect or clear request bits on a duplicate, independently of the remaining effect lifetime. Preserve this distinction in XSharp. The contact caller enters the helper with M8/X16 and the alternate caller with M8/X8. No instruction in the shared helper depends on index width. Absolute low RAM accesses assume the game's normal WRAM mirror. The barrier follows the weapon pass. $00:D98F (file $00598F) admits the early pair with $1F35 zero. $00:D9D8 ($0059D8) admits the late pair with it nonzero. The first charged Frost Shield visit increments that byte in the early pair. At this transition $00:DC06 ($005C06) visits the same barrier twice within one actor update. The observed timer and flicker changes are per controller visit.",
   "sources": [
     "docs/parity/player-armor-source.json",
     "XSharp/Engine/Players/X3BodyBarrierControl.cs",
     "XSharp.Tests/X3BodyBarrierTests.cs",
     "XSharp.Tests/Fixtures/Armor/x3-body-barrier-capture.json",
-    "XSharp.Tests/Fixtures/Armor/x3-body-barrier.csv"
+    "XSharp.Tests/Fixtures/Armor/x3-body-barrier.csv",
+    "docs/parity/native-code/x3/x3-pool-f8a4-00.md",
+    "docs/parity/native-code/x3/x3-shared-01bad9.md",
+    "docs/parity/native-code/x3/x3-shared-01befe.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/X1TransferTiming.cs",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs",
+    "XSharp/Engine/Entities/Effects/X3BodyBarrierEffect.cs",
+    "XSharp.Tests/PlayerBodyBarrierIntegrationTests.cs",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs"
   ],
   "blocks": [
     {
@@ -459,7 +468,7 @@
         "0186FE": "Zero expires the effect before the follow update.",
         "018705": "A consumed normal request also expires it. Enhanced phase bypasses this test.",
         "018707": "Follow the player and advance animation even when the effect will not be submitted.",
-        "01870A": "Count down one active update.",
+        "01870A": "Count down one active controller visit. There can be two per actor update.",
         "01870C": "Submit only when the display counter reaches zero.",
         "01870E": "Return without display."
       }
@@ -527,6 +536,123 @@
         "02D92C": "Clear the phase and adjacent byte.",
         "02D92E": "Clear display and animation bytes. The next allocation initializes its own lifetime.",
         "02D930": "Return to byte A."
+      }
+    },
+    {
+      "at": "00D98B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Player update and possible early gated weapon scan.",
+      "notes": {
+        "00D98B": "DBR $06, M8/X8 in these controls. On the last supplied hurt update X recovers and requests the effect before any actor scan.",
+        "00D98F": "Clear the player byte at +$2C.",
+        "00D992": "First read of the order counter.",
+        "00D995": "A nonzero value bypasses both early pools, regardless of sign.",
+        "00D997": "Choose gated weapons for any nonzero value.",
+        "00D99C": "Nine weapon slots from $10D8 through $12D8.",
+        "00D99F": "Re-read the scan gate after the weapons."
+      }
+    },
+    {
+      "at": "00D9A1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Early normal weapon scan and independent auxiliary gate.",
+      "notes": {
+        "00D9A1": "A charged Frost Shield can change $1F35 at $01:BAEA before this call returns.",
+        "00D9A4": "Recheck $1F25 only. No second $1F35 test yet.",
+        "00D9A9": "Gated auxiliary pass still accepts the negative barrier header.",
+        "00D9AC": "Continue with the projectile pool."
+      }
+    },
+    {
+      "at": "00D9AE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Early normal auxiliary call and intervening work.",
+      "notes": {
+        "00D9AE": "On the first charged release this runs with $1F35 already one.",
+        "00D9B1": "Default gates visit $DC59, $DAA0 and $DCC0 in order before the second test at $D9D8."
+      }
+    },
+    {
+      "at": "00D9D8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Late pair admitted from a fresh read, not the earlier branch result.",
+      "notes": {
+        "00D9D8": "On first release the zero-to-one change admits both passes. The next two updates admit only this pair.",
+        "00D9DB": "Zero goes directly to $D9F7.",
+        "00D9DD": "Read the gate before the late weapon pass.",
+        "00D9E2": "Use the alternate weapon walker.",
+        "00D9E5": "Join the gate for the last auxiliary pass."
+      }
+    },
+    {
+      "at": "00D9E7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The final auxiliary test is independent of any weapon retirement.",
+      "notes": {
+        "00D9E7": "A last Frost Shield retiring via $01:BD3C can change $1F35 back to zero here.",
+        "00D9EA": "Only $1F25 is read again.",
+        "00D9EF": "Gated auxiliary scan.",
+        "00D9F2": "Continue to the collision gate."
+      }
+    },
+    {
+      "at": "00D9F4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Late normal auxiliary call.",
+      "notes": {
+        "00D9F4": "Use the same actor records and current state. There is no per-frame barrier lock."
+      }
+    },
+    {
+      "at": "00DC06",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Normal auxiliary scan as observed from program bank $00. The $80 mirror is in x3-pool-f8a4-00.",
+      "notes": {
+        "00DC06": "Word A loads $0B48 and transfers it to D. The caller does not restore the incoming D at this boundary.",
+        "00DC0C": "Force byte registers at every slot.",
+        "00DC0E": "Only the low status byte selects work. The allocator tests a full word.",
+        "00DC12": "Dispatch each nonzero slot with D at its base.",
+        "00DC15": "Word A, clear carry, step by $20.",
+        "00DC1B": "Compare the computed next address with exclusive end $0CC8.",
+        "00DC20": "Last slot $0CA8 remains in D. A=$0CC8, C=Z=1, N=V=0, both widths return to eight."
+      }
+    },
+    {
+      "at": "01BAE7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "First charged Frost Shield pass. This is a weapon direct page, distinct from the barrier.",
+      "notes": {
+        "01BAE7": "Increment arm occupancy.",
+        "01BAEA": "Increment the ordering count before the early auxiliary call."
+      }
+    },
+    {
+      "at": "01BD36",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Control with a single retiring weapon in the late pair.",
+      "notes": {
+        "01BD36": "Outer $0A and nonzero inner byte select the removal edge. Decrement the shot count.",
+        "01BD39": "Release one arm count.",
+        "01BD3C": "A one-to-zero change does not cancel the late auxiliary call.",
+        "01BD3F": "Tail to the common weapon clear."
       }
     }
   ],
@@ -749,12 +875,13 @@
       "base": "Small effect direct page ($0B48 + $20 * slot)",
       "offset": "+$00",
       "size": 1,
-      "meaning": "Status. The pool checks this byte and +$01 together for zero, then allocation decrements +$00 to $FF. A negative byte selects the type dispatch.",
+      "meaning": "Status. The pool checks this byte and +$01 together for zero, then allocation decrements +$00 to $FF. A negative byte selects the type dispatch. Normal scan accepts any nonzero status. The gated path still dispatches $FF, but a positive status can only resubmit.",
       "refs": [
         "02D878",
         "048826",
         "00DC2B",
-        "02D92A"
+        "02D92A",
+        "00DC0E"
       ]
     },
     {
@@ -857,7 +984,7 @@
       "base": "Small effect direct page ($0B48 + $20 * slot)",
       "offset": "+$1A",
       "size": 2,
-      "meaning": "Lifetime of $012C (300) active phase updates. Formation and its transition update do not decrement this word. Decrement to zero removes the slot before display.",
+      "meaning": "Lifetime of $012C (300) active phase updates. Formation and its transition update do not decrement this word. Decrement to zero removes the slot before display. Counts visits, including an extra late pass on the first charged Frost Shield update.",
       "refs": [
         "018693",
         "0186FA",
@@ -873,6 +1000,59 @@
         "018683",
         "01870A",
         "018711"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Weapon/auxiliary mode. Gated scans for nonzero, independently reread before each walker.",
+      "refs": [
+        "00D997",
+        "00D9A4",
+        "00D9DD",
+        "00D9EA"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Ordering counter. Zero selects early and nonzero selects late. The tests are separated in time.",
+      "refs": [
+        "00D992",
+        "00D9D8",
+        "01BAEA",
+        "01BD3C"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Arm occupancy. The charged Frost Shield changes this even when its order count is about to change separately.",
+      "refs": [
+        "01BAE7",
+        "01BD39"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shot count decremented on retirement.",
+      "refs": [
+        "01BD36"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 records submission eligibility. Full dispatch clears only that bit before the controller. A gated positive record with the previous bit set goes through camera tests without the phase clock.",
+      "refs": [
+        "00DC36",
+        "00DC50"
       ]
     }
   ],
@@ -1044,11 +1224,188 @@
       "target": "02D636",
       "use": "018713",
       "meaning": "Intermittent active display submission."
+    },
+    {
+      "at": "00D98C",
+      "width": 3,
+      "target": "048000",
+      "use": "00D98B",
+      "meaning": "Player logic."
+    },
+    {
+      "at": "00D99D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DBC1",
+      "use": "00D99C",
+      "meaning": "Early gated weapons."
+    },
+    {
+      "at": "00D9A2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB9F",
+      "use": "00D9A1",
+      "meaning": "Early weapons."
+    },
+    {
+      "at": "00D9AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC23",
+      "use": "00D9A9",
+      "meaning": "Early gated auxiliary records."
+    },
+    {
+      "at": "00D9AF",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC06",
+      "use": "00D9AE",
+      "meaning": "Early auxiliary records."
+    },
+    {
+      "at": "00D9E3",
+      "width": 2,
+      "bank": "00",
+      "target": "00DBC1",
+      "use": "00D9E2",
+      "meaning": "Late gated weapons."
+    },
+    {
+      "at": "00D9E8",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB9F",
+      "use": "00D9E7",
+      "meaning": "Late weapons."
+    },
+    {
+      "at": "00D9F0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC23",
+      "use": "00D9EF",
+      "meaning": "Late gated auxiliary records."
+    },
+    {
+      "at": "00D9F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC06",
+      "use": "00D9F4",
+      "meaning": "Late auxiliary records."
+    },
+    {
+      "at": "00DC13",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC4C",
+      "use": "00DC12",
+      "meaning": "Current auxiliary ID."
+    },
+    {
+      "at": "01BD40",
+      "width": 3,
+      "target": "02D933",
+      "use": "01BD3F",
+      "meaning": "Clear weapon."
+    },
+    {
+      "at": "00DC3B",
+      "width": 3,
+      "target": "02D636",
+      "use": "00DC3A",
+      "meaning": "Gated re-presentation of a positive record."
+    },
+    {
+      "at": "00F8A4",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8BA",
+      "use": "00DC56",
+      "meaning": "Index 0, verified up to the call into $01:83A0. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8BF",
+      "use": "00DC56",
+      "meaning": "Index 1, verified up to the call into $01:84C1. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8A8",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8C4",
+      "use": "00DC56",
+      "meaning": "Index 2, verified up to the call into $01:85FC. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8C4",
+      "use": "00DC56",
+      "meaning": "Index 3, verified up to the call into $01:85FC. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8CE",
+      "use": "00DC56",
+      "meaning": "Index 5, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8CE",
+      "use": "00DC56",
+      "meaning": "Index 6, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8CE",
+      "use": "00DC56",
+      "meaning": "Index 7, verified up to the call into $01:8851. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8B4",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8D3",
+      "use": "00DC56",
+      "meaning": "Index 8, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8B6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8D3",
+      "use": "00DC56",
+      "meaning": "Index 9, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer."
+    },
+    {
+      "at": "00F8B8",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8D3",
+      "use": "00DC56",
+      "meaning": "Index 10, verified up to the call into $02:F263. The selector alone does not establish a live auxiliary producer."
     }
   ],
   "gaps": [
     "The existing controlled fixture has 1,524 rows and matches its capture-manifest digest. Its four cases enter the slot at step 21 and leave formation at step 29 with lifetime 300. Normal consumption at step 80 was forced by clearing a request bit. Other cases expire at step 329. This evidence does not reproduce natural hit acceptance or prove damage arithmetic dynamically.",
-    "Both paths through the shared damage helper and pool-exhaustion handling are static findings. No new emulator run was performed. The alternate caller does not reject high-bit input here, and its attainable input range remains unverified.",
-    "The reviewed recovery sites do not establish every possible caller or the meaning of all player transition flags. Unknown low bits of $1FFF are outside the barrier model. Display submission is distinct from proving final pixels or visibility."
+    "The earlier fixture did not sample either damage caller. New standalone CPU tests exercise $04:CE3C with damage eight and with X wearing body armor, and exercise the recovery path and both pass orders. They supply action $0E/00 instead of running a contact. The alternate caller does not reject high-bit input here. Its attainable input range remains unverified.",
+    "The reviewed recovery sites do not establish every possible caller or the meaning of all player transition flags. Unknown low bits of $1FFF are outside the barrier model. Display submission is distinct from proving final pixels or visibility.",
+    "Regression. test_x3_secondary_scan.py uses X3/01 flat terrain, $1FD1=6, $1FD7=0 or $40, damage eight and supplied hurt action $0E/00. The real recovery calls $04:87FA on update 21 and allocates $0B48 before the early scan. Relative t0 starts formation there, t8 selects phase 2 or 4, and t9 reaches lifetime 299 with flicker 2. Supplying charged release at t10, with the first or last weapon slot free, reaches 297 with flicker 3 and +$0E bit 7 set. No request and all nine slots reserved both give 298 with flicker 1 and bit 7 clear. The reservation controls set only high header bytes. Starting the same release at synthetic lifetime two clears the slot and flags inside the second pass.",
+    "Held control. Supply only mapped Shot held with no new edge on t1..147, then release at t148. Charge reaches counter 146 and phase eight. In both armor variants the weapon enters $10D8 and the barrier drops from 161 through 160 to 159 in this single update. This excludes a supplied charged request as a prerequisite. The player, foreground, charged weapon selection and damage setup remain controlled. No controller mapper, scene timing or final pixels are claimed.",
+    "The two bank aliases resolve all eleven tested indices to the same long callees with M8/X8, X=A low=twice the ID, C=N=0, Z set for zero, V unchanged. Synthetic positive gated records with previous submission pass for relative X from -32 through 287 and Y from -32 through 255. The next pixel on each side clears +$0E. Prior bit 7 clear skips the camera call.",
+    "XSharp comparison at 62966228. The real X3BodyBarrierEffect advances on spawn and on later Think calls. BaseEngine.AdvanceEntityControllers and DispatchRemainingActors visit it once even when the new charged weapon requests the late pass. In controlled tests with the actual effect, weapon and controller scheduler, the first differing lifetime is 298 versus native 297 on t10, or 160 versus 159 on held release t148. The no-request and full-weapon controls agree. This does not compare renderer output, complete input mapping, or the managed limit for auxiliary effects."
   ]
 }

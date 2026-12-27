@@ -1,0 +1,446 @@
+{
+  "id": "x2-shared-01c55b",
+  "title": "Pararoid exit flight, two range checks and retry timing",
+  "game": "X2",
+  "summary": "Entry `$01:C55B` at file offset `$00C55B` in the unheadered image. X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $12, D=$0D58 in the second-room replay, DBR=$06, M8/X8, decimal clear. Action six reaches step four after the rise. +$39 selects initialization, an 80-visit wait with a ten-visit retry, or constant flight. The helper at $01:C944 uses a signed horizontal projection and checks both axes against the unsigned half-open 256 by 224 camera rectangle. The same helper serves the 64-pixel projection during the rise.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-pool-f653-16.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-shared-01c9d9.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+    "docs/enemies/native/captures/pararoid-s38-free-body.csv",
+    "docs/enemies/native/captures/pararoid-s38-free-body-rng.csv",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "XSharp.Tests/PararoidS38FreeMotionTests.cs",
+    "tools/parity/native_pararoid_choice.py",
+    "tools/parity/test_x2_pararoid_free.py"
+  ],
+  "gaps": [
+    "The archived second-room route enters the wait on 19380 and draws $E56C on 19459. The low two bits select row zero. Facing turns right, horizontal speed becomes +224 and upward speed becomes -512. Flight starts on the following visit. Passing camera Y plus 192 selects action eight on 19495. The three debris attempts and descent then follow x2-shared-01c9d9.",
+    "test_x2_pararoid_free.py checks all four velocity rows and the failed second projection. To isolate the timer restart it supplies a Y coordinate exactly 224 below camera top. This prepared state falls outside the normal tested route. Separate controls test D=$0D58 with a real foreground and the inclusive top and left, exclusive bottom and right, and the strict flight threshold. Probe movement is fixed-point and the comparison uses integer Y.",
+    "PararoidS38FreeMotion.Exit and Outside use the same nominal velocities, probe distances and 10-visit retry. $01:C94E performs ADC without clearing carry. A direct call with carry set can differ by a pixel. The ordinary type 3 entry shifts ID $12 at $00:D223, and the second probe uses the bounded five-times index whose final addition cannot carry. No discrepancy is inferred for those callers. Arbitrary caller state and transitions near world coordinate wrap remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "01C55B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch exit phase by the inner gate.",
+      "notes": {
+        "01C55B": "Load +$39.",
+        "01C55D": "Use even offsets zero, two and four."
+      }
+    },
+    {
+      "at": "01C566",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the hovering animation and initialize the delay.",
+      "notes": {
+        "01C568": "Select animation $0A.",
+        "01C56E": "Complete the gate increment to two.",
+        "01C572": "Set an 80-visit timer.",
+        "01C579": "Install descriptor $06:C334.",
+        "01C57B": "Narrow M before falling into the first decrement."
+      }
+    },
+    {
+      "at": "01C57D",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Test 96 pixels ahead before drawing and selecting a five-byte row.",
+      "notes": {
+        "01C57D": "The first call leaves 79. The retry also decrements on its next call.",
+        "01C57F": "Return while nonzero.",
+        "01C583": "Force the high byte of the projection distance to zero.",
+        "01C586": "Project 96 pixels forward.",
+        "01C589": "Leave orientation unchanged if both axes are inside.",
+        "01C58D": "Reverse bit six otherwise.",
+        "01C591": "Request a fresh random result after the initial projection.",
+        "01C595": "Select one of four rows by the low two bits.",
+        "01C597": "Temporarily store the row number in the low speed byte.",
+        "01C59C": "Form five times the row number, maximum 15, so carry clears.",
+        "01C5A3": "Facing right uses the positive table word.",
+        "01C5A7": "Load horizontal magnitude for the left-facing case.",
+        "01C5AD": "Finish two's complement negation in word mode.",
+        "01C5AE": "Write negative horizontal speed.",
+        "01C5B0": "Join the shared upward speed and second projection, still in M16."
+      }
+    },
+    {
+      "at": "01C5B2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Write a positive horizontal speed for the right-facing case.",
+      "notes": {
+        "01C5B2": "Widen M only.",
+        "01C5B4": "Load +224, +304, +480 or +480.",
+        "01C5B7": "Store the signed word."
+      }
+    },
+    {
+      "at": "01C5B9",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Check the candidate distance and arm the flight on success.",
+      "notes": {
+        "01C5B9": "All four rows yield $FE00, two pixels downward.",
+        "01C5BC": "Store the signed upward speed.",
+        "01C5BE": "The last word load spans the row boundary. Its high byte is discarded.",
+        "01C5C1": "Keep the low projection byte only, one of 48, 64, 96 or 96.",
+        "01C5C6": "Probe the candidate without moving the actor.",
+        "01C5C9": "Carry set selects a delayed redraw.",
+        "01C5CD": "Select animation $0B after a successful projection.",
+        "01C5D3": "Complete the gate increment to four.",
+        "01C5D5": "Return. The outer animation step still runs."
+      }
+    },
+    {
+      "at": "01C5D6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retry without advancing the gate.",
+      "notes": {
+        "01C5D8": "Keep gate two and reload ten. The next decision can reverse direction again."
+      }
+    },
+    {
+      "at": "01C5DB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move without gravity until strictly below camera Y plus 192.",
+      "notes": {
+        "01C5DB": "Integrate the signed words while retaining both fractions.",
+        "01C5DF": "Widen A and clear carry.",
+        "01C5E4": "Compute the threshold in integer pixels.",
+        "01C5E8": "Test threshold minus integer body Y.",
+        "01C5EC": "Equality stays in flight.",
+        "01C5EE": "Select the following script action and reset the dispatch indices."
+      }
+    },
+    {
+      "at": "01C944",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Form a signed projection using A low, B and incoming carry.",
+      "notes": {
+        "01C944": "BIT copies facing bit six to V in byte mode and leaves carry intact.",
+        "01C946": "Expand B:A to a word. B must already be zero for these positive distances.",
+        "01C948": "A set V keeps the positive magnitude.",
+        "01C94D": "Finish negating for a left projection, without altering carry.",
+        "01C94E": "Add integer X and incoming carry. There is no CLC here.",
+        "01C950": "Widen indexes only after obtaining the projected X.",
+        "01C952": "Pass X as a word.",
+        "01C955": "Pass the current integer Y unchanged.",
+        "01C956": "Call the unsigned two-axis predicate.",
+        "01C959": "Narrow both registers. X and Y lose their high bytes, carry survives."
+      }
+    },
+    {
+      "at": "01C95C",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Return carry set outside the camera rectangle.",
+      "notes": {
+        "01C95C": "Entry M16/X16. Start an unbiased subtraction.",
+        "01C95E": "Subtract camera left, wrapping negative coordinates high.",
+        "01C961": "Width is 256.",
+        "01C964": "An invalid X returns before checking Y.",
+        "01C968": "Subtract camera top.",
+        "01C96B": "Height is 224. Carry set includes the bottom boundary.",
+        "01C96E": "Return still wide to $C959."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, before projection.",
+      "refs": [
+        "01C94E"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, tested against both room height and exit threshold.",
+      "refs": [
+        "01C5E8",
+        "01C953"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six chooses the signed projection and flight direction.",
+      "refs": [
+        "01C58D",
+        "01C5A1",
+        "01C944"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, temporarily the choice index.",
+      "refs": [
+        "01C597",
+        "01C59C",
+        "01C5AE",
+        "01C5B7"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed.",
+      "refs": [
+        "01C5BC"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hover descriptor pointer under DBR $06.",
+      "refs": [
+        "01C579"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Initial 80 or retry 10 visits.",
+      "refs": [
+        "01C572",
+        "01C57D",
+        "01C5D8"
+      ]
+    },
+    {
+      "base": "ID $12 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flight substate.",
+      "refs": [
+        "01C55B",
+        "01C56C",
+        "01C5D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left.",
+      "refs": [
+        "01C95E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera top.",
+      "refs": [
+        "01C5E1",
+        "01C968"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C560",
+      "width": 2,
+      "bank": "01",
+      "target": "01C566",
+      "use": "01C55D",
+      "meaning": "Byte offset $00. Initialize and count immediately."
+    },
+    {
+      "at": "01C562",
+      "width": 2,
+      "bank": "01",
+      "target": "01C57D",
+      "use": "01C55D",
+      "meaning": "Byte offset $02. Wait or select flight."
+    },
+    {
+      "at": "01C564",
+      "width": 2,
+      "bank": "01",
+      "target": "01C5DB",
+      "use": "01C55D",
+      "meaning": "Byte offset $04. Move toward the exit."
+    },
+    {
+      "at": "01C577",
+      "width": 2,
+      "bank": "06",
+      "target": "06C334",
+      "use": "01C576",
+      "meaning": "Hover descriptor in the ordinary data bank."
+    },
+    {
+      "at": "01C569",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C568",
+      "meaning": "Select animation $0A."
+    },
+    {
+      "at": "01C587",
+      "width": 2,
+      "bank": "01",
+      "target": "01C944",
+      "use": "01C586",
+      "meaning": "Project 96 pixels forward."
+    },
+    {
+      "at": "01C592",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01C591",
+      "meaning": "Request a fresh random result after the initial projection."
+    },
+    {
+      "at": "01C5C7",
+      "width": 2,
+      "bank": "01",
+      "target": "01C944",
+      "use": "01C5C6",
+      "meaning": "Probe the candidate without moving the actor."
+    },
+    {
+      "at": "01C5CE",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C5CD",
+      "meaning": "Select animation $0B after a successful projection."
+    },
+    {
+      "at": "01C5DC",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01C5DB",
+      "meaning": "Integrate the signed words while retaining both fractions."
+    },
+    {
+      "at": "01C5EF",
+      "width": 2,
+      "bank": "01",
+      "target": "01C96F",
+      "use": "01C5EE",
+      "meaning": "Select the following script action and reset the dispatch indices."
+    },
+    {
+      "at": "01C957",
+      "width": 2,
+      "bank": "01",
+      "target": "01C95C",
+      "use": "01C956",
+      "meaning": "Call the unsigned two-axis predicate."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C356",
+      "uses": [
+        "01C5A7",
+        "01C5B9",
+        "01C5BE"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 0,
+      "meaning": "Left projection, row 0. Three consecutive word reads span five used bytes and one discarded byte. The next row begins five bytes later."
+    },
+    {
+      "at": "06C356",
+      "use": "01C5B4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Alternate right-facing read of row 0's horizontal word."
+    },
+    {
+      "at": "06C356",
+      "uses": [
+        "01C5A7",
+        "01C5B9",
+        "01C5BE"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 5,
+      "meaning": "Left projection, row 1. Three consecutive word reads span five used bytes and one discarded byte. The next row begins five bytes later."
+    },
+    {
+      "at": "06C356",
+      "use": "01C5B4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Alternate right-facing read of row 1's horizontal word.",
+      "firstIndex": 5
+    },
+    {
+      "at": "06C356",
+      "uses": [
+        "01C5A7",
+        "01C5B9",
+        "01C5BE"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 10,
+      "meaning": "Left projection, row 2. Three consecutive word reads span five used bytes and one discarded byte. The next row begins five bytes later."
+    },
+    {
+      "at": "06C356",
+      "use": "01C5B4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Alternate right-facing read of row 2's horizontal word.",
+      "firstIndex": 10
+    },
+    {
+      "at": "06C356",
+      "uses": [
+        "01C5A7",
+        "01C5B9",
+        "01C5BE"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 15,
+      "meaning": "Left projection, final row. The discarded byte at $06:C36A aliases the first script-selection entry."
+    },
+    {
+      "at": "06C356",
+      "use": "01C5B4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Alternate right-facing read of row 3's horizontal word.",
+      "firstIndex": 15
+    }
+  ]
+}

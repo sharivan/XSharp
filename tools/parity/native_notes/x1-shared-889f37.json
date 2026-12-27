@@ -1,0 +1,386 @@
+{
+  "id": "x1-shared-889f37",
+  "game": "X1",
+  "title": "Spark Mandrill ceiling grab, marker-indexed traverse and release",
+  "summary": "X1 USA v1.0. The first handler begins at $88:9F37 (headerless $041F37). At $88:9D4A the entrance samples the low two RNG bits and doubles the result. Action +$02=$02 dispatches through the word at $88:9E2E into $88:9F24. The original actor note owns that wrapper and the seventh word to $88:A049. Only the shared JMP is repeated here to bind the six new pointers. M=8, X=8, binary arithmetic, D at the boss record ($0E68 in the fixture), DBR=$86. Each RTS resumes the JSR at $88:9D78. If the player is alive $88:9DA1 replaces the terrain pointer with the current body rectangle before the weapon check. End-of-visit inspection of +$20 alone therefore loses the collision evidence.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-shared-88a068.md",
+    "docs/parity/native-code/x1/x1-shared-88a334.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-actor-30.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_mandrill_climb.py",
+    "tools/parity/native_mandrill_climb.py",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "XSharp.Tests/X1MandrillAtlasTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "889F26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the even offset in X.",
+      "notes": {
+        "889F26": "Read the PBR-relative word selected by +$03. The six action handlers precede the common recovery entry."
+      }
+    },
+    {
+      "at": "889F37",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Start climbing without translating the actor.",
+      "notes": {
+        "889F37": "Face the current target. Equality chooses the right-facing bit.",
+        "889F3D": "Install pose 2. The end marker gates the first movement.",
+        "889F43": "Select rise for the next visit.",
+        "889F47": "Positive upward velocity is 1731 in units of 1/256 pixel per visit.",
+        "889F4A": "Publish the initial vertical word.",
+        "889F4C": "Clear horizontal velocity, including the high byte.",
+        "889F52": "Gravity subtracts $40 on each movement call.",
+        "889F56": "Set the airborne flag. No terrain query here."
+      }
+    },
+    {
+      "at": "889F59",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the rise script. Only negative markers permit a physics step.",
+      "notes": {
+        "889F59": "Advance the sequence once, even during the stationary windup.",
+        "889F5F": "N clear defers all motion.",
+        "889F61": "Subtract gravity, then subtract upward velocity from the 24-bit Y coordinate.",
+        "889F65": "Inspect the high byte of the new velocity.",
+        "889F67": "Zero and positive velocities continue rising.",
+        "889F6B": "On the first negative result choose pose 7. No ceiling material is tested.",
+        "889F71": "Select the grabbing interval.",
+        "889F75": "Request ten visits of vertical shake."
+      }
+    },
+    {
+      "at": "889F7A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Hang at the apex until the grab finishes.",
+      "notes": {
+        "889F7A": "Advance pose 7 without applying gravity.",
+        "889F80": "Require bit 7 on the updated marker.",
+        "889F84": "Select the repeating traversal sequence 8.",
+        "889F8A": "The first traversal check occurs next visit."
+      }
+    },
+    {
+      "at": "889F8D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Use the marker from the preceding visit for the 28-pixel stride.",
+      "notes": {
+        "889F8D": "Sample +$0F before any animation call.",
+        "889F8F": "A nonnegative marker skips translation. It still reaches the terrain test.",
+        "889F94": "C receives facing bit 6 after two byte shifts.",
+        "889F97": "Load +28 as a word. Neither REP nor LDA disturbs C.",
+        "889F9A": "Keep the positive step when facing right.",
+        "889F9C": "Select −28 otherwise.",
+        "889FA0": "Add only to the integer X word after clearing carry.",
+        "889FA2": "Retain the X fractional byte at +$04."
+      }
+    },
+    {
+      "at": "889FA6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Use the new low nibble for the terrain record. Force a side test even with no stride.",
+      "notes": {
+        "889FA6": "Advance pose 8 after the decision to stride.",
+        "889FAC": "Mask to four bits. The measured loop produces indices 0 through 3.",
+        "889FAE": "Save the nibble in low WRAM, independent of actor D.",
+        "889FB2": "The two left shifts leave C clear for every nibble.",
+        "889FB3": "Compute five times the nibble.",
+        "889FB8": "Strip the prior B byte after widening.",
+        "889FBC": "Add the record directory base $CFBD. The side reader then adds five more bytes.",
+        "889FBF": "Publish the temporary pointer used by $84:91BE.",
+        "889FC1": "Fetch +$11 in the high byte of this word.",
+        "889FC4": "C receives the same facing bit as in the earlier byte shifts.",
+        "889FC5": "Right-facing actors take the decrement path.",
+        "889FC7": "Increase the saved X by one. The side delta becomes −1 when still or −29 on a stride.",
+        "889FC9": "Join with M still 16."
+      }
+    },
+    {
+      "at": "889FCB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the opposite bias on the right.",
+      "notes": {
+        "889FCB": "Decrease the saved X by one, producing a positive side delta of 1 or 29."
+      }
+    },
+    {
+      "at": "889FCD",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release on a wall, otherwise compare the player against corrected X.",
+      "notes": {
+        "889FCD": "Both branches restore byte M before calling the terrain service.",
+        "889FCF": "The side pass reads +5..9 relative to the new pointer. The floor pass follows.",
+        "889FD3": "Read the fresh terrain flags.",
+        "889FD7": "Bits 0 and 1 bypass the player comparison and start the drop immediately.",
+        "889FDB": "Use the player integer X word.",
+        "889FDF": "With SEC, C means unsigned player X is at least the corrected actor X.",
+        "889FE3": "Rotate that carry into bit 7 after narrowing.",
+        "889FE4": "Align the result with facing bit 6.",
+        "889FE5": "XOR the comparison with the stored facing.",
+        "889FE9": "Matching bits continue. At equality only the right-facing actor stays up."
+      }
+    },
+    {
+      "at": "889FEB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select pose 7 and initiate the drop.",
+      "notes": {
+        "889FED": "Restart the grab pose even when the wall is the reason for release.",
+        "889FF3": "Choose substate 8.",
+        "889FF7": "Clear the horizontal word.",
+        "889FF9": "Clear the vertical word, including the negative residual from the apex.",
+        "889FFF": "Reinstall gravity $40 for the next visit.",
+        "88A001": "Shared traversal return. The continuing case skips all release writes."
+      }
+    },
+    {
+      "at": "88A002",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate downward motion before each landing check.",
+      "notes": {
+        "88A002": "Starting from zero, the first downward displacement is $40 subpixels.",
+        "88A008": "The fixed terrain base is $CFB8.",
+        "88A00B": "Replace the temporary pointer. The measured floor reads begin at $CFBD.",
+        "88A00F": "Sweep without the traversal bias. The integer X coordinate has not moved.",
+        "88A015": "Select floor bit 2.",
+        "88A017": "If clear, return without advancing the drop animation.",
+        "88A01B": "Landing selects sequence 5.",
+        "88A01F": "Clear airborne. The downward velocity word is retained.",
+        "88A023": "Switch to the landing handler.",
+        "88A027": "Send command $4D to the queue.",
+        "88A02D": "Request thirty visits of vertical shake."
+      }
+    },
+    {
+      "at": "88A032",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker before recovery.",
+      "notes": {
+        "88A032": "Advance pose 5.",
+        "88A038": "N clear returns without changing the recovery timer.",
+        "88A03C": "Select the existing +$03=$0C handler at $88:A049.",
+        "88A040": "Switch to pose 0.",
+        "88A046": "Set 32 visits of recovery. The decrement starts on the next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset. Normal order 0, 2, 4, 6, 8, 10, 12.",
+      "refs": [
+        "889F43",
+        "889F71",
+        "889F8A",
+        "889FF3",
+        "88A023",
+        "88A03C"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X. The 28-pixel stride precedes terrain adjustment.",
+      "refs": [
+        "889FA0",
+        "889FA2",
+        "889FDF"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker. Bit 7 before advance controls movement. The low nibble afterwards selects the temporary descriptor.",
+      "refs": [
+        "889F5D",
+        "889F7E",
+        "889F8D",
+        "889FAA",
+        "88A036"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6. Right means positive movement, previous X minus one and retention at equality.",
+      "refs": [
+        "889F91",
+        "889FC1",
+        "889FE5"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, cleared at launch and release.",
+      "refs": [
+        "889F4C",
+        "889FF7"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in 1/256 pixel per visit. The high byte tests the apex.",
+      "refs": [
+        "889F4A",
+        "889F65",
+        "889FF9"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity rate. Both phases use $40.",
+      "refs": [
+        "889F52",
+        "889FFF"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary terrain record in bank $86. The alive-player path subsequently replaces it with a contact pointer.",
+      "refs": [
+        "889FBF",
+        "88A00B"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved X integer. The traversal mutates this input to the side test.",
+      "refs": [
+        "889FC7",
+        "889FCB"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either side bit (0 or 1) releases the grip. Bit 2 detects landing.",
+      "refs": [
+        "889FD3",
+        "88A013"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne status, set to $FF on launch and cleared at floor contact.",
+      "refs": [
+        "889F56",
+        "88A01F"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Post-landing recovery counter, initialized to $20.",
+      "refs": [
+        "88A046"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "889F29",
+      "width": 2,
+      "bank": "88",
+      "target": "889F37",
+      "use": "889F26",
+      "meaning": "Start rise."
+    },
+    {
+      "at": "889F2B",
+      "width": 2,
+      "bank": "88",
+      "target": "889F59",
+      "use": "889F26",
+      "meaning": "Gate gravity on the marker."
+    },
+    {
+      "at": "889F2D",
+      "width": 2,
+      "bank": "88",
+      "target": "889F7A",
+      "use": "889F26",
+      "meaning": "Wait for the grab."
+    },
+    {
+      "at": "889F2F",
+      "width": 2,
+      "bank": "88",
+      "target": "889F8D",
+      "use": "889F26",
+      "meaning": "Traverse the ceiling."
+    },
+    {
+      "at": "889F31",
+      "width": 2,
+      "bank": "88",
+      "target": "88A002",
+      "use": "889F26",
+      "meaning": "Drop to the floor."
+    },
+    {
+      "at": "889F33",
+      "width": 2,
+      "bank": "88",
+      "target": "88A032",
+      "use": "889F26",
+      "meaning": "Wait after landing."
+    }
+  ],
+  "gaps": [
+    "Regression case. The stage 06 room test holds the player at X=7576 with damage gated, then sets the RNG word to 1 before visit 429. The first vertical step is visit 450. The apex at 477 leaves Y=842+172/256 and upward speed −61. Visit 523 selects traversal. The old marker $83 drives steps at 555 and 587. The latter reaches equality facing left at X=7576. Landing at 614 retains Y=930+44/256, then 626 selects recovery.",
+    "Control. With the same start X=7632 and target X=7656, marker 2 on visit 539 samples (7664,815) before any stride. The wall corrects X to 7631 and starts the drop. A second, repositioned left-facing control (7472 toward 7456) touches (7431,814) at marker 3 on visit 547 and corrects X to 7481. These are fixed-target, first-slot probes, without a normal approach replay.",
+    "Terrain reads. Traversal indices 0..3 produce temporary pointers $CFBD, $CFC2, $CFC7, $CFCC in DBR $86. The five-byte reads start at $CFC2, $CFC7, $CFCC, $CFD1, respectively. The drop exercised +5..8 of the record at $CFB8. No drop read of the inset byte +9 was needed in this vertical fall.",
+    "XSharp comparison. MandrillContact.Collider uses the five bytes starting at each pointer. Mandrill.IMandrillFrame.Sweep supplies the unadjusted origin as previous X. X1EnemyTerrain consequently skips the side check on a stationary visit. See native_mandrill_climb.py for the production controller and independent diagnostics. Remaining cases include other target histories, hit interrupts, refights and the displayed shake. The same boss is specific to X1. No X2/X3 actor equivalence is assumed."
+  ]
+}

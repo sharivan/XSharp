@@ -1,0 +1,791 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp.Bosses.X1/Mandrill.cs": "c8ed26c773f4cba270b3db3b6212aaa0ec2b7a4a698cca8003516f1dc3b4d716",
+    "XSharp.Bosses.X1/MandrillAtlas.cs": "7689b4b691fd8a6b7740b7d98228f38b7ab4480c204d88f7aca8289a6e49ec22",
+    "XSharp.Bosses.X1/Controllers/MandrillArt.g.cs": "9b631e4c33749c6d8b04639657ec9227d07e29563f300a1c6b1a3368443a21e6",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs": "c8aff0bd7caef74f6a10d9a40a08dc78ed34fa8bd68d211299cc95b0bf21bd75",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs": "1b16d83d422cd49665e1b080200760668e00c04db60cc30d43a8534fea9f71f4",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs": "7e457a82a63de2441aa7e50cddc5064e678b66ed48416c865dc68f5a8745f0d6",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs": "0f48d86720da8180f375613290e1f857c6a87e913b3a7d1f578df501ee023c81",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Tests/X1MandrillAtlasTests.cs": "1115bdf8a49f97f53aeb5b0cade4bc12013bf30db9d09a3c97a052e2882be5b6",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs": "b5d1d76d061fb297200eea4e6cdec016df98a77a41fc6d7a323e8fe76a021ee2",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "XSharp.Bosses.X1/AssemblyInfo.cs": "eca083689ac73298107706b2636460fbaac59d7f5b02062a7fca977fec8a8c87",
+    "tools/parity/test_x1_bee_capacity.py": "2fda7064bc0e429aa7ab2d798cf2068b6fecb7e91cad3273b4c04849fbd7412a",
+    "tools/parity/test_x1_mandrill_climb.py": "2fe49ff03cffd9d31f80b4d2365cae133a3f8ae034c72010bc310c6dceb6470c",
+    "tools/parity/native_mandrill_climb.py": "7ba9b857783e2cc7f7ba169aec262b2ca4ad5dce2868cd945c59c934a5d51ca0",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "climb_room_live": {
+      "rows": 197,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7604,
+          815
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7632,
+          871
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": null,
+      "differences": 64,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 64,
+        "samples": 62,
+        "probeX1": 64,
+        "probeY1": 64,
+        "probeX2": 48,
+        "probeY2": 64,
+        "probeX3": 64,
+        "probeY3": 64,
+        "probeX4": 64,
+        "probeY4": 64,
+        "probeX5": 64,
+        "probeY5": 64,
+        "probeX6": 64,
+        "probeY6": 64
+      }
+    },
+    "climb_room_fields": {
+      "rows": 197,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7604,
+          815
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7616,
+          830
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": null,
+      "differences": 64,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 64,
+        "samples": 62,
+        "probeX1": 62,
+        "probeY1": 62,
+        "probeX2": 0,
+        "probeY2": 62,
+        "probeX3": 62,
+        "probeY3": 0,
+        "probeX4": 62,
+        "probeY4": 62,
+        "probeX5": 62,
+        "probeY5": 62,
+        "probeX6": 62,
+        "probeY6": 62
+      }
+    },
+    "climb_room_bias": {
+      "rows": 197,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7604,
+          815
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7614,
+          842
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": null,
+      "differences": 64,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 0,
+        "samples": 0,
+        "probeX1": 48,
+        "probeY1": 64,
+        "probeX2": 48,
+        "probeY2": 64,
+        "probeX3": 48,
+        "probeY3": 64,
+        "probeX4": 48,
+        "probeY4": 64,
+        "probeX5": 48,
+        "probeY5": 64,
+        "probeX6": 48,
+        "probeY6": 64
+      }
+    },
+    "climb_room_both": {
+      "rows": 197,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7604,
+          815
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7604,
+          815
+        ],
+        "release": 587,
+        "x": 1939456,
+        "y": 215724,
+        "wall": false,
+        "landing": 614,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "climb_right_live": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7660,
+          815
+        ],
+        "release": 539,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 566,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7632,
+          871
+        ],
+        "release": 555,
+        "x": 1957120,
+        "y": 199596,
+        "wall": true,
+        "landing": 590,
+        "landingY": 238124,
+        "floorWhileTraversing": [
+          547,
+          548,
+          549,
+          550
+        ]
+      },
+      "firstDifference": 524,
+      "firstPosition": 539,
+      "differences": 71,
+      "fields": {
+        "visit": 0,
+        "x": 56,
+        "y": 50,
+        "upward": 55,
+        "substate": 45,
+        "before": 16,
+        "after": 15,
+        "marker": 17,
+        "stride": 1,
+        "wall": 2,
+        "floor": 6,
+        "shake": 2,
+        "previousX": 67,
+        "samples": 43,
+        "probeX1": 67,
+        "probeY1": 67,
+        "probeX2": 66,
+        "probeY2": 66,
+        "probeX3": 58,
+        "probeY3": 66,
+        "probeX4": 17,
+        "probeY4": 17,
+        "probeX5": 15,
+        "probeY5": 15,
+        "probeX6": 15,
+        "probeY6": 15
+      }
+    },
+    "climb_right_fields": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7660,
+          815
+        ],
+        "release": 539,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 566,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7648,
+          830
+        ],
+        "release": 555,
+        "x": 1960960,
+        "y": 199596,
+        "wall": false,
+        "landing": 556,
+        "landingY": 197356,
+        "floorWhileTraversing": [
+          539,
+          540,
+          541,
+          542
+        ]
+      },
+      "firstDifference": 524,
+      "firstPosition": 539,
+      "differences": 71,
+      "fields": {
+        "visit": 0,
+        "x": 56,
+        "y": 56,
+        "upward": 56,
+        "substate": 36,
+        "before": 16,
+        "after": 15,
+        "marker": 21,
+        "stride": 1,
+        "wall": 1,
+        "floor": 6,
+        "shake": 2,
+        "previousX": 43,
+        "samples": 28,
+        "probeX1": 43,
+        "probeY1": 43,
+        "probeX2": 42,
+        "probeY2": 41,
+        "probeX3": 27,
+        "probeY3": 26,
+        "probeX4": 17,
+        "probeY4": 17,
+        "probeX5": 16,
+        "probeY5": 16,
+        "probeX6": 16,
+        "probeY6": 16
+      }
+    },
+    "climb_right_bias": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7660,
+          815
+        ],
+        "release": 539,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 566,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7650,
+          842
+        ],
+        "release": 547,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": 539,
+      "differences": 60,
+      "fields": {
+        "visit": 0,
+        "x": 8,
+        "y": 34,
+        "upward": 35,
+        "substate": 24,
+        "before": 8,
+        "after": 8,
+        "marker": 9,
+        "stride": 0,
+        "wall": 2,
+        "floor": 2,
+        "shake": 2,
+        "previousX": 8,
+        "samples": 18,
+        "probeX1": 24,
+        "probeY1": 51,
+        "probeX2": 24,
+        "probeY2": 50,
+        "probeX3": 24,
+        "probeY3": 50,
+        "probeX4": 16,
+        "probeY4": 24,
+        "probeX5": 15,
+        "probeY5": 23,
+        "probeX6": 15,
+        "probeY6": 23
+      }
+    },
+    "climb_right_both": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7660,
+          815
+        ],
+        "release": 539,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 566,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7660,
+          815
+        ],
+        "release": 539,
+        "x": 1953536,
+        "y": 215724,
+        "wall": true,
+        "landing": 566,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    },
+    "climb_left_live": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7444,
+          815
+        ],
+        "release": 547,
+        "x": 1915136,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7472,
+          871
+        ],
+        "release": 555,
+        "x": 1909248,
+        "y": 215724,
+        "wall": true,
+        "landing": 582,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": 547,
+      "differences": 71,
+      "fields": {
+        "visit": 0,
+        "x": 48,
+        "y": 34,
+        "upward": 35,
+        "substate": 24,
+        "before": 8,
+        "after": 7,
+        "marker": 8,
+        "stride": 1,
+        "wall": 2,
+        "floor": 2,
+        "shake": 2,
+        "previousX": 59,
+        "samples": 34,
+        "probeX1": 59,
+        "probeY1": 59,
+        "probeX2": 50,
+        "probeY2": 58,
+        "probeX3": 58,
+        "probeY3": 58,
+        "probeX4": 25,
+        "probeY4": 25,
+        "probeX5": 23,
+        "probeY5": 23,
+        "probeX6": 23,
+        "probeY6": 23
+      }
+    },
+    "climb_left_fields": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7444,
+          815
+        ],
+        "release": 547,
+        "x": 1915136,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7456,
+          830
+        ],
+        "release": 555,
+        "x": 1907712,
+        "y": 199596,
+        "wall": true,
+        "landing": 556,
+        "landingY": 197356,
+        "floorWhileTraversing": [
+          547,
+          548,
+          549,
+          550
+        ]
+      },
+      "firstDifference": 524,
+      "firstPosition": 547,
+      "differences": 71,
+      "fields": {
+        "visit": 0,
+        "x": 48,
+        "y": 48,
+        "upward": 48,
+        "substate": 38,
+        "before": 8,
+        "after": 7,
+        "marker": 12,
+        "stride": 1,
+        "wall": 2,
+        "floor": 7,
+        "shake": 2,
+        "previousX": 51,
+        "samples": 47,
+        "probeX1": 51,
+        "probeY1": 51,
+        "probeX2": 27,
+        "probeY2": 49,
+        "probeX3": 50,
+        "probeY3": 27,
+        "probeX4": 25,
+        "probeY4": 25,
+        "probeX5": 23,
+        "probeY5": 23,
+        "probeX6": 23,
+        "probeY6": 23
+      }
+    },
+    "climb_left_bias": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7444,
+          815
+        ],
+        "release": 547,
+        "x": 1915136,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7454,
+          842
+        ],
+        "release": 555,
+        "x": 1909248,
+        "y": 215724,
+        "wall": true,
+        "landing": 582,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": 524,
+      "firstPosition": 547,
+      "differences": 71,
+      "fields": {
+        "visit": 0,
+        "x": 48,
+        "y": 34,
+        "upward": 35,
+        "substate": 24,
+        "before": 8,
+        "after": 7,
+        "marker": 8,
+        "stride": 1,
+        "wall": 2,
+        "floor": 2,
+        "shake": 2,
+        "previousX": 35,
+        "samples": 18,
+        "probeX1": 51,
+        "probeY1": 59,
+        "probeX2": 50,
+        "probeY2": 58,
+        "probeX3": 49,
+        "probeY3": 58,
+        "probeX4": 24,
+        "probeY4": 32,
+        "probeX5": 23,
+        "probeY5": 31,
+        "probeX6": 23,
+        "probeY6": 31
+      }
+    },
+    "climb_left_both": {
+      "rows": 165,
+      "native": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7444,
+          815
+        ],
+        "release": 547,
+        "x": 1915136,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "managed": {
+        "firstSweep": 524,
+        "firstPoint": [
+          7444,
+          815
+        ],
+        "release": 547,
+        "x": 1915136,
+        "y": 215724,
+        "wall": true,
+        "landing": 574,
+        "landingY": 238124,
+        "floorWhileTraversing": []
+      },
+      "firstDifference": null,
+      "firstPosition": null,
+      "differences": 0,
+      "fields": {
+        "visit": 0,
+        "x": 0,
+        "y": 0,
+        "upward": 0,
+        "substate": 0,
+        "before": 0,
+        "after": 0,
+        "marker": 0,
+        "stride": 0,
+        "wall": 0,
+        "floor": 0,
+        "shake": 0,
+        "previousX": 0,
+        "samples": 0,
+        "probeX1": 0,
+        "probeY1": 0,
+        "probeX2": 0,
+        "probeY2": 0,
+        "probeX3": 0,
+        "probeY3": 0,
+        "probeX4": 0,
+        "probeY4": 0,
+        "probeX5": 0,
+        "probeY5": 0,
+        "probeX6": 0,
+        "probeY6": 0
+      }
+    }
+  }
+}

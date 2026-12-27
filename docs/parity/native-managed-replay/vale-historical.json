@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 12,
+  "changed": 0,
+  "families": {
+    "mandrill_dash": {
+      "cases": 6,
+      "fixtureSha256": "bcdf391880c916690b1336df93a1a323aff7fcd976fe1e34b1fc9d511e42a512",
+      "recordedSha256": "adcdc8a81c3bfc41ef491e15230f6f1035ef643e37788ffbec6321265951a41d",
+      "measuredSha256": "adcdc8a81c3bfc41ef491e15230f6f1035ef643e37788ffbec6321265951a41d",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "slidame_pressure": {
+      "cases": 6,
+      "fixtureSha256": "adc00e04dddf5d02f5e01122c4d1e08cd927f1e0bb9a71590dbf21921a6a0f45",
+      "recordedSha256": "32dddfd47e387af2cdba895197e237b80a979aaf1f52d7cd8f89fdbc71b17324",
+      "measuredSha256": "32dddfd47e387af2cdba895197e237b80a979aaf1f52d7cd8f89fdbc71b17324",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # X2 — Wheel Gator projectile modes, ricochet and surface tracking
 
-The eight-slot projectile pool uses ID $1F at $80FA75. The creator at $03C008 fills +$0B from scratch as an even byte offset, selecting seven paths through $03E2C7. Offsets two and twelve share a late motion sequence. Four and six differ at setup before using the same bounce code. Eight and ten use terrain-triggered release. The gate at $1F38 and accounting byte $1F55 do not apply uniformly to all seven. This table has no direct placement family. Other pools also use ID $1F. The parent path is Wheel Gator, type 3 ID $3C. Its two parameter-zero placement candidates are stage 08 row 143 and stage 12 row 21. Neither row directly places projectile $1F.
+X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $03:E2C2 is headerless file offset 0x01E2C2. The eight-slot projectile pool uses ID $1F at $80FA75. The creator at $03C008 fills +$0B from scratch as an even byte offset, selecting seven paths through $03E2C7. Offsets two and twelve share a late motion sequence. Four and six differ at setup before using the same bounce code. Eight and ten use terrain-triggered release. The gate at $1F38 and accounting byte $1F55 do not apply uniformly to all seven. This table has no direct placement family. Other pools also use ID $1F. The parent path is Wheel Gator, type 3 ID $3C. Its two parameter-zero placement candidates are stage 08 row 143 and stage 12 row 21. Neither row directly places projectile $1F. In the checkpoint 3 CPU route, $1F/0C keeps its vertical velocity across surface acquisition. The later $1F/02 lure can be released on its first busy dispatch before snapping to the player's column.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -22,7 +22,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Projectile | +$16 | 1 | Sequence set $62 or $61. | `03:E313`, `03:E4E0`, `03:E614` |
 | Projectile | +$18 | 1 | Byte copied from a shared WRAM array. | `03:E2F1`, `03:E5E2`, `03:E746` |
 | Projectile | +$1A | 2 | Signed horizontal motion, negated at the ricochet. | `03:E3DE`, `03:E4BF`, `03:E562`, `03:E609` |
-| Projectile | +$1C | 2 | Signed vertical motion. Positive values move upward. | `03:E38B`, `03:E4C4`, `03:E55A`, `03:E5D6` |
+| Projectile | +$1C | 2 | Signed vertical motion. Positive values move upward. Surface acquisition leaves +832 intact until the common ceiling handler zeroes it. | `03:E38B`, `03:E4C4`, `03:E55A`, `03:E5D6`, `03:E6AC`, `03:E3CB` |
 | Projectile | +$1E | 1 | Unsigned decrement applied to vertical motion. | `03:E418`, `03:E4D4`, `00:D991` |
 | Projectile | +$20 | 2 | Terrain descriptor word $E131 or $E13B. | `03:E395`, `03:E4CE`, `03:E60E`, `08:CD62` |
 | Projectile | +$22 | 4 | Saved integer X and Y in the ordinary sweep. | `80:D1AE`, `80:D1B2` |
@@ -33,8 +33,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Projectile | +$38 | 1 | Delay. Sign drives the rise and hold, zero drives the ricochet. | `03:E39F`, `03:E3B9`, `03:E3F9`, `03:E4DC`, `03:E54D` |
 | Projectile | +$39 | 1 | First height acquisition latch. | `03:E6A3`, `03:E6F6`, `03:E711` |
 | Low WRAM | $0000 | 7 | Creator scratch contains parameter at zero, signed X and Y displacements at two and four, attributes at six. | `03:C019`, `03:C027`, `03:C03B`, `03:C01F` |
-| Low WRAM | $1F38 | 1 | Nonzero defers setup for five modes. | `03:E2DE`, `03:E35E`, `03:E4A6`, `03:E692` |
-| Low WRAM | $1F55 | 1 | Shared counter, increment and decrement sites exclude parameters eight and ten. | `03:E2E8`, `03:E323`, `03:E357`, `03:E496`, `03:E665`, `03:E64F` |
+| Low WRAM | $1F38 | 1 | Transfer cursor. Nonzero defers setup for five modes. Parameter two still returns through the outer bounds check. | `03:E2DE`, `03:E35E`, `03:E4A6`, `03:E692` |
+| Low WRAM | $1F55 | 1 | Shared counter, increment and decrement sites exclude parameters eight and ten. | `03:E2E8`, `03:E323`, `03:E357`, `03:E496`, `03:E665`, `03:E64F`, `03:E341` |
 | Low WRAM | $1F56 | 1 | Data bank lookup index for ungated variants. | `03:E616` |
 | Low WRAM | $1F57 | 1 | Phase byte added to the half-X height index. | `03:E72B` |
 | Wheel Gator | +$34 | 1 | Alternating burst quota, then delay. | `03:BC79`, `03:BCB5`, `03:BCBB` |
@@ -317,7 +317,7 @@ Construct a projectile with offsets supplied through scratch.
 03:C038  16   8   LDA $08
 03:C03A  16   8   CLC
 03:C03B  16   8   ADC $0004
-03:C03E  16   8   STA $0008,X       ; Y is parent Y plus the unmodified second displacement.
+03:C03E  16   8   STA $0008,X       ; Y is parent Y plus the unmodified second displacement. Both coordinate stores target the integer words. Fractions +$04 and +$07 survive reuse of $1318.
 03:C041  16   8   PLP               ; Restore incoming widths. The return flags do not expose allocator success.
 ```
 
@@ -428,7 +428,7 @@ Run parameter two with a post-state cull.
 03:E339   8   8   BEQ $03:E348      ; Only zero skips the cull. A gated offset two can still be tested.
 03:E33B   8   8   JSL $00D813
 03:E33F   8   8   BCC $03:E348
-03:E341   8   8   DEC $1F55         ; Outside the camera margins, decrement the count and release.
+03:E341   8   8   DEC $1F55         ; Outside the camera margins, decrement the count and release. At CP3 t1134 with the busy cursor, camera-relative Y=465 fails the unsigned window [-64,288) and balances the increment immediately.
 03:E344   8   8   JSL $00DB67
 03:E348   8   8   RTL
 ```
@@ -442,7 +442,7 @@ Count this record before checking the gate.
 03:E357   8   8   INC $1F55
 03:E35A   8   8   LDA #$02
 03:E35C   8   8   STA $01           ; Write state two so waiting does not increment again.
-03:E35E   8   8   LDA $1F38
+03:E35E   8   8   LDA $1F38         ; Read after the player and before the arena. With $1F38=34, RTS reaches the outer bounds test using the original request coordinates.
 03:E361   8   8   BEQ $03:E364      ; A clear gate continues into setup.
 03:E363   8   8   RTS
 ```
@@ -467,7 +467,7 @@ Aim at the center of a sixteen-pixel player X cell.
 03:E37D  16   8   LDA $1E60
 03:E380  16   8   CLC
 03:E381  16   8   ADC #$00C0
-03:E384  16   8   STA $08           ; Start at camera Y plus $C0.
+03:E384  16   8   STA $08           ; Start at camera Y plus $C0. The successful CP3 lure preserves Y fraction 128. The fall-through move subtracts 832, ending at 1469+64/256.
 03:E386  16   8   STZ $1A
 03:E388  16   8   LDA #$0340
 03:E38B  16   8   STA $1C           ; Vertical step $0340 initially moves upwards.
@@ -500,7 +500,7 @@ Rise and seek bit three after a delay.
 03:E3B9   8   8   DEC $38
 03:E3BB   8   8   BPL $03:E3EA      ; From $10, the first negative value occurs on decrement seventeen.
 03:E3BD   8   8   INC $38           ; Restore zero so a failed mask test retries every subsequent visit.
-03:E3BF   8   8   JSL $08CD5E
+03:E3BF   8   8   JSL $08CD5E       ; The submerged child starts rising after t837, skips 16 tests, first probes the ceiling on 854 and hits on 889.
 03:E3C3   8   8   LDA $2B
 03:E3C5   8   8   AND #$08
 03:E3C7   8   8   BEQ $03:E3EA      ; Bit three starts the turn.
@@ -534,7 +534,7 @@ Hold position while both counters run.
 03:E3F7   8   8   DEC $37
 03:E3F9   8   8   DEC $38
 03:E3FB   8   8   BPL $03:E401      ; The eleventh decrement from ten schedules state ten.
-03:E3FD   8   8   LDA #$0A
+03:E3FD   8   8   LDA #$0A          ; Observed t900, after 11 visits. +$37 is now 33 and +$38 reads $FF.
 03:E3FF   8   8   STA $01
 03:E401   8   8   JSL $08D752       ; Contact and display continue during the hold.
 03:E405   8   8   JSL $08C673
@@ -551,7 +551,7 @@ Move horizontally until the long timer reaches zero.
 03:E40E   8   8   JSL $00D9AF
 03:E412   8   8   DEC $37
 03:E414   8   8   BNE $03:E41E      ; Test after decrement. A starting zero wraps.
-03:E416   8   8   LDA #$40
+03:E416   8   8   LDA #$40          ; Observed t933 after the last horizontal step, at X=3970+192/256.
 03:E418   8   8   STA $1E           ; Set the vertical decrement to $40 for state twelve.
 03:E41A   8   8   LDA #$0C
 03:E41C   8   8   STA $01
@@ -959,7 +959,7 @@ Dispatch parameter twelve and cull after the subroutine.
 03:E647   8   8   BEQ $03:E656      ; Only main state zero skips culling.
 03:E649   8   8   JSL $00D813
 03:E64D   8   8   BCC $03:E656
-03:E64F   8   8   DEC $1F55         ; On outside carry decrement the count before releasing.
+03:E64F   8   8   DEC $1F55         ; On outside carry decrement the count before releasing. Observed t979. The freed record still contains X and Y fractions 64 and 128.
 03:E652   8   8   JML $00DB67
 ```
 
@@ -999,7 +999,7 @@ Clamp the starting X and register before the gate.
 03:E68E   8   8   LDA #$02
 03:E690   8   8   STA $01
 03:E692   8   8   LDA $1F38
-03:E695   8   8   BEQ $03:E698      ; The gate can hold state two.
+03:E695   8   8   BEQ $03:E698      ; The gate can hold state two. Unlike $1F/02 the child already has safe camera-relative integer coordinates at this test.
 03:E697   8   8   RTS
 ```
 
@@ -1041,12 +1041,12 @@ Move, sample and transfer on either low terrain bit.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-03:E6D0   8   8   JSL $00D9AF
+03:E6D0   8   8   JSL $00D9AF       ; D=$1318, DBR=$06, M8/X8. $00:D9AF adds signed +$1A to X and subtracts +$1C from Y including fractions.
 03:E6D4   8   8   JSL $08CD5E
 03:E6D8   8   8   LDA $2B
 03:E6DA   8   8   AND #$03
 03:E6DC   8   8   BEQ $03:E6EF      ; A clear pair enters the height lookup instead.
-03:E6DE   8   8   LDA #$06
+03:E6DE   8   8   LDA #$06          ; At t837 the left wall preempts the normal sample. Y stays at the moved 1469+64/256.
 03:E6E0   8   8   STA $01           ; Select the common rising path for next update, zero X velocity and restore $0340 vertically.
 03:E6E2   8   8   REP #$20
 03:E6E4  16   8   STZ $1A
@@ -1068,7 +1068,7 @@ Acquire and follow a byte-sized height.
 03:E6F6   8   8   LDA $39
 03:E6F8   8   8   BNE $03:E713      ; A latched record skips the carry test.
 03:E6FA   8   8   BCC $03:E718      ; Before latching, require sampled byte greater than or equal to Y low.
-03:E6FC   8   8   JSR $C0D0
+03:E6FC   8   8   JSR $C0D0         ; At t787, X=4024 and player X=3867 select left. Equality also selects left. The callee restores P.
 03:E6FF   8   8   REP #$20
 03:E701  16   8   LDA #$FCC0
 03:E704  16   8   STA $1A           ; Set horizontal speed to $FCC0 or $0340 from the adjusted direction.
@@ -1079,7 +1079,7 @@ Acquire and follow a byte-sized height.
 03:E70F  16   8   SEP #$20
 03:E711   8   8   INC $39
 03:E713   8   8   LDA $0002
-03:E716   8   8   STA $08           ; Replace only the low integer Y byte. Neither counter decrements during this phase.
+03:E716   8   8   STA $08           ; Replace only the low integer Y byte. Neither counter decrements during this phase. The live +$1C remains $0340. +$07 reads 192, 128, 64, 0 on the first four passes.
 03:E718   8   8   JSL $08D752
 03:E71C   8   8   JSL $08C673
 03:E720   8   8   JSL $00D859
@@ -1100,7 +1100,7 @@ Compute a wrapped 128-entry height index.
 03:E72E   8   8   AND #$7F
 03:E730   8   8   TAX
 03:E731   8   8   CLC
-03:E732   8   8   LDA $6B00,X       ; Read a byte at absolute $6B00 plus index.
+03:E732   8   8   LDA $6B00,X       ; Read a byte at absolute $6B00 plus index. Read before the arena advances the ring. For X=4024 and cursor 114 the masked index is 78.
 03:E735   8   8   ADC #$00
 03:E737   8   8   CLC
 03:E738   8   8   ADC #$C0          ; Bias by $C0 modulo 256.
@@ -1505,8 +1505,19 @@ Start the alternating phase.
 - `docs/parity/native-code/x2/x2-additional-checkpoints-12.md`
 - `docs/bosses/review/wheel-gator/README.md`
 - `docs/parity/native-code/x2/x2-wheel-gator.md`
+- `docs/bosses/review/wheel-gator/Children.md`
+- `XSharp.Bosses.X2/Controllers/WheelGatorProjectile.cs`
+- `XSharp.Bosses.X2/Controllers/WheelGatorControl.cs`
+- `XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs`
+- `XSharp.Bosses.X2/WheelGatorShot.cs`
+- `XSharp.Tests/X2WheelGatorProjectileTests.cs`
+- `tools/parity/test_x2_gator_surf.py`
+- `tools/parity/test_x2_gator_capture.py`
+- `tools/parity/native_gator_surf.py`
 
 ## Open questions
 
-- The analysis establishes static creation and branch conditions. The scheduler mode, active overlaps, terrain outcomes and counter balance in a live encounter remain unmeasured.
-- Terrain flag tests describe the masks consumed by this code. The complete terrain sampler, contact response and external writers of the shared gate are outside this review.
+- test_x2_gator_capture.py follows the X2 USA stage 08 checkpoint 3 CPU prefix from test_x2_gator_wave.py. t0 is the first normal gameplay pass. Hold Right on 20..97 inclusive, then release. The body in $0D58 requests $1F/0C on t786 after the pool has run. The next pass runs $1318 before the arena in $0D18. The first 50 travels read the ring, and HP goes 16→14 on t831. The camera stays at (3840,1280). test_x2_gator_surf.py checks all 194 reduced wheel rows on this route through the first idle pass, plus the carry boundary, direction latch, clamp and original bounds.
+- native_gator_surf.py measures WheelGatorProjectile.Advance separately. Advancing before the arena matches the first sample but setting Upward to zero at acquisition diverges immediately. The first fraction difference comes on t788. The ceiling and crossing shift to t890 and t901 while the fall still starts after the t933 move, 832 subpixels left of the CPU center. Restoring only +832 after the initial acquisition aligns all 194 recorded rows. Advancing the arena first changes the sampled height on t787. X2WheelGatorProjectileTests.SubmergedChildTracksTheMovingSurfaceUntilAHorizontalWall currently expects zero speed.
+- At t1100 hold Left and add Jump on t1110. Release both before t1133 for the clear case. Keeping only Left on t1133 instead schedules three $08:CA01 writes on t1134 before $03:E35E. The busy branch increments and decrements $1F55 in the same dispatch and leaves the slot free. WheelGatorShot.OnThink omits the optional loading flag. In the controlled default call the lure moves immediately in both cases. Even explicitly passing true once defers the snap to t1135 without the native bounds rejection. RetainFractions itself matches the clear case.
+- The early disposal depends on these original body coordinates and this caller order. The probes do not establish a host scheduler trace, presentation queue throughput, rematch placement or a sweep over all seven modes. The device model and CP3 observation window are those of the arena study. A live capture of the cursor at $03:E35E and the first cull would test the queue assumption independently.

@@ -158,18 +158,23 @@ def listing(game, image, note, bus=None, dp=None):
             dest = asm.destination(game, op)
             if dest is not None and location(game, image, dest) == wanted:
                 reasons[site].append("control transfer")
+    # A code query includes every list read by the selected instruction.
+    # A data query must not spread to later lists that share that reader.
+    code_hits = set(reasons)
     reads = []
     for row in note.get("dataReads", []):
+        matched = False
         start, readers, span = asm.table_footprint(image, row, instructions)
         if (bus is not None and wanted[0] == "rom" and
                 asm.offset(start) <= wanted[1] < asm.offset(start) + span["length"]):
             field = (wanted[1] - asm.offset(start)) % row["stride"]
             for use, width in readers:
                 if field < width:
+                    matched = True
                     reasons[use].append("table read")
                     break
                 field -= width
-        if any(use in reasons for use, _ in readers):
+        if matched or any(use in code_hits for use, _ in readers):
             size = ({"width": readers[0][1]} if len(readers) == 1 else
                     {"widths": [width for _, width in readers]})
             reads.append({**row, **size, "length": span["length"]})

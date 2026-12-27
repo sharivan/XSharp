@@ -119,6 +119,49 @@ The .NET tests produced 17 outputs on each of the [historical](tide-historical.j
 | [X2 Wheel Gator arena and wave clock](../native-gator-wave/README.md) | 8 | 0 |
 | [X1 Sea Attacker first damage request](../native-sea-contact-timing/README.md) | 9 | 0 |
 
+## Rematch admission, projectile movement and sunset timing
+
+The .NET tests produced 18 outputs on each of the [historical](dawn-historical.json) and [later](dawn-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X3 rematch boss admission](../native-x3-gauntlet/README.md) | 8 | 0 |
+| [X2 Wheel Gator projectile surface and lure](../native-gator-surf/README.md) | 6 | 0 |
+| [X2 delayed sunset frame selection](../native-sunset-clock/README.md) | 4 | 0 |
+
+## Pararoid choices and barrier order
+
+The .NET tests produced 16 outputs on each of the [historical](brook-historical.json) and [later](brook-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 Pararoid random choices](../native-pararoid-choice/README.md) | 6 | 0 |
+| [X3 barrier and weapon scan order](../native-x3-barrier-order/README.md) | 10 | 0 |
+
+## Mandrill wall impact and Slidame field admission
+
+The .NET tests produced 12 outputs on each of the [historical](vale-historical.json) and [later](vale-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Mandrill terrain fields and wall impact](../native-mandrill-dash/README.md) | 6 | 0 |
+| [X2 Slidame field count after trail exhaustion](../native-slidame-pressure/README.md) | 6 | 0 |
+
+## Mandrill ceiling checks and Slidame terrain restoration
+
+The .NET tests produced 23 outputs on each of the [historical](glen-historical.json) and [later](glen-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Mandrill ceiling stride, release and landing](../native-mandrill-climb/README.md) | 12 | 0 |
+| [X2 Slidame closure and restoration order](../native-slidame-exit/README.md) | 11 | 0 |
+
+## Thunder Slimer and the vertical background transition
+
+The [two X1 controls](../native-slimer-anchor/README.md) require `BackgroundTransition.BandMode` and `MinimumY`. The historical revision `62966228` lacks both members and `X1BackgroundTransitionTests.cs`. The fixture cannot compile there, so that build contributes no sample. Use the matching report with `--check` when selecting a subset for an older build.
+
+The [cd6a24c2](anchor-current.json) and [3f93d11e](anchor-integration.json) reports have distinct source fingerprints. They reproduce both measurements with the same fixture. These two controls are separate from the historical pairs.
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.

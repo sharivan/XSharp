@@ -10,7 +10,7 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
 | X2 | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
-| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 45 |
+| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 27 |
 
 ## X1
 

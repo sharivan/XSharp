@@ -1,6 +1,6 @@
 # X1 — Camera-relative BG3 window with indirect HDMA
 
-X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The type 2 directory points to a two-state window controller. A busy bit can reject a fresh event. Otherwise it fills WRAM, queues a VRAM transfer, sets display controls, reserves a seven-byte HDMA descriptor and projects fixed world bounds into window coordinates. Setup immediately computes the first table. Subsequent visits update that table before considering retirement. The fixed-region test and the event-origin test must both report outside before display cleanup. None of the 417 type 2 placements in the 13 surveyed X1 streams uses this ID. The code alone establishes no active stage.
+X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The type 2 directory points to a two-state window controller. A busy bit can reject a fresh event. Otherwise it fills WRAM, queues a VRAM transfer, sets display controls, reserves a seven-byte HDMA descriptor and projects fixed world bounds into window coordinates. Setup immediately computes the first table. Subsequent visits update that table before considering retirement. The fixed-region test and the event-origin test must both report outside before display cleanup. None of the 417 type 2 placements in the 13 surveyed X1 streams uses this ID. The code alone establishes no active stage. In test_x1_window_bounds the artificial event is dispatched through $80:F61E. The ROM reads all four bounds, updates the proposed display list and publishes channel 7. The 417 type 2 placements remain a negative control.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -37,6 +37,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `87:F8E8` | `87 83 82` | encoded | `82:8387` | `87:F8E7` | Normal retirement jumps to the shared linked-slot release. |
 | `87:F8ED` | `87 83 82` | encoded | `82:8387` | `87:F8EC` | Conflict rejection jumps to the same release without resetting display controls. |
 | `87:F8FE` | `D6 FA` | `87` | `87:FAD6` | `87:F8FD` | Initialization calls the WRAM fill and queued-transfer producer in the same bank. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:E471` | `036471` | `87:F993` | 1 | 2 | 2 | 2 | Fixed read with reviewed DBR `$86`. World right bound 2912, read by the synthetic type 2 event $08. |
+| `86:E473` | `036473` | `87:F9B1` | 1 | 2 | 2 | 2 | Fixed read with reviewed DBR `$86`. World left bound 2304, same controlled dispatch. |
+| `86:E475` | `036475` | `87:F9E8` | 1 | 2 | 2 | 2 | Fixed read with reviewed DBR `$86`. World bottom bound 720, same controlled dispatch. |
+| `86:E477` | `036477` | `87:F9CF` | 1 | 2 | 2 | 2 | Fixed read with reviewed DBR `$86`. World top bound 607, same controlled dispatch. |
 
 ## Annotated 65C816 instructions
 
@@ -446,10 +457,14 @@ Prepare a constant WRAM block and append its transfer request to the shared queu
 - `docs/levels/type2-runtime-coverage.md`
 - `docs/levels/x1-chameleon-arena.md`
 - `XSharp/Engine/Entities/CameraEventSpawner.cs`
+- `tools/parity/test_x1_window_bounds.py`
+- `tools/parity/native_x1_stage_composition.py`
 
 ## Open questions
 
-- The placement inventory is empty for this ID. No dynamic constructor, live stage, activation sequence or event parameter meaning was demonstrated. The handler never reads slot +$0B directly.
-- CameraEventSpawner models the X1 event pool. Its pool code does not establish an enabled managed route for this unplaced effect. No assertion of a visible XSharp discrepancy follows from this static review.
-- Absolute ROM reads use the normal DBR $86 assumption, consistent with $80:801B and the adjacent X1 event research. No tracing of every possible caller, hardware transfer timing, layer composition or on-screen result was performed.
+- An active slot at $1D08 with ID $08, synthetic origin (2336,641) and a controlled rearm byte enters the real dispatcher. No surveyed placement uses this ID. A search for JSL $87:F8A0 found only $80:F61E. The JSL $82:8307 producers at $82:C35C, $82:F0B6, $82:F0F7 and $83:FE75 write other IDs. An indirect constructor, a stage and a live trigger for this display remain unverified. The handler never directly reads +$0B.
+- CameraEventSpawner models the X1 event pool. The pool alone cannot establish that a stage needs this unplaced effect. Running a seeded slot does not imply a visible XSharp discrepancy. Do not attach the projected bounds to the stage 02 pool or the normal stage 06 water markers without independent evidence.
+- DBR $86 is supplied at dispatch. The probe sees low and high bytes of $86:E471..E478 (file $036471..036478) in the projection and again at $87:FA9A. With camera (2176,512) the pending indirect list selects $0AE2 for 95 lines, $0AE4 for 113, then $0AE2 for one, followed by zero. The two pairs are (0,0) and (128,255). Running $80:83D9 copies the list and both pairs from $0B22 to $0AD2, programs channel 7 with mode $41, BBAD $26, bank zero and indirect bank zero. No pixel output or scanline phase is inferred.
 - The descriptor scan has no visible seven-record limit or failure return. The queue append likewise has no local capacity check. Availability of both resources, sharing of the staging buffer and preservation of unrelated display state in real play were not tested. No other ROM revision was checked.
+- Horizontal camera positions 2048 and 2912 select only the outside pair. At 2049 and 2911 the inside pairs are (255,255) and (0,1). Vertical positions 383 and 720 are also outside. At 384 the leading 223 and forced inside count 240 each split into two runs. At 496 the runs are 111,113,1. At 719 a single inside line precedes the closing outside line. Only the requested run lengths are checked.
+- With the selected origin, X 1984 and 2976 or Y 287 and 784 release the descriptor and rearm. One pixel inward keeps it. At X 2976 a synthetic origin X 3008 retains the controller since the second test then passes. A busy $1F2C bit 7 rejects initialization without clearing the owner. The setup writes 2048 bytes to $2180 after setting the WRAM address and the CPU requests a $0800-byte DMA from $7F:D000 to VRAM word $0800 with VMAIN zero. The MMIO trace logs port writes and never emulates the WRAM address counter or performs the DMA.

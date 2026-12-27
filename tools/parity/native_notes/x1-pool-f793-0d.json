@@ -2,7 +2,7 @@
   "id": "x1-pool-f793-0d",
   "game": "X1",
   "title": "Bee Blader burst rounds and turning missiles",
-  "summary": "In the reviewed X1 revision, $80:F793 projectile ID $0D runs $82:8E72. Its producer is family 3 ID $22 at the two Intro placements, indices 40 and 48 with parameters zero and one. These identify the ships. Their two projectile forms instead come from writes of $00 and $0D to child +$0B. An uninterrupted burst requests 61 rounds. The other attack requests missiles on updates 1 and 60. Each successful shot initializes without moving. A missile accelerates over twelve movement passes, chooses its path once, then either travels horizontally or changes direction on six evenly spaced updates. The acceleration path calls the weapon scanner twice per pass. Only the subsequent contact result or masked owner HP directly selects the blast in the common tail. All counts describe controller calls, conditional on continued dispatch.",
+  "summary": "In the reviewed X1 revision, $80:F793 projectile ID $0D runs $82:8E72. Its producer is family 3 ID $22 at the two Intro placements, indices 40 and 48 with parameters zero and one. These identify the ships. Their two projectile forms instead come from writes of $00 and $0D to child +$0B. An uninterrupted burst requests 61 rounds. The other attack requests missiles on updates 1 and 60. Each successful shot initializes without moving. A missile accelerates over twelve movement passes, chooses its path once, then either travels horizontally or changes direction on six evenly spaced updates. The acceleration path calls the weapon scanner twice per pass. Only the subsequent contact result or masked owner HP directly selects the blast in the common tail. All counts describe controller calls, conditional on continued dispatch. The controlled opening placements retain the original shot order through terrain resolution and impact retirement. See test_x1_terrain_rounds and the receipts in native_x1_terrain_boxes. Projectile entry $82:8E72 is at file offset $010E72.",
   "sources": [
     "docs/parity/native-dispatch/x1.md",
     "docs/parity/native-code/x1/x1-event-1b.md",
@@ -10,7 +10,10 @@
     "XSharp.Bosses.X1/BeeBlader.cs",
     "XSharp.Bosses.X1/BeeBladerMotion.cs",
     "XSharp.Bosses.X1/BeeBladerShot.cs",
-    "XSharp.Tests/IntroBeeBladerTests.cs"
+    "XSharp.Tests/IntroBeeBladerTests.cs",
+    "tools/parity/test_x1_bee_capacity.py",
+    "tools/parity/test_x1_terrain_rounds.py",
+    "tools/parity/native_x1_terrain_boxes.py"
   ],
   "blocks": [
     {
@@ -299,7 +302,7 @@
       "notes": {
         "828E9F": "Contact damage one.",
         "828EA3": "Set the terrain probe flag to $FF.",
-        "828EAA": "Install descriptor $C141.",
+        "828EAA": "Store $C141 at +$20. With DBR $86, the terrain readers use Y=$C141 and +5..9, giving center (4,−4), half-extents (5,5) and zero corner inset. No terrain reader here uses +4.",
         "828EAC": "Under DB=$86 this is the horizontal word at $EE37 + 20 times four.",
         "828EB2": "Three shifts give -2888 subpixels horizontally.",
         "828EBA": "The upward component is also -2888, producing downward travel.",
@@ -317,7 +320,7 @@
         "828ECA": "Start in mode six.",
         "828ECE": "Contact damage two.",
         "828ED0": "Override the common receiver row with zero.",
-        "828ED7": "Install descriptor $C14B.",
+        "828ED7": "Store $C14B at +$20. The first twelve acceleration visits call the weapon scan twice each and do not call $84:91BE. The new evidence is restricted to the contact rectangle.",
         "828EDC": "Initial signed horizontal speed -512 subpixels.",
         "828EE2": "Horizontal decrement 32 per pass.",
         "828EE6": "Direction 24 points left.",
@@ -334,9 +337,9 @@
       "x": 8,
       "role": "Round flight moves before contact and terrain correction.",
       "notes": {
-        "828EFA": "Advance both coordinates.",
-        "828EFE": "Test player contact at the moved position, then continue regardless of its return.",
-        "828F02": "Resolve the terrain.",
+        "828EFA": "Advance both coordinates. The movement JSL starts here. The nearby $82:8F01 mentioned by BeeBladerShot is the bank byte of the following contact JSL.",
+        "828EFE": "Test player contact after motion. With launch (2752,357) and zero fractions the first test sees (2740,368) before the contact response. Continue regardless of the return.",
+        "828F02": "Resolve terrain after the player pass. The deck fixture takes both left and floor contact bits. Integer correction preserves fractions X=184 and Y=72.",
         "828F08": "A zero contact byte skips impact.",
         "828F0C": "The two increments change mode two to four.",
         "828F0E": "Advance the impact control on the contact pass.",
@@ -1611,6 +1614,9 @@
   "gaps": [
     "BeeBladerShot.OnThink checks owner and player availability before missile movement, uses managed collision handling and limits missile age to 240. The listed missile path moves first, performs explicit scans, then checks owner HP. No equivalent age counter occurs here. Compare the owner defeat tick, the two weapon scans and the prior submission bit during a boundary crossing.",
     "The round path enters impact on terrain and never calls the player service in that mode. It leaves the damage byte unchanged. The managed path clears damage and uses an impact counter. The ROM exit tests a control flag. No fixed impact duration was derived from asset data.",
-    "The exact first trail pass depends on the retained +$3A byte. The reviewed allocator, projectile setup and release do not clear it. Verify reuse of slot fractions, owner address validity, effect allocation pressure and other writers in a trace. Static analysis does not establish actual shot counts or whole-stage parity."
+    "The exact first trail pass depends on the retained +$3A byte. The reviewed allocator, projectile setup and release do not clear it. Verify reuse of slot fractions, owner address validity, effect allocation pressure and other writers in a trace. Static analysis does not establish actual shot counts or whole-stage parity.",
+    "In the two controlled openings seed 0 chooses the burst at visits 21 and 29. The first allocations are 22 and 30. The first projectile visits write $C141 one later and leave the muzzle positions (2752,357) and (3392,388) unchanged. The next moves end at integer centers (2753,366) and (3393,398) after hitting material $34. The first slots return to zero at 31 and 39. Seed 14 on the first deck selects a missile instead.",
+    "Separate target controls load the idle player descriptor at $81:82FD and enable contact. On visit 24, player X=2733..2755 at Y=365 and Y=346..384 at X=2744 are inclusive. X=2756 first misses the projectile, then reaches the ship on the same pass if the actor sweep runs. Tests stop before applying damage. The supplied targets are independent of the motion of a live player.",
+    "The controller test reuses the reviewed level, deck and ship entrance with fixed camera and target. BeeBladerShot.AdvanceRound also orders movement, player callback and terrain, using matching collider fields. The managed ordering of a competing ship contact on the very same visit remains unmeasured."
   ]
 }

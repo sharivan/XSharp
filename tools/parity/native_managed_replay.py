@@ -33,6 +33,10 @@ STANDARD = (
     "bomb_slot_order", "x3_sigma_policy", "blade_reuse", "crystal_clock", "road_carrier_bound",
     "x3_drill_release", "sea_attacker_contact", "batton_opening", "contact_edges",
     "gator_wave", "sea_contact_timing",
+    "x3_gauntlet", "gator_surf", "sunset_clock",
+    "slimer_anchor", "pararoid_choice", "x3_barrier_order",
+    "mandrill_dash", "slidame_pressure",
+    "mandrill_climb", "slidame_exit",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

@@ -95,6 +95,20 @@ The [Sea Attacker](../native-sea-attacker-contact/README.md) and [Batton](../nat
 
 The [Sea Attacker damage test](../native-sea-contact-timing/README.md) follows a live managed entity through its first damage request. The [Wheel Gator door and wave study](../native-gator-wave/README.md) measures the arena during player admission. The [X3 checkpoint study](../native-code/x3/x3-additional-checkpoints-12.md) follows all eight rematch selectors.
 The [X2 palette requests](../native-x2-palette-requests/README.md) link the eleven sunset steps and two later actors to the relocated DMA service.
+
+The [Wheel Gator projectile trial](../native-gator-surf/README.md) continues past the door. The [sunset clock](../native-sunset-clock/README.md) compares the two initial offsets and independent holds. The [X3 rematch trial](../native-x3-gauntlet/README.md) checks boss admission on the eight routes.
+
+[Thunder Slimer](../native-slimer-anchor/README.md) checks the contact after a background transition in X1.
+For [Pararoid](../native-pararoid-choice/README.md) compare the six controls on generator state.
+The [X3 barrier](../native-x3-barrier-order/README.md) uses both weapon scans. The [stage 00 script](../native-code/x3/x3-shared-0091f2.md) checks the independent waits and the eight-slot producer.
+
+Follow [the X1 terrain pointers](../native-x1-terrain-boxes/README.md) before comparing [Mandrill's dash](../native-mandrill-dash/README.md).
+The [Slidame controls](../native-slidame-pressure/README.md) show how one missed request affects the two returns.
+For X3 see the [stage 12 transfer history](../native-code/x3/x3-service-00b1dc.md).
+
+See the [X1 ceiling and drop controls](../native-mandrill-climb/README.md),
+[X2 terrain restoration](../native-slidame-exit/README.md) and
+[X3 stage previews](../native-code/x3/x3-shared-00bf32.md).
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
