@@ -9,6 +9,13 @@
     "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
     "XSharp.Enemies.X2/Roster.cs",
     "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.Rabbit.cs",
+    "XSharp.Objects.X2/RabbitRideArmor.cs",
+    "XSharp.Tests/RabbitRideArmorIntegrationTests.cs",
+    "XSharp.Tests/X2RabbitCameraSlotTests.cs",
+    "tools/parity/test_x2_bank03_rabbit_slots.py",
+    "docs/parity/x2-rabbit-ride-armor.md",
     "MegaEDXCore/MegaEDX/MMXCore.cs"
   ],
   "blocks": [
@@ -259,7 +266,7 @@
       "x": 8,
       "role": "Finish a board attempt in flight or after a claim.",
       "notes": {
-        "03999A": "Apply the normal arc step. RideroidGMotion.Board changes to Shoot without MoveArc on an occupied floor contact."
+        "03999A": "Apply the normal arc step, including the occupied landing branch."
       },
       "count": 2
     },
@@ -1128,8 +1135,8 @@
     }
   ],
   "gaps": [
-    "Roster.cs returns null for subtype 1. The native initializer can create a standalone vehicle for that subtype before retiring the enemy record. Other vehicle systems and actual slot occupancy on a route are unverified.",
-    "RideroidG.Data derives StartsMounted only from bit 7. The native subtype-zero occupied-slot branch and the exact vehicle origin are absent from that mapping. RideroidGMotion chooses boarding direction from the initial player side, while the native takeoff compares the current vehicle and pilot X.",
+    "The X2 objects module handles subtype 1. With original slots enabled, the enemy module reserves its transient record in the camera pass and resolves duplicate pilots in native slot order. Controlled tests cover saturation, pending competitors and live or imported opponents. Actual route occupancy, interleaving with unrelated child allocations and the singleton’s residual vertical fraction still need comparison.",
+    "The driver and fist have separate collision records, and a full player-weapon pool suppresses the fist. Debris timing, exact terrain corner corrections and stage-specific lifetime still require complete route comparisons.",
     "RideroidGMotion has no corresponding temporary resistance row, recoil velocity swap or grounded effect counter. Shared host damage, terrain responses, all attack-specific handlers and visible timing were not compared in play. The reviewed activation paths do not establish which placements coexist."
   ]
 }

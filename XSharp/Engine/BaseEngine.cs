@@ -3289,6 +3289,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         nativePlayerBlueFrames.Clear();
         nativePlayerArmorFrames.Clear();
         gigaPlayerFrames.Clear();
+        DisposeRideArmorPilotGraphics();
 
         foreach (var palette in precachedPalettes)
             DisposeResource(palette);

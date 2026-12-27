@@ -47,6 +47,7 @@ public sealed partial class RabbitRideArmorControl
     public bool OpenSensorShape { get; private set; }
     public bool CanMount => State == RabbitRideArmorState.Idle && Age >= 2 && !Overheating && !Hurt;
     public bool EjectThisFrame { get; private set; }
+    internal bool OccupiedAtBreakup { get; private set; }
     public bool Destroyed => State == RabbitRideArmorState.Destroyed;
     public int Health { get; private set; }
     public bool Overheating => Health == 0;
@@ -71,7 +72,7 @@ public sealed partial class RabbitRideArmorControl
         Facing = facing < 0 ? -1 : 1;
         Health = MaxHealth;
         gravity = Gravity;
-        Mounted = Hurt = false;
+        Mounted = Hurt = OccupiedAtBreakup = false;
         OpenSensorShape = true;
         VelocityX = VelocityY = SpeedClass = HoverRemaining = 0;
         pendingRecoil = savedX = savedGravity = DamageCooldown = pulseDelay = pulseInterval = frame = 0;
@@ -175,7 +176,10 @@ public sealed partial class RabbitRideArmorControl
             pulseDelay = pulseInterval;
             if (--pulseInterval == 0)
             {
-                EjectThisFrame = Mounted;
+                // $03:87B4 can already have launched the rider in StepExit.
+                // $03:89D0 sees an empty body then, but the launch still applies.
+                OccupiedAtBreakup = Mounted;
+                EjectThisFrame |= Mounted;
                 Mounted = false;
                 DamageCooldown = 255;
                 Queue(RabbitRideArmorState.Exploding);

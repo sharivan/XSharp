@@ -1,7 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
@@ -14,7 +13,7 @@ namespace XSharp.Objects.X2;
 /// <summary>The X2 player vehicle at $0CC8. The pilot and an enemy-occupied
 /// vehicle retain their own controller in the optional enemy module.</summary>
 public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShakeSource,
-    INativeWeaponAttack, IWeaponAttackIdentity
+    INativeWeaponAttack, IWeaponAttackIdentity, ICameraEnemyMarker
 {
     private EntityReference<Player> rider;
     private EntityReference<VerticalLift> lift;
@@ -25,6 +24,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
 
     /// <summary>Use the event as an approach marker. Authored body coordinates are the default.</summary>
     public bool OffsetFromApproach { get; set; }
+    bool ICameraEnemyMarker.RequiresEnemySlot => OffsetFromApproach && Engine.CurrentGame == OriginalGame.X2;
     public RabbitRideArmorControl Control { get; private set; } = new();
     public RabbitRideArmorState Phase => Control.State;
     public int PhaseAge => Control.Age;
@@ -37,8 +37,12 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         NativeWeaponIndex == 0x1A ? "charged_punch" : "punch");
     public bool PunchActive => Rider != null && Control.PunchActive && !fistDenied;
 
-    [Precache]
-    internal static void Precache() => PrecacheVisuals();
+    [Precache(PerLevel = true)]
+    internal static void Precache()
+    {
+        PrecacheVisuals();
+        PrecacheDestruction();
+    }
 
     protected override void OnCreate()
     {
@@ -88,6 +92,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         lift = null;
         fistPool = null;
         fistDenied = false;
+        useFragmentBursts = false;
         held = pressed = Keys.NONE;
         CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
@@ -217,11 +222,6 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         if (Control.CanMount)
             TryMount(Engine.Player);
 
-        // Reuse the shared burst while the inactive body keeps its slot for
-        // the terminal countdown. Cosmetic capacity cannot prevent ejection.
-        if (Phase == RabbitRideArmorState.Exploding && PhaseAge == 0 && Engine.Entities.Count < Consts.MAX_ENTITIES)
-            Engine.SpawnExplosion(Origin, ExplosionEffectSound.ENEMY_DIE_1, OriginalGame.X2);
-
         Invincible = Rider == null || !Control.CanTakeDamage;
         UpdatePunchSlot();
         foreach (byte command in Control.SoundCommands)
@@ -245,6 +245,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         base.OnPostThink();
         if (!Alive || MarkedToRemove || Engine.Paused) return;
         SynchronizeRider();
+        if (Phase == RabbitRideArmorState.Exploding)
+            AdvanceDestruction();
         RefreshVisuals();
         InvisibleOnNextFrame = !Control.Visible;
         if (Control.Flashing)

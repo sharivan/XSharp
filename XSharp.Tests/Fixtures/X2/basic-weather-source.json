@@ -1,0 +1,199 @@
+{
+  "movie": "Basic Movements.bk2",
+  "movie_sha256": "5DB6993E2E0C3361C770323C405470F2514C47804973482123616CD677120C50",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "header": {
+    "Core": "BSNESv115+",
+    "emuVersion": "Version 2.11"
+  },
+  "input_frames": 6842,
+  "first_captured_frame": 0,
+  "trace_sha256": "D049965BB1892FB84EA3B8571DC6F0E4512E796F4711C6A94A2253F24E224872",
+  "scene_memory": {
+    "file": "scene-memory.bin",
+    "sha256": "ED906BBC9B035EF97BB955E42E960F55DA002E91F8C7525B0A7FCF9B76F9AD15",
+    "frame_count": 6843,
+    "bytes_per_frame": 8192,
+    "first_frame": 0,
+    "domain": "WRAM",
+    "first_address": 0,
+    "layout": "x2-usa-low-wram-v1",
+    "scope": "Raw $0000..$1FFF includes all known dispatcher pools, player, camera and stage globals. Class-specific actor semantics and state equivalence require separate verification."
+  },
+  "scope": "Component replay from the observed stage 02 region changes and logic counter. No full-scene or autonomous scheduler acceptance.",
+  "slot": 6264,
+  "logic_counter": 33,
+  "first_logic_advance": 143,
+  "holds": [
+    2006,
+    2567,
+    2577,
+    2587,
+    2606,
+    2819,
+    2845
+  ],
+  "first_state": {
+    "weather": 1,
+    "action": 0,
+    "phase": 4,
+    "region": 3,
+    "timer": 0,
+    "hold": 0
+  },
+  "regions": [
+    {
+      "frame": 0,
+      "playerX": 128,
+      "region": 3
+    },
+    {
+      "frame": 1890,
+      "playerX": 577,
+      "region": 6
+    },
+    {
+      "frame": 1954,
+      "playerX": 575,
+      "region": 3
+    },
+    {
+      "frame": 2126,
+      "playerX": 578,
+      "region": 6
+    },
+    {
+      "frame": 2215,
+      "playerX": 576,
+      "region": 3
+    },
+    {
+      "frame": 2388,
+      "playerX": 577,
+      "region": 6
+    },
+    {
+      "frame": 2556,
+      "playerX": 576,
+      "region": 3
+    },
+    {
+      "frame": 2714,
+      "playerX": 578,
+      "region": 6
+    },
+    {
+      "frame": 2799,
+      "playerX": 576,
+      "region": 3
+    }
+  ],
+  "columns": "Bytes per observation in frame order: applied weather $1F53, slot +02, +03, +10, +1E, +1F. Include frame zero and every held update.",
+  "projection_sha256": "E258E4CABE99FC2B2E30C0921326B7553B44FA761BC6543F210DE380BC5C88AC",
+  "body_decisions": [
+    {
+      "frame": 1044,
+      "slot": 3352,
+      "x": 432,
+      "y": 948,
+      "weather": 1,
+      "action": 10
+    },
+    {
+      "frame": 1696,
+      "slot": 3352,
+      "x": 432,
+      "y": 948,
+      "weather": 1,
+      "action": 10
+    },
+    {
+      "frame": 1849,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 1,
+      "action": 10
+    },
+    {
+      "frame": 1957,
+      "slot": 3544,
+      "x": 432,
+      "y": 948,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 1984,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 2219,
+      "slot": 3352,
+      "x": 432,
+      "y": 948,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 2347,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 1,
+      "action": 10
+    },
+    {
+      "frame": 2482,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 2560,
+      "slot": 3544,
+      "x": 432,
+      "y": 948,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 2672,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 1,
+      "action": 10
+    },
+    {
+      "frame": 2803,
+      "slot": 3544,
+      "x": 432,
+      "y": 948,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 2807,
+      "slot": 3352,
+      "x": 656,
+      "y": 884,
+      "weather": 0,
+      "action": 14
+    },
+    {
+      "frame": 3190,
+      "slot": 3352,
+      "x": 432,
+      "y": 948,
+      "weather": 1,
+      "action": 10
+    }
+  ]
+}

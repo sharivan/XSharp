@@ -13,16 +13,22 @@ public partial class Player
     /// on-foot animation and the player's retained subpixels.</summary>
     public void RenderRideArmorPilot(IRenderTarget target, OriginalGame game, int image, Vector origin, Direction direction)
     {
-        if (CurrentAnimation is not { } animation ||
-            !RideArmorPilotPose.TryGet(game, image, out var pose) ||
-            !Engine.TryGetRideArmorPilotLayers(pose.Cell, Engine.PlayerArmorEquipment, out var layers))
+        if (CurrentAnimation is not { } animation || !RideArmorPilotPose.TryGet(game, image, out var pose))
+            return;
+        var equipment = Engine.PlayerArmorEquipment;
+        if (!Engine.TryGetRideArmorPilotLayers(pose.Cell, equipment, out var layers))
             return;
 
         Vector pivot = pose.Pivot(origin, direction);
-        animation.Render(target, layers.Base, pivot, direction);
-        if (layers.Arms != null)
-            animation.Render(target, layers.Arms, pivot, direction);
-        if (layers.Body != null)
-            animation.Render(target, layers.Body, pivot, direction);
+        Draw(layers.Base, equipment.Helmet);
+        Draw(layers.Arms, equipment.Arms);
+        Draw(layers.Body, equipment.Body);
+
+        void Draw(SpriteSheet.Frame? frame, ArmorPartEquipment? part)
+        {
+            if (frame == null) return;
+            var palette = part?.Game == OriginalGame.X2 ? Engine.X2RideArmorPilotPalette(this) : null;
+            animation.Render(target, frame, pivot, direction, palette);
+        }
     }
 }

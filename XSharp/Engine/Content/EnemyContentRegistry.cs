@@ -59,7 +59,7 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private Dictionary<string, Func<BaseEngine, Vector, Entity>> namedEntities = new(StringComparer.Ordinal);
-    private Dictionary<OriginalGame, Func<BaseEngine, Entities.Enemies.Enemy, bool>> cameraAdmissions = [];
+    private Dictionary<OriginalGame, Func<BaseEngine, Entity, bool>> cameraAdmissions = [];
 
     // Optional adapters are registered once with the content module.
     // Device resets may repeat asset preparation without changing these.
@@ -114,16 +114,24 @@ public sealed class EnemyContentRegistry
 
     /// <summary>Reserve a camera-spawned enemy before any of its child controllers run.</summary>
     public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit)
+        => RegisterCameraEnemyAdmission(game, admit, null);
+
+    /// <summary>Some camera records briefly use an enemy slot to initialize a separate object.</summary>
+    public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit,
+        Func<BaseEngine, Entity, bool> admitMarker)
     {
         ArgumentNullException.ThrowIfNull(admit);
         if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
-        if (!cameraAdmissions.TryAdd(game, admit))
+        bool Reserve(BaseEngine engine, Entity actor) => actor is Entities.Enemies.Enemy enemy
+            ? admit(engine, enemy)
+            : admitMarker?.Invoke(engine, actor) ?? true;
+        if (!cameraAdmissions.TryAdd(game, Reserve))
             throw new InvalidOperationException("A camera enemy admission policy already exists.");
     }
 
     public bool HasCameraEnemyAdmission(OriginalGame game) => cameraAdmissions.ContainsKey(game);
 
-    internal bool AdmitCameraEnemy(BaseEngine engine, Entities.Enemies.Enemy enemy)
+    internal bool AdmitCameraEnemy(BaseEngine engine, Entity enemy)
         => !cameraAdmissions.TryGetValue(engine.CurrentGame, out var admit) || admit(engine, enemy);
 
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);

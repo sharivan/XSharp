@@ -869,13 +869,17 @@ Prepare death-effect arguments on each remaining update.
 - `XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs`
 - `XSharp.Enemies.X2/Roster.cs`
 - `XSharp.Tests/X2RideroidGReviewTests.cs`
-- `XSharp.Tests/RabbitRideArmorIntegrationTests.cs`
+- `XSharp.Enemies.X2/X2ActorDispatcher.cs`
+- `XSharp.Enemies.X2/X2ActorDispatcher.Rabbit.cs`
 - `XSharp.Objects.X2/RabbitRideArmor.cs`
-- [Rabbit control review](../../x2-rabbit-ride-armor.md)
+- `XSharp.Tests/RabbitRideArmorIntegrationTests.cs`
+- `XSharp.Tests/X2RabbitCameraSlotTests.cs`
+- `tools/parity/test_x2_bank03_rabbit_slots.py`
+- `docs/parity/x2-rabbit-ride-armor.md`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 
 ## Open questions
 
-- The X2 objects module now handles the exact subtype 1 placement. The enemy-only fallback still returns null for that marker. Normal pilot events share the pending or active standalone vehicle slot, and the pilot samples vehicle X at takeoff. The short-lived enemy record used to initialize a neutral placement and duplicate-pilot admission under a full enemy pool remain unverified.
-- The Rabbit host uses the shared collision solver and a shared explosion. Its driver and fist have separate collision records, and a full player-weapon pool suppresses the fist. Native debris, exact terrain corner corrections and stage-specific lifetime still require complete route comparisons.
+- The X2 objects module handles subtype 1. With original slots enabled, the enemy module reserves its transient record in the camera pass and resolves duplicate pilots in native slot order. Controlled tests cover saturation, pending competitors and live or imported opponents. Actual route occupancy, interleaving with unrelated child allocations and the singleton’s residual vertical fraction still need comparison.
+- The driver and fist have separate collision records, and a full player-weapon pool suppresses the fist. Debris timing, exact terrain corner corrections and stage-specific lifetime still require complete route comparisons.
 - RideroidGMotion has no corresponding temporary resistance row, recoil velocity swap or grounded effect counter. Shared host damage, terrain responses, all attack-specific handlers and visible timing were not compared in play. The reviewed activation paths do not establish which placements coexist.

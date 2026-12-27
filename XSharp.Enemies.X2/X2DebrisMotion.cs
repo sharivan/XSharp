@@ -114,6 +114,53 @@ internal sealed class X2DebrisMotion
         }
     }
 
+    internal void InitializeRabbit(Vector origin, byte subtype, short horizontal, short upward)
+    {
+        if (subtype is < 0x38 or > 0x40)
+            throw new ArgumentOutOfRangeException(nameof(subtype));
+        // $01:F0BE skips the random velocity writer for all nine $1E
+        // descriptors. Both words came from the parent's admission loop.
+        Origin = origin;
+        Counter = 0;
+        VelocityX = horizontal;
+        VelocityY = upward;
+        Animation = new RideroidGAnimation();
+        Animation.Set((byte) (20 + subtype - 0x38));
+    }
+
+    internal void InitializeSeaCanthller(Vector origin, byte subtype, Vector parentVelocity)
+    {
+        if (subtype is < 0x64 or > 0x66)
+            throw new ArgumentOutOfRangeException(nameof(subtype));
+
+        // $03:9778 inherits both velocity words. $01:F0BE skips the random
+        // velocities for all three descriptors at $06:ECC8 (assembly $35).
+        Origin = origin;
+        Counter = 0;
+        VelocityX = unchecked((short) (parentVelocity.X.RawValue >> 8));
+        VelocityY = unchecked((short) -(parentVelocity.Y.RawValue >> 8));
+        Animation = new SeaCanthllerDebrisAnimation();
+        Animation.Set((byte) (0x0F - (subtype - 0x64)));
+    }
+
+    [Serializable]
+    private sealed class SeaCanthllerDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Poses = [Pose(13), Pose(14), Pose(15)];
+
+        private static X2AnimationScript Pose(byte id)
+        {
+            // Each detached pose is a single looping entry in the body's
+            // existing animation table, independent of the linked part timer.
+            var data = SeaCanthller.Data.Art.OriginalAnimation;
+            var cursor = new XSharp.Enemies.Common.Native.NativeSpriteAnimation();
+            cursor.Set(data.Table, id, data.Read);
+            return new(cursor.ScriptAddress, [new(cursor.Remaining, cursor.Flags, cursor.Frame)], 0);
+        }
+
+        protected override X2AnimationScript Script(byte id) => Poses[id - 13];
+    }
+
     internal void InitializePararoid(Vector origin, byte subtype, short horizontal, short upward)
     {
         if (subtype is < 3 or > 5)

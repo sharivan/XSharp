@@ -320,6 +320,8 @@ namespace XSharp.Engine
                 byte counter = unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0)));
                 foreach (var receiver in Entities.OfType<IX2LogicClockReceiver>())
                     receiver.AlignLogicClock(counter);
+                foreach (var weather in Entities.OfType<IX2WeatherSource>())
+                    weather.RestoreWeather(ram, counter);
                 RestoreX2Palettes(ram, opening: start.ReadyFrames > 0);
             }
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))

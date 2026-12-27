@@ -66,7 +66,9 @@ public static class X2EnemyRoster
                 }
                 return enemy;
             };
-            registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, create);
+            // The optional vehicle resolves its fragment provider from the pilot's type.
+            registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, create,
+                definition.ActorType == typeof(RideroidG) ? definition.ActorType : null);
             if (definition.ActorType == typeof(RideroidG))
                 registry.RegisterEntityFactory("enemy_rideroid_g", (engine, origin) => create(engine, 0, origin));
         }

@@ -28,6 +28,12 @@ public sealed class SeaCanthller : ContentEnemy
     // The companion entity owns the saved encounter and its part references.
     // Keep this body's binary layout readable by saves of the earlier actor.
     [NotSerializable] private SeaCanthllerEncounter? encounter;
+    [NotSerializable] private X2ActorDispatcher? dispatcher;
+    private X2ActorDispatcher? SlotOwner => !Engine.UseOriginalObjectSlots ? null :
+        (dispatcher ??= Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault());
+    public override int ControllerPriority => LinkedPriority(this);
+    internal int LinkedPriority(Sprite actor) => SlotOwner?.LinkedEnemyPriority(actor) ?? 0;
+
     internal SeaCanthllerEncounter? ActiveEncounter => encounter ??= Engine.Entities.OfType<SeaCanthllerEncounter>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
@@ -40,6 +46,7 @@ public sealed class SeaCanthller : ContentEnemy
         Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
         Engine.PrecacheEntityAssets<SeaCanthllerSearchlight>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
         Engine.PrecacheEntityAssets<SmallAmmoRecover>();
         Engine.PrecacheEntityAssets<BigAmmoRecover>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
@@ -48,6 +55,18 @@ public sealed class SeaCanthller : ContentEnemy
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        if (Engine.UseOriginalObjectSlots)
+        {
+            // A camera placement already owns its $29 record. Scripted
+            // placements must obtain one before $07:D776 initializes the body.
+            dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+            if (!dispatcher.AllocateLinkedEnemy(this, out var slot))
+            {
+                Kill();
+                return;
+            }
+            Origin = slot.ApplyFractions(Origin);
+        }
         encounter = Engine.Entities.Create<SeaCanthllerEncounter>().Target;
         encounter.Initialize(this);
         encounter.Spawn();
@@ -91,6 +110,8 @@ public sealed class SeaCanthller : ContentEnemy
     {
         ActiveEncounter?.RemoveParts(this);
         encounter = null;
+        SlotOwner?.ReleaseEnemySlot(this);
+        dispatcher = null;
         base.OnDeath();
     }
 
@@ -121,7 +142,7 @@ internal sealed class SeaCanthllerEncounter : Entity
     {
         Body = Engine.Entities.GetReferenceTo(body);
         Route.Reset(body.Origin);
-        applyNativeMaps = body.Origin == (384, 1216) && Engine.CurrentLevelPackage is { Game: OriginalGame.X2, Stage: 3 } package &&
+        applyNativeMaps = body.PixelOrigin == (384, 1216) && Engine.CurrentLevelPackage is { Game: OriginalGame.X2, Stage: 3 } package &&
             package.Entries.TryGetValue("level.json", out var level) && level.TryGetProperty("sourceSha1", out var revision) &&
             string.Equals(revision.GetString(), SourceRevision, StringComparison.OrdinalIgnoreCase);
     }
@@ -144,13 +165,25 @@ internal sealed class SeaCanthllerEncounter : Entity
         {
             if (Engine.Entities.Count > Consts.MAX_ENTITIES - 8)
                 return;
+            // $07:D7BF resets the loop to seven on *each* attempt. Claims
+            // already published before $00:DAE5 fails stay live in the pool.
+            var pool = Engine.UseOriginalObjectSlots ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
             for (int i = 7; i >= 0; i--)
             {
+                if (pool is { HasFreeEnemySlot: false })
+                    return;
                 var reference = Engine.Entities.Create<SeaCanthllerPart>();
                 var part = reference.Target;
                 part.Part = i;
                 part.Body = Body;
-                part.Origin = Route.Origin;
+                if (pool == null)
+                    part.Origin = Route.Origin;
+                else
+                {
+                    if (!pool.AllocateLinkedEnemy(part, out var slot))
+                        throw new InvalidOperationException("Sea Canthller part allocation changed.");
+                    part.Origin = slot.ApplyFractions(Route.Origin);
+                }
                 part.Spawn();
                 parts.Add(reference);
             }

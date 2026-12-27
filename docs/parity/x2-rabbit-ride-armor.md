@@ -28,6 +28,41 @@ script running. A charged release from a dash promotes the existing weapon
 from `$19` to `$1A` on the extended frames. Damage values 16 and 32 correspond
 to receiver row 3. Other receivers can use their own response row.
 
+## Breakup and late explosions
+
+At the end of the warning period, the player vehicle first launches any rider.
+If the exit chord was queued one visit earlier, the ordinary exit has already
+issued the launch. The breakup retains that request and uses the empty cockpit
+position for subsequent bursts. A chord on the breakup visit itself leaves the
+pilot seated until the forced exit.
+[The first group](native-code/x2/x2-shared-038b11.md) requests sound `$29` and
+nine small objects with parameters `$38` through `$40`.
+[The tail](native-code/x2/x2-shared-038b7c.md) requests eight more, alternating
+`$40` and `$3F`. The enemy pilot's separate `$37` pair is absent here. Each
+group stops at its first failed search. Successful entries take two independent
+velocity draws, retain slot subpixels and use the supplied velocities through
+initialization. Only the first group clears the link word.
+
+The [optional pilot module](../../XSharp.Enemies.X2/Enemies/Functional/RideroidGFragments.cs)
+supplies the existing Rideroid G frames. For images 47 through 55, assembly
+`$1E` and assembly `$86` point at the same records. The fragments reuse
+the shared small-object flight and draw rules. A host missing the pilot
+module or either required sequence keeps the single shared explosion.
+A full slot pool suppresses visual births while ejection and retirement proceed.
+
+[Late effects](../../XSharp.Objects.X2/RabbitRideArmor.Destruction.cs) test the
+inner camera window and the source logic clock. On eligible eighth ticks,
+the two spread draws occur before checking for a slot. Every sixteenth tick
+adds a sound draw first. The thirtieth late visit requests a centered burst
+without the spread, sound selection draw or inner camera check.
+
+[Managed regressions](../../XSharp.Tests/RabbitRideArmorDestructionTests.cs)
+cover slot pressure, ejection, launch speeds, motion, animation, retirement
+and the fallback. The [CPU probes](../../tools/parity/test_x2_bank03_rabbit_fragments.py)
+execute the launch, child and late routines on synthetic slot records.
+Actual competing scene allocations, native palette attributes and final pixel
+composition remain outside these checks.
+
 ## Reproducing the checks
 
 [Control tests](../../XSharp.Tests/X2RabbitRideArmorControlTests.cs) exercise
@@ -38,7 +73,7 @@ images, weapon windows, collision records and damage with a local X2 USA image
 when `XSHARP_TEST_ROM_X2` is set.
 
 ```powershell
-dotnet test XSharp.Tests --filter FullyQualifiedName~X2RabbitRideArmorControl
+dotnet test XSharp.Tests --filter FullyQualifiedName~X2Rabbit
 python -B -m unittest discover -s tools/parity -p "test_x2_bank03_rabbit*.py"
 ```
 

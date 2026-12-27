@@ -12,6 +12,7 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>X2 $03:9790. The pilot boards the nearby armor unless it was already claimed.
 /// Only the stranded pilot uses projectile $21. Mounted attacks use the fist hitboxes.</summary>
+[RideroidGFragments]
 public sealed class RideroidG : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(RideroidG),
@@ -29,6 +30,7 @@ public sealed class RideroidG : ContentEnemy
     public bool ArmorOnly { get; set; }
     public bool ArmorOccupied { get; set; }
     public override bool UsesGenericController => ArmorOnly;
+    [XSharp.Serialization.NamedSnapshotOnly] internal RideroidAdmission CameraAdmission;
     private RideroidGMotion? motion;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<RabbitRideArmor>? vehicle;
     private int destruction;
@@ -39,6 +41,8 @@ public sealed class RideroidG : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<RideroidBullet>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.CallPrecacheAction<RabbitRideArmor>();
     }
 
@@ -54,6 +58,15 @@ public sealed class RideroidG : ContentEnemy
         motion = null;
         vehicle = null;
         destruction = 0;
+        bool reserved = CameraAdmission != RideroidAdmission.Unreserved;
+        bool duplicate = reserved && X2EnemyFactories.EnsureDispatcher(Engine).HasRideroidConflict(this);
+        CameraAdmission = default;
+        if (duplicate)
+        {
+            // $03:97A8 retires before running the shared enemy initializer.
+            RetireForProximity();
+            return;
+        }
         base.OnSpawn();
         if (ArmorOnly)
         {
@@ -66,8 +79,11 @@ public sealed class RideroidG : ContentEnemy
         bool mounted = StartsMounted;
         if (!mounted && !ArmorOccupied)
         {
+            // $03:9803 and $03:980C copy integer coordinates to $0CC8.
+            // The camera enemy's recycled fractions stay with the pilot.
+            var position = reserved ? Origin.RoundToFloor() : Origin;
             if (RabbitRideArmor.SlotOccupied(Engine) ||
-                !Engine.Entities.TryCreate<RabbitRideArmor>(out var armor, new { Origin, OffsetFromApproach = true }))
+                !Engine.Entities.TryCreate<RabbitRideArmor>(out var armor, new { Origin = position, OffsetFromApproach = true }))
                 mounted = true;
             else
             {

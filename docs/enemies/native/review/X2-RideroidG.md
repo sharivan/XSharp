@@ -35,9 +35,24 @@ wait or jump leaves the pilot on foot with the shared bullet. The authored
 `RabbitRideArmorIntegrationTests.cs` covers placement from either side, queued
 slot ownership, the mounted fallback, live takeoff direction and transfer.
 See [Rabbit controls](../../../parity/x2-rabbit-ride-armor.md) for the player
-vehicle. Transient enemy-slot admission, exact terrain corrections, damage
-rows, enemy knockback, drops, debris and death flashes remain open. This
-review does not establish whole-scene parity.
+vehicle. Exact terrain corrections, damage rows, enemy knockback, drops,
+debris and death flashes remain open.
+
+With original slots enabled, the X2 enemy module reserves one of fifteen
+records at camera admission, including for a neutral marker. The initializer
+releases the neutral record even when the singleton is busy. A failed
+allocation leaves the placement unclaimed until a later camera crossing.
+Directly authored vehicle coordinates do not request a marker, and an
+object-only host can still place the vehicle without the enemy module.
+
+The [slot probes](../../../../tools/parity/test_x2_bank03_rabbit_slots.py)
+feed stage-eight event pointers through `$00:DD34` with controlled WRAM
+occupancy. The ascending pass at `$00:D1C1` lets an earlier pilot see pending
+later records. Only the last pilot can initialize if no matching live slot
+remains. A neutral marker before the pilot can make it start mounted. One
+after it suppresses the pending pilot. The [camera tests](../../../../XSharp.Tests/X2RabbitCameraSlotTests.cs)
+also reverse the engine entity indices to check this ordering. These
+controlled encounters establish no whole-scene movie result.
 
 `X2RideroidGReview` covers both ends of the approach interval, early boarding,
 marker-based shots, pause wraparound, post-movement thresholds, fist timing,

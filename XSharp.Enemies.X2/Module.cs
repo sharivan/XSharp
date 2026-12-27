@@ -17,7 +17,8 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.RegisterSubtype(OriginalGame.X2, 0x1C, 0, GreenhousePlatform.Create);
         registry.RegisterSubtype(OriginalGame.X2, 0x58, 1, Tubamail.PlaceDescending);
         registry.Register(OriginalGame.X2, 0x55, BleckerSpotlight.Create, typeof(BleckerSpotlight));
-        registry.RegisterCameraEnemyAdmission(OriginalGame.X2, X2ActorDispatcher.AdmitCameraEnemy);
+        registry.RegisterCameraEnemyAdmission(OriginalGame.X2, X2ActorDispatcher.AdmitCameraEnemy,
+            X2ActorDispatcher.AdmitRabbitMarker);
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.Scriver));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.ScriverState));
         registry.Register(OriginalGame.X2, 0x09, (engine, subtype, origin) => (XSharp.Engine.Entities.Sprite) engine.AddScriver(subtype, origin));

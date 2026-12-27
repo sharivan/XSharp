@@ -311,7 +311,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
     internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null,
-        Direction? presentationDirection = null)
+        Direction? presentationDirection = null, Palette? presentationPalette = null)
     {
         // Se não estiver visível ou não ouver frames então não precisa desenhar nada
         if (!BaseEngine.Engine.Editing && !Visible || Sequence.Count == 0 || RepeatX <= 0 || RepeatY <= 0)
@@ -347,7 +347,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
             transform *= Matrix.Translation(-origin3) * Matrix.Scaling((float)Scale, (float)(VerticalScale ?? Scale), 1) * Matrix.Translation(origin3);
 
         var engine = BaseEngine.Engine;
-        var palette = engine.WorldSpritePalette(Sprite);
+        var palette = presentationPalette ?? engine.WorldSpritePalette(Sprite);
         if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&
             Scale == FixedSingle.ONE && !VerticalScale.HasValue && RepeatX == 1 && RepeatY == 1)
         {
