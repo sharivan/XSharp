@@ -540,6 +540,7 @@ namespace XSharp.Engine.Entities
                 WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                x1DashShotArmed = slot[0x55] != 0;
                 if (mounted)
                 {
                     // $83:8002 copies held input from the player. The first

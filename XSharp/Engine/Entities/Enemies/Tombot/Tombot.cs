@@ -67,7 +67,9 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     internal EntityReference<Igloo> igloo = null;
     public Igloo Igloo => igloo;
     public TombotState State { get => GetState<TombotState>(); set => SetState(value); }
-    public override bool InitializeInCurrentUpdate => true;
+    // $80:D50C scans upward. A lower slot waits for the next sweep.
+    public override bool InitializeInCurrentUpdate =>
+        Igloo == null || CameraEventSlotAddress > Igloo.CameraEventSlotAddress;
     protected override bool AutomaticallyRetireOffscreen => false;
 
     [Precache]
@@ -99,11 +101,12 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     }
     private void OnOriginalThink(EntityState state,long frameCounter)
     {
-        // The native direct-page phase staggers retargeting, independently of RNG.
-        // Until all common-enemy slots are bound, the host index supplies that phase.
-        int phase=(0x0E68+Index*64)>>5;
-        if(Engine.FrameCounter!=initializedFrame)
-            OriginalControl.Advance(Engine.Player?.Origin??Origin,Engine.FrameCounter,phase,Emit);
+        // $83:E7C9 staggers retargeting by (direct page >> 5) + $0B9C.
+        // A manually created enemy can lack a native camera event slot.
+        int slot = CameraEventSlotAddress != 0 ? CameraEventSlotAddress : 0x0E68 + Index * 64;
+        long clock = Engine.Player is { } player ? player.X1LogicCounter : Engine.FrameCounter;
+        if (Engine.FrameCounter != initializedFrame)
+            OriginalControl.Advance(Engine.Player?.Origin ?? Origin, clock, slot >> 5, Emit);
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
         Sync();if(!OriginalControl.Alive)RetireForProximity();
     }
@@ -117,17 +120,32 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     }
     private void Emit(X1TombotEmission emission)
     {
-        if(Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots?31:Consts.MAX_ENTITIES) is not {} slot)return;
-        if(emission.Kind==X1TombotEffectKind.TakeoffDust)
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
+            return;
+        // $83:E6D7 and $E785 copy the unflashed attributes from the body.
+        byte attributes = (byte)((Igloo == null ? 0x39 : 0x29) | (emission.Right ? 0x40 : 0));
+        if (emission.Kind == X1TombotEffectKind.TakeoffDust)
         {
-            TombotTakeoffDust dust=Engine.Entities.Create<TombotTakeoffDust>(new{Origin=emission.Origin,NativeSlot=slot,Layer});
-            dust.NativeSlot=slot;dust.Spawn();
+            TombotTakeoffDust dust = Engine.Entities.Create<TombotTakeoffDust>(new { Layer });
+            dust.Origin = emission.Origin;
+            dust.NativeSlot = slot;
+            dust.SourceAttributes = attributes;
+            Engine.RetainX1SmallEffectPosition(dust, slot);
+            dust.Spawn();
         }
         else
         {
-            TombotLoad piece=Engine.Entities.Create<TombotLoad>(new{Origin=emission.Origin,NativeSlot=slot,
-                Fragment=emission.Kind,Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer});
-            piece.NativeSlot=slot;piece.Spawn();
+            TombotLoad piece = Engine.Entities.Create<TombotLoad>(new
+            {
+                Fragment = emission.Kind,
+                Direction = emission.Right ? Direction.RIGHT : Direction.LEFT,
+                Layer
+            });
+            piece.Origin = emission.Origin;
+            piece.NativeSlot = slot;
+            piece.SourceAttributes = attributes;
+            Engine.RetainX1SmallEffectPosition(piece, slot);
+            piece.Spawn();
         }
     }
     public override FixedSingle GetGravity() => 0;
@@ -145,8 +163,14 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     {
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
         OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin,Direction==Direction.RIGHT,ImmediateTakeoff);
-        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),false);
+        // A generator child in a later slot joins this enemy sweep. The
+        // initialization dispatcher also exits via $83:E437..E43F.
+        bool generated = Igloo != null && CameraEventSlotAddress != 0;
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), generated && KillOnOffscreen);
         Sync();
+        if (!OriginalControl.Alive)
+            RetireForProximity();
     }
     protected override FixedSingle LegacyHealthScale => 0.5;
 }

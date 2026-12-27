@@ -46,6 +46,10 @@ necessarily mean the second shot is empty.
 | Moth Stage (reaching the capsule) | 0–32 | 79, 80, 81 | $A4D1, 58 |
 | Catfish Stage (heart tank) | 0–20 | 103, 104, 105 | $CEC3, 5 |
 | Catfish Stage (climbing to body armor) | 0–24 | 198, 199, 200 | $CEBD, 8 |
+| Catfish Stage (neons to heart tank) | 0–23 | 0, 0, 0 | $CEC9, 6 |
+
+The neons-to-heart start has no held buttons. Its first dash starts at
+24. The same check covers both a neutral start and a held charge.
 
 For idle state 00/02, the cursor at $09EC identifies the active cell.
 The same image can belong to several cells with different durations.
@@ -54,20 +58,61 @@ Stand sequence. The captured X2 cursors span $A4D1..$A4DD and the X3
 cursors span $CEBD..$CEDE in steps of three. Leave unrelated cursors alone.
 
 With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
-regression runner passes each capture folder to LevelSmoke via
+regression runner passes each capture folder to
+[LevelSmoke](../../../tests/XSharp.LevelSmoke/HeldChargeMovieSmoke.cs) via
 `--movie-held-charge=<folder>`. Only sample zero supplies player state.
-The paired X2/X3 clock can hold a task on a repeated capture. Each sample checks the
-input cursor, charge and palette registers, stock, selected weapon, active
-shots, HP, facing, controller, presentation image, subpixel position,
-velocity and camera. The check includes countdowns for idle, walk and air
-cells. It compares the selected image before drawing. It does not compare
-composited pixels, all entities or complete movies.
+The paired clock can hold a task on a repeated capture. Each sample checks
+the input cursor, charge and palette registers, stock, selected weapon,
+active shots, HP, facing, controller, presentation image, subpixel
+position, velocity and camera. The check includes countdowns for idle,
+walk and air cells when the presentation exposes a timer.
 
-| Recording | Inclusive range | Last action covered |
+All three X3 routes compare RNG. The checks include the walk
+resume counter at +$4F during idle, air dash recovery and the first
+transition to fall. During advancing X3 jump, fall, air dash and
+arm updates outside a pickup freeze, the check compares physical input,
+held and newly pressed actions, and the direction and remaining time in
+the double-tap window. Air dash checks distinguish a button press from
+a command. The comparisons stop before drawing and exclude composited
+pixels and any actors outside the checks below.
+
+| Recording | Inclusive range | Actions covered |
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
-| Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash, steering and Heart Tank pickup |
-| Catfish Stage (climbing to body armor) | 0–430 | Both airborne shots, slot reuse, lethal contacts at 172 and 222, offscreen retirement, three wall jumps and the apex |
+| Catfish Stage (heart tank) | 0–481 | Pickup, HP restoration, ceiling contact, air dash and interrupted second shot, both landings and return to idle |
+| Catfish Stage (climbing to body armor) | 0–1363 | Slot reuse, hits at 172 and 222, wall jumps and a slide shot, a platform jump and a stored shot from an upward dash, body armor capsule dialogue and return to idle |
+| Catfish Stage (neons to heart tank) | 0–701 | Repeated wall kick, lower side contact, weapon change and ordinary shot, command dash and Neon release, stored shot and return to idle |
+
+The three X3 checks consume 2,545 inputs in total. Each includes its
+initial sample and checks playback completion. The opening uses a
+[separate controller check](#catfish-controller-comparison-through-sample-1354).
+
+Keep each BK2 paired with its own start. In the captured low WRAM, all
+8,192 bytes at the end of the opening (1354) match neons-to-heart (0).
+Heart Tank (481) likewise matches the climb (0). Neons-to-heart (701)
+and Heart Tank (0) share player and camera positions but differ in 69
+bytes, including idle timing and charge. These checks compare only the
+captured reference states.
+
+For X3, LevelSmoke uses the original ground jump rule automatically with
+`--movie-held-charge`, `--catfish-opening` and `--catfish-palette-movie`.
+Pass `--original-ground-jumps` explicitly with `--trace-movie` to compare
+the same physics. The host clears `AllowHeldDashGroundJumps` on its
+physics profile before spawning the player. This leaves the gameplay
+default unchanged. In neons-to-heart at 96, X requests walking while
+retaining VX −885. At 97 the fresh jump reads a held dash button.
+$04:A999 checks the dash edge. The walking update sets VX to −376
+before the jump. With the optional extension, the jump keeps −885.
+Integer wall correction leaves the two X positions three subpixels apart.
+The host prints `OriginalGroundJumps=1` for an explicit opt-out.
+
+In neons-to-heart, the firing timer at +$50 stays at three across the
+wall stop and walk request (95–96). During air dash recovery at 206–207
+it stays at five. The first falling visit at 208 consumes bit 2 of +$87
+and directly selects image $1B, even while the firing timer runs.
+The check reads the ordinary firing timer on all 82 active updates and
+the four updates when the timer expires. Stored arm shots use a
+separate animation script.
 
 ### Catfish Heart Tank
 
@@ -96,6 +141,97 @@ the 32 HP limit and the single remaining point at 31. The placement
 and wake tests translate the coordinates to an isolated world. Neither
 test drives a whole recording, and those translated samples cannot
 establish camera or unrelated actor parity.
+
+### X3 wall and ceiling contacts
+
+- At neons-to-heart 58, a second kick replaces the first before its
+  counter advances at $04:8922. The request keeps image $2B and timer $FC.
+  At 80 the bottom side probe at Y+8 touches material $3B. The idle
+  weapon switch on that update returns to the buster while preserving
+  +$82 at $0C. $04:B0CD primes this value for an inactive special
+  weapon. The return path at $04:B0D5 leaves it alone.
+- At Heart Tank 73, $04:B3C4 reserves wall dust in the $1818 effect pool.
+  The new record at $1858 consumes one extra RNG draw and starts hidden.
+  Its first visible update is 74. The same allocation pattern occurs 54
+  times in Tornado Fang. The captures do not exercise special movement
+  flags +$70, +$AC or +$AF.
+- At Heart Tank 222–223, the stationary return to $06/02 keeps the
+  previous facing. On the next update $04:849D calls $AFA6 and $A62A
+  to face left and apply VX −376. Neutral input preserves facing.
+- At Heart Tank 233–235, the rising center probe hits $3B. $04:C481
+  changes integer Y while keeping fraction $D9 and upward
+  speed 211. The fall request retains speed, position and the last rising
+  image for one update. Gravity resumes at 64 downward. This check covers
+  ordinary ascent and excludes active wall kicks, air dashes and arm shots.
+
+### Interrupted X3 arm shots
+
+$04:9C31 and $04:9C51 consume stored charge when the wall action
+interrupts a shot before emission. The pending request at +$59 survives
+one action boundary. The following controller asks for a free slot.
+
+| Recording | Request | Dispatch |
+| --- | --- | --- |
+| Climbing to body armor | 456, +$59 = $06 at slide entry | 457, core $1D and three satellites as X requests fall |
+| Heart Tank | 264, +$59 = $08 on a wall kick | 265, shot $03 fires right at offset (+20, −6) |
+
+The direct airborne second shot in Heart Tank starts at 263. $04:99FF
+selects $5F with two ticks remaining and returns at $04:9A29. X has not
+moved when the next input requests the kick. At (1643, 1402) the left
+probe hits $3B and the right probe misses. During the second-shot debit,
+$04:AD88 calls $04:B6D6 to restore the palette. $01:807D resets Y before
+returning from the upload. $04:A77D now stores Y XOR $40 at +$4F, so the
+shot fires right and X kicks left. A stored saber skips the upload. Bit 7
+of +$AC also bypasses it in the original, a case absent from these
+recordings.
+
+The firing timer at +$50 waits during the kick request, impulse and exit.
+The pose therefore stays on the shooting row through 282 and changes at
+283.
+
+$01:9000 masks the task counter $09CB with 3 when allocating a charged
+shot trail. The Heart Tank shot reserves its slot at 265 and draws from
+the RNG at 268, 272, 276 and 280. The wall dust check uses $09CC instead.
+
+The earlier slide at 223 in the climb follows an emitted shot. It leaves
++$59 clear. The [interruption tests](../../../XSharp.Tests/X3InterruptedArmTests.cs)
+also cover allocation failure after the debit, a branch absent from these
+recordings.
+
+### X3 ground transitions
+
+- Heart Tank 395–400 shows the dash button released and pressed again.
+  The new edge at 397 arrives in action $20. $04:A93F accepts grounded
+  actions $00, $02, $04 and $0A. $04:A95B accepts air actions $06 and $08.
+  Both reject $20 before $04:8B30 advances recovery. Left at 399
+  requests walking. The next update moves at −376 while dash is held.
+- X stops walking at Heart Tank 408, climb 773 and
+  neons-to-heart 630. $00/00 keeps the last walk image and sets +$4F to
+  ten. The first $00/02 shows the full 80 ticks of the first stand cell.
+  Only the following idle visit decrements +$4F.
+
+### X3 climb
+
+- At 457 the slide requests fall with stored screen velocity (−256, 512).
+  At 458, $04:84F0 loads zero speeds from $06:B28A and $06:B28C.
+  $04:8505 selects the firing fall row before the new jump reaches the
+  wall check. The request displays image $22 with four ticks remaining.
+  The kick image replaces it at 459. Kicks from an active fall keep
+  the previous fall cell and velocity.
+- At 769 the stationary Gravity Well platform $37 at (1080, 896) sets
+  +$2C bit 2. X stands over empty terrain. $04:82F8 tests the combined
+  support flags at +$5E. The idle request and turn keep support, so
+  walking at 776 resumes without another landing. The
+  [platform test](../../../XSharp.Tests/X3StationarySupportIdleTests.cs)
+  replays the controls on a translated platform through the jump at 780.
+- The body capsule posts $1E at 920 via $13:C173 and $04:D1CA. The
+  inactive blink selector +$82 stays at $06. At 921 X enters the
+  capsule's wait animation with VX 885 still stored. X remains at
+  (1200, 671) in integer coordinates through the end of the movie.
+  The camera pans from Y 556 to 512. At 1313 the hologram requests
+  release. At 1314 X returns to idle with zero velocity and the camera
+  starts moving back. $04:82F4 selects a fresh 80-tick idle cell.
+  The recording ends before X acquires the armor.
 
 ### Weapon allocation after a saved start
 

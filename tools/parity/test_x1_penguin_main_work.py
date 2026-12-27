@@ -50,7 +50,7 @@ def instruction_cost(item, taken, unaligned):
     return cycles * 6 + slow * 2
 
 
-def controller_costs(rom):
+def path_cost(rom):
     # Both bounds are instruction addresses. Count statically selected
     # operations only. No execution, emulated memory, or measured wait
     # outcomes enter the estimate.
@@ -71,6 +71,11 @@ def controller_costs(rom):
             pc += len(ins.raw)
         raise AssertionError(f'Invalid block ending at {last:06X}')
 
+    return cost
+
+
+def controller_costs(rom):
+    cost = path_cost(rom)
     dispatch = cost(0x80D4F6, 0x80D4F6) + cost(0x80D530, 0x80D544) + cost(0x80FABF, 0x80FAC3)
     root = (cost(0x83DD67, 0x83DD82, skip=(0xDD7C,), take=(0xDD7A, 0xDD82)) +
             cost(0x83DD98, 0x83DDA1) +

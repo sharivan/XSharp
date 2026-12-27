@@ -1,6 +1,6 @@
 # X1 — Tombot takeoff, first aim and turning velocity
 
-X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $08 has four direct type 3 Tombot records. Decimal tuples (stage, index, ID, subtype, X, Y) are (8,63,58,0,4974,853), (8,64,58,0,5235,946), (8,67,58,0,5400,941), (8,68,58,0,5558,909). All have match zero and flags four. The Igloo also creates $3A with subtype $12. A first aim that requests a turn leaves X = $2C from the selector service. The unconditional lookup at $83:E5F6 therefore loads direction pair 11, giving horizontal +204 and upward -154 in 8.8 raw units. Later retargets skip the lookup on a turn. This is a static register-flow finding, pending a live comparison.
+X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $08 has four direct type 3 Tombot records. Decimal tuples (stage, index, ID, subtype, X, Y) are (8,63,58,0,4974,853), (8,64,58,0,5235,946), (8,67,58,0,5400,941), (8,68,58,0,5558,909). All have match zero and flags four. The Igloo also creates $3A with subtype $12. A first aim that requests a turn leaves X = $2C from the selector service. The unconditional lookup at $83:E5F6 therefore loads direction pair 11, giving horizontal +204 and upward -154 in 8.8 raw units. Later retargets skip the lookup on a turn. The Rev 1 Ride Armor capture below confirms the velocity change.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -1073,9 +1073,28 @@ Publish the Igloo child on successful regular allocation.
 - `XSharpShared/Engine/Enemies/Native/NativeAim32.cs`
 - `XSharp.Tests/X1TombotControlTests.cs`
 
+## Rev 1 ride capture
+
+The [ride trace](../../penguin-stage-ride-armor/README.md) also covers
+the first direct placement. Its $0F68 record is initialized on input 98.
+At 180 the saved angle at +$36 is 4, +$37 requests a turn, and the
+horizontal and upward words are 204 and −154. This is pair 11.
+$83:E68F calls $84:8F07 with selector 2 when the target changes side.
+That service uses the three-byte assembly index at $84:8F1B. For
+assembly $64 the index is $012C. $84:8F3A selects eight-bit indices,
+so X is $2C when $83:E5F6 calls $E66C. The subsequent turn retains
+that velocity while the target angle remains intact.
+
+The turn finishes at 197. On 198 a new aim chooses direction 4 and
+uses the two +180 words. The +$34 timer is 32 on 180 and 33 on 198,
+matching $83:E7C9 with direct page $0F68 and logic counters 61 and 78.
+The controller regression supplies the captured target and update
+cadence for isolated testing. The engine uses its own X1 logic clock
+and the assigned native slot. Manually created enemies without a native
+slot retain an index-based fallback.
+
 ## Open questions
 
-- X1TombotControl.Takeoff applies the saved angle even after a turn request. A leftward target when facing right selects a direction in 16 through 31, while the reviewed native first-turn path uses index 11. TurningWaitsForNativeMarkerAndKeepsItsPreviousVelocity captures the adapter velocity after release and checks retention without establishing its initial value.
 - The native fragment loop exits on first allocation failure. The managed controller emits both callbacks independently. When no slot frees between attempts the resulting child count can still agree.
 - Home distance uses unsigned subtraction and borrow. The managed signed-short difference can differ across the 16-bit wrap. For X = 0 and home = 65535 the native magnitude is 65535 while signed-short wrapping gives one. No reviewed placement establishes that boundary in play. The optional bit-7 Y test depends on scratch words not set by this caller.
-- The engine adapter uses its host index for scheduling phase. Native direct-page order, live activation, simultaneous pool pressure and display timing were not measured. Only the local USA 1.0 revision was checked.
+- The Rev 1 capture covers the first direct placement. Other subtype, pool pressure and scheduling combinations remain unverified.

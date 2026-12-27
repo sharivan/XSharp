@@ -196,6 +196,45 @@ public sealed class X3BusterControlTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FullChargeRetainsFlightHitboxThroughAllNonlethalImpactCells(bool right)
+    {
+        var shot = new X3BusterControl();
+        shot.Initialize(3, right, (128.5, 96.25));
+        int sign = right ? 1 : -1;
+        // Image 49 places the muzzle at (+/-14, -4). Flight initializes
+        // on the fourth update and advances eight pixels on each later visit.
+        for (int i = 0; i < 6; i++)
+        {
+            shot.Step((128, 100), 49, 0, 0);
+            int distance = 14 + System.Math.Max(i - 3, 0) * 8;
+            Assert.Equal(new Vector(128.5 + sign * distance, 96.25), shot.Origin);
+            Assert.True(shot.CanDamage);
+            Assert.Equal(0xB867, shot.OriginalState.HitboxAddress);
+        }
+
+        shot.Hit(false, (128 + sign * 42, 96));
+        Assert.True(shot.OriginalState is { Routine: 8, State: 0, HitboxAddress: 0xB867 });
+        // The impact script's low flag bit is set in all three cells.
+        // It does not select a replacement collision box in routine 8.
+        for (int i = 0; i < 6; i++)
+        {
+            shot.Step((128, 100), 49, 0, 0);
+            var state = shot.OriginalState;
+            Assert.True(shot.DrawRequested);
+            Assert.False(shot.CanDamage);
+            Assert.Equal(new Vector(128.5 + sign * 42, 96.25), shot.Origin);
+            Assert.Equal(0xD3BB + 3 * (i / 2), state.AnimationScript);
+            Assert.Equal(i < 4 ? 1 : 0x81, state.AnimationFlags);
+            Assert.Equal(2 - i % 2, state.AnimationRemaining);
+            Assert.Equal(0xB867, state.HitboxAddress);
+        }
+        shot.Step((128, 100), 49, 0, 0);
+        Assert.False(shot.Alive);
+    }
+
+    [Theory]
     [InlineData((byte) 1)]
     [InlineData((byte) 3)]
     public void LethalHitContinuesFlightAndNonlethalHitFinishesItsOwnAnimation(byte id)

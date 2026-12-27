@@ -24,6 +24,9 @@ internal static class Program
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort) 0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
                 ? Path.GetFullPath(capture[10..]) : null;
+            const string catfishOpening = "--catfish-opening=";
+            const string heldCharge = "--movie-held-charge=";
+            const string paletteMovie = "--catfish-palette-movie=";
             const string sandboxOption = "--sandbox-level-selector=";
             string? sandboxAssets = args.FirstOrDefault(a => a.StartsWith(sandboxOption)) is { } sandbox
                 ? Path.GetFullPath(sandbox[sandboxOption.Length..]) : null;
@@ -32,6 +35,9 @@ internal static class Program
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? LevelDefinition.FromResource("X1/Penguin", System.Reflection.Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel") : LevelDefinition.FromFile(file))
             {
+                OriginalGroundJumps = args.Contains("--original-ground-jumps"),
+                CompareX3Movement = args.Any(a => a.StartsWith(heldCharge, StringComparison.Ordinal) ||
+                    a.StartsWith(catfishOpening, StringComparison.Ordinal) || a.StartsWith(paletteMovie, StringComparison.Ordinal)),
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
                 PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareLiftThrusters = args.Contains("--lift-thrusters"),
@@ -317,7 +323,6 @@ internal static class Program
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--terrain-blocks"))
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
-            const string catfishOpening = "--catfish-opening=";
             if (args.FirstOrDefault(a => a.StartsWith(catfishOpening)) is { } openingPath)
                 return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..], args.Contains("--catfish-controllers"));
             const string x2Opening = "--x2-opening=";
@@ -325,13 +330,11 @@ internal static class Program
             if (args.FirstOrDefault(a => a.StartsWith(x2Opening)) is { } x2Start)
                 return LevelAnimationSmoke.RunX2Opening(engine, x2Start[x2Opening.Length..],
                     args.FirstOrDefault(a => a.StartsWith(openingCapture))?[openingCapture.Length..]);
-            const string heldCharge = "--movie-held-charge=";
             if (args.FirstOrDefault(a => a.StartsWith(heldCharge)) is { } held)
                 return HeldChargeMovieSmoke.Run(engine, held[heldCharge.Length..]);
             const string x2PaletteMovie = "--x2-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(x2PaletteMovie)) is { } x2Movie)
                 return LevelAnimationSmoke.RunX2PaletteMovie(engine, x2Movie[x2PaletteMovie.Length..]);
-            const string paletteMovie = "--catfish-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(paletteMovie)) is { } catfish)
                 return LevelAnimationSmoke.RunCatfishPaletteMovie(engine, args[0], catfish[paletteMovie.Length..]);
             if (args.Contains("--current-field"))
@@ -2057,6 +2060,8 @@ internal static class Program
 
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
+        public bool OriginalGroundJumps { get; init; }
+        public bool CompareX3Movement { get; init; }
         public bool PrepareMixedAudio
         {
             get; init;
@@ -2134,6 +2139,16 @@ internal static class Program
         {
             Loaded++;
             inner.OnLoaded(engine);
+            // The package default is resolved now and Player.OnSpawn has yet
+            // to capture it. Keep the live profile and command-dash rules intact.
+            if (OriginalGroundJumps || CompareX3Movement && engine.PlayerPhysics is MegaManX3PhysicsProfile)
+            {
+                engine.PlayerPhysics = engine.PlayerPhysics with { AllowHeldDashGroundJumps = false };
+                if (engine.PlayerPhysics.AllowHeldDashGroundJumps)
+                    throw new InvalidOperationException("The original ground-jump profile was not applied.");
+                if (OriginalGroundJumps)
+                    Console.WriteLine("OriginalGroundJumps=1");
+            }
             if (PrepareDropTarget) engine.PrecacheEntityAssets<SpinWheelSmoke.Target>();
             if (PrepareMenuLayout) HUDLayoutSmoke.Prepare(engine);
             if (PrepareCapsuleOverlay)

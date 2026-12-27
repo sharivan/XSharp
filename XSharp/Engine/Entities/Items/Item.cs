@@ -207,10 +207,20 @@ public abstract class Item : Sprite
     {
         var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
             (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
-            new(0, 0, halfWidth, halfHeight, flags),
-            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
+            new(0, 0, halfWidth, halfHeight, flags), Sample);
         Origin = terrain.Origin;
         return terrain;
+
+        byte Sample(X1TerrainSample probe)
+        {
+            byte tile = (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(probe.X, probe.Y) + WORLD_OFFSET)?.CollisionData ?? 0);
+            // X3 $04:C553 sends $33 directly to flat support. $C8D8/$C8E4
+            // also take $C904 when $1F2E is clear. Only the player receives
+            // the two-pixel spike allowance used by the X1 resolver.
+            if (probe.Phase == 3 && X3PlacedHeart && (tile & 63) is 0x33 or 0x3E or 0x3F)
+                return (byte)Collision.CollisionData.SOLID;
+            return tile;
+        }
     }
 
     // X1 $82:806E and X3 $02:D58A compare integer origins, exclusive at right/bottom.

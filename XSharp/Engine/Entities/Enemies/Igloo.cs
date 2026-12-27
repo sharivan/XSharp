@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using XSharp.Gameplay.X1;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -29,6 +30,8 @@ public class Igloo : Enemy
     // In X1 the generator keeps updating offscreen until destroyed or cleared
     // at the door. Releasing its slot changes later enemies' spawn fractions.
     protected override bool AutomaticallyRetireOffscreen => !UseX1CameraEventSlot;
+
+    public override bool OwnsWeaponCollisionPass => UseX1CameraEventSlot && Engine.UpdatePlayerPhysicsBeforeActors;
 
     private long initializedFrame;
     public X1IglooSpawnerControl OriginalSpawner { get; } = new();
@@ -87,30 +90,88 @@ public class Igloo : Enemy
             return;
         }
 
-        if (Engine.FrameCounter == initializedFrame) return;
-        int active = Engine.Entities.OfType<Tombot.Tombot>()
-            .Count(actor => (actor.Alive || actor.Spawning) && !actor.MarkedToRemove);
-        OriginalSpawner.Advance(active, () => SpawnTombot());
+        // $87:E354 dispatches the spawner first. The $84:9B43 scan follows
+        // the dispatcher even on the initial update.
+        if (Engine.FrameCounter != initializedFrame)
+        {
+            int active = Engine.Entities.OfType<Tombot.Tombot>()
+                .Count(actor => (actor.Alive || actor.Spawning) && !actor.MarkedToRemove);
+            OriginalSpawner.Advance(active, () => SpawnTombot());
+        }
+        if (OwnsWeaponCollisionPass)
+        {
+            // $84:9B51 tests the previous +$0E. The queued slot starts
+            // clear. Only after the scan does $87:E381 refresh the flag
+            // with $82:80B4, even for offscreen generators.
+            if (Visible && Engine.FrameCounter != initializedFrame)
+                CheckX1Weapons();
+            if (!destructionPending)
+                Visible = InX1Viewport();
+        }
+    }
+
+    private void CheckX1Weapons()
+    {
+        // $84:9B55..9B77 visits $1228..$13E8, branching directly to
+        // $9E15 on the first overlap. Keep custom unnumbered shots after
+        // those slots in entity order, without allocating a pool on a miss.
+        var slots = SnesObjectPoolController.FindX1PlayerWeapons(Engine);
+        int first = int.MaxValue;
+        Weapon selected = null;
+        for (var entity = Engine.Entities.FirstEntity; entity != null; entity = entity.next)
+        {
+            if (entity is not Weapon shot || !shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player)
+                continue;
+            int address = slots != null && slots.Pool.TryGetOwnedSlot(shot.Index, out var slot)
+                ? slot.Address : 0x1428;
+            if (address >= first || !shot.CanHit(this))
+                continue;
+            selected = shot;
+            first = address;
+            if (first == 0x1228)
+                break;
+        }
+        selected?.Hit(this);
     }
 
     public EntityReference<Tombot.Tombot> SpawnTombot()
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return null;
+        // Rev 1 $87:E41C requests a normal enemy record. A spawner may
+        // find an earlier vacant record when another enemy has retired.
+        var slots = UseX1CameraEventSlot
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15)
+            : null;
+        if (slots is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
         var player = Engine.Player;
-
         Tombot.Tombot tombot = Engine.Entities.Create<Tombot.Tombot>(new
         {
-            Origin = Origin + TOMBOT_SPAWN_OFFSET_Y * Vector.DOWN_VECTOR,
             ImmediateTakeoff = true,
             Direction = player != null ? GetHorizontalDirection(player) : Direction.RIGHT
         });
-
+        tombot.Origin = Origin + TOMBOT_SPAWN_OFFSET_Y * Vector.DOWN_VECTOR;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(tombot, out var slot))
+                throw new System.InvalidOperationException("Tombot slot changed during allocation.");
+            tombot.igloo = Engine.Entities.GetReferenceTo<Igloo>(this);
+            tombot.CameraEventSlotAddress = slot.Address;
+            tombot.Origin = slot.ApplyFractions(tombot.Origin);
+        }
         tombot.Spawn();
         return tombot;
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        if (OwnsWeaponCollisionPass && attacker is X1FullCharge charge)
+        {
+            charge.ReflectionSoundGame = SoundGame;
+            charge.ReflectFrom(this);
+            damage = 0;
+            return false;
+        }
         // $86:EF37 + row11 offset0226 = $86:F15D. Positive columns
         // are Hadouken04=32, Fire Wave0A=3/14=4 and fists19=5/1A=10.
         // Keep this receiver's own policy; a weapon's fallback damage is not

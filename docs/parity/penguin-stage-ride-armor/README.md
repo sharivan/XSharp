@@ -4,8 +4,9 @@ Use the matching BSNESv115+ movie state (BizHawk 2.11, X1 USA Rev 1).
 The first 8 KiB of WRAM match the end of the post-capsule movie byte for
 byte. Play the three clips together to retain vehicle physics and inputs.
 The reference has 604 inputs. Counter $0B9C repeats at 145, 151, 156,
-177 and 188. As in the preceding comparison, cadence assistance supplies
-the original update schedule. It cannot establish independent timing.
+177 and 188. The [main-task estimate](main-task.md) accounts for the
+five waits during autonomous transfer timing. The cadence-assisted run
+remains a separate diagnostic.
 
 From the repository root after building tools/XSharp.X1MovieParity,
 set MOVIES to the movie directory and OUT to a new temporary directory.
@@ -13,9 +14,13 @@ set MOVIES to the movie directory and OUT to a new temporary directory.
 ```powershell
 $player = 'tools/XSharp.X1MovieParity/bin/Debug/net9.0-windows7.0/XSharp.X1MovieParity.exe'
 python tools/parity/chain_x1_movies.py --segment "$MOVIES/Penguin Stage (capsule).bk2" docs/parity/penguin-stage-capsule/native --segment "$MOVIES/Penguin Stage (post capsule).bk2" docs/parity/penguin-stage-post-capsule/native --segment "$MOVIES/Penguin Stage (ride armor).bk2" docs/parity/penguin-stage-ride-armor/native --output "$OUT/join"
-& $player "$OUT/join/inputs.bk2" "$OUT/join" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/assisted" --initial-camera-bounds --trace-actors --native-cadence
-python tools/parity/audit_x1_penguin_ride.py "$OUT/join" "$OUT/assisted"
+& $player "$OUT/join/inputs.bk2" "$OUT/join" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/scheduled" --initial-camera-bounds --trace-actors --transfer-timing
+python tools/parity/audit_x1_penguin_ride.py "$OUT/join" "$OUT/scheduled" --scheduled
 ```
+
+For an assisted diagnostic use a separate output directory, pass
+`--native-cadence` to the player and omit `--scheduled` in the audit.
+The scheduled audit rejects any supplied gameplay cadence.
 
 ## Independent mounted start
 
@@ -93,9 +98,8 @@ visibility, camera and RNG agree through local input 67. At 64..67 the
 vehicle contact mask is 1. At 68 it clears and native X advances 1024
 subpixels while XSharp advances 768. Both still store VX 1024. At 74 the
 vehicle is five pixels too high in XSharp. The first RNG mismatch is 83.
-These precede the first counter repeat. The audit reports first differences
-and writes ride-lifetimes.json for all 604 inputs, but asserts only the
-verified prefix. Actor lifetimes after divergence remain under review.
+These preceded the first counter repeat in this historical build. The
+current comparison covers the full ride and writes `ride-lifetimes.json`.
 
 ## Igloo terrain, landing effects and contact
 
@@ -167,15 +171,68 @@ $83:87F3 compares the top of the body (Y - 32) to the lower camera lock
 visible bottom as the lock removed the vehicle at 244. The native slot
 clears at 250 after horizontal separation instead.
 
+The scheduled audit follows the Tombot at $0F68 from empty through
+admission at 97 and all 116 active samples to retirement at 214. It
+checks position, velocity, direction, health, visibility, controller
+clocks, image, cursor and animation timer. The first shot at 144 uses
+the ordinary lemon routine despite the dash launch. Rev 1 $83:86AC sets
+the movement speed without setting the +$55 latch read at $81:94CB.
+The audit follows its $1228 record through retirement at 179, including
+the five repeated samples for the Tombot and the four for the shot.
+
+## Gun and Igloo contact
+
+The Rev 1 gun routines ($81:A5AA, $83:9544) use the moved integer X and
+the Y before floor adjustment. On the rising slope at ride 345 and 349,
+the player ends one pixel higher. The two shots start at Y 630.25 and
+626. The same ordering occurs on descending slopes, including opening 424.
+
+After each spawner update $87:E361 calls $84:9B43. The scan visits player
+records in ascending address order and branches to $84:9E15 on its first
+overlap. The $06 shot contacts at 238, reverses its velocity at 239 and
+first moves back at 240. At 354 both shots touch the next Igloo. The $03
+at $1228 takes the response before the $06 at $1268, which travels another
+six pixels and contacts at 355. Both leave the Igloo at 16 HP.
+
+$84:9EEE requests routine four. $84:9ECE calls $84:A54E and saves the
+contact at +$33 and +$35. $83:8D46 copies the integer coordinates on the
+following update, preserving the fractions. The charge stays at
+(5606.75, 619.25) through 368. $83:8D29 releases the slot at 369.
+The launch at $83:8CD4 only replaces VX. $82:823E advances X alone,
+preserving the previous ricochet's stored VY through both later charges.
+The reflected selector ($AF:E516) holds seven entries for two ticks each.
+The transfer table at $85:AB9A requests 16 tiles on the first and third
+entries and four on the last two. Each image uses four OAM parts.
+
 ## Regression boundary
 
-The cadence-assisted audit checks the approach (2,341 updates), then
+Both audit modes check the approach (2,341 updates), then
 player motion and horizontal camera through ride input 604, health and
 RNG through 604. It checks vehicle coordinates, stored speeds, animation
 frame, state, health, shake phase and rider visibility from the initial
 snapshot through 249 and removal at 250. Vehicle HP comparisons mask the
-native damage bit. Visual camera Y has the documented two-pixel exception
-at 87. This is not a comparison of every entity or rendered pixel.
+native damage bit. On ride inputs 84, 86, 88 and 90 the tracking top is
+734 and the effective top is 736. On 162, 164, 166 and 168 the tracking
+top is 650 and the effective top is 652. The pulse matches the native
+registers on each input. The scheduled audit checks every effective camera
+origin across the 2,946 joined snapshots.
+
+The scheduled audit also checks the approach with the post-capsule
+validator. It verifies the three map selectors, all 15 enemy and eight
+player weapon records over all 605 ride samples, including 141 occupied
+weapon records. The slot checks cover ownership, admission, retirement,
+position, stored speeds and enemy HP. The audit checks the direction
+and visibility of each running enemy and shot, plus dispatch ages of
+X, the vehicle, the rider, the landing dust, Flammingles, Igloos, Tombots,
+their loads and dust, and movement flashes across the recording.
+Repeated inputs keep the same actor set and ages.
+
+All 605 samples compare X's state and facing. The vehicle owns the
+first 141 presentations. After ejection the audit checks 464 player
+images, covering 263 in the air, 30 walking, 105 standing, 60 dashing,
+four sliding and two animation requests. Timers are available for the
+398 airborne, walking and standing images. At input 274 a simultaneous
+dash and jump uses the outgoing dash image while the jump starts.
 
 At 372 X is already outside the vehicle. Gravity reverses stored VY
 from +19 to -45 while the controller is still in state 06. The side
@@ -187,11 +244,9 @@ collider above the surface but the feet started below it, so vertical
 resolution must still correct that overlap. Both cases are covered by
 SlopePhysicsTests using translated terrain from the imported map.
 
-At ride input 373
-the reference reports state 08 while XSharp still shows GOING_UP. The
-motion agrees and both enter WALK at 374. The audit protects the motion
-through 604 and the state at 372 and 374. It does not establish full
-animation parity or independent scheduling of the repeated inputs.
+At input 373 the scheduled replay reaches FALL (state 08) and both
+recordings enter WALK at 374. The check extends through 604. Complete
+effect coverage and rendered pixel parity remain open.
 
 ## Checkpoint 1 regression in the XSharp demo
 

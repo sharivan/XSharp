@@ -40,9 +40,11 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void X1FullChargeRetainsTheLastLemonSpeedUntilItLaunches(bool right)
+    [InlineData(true, 0)]
+    [InlineData(false, 0)]
+    [InlineData(true, 2.5)]
+    [InlineData(false, 2.5)]
+    public void X1FullChargeRetainsTheLastLemonSpeedUntilItLaunches(bool right, double previousY)
     {
         engine.PlayerBuster = BusterProfile.X1Strict;
         engine.UseOriginalObjectSlots = true;
@@ -58,7 +60,7 @@ public partial class CommonEnemyIntegrationTests
         lemon.PostSpawn();
         lemon.KillOnOffscreen = false;
         lemon.CheckTouchingEntities = false;
-        var speed = new Vector(right ? 5.75 : -5.75, 0);
+        var speed = new Vector(right ? 5.75 : -5.75, previousY);
         lemon.Velocity = speed;
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
         car.Origin = lemon.Origin;
@@ -80,7 +82,12 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(speed, shot.Velocity);
         }
         TickRecoveryActor(shot);
-        Assert.Equal(new Vector(right ? -8 : 8, 0), shot.Velocity);
+        var launch = shot.Origin;
+        var speedX = right ? -8 : 8;
+        Assert.Equal(new Vector(speedX, previousY), shot.Velocity);
+        TickRecoveryActor(shot);
+        Assert.Equal(launch + (speedX, 0), shot.Origin);
+        Assert.Equal(new Vector(speedX, previousY), shot.Velocity);
     }
 
     [Theory]

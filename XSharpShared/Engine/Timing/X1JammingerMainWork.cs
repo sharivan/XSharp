@@ -58,6 +58,9 @@ public struct X1JammingerMainWork
             sprites.Submit(age switch { >= 6 and <= 8 => 5, 18 or 19 => 6, >= 20 => 2, _ => 4 }, x);
     }
 
+    internal readonly int ExtraClocks(int priorTiles, int otherReceivers) =>
+        controllers + sprites.Clocks(0, priorTiles) + 2000 * shots * (receivers + otherReceivers);
+
     public readonly bool Overruns(int columns, int playerParts, int priorTiles)
     {
         if (!HasJamminger)
@@ -65,6 +68,6 @@ public struct X1JammingerMainWork
         // The decoder's quiet budget already includes X's normal dispatch.
         // $84:9B43 visits each active weapon for each enabled descriptor.
         var quiet = new X1HighwayWork(columns, playerParts, false, false, 0, 0, 0, 0);
-        return controllers + sprites.Clocks(0, priorTiles) + 2000 * shots * receivers > quiet.Available;
+        return ExtraClocks(priorTiles, 0) > quiet.Available;
     }
 }

@@ -15,6 +15,10 @@ public interface IX1CameraEventController { }
 public interface ICameraEnemyMarker
 {
     bool RequiresEnemySlot { get; }
+
+    /// <summary>READY can defer a reservation until the first enemy pass.
+    /// A script-spawned body has no transient camera record to wait for.</summary>
+    bool HasPendingEnemySlot => false;
 }
 
 /// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>

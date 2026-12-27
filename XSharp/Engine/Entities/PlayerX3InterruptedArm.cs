@@ -63,9 +63,12 @@ public partial class Player
         wallKickFromSlide = false;
         WallJumping = true;
         BreakArmorBootTerrain(side);
-        // +$4F stores the wall, independently of the outgoing facing. A
-        // queued shot turns with the incoming kick image on the next tick.
-        WalkingResumeUpdatesRemaining = side == Direction.RIGHT ? 0x40 : 0;
+        // $04:A77D stores Y XOR $40 in +$4F. A second-shot debit
+        // without a saved saber calls $AD88 -> $B6D6. The palette loader
+        // returns Y=0 ($01:807D..80B7), even for a wall on the left.
+        // The outgoing image still turns only on the next visit.
+        bool resetsPalette = PendingX3ArmRequest is 2 or 8 && NativeBusterChargeState.SaberStored == 0;
+        WalkingResumeUpdatesRemaining = resetsPalette || side == Direction.RIGHT ? 0x40 : 0;
         if (PendingX3ArmRequest == 0)
             Direction = side;
         baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;

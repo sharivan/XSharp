@@ -109,7 +109,13 @@ public partial class Player
         {
             int age = jumpingFrames - (immediateWalkingJump ? 0 : 1);
             if (age == 0 && !immediateWalkingJump)
+            {
+                // $81:892E loads the first dash cell on a fresh dash+jump.
+                // Images $36/$39 use five/six parts and both load 32 tiles.
+                if (horizontalDashRequestPose == X2DashPose(0) && PressedDash)
+                    return (Shooting ? 6 : 5, 32);
                 return (7, 0); // $81:83C9 jumps to preparation without reloading the image.
+            }
             int parts = age < 4 ? 7 : age < 8 ? (Shooting ? 9 : 8) : (Shooting ? 11 : 10);
             return (parts, newShot || age == 1 || age % 4 == 0 ? (age is >= 4 and < 8 ? 31 : 32) : 0);
         }

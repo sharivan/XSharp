@@ -42,6 +42,8 @@ public sealed class X3PlayerWaitControl
         var physics = player.Physics;
         var terminal = player.Underwater ? physics.WaterMaximumFallSpeed : physics.MaximumFallSpeed;
         var step = Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
+        if (step.Released)
+            player.RestartIdleAfterX3Wait();
         return new(VectorQ8(step.VelocityX, step.VelocityY), VectorQ8(step.MotionX, step.MotionY),
             step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
     }

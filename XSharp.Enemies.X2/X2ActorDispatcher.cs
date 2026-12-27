@@ -44,7 +44,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         scanner = new();
         if (!poolsPreparedBeforeSpawn)
         {
-            importedRideroid = false;
+            InitializeRabbitPool();
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
@@ -59,7 +59,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     {
         enemySlots.ImportInitialState(lowWram);
         projectileSlots.ImportInitialState(lowWram);
-        importedRideroid = HasImportedRideroid(lowWram);
+        InitializeRabbitPool(lowWram);
         AlignLogicClock(lowWram[0x9CC]);
     }
 

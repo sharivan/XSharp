@@ -33,6 +33,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
+    [XSharp.Serialization.NotSerializable] private bool advancedWithRider;
     [XSharp.Serialization.NamedSnapshotOnly] private bool swimFallPending;
     [XSharp.Serialization.NamedSnapshotOnly] private bool jumpFallPending;
     [XSharp.Serialization.NamedSnapshotOnly] private FixedSingle takeoffX;
@@ -162,7 +163,10 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             _ => "Chimera"
         };
         SelectPilotPose(selector, age);
-        int image = RideArmorArt.Image(Engine.RideArmorScripts, selector, age);
+        // $03:9CE0 repeats the boarding request, then advances the body
+        // on that same dispatch. The pilot gets its own advance at $04:A009.
+        int bodyAge = selector == RidePose.Board ? age + 1 : age;
+        int image = RideArmorArt.Image(Engine.RideArmorScripts, selector, bodyAge);
         SetCurrentAnimationByName(name, image);
         Animating = false;
     }
@@ -206,14 +210,18 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (player != Rider) return;
         held = input;
         pressed = edge;
-        // $00:DA3B visits the fixed slot before the player. Consume an
-        // already queued air exit here so the pilot can move in this update.
-        if (Phase == ChimeraState.Dismounting && !StationHeld && recoil == 0 &&
-            !Engine.Paused && !Engine.FreezingSprites && !player.Freezed && !Landed)
-            LaunchAirborneRider(player);
+        // $00:DA3B precedes the player. Only a pending exit or the final
+        // warning needs its vehicle pass here, before $04:845C moves X.
+        bool releasing = Phase == ChimeraState.Dismounting && recoil == 0;
+        bool ejecting = warningInterval == 1 && warningTicks == 1;
+        if ((releasing || ejecting) && !StationHeld && !Engine.Paused && !Engine.FreezingSprites && !player.Freezed)
+        {
+            advancedWithRider = true;
+            AdvanceController();
+        }
     }
 
-    private void LaunchAirborneRider(Player player)
+    private void LaunchRider(Player player)
     {
         // $03:A211..A227 compares +$34, not the current signed X velocity.
         // Only positive $130 gives X walk speed. Dash and hop give dash
@@ -292,9 +300,25 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         horizontalOnly && Phase == ChimeraState.DrillRelease ? (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * DashSpeed), 0) :
         horizontalOnly ? (Velocity.X, 0) : Velocity;
 
+    protected override bool OnPreThink()
+    {
+        advancedWithRider = false;
+        return base.OnPreThink();
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
+        if (advancedWithRider)
+        {
+            advancedWithRider = false;
+            return;
+        }
+        AdvanceController();
+    }
+
+    private void AdvanceController()
+    {
         move = horizontalOnly = false;
         takeoffX = 0;
         if (Engine.Paused) return;
@@ -495,6 +519,17 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     private void UpdateVehicle()
     {
+        if (Phase == ChimeraState.Dismounting)
+        {
+            // $03:9D40..9D50 checks support before detaching clears VY.
+            // Begin opening immediately on the floor. In air keep the old
+            // pose until the next $03:9D79 dispatch starts the empty fall.
+            bool supported = Rider != null && Landed;
+            if (Rider is { } pilot) LaunchRider(pilot);
+            Enter(supported ? ChimeraState.Opening : ChimeraState.Falling);
+            if (!supported) return;
+        }
+
         int age = ticks++;
         bool kangaroo = Model == RideArmorModels.Kangaroo && Rider != null && !Flooded;
         // $03:968D, $03:976F and $03:9A68 run only if the ground action
@@ -573,19 +608,6 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             case ChimeraState.DashPunch:
             case ChimeraState.AirPunch:
                 UpdatePunch();
-                return;
-            case ChimeraState.Dismounting:
-                // $03:9D40..9D50. Without support, keep the outgoing pose
-                // and queue $18. Gravity first runs at the next $03:9D79.
-                // An early handoff already sampled support. Clearing VY can
-                // otherwise make the launch floor appear solid a second time.
-                bool supported = Rider != null && Landed;
-                if (Rider is { } pilot)
-                {
-                    if (supported) pilot.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
-                    else LaunchAirborneRider(pilot);
-                }
-                Enter(supported ? ChimeraState.Opening : ChimeraState.Falling);
                 return;
         }
 

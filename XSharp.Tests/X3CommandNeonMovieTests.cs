@@ -18,13 +18,17 @@ public sealed partial class LadderGapPhysicsTests
         int X, int Y, int Vx, int Vy, Direction Facing, int Age, SnesBusterChargeControl.State Charge);
 
     [Theory]
-    // trigger, first edge, held ticks, neutral ticks, B ticks during dash, dash ticks, emission
-    [InlineData(380, Keys.UP,   4, 4, 7, 32, 388)]
-    [InlineData(535, Keys.UP,   4, 4, 2, 31, 537)]
-    [InlineData(205, Keys.LEFT, 4, 3, 4,  9, 214)]
-    [InlineData(832, Keys.UP,   6, 4, 1, 30, 834)]
+    // trigger, first edge, held ticks, neutral ticks, B ticks during dash, dash ticks, emission, held-dash extension
+    [InlineData(380, Keys.UP,   4, 4, 7, 32, 388, true)]
+    [InlineData(380, Keys.UP,   4, 4, 7, 32, 388, false)]
+    [InlineData(535, Keys.UP,   4, 4, 2, 31, 537, true)]
+    [InlineData(535, Keys.UP,   4, 4, 2, 31, 537, false)]
+    [InlineData(205, Keys.LEFT, 4, 3, 4,  9, 214, true)]
+    [InlineData(205, Keys.LEFT, 4, 3, 4,  9, 214, false)]
+    [InlineData(832, Keys.UP,   6, 4, 1, 30, 834, true)]
+    [InlineData(832, Keys.UP,   6, 4, 1, 30, 834, false)]
     public void X3CommandNeonMovieRunsFromFirstTapThroughArmEmission(
-        int trigger, Keys tap, int held, int neutral, int jumpDuringDash, int dashTicks, int emission)
+        int trigger, Keys tap, int held, int neutral, int jumpDuringDash, int dashTicks, int emission, bool extension)
     {
         // The first two starts are heart-route samples 339 and 495, the
         // others are body-route samples 187 and 791. Count player updates.
@@ -41,7 +45,7 @@ public sealed partial class LadderGapPhysicsTests
         bool up = tap == Keys.UP;
         Keys shoot = second ? Keys.NONE : Keys.SHOT;
         var player = PrepareEquippedX3Arms();
-        player.CapturePhysics(PlayerPhysicsProfile.MegaManX3);
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX3 with { AllowHeldDashGroundJumps = extension });
         engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
         player.ClearFloorContact();
         player.AscendingJump(start.Age);
@@ -109,6 +113,12 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.True(arm.Active && arm.Air);
                 Assert.Equal(second, arm.Second);
                 Assert.Equal(up, arm.UpwardDash);
+                Assert.True(player.TryGetNativeArmorPose(out var pose));
+                // Only an upward stored press still reads the dash sheet
+                // on its request tick. The next visit selects the air row.
+                Assert.Equal(up && second && frame == trigger, pose.Upward);
+                if (pose.Upward)
+                    Assert.Equal(5, pose.Image);
                 Assert.Equal(N(row, 11), (int)arm.Script);
                 Assert.Equal(N(row, 12), (int)arm.Remaining);
                 Assert.Equal(frame >= emission, arm.Emitted);

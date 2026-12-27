@@ -187,6 +187,42 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(effect.MarkedToRemove);
         Assert.Equal(1, advances);
     }
+    [Theory]
+    [InlineData(568, 0xE5, 0xA0, 3)]
+    [InlineData(17, 0xFD, 0x03, 3)]
+    [InlineData(2, 0xFC, 0xF9, 4)]
+    public void X3BusterTrailUsesTheImportedTaskPhaseAfterTheReservation(
+        int hostFrame, byte task, byte logic, int firstEmission)
+    {
+        // Catfish heart 265..280. The first slot is reserved at $09CB=E5.
+        // Emission follows $09CB at E8, EC, F0 and F4, independently of
+        // both $09CC and the host's frame number. Cover wrap and an aligned
+        // reservation too, since the reserving visit must never emit.
+        engine.PlayerBuster = BusterProfile.X3;
+        PrepareBusterSheet();
+        var owner = Target();
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin((128, 112), false);
+        owner.Origin = (128, 128);
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(owner, owner.Origin);
+        var counter = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        counter.SetValue(engine, (long)hostFrame);
+        owner.AlignX3TaskClock(task);
+        owner.AlignX3LogicClock(logic);
+        var shot = (NativeX3Buster)engine.ShootCharged(owner, owner.Origin).Target;
+        StartArmWeapon(shot);
+        for (int tick = 0; tick <= 15; tick++)
+        {
+            counter.SetValue(engine, (long)hostFrame + tick);
+            shot.PreThink();
+            shot.DoFrame();
+            int expected = tick < firstEmission ? 0 : 1 + (tick - firstEmission) / 4;
+            Assert.Equal(expected, shot.TrailSequence);
+            Assert.Equal(Enumerable.Range(0, expected).Select(i => (byte)i),
+                engine.Entities.OfType<X3BusterTrailEffect>().Select(effect => effect.Ordinal));
+        }
+    }
+
     [Fact]
     public void ActualChargedTrailEmissionKeepsItsOrdinalInAnOptionalSaveExtension()
     {

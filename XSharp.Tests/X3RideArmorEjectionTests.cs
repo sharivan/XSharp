@@ -16,14 +16,8 @@ public sealed partial class LadderGapPhysicsTests
 {
     private const BindingFlags EjectionFlags = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    // 0a765fea:tools/parity/test_x3_ejection.py. Supply the last warning
-    // countdown and isolate the fixed slot from the subsequent effect pass.
-    private (ChimeraRideArmor Armor, ContentObjectSlotPool Pool) EjectRideArmor(
-        RideArmorModels model, Direction facing, bool occupied, byte[] memory, bool moving = false,
-        Action<ContentObjectSlotPool>? beforeEjection = null)
+    private void PrepareRideArmorEjectionEffects()
     {
-        var pilot = PrepareFrostShield();
-        PrepareRideArmorSprites();
         Set("aliveEntities", new EntitySet<Entity>());
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", EjectionFlags)!.GetValue(engine)!;
@@ -34,6 +28,17 @@ public sealed partial class LadderGapPhysicsTests
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", EjectionFlags)!.GetValue(engine)!;
         foreach (var t in new[] { typeof(X3WeaponFragment), typeof(X3SmallExplosionEffect), typeof(ExplosionEffect) })
             actions[t.AssemblyQualifiedName!] = new(t) { Called = true };
+    }
+
+    // 0a765fea:tools/parity/test_x3_ejection.py. Supply the last warning
+    // countdown and isolate the fixed slot from the subsequent effect pass.
+    private (ChimeraRideArmor Armor, ContentObjectSlotPool Pool) EjectRideArmor(
+        RideArmorModels model, Direction facing, bool occupied, byte[] memory, bool moving = false,
+        Action<ContentObjectSlotPool>? beforeEjection = null)
+    {
+        var pilot = PrepareFrostShield();
+        PrepareRideArmorSprites();
+        PrepareRideArmorEjectionEffects();
         var sequence = engine.GetSpriteSheetByName(nameof(ChimeraRideArmor)).GetFrameSequence(model.ToString());
         for (int i = 16; i < 54; i++)
             sequence.AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);

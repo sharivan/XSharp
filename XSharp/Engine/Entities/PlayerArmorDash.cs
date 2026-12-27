@@ -91,6 +91,10 @@ public partial class Player
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
         if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
             PlaySound("X Dash");
+        // X3 $04:8BB3 (horizontal) and $04:8BF0 (upward) clear +4F
+        // when steering or timeout requests a fall, before air control resumes.
+        if (!ArmorAirDash.Active && ArmorAirDash.Game == Content.OriginalGame.X3 && Physics is MegaManX3PhysicsProfile)
+            WalkingResumeUpdatesRemaining = 0;
         Velocity = ArmorAirDash.Velocity;
         armorAirDashMotionPrepared = true;
         // Keep the serialized player-state layout and use the existing precached

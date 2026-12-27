@@ -12,6 +12,18 @@ public partial class Player
     internal bool HasFloorContact => HasSolidContact(Direction.DOWN) ||
         CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed;
 
+    internal void RestartIdleAfterX3Wait()
+    {
+        // $04:D1EF posts $00/00. On release $04:82F4 selects a fresh
+        // idle cell and returns. A grounded wait already projects STAND,
+        // so SetState alone would retain the previous animation clock.
+        if (!Standing || Shooting || Physics is not MegaManX3PhysicsProfile ||
+            Engine.PlayerProfile.SourceGame != Content.OriginalGame.X3)
+            return;
+        CurrentAnimation?.Start(0);
+        x3IdleInitializing = true;
+    }
+
     private bool UpdateSceneControl()
     {
         if (NoClip || spawning || teleporting || Dying || TakingDamage ||

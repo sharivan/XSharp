@@ -276,7 +276,17 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         owner = Engine.Entities.GetReferenceTo(player);
         savedInputLocked = player.InputLocked; savedStatic = player.Static; savedInvincible = player.Invincible;
         playerOwned = true; player.InputLocked = true; player.Invincible = true;
+        // $13:C173 requests the wait at $04:D1CA. Neither that request
+        // nor $04:9379 changes the idle palette selector at +$82.
+        var charge = player.NativeBusterChargeState;
+        bool keepSelector = waitForDialogue && Game == OriginalGame.X3 &&
+            Engine.PlayerProfile.SourceGame == OriginalGame.X3 && player.Physics is MegaManX3PhysicsProfile &&
+            player.UsesNativeCharge && player.NativeChargeGame == OriginalGame.X3 && Engine.SelectedSpecialWeapon == null &&
+            charge is { Counter: 0, Phase: 0, PaletteLevel: 0, PaletteTimer: 0, PaletteIndex: not 0,
+                FirstStored: 0, SecondStored: 0, SaberStored: 0 };
         player.CancelBusterCharge();
+        if (keepSelector)
+            player.RestoreNativeBusterCharge(charge);
         player.EndFiringPose();
         //04:D1CA requests action1E;04:8213 consumes it on the next player
         //update. The actor itself neither moves X nor clears his velocity.

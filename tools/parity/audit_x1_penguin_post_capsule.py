@@ -10,10 +10,14 @@ from audit_x1_lifetimes import POOLS, audit_lifetimes
 
 
 def verify_reused_slot(memory, actors, frame, address):
+    sample = json.loads((actors / f'{frame}.json').read_bytes())
+    verify_sample_slot(memory, sample, frame, address)
+
+
+def verify_sample_slot(memory, sample, frame, address):
     """Compare a pending, running or retired record without rounding to pixels."""
     offset = frame * 8192 + address
     slot = memory[offset:offset+64]
-    sample = json.loads((actors / f'{frame}.json').read_bytes())
     label = f'Frame {frame} slot ${address:04X}'
     require(sample['frame'] == frame and len(slot) == 64, f'{label}: incomplete sample')
     owned = [a for a in sample['actors'] if a['nativeSlot'] == address and
@@ -37,6 +41,11 @@ def verify_reused_slot(memory, actors, frame, address):
             expected.update(Visible=bool(slot[14] & 128), jamminger=dict(
                 phase=slot[1], subphase=slot[2], timer=slot[0x34], image=slot[23] & 127,
                 cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
+        elif expected['type'] == 'Tombot':
+            expected.update(Visible=bool(slot[14] & 128), direction='RIGHT' if slot[17] & 64 else 'LEFT',
+                            tombot=dict(phase=slot[1], subphase=slot[2], timer=slot[0x34], interval=slot[0x35],
+                                        angle=slot[0x36], turnPending=bool(slot[0x37]), image=slot[23] & 127,
+                                        cursor=int.from_bytes(slot[20:22], 'little'), remaining=slot[19]))
     for key, value in expected.items():
         require(actor.get(key) == value, f'{label}: {key} = {actor.get(key)}, expected {value}')
 

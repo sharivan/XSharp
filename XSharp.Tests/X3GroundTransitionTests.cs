@@ -51,19 +51,55 @@ public sealed partial class LadderGapPhysicsTests
         player.Walk(sign < 0 ? Direction.LEFT : Direction.RIGHT);
         var origin = player.Origin;
         var velocity = player.Velocity;
-        player.Tick(Keys.NONE);
+        player.Tick(Keys.NONE, animate: true);
         Assert.Equal(PlayerState.STAND, player.State);
         Assert.Equal(10, player.WalkingResumeUpdates);
         Assert.Equal(origin, player.Origin);
         Assert.Equal(velocity, player.Velocity);
         Assert.Equal(new Player.X1RequestPose(3, "Walking", 0), player.MovementRequestPresentation);
-        player.Tick(Keys.NONE);
+
+        // Climb 773..775, Neons 630..632 and Heart 408..410 all have
+        // +4F = 10, 10, 9. Idle initialization loads the full 80-tick cell.
+        player.Tick(Keys.NONE, animate: true);
         Assert.Null(player.MovementRequestPresentation);
+        Assert.Equal("Stand", player.CurrentAnimationName);
+        Assert.Equal(0, player.CurrentAnimation.CurrentFrame);
+        Assert.Equal(10, player.WalkingResumeUpdates);
         Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
         Assert.Equal(origin, player.Origin);
-        player.Tick(held);
+        player.Tick(held, animate: true);
         Assert.True(player.WalkingOnly);
-        Assert.Equal(8, player.WalkingResumeUpdates);
+        Assert.Equal(9, player.WalkingResumeUpdates);
+        Assert.Equal(new Player.X1RequestPose(0, "Stand", 0), player.MovementRequestPresentation);
+        Assert.Equal(origin, player.Origin);
+    }
+
+    [Theory]
+    [InlineData(8, PlayerState.WALK)]
+    [InlineData(9, PlayerState.PRE_WALK)]
+    public void X3WalkToIdleStartsTheClockOnlyAfterTheInitialCell(int elapsed, PlayerState next)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX3, Keys.LEFT);
+        player.Walk(Direction.LEFT);
+        player.Tick(Keys.LEFT, animate: true);
+        player.Tick(Keys.LEFT, animate: true);
+        var origin = player.Origin;
+
+        player.Tick(Keys.UP, animate: true);
+        Assert.True(player.MovementRequestPresentation is { Sequence: "Walking", Image: 4 });
+        for (int i = 0; i <= elapsed; i++)
+        {
+            player.Tick(Keys.NONE, animate: true);
+            Assert.True(player.Standing);
+            Assert.Null(player.MovementRequestPresentation);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(10 - i, player.WalkingResumeUpdates);
+            // The test sheet has four repeated frames in its idle cycle.
+            Assert.Equal(i % 4, player.CurrentAnimation.CurrentFrame);
+        }
+        player.Tick(Keys.RIGHT, animate: true);
+        Assert.Equal(next, player.State);
+        Assert.Equal(9 - elapsed, player.WalkingResumeUpdates);
         Assert.Equal(origin, player.Origin);
     }
 

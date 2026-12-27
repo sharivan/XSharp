@@ -159,7 +159,9 @@ internal sealed class RideroidGMotion
                     Change(RideroidAction.Dash);
                 else if (origin.Y.Floor() - player.Y.Floor() >= 24 || wall || incomingShot)
                 {
-                    forcedJump = origin.Y.Floor() - player.Y.Floor() >= 24 || wall;
+                    // Height is checked before the weapon pulse, then the wall.
+                    // A shot at the wall still allows the jump's RNG draw.
+                    forcedJump = origin.Y.Floor() - player.Y.Floor() >= 24 || wall && !incomingShot;
                     Change(RideroidAction.Jump);
                 }
                 else if (distance < 53)

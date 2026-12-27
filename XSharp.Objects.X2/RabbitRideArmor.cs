@@ -10,6 +10,15 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Objects.X2;
 
+/// <summary>Optional X2 camera pool state shared across separate Rabbit placements.</summary>
+public interface IRabbitRideArmorSlot
+{
+    bool HasImportedVehicle { get; }
+    byte VerticalFraction { get; set; }
+    int ReceiverOrder(Enemy enemy);
+    bool OwnsMarker(RabbitRideArmor marker);
+}
+
 /// <summary>The X2 player vehicle at $0CC8. The pilot and an enemy-occupied
 /// vehicle retain their own controller in the optional enemy module.</summary>
 public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShakeSource,
@@ -22,9 +31,17 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     private Keys held, pressed;
     private bool approachFromRight, slotBusy, fistDenied;
 
+    // $01:A8E3 aliases these three live phases. $01:A8F8 stores the
+    // incoming phase in +30 when the strike window closes.
+    private enum PunchPhase : byte { Pending, Active = 2, LethalContact = 6, SurvivingContact = 8 }
+    [XSharp.Serialization.NamedSnapshotOnly] private PunchPhase punchPhase;
+    [XSharp.Serialization.NotSerializable] private bool punchInhibited;
+
     /// <summary>Use the event as an approach marker. Authored body coordinates are the default.</summary>
     public bool OffsetFromApproach { get; set; }
     bool ICameraEnemyMarker.RequiresEnemySlot => OffsetFromApproach && Engine.CurrentGame == OriginalGame.X2;
+    bool ICameraEnemyMarker.HasPendingEnemySlot => Spawning && !MarkedToRemove &&
+        OriginalSlot(Engine)?.OwnsMarker(this) == true;
     public RabbitRideArmorControl Control { get; private set; } = new();
     public RabbitRideArmorState Phase => Control.State;
     public int PhaseAge => Control.Age;
@@ -62,8 +79,15 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     // $03:97DE checks the singleton when the event fires. Count a queued
     // allocation immediately, but never count a dormant level placement.
     public static bool SlotOccupied(BaseEngine engine) =>
-        engine.Entities.OfType<RabbitRideArmor>().Any(armor =>
+        OriginalSlot(engine)?.HasImportedVehicle == true || ActiveBody(engine) != null;
+
+    public static RabbitRideArmor? ActiveBody(BaseEngine engine) =>
+        engine.Entities.OfType<RabbitRideArmor>().FirstOrDefault(armor =>
             (armor.Alive || armor.Spawning) && !armor.MarkedToRemove && !armor.slotBusy);
+
+    private static IRabbitRideArmorSlot? OriginalSlot(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots && engine.CurrentGame == OriginalGame.X2
+            ? engine.Entities.OfType<IRabbitRideArmorSlot>().FirstOrDefault() : null;
 
     public override void Spawn()
     {
@@ -75,13 +99,23 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        if (slotBusy)
+        // A pending marker may have been cancelled before the enemy pass.
+        if (slotBusy && SlotOccupied(Engine))
         {
             RetireForProximity();
             return;
         }
+        slotBusy = false;
         if (OffsetFromApproach)
         {
+            // The camera can queue this marker during READY. $03:97EE
+            // samples the player only when the initializer actually runs.
+            if (SpawnOnCameraColumn)
+                approachFromRight = Engine.Player is { } player && player.Origin.X.Floor() >= Origin.X.Floor();
+            // $03:980F..9812 clears +1 through +4. The singleton keeps +7
+            // independently of the temporary enemy record's two fractions.
+            if (OriginalSlot(Engine) is { } slot)
+                Origin = Origin.RoundToFloor() + (0, FixedSingle.FromSubpixels(slot.VerticalFraction));
             // $03:97E6..980C retains the comparison carry on the left branch.
             Origin += (approachFromRight ? -31 : 32, -16);
             Direction = approachFromRight ? Direction.RIGHT : Direction.LEFT;
@@ -91,7 +125,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         rider = null;
         lift = null;
         fistPool = null;
-        fistDenied = false;
+        fistDenied = punchInhibited = false;
+        punchPhase = PunchPhase.Pending;
         useFragmentBursts = false;
         held = pressed = Keys.NONE;
         CheckTouchingEntities = false;
@@ -142,6 +177,23 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     public override bool BlockedUp => LiftContact == Direction.UP || base.BlockedUp;
     public override bool BlockedLeft => LiftContact == Direction.LEFT || base.BlockedLeft;
     public override bool BlockedRight => LiftContact == Direction.RIGHT || base.BlockedRight;
+
+    // $03:8070 tests the singleton before dispatching its action. $03:8AB1
+    // retains it 64 pixels beyond the narrower type-three camera window.
+    private bool UsesRabbitCameraWindow => OffsetFromApproach && Engine.CurrentGame == OriginalGame.X2;
+    protected override bool AutomaticallyRetireOffscreen => !UsesRabbitCameraWindow;
+
+    protected override void OnFrame()
+    {
+        if (UsesRabbitCameraWindow && KillOnOffscreen &&
+            (unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 128)) >= 512 ||
+             unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 128)) >= 480))
+        {
+            RetireForProximity();
+            return;
+        }
+        base.OnFrame();
+    }
 
     public bool TryMount(Player player)
     {
@@ -259,6 +311,10 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
 
     protected override void OnDeath()
     {
+        // Both $03:9979 (pilot transfer) and $00:DB5C (retirement)
+        // leave +7 intact. A refused or cancelled marker never owned it.
+        if (OffsetFromApproach && Alive && !slotBusy && OriginalSlot(Engine) is { } slot)
+            slot.VerticalFraction = unchecked((byte) (Origin.Y.RawValue >> 8));
         ReleasePunch();
         Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(RabbitRideArmorControl.JumpSpeed)));
         base.OnDeath();
@@ -267,6 +323,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     // $00:DB02 may reject a new fist. Its action and sound still run.
     private void UpdatePunchSlot()
     {
+        punchInhibited = false;
         if (Control.PunchRequestedThisFrame)
         {
             ReleasePunch();
@@ -275,7 +332,10 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
             {
                 fistDenied = !pool.Pool.TryAllocate(Index, out _);
                 if (!fistDenied)
+                {
                     fistPool = Engine.Entities.GetReferenceTo(pool);
+                    pool.Pool.WriteRetainedByte(Index, 0x0A, 0x19);
+                }
             }
         }
         if (!Control.PunchActive)
@@ -284,20 +344,49 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
                 ReleasePunch();
             return;
         }
-        // $01:A916 stores the box even when no receiver is in reach.
-        fistPool?.Target?.Pool.WriteRetainedWord(Index, 0x20, (ushort) (0xBA3D + 4 * Control.PunchStage));
+        if (fistDenied)
+            return;
+        var record = fistPool?.Target?.Pool;
+        if (punchPhase == PunchPhase.Pending)
+        {
+            punchPhase = PunchPhase.Active;
+            record?.WriteRetainedWord(Index, 0x1A, 0);
+        }
+        // $01:A906 promotes the existing weapon. $01:A90A clears the
+        // previous visit's inhibit before any receiver may test this fist.
+        if (NativeWeaponIndex == 0x1A)
+            record?.WriteRetainedByte(Index, 0x0A, 0x1A);
+        record?.WriteRetainedByte(Index, 0x30, 0);
+        record?.WriteRetainedWord(Index, 0x20, (ushort) (0xBA3D + 4 * Control.PunchStage));
     }
 
     private void ReleasePunch()
     {
         if (fistPool?.Target is { } pool && pool.Pool.TryGetOwnedSlot(Index, out var slot))
+        {
+            pool.Pool.WriteRetainedByte(Index, 0x30, (byte) punchPhase);
+            pool.Pool.WriteRetainedWord(Index, 0x2C, 0);
             pool.Pool.Release(Index, slot.ApplyFractions(Origin));
+        }
         fistPool = null;
+        punchPhase = PunchPhase.Pending;
+        punchInhibited = false;
+    }
+
+    /// <summary>$08:DB23 inhibits later receivers for this visit, including
+    /// when an accepted numeric response took zero health.</summary>
+    public void NotifySurvivingPunchContact()
+    {
+        if (!PunchActive)
+            return;
+        punchPhase = PunchPhase.SurvivingContact;
+        punchInhibited = true;
+        fistPool?.Target?.Pool.WriteRetainedByte(Index, 0x30, 1);
     }
 
     private void ResolveCombat()
     {
-        bool attacking = PunchActive;
+        bool attacking = PunchActive && !punchInhibited;
         if (!attacking && Invincible) return;
         var body = Hitbox.RoundOriginToFloor();
         var punch = attacking
@@ -305,20 +394,32 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
                 (-Control.PunchHalfWidth, -Control.PunchHalfHeight),
                 (Control.PunchHalfWidth, Control.PunchHalfHeight))
             : Box.EMPTY_BOX;
-        foreach (var entity in Engine.Entities)
+        // $00:D1C1 visits type-three records by ascending address. Keep
+        // the original enumeration order for actors without a native slot.
+        var candidates = Engine.Entities.OfType<Enemy>();
+        if (attacking && OriginalSlot(Engine) is { } slots)
+            candidates = candidates.Where(enemy => enemy.Alive && !enemy.MarkedToRemove && enemy.Health > 0)
+                .OrderBy(slots.ReceiverOrder);
+        foreach (var enemy in candidates)
         {
-            if (entity is not Enemy { Alive: true, MarkedToRemove: false } enemy || enemy.Health <= 0)
+            if (!enemy.Alive || enemy.MarkedToRemove || enemy.Health <= 0)
                 continue;
             if (attacking && TouchesPart(punch, enemy))
             {
                 var before = enemy.Health;
                 Hurt(enemy, Control.PunchDamage);
-                if (enemy.Health < before)
+                bool damaged = enemy.Health < before;
+                if (damaged)
                 {
                     if (enemy.Health > 0)
-                        attacking = false;
-                    continue;
+                        NotifySurvivingPunchContact();
+                    else
+                        punchPhase = PunchPhase.LethalContact; // $08:DB31 permits another target.
                 }
+                if (punchInhibited)
+                    attacking = false;
+                if (damaged)
+                    continue;
             }
             if (!Invincible && !enemy.OwnsPlayerCollisionPass && enemy.ContactDamage > 0 && TouchesPart(body, enemy))
                 enemy.Hurt(this, enemy.ContactDamage);

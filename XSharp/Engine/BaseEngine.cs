@@ -2034,7 +2034,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
-            if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
+                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
+                    continue;
+                // X2 $00:98B7 updates the small object pool during READY. The
+                // enemy and projectile passes start at $00:98FF with X. Keep the
+                // camera reservation pending so the placement is admitted once.
+                if (added.UseX2CameraEventSlot && CurrentStage is >= 1 and <= 8 &&
+                    Player is { Alive: false, Dead: false, State: PlayerState.NONE })
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);

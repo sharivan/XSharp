@@ -298,7 +298,13 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         // $03:9510 follows the current action and terrain adjustment. Complete
         // this last displacement here, before suppressing normal vehicle physics.
         if (move && Engine.EntityPhysicsEnabled(this)) DoPhysics();
-        Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
+        if (Rider is { } pilot)
+        {
+            // $03:A1E3 uses the post-motion integer position and +$34
+            // speed class, preserving the pilot's own fraction bytes.
+            SynchronizeRider();
+            LaunchRider(pilot);
+        }
         Velocity = Vector.NULL_VECTOR;
         move = false;
         Visible = false;

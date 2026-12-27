@@ -13,9 +13,10 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
-from test_x3_frog_motion import foreground, wet_frog
+from test_x3_frog_motion import follow, foreground, wet_frog
 from test_x3_player_requests import scene
-from test_x3_vehicle_controls import DASH, JUMP, LEFT, RIGHT, UP, VEHICLE, boarded, position
+from test_x3_vehicle_controls import (DASH, JUMP, LEFT, RIGHT, UP, VEHICLE, boarded, position,
+                                      stage_vehicle, vehicle_visit)
 
 
 PLAYER = 0x09D8
@@ -55,9 +56,93 @@ class X3VehicleExitTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
+    def test_overlap_restarts_boarding_before_both_advances(self):
+        p = stage_vehicle(self.image, 0)
+        vehicle_visit(p)  # first empty visit
+        pilot(p)
+        visit(p, 0)
+        self.assertIn(0x03A149, p.trace)
+        self.assertEqual((p.word(0x0CCA), pose(p, VEHICLE), pose(p, PLAYER)), (20, (1, 8), (1, 7)))
+        for age in range(1, 21):
+            visit(p, 0)
+            self.assertEqual(p.word(0x0CCA), 0x0114 if age < 20 else 2)
+            expected = (1, 8 - age) if age < 8 else (2, 14 - age) if age < 14 else (
+                (3, 18 - age) if age < 18 else (0, 1))
+            self.assertEqual((pose(p, VEHICLE), pose(p, PLAYER)), (expected, expected))
+
+    def check_supported(self, p):
+        x, y = pilot_position(p)
+        visit(p, UP | JUMP)
+        self.assertEqual(p.word(0x0CCA), 22)
+        for age in range(1, 26):
+            visit(p, JUMP | RIGHT, UP | JUMP if age == 1 else JUMP | RIGHT)
+            self.assertEqual(p.word(0x0CCA), 0x0116 if age < 25 else 0)
+            self.assertEqual(pose(p, VEHICLE)[0], (0, 3, 2, 1)[age // 8])
+            self.assertEqual(velocity(p, VEHICLE), (0, 0))
+            if age <= 8:
+                vy = -1363 + 64 * age
+                x, y = x + 376, y + vy
+                self.assertEqual((pilot_position(p), velocity(p, PLAYER), pose(p, PLAYER)),
+                                 ((x, y), (376, vy), (23 + age // 4, 4 - age % 4)))
+
+    def test_terminal_warning_finishes_the_move_then_launches_the_pilot(self):
+        base = pilot(boarded(self.image, 0))
+        for dash, held in ((False, 0), (False, JUMP | RIGHT), (True, JUMP | RIGHT)):
+            with self.subTest(dash=dash, held=held):
+                p = deepcopy(base)
+                previous = 0
+                for keys in ([DASH] * 3 if dash else []) + [JUMP] * 12:
+                    visit(p, keys, previous)
+                    previous = keys
+                x, y = position(p)
+                self.assertEqual(velocity(p, VEHICLE), (0, -1171))
+                # Supply only the terminal warning counters and damage bit.
+                p.put(VEHICLE + 11, p.byte(VEHICLE + 11) | 128)
+                p.put(VEHICLE + 0x32, 1)
+                p.put(VEHICLE + 0x47, 1)
+                visit(p, held, previous)
+                order = [0x03A4D0, 0x03A1E3, 0x03A63D, 0x04845C]
+                self.assertEqual([pc for pc in p.trace if pc in order], order)
+                self.assertEqual(p.byte(VEHICLE + 0x3E), 4)
+                self.assertTrue(all(p.byte(0x1818 + 32 * i) for i in range(7)))
+                x += (1024 if dash else 304) if held else 0
+                y -= 1107
+                self.assertEqual(position(p), (x, y))
+                vx, vy = ((885 if dash else 376), -1299) if held else (0, 64)
+                self.assertEqual((pilot_position(p), velocity(p, PLAYER), pose(p, PLAYER)),
+                                 ((x // 256 * 256 + 19 + vx, y // 256 * 256 + 35 + vy),
+                                  (vx, vy), (23 if held else 25, 3)))
+
+    def test_frog_exit_over_a_water_tile(self):
+        # Relocate the admitted slot to a water tile. The level reference
+        # alone at x=384 only submerges the vehicle, not the player's tile.
+        p = pilot(wet_frog(foreground(self.image, 4, 4), 384, 1759))
+        follow(p, 3750, 1056)
+        for slot in (PLAYER, VEHICLE):
+            p.put(slot + 5, 3750, 2)
+            p.put(slot + 8, 1056, 2)
+        p.put(PLAYER + 0x1E, 33)
+        previous = 0
+        for held in (DASH, 0, 0, 0, UP | JUMP):
+            visit(p, held, previous)
+            previous = held
+        self.assertEqual(velocity(p, VEHICLE), (376, -736))
+        for keys in (0, JUMP | RIGHT):
+            q = deepcopy(p)
+            for age in range(1, 4):
+                visit(q, keys, UP | JUMP if age == 1 else keys)
+                self.assertEqual((pose(q, VEHICLE)[0], velocity(q, VEHICLE)),
+                                 (33 if age == 1 else 18, (0, 32 * (age - 1))))
+                self.assertEqual(q.byte(PLAYER + 0x1E), 33)
+                self.assertEqual((velocity(q, PLAYER), pose(q, PLAYER)),
+                                 ((885 if keys else 0, (-1299 if keys else 64) + 33 * (age - 1)),
+                                  (23 if keys else 25, 4 - age)))
+
     def test_held_pulse_tap_and_speed_classes(self):
         for model in range(4):
             base = pilot(boarded(self.image, model))
+            with self.subTest(model=model, motion="supported"):
+                self.check_supported(deepcopy(base))
             with self.subTest(model=model, motion="leap"):
                 if model == 3:
                     self.check_left_frog(deepcopy(base))
@@ -73,7 +158,14 @@ class X3VehicleExitTests(unittest.TestCase):
                         visit(marker, JUMP, UP | JUMP)
                         self.assertEqual((marker.word(0x0CCA), marker.byte(0x0CDF) & 127,
                                           position(marker)), (24, 18, position(p)))
+                        for age in range(1, 9):
+                            if age > 1:
+                                visit(marker, JUMP, JUMP)
+                            self.assertEqual(pose(marker, PLAYER), (23 + age // 4, 4 - age % 4))
                     visit(p, JUMP if tick <= 11 else 0, JUMP if tick > 1 else 0)
+                    if tick <= 9:
+                        self.assertEqual((pose(p, VEHICLE)[0], pose(p, PLAYER)[0]),
+                                         (0 if tick < 6 else 16, 0 if tick < 5 else 16 if tick < 9 else 18))
                 x, y = position(p)
                 self.assertEqual((x - 4224 * 256, y - 1439 * 256, velocity(p, VEHICLE)),
                                  (1520 if model == 3 else 0, -2342 if model == 2 else -5855,

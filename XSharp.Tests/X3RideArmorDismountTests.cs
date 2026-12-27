@@ -2,6 +2,7 @@ using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Math.Fixed;
@@ -12,7 +13,7 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private (Probe Pilot, ChimeraRideArmor Armor, Action<Keys, bool> Step) PrepareRideArmorExit(RideArmorModels model)
+    private (Probe Pilot, ChimeraRideArmor Armor, Action<Keys, bool> Step) PrepareRideArmorExit(RideArmorModels model, bool wet = false)
     {
         var pilot = PrepareFrostShield();
         PrepareRideArmorSprites();
@@ -20,6 +21,13 @@ public sealed partial class LadderGapPhysicsTests
         engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX3;
         engine.Camera.LeftTop = Vector.NULL_VECTOR;
         pilot.Origin = new Vector(128, 159) + ExitMotion(19, 35);
+        if (wet)
+        {
+            pilot.EnableVehicleCollisions();
+            for (int x = 112; x <= 160; x += 16)
+                for (int y = 80; y <= 192; y += 16)
+                    engine.World.ForegroundLayout.AddMap((x, y), CollisionData.WATER);
+        }
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var sequence = engine.GetSpriteSheetByName(nameof(ChimeraRideArmor)).GetFrameSequence(model.ToString());
         for (int i = 16; i < 54; i++)
@@ -196,8 +204,11 @@ public sealed partial class LadderGapPhysicsTests
         engine.World.ForegroundLayout.AddMap((128, 192), CollisionData.SOLID);
         var start = armor.Origin;
         for (int tick = 1; tick <= 9; tick++)
+        {
             step(tick < 9 ? Keys.JUMP : Keys.NONE, tick == 1);
-        Assert.Equal(16, armor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(tick < 6 ? 0 : 16, armor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(tick < 5 ? 0 : tick < 9 ? 16 : 18, armor.PilotImage);
+        }
         step(Keys.UP | Keys.JUMP, false);
         Assert.Equal(ChimeraState.Dismounting, armor.Phase);
         Assert.Same(armor, pilot.MountedVehicle);
@@ -208,6 +219,12 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(pilot.MountedVehicle);
         Assert.Equal(start, armor.Origin);
         Assert.Equal(18, armor.CurrentAnimation.CurrentFrame);
+        for (int age = 1; age <= 8; age++)
+        {
+            if (age > 1) step(Keys.JUMP, false);
+            Assert.Null(armor.PilotImage);
+            Assert.True(pilot.AirPresentation is { } pose && pose.Image == 23 + age / 4 && pose.Ticks == 4 - age % 4);
+        }
     }
 
     [Fact]
@@ -263,18 +280,122 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
-    public void X3RideArmorSupportedExitDoesNotStartAnUnoccupiedFall()
+    public void X3RideArmorOverlapStartsBothBoardingClocksOnTheCorrectDispatch()
     {
         var (pilot, armor, step) = PrepareRideArmorExit(RideArmorModels.Chimera);
+        // Leave the pilot overlapping the sensor while the empty chassis
+        // finishes opening. Admit both controllers from the overlap onward.
+        pilot.DismountVehicle(Vector.NULL_VECTOR);
+        for (int tick = 1; tick <= 27; tick++)
+        {
+            armor.ApplySolidContact(pilot, Direction.DOWN, 0, 0);
+            armor.PreThink();
+            armor.DoFrame();
+            armor.PostThink();
+        }
+        Assert.Same(armor, pilot.MountedVehicle);
+        Assert.Equal(ChimeraState.Boarding, armor.Phase);
+        Assert.Equal(1, armor.CurrentAnimation.CurrentFrame);
+        Assert.Equal(1, armor.PilotImage);
+        for (int age = 1; age <= 20; age++)
+        {
+            step(Keys.NONE, true);
+            int image = age switch { < 8 => 1, < 14 => 2, < 18 => 3, _ => 0 };
+            Assert.Equal(image, armor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(image, armor.PilotImage);
+            Assert.Equal(age == 20 ? ChimeraState.Idle : ChimeraState.Boarding, armor.Phase);
+        }
+    }
+
+    [Theory]
+    [InlineData(RideArmorModels.Chimera)]
+    [InlineData(RideArmorModels.Kangaroo)]
+    [InlineData(RideArmorModels.Hawk)]
+    [InlineData(RideArmorModels.Frog)]
+    public void X3RideArmorSupportedExitAdvancesPilotAndOpensOnTheHandoffVisit(RideArmorModels model)
+    {
+        var (pilot, armor, step) = PrepareRideArmorExit(model);
         var start = armor.Origin;
+        var origin = pilot.Origin;
         step(Keys.UP | Keys.JUMP, true);
         Assert.Equal(ChimeraState.Dismounting, armor.Phase);
-        step(Keys.JUMP, true);
-        Assert.Null(pilot.MountedVehicle);
+        Assert.Same(armor, pilot.MountedVehicle);
+        for (int age = 1; age <= 25; age++)
+        {
+            step(Keys.JUMP | Keys.RIGHT, true);
+            Assert.Null(pilot.MountedVehicle);
+            Assert.Null(armor.Rider);
+            Assert.Null(armor.PilotImage);
+            Assert.Equal(age < 25 ? ChimeraState.Opening : ChimeraState.Empty, armor.Phase);
+            Assert.Equal(age switch { < 8 => 0, < 16 => 3, < 24 => 2, _ => 1 }, armor.CurrentAnimation.CurrentFrame);
+            Assert.False(armor.CameraShakeActive);
+            Assert.Equal(start, armor.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, armor.Velocity);
+            if (age > 8) continue;
+            var velocity = ExitMotion(376, -1363 + 64 * age);
+            origin += velocity;
+            Assert.Equal(velocity, pilot.Velocity);
+            Assert.Equal(origin, pilot.Origin);
+            Assert.True(pilot.AirPresentation is { } pose && pose.Image == 23 + age / 4 && pose.Ticks == 4 - age % 4);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3RideArmorWetExitLoadsNormalGravityBeforeTheFirstPlayerWaterSample(bool held)
+    {
+        var (pilot, armor, step) = PrepareRideArmorExit(RideArmorModels.Frog, wet: true);
+        step(Keys.DASH, true);
+        for (int i = 0; i < 3; i++) step(Keys.NONE, false);
+        Assert.Equal(ExitMotion(376, -736), armor.Velocity);
+        step(Keys.UP | Keys.JUMP, false);
+        var body = armor.Origin;
+        var origin = pilot.Origin;
+        for (int age = 1; age <= 3; age++)
+        {
+            step(held ? Keys.JUMP | Keys.RIGHT : Keys.NONE, false);
+            Assert.True(pilot.Underwater);
+            var velocity = ExitMotion(held ? 885 : 0, (held ? -1299 : 64) + (age - 1) * 33);
+            origin += velocity;
+            Assert.Equal(velocity, pilot.Velocity);
+            Assert.Equal(origin, pilot.Origin);
+            Assert.True(pilot.AirPresentation is { } pose && pose.Image == (held ? 23 : 25) && pose.Ticks == 4 - age);
+            Assert.Equal(body + ExitMotion(0, 16 * (age - 1) * age), armor.Origin);
+            Assert.Equal(ExitMotion(0, 32 * (age - 1)), armor.Velocity);
+            Assert.Equal(age == 1 ? 33 : 18, armor.CurrentAnimation.CurrentFrame);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void X3RideArmorTerminalWarningFinishesMotionBeforeReleasingThePilot(bool dash, bool held)
+    {
+        var (pilot, armor, step) = PrepareRideArmorExit(RideArmorModels.Chimera);
+        PrepareRideArmorEjectionEffects();
+        if (dash)
+            for (int tick = 0; tick < 3; tick++) step(Keys.DASH, true);
+        for (int tick = 1; tick <= 12; tick++) step(Keys.JUMP, tick == 1);
+        Assert.Equal(ExitMotion(0, -1171), armor.Velocity);
+        var body = armor.Origin + ExitMotion(held ? dash ? 1024 : 304 : 0, -1107);
+        var velocity = held ? ExitMotion(dash ? 885 : 376, -1299) : ExitMotion(0, 64);
+        var type = typeof(ChimeraRideArmor);
+        type.GetField("warningTicks", EjectionFlags)!.SetValue(armor, 1);
+        type.GetField("warningInterval", EjectionFlags)!.SetValue(armor, 1);
+        step(held ? Keys.JUMP | Keys.RIGHT : Keys.NONE, false);
         Assert.Null(armor.Rider);
-        Assert.Equal(ChimeraState.Opening, armor.Phase);
-        Assert.False(armor.CameraShakeActive);
-        Assert.Equal(start, armor.Origin);
+        Assert.Null(armor.PilotImage);
+        Assert.Null(pilot.MountedVehicle);
+        Assert.Equal(ChimeraState.Exploding, armor.Phase);
+        Assert.Equal(0, (int)type.GetField("ticks", EjectionFlags)!.GetValue(armor)!);
+        Assert.Equal(0, (int)type.GetField("explosionAdjustment", EjectionFlags)!.GetValue(armor)!);
+        Assert.Equal(7, engine.Entities.OfType<X3RideArmorFragment>().Count());
+        Assert.Equal(body, armor.Origin);
         Assert.Equal(Vector.NULL_VECTOR, armor.Velocity);
+        Assert.Equal(body.RoundToFloor() + ExitMotion(19, 35) + velocity, pilot.Origin);
+        Assert.Equal(velocity, pilot.Velocity);
+        Assert.True(pilot.AirPresentation is { Ticks: 3 } pose && pose.Image == (held ? 23 : 25));
     }
 }
