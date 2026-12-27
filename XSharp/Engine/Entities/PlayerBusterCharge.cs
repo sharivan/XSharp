@@ -59,12 +59,15 @@ public partial class Player
             EmitNativeArmShot(second, 84);
             return;
         }
-        if (WallSliding)
+        // $08:BD9A classifies both $10 (kick) and $12 (slide) as wall
+        // requests. Replacing the kick with the air shot would stop its
+        // preparation clock while leaving the jump latch set.
+        if (WallSliding || X2KickArmShot.HasValue)
         {
             Shooting = true;
             shotFrameCounter = 0;
             RefreshAnimation();
-            EmitNativeArmShot(second, NativeArmGunImage.Value);
+            EmitNativeArmShot(second, NativeArmGunImage.GetValueOrDefault());
             return;
         }
 

@@ -227,13 +227,18 @@ public partial class Player
         }
     }
 
+    // $08:9ADA and $08:9B21 share the ordinary kick's muzzle selector.
+    // Capture the outgoing action even if this update changes direction.
+    private (byte Pose, Direction Facing)? X2KickArmShot =>
+        HasX2ArmUpgrade && X2ContactShot is { Pose: 54 or 56 } kick ? kick : null;
+
     private void EmitNativeArmShot(bool second, byte image)
     {
         byte level = second ? NativeBusterChargeState.SecondStored : NativeBusterChargeState.FirstStored;
         if (level == 0 || !Engine.CanEmitHyperShot)
             return;
-        byte x2Pose = WallSliding ? (byte) (48 + 2 * NativeWallShotPhase) :
-            OnLadderOnly ? (byte) 62 : (byte) (second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
+        byte x2Pose = X2KickArmShot?.Pose ?? (WallSliding ? (byte) (48 + 2 * NativeWallShotPhase) :
+            OnLadderOnly ? (byte) 62 : (byte) (second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82));
         bool emitted = HasX2ArmUpgrade
             ? Engine.FireX2StoredArmShot(this, second, level, x2Pose)
             : Engine.FireX3StoredArmShot(this, second, level, image);
@@ -262,6 +267,7 @@ public partial class Player
 
     // Native wall-slide flag41 turns X after the initial pose. A request made
     // before that turn can still travel toward the wall; do not erase this nuance.
-    internal Direction NativeArmShotDirection => WallSliding && NativeWallShotPhase != 0 ? WallSideOrFacing.Oposite() : Direction;
+    internal Direction NativeArmShotDirection => X2KickArmShot?.Facing ??
+        (WallSliding && NativeWallShotPhase != 0 ? WallSideOrFacing.Oposite() : Direction);
     private int NativeWallShotPhase => wallSlideFrameCounter switch { < 5 => 0, < 11 => 1, _ => 2 };
 }
