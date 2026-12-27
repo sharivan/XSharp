@@ -127,9 +127,10 @@ public sealed class HangedReploid : ContentEnemy
         Velocity = motion.Velocity;
         Direction = motion.Facing;
         Released = motion.Released;
-        // Native zero HP is a one-update dismemberment marker, not final death.
-        if (motion.Health != previousHealth && motion.Health > 0)
-            Health = motion.Health;
+        // A support hit leaves the intact body at zero HP until its next visit.
+        // InitializeHealth preserves that marker without scheduling a defeat.
+        if (motion.Health != previousHealth && (motion.Health > 0 || Released))
+            InitializeHealth(motion.Health);
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
         if (Released && motion.Step != 0)
@@ -201,7 +202,7 @@ public sealed class HangedReploid : ContentEnemy
         {
             owner.Defeat = HangedReploidDefeat.Explode;
             ContactDamage = 0;
-            Velocity = Vector.NULL_VECTOR;
+            // $01:BF50 retains the motion words. The death dispatcher skips movement.
             if (Health != 0)
                 Health = 0;
         }
