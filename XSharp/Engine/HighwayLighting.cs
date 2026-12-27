@@ -5,6 +5,7 @@ using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
 
@@ -28,7 +29,7 @@ public abstract partial class BaseEngine
     private PowerPlantLight[] plantLights = [];
     private X3IntroPulse[] introPulses = [];
     internal ReadOnlySpan<PowerPlantLight> PowerPlantLights => plantLights;
-    private HighwayPalette tileForeground, tileBackground;
+    private HighwayPalette tileForeground, tileBackground, additiveBackground;
     private HighwayPalette[] highwayPalettes;
     private int? highwayIntensity;
     internal Palette RenderForegroundPalette { get; private set; }
@@ -109,6 +110,8 @@ public abstract partial class BaseEngine
         escapeForeground = escapeBackground = null;
         plantLights = [];
         introPulses = [];
+        additiveBackground?.Target.Dispose();
+        additiveBackground = null;
         tileForeground?.Target.Dispose();
         tileBackground?.Target.Dispose();
         tileForeground = tileBackground = null;
@@ -146,6 +149,13 @@ public abstract partial class BaseEngine
         }
         if (x2DefeatPalettes != null)
             BeginX2DefeatPalette();
+        if (BackgroundPalette != null && Boss is IBackgroundScrollSource { ControlsBackground: true,
+            BackgroundVisible: true } owner && owner.BackgroundAddition != default && BackgroundLayout.FindScroll() == owner)
+        {
+            additiveBackground ??= new HighwayPalette(CreatePalette(
+                CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "BG2 fixed color", 256), additive: true);
+            RenderBackgroundPalette = additiveBackground.Apply(RenderBackgroundPalette ?? BackgroundPalette, owner.BackgroundAddition);
+        }
         flashSteps = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.WhiteSteps : 0;
         if (flashSteps > 0)
         {
@@ -264,7 +274,7 @@ public abstract partial class BaseEngine
         return highwayPalettes[bank - 3].Apply(source.UnshadedSource ?? source, highwayIntensity.Value);
     }
 
-    internal sealed class HighwayPalette(Palette target, bool neutral = false, CountdownData escape = null, int whiteStart = -1)
+    internal sealed class HighwayPalette(Palette target, bool neutral = false, CountdownData escape = null, int whiteStart = -1, bool additive = false)
     {
         internal Palette Target { get; } = target;
         private readonly Color[] original = new Color[256];
@@ -321,6 +331,16 @@ public abstract partial class BaseEngine
             revision = palette.ContentRevision;
         }
 
+        internal static Color AddFixedColor(Color color, (int Red, int Green, int Blue) amount)
+        {
+            if (color.A == 0 || amount == default) return color;
+            int r = System.Math.Min(31, (color.R >> 3) + amount.Red);
+            int g = System.Math.Min(31, (color.G >> 3) + amount.Green);
+            int b = System.Math.Min(31, (color.B >> 3) + amount.Blue);
+            uint rgb = SnesTileRenderer.Color((ushort)(r | g << 5 | b << 10));
+            return Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));
+        }
+
         internal Palette Apply(Palette palette, int level) =>
             Apply(palette, (level, level, neutral ? level : level >> 1));
 
@@ -351,7 +371,9 @@ public abstract partial class BaseEngine
             else for (int i = 0; i < colors.Length; i++)
             {
                 var color = original[i];
-                if (color.A != 0)
+                if (additive)
+                    color = AddFixedColor(color, amount);
+                else if (color.A != 0)
                 {
                     uint rgb = SnesTileRenderer.SubtractFixedColor((uint)color.ToBgra(), amount.Red, amount.Green, amount.Blue);
                     color = Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));

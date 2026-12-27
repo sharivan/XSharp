@@ -84,6 +84,13 @@ public abstract partial class BaseEngine
     /// Other sheets (for example independent projectiles) keep their original RGB pixels.</summary>
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
         int dynamicTileCount, int maxHeight, int indexedSheetCount)
+        => PrecacheObjectBank(path, sheetNames, tileCount, poseCount, scriptLength,
+            dynamicTileCount, maxHeight, indexedSheetCount, 96);
+
+    /// <summary>Contiguous banks normally fit 96 pixels. A wider assembly
+    /// must opt in without widening the bounds on any other bank.</summary>
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount, int maxHeight, int indexedSheetCount, int maxWidth)
     {
         if ((uint)indexedSheetCount > sheetNames.Length)
             throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
@@ -100,7 +107,7 @@ public abstract partial class BaseEngine
         {
             directory.Position = 0;
             var group = dynamicTileCount == 0
-                ? NativeObjectArt.ReadGroup(poses, "Original", poseCount, tiles, palettes[i], maxHeight)
+                ? NativeObjectArt.ReadGroup(poses, "Original", poseCount, tiles, palettes[i], maxHeight, maxWidth)
                 : ReadDynamicGroup(poses, poseCount, dynamicTileCount, tiles, palettes[i]);
             if (directory.Length - directory.Position != scriptLength)
                 throw new InvalidDataException($"Unexpected animation bank size in {path}.");

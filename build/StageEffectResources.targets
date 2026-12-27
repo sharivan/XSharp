@@ -417,6 +417,33 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "AgileFlyer")
+            {
+                // X2/0B selector 02. $59 and its projectiles use group
+                // $81 with three consecutive palettes. The $5D satellite
+                // scales one packed quadrant and assembles it four ways.
+                int row = 0x2ABE14;
+                int entry = 0x06FA01 + 5 * rom[offset(row)];
+                int selector = word(row + 3);
+                if (rom[offset(row)] != 0x8D || word(row + 1) != 0x1000 || selector != 0x0140 ||
+                    word(entry + 3) != 3136 || word(0x05A4D1) != 2 ||
+                    rom[offset(0x05A4D3)] != 0x48 || pointer(0x05A4D4) != 0x2BF700 || word(0x05A4D7) != 0xE600)
+                    throw new InvalidDataException("Unexpected Agile Flyer graphics transfer.");
+                int colors = 0x060000 | word(0x06817A + selector);
+                int palette = offset(0x050000 | word(colors + 1));
+                data.Write(rom, palette, 96);
+                var tiles = new byte[3136];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x81);
+                for (int i = 0; i < 22; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+                data.Write(rom, palette, 32);
+                data.Write(rom, offset(pointer(0x05A4D4)), 0x480);
+            }
             else if (Game == "SergesTank")
             {
                 // $2A:BD51 loads one contiguous OBJ transfer and three rows.
@@ -716,6 +743,7 @@
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
+                : Game == "AgileFlyer" ? "4ED9F235EA93E2E82CAAC900ACE9BA1D58ADA9FCD65BCCE1ED6C702DCEC60F1F"
                 : Game == "SergesTank" ? "0DE90B53E53C3A48FD6F7B603CEB53E41DF8DE7ED807552C7FA45EEE8C9F3EBE"
                 : Game == "SlidamePalette" ? "2B0AA04C92E5E1A5DDCAB0EC4FCF22BCF1C1CAB135F76F23BD5DF9DD82C5C0C7"
                 : Game == "SlidameIntro" ? "682BC0DB5F06E50C06E104B11AF6B0C62E4FA99FCD0C9183E67C7DD16B3EFBE1"
@@ -764,6 +792,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileFlyer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

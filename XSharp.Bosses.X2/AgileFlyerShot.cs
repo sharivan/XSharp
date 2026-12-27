@@ -1,0 +1,204 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Bosses.X2;
+
+/// <summary>Projectile pool $1318, dispatch $29:CCE3/ CD6B/ CE33.
+/// Split parents, their two children and the six routes compete for slots.</summary>
+public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
+{
+    private EntityReference<AgileFlyer>? owner;
+    private bool mirrored, runOnAllocation, release, grounded;
+    private int target, counter;
+    public AgileFlyer? Owner => owner?.Target;
+    public int Variant { get; private set; }
+    public byte Route { get; private set; }
+    public int Age { get; private set; }
+    public int Pose { get; private set; }
+    public bool Grounded => grounded;
+    public ushort NativeSlot { get; private set; }
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x2A;
+    public override bool InitializeInCurrentUpdate => runOnAllocation;
+    public override int ControllerPriority => -100 + (NativeSlot == 0 ? 0 : (NativeSlot - 0x1318) / 64);
+
+    [Precache]
+    internal static void Precache() { }
+
+    public static bool Launch(AgileFlyer body, int variant, Vector origin, bool mirrored, byte route = 0,
+        ushort parentSlot = 0)
+    {
+        if (variant is not (0 or 2 or 4 or 6)) throw new ArgumentOutOfRangeException(nameof(variant));
+        if (variant == 6 && (route & 127) > 7) throw new ArgumentOutOfRangeException(nameof(route));
+        if (!X2FortressSlots.HasProjectileSlot(Engine) ||
+            !Engine.Entities.TryCreate<AgileFlyerShot>(out var created)) return false;
+        var shot = created.Target;
+        if (!X2FortressSlots.ReserveProjectile(Engine, shot, out var slot))
+            throw new InvalidOperationException("The checked Agile Flyer projectile slot became unavailable.");
+        shot.NativeSlot = slot.Address;
+        shot.owner = Engine.Entities.GetReferenceTo(body);
+        shot.Variant = variant;
+        shot.Route = route;
+        shot.mirrored = mirrored;
+        shot.runOnAllocation = variant is 2 or 4 && (parentSlot == 0 || slot.Address > parentSlot);
+        shot.Origin = slot.ApplyFractions(origin.RoundToFloor());
+        string sheet = variant == 6 ? AgileFlyerArt.Volley : AgileFlyerArt.Split;
+        if (Engine.GetSpriteSheetByName(sheet) != null)
+        {
+            shot.SpriteSheetName = sheet;
+            shot.SetAnimationNames("Original");
+            shot.InitialAnimationName = "Original";
+        }
+        shot.Spawn();
+        return true;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Direction = mirrored ? Direction.RIGHT : Direction.LEFT;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
+        CanGoOutOfMapBounds = true;
+        Visible = Animating = false;
+        Age = 0;
+        release = grounded = false;
+    }
+
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Variant is 2 or 4 ? new(-9, -9, 18, 18) : Box.EMPTY_BOX;
+
+    // $06:E197. Each row has its own distance to the publishing point.
+    public static (int Start, int Height, int Speed, int Target) Path(byte route) => (route & 127) switch
+    {
+        0 => (3024, 80, 4, 3104), 1 => (3032, 64, 4, 3120),
+        2 => (3040, 48, 4, 3120), 3 => (3048, 32, 4, 3136),
+        4 => (3384, 80, -4, 3296), 5 => (3376, 64, -4, 3280),
+        6 => (3368, 48, -4, 3280), 7 => (3360, 32, -4, 3264),
+        _ => throw new ArgumentOutOfRangeException(nameof(route))
+    };
+
+    private void Begin(AgileFlyer body)
+    {
+        if (Variant == 6)
+        {
+            var path = Path(Route);
+            PlaceWithoutCollision(Origin + (path.Start - Origin.X.Floor(),
+                body.Control.PlatformY - path.Height - Origin.Y.Floor()));
+            target = path.Target;
+            Velocity = (path.Speed, 0);
+            Direction = path.Speed < 0 ? Direction.LEFT : Direction.RIGHT;
+            Pose = 15;
+        }
+        else if (Variant == 0)
+        {
+            PlaceWithoutCollision(Origin + (mirrored ? 4 : -4, 0));
+            Pose = 8;
+        }
+        else
+        {
+            PlaceWithoutCollision(Origin + (mirrored ? -6 : 6, 0));
+            Velocity = (0, FixedSingle.FromSubpixels(Variant == 2 ? -896 : 896));
+            Pose = 13;
+            counter = 1;
+        }
+    }
+
+    internal static bool Outside(Vector position)
+    {
+        var relative = position.RoundToFloor() - Engine.Camera.LeftTop.RoundToFloor();
+        return relative.X < -64 || relative.X >= 320 || relative.Y < -64 || relative.Y >= 288;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (release || Owner is not { Alive: true, MarkedToRemove: false } body ||
+            body.Control.Phase >= AgileFlyerPhase.Defeat)
+        {
+            Kill();
+            return;
+        }
+
+        if (Age++ == 0)
+        {
+            Begin(body);
+            return;
+        }
+        if (Variant != 0 && (Route & 128) == 0 && Outside(Origin))
+        {
+            release = true;
+            Visible = false;
+            return;
+        }
+
+        switch (Variant)
+        {
+            case 0:
+                Pose = 8 + (Age - 1) / 2;
+                if (Pose == 10)
+                {
+                    // The parent still occupies one record on this pass.
+                    Launch(body, 2, PixelOrigin, mirrored, parentSlot: NativeSlot);
+                    Launch(body, 4, PixelOrigin, mirrored, parentSlot: NativeSlot);
+                    release = true;
+                }
+                break;
+            case 2:
+            case 4:
+                MoveSplit(body);
+                break;
+            case 6:
+                PlaceWithoutCollision(Origin + Velocity);
+                if ((Route & 128) != 0 && Origin.X.Floor() == target)
+                {
+                    body.Control.PublishedX = target;
+                    body.Control.PublishedY = Origin.Y.Floor();
+                    body.Control.PublishedSpeed = Velocity.X.Floor();
+                    body.Control.Handshake = 0;
+                    release = true;
+                }
+                break;
+        }
+        if (CurrentAnimation != null) SetCurrentAnimationByName("Original", Pose);
+        Visible = CurrentAnimation != null;
+        Animating = false;
+    }
+
+    private void MoveSplit(AgileFlyer body)
+    {
+        Pose = ((Age - 1) & 3) switch { 0 => 13, 1 => 14, 2 => 11, _ => 12 };
+        var before = Origin;
+        PlaceWithoutCollision(Origin + Velocity);
+        if (Variant == 4)
+        {
+            if (--counter == 0)
+            {
+                counter = 10;
+                body.PlayCue(0x70);
+            }
+            var hit = X2FlatTerrain.Resolve(Origin.X.RawValue >> 8, Origin.Y.RawValue >> 8,
+                before.X.RawValue >> 8, before.Y.RawValue >> 8, -(Velocity.Y.RawValue >> 8),
+                0, 0, 9, 9, 0, MagnaCentipede.MaterialAt);
+            PlaceWithoutCollision((FixedSingle.FromSubpixels(hit.X256), FixedSingle.FromSubpixels(hit.Y256)));
+            if (grounded) release = hit.Wall || !hit.Floor;
+            else if (hit.Floor)
+            {
+                grounded = true;
+                Velocity = (FixedSingle.FromSubpixels(mirrored ? -896 : 896), 0);
+            }
+        }
+        if (Engine.Player is { Alive: true, Dying: false, NoClip: false } player &&
+            IntersectsHitboxes(player.MountedVehicle ?? player))
+            Hurt(player.MountedVehicle ?? player, 2);
+    }
+}

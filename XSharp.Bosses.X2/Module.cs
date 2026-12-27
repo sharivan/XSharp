@@ -11,6 +11,9 @@ public sealed class X2BossesModule : IGameContentModule
         registry.Register(OriginalGame.X2, 0x61, (engine, variant, origin) =>
             engine.CurrentStage == 10 && variant == 0 ? engine.CreateBoss<SergesTank>(origin)?.Target : null,
             typeof(SergesTank));
+        registry.Register(OriginalGame.X2, 0x59, (engine, variant, origin) =>
+            engine.CurrentStage == 11 && variant == 0 ? engine.CreateBoss<AgileFlyer>(origin)?.Target : null,
+            typeof(AgileFlyer));
         registry.Register(OriginalGame.X2, 0x35, (engine, variant, origin) =>
         {
             // Only the primary body is placed. The other roles are born from its requests.

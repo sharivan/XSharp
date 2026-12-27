@@ -253,6 +253,7 @@
     <StageEffectGame Include="SergesTank" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
     <StageEffectGame Include="FortressDialogue" />
+    <StageEffectGame Include="AgileFlyer" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>

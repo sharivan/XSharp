@@ -56,12 +56,12 @@ internal static class NativeObjectArt
         return colors;
     }
 
-    internal static Group ReadGroup(BinaryReader reader, string name, int count, byte[] tiles, int[] colors = null, int maxHeight = 64)
+    internal static Group ReadGroup(BinaryReader reader, string name, int count, byte[] tiles, int[] colors = null, int maxHeight = 64, int maxWidth = 96)
     {
         colors ??= ReadColors(reader);
         var frames = new Frame[count];
         for (int i = 0; i < count; i++)
-            frames[i] = ReadFrame(reader, tiles, colors, maxHeight: maxHeight);
+            frames[i] = ReadFrame(reader, tiles, colors, maxWidth, maxHeight);
         return new(name, frames);
     }
 
