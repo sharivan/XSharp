@@ -14,12 +14,12 @@ public readonly record struct X2BootstrapInterrupt(long MasterCycles, bool Repla
 /// </summary>
 public sealed class X2BootstrapListClock
 {
-    private enum SetupPhase : byte { Clear, Wait, StartRise, Rise, Diagnostic }
+    internal enum SetupPhase : byte { Clear, Wait, StartRise, Rise, Diagnostic }
 
     // $8100 through the resumed task, the $81DC or $81E4 wait, five empty
     // ordinary slots, and empty slot six returning to $80F8.
     private const int EmptyTail = 1236 + 134;
-    private const int Publish = X2OpeningListWorker.AdmitResume + X2OpeningListWorker.Publish
+    internal const int Publish = X2OpeningListWorker.AdmitResume + X2OpeningListWorker.Publish
         + 360 + EmptyTail;
 
     // $01:8011..806D. Record includes the six-clock saving on the last word.
@@ -196,13 +196,23 @@ public sealed class X2BootstrapListClock
             throw new InvalidOperationException("Display setup runs between list publication and the diagnostic.");
 
         ServiceDisplay(sample);
+        int cycles = SetupWork(boot, ref setup, out bool palette, out byte fills);
+        PalettePending = palette;
+        FixedFillMask = fills;
+        X2OpeningListWorker.ChargeDispatch(reset.Clock, cycles);
+    }
+
+    internal static int SetupWork(X2BootstrapControl boot, ref SetupPhase setup, out bool palette, out byte fills)
+    {
+        palette = false;
+        fills = 0;
         int cycles = X2OpeningListWorker.AdmitResume;
         switch (setup)
         {
             case SetupPhase.Clear:
                 cycles += PrepareDisplay;
-                PalettePending = true;
-                FixedFillMask = 7;
+                palette = true;
+                fills = 7;
                 setup = SetupPhase.Wait;
                 break;
             case SetupPhase.Wait:
@@ -211,7 +221,7 @@ public sealed class X2BootstrapListClock
                 break;
             case SetupPhase.StartRise:
                 cycles += StartRise + RiseStep;
-                PalettePending = true;
+                palette = true;
                 setup = SetupPhase.Rise;
                 break;
             case SetupPhase.Rise:
@@ -226,9 +236,7 @@ public sealed class X2BootstrapListClock
                 break;
         }
 
-        if (!AtDiagnostic)
-            cycles += EmptyTail;
-        X2OpeningListWorker.ChargeDispatch(reset.Clock, cycles);
+        return setup == SetupPhase.Diagnostic ? cycles : cycles + EmptyTail;
     }
 
     private void ServiceDisplay(Keys sample)

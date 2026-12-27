@@ -39,6 +39,39 @@ public sealed class X2BootstrapCaptureTests
         Assert.Equal(0x24, ram[top - 2]); // Saved carry clear. The compared word is outside this capture.
     }
 
+    [BizHawkCaptureTheory(X2OpeningCapture.Root)]
+    [InlineData(X2OpeningCapture.PowerOnMovieSha256)]
+    public void DisplayControlPredictsTheStartupTasksWithoutListBodiesOrObservedBusyFlags(string movieSha256)
+    {
+        using var capture = X2OpeningCapture.OpenPowerOn(movieSha256);
+        var displays = new X2BootstrapDisplayControl();
+        Assert.True(capture.ReadNext());
+        for (int input = 0; input < 32 && !displays.AtDiagnostic; input++)
+        {
+            displays.Advance(capture.Movie[input]);
+            Assert.True(capture.ReadNext());
+            if (displays.Control is not { } boot)
+                continue;
+            if (displays.AtDiagnostic)
+            {
+                // The observation already includes the diagnostic's first
+                // wait. Only the preceding admission and pad survive it.
+                Assert.Equal(boot.PassCount, capture.Ram[0x09CB]);
+                Assert.Equal(boot.NmiCount, capture.Ram[0x09CF]);
+                Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Held), capture.Word(0xA8));
+                Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Previous), capture.Word(0xAA));
+                Assert.Equal(X2OpeningCapture.Joy(boot.Pad.Pressed), capture.Word(0xAC));
+                continue;
+            }
+            AssertStartupControl(capture, boot);
+            Assert.Equal(displays.PalettePending ? 1 : 0, capture.Ram[0xA1]);
+            Assert.Equal(displays.FixedFillMask, capture.Ram[0xA3]);
+        }
+        Assert.True(displays.AtDiagnostic);
+        Assert.Equal(21, capture.Frame);
+        Assert.False(displays.Control!.HeaderKnown);
+    }
+
     [SourceCaptureFact]
     public void RequestedListsPreserveTheObservedAdmissionsAcrossAllRetainedWordBranches()
     {
@@ -266,6 +299,7 @@ public sealed class X2BootstrapCaptureTests
             lists = new X2BootstrapListClock(reset, BootstrapGraphicsSource.ReadRequest(image, 0x0F),
                 BootstrapGraphicsSource.ReadRequest(image, 0x24), validationWord: 0);
         }
+        var displays = lists == null ? new X2BootstrapDisplayControl(reset) : null;
         for (int sample = 2; sample <= 448; sample++)
         {
             if (sample > 2)
@@ -280,17 +314,12 @@ public sealed class X2BootstrapCaptureTests
                         lists.Advance(capture.Input);
                     else if (lists is { AtDiagnostic: false })
                         lists.AdvanceSetup(capture.Input);
-                    else if (boot.SlotState == 1)
-                        reset.BeginFirstPass(capture.Input);
+                    else if (displays is { AtDiagnostic: false })
+                        displays.Advance(capture.Input);
                     else
                     {
                         boot.PostNmi(capture.Input);
-                        // Without a ROM the capture supplies slot-six checkpoints.
-                        if (lists == null && boot.GraphicsRunning)
-                            boot.YieldGraphics();
                         boot.TryRunPass();
-                        if (lists == null && boot.GraphicsResource is byte id && ram[0xF5] == 0)
-                            boot.CompleteGraphics(id);
                     }
                 }
                 switch (boot.Service)
@@ -310,10 +339,10 @@ public sealed class X2BootstrapCaptureTests
                 }
             }
 
-            if (lists is { AtDiagnostic: false })
+            if (lists is { AtDiagnostic: false } || displays is { AtDiagnostic: false })
             {
-                Assert.Equal(lists.PalettePending ? 1 : 0, ram[0xA1]);
-                Assert.Equal(lists.FixedFillMask, ram[0xA3]);
+                Assert.Equal((lists?.PalettePending ?? displays!.PalettePending) ? 1 : 0, ram[0xA1]);
+                Assert.Equal(lists?.FixedFillMask ?? displays!.FixedFillMask, ram[0xA3]);
             }
             AssertStartupControl(capture, boot);
             if (boot.OpeningReady)

@@ -67,6 +67,46 @@ work after RTI. Neither interface exposes register snapshots during a copy.
 Both assume normal display mode, clear gates, ordinary OAM and no competing
 jobs.
 
+## Display admissions without resource bodies
+
+Use [X2BootstrapDisplayControl](../../XSharp.Gameplay.X2/X2BootstrapDisplayControl.cs)
+for the X2 USA NTSC controls from reset through admission at `$CE5B`.
+Call `Advance` once per physical input row. The two reset intervals consume
+rows without polling. The first normal NMI starts slot zero. At
+`AtDiagnostic`, stop with the current post still pending. The exact master
+clock remains unavailable because the interrupting instructions inside
+the decoder depend on token order.
+
+The [resource inventory](native-resource-streams/x2.json) gives group,
+literal, copy and paired-checkpoint counts, plus the terminal token kind.
+The work calculation uses only those counts and the existing output sizes.
+For each list, the earliest completion allows every `$B2F7` comparison to
+match, saving eight clocks per copy. The latest allows none to match. No
+retained word, compressed data, controller trace or busy flag enters this
+calculation.
+
+| Resource | Groups | Literals | Copies | Paired polls | Final token | Uninterrupted work at mismatch |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `$0F` | 126 | 497 | 506 | 60 | Literal | 1,321,442 |
+| `$24` | 87 | 497 | 199 | 25 | Copy | 635,778 |
+
+Subtracting refresh leaves 346,884 to 346,888 intrinsic clocks per
+display. The [normal NMI planner](../../XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs)
+bounds handler work over all four even DMA divider phases. Including
+vector entry and RTI, service costs 11,914 to 11,922 clocks without an
+upload or 33,116 to 33,130 while consuming the first upload. Each worker
+retry adds 2,926 scheduler clocks and up to two clocks for a replaced
+idle. The decoder already accounts for the interrupted instruction.
+
+A retry requires enough remaining work to guarantee another signal read,
+even if the interrupt arrived after BIT. A completed worker must leave
+time for the 82-clock stack restart before the next VBlank. A bound that
+cannot distinguish the two cases requires the instruction clock. These
+two lists meet both conditions. The final visits leave at least 5,758 and
+5,994 clocks respectively. This yields four and two worker admissions.
+The requester publishes on the following pass. The two waits and the
+brightness rise reuse the same setup path as the instruction clock.
+
 ## Regression scope
 
 ```powershell
@@ -83,13 +123,14 @@ With `XSHARP_TEST_X2_OPENING` pointing to the reviewed BSNESv115+ power-on
 capture, the test checks the reset stubs and registration, then compares
 the control fields through the first opening handoff. It reads inputs from
 the BK2. It uses observed service yields and return boundaries, including
-the interval with masked normal NMIs. Without the image it also observes
-graphics retirement. The capture omits the high-WRAM header and marker,
-so the cold mismatch path is an explicit assumption.
+the interval with masked normal NMIs. The capture omits the high-WRAM
+header and marker, so the cold mismatch path is an explicit assumption.
 
-The comparison is **timing-assisted**. The first clear and registration are
-clock predictions. With the image supplied the test also predicts list
-retirement, pending palette and fill flags through the diagnostic handoff.
+The full comparison is **timing-assisted** after the diagnostic handoff.
+The startup tests predict reset, registration, graphics retirement and
+pending palette and fill flags without observing any slot-six checkpoints.
+A separate capture test always runs the display-only path through the
+diagnostic admission, even when the source image is available.
 The comparison excludes initial memory residue, service internals, output
 devices, tile data, actor state and complete scene parity. It does not
 enable power-on playback in the movie host.
