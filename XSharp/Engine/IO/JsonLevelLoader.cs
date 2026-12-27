@@ -49,7 +49,7 @@ internal sealed class JsonLevelLoader
     internal Dictionary<Vector, Demos.X1PlacementState.Placement> ConsumedX1Enemies(Demos.BizHawkStart start) =>
         Demos.X1PlacementState.ConsumedEnemies(package, start.LowRam.Span, start.X1EventTable.Span);
     internal ushort Stage => package.Stage;
-    internal Color? NativeBackdrop { get; }
+    internal Color? NativeBackdrop { get; private set; }
     private readonly StagePaletteWrites paletteWrites;
     internal bool NativePaletteWrites => paletteWrites.Enabled;
 
@@ -59,6 +59,13 @@ internal sealed class JsonLevelLoader
     {
         var level = root.Entries["level.json"];
         int stage = root.Stage;
+        if (root.Game == Content.OriginalGame.X2)
+        {
+            var writes = StagePaletteWrites.Read(level, root.Entries.ContainsKey("events/native.json"));
+            if (!writes.Enabled || root.AvailableResourceStates.Any(state =>
+                X2StageBackdropData.CgramZero(stage, state.Palette) < 0)) return null;
+            return BackdropColor(X2StageBackdropData.CgramZero(stage, root.DefaultResources.Palette));
+        }
         if (root.Game != Content.OriginalGame.X1 || !root.NativeControllersEnabled ||
             stage >= X1StageBackdropData.CgramZero.Length || !root.Entries.ContainsKey("events/native.json") ||
             !level.TryGetProperty("sourceSha1", out var source) || source.ValueKind != JsonValueKind.String ||
@@ -68,8 +75,16 @@ internal sealed class JsonLevelLoader
 
         int last = X1StageBackdropData.LastSelector[stage];
         if (root.AvailableResourceStates.Any(state => (uint)state.Palette > last)) return null;
-        int raw = X1StageBackdropData.CgramZero[stage];
-        return new Color((raw & 31) << 3, (raw >> 5 & 31) << 3, (raw >> 10 & 31) << 3);
+        return BackdropColor(X1StageBackdropData.CgramZero[stage]);
+    }
+
+    private static Color BackdropColor(int raw) =>
+        new((raw & 31) << 3, (raw >> 5 & 31) << 3, (raw >> 10 & 31) << 3);
+
+    private void SelectBackdrop(int selector)
+    {
+        if (Game == Content.OriginalGame.X2 && NativeBackdrop.HasValue)
+            NativeBackdrop = BackdropColor(X2StageBackdropData.CgramZero(Stage, selector));
     }
 
     internal Map ResolveMap(BaseEngine engine, string tilemap, int mapId, bool background)
@@ -691,6 +706,7 @@ internal sealed class JsonLevelLoader
             !paletteWrites.TryGetRows(state.Palette, alternate, out byte rows))
         {
             BindGraphics(engine, layers);
+            if (request == null || request == DynamicProperty.PALETTE) SelectBackdrop(state.Palette);
             return;
         }
 
@@ -705,6 +721,7 @@ internal sealed class JsonLevelLoader
         paletteSources[nextFront].WriteRows(front, nextFront, rows);
         if (nextBack != nextFront)
             paletteSources[nextBack].WriteRows(back, nextBack, rows);
+        if ((rows & 1) != 0) SelectBackdrop(state.Palette);
 
         // A new cached bank represents the same live buffer. A held animation must
         // wait for its next actual frame before it can overwrite a later writer.
