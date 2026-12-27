@@ -6,6 +6,7 @@ namespace XSharp.Engine.Timing;
 /// See docs/parity/penguin-stage-post-capsule/main-task.md for the Rev 1 paths.</summary>
 public struct X1JammingerMainWork
 {
+    internal const int HiddenFlammingleClocks = 8000;
     private X1HighwayMainWork sprites;
     private int controllers, receivers, shots;
 
@@ -27,7 +28,7 @@ public struct X1JammingerMainWork
     // The head and the fixed base both scan weapons at $81:C09A/C0B9.
     public void Flammingle(int image, int x, bool visible)
     {
-        controllers += visible ? 10400 : 8000;
+        controllers += visible ? 10400 : HiddenFlammingleClocks;
         if (!visible)
             return;
         receivers += 2;

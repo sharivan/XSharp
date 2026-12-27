@@ -79,13 +79,18 @@ public struct X1VehicleMainWork
             sprites.Submit(parts, x);
     }
 
+    internal const int HiddenIglooClocks = 5000;
+
+    internal static bool IglooVisible(int previousX, int previousY) =>
+        previousX is >= -32 and < 288 && previousY is >= -16 and < 240;
+
     public void Igloo(int x, int previousX, int previousY)
     {
         // $87:E3F9 counts $3A records even off screen. $84:9B53
         // skips the weapon scan when the viewport flag is clear.
-        clocks += 5000;
+        clocks += HiddenIglooClocks;
         // $82:80B4 runs before the camera. The OAM walk uses the new camera.
-        if (previousX is >= -32 and < 288 && previousY is >= -16 and < 240)
+        if (IglooVisible(previousX, previousY))
         {
             clocks += 1700;
             receivers++;

@@ -3,6 +3,8 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
+using XSharp.Engine.Entities.Enemies.Snowball;
+using XSharp.Engine.Entities.Enemies.SnowShooter;
 using XSharp.Engine.Entities.Enemies.Tombot;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
@@ -42,10 +44,24 @@ public abstract partial class BaseEngine
             AdvanceHighwayDecoder(X1StageGraphicsWork.DoorMusicReturn);
     }
 
+    private static void MeasureSnowWeapon(ref X1SnowMainWork snow, BusterWeapon shot)
+    {
+        if (shot.X1ShotPool is { Pool.UsesNativeSlots: true } shots &&
+            shots.Pool.TryGetOwnedSlot(shot.Index, out var slot))
+        {
+            int? freshSlot = shot is BusterLemon { InitialX1GunPose: not null, FrameCounter: 1 }
+                ? (slot.Address - 0x1228) / 64 : null;
+            snow.Weapon(shots.Pool.ReadRetainedByte(shot.Index, 0x30) != 0, freshSlot);
+        }
+        else
+            snow.Weapon(shot is BusterSemiCharged { Hitting: true });
+    }
+
     private void FinishX1StageGraphics()
     {
         var main = new X1JammingerMainWork();
         var vehicle = new X1VehicleMainWork();
+        var snow = new X1SnowMainWork();
         var work = new X1StageGraphicsWork();
         var (parts, tiles) = Player.X1StageGraphicsPose();
         // $81:8B79 reloads the idle cell on the first full wait dispatch,
@@ -74,6 +90,26 @@ public abstract partial class BaseEngine
                 case TombotLoad cargo:
                     vehicle.TombotLoad(cargo.OriginalControl.Animation.Frame, x, cargo.Visible);
                     break;
+                case SnowShooter shooter when shooter.OriginalControl.Alive:
+                    snow.Shooter(shooter.OriginalControl.Phase, shooter.OriginalControl.Animation.Frame, x, shooter.Visible);
+                    break;
+                case SnowShooterShot projectile when projectile.OriginalControl.Alive:
+                    snow.Projectile(x, projectile.Visible);
+                    break;
+                case Snowball ball when ball.OriginalControl.Snapshot.Alive:
+                    var state = ball.OriginalControl.Snapshot;
+                    snow.Ball(state.Image, x, ball.Visible, ball.Origin.X.Floor() != ball.LastOrigin.X.Floor(),
+                        (state.Contact & 4) != 0, state.Phase == 2);
+                    break;
+                case SnowballDustEffect trail:
+                    snow.Dust(x, trail.Visible);
+                    break;
+                case SnowballDebrisEffect debris when debris.OriginalControl.Alive:
+                    snow.Debris(debris.OriginalControl.Image, x, debris.Visible);
+                    break;
+                case ChargingEffect charge when charge.NativeParticleStage > 0 && charge.Visible:
+                    snow.Charge(charge.NativeParticleImage, x);
+                    break;
                 case IX1StageGraphicsController controller:
                     controller.Measure(ref work);
                     break;
@@ -82,14 +118,18 @@ public abstract partial class BaseEngine
                     break;
                 case Flammingle bird:
                     main.Flammingle(bird.OriginalControl.Animation.Frame, x, bird.Visible);
+                    snow.Flammingle(bird.Visible, bird.OriginalControl is { Phase: 0, Counter: 0 });
                     work.StationaryController();
                     break;
-                case Igloo:
-                    vehicle.Igloo(x, entity.Origin.X.Floor() - oldLeft, entity.Origin.Y.Floor() - oldTop);
+                case Igloo igloo:
+                    int oldX = entity.Origin.X.Floor() - oldLeft, oldY = entity.Origin.Y.Floor() - oldTop;
+                    vehicle.Igloo(x, oldX, oldY);
+                    snow.Igloo(igloo.OriginalSpawner.Phase, oldX, oldY);
                     work.StationaryController();
                     break;
                 case BusterLemon lemon:
                     main.Shot(1, x, lemon.Visible);
+                    MeasureSnowWeapon(ref snow, lemon);
                     work.Shot(1, x);
                     break;
                 case BusterSemiCharged shot:
@@ -101,11 +141,13 @@ public abstract partial class BaseEngine
                         tiles += impact.Tiles;
                     }
                     main.Shot(shotParts, x, shot.Visible);
+                    MeasureSnowWeapon(ref snow, shot);
                     work.Shot(shotParts, x);
                     break;
                 case X1FullCharge charged:
                     tiles += charged.X1TransferTiles;
                     main.Shot(charged.X1TransferParts, x, charged.Visible);
+                    MeasureSnowWeapon(ref snow, charged);
                     work.Shot(8, x);
                     break;
                 case X1DashDust dust:
@@ -116,11 +158,18 @@ public abstract partial class BaseEngine
                     break;
             }
         }
-        if (vehicle.HasVacantArmor && PlayerArmorEquipment.Legs?.Game == OriginalGame.X1 && Player.X1AirPresentation is { } air)
+        if (snow.HasBody)
+        {
+            snow.Player(parts, tiles, Player.Falling, Player.GoingUp || Player.Jumping);
+            snow.Camera(oldLeft, oldTop, left, top);
+        }
+        if ((vehicle.HasVacantArmor || snow.HasBody) && PlayerArmorEquipment.Legs?.Game == OriginalGame.X1 &&
+            Player.X1AirPresentation is { } air)
             vehicle.AirLegs(air.Image, Player.Origin.X.Floor() - left);
         var load = work.Measure(oldLeft, oldTop, left, top, parts, Player.X1BusterChargeState.Phase >= 4, Player.Falling, tiles);
         PendingX1MainTask = main.Overruns(load.Columns, parts, priorHighwayTiles) ||
-            vehicle.Overruns(main, load.Columns, parts, priorHighwayTiles);
+            vehicle.Overruns(main, load.Columns, parts, priorHighwayTiles) ||
+            snow.Overruns(main, vehicle, priorHighwayTiles);
         priorHighwayTiles = tiles;
         if (!PendingX1MainTask && highwayGraphics.Active)
             AdvanceHighwayDecoder(load);
