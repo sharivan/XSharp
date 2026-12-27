@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Engine.Entities;
 
 namespace XSharp.Gameplay.X2;
@@ -18,6 +19,43 @@ internal sealed class X2WeatherTransition
     private bool unavailable;
     internal byte? AppliedWeather => unavailable ? null : published;
 
+    // $F73F initializes the refresh word to one on a new owner. Zero here
+    // means the low-WRAM import did not include a refresh word. A legacy
+    // positional snapshot has none of these fields and cannot attest timing.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool timingTracked = true;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort refresh = 1;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte previousRegion = byte.MaxValue;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte previousLogic;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte Toggle { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal ushort RowTimer { get; private set; }
+
+    internal X2WeatherControls? TimingControls
+    {
+        get
+        {
+            if (unavailable || !timingTracked || previousRegion == byte.MaxValue || refresh is < 1 or > 600)
+                return null;
+            // $F887 and $F942 set the gate. $F907 and $F975 release it.
+            // The head advances before the outgoing phase. A newer request
+            // can replace the tail but cannot change this selected successor.
+            byte busy = Phase switch { 2 => 2, 6 => 1, _ => 0 };
+            return new X2WeatherControls(new(refresh, busy, next), Action, Phase, Transition,
+                Hold, Toggle, RowTimer);
+        }
+    }
+
+    internal X2WeatherQueueInput QueueForVisit(ReadOnlySpan<byte> ram, ushort owner)
+    {
+        if (owner == 0 || X2WeatherSlots.FindOwner(ram) != owner || TimingControls is not { } controls ||
+            ram[0x1FAD] != 2 || ram[0x9DA] == 0x58 || ram[0x9CC] != unchecked((byte) (previousLogic + 1)) ||
+            ram[0x1F53] != published || ram[owner + 2] != Action || ram[owner + 3] != Phase ||
+            ram[owner + 11] != Phase || ram[owner + 15] != Toggle || ram[owner + 16] != previousRegion ||
+            BinaryPrimitives.ReadUInt16LittleEndian(ram[(owner + 20)..]) != RowTimer ||
+            ram[owner + 30] != Transition || ram[owner + 31] != Hold)
+            throw new NotSupportedException("Expected matching X2 weather history before the next ordinary visit.");
+        return controls.Queue;
+    }
+
     // Restore only steady states with a known head. Low WRAM has the
     // active small slot but not the separate transition queue at $7F:CD90.
     internal static X2WeatherTransition Restore(ReadOnlySpan<byte> ram)
@@ -34,11 +72,19 @@ internal sealed class X2WeatherTransition
             };
             if (stable && ram[slot + 3] == 4 && ram[slot + 11] == 4 &&
                 ram[slot + 30] <= 12 && ram[slot + 31] <= 20)
+            {
+                ushort rows = BinaryPrimitives.ReadUInt16LittleEndian(ram[(slot + 20)..]);
+                byte toggle = ram[slot + 15];
                 return new()
                 {
                     published = ram[0x1F53], Action = action, next = action, Phase = 4,
-                    Transition = ram[slot + 30], Hold = ram[slot + 31]
+                    Transition = ram[slot + 30], Hold = ram[slot + 31],
+                    previousRegion = region, previousLogic = ram[0x9CC], refresh = 0,
+                    Toggle = toggle, RowTimer = rows,
+                    timingTracked = ram[0x9DA] != 0x58 && toggle <= 1 && rows <= 5 && ram[slot + 31] < 20 &&
+                        (action == 0 ? toggle == 0 && ram[slot + 30] is 0 or 12 : rows != 0 && ram[slot + 30] == 0)
                 };
+            }
         }
         return new() { unavailable = true };
     }
@@ -55,6 +101,30 @@ internal sealed class X2WeatherTransition
             return;
         }
 
+        // $F771..F7BD. A changed band always edits the queue. Even a
+        // duplicate request reloads 600 at $FD9B. An unknown import stays
+        // unknown until that first definite write.
+        if (refresh != 0 && previousRegion != byte.MaxValue && logicCounter != unchecked((byte) (previousLogic + 1)))
+            timingTracked = false;
+        if (region != previousRegion || refresh == 1)
+            refresh = 600;
+        else if (refresh > 1)
+            refresh--;
+        previousRegion = region;
+        previousLogic = logicCounter;
+
+        AdvancePhase(candidate, logicCounter);
+        // Every low action-two path reaching $F927 visits $FE93 once.
+        // $F96D instead disables the requests and preserves both controls.
+        if (Action == 2)
+        {
+            RowTimer = RowTimer == 1 ? (ushort) 5 : unchecked((ushort) (RowTimer - 1));
+            Toggle ^= 1;
+        }
+    }
+
+    private void AdvancePhase(byte candidate, byte logicCounter)
+    {
         // $07:F7C3 chooses the outgoing phase before this visit's hold decrement.
         if (Phase == 4 && Hold == 0 && Action != candidate)
         {
@@ -78,8 +148,12 @@ internal sealed class X2WeatherTransition
             Hold = 20;
             published = Action == 0 ? (byte) 1 : (byte) 0;
             Phase = Action == 0 ? (byte) 4 : (byte) 2;
+            Toggle = 0;
             if (Phase == 2)
+            {
                 Transition = 12;
+                RowTimer = 3; // $F8BA, before this visit's first $FEF7 decrement.
+            }
         }
 
         if (Phase == 2)

@@ -40,6 +40,14 @@ class SpongeWeatherCaptureTests(unittest.TestCase):
         raw = bytes([1, 0, 4, 3, 0, 0] * 2 + [1, 0, 2, 6, 0, 0] + [0, 2, 2, 6, 0, 0] * 3)
         self.assertEqual(result['projection_sha256'], hashlib.sha256(raw).hexdigest().upper())
 
+    def test_row_projection_keeps_both_timer_bytes_and_the_held_observation(self):
+        for i, row in enumerate(self.rows):
+            row[self.slot + 15] = i & 1
+            row[self.slot + 20:self.slot + 22] = (0x1200 + i).to_bytes(2, 'little')
+        expected = bytes([0, 0, 18, 1, 1, 18, 0, 2, 18, 1, 3, 18, 0, 4, 18, 1, 5, 18])
+        result = project(self.rows, self.slot)
+        self.assertEqual(result['row_projection_sha256'], hashlib.sha256(expected).hexdigest().upper())
+
     def test_rejects_ambiguous_weather_on_an_actor_decision(self):
         self.rows[2][0x1F53] = 0
         with self.assertRaises(ValueError):

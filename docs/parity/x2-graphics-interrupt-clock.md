@@ -147,11 +147,21 @@ the inputs for the weather return below.
 | `$7F:CDA2` | Action two, saved phase six requires the busy gate set to one. The ring is skipped. |
 | `$7F:CD90` indexed by `$7F:CDA0` | Phase zero loads the current head. Only a known zero successor is covered. This branch skips the busy gate. |
 
-Supply those values from the live queue or read the complete window with
-[`X2WeatherQueueInput.FromUpperMemory`](../../XSharp.Gameplay.X2/X2WeatherHandler.cs).
-A low-WRAM snapshot alone omits this queue. The output reports the next
-timing controls, seed and return time. The host retains the row payloads,
-descriptor publication and other actor writes.
+Before advancing the owner, pass the result of
+[`WeatherSelectionController.QueueForVisit(lowRam)`](../../XSharp.Gameplay.X2/WeatherSelectionController.cs)
+to either timing entry. The [low-band history](x2-sponge-weather.md)
+requires an uninterrupted ordinary selector sequence without external
+weather requests. A low-WRAM import needs a change of region before the
+refresh word is known. The query checks the active slot, saved and working
+phases, published weather, row controls and next logic counter. It takes
+no RNG draw and consumes no queue work. Only the ordinary controller
+update advances that history.
+
+When the upper WRAM is available, the complete queue window can still be
+read with [`X2WeatherQueueInput.FromUpperMemory`](../../XSharp.Gameplay.X2/X2WeatherHandler.cs).
+The output reports the next timing controls, seed and return time. The
+host retains the row payloads, descriptor publication and other actor
+writes.
 
 At `$F940` the prior transition count selects the path. A count of 12
 clears the descriptor requests for the next NMI. Otherwise the count
@@ -171,13 +181,17 @@ transfers add 4,088 clocks and 63 refreshes add 2,520, giving the
 observed return at 3300535068. The following visit clears the requests.
 Only the visit after that loads the clear-weather command.
 
-[Tests](../../XSharp.Tests/X2WeatherHandlerTests.cs) carry the weather
-controls across all 15 complete intervals. They supply a synthetic
-positive timer and a known zero successor. The low-memory trace verifies
-the transition and control fields but does not expose the upper timer
-or queue contents. Starting the pass independently still requires the
-preceding actor and queue work. Region edits, other weather actions and
-a concurrent camera allocation remain unsupported.
+[Tests](../../XSharp.Tests/X2WeatherHandlerTests.cs) compare both paths
+across all 15 complete intervals. The preceding 64 wet and 39 dry visits
+give a remaining budget of 562, a busy gate of one and a clear successor.
+The [live controller test](../../XSharp.Tests/X2WeatherTimingIntegrationTests.cs)
+reaches the delayed pass with 550, then 549 after the admitted update.
+The held display takes no further visit. These upper bytes follow from
+the queue writes. The capture independently verifies low-memory controls
+only. Starting at the camera return still requires the preceding CPU
+phase, actor state and queue lengths. Timing the queue edit itself,
+other weather actions and a concurrent camera allocation remains
+unsupported.
 
 ### From the weather return through the remaining small slots
 

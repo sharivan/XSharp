@@ -69,8 +69,8 @@ public sealed class X2WeatherHandlerTests
     public void TheOutgoingStatePersistsUntilALaterVisitLoadsTheSuccessor()
     {
         // Inputs from prior actors, entry phases and independent callback checks.
-        // The live weather controls are carried forward, including a synthetic
-        // positive refresh budget and a known clear successor at the head.
+        // The controller independently advances the weather controls from the
+        // preceding region history. Compare with each timed handler result.
         ReadOnlySpan<Visit> visits =
         [
             new(3296075338L, 58, 65, 4, 512, 12303, 37023, 1, 4, 2, true, true, 3296148866L, 3296205832L),
@@ -89,7 +89,8 @@ public sealed class X2WeatherHandlerTests
             new(3301079320L, 916, 65, 4, 493, 22843, 2886, 2, 3, 1, true, true, 3301082322L, 3301139872L),
             new(3301407932L, 808, 44, 0, 493, 8551, 25803, 2, 3, 1, false, false, 3301411238L, 3301465218L)
         ];
-        var controls = new X2WeatherControls(new(40, 1, 0), 2, 6, 8, 0, 0, 1);
+        var history = X2WeatherTransitionTests.BeforeOutgoingWindow();
+        var controls = history.TimingControls.Value;
         var bank = X2SpriteHudTests.Bank();
         ushort previousX = 386;
         for (int i = 0; i < visits.Length; i++)
@@ -102,7 +103,8 @@ public sealed class X2WeatherHandlerTests
             memory[0xEB] = v.Fourth;
             memory[0xEC] = v.Fifth;
             var clock = new SnesNtscCpuClock(v.Start, v.Horizontal, v.Line);
-            var pass = X2SpriteCommandClock.PrepareFromWeather(clock, memory, controls.Queue, bank);
+            var queue = history.QueueForVisit(memory, Owner);
+            var pass = X2SpriteCommandClock.PrepareFromWeather(clock, memory, queue, bank);
             Assert.NotNull(pass.SmallObjects);
             var result = pass.SmallObjects.Value.Weather;
             Assert.NotNull(result);
@@ -110,9 +112,11 @@ public sealed class X2WeatherHandlerTests
             Assert.Equal(v.NextSeed, result.Value.NextSeed);
             Assert.Equal(v.Command, clock.MasterCycles);
             controls = result.Value.Next;
+            history.Advance(3, 0, memory[0x9CC]);
+            Assert.Equal(controls, history.TimingControls);
             previousX = (ushort) (v.PlayerX - 128);
         }
-        Assert.Equal(new X2WeatherControls(new(25, 0, 0), 0, 4, 12, 19, 0, 3), controls);
+        Assert.Equal(new X2WeatherControls(new(547, 0, 0), 0, 4, 12, 19, 0, 3), controls);
     }
 
     [Theory]

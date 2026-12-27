@@ -11,7 +11,7 @@ public sealed class X2SpriteSmallPoolTests
     private const int Palette = 0x1858;
 
     // Selector five uses the half-open region [0,384) x [0,8191).
-    private static byte[] Bounds(ushort left = 0, ushort right = 384, ushort top = 0, ushort bottom = 8191)
+    internal static byte[] Bounds(ushort left = 0, ushort right = 384, ushort top = 0, ushort bottom = 8191)
     {
         var bank = new byte[0x8000];
         int offset = 0x6E5B + 8 * 5;
@@ -40,7 +40,7 @@ public sealed class X2SpriteSmallPoolTests
 
     private static X2WeatherControls Outgoing => new(new(40, 1), 2, 6, 11, 0, 0, 4);
 
-    private static byte[] DelayedState()
+    internal static byte[] DelayedState()
     {
         var memory = X2WeatherHandlerTests.State(Outgoing);
         Populate(memory, 12);
@@ -129,13 +129,14 @@ public sealed class X2SpriteSmallPoolTests
             "Fixtures", "X2", "basic-weather-source.json")));
         var holds = fixture.RootElement.GetProperty("holds").EnumerateArray().Select(v => v.GetInt32()).ToHashSet();
 
-        var controls = new X2WeatherControls(new(40, 1, 0), 2, 6, 8, 0, 0, 1);
+        var history = X2WeatherTransitionTests.BeforeOutgoingWindow();
         byte[] bounds = Bounds(), bank = X2SpriteHudTests.Bank();
         ushort previousX = 386;
         int blocked = 0;
         for (int i = 0; i < samples.Length; i++)
         {
             var v = samples[i];
+            var controls = history.TimingControls.Value;
             var memory = X2WeatherHandlerTests.State(controls, (byte) (92 + i), v.Seed, v.X,
                 v.Mode, previousX, v.Published, v.Requested);
             Populate(memory, i);
@@ -143,7 +144,8 @@ public sealed class X2SpriteSmallPoolTests
             memory[0xEB] = v.Fourth;
             memory[0xEC] = v.Fifth;
             var clock = new SnesNtscCpuClock(v.Start, v.H, v.V);
-            var pass = X2SpriteCommandClock.PrepareAfterCamera(clock, memory, controls.Queue, bounds, bank);
+            var queue = history.QueueForVisit(memory, 0x1878);
+            var pass = X2SpriteCommandClock.PrepareAfterCamera(clock, memory, queue, bounds, bank);
             bool spent = pass.Work.NmiEntry.HasValue;
             Assert.Equal(holds.Contains(v.NextDisplay), spent);
             if (spent) blocked++;
@@ -155,7 +157,8 @@ public sealed class X2SpriteSmallPoolTests
             Assert.Equal(v.Weather, pool.WeatherEntry);
             Assert.Equal(v.Command, clock.MasterCycles);
             Assert.NotNull(pool.Weather);
-            controls = pool.Weather.Value.Next;
+            history.Advance(3, 0, memory[0x9CC]);
+            Assert.Equal(pool.Weather.Value.Next, history.TimingControls);
             previousX = (ushort) (v.X - 128);
         }
         Assert.Equal(1, blocked);

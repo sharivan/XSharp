@@ -11,6 +11,7 @@ from verified_movies import ROOT, require
 def project(rows, slot):
     require(slot in range(0x1818, 0x1D18, 32), 'Invalid small slot')
     digest = hashlib.sha256()
+    timing = hashlib.sha256()
     result = dict(regions=[], holds=[], body_decisions=[])
     previous = None
     for frame, row in enumerate(rows):
@@ -20,6 +21,7 @@ def project(rows, slot):
         state = dict(weather=weather, action=row[slot + 2], phase=row[slot + 3],
                      region=region, timer=row[slot + 30], hold=row[slot + 31])
         digest.update(bytes(state.values()))
+        timing.update(bytes((row[slot + 15], row[slot + 20], row[slot + 21])))
         if previous is None or previous[slot + 16] != region:
             result['regions'].append(dict(frame=frame, playerX=int.from_bytes(row[0x9DD:0x9DF], 'little'),
                                           region=region))
@@ -45,6 +47,7 @@ def project(rows, slot):
                     y=int.from_bytes(row[body + 8:body + 10], 'little')))
         previous = row
     result['projection_sha256'] = digest.hexdigest().upper()
+    result['row_projection_sha256'] = timing.hexdigest().upper()
     require('first_logic_advance' in result, 'Missing dispatched state')
     return result
 
@@ -70,7 +73,7 @@ def verify(movie, capture, root=ROOT):
         require(value == pin[key], f'Weather observation mismatch for {key}')
     return dict(states=len(samples), regions=len(observed['regions']), holds=len(observed['holds']),
                 decisions=len(observed['body_decisions']), projectionSha256=observed['projection_sha256'],
-                wholeSceneParity=False)
+                rowProjectionSha256=observed['row_projection_sha256'], wholeSceneParity=False)
 
 
 def main():
