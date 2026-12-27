@@ -7,7 +7,7 @@ using XSharp.Engine.IO;
 
 namespace XSharp.LevelEditing;
 
-public static class ProjectStorage
+public static partial class ProjectStorage
 {
     public static JsonObject ReadJsonAsset(byte[] data)
     {
@@ -19,7 +19,7 @@ public static class ProjectStorage
     public static LevelProject Load(string path)
     {
         using var file = File.OpenRead(path);
-        if (file.Length > 64 * 1024 * 1024)
+        if (file.Length > MaxFileBytes)
             throw new InvalidDataException("Level project is too large.");
         var project = JsonSerializer.Deserialize<LevelProject>(file, LevelProject.JsonOptions) ?? throw new InvalidDataException("Empty level project.");
         project.Validate();
@@ -28,7 +28,7 @@ public static class ProjectStorage
     public static void Save(LevelProject project, string path)
     {
         project.Validate();
-        AtomicWrite(path, stream => JsonSerializer.Serialize(stream, project, LevelProject.JsonOptions));
+        AtomicWrite(path, stream => WriteProject(stream, project));
     }
     public static string AssetPath(string projectFile, ProjectAsset asset)
     {
@@ -43,11 +43,12 @@ public static class ProjectStorage
         {
             try
             {
-            string path = AssetPath(projectFile, asset);
-            long length = new FileInfo(path).Length;
-            if (length > 64 * 1024 * 1024 || (size += length) > 256 * 1024 * 1024)
-                throw new InvalidDataException("Project assets exceed runtime package limits.");
-            result.Add(asset.Entry, File.ReadAllBytes(path));
+                using var stream = File.OpenRead(AssetPath(projectFile, asset));
+                long length = stream.Length;
+                CheckAssetSize(length, ref size);
+                var data = new byte[(int)length];
+                stream.ReadExactly(data);
+                result.Add(asset.Entry, data);
             }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
             { report(new(DiagnosticSeverity.Error, asset.Entry, error.Message)); }
@@ -89,9 +90,7 @@ public static class ProjectStorage
         var package = LevelPackage.Read(stream);
         package.ValidateForRuntime();
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(projectPath), Metadata = JsonNode.Parse(package.Entries["level.json"].GetRawText())!.AsObject() };
-        string assetRoot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, Path.GetFileNameWithoutExtension(projectPath) + ".assets");
-        if (Directory.Exists(assetRoot) && Directory.EnumerateFileSystemEntries(assetRoot).Any())
-            throw new IOException("The import asset directory is not empty. Choose a new project name.");
+        var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, true);
         foreach (var entry in archive.Entries.Where(e => e.Name.Length != 0))
         {
@@ -99,16 +98,13 @@ public static class ProjectStorage
                 throw new InvalidDataException("Invalid package entry.");
             if (entry.FullName is "level.json" or "layouts/layouts.json" or "blocks/blocks.json" or "scenes/scenes.json" or "entities/entities.json" or "checkpoints/checkpoints.json")
                 continue;
-            string target = Path.Combine(assetRoot, entry.FullName.Replace('/', Path.DirectorySeparatorChar));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using (var source = entry.Open())
-            using (var output = File.Create(target))
-                source.CopyTo(output);
-            project.Assets.Add(new()
-            {
-                Entry = entry.FullName,
-                File = Path.GetRelativePath(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, target).Replace('\\', '/')
-            });
+            // LevelPackage.Read has already checked the archive size limits. Keep each
+            // source bounded by that declared size and defer all writes until validation.
+            var data = new byte[checked((int)entry.Length)];
+            using var input = entry.Open();
+            input.ReadExactly(data);
+            if (input.ReadByte() != -1 || !assets.TryAdd(entry.FullName, data))
+                throw new InvalidDataException($"Invalid or duplicate package entry '{entry.FullName}'.");
         }
         var blocks = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();
         var scenes = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
@@ -204,15 +200,36 @@ public static class ProjectStorage
                 });
             }
         }
-        EnsureTileDefinitions(project, projectPath);
-        project.Validate();
-        Save(project, projectPath);
+        CreateEditableProject(project, projectPath, assets);
         return project;
     }
+
+    internal static void CreateEditableProject(LevelProject project, string path, Dictionary<string, byte[]> assets)
+    {
+        foreach (var (entry, bytes) in MissingTileDefinitions(project, assets))
+            assets.Add(entry, bytes);
+        CreateProject(project, path, assets, allowEmptyAssetDirectory: true);
+    }
+
     /// <summary>Editable exports include explicit, separately referenced tile categories.</summary>
     public static void EnsureTileDefinitions(LevelProject project, string projectPath)
     {
+        projectPath = Path.GetFullPath(projectPath);
         var assets = ReadAssets(project, projectPath);
+        var additions = new List<ProjectAsset>();
+        using var batch = new ProjectWriteBatch();
+        foreach (var (entry, bytes) in MissingTileDefinitions(project, assets))
+        {
+            var asset = new ProjectAsset { Entry = entry, File = LocalAssetFile(projectPath, entry) };
+            batch.Stage(LocalTarget(projectPath, asset), false, stream => stream.Write(bytes));
+            additions.Add(asset);
+        }
+        batch.Commit();
+        project.Assets.AddRange(additions);
+    }
+
+    private static IEnumerable<(string Entry, byte[] Bytes)> MissingTileDefinitions(LevelProject project, IReadOnlyDictionary<string, byte[]> assets)
+    {
         var existing = assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)).Select(a => TileDefinitions.Read(a.Value)).ToArray();
         foreach (string tilemap in project.Layers.Select(l => l.Tilemap).Distinct())
         {
@@ -222,9 +239,7 @@ public static class ProjectStorage
             string entry = "authoring/tiles/" + ImportedId(project, "tiles", tilemap).ToString("N") + TileDefinitions.Extension;
             if (assets.ContainsKey(entry))
                 throw new InvalidDataException($"Conflicting tile definition path for {tilemap}.");
-            var asset = new ProjectAsset { Entry = entry, File = Path.GetFileNameWithoutExtension(projectPath) + ".assets/" + entry };
-            AtomicWrite(AssetPath(projectPath, asset), stream => stream.Write(definitions.Bytes()));
-            project.Assets.Add(asset);
+            yield return (entry, definitions.Bytes());
         }
     }
 }

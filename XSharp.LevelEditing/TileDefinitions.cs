@@ -85,23 +85,25 @@ public sealed class TileDefinitions
     {
         var preview = new TilemapPreview(assets, Tilemap);
         Validate(preview.Count);
-        string root = Path.GetDirectoryName(Path.GetFullPath(path))!, folder = Path.GetFileNameWithoutExtension(path) + ".assets";
-        string resourceRoot = Path.Combine(root, folder);
+        path = Path.GetFullPath(path);
+        string resourceRoot = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".assets");
         if (Directory.Exists(resourceRoot) && Directory.EnumerateFileSystemEntries(resourceRoot).Any())
             throw new IOException("The tile library's resource directory is not empty.");
         var copy = LevelProject.Clone(this);
         copy.Resources.Clear();
         foreach (string entry in new[] { preview.Entry, preview.TilesetEntry, preview.PaletteEntry }.Concat(Notices).Concat(SourceImage == null ? [] : new[] { SourceImage }).Distinct())
         {
-            string file = folder + "/" + entry;
-            ProjectStorage.AtomicWrite(Path.Combine(root, file), stream => stream.Write(assets[entry]));
-            copy.Resources.Add(new()
-            {
-                Entry = entry,
-                File = file
-            });
+            if (!assets.ContainsKey(entry))
+                throw new InvalidDataException($"Missing tile library resource '{entry}'.");
+            copy.Resources.Add(new() { Entry = entry, File = ProjectStorage.LocalAssetFile(path, entry) });
         }
-        ProjectStorage.AtomicWrite(path, stream => stream.Write(copy.Bytes()));
+        byte[] manifest = copy.Bytes(); // Validate all generated entry names before creating any files.
+        using var batch = new ProjectWriteBatch();
+        long size = 0;
+        foreach (var resource in copy.Resources)
+            ProjectStorage.StageLocalAsset(batch, path, resource, assets[resource.Entry], ref size);
+        batch.Stage(path, File.Exists(path), stream => stream.Write(manifest));
+        batch.Commit();
     }
     public Dictionary<string, byte[]> ReadResources(string definitionPath)
     {

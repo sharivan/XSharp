@@ -61,9 +61,14 @@ public sealed class LevelProject
             Need(layer.Cells != null && layer.Cells.Length == lw * lh && layer.Cells.All(v => v >= -1), "Invalid layer cells.");
             Need(layer.TerrainCells.Keys.All(i => i >= 0 && i < layer.Cells!.Length), "Terrain cell is outside the layer.");
         }
-        Need(Assets!.Select(a => a.Entry).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Assets.Count, "Duplicate asset entry.");
+        var entries = Assets!.Select(a => a.Entry).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Need(entries.Count == Assets.Count, "Duplicate asset entry.");
         foreach (var asset in Assets)
+        {
             Need(IsEntryName(asset.Entry) && !string.IsNullOrWhiteSpace(asset.File), "Invalid external asset reference.");
+            for (int i = asset.Entry.IndexOf('/'); i >= 0; i = asset.Entry.IndexOf('/', i + 1))
+                Need(!entries.Contains(asset.Entry[..i]), "An asset entry cannot also be a directory.");
+        }
         Need(Entities!.Count <= 1788 && Entities.Select(e => e.Id).Distinct().Count() == Entities.Count, "Duplicate entity IDs or too many entities.");
         Need(EntityClasses != null && EntityClasses.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() == EntityClasses.Count, "Duplicate entity class definitions.");
         foreach (var definition in EntityClasses)
@@ -104,10 +109,28 @@ public sealed class LevelProject
         foreach (var terrain in Terrains)
             Need(terrain.Id != Guid.Empty && !string.IsNullOrWhiteSpace(terrain.Name) && terrain.Tiles.All(p => p.Key is >= 0 and <= 15 && p.Value >= 0), "Invalid four-edge terrain set.");
     }
+    // Save As stages a detached reference list. Layers and authored objects remain read-only.
+    internal LevelProject WithAssets(List<ProjectAsset> assets)
+    {
+        var copy = (LevelProject)MemberwiseClone();
+        copy.Assets = assets;
+        return copy;
+    }
+
     internal static bool IsEntryName(string path)
     {
-        return !string.IsNullOrWhiteSpace(path) && !Path.IsPathRooted(path)
-        && !path.Contains('\\') && !path.Contains(':') && path.Split('/').All(p => p.Length != 0 && p is not "." and not "..");
+        // Runtime archives are also editable on Windows. Reject names which alias a
+        // different path or a device when extracted, even if built on another OS.
+        static bool ValidPart(string part)
+        {
+            if (part.Length == 0 || part[^1] is '.' or ' ' ||
+                part.Any(c => c < ' ' || c is '\\' or ':' or '"' or '<' or '>' or '|' or '?' or '*')) return false;
+            int dot = part.IndexOf('.');
+            string name = (dot < 0 ? part : part[..dot]).TrimEnd(' ').ToUpperInvariant();
+            return name is not ("CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$") &&
+                !(name.Length == 4 && (name[..3] is "COM" or "LPT") && "123456789\u00B9\u00B2\u00B3".Contains(name[3]));
+        }
+        return !string.IsNullOrWhiteSpace(path) && !Path.IsPathRooted(path) && path.Split('/').All(ValidPart);
     }
 }
 

@@ -56,23 +56,8 @@ public static class ProjectTemplate
             ["tilemaps/terrain.json"] = new JsonObject { ["name"] = "ForegroundTilemap", ["tileset"] = "TerrainTiles", ["maps"] = maps }
         };
         p.Validate();
-        string folder = Path.GetFileNameWithoutExtension(path) + ".assets";
-        string root = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        if (Directory.Exists(Path.Combine(root, folder)) && Directory.EnumerateFileSystemEntries(Path.Combine(root, folder)).Any())
-            throw new IOException("The new project's asset directory is not empty.");
-        foreach (var entry in resources)
-        {
-            string relative = folder + "/" + entry.Key;
-            string target = Path.Combine(root, relative);
-            ProjectStorage.AtomicWrite(target, s => s.Write(ProjectCompiler.Bytes(entry.Value)));
-            p.Assets.Add(new()
-            {
-                Entry = entry.Key,
-                File = relative
-            });
-        }
-        ProjectStorage.EnsureTileDefinitions(p, path);
-        ProjectStorage.Save(p, path);
+        var assets = resources.ToDictionary(item => item.Key, item => ProjectCompiler.Bytes(item.Value), StringComparer.Ordinal);
+        ProjectStorage.CreateEditableProject(p, path, assets);
         return p;
     }
     public static JsonObject Position(double x, double y)
