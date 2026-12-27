@@ -54,10 +54,26 @@ public partial class Player
         x2StandCellHeld = true;
     }
 
+    private bool UsesX2PreWalkBuster => Physics is MegaManX2PhysicsProfile { UseOriginalWalkingStartTiming: true } &&
+        UsesX2BaseCharge && Engine.PlayerProfile.UsesLegacyVisualProjection && !IsCaptured && !EncounterHeld && !ScriptedWalking;
+
+    private bool X2FiringPreWalk => PreWalking && Shooting && !initializeWalkingAfterTransition && UsesX2PreWalkBuster &&
+        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 0 and <= 4 &&
+        CurrentAnimation.SpriteSheet.GetFrameSequence("PreWalking") is { Count: 5 };
+
+    // $08:9763 binds $2F:A540 on entry with +$6F clear. A later
+    // successful shot at $9772 restarts that row without resetting +$4E.
+    private X1StandPose? X2PreWalkShotPresentation => X2FiringPreWalk
+        ? new X1StandPose(49, (byte)(5 - System.Math.Min(CurrentAnimation.CurrentFrame, shotFrameCounter)),
+            "Shooting", 0, 0xA540)
+        : null;
+
     internal X1StandPose? X2StandingBusterPresentation
     {
         get
         {
+            if (PreWalking)
+                return X2PreWalkShotPresentation;
             if (!X2StandingBuster || x1RequestImage.HasValue)
                 return null;
             // $2F:A540 has five ticks including the initial $B957 advance.

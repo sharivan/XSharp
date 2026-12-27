@@ -3,6 +3,7 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X1AirPose? x2GroundRequest;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte x2PreWalkRestartOffset;
 
     // X1 $AF:A490 and X2 $2F:A5E9 use the same durations. The
     // five-update controller ($08:975A on X2) has a separate
@@ -10,7 +11,8 @@ public partial class Player
     // five-frame atlas supplies the age used to read the script clock.
     internal byte? X1PreWalkTicks => Physics is StrictMegaManXPhysicsProfile && PreWalkScriptTicks is byte ticks
         ? (byte)(ticks + x1PreWalkRestartOffset) : null;
-    internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile ? PreWalkScriptTicks : null;
+    internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile && PreWalkScriptTicks is byte ticks
+        ? (byte)(ticks + x2PreWalkRestartOffset) : null;
 
     private byte? PreWalkScriptTicks =>
         Physics.UseOriginalWalkingStartTiming &&
@@ -44,7 +46,11 @@ public partial class Player
             WalkingResumeUpdatesRemaining == 0 || HasNativeArmUpgrade || IsCaptured || EncounterHeld || ScriptedWalking)
             return;
 
-        var held = new X1AirPose(49, 5, "Shooting", 0);
+        PublishX2WalkRequest(new X1AirPose(49, 5, "Shooting", 0));
+    }
+
+    private void PublishX2WalkRequest(X1AirPose held)
+    {
         x2GroundRequest = held;
         x1RequestImage = held.Image;
         x2MovementRequestTicks = held.Ticks;
@@ -57,6 +63,25 @@ public partial class Player
         // $08:9C88 before that controller requested the jump.
         if (Physics is not MegaManX2PhysicsProfile || next == PlayerState.JUMP && PressedUnblockedDash)
             return;
+
+        if (next == PlayerState.PRE_WALK)
+        {
+            x2PreWalkRestartOffset = 0;
+            // $08:970E falls through to $9747. Advance the outgoing
+            // shot once. $A543 loops its two-tick cell on expiration.
+            if (UsesX2PreWalkBuster && ReadX2GroundGunPose() == 0 && X2StandingBusterPresentation is { } idleShot)
+            {
+                x2GroundRequest = idleShot.Ticks == 1
+                    ? new X1AirPose(50, 2, "Shooting", 4)
+                    : new X1AirPose(idleShot.Image, (byte)(idleShot.Ticks - 1), idleShot.Sequence, idleShot.Index);
+                return;
+            }
+        }
+        if (next == PlayerState.WALK && X2PreWalkShotPresentation is { } startup)
+        {
+            x2GroundRequest = new X1AirPose(startup.Image, startup.Ticks, startup.Sequence, startup.Index);
+            return;
+        }
 
         // $08:9781, $978C, $9795, $979D and $97A6 all leave pre-walk
         // before $97AE can advance the script. Capture the actual atlas age

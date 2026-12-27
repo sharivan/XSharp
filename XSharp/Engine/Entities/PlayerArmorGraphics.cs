@@ -257,7 +257,7 @@ public partial class Player
                 return;
             if (X1LandingPresentation is { } landing && RenderX1Cell(animation, target, landing.Sequence, landing.Index))
                 return;
-            if ((X1StandPresentation ?? X3StandingShotPresentation) is { } stand &&
+            if ((X1StandPresentation ?? X2PreWalkShotPresentation ?? X3StandingShotPresentation) is { } stand &&
                 RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))

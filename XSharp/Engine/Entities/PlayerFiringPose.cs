@@ -52,16 +52,37 @@ public partial class Player
             {
                 if (shotFrameCounter == 0)
                     CaptureX2WalkResumeShot();
+                bool preWalkRequest = PreWalking && initializeWalkingAfterTransition &&
+                    UsesX2PreWalkBuster && x2ControllerGroundPose == 0;
                 // Support loss still runs weapon input in the outgoing action.
                 // $08:96D7, $9795, $9800 and $9CD8 jump to $BA25 before
                 // $B957/$B930 can spend a tick of the firing pose.
                 if (preparingJump || X2WallKickFallRequest || X2LandingIdleRequest ||
-                    X2GroundRequestPresentation.HasValue || HasLostGroundSupport)
+                    !preWalkRequest && X2GroundRequestPresentation.HasValue || HasLostGroundSupport)
                     return;
+                // $08:97A6 requests WALK before $97AE. The managed
+                // animation end callback changes the state after input.
+                if (X2FiringPreWalk && CurrentAnimation.CurrentFrame == 4)
+                    return;
+
+                // Unlike a fast walk resume, the ordinary pre-walk request
+                // reaches the idle tail. Accepted fire or expiry replaces
+                // the outgoing cell that was captured before weapon input.
+                if (preWalkRequest)
+                {
+                    if (shotFrameCounter == 0)
+                        PublishX2WalkRequest(new X1AirPose(49, 4, "Shooting", 0));
+                    else if (shotFrameCounter == Consts.SHOT_DURATION)
+                        PublishX2WalkRequest(new X1AirPose(0, 80, "Stand", 0));
+                }
             }
 
             if (++shotFrameCounter > Consts.SHOT_DURATION)
             {
+                // $08:97AE -> $B95F installs $2F:A5E9 at all eight ticks.
+                // The movement atlas still advances once after this visit.
+                if (X2FiringPreWalk)
+                    x2PreWalkRestartOffset = (byte)(CurrentAnimation.CurrentFrame + 1);
                 bool restartIdle = X2StandingBuster && !x1RequestImage.HasValue;
                 Shooting = false;
                 RefreshAnimation();
