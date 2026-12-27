@@ -112,9 +112,9 @@ public sealed class X3ArmOrbHistoryTests
     public void CapturedLaunchesPredictOrbiterAndReaderLifetimes(
         string folder, int expectedProducers, int expected, int visible, int retired)
     {
-        // Seed each volley with just its core launch, facing and retained slot
-        // fractions. Step against the admitted task clock and the pre-move
-        // camera. The readers submit against the post-move camera.
+        // Seed each volley with just its core launch, facing, retained
+        // slot fractions and contact bytes. Use the admitted task clock and
+        // pre-move camera. The readers submit against the post-move camera.
         string directory = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!;
         using var stream = File.OpenRead(Path.Combine(directory, folder, "scene-memory.bin"));
         byte[] previous = new byte[8192], current = new byte[8192];
@@ -150,7 +150,8 @@ public sealed class X3ArmOrbHistoryTests
                     var fraction = new Vector(FixedSingle.FromSubpixels(previous[slot + 4]),
                         FixedSingle.FromSubpixels(previous[slot + 7]));
                     var part = new X3ArmOrbControl();
-                    part.InitializeOrbiter((byte)(3 - i), right, core.Origin.RoundToFloor() + fraction, cameraX, cameraY);
+                    part.InitializeOrbiter((byte)(3 - i), right, core.Origin.RoundToFloor() + fraction,
+                        cameraX, cameraY, previous[slot + 0x30]);
                     orbiters[slot] = part;
                     pages[slot] = new();
                     Assert.True(live.Add((slot, 1)));
@@ -180,8 +181,15 @@ public sealed class X3ArmOrbHistoryTests
                 var state = part.OriginalState;
                 Assert.Equal(current[owner + 1], state.Routine);
                 Assert.Equal(current[owner + 2], state.State);
+                Assert.Equal(current[owner + 3], state.Substate);
                 Assert.Equal(current[owner + 11], state.Variant);
                 Assert.Equal(current[owner + 0x12], state.RenderClass);
+                Assert.Equal(current[owner + 0x13], state.AnimationRemaining);
+                Assert.Equal(Word(owner + 0x14), state.AnimationScript);
+                Assert.Equal(current[owner + 0x0F], state.AnimationFlags);
+                Assert.Equal(current[owner + 0x16], state.Sheet);
+                Assert.Equal(current[owner + 0x17] & 0x7F, state.AnimationFrame);
+                Assert.Equal(current[owner + 0x30], state.DamageFlags);
                 Assert.Equal(current[owner + 0x37], state.PatternIndex);
                 Assert.Equal(current[owner + 0x38], state.PatternTimer);
                 var page = pages[owner];

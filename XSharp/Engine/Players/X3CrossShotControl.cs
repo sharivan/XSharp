@@ -114,6 +114,8 @@ public sealed class X3CrossShotControl
             {
                 x = (impact.X.Floor() << 8) | (x & 255);
                 y = (impact.Y.Floor() << 8) | (y & 255);
+                // $01:C67B increments the byte already raised by the receiver.
+                damageFlags = unchecked((byte)(damageFlags + 1));
                 state = 2;
                 SetAnimation(true);
             }

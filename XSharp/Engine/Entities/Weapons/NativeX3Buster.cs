@@ -101,6 +101,8 @@ public sealed class NativeX3Buster : X3BusterWeapon
                 Origin = WithSlotFractions(gun);
         }
         control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin);
+        // $01:8B89/$89AC clear +$30. The full shot instead stores two at $8FBC.
+        SlotContactInhibitor = WeaponId == 3 ? (byte)2 : (byte)0;
         Sync();
         if (IsStoredArmShot)
             Engine.PlayNativeSound(OriginalGame.X3, 5, "Upgraded second arm shot", GetType().FullName, channelIndex: 1);
@@ -118,7 +120,9 @@ public sealed class NativeX3Buster : X3BusterWeapon
         if (FrameCounter != 0)
         {
             Vector? sharedGun = PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ? gun : null;
-            control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),sharedGun);
+            var previous = control.OriginalState;
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), sharedGun);
+            RetainContactAfterVisit(previous);
             // $01:9000 uses $09CB, independently of the host and the
             // $09CC gameplay clock. The reservation itself never emits.
             if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
@@ -145,6 +149,24 @@ public sealed class NativeX3Buster : X3BusterWeapon
         PlayerState.LADDER => 84,
         _ => 49
     });
+
+    private void RetainContactAfterVisit(X3BusterState previous)
+    {
+        // The receiver increments on a nonlethal hit or reflection. The first
+        // impact dispatch increments again, even when it releases immediately
+        // ($01:8966/$8B5A). Lethal lemons enter this same path with byte zero.
+        if (previous is { Routine: 4 or 8, State: 0 } or { Routine: 6, Id: 0 or 6 })
+            SlotContactInhibitor = unchecked((byte)(SlotContactInhibitor + 1));
+        else if (previous.Routine is 2 or 6 && previous.Id is 1 or 3)
+        {
+            // $89F0/$9016 write four on a flight exit. An impact's wait
+            // state also ends at 8/4 but must keep its own inhibitor.
+            if (control.OriginalState is { Routine: 8, State: 4 })
+                SlotContactInhibitor = 4;
+            else if (previous.Id == 3 && (previous.Routine == 6 || previous.Substate == 0))
+                SlotContactInhibitor = 0; // $8FED/$9025/$9046
+        }
+    }
 
     private void Sync()
     {
@@ -178,6 +200,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
     {
         if (control.Reflect())
         {
+            SlotContactInhibitor = 1; // $04:CFFE, accepted only from a clear slot
             Damage = 0;
             PlayReflectionSound();
         }
@@ -199,7 +222,10 @@ public sealed class NativeX3Buster : X3BusterWeapon
         Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact);
         if (!control.CanDamage)
+        {
+            SlotContactInhibitor = 1; // $04:CF57. A lethal hit leaves zero.
             Damage = 0;
+        }
     }
     internal void ConsumeForArmFusion()
     {

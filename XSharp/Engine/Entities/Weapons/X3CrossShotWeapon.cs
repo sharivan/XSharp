@@ -106,6 +106,7 @@ public sealed class X3CrossShotWeapon : X3BusterWeapon
     {
         Origin = control.Origin;
         Velocity = control.Velocity;
+        SlotContactInhibitor = OriginalState.DamageFlags;
         Damage = control.CanDamage ? BaseDamage : 0;
         string name = Variant == 0 ? "X3/CrossCore" : "X3/CrossRay";
         if (CurrentAnimation?.Name != name)
@@ -128,6 +129,7 @@ public sealed class X3CrossShotWeapon : X3BusterWeapon
     public override void Reflect()
     {
         control.Reflect();
+        SlotContactInhibitor = OriginalState.DamageFlags;
         Damage = 0;
         PlayReflectionSound();
     }
@@ -137,6 +139,7 @@ public sealed class X3CrossShotWeapon : X3BusterWeapon
             return;
         base.OnHit(enemy, damage);
         control.Hit(enemy.Health <= damage, X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
+        SlotContactInhibitor = OriginalState.DamageFlags;
         if (!control.CanDamage)
             Damage = 0;
     }

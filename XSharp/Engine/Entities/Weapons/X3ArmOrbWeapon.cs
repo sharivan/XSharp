@@ -123,7 +123,8 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
         }
         else
         {
-            control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(),
+                Engine.Camera.Top.Floor(), SlotContactInhibitor);
             historyFrame = -1;
             X3ArmOrbTrail.Emit(this);
         }
@@ -175,6 +176,7 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     {
         Origin = control.Origin;
         Velocity = control.Velocity;
+        SlotContactInhibitor = OriginalState.DamageFlags;
         Damage = control.CanDamage ? BaseDamage : 0;
         string name = Variant != 0 ? "ArmOrb" : OriginalState.State == 0 ? "ArmCore" : "ArmFusion";
         if (CurrentAnimation?.Name != "X3/" + name)
@@ -197,6 +199,7 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     public override void Reflect()
     {
         control.Reflect();
+        SlotContactInhibitor = OriginalState.DamageFlags;
         Damage = 0;
         PlayReflectionSound();
     }
@@ -206,6 +209,7 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
             return;
         base.OnHit(enemy, damage);
         control.Hit(enemy.Health <= damage);
+        SlotContactInhibitor = OriginalState.DamageFlags;
         if (!control.CanDamage)
             Damage = 0;
     }

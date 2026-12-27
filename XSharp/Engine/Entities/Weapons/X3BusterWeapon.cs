@@ -41,6 +41,14 @@ public abstract class X3BusterWeapon : BusterWeapon
     protected Vector WithSlotFractions(Vector muzzle) => weaponPool?.Target != null
         ? muzzle.RoundToFloor() + (Origin - PixelOrigin) : muzzle;
 
+    // Shared by the nine original X3 player-shot records. Only initialize
+    // this field when the weapon actually dispatches, never on reservation.
+    protected byte SlotContactInhibitor
+    {
+        get => weaponPool?.Target?.Pool.ReadRetainedByte(Index, 0x30) ?? 0;
+        set => weaponPool?.Target?.Pool.WriteRetainedByte(Index, 0x30, value);
+    }
+
     protected void PublishHitbox(ushort address)
     {
         if (weaponPool?.Target is { } slots)
