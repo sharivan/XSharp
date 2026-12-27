@@ -66,4 +66,57 @@ public sealed class X2CameraEventScanTests
         Assert.Equal(1788 + 326, X2CameraEventScan.Measure(31, 0, 32, 0, leading));
         Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(31, 1, 32, 1, leading));
     }
+
+    [Fact]
+    public void TypeTwoUsesTheFirstFreeHeaderAndRelinksBeforeTheNextSearch()
+    {
+        var bank = Bank(9);
+        bank[0x53F2] = 0x82; // The low nibble selects $DACB.
+        bank[0x53F5] = 0x1A;
+        bank[0x53F6] = 0x54;
+        var pool = new X2TriggerPlacementBuffer(0b1011);
+        Assert.Equal(1788 + 136 + 1770 + 2 * 174 + 156,
+            X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: pool));
+        Assert.Equal(0b1111, pool.OccupiedSlots);
+        Assert.Equal(new X2GraphicsTrigger(0x1A, 0x54, 0, 0, 288, 0, true, 0xFA02, 2),
+            Assert.Single(pool.Added));
+        Assert.Equal(1788 + 386, X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: pool));
+        Assert.Single(pool.Added);
+
+        var full = new X2TriggerPlacementBuffer(0xFFFF);
+        Assert.Equal(1788 + 136 + 3542 + 156, X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: full));
+        Assert.Empty(full.Added);
+        Assert.Equal(0xFFFF, full.OccupiedSlots);
+        var empty = new X2TriggerPlacementBuffer(0);
+        bank[0x53F2] = 1;
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: empty));
+        bank[0x53F2] = 2;
+        bank[0x53F5] = 0xFF;
+        Assert.Throws<NotSupportedException>(() => X2CameraEventScan.Measure(31, 0, 32, 0, bank, placements: empty));
+        Assert.Empty(empty.Added);
+    }
+
+    [Fact]
+    public void ALivePlacementUsesItsFiveByteLinkAndStopsAtTheFirstLaterMiss()
+    {
+        var bank = Bank(9);
+        // $DD34 finds the first linked placement. The $DDA2 branch
+        // bypasses the ordinary end comparison at $DD1A.
+        Assert.Equal(1788 + 386, X2CameraEventScan.Measure(31, 0, 32, 0, bank, 0, [0xFA02]));
+        Assert.Throws<NotSupportedException>(() =>
+            X2CameraEventScan.Measure(31, 0, 32, 0, bank, 0, [0xFA07]));
+
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53D3), 0xD401);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53F7), 9 << 5);
+        bank[0x53F9] = 0;
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FA), 48);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FE), 0x8000 | 9 << 5);
+        bank[0x5400] = 9;
+        Assert.Equal(1788 + 826, X2CameraEventScan.Measure(31, 0, 32, 0, bank, 0, [0xFA07, 0xFA02]));
+        Assert.Throws<NotSupportedException>(() =>
+            X2CameraEventScan.Measure(31, 0, 32, 0, bank, 0, [0xFA02]));
+        Assert.Equal(1788 + 326 + 386, X2CameraEventScan.Measure(31, 64, 32, 64, bank, 0, [0xFA07]));
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x53FA), 256);
+        Assert.Equal(1788 + 558, X2CameraEventScan.Measure(31, 0, 32, 0, bank, 0, [0xFA02]));
+    }
 }

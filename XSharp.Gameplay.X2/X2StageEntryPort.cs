@@ -14,6 +14,7 @@ internal sealed class X2StageEntryPort
 
     public byte Selector => Selectors[index];
     public X2PortTransferPoll Poll => transfer.Boundary;
+    internal X2PortTransferWork Transfer => transfer;
     public int EntryMasterCycles { get; }
     private static ReadOnlySpan<byte> Selectors => [0x4E, 0x50, 0x51, 0x55, 0x5B, 0x13];
 

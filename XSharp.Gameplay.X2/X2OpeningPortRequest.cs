@@ -14,6 +14,7 @@ internal sealed class X2OpeningPortRequest
 
     public X2OpeningBoundary Command { get; }
     public X2PortTransferPoll Poll => transfer.Boundary;
+    internal X2PortTransferWork Transfer => transfer;
     public int EntryMasterCycles { get; }
     public byte Selector => index switch
     {

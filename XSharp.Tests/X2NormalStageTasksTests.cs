@@ -12,7 +12,7 @@ public sealed class X2NormalStageTasksTests
     private static ReadOnlySpan<byte> Buttons => [0x40, 0x80, 0x20, 8, 4, 1];
 
     [SourceFact]
-    public void LiveStageTasksAdvanceThroughTheFirstWallKickFromOneInitialImport()
+    public void LiveStageTasksAdvanceThroughANewTriggerFromOneInitialImport()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         if (image.Length % 0x8000 == 512)
@@ -33,18 +33,29 @@ public sealed class X2NormalStageTasksTests
         var tile = X2LatePlayerWorkPlannerTests.WireStage();
         const int p = X2SceneMemory.PlayerAddress;
         int palettes = 0;
-        for (int i = 0; i < 161; i++)
+        for (int i = 0; i < 446; i++)
         {
             ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : i < 79 ? 0x180 :
                 i < 88 ? 0x8180 : i == 88 ? 0x180 : i < 106 ? 0x100 :
                 i < 114 ? 0x180 : i == 114 ? 0x8180 : i < 121 ? 0x8100 :
                 i < 124 ? 0x100 : i < 131 ? 0x8100 : i < 140 ? 0x8000 :
-                i < 145 ? 0x8200 : i < 150 ? 0x8000 : i < 152 ? 0 : 0x8080);
-            if (i is 40 or 75 or 81 or 102 or 105 or 118 or 125 or 127 or 133 or 141 or 153 or 157 or 159 or 160)
+                i < 145 ? 0x8200 : i < 150 ? 0x8000 : i < 152 ? 0 : i < 161 ? 0x8080 :
+                i < 261 ? X2LadderDispatchWorkTests.LadderPad(i - 160) : i < 289 ? 0x280 :
+                i < 292 ? 0x80 : i == 292 ? 0 : i < 315 ? 0x100 : i < 324 ? 0x180 :
+                i < 329 ? 0x8180 : i < 331 ? 0x180 : i < 348 ? 0x100 : i < 353 ? 0x180 :
+                i < 358 ? 0x8180 : i < 361 ? 0x8100 : i < 365 ? 0x100 : i < 370 ? 0x8100 :
+                i < 380 ? 0x8000 : i < 385 ? 0x8200 : i < 389 ? 0x8000 : i < 391 ? 0 :
+                i == 391 ? 0x8000 : i < 400 ? 0x8080 : i < 422 ? 0x8280 : i < 433 ? 0x8200 :
+                i < 435 ? 0x200 : 0x280);
+            if (i is 40 or 75 or 81 or 102 or 105 or 118 or 125 or 127 or 133 or 141 or 153 or 157 or 159 or 160
+                or 162 or 169 or 170 or 171 or 186 or 195 or 209 or 231 or 233 or 243 or 255 or 263 or 274 or 287 or 293 or 294
+                or 301 or 302 or 325 or 341 or 363 or 374 or 384 or 393 or 398 or 399 or 400 or 401 or 405 or 413 or 427 or 429 or 436)
                 tasks = Restore(tasks);
+            int previousTriggers = tasks.Triggers.Length;
             var result = tasks.Advance(image, pad, tile, previousResident: true, commandResident: true);
             Assert.NotNull(result);
             Assert.False(result.Value.Display.Discarded);
+            Assert.Equal(previousTriggers, result.Value.Display.Triggers.Count);
             Assert.Equal(X2NormalGameplayPhase.Waiting, tasks.Gameplay.Phase);
             stream.ReadExactly(memory);
             var game = tasks.Gameplay;
@@ -58,6 +69,12 @@ public sealed class X2NormalStageTasksTests
             Assert.Equal(unchecked((short) Word(p + 28)), game.Player.Motion.VelocityY);
             Assert.Equal(unchecked((short) Word(p + 26)), game.Player.Motion.VelocityX);
             Assert.Equal(memory[p + 30], game.Player.Motion.GravityY);
+            Assert.Equal(memory[p + 0x11], game.Player.Flags11);
+            Assert.Equal(memory[p + 0x13], game.Player.Animation.Remaining);
+            Assert.Equal(memory[p + 0x17], game.Player.Animation.FrameFlags);
+            Assert.Equal(unchecked((short) Word(p + 0x5C)), game.Player.Motion.AirSpeed);
+            Assert.Equal(memory[p + 0x64], game.Player.Ladder.Skip64);
+            Assert.Equal(memory[p + 0x86], game.Player.Ladder.Offset86);
             Assert.Equal(memory[p + 0x4E], game.Player.Timers.StepTime);
             Assert.Equal(memory[p + 0x4F], game.Player.Timers.WalkGrace);
             Assert.Equal(memory[p + 0x56], game.Player.Wall.DashWindow56);
@@ -85,7 +102,25 @@ public sealed class X2NormalStageTasksTests
             Assert.Equal(Word(0x1518 + 20), item.ScriptAddress);
             Assert.Equal(memory[0x1518 + 19], item.Remaining);
             Assert.Equal(memory[0x1518 + 23], item.FrameFlags);
-            Assert.Equal(170 - i, tasks.Weather.Timer);
+            Assert.Equal(i < 170 ? 170 - i : 770 - i, tasks.Weather.Timer);
+            int triggerCount = 0;
+            for (int slot = 0; slot < 16; slot++)
+            {
+                int a = 0x1D18 + 16 * slot;
+                if (memory[a] == 0) continue;
+                var trigger = tasks.Triggers[triggerCount++];
+                Assert.Equal(slot, trigger.Slot);
+                Assert.Equal(memory[a + 1], trigger.Routine);
+                Assert.Equal(memory[a + 10], trigger.Id);
+                Assert.Equal(memory[a + 11], trigger.Packed);
+                Assert.Equal(Word(a + 12), trigger.PlacementAddress);
+                Assert.Equal(Word(a + 12) != 0, trigger.Linked);
+                if (trigger.Id == 0) continue; // Camera locks reuse +5 and +8 as scratch.
+                Assert.Equal(memory[a + 2], trigger.Side);
+                Assert.Equal(Word(a + 5), trigger.X);
+                Assert.Equal(Word(a + 8), trigger.Y);
+            }
+            Assert.Equal(triggerCount, tasks.Triggers.Length);
             for (int slot = 0; slot < 40; slot++)
             {
                 int a = 0x1818 + 32 * slot;
@@ -106,8 +141,8 @@ public sealed class X2NormalStageTasksTests
             }
         }
         Assert.True(palettes > 0);
-        // Up and left request a distinct ladder transition on the next visit.
-        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x8A80, tile, true, true));
+        // The next item visit enters its collection path.
+        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x280, tile, true, true));
         Assert.True(tasks.Faulted);
         Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));
     }

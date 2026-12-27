@@ -3,14 +3,16 @@ using System.Buffers.Binary;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// X2 USA $00:DC50..DCE8 including empty columns and populated columns
-/// for which every $DCE9 height test misses. The first entry in range
-/// requires live placement state and a separate allocation path.
+/// X2 USA $00:DC50..DCE8 including empty columns, height misses and
+/// placements already occupied by live actors. Supply their current
+/// $7E:FA02 table addresses. Supply an optional free-slot mask
+/// for object and palette splitters that can enter the search band.
 /// </summary>
 public static class X2CameraEventScan
 {
     public static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
-        ReadOnlySpan<byte> bank29 = default, int stage = 0)
+        ReadOnlySpan<byte> bank29 = default, int stage = 0, ReadOnlySpan<ushort> linkedPlacements = default,
+        X2TriggerPlacementBuffer? placements = null)
     {
         bool right = unchecked((short) (previousX - x)) < 0;
         bool horizontal = previousX >> 5 != x >> 5;
@@ -19,11 +21,12 @@ public static class X2CameraEventScan
             return clocks + 236;
 
         Span<ushort> offsets = stackalloc ushort[256];
-        ReadColumns(bank29, stage, offsets);
+        Span<ushort> links = stackalloc ushort[256];
+        ReadColumns(bank29, stage, offsets, links);
         if (horizontal)
         {
             clocks += (right ? 110 : 94) - 6 + 212;
-            clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, bank29);
+            clocks += Column(x + (right ? 256 : 0), y - 32, 288, offsets, links, bank29, linkedPlacements, placements);
         }
         if (previousY == y)
             return clocks + 236;
@@ -34,39 +37,56 @@ public static class X2CameraEventScan
         clocks += up ? 300 : 284;
         clocks += 166 + 10 * 224 - 6 + 134;
         for (int i = 0; i < 10; i++)
-            clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, bank29);
+            clocks += Column(x - 32 + i * 32, up ? y - 32 : y + 240, 32, offsets, links, bank29, linkedPlacements, placements);
         return clocks;
     }
 
-    private static int Column(int x, int y, int height, ReadOnlySpan<ushort> offsets, ReadOnlySpan<byte> bank)
+    private static int Column(int x, int y, int height, ReadOnlySpan<ushort> offsets, ReadOnlySpan<ushort> links,
+        ReadOnlySpan<byte> bank, ReadOnlySpan<ushort> linkedPlacements, X2TriggerPlacementBuffer? placements)
     {
         // $DCF7 tests the high three bits before indexing the pointer pair.
         int column = unchecked((ushort) x) >> 5;
         if (column >= 256)
             return 322;
-        int clocks = 826; // Through $DD1E and the return at $DDB3.
+        int clocks = 826; // Includes the end comparison at $DD1A..DD1E.
         int pos = offsets[column];
         if (pos == 0)
             return clocks;
 
-        // $DB8B..DC4F builds an entry at $7E:FA02 for each placement,
-        // including already active or disabled slots. $DD21 compares Y
-        // before reading that status. Y is the full unsigned word.
+        // $DB8B..DC4F builds five bytes per placement at $7E:FA02.
+        // The first height match switches from $DD21 to the shorter
+        // contiguous scan at $DDA4. Either loop can end the column.
+        int address = links[column];
+        bool matched = false;
         int position;
         do
         {
             int row = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 1)..]);
-            if (unchecked((ushort) (row - y)) < height)
-                throw new NotSupportedException("An X2 event in the search band needs live allocation state.");
-            clocks += 326; // $DD1A..DD32 with BNE taken and BCC clear.
+            bool inside = unchecked((ushort) (row - y)) < height;
+            if (!matched && !inside)
+                clocks += 326;
+            else
+            {
+                if (!inside)
+                    return clocks + 328; // $DDAE exits after the matched run.
+                clocks += matched ? 346 : 54 + 154 - 72;
+                matched = true;
+                if (linkedPlacements.Contains((ushort) address) || placements?.Owns((ushort) address) == true)
+                    clocks += 94; // $DD34..DD39 skips the occupied placement.
+                else if (placements != null)
+                    clocks += placements.Allocate(bank, pos, (ushort) address);
+                else
+                    throw new NotSupportedException("An X2 event in the search band needs live allocation state.");
+            }
+            address += 5;
             position = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 5)..]);
             pos += 7;
         }
         while ((position & 0x8000) == 0);
-        return clocks;
+        return clocks + (matched ? 156 : 0); // $DD98..DDA2 exits at the end.
     }
 
-    private static void ReadColumns(ReadOnlySpan<byte> bank, int stage, Span<ushort> offsets)
+    private static void ReadColumns(ReadOnlySpan<byte> bank, int stage, Span<ushort> offsets, Span<ushort> links)
     {
         if (bank.IsEmpty)
             throw new NotSupportedException("An X2 camera crossing requires the stage placement stream.");
@@ -82,7 +102,7 @@ public static class X2CameraEventScan
         if (pos < directory + 32 || pos >= end)
             throw new InvalidDataException("Invalid X2 placement bounds.");
         offsets.Clear();
-        int previous = 255;
+        int previous = 255, address = 0xFA02;
         while (pos < end)
         {
             int column = bank[pos++];
@@ -95,6 +115,7 @@ public static class X2CameraEventScan
             if (previous != 255 && column < previous)
                 throw new InvalidDataException("Unordered X2 placement stream.");
             offsets[column] = (ushort) pos;
+            links[column] = (ushort) address;
             previous = column;
             int position;
             do
@@ -104,6 +125,9 @@ public static class X2CameraEventScan
                 position = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 5)..]);
                 if ((position & 0x1FFF) >> 5 != column)
                     throw new InvalidDataException("X2 placement outside its declared column.");
+                if (address > 0xFFFB)
+                    throw new InvalidDataException("The X2 placement table exceeds bank 7E.");
+                address += 5;
                 pos += 7;
             }
             while ((position & 0x8000) == 0);

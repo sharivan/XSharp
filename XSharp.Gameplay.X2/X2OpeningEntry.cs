@@ -21,7 +21,7 @@ public enum X2OpeningInterrupt : byte
 /// continuation gate. Services with external results stop the clock until
 /// the owner replies. This diagnostic does not pace or run the game host.
 /// </summary>
-public sealed class X2OpeningEntry
+public sealed class X2OpeningEntry : IX2PortTransferOwner
 {
     private enum Work : byte
     {
@@ -55,6 +55,8 @@ public sealed class X2OpeningEntry
     public X2OpeningPointLoader? Point { get; private set; }
     public X2ContinuationGridControl? Grid => opening.Grid;
     public byte? ActiveResource => selector?.ActiveResource ?? Point?.ActiveResource ?? opening.ActiveResource;
+    public X2PortComparison? PortComparison =>
+        Stop == X2OpeningStop.PortComparison ? opening.PortComparison : null;
     public X2PortTransferPoll? PortPoll => Stop == X2OpeningStop.PortComparison ? opening.PortPoll : null;
     public byte? PortSelector => Stop == X2OpeningStop.PortComparison ? opening.PortSelector : null;
     public byte? PendingCommand => Stop == X2OpeningStop.CommandReady ? commands.Peek() : null;

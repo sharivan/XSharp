@@ -15,7 +15,7 @@ public enum X2BootstrapBoundary : byte
 /// required inputs. Each interrupted comparison resumes its remaining CPU
 /// work without admitting a second slot-zero pass.
 /// </summary>
-public sealed class X2BootstrapColdClock
+public sealed class X2BootstrapColdClock : IX2PortTransferOwner
 {
     private enum Step : byte { Ordinary, Compare, Return }
 
@@ -47,6 +47,8 @@ public sealed class X2BootstrapColdClock
     private byte[] tiles = [];
 
     public X2BootstrapBoundary Boundary { get; private set; }
+    public X2PortComparison? PortComparison =>
+        Boundary == X2BootstrapBoundary.Port ? transfer!.CompareAt(clock) : null;
     public X2PortTransferPoll? PortPoll => Boundary == X2BootstrapBoundary.Port ? transfer!.Boundary : null;
     public byte? PendingCommand => step == Step.Ordinary && commands.TryPeek(out byte command) ? command : null;
     public bool FixedFillsPending { get; private set; }
@@ -285,7 +287,10 @@ public sealed class X2BootstrapColdClock
         while (true)
         {
             step = resume;
-            if (!X2OpeningWorkClock.RunUntilVBlank(clock, ref work))
+            bool done = step == Step.Compare
+                ? transfer!.RunUntilVBlank(clock, ref work)
+                : X2OpeningWorkClock.RunUntilVBlank(clock, ref work);
+            if (!done)
             {
                 remaining = work;
                 Boundary = X2BootstrapBoundary.Field;

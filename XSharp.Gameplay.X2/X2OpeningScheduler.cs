@@ -15,7 +15,7 @@ public enum X2OpeningBoundary : byte
 /// NMI and a field boundary are three different events. This component does
 /// not set the host pace or derive task timing from recorded observations.
 /// </summary>
-public sealed class X2OpeningScheduler
+public sealed class X2OpeningScheduler : IX2PortTransferOwner
 {
     private enum TaskStep : byte
     {
@@ -45,6 +45,8 @@ public sealed class X2OpeningScheduler
     public X2OpeningPad Pad { get; private set; }
     public X2OpeningBoundary Boundary { get; private set; }
     public byte? ActiveResource => worker is { Retired: false } ? worker.Resource : null;
+    public X2PortComparison? PortComparison =>
+        Boundary == X2OpeningBoundary.PortPoll ? port!.Transfer.CompareAt(clock) : null;
     public X2PortTransferPoll? PortPoll => Boundary == X2OpeningBoundary.PortPoll ? port!.Poll : null;
     public byte? PortSelector => Boundary == X2OpeningBoundary.PortPoll ? port!.Selector : null;
     public int Admissions { get; private set; }
@@ -352,9 +354,14 @@ public sealed class X2OpeningScheduler
         RunBlock();
     }
 
+    void IX2PortTransferOwner.AdvancePort(bool acknowledged) => ReplyToPort(acknowledged);
+
     private void RunBlock()
     {
-        if (!X2OpeningWorkClock.RunUntilVBlank(clock, ref remaining))
+        bool done = task == TaskStep.PortTransfer
+            ? port!.Transfer.RunUntilVBlank(clock, ref remaining)
+            : X2OpeningWorkClock.RunUntilVBlank(clock, ref remaining);
+        if (!done)
             return;
 
         switch (task)

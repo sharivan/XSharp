@@ -6,7 +6,7 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2TriggerView(byte Stage, ushort PlayerX, ushort PlayerY, ushort CameraX, ushort CameraY);
 [XSharp.Serialization.Serializable]
 public readonly record struct X2GraphicsTrigger(byte Id, byte Packed, byte Routine, byte Side,
-    ushort X, ushort Y, bool Linked);
+    ushort X, ushort Y, bool Linked, ushort PlacementAddress = 0, byte Slot = byte.MaxValue);
 public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, bool Retired, byte Side = 0,
     byte? LoadSet = null, byte? Palette = null, int BoundWrites = 0);
 

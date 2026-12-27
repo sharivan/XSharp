@@ -27,12 +27,14 @@ public sealed partial class X2NormalStageTasks
     private SmallTask[] small;
     private X2GraphicsTrigger[] triggers;
     private ulong occupied;
+    private ushort occupiedTriggers;
     private bool weatherLink, dormant, visible, needsReplacement;
     private byte stage, life, maximumLife, floorState;
 
     public X2NormalGameplayClock Gameplay { get; private set; }
     public X2SteadyWeatherState Weather { get; private set; }
     public ReadOnlySpan<X2SupportedHealthPickup> Pickups => pickups;
+    public ReadOnlySpan<X2GraphicsTrigger> Triggers => triggers;
     public byte FloorState => floorState;
     public X2CameraLimits CameraLimits => bounds.Effective;
     public X2CameraLimits RequestedCameraLimits => bounds.Requested;
@@ -41,7 +43,7 @@ public sealed partial class X2NormalStageTasks
     /// <summary>
     /// Normal live HUD, a matching general transfer queue, no initial post,
     /// one steady weather owner, optional dormant actor, supported pickups,
-    /// palette and gravity tasks, and already initialized triggers.
+    /// palette and gravity tasks, and supported triggers.
     /// </summary>
     public X2NormalStageTasks(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> bindings, X2SteadyWeatherState weather, X2ObjectGraphicsLoader? loader = null)
@@ -53,11 +55,12 @@ public sealed partial class X2NormalStageTasks
             memory[0x1F22] != 0 || memory[0x1F23] != 4 || memory[0x1F32] >= 128 ||
             memory[0x30] != 2 || memory[0x31] != 1 || memory[0x9CE] != 0 ||
             memory[p + 1] != 2 || memory[p + 0x50] != 255 || memory[p + 0x6F] != 0x49 ||
-            memory[p + 16] != 255 || Word(memory, p + 0x31) != 0x9609)
+            memory[p + 16] != 255 || Word(memory, p + 0x31) != 0x9609 ||
+            memory[p + 0x64] != (memory[p + 2] == 0x2A && memory[p + 3] == 1 ? 1 : 0))
             throw new NotSupportedException("Expected the normal unarmed X2 player, HUD and scheduler.");
         ReadOnlySpan<int> clear = [0x50, 0x60, 0x70, 0x80, 0x90, 0xA1, 0xA3, 0xA6, 0xA7,
             0x1F1D, 0x1F1F, 0x1F20, 0x1F35, 0x1F36, 0x1F37, 0x1F42, 0x1F60, 0x1F69, 0x1F6A, 0x1F6C,
-            p + 0x16, p + 0x18, p + 0x2C, p + 0x64, p + 0x6C, p + 0x6E, p + 0x73, p + 0x9C, p + 0x9D,
+            p + 0x16, p + 0x18, p + 0x2C, p + 0x6C, p + 0x6E, p + 0x73, p + 0x9C, p + 0x9D,
             p + 0x9E, p + 0x9F, p + 0xA7, p + 0xA8];
         foreach (int address in clear)
             if (memory[address] != 0)
@@ -106,6 +109,8 @@ public sealed partial class X2NormalStageTasks
                     fractionsY[slot] = memory[a + 7];
                     if (Word(memory, a) != 0) occupied |= 1UL << slot;
                 }
+                if (pool.Start == 0x1D18 && Word(memory, a) != 0)
+                    occupiedTriggers |= (ushort) (1 << ((a - 0x1D18) / 16));
                 if (memory[a] == 0) continue;
                 byte id = memory[a + 10], parameter = memory[a + 11], routine = memory[a + 1];
                 switch (pool.Start)
@@ -140,9 +145,10 @@ public sealed partial class X2NormalStageTasks
                         owner = a;
                         actors.Add(new() { Id = id });
                         break;
-                    case 0x1D18 when routine == 2:
+                    case 0x1D18 when routine == 2 || (routine == 0 && id is 0x15 or 0x17 or 0x18 or 0x1A):
                         gates.Add(new(id, parameter, routine, memory[a + 2], Word(memory, a + 5),
-                            Word(memory, a + 8), Word(memory, a + 12) != 0));
+                            Word(memory, a + 8), Word(memory, a + 12) != 0, Word(memory, a + 12),
+                            (byte) ((a - 0x1D18) / 16)));
                         break;
                     default:
                         throw new NotSupportedException($"Unmodeled X2 actor 0x{id:X2} at 0x{a:X4}.");
@@ -197,7 +203,7 @@ public sealed partial class X2NormalStageTasks
             floorState = 8; // $B9CC on launch or $BA2E on entry into free fall.
         if (player.Mode == 0x12)
             floorState = 0; // $BA5B before the first slide displacement.
-        Gameplay.ResolvePlayer(floorState, 0, readTile,
+        Gameplay.ResolvePlayer(floorState, player.Ladder.Skip64, readTile,
             pool1318: weatherLink ? [X2MainActorWorkPlanner.IdleWeatherLink(true, 0x19, Weather.Mode)] : [],
             pool1518: items, pool0D18: dormant ? [X2MainActorWorkPlanner.DormantObject2B(x)] : []);
         player = Gameplay.Player;
@@ -205,7 +211,10 @@ public sealed partial class X2NormalStageTasks
             floorState = 0; // $D265.
         x = (ushort) (player.Motion.XRaw >> 8);
         y = (ushort) (player.Motion.YRaw >> 8);
+        ushort previousX = Gameplay.CameraX, previousY = Gameplay.CameraY;
         Gameplay.TrackCamera(bounds);
+        var placements = previousY != Gameplay.CameraY || previousX >> 5 != Gameplay.CameraX >> 5
+            ? new X2TriggerPlacementBuffer(occupiedTriggers) : null;
 
         Span<int> handlers = stackalloc int[40];
         for (int i = 0; i < small.Length; i++)
@@ -231,7 +240,8 @@ public sealed partial class X2NormalStageTasks
         }
         int active = small.Length + VisitEffects(handlers[small.Length..], sprites, ref spriteCount);
         var result = Gameplay.CompleteDisplay(image, stage, handlers[..active], triggers, life, maximumLife,
-            visible, sprites[..spriteCount], [], previousResident, commandResident, requireNewObjectList: needsReplacement);
+            visible, sprites[..spriteCount], [], previousResident, commandResident,
+            requireNewObjectList: needsReplacement, placements: placements);
         needsReplacement = false;
         for (int i = 0; i < triggers.Length; i++)
         {
@@ -242,7 +252,15 @@ public sealed partial class X2NormalStageTasks
                 bounds.Request(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(triggers[i], stage,
                     image.Slice(2 * 0x8000, 0x8000), bounds.Requested));
             if (triggers[i].Id != 0)
-                triggers[i] = triggers[i] with { Side = visit.Side };
+                triggers[i] = triggers[i] with { Routine = 2, Side = visit.Side };
+        }
+        // $DC50 runs after this pass's $D05E. Dispatch new actors only
+        // on the next pass and keep $1D18 slot order when reusing holes.
+        if (placements != null && placements.Added.Count != 0)
+        {
+            occupiedTriggers = placements.OccupiedSlots;
+            triggers = [.. triggers, .. placements.Added];
+            Array.Sort(triggers, static (a, b) => a.Slot.CompareTo(b.Slot));
         }
         Faulted = false;
         return new X2NormalStagePass(admission.Value, entry, result);

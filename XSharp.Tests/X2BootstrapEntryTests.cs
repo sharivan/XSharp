@@ -120,7 +120,14 @@ public sealed class X2BootstrapEntryTests
         byte count = entry.Control.PassCount;
         Assert.Throws<InvalidOperationException>(() => entry.AdvanceField(Keys.START));
         Assert.Equal(before, entry.Clock.MasterCycles);
-        entry.AdvancePort(false);
+        Assert.False(entry.TryAdvancePort(_ => null));
+        Assert.Equal(before, entry.Clock.MasterCycles);
+        Assert.True(entry.TryAdvancePort(check =>
+        {
+            Assert.Equal(0, check.Selector);
+            Assert.Equal(default(X2PortWrites), check.Writes);
+            return new X2PortVisibility(check.SampleAt + 2, 0);
+        }));
         Assert.Equal(X2PortTransferPoll.Ready, entry.PortPoll);
         Assert.True(entry.Clock.MasterCycles > before);
         Assert.Equal(count, entry.Control.PassCount);

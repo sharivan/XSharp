@@ -49,7 +49,7 @@ public sealed class X2BootstrapOpening
 /// retained byte or elapsed external service time is inferred. The host
 /// may advance Clock and Control only at the opaque Diagnostic boundary.
 /// </summary>
-public sealed class X2BootstrapEntry
+public sealed class X2BootstrapEntry : IX2PortTransferOwner
 {
     private readonly X2BootstrapReset reset = new();
     private X2BootstrapListClock? lists;
@@ -65,6 +65,8 @@ public sealed class X2BootstrapEntry
     public int FirstClearedAddress => reset.FirstClearedAddress;
     public int? FirstPollPhase => reset.FirstPollPhase;
     public long? FirstNmiEntry => reset.FirstNmiEntry;
+    public X2PortComparison? PortComparison =>
+        Stop == X2BootstrapStop.PortComparison ? cold!.PortComparison : null;
     public X2PortTransferPoll? PortPoll => Stop == X2BootstrapStop.PortComparison ? cold!.PortPoll : null;
     public byte? PendingCommand => Stop == X2BootstrapStop.CommandReady ? cold!.PendingCommand : null;
 

@@ -19,7 +19,7 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
 /// The host advances other actors only for a non-null BeginDisplay result.
 /// Supply their live handler work and sprite records, never a display count.
 /// The ordinary planners' preconditions apply, including inactive slots
-/// two through five, fixed tracking mode, empty event scans and supported
+/// two through five, fixed tracking mode, supported event scans and
 /// dry terrain contacts. An unsupported path invalidates this run instead of estimating.
 /// </summary>
 [Serializable]
@@ -93,7 +93,7 @@ public sealed class X2NormalGameplayClock
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
-            (memory[0x1FD0] & 8) != 0);
+            (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A));
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0));
     }
@@ -192,11 +192,16 @@ public sealed class X2NormalGameplayClock
         bool fallSide = Player.Mode == 8 && Player.Substate == 2 && Player.Motion.VelocityY <= 0 &&
             Player.Motion.VelocityX != 0 && Player.Contacts2B == 0 && contacts == (Player.Motion.VelocityX > 0 ? 1 : 2);
         bool kick = Player.Mode == 0x10 && Player.Substate == 0 && contacts == 0;
+        // $9B17 tests the ceiling before moving. A side hit alone
+        // keeps the kick velocity and facing, even on the opposite wall.
+        bool kickSide = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
+            Player.Motion.VelocityX != 0 && (contacts == 0 || contacts == (Player.Motion.VelocityX > 0 ? 1 : 2));
         bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
             Player.Contacts2B == 0 && contacts == 8;
         bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
-        if ((work.X != X && !rising && !slide && !fallSide) || (work.Y != Y && !landing && !ceiling) ||
-            (!landing && !rising && !slide && !lostSlide && !fallSide && !kick && !ceiling && !clearCeiling &&
+        bool lateral = rising || slide || fallSide || kickSide;
+        if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling) ||
+            (!landing && !lateral && !lostSlide && !kick && !ceiling && !clearCeiling &&
                 contacts != (launch ? 0 : Player.Contacts2B)))
             throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
 
@@ -257,7 +262,7 @@ public sealed class X2NormalGameplayClock
         byte life, byte maximumLife, bool visible,
         ReadOnlySpan<X2Cx4SpriteRecord> beforePlayer, ReadOnlySpan<X2Cx4SpriteRecord> afterPlayer,
         bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
-        bool requireNewObjectList = false)
+        bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null)
     {
         Start(X2NormalGameplayPhase.Actors);
         Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
@@ -269,10 +274,18 @@ public sealed class X2NormalGameplayClock
         Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
         Charge(X2GraphicsTriggerWorkPlanner.EmptyAuxiliaryMasterCycles);
 
+        // Only still-linked actors can prove $DD34's occupied branch.
+        // Retirements ran before this camera scan and released their links.
+        Span<ushort> links = stackalloc ushort[16];
+        int linked = 0;
+        for (int i = 0; i < triggers.Length; i++)
+            if (triggers[i].Linked && !visits[i].Retired && triggers[i].PlacementAddress != 0)
+                links[linked++] = triggers[i].PlacementAddress;
+
         int count = checked(beforePlayer.Length + afterPlayer.Length);
         Charge(X2SpriteCommandWorkPlanner.PrepareNormal(previousCameraX, previousCameraY, CameraX, CameraY,
             life, maximumLife, visible, count,
-            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage));
+            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements));
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count + (visible ? 1 : 0)];
         beforePlayer.CopyTo(records);
         if (visible)

@@ -12,7 +12,7 @@ public enum X2PortTransferPoll : byte
 /// The host supplies the outcome of each actual comparison. Immediate success
 /// at every comparison gives a lower bound, never a receiver timing model.
 /// </summary>
-public sealed class X2PortTransferWork
+public sealed partial class X2PortTransferWork
 {
     private readonly ushort[] blockSizes;
     private int block;
@@ -35,6 +35,7 @@ public sealed class X2PortTransferWork
             throw new ArgumentOutOfRangeException(nameof(firstHeader));
         if (blockSizes.Contains((ushort) 0))
             throw new ArgumentException("The terminal header must be omitted.", nameof(blockSizes));
+        this.selector = selector;
         this.blockSizes = blockSizes.ToArray();
         cursor = firstHeader & 0x7FFF;
         // $837B..83A0 takes 434. A nonzero selector also clears 32 queue
@@ -100,6 +101,7 @@ public sealed class X2PortTransferWork
                     break;
             }
         }
+        PrepareWrites(acknowledged);
         IntrinsicMasterCycles += work;
         return work;
     }

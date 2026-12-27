@@ -11,7 +11,7 @@ public sealed class X2GroundPlayerWorkTests
     private static X2PlayerDispatchState Standing => new(
         new(1386938, 110455, 0, 0, 376, -1408, 0),
         new(0, 0, 0, 0, 11, 6, 3, 0, 1),
-        new(4, 0, 0, 0xA4D1), 0, 0, 2, 0xA153, 0x62, 4, 0x3B, Wall: new(0, 0, -512));
+        new(4, 0, 0, 0xA4D1), 0, 0, 2, 0xA153, 0x62, 4, 0x3B, Wall: new(0, 0, -512), Ladder: new(0xF8));
 
     private static byte Dry(ushort x, ushort y) => 0;
 
@@ -128,6 +128,8 @@ public sealed class X2GroundPlayerWorkTests
                 memory[p + 0x53]), player.Timers);
             Assert.Equal(new X2PlayerAnimationState(memory[p + 19], memory[p + 15], memory[p + 23], Word(p + 20)),
                 player.Animation);
+            Assert.Equal(new X2PlayerLadderState(memory[p + 0x86], memory[p + 0x64],
+                (memory[0x1FD0] & 0x0A) == 0x0A), player.Ladder);
             Assert.Equal(memory[p + 0xA4], player.CachedFrame);
             Assert.Equal(memory[0xA4] / 8, control.Transfers.Count);
             for (int j = 0; j < control.Transfers.Count; j++)

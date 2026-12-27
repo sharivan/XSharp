@@ -80,10 +80,26 @@ starts at `$7E:2680` with the device idle. It assumes the
 [delayed synchronization profile](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/interface/configuration.hpp).
 With [scanline synchronization](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/timing.cpp), the running bit
 can first change on a line boundary. The first synchronization after a write
-accounts for work since the preceding synchronization. The model bounds
-unknown divider phase and the CPU step crossing either line. It raises
-`NotSupportedException` when those bounds disagree on the retirement line.
-This leaves the live clock at the device write. The status comparison uses
+accounts for work since the preceding synchronization. The core debits a
+whole CPU step before advancing the counter, so work on the device depends
+on the step crossing each of the two line edges.
+
+During a masked command wait the two status loops use the same 78-clock
+iteration. Nine eight-clock reads split into 4 + 4, followed by a single
+six-clock branch idle. The successful page read starts 126 clocks before
+the command write. If the write is at horizontal clock H, the preceding
+line crossed at phase `(126 - H) mod 78`. The first successful read strobe
+is at H minus 90, between 0 and 76. This also applies after a cache miss.
+For a later edge L lines away and E physical clocks from that first
+edge, the command loop crosses it at `(E - 40L - H) mod 78`. E includes
+the odd-field short line. The device receives E plus the last step's
+remaining clocks minus the first step's remaining clocks. The intervening
+refresh stalls affect only the CPU loop phase.
+
+The model retains the six-clock uncertainty bound outside that uninterrupted
+poll sequence. It always bounds the unknown device divider phase. If the
+bounds disagree on the retirement line it raises `NotSupportedException`
+and leaves the live clock at the device write. The status comparison uses
 the [read strobe](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/memory.cpp) four clocks before LDA ends. Only
 bit six is predicted. The ordinary case has the existing display post set,
 so a deferred NMI uses blocked service and cannot admit a second pass.

@@ -70,7 +70,47 @@ public sealed class X2SpriteCommandClockTests
     {
         var work = X2Cx4SpriteWork.Measure([], 0, 15, []);
         Assert.Equal(1266, work.DeviceCycles);
-        Assert.Throws<NotSupportedException>(() => X2SpriteCommandClock.Run(Start(100, 0), work, true, true));
+        // H=0 was only ambiguous with the two independent +/-6-clock
+        // bounds. The actual steps debit 1364 + 0 - 2 clocks here.
+        var resolved = Start(100, 0);
+        Assert.Equal(16, X2SpriteCommandClock.Run(resolved, work, true, true).CommandReads);
+        Assert.Equal(139294, resolved.MasterCycles);
+
+        // H=74 crosses the first line in the branch idle with four clocks
+        // left. 1364 + 0 - 4 yields either 1266 or 1267 device clocks.
+        var unknown = Start(100, 74);
+        Assert.Throws<NotSupportedException>(() => X2SpriteCommandClock.Run(unknown, work, true, true));
+        Assert.Equal(130, unknown.HorizontalMasterCycles);
+        Assert.Equal(101, unknown.Scanline);
+    }
+
+    [Theory]
+    [InlineData(0, true, 137898, 33, 140660)]   // 2728 + 2 - 2
+    [InlineData(22, true, 137920, 33, 140682)]  // 2728 + 4 - 0
+    [InlineData(24, true, 137922, 50, 142050)]  // 2728 + 0 - 2
+    [InlineData(26, true, 137924, 33, 140686)]  // 2728 + 2 - 0
+    [InlineData(0, false, 139264, 33, 142026)]  // A cache miss shifts the first poll.
+    public void TheRetirementLineDependsOnTheStepsAtBothEndsOfThePollingInterval(
+        int horizontal, bool previousResident, long command, int reads, long end)
+    {
+        var work = X2Cx4SpriteWork.Measure(X2Cx4SpriteWorkTests.Image(4), 0, 35, new X2Cx4SpriteRecord[3]);
+        Assert.Equal(2539, work.DeviceCycles);
+        var clock = Start(100, horizontal);
+        var result = X2SpriteCommandClock.Run(clock, work, previousResident, true);
+        Assert.Equal(command, result.CommandStarted);
+        Assert.Equal(reads, result.CommandReads);
+        Assert.Equal(end, clock.MasterCycles);
+    }
+
+    [Fact]
+    public void TheShortLineCanDelayRetirementEvenWhenTheTwoStepsMatch()
+    {
+        var work = X2Cx4SpriteWork.Measure(X2Cx4SpriteWorkTests.Image(4), 0, 35, new X2Cx4SpriteRecord[3]);
+        var clock = new SnesNtscCpuClock(238 * 1364, 0, 238, oddField: true);
+        var result = X2SpriteCommandClock.Run(clock, work, true, true);
+        Assert.Equal(326130, result.CommandStarted);
+        Assert.Equal(50, result.CommandReads);
+        Assert.Equal(330258, clock.MasterCycles);
     }
 
     [SourceRomFact]

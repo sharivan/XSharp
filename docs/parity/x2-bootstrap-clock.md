@@ -145,6 +145,10 @@ Its constructor charges through the first comparison boundary. Each
 acknowledgements and schedules refresh and interrupts separately. No
 payload or receiving-device behavior enters this calculation.
 
+Connected schedulers can instead use the [receiver visibility adapter](x2-port-receiver-timing.md)
+to compare externally supplied response times against each CPU read strobe.
+An unknown response leaves the current comparison pending.
+
 | Request | Opaque bytes | Blocks | Intrinsic lower bound for `$837B` through RTS |
 | --- | ---: | ---: | ---: |
 | `$00` | 2803 | 2 | 843902 |

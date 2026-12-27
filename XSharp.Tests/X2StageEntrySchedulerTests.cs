@@ -116,7 +116,12 @@ public sealed class X2StageEntrySchedulerTests
                     Assert.Equal(X2PortTransferPoll.Shadow, scheduler.PortPoll);
                     Assert.Equal((byte) 0x4E, scheduler.PortSelector);
                     Assert.Throws<InvalidOperationException>(() => scheduler.AdvanceField(Keys.NONE));
-                    scheduler.ReplyToPort(false);
+                    Assert.True(scheduler.TryAdvancePort(check =>
+                    {
+                        Assert.Equal(0x4E, check.Selector);
+                        Assert.Equal(X2PortTransferPoll.Shadow, check.Poll);
+                        return new X2PortVisibility(check.SampleAt + 2);
+                    }));
                     Assert.Equal(X2PortTransferPoll.Shadow, scheduler.PortPoll);
                     Assert.Equal((byte) 0x4E, scheduler.PortSelector);
                 }

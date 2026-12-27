@@ -16,7 +16,7 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     X2PlayerAnimationState Animation, byte CachedFrame, byte Mode, byte Substate,
     ushort Descriptor20, byte Flags11, byte Contacts2B, byte Slope2E,
     byte DashBoost55 = 0, byte FallFlags87 = 0, byte SideTile2D = 0, X2PlayerWallState Wall = default,
-    bool AirDashEquipped = false);
+    bool AirDashEquipped = false, X2PlayerLadderState Ladder = default);
 
 /// <summary>
 /// Live native held and pressed words, incremented $09CC and occupied two-byte
@@ -35,7 +35,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
 /// Supports the ordinary dry, healthy, unarmed sprite-00 player with no
 /// status overrides, pending shot, damage, external impulse, or forced DMA.
 /// Includes standing, the first step, flat walking, manual dash, dash jump, free fall,
-/// a supported slide and wall kick.
+/// a supported slide and wall kick, airborne ladder entry, climbing and release.
 /// The caller owns admission, interrupts, refresh and late terrain resolution.
 /// </summary>
 public static partial class X2PlayerDispatchWorkPlanner
@@ -59,41 +59,71 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool standing = player.Mode == 0 && player.Substate == 2;
         bool fresh = player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
+        bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
         bool falling = player.Mode == 8 && player.Substate is 0 or 2;
         bool airKick = falling && player.Substate == 2 && player.Contacts2B == 0 &&
             player.Descriptor20 == 0xA153 && (input.Pressed == JumpButton || input.Pressed == (JumpButton | Dash));
+        bool mounting = player.Mode == 0x24 && player.Substate is 0 or 1;
+        bool climbing = player.Mode == 0x2A && player.Substate is 0 or 1;
+        bool ladder = mounting || climbing;
+        bool seek = falling && player.Substate == 2 && player.Contacts2B == 0 && (input.Held & Up) != 0 &&
+            (input.Pressed & ~(Up | Left | Right)) == 0;
         bool jumping = player.Mode == 6 && player.Substate is 0 or 2;
         bool sliding = player.Mode == 0x12 && player.Substate is 0 or 2;
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = dash && !fresh && input.Pressed == JumpButton;
         bool right = (player.Flags11 & 0x40) != 0;
         int buttons = Dash | Left | Right;
-        if (launch || jumping || falling || sliding || kicking)
+        if (seek || ladder) buttons |= Up | Down;
+        // $97DB tests a new press. A held jump can survive a walking landing.
+        if (launch || jumping || falling || sliding || kicking || ladder ||
+            (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
             buttons |= JumpButton;
         if ((input.Held & ~buttons) != 0 || direction == (Right | Left) ||
-            (!ground && !dash && !falling && !jumping && !sliding && !kicking) || (input.Pressed & ~input.Held) != 0)
+            (!ground && !dash && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
+            (input.Pressed & ~input.Held) != 0)
             throw new NotSupportedException("Expected normal ground controls, a manual dash, jump or free fall.");
+        if (player.Ladder.Skip64 != (climbing && player.Substate == 1 ? 1 : 0))
+            throw new NotSupportedException("Unexpected X2 terrain bypass outside active climbing.");
+        if ((seek || ladder) && ((input.Held & (Up | Down)) == (Up | Down) ||
+            player.Descriptor20 != 0xA153 || player.Contacts2B != 0 ||
+            (mounting && player.Timers.StepTime != 0x2A) ||
+            (player.Timers.Tap != 0 && (player.Timers.TapDirection & (input.Pressed >> 8) & 3) != 0)))
+            throw new NotSupportedException("Unsupported X2 ladder input, contact or mount target.");
+        // $4F is reused by the wall kick. Neither the held-direction
+        // landing at $99C2 nor $9803..9826 reads or resets that byte.
         if (ground && ((input.Held & Dash) != 0 || (!standing && direction == 0) ||
             (input.Pressed != 0 && (!standing || player.Timers.Tap != 0)) ||
-            player.Timers.WalkGrace != 0 || player.Descriptor20 != 0xA153))
+            (standing && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("An X2 ground turn, stop or double tap requires a different path.");
         // $BAE7 records the first horizontal tap even when $9847, rather
         // than a ground routine, receives control after the kick.
-        bool airTap = jumping && player.Substate == 2 && player.Contacts2B == 0 &&
+        bool kickMotion = kicking && player.Substate == 4 && player.Motion.VelocityY > 0;
+        bool kickSide = kickMotion && player.Motion.VelocityX != 0 &&
+            player.Contacts2B == (player.Motion.VelocityX > 0 ? 1 : 2);
+        bool lateDash = kicking && player.Substate == 0 && input.Pressed == Dash;
+        bool airTap = ((jumping && player.Substate == 2 && player.Contacts2B == 0) || kickMotion) &&
             direction != 0 && input.Pressed == direction && player.Timers.Tap == 0;
-        if (!ground && !launch && !airKick && !airTap && !(sliding && input.Pressed == JumpButton) &&
+        if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
+            (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
+            throw new NotSupportedException("Unexpected X2 dash recovery contact, box or input.");
+        if (!ground && !recovering && !launch && !airKick && !airTap && !seek && !ladder && !lateDash &&
+            !(sliding && input.Pressed == JumpButton) &&
             input.Pressed != (fresh ? Dash : 0))
             throw new NotSupportedException("Unexpected new button while dashing or airborne.");
-        if (dash && (input.Held & Dash) == 0)
-            throw new NotSupportedException("Dash release requires another path.");
-        if ((ground || dash) && ((direction != 0 && direction != (right ? Right : Left)) ||
-            (player.Contacts2B & 4) == 0 || (player.Contacts2B & (right ? 1 : 2)) != 0))
+        bool releaseDash = dash && (input.Held & Dash) == 0;
+        if (releaseDash && (launch || player.Descriptor20 != 0xB045))
+            throw new NotSupportedException("Unsupported X2 jump or descriptor during dash release.");
+        bool walkEntry = player.Mode == 4 && player.Substate == 0;
+        int leadingSide = walkEntry ? direction >> 8 : right ? 1 : 2;
+        if ((ground || dash) && ((!walkEntry && direction != 0 && direction != (right ? Right : Left)) ||
+            (player.Contacts2B & 4) == 0 || (player.Contacts2B & leadingSide) != 0))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
         bool landing = falling && player.Contacts2B == 4 && player.DashBoost55 != 0 &&
-            direction == (right ? Right : Left) && player.Descriptor20 == 0xA153 && player.Timers.WalkGrace == 0;
+            direction == (right ? Right : Left) && player.Descriptor20 == 0xA153;
         bool fallSlide = falling && player.Substate == 2 && player.Contacts2B == (right ? 1 : 2) &&
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
         if (falling && !landing && !fallSlide && (player.Contacts2B & (4 | (direction >> 8))) != 0)
@@ -113,7 +143,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.SideTile2D == 0x36 || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("Expected a supported X2 wall slide.");
         bool ceiling = player.Substate == 4 && player.Contacts2B == 8;
-        if (kicking && ((player.Contacts2B != 0 && !ceiling) || player.Descriptor20 != 0xA153 ||
+        if (kicking && ((player.Contacts2B != 0 && !ceiling && !kickSide) || player.Descriptor20 != 0xA153 ||
             player.Timers.WalkGrace is not (0 or 0x40)))
             throw new NotSupportedException("Unexpected X2 wall kick contact or facing.");
         var motion = player.Motion;
@@ -133,7 +163,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         int clocks = 654 + Facing(motion.VelocityX, player.Slope2E, right) + 318 + 2792 + 138 + 714 + 694 + 330;
         // $95CB dispatch, normal health, weapon and charge gates.
         var timers = player.Timers;
-        clocks += 562 + DirectionTimers(ref timers, direction, right, input.Pressed) + 854 + 110 + 158 + 206;
+        clocks += 562 + DirectionTimers(ref timers, input.Held & 0xF00, right, input.Pressed) + 854 + 110 + 158 + 206;
+        if (ladder && (input.Pressed & Dash) != 0)
+            clocks += 622 + (player.AirDashEquipped ? 88 : 0); // $BB8D, $BB49 and $BB65 reject the ladder.
         if (player.Wall.DashWindow56 != 0)
         {
             player = player with { Wall = player.Wall with { DashWindow56 = (byte) (player.Wall.DashWindow56 - 1) } };
@@ -157,6 +189,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
         }
+        else if (recovering)
+        {
+            clocks += RecoverDash(ref player, ref motion, ref timers, direction, animation, out animationEntry);
+        }
         else if (dash)
         {
             if (fresh)
@@ -168,12 +204,26 @@ public static partial class X2PlayerDispatchWorkPlanner
                 player = player with { Mode = 0x14, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16 };
                 animation.Set(0x13 + 0x49);
             }
-            if (timers.DashTime is 0 or > 128)
+            if (timers.DashTime > 128)
                 throw new NotSupportedException("Expected a continuing dash.");
             clocks += DashDust(input.LogicCounter, motion, readTile, ref timers, ref slots, out dust);
             if (launch)
             {
                 clocks += Launch(ref player, ref motion, right, readTile);
+                animationEntry = 0;
+            }
+            else if (releaseDash || timers.DashTime == 0)
+            {
+                // $9CEA tests the manual dash button before moving.
+                // $9CF4 instead expires after $C610 and the decrement.
+                clocks += (releaseDash ? 966 : 830 + 254) + (right ? 0 : 20);
+                if (!releaseDash)
+                {
+                    clocks += 478 + (motion.VelocityX < 0 ? 6 : 0);
+                    motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
+                    timers = timers with { DashTime = 255 };
+                }
+                player = player with { Mode = 0x20, Substate = 0 };
                 animationEntry = 0;
             }
             else
@@ -189,12 +239,28 @@ public static partial class X2PlayerDispatchWorkPlanner
                 motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
             }
         }
+        else if (mounting)
+        {
+            clocks += Mount(ref player, ref motion, animation, out animationEntry);
+        }
+        else if (climbing)
+        {
+            clocks += Climb(ref player, ref motion, input, animation, readTile, out animationEntry);
+        }
         else if (sliding)
         {
             clocks += Slide(ref player, ref motion, ref timers, right, input, animation, readTile);
         }
         else if (kicking)
         {
+            if (lateDash)
+            {
+                // $BB8D reaches the mode-$10 comparison at $BBA2.
+                // $9A99 then refreshes the window on this same visit.
+                clocks += 760 + (player.AirDashEquipped ? 88 : 0) +
+                    ProbeWall(motion, readTile, out byte height, out _, out _);
+                player = player with { Wall = player.Wall with { Probe81 = height, DashWindow56 = 10 } };
+            }
             clocks += Kick(ref player, ref motion, ref timers, input, animation, ref slots, out flash, out animationEntry);
         }
         else if (jumping)
@@ -213,6 +279,8 @@ public static partial class X2PlayerDispatchWorkPlanner
             if (fallSlide)
                 clocks += BeginSlide(ref player);
             clocks += Fall(ref motion, direction);
+            if (seek)
+                clocks += FindLadder(ref player, motion, ref timers, readTile, ref animationEntry);
             if (direction != 0)
                 player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (direction == Right ? 0x40 : 0)) };
         }
@@ -274,11 +342,23 @@ public static partial class X2PlayerDispatchWorkPlanner
                 clocks += 86;
             }
         }
-        else if (state.Sequence == 2)
+        else if (state.Sequence is 2 or 4 or 6)
         {
+            // $C558, $C56F and $C592 compare the complete D-pad nibble.
+            // This unarmed path has no fire press or release at $C598.
+            byte phase = state.Sequence;
             byte remaining = unchecked((byte) (state.SequenceTime - 1));
-            state = state with { SequenceTime = remaining, Sequence = (byte) (remaining == 0 ? 0 : 2) };
-            clocks = remaining == 0 ? 292 : 268;
+            clocks = phase switch { 2 => 268, 4 => right ? 384 : 394, _ => 374 };
+            if (remaining == 0) clocks += 24;
+            bool next = (phase == 2 && direction == Down) ||
+                (phase == 4 && direction == (Down | (right ? Right : Left)));
+            if (next)
+            {
+                clocks += 86;
+                state = state with { Sequence = (byte) (phase + 2), SequenceTime = 20 };
+            }
+            else
+                state = state with { SequenceTime = remaining, Sequence = (byte) (remaining == 0 ? 0 : phase) };
         }
         else
             throw new NotSupportedException("Unsupported directional sequence.");
@@ -351,12 +431,52 @@ public static partial class X2PlayerDispatchWorkPlanner
             // $06:AF11 gives $0178 for either direction on flat ground.
             if (player.Slope2E is > 0 and < 13 or > 130)
                 throw new NotSupportedException("X2 slope-specific walk speed is outside this path.");
-            clocks += 1484 + Facing(motion.VelocityX, player.Slope2E, right) + (right ? 0 : 32);
-            motion = motion with { VelocityX = (short) (right ? 0x178 : -0x178) };
+            // $9803 updates +69 after $97C1 has read the old facing.
+            // $BE9B consults that loaded speed, then signs the new step.
+            bool moveRight = direction == Right;
+            clocks += 1484 + Facing(motion.VelocityX, player.Slope2E, right) + (moveRight ? 0 : 32);
+            motion = motion with { VelocityX = (short) (moveRight ? 0x178 : -0x178) };
+            player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (moveRight ? 0x40 : 0)) };
             animationEntry = 212; // $B930..B954, then $C65F.
         }
         motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
         return clocks + (motion.VelocityX < 0 ? 6 : 0);
+    }
+
+    // $9D85. Recovery replaces the dash box and air speed before
+    // checking the direction, but does not yet replace the velocity.
+    private static int RecoverDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry)
+    {
+        animationEntry = 0;
+        int clocks = 0;
+        if (player.Substate == 0)
+        {
+            clocks += 1772;
+            player = player with { Substate = 1, Descriptor20 = 0xA153 };
+            motion = motion with { AirSpeed = 0x178 };
+            timers = timers with { StepTime = 8 };
+            animation.Set(0x60);
+        }
+        if (timers.StepTime is 0 or > 8)
+            throw new NotSupportedException("Unexpected X2 dash recovery timer.");
+        timers = timers with { StepTime = (byte) (timers.StepTime - 1) };
+        if (timers.StepTime == 0)
+        {
+            // $9DB6..9DB8 and $B9B4.
+            player = player with { Mode = 0, Substate = 0, DashBoost55 = 0 };
+            timers = timers with { WalkGrace = 0 };
+            return clocks + 464;
+        }
+        if (direction != 0)
+        {
+            // $9DCA jumps to $B9BF. The walk first reads direction on
+            // the following visit, after loading its velocity record.
+            player = player with { Mode = 4, Substate = 0, DashBoost55 = 0 };
+            return clocks + 580;
+        }
+        animationEntry = 180;
+        return clocks + 408;
     }
 
     private static int CheckLeadingEdge(X2PlayerDispatchMotion motion, bool right,

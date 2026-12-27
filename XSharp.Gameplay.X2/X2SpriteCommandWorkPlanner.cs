@@ -29,7 +29,8 @@ public static class X2SpriteCommandWorkPlanner
         PrepareNormal(previousX, previousY, x, y, life, maximumLife, playerVisible, priorityEntries, default, 0);
 
     internal static int PrepareNormal(ushort previousX, ushort previousY, ushort x, ushort y,
-        byte life, byte maximumLife, bool playerVisible, int priorityEntries, ReadOnlySpan<byte> bank29, byte stage)
+        byte life, byte maximumLife, bool playerVisible, int priorityEntries, ReadOnlySpan<byte> bank29, byte stage,
+        ReadOnlySpan<ushort> linkedPlacements = default, X2TriggerPlacementBuffer? placements = null)
     {
         if (priorityEntries is < 0 or > 6 * 32)
             throw new ArgumentOutOfRangeException(nameof(priorityEntries));
@@ -37,7 +38,7 @@ public static class X2SpriteCommandWorkPlanner
         if (health == 0 || maximumLife is 0 or > 127)
             throw new NotSupportedException("Expected a living player and an ordinary life bar.");
 
-        int scan = X2CameraEventScan.Measure(previousX, previousY, x, y, bank29, stage);
+        int scan = X2CameraEventScan.Measure(previousX, previousY, x, y, bank29, stage, linkedPlacements, placements);
         int clocks = 42 + 46 + scan + 46 + 286 + 46;
         // $D25A..D523 dispatch, sixteen initial entries and a conditional clamp.
         clocks += 112 + 128 + 5686 + (health >= maximumLife ? 128 : 70);

@@ -16,7 +16,7 @@ public enum X2StageEntryBoundary : byte
 /// ordinary control passes and the existing graphics workers, and stops
 /// for every external transfer comparison. It does not tick the player.
 /// </summary>
-public sealed class X2StageEntryScheduler
+public sealed class X2StageEntryScheduler : IX2PortTransferOwner
 {
     private enum Step : byte
     {
@@ -49,6 +49,8 @@ public sealed class X2StageEntryScheduler
     public int Admissions { get; private set; }
     public int Nmis { get; private set; }
     public X2StageEntryBoundary Boundary { get; private set; }
+    public X2PortComparison? PortComparison =>
+        Boundary == X2StageEntryBoundary.PortComparison ? port!.Transfer.CompareAt(Clock) : null;
     public X2PortTransferPoll? PortPoll => Boundary == X2StageEntryBoundary.PortComparison ? port!.Poll : null;
     public byte? PortSelector => Boundary == X2StageEntryBoundary.PortComparison ? port!.Selector : null;
     public bool BusyNmi => step == Step.Transfer || point.BusyNmi;
@@ -265,9 +267,11 @@ public sealed class X2StageEntryScheduler
             Boundary = X2StageEntryBoundary.Field;
     }
 
+    void IX2PortTransferOwner.AdvancePort(bool acknowledged) => ReplyToPort(acknowledged);
+
     private void RunPort()
     {
-        if (!X2OpeningWorkClock.RunUntilVBlank(Clock, ref remaining))
+        if (!port!.Transfer.RunUntilVBlank(Clock, ref remaining))
             return;
         if (port!.Poll != X2PortTransferPoll.Completed)
         {
