@@ -2,6 +2,7 @@ using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 
 namespace XSharp.Engine;
 
@@ -12,6 +13,13 @@ public abstract partial class BaseEngine
         if (remaining is -1 or -2 && CurrentGame == OriginalGame.X2 && UseOriginalObjectSlots)
             AdvanceX2OpeningHearts();
         AdvanceX2OpeningPalettes(remaining);
+        // $00:98B9 runs the camera once per admitted READY visit. This
+        // post-dispatch count includes the release and excludes allocation.
+        if (CurrentGame == OriginalGame.X2 && remaining is >= 0 and < StageReadySequence.Allocated)
+            foreach (var actor in Entities)
+                if (actor is BackgroundFollow { X2CheckpointTracking: true, Alive: true, MarkedToRemove: false } follow &&
+                    !IsInterfaceEntity(follow))
+                    follow.AdvanceX2ReadyCamera();
         if (remaining >= StageReadySequence.Allocated || CurrentGame != OriginalGame.X2 || CurrentStage != 2)
             return;
 

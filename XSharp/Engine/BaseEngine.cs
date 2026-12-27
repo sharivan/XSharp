@@ -1312,6 +1312,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 CameraConstraintsBox = CurrentCheckpoint.Hitbox;
 
+                if (loadingLevel && CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+                    (romLoaded ? !mmx.HasBackgroundTransitions : customLevel?.NativePaletteWrites == true))
+                    XSharp.Engine.Entities.Logical.BackgroundFollow.PlaceX2Checkpoint(this, CurrentCheckpoint);
+
                 if (customLevel != null)
                 {
                     var defaults = customLevel.ResourcesFor(CurrentCheckpoint.Point);

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using XSharp.Serialization;
 using XSharp.Math.Fixed.Geometry;
 
@@ -11,6 +12,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 {
     [Property] public string CheckpointModes { get; set; } = "";
     [Property] public bool RepeatHorizontally { get; set; }
+    [field: NamedSnapshotOnly] internal bool X2CheckpointTracking { get; private set; }
     [NamedSnapshotOnly] private bool hidden;
     [NamedSnapshotOnly] private int riseRemaining;
     [NamedSnapshotOnly] private int riseStep;
@@ -27,6 +29,40 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     public BackgroundFollowMode Mode { get; private set; }
     public Vector Offset { get; private set; }
     public override bool UpdateAfterCamera => true;
+
+    // $00:E5E9 installs mode two. Selector zero leaves it in place.
+    // The initial BG2 page and the signed offsets from $00:E645..E64D
+    // have separate lifetimes. A fixed parallax origin only suffices when
+    // every point agrees with its half-speed target. A later marker changes
+    // the respawn index without reloading the tracking registers.
+    internal static void PlaceX2Checkpoint(BaseEngine engine, Checkpoint point)
+    {
+        static bool Displaced(EntityReference<Checkpoint> reference) =>
+            reference.Target is { Scroll: 0 } row &&
+            row.BackgroundPos != row.CameraPos.Scale(0.5f).RoundToFloor() + row.ForceBackground;
+
+        if (point.Scroll != 0 || !engine.Checkpoints.Any(Displaced) ||
+            engine.Entities.Any(e => (e is BackgroundFollow or BackgroundScroll) && !engine.IsInterfaceEntity(e)))
+            return;
+
+        var follow = engine.Entities.Create<BackgroundFollow>().Target;
+        follow.X2CheckpointTracking = true;
+        follow.Spawn();
+    }
+
+    internal void RestoreX2Checkpoint(Vector position, Vector offset)
+    {
+        if (!X2CheckpointTracking || !Enabled || Mode != BackgroundFollowMode.Half || Rising || interruptedRise) return;
+        BackgroundCameraPosition = position;
+        Offset = offset;
+    }
+
+    internal void AdvanceX2ReadyCamera()
+    {
+        if (X2CheckpointTracking && Enabled && Mode == BackgroundFollowMode.Half && !Rising &&
+            !interruptedRise && Engine.Camera != null)
+            TrackCamera();
+    }
 
     protected override void OnSpawn()
     {

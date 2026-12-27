@@ -58,6 +58,37 @@ public sealed class X2ArmorAdmissionTests
         return running;
     }
 
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(0, 128, false)]
+    [InlineData(-128, -64, true)]
+    public void ImportedHalfSpeedBackgroundRetainsBothSignedOffsets(int dx, int dy, bool restore)
+    {
+        var memory = Initial(false, false);
+        void Word(int address, int value) =>
+            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(address), unchecked((ushort)value));
+        Word(0x1E9D, 2625 + dx);
+        Word(0x1EA0, 140 + dy);
+        Word(0x1EA2, dx);
+        Word(0x1EA4, dy);
+        var running = X2NormalGameplayClock.FromInitialState(new(), new(), new(), memory,
+            [0x40, 0x80, 0x20, 8, 4, 1]);
+        Array.Clear(memory);
+        if (restore)
+        {
+            using var stream = new MemoryStream();
+            using var serializer = new XSharp.Serialization.BinarySerializer(stream);
+            serializer.WriteSnapshotHeader();
+            serializer.WriteObject(running);
+            stream.Position = 0;
+            Assert.True(serializer.ReadSnapshotHeader());
+            running = (X2NormalGameplayClock)serializer.ReadObject();
+        }
+        Advance(running, visible: false);
+        Assert.Equal((running.CameraX >> 1) + dx, running.BackgroundX);
+        Assert.Equal((running.CameraY >> 1) + dy, running.BackgroundY);
+    }
+
     [Fact]
     public void LiveStageAdmissionAcceptsOnlyTheReviewedFixedSlots()
     {

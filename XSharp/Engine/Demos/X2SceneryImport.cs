@@ -58,6 +58,16 @@ public abstract partial class BaseEngine
     internal Vector RestoreX2Scenery(ReadOnlySpan<byte> ram)
     {
         if (CurrentGame != OriginalGame.X2 || ram.Length < 8192) return Vector.NULL_VECTOR;
+        // $00:DEDC snapshots the current BG2 coordinates before the next
+        // mode-two update. Restore them once, including an unfinished catch-up.
+        if (ram[0x1FAD] == CurrentStage && ram[0x1E99] == 2 && ram[0x1EAA] == 0)
+            foreach (var follow in Entities.OfType<BackgroundFollow>())
+                if (follow.Alive && !follow.MarkedToRemove && follow.X2CheckpointTracking && !IsInterfaceEntity(follow))
+                    follow.RestoreX2Checkpoint(
+                        new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E9D..]),
+                            BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1EA0..])),
+                        new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1EA2..]),
+                            BinaryPrimitives.ReadInt16LittleEndian(ram[0x1EA4..])));
         RestoreX2OpeningHeart(ram);
         RestoreX2Bg3ScrollSlot(ram);
         var pulse = RestoreX2GatorScenery(ram);

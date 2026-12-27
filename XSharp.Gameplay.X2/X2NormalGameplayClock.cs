@@ -32,6 +32,7 @@ public sealed class X2NormalGameplayClock
     private byte[] bindings;
     private ushort previousX, previousY, previousCameraX, previousCameraY;
     private byte activeArmor, pendingArmor;
+    [XSharp.Serialization.NamedSnapshotOnly] private short backgroundOffsetX, backgroundOffsetY;
 
     public SnesNtscCpuClock Clock { get; private set; }
     public X2ObjectGraphicsLoader Loader { get; private set; }
@@ -103,6 +104,10 @@ public sealed class X2NormalGameplayClock
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0))
         {
+            // $00:E645..E64D installs these signed additions independently
+            // from the current BG2 coordinates. Both survive a scheduler return.
+            backgroundOffsetX = Signed(memory, 0x1EA2),
+            backgroundOffsetY = Signed(memory, 0x1EA4),
             activeArmor = armor.ActiveMask,
             pendingArmor = armor.PendingMask
         };
@@ -246,7 +251,8 @@ public sealed class X2NormalGameplayClock
             throw new NotSupportedException("The X2 camera moved the player against a boundary.");
         Charge(foreground.IntrinsicMasterCycles);
         Charge(X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles);
-        var background = Tiles.AppendHalfSpeedBackground(BackgroundX, BackgroundY, foreground.X, foreground.Y);
+        var background = Tiles.AppendHalfSpeedBackground(BackgroundX, BackgroundY,
+            foreground.X, foreground.Y, backgroundOffsetX, backgroundOffsetY);
         Charge(background.IntrinsicMasterCycles);
         CameraX = foreground.X;
         CameraY = foreground.Y;

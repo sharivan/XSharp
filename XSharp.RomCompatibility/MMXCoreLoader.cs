@@ -17,6 +17,11 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
 
     public static World World => Engine.World;
 
+    // Same type-2 transition records used by the packaged greenhouse and
+    // desert controllers. A held page is independent of checkpoint parallax.
+    public bool HasBackgroundTransitions => Type == 1 &&
+        eventTable.Any(group => group.Any(row => row.type == 2 && row.eventId is 0x0C or 0x0E or 0x0F));
+
     private Map[] maps;
 
     new public Vector BackgroundPos
