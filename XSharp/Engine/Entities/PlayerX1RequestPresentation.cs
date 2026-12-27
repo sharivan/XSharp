@@ -24,19 +24,48 @@ public partial class Player
         _ => 1
     };
 
+    // Only the rendered requests carry a held clock. Active sliding uses
+    // the same controller age as WallSlideCell, including the kick request.
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x2MovementRequestTicks;
+
+    internal byte? X2MovementRequestTicks =>
+        Physics is MegaManX2PhysicsProfile && MovementRequestPresentation.HasValue
+            ? x2MovementRequestTicks : null;
+
+    internal byte? X2WallSlideTicks => WallSlidePresentation.HasValue
+        ? X2WallTicks(wallSlideFrameCounter + WallJumpAge) : null;
+
+    // $2F:A5F6/A609 are three six-tick cells, looping the last one.
+    // $08:9BEA advances the script before testing jump or wall release.
+    private byte? X2WallTicks(int age) =>
+        Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true } && age > 0
+            ? (byte)(6 - age % 6) : null;
+
     private void CaptureMovementRequestImage(PlayerState next)
     {
+        x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
+        if (x2GroundRequest is { } held && (PreWalking || next == PlayerState.PRE_WALK))
+        {
+            x1RequestImage = held.Image;
+            x2MovementRequestTicks = held.Ticks;
+            return;
+        }
         // $12/00 is requested after the falling script advances. Leaving
         // the wall advances that script once more before the $08/00 request.
         if (Falling && next == PlayerState.WALL_SLIDE)
         {
-            x1RequestImage = AirPresentation?.Image;
+            var air = AirPresentation;
+            x1RequestImage = air?.Image;
+            if (Physics is MegaManX2PhysicsProfile { UseOriginalWallSlideTiming: true })
+                x2MovementRequestTicks = air?.Ticks;
             return;
         }
         if (WallSliding && next == PlayerState.FALL)
         {
-            x1RequestImage = WallSlideCell(wallSlideFrameCounter + 1).Image;
+            int age = wallSlideFrameCounter + 1;
+            x1RequestImage = WallSlideCell(age).Image;
+            x2MovementRequestTicks = X2WallTicks(age);
             return;
         }
         // X2/X3: the last pre-walk tick keeps $51 or its firing

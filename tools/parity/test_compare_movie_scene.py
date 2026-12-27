@@ -34,6 +34,48 @@ class SceneComparisonTests(unittest.TestCase):
         dash.update(armorImage=101)
         self.assertEqual(scene.managed_pose(player, 'x2'), (101, None))
 
+    def test_x2_prewalk_uses_the_controller_clock_and_prioritizes_the_held_request(self):
+        p = {'controllerName': 'PRE_WALK'}
+        actor = {'state': {'player': p}, 'animation': {'sequence': 'PreWalking', 'frame': 1, 'timer': 4}}
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (81, None))
+        p.update(preWalkTicks=7)
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (81, 7))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (81, None))
+        p.update(groundRequest=dict(image=1, ticks=4, sequence='Stand', index=80))
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (1, 4))
+
+    def test_x2_stand_follows_the_twelve_recorded_atlas_cells(self):
+        elapsed = 0
+        for index, (duration, image) in enumerate((
+                (80, 0), (4, 1), (8, 2), (4, 1), (48, 0), (4, 1),
+                (4, 2), (4, 1), (4, 0), (4, 1), (4, 2), (4, 1))):
+            for offset in range(duration):
+                with self.subTest(frame=elapsed + offset):
+                    actor = dict(state=dict(player={}), animation=dict(
+                        sequence='Stand', frame=elapsed + offset, cell=8 + index, timer=duration - offset))
+                    self.assertEqual(scene.managed_pose(actor, 'x2'), (image, duration - offset))
+            elapsed += duration
+        self.assertEqual(elapsed, 172)
+
+    def test_x2_late_stand_requires_matching_art_and_reports_the_observed_clock(self):
+        a = dict(sequence='Stand', frame=144)
+        actor = dict(state=dict(player={}), animation=a)
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (None, None))
+        self.assertEqual(scene.managed_pose(actor, 'x1'), (None, None))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (1, 4))
+        for cell in (12, 14, 13.0, '13', True, None):
+            a['cell'] = cell
+            self.assertEqual(scene.managed_pose(actor, 'x2'), (None, None))
+        a['cell'] = 13
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (1, None))
+        a['timer'] = 2
+        self.assertEqual(scene.managed_pose(actor, 'x2'), (1, 2))
+        self.assertEqual(scene.managed_pose(actor, 'x1'), (None, None))
+        self.assertEqual(scene.managed_pose(actor, 'x3'), (1, 4))
+        for frame in (-1, 172, None, True, 144.0, '144'):
+            a['frame'] = frame
+            self.assertEqual(scene.managed_pose(actor, 'x2'), (None, None))
+
     def fixture(self, game):
         rom = {'x1': 'C65216760BA99178100A10D98457CF11496C2097',
                'x2': '637079014421563283CDED6AEAA0604597B2E33C',

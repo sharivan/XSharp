@@ -176,14 +176,26 @@ def managed_pose(actor, game):
     if sequence in ('Walking', 'ShootWalking') and x.get('walkIndex') in walk:
         return (3 if sequence == 'Walking' else 13) + walk.index(x['walkIndex']), x.get('walkTicks')
     if sequence == 'PreWalking':
-        return 0x51, None
-    # X2 has five reviewed idle cells, X3 has twelve (BizHawkImport.MovieIdleFrame).
-    if sequence == 'Stand' and game != 'x1':
+        return 0x51, x.get('preWalkTicks') if game == 'x2' else None
+    # X2 $2F:A4D1..A4F2 and X3 $3F:CEBD use twelve idle cells.
+    # The final X2 loop marker follows the twelfth entry at $2F:A4F5.
+    if sequence == 'Stand' and game in ('x2', 'x3'):
         ends = (80, 84, 92, 96, 144, 148, 152, 156, 160, 164, 168, 172)
-        t = animation['frame']
-        for i, end in enumerate(ends[:5] if game == 'x2' else ends):
-            if 0 <= t < end:
-                return (0, 1, 2, 1)[i % 4], end - t
+        t = animation.get('frame')
+        if type(t) is not int or t < 0:
+            return None, None
+        for i, end in enumerate(ends):
+            if t < end:
+                image = (0, 1, 2, 1)[i % 4]
+                if game == 'x3':
+                    return image, end - t
+                # Older X2 reports identify only the first five cells by
+                # frame alone. Require the actual atlas ID for later blinks.
+                cell = animation.get('cell')
+                if (i >= 5 or 'cell' in animation) and (type(cell) is not int or cell != 8 + i):
+                    return None, None
+                ticks = animation.get('timer')
+                return image, ticks if type(ticks) is int else None
     return None, None
 
 

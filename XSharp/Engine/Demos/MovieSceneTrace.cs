@@ -214,6 +214,9 @@ public sealed class MovieSceneTrace
         };
     }
 
+    private static object MovementPose(Player.X1RequestPose? pose, byte? ticks) =>
+        pose is { } p ? new { p.Image, p.Sequence, p.Index, ticks } : null;
+
     private static object PlayerControllerState(Player x)
     {
         var dash = x.HorizontalDashPresentation;
@@ -227,12 +230,13 @@ public sealed class MovieSceneTrace
             arm = x.NativeArmFiringState,
             armorImage = x.TryGetNativeArmorPose(out var armor) ? (int?)armor.Image : null,
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence, dashTicks = dash?.Ticks,
-            request = x.MovementRequestPresentation, wall = x.WallSlidePresentation,
+            request = MovementPose(x.MovementRequestPresentation, x.X2MovementRequestTicks),
+            wall = MovementPose(x.WallSlidePresentation, x.X2WallSlideTicks),
             stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation,
             air = x.AirPresentation, landing = x.X2LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             groundRequest = x.X2GroundRequestPresentation,
-            walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
+            preWalkTicks = x.X2PreWalkTicks, walkIndex = x.WalkingPresentationIndex, walkTicks = x.WalkingPresentationTicks
         };
     }
 
