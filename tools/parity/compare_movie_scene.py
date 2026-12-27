@@ -205,7 +205,26 @@ def x1_spawn_pose(controller, pose, *, rendered=False):
 def managed_pose(actor, game):
     """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
     x = actor['state']['player']
+    if game == 'x1' and x.get('mounted') is not None:
+        # The separately registered pilot owns this pose.
+        return None, None
     clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
+    if game == 'x1' and clocks.get('capsule') is not None:
+        # The last prepared pose provider wins before armor and movement.
+        # Both helmet and bare base frames share the same source image.
+        pose = clocks['capsule']
+        require(isinstance(pose, dict), 'Invalid X1 capsule pose')
+        image, ticks = pose.get('image'), pose.get('ticks')
+        base, sheet = pose.get('base'), pose.get('sheet')
+        cells = {0: (0, 80), 1: (5, 4), 2: (10, 8), 27: (15, 4), 80: (0, 48)}
+        require(type(image) is int and image in cells, 'Invalid X1 capsule image')
+        offset, duration = cells[image]
+        sheets = ('X1/Capsule/CapsuleCelebrationX1', 'X2/Capsule/CapsuleCelebrationX2',
+                  'X3/Capsule/ArmorCapsulePlayerX3') if image == 80 else (
+                  'X1/Capsule/CapsuleWaitX1', 'X2/Capsule/CapsuleWaitX2', 'X3/Capsule/CapsuleWaitX3')
+        require(type(base) is int and base in (offset, offset + 1) and sheet in sheets and
+                type(ticks) is int and 1 <= ticks <= duration, 'Invalid X1 capsule cell or clock')
+        return image, ticks
     if game == 'x2' and x.get('x2Scene') is not None:
         pose = x['x2Scene']
         require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
@@ -320,9 +339,42 @@ def x1_suspended_owner(data):
     return None
 
 
+X1_CAPSULE_DISPATCH = {
+    'Queued': 'CAPSULE_WAIT_REQUEST', 'Pending': 'CAPSULE_WAIT_REQUEST',
+    'Air': 'CAPSULE_AIR_WAIT', 'Grounded': 'CAPSULE_WAIT', 'Reinitialize': 'CAPSULE_WAIT_REQUEST',
+    'CelebrationRequest': 'CAPSULE_CELEBRATION_REQUEST', 'Celebration': 'CAPSULE_CELEBRATION',
+    'IdleInitialization': 'STAND',
+}
+
+
+def x1_capsule_family(state, substate, data):
+    """Only an active $4D body in the corresponding scene phase identifies a capsule wait."""
+    if state not in (0x1E, 0x38) or data is None:
+        return None
+    for base in range(0x0E68, 0x1228, 64):
+        if data[base] != 1 or data[base+1] != 2 or data[base+10] != 0x4D:
+            continue
+        phase, step = data[base+2], data[base+3]
+        # $87:CA7B..CE52. Opening and the message use $1E before
+        # acquisition. $87:CCD4 requests it again when centering X.
+        # Phase six outlives the message. Only a running $5C hologram
+        # can retain the wait there. Its portrait has subtype one.
+        dialogue = phase == 6 and step in (0, 1) and any(
+            data[n] == 1 and data[n+1] == 2 and data[n+10] == 0x5C and data[n+11] == 0
+            for n in range(0x0E68, 0x1228, 64))
+        waiting = ((phase == 4 and step in (0, 2, 4)) or dialogue or
+                   (phase == 8 and step in (2, 4, 6, 8, 10)))
+        if state == 0x1E and waiting:
+            return {0: ('CAPSULE_WAIT_REQUEST',), 2: ('CAPSULE_AIR_WAIT',), 4: ('CAPSULE_WAIT',)}.get(substate)
+        if state == 0x38 and (phase, step) == (8, 12):
+            return {0: ('CAPSULE_CELEBRATION_REQUEST',), 1: ('CAPSULE_CELEBRATION',)}.get(substate)
+    return None
+
+
 def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None):
     """X1 $84:9F8A saves the current action before a caller suspends the six pools."""
-    family = X1.get(state)
+    capsule = x1_capsule_family(state, substate, data)
+    family = capsule or X1.get(state)
     # X1 $81:89FF distinguishes beam setup, descent and touchdown.
     if state == 0x22 and substate in (0, 2, 4):
         family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
@@ -338,6 +390,15 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None,
     elif suspended and hold is not None:
         family = ('HEART_HOLD',)
     observed = controller_fields(family, controller, hold)
+    # The managed movement command is independent of both WRAM and the
+    # currently selected display layer. Preserve the raw State comparison.
+    action = x1.get('capsuleDispatch')
+    if action is not None:
+        require(isinstance(action, str) and action in X1_CAPSULE_DISPATCH, 'Invalid X1 capsule dispatch')
+        if family:
+            observed['controllerFamily'] = family, X1_CAPSULE_DISPATCH[action]
+    elif capsule and 'capsuleDispatch' not in x1:
+        observed['controllerFamily'] = family, None
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
     if suspended and saved in X1:
         observed['x1SavedControllerFamily'] = (X1[saved], x1_saved_controller(controller))
@@ -419,7 +480,12 @@ def measurements(game, data, row):
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
         if first:
-            observed.update(x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A], data))
+            controller = x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A], data)
+            if data[slot+2] == 0x2C or x.get('mounted') is not None:
+                import movie_scene_x1_ride
+                observed.update(movie_scene_x1_ride.measurements(data, row, controller.get('rawStateFamily')))
+                return observed
+            observed.update(controller)
             observed.update(x1_timer_fields(data[slot:slot+0x80], x))
         elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
@@ -582,6 +648,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':
         metrics['x1PlayerActive'] = dict(equal=0, different=0, unavailable=0)
+        metrics['x1RideArmorCursor'] = dict(equal=0, different=0, unavailable=0)
         metrics['x1SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
         metrics['x1WallKickSubstate'] = dict(equal=0, different=0, unavailable=0)
         for name in X1_TIMERS:

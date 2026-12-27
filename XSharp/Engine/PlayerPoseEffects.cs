@@ -5,13 +5,19 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    internal bool RenderPlayerPoseEffect(Player player, Animation animation, IRenderTarget target)
+    internal (IPlayerPoseEffect Owner, PlayerPoseOverlay Frames)? SelectPlayerPoseEffect(Player player)
     {
-        PlayerPoseOverlay? selected = null;
+        (IPlayerPoseEffect, PlayerPoseOverlay)? selected = null;
         foreach (var entity in Entities)
             if (entity.Alive && !entity.MarkedToRemove && entity is IPlayerPoseEffect provider && provider.GetPlayerPose(player) is { } pose)
-                selected = pose;
-        if (selected is not { } frames) return false;
+                selected = (provider, pose);
+        return selected;
+    }
+
+    internal bool RenderPlayerPoseEffect(Player player, Animation animation, IRenderTarget target)
+    {
+        if (SelectPlayerPoseEffect(player) is not { } selected) return false;
+        var frames = selected.Frames;
         var sheet = GetSpriteSheetByName(frames.Sheet);
         var body = sheet.GetFrame(frames.Base);
         if (frames.UseEquipment && RenderPlayerArmor(animation, target, body))
