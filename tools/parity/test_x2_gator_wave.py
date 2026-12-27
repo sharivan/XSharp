@@ -238,6 +238,15 @@ class GatorWave(unittest.TestCase):
                     self.assertEqual(row[9], control[9], t)
             if 202 <= t <= 360:
                 self.assertEqual((p.byte(BODY + 4), p.byte(BODY + 7)), (0, 0), t)
+            if t == 361:
+                self.assertEqual((p.byte(0x7F8362), p.byte(BODY + 0x11), p.byte(BODY + 0x36)), (0x29, 0x29, 8))
+                # Fifteen visible BGR555 colors per OBJ row, after the room packet.
+                for row, digest in (
+                        (0, "fa49724cc8eb938e0785afd052c32cb7511fe44e2903e16ddf8e2a8ef5118a8f"),
+                        (4, "5f10223c097a7025360b87af7c03045575d7a2122ca125155ac1680cafd101a4"),
+                        (5, "ad60a5b1bd49f94f8db722fe83e9fa02941ba90602843e68f8973f28b8b3f198")):
+                    colors = bytes(p.byte(0x0400 + row * 32 + j) for j in range(2, 32))
+                    self.assertEqual(hashlib.sha256(colors).hexdigest(), digest, row)
             if 361 <= t <= 415:
                 self.assertEqual(p.byte(BODY + 4), 0, t)
                 self.assertEqual(p.word(BODY + 5), 4024)

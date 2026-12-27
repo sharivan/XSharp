@@ -62,6 +62,7 @@ public sealed class WheelGatorControl
     {
         public Signal Signals { get; internal set; }
         public bool OrdinaryHit { get; internal set; }
+        public bool GuardColors { get; internal set; }
         public Child? Spawn { get; internal set; }
         public int? PlayerX { get; internal set; }
         public int? PlayerY { get; internal set; }
@@ -93,6 +94,7 @@ public sealed class WheelGatorControl
 
     private bool belowSurface;
     private byte caughtWeapon;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool savedGuardColors;
 
     // $03:BED8 discards the hit status. Only the later $03:B806 result
     // can set the hurt timer and start recoil. Keep terminal hits on
@@ -127,6 +129,9 @@ public sealed class WheelGatorControl
             return result;
         }
 
+        // $03:B7E1 merges the previous +$36 into +$11 before the action.
+        // Guard may toggle the saved bit for the next visit.
+        result.GuardColors = savedGuardColors;
         bool submerged = Current == Phase.Sink && Timer > 1;
         switch (Current)
         {
@@ -144,6 +149,7 @@ public sealed class WheelGatorControl
                 };
                 break;
             case Phase.Recoil:
+                result.GuardColors = savedGuardColors = false; // $03:B8E5..B8EF
                 ContactDamage = 3;
                 Release(ref result);
                 FacingRight = X < input.PlayerX;
@@ -192,6 +198,7 @@ public sealed class WheelGatorControl
             Health = System.Math.Max(0, Health - hit.Damage);
             if (Health == 0)
             {
+                result.GuardColors = savedGuardColors = false; // $03:B84F..B855
                 Captured = false;
                 FacingRight = hit.FromRight; // $03:B840..B847 replaces bit 6 from the accepted hit.
                 Current = Phase.Defeat;
@@ -207,7 +214,12 @@ public sealed class WheelGatorControl
             }
         }
         if (Flash > 0)
+        {
+            // $03:BFE4 repeats the merge after the action, including on
+            // the visit that restores the row as the hit timer expires.
+            result.GuardColors = savedGuardColors;
             Flash--;
+        }
         return result;
     }
 
@@ -676,6 +688,11 @@ public sealed class WheelGatorControl
                     Current = Phase.Decide;
                 break;
         }
+        // $03:BF33/BF9C clear +$36 on either exit instead of calling C150.
+        if (Current == Phase.Decide)
+            savedGuardColors = false;
+        else if ((input.Frame & 1) != 0)
+            savedGuardColors = !savedGuardColors;
         Animate();
     }
 

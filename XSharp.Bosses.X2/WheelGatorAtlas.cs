@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Graphics;
 
 namespace XSharp.Bosses.X2;
@@ -6,6 +7,8 @@ namespace XSharp.Bosses.X2;
 public static class WheelGatorAtlas
 {
     public const string Sheet = "X2.WheelGator";
+    internal const string GuardPalette = Sheet + ".Guard";
+    internal const string FlashPalette = Sheet + ".Flash";
 
     public readonly record struct Cut(int X, int Y, int Width, int Height, int HotspotX, int HotspotY);
     public static Cut Body(int pose) => Cuts[pose];
@@ -76,8 +79,8 @@ public static class WheelGatorAtlas
     internal static void Precache(BaseEngine engine)
     {
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
-        sheet.CurrentPalette = engine.PrecachePalette(Sheet, new Color[]
-        {
+        Color[] colors =
+        [
             Color.Transparent,
             Color.FromBgra(0xFF302820u), Color.FromBgra(0xFFB0B0B0u), Color.FromBgra(0xFF807880u),
             Color.FromBgra(0xFF409838u), Color.FromBgra(0xFFF8F8F8u), Color.FromBgra(0xFF702010u),
@@ -90,7 +93,31 @@ public static class WheelGatorAtlas
             Color.FromBgra(0xFFC02828u), Color.FromBgra(0xFF00E0E0u), Color.FromBgra(0xFF90E8E8u),
             Color.FromBgra(0xFF684858u), Color.FromBgra(0xFFE06060u), Color.FromBgra(0xFF785870u),
             Color.FromBgra(0xFF7078C0u), Color.FromBgra(0xFFC8D8F8u), Color.FromBgra(0xFF384018u),
-        });
+        ];
+        sheet.CurrentPalette = engine.PrecachePalette(Sheet, colors);
+
+        // Map OBJ entries 1..15 of rows 5 and 0 onto the indices used
+        // for the corresponding colors of row 4 in this atlas.
+        // The wheel crop omits two of the colors in $05:C002.
+        ReadOnlySpan<byte> bodyIndices = [8, 4, 11, 9, 15, 6, 7, 10, 12, 13, 14, 5, 2, 3, 1];
+        var dark = Color.FromBgra(0xFF202090u);
+        var light = Color.FromBgra(0xFF98A8D8u);
+        ReadOnlySpan<Color> wheel =
+        [
+            dark, colors[19], colors[31], light, colors[32],
+            dark, colors[19], colors[31], light, colors[32],
+            colors[5], colors[5], colors[2], colors[3], colors[33]
+        ];
+        var guard = (Color[])colors.Clone();
+        var flash = (Color[])colors.Clone();
+        for (int i = 0; i < bodyIndices.Length; i++)
+        {
+            guard[bodyIndices[i]] = wheel[i];
+            flash[bodyIndices[i]] = Enemy.FLASHING_PALETTE[1 + i];
+        }
+        engine.PrecachePalette(GuardPalette, guard);
+        engine.PrecachePalette(FlashPalette, flash);
+
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(typeof(WheelGatorAtlas).Assembly, "WheelGator.png");
         try
         {

@@ -163,7 +163,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
             Control.Selector, Control.AnimationAge));
         Animating = false;
         PaletteName = Control.Current != Phase.Defeat && Control.Flash > 0 && (Engine.FrameCounter & 2) != 0
-            ? "flashingPalette" : WheelGatorAtlas.Sheet;
+            ? WheelGatorAtlas.FlashPalette : result.GuardColors ? WheelGatorAtlas.GuardPalette : WheelGatorAtlas.Sheet;
         Surface?.Handle(Control, result);
         WheelGatorShot.Handle(this, result);
         if (result.Spawn?.Kind == Body.ChildKind.Splash) PlayCue(0x14);

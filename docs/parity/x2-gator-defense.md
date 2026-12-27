@@ -61,6 +61,46 @@ XSharp keeps its ordinary defeat path for a terminal hit to avoid leaving
 the room active with no HP. This safeguard needs a separate reachability
 check.
 
+## Guard and hit colors
+
+The stage 08 checkpoint-three approach loads attribute $29 from
+$7F:8362. The body starts with +$11 = $29 and +$36 = $08. At the
+room upload the visible colors of OBJ rows 4 and 5 begin at $0482
+and $04A2. They match the body and wheel rows at $05:BFE2 and
+$05:C002 in the [art review](../bosses/review/wheel-gator/Art.md).
+Row 0 at $0402 matches the common hit ramp.
+
+The authored atlas orders the body colors differently from the OBJ
+entries. Reusing the hit ramp directly misplaced thirteen of the
+fifteen visible colors. Both the guard and hit palettes now use the
+texels of the normal body. The wheel crop lacks two colors that the
+body can address. Both are included in the alternate row. The sheet,
+projectiles and other bosses retain their original resources.
+
+At $03:B7E1 the actor copies the saved +$36 bits to its live +$11.
+The guard code calls $03:C150 to toggle bit 1 of +$36 on odd $09CC.
+That change normally appears one visit later. The digest rejection
+and final close clear the bit at $03:BF33 and $03:BF9C. A nonzero
+hit timer runs a second merge at $03:BFE4 using the new mask. Bit 1
+of $09CC selects the hit ramp until the timer expires, including the
+immediate restoration on the last decrement. Recoil and defeat restore
+the normal assembly and its palette at $03:C1AE.
+
+| Controlled entry | Starting $09CC | Visits through return to decision |
+| --- | ---: | ---: |
+| No projectile | 1 | 150 |
+| Column 2 on the first open visit | 0 | 169 |
+| Column 0 and four returned shots | 1 | 417 |
+| Hit timer 59, no projectile | 251 | 150 |
+
+The CPU fixture records the submitted row at $00:D859. The managed
+test reconstructs its fifteen visible BGR555 words from the palette
+selected by the actor on each of the 886 visits. It checks the row
+digests from the room and the digest of each complete row sequence.
+Before the change all three unhurt traces stayed on row 4 and the
+first hit row had the wrong digest. Further tests interrupt guard with
+Strike Chain, restore a named snapshot and check the lethal visit.
+
 ## Drill and terrain
 
 $03:BDC8 probes 37 pixels ahead of the moved body. Sixty grinding visits
@@ -83,6 +123,10 @@ unmodified tick and the material seen by the next wall probe.
 - `tools/parity/test_x2_gator_defense.py` checks the original decision
   and two receiver calls with the reviewed USA build input. Sound output
   is disabled. The tests generate the starting state in memory.
+- `X2WheelGatorGuardPaletteTests` checks the colors and transitions against
+  the defense probe and `tools/parity/test_x2_gator_wave.py`. The latter
+  observes the room upload. The combat cases begin at a controlled
+  decision and do not require a path through that door.
 - Existing controller, projectile, atlas, room terrain and Sand Machine
   checks cover neighboring paths.
 
