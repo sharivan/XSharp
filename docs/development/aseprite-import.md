@@ -164,9 +164,12 @@ command syntax exits with `2`. Errors go to standard error.
 - With no tags the importer creates a looping `Default` sequence for the whole
   timeline. Named tags preserve forward, reverse and ping-pong directions.
   A positive ping-pong repeat count measures directional passes. The
-  manifest stores source durations in milliseconds. Playback rounds
-  cumulative time to 60 ticks per second and gives every visited frame at
-  least one tick.
+  manifest stores source durations in milliseconds. Playback rounds the
+  cumulative duration of the requested passes, or one continuous loop, to
+  60 ticks per second. A 42 ms frame followed by an 8 ms frame takes three
+  ticks, two for the first frame and one for the second. Reversing the tag
+  swaps those holds. If the rounded duration is shorter than the number of
+  frame visits, each visit still gets one tick.
 - Keep the canvas and sheet within 8,192 pixels per axis. The reconstructed
   frames together and the packed PNG sheet each have a 16,777,216-pixel limit.
   If a chosen column count cannot fit the sheet, use automatic layout.

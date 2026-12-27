@@ -591,11 +591,12 @@ public partial class LevelEditorForm : Form
             document.UpdateEntity(entity.Id, t =>
             {
                 var o = t.Outputs.Single(o => o.Id == id);
-                o.Output = TextAt(0);
-                o.Target = TextAt(1);
-                o.Input = TextAt(2);
-                if (o.Parameter != null || TextAt(3).Length != 0)
-                    o.Parameter = TextAt(3);
+                // An incomplete connection can contain null fields. The grid displays
+                // those as blank, including when All Outputs opens a different cell.
+                if (o.Output != null || TextAt(0).Length != 0) o.Output = TextAt(0);
+                if (o.Target != null || TextAt(1).Length != 0) o.Target = TextAt(1);
+                if (o.Input != null || TextAt(2).Length != 0) o.Input = TextAt(2);
+                if (o.Parameter != null || TextAt(3).Length != 0) o.Parameter = TextAt(3);
                 o.Delay = delay;
                 o.Once = row.Cells[5].Value is true;
                 o.MaxFireCount = max;
@@ -684,26 +685,13 @@ public partial class LevelEditorForm : Form
     {
         if (document == null)
             return;
-        string json = new JsonObject { ["width"] = document.Project.Width, ["height"] = document.Project.Height }.ToJsonString();
+        var (width, height) = document.Size(document.Project.Layers.Single(l => l.Name == "ForegroundLayout"));
+        string json = new JsonObject { ["width"] = width, ["height"] = height }.ToJsonString();
         using var form = new TextAssetForm("Foreground dimensions in 16px cells", json, text => { var n = JsonNode.Parse(text)!; int w = n["width"]!.GetValue<int>(), h = n["height"]!.GetValue<int>(); if (w is < 1 or > 4096 || h is < 1 or > 4096 || (long) w * h > 1048576) throw new InvalidDataException("Invalid dimensions."); });
         if (form.ShowDialog(this) != DialogResult.OK)
             return;
         var size = JsonNode.Parse(form.SourceText)!;
-        int nw = size["width"]!.GetValue<int>(), nh = size["height"]!.GetValue<int>(), ow = document.Project.Width, oh = document.Project.Height;
-        var layer = document.Project.Layers.Single(l => l.Name == "ForegroundLayout");
-        var old = LevelProject.Clone(layer);
-        var (lw, lh) = document.Size(layer);
-        var cells = Enumerable.Repeat(-1, nw * nh).ToArray();
-        var terrain = new Dictionary<int, Guid>();
-        for (int y = 0; y < System.Math.Min(nh, lh); y++)
-            for (int x = 0; x < System.Math.Min(nw, lw); x++)
-            {
-                cells[y * nw + x] = old.Cells[y * lw + x];
-                if (old.TerrainCells.TryGetValue(y * lw + x, out var t))
-                    terrain[y * nw + x] = t;
-            }
-        document.Edit("Resize foreground", () => { document.Project.Width = ow; document.Project.Height = oh; layer.Width = old.Width; layer.Height = old.Height; layer.Cells = old.Cells; layer.TerrainCells = old.TerrainCells; },
-            () => { document.Project.Width = nw; document.Project.Height = nh; layer.Width = nw; layer.Height = nh; layer.Cells = cells; layer.TerrainCells = terrain; });
+        document.ResizeForeground(size["width"]!.GetValue<int>(), size["height"]!.GetValue<int>());
     }
     private void NewTerrain()
     {
@@ -794,15 +782,7 @@ public partial class LevelEditorForm : Form
             return;
         Safe(() =>
         {
-            string id = "script_" + Guid.NewGuid().ToString("N"), entry = "scripts/" + id + ".lua", index = "scripts/scripts.json";
-            byte[]? beforeIndex = document.Assets.GetValueOrDefault(index);
-            var definitions = beforeIndex == null ? new JsonArray() : JsonNode.Parse(Encoding.UTF8.GetString(beforeIndex).TrimStart('\uFEFF'))!.AsArray();
-            definitions.Add(new JsonObject { ["id"] = id, ["language"] = "lua", ["file"] = entry });
-            byte[] nextIndex = Encoding.UTF8.GetBytes(definitions.ToJsonString(LevelProject.JsonOptions)), source = Encoding.UTF8.GetBytes(form.SourceText);
-            var sourceAsset = new ProjectAsset { Entry = entry, File = Path.GetFileNameWithoutExtension(document.FilePath) + ".assets/" + entry };
-            var indexAsset = new ProjectAsset { Entry = index, File = Path.GetFileNameWithoutExtension(document.FilePath) + ".assets/" + index };
-            document.Edit("Add Lua script", () => { document.Project.Assets.Remove(sourceAsset); document.Assets.Remove(entry); if (beforeIndex == null) { document.Project.Assets.Remove(indexAsset); document.Assets.Remove(index); } else document.Assets[index] = beforeIndex; },
-                () => { document.Project.Assets.Add(sourceAsset); document.Assets[entry] = source; if (beforeIndex == null) document.Project.Assets.Add(indexAsset); document.Assets[index] = nextIndex; });
+            string id = document.AddLuaScript(form.SourceText);
             state.Text = "Added " + id + ". Place a logic_script entity to run it.";
         });
     }

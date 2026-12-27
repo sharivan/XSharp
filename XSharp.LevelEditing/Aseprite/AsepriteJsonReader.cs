@@ -59,7 +59,7 @@ public static class AsepriteJsonReader
             var tags = Items(meta, "frameTags").Select(ReadTag).ToArray();
             AsepriteDocument.ValidateTags(tags, entries.Count);
             var slices = Items(meta, "slices").Select(ReadSlice).ToArray();
-            string image = ResolveImage(path, meta, imagePath);
+            string image = ResolveImage(path, meta, imagePath, out string? overriddenImage);
             var sheet = ProjectPng.Decode(ReadFile(image, ProjectPng.MaxFileBytes));
             if (Field(meta, "size") is { ValueKind: not JsonValueKind.Undefined } size &&
                 Size(size, "meta.size") != (sheet.Width, sheet.Height))
@@ -77,7 +77,10 @@ public static class AsepriteJsonReader
             var warnings = new List<string>();
             if (entries.Any(f => f.Width != width || f.Height != height))
                 warnings.Add("Source sizes differ. Frames retain their top-left origin on a common transparent canvas.");
-            return new AsepriteDocument(width, height, result, tags, warnings, image, slices).WithSlicePivots();
+            return new AsepriteDocument(width, height, result, tags, warnings, image, slices)
+            {
+                OverriddenImagePath = overriddenImage
+            }.WithSlicePivots();
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
@@ -193,11 +196,24 @@ public static class AsepriteJsonReader
         return new(Text(value, "name"), keys);
     }
 
-    private static string ResolveImage(string path, JsonElement meta, string? imagePath)
+    private static bool IsPngName(string name) =>
+        name.Length is >= 5 and <= 255 && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) &&
+        !name.Any(c => char.IsControl(c) || c is '/' or '\\' or ':' or '<' or '>' or '"' or '|' or '?' or '*') &&
+        !ReservedDeviceName(name);
+
+    private static string ResolveImage(string path, JsonElement meta, string? imagePath, out string? overriddenImage)
     {
         string folder = Path.GetDirectoryName(path)!;
-        string name = imagePath ?? (Field(meta, "image").ValueKind == JsonValueKind.Undefined
-            ? Path.GetFileNameWithoutExtension(path) + ".png" : Text(meta, "image"));
+        var imageField = Field(meta, "image");
+        string declared = imageField.ValueKind switch
+        {
+            JsonValueKind.Undefined => Path.GetFileNameWithoutExtension(path) + ".png",
+            JsonValueKind.String => imageField.GetString()!,
+            _ => string.Empty
+        };
+        // An override can repair missing or unsafe metadata. Only retain a valid sibling name.
+        overriddenImage = imagePath is not null && IsPngName(declared) ? Path.Combine(folder, declared) : null;
+        string name = imagePath ?? declared;
         if (imagePath != null && Path.IsPathFullyQualified(name))
         {
             if (name.Length >= 2 && (name[0] is '/' or '\\') && (name[1] is '/' or '\\'))
@@ -205,9 +221,7 @@ public static class AsepriteJsonReader
             folder = Path.GetDirectoryName(name)!;
             name = Path.GetFileName(name);
         }
-        if (name.Length is < 5 or > 255 || !name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-            name.Any(c => char.IsControl(c) || c is '/' or '\\' or ':' or '<' or '>' or '"' or '|' or '?' or '*') ||
-            ReservedDeviceName(name))
+        if (!IsPngName(name))
             throw new InvalidDataException("Aseprite meta.image must be a sibling PNG filename. Select the PNG explicitly if it is elsewhere.");
 
         string image = Path.GetFullPath(name, folder);

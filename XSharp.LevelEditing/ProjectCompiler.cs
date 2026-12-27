@@ -101,7 +101,15 @@ public static class ProjectCompiler
                     sceneRow.Add(sceneId);
                 }
             }
-            layouts.Add(new JsonObject { ["name"] = layer.Name, ["width"] = sw, ["height"] = sh, ["scenes"] = sceneRows, ["parentLayout"] = layer.ParentLayout, ["aboveActors"] = layer.AboveActors, ["visible"] = layer.Visible, ["downLayerVisible"] = layer.DownLayerVisible, ["upLayerVisible"] = layer.UpLayerVisible, ["opacity"] = layer.Opacity });
+            var layout = new JsonObject
+            {
+                ["name"] = layer.Name, ["width"] = sw, ["height"] = sh, ["scenes"] = sceneRows,
+                ["parentLayout"] = layer.ParentLayout, ["aboveActors"] = layer.AboveActors,
+                ["visible"] = layer.Visible, ["downLayerVisible"] = layer.DownLayerVisible,
+                ["upLayerVisible"] = layer.UpLayerVisible, ["opacity"] = layer.Opacity
+            };
+            if (layer.Locked) layout["editorLocked"] = true;
+            layouts.Add(layout);
         }
         var metadata = project.Metadata.DeepClone().AsObject();
         metadata["version"] = 1;

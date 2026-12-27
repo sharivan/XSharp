@@ -153,6 +153,54 @@ public sealed class AsepriteImporterTests : IDisposable
         Assert.False(File.Exists(destination));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ImageOverrideKeepsTheOriginalJsonCompanionProtected(bool namedImage)
+    {
+        string source = WriteInput();
+        string original = Path.ChangeExtension(source, ".png");
+        if (namedImage)
+        {
+            string renamed = Path.Combine(root, "packed.png");
+            File.Move(original, renamed);
+            original = renamed;
+            File.WriteAllText(source, File.ReadAllText(source).Replace("input.png", "packed.png"));
+        }
+        else
+            File.WriteAllText(source, File.ReadAllText(source).Replace("\"image\":\"input.png\",", ""));
+
+        string alternate = Path.Combine(root, "override.png");
+        byte[] originalBytes = File.ReadAllBytes(original);
+        byte[] alternateBytes = ProjectPng.Encode(1, 1, [0xFF9900AA]);
+        File.WriteAllBytes(alternate, alternateBytes);
+        string destination = Path.ChangeExtension(original, ".xanim");
+        File.WriteAllText(destination, "previous manifest");
+
+        Assert.Throws<IOException>(() => AsepriteImporter.Import(source, destination,
+            new(Overwrite: true, ImagePath: alternate)));
+        Assert.Equal(originalBytes, File.ReadAllBytes(original));
+        Assert.Equal(alternateBytes, File.ReadAllBytes(alternate));
+        Assert.Equal("previous manifest", File.ReadAllText(destination));
+        Assert.Equal(4, Directory.GetFiles(root).Length);
+    }
+
+    [Theory]
+    [InlineData("missing.png")]
+    [InlineData("../outside.png")]
+    public void OverrideCanStillReplaceAnUnrelatedExportWhenTheJsonImageIsUnavailable(string reference)
+    {
+        string source = WriteInput();
+        File.WriteAllText(source, File.ReadAllText(source).Replace("input.png", reference));
+        string destination = Path.Combine(root, "result.xanim");
+        File.WriteAllText(Path.ChangeExtension(destination, ".png"), "previous sheet");
+
+        var result = AsepriteImporter.Import(source, destination, new(Overwrite: true, ImagePath: "input.png"));
+
+        Assert.Equal(0x80010203u, Assert.Single(ProjectPng.Decode(File.ReadAllBytes(result.SheetPath)).Pixels));
+        Assert.True(File.Exists(destination));
+    }
+
     [Fact]
     public void ConcurrentPublisherCannotBeOverwrittenOrUnlockedByAnImport()
     {

@@ -24,7 +24,31 @@ public sealed partial class TiledMapImporter
         if (extension != ".json" && extension != (isMap ? ".tmj" : ".tsj"))
             throw new InvalidDataException(isMap ? "Choose a .tmx, .tmj or .json map." : "Expected a .tsx, .tsj or .json tileset.");
         using var stream = File.OpenRead(path);
-        return JsonSerializer.Deserialize<JsonElement>(stream);
+        var document = JsonSerializer.Deserialize<JsonElement>(stream);
+        ValidateJsonFields(document);
+        return document;
+    }
+
+    // JsonElement.GetProperty returns the last match. Check the original
+    // members before a second array or object can hide a layer or resource.
+    private static void ValidateJsonFields(JsonElement node)
+    {
+        if (node.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var child in node.EnumerateArray())
+                if (child.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+                    ValidateJsonFields(child);
+        }
+        else if (node.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var field in node.EnumerateObject())
+            {
+                if (!names.Add(field.Name))
+                    throw new InvalidDataException($"Duplicate Tiled field '{field.Name}'.");
+                ValidateJsonFields(field.Value);
+            }
+        }
     }
 
     // A TSX/TSJ can refer to a sibling directory with "../". Normalize against
@@ -61,21 +85,6 @@ public sealed partial class TiledMapImporter
 
     private static string CollectionEntry(uint first, int id) => $"images/tiled-{first:D4}-{id:D4}.png";
 
-    // JsonElement.TryGetProperty resolves repeated names to the last value.
-    // Treat resource declarations like the XML reader and reject ambiguity.
-    private static bool TryResource(JsonElement owner, string field, out JsonElement value)
-    {
-        value = default;
-        foreach (var property in owner.EnumerateObject())
-        {
-            if (!property.NameEquals(field)) continue;
-            if (value.ValueKind != JsonValueKind.Undefined)
-                throw new InvalidDataException($"Duplicate Tiled resource field '{field}'.");
-            value = property.Value;
-        }
-        return value.ValueKind != JsonValueKind.Undefined;
-    }
-
     private byte[] ReadPng(string owner, JsonElement image, string name)
     {
         if (--imagesRemaining < 0)
@@ -111,7 +120,7 @@ public sealed partial class TiledMapImporter
             int id = Integer(tile, "id");
             if (id < 0 || id > TiledGraphics.GidMask - first || images.ContainsKey(id))
                 throw new InvalidDataException($"Invalid or duplicate local tile {id} in '{name}'.");
-            if (!TryResource(tile, "image", out var image))
+            if (!tile.TryGetProperty("image", out var image))
                 throw new InvalidDataException($"Tile {id} in '{name}' is missing its PNG.");
             int Dimension(string axis)
             {
@@ -151,15 +160,21 @@ public sealed partial class TiledMapImporter
                 throw new InvalidDataException($"Invalid or duplicate tileset firstgid {first}.");
             string owner = mapPath;
             var tileset = reference;
-            if (TryResource(reference, "source", out var external))
+            if (reference.TryGetProperty("source", out var external))
             {
-                owner = ResourcePath(mapPath, external.GetString() ?? "");
+                string path = external.GetString() ?? "";
+                if (reference.EnumerateObject().Any(p => p.Name is "image" or "tiles" or "tileoffset"
+                    or "properties" or "tileproperties"))
+                    throw new InvalidDataException($"External tileset '{path}' cannot also contain inline tileset data.");
+                owner = ResourcePath(mapPath, path);
                 tileset = ReadDocument(owner, false);
+                if (tileset.TryGetProperty("source", out _))
+                    throw new InvalidDataException($"External tileset '{path}' cannot specify another source.");
             }
             string name = Text(tileset, "name", $"Tileset {first}");
             if (Text(tileset, "type", "tileset") != "tileset")
                 throw new InvalidDataException($"Invalid tileset '{name}'.");
-            bool sheet = TryResource(tileset, "image", out var image);
+            bool sheet = tileset.TryGetProperty("image", out var image);
             bool scale = Text(tileset, "tilerendersize", "tile") switch
             {
                 "tile" => false,
@@ -274,7 +289,13 @@ public sealed partial class TiledMapImporter
         var size = graphics.TileSize(atlas.FirstGid + (uint)id);
         double y = Number(shape, "y"), width = Number(shape, "width"), height = Number(shape, "height");
         if (!atlas.ScaleToGrid)
+        {
+            // A native image with the cell's dimensions reversed can only fit
+            // after a diagonal flip. Its rectangle is in source coordinates.
+            if (tileWidth != tileHeight && size.Width == tileHeight && size.Height == tileWidth)
+                return y == 0 && width == size.Width && height == size.Height;
             return y == size.Height - tileHeight && width == tileWidth && height == tileHeight;
+        }
         return y == 0 && width == size.Width && height == size.Height &&
             (!atlas.PreserveAspectFit || (long)size.Width * tileHeight == (long)size.Height * tileWidth);
     }

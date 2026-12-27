@@ -63,6 +63,27 @@ public sealed class AsepriteConversionTests : IDisposable
             });
     }
 
+    [Fact]
+    public void AShortFinalCelStaysVisibleWithoutStretchingThePreviewLoop()
+    {
+        using var input = new MemoryStream(Sprite(1, 1, 32,
+            Frame(42, Layer(), Cel(0, 1, 1, [1, 2, 3, 255]), Tags(("Out", 0, 1, 0, 0), ("Back", 0, 1, 1, 0))),
+            Frame(8, Cel(0, 1, 1, [9, 8, 7, 255]))));
+        var conversion = AsepriteImporter.Convert(AsepriteBinaryReader.Read(input), "probe.png");
+        var manifest = SpriteAnimationManifest.Parse(conversion.Manifest.ToUtf8Bytes());
+        Assert.Equal(new[] { 42, 8 }, manifest.Frames.Select(f => f.DurationMs));
+
+        var png = ProjectPng.Decode(conversion.Png);
+        var sheet = new SpriteAnimationSheet(manifest, png.Width, png.Pixels);
+        var forward = new SpriteAnimationClip(sheet, "Out", default);
+        var reverse = new SpriteAnimationClip(sheet, "Back", default);
+        // Both tags last 50 ms. A second loop begins on tick three.
+        Assert.Equal(new[] { 0, 0, 1, 0, 0, 1 }, Enumerable.Range(0, 6).Select(i => forward.FrameIndexAtTick(i)));
+        Assert.Equal(new[] { 1, 0, 0, 1, 0, 0 }, Enumerable.Range(0, 6).Select(i => reverse.FrameIndexAtTick(i)));
+        Assert.Same(forward.FrameAtTick(0), forward.FrameAt(50));
+        Assert.Same(reverse.FrameAtTick(0), reverse.FrameAt(50));
+    }
+
     [Theory]
     [InlineData("sample.aseprite")]
     [InlineData("sample.json")]

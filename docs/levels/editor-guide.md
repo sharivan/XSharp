@@ -110,10 +110,12 @@ target across the foreground. The solid gold frame shows the viewport.
 **File > Import Tiled map...** creates a new project from an orthogonal
 `.tmj`, `.json` or `.tmx` map. Choose the **Target game** and an unused
 **New project** path. Its sibling `.assets` folder must also be unused.
-Keep tilesets and PNG sheets under the map folder. Use one atlas per
-tileset. Only `ForegroundLayout` supplies gameplay collision. Place `spawn`
-or `logic_timer` as objects. Check **Output** for skipped layers and objects
-retained only as metadata. See [Tiled import limits](tiled-map-import.md).
+Keep tilesets and PNGs in the map folder or its subfolders. You can mix
+atlas tilesets and collections of individual images on the same map.
+Collections can have gaps in their tile IDs. Only `ForegroundLayout`
+supplies gameplay collision. Place `spawn` or `logic_timer` as objects.
+Check **Output** for skipped layers and objects retained only as metadata.
+See [Tiled import limits](tiled-map-import.md).
 
 **File > Import Aseprite Animation...** accepts `.ase`, `.aseprite` or a
 JSON timeline with a PNG. Convert tilemap layers to image layers first.
@@ -150,5 +152,5 @@ one tick** and leaves playback paused. At 60 ticks per second, a single
 animation frame can span several ticks.
 
 **Layer and build limits.** Background, extra and misaligned grids stay
-static. Check **Output** for static atlas warnings. The shortcuts require
+static. Check **Output** for animation warnings. The shortcuts require
 a build with both preview commands.

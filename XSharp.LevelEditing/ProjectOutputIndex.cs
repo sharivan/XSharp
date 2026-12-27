@@ -96,10 +96,16 @@ public sealed class ProjectOutputIndex
 
     public bool InitiallyDisabled(ProjectEntity entity)
     {
-        string? enabled = Property(entity, "Enabled")?.ToString();
-        string? disabled = Property(entity, "StartDisabled")?.ToString();
-        return enabled == "0" || string.Equals(enabled, "false", StringComparison.OrdinalIgnoreCase) ||
-            disabled == "1" || string.Equals(disabled, "true", StringComparison.OrdinalIgnoreCase);
+        bool? Flag(string key)
+        {
+            if (Property(entity, key) is not JsonValue value) return null;
+            string text = value.ToString();
+            if (text is "0" or "1") return text == "1";
+            return bool.TryParse(text, out bool flag) ? flag : null;
+        }
+
+        // LogicalEntity.OnSpawn requires both Enabled and the class's startup condition.
+        return Flag("Enabled") == false || Flag("StartEnabled") == false || Flag("StartDisabled") == true;
     }
 
     // EntitySelector dispatch prefers non-empty target names over class aliases,

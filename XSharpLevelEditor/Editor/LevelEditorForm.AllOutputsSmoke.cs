@@ -121,5 +121,61 @@ public partial class LevelEditorForm
         form.LoadProject(path);
         Need(form.allOutputsSearch.Text.Length == 0 && grid.RowCount == 5 && Cell(1, form.allInputColumn) == "Disable",
             "Reopening retained a stale view or lost the committed output.");
+
+        // Opening an incomplete connection must not manufacture empty strings or a history entry.
+        document = form.document!;
+        var incompleteId = second.Outputs[1].Id;
+        document.UpdateEntity(second.Id, e =>
+        {
+            var row = e.Outputs.Single(o => o.Id == incompleteId);
+            row.Output = row.Target = row.Input = null!;
+            row.Parameter = null;
+        });
+        document.Save();
+        Application.DoEvents();
+        form.allOutputsSearch.Text = incompleteId.ToString();
+        EntityOutput Incomplete() => document.Project.Entities.Single(e => e.Id == second.Id).Outputs.Single(o => o.Id == incompleteId);
+        Need(grid.RowCount == 1 && Cell(0, form.allStatusColumn) == "Incomplete", "Missing fields hid an authored output.");
+        form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allInputColumn.Index, 0));
+        Need(form.outputs.IsCurrentCellInEditMode && form.outputs.EndEdit() && !document.Dirty &&
+            Incomplete() is { Output: null, Target: null, Input: null, Parameter: null },
+            "Opening an incomplete output rewrote untouched fields.");
+        form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allInputColumn.Index, 0));
+        ((InputChoiceControl)form.outputs.EditingControl!).Text = "Enable";
+        Need(form.outputs.EndEdit() && Incomplete() is { Output: null, Target: null, Input: "Enable", Parameter: null },
+            "Repairing one field rewrote other incomplete values.");
+        document.Undo();
+        Application.DoEvents();
+        Need(!document.Dirty && Incomplete().Input == null, "One Undo did not restore the incomplete output.");
+
+        // Exact duplicate names and positions still represent distinct placements.
+        var hidden = new ProjectEntity { ClassName = second.ClassName, X = second.X, Y = second.Y,
+            Properties = new() { ["targetname"] = "gate_a", ["Visible"] = false } };
+        var palette = new ProjectEntity { ClassName = "env_palette_animation", Properties = new() { ["StartEnabled"] = false },
+            Outputs = [new() { Output = "OnEnabled", Target = "gate_a", Input = "Enable" }] };
+        document.AddEntity(hidden);
+        document.AddEntity(palette);
+        document.Save();
+        Application.DoEvents();
+        form.tabs.SelectedTab = form.outlineTab;
+        _ = form.outlineTree.Handle;
+        form.outlineSearch.Text = form.allOutputsSearch.Text = "disabled @" + palette.Id.ToString("N");
+        Need(grid.RowCount == 1 && form.outlineNodes.ContainsKey(palette.Id) && Cell(0, form.allStatusColumn).Contains("2 matches"),
+            "The outline or output filter lost a source with StartEnabled off.");
+        document.UpdateEntity(palette.Id, e => e.Properties["StartEnabled"] = true);
+        Application.DoEvents();
+        Need(grid.RowCount == 0 && form.outlineNodes.Count == 0 && !form.allOutputsTarget.Enabled,
+            "Enabling the source left filtered navigation active.");
+        document.Undo();
+        Application.DoEvents();
+        Need(grid.RowCount == 1 && form.outlineNodes.ContainsKey(palette.Id), "Undo did not restore the disabled source in both views.");
+        form.allOutputsTarget.PerformClick();
+        Need(form.Selected?.Id == second.Id, "The first matching target was skipped.");
+        form.allOutputsTarget.PerformClick();
+        Need(form.Selected?.Id == hidden.Id && Equals(form.outlineTree.SelectedNode?.Tag, hidden.Id) &&
+            form.outlineNodes[hidden.Id].Text.Contains("[hidden]") && !document.Dirty,
+            "A hidden duplicate target was merged, skipped or modified during navigation.");
+        form.allOutputsTarget.PerformClick();
+        Need(form.Selected?.Id == second.Id && !document.Dirty, "Target navigation did not wrap in placement order.");
     }
 }

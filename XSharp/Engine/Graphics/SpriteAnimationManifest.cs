@@ -189,23 +189,43 @@ public sealed record SpriteAnimationManifest(string Image, int Width, int Height
         int remaining = MaxTicks;
         foreach (var tag in tags)
         {
-            List<int> indices = output == null ? null : [];
-            long elapsed = 0;
-            int ticks = 0;
+            // Measure time in thousandths of a tick until the final rounding step.
+            List<(int Frame, long Start)>? order = output == null ? null : [];
+            long elapsed = 0, nextStart = 0;
+            int visits = 0;
             foreach (int index in PlayOrder(tag))
             {
-                // Round the running end time, keeping even sub-tick poses visible for one update.
-                elapsed += Frames[index].DurationMs;
-                long end = System.Math.Max(ticks + 1L, (elapsed * TicksPerSecond + 500) / 1000);
-                if (end > remaining)
+                long start = System.Math.Max(elapsed, nextStart);
+                elapsed += (long) Frames[index].DurationMs * TicksPerSecond;
+                visits++;
+                if (visits > remaining || (elapsed + 500) / 1000 > remaining)
                     throw new InvalidDataException($"Animation '{tag.Name}' exceeds the sheet limit of {MaxTicks} ticks.");
-                if (indices != null)
-                    for (int i = ticks; i < end; i++)
-                        indices.Add(index);
-                ticks = (int) end;
+                order?.Add((index, start));
+                nextStart = start + 1000;
             }
+
+            int ticks = System.Math.Max(visits, (int) ((elapsed + 500) / 1000));
             remaining -= ticks;
-            output?.Add(new(tag.Name, indices, tag.Repeat == 0 ? 0 : -1));
+            if (output == null)
+                continue;
+
+            // Short poses may collide with either neighbor. Keep the rounded duration
+            // of the entire tag, reserving a tick for each visit. Split any conflict
+            // between the forward and backward schedules before rounding the boundary.
+            var indices = new int[ticks];
+            int end = ticks;
+            long backward = ticks * 1000L;
+            for (int i = visits - 1; i >= 0; i--)
+            {
+                var (index, forward) = order![i];
+                elapsed -= (long) Frames[index].DurationMs * TicksPerSecond;
+                backward = System.Math.Clamp(elapsed, i * 1000L, backward - 1000);
+                forward = System.Math.Min(forward, (ticks - visits + i) * 1000L);
+                int start = (int) ((forward + backward + 1000) / 2000);
+                Array.Fill(indices, index, start, end - start);
+                end = start;
+            }
+            output.Add(new(tag.Name, indices, tag.Repeat == 0 ? 0 : -1));
         }
     }
 

@@ -37,13 +37,14 @@ public sealed class LevelProject
         return JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!;
     }
 
+    private static void Need(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidDataException(message);
+    }
+
     public void Validate()
     {
-        void Need(bool condition, string message)
-        {
-            if (!condition)
-                throw new InvalidDataException(message);
-        }
         Need(Format == "xsharp.level-project" && Version == 1, "Unsupported level project format.");
         Need(!string.IsNullOrWhiteSpace(Name), "A project name is required.");
         Need(Width is > 0 and <= 4096 && Height is > 0 and <= 4096 && (long) Width * Height <= 1048576, "Invalid or oversized map dimensions.");
@@ -70,9 +71,22 @@ public sealed class LevelProject
             for (int i = asset.Entry.IndexOf('/'); i >= 0; i = asset.Entry.IndexOf('/', i + 1))
                 Need(!entries.Contains(asset.Entry[..i]), "An asset entry cannot also be a directory.");
         }
-        Need(Entities!.Count <= MaxEntities && Entities.Select(e => e.Id).Distinct().Count() == Entities.Count, "Duplicate entity IDs or too many entities.");
-        Need(EntityClasses != null && EntityClasses.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() == EntityClasses.Count, "Duplicate entity class definitions.");
-        foreach (var definition in EntityClasses)
+        ValidateEntities(Entities!, EntityClasses);
+        Need(Terrains!.Select(t => t.Id).Distinct().Count() == Terrains.Count, "Duplicate terrain IDs.");
+        Need(Compositions != null && Compositions.Select(c => c.Id).Distinct().Count() == Compositions.Count, "Duplicate composition IDs.");
+        foreach (var composition in Compositions!)
+            Need(composition.Id != Guid.Empty && !string.IsNullOrWhiteSpace(composition.Name) && !string.IsNullOrWhiteSpace(composition.Tilemap) &&
+                composition.Size is 2 or 16 && composition.Cells.Length == composition.Size * composition.Size && composition.Cells.All(v => v >= -1), "Invalid block or scene composition.");
+        foreach (var terrain in Terrains)
+            Need(terrain.Id != Guid.Empty && !string.IsNullOrWhiteSpace(terrain.Name) && terrain.Tiles.All(p => p.Key is >= 0 and <= 15 && p.Value >= 0), "Invalid four-edge terrain set.");
+    }
+
+    // Validate proposed placements before publishing an edit without scanning every tile.
+    internal static void ValidateEntities(IReadOnlyList<ProjectEntity> entities, IReadOnlyList<EntityClassDefinition> entityClasses)
+    {
+        Need(entities!.Count <= MaxEntities && entities.Select(e => e.Id).Distinct().Count() == entities.Count, "Duplicate entity IDs or too many entities.");
+        Need(entityClasses != null && entityClasses.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() == entityClasses.Count, "Duplicate entity class definitions.");
+        foreach (var definition in entityClasses!)
         {
             Need(!string.IsNullOrWhiteSpace(definition.Name) && definition.Name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.')
                 && !string.IsNullOrWhiteSpace(definition.RuntimeClass) && definition.Defaults != null, "Invalid entity class definition.");
@@ -91,7 +105,7 @@ public sealed class LevelProject
                 }
             }
         }
-        foreach (var entity in Entities)
+        foreach (var entity in entities)
         {
             Need(entity.Id != Guid.Empty && !string.IsNullOrWhiteSpace(entity.ClassName) && entity.Properties != null && entity.RuntimeProperties != null, "Invalid entity.");
             Need(double.IsFinite(entity.X) && double.IsFinite(entity.Y) && System.Math.Abs(entity.X) <= 65536 && System.Math.Abs(entity.Y) <= 65536, "Entity position is outside engine bounds.");
@@ -100,16 +114,10 @@ public sealed class LevelProject
                 Need(output != null && output.Id != Guid.Empty && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400 &&
                     (output.MaxFireCount is null or -1 or > 0) && (output.Parameter?.Length ?? 0) <= 16384, "Invalid entity output.");
         }
-        var outputIds = Entities.SelectMany(e => e.Outputs).Select(o => o.Id).ToArray();
+        var outputIds = entities.SelectMany(e => e.Outputs).Select(o => o.Id).ToArray();
         Need(outputIds.Length <= 4096 && outputIds.Distinct().Count() == outputIds.Length, "Duplicate output IDs or too many outputs.");
-        Need(Terrains!.Select(t => t.Id).Distinct().Count() == Terrains.Count, "Duplicate terrain IDs.");
-        Need(Compositions != null && Compositions.Select(c => c.Id).Distinct().Count() == Compositions.Count, "Duplicate composition IDs.");
-        foreach (var composition in Compositions!)
-            Need(composition.Id != Guid.Empty && !string.IsNullOrWhiteSpace(composition.Name) && !string.IsNullOrWhiteSpace(composition.Tilemap) &&
-                composition.Size is 2 or 16 && composition.Cells.Length == composition.Size * composition.Size && composition.Cells.All(v => v >= -1), "Invalid block or scene composition.");
-        foreach (var terrain in Terrains)
-            Need(terrain.Id != Guid.Empty && !string.IsNullOrWhiteSpace(terrain.Name) && terrain.Tiles.All(p => p.Key is >= 0 and <= 15 && p.Value >= 0), "Invalid four-edge terrain set.");
     }
+
     // Save As stages a detached reference list. Layers and authored objects remain read-only.
     internal LevelProject WithAssets(List<ProjectAsset> assets)
     {
@@ -192,6 +200,14 @@ public sealed class TileLayer
     public float Opacity { get; set; } = 1;
     public int[] Cells { get; set; } = [];
     public Dictionary<int, Guid> TerrainCells { get; set; } = [];
+
+    internal TileLayer DetachedCopy()
+    {
+        var copy = (TileLayer)MemberwiseClone();
+        copy.Cells = (int[])Cells.Clone();
+        copy.TerrainCells = new(TerrainCells);
+        return copy;
+    }
 }
 public sealed class TerrainSet
 {

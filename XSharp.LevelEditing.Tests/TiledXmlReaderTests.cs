@@ -210,6 +210,11 @@ public sealed class TiledXmlReaderTests : IDisposable
     [InlineData("<map><tileset><image><data encoding='base64'>AAAA</data></image></tileset></map>")]
     [InlineData("<map><tileset><tile id='0'><image source='../other.png'/><image source='good.png'/></tile></tileset></map>")]
     [InlineData("<map><tileset><image source='one.png'/><image source='two.png'/></tileset></map>")]
+    [InlineData("<map><tileset><image source='good.png'><data encoding='base64'>AAAA</data></image></tileset></map>")]
+    [InlineData("<map><tileset><tile id='0'><animation/><animation/></tile></tileset></map>")]
+    [InlineData("<map><tileset><tile id='0'><objectgroup/><objectgroup/></tile></tileset></map>")]
+    [InlineData("<map><tileset><tileoffset x='4'/><tileoffset/></tileset></map>")]
+    [InlineData("<map><group><properties/><properties/></group></map>")]
     [InlineData("<map><layer><data><tile gid='1'/></data><data/></layer></map>")]
     [InlineData("<map><properties><property type='int' name='score' value='abc'/></properties></map>")]
     public void InvalidOrUnsafeXmlIsRejected(string xml) =>

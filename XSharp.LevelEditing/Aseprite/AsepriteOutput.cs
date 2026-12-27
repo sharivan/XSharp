@@ -3,7 +3,7 @@ namespace XSharp.LevelEditing;
 /// <summary>Stages both files next to the destination and publishes the manifest last.</summary>
 internal static class AsepriteOutput
 {
-    internal static void CheckDestinations(string source, string? sourceImage, string manifest, string sheet, bool overwrite)
+    internal static void CheckDestinations(string source, AsepriteDocument document, string manifest, string sheet, bool overwrite)
     {
         foreach (string path in new[] { manifest, sheet })
         {
@@ -16,8 +16,10 @@ internal static class AsepriteOutput
                 throw new IOException($"Output already exists: {path}");
 
             string output = PhysicalPath(target);
-            if (string.Equals(output, PhysicalPath(new(source)), StringComparison.OrdinalIgnoreCase) ||
-                (sourceImage is not null && string.Equals(output, PhysicalPath(new(sourceImage)), StringComparison.OrdinalIgnoreCase)))
+            bool Replaces(string? input) => input is not null &&
+                string.Equals(output, PhysicalPath(new(input)), StringComparison.OrdinalIgnoreCase);
+            if (Replaces(source) || Replaces(document.ImagePath) ||
+                (File.Exists(document.OverriddenImagePath) && Replaces(document.OverriddenImagePath)))
                 throw new IOException($"The output would replace an Aseprite source file. Choose a different destination: {path}");
         }
     }
