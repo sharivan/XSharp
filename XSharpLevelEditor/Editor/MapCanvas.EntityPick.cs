@@ -29,7 +29,7 @@ internal sealed partial class MapCanvas
     {
         if (key is not (Keys.PageDown or Keys.PageUp) || lastEntityPick is not { } pick ||
             pick.Result != SelectedEntity || Document == null || ActiveTool != MapTool.Select ||
-            SelectionTarget == SelectionTarget.Tiles || IsBackground || !ShowEntities || Capture || drawing)
+            !CanSelectEntities || Capture || drawing)
             return false;
 
         // The drawing order is back to front. PgDn follows the same order as a click.
@@ -64,30 +64,32 @@ internal sealed partial class MapCanvas
 
     // Keep the snapped offset separate from the viewport's single-precision preview.
     // Moving a marker must preserve the authored subpixel part of both coordinates.
-    private PointF? EntityDragPreview => entityDragDelta is Point delta
-        ? new((float)(oldX + delta.X), (float)(oldY + delta.Y)) : null;
+    private PointF EntityPosition(ProjectEntity entity)
+    {
+        var delta = entityDragDelta is Point move && IsEntitySelected(entity.Id) ? move : Point.Empty;
+        return new((float)(entity.X + delta.X), (float)(entity.Y + delta.Y));
+    }
 
     private Point EntityDragOffset(Point origin, Point screen)
     {
         lastDragScreen = screen;
         // At overview zoom even one pixel of click jitter may span a grid step.
-        if (pendingEntityPick != null && ModifierKeys == Keys.None && SamePickPoint(origin, screen)) return Point.Empty;
+        if ((pendingEntityPick != null || EntitySelectionCount > 1) &&
+            ModifierKeys == Keys.None && SamePickPoint(origin, screen)) return Point.Empty;
         int snap = ModifierKeys == Keys.Control ? 1 : 8;
         int Units(int pixels) => (int)System.Math.Round(pixels / (double)Zoom / snap) * snap;
         return new(Units(screen.X - origin.X), Units(screen.Y - origin.Y));
     }
 
-    private ProjectEntity? BeginEntityPick(Point screen)
+    private List<ProjectEntity> EntitiesAt(Point screen, out int activeMarker)
     {
-        var previous = lastEntityPick;
-        ResetEntityPick();
-        if (Document == null || IsBackground || !ShowEntities) return null;
+        activeMarker = -1;
+        if (Document == null || !CanSelectEntities) return [];
 
         // Flooring world coordinates can shift a fractional hit edge by almost 16 screen pixels.
         var world = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
         var project = Document.Project;
         var hits = new List<ProjectEntity>();
-        int activeMarker = -1;
         foreach (var entity in project.Entities)
         {
             var bounds = VisualBounds(entity, EntityVisual(entity), (float)entity.X, (float)entity.Y, out bool point);
@@ -95,6 +97,14 @@ internal sealed partial class MapCanvas
             if (point && entity.Id == SelectedEntity) activeMarker = hits.Count;
             hits.Add(entity);
         }
+        return hits;
+    }
+
+    private ProjectEntity? BeginEntityPick(Point screen)
+    {
+        var previous = lastEntityPick;
+        ResetEntityPick();
+        var hits = EntitiesAt(screen, out int activeMarker);
         if (hits.Count < 2 || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
             return activeMarker >= 0 && ModifierKeys == Keys.Control ? hits[activeMarker] : hits.LastOrDefault();
 
@@ -130,7 +140,7 @@ internal sealed partial class MapCanvas
     {
         ResetEntityPick();
         if (pick == null || e.Button != MouseButtons.Left || ModifierKeys != Keys.None ||
-            ActiveTool != MapTool.Select || IsBackground || !ShowEntities || !SamePickPoint(screenStart, e.Location))
+            ActiveTool != MapTool.Select || !CanSelectEntities || !SamePickPoint(screenStart, e.Location))
             return;
         if (SelectedEntity != pick.Order[pick.Pressed] ||
             Document?.Project.Entities.Any(entity => entity.Id == pick.Result) != true)

@@ -76,6 +76,19 @@ public partial class LevelEditorForm
             canvas.Offset == new PointF(canvas.Width / 2f - (float) leaf.X * canvas.Zoom, canvas.Height / 2f - (float) leaf.Y * canvas.Zoom),
             "Enter did not reveal the direct match on the foreground canvas.");
 
+        form.outlineSearch.Clear();
+        canvas.SelectEntities([other.Id, leaf.Id]);
+        form.outlineSearch.Text = "@" + leaf.Id.ToString("N");
+        Need(canvas.EntitySelectionCount == 2 && !form.outlineNodes.ContainsKey(other.Id),
+            "Filtering alone changed the group or exposed the unrelated row.");
+        form.OutlineKeyDown(form.outlineSearch, new KeyEventArgs(Keys.Enter));
+        form.DispatchCanvasShortcut(Keys.Delete, true);
+        Need(document.Project.Entities.All(e => e.Id != leaf.Id) && document.Project.Entities.Any(e => e.Id == other.Id),
+            "Revealing the active row left a filtered-out companion subject to Delete.");
+        document.Undo();
+        form.RefreshDocument();
+        form.SelectEntity(leaf.Id);
+
         var click = new MouseEventArgs(MouseButtons.Left, 1, (int) (canvas.Offset.X + other.X * canvas.Zoom),
             (int) (canvas.Offset.Y + other.Y * canvas.Zoom), 0);
         foreach (string method in new[] { "OnMouseDown", "OnMouseUp" })

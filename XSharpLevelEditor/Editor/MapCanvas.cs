@@ -60,8 +60,13 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         get => selectedEntity;
         set
         {
+            bool wasGroup = companions.Count > 0;
+            if ((wasGroup || selectedEntity != value) && (entityDragDelta.HasValue || resizeBounds != null))
+                CancelPointerGesture();
+            companions.Clear();
             selectedEntity = value;
             if (lastEntityPick != null && lastEntityPick.Result != value) ResetEntityPick();
+            if (wasGroup) ActiveToolChanged?.Invoke();
         }
     }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -85,7 +90,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     public event Action<Exception>? EditError;
     private Point start, last, screenStart;
     private PointF initialOffset;
-    private bool drawing, panning;
+    private bool drawing;
     private Point? entityDragDelta;
     private double oldX, oldY;
     public MapCanvas()
@@ -109,23 +114,26 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     }
     public void CenterAt(double x, double y)
     {
-        ResetEntityPick();
+        PrepareViewChange();
         Offset = new(Width / 2f - (float) x * Zoom, Height / 2f - (float) y * Zoom);
+        ReprojectPointer();
         Invalidate();
     }
     public void ViewAt(double x, double y)
     {
-        ResetEntityPick();
+        PrepareViewChange();
         Offset = new(24 - (float) x * Zoom, 24 - (float) y * Zoom);
+        ReprojectPointer();
         Invalidate();
     }
     public void ZoomAt(Point screen, float factor)
     {
-        ResetEntityPick();
+        PrepareViewChange();
         float next = System.Math.Clamp(Zoom * factor, 0.125f, 16f);
         var w = new PointF((screen.X - Offset.X) / Zoom, (screen.Y - Offset.Y) / Zoom);
         Zoom = next;
         Offset = new(screen.X - w.X * Zoom, screen.Y - w.Y * Zoom);
+        ReprojectPointer();
         Invalidate();
     }
     private protected override void DrawViewport(ViewportGraphics g)
@@ -158,12 +166,8 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         (ProjectEntity Entity, RectangleF Bounds)? selectedPoint = null;
         foreach (var entity in Document.Project.Entities.Where(_ => !IsBackground && ShowEntities))
         {
-            float x = (float) entity.X, y = (float) entity.Y;
-            if (SelectedEntity == entity.Id && EntityDragPreview is PointF preview)
-            {
-                x = preview.X;
-                y = preview.Y;
-            }
+            var origin = EntityPosition(entity);
+            float x = origin.X, y = origin.Y;
             if (IsSplitter(entity) && TriggerBounds) continue; // The directional line is its editor representation.
             var sprite = EntityVisual(entity);
             var bounds = VisualBounds(entity, sprite, x, y, out bool point);
@@ -189,11 +193,11 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             if (point)
             {
                 if (SelectedEntity == entity.Id) selectedPoint = (entity, bounds);
-                else DrawPointIcon(g, entity, bounds, selected: false);
+                else DrawPointIcon(g, entity, bounds, selected: IsEntitySelected(entity.Id));
             }
-            else if (image == null || SelectedEntity == entity.Id)
+            else if (image == null || IsEntitySelected(entity.Id))
             {
-                using var pen = new Pen(SelectedEntity == entity.Id ? Color.Yellow : Color.Cyan, 1 / Zoom);
+                using var pen = new Pen(IsEntitySelected(entity.Id) ? Color.Yellow : Color.Cyan, 1 / Zoom);
                 g.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width, bounds.Height);
                 g.DrawLine(pen, x - 6, y, x + 6, y);
                 g.DrawLine(pen, x, y - 6, x, y + 6);
@@ -245,15 +249,21 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     {
         base.OnMouseDown(e);
         Focus();
-        if (Document == null)
+        if (Document == null || panning)
             return;
+        if (GestureInProgress)
+        {
+            if (e.Button != MouseButtons.Middle) return;
+            CancelPointerGesture();
+        }
+        UpdatePointer(e.Location);
         if (e.Button != MouseButtons.Left || ActiveTool != MapTool.Select || ModifierKeys != Keys.None)
             ResetEntityPick();
         lastDragScreen = screenStart = e.Location;
         start = last = Cell(e.Location);
         if (e.Button == MouseButtons.Middle || ActiveTool == MapTool.Pan || e.Button == MouseButtons.Left && ModifierKeys == Keys.Alt)
         {
-            panning = true;
+            panButton = e.Button;
             initialOffset = Offset;
             Capture = true;
             UpdateToolPresentation();
@@ -282,6 +292,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (e.Button != MouseButtons.Left)
             return;
+        if (TryExtendEntitySelection(e.Location, ModifierKeys)) return;
         if (BeginBoundsResize(e.Location))
         {
             // At low zoom the resize handles can cover the entire entity.
@@ -310,7 +321,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 return;
             }
             ClearTileSelection();
-            if (pendingEntityPick?.ChangesOnRelease != true) PublishEntityPick(hit?.Id);
+            PickDragTarget(hit);
             if (hit != null)
             {
                 oldX = hit.X;
@@ -349,8 +360,9 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        UpdatePointer(e.Location);
+        if (panning) return;
         var cell = Cell(e.Location);
-        PositionChanged?.Invoke(World(e.Location));
         if (pendingEntityPick != null && !SamePickPoint(screenStart, e.Location)) ResetEntityPick();
         if (MoveBoundsResize(e.Location))
         {
@@ -361,12 +373,6 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         if (previewDragging) { MovePreview(World(e.Location)); return; }
         if (MoveCameraEdit(e.Location))
             return;
-        if (panning)
-        {
-            Offset = new(initialOffset.X + e.X - screenStart.X, initialOffset.Y + e.Y - screenStart.Y);
-            Invalidate();
-            return;
-        }
         if (!drawing || Document == null)
         {
             UpdateBoundsCursor(e.Location);
@@ -387,6 +393,8 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (e.Button != (panning ? panButton : MouseButtons.Left)) return;
+        UpdatePointer(e.Location);
         // Windows may coalesce mouse moves. Sample a new release location, but
         // keep the preview's grid snap if only the modifier key was released.
         if (e.Button == MouseButtons.Left && e.Location != lastDragScreen)
@@ -406,7 +414,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         previewDragging = false;
         if (EndCameraEdit())
             return;
-        panning = false;
+        panButton = MouseButtons.None;
         if (drawing && Document != null)
         {
             TryEdit(() =>
@@ -415,7 +423,10 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 {
                     entityDragDelta = null;
                     if (!delta.IsEmpty)
-                        Document.UpdateEntity(id, t => t.MoveTo(oldX + delta.X, oldY + delta.Y), "Move entity");
+                    {
+                        if (EntitySelectionCount > 1) Document.MoveEntities(SelectedEntityIds, delta.X, delta.Y);
+                        else Document.UpdateEntity(id, t => t.MoveTo(oldX + delta.X, oldY + delta.Y), "Move entity");
+                    }
                 }
                 else if (Layer != null && Tool == MapTool.Line)
                     Document.Line(Layer.Name, start.X, start.Y, last.X, last.Y, Tile);
@@ -442,6 +453,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
+        pointerScreen = e.Location;
         ZoomAt(e.Location, e.Delta > 0 ? 1.25f : 0.8f);
     }
     private void TryEdit(Action action)
@@ -461,9 +473,10 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     public void Paste()
     {
         if (movingTiles || selectingForMove || !CanSelectTiles || Document == null || Layer == null || ClipboardStamp == null) return;
-        if (ClipToLayer(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height)).IsEmpty) return;
+        var cell = pointerScreen is Point screen ? Cell(screen) : Point.Empty;
+        if (ClipToLayer(new(cell.X, cell.Y, ClipboardStamp.Width, ClipboardStamp.Height)).IsEmpty) return;
         TryEdit(() => {
-            movablePaste = Document.PasteMovable(Layer.Name, last.X, last.Y, ClipboardStamp);
+            movablePaste = Document.PasteMovable(Layer.Name, cell.X, cell.Y, ClipboardStamp);
             DeselectEntity();
             Tool = MapTool.Move;
         });
@@ -526,8 +539,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
 
     private bool FrameVisible(ProjectEntity entity, CameraRegion frame)
     {
-        var origin = SelectedEntity == entity.Id && EntityDragPreview is PointF preview
-            ? preview : new PointF((float)entity.X, (float)entity.Y);
+        var origin = EntityPosition(entity);
         var bounds = PropBounds(origin.X, origin.Y, frame);
         return bounds.Right * Zoom + Offset.X > 0 && bounds.Left * Zoom + Offset.X < Width &&
             bounds.Bottom * Zoom + Offset.Y > 0 && bounds.Top * Zoom + Offset.Y < Height;

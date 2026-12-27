@@ -19,6 +19,24 @@ public static class EntityClassKeyValues
         }
     }
 
+    internal static JsonNode? EffectiveProperty(ProjectEntity entity, EntityClassDefinition? definition, string name, string? alias = null)
+    {
+        bool TryRead(JsonObject values, out JsonNode? value)
+        {
+            if (values.TryGetPropertyValue(name, out value)) return true;
+            foreach (var pair in values)
+                if (pair.Key.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+                    pair.Key.Equals(alias, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = pair.Value;
+                    return true;
+                }
+            return false;
+        }
+        if (TryRead(entity.Properties, out var value) || TryRead(entity.RuntimeProperties, out value)) return value;
+        return definition != null && TryRead(definition.Defaults, out value) ? value : null;
+    }
+
     public static JsonObject RuntimeProperties(ProjectEntity entity, EntityClassDefinition? definition)
     {
         var result = definition?.Defaults.DeepClone().AsObject() ?? new JsonObject();
@@ -39,6 +57,29 @@ public static class EntityClassKeyValues
             result["subid"] = ((int) LevelSettingsEditor.Number(result["subid"]) & ~key.Mask) | (int) bits;
             result.Remove(key.Name);
         }
+        // The loader reads the first target name, while property binding can
+        // consume a later parent alias. Emit only the value shown in the editor
+        // when multiple spellings survived the case-sensitive JSON merge.
+        void ResolveLink(string name, string? alias = null)
+        {
+            if (result.Count < 2) return;
+            string? first = null;
+            List<string>? spellings = null;
+            foreach (var pair in result)
+            {
+                string key = pair.Key;
+                if (!key.Equals(name, StringComparison.OrdinalIgnoreCase) &&
+                    !key.Equals(alias, StringComparison.OrdinalIgnoreCase)) continue;
+                if (first == null) first = key;
+                else (spellings ??= [first]).Add(key);
+            }
+            if (spellings == null) return;
+            foreach (string key in spellings) result.Remove(key);
+            result[name] = EffectiveProperty(entity, definition, name, alias)?.DeepClone();
+        }
+
+        ResolveLink("targetname");
+        ResolveLink("Parent", "parentname");
         NormalizeOrigin(result);
         return result;
     }

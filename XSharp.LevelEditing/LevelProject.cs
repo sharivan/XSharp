@@ -9,6 +9,8 @@ public sealed class LevelProject
 {
     public const string Extension = ".xproject";
     internal const int MaxEntities = 1788;
+    // Custom document commands can update connections without replacing their owners.
+    internal long EntityIndexRevision { get; set; }
     public string Format { get; set; } = "xsharp.level-project";
     public int Version { get; set; } = 1;
     public string Name { get; set; } = "Untitled";

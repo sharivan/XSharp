@@ -4,6 +4,11 @@ internal sealed partial class MapCanvas
 {
     private MapTool selectedTool = MapTool.Select;
     private bool temporaryPan, temporaryMove;
+    private MouseButtons panButton;
+    private bool panning => panButton != MouseButtons.None;
+    private Point? pointerScreen;
+    private bool GestureInProgress => drawing || panning || movingTiles || selectingForMove ||
+        resizeBounds != null || cameraDrag.HasValue || previewDragging;
     internal MapTool ActiveTool => temporaryPan || panning ? MapTool.Pan : temporaryMove || movingTiles ? MapTool.Move : selectedTool;
     internal event Action? ActiveToolChanged;
 
@@ -19,6 +24,30 @@ internal sealed partial class MapCanvas
         ActiveToolChanged?.Invoke();
     }
 
+    // Keep the last canvas pixel independent of stroke and drag coordinates.
+    // A toolbar zoom, a reveal or a layer switch can move the world under it.
+    private void UpdatePointer(Point screen)
+    {
+        pointerScreen = screen;
+        if (panning)
+        {
+            Offset = new(initialOffset.X + screen.X - screenStart.X, initialOffset.Y + screen.Y - screenStart.Y);
+            Invalidate();
+        }
+        ReprojectPointer();
+    }
+
+    private void ReprojectPointer()
+    {
+        if (pointerScreen is Point screen) PositionChanged?.Invoke(World(screen));
+    }
+
+    private void PrepareViewChange()
+    {
+        if (GestureInProgress) CancelPointerGesture();
+        else ResetEntityPick();
+    }
+
     private void CancelPointerGesture()
     {
         // Keep already-painted cells in their existing undoable stroke; abandon
@@ -29,7 +58,8 @@ internal sealed partial class MapCanvas
         resizeBounds = null;
         ResetEntityPick();
         Document?.EndStroke();
-        drawing = panning = false;
+        drawing = false;
+        panButton = MouseButtons.None;
         entityDragDelta = null;
         if (Capture) Capture = false;
         UpdateToolPresentation();

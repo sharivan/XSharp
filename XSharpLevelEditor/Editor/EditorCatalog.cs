@@ -272,7 +272,14 @@ internal static class EditorCatalog
     internal static CatalogItem? Resolve(ProjectEntity entity, LevelProject project, IReadOnlyList<CatalogItem> catalog)
     {
         if (entity.ClassName != "original_object")
-            return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
+        {
+            var item = catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
+            if (item != null) return item;
+            // Imported aliases retain their authored class name. The runtime
+            // class supplies the schema for selectors, inputs and forwarded events.
+            string? runtime = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName)?.RuntimeClass;
+            return runtime is null or "original_object" ? null : catalog.FirstOrDefault(c => c.ClassName == runtime);
+        }
         string game = entity.Properties["game"]?.ToString() ?? project.Metadata["game"]?.ToString() ?? "X1";
         string? id = entity.Properties["id"]?.ToString();
         int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);

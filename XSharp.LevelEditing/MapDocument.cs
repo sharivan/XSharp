@@ -63,8 +63,15 @@ public sealed partial class MapDocument
     public void Edit(string name, Action undoAction, Action redoAction)
     {
         EndStroke();
-        redoAction();
-        Push(name, undoAction, redoAction);
+        // Custom commands can mutate names, parents or outputs in place. Mark
+        // every application, including undo and redo, before notifying views.
+        void Apply(Action action)
+        {
+            action();
+            Project.EntityIndexRevision++;
+        }
+        Apply(redoAction);
+        Push(name, () => Apply(undoAction), () => Apply(redoAction));
     }
     private void Push(string name, Action undoAction, Action redoAction, int weight = 1, Guid? nextRevision = null)
     {

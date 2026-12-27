@@ -177,5 +177,61 @@ public partial class LevelEditorForm
             "A hidden duplicate target was merged, skipped or modified during navigation.");
         form.allOutputsTarget.PerformClick();
         Need(form.Selected?.Id == second.Id && !document.Dirty, "Target navigation did not wrap in placement order.");
+
+        // An imported class alias follows its runtime schema, including forwarded replies.
+        const string literal = "rack,&[north]+", similar = "rack_&[north]+";
+        var reply = new EntityOutput { Output = "OnGetValue", Target = "!self", Input = "SetValue" };
+        var counter = new ProjectEntity { ClassName = "Custom.Counter", X = 236, Y = 73, Outputs = [reply] };
+        var neighbor = new ProjectEntity { ClassName = "logic_timer", Properties = new() { ["targetname"] = similar } };
+        var direct = new EntityOutput { Output = "OnTimer", Target = literal, Input = "Enable" };
+        var byClass = new EntityOutput { Output = "OnTimer", Target = "math_counter", Input = "Add" };
+        var sender = new ProjectEntity { ClassName = "logic_timer", Properties = new() { ["parentname"] = literal },
+            Outputs = [direct, byClass] };
+        document.AddEntity(counter, new EntityClassDefinition { Name = counter.ClassName, RuntimeClass = "math_counter",
+            Defaults = new() { ["TargetName"] = literal } });
+        document.AddEntity(neighbor);
+        document.AddEntity(sender);
+        document.Save();
+        Application.DoEvents();
+
+        form.tabs.SelectedTab = form.outlineTab;
+        form.outlineSearch.Text = literal;
+        Need(form.outlineMatches.Count == 1 && Equals(form.outlineMatches[0].Tag, counter.Id),
+            "A literal comma in an entity name became a separator in the outline.");
+        form.outlineSearch.Text = "(236,73)";
+        Need(form.outlineMatches.Count == 1 && Equals(form.outlineMatches[0].Tag, counter.Id),
+            "A compact coordinate pair no longer finds the displayed position.");
+        form.outlineSearch.Clear();
+        form.allOutputsSearch.Text = "@" + reply.Id.ToString("N");
+        Need(form.CurrentAllOutput?.Target.Kind == OutputTargetKind.Runtime && !form.allOutputsTarget.Enabled,
+            "A forwarded reply on a class alias led back to the counter.");
+        form.allOutputsSearch.Text = literal + "\u00A0OnTimer";
+        Need(grid.RowCount == 2 && form.visibleOutputRows.All(row => row.Target.Matches.Single().Id == counter.Id) &&
+            form.outlineNodes[sender.Id].Parent == form.outlineNodes[counter.Id],
+            "The runtime class selector, literal target and startup parent disagree.");
+
+        // Double-click before BeginInvoke can refresh the old match count.
+        form.allOutputsSearch.Text = "@" + direct.Id.ToString("N");
+        form.SelectEntity(counter.Id);
+        var inspector = (EntityInspector)form.inspector.SelectedObject!;
+        inspector.GetProperties()["targetname"]!.SetValue(inspector, "spare");
+        void DoubleClickTarget() => form.AllOutputsDoubleClick(grid, new DataGridViewCellEventArgs(form.allTargetColumn.Index, 0));
+        DoubleClickTarget();
+        Need(form.Selected?.Id == sender.Id && !form.allOutputsTarget.Enabled &&
+            Equals(form.outputs.CurrentRow?.Tag, direct.Id) && form.outputs.CurrentCellAddress.X == form.outputTargetColumn.Index &&
+            form.outputs.IsCurrentCellInEditMode && form.outputs.EndEdit(),
+            "A newly missing target did not open its own selector for editing.");
+        document.Undo();
+        DoubleClickTarget();
+        Application.DoEvents();
+        Need(!document.Dirty && form.Selected?.Id == counter.Id && form.propertyTabs.SelectedTab == form.propertiesTab &&
+            form.outlineNodes[sender.Id].Parent == form.outlineNodes[counter.Id],
+            "Undo restored a target, but double-click still opened the stale missing selector.");
+        document.Redo();
+        Application.DoEvents();
+        Need(!form.allOutputsTarget.Enabled && form.outlineNodes[sender.Id].Parent == null &&
+            form.outlineNodes[counter.Id].Text.Contains("spare"), "Redo retained a stale output target or parent.");
+        document.Undo();
+        Application.DoEvents();
     }
 }

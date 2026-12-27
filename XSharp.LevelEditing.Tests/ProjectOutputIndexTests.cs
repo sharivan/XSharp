@@ -136,6 +136,96 @@ public sealed class ProjectOutputIndexTests
     }
 
     [Fact]
+    public void InPlaceDocumentCommandsInvalidateCachedNamesAndConnectionsAcrossHistory()
+    {
+        var first = new ProjectEntity { Properties = new() { ["targetname"] = "A,&[1]" } };
+        var second = new ProjectEntity { Properties = new() { ["targetname"] = "B,&[1]" } };
+        var source = new ProjectEntity { Outputs = [new() { Target = "A,&[1]" }, new() { Target = "A,*" }] };
+        var project = new LevelProject { Width = 1, Height = 1, Layers = [new() { Cells = [-1] }], Entities = [first, second, source] };
+        var document = new MapDocument(project, "output-history.xproject");
+        var index = new ProjectOutputIndex(project);
+        Assert.All(index.Connections(), row => Assert.Same(first, Assert.Single(row.Target.Matches)));
+
+        void Swap(bool swap)
+        {
+            first.Properties["targetname"] = swap ? "B,&[1]" : "A,&[1]";
+            second.Properties["targetname"] = swap ? "A,&[1]" : "B,&[1]";
+            source.Outputs[0].Target = swap ? "B,&[1]" : "A,&[1]";
+        }
+
+        void Check(ProjectEntity wildcardTarget)
+        {
+            Assert.False(index.IsCurrent(project));
+            index = new ProjectOutputIndex(project);
+            var bindings = index.Connections().ToArray();
+            Assert.Same(first, Assert.Single(bindings[0].Target.Matches));
+            Assert.Same(wildcardTarget, Assert.Single(bindings[1].Target.Matches));
+            Assert.Equal("A,&[1]", index.TargetName(wildcardTarget));
+            Assert.True(index.IsCurrent(project));
+        }
+
+        document.Edit("Swap target names", () => Swap(false), () => Swap(true));
+        Check(second);
+        document.Undo();
+        Check(first);
+        document.Redo();
+        Check(second);
+        document.Paint("ForegroundLayout", 0, 0, 2);
+        document.Undo();
+        document.Redo();
+        Assert.True(index.IsCurrent(project));
+    }
+
+    [Fact]
+    public void CompiledNamesAndParentAliasesFollowOverridesAcrossUndoAndRedo()
+    {
+        var adapter = new EntityClassDefinition { Name = "Custom.Timer", RuntimeClass = "logic_timer",
+            Defaults = new() { ["TargetName"] = "inherited", ["Parent"] = "alpha" } };
+        var timer = new ProjectEntity { ClassName = adapter.Name, RuntimeProperties = new() { ["parentname"] = "beta" } };
+        var alpha = new ProjectEntity { ClassName = "logic_timer", Properties = new() { ["targetname"] = "alpha" },
+            Outputs = [new() { Output = "OnTimer", Target = "gate,&[west]", Input = "Enable" }] };
+        var beta = new ProjectEntity { ClassName = "logic_timer", Properties = new() { ["targetname"] = "beta" } };
+        var project = new LevelProject { Width = 1, Height = 1, Layers = [new() { Cells = [-1] }],
+            Entities = [timer, alpha, beta], EntityClasses = [adapter] };
+        var document = new MapDocument(project, "output-alias-history.xproject");
+
+        void Check(bool edited)
+        {
+            var index = new ProjectOutputIndex(project);
+            var entity = project.Entities[0];
+            string name = edited ? "gate,&[west]" : "inherited";
+            string parent = edited ? "alpha" : "beta";
+            Assert.Equal(name, index.TargetName(entity));
+            Assert.Equal(parent, index.Property(entity, "Parent", "parentname")!.ToString());
+            Assert.Equal(edited, index.Connections().Single().Target.Kind == OutputTargetKind.Matched);
+
+            var package = ProjectCompiler.Compile(project, document.Assets, validateForRuntime: false);
+            using var data = System.Text.Json.JsonDocument.Parse(package["entities/entities.json"]);
+            var row = data.RootElement[0];
+            var properties = row.GetProperty("Properties");
+            var target = Assert.Single(properties.EnumerateObject(), p => p.Name.Equals("targetname", StringComparison.OrdinalIgnoreCase));
+            var link = Assert.Single(properties.EnumerateObject(), p => p.Name.Equals("Parent", StringComparison.OrdinalIgnoreCase)
+                || p.Name.Equals("parentname", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(name, target.Value.GetString());
+            Assert.Equal(parent, link.Value.GetString());
+            Assert.Equal("beta", row.GetProperty("EditorRuntimeProperties").GetProperty("parentname").GetString());
+            Assert.Equal(edited, row.GetProperty("EditorProperties").TryGetProperty("targetname", out _));
+            Assert.Equal("inherited", adapter.Defaults["TargetName"]!.ToString());
+        }
+
+        document.UpdateEntity(timer.Id, e =>
+        {
+            e.Properties["targetname"] = "gate,&[west]";
+            e.Properties["Parent"] = "alpha";
+        });
+        Check(true);
+        document.Undo();
+        Check(false);
+        document.Redo();
+        Check(true);
+    }
+
+    [Fact]
     public void StartEnabledInheritsFromAdaptersAndDoesNotOverrideAnExplicitDisable()
     {
         var adapter = new EntityClassDefinition { Name = "palette", RuntimeClass = "env_palette_animation",

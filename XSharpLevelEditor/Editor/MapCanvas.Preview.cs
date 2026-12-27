@@ -135,6 +135,7 @@ internal sealed partial class MapCanvas
         if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
         else { Zoom = 2; Offset = new(24, 24); }
         Selection = Rectangle.Empty;
+        ReprojectPointer();
         ActiveToolChanged?.Invoke();
         Invalidate();
     }
@@ -142,6 +143,8 @@ internal sealed partial class MapCanvas
     {
         if (Tool == MapTool.Entity) Tool = MapTool.Select;
         outputIndex = null;
+        pointerScreen = null;
+        PositionChanged?.Invoke(Point.Empty);
         movablePaste = null; layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
     }
     private void MovePreview(Point world)
@@ -265,7 +268,7 @@ internal sealed partial class MapCanvas
     internal bool IsSplitter(ProjectEntity entity) => entity.ClassName is "trigger_splitter" or "trigger_checkpoint_splitter" or "trigger_change_dynamic_property" || Document != null && EntitySprites?.IsSplitter(entity, Document.Project) == true;
     private CameraRegion DragPreview(Guid id, CameraRegion region)
     {
-        if (entityDragDelta is not Point delta || SelectedEntity != id) return region;
+        if (entityDragDelta is not Point delta || !IsEntitySelected(id)) return region;
         return region with { X = region.X + delta.X, Y = region.Y + delta.Y };
     }
 
@@ -275,14 +278,14 @@ internal sealed partial class MapCanvas
         bool horizontal = orientation?.Equals("horizontal", StringComparison.OrdinalIgnoreCase) == true;
         var box = CameraPreview.TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
         box = DragPreview(entity.Id, box);
-        var origin = SelectedEntity == entity.Id && EntityDragPreview is PointF preview ? preview : new PointF((float)entity.X, (float)entity.Y);
+        var origin = EntityPosition(entity);
         return horizontal ? (new((float)box.X, origin.Y), new((float)(box.X + box.Width), origin.Y), true)
             : (new(origin.X, (float)box.Y), new(origin.X, (float)(box.Y + box.Height)), false);
     }
     private void DrawSplitter(ViewportGraphics g, ProjectEntity entity)
     {
         var (a, b, horizontal) = SplitterLine(entity);
-        using var pen = new Pen(Color.MediumPurple, 2 / Zoom);
+        using var pen = new Pen(IsEntitySelected(entity.Id) ? Color.Orange : Color.MediumPurple, 2 / Zoom);
         g.DrawLine(pen, a, b);
         using var cap = new AdjustableArrowCap(4, 5); pen.CustomEndCap = cap;
         var center = new PointF((a.X + b.X) / 2, (a.Y + b.Y) / 2);
@@ -368,6 +371,6 @@ internal sealed partial class MapCanvas
             var bounds = DragPreview(entity.Id, region);
             return new((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
         }
-        return SelectedEntity == entity.Id && EntityDragPreview is PointF preview ? preview : new((float)entity.X, (float)entity.Y);
+        return EntityPosition(entity);
     }
 }

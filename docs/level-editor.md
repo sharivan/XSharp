@@ -109,6 +109,15 @@ Right-click picks a map tile. **Automatic** picks visible entities before
 tiles. **Tiles only** bypasses sprites and resize handles. **Entities only**
 keeps empty-space clicks from selecting tiles. Repeated clicks cycle through
 overlaps. Entity drags use eight-pixel steps or one pixel with Ctrl.
+
+In Automatic or Entities only, Shift+click adds a visible entity to the selection.
+On a stack, repeat it to pick the next unselected entity behind the first one.
+With all hits selected, Shift+click removes the active hit or the top hit.
+Drag a member to move the group. The inspector shows the active member.
+Ctrl+D puts its copy at the pointer and keeps the other copies at their relative
+offsets. Links that use explicit IDs within the group follow the copies. Shared
+names still match both sets. Delete removes the selection. Each group operation
+takes one undo step. Escape cancels a drag or clears an idle group.
 With the map focused, Ctrl+C/X/V copy, cut or paste tiles. Ctrl+D duplicates
 an entity. Ctrl+Z and Ctrl+Y undo and redo document edits.
 Layer controls provide visibility, lock and opacity; foreground/background
