@@ -1036,6 +1036,38 @@ player samples. `X3RecoveryDispatchTests.cs` isolates admission using positive
 slots and the real recovery clock. These checks leave the reward roll,
 negative-header exceptions, restricted redraw and whole-scene parity open.
 
+## X3 arm shot history and slot ownership
+
+Each non-root `$1D` shot can reserve two independent `$32` readers. The
+[effect handler](../native-code/x3/x3-pool-f527-32.md) reads a shared
+32-entry page at two delays. The slot keeps its own position fractions
+when the handler replaces the integer coordinates. A read can be valid
+without being submitted for drawing. A logical reader does not establish
+which pixels appeared on screen.
+
+`X3ArmOrbHistoryTests` checks the ring and its termination. With
+`XSHARP_TEST_X3_CAPTURES` it also checks the following reference counts.
+
+| Recording | Orbiter visits | Reader visits | Submitted | Retired |
+|---|---:|---:|---:|---:|
+| Catfish Stage (climbing to body armor) | 592 | 854 | 822 | 12 |
+| Catfish Stage (neons to heart tank) | 263 | 361 | 344 | 6 |
+| Frost Shield | 231 | 297 | 276 | 6 |
+
+`movie_scene_arm_orb_x3.py` requires unique producer ownership, a valid
+history page and a matching subtype before comparing positions, cursors,
+selectors and submissions. The Catfish climb through sample 154 has 288
+matched reader visits, including 273 submissions. At 155 the native
+cursor stays at 120 while the autonomous replay advances to 128.
+An interrupted task can retain transfer work, but a pending transfer
+alone does not predict a wait. The paired-clock test checks the recorded
+boundary independently of the autonomous replay.
+
+Run `python -m unittest test_movie_scene_arm_orb_x3` in `tools/parity`.
+Check the other two recordings independently. A matching selector and
+cursor can accompany different position fractions or a different launch
+position. Treat all of these as partial observations.
+
 ## Attachment sampling for charged X3 weapons
 
 Both charged CSV files include requestedX/Y and actorX/Y in whole pixels.
