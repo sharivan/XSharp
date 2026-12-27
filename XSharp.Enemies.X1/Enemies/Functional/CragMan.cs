@@ -19,7 +19,14 @@ public sealed class CragMan : ContentEnemy
     }
 
     private const int ReloadUpdates = 30;
-    private static readonly FixedSingle FallingGravity = FixedSingle.FromSubpixels(0x40);
+    private const byte Acceleration = 0x40;
+    private static readonly FixedSingle FallingGravity = FixedSingle.FromSubpixels(Acceleration);
+    // $86:D024 and $86:D02E agree on both boxes. The combat half-width
+    // is 15. Terrain uses center and +/-14, with its bottom probe at +16.
+    private static readonly X1TerrainCollider Terrain = new(0, 0, 14, 16, 0);
+    protected override Box GetHitbox() => new(-15, -16, 30, 32);
+    protected override Box GetCollisionBox() => new(-14, -16, 28, 32);
+    public override bool Landed => !lostSupport && arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing;
 
     public static EnemyDefinition Data { get; } = new(typeof(CragMan), new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ClosedUntilNear, Health: 8, Damage: 2, Speed: 0, Range: 176, Period: 104, Active: 32, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -58,7 +65,7 @@ public sealed class CragMan : ContentEnemy
         released = false;
         lostSupport = false;
         attackAnimation = new();
-        CheckCollisionWithSolidSprites = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
     }
 
     public override FixedSingle GetGravity()
@@ -114,18 +121,30 @@ public sealed class CragMan : ContentEnemy
         }
     }
 
+    private static byte ReadTerrain(X1TerrainSample point) =>
+        (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+
     protected override void DoPhysics()
     {
-        var incomingSpeed = FixedSingle.Min(Velocity.Y + FallingGravity, TerminalDownwardSpeed);
-        base.DoPhysics();
-        if (MarkedToRemove)
+        if (MarkedToRemove || arrival is Arrival.Waiting or Arrival.Triggered)
             return;
 
+        // $83:D907 sets airborne before the first accelerated step. A host
+        // box derived from the visible frame can still be inside the ceiling.
+        // Only $84:91BE's floor bit after integration counts as a landing.
+        bool airborne = lostSupport || arrival == Arrival.Falling;
+        bool moving = airborne || arrival == Arrival.Rebound;
+        short upward = moving ? unchecked((short) (-(Velocity.Y.RawValue >> 8) - Acceleration)) : (short) 0;
+        Velocity = (0, FixedSingle.FromSubpixels(-upward));
+        var result = X1EnemyTerrain.Resolve(Origin + Velocity, (ushort) Origin.X.Floor(), (ushort) Origin.Y.Floor(),
+            upward, Acceleration, airborne ? (byte) 0xFF : (byte) 0, false, Terrain, ReadTerrain);
+        Origin = result.Origin;
+        bool floor = (result.Contact & 4) != 0;
         if (arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing)
         {
             // $83:DB67..DB9B probes support independently of the rock cycle.
             // Its first miss clears velocity. Gravity starts on the next update.
-            bool unsupported = !Landed;
+            bool unsupported = !floor;
             if (lostSupport != unsupported)
             {
                 lostSupport = unsupported;
@@ -133,13 +152,13 @@ public sealed class CragMan : ContentEnemy
             }
             return;
         }
-        if (!Landed)
+        if (!floor)
             return;
 
         if (arrival == Arrival.Falling)
         {
             arrival = Arrival.Rebound;
-            Velocity = (0, -incomingSpeed / 4);
+            Velocity = (0, FixedSingle.FromSubpixels(upward / 4));
             PlayNativeSound(0x20, "Crag Man first landing"); // $83:D928, before the rebound.
         }
         else if (arrival == Arrival.Rebound)

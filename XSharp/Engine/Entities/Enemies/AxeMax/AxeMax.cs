@@ -103,6 +103,12 @@ public class AxeMax : Sprite
         return 0;
     }
 
+    // $81:D201..D219 copies the event anchor into independent projectile
+    // records. A stationary floor adjustment would move the root and its
+    // parented base after the logs have already received their coordinates.
+    protected override bool AutoAdjustOnTheFloorDuringPhysics =>
+        !SpawnOnCameraColumn && base.AutoAdjustOnTheFloorDuringPhysics;
+
     protected override Box GetHitbox()
     {
         return AxeMaxTrunkBase.HITBOX;
