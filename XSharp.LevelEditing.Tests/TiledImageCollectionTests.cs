@@ -177,6 +177,54 @@ public sealed class TiledImageCollectionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false, 0, 0x3B)]
+    [InlineData(true, 0, 0x3B)]
+    [InlineData(false, 1, 0)]
+    [InlineData(true, 1, 0)]
+    public void DiagonalRectangleMustFillTheTransposedCell(bool collection, int trim, int expectedCollision)
+    {
+        // The source spans two native maps. A diagonal flip swaps its axes,
+        // and mirroring both axes on the second copy reverses the two halves.
+        (int width, int height) = collection ? (32, 16) : (16, 32);
+        const uint first = 0xFF214080u, second = 0xFF83D55Bu;
+        TiledTestPng.Write(Path.Combine(root, "piece.png"), width, height,
+            (x, y) => x < 16 && y < 16 ? first : second);
+        uint gid = collection ? 7u : 1u;
+        string gids = $"{gid | 0x20000000u},{gid | 0xE0000000u}";
+        string path = Path.Combine(root, collection ? "room.tmj" : "room.tmx");
+        File.WriteAllText(path, collection ? $$$"""
+            {"orientation":"orthogonal","infinite":true,"tilewidth":16,"tileheight":32,
+             "tilesets":[{"firstgid":1,"tilewidth":32,"tileheight":16,"tilecount":1,"columns":0,
+               "tiles":[{"id":6,"image":"piece.png","objectgroup":{"objects":[
+                 {"x":0,"y":0,"width":{{{width - trim}}},"height":16}]}}]}],
+             "layers":[{"type":"tilelayer","chunks":[{"x":-2,"y":-3,"width":2,"height":1,"data":[{{{gids}}}]}]}]}
+            """ : $$"""
+            <map orientation="orthogonal" infinite="1" tilewidth="32" tileheight="16">
+              <tileset firstgid="1" tilewidth="16" tileheight="32">
+                <image source="piece.png"/>
+                <tile id="0"><objectgroup><object x="0" y="0" width="{{width - trim}}" height="32"/></objectgroup></tile>
+              </tileset>
+              <layer><data encoding="csv"><chunk x="-2" y="-3" width="2" height="1">{{gids}}</chunk></data></layer>
+            </map>
+            """);
+
+        var result = TiledMapImporter.Import(path, Project);
+        var document = MapDocument.Open(Project);
+        var layer = Assert.Single(document.Project.Layers);
+        var preview = new TilemapPreview(document.Assets, layer.Tilemap);
+        Assert.Equal(-2 * height, document.Project.Metadata["tiled"]!["originX"]!.GetValue<int>());
+        Assert.Equal(-3 * width, document.Project.Metadata["tiled"]!["originY"]!.GetValue<int>());
+        uint[] expected = [first, second, second, first];
+        Assert.Equal(expected.Length, layer.Cells.Length);
+        for (int i = 0; i < layer.Cells.Length; i++)
+        {
+            Assert.All(preview.Pixels(layer.Cells[i]), pixel => Assert.Equal(expected[i], pixel));
+            Assert.Equal(expectedCollision, preview.Collision(layer.Cells[i]));
+        }
+        Assert.Equal(trim != 0, result.Warnings.Any(w => w.Contains("Collision shapes")));
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
     [InlineData(true, false)]

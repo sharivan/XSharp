@@ -289,7 +289,13 @@ public sealed partial class TiledMapImporter
         var size = graphics.TileSize(atlas.FirstGid + (uint)id);
         double y = Number(shape, "y"), width = Number(shape, "width"), height = Number(shape, "height");
         if (!atlas.ScaleToGrid)
+        {
+            // A native image with the cell's dimensions reversed can only fit
+            // after a diagonal flip. Its rectangle is in source coordinates.
+            if (tileWidth != tileHeight && size.Width == tileHeight && size.Height == tileWidth)
+                return y == 0 && width == size.Width && height == size.Height;
             return y == size.Height - tileHeight && width == tileWidth && height == tileHeight;
+        }
         return y == 0 && width == size.Width && height == size.Height &&
             (!atlas.PreserveAspectFit || (long)size.Width * tileHeight == (long)size.Height * tileWidth);
     }
