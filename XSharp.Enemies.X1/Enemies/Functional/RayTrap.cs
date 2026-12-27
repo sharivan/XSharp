@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -23,6 +24,7 @@ public sealed class RayTrap : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<RayTrapLaser>();
     }
 
     public void Trigger()
@@ -67,18 +69,32 @@ public sealed class RayTrap : OriginalAnimatedEnemy
                     AdvanceOriginalAnimation();
                 break;
             case 6:
-                if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                mode = 2;
+                // $87:BB6F searches the eight hostile projectile slots.
+                // A failed allocation leaves the latch set for a new charge.
+                var slots = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+                    ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+                if (slots?.Pool.HasFree != false && Engine.Entities.Count < Consts.MAX_ENTITIES - 8 &&
+                    Engine.Entities.TryCreate<RayTrapLaser>(out var created))
                 {
-                    RayTrapLaser shot = Engine.Entities.Create<RayTrapLaser>();
+                    var shot = created.Target;
                     shot.Origin = Origin;
                     shot.LaunchVelocity = shotVelocity;
                     shot.Kind = shotKind;
                     shot.Facing = shotFacing;
                     shot.Spawn();
+                    if (slots != null)
+                    {
+                        if (!slots.TryReserveUntilDeath(shot, out var slot))
+                        {
+                            shot.Kill();
+                            return;
+                        }
+                        shot.Origin = slot.ApplyFractions(Origin);
+                    }
                     armed = false;
                     PlayNativeSound(0x55, "Ray Trap laser shot"); // $87BBB3, after allocation.
                 }
-                mode = 2;
                 break;
         }
     }
@@ -136,6 +152,8 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
         Invincible = true;
         impact = false;
         index = 10 - Kind;
+        KillOnOffscreen = false;
+        Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         var data = Definition.Art.OriginalAnimation;
         int x = (sbyte) data.Read(0x86C34A + index * 2, true), y = (sbyte) data.Read(0x86C34B + index * 2, true);
@@ -163,6 +181,7 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
                 return;
             }
             AdvanceOriginalAnimation();
+            Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
             return;
         }
         if (CollisionAt(Origin + probe) != 0)
@@ -172,10 +191,15 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
             ContactDamage = 0;
             // State 4 stops integrating the shot but retains its stored velocity.
             SetOriginalAnimation(11);
+            Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
             return;
         }
         MoveOriginal((short) (int) (LaunchVelocity.X * 256), (short) -(int) (LaunchVelocity.Y * 256));
         AdvanceOriginalAnimation();
+        // $83:AD2A retires only clear flight after the moved origin fails
+        // $82:80B4. Impact keeps advancing even outside this rectangle.
+        Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
+        if (!Visible) Kill();
     }
     protected override Box GetHitbox()
     {

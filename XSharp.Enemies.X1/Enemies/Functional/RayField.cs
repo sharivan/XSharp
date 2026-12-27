@@ -1,7 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Hoganmer;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -15,6 +17,7 @@ public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
     public static EnemyDefinition Data { get; } = new(typeof(RayField), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 0, Speed: 0), nativeAnimation: true)
     {
+        PrepareTexture = RayFieldPresentation.Prepare,
         PlacementParameters = (source, origin) => new
         {
             Origin = origin,
@@ -62,6 +65,8 @@ public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<RayFieldBeam>();
+        Engine.PrecacheEntityAssets<Hoganmer>();
     }
 
     protected override void InitializeOriginalControl()
@@ -99,13 +104,17 @@ public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
                 if (index == 4)
                     beamKind ^= 1;
                 SetOriginalAnimation(Definition.Art.OriginalAnimation.Read(0x86D205 + index, true));
-                if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                var slots = EnemySlots();
+                if (slots?.Pool.HasFree != false && Engine.Entities.Count < Consts.MAX_ENTITIES - 8 &&
+                    Engine.Entities.TryCreate<RayFieldBeam>(out var created))
                 {
-                    RayFieldBeam beam = Engine.Entities.Create<RayFieldBeam>();
+                    var beam = created.Target;
                     beam.Origin = Origin;
                     beam.Kind = beamKind;
                     beam.ParentField = Engine.Entities.GetReferenceTo(this);
+                    beam.Special = TriggersSpecialEvent;
                     beam.Spawn();
+                    Reserve(slots, beam);
                 }
                 break;
             case 6:
@@ -115,16 +124,44 @@ public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
                 break;
         }
     }
-    internal void Trip()
+
+    private static SnesObjectPoolController? EnemySlots() =>
+        Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15) : null;
+
+    private static void Reserve(SnesObjectPoolController? slots, Entity child)
+    {
+        if (slots == null) return;
+        if (slots.TryReserveUntilDeath(child, out var slot))
+            child.Origin = slot.ApplyFractions(child.Origin);
+        else child.Kill();
+    }
+
+    internal void Trip(RayFieldBeam? beam = null)
     {
         mode = 2;
         timer = 1;
         longCharge = true;
-        if (!TriggersSpecialEvent)
+        if (!(beam?.Special ?? TriggersSpecialEvent))
+        {
             foreach (RayTrap trap in Engine.Entities.OfType<RayTrap>())
                 if (trap.Alive && !trap.MarkedToRemove)
                     trap.Trigger();
-        // The special-event selection suppresses traps. Its spawn adapter remains pending.
+            return;
+        }
+
+        // $87:B9C7..BA43. Count other occupied ID $01 records, including
+        // pending births. A dormant camera placement owns no live slot.
+        if (Engine.Entities.OfType<Hoganmer>().Any(h => (h.Alive || h.Spawning) && !h.MarkedToRemove))
+            return;
+        var slots = EnemySlots();
+        if (slots?.Pool.HasFree == false || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+            !Engine.Entities.TryCreate<Hoganmer>(out var created))
+            return;
+        var child = created.Target;
+        child.Origin = (beam?.Origin ?? Origin).RoundToFloor() + (48, -64);
+        child.Spawn();
+        Reserve(slots, child);
     }
 }
 
@@ -143,6 +180,7 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
     {
         get; set;
     }
+    [field: NamedSnapshotOnly] internal bool? Special { get; set; }
     private byte growth, remaining;
     [Precache]
     internal static void Precache()
@@ -176,8 +214,8 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
         if (Engine.Player is { Alive: true, NoClip: false } player && IntersectsBeam(player.Hitbox))
         {
             RayField parent = ParentField;
-            if (parent is { Alive: true })
-                parent.Trip();
+            if (parent is { Alive: true, MarkedToRemove: false })
+                parent.Trip(this);
             Kill();
             return;
         }
@@ -202,9 +240,16 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
         // $87:B948 and $87:B988 select both strips only for kind 2.
         // Kind 3 also stores a secondary pointer but never probes it.
         target = target.RoundOriginToFloor();
-        if (Kind != 2)
-            return Hitbox.RoundOriginToFloor().IsOverlaping(target);
-        return (Origin + HorizontalStrip).RoundOriginToFloor().IsOverlaping(target) ||
-            (Origin + VerticalStrip).RoundOriginToFloor().IsOverlaping(target);
+        // $84:9C0E keeps carry when separation equals the sum of
+        // half-extents on either axis. Ordinary box overlap is half-open.
+        var center = PixelOrigin;
+        bool Touches(Box strip) => target.Left <= center.X + strip.Right && target.Right >= center.X + strip.Left &&
+            target.Top <= center.Y + strip.Bottom && target.Bottom >= center.Y + strip.Top;
+        return Kind switch
+        {
+            1 => Touches(HorizontalStrip),
+            2 => Touches(HorizontalStrip) || Touches(VerticalStrip),
+            _ => Touches(VerticalStrip)
+        };
     }
 }

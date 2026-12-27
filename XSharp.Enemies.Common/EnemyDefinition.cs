@@ -122,6 +122,8 @@ public sealed class EnemyDefinition
     /// <summary>Optional import-boundary translation from native placement data
     /// to named entity properties. The source byte need not become runtime state.</summary>
     public Func<ushort, Vector, object> PlacementParameters { get; init; }
+    /// <summary>Optional preparation of the in-memory sheet before its frames are indexed.</summary>
+    public Action<ITexture>? PrepareTexture { get; init; }
     public string Key => ActorType.FullName;
     public Box Hitbox => new(0, 0, Art.Hitbox[0], Art.Hitbox[1],
         Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);
@@ -165,8 +167,12 @@ public sealed class EnemyDefinition
         sheet.CurrentPalette = palette;
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(definition.ActorType.Assembly,
             $"Enemies.{definition.ActorType.Name}.png");
-        AddSequences(sheet, definition);
-        sheet.ReleaseCurrentTexture();
+        try
+        {
+            definition.PrepareTexture?.Invoke(sheet.CurrentTexture);
+            AddSequences(sheet, definition);
+        }
+        finally { sheet.ReleaseCurrentTexture(); }
         // Prepare the owner's art first: child precache methods can reuse its sheet.
         // These factories select their types from data rather than a generic Create<T> call.
         if (definition.Profile.ChildType != null)

@@ -20,5 +20,17 @@ The RayTrap review tests exercise body contact before and during charge,
 the aim latch, two release directions, one clear step, impact placement,
 stored velocity and the final script transition. Before the changes the body
 width, rightward shot center and retained impact velocity differed from these
-expectations. These are static findings. Native slot allocation, offscreen
-removal, player contact ordering and whole-scene parity remain unverified.
+expectations.
+
+The projectile admission tests also exercise `$87:BB6F`. A full eight-slot
+projectile pool leaves the trap armed. It runs another complete charge
+before retrying, and sends cue `$55` only after a successful reservation.
+The new projectile keeps the selected slot's fractions. Clear flight
+checks the moved origin against `$82:80B4`. On a 256 × 224 camera the
+accepted relative coordinates are −32 through 287 and −16 through 239.
+Impact continues to the terminal animation marker even if the object
+leaves that rectangle.
+
+See the [field review](X1-RayField.md) for the shared display comparison.
+Gameplay still needs validation for simultaneous contacts, occupied
+record ordering, full-stage visual timing and invisible actor state.
