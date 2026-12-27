@@ -42,6 +42,8 @@ public sealed partial class PlayerWeaponSchedulingTests
             bool held = row[4] == "1";
             Assert.Equal(held, engine.Freezing);
             Assert.Equal(wasHeld && !held, engine.IsPlayerUpdateHeld(player));
+            // Contact requests the hold after the player pass. The release visit still belongs to it.
+            Assert.Equal(wasHeld, engine.DispatchingX3HeartTank);
             wasHeld = held;
         }
         Assert.Equal(92, visit);
@@ -129,6 +131,7 @@ public sealed partial class PlayerWeaponSchedulingTests
         {
             engine.BeginEntityUpdateFrame();
             AdvanceScreenClock();
+            Assert.False(engine.DispatchingX3HeartTank);
             Assert.Equal(charge, player.NativeBusterChargeState);
             Assert.Equal(visit < 2, engine.Freezing);
         }
