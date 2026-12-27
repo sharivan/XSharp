@@ -75,6 +75,30 @@ The .NET tests produced 10 outputs on each of the [historical](motion-historical
 | [X1 Turn Cannon projectile lifetime](../native-turn-cannon-flight/README.md) | 6 | 0 |
 | [X2 Pararoid S-38 armor release](../native-chassis-detach/README.md) | 4 | 0 |
 
+## Projectile slots, player damage and contact geometry
+
+The .NET tests produced 41 outputs on each of the [historical](drift-historical.json) and [later](drift-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X3 Buffalo grab, escape and contact damage](../native-x3-buffalo-grab/README.md) | 4 | 0 |
+| [X2 recovery after a hit at the wall](../native-hurt-window/README.md) | 10 | 0 |
+| [X1 Bomb Been projectile reuse](../native-bomb-salvo/README.md) | 10 | 0 |
+| [X3 Hyper Charge on the wall](../native-x3-wall-hyper/README.md) | 8 | 0 |
+| [X3 rotating arcs and vertical offsets](../native-x3-contact-mirror/README.md) | 9 | 0 |
+
+## Roadway delivery, blade reuse, slowdown and Sigma contacts
+
+The .NET tests produced 40 outputs on each of the [historical](glide-historical.json) and [later](glide-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Bomb Been admission order](../native-bomb-slot-order/README.md) | 9 | 0 |
+| [X3 Sigma vulnerable intervals](../native-x3-sigma-policy/README.md) | 2 | 0 |
+| [X2 Overdrive Ostrich blade reuse](../native-blade-reuse/README.md) | 18 | 0 |
+| [X2 Crystal Hunter slowdown and last scanline](../native-crystal-clock/README.md) | 4 | 0 |
+| [X1 Road Attacker delivery position](../native-road-carrier-bound/README.md) | 7 | 0 |
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.

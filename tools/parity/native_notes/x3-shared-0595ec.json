@@ -1,0 +1,328 @@
+{
+  "id": "x3-shared-0595ec",
+  "game": "X3",
+  "title": "Cap Sigma ground volley and projectile capacity",
+  "summary": "$05:95EC (headerless file offset $0295EC). Ground action two. Actor $5E, DBR=$06, D on Cap ($0D18 here), M/X=8. The feedback step runs after each allocator attempt even when the pool is full. The count goes negative on the sixth successful reservation. A miss therefore costs another marker period. The camera and stage geometry do not move the body through the apparent step after the terrain call.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0593d1.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs"
+  ],
+  "blocks": [
+    {
+      "at": "059520",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select an even action offset after the common flash tick.",
+      "notes": {
+        "059522": "The selected action returns to $05:9525 before the weapon scan. Script advance comes last."
+      }
+    },
+    {
+      "at": "0595C2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Jump by ground substate.",
+      "notes": {
+        "0595C4": "A short jump uses the action caller's return address. Indexes 0, 2 and 4 are byte positions."
+      }
+    },
+    {
+      "at": "0595CD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Start script six.",
+      "notes": {
+        "0595CD": "Initial pattern 5. Zero is also a valid launch pattern.",
+        "0595D3": "The next actor pass waits on flag $40.",
+        "0595D7": "Use script group $B1. The observed cursor after the first visit is $C94C."
+      }
+    },
+    {
+      "at": "0595DC",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Latch the marker before the allocation.",
+      "notes": {
+        "0595DE": "Wait on the marker from the preceding script step.",
+        "0595E4": "Enter step four for both outcomes. Releasing a slot immediately does not cause an immediate retry.",
+        "0595E6": "Sample terrain. The pull instruction in the helper controls the branch after BIT.",
+        "0595E9": "Subtype two, owner in D. See x3-pool-f8d8-2c for common initialization.",
+        "0595EC": "Always issue command $01 after this attempt. No sound data is needed.",
+        "0595F2": "Return to the queue call in byte widths."
+      }
+    },
+    {
+      "at": "0595F3",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Wait for bit 7. When the counter is negative, choose the next action.",
+      "notes": {
+        "0595F5": "No change during a nonnegative marker.",
+        "0595F9": "A nonnegative counter selects another marker wait, including after an allocation failure.",
+        "0595FF": "Read the long shield-path byte. The opening zeroes it at $05:94A0.",
+        "059603": "If the path is still active, preserve action 2 as the next request.",
+        "059607": "Otherwise request the jump.",
+        "059609": "Both outcomes return to idle instead of entering the requested action immediately."
+      }
+    },
+    {
+      "at": "059614",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return to the marker wait without restarting script six.",
+      "notes": {
+        "059616": "Restore step two only. The script pointer and opportunity counter are independent."
+      }
+    },
+    {
+      "at": "05983A",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "The signed two-pixel candidate cannot be zero on the observed call path.",
+      "notes": {
+        "05983A": "Default X=$FE and probe offset Y=$F0.",
+        "059844": "Facing bit 6 instead selects +2 and +16.",
+        "059848": "The point query uses these X and Y offsets relative to the body.",
+        "05984C": "Preserve the proposed two-pixel step across the query.",
+        "059851": "BIT tests the two low bits returned by the terrain helper.",
+        "059853": "PLX replaces N and Z. Neither saved byte is zero.",
+        "059854": "Thus BNE returns without changing X position even for a clear point. No execution credit is taken for $05:9856..985B."
+      }
+    },
+    {
+      "at": "05985C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return with X equal to the saved candidate.",
+      "notes": {
+        "05985C": "A is still the terrain result. The next call allocates a projectile."
+      }
+    },
+    {
+      "at": "05987F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Read the pattern before decrementing only on success.",
+      "notes": {
+        "059881": "X is 16-bit for the eight-slot word scan at $1318..14D8.",
+        "059885": "On failure A=1, Z clear. Go straight to SEP without updating +$3A.",
+        "05988C": "ID $2C subtype 2 for the grounded volley.",
+        "059891": "Copy values 5..0 to child +$37 before DEC.",
+        "059894": "Only the successful allocation can underflow the counter."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cap (D)",
+      "offset": "+$02..03",
+      "size": 2,
+      "meaning": "Action and byte offset into its inner table.",
+      "refs": [
+        "059520",
+        "0595C2",
+        "0595E4",
+        "059609"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker flags. Bit 6 requests a launch. Bit 7 selects the next step.",
+      "refs": [
+        "0595DC",
+        "0595F3"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$29..2A",
+      "size": 2,
+      "meaning": "Point-probe offsets. X is signed 16 pixels, Y is zero.",
+      "refs": [
+        "059848",
+        "05984A"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Pending action consumed after the next idle interval.",
+      "refs": [
+        "0595FD",
+        "059607"
+      ]
+    },
+    {
+      "base": "Cap (D)",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Last pattern to offer. Spent only on allocation success.",
+      "refs": [
+        "0595CF",
+        "0595F7",
+        "05988F",
+        "059894"
+      ]
+    },
+    {
+      "base": "Projectile (X)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Child launch pattern, written before the parent decrement.",
+      "refs": [
+        "059891"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Linked-path marker. Zero selects the jump after the last launch.",
+      "refs": [
+        "0595FF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05958C",
+      "width": 2,
+      "bank": "05",
+      "target": "059594",
+      "use": "059522",
+      "meaning": "Idle. The first visit sets 60, then consumes one immediately."
+    },
+    {
+      "at": "05958E",
+      "width": 2,
+      "bank": "05",
+      "target": "0595C2",
+      "use": "059522",
+      "meaning": "Six successful subtype two reservations."
+    },
+    {
+      "at": "059590",
+      "width": 2,
+      "bank": "05",
+      "target": "059619",
+      "use": "059522",
+      "meaning": "Jump with a distance-gated airborne attack."
+    },
+    {
+      "at": "059592",
+      "width": 2,
+      "bank": "05",
+      "target": "0596FF",
+      "use": "059522",
+      "meaning": "Low-HP marker for the linked part."
+    },
+    {
+      "at": "0595C7",
+      "width": 2,
+      "bank": "05",
+      "target": "0595CD",
+      "use": "0595C4",
+      "meaning": "Initialize the pattern counter and script."
+    },
+    {
+      "at": "0595C9",
+      "width": 2,
+      "bank": "05",
+      "target": "0595DC",
+      "use": "0595C4",
+      "meaning": "Wait for flag $40."
+    },
+    {
+      "at": "0595CB",
+      "width": 2,
+      "bank": "05",
+      "target": "0595F3",
+      "use": "0595C4",
+      "meaning": "Wait for a negative marker."
+    },
+    {
+      "at": "0595D8",
+      "width": 3,
+      "target": "04B967",
+      "use": "0595D7",
+      "meaning": "Load script 6."
+    },
+    {
+      "at": "0595E7",
+      "width": 2,
+      "bank": "05",
+      "target": "05983A",
+      "use": "0595E6",
+      "meaning": "Sample terrain."
+    },
+    {
+      "at": "0595EA",
+      "width": 2,
+      "bank": "05",
+      "target": "05987F",
+      "use": "0595E9",
+      "meaning": "Try the ground launch."
+    },
+    {
+      "at": "0595EF",
+      "width": 3,
+      "target": "018000",
+      "use": "0595EE",
+      "meaning": "Feedback even on failure."
+    },
+    {
+      "at": "059610",
+      "width": 3,
+      "target": "04B967",
+      "use": "05960F",
+      "meaning": "Restore script zero."
+    },
+    {
+      "at": "05984E",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "05984D",
+      "meaning": "Point collision at the offset."
+    },
+    {
+      "at": "059882",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "059881",
+      "meaning": "Request one projectile slot."
+    },
+    {
+      "at": "059888",
+      "width": 2,
+      "bank": "05",
+      "target": "059899",
+      "use": "059887",
+      "meaning": "Copy owner, position and common fields."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_cap_attacks.py keeps the shield allocated by the existing opening until the first combat walk. Action 2 begins on visit 60. Step zero runs on 61. Markers produce attempts at 72, 101, 130, 159, 188 and 217, then return to idle on 229 with +$36=4. The same actor calls the next volley on the visit after 548.",
+    "Capacity controls start the actor directly at action 2. An empty pool gives attempts at 12 through 157, 29 visits apart, and exits on 169. Reserve all eight words through visit 12 and free them on 13. The first success is 41, the sixth 186 and exit 198. With no release, all seven opportunities through 198 fail and +$3A stays 5. No projectile walker runs in these synthetic reservations.",
+    "The active-path branch uses a supplied $7F:CD91=1. The shield trajectories tested here both end earlier than the next ground volley ends. A normal route reaching this branch remains open.",
+    "XSharp. The reviewed CapSigma derives from Boss without an attack selector. A future controller needs a successful-reservation counter, distinct from a fire marker and from the independent projectile pass. The inherited damage policy does not establish either clock. No live engine boss, audio or PPU timing was measured."
+  ]
+}

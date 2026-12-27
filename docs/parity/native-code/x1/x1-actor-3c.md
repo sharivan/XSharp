@@ -1,6 +1,6 @@
 # X1 — Dialogue portrait allocation and cue-driven variants
 
-X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1) has no placed type 3 ID $3C. Five dynamic producer routines use the enemy allocator and collectively pass every variant 0 through 9. Two loops request pairs in descending Y order, first 2 then 0 or first 7 then 4. The first failed search exits even if the earlier request succeeded. There is no back-reference between the records. Actors follow global dialogue cues, hold state and task lifetime instead of a local countdown. Variant 6 tests the previous hold byte on changes. Variant 7 can stay allocated without submitting between cues 2 and 6. Variants 1 and 9 share code, as do 5 and 8, while their initialization tables retain distinct rows. The Intro study covers variants 0, 1 and 2 on USA Rev 1. All addresses below are verified on the local USA 1.0 image.
+X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1) has no placed type 3 ID $3C. Five dynamic producer routines use the enemy allocator and collectively pass every variant 0 through 9. Two loops request pairs in descending Y order, first 2 then 0 or first 7 then 4. The first failed search exits even if the earlier request succeeded. There is no back-reference between the records. Actors follow global dialogue cues, hold state and task lifetime instead of a local countdown. Variant 6 tests the previous hold byte on changes. Variant 7 can stay allocated without submitting between cues 2 and 6. Variants 1 and 9 share code, as do 5 and 8, while their initialization tables retain distinct rows. The Intro study covers variants 0, 1 and 2 on USA Rev 1. All addresses below are verified on the local USA 1.0 image. The two paired producers and the coordinate and attribute lookups now have bounded CPU checks for all selectors in test_x1_road_readers. The late carrier branch starts independently of its earlier flight trial.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -73,6 +73,19 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `87:ADD1` | `CA 8F 84` | encoded | `84:8FCA` | `87:ADD0` | Shared service after state selection or advancement. |
 | `87:ADD5` | `B4 80 82` | encoded | `82:80B4` | `87:ADD4` | Tail submission after the service. |
 | `87:ADCD` | `98 83 82` | encoded | `82:8398` | `87:ADCC` | Clear activity, state and display words. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CB0E` | `034B0E` | `88:97AE` | 2 | 1 | 1 | 2 | Carrier pair. A first successful claim reads variant 2 at Y=1. The second reads 0 at Y=0. A failed search consumes no selector. |
+| `86:D800` | `035800` | `83:EF13` | 2 | 1 | 1 | 2 | The other descending pair reads 7 then 4 in the same slot protocol. |
+| `86:D176` | `035176` | `87:ABC3` | 10 | 2 | 2 | 20 | DBR $86 and X8=twice the selector. Only the low byte of each M16 read contributes the unsigned horizontal displacement. |
+| `86:D177` | `035177` | `87:ABCF` | 10 | 2 | 2 | 20 | Overlapping word at each vertical displacement. The final high byte is $86:D18A and is masked out before addition. All 20 bytes overlap the coordinate and mask tables. |
+| `86:D18A` | `03518A` | `87:ABEE` | 10 | 1 | 1 | 10 | One per-variant mask merged with a WRAM attribute using byte Y. The first was also read but discarded by the last vertical word. |
+| `86:D194` | `035194` | `87:ABE4` | 10 | 1 | 1 | 10 | Selector-specific lookup into $7F:8300. The synthetic attribute five distinguishes the OR from an overwrite. |
 
 ## Annotated 65C816 instructions
 
@@ -1000,9 +1013,11 @@ Closing the dialogue changes three shared bytes.
 - `XSharp.Tests/X1IntroPortraitTests.cs`
 - `XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs`
 - `XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs`
+- `tools/parity/test_x1_road_readers.py`
 
 ## Open questions
 
 - The five producers are verified code paths. Their complete calling scenes and actual slot order under contention were not measured. The same ID literal at $82:E1BD follows $82:82D3, which uses the different $1928 pool. It is excluded from this actor's producers.
-- The separate scratch/window allocator at $83:F74A can fail independently. The calls below do not test its success before requesting portraits. The behavior of a missing cue, skipped cue or lingering slot is inferred from the branches only.
+- At $88:96E3 with +$33 set to one, the carrier enters step $18 even if $83:F74A cannot reserve an effect. In the probe successful allocation of $2A at $1928 sets bit 7 of $1F2C and publishes $2A in $1F3B. Zero, one or two enemy vacancies give exactly that many portraits independently. On a later call $88:970E waits on a negative status even when inherited from a prior task. With no effect and clear status it sets outer phase four. This does not measure a complete dialogue task or cue sequence.
 - No character identity is assumed for variants 3 through 9. No rendering, animation content, task pacing or runtime comparison was performed. The common data-bank assumption is $86. The main and variant jump tables instead use the program bank $87.
+- The carrier pair at file $034B0E and alternate pair at $035800 are tested with zero, one and two free headers. The initialization probe injects variants 0–9 into an active $3C slot with camera (7424,256), nonzero fractions and a seeded WRAM attribute. It stops at $87:ABF5. The data union $86:D176–D19D (file $035176–3519D) spans 40 bytes including the overlap at $D18A. See test_pair_capacity_is_independent_of_effect_capacity, test_second_pair_producer_stops_after_failure and test_variant_coordinate_words_and_overlapping_mask_byte.

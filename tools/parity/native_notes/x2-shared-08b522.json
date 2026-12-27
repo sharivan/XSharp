@@ -1,0 +1,357 @@
+{
+  "id": "x2-shared-08b522",
+  "title": "Stage five checkpoint seven replaces the running action before its local stop",
+  "game": "X2",
+  "summary": "Entry `$08:B522` at file offset `$043522` in the unheadered image. X2 USA. The variant-five startup choice $08:9517 selects action $44. The stage-five checkpoint-seven sequence preserves this choice. Action entry is through $08:9631 and the word at $08:9678, then +$03 indexes five words at $08:B527. D=$09D8, DBR=$06, A8/X8, binary arithmetic. A widens for positions, camera limits and comparisons. All paths return near in byte widths. Step zero clears $1F53, starts the player 256 pixels right and 112 down from the current camera, and prepares horizontal speed −376/256. Step two waits for a nonzero signal. Step four moves on every visit and latches the left camera bound on a negative signal. Step six keeps moving until integer X is at or left of camera X plus 16. Only that local threshold selects step eight and clears the draw gate. The observed sequence changes scene before reaching it.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-2ad674.md",
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-08ab24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "tools/parity/test_x2_room_effects.py",
+    "tools/parity/test_x2_late_successors.py",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_bank08_window.py",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "tools/parity/test_x2_scripted_actions.py"
+  ],
+  "gaps": [
+    "The timer control starts at $2A:D8D9 with +$39=1 on the second Sigma body and transfers the resulting variant to the $00:9A67 decision. It skips the intervening fade and progression updates. From there the mode-six dispatcher, stage-five loader, original foreground, player, actors, horizontal camera and phase counters run with the existing wait and presentation hooks. Visit one is the first $D3=2 update, not a VBlank or a movie frame. The test does not write $09CC during this sequence. It checks one increment at $00:CE8C per visit through 517. The stage-seven injection in x2-shared-08ab24 demonstrates selector precedence separately.",
+    "Visit one selects $44 and loads checkpoint position (4096,3584), camera (3840,3840). Visit two enters step two at (4096,3952), with +$0E=0. A late actor sets $1F54 on 38. The scheduler first acts on it on 39. On 109 the scheduler writes $1F53=1 before player dispatch, selecting step four with +$0E=4 and no X step yet. From 110 through 517 inclusive the player makes 408 steps, so X in subpixels is 4096×256 − 376×(visit − 109). Camera X first leaves 3840 on 197.",
+    "On 469 $00:A315 writes $1F53=$FF. $08:B589 copies 3440 to $1E6E before the horizontal step, then X becomes 3567.25. The later camera pass leaves X=3439 for that one visit, returning to 3440 on 470. On 517 the scheduler selects $D3=4, but still runs the player and leaves X=3496.75, step six and +$0E=4. Visit 518 selects $D2=2 and skips the player. The next setup clears the player header before selecting stage three checkpoint five.",
+    "Counterfactual control. Freeze the camera after the switch and invoke the old action alone. Its 27th extra update still reads X=3457+24/256. On the 28th X reaches 3455+160/256, step eight clears +$0E and the next dispatch returns without moving. A separate boundary test accepts X=3456+255/256, rejects 3457+255/256 and exercises unsigned 16-bit wrap of camera plus 16. No late player update in this control is attributed to the natural caller.",
+    "The historical GameManager carries NativeStageVariant independently of checkpoint. The level's ordinary stage-five record set covers the first four checkpoints. A host reproduction needs the separate scripted setup and its owner transition. Waiting unconditionally for the local step-eight condition would overrun the CPU segment. No frame rendering, full ending playback or corresponding X1 or X3 sequence is established."
+  ],
+  "blocks": [
+    {
+      "at": "08B522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One even byte displacement into a program-bank table.",
+      "notes": {
+        "08B522": "Load the local step.",
+        "08B524": "Jump through the corresponding word in bank $08."
+      }
+    },
+    {
+      "at": "08B531",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero. No movement on the initialization visit.",
+      "notes": {
+        "08B531": "Prepare the waiting step.",
+        "08B533": "Store step two.",
+        "08B535": "Consume no stale scene signal.",
+        "08B538": "Clear the draw gate.",
+        "08B53A": "Clear the facing byte.",
+        "08B53C": "Widen A and clear carry.",
+        "08B53E": "Read camera X.",
+        "08B541": "Add one 256-pixel width modulo 65536.",
+        "08B544": "Write integer X only.",
+        "08B546": "Read camera Y.",
+        "08B549": "Discard the X overflow.",
+        "08B54A": "Add 112 pixels modulo 65536.",
+        "08B54D": "Write integer Y only.",
+        "08B54F": "Prepare the 128-pixel horizontal reference.",
+        "08B552": "Set the camera reference.",
+        "08B555": "Prepare the 256-pixel span.",
+        "08B558": "Set the second camera word.",
+        "08B55B": "Re-read camera X.",
+        "08B55E": "Fix the right bound at the starting camera X.",
+        "08B561": "Load signed 8.8 velocity −376.",
+        "08B564": "Store the horizontal step for later.",
+        "08B566": "Restore byte A.",
+        "08B568": "Select script $52.",
+        "08B56A": "Initialize the script without advancing it here.",
+        "08B56E": "Wait for a later player visit."
+      }
+    },
+    {
+      "at": "08B56F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step two. The first nonzero signal changes state but still does not move.",
+      "notes": {
+        "08B56F": "Read the same byte reset on entry.",
+        "08B572": "Zero returns immediately.",
+        "08B574": "Prepare step and visibility value four.",
+        "08B576": "Enter moving step four.",
+        "08B578": "Set the player draw gate to four.",
+        "08B57A": "Wait visits do not advance the script."
+      }
+    },
+    {
+      "at": "08B57B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step four. The sign branch controls the camera latch, not the motion.",
+      "notes": {
+        "08B57B": "Observe the latest scene signal.",
+        "08B57E": "Nonnegative proceeds directly to horizontal motion.",
+        "08B580": "Select the closing step.",
+        "08B582": "Publish step six before moving.",
+        "08B584": "Widen A.",
+        "08B586": "Sample current camera X before the later camera pass.",
+        "08B589": "Save it as the lower X limit.",
+        "08B58C": "Restore narrow A.",
+        "08B58E": "Add signed 8.8 X velocity to 16.8 X.",
+        "08B592": "Advance the script once.",
+        "08B596": "No camera plus 16 comparison on the transition itself."
+      }
+    },
+    {
+      "at": "08B597",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step six. Carry is from the unsigned post-motion compare.",
+      "notes": {
+        "08B597": "Execute another horizontal step.",
+        "08B59B": "Advance the script once.",
+        "08B59F": "Widen A and clear carry.",
+        "08B5A1": "Read the current integer camera X.",
+        "08B5A4": "Add sixteen modulo 65536.",
+        "08B5A7": "Compare to player X, ignoring the player fractional byte.",
+        "08B5A9": "Restore byte width without changing carry.",
+        "08B5AB": "Carry clear means the player is still to the right. Return.",
+        "08B5AD": "Prepare the terminal offset.",
+        "08B5AF": "Select the isolated return.",
+        "08B5B1": "Clear the draw gate after the final advance."
+      }
+    },
+    {
+      "at": "08B5B3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End of step six and entire step eight.",
+      "notes": {
+        "08B5B3": "Return without any further update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step zero, two, four, six or eight. The last is exercised only with the old controller retained.",
+      "refs": [
+        "08B522",
+        "08B533",
+        "08B576",
+        "08B582",
+        "08B5AF"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw gate cleared in setup and at local completion, set to four by the nonzero signal.",
+      "refs": [
+        "08B538",
+        "08B578",
+        "08B5B1"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Player facing byte cleared before the leftward run.",
+      "refs": [
+        "08B53A"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Motion also updates the fractional byte at +$04, excluded from the final comparison.",
+      "refs": [
+        "08B544",
+        "08B58E",
+        "08B597",
+        "08B5A7"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y placed relative to the starting camera.",
+      "refs": [
+        "08B54D"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Both movement paths add it once.",
+      "refs": [
+        "08B564",
+        "08B58E",
+        "08B597"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Phase signal. The observed scheduler writes one on 109 and $FF on 469.",
+      "refs": [
+        "08B535",
+        "08B56F",
+        "08B57B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X before the post-actor camera pass.",
+      "refs": [
+        "08B53E",
+        "08B55B",
+        "08B586",
+        "08B5A1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Initial camera Y for placement.",
+      "refs": [
+        "08B546"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Left camera limit latched on the transition to six.",
+      "refs": [
+        "08B589"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Right camera limit fixed during entry.",
+      "refs": [
+        "08B55E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E84",
+      "size": 2,
+      "meaning": "Horizontal camera reference set to 128.",
+      "refs": [
+        "08B552"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E86",
+      "size": 2,
+      "meaning": "Second camera word set to 256.",
+      "refs": [
+        "08B558"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08B527",
+      "width": 2,
+      "bank": "08",
+      "target": "08B531",
+      "use": "08B524",
+      "meaning": "Set up camera-relative entry and start the wait."
+    },
+    {
+      "at": "08B529",
+      "width": 2,
+      "bank": "08",
+      "target": "08B56F",
+      "use": "08B524",
+      "meaning": "Poll the first scene signal."
+    },
+    {
+      "at": "08B52B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B57B",
+      "use": "08B524",
+      "meaning": "Move until the negative signal and lock the left limit."
+    },
+    {
+      "at": "08B52D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B597",
+      "use": "08B524",
+      "meaning": "Compare after each further step."
+    },
+    {
+      "at": "08B52F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B5B3",
+      "use": "08B524",
+      "meaning": "Return only. Reached through the controlled extension."
+    },
+    {
+      "at": "08B56B",
+      "width": 3,
+      "target": "08C690",
+      "use": "08B56A",
+      "meaning": "Initialize the script without advancing it here."
+    },
+    {
+      "at": "08B58F",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "08B58E",
+      "meaning": "Add signed 8.8 X velocity to 16.8 X."
+    },
+    {
+      "at": "08B593",
+      "width": 3,
+      "target": "08C673",
+      "use": "08B592",
+      "meaning": "Advance the script once."
+    },
+    {
+      "at": "08B598",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "08B597",
+      "meaning": "Execute another horizontal step."
+    },
+    {
+      "at": "08B59C",
+      "width": 3,
+      "target": "08C673",
+      "use": "08B59B",
+      "meaning": "Advance the script once."
+    }
+  ]
+}

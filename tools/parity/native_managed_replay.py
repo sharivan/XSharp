@@ -29,6 +29,8 @@ STANDARD = (
     "victoroid_drop", "bee_admission", "violen_particles", "gravity_reactions", "traffic_reentry", "hologram_window",
     "bomb_seek", "fang_ricochet", "x3_heart_timing",
     "turn_cannon_flight", "chassis_detach",
+    "x3_buffalo_grab", "hurt_window", "bomb_salvo", "x3_wall_hyper", "x3_contact_mirror",
+    "bomb_slot_order", "x3_sigma_policy", "blade_reuse", "crystal_clock", "road_carrier_bound",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

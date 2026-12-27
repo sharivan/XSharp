@@ -1,0 +1,355 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/NativeCrystalHunter.cs": "f583f7c853f8a5fbe74f8260dd8d8b3dbef89eefb27c2bd4cdab5c7f14fa6343",
+    "XSharp/Engine/X1TransferTiming.cs": "032380bb0f4f519ba2ca613babeb6eeec401254e99ca79b0a604820b5918b2d8",
+    "XSharp/Engine/PlayerArmor.cs": "c1e3cf500252d2aff3c70e1f0e034e46e6c94daa24be4e3394c4e58aff719443",
+    "XSharp/Engine/PlayerWeapons.cs": "39989009c1adb538bfaf1a3321242aa1ba3688a7c05ea6969f8f4de030588641",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "251ce164d208dc918de0b5b917f4bd1524bc063960f8a732bdcca541e9d1d61a",
+    "XSharp/Engine/Entities/Effects/X2CrystalHunterTimeEffect.cs": "9a6882cfc0cc2d3fa200fc35208232a959efea31a9579030100adeec982490aa",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterTimeControl.cs": "15a2c1b262fcb7e2a718636a54a95eaf0e9f100451535e19fb0452d033247c45",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterWarpControl.cs": "5d8f4daf0795600a0cd89c9e027bb5f4f1be51335e61c8e79c400249f70e8180",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterData.g.cs": "b9b66056a10734950028daf6e0cf6fefb742444d0bfa9bc9534e1c5aed619464",
+    "XSharp.Tests/X2WeaponDepartureTests.cs": "b5cc6fd8a9d5e5e433540072add2ea46ba0ed32dfbbb297fe354fdda0c9518e1",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs": "ff341f79c8ced7ad76b00159b599b0be1cb7e2a601359e422839385cdd137dff",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/X2CrystalHunterWarpTests.cs": "11e09e6fd323b60978a0f0daaec3b093e8ada490fad3db83a39dc475b28be3ee",
+    "docs/parity/x2-crystal-hunter/native-warp.json": "32a46e77f7e6ed74c87f855c5ee065425668bcf8759fa67e8ad0d4f192612ff4",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_bank01_special.py": "1e1c3039810ee8c685d915b7e9659fd17cc59e4cee65b54915746fa2e4ec5f49",
+    "tools/parity/test_x2_boss_victory.py": "5dc77fa6e5e98dba2a174c8e980902cd6404e471ffcfd746de4aadd56d40cfbd",
+    "tools/parity/test_x2_crystal_clock.py": "7c7a75bf60b7aa1c82dacfd059199a3a849e5b41437a86dc4267d1291dde7570",
+    "tools/parity/native_crystal_clock.py": "bc3c9bff9f3160d4067717dbc291c9194af6b1c43f3c7b0cd23ea1b837504f05",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "crystal2-clock": {
+      "cpu": {
+        "lock": 1,
+        "slow": 180,
+        "skip": 181,
+        "pending": 660,
+        "retired": 662,
+        "advances": 423
+      },
+      "managed": {
+        "lock": 0,
+        "slow": 179,
+        "skip": 180,
+        "pending": 659,
+        "retired": 661,
+        "advances": 423
+      },
+      "different": {
+        "t": 0,
+        "admitted": 482,
+        "advances": 241,
+        "present": 1,
+        "transition": 180,
+        "slow": 241,
+        "gate": 483,
+        "cleanup": 2,
+        "playerFree": 2,
+        "cameraFree": 2
+      },
+      "changedRows": 662,
+      "visits": 664
+    },
+    "crystal2-delayed": {
+      "cpu": {
+        "lock": 1,
+        "slow": 180,
+        "skip": 181,
+        "pending": 660,
+        "retired": 662,
+        "advances": 423
+      },
+      "managed": {
+        "lock": 1,
+        "slow": 180,
+        "skip": 181,
+        "pending": 660,
+        "retired": 662,
+        "advances": 423
+      },
+      "different": {
+        "t": 0,
+        "admitted": 0,
+        "advances": 0,
+        "present": 0,
+        "transition": 0,
+        "slow": 0,
+        "gate": 0,
+        "cleanup": 0,
+        "playerFree": 0,
+        "cameraFree": 0
+      },
+      "changedRows": 0,
+      "visits": 664
+    },
+    "crystal2-warp-768": {
+      "active223": [
+        [
+          66,
+          1015,
+          759
+        ],
+        [
+          67,
+          1016,
+          760
+        ],
+        [
+          68,
+          1017,
+          761
+        ],
+        [
+          69,
+          1018,
+          762
+        ],
+        [
+          70,
+          1019,
+          763
+        ],
+        [
+          71,
+          1020,
+          764
+        ],
+        [
+          82,
+          1015,
+          759
+        ],
+        [
+          83,
+          1016,
+          760
+        ],
+        [
+          84,
+          1017,
+          761
+        ],
+        [
+          85,
+          1018,
+          762
+        ],
+        [
+          86,
+          1019,
+          763
+        ],
+        [
+          87,
+          1020,
+          764
+        ],
+        [
+          98,
+          1015,
+          759
+        ],
+        [
+          99,
+          1016,
+          760
+        ],
+        [
+          100,
+          1017,
+          761
+        ],
+        [
+          101,
+          1018,
+          762
+        ],
+        [
+          102,
+          1019,
+          763
+        ],
+        [
+          103,
+          1020,
+          764
+        ],
+        [
+          114,
+          1015,
+          759
+        ],
+        [
+          115,
+          1016,
+          760
+        ],
+        [
+          116,
+          1017,
+          761
+        ],
+        [
+          117,
+          1018,
+          762
+        ],
+        [
+          118,
+          1019,
+          763
+        ],
+        [
+          119,
+          1020,
+          764
+        ],
+        [
+          130,
+          1015,
+          759
+        ],
+        [
+          131,
+          1016,
+          760
+        ],
+        [
+          132,
+          1017,
+          761
+        ],
+        [
+          133,
+          1018,
+          762
+        ],
+        [
+          134,
+          1019,
+          763
+        ],
+        [
+          135,
+          1020,
+          764
+        ],
+        [
+          146,
+          1015,
+          759
+        ],
+        [
+          147,
+          1016,
+          760
+        ],
+        [
+          148,
+          1017,
+          761
+        ],
+        [
+          149,
+          1018,
+          762
+        ],
+        [
+          150,
+          1019,
+          763
+        ],
+        [
+          151,
+          1020,
+          764
+        ],
+        [
+          162,
+          1015,
+          759
+        ],
+        [
+          163,
+          1016,
+          760
+        ],
+        [
+          164,
+          1017,
+          761
+        ],
+        [
+          165,
+          1018,
+          762
+        ],
+        [
+          166,
+          1019,
+          763
+        ],
+        [
+          167,
+          1020,
+          764
+        ],
+        [
+          178,
+          1015,
+          759
+        ],
+        [
+          179,
+          1016,
+          760
+        ],
+        [
+          180,
+          1017,
+          761
+        ]
+      ],
+      "prefixChanges": [],
+      "different": {
+        "build": 0,
+        "remaining": 0,
+        "parity": 0,
+        "pulse": 0,
+        "spread": 0,
+        "first223": 44,
+        "second223": 45
+      },
+      "changedRows": 52,
+      "visits": 180
+    },
+    "crystal2-warp-784": {
+      "active223": [],
+      "prefixChanges": [],
+      "different": {
+        "build": 0,
+        "remaining": 0,
+        "parity": 0,
+        "pulse": 0,
+        "spread": 0,
+        "first223": 0,
+        "second223": 0
+      },
+      "changedRows": 0,
+      "visits": 180
+    }
+  }
+}

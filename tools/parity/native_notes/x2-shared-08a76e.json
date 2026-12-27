@@ -1,0 +1,167 @@
+{
+  "id": "x2-shared-08a76e",
+  "title": "Player wait integrates before the terminal clamp and defers loss of support",
+  "game": "X2",
+  "summary": "Entry `$08:A76E` at file offset `$04276E` in the unheadered image. X2 USA. $08:A73E serves both $1E and $46. The word table at $08:A743 maps the byte at +$03 to setup, airborne and grounded steps. The $9E request from $08:DCDD normally starts action $1E at step zero and does not issue itself again. Setup without floor selects script $4F, step two and the action motion record. The airborne step runs $00:D919 before limiting downward speed for the next visit. A previous floor contact selects step four and starts script $49 without integrating or clearing velocity. Grounded updates always advance that script. Loss of support only resets +$03 when the action differs from $46. D=$09D8, DBR=$06, A8/X8, binary arithmetic. RTS and both script tails leave byte widths. The motion return retains flags from the final compare.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank01_rocket.py",
+    "tools/parity/test_x2_bank07_snail_entry.py",
+    "XSharp/Engine/Players/X2PlayerWaitControl.cs",
+    "XSharp.Tests/X2PlayerWaitNativeTests.cs",
+    "XSharp.Tests/X2OverdriveRocketControlTests.cs",
+    "tools/parity/test_x2_late_actor_steps.py"
+  ],
+  "gaps": [
+    "Start a living, unlocked player at (136,168) over a synthetic $3B floor Y=192 and issue $08:DCDD once before $00:CE73. Visit one enters airborne wait with +$13=4 and zero speeds. Contact is written at the end of five, recognized on six. The landing script starts at 80 while the upward word retains −256. Removing only the support cell before visit eleven still gives an advance to 75. Visit twelve sees no contact, resets the phase and advances to 74. Visit thirteen initializes airborne wait without moving. Gravity first moves Y again on fourteen.",
+    "Test the limit using +$1C=+$5F=$FA80, +$1E=$40, Y=0. Motion integrates a downward 1472 subpixels, then stores 1408 downward. BMI observes the high bit of the wrapped difference from the post-motion speed. This differs from the order in hurt at $08:9A1A. Both sign outcomes occur in the regression. On the grounded alias control, $46/04 stays at step four with no support and advances the same timer as $1E/04. No normal producer or airborne setup for $46 is assumed.",
+    "X2PlayerWaitControl.Advance already distinguishes MotionY and VelocityY and advances the ground script on the reinitialization request. X2PlayerWaitNativeTests checks 2520 one-step combinations using action $1E and intercepted script calls. The full ROM regression adds delayed contact, real timer writes, loss of support and the $46 control. The host class explicitly models $1E. An equivalent $46 implementation, scene owner scheduling and X1 or X3 counterparts remain unverified."
+  ],
+  "blocks": [
+    {
+      "at": "08A76E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step two, when the previous contact snapshot says floor.",
+      "notes": {
+        "08A76E": "Load the contact snapshot formed before dispatch.",
+        "08A770": "Test floor bit two.",
+        "08A772": "No floor allows an integration.",
+        "08A774": "Select the grounded step.",
+        "08A776": "Write the displacement before any script code.",
+        "08A778": "Clear the movement gate but leave speeds unchanged.",
+        "08A77A": "Select the waiting pose.",
+        "08A77C": "Tail to script initialization, without an integration."
+      }
+    },
+    {
+      "at": "08A77F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step two, still airborne. The terminal limit applies after both position writes.",
+      "notes": {
+        "08A77F": "Run the gravity and deceleration wrapper. No script advance.",
+        "08A782": "Widen A for the speed bound.",
+        "08A784": "Load the terminal upward word.",
+        "08A786": "Compare to the already integrated signed speed.",
+        "08A788": "A negative wrapped difference leaves the new speed unchanged.",
+        "08A78A": "Replace the stored speed, without changing the position just written.",
+        "08A78C": "Narrow A while preserving comparison flags.",
+        "08A78E": "Near return."
+      }
+    },
+    {
+      "at": "08A78F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step four. An unsupported normal wait schedules initialization for the next visit.",
+      "notes": {
+        "08A78F": "Read the action as well as the table-selected step.",
+        "08A791": "Check the shared $46 entry.",
+        "08A793": "That action skips the support test.",
+        "08A795": "Read the same combined probe byte.",
+        "08A797": "Inspect bit two.",
+        "08A799": "Floor leaves the step unchanged.",
+        "08A79B": "Loss resets just the step, without entering the initializer immediately.",
+        "08A79D": "Advance the current script on every path including loss."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Previous terrain and object contact. Bit two reports support.",
+      "refs": [
+        "08A76E",
+        "08A770",
+        "08A795",
+        "08A797"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even local displacement, four on landing and zero on the ordinary loss path.",
+      "refs": [
+        "08A776",
+        "08A79B"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared when selecting the ground pose from the airborne step.",
+      "refs": [
+        "08A778"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Terminal upward speed checked only after integration in this step.",
+      "refs": [
+        "08A784",
+        "08A786"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 velocity. Position uses the pre-clamp result.",
+      "refs": [
+        "08A77F",
+        "08A786",
+        "08A78A"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action $46 suppresses the reinitialization gate.",
+      "refs": [
+        "08A78F",
+        "08A791"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A77D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08A77C",
+      "meaning": "Tail to script initialization, without an integration."
+    },
+    {
+      "at": "08A780",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08A77F",
+      "meaning": "Run the gravity and deceleration wrapper. No script advance."
+    },
+    {
+      "at": "08A79E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08A79D",
+      "meaning": "Advance the current script on every path including loss."
+    }
+  ]
+}

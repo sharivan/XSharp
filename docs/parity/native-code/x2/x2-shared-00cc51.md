@@ -17,6 +17,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | CPU registers | $4202 | 1 | Unsigned multiplicand. | `00:CC97`, `00:CCAC` |
 | CPU registers | $4203 | 1 | Unsigned multiplier and trigger. | `00:CC9A`, `00:CCAF` |
 | CPU registers | $4216 | 2 | 16-bit product. | `00:CCA3`, `00:CCB8` |
+| Direct page, adjacent routine | $00 | 2 | The returned n satisfies n(n−1) ≤ u < n(n+1). Its range is 1 through 256. The caller must allow a two-byte clobber at its own D. The main distance routine above uses a different contract. | `00:CCE1`, `00:CCE4`, `00:CCE8`, `00:CCEC` |
 
 ## Pointers
 
@@ -144,6 +145,32 @@ Return with the caller widths restored.
 00:CCDE  16   8   RTL               ; The caller reloads $0000 explicitly.
 ```
 
+### 00:CCDF
+
+Independent entry $00:CCDF, headerless file $004CDF. The preceding RTL prevents fall-through. Enter in native mode with decimal clear, B:A = unsigned word u and two writable bytes at D+0. No device reads or pointer inputs. The displayed widths are those of the direct test.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:CCDF  16  16   REP #$20          ; REP selects word arithmetic, including the previously hidden B byte.
+00:CCE1  16  16   STZ $00           ; Start the direct-page output n at zero. X, Y, D and DBR are untouched.
+00:CCE3  16  16   SEC               ; Before trial n the remainder is u minus n(n−1). Start without borrow.
+00:CCE4  16  16   SBC $00           ; Subtract n once. If it fails, A contains the wrapped negative remainder.
+00:CCE6  16  16   BCC $00:CCF0      ; A failed first subtraction skips the second and keeps n.
+00:CCE8  16  16   SBC $00           ; A successful first subtraction left carry set. Subtract n once more.
+00:CCEA  16  16   BCC $00:CCF0      ; The second failure also leaves n unchanged.
+00:CCEC  16  16   INC $00           ; Only a completed pair costs 2n. The n=0 pair succeeds even for u=0.
+00:CCEE  16  16   BRA $00:CCE3      ; Advance to the next trial. For u=65535 the failing n is 256.
+```
+
+### 00:CCF0
+
+Both borrow exits return here. This is a same-bank subroutine.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+00:CCF0  16  16   RTS               ; RTS leaves M16, N=1, Z=C=V=0 and an unchanged index width. Use D+0 for the count, not the failed subtraction in A.
+```
+
 ## Sources
 
 - `docs/parity/native-code/x2/x2-crystal-snail.md`
@@ -154,9 +181,12 @@ Return with the caller widths restored.
 - `docs/bosses/review/crystal-snail/Timing.md`
 - `MegaEDXCore/Research/mmx2-crystal-snail.json`
 - `tools/parity/test_x2_bank07_snail_dive.py`
+- `tools/parity/test_x1_tile_viewer.py`
 
 ## Open questions
 
 - For room-scale inputs take absolute differences, sort them major first and shift both right until the major fits in a byte. Two pairs of writes to $4202 and $4203 request the squares. The fixture responds to the two specific $4216 reads with those unsigned products and verifies port order. The code includes four NOPs before each REP. No cycle-level device timing is modeled.
 - The loop tries each successive square by adding twice the current candidate plus one. It stops when the trial meets or exceeds the sum, then backs off one. The major is the minimum result before rescaling. A 3,4 displacement gives 4, the diagonal 3,3 gives 4 and 80,0 gives 80. The stage-six visit with −184,+137 yields 229 before the caller loads 57. Tests also cover swapped axes, signs and two rounds of scaling.
 - CrystalSnailControl.Distance agrees with the in-room controls. It masks the sum to sixteen bits but uses a wider trial. At synthetic 200,160 the sum wraps to 64 and both retain 200. At synthetic 255,0 the first native trial wraps to zero, continues and returns 361 versus 255 in the managed expression, implying a timer of 90 versus 63. These large cases establish arithmetic behavior only. Their reachability in the encounter and termination for arbitrary word inputs remain unproved.
+- The independent 18 bytes at $00:CCDF also occur at X1 $80:CF3E. The pinned X3 image lacks that exact sequence. In X3, $00:CCDF belongs to a selector reader. Equal offsets would misidentify this helper.
+- The tests for $00:CCDF enter it explicitly. No same-bank JSR/JMP operand or JSL/JML to the bank 00/80 aliases was found in the pinned image. An indirect caller is possible. No evidence connects this count to the distance, a boss, or a particular XSharp helper.

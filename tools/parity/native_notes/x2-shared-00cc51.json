@@ -11,12 +11,15 @@
     "XSharp.Tests/X2CrystalSnailControlTests.cs",
     "docs/bosses/review/crystal-snail/Timing.md",
     "MegaEDXCore/Research/mmx2-crystal-snail.json",
-    "tools/parity/test_x2_bank07_snail_dive.py"
+    "tools/parity/test_x2_bank07_snail_dive.py",
+    "tools/parity/test_x1_tile_viewer.py"
   ],
   "gaps": [
     "For room-scale inputs take absolute differences, sort them major first and shift both right until the major fits in a byte. Two pairs of writes to $4202 and $4203 request the squares. The fixture responds to the two specific $4216 reads with those unsigned products and verifies port order. The code includes four NOPs before each REP. No cycle-level device timing is modeled.",
     "The loop tries each successive square by adding twice the current candidate plus one. It stops when the trial meets or exceeds the sum, then backs off one. The major is the minimum result before rescaling. A 3,4 displacement gives 4, the diagonal 3,3 gives 4 and 80,0 gives 80. The stage-six visit with −184,+137 yields 229 before the caller loads 57. Tests also cover swapped axes, signs and two rounds of scaling.",
-    "CrystalSnailControl.Distance agrees with the in-room controls. It masks the sum to sixteen bits but uses a wider trial. At synthetic 200,160 the sum wraps to 64 and both retain 200. At synthetic 255,0 the first native trial wraps to zero, continues and returns 361 versus 255 in the managed expression, implying a timer of 90 versus 63. These large cases establish arithmetic behavior only. Their reachability in the encounter and termination for arbitrary word inputs remain unproved."
+    "CrystalSnailControl.Distance agrees with the in-room controls. It masks the sum to sixteen bits but uses a wider trial. At synthetic 200,160 the sum wraps to 64 and both retain 200. At synthetic 255,0 the first native trial wraps to zero, continues and returns 361 versus 255 in the managed expression, implying a timer of 90 versus 63. These large cases establish arithmetic behavior only. Their reachability in the encounter and termination for arbitrary word inputs remain unproved.",
+    "The independent 18 bytes at $00:CCDF also occur at X1 $80:CF3E. The pinned X3 image lacks that exact sequence. In X3, $00:CCDF belongs to a selector reader. Equal offsets would misidentify this helper.",
+    "The tests for $00:CCDF enter it explicitly. No same-bank JSR/JMP operand or JSL/JML to the bank 00/80 aliases was found in the pinned image. An indirect caller is possible. No evidence connects this count to the distance, a boss, or a particular XSharp helper."
   ],
   "blocks": [
     {
@@ -117,6 +120,34 @@
       "role": "Return with the caller widths restored.",
       "notes": {
         "00CCDE": "The caller reloads $0000 explicitly."
+      }
+    },
+    {
+      "at": "00CCDF",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Independent entry $00:CCDF, headerless file $004CDF. The preceding RTL prevents fall-through. Enter in native mode with decimal clear, B:A = unsigned word u and two writable bytes at D+0. No device reads or pointer inputs. The displayed widths are those of the direct test.",
+      "notes": {
+        "00CCDF": "REP selects word arithmetic, including the previously hidden B byte.",
+        "00CCE1": "Start the direct-page output n at zero. X, Y, D and DBR are untouched.",
+        "00CCE3": "Before trial n the remainder is u minus n(n−1). Start without borrow.",
+        "00CCE4": "Subtract n once. If it fails, A contains the wrapped negative remainder.",
+        "00CCE6": "A failed first subtraction skips the second and keeps n.",
+        "00CCE8": "A successful first subtraction left carry set. Subtract n once more.",
+        "00CCEA": "The second failure also leaves n unchanged.",
+        "00CCEC": "Only a completed pair costs 2n. The n=0 pair succeeds even for u=0.",
+        "00CCEE": "Advance to the next trial. For u=65535 the failing n is 256."
+      }
+    },
+    {
+      "at": "00CCF0",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Both borrow exits return here. This is a same-bank subroutine.",
+      "notes": {
+        "00CCF0": "RTS leaves M16, N=1, Z=C=V=0 and an unchanged index width. Use D+0 for the count, not the failed subtraction in A."
       }
     }
   ],
@@ -223,6 +254,18 @@
       "refs": [
         "00CCA3",
         "00CCB8"
+      ]
+    },
+    {
+      "base": "Direct page, adjacent routine",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "The returned n satisfies n(n−1) ≤ u < n(n+1). Its range is 1 through 256. The caller must allow a two-byte clobber at its own D. The main distance routine above uses a different contract.",
+      "refs": [
+        "00CCE1",
+        "00CCE4",
+        "00CCE8",
+        "00CCEC"
       ]
     }
   ],

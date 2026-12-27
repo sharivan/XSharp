@@ -227,6 +227,28 @@ def motion_controls(series):
     return unchanged_controls(series, "motion", "X1 projectile removal and X2 armor release", names, 10)
 
 
+def drift_controls(series):
+    names = {
+        "x3_buffalo_grab": "X3 Buffalo grab, escape and contact damage",
+        "hurt_window": "X2 recovery after a hit at the wall",
+        "bomb_salvo": "X1 Bomb Been projectile reuse",
+        "x3_wall_hyper": "X3 Hyper Charge on the wall",
+        "x3_contact_mirror": "X3 rotating arcs and vertical offsets",
+    }
+    return unchanged_controls(series, "drift", "Projectile slots, player damage and contact geometry", names, 41)
+
+
+def glide_controls(series):
+    names = {
+        "bomb_slot_order": "X1 Bomb Been admission order",
+        "x3_sigma_policy": "X3 Sigma vulnerable intervals",
+        "blade_reuse": "X2 Overdrive Ostrich blade reuse",
+        "crystal_clock": "X2 Crystal Hunter slowdown and last scanline",
+        "road_carrier_bound": "X1 Road Attacker delivery position",
+    }
+    return unchanged_controls(series, "glide", "Roadway delivery, blade reuse, slowdown and Sigma contacts", names, 40)
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -372,6 +394,8 @@ def guide():
     lines.extend(scene_controls(series))
     lines.extend(equipment_controls(series))
     lines.extend(motion_controls(series))
+    lines.extend(drift_controls(series))
+    lines.extend(glide_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "

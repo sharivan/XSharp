@@ -1,6 +1,6 @@
 # X1 contact descriptors with observed producers
 
-20 existing cartridge tests connect 39 store sites to 39 distinct rectangles, covering 156 unique headerless file bytes in this catalog. Overlaps with other reports require a set union. A selected pointer alone gives no credit. The probe observes both its producer and the effective bank-$86 reads in the same test and slot.
+21 existing cartridge tests connect 42 store sites to 42 distinct rectangles, covering 168 unique headerless file bytes in this catalog. Overlaps with other reports require a set union. A selected pointer alone gives no credit. The probe observes both its producer and the effective bank-$86 reads in the same test and slot.
 
 ## Evidence and limits
 
@@ -8,7 +8,7 @@ The ordinary caller enters [the rectangle comparator](../native-code/x1/x1-drop-
 
 A credited pointer last came from an executed word STA or STX at +$20. Most use a word immediate. Four actor paths use ADC, with zero net displacement from the immediate base in these trials. This proves the selected record only. The health path at `$82:E362` preloads $D8A5 into X, then either branches directly to the store or replaces X with $D89B. An overlapping fixture write invalidates the producer, including writes through a WRAM mirror and writes of the same value. A PLX and store restoring a saved pointer does not qualify as an immediate origin.
 
-All 651 credited object observations fetched offsets +2 and +3 as half extents, and +0 and +1 together as a word. Each horizontal check uses the low byte as a signed center offset, reflected when bit six of +$11 is set. The carry test includes the coincident edge. The separate vertical center check executed 269 times. A horizontal miss skips it. The second byte still participates in the physical read, but the first word load masks it off. The following rows never reached that vertical check under their credited producer in the selected trials — `$C03A`, `$CE79`, `$D643`, `$D64D`. An independent axis sweep uses injected pointers to test both edges, with no additional byte credit. X2 and X3 controls are described in the comparator note.
+All 658 credited object observations fetched offsets +2 and +3 as half extents, and +0 and +1 together as a word. Each horizontal check uses the low byte as a signed center offset, reflected when bit six of +$11 is set. The carry test includes the coincident edge. The separate vertical center check executed 274 times. A horizontal miss skips it. The second byte still participates in the physical read, but the first word load masks it off. The following rows never reached that vertical check under their credited producer in the selected trials — `$C03A`, `$CE79`, `$D643`, `$D64D`. An independent axis sweep uses injected pointers to test both edges, with no additional byte credit. X2 and X3 controls are described in the comparator note.
 
 Each table row covers exactly four bytes. The producer column names the immediate load or addition followed by the final store. The center is shown with horizontal reflection clear. Calls and Y checks refer to this descriptor's role. The complete test IDs, slot addresses and per-instruction read counts are in [x1.json](x1.json).
 
@@ -19,6 +19,8 @@ Each table row covers exactly four bytes. The producer column names the immediat
 | `86:BF68` | `033F68` | (0, 0) | (7, 7) | X | `82:83F1` → `82:83F4` | 2 | 2 | [x1-boomerang-cutter](../native-code/x1/x1-boomerang-cutter.md) |
 | `86:C03A` | `03403A` | (0, 5) | (9, 9) | Y | `81:A5E1` → `81:A5E4` | 1 | 0 | [x1-actor-scrap-robo](../native-code/x1/x1-actor-scrap-robo.md) |
 | `86:C046` | `034046` | (-6, 0) | (19, 9) | Y | `81:A656` → `81:A659` | 34 | 2 | [x1-shared-81a60e](../native-code/x1/x1-shared-81a60e.md) |
+| `86:C111` | `034111` | (0, 2) | (5, 6) | X | `82:8C8A` → `82:8C8D` | 2 | 2 | [x1-actor-19](../native-code/x1/x1-actor-19.md) |
+| `86:C11B` | `03411B` | (0, 0) | (10, 10) | X | `82:8D87` → `82:8D8A` | 2 | 2 | [x1-actor-19](../native-code/x1/x1-actor-19.md) |
 | `86:C2D1` | `0342D1` | (0, 0) | (8, 8) | X | `81:B41F` → `81:B422` | 50 | 36 | [x1-shared-81b3f9](../native-code/x1/x1-shared-81b3f9.md) |
 | `86:C3D7` | `0343D7` | (0, 0) | (8, 7) | X | `88:81B9` → `88:81BC` | 4 | 1 | [x1-bosspider](../native-code/x1/x1-bosspider.md) |
 | `86:C437` | `034437` | (0, 2) | (10, 15) | X | `81:B651` → `81:B654` | 2 | 2 | [x1-chill-penguin](../native-code/x1/x1-chill-penguin.md) |
@@ -30,6 +32,7 @@ Each table row covers exactly four bytes. The producer column names the immediat
 | `86:C7A3` | `0347A3` | (-43, 24) | (18, 14) | X | `88:8E68` → `88:8E6B` | 6 | 2 | [x1-shared-888e4f](../native-code/x1/x1-shared-888e4f.md) |
 | `86:C7A7` | `0347A7` | (-52, 11) | (30, 10) | X | `88:8E7B` → `88:8E7E` | 4 | 4 | [x1-shared-888e4f](../native-code/x1/x1-shared-888e4f.md) |
 | `86:C7AB` | `0347AB` | (-52, -12) | (30, 8) | X | `88:8E8E` → `88:8E91` | 2 | 2 | [x1-shared-888e4f](../native-code/x1/x1-shared-888e4f.md) |
+| `86:CAFA` | `034AFA` | (0, 0) | (7, 11) | X | `82:9FA4` → `82:9FA7` | 3 | 1 | [x1-actor-19](../native-code/x1/x1-actor-19.md) |
 | `86:CBAA` | `034BAA` | (53, 9) | (46, 25) | X | `82:AE2C` → `82:AE2F` | 11 | 9 | [x1-actor-21](../native-code/x1/x1-actor-21.md) |
 | `86:CC2C` | `034C2C` | (0, 10) | (40, 8) | X | `82:BCE0` → `82:BCE3` | 6 | 4 | [x1-shared-82bca9](../native-code/x1/x1-shared-82bca9.md) |
 | `86:CCCC` | `034CCC` | (0, 0) | (16, 19) | X | `82:C3D4` → `82:C3D7` | 3 | 3 | [x1-shared-82c533](../native-code/x1/x1-shared-82c533.md) |
@@ -60,7 +63,7 @@ Only rows referenced by a credited descriptor contribute to `ranges`. A control 
 
 | Provenance | Witness rows | Object observations | Distinct addresses |
 |---|---:|---:|---:|
-| input | 26 | 1117 | 17 |
+| input | 27 | 1124 | 17 |
 | unresolved | 1 | 210 | 1 |
 
 ## Reproduce

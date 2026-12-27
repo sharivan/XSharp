@@ -13,7 +13,8 @@
     "docs/parity/native-dispatch/x1.md",
     "docs/bosses/X1.md",
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs",
-    "EnemyExtractor/RomImage.cs"
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/test_x1_tile_viewer.py"
   ],
   "blocks": [
     {
@@ -668,6 +669,34 @@
       "notes": {
         "84A107": "The actor callers multiply this index by four for velocity selection."
       }
+    },
+    {
+      "at": "80CF3E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Independent entry $80:CF3E, headerless file $004F3E. The preceding RTL prevents fall-through. Enter in native mode with decimal clear, B:A = unsigned word u and two writable bytes at D+0. No device reads or pointer inputs. The displayed widths are those of the direct test.",
+      "notes": {
+        "80CF3E": "REP selects word arithmetic, including the previously hidden B byte.",
+        "80CF40": "Start the direct-page output n at zero. X, Y, D and DBR are untouched.",
+        "80CF42": "Before trial n the remainder is u minus n(n−1). Start without borrow.",
+        "80CF43": "Subtract n once. If it fails, A contains the wrapped negative remainder.",
+        "80CF45": "A failed first subtraction skips the second and keeps n.",
+        "80CF47": "A successful first subtraction left carry set. Subtract n once more.",
+        "80CF49": "The second failure also leaves n unchanged.",
+        "80CF4B": "Only a completed pair costs 2n. The n=0 pair succeeds even for u=0.",
+        "80CF4D": "Advance to the next trial. For u=65535 the failing n is 256."
+      }
+    },
+    {
+      "at": "80CF4F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Both borrow exits return here. This is a same-bank subroutine.",
+      "notes": {
+        "80CF4F": "RTS leaves M16, N=1, Z=C=V=0 and an unchanged index width. Use D+0 for the count, not the failed subtraction in A."
+      }
     }
   ],
   "fields": [
@@ -969,6 +998,18 @@
         "88AEF3",
         "88E848",
         "88E862"
+      ]
+    },
+    {
+      "base": "Direct page, adjacent routine",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "The returned n satisfies n(n−1) ≤ u < n(n+1). Its range is 1 through 256. The caller must allow a two-byte clobber at its own D. The main distance routine above uses a different contract.",
+      "refs": [
+        "80CF40",
+        "80CF43",
+        "80CF47",
+        "80CF4B"
       ]
     }
   ],
@@ -1346,6 +1387,8 @@
     "Static instruction and arithmetic checks only. No emulator or managed tests ran. The timer wrap examples establish the local branch result. Reachability in ordinary gameplay and interruption by other states remain unverified.",
     "X1BossCombat.Distance reproduces the two additions with propagated carry and the wrapped comparison for ordinary coordinate ranges. It takes absolute int differences and returns an int. The ROM takes wrapped 16-bit differences, orders via the sign of a word comparison and shifts the final word in place. Extreme coordinate wrap is outside the demonstrated agreement.",
     "RangdaPart clamps its half-distance to at least one. Native zero seeds decrement to $FFFF outbound and on return. Actor $6B also has no local clamp. Its byte seed of zero lasts 256 uninterrupted movement calls.",
-    "The paired $6B objects are identified by their runtime ID and producer. The dispatch catalog has no direct placement for them. The empty WolfSigma subclass and the boss coverage inventory do not establish a separate managed identity for this component."
+    "The paired $6B objects are identified by their runtime ID and producer. The dispatch catalog has no direct placement for them. The empty WolfSigma subclass and the boss coverage inventory do not establish a separate managed identity for this component.",
+    "The independent 18 bytes at $80:CF3E also occur at X2 $00:CCDF. The pinned X3 image lacks that exact sequence. In X3, $00:CCDF belongs to a selector reader. Equal offsets would misidentify this helper.",
+    "The tests for $80:CF3E enter it explicitly. No same-bank JSR/JMP operand or JSL/JML to the bank 00/80 aliases was found in the pinned image. An indirect caller is possible. No evidence connects this count to the distance, a boss, or a particular XSharp helper."
   ]
 }

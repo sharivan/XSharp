@@ -1,0 +1,217 @@
+{
+  "id": "x3-shared-03cb75",
+  "game": "X3",
+  "title": "Blizzard Buffalo, impact priority, charge recovery and later contact",
+  "summary": "$03:CB75 (headerless file offset $01CB75). Timed command four and unbounded command six share movement. A lateral collision wins over the timer, causing 60 waiting visits and a separate marker wait. The next decision can select a grab. Charge recovery and grab recovery write different contact bytes even at the same wall.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloTerrain.cs",
+    "XSharp.Tests/X3BlizzardBuffaloTerrainTests.cs",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03CB2E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Common body for commands four and six.",
+      "notes": {
+        "03CB2E": "D points to the $52 actor, M8/X8 and DBR=$06. $03:CA0A enters through $CA9B or $CA9D. X is replaced by +3.",
+        "03CB30": "Even byte offsets select the next step in PB=$03. Eventual RTS resumes the weapon scan."
+      }
+    },
+    {
+      "at": "03CB3B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Do not move on the marker transition.",
+      "notes": {
+        "03CB3D": "Wait for bit 7 of the incoming marker. The animation tick is later.",
+        "03CB41": "Step two will integrate on subsequent visits.",
+        "03CB45": "Set helper bit 1 without losing upper bits.",
+        "03CB49": "Increase the ordinary contact byte to five.",
+        "03CB4D": "Select pose five. Keep the previously chosen duration."
+      }
+    },
+    {
+      "at": "03CB75",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "On lateral contact, return immediately after the command.",
+      "notes": {
+        "03CB75": "$03:CB52 integrates X, clocks the trail, then probes terrain. Existing $CB5D sees either low bit, writes step four, timer 60 and requests shake (40,2,1).",
+        "03CB77": "A=$49 on the contact path. The movement timer is not decremented."
+      }
+    },
+    {
+      "at": "03CB7C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Otherwise, floor contact alone still consumes the timed charge.",
+      "notes": {
+        "03CB80": "Only command four can expire on open ground. Six keeps moving even when the unused byte is zero.",
+        "03CB82": "DEC wraps 0 to 255.",
+        "03CB88": "Timeout grants a two-visit pause instead of the 60-visit wall pause.",
+        "03CB8C": "Step four, the same pause handler as for wall contact."
+      }
+    },
+    {
+      "at": "03CB8F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Pause expiration clears two effect flags.",
+      "notes": {
+        "03CB91": "Stay until DEC sets Z.",
+        "03CB95": "Next visit checks the old marker in step six.",
+        "03CB99": "Clear only the low two bits, unlike the full entrance clear at $C995.",
+        "03CB9D": "Pose six is installed before the common animation tick."
+      }
+    },
+    {
+      "at": "03CBA2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Step six reaches the previously documented $CBA6 wait.",
+      "notes": {
+        "03CBA4": "BPL goes to the nearby RTS. On negative marker, $CBA6 sets 30, selects pose zero, stores damage three and changes to command two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Four consumes time. Six waits for a wall.",
+      "refs": [
+        "03CB7C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even movement substate.",
+      "refs": [
+        "03CB2E",
+        "03CB41",
+        "03CB8C",
+        "03CB95"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Incoming pose marker.",
+      "refs": [
+        "03CB3B",
+        "03CBA2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Nominal contact damage, five on entry into motion.",
+      "refs": [
+        "03CB49"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Movement duration, then pause. No decrement on the impact visit.",
+      "refs": [
+        "03CB82",
+        "03CB88",
+        "03CB8F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $52, D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Effect flags. End the helper after the pause.",
+      "refs": [
+        "03CB45",
+        "03CB99"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03CB33",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB3B",
+      "use": "03CB30",
+      "meaning": "Preparation marker."
+    },
+    {
+      "at": "03CB35",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB52",
+      "use": "03CB30",
+      "meaning": "Integration, trail and collision."
+    },
+    {
+      "at": "03CB37",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB8F",
+      "use": "03CB30",
+      "meaning": "Pause."
+    },
+    {
+      "at": "03CB39",
+      "width": 2,
+      "bank": "03",
+      "target": "03CBA2",
+      "use": "03CB30",
+      "meaning": "Recovery marker."
+    },
+    {
+      "at": "03CB4E",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CB4D",
+      "meaning": "Charge pose."
+    },
+    {
+      "at": "03CB78",
+      "width": 3,
+      "target": "018000",
+      "use": "03CB77",
+      "meaning": "Impact signal."
+    },
+    {
+      "at": "03CB9E",
+      "width": 3,
+      "target": "04B967",
+      "use": "03CB9D",
+      "meaning": "Recovery pose."
+    }
+  ],
+  "gaps": [
+    "Regression. test_wall_precedes_timeout_and_unbounded_charge_preserves_timer checks a one-pixel edge. A left step of three from X=5941 to 5938 lands on floor only. Starting at 5940 instead snaps back to 5938 with lateral bits as well. A second control gives command six one tick in +$39 and a live shard. It completes 138 rightward steps without consuming the timer, reaching X=6349 on step 138. Using $00:DD10 matters because $04:C1E5 subtracts the saved X at +$22 to identify the moving side.",
+    "Body visits in test_wall_slam_real_overlap_damage_and_escape_boundary start with stage 02 or 0C, stationary target at camera left + 128, RNG $8AAC. Charge t246, motion armed t262, wall after 48 moves t310, pose six t370, damage three t383. The later grab at t450 is the independent $CC42 branch in x3-blizzard-buffalo. With +$3A still one, four struggle pulses release on t480. Three do not.",
+    "Evidence for XSharp. In both slam cases the target follows the proposed position before wall correction, hence body X 6349 and held X 6376 on t575 in stage 02. The branch at $CCD6 skips $CCC3 on t579. Damage stays five over the following 20 recovery and 30 waiting visits, until $CB23 on t629. The released-run control writes three at wall contact. RecoverGrab in BlizzardBuffaloControl writes three in both cases, as the managed tests currently expect.",
+    "Single-visit controls clear only $0A43 in independent copies at t575,578,579,599,628,629 with the camera tracking the held target and normal standing descriptor $06:B404. Visible, overlapping and without mitigation, the first five subtract five HP at $04:CD6A and the final control subtracts three. Untouched copies remain at 16. These are isolated contacts. They establish neither repeated hits nor how long a real player stays vulnerable after release."
+  ]
+}

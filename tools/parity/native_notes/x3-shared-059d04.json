@@ -1,0 +1,501 @@
+{
+  "id": "x3-shared-059d04",
+  "game": "X3",
+  "title": "Kaiser Sigma burst selection, projectile contention and window wait",
+  "summary": "$05:9D04 (headerless file offset $029D04). The two attack offsets in $05:9BB6 use different exit conditions. Action two attempts four shots, either in one visit or 21 visits apart. Its final decrement consumes 256 or 20 visits in the measured cases. Action four waits on the sign of $1F58. In both, D is the Kaiser slot, DBR=$06, M/X=8 on entry and return. The independent projectile clock at $05:9B5A runs after the action even when a burst just used the last free slot.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-059948.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "docs/parity/native-code/x3/x3-actor-44.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2d.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/parity/native-code/x3/x3-shared-04b162.md"
+  ],
+  "blocks": [
+    {
+      "at": "059CF7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the burst by even byte index.",
+      "notes": {
+        "059CF9": "Tail jump while the return to $05:9B5A is still on the stack."
+      }
+    },
+    {
+      "at": "059D04",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Sample the shared generator once.",
+      "notes": {
+        "059D06": "Begin with pattern three. Keep the inherited zero in +$39.",
+        "059D08": "The PHP/PLP helper forms h from bits 8..15 of three times the old seed, then stores h high and (old low + h) modulo 256 low. The low accumulator returns the new low byte.",
+        "059D0F": "An even result selects substep 2 and an odd result selects 4.",
+        "059D12": "No burst shot on the selection visit."
+      }
+    },
+    {
+      "at": "059D13",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Attempt the whole burst before the periodic clock.",
+      "notes": {
+        "059D16": "Decrement unconditionally, even after a full pool.",
+        "059D25": "Three, two, one and zero have all been requested. The index now wraps to $FF.",
+        "059D29": "Substep six inherits a zero wait from the traversal."
+      }
+    },
+    {
+      "at": "059D2C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A nonzero timer consumes the entire visit.",
+      "notes": {
+        "059D2E": "Only zero on entry reaches the next attempt.",
+        "059D30": "The decrement to zero returns immediately."
+      }
+    },
+    {
+      "at": "059D33",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Request one shot and reload the wait.",
+      "notes": {
+        "059D38": "Write 20 on every attempt, including the last and any failures.",
+        "059D3C": "N=0 keeps substep four. Only the decrement from 0 to $FF selects substep six."
+      }
+    },
+    {
+      "at": "059D43",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The final wait tests the result of DEC.",
+      "notes": {
+        "059D43": "A zero input becomes 255. The simultaneous branch therefore takes 256 visits to expire.",
+        "059D45": "Z=1 clears both action and substep. The next action-zero visit starts a fresh traversal."
+      }
+    },
+    {
+      "at": "059EF9",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Request projectile $2C/08.",
+      "notes": {
+        "059EFB": "X is 16 bits for the allocator. The occupied test includes both bytes of each header.",
+        "059EFF": "Z=0 skips all slot writes but leaves the caller's pattern decrement in place.",
+        "059F0B": "Copy the current pattern into the projectile before the caller decrements it."
+      }
+    },
+    {
+      "at": "059F10",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Periodic projectile $2C/06 shares the same pool.",
+      "notes": {
+        "059F15": "Attempt only at clock $00 or $80. Failure leaves the phase for the next gate.",
+        "059F1D": "A full bank skips the increment and rejoins the common width restore.",
+        "059F29": "Use the current phase, then cycle it modulo four.",
+        "059F31": "Shared M8/X8 return from both allocators and either failure."
+      }
+    },
+    {
+      "at": "059D4C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the later window attack.",
+      "notes": {
+        "059D4E": "Action four begins on the traversal that clears the direction flag."
+      }
+    },
+    {
+      "at": "059D57",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Compare the low byte of player Y with $60.",
+      "notes": {
+        "059D5C": "A lower byte uses command 10 even on the next 256-pixel page.",
+        "059D60": "At or above the threshold, use 14."
+      }
+    },
+    {
+      "at": "059D62",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Prime the signal and select step two.",
+      "notes": {
+        "059D69": "Set 60 for a predecrement sign test.",
+        "059D6B": "Discard even a previously negative reply.",
+        "059D70": "Post command $73."
+      }
+    },
+    {
+      "at": "059D79",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Let the timer underflow.",
+      "notes": {
+        "059D7B": "Zero remains in step two for one visit. $FF starts the request.",
+        "059D82": "Command 10 becomes 9. Command 14 becomes 15."
+      }
+    },
+    {
+      "at": "059D87",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Send the window request to the existing projectile.",
+      "notes": {
+        "059D8D": "The ordinary projectile walker has already finished. Its first observation is on the next visit.",
+        "059D92": "Post command $72.",
+        "059D98": "This 120 does not count down while waiting."
+      }
+    },
+    {
+      "at": "059D9F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release on a negative reply only.",
+      "notes": {
+        "059DA2": "N=0 returns before any countdown or reallocation.",
+        "059DA6": "A negative reply resets the timer to 60 and both state bytes to zero."
+      }
+    },
+    {
+      "at": "059F62",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "One window reservation at $05:9A31 during setup.",
+      "notes": {
+        "059F68": "Z=0 skips initialization. No later call here from action four.",
+        "059F6C": "The $41 header allows this $2D projectile to participate in the restricted sweep."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Kaiser body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action and reset to movement.",
+      "refs": [
+        "059D47",
+        "059DA8"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep offset in one of two separate pointer tables.",
+      "refs": [
+        "059CF7",
+        "059D10",
+        "059D29",
+        "059D40",
+        "059D49",
+        "059D4C",
+        "059D76",
+        "059D9C",
+        "059DAA"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wait byte. The initial zero and the sign or zero choice at each decrement affect timing.",
+      "refs": [
+        "059D2C",
+        "059D30",
+        "059D38",
+        "059D43",
+        "059D69",
+        "059D79",
+        "059D98",
+        "059DA6"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Burst index. Every attempt consumes it.",
+      "refs": [
+        "059D06",
+        "059D16",
+        "059D1B",
+        "059D20",
+        "059D25",
+        "059D3A",
+        "059F09"
+      ]
+    },
+    {
+      "base": "Kaiser body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Periodic pattern. Only a successful attempt advances it.",
+      "refs": [
+        "059F27",
+        "059F2F"
+      ]
+    },
+    {
+      "base": "Projectile X",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Index supplied by the matching parent counter.",
+      "refs": [
+        "059F0B",
+        "059F29"
+      ]
+    },
+    {
+      "base": "Projectile X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 8 for the burst, 6 for the clock.",
+      "refs": [
+        "059F06",
+        "059F24"
+      ]
+    },
+    {
+      "base": "Projectile X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Successful window header $41.",
+      "refs": [
+        "059F6C"
+      ]
+    },
+    {
+      "base": "Projectile X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Window ID $2D.",
+      "refs": [
+        "059F71"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock low seven bits.",
+      "refs": [
+        "059F10"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09E0",
+      "size": 1,
+      "meaning": "Integer player Y low.",
+      "refs": [
+        "059D57"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$0D09",
+      "size": 1,
+      "meaning": "Command for the second subtype in the linked control bytes.",
+      "refs": [
+        "059D64",
+        "059D7D",
+        "059D88"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F58",
+      "size": 1,
+      "meaning": "Zero, pending one, then high bit for completion.",
+      "refs": [
+        "059D6B",
+        "059D8D",
+        "059D9F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059CFC",
+      "width": 2,
+      "bank": "05",
+      "target": "059D04",
+      "use": "059CF9",
+      "meaning": "Start with index three and draw a single low bit."
+    },
+    {
+      "at": "059CFE",
+      "width": 2,
+      "bank": "05",
+      "target": "059D13",
+      "use": "059CF9",
+      "meaning": "Spend all four indices in this pass."
+    },
+    {
+      "at": "059D00",
+      "width": 2,
+      "bank": "05",
+      "target": "059D2C",
+      "use": "059CF9",
+      "meaning": "Wait for zero on entry before spending one index."
+    },
+    {
+      "at": "059D02",
+      "width": 2,
+      "bank": "05",
+      "target": "059D43",
+      "use": "059CF9",
+      "meaning": "Return to movement on a zero result after decrement."
+    },
+    {
+      "at": "059D51",
+      "width": 2,
+      "bank": "05",
+      "target": "059D57",
+      "use": "059D4E",
+      "meaning": "Select a part command and clear the global request."
+    },
+    {
+      "at": "059D53",
+      "width": 2,
+      "bank": "05",
+      "target": "059D79",
+      "use": "059D4E",
+      "meaning": "Wait for a negative countdown before raising the request."
+    },
+    {
+      "at": "059D55",
+      "width": 2,
+      "bank": "05",
+      "target": "059D9F",
+      "use": "059D4E",
+      "meaning": "Require a negative reply."
+    },
+    {
+      "at": "059D09",
+      "width": 3,
+      "target": "04BE35",
+      "use": "059D08",
+      "meaning": "Shared random byte."
+    },
+    {
+      "at": "059D14",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D13",
+      "meaning": "Attempt pattern three."
+    },
+    {
+      "at": "059D19",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D18",
+      "meaning": "Attempt two."
+    },
+    {
+      "at": "059D1E",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D1D",
+      "meaning": "Attempt one."
+    },
+    {
+      "at": "059D23",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D22",
+      "meaning": "Attempt zero."
+    },
+    {
+      "at": "059D34",
+      "width": 2,
+      "bank": "05",
+      "target": "059EF9",
+      "use": "059D33",
+      "meaning": "Spaced shot at the current index."
+    },
+    {
+      "at": "059EFC",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "059EFB",
+      "meaning": "Reserve a shot record."
+    },
+    {
+      "at": "059F02",
+      "width": 2,
+      "bank": "05",
+      "target": "059F34",
+      "use": "059F01",
+      "meaning": "Initialize projectile $2C from the parent."
+    },
+    {
+      "at": "059F1A",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "059F19",
+      "meaning": "Reserve from the remaining slots."
+    },
+    {
+      "at": "059F20",
+      "width": 2,
+      "bank": "05",
+      "target": "059F34",
+      "use": "059F1F",
+      "meaning": "Install the same $2C header and parent."
+    },
+    {
+      "at": "059D71",
+      "width": 3,
+      "target": "01802B",
+      "use": "059D70",
+      "meaning": "Start command."
+    },
+    {
+      "at": "059D93",
+      "width": 3,
+      "target": "01802B",
+      "use": "059D92",
+      "meaning": "Request command."
+    },
+    {
+      "at": "059F65",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "059F64",
+      "meaning": "One setup reservation for $2D."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_kaiser_attacks.py runs 790 combat visits from the opening at visit 827 with clock (827+t) modulo 256. Seed zero chooses the simultaneous burst at t236. Four shots are reserved at t237 and movement resumes after t493. Six periodic shots start at t69 and repeat every 128 visits. The first window request is t789. The projectile enters step two on t790. This trace stops before the CX4 job.",
+    "Synthetic seeds 0, 1, $0100 and $FFFF become 0, 1, $0303 and $FFFE. With 1 the requests occur on t237, t258, t279 and t300. The final wait ends on t320. Separate actor-only checks reserve slot words before both kinds of burst at clock $80. The periodic shot only fits when one extra word remains. A full periodic gate at t128 followed by release at t129 retries at t256 with the old phase.",
+    "Window controls select the action directly with player Y=$0A5F, $0A60 or $0B00. The request starts on visit 62. If the one setup allocation failed, releasing the pool before combat leaves action four, step four and timer 120 through visit 190. Injecting $81 then resumes movement. No natural instance of this scarcity or permanent lock is established.",
+    "XSharp. The baseline KaiserSigma class and registered X3 rosters lack these attack steps. Preserve the different failure policies and test sign versus zero independently when comparing a future controller. These are CPU allocations with fixed clock inputs. Actual random history, sprite visibility, collisions with a moving player and the live window duration remain separate checks."
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "id": "x2-shared-08fc4b",
+  "title": "Overdrive Ostrich five-blade rise, column assignment, impact and reuse",
+  "game": "X2",
+  "summary": "Entry `$08:FC4B` at file offset `$047C4B` in the unheadered image. X2 USA. Action $0A emits up to five projectile ID $17 requests through $08:F594. The $00:D15A scan precedes the body, so the first admission is on the next pass. D points to one of eight 64-byte slots from $1318, DBR=$06, M8/X8, decimal clear. Subtypes $02,12,22,32,42 use $08:FC2F. Its words at $08:FC43..FC4A select $FC4B, FC94, FCD5, FD04 via even +$01. These handlers RTS before the existing first-child check and visibility call. The first pose starts without an advance. Each rise subtracts 6.5 pixels. After contact, camera top minus 64 admits a turn at equality. The high nibble selects a signed offset from current player X. The word store preserves the slot fraction. Each fall adds 6.5 pixels. Positive contact on either leg enters impact before the height branch. Otherwise camera top plus 240 retires a falling child at equality. $00:DB67 clears selected words and leaves the coordinate fractions intact.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-08ea62.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveBladeControl.cs",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/OverdriveBlade.cs",
+    "XSharp.Tests/X2OverdriveBladeControlTests.cs",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_bank07_snail_entry.py",
+    "docs/parity/native-code/x2/x2-shared-08f152.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_ostrich_blades.py"
+  ],
+  "gaps": [
+    "Regression test_neutral_checkpoint_three_reuses_the_single_and_the_impacted_volley_slot starts with the stage-seven map, CP3, seed $63D4 and full HP 16. The first $D2=4 pass is t0. Hold the controller neutral. The stage runs movement, collisions, boss, projectiles and the $09CC clock. Execute the $00:AD38 resource task with its own stack, 14 polls, with the ordinary actor pass between them. The opening releases the battle on t483. The selection, seed and completed foreground are supplied. Presentation tasks, empty transformation windows, an unstalled divider and synchronous CX4 command $10 are environmental assumptions. No full emulator trace or external movie is required.",
+    "At t694 the body chooses volley and on t752 divides 89×256 by 48. The order is emission t802, all five initializations t803, all five columns t812. With player X=5944, positions are 5832,5884,5936,5988,6040. The third hits at t842 (HP 12 to 10), enters script three with one tick left and retires t852. Its Y remains 921 + 128/256. The other four clear on t859. A separate single shot leaves (2,161) fractions in the first slot at t1011.",
+    "At t852 the outer visibility tail runs after $00:DB67. The header is zero when $00:D43F reads the $1398 attributes for a presentation record. The display latch has returned to $81 and the frame index is 20. OverdriveBlade.OnThink kills an inactive child before normal submission, and OverdriveBladeControl.Visible is false there. Check whether the extra submitted record reaches the screen. A CPU record alone does not establish a visible frame.",
+    "The second volley is chosen on t1018 and emitted on t1108. All five integer origins are (5950,821). Fractions are (2,161), (0,0), (0,128), (0,0), (0,0). After 16 admissions at t1124 the integer heights are 724,723,724,723,723. Replaying just the release with these fractions reproduces all 80 motion, frame and duration rows. Fresh slots instead give five 723s. All five retire together on t1172 in this path.",
+    "OverdriveOstrichControl.Emit supplies integer origins. OverdriveBladeControl.Initialize takes the fractions of that new origin. Its relocation preserves the current fraction but lacks this earlier slot history. Follow both the old position and the request ordinal when comparing the engine. The control tests also impose return classes zero, one and $80 directly at the height boundaries. They do not establish that a real overlap is possible beyond the previous visibility latch."
+  ],
+  "blocks": [
+    {
+      "at": "08FC4B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an allocated volley child without stepping its script.",
+      "notes": {
+        "08FC4B": "Enter rising phase two.",
+        "08FC4D": "Write only the phase byte.",
+        "08FC4F": "Read the resource entry for key $4F.",
+        "08FC53": "Store the per-resource metadata.",
+        "08FC55": "Recover attributes copied from the boss.",
+        "08FC57": "Keep the orientation pair.",
+        "08FC59": "Merge the cached attribute byte.",
+        "08FC5D": "Clear carry before applying the palette adjustment.",
+        "08FC5E": "Add two as a byte.",
+        "08FC60": "Store the resulting attribute.",
+        "08FC62": "Select queue six.",
+        "08FC64": "Set the render queue.",
+        "08FC66": "Load object key $4F.",
+        "08FC68": "Store the resource key.",
+        "08FC6A": "Load two for damage and local live state.",
+        "08FC6C": "Set player damage.",
+        "08FC6E": "Enable contact with a positive local value.",
+        "08FC70": "Clear the response row.",
+        "08FC72": "Clear the contact gate.",
+        "08FC74": "Use word width for pointers and motion.",
+        "08FC76": "Load the frame directory.",
+        "08FC79": "Use the bank $05 near pointer.",
+        "08FC7B": "Load the square volley descriptor.",
+        "08FC7E": "Set the bank $06 contact pointer.",
+        "08FC80": "Set horizontal velocity to zero without clearing fractional X.",
+        "08FC82": "Load positive upward speed 6.5.",
+        "08FC85": "Store signed 8.8 velocity.",
+        "08FC87": "Restore byte width.",
+        "08FC89": "Select animation group $4B.",
+        "08FC8B": "Store the group.",
+        "08FC8D": "Choose script two.",
+        "08FC8F": "Initialize the first pose.",
+        "08FC93": "Return with its full duration intact."
+      }
+    },
+    {
+      "at": "08FC94",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Move upward before testing player contact and the top threshold.",
+      "notes": {
+        "08FC94": "Integrate both signed velocities with the existing fractions.",
+        "08FC98": "Use the prior display latch to test a player or vehicle.",
+        "08FC9C": "Zero result admits the height check.",
+        "08FC9E": "A positive result prioritizes impact. Negative continues to height.",
+        "08FCA0": "Use 16-bit coordinates.",
+        "08FCA2": "Read integer camera top.",
+        "08FCA5": "Start a subtraction without borrow.",
+        "08FCA6": "Form the upper turn line 64 pixels above the screen.",
+        "08FCA9": "Compare the line with the post-move integer Y.",
+        "08FCAB": "Negative keeps rising. Equality turns.",
+        "08FCAD": "Load negative upward velocity for descent.",
+        "08FCB0": "Store minus 6.5 for the next step.",
+        "08FCB2": "Fetch the subtype word including the adjacent byte.",
+        "08FCB4": "Keep only the attempt nibble.",
+        "08FCB7": "Begin converting the high nibble to a word offset.",
+        "08FCB8": "Shift for the second time.",
+        "08FCB9": "Produce offsets 0,2,4,6,8.",
+        "08FCBA": "Transfer the small offset to byte X.",
+        "08FCBB": "Load one signed displacement from bank $06.",
+        "08FCBE": "Clear carry for addition.",
+        "08FCBF": "Use player X on this visit.",
+        "08FCC2": "Replace only integer X, preserving the old low fraction at +$04.",
+        "08FCC4": "Restore A8.",
+        "08FCC6": "Select vertical flip.",
+        "08FCC8": "Set bit seven without changing facing.",
+        "08FCCA": "Enter falling phase.",
+        "08FCCC": "Store phase four.",
+        "08FCCE": "Restore A8 even for a blade still rising.",
+        "08FCD0": "Advance the same script without restarting at the turn.",
+        "08FCD4": "Return to the subtype tail."
+      }
+    },
+    {
+      "at": "08FCD5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the falling child and prefer an impact to bottom retirement.",
+      "notes": {
+        "08FCD5": "Apply the downward step.",
+        "08FCD9": "Probe contact before the bottom line.",
+        "08FCDD": "Zero skips impact.",
+        "08FCDF": "Positive admits the hit. Negative falls through.",
+        "08FCE1": "Use A16 for camera-relative coordinates.",
+        "08FCE3": "Read integer Y after motion.",
+        "08FCE5": "Prepare subtraction.",
+        "08FCE6": "Subtract 240 pixels.",
+        "08FCE9": "Compare against camera top.",
+        "08FCEC": "Restore A8 without replacing N.",
+        "08FCEE": "Negative keeps the current script alive.",
+        "08FCF0": "Clear selected header and state words through the retirement service.",
+        "08FCF4": "Return even when the outer dispatcher still refreshes visibility."
+      }
+    },
+    {
+      "at": "08FCF5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary fall continuation.",
+      "notes": {
+        "08FCF5": "Advance script two by one visit.",
+        "08FCF9": "Return to the subtype tail."
+      }
+    },
+    {
+      "at": "08FCFA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter impact without waiting another visit.",
+      "notes": {
+        "08FCFA": "Load the final phase offset.",
+        "08FCFC": "Set phase six.",
+        "08FCFE": "Choose script three.",
+        "08FD00": "Start impact and fall directly into the end check."
+      }
+    },
+    {
+      "at": "08FD04",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Impact has no subsequent movement.",
+      "notes": {
+        "08FD04": "Test the negative pose marker.",
+        "08FD06": "Retire before another advance when set.",
+        "08FD08": "Tick the current impact pose.",
+        "08FD0C": "Return to the common visibility tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even displacement in the local motion phase table.",
+      "refs": [
+        "08FC4D",
+        "08FCCC",
+        "08FCFC"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Object resource key $4F.",
+      "refs": [
+        "08FC68"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation bits retained above the resource-derived attributes.",
+      "refs": [
+        "08FC55",
+        "08FC60",
+        "08FCC8"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Render queue class six.",
+      "refs": [
+        "08FC64"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $4B.",
+      "refs": [
+        "08FC8B"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Per-resource metadata copied from $7F:824F.",
+      "refs": [
+        "08FC53"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer to the bank $06 contact descriptor.",
+      "refs": [
+        "08FC7E"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base player damage of two.",
+      "refs": [
+        "08FC6C"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local live value also initialized to two, required by contact dispatch.",
+      "refs": [
+        "08FC6E"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row zeroed on admission.",
+      "refs": [
+        "08FC70"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Clear the previous local contact gate.",
+      "refs": [
+        "08FC72"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Bank $05 frame directory pointer.",
+      "refs": [
+        "08FC79"
+      ]
+    },
+    {
+      "base": "WRAM object cache",
+      "offset": "$7F:824F",
+      "size": 1,
+      "meaning": "Resource $4F metadata copied to +$18.",
+      "refs": [
+        "08FC4F"
+      ]
+    },
+    {
+      "base": "WRAM object cache",
+      "offset": "$7F:834F",
+      "size": 1,
+      "meaning": "Base attribute combined with the two orientation bits.",
+      "refs": [
+        "08FC59"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X replaced at the turn. Fraction at +$04 persists.",
+      "refs": [
+        "08FCC2"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after motion.",
+      "refs": [
+        "08FCA9",
+        "08FCE3"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype with attempt ordinal in the high nibble.",
+      "refs": [
+        "08FCB2",
+        "08FCB4"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative impact completion marker.",
+      "refs": [
+        "08FD04"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity initialized to zero.",
+      "refs": [
+        "08FC80"
+      ]
+    },
+    {
+      "base": "Projectile $17 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. $0680 becomes $F980 after the upper line.",
+      "refs": [
+        "08FC85",
+        "08FCB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Current integer player X.",
+      "refs": [
+        "08FCBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current integer camera top.",
+      "refs": [
+        "08FCA2",
+        "08FCE9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08FC77",
+      "width": 2,
+      "bank": "05",
+      "target": "05A568",
+      "use": "08FC76",
+      "meaning": "Frame directory for the resource."
+    },
+    {
+      "at": "08FC7C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E0BD",
+      "use": "08FC7B",
+      "meaning": "Square contact box centered at the child position, half extents 6 and 6."
+    },
+    {
+      "at": "08FC90",
+      "width": 3,
+      "target": "08C690",
+      "use": "08FC8F",
+      "meaning": "Initialize the first pose."
+    },
+    {
+      "at": "08FC95",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "08FC94",
+      "meaning": "Integrate both signed velocities with the existing fractions."
+    },
+    {
+      "at": "08FC99",
+      "width": 3,
+      "target": "08D752",
+      "use": "08FC98",
+      "meaning": "Use the prior display latch to test a player or vehicle."
+    },
+    {
+      "at": "08FCD1",
+      "width": 3,
+      "target": "08C673",
+      "use": "08FCD0",
+      "meaning": "Advance the same script without restarting at the turn."
+    },
+    {
+      "at": "08FCD6",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "08FCD5",
+      "meaning": "Apply the downward step."
+    },
+    {
+      "at": "08FCDA",
+      "width": 3,
+      "target": "08D752",
+      "use": "08FCD9",
+      "meaning": "Probe contact before the bottom line."
+    },
+    {
+      "at": "08FCF1",
+      "width": 3,
+      "target": "00DB67",
+      "use": "08FCF0",
+      "meaning": "Clear selected header and state words through the retirement service."
+    },
+    {
+      "at": "08FCF6",
+      "width": 3,
+      "target": "08C673",
+      "use": "08FCF5",
+      "meaning": "Advance script two by one visit."
+    },
+    {
+      "at": "08FD01",
+      "width": 3,
+      "target": "08C690",
+      "use": "08FD00",
+      "meaning": "Start impact and fall directly into the end check."
+    },
+    {
+      "at": "08FD09",
+      "width": 3,
+      "target": "08C673",
+      "use": "08FD08",
+      "meaning": "Tick the current impact pose."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E0C2",
+      "use": "08FCBB",
+      "count": 5,
+      "stride": 2,
+      "meaning": "Five signed displacements in attempt order. Values in pixels are -112,-60,-8,44,96."
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "x2-shared-07f4b4",
+  "title": "Opening group members finish falling before the item slot is freed",
+  "game": "X2",
+  "summary": "Entry `$07:F4B4` at file offset `$03F4B4` in the unheadered image. X2 USA. Each active type-zero ID $09 member reaches action $0A through the $07:F280 near dispatch. The $07:F423 decision already zeroed both velocities, selected downward acceleration $40, copied +$2D to +$26 and selected this action. D identifies the 48-byte member, DBR=$06, M8/X8, binary arithmetic. A positive countdown consumes a full visit even on its last decrement. With zero on entry, $00:D919 subtracts the two acceleration bytes, then integrates the new velocities. The unsigned integer Y comparison after integration alone decides whether to request phase six. This changes +$01 but leaves the active byte set. Only the next outer dispatch through $07:F22C reaches $07:F4D5 and tail-calls the common slot clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-shared-07f4f9.md",
+    "docs/parity/native-code/x2/x2-shared-07f50f.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-shared-07f387.md",
+    "tools/parity/test_x2_bank02_actors.py",
+    "tools/parity/test_x2_banks04_07.py",
+    "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "tools/parity/test_x2_late_actor_steps.py"
+  ],
+  "gaps": [
+    "Take visit zero as the first opening group pass in test_x2_bank02_actors. With that marker, shot and camera schedule the members choose the fall at visit 750, position (6327,973), cursors (8,16). The focused test restarts at the decision using the initializer's delays 2,4,6,8,10. The nth integration from rest drops 32 n (n+1) subpixels cumulatively. The 19th reaches 1020.5, the 20th reaches 1025.5. The five requests for phase six occur at visits 772,774,776,778,780 and their clears occur one visit later.",
+    "After the return from $07:F4D2 the moving wrapper still considers member-two contact, calls $07:F4D9, advances the script and submits. At X=6327 the reset +$28 immediately reaches four again and +$1C becomes +256 before the pass ends. This post-motion speed survives header clear, with no additional integration. Check the exact limit using Y=1023 and fractions 191 and 192. Repeating from Y=$FFFF also shows the wrap to zero bypassing retirement.",
+    "The chained opening item group and its schedule need a separate host comparison. The historical MMXCoreLoader item switch lacks a type-zero ID $09 member controller and MechaArm models a claw with player capture. Neither the claw phase nor the carried body's motion establishes member retirement. This CPU test does not verify visible output or a corresponding X1 or X3 group."
+  ],
+  "blocks": [
+    {
+      "at": "07F4B4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A delay of one becomes zero and returns without position or phase checks.",
+      "notes": {
+        "07F4B4": "Read the individual delay copied from +$2D.",
+        "07F4B6": "Zero on entry permits motion.",
+        "07F4B8": "Subtract one without borrowing into the next member field.",
+        "07F4B9": "Leave N and Z from the decrement.",
+        "07F4BB": "Return to $07:F283 for the common item continuation."
+      }
+    },
+    {
+      "at": "07F4BC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, then compare the integer portion of 16.8 Y. The phase write does not end the outer pass.",
+      "notes": {
+        "07F4BC": "Apply the pair of accelerations and integrate both signed 8.8 velocities.",
+        "07F4C0": "Widen A only.",
+        "07F4C2": "Read the two integer bytes after position wrap.",
+        "07F4C4": "Carry set includes exactly 1024 pixels.",
+        "07F4C7": "Narrow A without changing carry.",
+        "07F4C9": "Take the high range regardless of the sign of Y.",
+        "07F4CB": "Below threshold, return with carry clear and both cursors intact."
+      }
+    },
+    {
+      "at": "07F4CC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request delayed retirement.",
+      "notes": {
+        "07F4CC": "Reset the byte displacement into the two-byte horizontal records.",
+        "07F4CE": "Reset the vertical record displacement before the common speed selector.",
+        "07F4D0": "Select the retirement offset in the outer table.",
+        "07F4D2": "Write phase six, leaving the current action and active byte intact.",
+        "07F4D4": "Carry remains set. The wrapper continues at $07:F283."
+      }
+    },
+    {
+      "at": "07F4D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six on a subsequent active item pass. The target returns long.",
+      "notes": {
+        "07F4D5": "Clear the slot header and auxiliary word, bypassing motion, script and submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Number of full visits to skip before the first integration.",
+      "refs": [
+        "07F4B4",
+        "07F4B9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Unsigned integer part of Y after moving. Fraction is at +$07.",
+      "refs": [
+        "07F4BC",
+        "07F4C2",
+        "07F4C4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Byte displacement into the X threshold array, cleared on crossing.",
+      "refs": [
+        "07F4CC"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Byte displacement into the four-byte motion records, eligible again this pass.",
+      "refs": [
+        "07F4CE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer displacement. Six frees the slot on the next admission.",
+      "refs": [
+        "07F4D2",
+        "07F4D5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F4BD",
+      "width": 3,
+      "target": "00D919",
+      "use": "07F4BC",
+      "meaning": "Apply the pair of accelerations and integrate both signed 8.8 velocities."
+    },
+    {
+      "at": "07F4D6",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07F4D5",
+      "meaning": "Clear the slot header and auxiliary word, bypassing motion, script and submission."
+    }
+  ]
+}

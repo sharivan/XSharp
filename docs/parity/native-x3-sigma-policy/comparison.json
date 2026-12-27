@@ -1,0 +1,78 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs": "b554111315d85a3f898d2d172538e6e7d87723ff43f4253e21a42e8394e30c4b",
+    "XSharp/Engine/IO/LevelPackage.cs": "ea812076b1bceda5a04488d814ff9a9f9a3d0b99d936a9cfce26520e430de76f",
+    "XSharp/Engine/IO/JsonLevelLoader.cs": "023dfbbb9a7941f2fe3245945d8d590bcefbdab8140053d8ee57526b78ad6bfe",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp.Bosses.X3/Module.cs": "d86b59c95ad80b03fe6593ee91c0271c049fa0fa789fdb6b9660442a3249fc71",
+    "XSharp.Enemies.X3/Module.cs": "c44106f1d75acb92daa56a96f8160bbd1a5000c96c44ec141cb9f340fb2d5c23",
+    "XSharp.Enemies.X3/Roster.cs": "f0bc338de90966c4456adc5c43d9298349d46f0ccfd5a522154ba65a54bcf2ab",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs": "32225c39503bf0093710a01846239bdde0aaec039621b36304d17c8959eb772c",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs": "98a1564e4fd796f340dc4c50e637740f783c4d87f33945b1188281692451afc0",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs": "691d5da59df460787c15e04b2f30f2a63eda08bb585352ac70634aa432aaa663",
+    "XSharp/Engine/Entities/Weapons/BusterWeapon.cs": "18dff3ee64e63fc5aca337ee573c2c617e091f82637308fc5cf9308cd9626ae3",
+    "XSharp/Engine/Entities/Weapons/NativeX3Buster.cs": "6c92b60bc5915a42d7f1c59bbc22abe5234e557e31f6702411d532095cc95924",
+    "XSharp/Engine/Entities/Weapons/X3BusterWeapon.cs": "53548d9f004f0f0c9828582bb0111ac0135d60637f8a13f838612bab871601b5",
+    "XSharp.Tests/LevelPackageTests.cs": "189a092c2c13b44b76981ca7a40d853527abeab39fdcc7884eac2d7410c2dc5c",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x3_boss_defeat.py": "0ed994a4a9112f9642d25b5063ff7551e0bb1000c757c7b6a31c3dc685b1e945",
+    "tools/parity/test_x3_sigma_defeat.py": "313fe18557741e7f6f13c1f4a7b02b60ca61c53feb2c7dfcc0fe0b19975f29c0",
+    "tools/parity/test_x3_sigma_hits.py": "e46f36f430254f81a85c4c7701435a8c0f5fcdd329b842d724a6a289f1b594ad",
+    "tools/parity/native_x3_sigma_policy.py": "1dde800fec0ebebaa67353372ce99d857c406e3013feeab7ac74022c78f7615a",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "sigma_5e": {
+      "actor": 94,
+      "count": 4,
+      "changedWeapons": [
+        1,
+        3,
+        6
+      ],
+      "reflectedWeapons": [],
+      "acceptedDelta": [],
+      "damageDelta": [
+        1,
+        3,
+        6
+      ],
+      "registryEntry": false,
+      "tryCreate": false,
+      "addObjectReturnedActor": false
+    },
+    "sigma_5f": {
+      "actor": 95,
+      "count": 4,
+      "changedWeapons": [
+        0,
+        1,
+        3,
+        6
+      ],
+      "reflectedWeapons": [
+        0,
+        6
+      ],
+      "acceptedDelta": [
+        0,
+        6
+      ],
+      "damageDelta": [
+        1,
+        3
+      ],
+      "registryEntry": false,
+      "tryCreate": false,
+      "addObjectReturnedActor": false
+    }
+  }
+}

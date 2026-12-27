@@ -2163,3 +2163,98 @@ queries agreed at all 9,312 points tested in those games. These were
 supplied single boxes with normalized centers. No damage, animation
 or complete player scene is implied. Check the route from the
 particular actor to its effective query before changing behavior.
+
+## December 27 · Projectile order, contact positions and recoil
+
+I read [engine-feedback.md](engine-feedback.md) again on the research branch
+at `29e0c83b`. Its last edit remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+The four requests and the earlier answers on the drain, rematch route,
+foreground and flooded pools still stand.
+
+The ten new comparison families cover 81 managed cases. Their recorded
+managed fields repeated on `62966228`, `cd6a24c2` and the integrated
+Windows revision `3f93d11e`. The last build used 3,525 normalized inputs
+with SHA-256 `542ac3befab1d4d475a4b30b1e444d3f1a87f7a68f831bcbe1ac6ff503ca2806`.
+These comparisons check the managed samples against their saved values.
+The CPU differences below remain observable on that last build. All use
+the [three project USA revisions](../../reverse-engineering-coverage.md).
+Times are local to the linked tests. Where two results appear together,
+the CPU comes first.
+
+### X1 · Check release before the next reservation
+
+- [Bomb Been](../native-bomb-salvo/README.md) starts with marker 57 at
+  `$85:84A0` and setup at `$82:9F4B`. On the normal stage 00 camera top
+  of 256, `bomb_256` agrees at the third request, age 187. Only the
+  supplied tops 279 and 290 put release on that same visit in this sweep.
+  The original scan at `$80:D24D` reuses `$1468` while XSharp picks
+  `$14A8`. Each trial differs on 108 of 1,180 rows.
+- [Two carriers](../native-bomb-slot-order/README.md) reproduce the order
+  at the normal camera height with supplied boots. For `order_57_69_legs`
+  start at (4064,352) with `$1F99=$08`. Hold Right for 69 visits, Left
+  for one, then Left and Dash for 26. The second carrier enters after
+  the controllers at 69. On 185 it obtains `$1468` / `$14A8`. On 187
+  the first carrier obtains the reverse pair. This changes 42 of 1,242
+  rows. Retain the 68, 70 and stock controls, all of which agree.
+- [Road Attacker](../native-road-carrier-bound/README.md) reaches
+  `$88:9719` with `+$3A=0`. At visit 695, X and VX are (7488.25, 1.375)
+  / (7487.875, 0). X differs on 330 of 788 calls. At visits 732 and
+  979 the requested vehicle positions differ by 49 and 256 pixels
+  respectively before any slot decision. Compare the active camera
+  ceiling and preserve the low fraction through the clamp.
+
+### X2 · Check the state on entry to each update
+
+- [Hurt window](../native-hurt-window/README.md) uses a two-point hit.
+  At `$08:9A1A`, Body reduces the upward speed to 256 subpixels on the
+  first visit. The managed value stays at 512. Both give 512 without Body.
+  HP agrees on all 320 visits. Start at X=136 beside the left wall,
+  hold Left from visit two, and sample the age when the wall becomes
+  available. The CPU exits recoil on six. The managed callback on three
+  sees age two, and recoil lasts until 29. Repeat at X=137 to distinguish
+  a late contact from the effect of the upgrade.
+- [Overdrive Ostrich](../native-blade-reuse/README.md) launches left
+  from (5940,875) with X at (5944,939). At `$08:FD3F` on projectile visit
+  eight, the signed comparison leaves magnitudes 1280 / 641. The first
+  changed headings occur at 33 / 55 and removal at 37 / 64. Compare the
+  projection before testing allocation of a second blade.
+- [Crystal Hunter](../native-crystal-clock/README.md) starts at stage 12
+  checkpoint zero with the arm upgrade. Select at 40, hold Shot on
+  50–190 and release on 191. Count the release as t0. The first lock is
+  t1 / t0 and the first skipped gameplay pass at `$00:98D6` is t181 /
+  t180. Deferring just this actor's first update matches all 664 samples
+  in the timing control. Separately, at camera Y=768 the new row 223
+  differs on 45 of 180 builds, starting at build 66 with 1015 / 759.
+  At Y=784 it agrees throughout. The buffer comparison alone does not
+  establish a visible change.
+
+### X3 · Distinguish nominal damage, stock and actual contact
+
+- [Blizzard Buffalo](../native-x3-buffalo-grab/README.md) retains damage
+  5 after impact. At t579 the branch at `$03:CCD6` skips `$03:CCC3`.
+  The managed value falls to 3. This persists through t628 and affects
+  150 of 2,516 samples. The four-pulse escape at t480 is a control.
+  Check the player damage gate separately before applying a second hit.
+- [Hyper Charge](../native-x3-wall-hyper/README.md) starts on the right
+  wall with the arm chip, no stock and `$1C00` energy. Press Shot on t1,
+  t3 and t5. In `full1`, the CPU has already cleared the first stock at
+  `$04:AB1D` when the allocation fails on t1. The first stock reads 0 / 2.
+  Repeat for the second stock at `$04:AE77`. Twenty of 56 paired visits
+  differ. With a free slot the sampled visits agree.
+- [Earth Commander](../native-x3-contact-mirror/README.md) starts the
+  second arc at `$04:EC1E` with the player to the left of the owner.
+  In `arc_left_81` the horizontal offsets after the first active visit
+  are +12 / −12. Test player centers at −30 and +30 before changing
+  damage or invincibility. Overall, 24 of 42 attempts differ.
+  The [three movie prefixes](../native-x3-contact-mirror/movie.md)
+  independently agree on 3,463 frame pairs. Suppressing bit 7 offline
+  alters 147 vertical depths among 2,852 selected reader calls and
+  changes no carry decision. The movie test isolates a different axis.
+- [Sigma damage](../native-x3-sigma-policy/README.md) compares the
+  exposed receiver with an explicitly constructed inherited policy.
+  Seven of eight contacts differ. The measured build has no registered
+  receiver for either boss. Keep the [shield](../native-code/x3/x3-shared-04e5c6.md)
+  allocated by `$05:94A4` in the stage 13 opening. With ready stock, a
+  shot on combat t41 reflects on t64. On t42 it reaches Cap on t66 and
+  leaves 24 HP. Without stock, compare the pellet inputs at t47 and t48.
+  The shield samples the preceding body marker before the body updates.

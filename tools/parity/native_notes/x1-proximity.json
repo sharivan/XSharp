@@ -2,12 +2,20 @@
   "id": "x1-proximity",
   "game": "X1",
   "title": "Event ownership, four slot pools and proximity retirement",
-  "summary": "Static X1 USA 1.0 review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Bank $80 addresses also map to the bank $00 code offsets used in the source receipts. A level rebuild indexes seven-byte ROM entries by 32-pixel columns and expands each into five bytes of WRAM. The scanner claims a placement only after its selected pool yields a zero word. A separate pointer lets a controller rearm a placement before clearing its slot. Gun Volt uses that path for rejected approaches and camera exits, and skips rearming on the lethal branch. XSharp can distinguish failure to reserve, release with reentry and release without reentry. A static pass from the words at $85:82C2 + 2*stage for stages $00..$0C reached the following pointer exactly at each repeated-column terminator. It found 1,147 entries across 840 populated columns, all with X >> 5 equal to the column and nondecreasing Y within that column. Counts by low nibble 0..3 were 87, 62, 417 and 581. Stage $03 had the largest list at 156 records. Stage $00 record 8 (zero-based) at $85:8322 maps to $7E:FA2A and selects pool 3, ID $29, parameter zero at (720,354). This traces a concrete placement to the controller without assuming its runtime slot.",
+  "summary": "X1 USA 1.0 review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Bank $80 addresses also map to the bank $00 code offsets used in the source receipts. A level rebuild indexes seven-byte ROM entries by 32-pixel columns and expands each into five bytes of WRAM. The scanner claims a placement only after its selected pool yields a zero word. A separate pointer lets a controller rearm a placement before clearing its slot. Gun Volt uses that path for rejected approaches and camera exits, and skips rearming on the lethal branch. XSharp can distinguish failure to reserve, release with reentry and release without reentry. A static pass from the words at $85:82C2 + 2*stage for stages $00..$0C reached the following pointer exactly at each repeated-column terminator. It found 1,147 entries across 840 populated columns, all with X >> 5 equal to the column and nondecreasing Y within that column. Counts by low nibble 0..3 were 87, 62, 417 and 581. Stage $03 had the largest list at 156 records. Stage $00 record 8 (zero-based) at $85:8322 maps to $7E:FA2A and selects pool 3, ID $29, parameter zero at (720,354). This traces a concrete placement to the controller without assuming its runtime slot. The stage $00 follow-up drives the $80:9A96 caller at file $001A96 through $80:9AA0 exclusive. Age zero ends at marker 57's first dispatch after a supplied right-edge scan. The camera starts at (3936,256) under the CP1 limits at $86:A80F. Initial idle X=4064 Y=352, 69 Right inputs, one Left, 26 Left with Dash, then neutral put the camera at X=4031 on 68 and X=4032 on 69. That crossing admits marker 60 ($85:84B7, file $0284B7) in $0EA8. Its first body step is 70 and first projectile request 185. The slot writer is $82:A043 under the producer's D. The cleanup at $82:83A5 precedes later carrier requests within the same scheduler call.",
   "sources": [
     "docs/parity/event-activation-source.json",
     "docs/levels/entity-proximity-activation.md",
     "docs/levels/x1-event-review.md",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "tools/parity/test_x1_bomb_slot_order.py",
+    "tools/parity/native_bomb_slot_order.py",
+    "tools/parity/test_native_bomb_slot_order.py",
+    "docs/parity/native-code/x1/x1-actor-19.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "XSharp/Engine/Entities/Enemies/BombBeen/BombBeen.cs",
+    "XSharp/Engine/Entities/Enemies/BombBeen/BombBeenBomb.cs"
   ],
   "blocks": [
     {
@@ -173,7 +181,7 @@
       "x": 16,
       "role": "Get a 32-pixel column and reject out-of-range coordinates.",
       "notes": {
-        "80DCF1": "Preserve the outer data bank.",
+        "80DCF1": "Preserve the outer data bank. The normal $80:9A9D caller reaches this scanner after the carrier pass. A marker claimed here first runs on the following visit.",
         "80DCF7": "Read the index and records in bank $7E.",
         "80DCFC": "Round candidate X down to a multiple of 32.",
         "80DD02": "Continue if X is in the unsigned interval [0,8192).",
@@ -187,7 +195,7 @@
       "x": 16,
       "role": "Read a pair of adjacent column pointers.",
       "notes": {
-        "80DD07": "Four right shifts give twice the column number.",
+        "80DD07": "Four right shifts give twice the column number. In the two-carrier input trial, crossing left X=4032 exposes X=4288 and column 134. The pointer lookup reaches stage $00 marker 60.",
         "80DD0C": "Index the word table at $7E:F800.",
         "80DD11": "Fetch the first event address for this column.",
         "80DD13": "Save the candidate record pointer.",
@@ -494,7 +502,7 @@
         "828073": "Form X minus camera left.",
         "828077": "Bias by 64 pixels modulo 65536.",
         "828082": "Form Y minus camera top.",
-        "828089": "Carry is set if the biased Y is at least 352.",
+        "828089": "Carry is set if the biased Y is at least 352. At camera top 256 the second bomb of marker 57 is still retained at integer Y=543, then released before the carrier pass on visit 185 in the equipped control.",
         "82806E": "Use word arithmetic for integer coordinates.",
         "82807D": "Exit with carry set if the biased X is at least 384.",
         "82808C": "Restore byte A without changing carry."
@@ -982,7 +990,9 @@
     }
   ],
   "gaps": [
-    "Static decode and data checks only. Allocation order relative to unrelated updates, free slots on a particular frame and frame-by-frame XSharp behavior require separate validation.",
+    "The original proximity analysis is static. test_x1_bomb_slot_order and native_bomb_slot_order add a bounded scheduler and .NET comparison for selected Bomb Been placements. The player action trial calls $80:E559, $81:813C, $81:8258, $81:818F and $81:9D5D on a shared WRAM state. Inputs drive the action and terrain routines without later position writes. Secondary contacts, the outer player wrapper, BG2 and rendering are outside that model.",
+    "Stock equipment leaves both earlier projectiles planted, so marker 60 reserves $14A8. Granting the leg upgrade at $1F99=$08 in the intro is artificial. With that flag only, the input trial reverses far enough to aim left. On 185 the native projectile pass vacates $1468 before marker 60 requests it. The managed DoFrame still sees the outgoing owner until PostThink and selects $14A8. The next shot on 187 takes the other slot. Two projectiles differ across 42 rows through 206. Moving the second admission by one visit in either direction removes the conflict in these runs.",
+    "The independent gap trial starts at marker 64 and supplies the target coordinates. Marker 67 is claimed on the right on 46, then marker 60 on the left on 49. The $1428 retirement coincides with marker 67's first request on 162. The managed trial instead gives $1428 to marker 60 on 165. Moving only the outgoing projectile's step before the conflicting request restores agreement in both controlled scenes. Walking and jumping over the gap reach the unmodelled device boundary $81:8526. Both controls stop there. Reachability under ordinary intro inputs remains open.",
     "The table builder preserves marker $87 if the independent clear is skipped. No direct long caller of the candidate $82:8372 writer was established. This does not establish the marker's gameplay meaning or lifespan across loads.",
     "The reviewed streams cover stage indices $00..$0C. No bounds check for malformed columns, selectors or stream length was found in these routines. The absolute meaning of the $1F20 threshold and source header bits outside the tested masks remains open.",
     "Gun Volt illustrates a controller policy. The same subtype bits can have other meanings for other IDs. The internals of the combat, drawing and nonzero state handlers are outside this review."

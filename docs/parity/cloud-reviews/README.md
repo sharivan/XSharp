@@ -73,7 +73,23 @@ The [Neo Sigma defeat](../native-code/x2/x2-shared-2adf85.md) links to the [atta
 The [X3 opening actor](../native-code/x3/x3-shared-03aae9.md) controls the [handoff to Zero](../native-code/x3/x3-shared-03ac7c.md).
 The [X2 chassis comparison](../native-chassis-detach/README.md) follows four armor releases through the first step of the detached body.
 The [two routes at the final intervention](../native-code/x3/x3-shared-03b6c8.md) lead to [different player states](../native-code/x3/x3-shared-03b80e.md).
-The [DMA histories](../native-stage-tails/README.md) trace writes to the
+
+The [wall recoil comparison](../native-hurt-window/README.md) measures horizontal response after X2 takes damage.
+The [Buffalo grab comparison](../native-x3-buffalo-grab/README.md) separates nominal damage from the escape counter and release.
+See [the bank 04 continuation](../native-code/x3/x3-shared-04862b.md) and [a second bank 04 entry with a mismatched return](../native-code/x3/x3-shared-04ff43.md).
+The [Bomb Been allocation comparison](../native-bomb-salvo/README.md) distinguishes the normal camera from a controlled slot race.
+The [Hyper Charge wall comparison](../native-x3-wall-hyper/README.md) covers free, full and one-slot pools on both attempts.
+Check [the second scripted action](../native-code/x2/x2-shared-08b522.md) against the checkpoint 7 timer.
+The [X3 contact controls](../native-x3-contact-mirror/README.md) compare both rotating arcs with [the three recorded prefixes](../native-x3-contact-mirror/movie.md).
+
+The [paired Bomb Been admission controls](../native-bomb-slot-order/README.md) separate the first checkpoint route from controlled camera targets.
+
+The [Overdrive Ostrich blade comparison](../native-blade-reuse/README.md) follows the signed speed decision and slot reuse.
+The [Crystal Hunter test](../native-crystal-clock/README.md) reports the first affected visit and the final line in each buffer.
+The [Sigma comparison](../native-x3-sigma-policy/README.md) isolates the vulnerable interval. [The active shield controls](../native-code/x3/x3-shared-04e5c6.md) retain the earlier interception opportunity.
+The [Road Attacker carrier controls](../native-road-carrier-bound/README.md) follow the native delivery requests beyond the managed horizontal limit.
+The [X1 tile index viewer](../native-code/x1/x1-shared-80cf65.md) and the adjacent arithmetic in [X1](../native-code/x1/x1-shared-80ceb0.md) and [X2](../native-code/x2/x2-shared-00cc51.md) have bounded direct tests. No gameplay caller has been established.
+The [Kaiser traversal](../native-code/x3/x3-shared-059c9d.md) and [projectile acknowledgement](../native-code/x3/x3-shared-059d04.md) continue after the Cap controls.The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
 For subsequent work, consult the [additional probes](follow-ups.md), the

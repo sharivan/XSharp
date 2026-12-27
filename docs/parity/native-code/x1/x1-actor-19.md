@@ -1,6 +1,6 @@
 # X1 — Bomb Been carrier decisions, salvo and bomb fuse
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $19 dispatch resolves to $82:9F4B. Both level packages use original_object ID 25, routed by BaseEngine to BombBeen. ROM and package tuples match. Each tuple below gives decimal row, X and Y followed by the bus address. Stage $00 has (57,4192,286,$85:84A0), (60,4288,304,$85:84B7), (64,4528,272,$85:84D6), (67,4589,304,$85:84ED), (71,4784,288,$85:850D), (72,4816,314,$85:8515). Stage $08 has (2,570,1091,$85:9A27), (5,809,1101,$85:9A3F), (8,1010,1059,$85:9A57), (10,1205,1068,$85:9A67). All ten are type 3 with parameter zero. The carrier rolls its decision before checking the flight corridor. Crossing an edge can override an attack on the same update. Allocation failure closes the bay immediately. Children are independent 64-byte records with their own floor and wall fuses. Program-bank word tables and the absolute data reads from DBR $86 serve different purposes. The latter assume the normal startup bank selected at $80:801B..801E.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The $19 dispatch resolves to $82:9F4B. Both level packages use original_object ID 25, routed by BaseEngine to BombBeen. ROM and package tuples match. Each tuple below gives decimal row, X and Y followed by the bus address. Stage $00 has (57,4192,286,$85:84A0), (60,4288,304,$85:84B7), (64,4528,272,$85:84D6), (67,4589,304,$85:84ED), (71,4784,288,$85:850D), (72,4816,314,$85:8515). Stage $08 has (2,570,1091,$85:9A27), (5,809,1101,$85:9A3F), (8,1010,1059,$85:9A57), (10,1205,1068,$85:9A67). All ten are type 3 with parameter zero. The carrier rolls its decision before checking the flight corridor. Crossing an edge can override an attack on the same update. Allocation failure closes the bay immediately. Children are independent 64-byte records with their own floor and wall fuses. Program-bank word tables and the absolute data reads from DBR $86 serve different purposes. The latter assume the normal startup bank selected at $80:801B..801E. The carrier starts at file $011F4B and child $0B at $010C4C. All ten marker claims were reproduced separately by single right-edge camera steps. The stage $00 row 57 marker at file $0284A0 was followed for 294 more visits through the original foreground. The supplied player (4064,399), viewport (3936,256), seed $1234 and initially empty projectile records isolate one salvo. Age zero ends at the first body dispatch. The carrier first pauses on 90 and requests bombs on 115, 139 and 187. Their initialization visits are 116, 140 and 188. A floor contact on 138 leads to a blast on 218, the middle bomb leaves the live area on 185 and the third reaches a wall on 214 and starts its blast on 294. The child pass precedes the carrier pass. A slot released earlier in the same update is eligible.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -42,6 +42,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Bomb child at $1428 + 64*n | +$2B | 1 | Terrain bit 2 indicates floor, bit 0 the right side and bit 1 the other side. Floor takes precedence. | `82:8CAD`, `82:8CB9`, `82:8CCB` |
 | Bomb child at $1428 + 64*n | +$37 | 1 | Completed supported intervals, starting at zero and entering the blast on the fourth completion. | `82:8CB3`, `82:8CF3`, `82:8D32` |
 | Bomb child at $1428 + 64*n | +$38 | 1 | Remaining supported updates for the active fuse interval. Loss of support bypasses the decrement. | `82:8CB7`, `82:8CEF`, `82:8D0E`, `82:8D2E`, `82:8D4D` |
+| Flight descriptor at $86:C111 | +$05 | 5 | Terrain center (0,2), half-width and half-height 4, and corner inset 3. At age 117, DBR $86 and Y=$C111, M8/X16, $84:92BB, $92D5, $92CA, $92E5 and $92E9 read $C116..C11A respectively. Left samples use X−4 and Y+2, Y+1 or Y+3. The five indexed reads were traced independently of the rectangle comparison. No reader is inferred for $C115. | `82:8C8D`, `82:8CA9` |
 
 ## Pointers
 
@@ -74,6 +75,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:8CFC` | `6B 8D` | `82` | `82:8D6B` | `82:8CFB` | Start blast from the floor. |
 | `82:8D3B` | `6B 8D` | `82` | `82:8D6B` | `82:8D3A` | Start blast from the wall. |
 | `82:8D88` | `1B C1` | `86` | `86:C11B` | `82:8D87` | Immediate blast descriptor word. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CAFE` | `034AFE` | `82:A0B9` | 2 | 2 | 2 | 4 | Maximum carrier X, inclusive. The stage $00 and $08 selectors read 4832 and 1440. |
+| `86:CB02` | `034B02` | `82:A0C0` | 2 | 2 | 2 | 4 | Minimum carrier X, exclusive. Only reached after the maximum check. The two selectors read 3968 and zero. |
+| `86:C11F` | `03411F` | `82:8C7D` | 3 | 2 | 2 | 6 | Horizontal speed magnitude by shot ordinal. Both bytes were read at each of ages 116, 140 and 188. |
+| `86:C126` | `034126` | `82:8D0B` | 3 | 1 | 1 | 3 | Operand `86:C125`, first byte index 1. Floor reloads on 178, 198 and 208. The wall path uses the same offsets at $82:8D4A on 254, 274 and 284. Entry zero is excluded because the initial 40 is immediate. |
 
 ## Annotated 65C816 instructions
 
@@ -227,7 +239,7 @@ Initialize health, history and velocity. No movement occurs during setup.
 82:9FA0   8   8   STZ $37           ; History zero forces the first decision to attack.
 82:9FA2   8   8   REP #$20
 82:9FA4  16   8   LDA #$CAFA
-82:9FA7  16   8   STA $20           ; Install the bank-relative box pointer. Half-extents are 7 by 11.
+82:9FA7  16   8   STA $20           ; Install $86:CAFA. A real right-edge claim and the standing player descriptor at $86:A552 put +13 inside and +14 outside the horizontal overlap at Y delta +26.
 82:9FA9  16   8   LDA $05
 82:9FAB  16   8   SEC
 82:9FAC  16   8   SBC $0BAD         ; Subtract player integer X from carrier integer X.
@@ -486,7 +498,7 @@ Create one independent child or close the bay on failure.
 82:A059  16  16   LDA $08
 82:A05B  16  16   CLC
 82:A05C  16  16   ADC #$000A
-82:A05F  16  16   STA $0008,X       ; Copy integer Y plus 10. Neither coordinate fraction nor either velocity word is initialized here.
+82:A05F  16  16   STA $0008,X       ; Copy integer Y plus 10. Neither fraction nor either velocity is initialized. At age 187 the pending third shot in $1468 inherits fractions $80,$C0 and raw VX,VY $FE80,$F4C0.
 82:A062  16  16   SEP #$30          ; Return both widths to eight bits after successful creation.
 82:A064   8   8   LDA $02
 82:A066   8   8   ASL A
@@ -638,7 +650,7 @@ Initialize on the first child dispatch without moving.
 82:8C87  16   8   INC A
 82:8C88  16   8   STA $1A           ; Write signed horizontal speed.
 82:8C8A  16   8   LDA #$C111
-82:8C8D  16   8   STA $20           ; Install the small bomb descriptor.
+82:8C8D  16   8   STA $20           ; Install $86:C111. The flight rectangle uses +0..3. Terrain uses +5..9 and leaves +4 unresolved here.
 82:8C8F  16   8   SEP #$20
 82:8C91   8   8   LDA #$03
 82:8C93   8   8   JSL $848F07       ; Start group 3.
@@ -654,7 +666,7 @@ Only flight applies gravity and tests proximity.
 82:8C9B   8   8   JSL $8281E8       ; Subtract the gravity byte before integrating both velocities.
 82:8C9F   8   8   JSL $82806E       ; Check the moved position against the retention window.
 82:8CA3   8   8   BCC $82:8CA9      ; Carry clear permits terrain resolution.
-82:8CA5   8   8   JML $8283A3       ; Outside the window, release immediately before probing.
+82:8CA5   8   8   JML $8283A3       ; Release before terrain on carry set. The bottom limit excludes Y equal to camera top plus 288. At artificial top 290 the second child releases $1468 on 187 before the third request.
 ```
 
 ### 82:8CA9
@@ -663,7 +675,7 @@ Plant on floor or side contact.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-82:8CA9   8   8   JSL $8491BE       ; Resolve terrain using the descriptor and previous position.
+82:8CA9   8   8   JSL $8491BE       ; Resolve terrain using the previous position and $86:C111. On age 117 the left edge uses +5 minus +7. The three vertical offsets are +2, +1 and +3. See x1-terrain-motion at $84:92BB..92FD.
 82:8CAD   8   8   LDA $2B
 82:8CAF   8   8   BIT #$07
 82:8CB1   8   8   BEQ $82:8CDD      ; No bits among $07 means flight continues. A ceiling bit alone cannot start the fuse.
@@ -880,10 +892,16 @@ Material sampler tail reached from the planted child via $84:90A0 and $84:90A4.
 - `XSharp/Engine/Entities/Enemies/BombBeen/BombBeenBomb.cs`
 - `XSharp.Tests/BombBeenCarrierTests.cs`
 - `XSharp.Tests/BombBeenBombTests.cs`
+- `tools/parity/test_x1_carrier_readers.py`
+- `tools/parity/native_bomb_salvo.py`
+- `tools/parity/test_native_bomb_salvo.py`
+- `docs/parity/native-code/x1/x1-terrain-motion.md`
+- `XSharp/Engine/Entities/SnesObjectPoolController.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
 
 ## Open questions
 
-- The highway document and several managed comments refer to USA Rev 1. Its sample numbers and shifted addresses are not evidence of execution on this image. The ten rows establish placement, not activation, allocation success or the order in which a particular player encounters them.
+- Some managed comments and the highway document use shifted USA Rev 1 addresses. These probes pin USA 1.0. Individual claims and a selected column do not establish a full route. The player is stationary and no live emulator or player damage comparison was attempted.
 - BombBeen.AdvanceCarrierPhase models the two corridors and decision ordering for the native path enabled by SpawnOnCameraColumn and UpdatePlayerPhysicsBeforeActors. It exposes a single remaining counter and sets it to zero on escape. The ROM keeps separate +$35 and +$38 bytes and leaves both untouched when changing to phase $0A.
-- BombBeenBomb.AdvanceFuse masks the sample with $3F. The local ROM compares the entire byte with $34. A value such as $40 would diverge if the same value reached both callers. No such material or gameplay discrepancy was demonstrated in these stages.
-- The standard scans are ordered as shown below. Alternate scheduling, unrelated weapon responses and live terrain or presentation parity were not tested. No emulator or engine run was performed.
+- BombBeenBomb.AdvanceFuse masks the material with $3F while $82:8CEB compares the full byte with $34. All 605 foreground entries referenced in stage $00 and all 598 in stage $08 are already six-bit values. The maximum values are 59 and 61. A sample such as $40 remains a hypothetical input outside these decoded layouts.
+- In native_bomb_salvo the recorded .NET controller agrees on all 1,180 fixed-camera rows, including the fractions at reuse. Clearing only +$04,+$07 at the pending third birth changes the wall center from (4004.5,384.5) to (4004,383.75), preserving the contact visit. The independent synthetic camera controls start on 182. Top 278 retires the second bomb on 186, 279 through 290 on 187, and 291 on 188. At both tested endpoints 279 and 290, $80:D257 frees $1468 before $80:D271 requests the third bomb. The managed DoFrame reserves $14A8 before PostThink releases $1468. X differs by half a pixel for 108 samples through 294. Moving the outgoing bomb’s own step before that one request in the managed top 279 trial restores agreement. Natural reachability of this camera interval and full-scene scheduling remain open.

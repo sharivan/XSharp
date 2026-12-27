@@ -1,0 +1,626 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs": "287e5797d43f3a333ce904f10ac6af80501e040fc08cdb7894e7e327209fb04d",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs": "7dbfdd4556e64deccd4b604fbdb4981c1d22c7a31dd7c92e8d4f6fb2a78a827d",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs": "cfcb399ea5e8536ebe508ee2fee7a1b070e172c8f7e6afb826b1ca5ad1baeb99",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "251ce164d208dc918de0b5b917f4bd1524bc063960f8a732bdcca541e9d1d61a",
+    "XSharp/Engine/NativeHyperCharge.cs": "68d1490ce4a17da79345ae099193c24d7aa11db7d7e3b836bf9ec1722c3e357e",
+    "XSharp/Engine/PlayerArmBuster.cs": "d54c448876657330c3be745eeb77f4773c32b01110c5c98840bcdd7617a4dd25",
+    "XSharp/Engine/PlayerWeapons.cs": "39989009c1adb538bfaf1a3321242aa1ba3688a7c05ea6969f8f4de030588641",
+    "XSharpShared/Engine/Players/X3/X3HyperChargeControl.cs": "caaebe34434020654c1269282642fbbf3bb9eea2d5a645c130b100b40f044563",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs": "2924abe3c38a4a1110e71f1f8f42359314d6090d57b2da33c3121ddb21460665",
+    "XSharp.Tests/PlayerArmFiringTests.cs": "70c72d45d501799d94592703016e1730024abbf6204e227f29e04234d15cad92",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/PlayerHyperChargeTests.cs": "e40b25ef66054149b3451e7427860ba577246167d80bae3b8c6652435d1be084",
+    "XSharp.Tests/PlayerWallArmFiringTests.cs": "e19ceeb80105f917660c25614bc558dea01ca5e59f62a7a5c3253d4f0a0e2f29",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/test_x3_player_actions.py": "50d790b5c5e4bc5505dfc992e73280960b0a43562433e90268d4bb56b3718ddc",
+    "tools/parity/test_x3_wall_hyper.py": "e01b83ffd53df2cacca1c8dbfa6ddedca576b9d7a6b5767ec228caabdb44acd0",
+    "tools/parity/native_x3_wall_hyper.py": "c47b38ede8e74fe8b67cdecefbd49ae1c065febf485908458eddf7b42e5d7488",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "hyper_wall_open": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "changed": [],
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "hyper_wall_discount": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "changed": [],
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "hyper_wall_full1": {
+      "count": 7,
+      "native": {
+        "core": [],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [],
+        "buster": [],
+        "finalEnergy": 7168,
+        "finalStocks": [
+          2,
+          2
+        ]
+      },
+      "changed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phase": {
+        "different": 3,
+        "first": [
+          4,
+          2,
+          4
+        ],
+        "last": [
+          6,
+          2,
+          4
+        ]
+      },
+      "first": {
+        "different": 6,
+        "first": [
+          1,
+          0,
+          2
+        ],
+        "last": [
+          6,
+          0,
+          2
+        ]
+      },
+      "second": {
+        "different": 4,
+        "first": [
+          3,
+          0,
+          2
+        ],
+        "last": [
+          6,
+          0,
+          2
+        ]
+      },
+      "energy": {
+        "different": 4,
+        "first": [
+          3,
+          6144,
+          7168
+        ],
+        "last": [
+          6,
+          6144,
+          7168
+        ]
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 1,
+        "first": [
+          3,
+          1,
+          0
+        ],
+        "last": [
+          3,
+          1,
+          0
+        ]
+      }
+    },
+    "hyper_wall_full3": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [
+          5
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "changed": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "phase": {
+        "different": 2,
+        "first": [
+          4,
+          2,
+          4
+        ],
+        "last": [
+          5,
+          2,
+          4
+        ]
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 2,
+        "first": [
+          3,
+          0,
+          2
+        ],
+        "last": [
+          4,
+          0,
+          2
+        ]
+      },
+      "energy": {
+        "different": 2,
+        "first": [
+          5,
+          6144,
+          5120
+        ],
+        "last": [
+          6,
+          6144,
+          5120
+        ]
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 1,
+        "first": [
+          5,
+          0,
+          1
+        ],
+        "last": [
+          5,
+          0,
+          1
+        ]
+      }
+    },
+    "hyper_wall_hold1": {
+      "count": 7,
+      "native": {
+        "core": [],
+        "buster": [],
+        "finalEnergy": 7168,
+        "finalStocks": [
+          0,
+          2
+        ]
+      },
+      "managed": {
+        "core": [],
+        "buster": [],
+        "finalEnergy": 7168,
+        "finalStocks": [
+          2,
+          2
+        ]
+      },
+      "changed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phase": {
+        "different": 1,
+        "first": [
+          4,
+          2,
+          4
+        ],
+        "last": [
+          4,
+          2,
+          4
+        ]
+      },
+      "first": {
+        "different": 6,
+        "first": [
+          1,
+          0,
+          2
+        ],
+        "last": [
+          6,
+          0,
+          2
+        ]
+      },
+      "second": {
+        "different": 2,
+        "first": [
+          3,
+          0,
+          2
+        ],
+        "last": [
+          4,
+          0,
+          2
+        ]
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "hyper_wall_hold3": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [],
+        "finalEnergy": 6144,
+        "finalStocks": [
+          0,
+          2
+        ]
+      },
+      "changed": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "phase": {
+        "different": 3,
+        "first": [
+          4,
+          2,
+          4
+        ],
+        "last": [
+          6,
+          2,
+          4
+        ]
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 4,
+        "first": [
+          3,
+          0,
+          2
+        ],
+        "last": [
+          6,
+          0,
+          2
+        ]
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "hyper_wall_one1": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "changed": [],
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "hyper_wall_one3": {
+      "count": 7,
+      "native": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "managed": {
+        "core": [
+          1
+        ],
+        "buster": [
+          3
+        ],
+        "finalEnergy": 5120,
+        "finalStocks": [
+          0,
+          0
+        ]
+      },
+      "changed": [],
+      "phase": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "first": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "second": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "energy": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newCore": {
+        "different": 0,
+        "first": null,
+        "last": null
+      },
+      "newBuster": {
+        "different": 0,
+        "first": null,
+        "last": null
+      }
+    }
+  }
+}

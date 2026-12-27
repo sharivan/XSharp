@@ -2,14 +2,16 @@
   "id": "x1-actor-1a",
   "game": "X1",
   "title": "Intro carrier activation, vehicle drops and passenger return",
-  "summary": "X1 USA 1.0. No direct type 3 $1A row appears among 1,147 default event tuples. Intro tuple (stage 0, index 87, type 2, ID $0E, parameter 0, X 6848, Y 384) allocates this controller dynamically after separate player and camera checks. The carrier owns one enemy slot through page setup, ordinary flight and a thirteen-step passenger sequence. The terminal phase retains that slot. A linked vehicle count and a separate scan of all active vehicles control different transitions.",
+  "summary": "X1 USA 1.0. No direct type 3 $1A row appears among 1,147 default event tuples. Intro tuple (stage 0, index 87, type 2, ID $0E, parameter 0, X 6848, Y 384) allocates this controller dynamically after separate player and camera checks. The carrier owns one enemy slot through page setup, ordinary flight and a thirteen-step passenger sequence. The terminal phase retains that slot. A linked vehicle count and a separate scan of all active vehicles control different transitions. The USA 1.0 probe in test_x1_road_readers now follows the selected event through 788 ordinary flight samples with real vehicle delivery and camera changes. See x1-actor-11 for allocation outcomes and x1-actor-3c for the independent late portrait controls.",
   "sources": [
     "docs/parity/x1-intro/carrier-slot.md",
     "docs/parity/x1-intro/event-reservations.md",
     "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
     "XSharp.Tests/X1CarrierEngineTimerTests.cs",
     "EnemyExtractor/RomImage.cs",
-    "MegaEDXCore/MegaEDX/MMXCore.cs"
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/test_x1_road_readers.py",
+    "tools/parity/native_road_carrier_bound.py"
   ],
   "blocks": [
     {
@@ -1023,6 +1025,18 @@
         "81DA7A",
         "81DA80"
       ]
+    },
+    {
+      "base": "Camera state",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Effective upper camera origin after $82:FB46 requests 7424 at $1E60. The request and the effective value are distinct on visit 200. The in-flight upper integer stop is 7743 while this ceiling applies.",
+      "refs": [
+        "82FB46",
+        "88971D",
+        "889724",
+        "889738"
+      ]
     }
   ],
   "pointers": [
@@ -1628,9 +1642,22 @@
     }
   ],
   "gaps": [
-    "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The Rev 1 Intro reports supply context. Their sample counts and addresses are not a runtime validation of this image. No emulator or tests were run.",
+    "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The bounded setup selects stage $00 marker 87 at $85:858B (file $02858B), type 2 ID $0E. At age zero it supplies the real foreground, checkpoint 1 limits at $86:A80F, player (6720,432), camera (6592,256) and seed $1234. Right is held on the isolated movement path of test_x1_bomb_slot_order. Later motion and camera coordinates come from the scheduler. This does not time an emulator, an entire playthrough, Rev 1 or the sequels.",
     "RoadCarrierMotion models group 8 with a transfer duration and tracks a latched camera origin. Here the CPU polls the live task byte and recomputes both bounds from the current player X during the hold. Their equivalence depends on the actual player lock and scheduler.",
     "The passenger and clamp allocations have no local retry. Later steps use the saved pointer or shared scratch without proving allocation success. Full-pool outcomes and execution order with retired or reused slots were not tested. Sound and dialogue calls are recorded only as CPU control transfers.",
-    "The linked vehicle phase 8 callback is confirmed, including the nonzero +$32 requirement. No exhaustive survey of every vehicle termination path or every writer of +$32 was performed."
+    "The linked vehicle phase 8 callback is confirmed, including the nonzero +$32 requirement. No exhaustive survey of every vehicle termination path or every writer of +$32 was performed.",
+    "Age counts logic visits. At 199 player X is 7007 and the event waits. At 200 player X is 7008, camera left 6880 and checkpoint becomes 2. At 201 the camera ceiling changes from 6912 to 7424 and slot $0E68 is reserved. A fork confirms camera 6879 waits, 6880 with all 15 headers occupied retries and a free header then suffices. The two CPU-side page requests occupy 202–218 and 219–235. Phase 2 starts at 236, first flight tick at 237 and the descent ends at 365.",
+    "At $88:94E8 (file $0414E8), offsets 4,4,0,6,6,0 occur at visits 366,467,569,771,832,893. The four-word table starts at file $034B06. The 30-visit path is covered separately using a state copy. At integer X 7200, supplied player X 7103 and 7104 give velocity −352/256, 7105 gives +352/256. Command pulses recur every 30 visits starting at 266. No playback content is used.",
+    "The managed comparison native_road_carrier_bound.py supplies those six observed player and selector pairs to RoadCarrierMotion.Advance and records its callback before allocation. At visit 695, $88:9719 keeps X 7488.25 and VX +1.375 while the measured method clamps to 7487.875 and stops. The two upper native stores at 885 and 893 retain fractions 0 and 3/8. The managed horizontal clamp is independent of the camera limit. An artificial 7168 ceiling matches the integer upper edge while isolating the fractional difference. Lower-bound overshoot retains 5/8 in the native single-step control.",
+    "The ROM requests integer (7206,272), (7536,271), (7743,271) at visits 489,732,979. Managed origins are (7206,272), (7487,271), (7487,271). The comparison measures motion and requests only. World admission, managed camera and actor ordering still require a joint run. The native sample ends at 1024 before a projectile reaches $84:9D07 during visit 1025. The later $88:96E3 control starts independently with an injected countdown."
+  ],
+  "dataReads": [
+    {
+      "at": "86CB06",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Turn delay in controller visits. With DBR $86 and M16/X16 the mask six supplies offsets 0, 2, 4 and 6. Corresponding words are 200, 30, 100 and 60. The controlled RNG inputs at the first turn cover each and the adjacent player-X samples distinguish a strict test from equality.",
+      "use": "8894E8"
+    }
   ]
 }
