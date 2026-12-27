@@ -34,6 +34,10 @@ public sealed class X2CameraColumnInterruptTests
     // unvisited groups preserve the $FA34 link. The interrupt phases are
     // synthetic and straddle the two height reads and their following SEC.
     [Theory]
+    [InlineData(216, 928, 307038L, false)] // $DD18 LDA $14, resuming at $DD1A
+    [InlineData(216, 930, 307008L, false)] // $DD15 LDY #1, resuming at $DD18
+    [InlineData(216, 952, 307030L, false)] // Last phase for the same $DD18 resumption
+    [InlineData(216, 954, 307008L, false)] // $DD13 STA $10, resuming at $DD15
     [InlineData(216, 788, 307022L, true)]  // $DD23 after the first $19 row
     [InlineData(216, 790, 307008L, false)] // $DD21
     [InlineData(214, 936, 307008L, false)] // $DD34 checks the live marker

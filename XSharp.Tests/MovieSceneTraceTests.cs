@@ -12,6 +12,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Util;
@@ -393,6 +394,50 @@ public sealed class MovieSceneTraceTests : IDisposable
         }
         Assert.Null(session.NativeX1Reserves);
         Assert.Equal(new[] { "empty", "full" }, session.SubTankOrder);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3TraceObservesTheAirDashAxisAndRecoveryWithoutAdvancingEither(bool upward)
+    {
+        var runtime = new Mock<IRomLevelRuntime>();
+        runtime.SetupGet(x => x.Type).Returns((byte)OriginalGame.X3);
+        SetField("mmx", runtime.Object);
+        var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
+        var dash = new ArmorAirDashControl.State(ArmorAirDashPhase.Dash, true, true, 1, 0,
+            default, default, OriginalGame.X3, upward);
+        var recovery = dash with { Phase = ArmorAirDashPhase.Recovery, Initialized = false };
+        var states = new[]
+        {
+            dash, recovery, recovery with { Initialized = true, RecoveryRemaining = 7 },
+            recovery with { Phase = ArmorAirDashPhase.Inactive }
+        };
+        player.RestoreArmorAirDash(states[0]);
+        Engine.FreezeForUpdates(6);
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            int frame = Engine.Demo.Position;
+            Assert.Equal(states[frame - 1], player.ArmorAirDashState);
+            player.RestoreArmorAirDash(states[frame]);
+            return result;
+        });
+
+        Assert.Equal(states.Length, Write());
+        Assert.Equal(states[^1], player.ArmorAirDashState);
+        var rows = Rows();
+        for (int i = 0; i < states.Length; i++)
+        {
+            var dispatch = rows[i].GetProperty("player").GetProperty("state")
+                .GetProperty("player").GetProperty("x3Dispatch");
+            Assert.Equal(states[i].Phase.ToString(), dispatch.GetProperty("dashPhase").GetString());
+            Assert.Equal(upward, dispatch.GetProperty("upward").GetBoolean());
+            Assert.Equal("X3", dispatch.GetProperty("dashGame").GetString());
+            Assert.False(dispatch.GetProperty("heartHold").GetBoolean());
+        }
     }
 
     [Theory]

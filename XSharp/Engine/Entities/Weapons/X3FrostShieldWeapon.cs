@@ -78,7 +78,8 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         else
         {
             (Origin, Direction) = PlayerOwner.X3WeaponLaunch(Origin, Direction);
-            normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident);
+            normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident,
+                WeaponSlots?.Pool.ReadRetainedByte(Index, 0x3A) ?? 0);
         }
         PlayerOwner.FrostGraphicsResident = !Charged;
         Sync();

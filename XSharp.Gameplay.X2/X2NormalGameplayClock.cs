@@ -313,7 +313,7 @@ public sealed class X2NormalGameplayClock
         afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
         var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
-        Charge(X2SpriteCommandWorkPlanner.ReturnToSlotOneMasterCycles);
+        preparation.ReturnToSlotOne();
         Charge(Loader.Visit(image, validationWord).IntrinsicMasterCycles);
         Charge(X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
 

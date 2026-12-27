@@ -370,6 +370,17 @@ public sealed partial class SnesObjectPoolController
                 var image = fragment.Animation;
                 RetainX1Image(actor, image.Remaining, image.ScriptAddress, 0x64, image.Frame | 0x80);
                 break;
+            case Enemies.Snowball.SnowballDustEffect snow:
+                Selector(actor, 0x10, 0x27);
+                if (!actor.Alive) return;
+                // $86:DDBD uses selector 7. The eighth visit reaches the
+                // terminal cell. The next visit releases without advancing.
+                Pool.WriteRetainedByte(owner, 0x12, 0);
+                if (snow.DrawAge < 8)
+                    RetainX1Image(actor, 8 - snow.DrawAge, 0xDC8B, 0x8B, 0x8D);
+                else
+                    RetainX1Image(actor, 0x7F, 0xDC8E, 0x8B, 0x8D);
+                break;
             case X1DashDust dust:
                 Selector(actor, 0x31, 0);
                 if (!actor.Alive) return;

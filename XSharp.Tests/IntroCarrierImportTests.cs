@@ -142,6 +142,8 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(0xE6B, 10)] // Passenger already dispatched
     [InlineData(0xE6C, 1)] // Fraction outside the controller's eighth-pixel grid
     [InlineData(0xE9B, 0)] // Expired lock timer
+    [InlineData(0xBA9, 0)] // Stale action in an inactive player record
+    [InlineData(0xBAB, 0)] // A request has no initialized camera pin yet
     [InlineData(0xBAA, 0)] // X not held
     public void IntroCarrierImportRejectsUnrelatedOrIncompleteHoldsBeforeTakingTheSlot(int offset, byte value)
     {

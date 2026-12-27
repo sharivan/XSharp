@@ -11,9 +11,17 @@ public partial class Player
     private bool X1WallKickRequest =>
         UsesX1WallKickDispatch && MovementState == PlayerState.WALL_JUMP && WallJumpAge == 1;
 
-    private void RequestX1WallKick(Direction wall)
+    private void RequestX1WallKick(Direction wall, bool enteringFall)
     {
+        bool freshFall = enteringFall && Falling;
         SetState(PlayerState.WALL_JUMP, wall, 0);
+        // USA $81:8542 loads the fall row before $81:856D tests Jump.
+        // $81:9687 returns before $81:85F1 can spend its first tick.
+        if (freshFall && X1WallKickRequest)
+        {
+            x1RequestImage = Shooting ? (byte)0x22 : (byte)0x19;
+            x1MovementRequestTicks = 4;
+        }
         // $81:8887..8892 (USA) commits the outgoing slide flip to +$69
         // and +$11 before testing Jump. Rev 1 $81:8725 restores +$4F
         // on the next visit. A direct fall kick keeps the old facing.
@@ -73,11 +81,36 @@ public partial class Player
     private bool UsesX1ActionHolds => Physics is StrictMegaManXPhysicsProfile &&
         Engine.CurrentGame == Content.OriginalGame.X1;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x1DefeatWaitRequested;
+
+    private bool X1DefeatLanding => UsesX1ActionHolds && Health > 0 && defeatControllerSpeed.HasValue &&
+        state == PlayerState.LAND && Physics.UseOriginalLandingTiming && landingFramesRemaining > 0;
+
     internal void BeginX1BossHold()
     {
-        if (UsesX1ActionHolds && Health > 0)
-            BeginX1ActionHold(PlayerState.BOSS_HOLD);
+        if (!UsesX1ActionHolds || Health <= 0)
+            return;
+        // Rev 1 $84:A6C6 saves the action after the player pass. A
+        // grounded landing runs $81:8609 once before $18 suspends it.
+        // Its final visit requests idle before the $81:9540 firing tail.
+        if (X1DefeatLanding)
+        {
+            if (--landingFramesRemaining == 0)
+            {
+                WalkingResumeUpdatesRemaining = 0;
+                SetStandState(0, false);
+            }
+            else if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
+                EndFiringPose();
+        }
+        BeginX1ActionHold(PlayerState.BOSS_HOLD);
     }
 
-    internal void EndX1BossHold() => EndX1ActionHold(PlayerState.BOSS_HOLD);
+    internal void EndX1BossHold()
+    {
+        // $84:A762 restores the action, then $84:A76D requests $1E
+        // after the player pass. The host releases before that pass.
+        x1DefeatWaitRequested = state == PlayerState.BOSS_HOLD && defeatControllerSpeed.HasValue;
+        EndX1ActionHold(PlayerState.BOSS_HOLD);
+    }
 }

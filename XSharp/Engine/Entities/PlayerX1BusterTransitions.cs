@@ -3,6 +3,7 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X1AirPose? x1RecoilEntry;
+    [XSharp.Serialization.NamedSnapshotOnly] private X1AirPose? x1EncounterFiringEntry;
     [XSharp.Serialization.NamedSnapshotOnly] private Direction? x1RecoilEntryFacing;
     [XSharp.Serialization.NamedSnapshotOnly] private byte x1PreWalkRestartOffset;
 
@@ -86,6 +87,8 @@ public partial class Player
     {
         get
         {
+            if (x1EncounterFiringEntry.HasValue && EncounterHeld && Standing && !IsCaptured && !ScriptedWalking)
+                return x1EncounterFiringEntry;
             if (!UsesStrictX1BusterControl || !PreWalking || !Shooting || initializeWalkingAfterTransition ||
                 IsCaptured || EncounterHeld || ScriptedWalking || CurrentAnimationName != "PreWalking" ||
                 CurrentAnimation.CurrentFrame is < 0 or > 4)

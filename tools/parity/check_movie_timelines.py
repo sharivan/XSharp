@@ -74,20 +74,55 @@ def check_case(case, movies, run, report, inventory, captures):
     return summary
 
 
-def check(movies, run, captures):
-    report = scene.document(run / 'report.json')
-    require(report['schema'] == 'xsharp-movie-scene-diagnostic-v1' and report['wholeSceneParity'] is False,
-            'Expected an unassisted scene diagnostic')
-    inventory = scene.document(scene.ROOT / 'docs/parity/movie-coverage.json')['movies']
-    results = [check_case(c, movies, run, report, inventory, captures) for c in cases()]
+def summarize(rows, checked):
+    results = []
+    for case in rows:
+        item = dict(checked[case['movieSha256']], fields=case['fields'])
+        if 'actors' not in case:
+            item.pop('actors', None)
+        results.append(item)
     return dict(wholeSceneParity=False, movies=results, states=sum(r['states'] for r in results),
                 comparisons=sum(r['states'] * len(r['fields']) for r in results))
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+def check_scopes(movies, run, captures, **scopes):
+    """Join compatible requests for this invocation only. Always replay the streams."""
+    requests = {}
+    for rows in scopes.values():
+        for case in rows:
+            digest = case['movieSha256']
+            if digest in requests:
+                other = requests[digest]
+                require(all(case[k] == other[k] for k in
+                            ('movie', 'game', 'stage', 'checkpoint', 'states', 'sceneSha256')) and
+                        not ('actors' in case and 'actors' in other),
+                        f"Conflicting checks for {case['movie']}")
+                # Keep the actor observer even when only one scope requests it.
+                fields = list(dict.fromkeys(other['fields'] + case['fields']))
+                case = {**other, **case, 'fields': fields}
+            requests[digest] = case
+
+    report = scene.document(run / 'report.json')
+    require(report['schema'] == 'xsharp-movie-scene-diagnostic-v1' and report['wholeSceneParity'] is False,
+            'Expected an unassisted scene diagnostic')
+    inventory = scene.document(scene.ROOT / 'docs/parity/movie-coverage.json')['movies']
+    checked = {key: check_case(case, movies, run, report, inventory, captures)
+               for key, case in requests.items()}
+    return {name: summarize(rows, checked) for name, rows in scopes.items()}
+
+
+def check(movies, run, captures):
+    return check_scopes(movies, run, captures, timelines=cases())['timelines']
+
+
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--movies', required=True, type=Path)
     parser.add_argument('--run', required=True, type=Path)
     parser.add_argument('--captures', action='append', type=Path, default=[])
-    args = parser.parse_args()
+    return parser
+
+
+if __name__ == '__main__':
+    args = arguments(__doc__).parse_args()
     print(json.dumps(check(args.movies, args.run, args.captures), indent=2))

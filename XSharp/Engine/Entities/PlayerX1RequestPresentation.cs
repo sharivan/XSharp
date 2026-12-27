@@ -15,8 +15,13 @@ public partial class Player
         x1RequestImage is byte image && !EncounterHeld && !ScriptedWalking &&
         (Standing || Walking && initializeWalkingAfterTransition ||
          WallSliding && wallSlideFrameCounter == 0 || Falling && initializeFallAfterTransition)
-            ? RequestPose(image)
+            // $08:9BEA already serviced the slide. Weapon input can
+            // still replace its row before the managed update completes.
+            ? X2SlideIdleRequest ? WallSlideCell(wallSlideFrameCounter + 1) : RequestPose(image)
             : X1RequestPresentation;
+
+    private bool X2SlideIdleRequest => Standing && UsesX2SlideFacing &&
+        x1RequestImage is >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E;
 
     private static byte StandingAtlasImage(int tick) => tick switch
     {
@@ -92,7 +97,8 @@ public partial class Player
             return;
         }
         if ((x2GroundRequest ?? ReadX3GroundRequest(next)) is { } held &&
-            (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
+            (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK ||
+             Landing && next == PlayerState.STAND && x2GroundRequest.HasValue))
         {
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;
@@ -108,7 +114,11 @@ public partial class Player
                 x2MovementRequestTicks = air?.Ticks;
             return;
         }
-        if (WallSliding && next == PlayerState.FALL)
+        // $08:9C29 also exits after the slide tick. Keep this separate
+        // from a ground request, which would suppress the +$50 decrement.
+        if (WallSliding && (next == PlayerState.FALL ||
+            next == PlayerState.STAND && UsesX2SlideFacing && UsesX2BaseCharge && Landed &&
+            !IsCaptured && !EncounterHeld && !ScriptedWalking))
         {
             int age = wallSlideFrameCounter + 1;
             x1RequestImage = WallSlideCell(age).Image;
@@ -209,6 +219,12 @@ public partial class Player
         }
         else if (Landing && next == PlayerState.STAND)
         {
+            if (x1DefeatWaitRequested && X1LandingPresentation is { } landing)
+            {
+                x1RequestImage = landing.Image;
+                x1MovementRequestTicks = landing.Ticks;
+                return;
+            }
             x1RequestImage = Shooting ? (byte)0x26 : (byte)0x1D;
             // $81:8609 returns before advancing the second three-tick cell.
             if (Physics.LandingDuration == 4 && landingFramesRemaining == 0)
@@ -293,8 +309,14 @@ public partial class Player
 
     // X[small] already draws the second and last cells facing away
     // from the wall. Mirror the entire row by the side of contact.
-    internal Direction? WallAtlasDirection(X1RequestPose pose) =>
-        pose.Sequence is "WallSliding" or "ShootWallSliding" ? stateDirection : null;
+    internal Direction? WallAtlasDirection(X1RequestPose pose)
+    {
+        if (pose.Sequence is not ("WallSliding" or "ShootWallSliding"))
+            return null;
+        // $08:9C01 has applied the cell flip before the idle request.
+        // SetStandState records that facing, while the atlas needs the wall.
+        return X2SlideIdleRequest && pose.Index != 0 ? stateDirection.Oposite() : stateDirection;
+    }
 
     // X1 USA $81:8887 applies the cell flip to the saved contact side.
     // +$11 changes on the second cell, while +$4F and the atlas retain
@@ -335,7 +357,7 @@ public partial class Player
         // $08:9BED..9C01 applies the newly selected cell's flip to
         // +$69. The atlas and the following preparation keep the wall.
         if (fromSlide)
-            Direction = wallSlideFrameCounter < 5 ? wall : wall.Oposite();
+            Direction = NextX2WallFacing(wall);
         x1RequestImage = air?.Image;
         x2MovementRequestTicks = air?.Ticks;
     }

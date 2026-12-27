@@ -1,0 +1,234 @@
+{
+  "schema": "xsharp-movie-world-state-v1",
+  "wholeSceneParity": false,
+  "cases": [
+    {
+      "movie": "Basic Movements.bk2",
+      "stage": "X2/02",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "bounds", "requestedBounds", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask"]
+    },
+    {
+      "movie": "Catfish Stage (begin).bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "subTanks", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Catfish Stage (climbing to body armor).bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Catfish Stage (heart tank).bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Catfish Stage (neons to heart tank).bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Frost Shield.bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "bounds", "requestedBounds", "brightness", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Gap Jumps.bk2",
+      "stage": "X2/02",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "brightness", "invincibilityTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Gator Capsule.bk2",
+      "stage": "X2/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Iceless.bk2",
+      "stage": "X1/07",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Kuwanger Stage (after Iceless).bk2",
+      "stage": "X1/07",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Kuwanger Stage (before Iceless).bk2",
+      "stage": "X1/07",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Kuwanger Stage (elevator).bk2",
+      "stage": "X1/07",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Kuwanger Stage.bk2",
+      "stage": "X1/07",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Moth Stage (begin with burner).bk2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "brightness", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Moth Stage (begin with neons).bk2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "bounds", "requestedBounds", "brightness", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Moth Stage (capsule).bk2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Moth Stage (reaching the capsule).bk2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "invincibilityTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Moth Stage (slope jumps).bk2",
+      "stage": "X2/01",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Fight.bk2",
+      "stage": "X1/08",
+      "checkpoint": 2,
+      "fields": ["stage", "healthCapacity", "lives", "heartTankCount", "armorMask", "subTanks"]
+    },
+    {
+      "movie": "Penguin Stage (begin).bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "rng", "logicCounter", "taskCounter", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask"]
+    },
+    {
+      "movie": "Penguin Stage (capsule).bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "requestedBounds", "logicCounter", "taskCounter", "brightness", "chargePhase", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage (ending).bk2",
+      "stage": "X1/08",
+      "checkpoint": 1,
+      "fields": ["stage", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage (entering the cave).bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "requestedBounds", "logicCounter", "taskCounter", "brightness", "chargePhase", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage (non stop ostrich).bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage (post capsule).bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "chargePhase", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage (ride armor).bk2",
+      "stage": "X1/08",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "chargePhase", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Penguin Stage.bk2",
+      "stage": "X1/08",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "Sea Canthller.bk2",
+      "stage": "X2/03",
+      "checkpoint": 0,
+      "fields": ["stage", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask"]
+    },
+    {
+      "movie": "Stag Final Climb.bk2",
+      "stage": "X2/04",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "healthCapacity", "brightness", "lives", "heartTankCount", "armorMask", "weaponMask", "weaponEnergy"]
+    },
+    {
+      "movie": "Tornado Fang.bk2",
+      "stage": "X3/05",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "chipMask", "rideArmorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X Physics Collision Regresion in XSharp.bk2",
+      "stage": "X1/07",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "weaponEnergy", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (cars before Vile).bk2",
+      "stage": "X1/00",
+      "checkpoint": 2,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (falling floor area).bk2",
+      "stage": "X1/00",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (Jamminger area).bk2",
+      "stage": "X1/00",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (TAScar).bk2",
+      "stage": "X1/00",
+      "checkpoint": 1,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (ultil first Bee Blade).bk2",
+      "stage": "X1/00",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "healthCapacity", "rng", "logicCounter", "taskCounter", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask"]
+    },
+    {
+      "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
+      "stage": "X1/00",
+      "checkpoint": 0,
+      "fields": ["stage", "checkpoint", "health", "healthCapacity", "rng", "bounds", "requestedBounds", "logicCounter", "taskCounter", "brightness", "invincibilityTimer", "chargePhase", "chargeClock", "chargePaletteTimer", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask", "selectedWeaponOffset"]
+    },
+    {
+      "movie": "X1 Intro Stage (Vile).bk2",
+      "stage": "X1/00",
+      "checkpoint": 2,
+      "fields": ["stage", "checkpoint", "healthCapacity", "rng", "logicCounter", "taskCounter", "brightness", "lives", "heartTankCount", "armorMask", "subTanks", "weaponMask"]
+    }
+  ]
+}

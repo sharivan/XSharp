@@ -31,6 +31,7 @@ DIALOGUE = CORE + 'HUD.Dialogue'
 WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1, 0],
                  'WaitForText': [1, 2], 'Closing': [1, 4], 'Cleanup': [1, 6]}
 TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
+SNOWBALL_DUST = ENEMY + 'Snowball.SnowballDustEffect'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
 CHECKPOINT = TRIGGER + 'CheckpointTriggerOnce'
@@ -81,6 +82,7 @@ SELECTORS = {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
+        SNOWBALL_DUST: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
         X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
@@ -676,6 +678,8 @@ def measurements(pool, actor, slot):
     """Return native and managed pairs only after the common selector check."""
     details = actor.get('nativeActor') or {}
     name, code = actor['type'], slot[10]
+    if name == SNOWBALL_DUST and (pool != 'effect' or code != 0x10):
+        return {}
     if pool == 'event':
         return event_fields(actor, slot, details)
     if name == LIGHT:
@@ -760,16 +764,21 @@ def measurements(pool, actor, slot):
         fields['parameter'] = slot[11], details.get('variant')
     if pool == 'effect':
         # Some effects share dispatchers but use incompatible scratch layouts.
+        snow = code == 0x10 and slot[11] == 0x27
+        if snow and dispatch(pool, actor) != code:
+            return {}
         expected = {EFFECT + 'X1SmallExplosionEffect': 5, EFFECT + 'X1LemonImpact': 1,
                     ENEMY + 'TurnCannon.TurnCannonSmoke': 0,
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
                     ARMOR_FLASH: 0x0D, ARMOR_TRAIL: 0x0C if code == 0x2C else 0x0B,
                     ARMOR_DUST: 0, X1 + 'CrusherBurst': 0,
-                    TORTOISE_LAUNCH: 0x28}.get(name)
+                    TORTOISE_LAUNCH: 0x28, SNOWBALL_DUST: 0x27}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected
             if slot[11] != expected:
+                if snow or name == SNOWBALL_DUST:
+                    return {'parameter': fields['parameter']}
                 return fields
     elif pool == 'child' and code == 0x13:
         # $87:9AAB stores five at admission. The diagonal constructor

@@ -102,13 +102,17 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
         (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
     private void OnOriginalThink(EntityState state, long frameCounter)
     {
-        if (Engine.FrameCounter != initializedFrame) OriginalControl.Advance(ReadTerrain);
+        // $84:9B51 tests the previous $0E before $82:80B4 publishes this visit.
+        // PostSpawn also computes visibility, but a fresh slot has no prior submission.
+        bool initialized = Engine.FrameCounter != initializedFrame;
+        bool previouslyVisible = initialized && OriginalControl.Visible;
+        if (initialized) OriginalControl.Advance(ReadTerrain);
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
         Sync();
         // A penetrating shot can hit the exposed wheel on the next update
         // without first leaving the shell's hitbox.
-        if (OwnsWeaponCollisionPass && OriginalControl.Alive && !OriginalControl.Destruction)
+        if (OwnsWeaponCollisionPass && previouslyVisible && OriginalControl.Alive && !OriginalControl.Destruction)
             CheckOriginalWeapons();
         if (!OriginalControl.Alive)
         {

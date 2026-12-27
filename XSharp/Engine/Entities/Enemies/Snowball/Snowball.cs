@@ -188,8 +188,14 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     private void CreateDust(Vector origin)
     {
         if (ReserveSmallSlot() is not { } slot) return;
-        SnowballDustEffect dust = Engine.Entities.Create<SnowballDustEffect>(new { Origin = origin, NativeSlot = slot, Layer });
-        dust.NativeSlot = slot;
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1 &&
+            !SnesObjectPoolController.TryGetEffectPool(Engine, 0x1928, 32, 31, out _))
+            return;
+        // $87:E1B4 and $87:E1BD copy only +$05 and +$08. Do not let
+        // PostSpawn reapply the integer origin over the recycled fractions.
+        SnowballDustEffect dust = Engine.Entities.Create<SnowballDustEffect>(new { NativeSlot = slot, Layer });
+        dust.Origin = origin;
+        Engine.RetainX1SmallEffectPosition(dust, slot);
         dust.Spawn();
     }
 

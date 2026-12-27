@@ -60,9 +60,9 @@ internal sealed class HangedReploidMotion
     }
     internal Direction Facing { get; private set; } = Direction.LEFT;
     internal NativeSpriteAnimation Animation { get; } = new();
-    // $01:C19E and $01:C26B reuse action four for $01:C294. Only a dead
-    // head has zero HP here. The live release starts with one and restores eight.
-    internal bool HeadCleanupPending => State == 4 && Health == 0;
+    // $01:C19E and $01:C26B keep the retiring head's nonzero step.
+    // A severed support also leaves zero HP, but the live body starts at step zero.
+    internal bool HeadCleanupPending => State == 4 && Step != 0 && Health == 0;
     internal bool Released => State == 4 && !HeadCleanupPending;
     internal bool HeadOnly => State == 8 || HeadCleanupPending;
     internal bool BodyOnly => State == 6 || BodyCleanupPending;
@@ -160,7 +160,11 @@ internal sealed class HangedReploidMotion
                 checkHangingShots?.Invoke(Origin);
                 // $01:BE45 dispatches 6 to C08D and 8 to C0EE, in that order.
                 if (pendingHit == HangedReploidHitZone.Support)
+                {
+                    // The hit leaves +27 at $80 until $01:BF83 restores eight HP.
+                    Health = 0;
                     Release();
+                }
                 else if (pendingHit == HangedReploidHitZone.Head)
                 {
                     State = 6;

@@ -14,6 +14,7 @@ import zlib
 
 from movie_identity import inspect_movie
 from movie_scene_actors import claims
+import movie_scene_controller_x3
 import movie_scene_globals
 from movie_scene_x1_password import PasswordComparison
 from x1_password_screen import intro_password
@@ -238,6 +239,12 @@ def managed_pose(actor, game):
         ticks = x.get('x3ArmorTicks') if game == 'x3' else None
         require(ticks is None or type(ticks) is int and 0 < ticks <= 255, 'Invalid X3 armor clock')
         return x['armorImage'], ticks
+    if game == 'x1' and clocks.get('victory') is not None:
+        pose = clocks['victory']
+        require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
+                type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255 and
+                type(pose.get('cursor')) is int and 0x8000 <= pose['cursor'] <= 0xFFFF, 'Invalid X1 victory pose')
+        return pose['image'], pose['ticks']
     if x.get('dashImage') is not None:
         return x['dashImage'], x.get('x3DashTicks') if game == 'x3' else clocks.get('dashTicks')
     if game == 'x1':
@@ -372,10 +379,60 @@ def x1_capsule_family(state, substate, data):
     return None
 
 
-def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None):
+def x1_carrier_family(state, substate, data):
+    """$84:9FEB requests $1E, then $81:8B79 binds the grounded wait."""
+    if (state != 0x1E or substate not in (0, 4) or data is None or len(data) <= 0x1F7A or
+            data[0x1F7A] != 0 or data[0xBA9] != 2 or data[0xC16] != 0x1E):
+        return None
+    # Only a live $1A after both deliveries can own this handoff. Empty
+    # records can retain the same action, actor ID or camera limits.
+    owners = [a for a in range(0x0E68, 0x1228, 64)
+              if data[a] == 1 and data[a+1] == 2 and data[a+10] == 0x1A]
+    if len(owners) != 1:
+        return None
+    a = owners[0]
+    step, ticks = data[a+3], data[a+0x33]
+    if data[a+2] != 10 or data[a+14] < 2:
+        return None
+    if substate == 0:
+        return ('CARRIER_WAIT_REQUEST',) if step == 4 and ticks == 60 else None
+    # The requested edges meet while the displayed bounds still converge.
+    if data[0x1E5E:0x1E60] != data[0x1E60:0x1E62]:
+        return None
+    if (step == 4 and 0 < ticks < 60) or step in (6, 8, 10, 12, 14):
+        return ('CARRIER_WAIT',)
+    return None
+
+
+def x1_carrier_dispatch(entities):
+    """An explicit null reports no hold. Older captures lack the ownership signal."""
+    known = False
+    active = []
+    for actor in (entities or {}).values():
+        if actor.get('type') != 'XSharp.Enemies.X1.RoadAttackerCarrier':
+            continue
+        detail = actor.get('nativeActor') or {}
+        if 'playerHold' not in detail:
+            continue
+        known = True
+        state = actor.get('state') or {}
+        slot = actor.get('slot')
+        if (not state.get('alive') or state.get('removing') or state.get('spawning') or
+                slot not in range(0x0E68, 0x1228, 64) or slot not in (actor.get('ownedSlots') or ())):
+            continue
+        action = detail['playerHold']
+        require(action in (None, 'Request', 'Waiting'), 'Invalid X1 carrier command')
+        if action is not None:
+            active.append('CARRIER_WAIT_REQUEST' if action == 'Request' else 'CARRIER_WAIT')
+    require(len(active) <= 1, 'Multiple X1 carrier commands')
+    return known, active[0] if active else None
+
+
+def x1_controller_fields(state, substate, controller, dispatch=None, saved=None, data=None, entities=None):
     """X1 $84:9F8A saves the current action before a caller suspends the six pools."""
     capsule = x1_capsule_family(state, substate, data)
-    family = capsule or X1.get(state)
+    carrier = x1_carrier_family(state, substate, data)
+    family = capsule or carrier or X1.get(state)
     # X1 $81:89FF distinguishes beam setup, descent and touchdown.
     if state == 0x22 and substate in (0, 2, 4):
         family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
@@ -400,6 +457,11 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None,
             observed['controllerFamily'] = family, X1_CAPSULE_DISPATCH[action]
     elif capsule and 'capsuleDispatch' not in x1:
         observed['controllerFamily'] = family, None
+    if (family and not capsule and action is None and data is not None and
+            len(data) > 0x1F7A and data[0x1F7A] == 0):
+        known, command = x1_carrier_dispatch(entities)
+        if command is not None or (carrier and not known):
+            observed['controllerFamily'] = family, command
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
     if suspended and saved in X1:
         observed['x1SavedControllerFamily'] = (X1[saved], x1_saved_controller(controller))
@@ -415,6 +477,14 @@ def x2_controller_fields(state, substate, controller):
     if state == 0x22 and substate in (0, 2, 4):
         family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
     return controller_fields(family, controller)
+
+
+def x3_controller_fields(state, substate, controller, data=None):
+    observed = controller_fields(X3.get(state), controller)
+    action = movie_scene_controller_x3.dispatch(state, substate, data, controller, observed.get('controllerFamily'))
+    if action is not None:
+        observed['controllerFamily'] = action
+    return observed
 
 
 def controller_fields(family, controller, hold=False):
@@ -481,7 +551,8 @@ def measurements(game, data, row):
                                 x.get('controllerVelocity'))
         observed['health'] = ((data[slot+0x27] & 127) << 16, player['health'])
         if first:
-            controller = x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19], data[slot+0x6A], data)
+            controller = x1_controller_fields(data[slot+2], data[slot+3], x, data[0x1F13:0x1F19],
+                                              data[slot+0x6A], data, row.get('entities'))
             if data[slot+2] == 0x2C or x.get('mounted') is not None:
                 import movie_scene_x1_ride
                 observed.update(movie_scene_x1_ride.measurements(data, row, controller.get('rawStateFamily')))
@@ -491,7 +562,7 @@ def measurements(game, data, row):
         elif game == 'x2':
             observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
         else:
-            observed.update(controller_fields(X3.get(data[slot+2]), x))
+            observed.update(x3_controller_fields(data[slot+2], data[slot+3], x, data))
         image, timer = managed_pose(player, game)
         observed['image'] = (data[slot+0x17] & 127, image)
         observed['imageTimer'] = (data[slot+0x13], timer)

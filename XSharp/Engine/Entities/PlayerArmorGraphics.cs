@@ -240,6 +240,8 @@ public partial class Player
         }
         if (animation == CurrentAnimation)
         {
+            if (X1VictoryPresentation is { } victory && RenderX1Cell(animation, target, victory.Sequence, victory.Index))
+                return;
             if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
             {
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
@@ -257,7 +259,7 @@ public partial class Player
                 return;
             if (X1LandingPresentation is { } landing && RenderX1Cell(animation, target, landing.Sequence, landing.Index))
                 return;
-            if ((X1StandPresentation ?? X3StandingShotPresentation) is { } stand &&
+            if ((X1StandPresentation ?? X2PreWalkShotPresentation ?? X3StandingShotPresentation) is { } stand &&
                 RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))

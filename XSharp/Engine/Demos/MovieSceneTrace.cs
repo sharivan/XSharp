@@ -277,6 +277,7 @@ public sealed class MovieSceneTrace
     private object PlayerControllerState(Player x)
     {
         var dash = x.HorizontalDashPresentation;
+        var airDash = x.ArmorAirDashState;
         return new
         {
             controller = (int)x.State, controllerName = x.State.ToString(), controllerVelocity = Raw(x.ControllerVelocity),
@@ -292,6 +293,7 @@ public sealed class MovieSceneTrace
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
                 capsule = SelectedX1CapsulePose(engine, x), capsuleDispatch = X1CapsuleDispatch(engine, x),
+                victory = x.X1VictoryPresentation,
                 heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
                 kickSubstate = x.X1WallKickSubstate, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,
@@ -302,6 +304,11 @@ public sealed class MovieSceneTrace
             dashImage = dash?.Image, dashSequence = x.HorizontalDashSequence,
             dashTicks = x.Physics is MegaManX2PhysicsProfile ? dash?.Ticks : null,
             x3DashTicks = x.Physics is MegaManX3PhysicsProfile ? dash?.Ticks : null,
+            x3Dispatch = engine.CurrentGame == OriginalGame.X3 ? new
+            {
+                heartHold = engine.DispatchingX3HeartTank,
+                dashPhase = airDash.Phase.ToString(), dashGame = airDash.Game.ToString(), airDash.Upward
+            } : null,
             x3Recoil = x.X3RecoilPresentation,
             request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks ?? x.X3MovementRequestTicks),
             wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks ?? x.X3WallSlideTicks),

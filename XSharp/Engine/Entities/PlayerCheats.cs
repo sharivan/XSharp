@@ -32,6 +32,29 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool protectedDuringActorPass;
     [XSharp.Serialization.NotSerializable] private bool startedRecoilProtection;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x1RecoilBlink;
+
+    protected override void OnBlink(int frameCounter)
+    {
+        if (frameCounter == 0)
+            x1RecoilBlink = startedRecoilProtection && UsesX1ActionHolds && Engine.UpdatePlayerPhysicsBeforeActors;
+        if (!x1RecoilBlink)
+        {
+            base.OnBlink(frameCounter);
+            return;
+        }
+        // USA $81:826C samples +$6B before dispatch. The exit from
+        // recoil installs protection later, leaving that visit visible.
+        // Every subsequent blink reads $0B9C bit 0, including wraparound.
+        InvisibleOnNextFrame = frameCounter != 0 && (X1LogicCounter & 1) == 0;
+    }
+
+    protected override void OnEndBlinking()
+    {
+        x1RecoilBlink = false;
+        base.OnEndBlinking();
+    }
+
     protected override void AdvanceInvincibility()
     {
         // Strict X1 $0C13 is sampled before decrement. TAScar 636 is

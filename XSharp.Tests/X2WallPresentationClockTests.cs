@@ -65,11 +65,14 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void X2WallClockRetainsAirAndWallRequestsAcrossSaveAndDraw(bool left)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void X2WallClockRetainsAirAndWallRequestsAcrossSaveAndDraw(bool left, bool loseContact)
     {
         using var sheet = X2LadderSheet();
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
         var player = PrepareAirWall(false, left);
         player.Fall();
         var toward = left ? Keys.LEFT : Keys.RIGHT;
@@ -89,24 +92,41 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal((byte)2, enter.X2MovementRequestTicks);
 
         byte[] expected = [5, 4, 3, 2, 1, 6, 5, 4, 3];
-        foreach (byte ticks in expected)
+        for (int age = 1; age <= expected.Length; age++)
         {
             player.Tick(toward, true);
             Assert.Null(player.X2MovementRequestTicks);
-            Assert.Equal(ticks, player.X2WallSlideTicks);
+            Assert.Equal(expected[age - 1], player.X2WallSlideTicks);
+            // +$4E remains the contact side. +$69 and +$11 turn on visit six.
+            Assert.Equal(wall, player.WallSlideDirection);
+            Assert.Equal(age < 6 ? wall : wall.Oposite(), player.Direction);
+            Assert.Equal(wall, player.WallAtlasDirection(player.WallSlidePresentation!.Value));
         }
         CheckX2StandingCell(player, sheet, "WallSliding", 5);
-        Assert.Equal((byte)3, RestoreX2Clock(player).X2WallSlideTicks);
+        Assert.Equal(wall.Oposite(), player.NativeArmShotDirection);
+        Assert.Equal(wall.Oposite(), player.X2ShotDirection);
+        var active = RestoreX2Clock(player);
+        Assert.Equal((byte)3, active.X2WallSlideTicks);
+        Assert.Equal(wall.Oposite(), active.Direction);
+        Assert.Equal(wall, active.WallSlideDirection);
 
-        player.Tick(Keys.NONE, true);
+        // $08:9C32 also requests a fall when steering into a missing wall.
+        if (loseContact)
+            player.ResolvedWallContact = Direction.NONE;
+        var exit = loseContact ? toward : Keys.NONE;
+        player.Tick(exit, true);
         Assert.True(player.Falling);
         Assert.Null(player.X2WallSlideTicks);
         Assert.Equal((byte)2, player.X2MovementRequestTicks);
+        Assert.Equal(wall.Oposite(), player.Direction);
+        Assert.Equal(wall, player.WallAtlasDirection(player.MovementRequestPresentation!.Value));
         CheckX2StandingCell(player, sheet, "WallSliding", 5);
         var leave = RestoreX2Clock(player);
         Assert.Equal(player.MovementRequestPresentation, leave.MovementRequestPresentation);
         Assert.Equal((byte)2, leave.X2MovementRequestTicks);
-        player.Tick(Keys.NONE, true);
+        Assert.Equal(wall.Oposite(), leave.Direction);
+        player.Tick(exit, true);
+        Assert.Equal(loseContact ? wall : wall.Oposite(), player.Direction);
         Assert.Null(player.X2MovementRequestTicks);
         Assert.True(player.AirPresentation is { Image: 25, Ticks: 3 });
     }

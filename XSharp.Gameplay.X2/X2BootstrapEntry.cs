@@ -9,7 +9,7 @@ public enum X2BootstrapStop : byte
 {
     ResetDisplay, StartupLists, Field, Diagnostic, ReadMarker, RecheckMarker,
     Header, CommandReady, PortComparison, Opening, Transferred, UnsupportedMarker, ClockChanged,
-    ListRequest, MaskedDisplay, DiagnosticCommand
+    ListRequest, MaskedDisplay, DiagnosticCommand, DiagnosticRegisters
 }
 
 /// <summary>
@@ -48,7 +48,8 @@ public sealed class X2BootstrapOpening
 /// Optional X2 USA cold path from the NTSC power-on origin to $8815.
 /// Inspect Stop before supplying work. No movie index, device echo,
 /// retained byte or elapsed external service time is inferred. The host
-/// may advance Clock and Control only at Diagnostic or DiagnosticCommand.
+/// may advance Clock and Control only at Diagnostic, DiagnosticCommand
+/// or DiagnosticRegisters when taking over the rest of the service.
 /// </summary>
 public sealed class X2BootstrapEntry : IX2PortTransferOwner
 {
@@ -90,6 +91,8 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
                     return X2BootstrapStop.Diagnostic;
                 if (DiagnosticClock.PendingCommand.HasValue)
                     return X2BootstrapStop.DiagnosticCommand;
+                if (DiagnosticClock.PendingRegisters)
+                    return X2BootstrapStop.DiagnosticRegisters;
                 if (Clock.MasterCycles != expectedClock)
                     return X2BootstrapStop.ClockChanged;
                 return DiagnosticClock.Masked ? X2BootstrapStop.MaskedDisplay : X2BootstrapStop.Field;
@@ -190,17 +193,42 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
     }
 
     /// <summary>
+    /// At DiagnosticCommand supply the pending command, all $7F5E reads
+    /// in order and the comparison outcome. At DiagnosticRegisters supply
+    /// a null command, no status reads and the repeated register result.
+    /// Only complete, matching checks that finish before the next display
+    /// poll are supported. False leaves the host at the original stop.
+    /// </summary>
+    public bool TryAdvanceDiagnosticCheck(byte? command, ReadOnlySpan<byte> statusReads, bool? matched)
+    {
+        if (Stop is not (X2BootstrapStop.DiagnosticCommand or X2BootstrapStop.DiagnosticRegisters))
+            throw new InvalidOperationException($"Bootstrap requires {Stop}.");
+        if (Clock.MasterCycles != expectedClock ||
+            Control is not { Service: X2BootstrapService.Diagnostic, DisplaySignalPending: true })
+            throw new InvalidOperationException("Expected the original diagnostic pass and clock.");
+        if (!DiagnosticClock!.TryAdvanceCheck(command, statusReads, matched))
+            return false;
+        expectedClock = Clock.MasterCycles;
+        return true;
+    }
+
+    /// <summary>
     /// The host must account for the external service, any yields and all
     /// elapsed work on the same clock. Return at $CE63 in an active pass.
     /// Without that information the clock stays stopped at the diagnostic.
     /// </summary>
     public void ResumeDiagnostic()
     {
-        if (Stop is not (X2BootstrapStop.Diagnostic or X2BootstrapStop.DiagnosticCommand))
+        if (Stop is not (X2BootstrapStop.Diagnostic or X2BootstrapStop.DiagnosticCommand or X2BootstrapStop.DiagnosticRegisters))
             throw new InvalidOperationException($"Bootstrap requires {Stop}.");
         if (Clock.MasterCycles <= expectedClock ||
             Control is not { Service: X2BootstrapService.Diagnostic, DisplaySignalPending: true } boot)
             throw new InvalidOperationException("Expected the external return in a live pass on this clock.");
+        EnterCold(boot);
+    }
+
+    private void EnterCold(X2BootstrapControl boot)
+    {
         if (boot.ColdMarker != 0)
         {
             unsupportedMarker = true;
@@ -238,7 +266,10 @@ public sealed class X2BootstrapEntry : IX2PortTransferOwner
         if (cold != null)
             cold.AdvanceField(sample, commandReady);
         else if (DiagnosticClock != null)
-            DiagnosticClock.AdvanceField(sample);
+        {
+            if (DiagnosticClock.AdvanceField(sample))
+                EnterCold(Control!);
+        }
         else if (lists!.Completed)
             lists.AdvanceSetup(sample);
         else

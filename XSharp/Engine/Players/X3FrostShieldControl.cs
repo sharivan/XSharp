@@ -68,13 +68,18 @@ public sealed class X3FrostShieldControl
     private void ClearRequests() { ReflectionRequested = DebrisRequested = BubbleRequested = false; SoundRequested = GraphicsRequested = null; }
     private void SetAnimation(int selector) => animation.Set(0x10, (byte)selector);
 
-    public void Begin(Vector gun, bool facingRight, byte material, bool residentGraphics)
+    public void Begin(Vector gun, bool facingRight, byte material, bool residentGraphics) =>
+        Begin(gun, facingRight, material, residentGraphics, 0);
+
+    internal void Begin(Vector gun, bool facingRight, byte material, bool residentGraphics, byte retainedTimer)
     {
         ClearRequests();
         ReflectionOrigin = default;
         right = facingRight;
         x = gun.X.RawValue >> 8; y = gun.Y.RawValue >> 8;
-        routine = 2; phase = timer = fragments = previousFlags = 0;
+        routine = 2; phase = fragments = previousFlags = 0;
+        // $01:A683 preserves +3A until flight ($01:A756) or recoil ($01:A796).
+        timer = retainedTimer;
         variant = (byte)(material is 0x0D or 0x0E ? 1 : 0);
         vx = Face(-16); vy = 0; ax = (sbyte)Face(-16); ay = 0; limit = 0;
         shape = 0; disabled = 4; upload = residentGraphics ? (sbyte)-1 : (sbyte)1;

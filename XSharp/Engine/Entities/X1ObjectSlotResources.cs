@@ -38,6 +38,7 @@ public static class X1ObjectSlotResources
             (0x08, 3, 0x58) => (0x1300, 0x40),
             (0x09, 1 or 2, 0x58) => (0x0500, 0x70),
             (0x09, 8, 0x58) => (0x1300, 0x60),
+            (0x08, 5, 0x85) => (0x1300, 0x50),
             (0x05, 1 or 2, 0x87) => (0x1700, 0x70),
             (0x06, 4, 0x87) => (0x1D00, 0x70),
             (0x07, 7 or 8 or 9, 0x87) => (0x1E00, 0x50),
@@ -143,6 +144,21 @@ public static class X1ObjectSlotResources
         pool.WriteRetainedByte(owner, 0x11, flags);
         pool.WriteRetainedByte(owner, 0x16, (byte)sheet);
         pool.WriteRetainedByte(owner, 0x18, tile);
+    }
+
+    internal static void InitializeSnowballDust(Enemies.Snowball.SnowballDustEffect dust)
+    {
+        // $82:ED9E loads the $86:DDBD resource once, before the first draw.
+        var engine = Entity.Engine;
+        if (!Enabled(engine) ||
+            !TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, 0x85, out var tile, out var flags))
+            return;
+        var pool = dust.OwnedX1ObjectPool(0x1928, 32, 31);
+        if (pool == null || !pool.TryGetOwnedSlot(dust.Index, out var slot) ||
+            slot.Address != 0x1928 + dust.NativeSlot * 32 || pool.ReadRetainedByte(dust.Index, 1) != 0)
+            return;
+        pool.WriteRetainedByte(dust.Index, 0x11, flags);
+        pool.WriteRetainedByte(dust.Index, 0x18, tile);
     }
 
     internal static void InitializeBeam(X1ArmorCapsuleParticleEffect beam)

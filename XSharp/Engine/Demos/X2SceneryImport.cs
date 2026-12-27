@@ -59,6 +59,7 @@ public abstract partial class BaseEngine
     {
         if (CurrentGame != OriginalGame.X2 || ram.Length < 8192) return Vector.NULL_VECTOR;
         RestoreX2OpeningHeart(ram);
+        RestoreX2Bg3ScrollSlot(ram);
         var pulse = RestoreX2GatorScenery(ram);
         // The follow mode's saved origin can differ from the new position
         // on either axis, including a pulse published on the previous tick.

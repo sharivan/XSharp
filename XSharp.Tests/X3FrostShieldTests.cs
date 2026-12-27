@@ -187,6 +187,31 @@ public sealed class X3FrostShieldTests
         Assert.False(control.Alive);
     }
 
+    [Theory]
+    [InlineData(0x9B, false)]
+    [InlineData(0xFF, true)]
+    public void OrdinaryShieldKeepsTheSlotTimerUntilFlightOrRecoil(byte retained, bool recoil)
+    {
+        var control = new X3FrostShieldControl();
+        control.Begin((1000.25, 1000.5), true, 0, true, retained);
+        for (int age = 0; age < 70; age++)
+        {
+            Assert.Equal(0, control.Snapshot.Phase);
+            Assert.Equal(retained, control.Snapshot.Timer);
+            Assert.Null(control.SlotCounter);
+            control.Step(recoil && age == 69 ? Open with { Material = 0x33 } : Open, Air);
+        }
+        Assert.Equal(recoil ? 12 : 2, control.Snapshot.Phase);
+        Assert.Equal(recoil ? 120 : 0, control.Snapshot.Timer);
+        Assert.Equal((byte?)control.Snapshot.Timer, control.SlotCounter);
+        control.Step(Open, Air);
+        Assert.Equal(recoil ? 119 : 1, control.Snapshot.Timer);
+
+        // An independent launch without a native slot starts fresh.
+        control.Begin((1000.25, 1000.5), false, 0, true);
+        Assert.Equal(0, control.Snapshot.Timer);
+    }
+
     [Fact]
     public void MaterialRecoilAlternatesPositionForTheNative120UpdateTimer()
     {

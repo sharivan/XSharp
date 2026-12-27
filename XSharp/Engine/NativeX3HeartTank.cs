@@ -12,6 +12,11 @@ public abstract partial class BaseEngine
 
     internal bool AcquiringX3HeartTank => Freezing && OnFreezeComplete == ReleaseX3HeartTank;
 
+    // Contact queues the hold after the player pass. On release the player has
+    // already waited, and the queued restoration is consumed on the next update.
+    internal bool DispatchingX3HeartTank => OnFreezeComplete == ReleaseX3HeartTank &&
+        (Freezing ? FreezingFrameCounter > 1 : IsPlayerUpdateHeld(Player));
+
     [NotSerializable]
     private bool resumingX3HeartTank;
     internal bool ResumingX3HeartTank => resumingX3HeartTank;

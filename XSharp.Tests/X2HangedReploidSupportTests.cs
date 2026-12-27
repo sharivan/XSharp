@@ -70,6 +70,58 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(true, 4)]
+    [InlineData(false, 1)]
+    public void X2HangedReploidSupportReleaseKeepsTheBodyAndDefeatRetainsItsFallSpeed(bool hit, int fallVisits)
+    {
+        var (body, motion, pool) = PrepareHangingSupport();
+        TickPlatformSprite(body);
+        engine.AdvanceAfterCameraControllers(false);
+        var child = Assert.Single(engine.Entities.OfType<HangedReploidSupport>());
+
+        if (hit)
+            motion.QueueHit(HangedReploidHitZone.Support);
+        else
+            engine.Player.Origin = body.Origin;
+        TickPlatformSprite(body);
+        Assert.Equal((4, 0), ((int)motion.State, (int)motion.Step));
+        Assert.Equal(hit ? 0 : 1, motion.Health);
+        Assert.Equal(hit ? 0 : 1, body.Health.Floor());
+        Assert.True(body.Released && body.Alive && motion.HoldsSupport);
+        Assert.False(body.Broke || body.MarkedToRemove || body.HeadOnly || motion.CleanupPending);
+        Assert.True(pool.TryGetOwnedSlot(child.Index, out _));
+        Assert.Empty(engine.Entities.OfType<X2EnemyExplosion>());
+
+        engine.AdvanceAfterCameraControllers(false);
+        TickPlatformSprite(body);
+        Assert.Equal(2, motion.Step);
+        Assert.Equal(8, motion.Health);
+        Assert.Equal(8, body.Health.Floor());
+        Assert.True(child.MarkedToRemove);
+        Assert.False(pool.TryGetOwnedSlot(child.Index, out _));
+        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+
+        for (int i = 0; i < fallVisits; i++) TickPlatformSprite(body);
+        var impact = body.Origin;
+        var speed = new Vector(0, FixedSingle.FromSubpixels(64 * fallVisits));
+        Assert.Equal(speed, body.Velocity);
+        // Use the same no-item draw as the intact defeat regression.
+        engine.RNG.UpdateSeed(0x466D);
+        body.Health = 0;
+        Assert.False(body.MarkedToRemove);
+        Assert.Equal(speed, body.Velocity);
+        Assert.Equal(impact, body.Origin);
+        engine.RNG.NextValue();
+        TickPlatformSprite(body);
+        Assert.False(body.Visible || body.MarkedToRemove);
+        Assert.Equal(speed, body.Velocity);
+        Assert.Equal(impact, body.Origin);
+        Assert.Single(engine.Entities.OfType<X2EnemyExplosion>());
+        TickPlatformSprite(body);
+        Assert.True(body.MarkedToRemove);
+    }
+
+    [Theory]
     [InlineData(true, 0x1818)]
     [InlineData(false, 0x1838)]
     public void X2HangedReploidSupportUnlinksAtTheCorrectSideOfTheExplosion(bool headless, int explosionSlot)

@@ -166,11 +166,22 @@ Zero certified movies is zero coverage. Partial checks run separately.
 
 The [timeline fixture](../parity/movie-timeline-progress.json) names fields
 that matched the original from sample zero through the last input in 21
-recordings. It covers 24,196 states and 89,456 field comparisons. Nine
+recordings. It covers 24,196 states and 114,294 field comparisons. Fourteen
 cases include position, stored velocity, camera, controller family, image
 and image timer together. The others protect only their listed fields.
-The fixture contains identities and field names only. It does not provide
-a clock, corrections or expected coordinates to the game.
+The scope test checks every recording by movie hash against the
+[native WRAM receipts](../parity/movie-wram-receipts.json), including the
+sample count and scene digest. The simulator receives no timeline fixture,
+expected coordinates or timing corrections.
+
+The six-field checks include `Penguin Stage (entering the cave)` (2,839
+states), `Penguin Stage (post capsule)` (733), `Penguin Stage (ride armor)`
+(605), `Penguin Stage` (2,745) and `Tornado Fang` (2,036). In the two
+X1 ride armor sequences, the checker verifies the linked pilot's atlas
+frame and reads the timer from its script while X is mounted. The
+controller family tracks the active dispatcher. The separate
+`rawStateFamily` measurement can differ while the vehicle handles input.
+RNG and other scene fields can also differ.
 
 Use a separate output directory for each build. Supply the BK2 directory
 as `XSHARP_PROGRESS_MOVIES`, the output of LevelSmoke as `XSHARP_TIMELINE_RUN`
@@ -180,6 +191,24 @@ the platform path separator. Generate the diagnostic with
 `--trace-x2-animation` and `--original-ground-jumps`. The checker requires
 a complete run of the listed cases. Other recordings may still be under
 investigation. Preserve their failures in the diagnostic report.
+
+For a run that covers every saved start, check both the timeline and
+[world fields](../parity/movie-world-state.json) in one pass per recording.
+Use the same run and capture roots for both scopes.
+
+```powershell
+$captureArgs = foreach ($folder in $env:XSHARP_PROGRESS_CAPTURES.Split([IO.Path]::PathSeparator)) {
+    if ($folder) { '--captures', $folder }
+}
+python -B tools/parity/check_movie_world_state.py --with-timelines `
+    --movies $env:XSHARP_PROGRESS_MOVIES --run $env:XSHARP_TIMELINE_RUN @captureArgs
+```
+
+The command checks the union of requested fields and keeps all timeline
+actor observations. It reports each scope separately, so their state counts
+overlap. Only matching identities, launch settings and reference digests
+can share a pass. Each invocation reads the inputs, trace and native capture
+again. Omit `--with-timelines` for a world-only pass.
 
 The [actor fixture](../parity/movie-timeline-actors.json) extends this check
 to Kuwanger elevator, Moth slope jumps and the cars before Vile. Each observation

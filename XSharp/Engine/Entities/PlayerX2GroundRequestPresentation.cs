@@ -3,6 +3,7 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X1AirPose? x2GroundRequest;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte x2PreWalkRestartOffset;
 
     // X1 $AF:A490 and X2 $2F:A5E9 use the same durations. The
     // five-update controller ($08:975A on X2) has a separate
@@ -10,13 +11,18 @@ public partial class Player
     // five-frame atlas supplies the age used to read the script clock.
     internal byte? X1PreWalkTicks => Physics is StrictMegaManXPhysicsProfile && PreWalkScriptTicks is byte ticks
         ? (byte)(ticks + x1PreWalkRestartOffset) : null;
-    internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile ? PreWalkScriptTicks : null;
+    internal byte? X2PreWalkTicks => Physics is MegaManX2PhysicsProfile && PreWalkScriptTicks is byte ticks
+        ? (byte)(ticks + x2PreWalkRestartOffset) : null;
 
     private byte? PreWalkScriptTicks =>
         Physics.UseOriginalWalkingStartTiming &&
         Engine.PlayerProfile.UsesLegacyVisualProjection && PreWalking && !Shooting &&
         !initializeWalkingAfterTransition && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
-        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 1 and <= 4 &&
+        CurrentAnimationName == "PreWalking" &&
+        // X1 selects the cell at $81:83B1. An immediate release at
+        // $81:83EC keeps all eight ticks before the first movement.
+        (CurrentAnimation.CurrentFrame is >= 1 and <= 4 ||
+         Physics is StrictMegaManXPhysicsProfile && CurrentAnimation.CurrentFrame == 0) &&
         CurrentAnimation.SpriteSheet.GetFrameSequence("PreWalking") is { Count: 5 }
             ? (byte)(8 - CurrentAnimation.CurrentFrame) : null;
 
@@ -25,13 +31,26 @@ public partial class Player
     internal X1AirPose? X2GroundRequestPresentation =>
         x2GroundRequest.HasValue && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         (X2WalkingIdleRequest || Walking && initializeWalkingAfterTransition ||
-         Falling && initializeFallAfterTransition && x2GroundRequest is { Sequence: "PreWalking" } ||
+         Falling && initializeFallAfterTransition && x2GroundRequest is { Sequence: "PreWalking" or "Walking" or "ShootWalking" } ||
          NormalJumping && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
          TopLadderDescending && topLadderDescentPhase == TopLadderDescentPhase.INITIALIZE)
             ? x2GroundRequest : null;
 
+    private X1AirPose X2InitialWalkCell() => Shooting
+        ? new X1AirPose(13, X1FiringWalkDurations[0], "ShootWalking", 0)
+        : new X1AirPose(3, X1WalkingDurations[0], "Walking", 0);
+
     private void CaptureX2WalkResumeShot()
     {
+        // An accepted shot in the outgoing landing action precedes
+        // $97C9. Movement already selected idle on a blocked walk.
+        if (x2ControllerGroundPose is 14 or 16 && X2WalkingIdleRequest &&
+            x2GroundRequest is { Sequence: "Walking" } && UsesX2BaseCharge)
+        {
+            PublishX2WalkRequest(X2InitialWalkCell());
+            return;
+        }
+
         // $08:96E9 calls $B79A on the outgoing idle action. A successful
         // launch installs $2F:A540 with all five ticks before $9717 returns.
         // UpdateWeaponInput runs after managed movement selected WALK.
@@ -40,7 +59,11 @@ public partial class Player
             WalkingResumeUpdatesRemaining == 0 || HasNativeArmUpgrade || IsCaptured || EncounterHeld || ScriptedWalking)
             return;
 
-        var held = new X1AirPose(49, 5, "Shooting", 0);
+        PublishX2WalkRequest(new X1AirPose(49, 5, "Shooting", 0));
+    }
+
+    private void PublishX2WalkRequest(X1AirPose held)
+    {
         x2GroundRequest = held;
         x1RequestImage = held.Image;
         x2MovementRequestTicks = held.Ticks;
@@ -54,6 +77,25 @@ public partial class Player
         if (Physics is not MegaManX2PhysicsProfile || next == PlayerState.JUMP && PressedUnblockedDash)
             return;
 
+        if (next == PlayerState.PRE_WALK)
+        {
+            x2PreWalkRestartOffset = 0;
+            // $08:970E falls through to $9747. Advance the outgoing
+            // shot once. $A543 loops its two-tick cell on expiration.
+            if (UsesX2PreWalkBuster && ReadX2GroundGunPose() == 0 && X2IdleShotBeforeAdvance is { } idleShot)
+            {
+                x2GroundRequest = idleShot.Ticks == 1
+                    ? new X1AirPose(50, 2, "Shooting", 4)
+                    : new X1AirPose(idleShot.Image, (byte)(idleShot.Ticks - 1), idleShot.Sequence, idleShot.Index);
+                return;
+            }
+        }
+        if (next == PlayerState.WALK && X2PreWalkShotPresentation is { } startup)
+        {
+            x2GroundRequest = new X1AirPose(startup.Image, startup.Ticks, startup.Sequence, startup.Index);
+            return;
+        }
+
         // $08:9781, $978C, $9795, $979D and $97A6 all leave pre-walk
         // before $97AE can advance the script. Capture the actual atlas age
         // while the old row is still bound, including the end callback.
@@ -64,8 +106,23 @@ public partial class Player
             return;
         }
 
-        // $08:97F7 and $980C jump to $B9B4 before the walking script ticks.
-        if (WalkingOnly && next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming &&
+        // $08:99C5 dispatches WALK on the same landing visit. Its row
+        // binds at $97C9, then $97F7 requests idle before the first tick.
+        // TryMoveLeft/Right go directly from LAND to STAND on that path.
+        if (next == PlayerState.STAND && Landing && landingFramesRemaining > 0 &&
+            UsesX2LandingPresentation && Physics.UseOriginalWalkingStopTiming && UsesX2BaseCharge &&
+            !IsCaptured && !EncounterHeld && !ScriptedWalking && !PressedJump &&
+            (PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ||
+             PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0))
+        {
+            x2GroundRequest = X2InitialWalkCell();
+            return;
+        }
+
+        // $08:97F7 and $980C request idle. $9800 requests fall after
+        // losing support. All three exit before the walking script ticks.
+        if (WalkingOnly && (next == PlayerState.STAND && Physics.UseOriginalWalkingStopTiming ||
+            next == PlayerState.FALL && Physics.UseOriginalGroundSupportLossTiming) &&
             WalkingPresentationIndex is int index)
         {
             x2GroundRequest = new X1AirPose((byte)((Shooting ? 13 : 3) + x1WalkGunFrame),
@@ -89,7 +146,7 @@ public partial class Player
 
         // $08:96F8 -> $B9C8 and $972D -> $BAD2 both leave the outgoing
         // idle row untouched. Read its exact frame before SetState swaps it.
-        if (X2StandingBusterPresentation is { } shot)
+        if (X2IdleShotBeforeAdvance is { } shot)
         {
             x2GroundRequest = new X1AirPose(shot.Image, shot.Ticks, shot.Sequence, CurrentAnimation.CurrentFrame);
             return;

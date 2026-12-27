@@ -127,9 +127,10 @@ public sealed class HangedReploid : ContentEnemy
         Velocity = motion.Velocity;
         Direction = motion.Facing;
         Released = motion.Released;
-        // Native zero HP is a one-update dismemberment marker, not final death.
-        if (motion.Health != previousHealth && motion.Health > 0)
-            Health = motion.Health;
+        // A support hit leaves the intact body at zero HP until its next visit.
+        // The normal stored-shot hit may already have published this marker.
+        if (motion.Health != previousHealth && (motion.Health > 0 || (Released && Health != 0)))
+            InitializeHealth(motion.Health);
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
         if (Released && motion.Step != 0)
@@ -195,13 +196,17 @@ public sealed class HangedReploid : ContentEnemy
 
     protected override bool OnBreak()
     {
+        // A depleted support schedules release. Only the intact body on a
+        // later visit can enter its defeat dispatcher.
+        if (checkingStoredShots && Control?.Motion is { State: 2, Step: 0 })
+            return false;
         if (!Released || Control is not { } owner || owner.Defeat == HangedReploidDefeat.Finished)
             return base.OnBreak();
         if (owner.Defeat == HangedReploidDefeat.None)
         {
             owner.Defeat = HangedReploidDefeat.Explode;
             ContactDamage = 0;
-            Velocity = Vector.NULL_VECTOR;
+            // $01:BF50 retains the motion words. The death dispatcher skips movement.
             if (Health != 0)
                 Health = 0;
         }
@@ -268,6 +273,12 @@ public sealed class HangedReploid : ContentEnemy
         if (accepted && !Released && damage > 0 && attacker is Weapon)
         {
             motion.QueueHit(zone);
+            // $08:DB28 leaves the shot's +$30 clear. Commit the support HP
+            // through ApplyHurt so the existing OnHurt can confirm depletion
+            // for the next receiver before another weapon update.
+            if (motion is { State: 2, Step: 0 } && zone == HangedReploidHitZone.Support &&
+                attacker is X2StoredBuster shot && damage >= Health && SnesObjectPoolController.HasX2PlayerWeaponSlot(shot))
+                return true;
             damage = 0;
             return false;
         }

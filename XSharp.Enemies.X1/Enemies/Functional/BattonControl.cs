@@ -128,8 +128,9 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                         var data = Definition.Art.OriginalAnimation;
                         // $87:A250 calls $84:A081 with integer positions. Near a
                         // sector boundary the 5/8 test differs from rounding atan2.
+                        Vector aim = player.X1PursuitTarget;
                         int angle = NativeAim32.SelectX1((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
-                            (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor());
+                            (ushort)aim.X.Floor(), (ushort)aim.Y.Floor());
                         vx = (short) ((short) data.Read(0x86EE37 + angle * 4, false) >> 1);
                         vy = (short) ((short) data.Read(0x86EE39 + angle * 4, false) >> 1);
                         Direction = angle < 16 ? Direction.RIGHT : Direction.LEFT;

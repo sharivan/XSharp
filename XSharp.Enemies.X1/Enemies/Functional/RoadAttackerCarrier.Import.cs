@@ -59,7 +59,8 @@ public sealed partial class RoadAttackerCarrier
         // $88:95A2 requests the hold. By $88:95DC the two target limits
         // agree, although $80:E1B5 is still narrowing the effective pair.
         return ship[2] == 10 && ship[3] == 4 && ship[0x0E] >= 2 && ship[0x33] is > 0 and <= 60 &&
-            ram[0xBAA] == 0x1E && ram[0xBAB] == 4 && Word(ram, 0x1E5E) == Word(ram, 0x1E60);
+            ram[0xBA9] == 2 && ram[0xBAA] == 0x1E && ram[0xBAB] == 4 &&
+            Word(ram, 0x1E5E) == Word(ram, 0x1E60);
     }
 
     internal static bool SupportsEncounterHold(ReadOnlySpan<byte> ram) =>

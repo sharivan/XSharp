@@ -34,6 +34,30 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void X1PreparationReleaseKeepsTheClockBeforeTheNextMovement(int moved)
+    {
+        var player = X1TransitionPlayer();
+        player.Tick(Keys.RIGHT, true);
+        Assert.True(player.PreWalking);
+        Assert.Null(player.X1PreWalkTicks);
+        Assert.Equal("Stand", player.X1RequestPresentation!.Value.Sequence);
+
+        for (int i = 0; i < moved; i++)
+            player.Tick(Keys.RIGHT, true);
+        var before = player.Origin;
+        player.Tick(Keys.NONE, true);
+
+        Assert.True(player.Standing);
+        Assert.Equal(before, player.Origin);
+        Assert.Equal(new Player.X1RequestPose(0x51, "PreWalking", 0), player.X1RequestPresentation);
+        Assert.Equal((byte)(8 - moved), player.X1MovementRequestTicks);
+        Assert.Null(player.X1PreWalkTicks);
+    }
+
+    [Theory]
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(4)]

@@ -69,6 +69,9 @@ public sealed class X2BootstrapGraphicsTests
         static void Check(X2OpeningListRequest request, int inputBytes, int polls, int copies, long ordinaryWork)
         {
             var source = request.Source;
+            var summary = X2BootstrapListWork.For(request.Resource);
+            Assert.Equal(ordinaryWork, summary.UninterruptedCycles);
+            Assert.Equal(copies, summary.BackReferences);
             X2GraphicsDecodeCpuTask Create(ushort word) => new(request.Compressed.Span, source.OutputSize,
                 source.SourceAddress, validationWord: word);
             var different = Create(ushort.MaxValue);

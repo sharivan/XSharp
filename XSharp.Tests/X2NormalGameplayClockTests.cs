@@ -93,7 +93,20 @@ public sealed class X2NormalGameplayClockTests
     public void BlockedNmiDuringTheHudSkipsOnePadWithoutDrainingPendingWork() =>
         CheckBlockedNmi(160, 0); // Five lines later, the HUD takes the interrupt.
 
-    private static void CheckBlockedNmi(int startLine, int commandInterrupts)
+    [Fact]
+    public void ABlockedNmiAfterCommandZeroBeforeSlotOneStillDiscardsExactlyOnePost()
+    {
+        // Keep the same horizontal phase as an uninterrupted run. Move the
+        // command return to the line just before VBlank, without a sample
+        // override or a paired clock. $26D4 RTL costs 44 after the restore.
+        var (_, control) = RunPostedDisplay(0);
+        Assert.False(control.Discarded);
+        long returned = control.Sprites.Restored + 44;
+        Assert.InRange(returned % 1364, 120L, 300L);
+        CheckBlockedNmi(224 - (int) (returned / 1364), 0);
+    }
+
+    private static (X2NormalGameplayClock Running, X2NormalDisplayResult End) RunPostedDisplay(int startLine)
     {
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
@@ -107,6 +120,13 @@ public sealed class X2NormalGameplayClockTests
         running.TrackCamera(bounds);
         var end = running.CompleteDisplay([], 0, [], [], 16, 16, false, [], [],
             previousResident: true, commandResident: true);
+        return (running, end);
+    }
+
+    private static void CheckBlockedNmi(int startLine, int commandInterrupts)
+    {
+        var (running, end) = RunPostedDisplay(startLine);
+        var loader = running.Loader;
         Assert.True(end.Discarded);
         Assert.Equal(commandInterrupts, end.Sprites.NmiCount);
         Assert.Null(end.NmiEntry);
