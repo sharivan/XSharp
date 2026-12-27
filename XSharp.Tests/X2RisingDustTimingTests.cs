@@ -7,7 +7,7 @@ namespace XSharp.Tests;
 
 public sealed class X2RisingDustTimingTests
 {
-    private static byte[] State(ushort previousX = 368, ushort x = 367, bool enabled = true, bool requested = true,
+    internal static byte[] State(ushort previousX = 368, ushort x = 367, bool enabled = true, bool requested = true,
         int weather = 0x1878)
     {
         var memory = X2SpriteHudTests.State(previousX, x, enabled: enabled, requested: requested);
@@ -20,7 +20,7 @@ public sealed class X2RisingDustTimingTests
 
     // The initial allocation has preset $14. Once consumed, only the
     // current script entry and countdown identify the animation phase.
-    private static void Particle(byte[] memory, int address, ushort x, ushort startY, int age, byte fraction = 128)
+    internal static void Particle(byte[] memory, int address, ushort x, ushort startY, int age, byte fraction = 128)
     {
         if (age < -1 || age > 24)
             return;
@@ -53,7 +53,7 @@ public sealed class X2RisingDustTimingTests
 
     // Three particles already running and two later allocations, counted
     // in admitted visits. A blocked display does not age any particle.
-    private static void Populate(byte[] memory, int elapsed)
+    internal static void Populate(byte[] memory, int elapsed)
     {
         Particle(memory, 0x1898, 429, 945, elapsed + 11, 64);
         Particle(memory, 0x18B8, 653, 888, elapsed + 3);

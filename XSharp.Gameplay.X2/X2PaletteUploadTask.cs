@@ -3,6 +3,8 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
 
+internal enum X2PaletteGate : byte { Open, NoHealth, BelowX, AboveX, BelowY, AboveY }
+
 public readonly record struct X2PaletteUploadWork(int IntrinsicMasterCycles, bool Posted = false);
 
 /// <summary>
@@ -47,7 +49,7 @@ public sealed class X2PaletteUploadTask
         }
 
         clocks += 46; // $F1FA or $F216 JSR $F224.
-        int blocked = Gate(bank06, playerX, playerY, health);
+        int blocked = GateClocks(Gate(bank06, Selector, playerX, playerY, health));
         if (blocked != 0)
             return new(clocks + blocked + (initial ? 60 : 66));
         clocks += 618 + (initial ? 130 : 48);
@@ -110,17 +112,28 @@ public sealed class X2PaletteUploadTask
         return new(clocks, Posted: true);
     }
 
-    private int Gate(ReadOnlySpan<byte> bank06, int x, int y, byte health)
+    internal static X2PaletteGate Gate(ReadOnlySpan<byte> bank06, byte selector, int x, int y, byte health)
     {
         if ((health & 127) == 0)
-            return 178;
-        int gate = 0x6E5B + 8 * Selector;
-        if (x < Word(bank06, gate)) return 420;
-        if (x >= Word(bank06, gate + 2)) return 482;
-        if (y < Word(bank06, gate + 4)) return 584;
-        if (y >= Word(bank06, gate + 6)) return 646;
-        return 0;
+            return X2PaletteGate.NoHealth;
+        int gate = 0x6E5B + 8 * selector;
+        if (x < Word(bank06, gate)) return X2PaletteGate.BelowX;
+        if (x >= Word(bank06, gate + 2)) return X2PaletteGate.AboveX;
+        if (y < Word(bank06, gate + 4)) return X2PaletteGate.BelowY;
+        if (y >= Word(bank06, gate + 6)) return X2PaletteGate.AboveY;
+        return X2PaletteGate.Open;
     }
+
+    internal static int GateClocks(X2PaletteGate gate) => gate switch
+    {
+        X2PaletteGate.Open => 0,
+        X2PaletteGate.NoHealth => 178,
+        X2PaletteGate.BelowX => 420,
+        X2PaletteGate.AboveX => 482,
+        X2PaletteGate.BelowY => 584,
+        X2PaletteGate.AboveY => 646,
+        _ => throw new ArgumentOutOfRangeException(nameof(gate))
+    };
 
     private static ushort Word(ReadOnlySpan<byte> bank, int offset)
     {

@@ -93,6 +93,92 @@ the interrupted instruction. Two uninterrupted Gap controls start at the
 earlier `$D36D` boundary. Synthetic cases vary the absolute phase, queue
 membership, player visibility and the JSL handoff.
 
+### From the camera return through the ordinary small pool
+
+[PrepareAfterCamera](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
+begins at `$CF2F` after the [camera RTS](native-code/x2/x2-event-0d.md).
+The caller supplies that CPU phase and the current low WRAM, including
+`$E8..ED` lengths from earlier projectiles and enemies. Supply the
+weather queue inputs described below. An active palette slot requires
+bank 06 for its bounds. A camera crossing also needs bank 29.
+
+The [ordinary sweep](../../XSharp.Gameplay.X2/X2SpritePreparationClock.SmallObjects.cs)
+visits all 40 slots in order. The early particles share the later
+particle handler and capacity check. A successful early submission can
+fill `$E9` before a later particle runs. An active routine-four
+[palette actor](native-code/x2/x2-pool-f653-33.md) before the weather
+owner uses the [same bounds](../../XSharp.Gameplay.X2/X2PaletteUploadTask.cs)
+as the upload task. Only a rejection on X or Y is supported here.
+No palette data is needed on this path. The gate, metadata, subsequent
+slots and queue limits are checked before any clocks are charged.
+
+For the delayed pass, the shot is already in `$E9` at 3300442892,
+line 123 H=108. The first particle is one pixel beyond the right
+limit. The second initializes without submission. The player has
+X=495, outside the palette selector's `[0,384)` interval. Its
+27 instructions cost 740 intrinsic clocks. From `$CF2F` through
+arrival at `$07:F6C9`, the 209 instructions take 6,038 clocks plus
+five transfers costing 360 and five refreshes costing 200. The weather
+handler starts at 3300449490.
+
+Across the 15 complete Basic intervals, the
+[post-camera tests](../../XSharp.Tests/X2SpriteSmallPoolTests.cs)
+compare each predicted blocked NMI with the next display's independent
+hold label. Only the pass preceding display 2006 has a blocked NMI
+before command zero. Holding the actor state fixed and moving the same
+CPU entrance 20 lines earlier puts command entry ahead of the edge.
+An uninterrupted preparation alone leaves the later device and decoder
+work unresolved. The six later hold labels lack post-camera CPU phases
+in these scheduler captures.
+
+### Outgoing weather fade and clear successor
+
+[PrepareFromWeather](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
+starts at `$07:F6C9` after the normal JSL. The
+[handler](native-code/x2/x2-pool-f653-19.md) advances the seed once on
+the ordinary outdoor path. Its [selection](../../XSharp.Gameplay.X2/X2WeatherSelection.cs)
+must remain in the same low band. Timing uses the live logic counter,
+player coordinates and mode, seed and small owner state in addition to
+the inputs for the weather return below.
+
+| Upper WRAM | When the handler needs it |
+| --- | --- |
+| `$7F:CDB0` word | Every supported visit needs a timer of 2 through 600 before decrement. A request at zero would take the queue editing path. |
+| `$7F:CDA2` | Action two, saved phase six requires the busy gate set to one. The ring is skipped. |
+| `$7F:CD90` indexed by `$7F:CDA0` | Phase zero loads the current head. Only a known zero successor is covered. This branch skips the busy gate. |
+
+Supply those values from the live queue or read the complete window with
+[`X2WeatherQueueInput.FromUpperMemory`](../../XSharp.Gameplay.X2/X2WeatherHandler.cs).
+A low-WRAM snapshot alone omits this queue. The output reports the next
+timing controls, seed and return time. The host retains the row payloads,
+descriptor publication and other actor writes.
+
+At `$F940` the prior transition count selects the path. A count of 12
+clears the descriptor requests for the next NMI. Otherwise the count
+increments every fourth logic update before the
+[33 row pairs](native-code/x2/x2-service-07fe93.md) are written.
+Every extra shift adds 114 clocks to **each** pair even when its sample
+is already zero. The [header writer](native-code/x2/x2-shared-07fda2.md)
+builds seven 32-line runs. Both helpers select the alternate page
+together. All [instructions](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Weather.cs)
+share the existing published HDMA and interrupt clock through command
+entry. The request clear does not cancel a published pair.
+
+On the delayed pass the entry is 3300449490 at line 127 H=1250.
+The logic counter is 104 and the attenuation count advances from 11 to
+12. The 2,697 instructions consume 78,970 intrinsic clocks. Sixty-two
+transfers add 4,088 clocks and 63 refreshes add 2,520, giving the
+observed return at 3300535068. The following visit clears the requests.
+Only the visit after that loads the clear-weather command.
+
+[Tests](../../XSharp.Tests/X2WeatherHandlerTests.cs) carry the weather
+controls across all 15 complete intervals. They supply a synthetic
+positive timer and a known zero successor. The low-memory trace verifies
+the transition and control fields but does not expose the upper timer
+or queue contents. Starting the pass independently still requires the
+preceding actor and queue work. Region edits, other weather actions and
+a concurrent camera allocation remain unsupported.
+
 ### From the weather return through the remaining small slots
 
 [PrepareAfterWeather](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
@@ -135,9 +221,9 @@ The 794 instructions from `$F758` to `$CF3C` take 20,676 intrinsic
 clocks. Seventeen transfers add 1,170 clocks and sixteen refreshes add
 640. [Tests](../../XSharp.Tests/X2RisingDustTimingTests.cs) cover the
 15 complete intervals and vary animation, visibility, cursor, saturation
-and malformed state. The entry still requires a known weather return
-clock. The active weather queue, earlier actor scheduling and creation
-of new particles are outside this calculation.
+and malformed state. This entry expects the return clock. The earlier
+entry above can compute it for the reviewed weather visits. Creation
+of new particles takes place before both entries.
 
 ### Empty trigger and auxiliary scans
 
