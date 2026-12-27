@@ -56,6 +56,34 @@
                     data.Write(page, 0, size);
                 }
             }
+            else if (Game == "CentipedeSpotlight" || Game == "CentipedeFloor")
+            {
+                // Stage 05 load set 00. Only the first two scatter rows
+                // are sent to OBJ, including just 192 bytes of resource $6F.
+                bool light = Game == "CentipedeSpotlight";
+                int row = light ? 0x2AB884 : 0x2AB87E;
+                int key = rom[offset(row)];
+                int entry = 0x06FA01 + 5 * key;
+                int selector = word(row + 3);
+                if (key != (light ? 0x8B : 0x6F) || word(row + 1) != (light ? 0x1800 : 0x1E00) ||
+                    selector != (light ? 0x013E : 0x00FC) || rom[offset(row + 5)] != (light ? 96 : 80) ||
+                    word(entry + 3) != (light ? 320 : 1216))
+                    throw new InvalidDataException("Unexpected Magna Centipede object transfer.");
+                int colors = 0x060000 | word(0x06817A + selector);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                int width = light ? 192 : 128;
+                data.Write(tiles, 0, width);
+                data.Write(new byte[512 - width], 0, 512 - width);
+                data.Write(tiles, width, light ? 128 : 64);
+                int table = pointer(0x0D8000 + 3 * (light ? 0x80 : 0x5C));
+                for (int i = 0; i < (light ? 1 : 3); i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + rom[pose] * 4);
+                }
+            }
             else if (Game == "VileFloor")
             {
                 // $08:8EBD. The falling block uses the first four tiles of $BD.
@@ -339,6 +367,8 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
+                : Game == "CentipedeSpotlight" ? "241598167D00E5AA6B06D495BA0680F065148353B7B86904D5A165AA927F7B84"
+                : Game == "CentipedeFloor" ? "B6DD77A369A23BF679BC8D4D212CC2F02F144F5DFE79D473A1E78FC7889984CD"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
                 : Game == "ThunderSlimerPalette" ? "D0779C8ACE8A59009CC8115C4AD1D6E10569D42971D80A93DBA98AA05B990B1A"
                 : Game == "LaunchWhirlpool" ? "CB56C61D344DC4EE15829DA5AF618F7E98A467F8BFE3DECC644B85402F7AF0DE"
@@ -380,6 +410,7 @@
     <StageEffectGame Update="VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />

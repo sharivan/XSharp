@@ -23,6 +23,7 @@ public sealed class Blecker : ContentEnemy
         new(EnemyMotion.Drop, EnemyAttack.Aimed, Health: 18, Damage: 2, Speed: 0, Period: 60, Solid: true),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override byte? OriginalObjectPalette => 7;
     public override bool UsesGenericController => false;
     public override int ControllerAge => (int) FrameCounter;
 

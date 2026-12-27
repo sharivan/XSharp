@@ -143,13 +143,15 @@ public abstract partial class BaseEngine
         UploadSnesPixels(native ? blendUpload : snesUpload, pixels);
     }
 
-    private void RenderSnesSprites(int layer)
+    private void RenderSnesSprites(int layer, bool worldActorsOnly = false)
     {
         bool pending = false;
         foreach (var sprite in sprites[layer])
         {
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite == Player && !drawX)
                 continue;
+            if (worldActorsOnly && (IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors" ||
+                sprite == Player && !Demo.ShowPlayer)) continue;
             // SNES palettes0..3 bypass color math. Unknown/custom palettes keep
             // ordinary rendering until their original OAM allocation is reviewed.
             bool math = sprite.OriginalObjectPalette is >= 4 and <= 7;
@@ -172,6 +174,7 @@ public abstract partial class BaseEngine
     private bool RenderGigaColorWorld()
     {
         var window = Player?.GigaWindow;
+        if (!Editing && snesPass != null && window?.Active != true && RenderCentipedeAlarm()) return true;
         if (Editing || snesPass == null || window?.Active != true)
             return false;
         window.CopyWindowRows(snesWindowOne, snesWindowTwo);

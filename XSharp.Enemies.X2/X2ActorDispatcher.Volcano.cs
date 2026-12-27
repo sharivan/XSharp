@@ -9,6 +9,13 @@ public sealed partial class X2ActorDispatcher : IX2VolcanoControllerImporter
 {
     internal static bool AdmitCameraMarker(BaseEngine engine, Entity marker)
     {
+        if (marker is CentipedeAlarmActor alarm)
+        {
+            IX2CameraActorSlotSource slots = X2EnemyFactories.EnsureDispatcher(engine);
+            if (!slots.TryReserveCameraActorUntilDeath(alarm, out var record)) return false;
+            alarm.Reserve(record);
+            return true;
+        }
         if (marker is not X2VolcanoTransfer transfer)
             return AdmitRabbitMarker(engine, marker);
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);

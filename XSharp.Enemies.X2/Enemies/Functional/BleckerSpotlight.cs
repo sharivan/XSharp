@@ -7,9 +7,14 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Stage 05 event 55, $29:9975. Logical sweep and alarm for event 37.</summary>
-internal sealed class BleckerSpotlight : Sprite
+/// <summary>Stage 05 event 55, $29:9975. Sweep and alarm for events 37 and 54.</summary>
+internal sealed class BleckerSpotlight : CentipedeAlarmActor, IX2SpotlightColor
 {
+    private const string SheetName = "X2 Blecker Spotlight";
+    protected override string Sheet => SheetName;
+    public override byte? OriginalObjectPalette => 6;
+    public byte? AlarmRed { get; private set; }
+
     // $06:D893. Native Y velocity is positive upward.
     private static readonly (Vector Velocity, int Period)[] Routes =
     [
@@ -19,6 +24,7 @@ internal sealed class BleckerSpotlight : Sprite
 
     public Vector SweepVelocity { get; set; }
     public int SweepPeriod { get; set; }
+    public ushort Route { get; set; }
     public bool Automatic { get; set; }
     private int remaining, recovery;
     private bool raised;
@@ -32,6 +38,7 @@ internal sealed class BleckerSpotlight : Sprite
         BleckerSpotlight light = engine.Entities.Create<BleckerSpotlight>(new
         {
             Origin = origin,
+            Route = source,
             SweepVelocity = route.Velocity,
             SweepPeriod = route.Period,
             Automatic = automatic
@@ -41,17 +48,21 @@ internal sealed class BleckerSpotlight : Sprite
     }
 
     [Precache]
-    internal static void Precache() => Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Overlay-5B");
+    internal static void Precache()
+    {
+        const string path = "Objects/X2/CentipedeSpotlight.bin";
+        if (Engine.AssetExistsForPrecache(path)) Engine.PrecacheObjectBank(path, [SheetName], 20, 1, 0);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Overlay-5B");
+    }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        Visible = Animating = KillOnOffscreen = false;
-        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         Velocity = SweepVelocity;
         remaining = SweepPeriod >> 1;
         raised = false;
         recovery = 0;
+        AlarmRed = null;
     }
 
     // The original variable is shared by all receivers, including blocks
@@ -62,6 +73,8 @@ internal sealed class BleckerSpotlight : Sprite
     protected override void OnThink()
     {
         base.OnThink();
+        Visible = false;
+        AlarmRed = null;
         var player = Engine.Player;
         if (player != null && player.PixelOrigin.X >= 0x1BC0)
         {
@@ -82,6 +95,8 @@ internal sealed class BleckerSpotlight : Sprite
             else if ((recovery & 31) == 1)
                 Engine.PlayNativeSound(OriginalGame.X2, 0x7A, "Spotlight alarm",
                     typeof(BleckerSpotlight).FullName, "Overlay-5B");
+            AlarmRed = recovery == 0 ? (byte)0 : (byte)((recovery - 16) & 31);
+            SubmitLight();
             return;
         }
 
@@ -93,6 +108,7 @@ internal sealed class BleckerSpotlight : Sprite
         {
             raised = true;
             recovery = 15;
+            AlarmRed = 0;
         }
         else if (--remaining == 0)
         {
@@ -104,6 +120,16 @@ internal sealed class BleckerSpotlight : Sprite
             (unchecked((ushort) (Origin.X.Floor() - camera.Left.Floor() + 160)) >= 576 ||
              unchecked((ushort) (Origin.Y.Floor() - camera.Top.Floor() + 160)) >= 544))
             RetireForProximity();
+        else
+            SubmitLight();
+    }
+
+    // $29:9A45 and $29:9AAB use the same parity gate during the sweep
+    // and the stationary recovery. The automatic alarm has no image.
+    private void SubmitLight()
+    {
+        if (!Automatic && ((ILogicClockSource.GetTick(this) + Route) & 1) != 0)
+            Present(0);
     }
 
     // $08:D865 returns carry on inclusive overlap with the $06:D88F radii.
@@ -112,5 +138,4 @@ internal sealed class BleckerSpotlight : Sprite
         point.Y.Floor() + 16 >= target.Top.Floor() && point.Y.Floor() - 16 <= target.Bottom.Floor();
 
     protected override Box GetHitbox() => new(-16, -16, 32, 32);
-    protected override void DoPhysics() { }
 }
