@@ -28,7 +28,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     public Body Control { get; private set; } = new();
     public WheelGatorArena? Surface => arena?.Target;
     public void PrepareRoom() => arena ??= WheelGatorArena.StartFor(this);
-    public int? DoorLandingY(Vector target) => Surface?.LandingY(target);
+    public int? DoorLandingY(Vector target) => Surface?.TryDoorLanding(target);
     internal byte Sample(int x) => Surface?.Sample(x) ?? 0;
 
     public override bool ControlsDoorIntroduction => true;

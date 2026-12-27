@@ -709,6 +709,8 @@ internal sealed partial class JsonLevelLoader
         }
         if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
             engine.PrepareOstrichSand();
+        if (Game == Content.OriginalGame.X2 && Stage is 8 or 12 && NativeBackdrop.HasValue)
+            engine.PrepareGatorOil();
     }
 
     private Palette PreparePalette(BaseEngine engine, JsonElement source)

@@ -83,7 +83,7 @@ public abstract partial class BaseEngine
             snowBackground = PrecachePalette("snow/background", [], 256, false);
         }
         if (sceneryPlanes.ContainsKey(key)) return;
-        var (width, height, pixels) = source;
+        var (width, height, _) = source;
         var (path, background) = key;
         var palette = background
             ? PrecachePalette("parallax/" + path, new Color[256], 256, false)
@@ -91,13 +91,7 @@ public abstract partial class BaseEngine
         var image = CreateEmptyTexture(width, height, Format.L8);
         try
         {
-            var locked = image.LockRectangle();
-            try
-            {
-                for (int y = 0; y < height; y++)
-                    Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
-            }
-            finally { image.UnlockRectangle(); }
+            UploadScenery(image, source);
             sceneryPlanes.Add(key, (image, palette, default));
         }
         catch
@@ -105,6 +99,21 @@ public abstract partial class BaseEngine
             DisposeResource(image);
             throw;
         }
+    }
+
+    private static void UploadScenery(ITexture image, ScenerySource source)
+    {
+        var (width, height, pixels) = source;
+        var locked = image.LockRectangle();
+        try
+        {
+            if (width == locked.Pitch)
+                Marshal.Copy(pixels, 0, locked.DataPointer, width * height);
+            else
+                for (int y = 0; y < height; y++)
+                    Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
+        }
+        finally { image.UnlockRectangle(); }
     }
 
     private void RenderParallaxPlanes()

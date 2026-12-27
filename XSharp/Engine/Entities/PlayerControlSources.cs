@@ -9,7 +9,7 @@ public partial class Player
     private PlayerState sceneControlPose;
     private Vector? capsuleFloorPosition;
 
-    internal bool HasFloorContact => HasSolidContact(Direction.DOWN) ||
+    internal bool HasFloorContact => doorLanding && doorFloorReached || HasSolidContact(Direction.DOWN) ||
         CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed;
 
     internal void RestartIdleAfterX3Wait()

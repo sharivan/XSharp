@@ -1077,7 +1077,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             Physics.DeferTopLadderContact && WorldCollider.LandedOnTopLadder) &&
         !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
 
-    public override bool Landed => HasSolidContact(Direction.DOWN) && Velocity.Y >= 0 ||
+    public override bool Landed => (doorLanding && doorFloorReached || HasSolidContact(Direction.DOWN)) && Velocity.Y >= 0 ||
         base.Landed && (!UsesDeferredWorldFloorContact || WasLanded);
 
     protected internal override bool UseInclusiveWorldFloorProbes => Physics.UseInclusiveWorldFloorProbes;
@@ -5192,6 +5192,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         DoorMotion = Vector.NULL_VECTOR;
         EndFiringPose();
+        // Door motion disables solid-sprite checks. Restore the actual
+        // support (including the oil) before handing control to the room.
+        if (doorFloorReached && Engine.Boss is Objects.IBossRoomPreparation)
+            RefreshSolidContacts();
         if (doorFloorReached || Landed)
             SetStandState();
         else

@@ -246,6 +246,7 @@
     <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
     <StageEffectGame Include="OstrichSand" />
+    <StageEffectGame Include="GatorOil" />
     <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="OstrichRamp" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />

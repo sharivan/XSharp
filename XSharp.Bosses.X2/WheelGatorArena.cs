@@ -96,6 +96,13 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         player.Origin += new Vector(0, floor - player.Origin.Y.Floor());
     }
 
+    internal int? TryDoorLanding(Vector position)
+    {
+        int? y = LandingY(position);
+        supporting = y.HasValue;
+        return y;
+    }
+
     internal int? LandingY(Vector position)
     {
         int x = position.X.Floor(), y = position.Y.Floor();
@@ -116,15 +123,22 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
     public void RenderSceneOverlay(IRenderTarget target)
     {
         if (!Alive || MarkedToRemove) return;
-        // Two pixels per sample. Coalesce level spans to minimize draw calls.
+        Span<byte> samples = stackalloc byte[112];
+        for (int i = 0; i < samples.Length; i++) samples[i] = Sample(Left + 16 + i * 2);
+        if (Engine.DrawGatorOil((Left, Top), samples)) return;
+
+        // Hosts without the scenery plane still use the visible edge.
         int left = Left + 16, end = Left + 240, top = Top;
+        var dark = Engine.ForegroundPalette?.GetColor(2) ?? new Color(72, 8, 8, 255);
+        var light = Engine.ForegroundPalette?.GetColor(1) ?? new Color(88, 0, 0, 255);
         while (left < end)
         {
             int surface = Terrain.Surface(Sample(left));
             int right = left + 2;
             while (right < end && Terrain.Surface(Sample(right)) == surface) right += 2;
-            Engine.FillRectangle(new Box(left, top + surface, right - left, 256 - surface), new Color(176, 0, 80, 255));
-            Engine.FillRectangle(new Box(left, top + surface, right - left, 1), new Color(224, 0, 144, 255));
+            int edge = surface - 16;
+            Engine.FillRectangle(new Box(left, top + edge, right - left, 224 - edge), dark);
+            Engine.FillRectangle(new Box(left, top + edge, right - left, 1), light);
             left = right;
         }
     }
