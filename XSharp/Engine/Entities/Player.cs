@@ -847,6 +847,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             !Alive || Dying || NoClip || IsCaptured || MountedVehicle != null || CrossingBossDoor)
             return;
 
+        // $84:9FEB requests $1E after the player pass. EndFiringPose
+        // clears the selector before the wait controller runs.
+        x1EncounterFiringEntry = X1PreWalkFiringPresentation;
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
         encounterControllerSpeed = controllerVelocity;
         if (Physics is StrictMegaManXPhysicsProfile && Shooting && !x1StandHeld)
@@ -882,6 +885,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             encounterHoldOwner = null;
             encounterControllerSpeed = null;
+            x1EncounterFiringEntry = null;
         }
     }
 
@@ -2050,6 +2054,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x3WalkIdlePending = false;
             x1RequestImage = null;
             x1MovementRequestTicks = null;
+            x1EncounterFiringEntry = null;
             x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
             x2HeldDashTicks = null;

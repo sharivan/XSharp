@@ -26,6 +26,11 @@ public sealed partial class RoadAttackerCarrier : IMovieActorState, IMovieActorS
     object IMovieActorState.DescribeMovieActor() => new
     {
         retired, EngineTimer,
+        // $88:95A2 requests the wait before the next camera pin. The
+        // passenger can finish while the music transfer still holds X.
+        playerHold = !Rescuing && motion is { Phase: 10, Step: >= 4 and <= 14 } && Engine.Player?.IsEncounterHeldBy(this) == true
+            ? motion.CameraLeft < 0 ? "Request" : "Waiting"
+            : null,
         phase = motion?.Phase, step = motion?.Step,
         horizontal = motion?.Horizontal, bob = motion?.Bob,
         turn = motion?.TurnTimer, drop = motion?.DropTimer, finished = motion?.Finished
