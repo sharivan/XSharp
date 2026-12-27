@@ -1,3 +1,4 @@
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 
@@ -9,8 +10,11 @@ public sealed class SnowballDustEffect : SpriteEffect, IX1SmallPoolEffect
 {
     private long initializedFrame;
     private byte age;
+    internal byte DrawAge => age;
     public int NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+    // $82:EDDF submits through $82:80B4 after foreground scroll.
+    public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1;
     [Precache]
     internal new static void Precache() => Engine.CallPrecacheAction<Snowball>();
     protected override void OnCreate()
@@ -23,6 +27,7 @@ public sealed class SnowballDustEffect : SpriteEffect, IX1SmallPoolEffect
         base.OnSpawn(); initializedFrame = Engine.FrameCounter; age = 0;
         KillOnOffscreen = false; CheckCollisionWithSolidSprites = false; Animating = false; Visible = false;
         SetCurrentAnimationByName("Dust");
+        X1ObjectSlotResources.InitializeSnowballDust(this);
     }
     protected override void OnThink()
     {
